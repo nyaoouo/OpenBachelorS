@@ -1,3 +1,4 @@
+from collections import Counter
 from itertools import islice
 from typing import Literal, get_args
 
@@ -10,6 +11,7 @@ from ..const.filepath import (
 from .admin_players import existing_player_path, load_existing_player
 from .const_json_loader import const_json_loader
 from .faketime import faketime
+from .helper import get_char_num_id
 from .opening_drops import STATUS_REWARD_FIELDS, grant_battle_item
 from .opening_gift_package_tickets import GIFT_PACKAGE_TICKETS
 from .opening_item_use import (
@@ -19,11 +21,14 @@ from .opening_item_use import (
     is_fixed_material_voucher,
 )
 from .opening_mission import (
+    CONSUMABLE_REWARDS,
     DAY_SECONDS,
     ITEM_TABLE,
     OPENING_RENAME_CARD_IDS,
+    STATUS_REWARDS,
     grant_mission_consumable,
     grant_mission_reward,
+    opening_rename_card_expiration,
 )
 from .opening_profile_cosmetics import (
     COSMETIC_TYPES,
@@ -31,18 +36,28 @@ from .opening_profile_cosmetics import (
     grant_opening_cosmetic,
     opening_cosmetic_catalog,
 )
-from .opening_quest import refresh_player_opening_ap
+from .opening_quest import refresh_opening_ap, refresh_player_opening_ap
 from .opening_save import (
     get_opening_profile_lock,
     write_opening_profile,
 )
 from .opening_shop_bundles import grant_furniture_reward
-from .operator_reward import award_opening_operator
+from .operator_reward import award_opening_operator, get_gacha_bonus_item
 from .skin_reward import grant_opening_skin
 
 
 ADMIN_MAIL_KEY = "admin_mail"
+ADMIN_MAIL_LAST_ID_KEY = "admin_mail_last_id"
 FIRST_ADMIN_MAIL_ID = 1_000_000
+# The client decodes both mailbox and claim quantities as signed 32-bit integers.
+MAX_ATTACHMENT_COUNT = 2**31 - 1
+MAX_OPERATOR_COUNT = 6
+CLAIM_BLOCKED = object()
+MAIL_STATUS_FIELDS = STATUS_REWARDS | STATUS_REWARD_FIELDS | {
+    "AP_GAMEPLAY": "ap",
+    "TKT_TRY": "practiceTicket",
+}
+MAIL_CONSUMABLE_TYPES = CONSUMABLE_REWARDS | {"VOUCHER_CGACHA"}
 AttachmentKind = Literal["item", "operator", "skin", "avatar", "background", "theme", "namecard"]
 CATALOG_KINDS = frozenset(get_args(AttachmentKind))
 COSMETIC_CATALOGS = {
@@ -165,6 +180,17 @@ def search_catalog(kind, query, *, min_rarity=0):
     return list(islice(matches, 30))
 
 
+def attachment_count_limit(kind):
+    return MAX_OPERATOR_COUNT if kind == "operator" else MAX_ATTACHMENT_COUNT
+
+
+def has_invalid_attachment_count(mail):
+    return any(
+        type(item["count"]) is not int or not 1 <= item["count"] <= attachment_count_limit(item["kind"])
+        for item in mail["attachments"]
+    )
+
+
 def normalize_attachments(attachments):
     if not isinstance(attachments, list) or not attachments:
         raise ValueError("至少选择一项邮件附件")
@@ -181,8 +207,11 @@ def normalize_attachments(attachments):
         )
         if not isinstance(kind, str) or kind not in CATALOG_KINDS:
             raise ValueError("无效的附件类别")
-        if not isinstance(item_id, str) or type(count) is not int or count < 1:
-            raise ValueError("附件必须包含有效物品及正整数数量")
+        if not isinstance(item_id, str):
+            raise ValueError("附件必须包含有效物品")
+        limit = attachment_count_limit(kind)
+        if type(count) is not int or not 1 <= count <= limit:
+            raise ValueError(f"单项附件数量必须为 1 至 {limit} 的整数")
         if kind == "skin" and count != 1:
             raise ValueError("单项时装附件的数量必须为一")
         if kind in COSMETIC_CATALOGS and count != 1:
@@ -209,6 +238,7 @@ def mail_summary(mail):
         "subject": mail["subject"],
         "createdAt": mail["createdAt"],
         "claimed": mail["receiveAt"] >= 0,
+        "invalidCount": has_invalid_attachment_count(mail),
         "attachments": [
             {key: item[key] for key in ("kind", "id", "count")}
             for item in mail["attachments"]
@@ -235,13 +265,14 @@ async def send_admin_mail(player_id, subject, content, attachments):
     attachments = normalize_attachments(attachments)
     async with get_opening_profile_lock(path):
         profile = await load_existing_player(path)
-        mailbox = profile["extra"].setdefault(ADMIN_MAIL_KEY, [])
+        extra = profile["extra"]
+        mailbox = extra.setdefault(ADMIN_MAIL_KEY, [])
         legacy_max = max(
             (mail["mailId"] for _, mail in const_json_loader[MAIL_JSON]["mailList"]),
             default=0,
         )
         previous_id = max((mail["id"] for mail in mailbox), default=0)
-        mail_id = max(legacy_max + 1, previous_id + 1, FIRST_ADMIN_MAIL_ID)
+        mail_id = max(legacy_max, previous_id, extra.get(ADMIN_MAIL_LAST_ID_KEY, 0), FIRST_ADMIN_MAIL_ID - 1) + 1
         mail = {
             "id": mail_id,
             "subject": subject.strip(),
@@ -253,6 +284,26 @@ async def send_admin_mail(player_id, subject, content, attachments):
         mailbox.append(mail)
         write_opening_profile(path, profile)
         return mail_summary(mail)
+
+
+async def delete_admin_mail(player_id, mail_id=None):
+    path = existing_player_path(player_id)
+    async with get_opening_profile_lock(path):
+        profile = await load_existing_player(path)
+        extra = profile["extra"]
+        mailbox = extra.get(ADMIN_MAIL_KEY, [])
+        removed = {mail["id"] for mail in mailbox if mail_id is None or mail["id"] == mail_id}
+        if not removed:
+            return 0
+
+        # A client can still hold a deleted mail ID. Never assign it to a new mail.
+        extra[ADMIN_MAIL_LAST_ID_KEY] = max(max(removed), extra.get(ADMIN_MAIL_LAST_ID_KEY, 0))
+        extra[ADMIN_MAIL_KEY] = [mail for mail in mailbox if mail["id"] not in removed]
+        for key in ("received_mail_lst", "removed_mail_lst"):
+            if key in extra:
+                extra[key] = [existing_id for existing_id in extra[key] if existing_id not in removed]
+        write_opening_profile(path, profile)
+        return len(removed)
 
 
 def native_attachment(attachment):
@@ -281,7 +332,82 @@ def list_player_admin_mail(player_data):
             "type": 1,
         }
         for mail in player_data.extra_save.save_obj.get(ADMIN_MAIL_KEY, [])
+        if not has_invalid_attachment_count(mail)
     ]
+
+
+def mail_consumable_expiration(item, timestamp):
+    item_type = item["type"]
+    if item_type == "AP_SUPPLY":
+        return timestamp + 14 * DAY_SECONDS
+    if item_type == "VOUCHER_CGACHA":
+        return timestamp + 30 * DAY_SECONDS
+    if item_type == "RENAMING_CARD":
+        return opening_rename_card_expiration(item["id"], timestamp)
+    return -1
+
+
+def mail_grants_fit(player_data, attachments, timestamp):
+    status_increases = Counter()
+    inventory_increases = Counter()
+    for item in attachments:
+        item_type, item_id, count = item["type"], item["id"], item["count"]
+        if item_type in MAIL_STATUS_FIELDS:
+            status_increases[MAIL_STATUS_FIELDS[item_type]] += count
+            continue
+        if item_type == "DIAMOND":
+            status_increases["androidDiamond"] += count
+            status_increases["iosDiamond"] += count
+            continue
+        if item_type == "CHAR":
+            chars = player_data["troop"]["chars"]
+            inst_id = str(get_char_num_id(item_id))
+            owned = inst_id in chars
+            previous = player_data["dexNav"]["character"][item_id]["count"] if owned else 0
+            if previous + count > MAX_ATTACHMENT_COUNT:
+                return False
+            first_copy = int(previous == 0)
+            status_increases["hggShard"] += first_copy
+            rank = chars[inst_id]["potentialRank"] if owned else 0
+            bonus = get_gacha_bonus_item(item_id, rank)
+            status_increases[MAIL_STATUS_FIELDS[bonus["type"]]] += (count - first_copy) * bonus["count"]
+            token_id = const_json_loader[CHARACTER_TABLE][item_id]["potentialItemId"]
+            if token_id:
+                inventory_increases[token_id] += count - int(not owned)
+            continue
+        if item_type in COSMETIC_TYPES or item_type in ("CHAR_SKIN", "UNI_COLLECTION"):
+            continue
+
+        if item_type == "RETRO_COIN":
+            current = player_data["retro"]["coin"]
+        elif item_type == "FURN":
+            furniture = player_data["building"]["furniture"]
+            current = furniture[item_id]["count"] if item_id in furniture else 0
+        elif item_type in MAIL_CONSUMABLE_TYPES:
+            consumable = player_data["consumable"]
+            expiration = mail_consumable_expiration(item, timestamp)
+            stock = consumable[item_id] if item_id in consumable else ()
+            current = next((slot["count"] for _, slot in stock if slot["ts"] == expiration), 0)
+        else:
+            inventory_increases[item_id] += count
+            continue
+        if current + count > MAX_ATTACHMENT_COUNT:
+            return False
+
+    inventory = player_data["inventory"]
+    if any(
+        (inventory[item_id] if item_id in inventory else 0) + count > MAX_ATTACHMENT_COUNT
+        for item_id, count in inventory_increases.items()
+    ):
+        return False
+    status = player_data["status"]
+    if "ap" in status_increases:
+        status = status.copy()
+        refresh_opening_ap(status, timestamp)
+    return all(
+        status[field] + count <= (2**63 - 1 if field == "gold" else MAX_ATTACHMENT_COUNT)
+        for field, count in status_increases.items()
+    )
 
 
 def claim_player_admin_mail(player_data, mail_id):
@@ -291,6 +417,9 @@ def claim_player_admin_mail(player_data, mail_id):
         if mail["id"] != mail_id or mail["receiveAt"] >= 0:
             continue
         timestamp = int(faketime())
+        if has_invalid_attachment_count(mail) or not mail_grants_fit(player_data, mail["attachments"], timestamp):
+            return CLAIM_BLOCKED
+
         rewards = []
         for attachment in mail["attachments"]:
             item = native_attachment(attachment)
@@ -315,9 +444,8 @@ def claim_player_admin_mail(player_data, mail_id):
                 player_data["retro"]["coin"] += count
             elif item_type == "UNI_COLLECTION":
                 grant_furniture_reward(player_data, item, timestamp)
-            elif item_type == "VOUCHER_CGACHA":
-                # The 30-day validity starts when the recipient claims the voucher.
-                grant_mission_consumable(player_data, item_id, count, timestamp + 30 * DAY_SECONDS)
+            elif item_type in MAIL_CONSUMABLE_TYPES:
+                grant_mission_consumable(player_data, item_id, count, mail_consumable_expiration(item, timestamp))
             elif not grant_battle_item(player_data, item):
                 grant_mission_reward(player_data, item, rewards)
                 continue

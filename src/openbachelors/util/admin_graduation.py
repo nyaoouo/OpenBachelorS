@@ -1,6 +1,6 @@
 from copy import deepcopy
 
-from .admin_mail import ADMIN_MAIL_KEY
+from .admin_mail import ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY
 from .admin_players import existing_player_path, load_existing_player
 from .const_json_loader import ConstJson
 from .extra_save import BasicExtraSave
@@ -103,7 +103,7 @@ def graduated_template(profile):
 def graduated_extra(previous):
     extra = BasicExtraSave.get_default_save_obj()
     for key in (
-        *extra, ADMIN_MAIL_KEY, ORDERS_KEY, BUNDLE_MONTH, MONTHLY_CARD_CLAIM_DAY,
+        *extra, ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY, ORDERS_KEY, BUNDLE_MONTH, MONTHLY_CARD_CLAIM_DAY,
         DRAW_HISTORY_KEY, "last_message_ts",
     ):
         if key in previous:

@@ -550,6 +550,14 @@ async def send_mail(player_id: str, draft: MailDraft):
     return {"mail": mail}
 
 
+@router.delete("/api/players/{player_id}/mail")
+async def delete_mail(player_id: str, mail_id: int | None = None):
+    try:
+        return {"removed": await admin_mail.delete_admin_mail(player_id, mail_id)}
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+
+
 @router.get("/api/pools")
 async def pools():
     return {"pools": admin_gacha.list_admin_pools()}

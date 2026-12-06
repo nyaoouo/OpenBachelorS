@@ -36,6 +36,7 @@ const sideStoryBattleEnd = el("side-story-battle-end");
 const sideStoryReopenReset = el("side-story-reopen-reset");
 let sending = false;
 let historyRequest = 0;
+let deletingMail = false;
 let identityRequest = 0;
 let rosterRequest = 0;
 let rosterRows = [];
@@ -472,16 +473,19 @@ function updateSend() {
 }
 
 const giftKind = el("gift-kind");
+const giftCount = el("gift-count");
+const clearMail = el("clear-mail");
+const mailHistory = el("mail-history");
 const giftSearch = makeCatalog("gift-search", "gift-result", "gift-search-note", () => giftKind.value);
-el("gift-count").addEventListener("keydown", (event) => {
+giftCount.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
     el("add-gift").click();
   }
 });
 giftKind.addEventListener("change", () => {
-  el("gift-count").disabled = giftKind.value !== "item";
-  el("gift-count").value = 1;
+  giftCount.disabled = giftKind.value !== "item";
+  giftCount.value = 1;
   giftSearch.search();
 });
 
@@ -507,9 +511,9 @@ el("add-gift").addEventListener("click", () => {
     return;
   }
   const kind = giftKind.value;
-  const count = kind === "item" ? Number(el("gift-count").value) : 1;
-  if (!Number.isSafeInteger(count) || count < 1) {
-    note("mail-status", "数量需为正整数。", true);
+  const count = kind === "item" ? giftCount.valueAsNumber : 1;
+  if (!Number.isInteger(count) || count < 1 || count > Number(giftCount.max)) {
+    note("mail-status", "单项附件数量必须为 1 至 " + giftCount.max + " 的整数。", true);
     return;
   }
   if (gifts.some((entry) => entry.kind === kind && entry.id === chosen.id)) {
@@ -521,26 +525,55 @@ el("add-gift").addEventListener("click", () => {
   drawGifts();
 });
 
-async function loadHistory() {
+async function loadHistory(message = "") {
   const attempt = ++historyRequest;
   const target = player.value;
-  const history = el("mail-history");
-  history.replaceChildren();
+  mailHistory.replaceChildren();
+  clearMail.disabled = true;
   note("history-note", target ? "正在读取…" : "选择收件玩家后查看。");
   if (!target) return;
   try {
     const data = await api("players/" + encodeURIComponent(target) + "/mail");
     if (attempt !== historyRequest) return;
-    note("history-note", data.mail.length ? "" : "暂无发送记录。");
+    note("history-note", message || (data.mail.length ? "" : "暂无发送记录。"));
     for (const mail of data.mail) {
       const row = node("li");
       const time = new Date(mail.createdAt * 1000).toLocaleString("zh-CN");
       const attachments = mail.attachments.map((gift) => gift.id + " × " + gift.count);
-      row.append(rowTitle(mail.subject, [time, mail.claimed ? "已领取" : "待领取", ...attachments].join(" · ")));
-      history.append(row);
+      const state = mail.invalidCount ? "附件数量异常，游戏内已隐藏" : (mail.claimed ? "已领取" : "待领取");
+      const button = node("button", "删除", "danger");
+      button.type = "button";
+      button.setAttribute("aria-label", "删除邮件 " + mail.subject);
+      button.addEventListener("click", () => deleteMail(mail));
+      row.append(rowTitle(mail.subject, [time, state, ...attachments].join(" · ")), button);
+      mailHistory.append(row);
     }
+    clearMail.disabled = deletingMail || !data.mail.length;
   } catch (error) {
     if (attempt === historyRequest) note("history-note", error.message, true);
+  }
+}
+
+async function deleteMail(mail) {
+  const target = player.value;
+  if (!target || deletingMail) return;
+  const recipient = player.selectedOptions[0].textContent;
+  const selection = mail ? "邮件「" + mail.subject + "」" : "全部后台邮件";
+  if (!window.confirm("删除「" + recipient + "」的" + selection + "？未领取的附件会一并删除。")) return;
+
+  deletingMail = true;
+  clearMail.disabled = true;
+  try {
+    const query = mail ? "?mail_id=" + encodeURIComponent(mail.id) : "";
+    const { removed } = await api("players/" + encodeURIComponent(target) + "/mail" + query, "DELETE");
+    if (target === player.value) {
+      await loadHistory(removed ? "已删除 " + removed + " 封邮件。" : "没有可删除的邮件。");
+    }
+  } catch (error) {
+    if (target === player.value) note("history-note", error.message, true);
+  } finally {
+    deletingMail = false;
+    clearMail.disabled = mailHistory.childElementCount === 0;
   }
 }
 
@@ -548,7 +581,8 @@ player.addEventListener("change", () => {
   updateSend();
   loadHistory();
 });
-el("refresh-mail").addEventListener("click", loadHistory);
+el("refresh-mail").addEventListener("click", () => loadHistory());
+clearMail.addEventListener("click", () => deleteMail());
 mailForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const target = player.value;

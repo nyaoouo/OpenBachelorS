@@ -60,7 +60,7 @@
             <label for="gift-result">搜索结果</label>
             <select id="gift-result"></select>
             <div class="add-row">
-              <label>数量 <input id="gift-count" type="number" min="1" value="1"></label>
+              <label>数量 <input id="gift-count" type="number" min="1" max="2147483647" value="1"></label>
               <button type="button" class="secondary" id="add-gift">添加附件</button>
             </div>
             <p class="hint" id="gift-search-note" aria-live="polite"></p>
@@ -72,9 +72,15 @@
           </div>
         </form>
         <div class="card history">
-          <div class="card-header"><h3>发送记录</h3><button type="button" class="secondary" id="refresh-mail">刷新</button></div>
+          <div class="card-header">
+            <h3>发送记录</h3>
+            <button type="button" class="secondary" id="refresh-mail">刷新</button>
+          </div>
           <p id="history-note" class="hint" role="status">选择收件玩家后查看。</p>
           <ul id="mail-history" class="rows"></ul>
+          <div class="actions">
+            <button type="button" class="danger" id="clear-mail" disabled>清空后台邮件</button>
+          </div>
         </div>
       </div>
     </section>
