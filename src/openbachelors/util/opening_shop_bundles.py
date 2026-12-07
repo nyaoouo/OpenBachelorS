@@ -2,6 +2,7 @@ import logging
 from functools import cache
 from typing import NamedTuple
 
+from . import stock_base
 from .const_json_loader import const_json_loader
 from .opening_building import ensure_opening_furniture_stock
 from .opening_gift_package_tickets import gift_package_ticket_ids
@@ -32,6 +33,7 @@ from .opening_monthly_subscription import (
 from .opening_shop import (
     MONTHLY_RESET_OFFSET, SHOP_CLIENT_TABLE, opening_good_remaining, opening_shop_month, shop_carousel_window,
 )
+from .opening_signin import newbie_package_status, open_newbie_package
 
 
 BUNDLE_TABLE = "data/opening_shop_bundles.json"
@@ -66,6 +68,34 @@ def bundle_goods():
     }
 
 
+@cache
+def cond_trig_goods():
+    return {good["goodId"]: good for good in bundle_catalog()["condtionTriggerGroup"]}
+
+
+def _cond_trig_offer(player_data, timestamp):
+    """(client card, owned) of the newbie package the profile can buy or still holds, else None."""
+    status = newbie_package_status(player_data, timestamp) if player_data is not None else None
+    if status is None:
+        return None
+    row, owned, stop_sale = status
+    good = cond_trig_goods().get(row["bindGPGoodId"])
+    if good is None:
+        stock_base.log_off("newbie-package", f"{row['bindGPGoodId']} has no local good")
+        return None
+    return {**client_bundle(good), "type": "NEW_PROGRESS", "endDateTime": stop_sale}, owned
+
+
+def level_pack_heads(shop):
+    """goodIds of the lowest unbought pack of each level series (a pack unlocks after the lower one is bought)."""
+    heads = {}
+    for good in sorted(bundle_catalog()["levelGP"], key=lambda good: good["playerLevel"]):
+        series = good["goodId"].rsplit("_", 1)[0]
+        if series not in heads and opening_good_remaining(shop, good):
+            heads[series] = good["goodId"]
+    return set(heads.values())
+
+
 def _monthly_card_good():
     return next(good for good in bundle_catalog()["monthlySub"] if good["goodId"] == MONTHLY_CARD_GOOD_ID)
 
@@ -73,6 +103,7 @@ def _monthly_card_good():
 def cash_bundle_products():
     goods = [good for _, good in bundle_goods().values()]
     goods.extend(bundle_catalog()["monthlySub"])
+    goods.extend(cond_trig_goods().values())
     return {
         good["goodId"]: CashBundle(good["goodId"], good["storeId"], good["price"], good["displayName"])
         for good in goods if good["currencyUnit"] == "CASH"
@@ -145,6 +176,7 @@ def client_bundle(good, timestamp=None):
 
 def opening_bundle_catalog(timestamp, player_data=None):
     catalog = bundle_catalog()
+    level_heads = level_pack_heads(player_data["shop"]["GP"]["level"] if player_data is not None else {"info": []})
     start = opening_shop_month(timestamp)
     daily = opening_monthly_card_daily_group(timestamp)
     return {
@@ -167,7 +199,11 @@ def opening_bundle_catalog(timestamp, player_data=None):
             }, timestamp)
             for good in catalog["monthlySub"]
         ],
-        "levelGP": [_normalize_permanent_bundle_tab(good, timestamp) for good in catalog["levelGP"]],
+        "levelGP": [
+            _normalize_permanent_bundle_tab(good, timestamp)
+            for good in catalog["levelGP"]
+            if good["goodId"] in level_heads
+        ],
         "oneTimeGP": [
             client_bundle(good, timestamp)
             for good in catalog["oneTimeGP"]
@@ -178,7 +214,7 @@ def opening_bundle_catalog(timestamp, player_data=None):
         ),
         "chooseGroup": [],
         "conditionChooseGroup": [],
-        "condtionTriggerGroup": [],
+        "condtionTriggerGroup": [offer[0] for offer in [_cond_trig_offer(player_data, timestamp)] if offer],
     }
 
 
@@ -215,11 +251,16 @@ def opening_bundle_purchase_state(player_data, wanted, timestamp):
     for good_id, (group, good) in bundle_goods().items():
         if good_id in wanted and bundle_on_sale(good, timestamp):
             available = opening_good_remaining(shop[group], good)
+            if group == "level" and good_id not in level_pack_heads(shop[group]):
+                available = 0
             # The GP purchase-state contract omits exhausted products.
             if available:
                 remaining[good_id] = available
     if MONTHLY_CARD_GOOD_ID in wanted and can_buy_opening_monthly_card(player_data, timestamp):
         remaining[MONTHLY_CARD_GOOD_ID] = 1
+    offer = _cond_trig_offer(player_data, timestamp)
+    if offer and not offer[1] and offer[0]["goodId"] in wanted:
+        remaining[offer[0]["goodId"]] = 1
     for good in _available_home_bundles(player_data):
         if good["goodId"] in wanted:
             remaining[good["goodId"]] = 1
@@ -263,6 +304,8 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
         entry = ("oneTime", good) if good is not None else None
     else:
         entry = ("monthlySub", _monthly_card_good()) if good_id == MONTHLY_CARD_GOOD_ID else bundle_goods().get(good_id)
+        if entry is None and good_id in cond_trig_goods():
+            entry = ("condTrig", cond_trig_goods()[good_id])
     if entry is None or entry[1]["currencyUnit"] != currency:
         raise ValueError("未找到该礼包的购买方式。")
     group, good = entry
@@ -278,10 +321,14 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
     if group == "monthlySub":
         if not can_buy_opening_monthly_card(player_data, timestamp):
             raise ValueError("月卡剩余有效期已达到续期限制。")
+    elif group == "condTrig":
+        package_items = open_newbie_package(player_data, good_id, timestamp)
     else:
         shop = refresh_bundle_shop(player_data, player_data.extra_save.save_obj, timestamp)
         if opening_good_remaining(shop[group], good) == 0:
             raise ValueError("该礼包已达到限购次数。")
+        if group == "level" and good_id not in level_pack_heads(shop[group]):
+            raise ValueError("需先购买低等级强化包。")
     if currency == "DIAMOND" and good["price"]:
         price = good["price"]
         if status["androidDiamond"] < price or status["iosDiamond"] < price:
@@ -289,7 +336,7 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
         status["androidDiamond"] -= price
         status["iosDiamond"] -= price
 
-    if group != "monthlySub":
+    if group not in ("monthlySub", "condTrig"):
         history = shop[group]["info"].copy()
         purchase = next((row for row in history if row["id"] == good_id), None)
         if purchase is None:
@@ -298,7 +345,7 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
             purchase["count"] += 1
         shop[group]["info"] = history
 
-    items = []
+    items = package_items if group == "condTrig" else []
     for reward in rewards:
         if good_id == NEWCOMER_MONTHLY_CARD_GOOD_ID and reward["type"] == "MCARD_VOUCHER":
             for upfront in _monthly_card_good()["items"]:
@@ -317,7 +364,10 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
 
 def refresh_bundle_receipt(player_data, order, timestamp):
     group = order["bundleGroup"]
-    if group != "monthlySub":
+    if group == "condTrig":
+        checkin = player_data["checkIn"]
+        checkin["newbiePackage"] = checkin["newbiePackage"].copy()
+    elif group != "monthlySub":
         shop = refresh_bundle_shop(player_data, player_data.extra_save.save_obj, timestamp)
         shop[group]["info"] = shop[group]["info"].copy()
         if group == "monthly":

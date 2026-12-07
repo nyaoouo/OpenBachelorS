@@ -1,0 +1,8 @@
+[
+  {"target": "/set", "class": "用户裁定", "source": "index questions [11] = A and [21] = B (2026-12-07): six 〔本地近似〕 rules as four presets; the id and name of the set", "recorded": "2026-12-07"},
+  {"target": "/successRate", "class": "用户裁定", "source": "index questions [11] = A and [21] = B (2026-12-07); the rate shape and its knobs, design doc .obs-lan/local-gap-fixes/design/explore-balance.md section 3.4 and 4", "recorded": "2026-12-07"},
+  {"target": "/series", "class": "用户裁定", "source": "index questions [11] = A and [21] = B (2026-12-07); series draw timing and chances, design doc section 3.5 and 4", "recorded": "2026-12-07"},
+  {"target": "/draw", "class": "推断", "source": "texts of activity_table.fifthAnnivExploreData (event families and broadcasts), design doc .obs-lan/local-gap-fixes/design/explore-balance.md section 3.1", "recorded": "2026-12-07"},
+  {"target": "/choices", "class": "推断", "source": "texts of activity_table.fifthAnnivExploreData (choice tags and success and failure texts), design doc section 3.3 and 3.6", "recorded": "2026-12-07"},
+  {"target": "/levels", "class": "生成", "source": ".obs-lan/local-gap-fixes/design/sim/explore_rules_gen.py with the knobs of the set planner; anchors from the crisis targetValues of the table", "recorded": "2026-12-07"}
+]

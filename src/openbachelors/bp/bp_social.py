@@ -13,6 +13,8 @@ from ..util.opening_social import (
     delete_opening_friend,
     opening_friend_and_sent_lists,
     opening_friend_details,
+    opening_friend_ids,
+    opening_social_context,
     opening_sort_friends,
     process_opening_friend_request,
     send_opening_friend_request,
@@ -28,6 +30,14 @@ async def require_opening_mode():
 
 
 opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])
+
+FRIEND_ALIASES = "opening_friend_aliases"
+# Defensive bound on stored text; the client's own input limit is not known.
+MAX_FRIEND_ALIAS_LENGTH = 64
+
+
+def _friend_aliases(player_data):
+    return player_data.extra_save.save_obj.get(FRIEND_ALIASES, {})
 
 
 @router.post("/social/getSortListInfo")
@@ -45,7 +55,10 @@ async def social_getSortListInfo(player_data, request: Request):
 async def social_getFriendList(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_friend_details(player_data, request_json["idList"], "friends")
+        response = opening_friend_details(player_data, request_json["idList"], "friends")
+        aliases = _friend_aliases(player_data)
+        response["friendAlias"] = [aliases.get(uid, "") for uid in response["resultIdList"]]
+        return response
     return {"friends": [], "friendAlias": [], "resultIdList": []}
 
 
@@ -66,28 +79,64 @@ async def social_getFriendRequestList(player_data, request: Request):
 @opening_router.post("/social/getFriendAndRequestSendList")
 @player_data_decorator
 async def social_getFriendAndRequestSendList(player_data, request: Request):
-    return opening_friend_and_sent_lists(player_data)
+    response = opening_friend_and_sent_lists(player_data)
+    aliases = _friend_aliases(player_data)
+    for friend in response["friendsList"]:
+        friend["friendAlias"] = aliases.get(friend["uid"])
+    return response
 
 
 @opening_router.post("/social/sendFriendRequest")
 @player_data_decorator
 async def social_sendFriendRequest(player_data, request: Request):
     payload = await request.json()
-    return send_opening_friend_request(player_data, payload["friendId"])
+    response = send_opening_friend_request(player_data, payload["friendId"])
+    if response["result"] == 0:
+        _friend_aliases(player_data).pop(payload["friendId"], None)
+    return response
 
 
 @opening_router.post("/social/processFriendRequest")
 @player_data_decorator
 async def social_processFriendRequest(player_data, request: Request):
     payload = await request.json()
-    return process_opening_friend_request(player_data, payload["friendId"], payload["action"])
+    state, uid = opening_social_context(player_data)
+    accepts_pending = payload["action"] == 1 and [payload["friendId"], uid] in state["requests"]
+    response = process_opening_friend_request(player_data, payload["friendId"], payload["action"])
+    if accepts_pending and response["result"] == 0:
+        _friend_aliases(player_data).pop(payload["friendId"], None)
+    return response
 
 
 @opening_router.post("/social/deleteFriend")
 @player_data_decorator
 async def social_deleteFriend(player_data, request: Request):
     payload = await request.json()
+    _friend_aliases(player_data).pop(payload["friendId"], None)
     return delete_opening_friend(player_data, payload["friendId"])
+
+
+@opening_router.post("/social/setFriendAlias")
+@player_data_decorator
+async def social_setFriendAlias(player_data, request: Request):
+    try:
+        payload = await request.json()
+    except ValueError:
+        payload = None
+    friend_id, alias = (payload.get("friendId"), payload.get("alias")) if isinstance(payload, dict) else (None, None)
+    if not isinstance(friend_id, str) or not isinstance(alias, str):
+        raise HTTPException(status_code=400, detail="Invalid friend alias")
+    if len(alias) > MAX_FRIEND_ALIAS_LENGTH:
+        return {"result": 1}
+    state, uid = opening_social_context(player_data)
+    if friend_id not in opening_friend_ids(state, uid):
+        return {"result": 6}
+    aliases = player_data.extra_save.save_obj.setdefault(FRIEND_ALIASES, {})
+    if alias:
+        aliases[friend_id] = alias
+    else:
+        aliases.pop(friend_id, None)
+    return {"result": 0}
 
 
 @opening_router.post("/social/receiveSocialPoint")

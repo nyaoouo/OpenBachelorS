@@ -1,0 +1,4 @@
+[
+  {"target": "*", "class": "推断", "source": "upstream (pfyy) automatic update, commit aaf7af1b (2026-11-23): full-unlock template whose residual values are overridden by util/opening_template.py (E6-P1, survey 2026-12-05)", "recorded": "2026-12-07"},
+  {"target": "/charRotation/presetRandom", "class": "推断", "source": "docs/cn-android-update-2026-12-02/p2/profile-feed.md (P2-02): the 2.8.01 sync data adds charRotation.presetRandom (reverse engineering, .obs-lan/cn-2.8.01/scratch-p2-02-rotation.md); the default false is a local choice; commit b33aef6f", "recorded": "2026-12-07"}
+]

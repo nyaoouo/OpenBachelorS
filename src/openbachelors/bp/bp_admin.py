@@ -26,6 +26,7 @@ from ..util.resource_jobs import ResourceJobFailure, ResourceSettingRequest
 from ..util.resource_publications import ResourcePublicationError, ResourceRevisionConflict
 from ..util.resource_runtime import require_resource_runtime
 from ..util.const_json_loader import const_json_loader
+from ..util.gacha_professions import special_operator_ids
 from ..util.gacha_schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
 from ..util.opening_base_efficiency import BASE_EFFICIENCY_PATH, MAX_BASE_MULTIPLIER, load_base_efficiency
@@ -473,6 +474,21 @@ async def player_roster(player_id: str):
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
 
 
+@router.delete("/api/players/{player_id}/operators/{inst_id}")
+async def remove_player_operator(player_id: str, inst_id: str):
+    try:
+        return await admin_players.remove_player_operator(player_id, inst_id)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except admin_players.OperatorNotOwned as error:
+        raise HTTPException(status_code=404, detail="找不到该干员。") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.exception("Could not remove operator %s from an opening profile", inst_id)
+        raise HTTPException(status_code=500, detail="移除干员失败。") from error
+
+
 @router.get("/api/players/{player_id}/export")
 async def export_player(player_id: str):
     try:
@@ -521,11 +537,15 @@ async def player_gacha_history(player_id: str, grouped: bool = False):
 
 
 @router.get("/api/catalog")
-async def catalog(kind: admin_mail.AttachmentKind, q: str = "", min_rarity: int = 0):
+async def catalog(kind: admin_mail.AttachmentKind, q: str = "", min_rarity: int = 0, for_pool: bool = False):
     try:
-        return {"items": admin_mail.search_catalog(kind, q, min_rarity=min_rarity)}
+        items = admin_mail.search_catalog(kind, q, min_rarity=min_rarity)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+    if for_pool:
+        special = special_operator_ids()
+        items = [item for item in items if item["id"] not in special]
+    return {"items": items}
 
 
 @router.get("/api/players/{player_id}/mail")

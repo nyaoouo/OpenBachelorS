@@ -1,26 +1,28 @@
 import logging
 from datetime import datetime
 
-from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE, SKIN_TABLE
+from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE, ITEM_TABLE, SKIN_TABLE
 from .const_json_loader import const_json_loader
 from .opening_mission import grant_mission_reward, record_opening_mission_progress
 from .opening_shop import opening_good_remaining, opening_shop_month
 from .opening_voucher_shop import CN_TIME, voucher_item, voucher_pool_window, voucher_shop, voucher_skins
 from .operator_reward import award_opening_operator
 from .skin_reward import player_owns_skin
+from .stock_base import log_off
 
 
 SHOP = "HS"
+HIGH_DATA = "data/opening_high_voucher_shop.json"
 logger = logging.getLogger(__name__)
+# Standard-window operator pairs (6-star, 5-star) and T4 shelves: data file, provenance in its sidecar.
 STANDARD_CONTRACTS = {
-    "DOUBLE_79_0_2": ("char_4098_vvana", "char_4109_baslin"),
-    "DOUBLE_79_0_5": ("char_4138_narant", "char_4155_talr"),
-    "DOUBLE_80_0_2": ("char_4082_qiubai", "char_4081_warmy"),
+    pool_id: tuple(pair) for pool_id, pair in const_json_loader[HIGH_DATA]["standardPairs"].copy().items()
 }
-KERNEL_CONTRACTS = {
-    "CLASSIC_DOUBLE_79_0_2": ("char_264_f12yin", "char_214_kafka"),
+STANDARD_SHELVES = {
+    pool_id: [tuple(row) for row in rows]
+    for pool_id, rows in const_json_loader[HIGH_DATA]["standardShelves"].copy().items()
 }
-KERNEL_SELECTION = "FESCLASSIC_79_0_1"
+SELECTION_RULE = "FESCLASSIC"
 
 MONTHLY_LADDERS = (
     ("headhunting", 5, (
@@ -33,15 +35,6 @@ MONTHLY_LADDERS = (
     ("expedited", 7, (
         ("7002", 1, 5), ("7002", 2, 9), ("7002", 6, 24), ("7002", 12, 40), ("7002", 20, 60),
     )),
-)
-
-# The supported standard windows are known. These item selections are local.
-ROTATING_MATERIAL_POOLS = {"DOUBLE_79_0_2", "DOUBLE_79_0_5"}
-ROTATING_MATERIALS = (
-    ("tier5_pioneer", 35, 4), ("tier5_supporter", 35, 4),
-    ("tier6_guard", 135, 4), ("tier6_medic", 135, 4),
-    ("30014", 10, -1), ("30024", 10, -1), ("30034", 10, -1),
-    ("30044", 15, -1), ("30054", 15, -1), ("30064", 20, -1),
 )
 
 METEOR_SKIN = "char_126_shotst@epoque#10"
@@ -63,31 +56,83 @@ def _direct_good(key, item_id, price, slot, limit, start, end):
     return _good(key, item, name, price, slot, limit, start, end)
 
 
-def _rotating_goods(timestamp):
+def kernel_contracts():
+    """{pool id: (6-star, 5-star)} of the CLASSIC_DOUBLE pools whose dynMeta names the pair sold in the shop."""
+    contracts = {}
     for _, pool in const_json_loader[GACHA_TABLE]["gachaPoolClient"]:
-        pool_id = pool["gachaPoolId"]
-        if pool_id not in STANDARD_CONTRACTS and pool_id not in KERNEL_CONTRACTS and pool_id != KERNEL_SELECTION:
+        meta = pool["dynMeta"]
+        if pool["gachaRuleType"] != "CLASSIC_DOUBLE" or not meta:
+            continue
+        if "main6RarityCharId" not in meta or "rare5CharList" not in meta or not len(meta["rare5CharList"]):
+            continue
+        pair = meta["main6RarityCharId"], meta["rare5CharList"][0]
+        if all(type(char_id) is str for char_id in pair):
+            contracts[pool["gachaPoolId"]] = pair
+    return contracts
+
+
+def _open_pools(timestamp):
+    for _, pool in const_json_loader[GACHA_TABLE]["gachaPoolClient"]:
+        pool_id, rule = pool["gachaPoolId"], pool["gachaRuleType"]
+        if rule not in ("DOUBLE", "CLASSIC_DOUBLE", SELECTION_RULE):
             continue
         window = voucher_pool_window(pool)
         if window is None:
             logger.warning("Skipping voucher pool %s: invalid current headhunting pool window", pool_id)
             continue
-        start, end = window
-        if not start <= timestamp <= end:
-            continue
-        if pool_id == KERNEL_SELECTION:
+        if window[0] <= timestamp <= window[1]:
+            yield pool_id, rule, *window
+
+
+def _pool_issues(pool_id, rule, kernel):
+    if rule == SELECTION_RULE:
+        return {}
+    if pool_id not in (STANDARD_CONTRACTS if rule == "DOUBLE" else kernel):
+        return {f"shop-high-pair:{pool_id}": "No evidenced operator pair for this headhunting window"}
+    if rule != "DOUBLE":
+        return {}
+    if pool_id not in STANDARD_SHELVES:
+        return {f"shop-high-shelf:{pool_id}": "No evidenced T4 shelf for this standard window"}
+    items = const_json_loader[ITEM_TABLE]["items"]
+    missing = [item_id for item_id, _, _ in STANDARD_SHELVES[pool_id] if item_id not in items]
+    if missing:
+        return {f"shop-high-shelf:{pool_id}": f"Missing current item definition {', '.join(missing)}"}
+    return {}
+
+
+def high_voucher_issues(timestamp):
+    """Overlay issues {id: reason} of the headhunting windows open at `timestamp`."""
+    kernel = kernel_contracts()
+    issues = {}
+    for pool_id, rule, _, _ in _open_pools(timestamp):
+        issues.update(_pool_issues(pool_id, rule, kernel))
+    return issues
+
+
+def _rotating_goods(timestamp):
+    kernel = kernel_contracts()
+    for pool_id, rule, start, end in _open_pools(timestamp):
+        for key, reason in _pool_issues(pool_id, rule, kernel).items():
+            log_off(key, reason)
+        if rule == SELECTION_RULE:
             yield _direct_good(f"{pool_id}_extra", "classic_gacha_10", 60, 9, 1, start, end)
             continue
-        standard = pool_id in STANDARD_CONTRACTS
-        contracts = STANDARD_CONTRACTS[pool_id] if standard else KERNEL_CONTRACTS[pool_id]
+        standard = rule == "DOUBLE"
+        contracts = (STANDARD_CONTRACTS if standard else kernel).get(pool_id)
+        if contracts is None:
+            continue
         characters = const_json_loader[CHARACTER_TABLE]
+        # 6-star 180, 5-star 45, limit 1: PRTS 凭证交易所 / 卡池一览 (economy.md D2-3)
         for slot, (char_id, price) in enumerate(zip(contracts, (180, 45)), 1 if standard else 3):
             if char_id not in characters:
                 logger.warning("Skipping voucher contract %s/%s: current character definition is missing", pool_id, char_id)
                 continue
             yield _direct_good(f"{pool_id}_{char_id}", char_id, price, slot, 1, start, end)
-        if pool_id in ROTATING_MATERIAL_POOLS:
-            for slot, (item_id, price, limit) in enumerate(ROTATING_MATERIALS, 10):
+        if not standard or pool_id not in STANDARD_SHELVES:
+            continue
+        items = const_json_loader[ITEM_TABLE]["items"]
+        for slot, (item_id, price, limit) in enumerate(STANDARD_SHELVES[pool_id], 10):
+            if item_id in items:
                 yield _direct_good(f"{pool_id}_{item_id}", item_id, price, slot, limit, start, end)
 
 

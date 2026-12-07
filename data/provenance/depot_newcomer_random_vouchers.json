@@ -1,0 +1,4 @@
+[
+  {"target": "/sixStarGroups", "class": "官方公告", "source": "https://ak.hypergryph.com/news/3046 (2026 newcomer special ten-pull rules): three 6-star ids per voucher; docs/archive/opening-item-use/local-pool-models.md (IU-21); commit 59255e43", "recorded": "2026-12-07"},
+  {"target": "/lowerRankCandidates", "class": "生成", "source": "frozen, deduplicated 3/4/5-star candidate ids (16/48/105) up to the cutoff https://ak.hypergryph.com/news/9605, derived from the V079 character_table by the reviewed derivation, sha256 b1802958e15b2d55add9f476cbe60843eca51ee9c2b370498e4b4c2c81b014e1; docs/archive/opening-item-use/local-pool-models.md (IU-21); commit 59255e43", "recorded": "2026-12-07"}
+]

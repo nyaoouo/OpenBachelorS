@@ -16,8 +16,11 @@ from .opening_mission import refresh_opening_missions
 
 
 ORDER_SEQUENCE = "trading_order_sequence"
+# 龙门商法, PRTS revid 448466: 2/3/4 赤金 -> 1000/1500/2000 龙门币 in 2:24:00/3:30:00/4:36:00.
 GOLD_TIMES = (8640, 12600, 16560)
+# 推断 from PRTS 罗德岛基建/贸易站 revid 448466: order mix by level, server-side with no official notice.
 GOLD_WEIGHTS = ((100, 0, 0), (60, 40, 0), (30, 50, 20))
+# 开采协力 at level 3, PRTS revid 448466: 2 源石碎片 -> 20 合成玉 in 2:00:00.
 DIAMOND_TIME = 7200
 ORDER_TERMS = {
     **{duration: ("O_GOLD", "3003", count, "4001", "GOLD", 500 * count)

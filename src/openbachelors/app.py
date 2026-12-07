@@ -29,17 +29,23 @@ from .bp import (
     bp_communication_channel,
     bp_config,
     bp_crisisV2,
+    bp_deep_sea,
     bp_depot,
     bp_depot_char_voucher,
     bp_depot_full_potential,
     bp_depot_material_voucher,
     bp_depot_option_voucher,
     bp_depot_random_operator_voucher,
+    bp_explore,
     bp_gacha,
     bp_general,
+    bp_hidden_stage,
     bp_mail,
+    bp_mainline_clue,
     bp_mission,
+    bp_mission_archive,
     bp_openServerV3,
+    bp_opening_minimal,
     bp_pay,
     bp_quest,
     bp_recalRune,
@@ -53,6 +59,7 @@ from .bp import (
     bp_shop_gift_tickets,
     bp_shop_skin_blindbox,
     bp_shop_skin_vouchers,
+    bp_siracusa_map,
     bp_social,
     bp_storyreview,
     bp_templateShop,
@@ -68,7 +75,7 @@ from .bp.bp_resource_jobs import create_resource_jobs_router
 from .util.const_json_loader import const_json_loader
 from .util.db_manager import get_db_conn_or_pool, IS_DB_READY, clear_db_pool
 from .util.helper import get_httpx_client, is_android, is_app_frozen
-from .util.opening_startup import clear_embedded_startup, prepare_embedded_startup
+from .util.opening_startup import clear_embedded_startup, prepare_embedded_startup, warm_android_assets
 from .util.player_data import migrate_opening_profiles
 from .util.request_diagnostics import add_request_diagnostics
 from .util.resource_runtime import require_resource_jobs, runtime_for_app
@@ -94,6 +101,7 @@ async def lifespan(app: FastAPI):
         else:
             if runtime is None:
                 await bp_admin.migrate_pool_schedules()
+                await warm_android_assets()
             else:
                 await runtime.start()
             await migrate_opening_profiles()
@@ -183,6 +191,13 @@ app.include_router(bp_user.router)
 app.include_router(bp_yostar.router)
 app.include_router(legacy_bp.router)
 app.include_router(misc_bp.router)
+app.include_router(bp_opening_minimal.router)
+app.include_router(bp_explore.router)
+app.include_router(bp_mission_archive.router)
+app.include_router(bp_mainline_clue.router)
+app.include_router(bp_hidden_stage.router)
+app.include_router(bp_deep_sea.router)
+app.include_router(bp_siracusa_map.router)
 
 if not is_android():
     import truststore

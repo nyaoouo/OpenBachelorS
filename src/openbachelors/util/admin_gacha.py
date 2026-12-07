@@ -7,6 +7,7 @@ from threading import Lock
 
 from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE
 from .const_json_loader import const_json_loader
+from .gacha_professions import special_operator_ids
 from .gacha_schedule import load_schedule, pool_is_live, schedule_supported
 from .helper import is_char_id
 
@@ -81,6 +82,7 @@ def normalize_pool_override(rows):
         raise ValueError("Provide at least one operator and weight")
 
     character_table = const_json_loader[CHARACTER_TABLE]
+    special = special_operator_ids()
     normalized = []
     seen = set()
     for row in rows:
@@ -92,6 +94,7 @@ def normalize_pool_override(rows):
             not isinstance(char_id, str)
             or not is_char_id(char_id)
             or char_id not in character_table
+            or char_id in special
         ):
             raise ValueError(f"Unknown operator: {char_id}")
         character = character_table[char_id]
@@ -127,10 +130,17 @@ def clear_pool_override(pool_id):
             save_pool_overrides(overrides)
 
 
+def drawable_override_rows(rows):
+    special = special_operator_ids()
+    return [row for row in rows if row["id"] not in special]
+
+
 def roll_pool_override(rows):
-    roll = random.randrange(GACHA_WEIGHT_TOTAL)
+    rows = drawable_override_rows(rows)
+    if not rows:
+        raise ValueError("Gacha override has no operator to draw")
+    roll = random.randrange(sum(row["weight"] for row in rows))
     for row in rows:
         roll -= row["weight"]
         if roll < 0:
             return row["id"]
-    raise ValueError("Gacha override weights must sum to 10000 basis points")

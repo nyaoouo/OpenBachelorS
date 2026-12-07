@@ -11,7 +11,7 @@ from .gacha_linkage_asset import unity_string
 from .gacha_schedule import write_atomic
 from .helper import get_asset_filename
 from .opening_crisis_entry_hub import hub_record, string_vector
-from .opening_home_cosmetic_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
+from .opening_home_cosmetic_bundles import HOME_BUNDLE_FIELDS, HOME_BUNDLE_PREFIX, home_bundle_definitions
 from .resource_runtime_state import active_resources
 
 
@@ -20,25 +20,53 @@ _lock = Lock()
 _last_publication = None
 
 
-def _selection(definition):
-    backgrounds, themes = definition["backgrounds"], definition["themes"]
-    if backgrounds:
-        item = backgrounds[0]
-        return (
-            f"arts/ui/homebackground/previewitem/{item}",
-            (f"arts/ui/homebackground/itemicon/{item}", f"arts/ui/homebackground/artmagazinediyitem/{item}"),
-        )
-    item = themes[0]
+def _background(item):
+    return (
+        f"arts/ui/homebackground/previewitem/{item}",
+        (f"arts/ui/homebackground/itemicon/{item}", f"arts/ui/homebackground/artmagazinediyitem/{item}"),
+        (f"arts/ui/homebackground/wrapper/{item}",),
+    )
+
+
+def _theme(item):
     return (
         f"arts/ui/hometheme/previewitem/{item}",
         (f"arts/items/icons/{item}", f"arts/ui/hometheme/artmagazinediyitem/{item}"),
+        (f"arts/ui/hometheme/{item}",),
     )
+
+
+def _avatar(item):
+    icon = f"arts/ui/playeravatar/{item}"
+    return icon, (icon,), (icon,)
+
+
+def _name_card(item):
+    icon = f"arts/items/icons/{item}"
+    preview = f"arts/ui/namecardskin/artmagazinediyitem/{item}_0"
+    return preview, (icon,), (icon, f"arts/ui/namecardskin/[uc]{item}/skin_style")
+
+
+def _sticker(item):
+    icon, preview = f"arts/items/icons/{item}", f"arts/ui/artmagazinesticker/{item}"
+    return preview, (icon,), (icon, preview)
+
+
+# Index addresses are lower-case whatever the item id's case.
+_ADDRESSES = {
+    "backgrounds": _background, "themes": _theme, "avatars": _avatar, "nameCards": _name_card, "stickers": _sticker,
+}
+
+
+def _selection(definition):
+    field = [field for field, _ in HOME_BUNDLE_FIELDS if definition.get(field)][0]
+    return _ADDRESSES[field](definition[field][0].lower())[:2]
 
 
 def _required_addresses(definition):
     return {
-        *(f"arts/ui/homebackground/wrapper/{item}" for item in definition["backgrounds"]),
-        *(f"arts/ui/hometheme/{item}" for item in definition["themes"]),
+        address for field, _ in HOME_BUNDLE_FIELDS for item in definition.get(field, ())
+        for address in _ADDRESSES[field](item.lower())[2]
     }
 
 

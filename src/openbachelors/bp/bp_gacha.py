@@ -35,14 +35,14 @@ from ..util.opening_base_clock import sync_opening_base_clock
 from ..util.opening_draw_history import record_draw
 from ..util.opening_guide import is_opening_feature_unlocked
 from ..util.opening_hire import sync_opening_hire
-from ..util.opening_mission import record_opening_mission_progress
+from ..util.opening_mission import opening_mission_day, record_opening_mission_progress
 from ..util.opening_recruitment import load_guaranteed_senior_tags
 from ..util.opening_voucher_shop import refresh_contract_wallet
 from ..util.opening_workforce import sync_workforce
 from ..util.operator_reward import award_opening_operator, get_gacha_bonus_item
 from ..util.admin_gacha import (
     ADMIN_POOL_RULE,
-    GACHA_WEIGHT_TOTAL,
+    drawable_override_rows,
     get_pool_override,
     roll_pool_override,
 )
@@ -65,6 +65,7 @@ async def gacha_syncNormalGacha(player_data, request: Request):
     if player_data.is_opening:
         sync_opening_recruit_slots(player_data)
         sync_opening_base_clock(player_data, int(faketime()))
+        refresh_opening_free_pulls(player_data, int(faketime()))
     response = {}
     return response
 
@@ -2139,7 +2140,86 @@ OPENING_ADVANCED_RULES = {
 }
 
 
-def get_opening_gacha_cost(request_json, draw_count, price, *, classic=False):
+# Client GachaType.LimitSingle: the daily free pull of a limited pool.
+FREE_PULL_USE_TKT = 3
+FREE_PULL_DAY_KEY = "opening_free_pull_day"
+# Client GachaType.UseItem: a single pull paid with a pool-bound single ticket named by itemId.
+SINGLE_TICKET_USE_TKT = 4
+# Client RecruitDataConverter.GetAvailGachaSpecialTicket: ticket table per gachaRuleType.
+POOL_TICKET_TABLES = {
+    "LIMITED": "limitTenGachaItem",
+    "LINKAGE": "linkageGachaItem",
+    "SINGLE": "normalGachaItem",
+}
+
+
+def refresh_opening_free_pulls(player_data, timestamp):
+    """Set `leastFree` to the table's freeCount once per 04:00 game day inside each freeGacha window, else 0."""
+    limited = player_data["gacha"]["limit"]
+    refreshed = player_data.extra_save.save_obj.setdefault(FREE_PULL_DAY_KEY, {})
+    day = opening_mission_day(timestamp)
+    for _, row in const_json_loader[GACHA_TABLE]["freeGacha"]:
+        pool_id = row["poolId"]
+        if row["freeCount"] > 0 and row["openTime"] <= timestamp <= row["endTime"]:
+            if refreshed.get(pool_id) == day:
+                continue
+            if pool_id not in limited:
+                limited[pool_id] = {"poolCnt": 0, "recruitedFreeChar": false, "leastFree": 0}
+            limited[pool_id]["leastFree"] = row["freeCount"]
+            refreshed[pool_id] = day
+            continue
+        refreshed.pop(pool_id, None)
+        if pool_id in limited and limited[pool_id]["leastFree"]:
+            limited[pool_id]["leastFree"] = 0
+
+
+def opening_pool_tickets(pool, timestamp):
+    """Special tickets the pool takes at `timestamp`: item id -> pulls one ticket covers."""
+    rule = pool["gachaRuleType"]
+    if rule not in POOL_TICKET_TABLES:
+        return {}
+    tickets = {}
+    for _, row in const_json_loader[GACHA_TABLE][POOL_TICKET_TABLES[rule]]:
+        if timestamp > row["endTime"]:
+            continue
+        if rule == "LIMITED":
+            tickets[row["itemId"]] = 10
+        elif row["gachaPoolId"] == pool["gachaPoolId"]:
+            tickets[row["itemId"]] = 10 if row["isTen"] else 1
+    return tickets
+
+
+def opening_held(player_data, key, timestamp):
+    if isinstance(key, str):
+        return player_data["status"][key]
+    bucket, item_id = key
+    if bucket == "free":
+        limited = player_data["gacha"]["limit"]
+        return limited[item_id]["leastFree"] if item_id in limited else 0
+    consumable = player_data["consumable"]
+    if item_id not in consumable:
+        return 0
+    return sum(entry["count"] for _, entry in consumable[item_id] if entry["ts"] < 0 or entry["ts"] >= timestamp)
+
+
+def opening_spend(player_data, key, count, timestamp):
+    if isinstance(key, str):
+        player_data["status"][key] -= count
+        return
+    bucket, item_id = key
+    if bucket == "free":
+        player_data["gacha"]["limit"][item_id]["leastFree"] -= count
+        return
+    live = [entry for _, entry in player_data["consumable"][item_id] if entry["ts"] < 0 or entry["ts"] >= timestamp]
+    for entry in sorted(live, key=lambda entry: (entry["ts"] < 0, entry["ts"])):
+        taken = min(count, entry["count"])
+        entry["count"] -= taken
+        count -= taken
+
+
+def get_opening_gacha_cost(request_json, draw_count, price, *, classic=False, special=None, free_pool=None):
+    """Cost as {key: count}: a status field name, or ("consumable", id) / ("free", pool id)."""
+    special = special or {}
     tickets = {
         "7003": ("gachaTicket", 1),
         "7004": ("tenGachaTicket", 10),
@@ -2157,6 +2237,10 @@ def get_opening_gacha_cost(request_json, draw_count, price, *, classic=False):
                 item_id: (field, pulls * price)
                 for item_id, (field, pulls) in tickets.items()
             },
+            **{
+                item_id: (("consumable", item_id), pulls * price)
+                for item_id, pulls in special.items()
+            },
         }
         cost = {}
         total = 0
@@ -2173,6 +2257,13 @@ def get_opening_gacha_cost(request_json, draw_count, price, *, classic=False):
         return cost if total == draw_count * price else None
 
     use_tkt = request_json.get("useTkt", 0)
+    if use_tkt == FREE_PULL_USE_TKT and draw_count == 1 and free_pool is not None:
+        return {("free", free_pool): 1}
+    if use_tkt == SINGLE_TICKET_USE_TKT and draw_count == 1:
+        item_id = request_json.get("itemId")
+        if isinstance(item_id, str) and special.get(item_id) == 1:
+            return {("consumable", item_id): 1}
+        return None
     if use_tkt == 0:
         return {"diamondShard": draw_count * price}
     if use_tkt in (1, 2):
@@ -2250,6 +2341,7 @@ def get_opening_pool(pool_id):
 
 
 def initialize_open_linkage_pity(player_data):
+    """Set up live linkage pity and refresh limited free pulls; syncData calls this."""
     for pool_id in (*history_catalog(), *RETIRED_POOLS):
         pool = get_opening_pool(pool_id)
         if (
@@ -2258,6 +2350,7 @@ def initialize_open_linkage_pity(player_data):
         ):
             manager = get_advanced_gacha_manager(player_data, {"poolId": pool_id}, {})
             manager.initialize_linkage_state()
+    refresh_opening_free_pulls(player_data, int(faketime()))
 
 
 def opening_override_pool_detail(rows):
@@ -2265,20 +2358,22 @@ def opening_override_pool_detail(rows):
     chars_by_rarity = {}
     weights_by_rarity = {}
     text = ["每次寻访按以下概率独立抽取，标准寻访保底进度暂停累计。"]
+    rows = drawable_override_rows(rows)
+    total = sum(row["weight"] for row in rows)
     for row in rows:
         char_id, weight = row["id"], row["weight"]
         character = character_table[char_id]
         rank = CharRarityRank[character["rarity"]].value
         chars_by_rarity.setdefault(rank, []).append(char_id)
         weights_by_rarity[rank] = weights_by_rarity.get(rank, 0) + weight
-        percent, fraction = divmod(weight, 100)
+        percent, fraction = divmod((weight * 20000 + total) // (2 * total), 100)
         text.append(f'{character["name"]}（{rank + 1}星） {percent}.{fraction:02d}%')
 
     per_avail_list = [
         {
             "rarityRank": rank,
             "charIdList": chars_by_rarity[rank],
-            "totalPercent": weights_by_rarity[rank] / GACHA_WEIGHT_TOTAL,
+            "totalPercent": weights_by_rarity[rank] / total,
         }
         for rank in sorted(chars_by_rarity, reverse=True)
     ]
@@ -2321,9 +2416,13 @@ def opening_advanced_draw(player_data, request_json, draw_count):
 
     classic = pool_id_is_classic_dict[pool_id]
     price = const_json_loader[GAMEDATA_CONST]["advancedGachaCrystalCost"]
-    cost = get_opening_gacha_cost(request_json, draw_count, price, classic=classic)
-    status = player_data["status"]
-    if cost is None or any(status[field] < count for field, count in cost.items()):
+    now = int(faketime())
+    refresh_opening_free_pulls(player_data, now)
+    cost = get_opening_gacha_cost(
+        request_json, draw_count, price, classic=classic,
+        special=opening_pool_tickets(pool, now), free_pool=pool_id if pool["gachaRuleType"] == "LIMITED" else None,
+    )
+    if cost is None or any(opening_held(player_data, key, now) < count for key, count in cost.items()):
         if cost is not None and cost.keys() == {"diamondShard"}:
             return opening_gacha_error(5647, "not enough diamond shard")
         return opening_gacha_error(5771, "gacha_tkt_state_error")
@@ -2331,8 +2430,8 @@ def opening_advanced_draw(player_data, request_json, draw_count):
     override = (
         get_pool_override(pool_id) if pool["gachaRuleType"] == ADMIN_POOL_RULE and pool_id not in professions.POOLS else None
     )
-    for field, count in cost.items():
-        status[field] -= count
+    for key, count in cost.items():
+        opening_spend(player_data, key, count, now)
     response = {"result": 0}
     manager = get_advanced_gacha_manager(player_data, request_json, response)
     draw_char = (

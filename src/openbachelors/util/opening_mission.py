@@ -1,6 +1,14 @@
 from copy import deepcopy
 
-from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, CHARACTER_TABLE, RES_EXCEL_DIRPATH, STAGE_TABLE, UNIEQUIP_TABLE
+from ..const.filepath import (
+    ACTIVITY_TABLE,
+    BUILDING_DATA,
+    CHARACTER_TABLE,
+    DISPLAY_META_TABLE,
+    RES_EXCEL_DIRPATH,
+    STAGE_TABLE,
+    UNIEQUIP_TABLE,
+)
 from .const_json_loader import ConstJson, ConstJsonLike, const_json_loader
 from .faketime import faketime
 from .opening_activity_medals import (
@@ -41,7 +49,7 @@ MISSION_TABLE = RES_EXCEL_DIRPATH + "mission_table.json"
 ITEM_TABLE = RES_EXCEL_DIRPATH + "item_table.json"
 DAY_SECONDS = 86400
 MISSION_PERIODS = ("DAILY", "WEEKLY")
-MAINLINE_SUB_MISSION_GROUP = "sub_g_20001"
+RECEIVE_CREDIT_AMOUNT = "ReceiveSocialPointAmount"
 CREDIT_SHOP_PURCHASE = "BuyShopItem:SOCIAL"
 OPENING_COUNTERS = "opening_mission_progress"
 CHECKIN_DAY = "opening_newcomer_checkin_day"
@@ -155,6 +163,41 @@ def has_opening_specialization(player_data, level):
     return False
 
 
+def count_opening_mission_chars(player_data, param):
+    phase, level, rarity, profession = int(param[2]), int(param[3]), param[4], param[5]
+    characters = const_json_loader[CHARACTER_TABLE]
+    matched = 0
+    for _, char in opening_items(player_data["troop"]["chars"]):
+        if char["charId"] not in characters:
+            continue
+        info = characters[char["charId"]]
+        matched += (
+            (rarity == "-1" or info["rarity"] == f"TIER_{rarity}")
+            and (profession == "ALL" or info["profession"] == profession)
+            and (char["evolvePhase"] > phase or (char["evolvePhase"] == phase and char["level"] >= level))
+        )
+    return matched
+
+
+def opening_dormitory_comforts(player_data):
+    building = player_data["building"]
+    if "DORMITORY" not in building["rooms"]:
+        return []
+    slots = building["roomSlots"]
+    return [
+        room["comfort"] if "comfort" in room else 0
+        for slot_id, room in opening_items(building["rooms"]["DORMITORY"])
+        if slot_id in slots and slots[slot_id]["state"] == 2
+    ]
+
+
+def opening_campaign_best_kills(player_data, stage_id):
+    campaign = player_data["campaignsV2"]
+    if "instances" not in campaign or stage_id not in campaign["instances"]:
+        return 0
+    return campaign["instances"][stage_id]["maxKills"]
+
+
 def regular_mission_value(player_data, rule, counters, stages):
     template = rule["template"]
     param = rule["param"].copy()
@@ -191,6 +234,19 @@ def regular_mission_value(player_data, rule, counters, stages):
             and room["state"] == 2
             for _, room in opening_items(player_data["building"]["roomSlots"])
         ))
+    if template == "HasChar" and rule["templateType"] in ("0", "1"):
+        return int(param[1]), count_opening_mission_chars(player_data, param)
+    if template == "DiyComfort" and rule["templateType"] == "0":
+        threshold = int(param[2])
+        return int(param[1]), sum(comfort >= threshold for comfort in opening_dormitory_comforts(player_data))
+    if template == "DiyComfort" and rule["templateType"] == "1":
+        return int(param[1]), sum(opening_dormitory_comforts(player_data))
+    if template == "BattleWithEnemyKill" and rule["templateType"] == "0":
+        return int(param[2]), opening_campaign_best_kills(player_data, param[1])
+    if template == "ReceiveSocialPoint" and rule["templateType"] == "0":
+        return int(param[-1]), counters.get(RECEIVE_CREDIT_AMOUNT, 0)
+    if template == "ReceiveSocialPoint" and rule["templateType"] == "1":
+        return int(param[1]), counters.get(template, 0)
     if rule["templateType"] == "1" and template == "UpgradeChar" and len(param) == 4:
         phase, level = int(param[2]), int(param[3])
         return int(param[1]), sum(
@@ -241,7 +297,6 @@ def regular_mission_value(player_data, rule, counters, stages):
     if rule["templateType"] == "0" and template in (
         "UpgradeChar", "UpgradeSkill", "VisitBuilding",
         "GainIntimacy", "RecoverCharBaseAp", "AdvancedGacha", "WorkshopExBonus", "UpgradeSpecialization",
-        "ReceiveSocialPoint",
     ):
         return int(param[-1]), counters.get(template, 0)
     return 1, 0
@@ -295,7 +350,7 @@ def mainline_outfit_mission_groups():
         if not group_id.startswith("permanent_main_") or group["type"] != "RETRO":
             continue
         rules = [missions[mission_id] for _, mission_id in group["missionIds"]]
-        if any(reward["type"] == "CHAR_SKIN" for rule in rules for _, reward in rule["rewards"]):
+        if any(reward["type"] in ("CHAR_SKIN", "FURN") for rule in rules for _, reward in rule["rewards"]):
             yield group_id, rules
 
 
@@ -375,14 +430,13 @@ def update_opening_missions(player_data, mission, timestamp, counters):
             update_regular_bucket(player_data, main, (rule,), lifetime, stages)
             break
 
-    group = table["missionGroups"][MAINLINE_SUB_MISSION_GROUP]
-    if main.get(group["preMissionGroup"], {}).get("state") == 3:
+    for group_id, group in table["missionGroups"]:
+        if group["type"] != "SUB" or main.get(group["preMissionGroup"], {}).get("state") != 3:
+            continue
         sub = missions.setdefault("SUB", {})
-        rules = (table["missions"][mission_id] for _, mission_id in group["missionIds"])
-        update_regular_bucket(player_data, sub, rules, lifetime, stages)
-        mission["missionGroups"][MAINLINE_SUB_MISSION_GROUP] = int(all(
-            sub[mission_id]["state"] == 3 for _, mission_id in group["missionIds"]
-        ))
+        ids = [mission_id for _, mission_id in group["missionIds"]]
+        update_regular_bucket(player_data, sub, (table["missions"][mission_id] for mission_id in ids), lifetime, stages)
+        mission["missionGroups"][group_id] = int(all(sub[mission_id]["state"] == 3 for mission_id in ids))
 
     retro = missions.setdefault("RETRO", {})
     for _, rules in mainline_outfit_mission_groups():
@@ -412,7 +466,7 @@ def update_opening_missions(player_data, mission, timestamp, counters):
 
 
 def initialize_opening_missions(template, timestamp):
-    template["openServerV3"] = initial_open_server_v3()
+    template["openServerV3"] = initial_open_server_v3(template["status"]["registerTs"])
     update_opening_missions(template, template["mission"], timestamp, {})
 
 
@@ -485,7 +539,7 @@ def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True, 
     timestamp = int(faketime())
     refresh_opening_modes(player_data, timestamp)
     if "openServerV3" not in player_data:
-        player_data["openServerV3"] = initial_open_server_v3()
+        player_data["openServerV3"] = initial_open_server_v3(player_data["status"]["registerTs"])
     refresh_opening_checkin(player_data, timestamp)
     previous = copy_mission_state(player_data["mission"])
     mission = deepcopy(previous)
@@ -558,6 +612,37 @@ def opening_rename_card_expiration(item_id, timestamp):
     return timestamp + days * DAY_SECONDS
 
 
+def grant_mission_collection(player_data, reward, items):
+    """Raise the furniture of a UNI_COLLECTION reward to its stock; an unknown id grants nothing."""
+    from .opening_building import ensure_opening_furniture_stock
+    from .opening_shop_bundles import bundle_furniture_items
+
+    if reward["id"] not in const_json_loader[ITEM_TABLE]["uniCollectionInfo"]:
+        return
+    now = int(faketime())
+    building = player_data["building"]
+    furnitures = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
+    for row in bundle_furniture_items(reward):
+        if row["type"] == "FURN" and row["count"] > 0 and row["id"] in furnitures and ensure_opening_furniture_stock(
+            building["furniture"], row["id"], row["count"]
+        ):
+            building["solution"]["furnitureTs"][row["id"]] = now
+    items.append({"type": "UNI_COLLECTION", "id": reward["id"], "count": 1})
+
+
+def grant_mission_sticker(player_data, reward, items):
+    """Stamp a sticker the player lacks; an unknown or owned id grants nothing."""
+    meta = const_json_loader[DISPLAY_META_TABLE]
+    sticker_id = reward["id"]
+    if "stickerData" not in meta or sticker_id not in meta["stickerData"]["stickerMap"]:
+        return
+    sticker_map = player_data["gallery"]["stickerMap"]
+    if sticker_id in sticker_map:
+        return
+    sticker_map[sticker_id] = int(faketime())
+    items.append({"type": "STICKER", "id": sticker_id, "count": 1})
+
+
 def grant_mission_reward(player_data, reward, items, multiplier=1):
     kind, item_id = reward["type"], reward["id"]
     if kind in COSMETIC_TYPES:
@@ -567,6 +652,10 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
             items.append({"type": kind, "id": item_id, "count": 1})
         return
     count = reward["count"] * multiplier
+    if kind in ("UNI_COLLECTION", "STICKER"):
+        if count > 0:
+            (grant_mission_collection if kind == "UNI_COLLECTION" else grant_mission_sticker)(player_data, reward, items)
+        return
     if kind == "ITEM_PACK":
         pack = const_json_loader[ITEM_TABLE]["itemPackInfos"][item_id]
         for _, item in pack["content"]:
@@ -612,7 +701,7 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
     items.append({"type": kind, "id": item_id, "count": count})
 
 
-def claim_opening_mission(player_data, mission_id, rule, kind, items):
+def claim_opening_mission(player_data, mission_id, rule, kind, items, refresh=True):
     missions = player_data["mission"]["missions"]
     if kind not in missions or mission_id not in missions[kind]:
         return False
@@ -622,13 +711,19 @@ def claim_opening_mission(player_data, mission_id, rule, kind, items):
     ):
         return False
     for _, reward in rule["rewards"] or ():
-        grant_mission_reward(player_data, reward, items)
+        if reward["type"] == "CHAR":
+            from .operator_reward import award_opening_operator
+
+            items.append({**reward.copy(), "charGet": award_opening_operator(player_data, reward["id"])})
+        else:
+            grant_mission_reward(player_data, reward, items)
     if kind in MISSION_PERIODS:
         rewards = player_data["mission"]["missionRewards"]
         point_key = "dailyPoint" if kind == "DAILY" else "weeklyPoint"
         rewards[point_key] += rule["periodicalPoint"]
     node["state"] = 3
-    refresh_opening_missions(player_data)
+    if refresh:
+        refresh_opening_missions(player_data)
     return True
 
 
@@ -645,11 +740,19 @@ def claim_opening_main_missions(player_data):
         if not claim_opening_mission(player_data, mission_id, rule, "MAIN", items):
             break
 
-    group = table["missionGroups"][MAINLINE_SUB_MISSION_GROUP]
-    prerequisite = group["preMissionGroup"]
-    if prerequisite in main and main[prerequisite]["state"] == 3:
-        for _, mission_id in group["missionIds"]:
-            claim_opening_mission(player_data, mission_id, rules[mission_id], "SUB", items)
+    # One pass per chain level: a claim opens its successor only at the next refresh.
+    claimed = True
+    while claimed:
+        claimed = False
+        for _, group in table["missionGroups"]:
+            prerequisite = group["preMissionGroup"]
+            if group["type"] == "SUB" and prerequisite in main and main[prerequisite]["state"] == 3:
+                for _, mission_id in group["missionIds"]:
+                    claimed |= claim_opening_mission(
+                        player_data, mission_id, rules[mission_id], "SUB", items, refresh=False
+                    )
+        if claimed:
+            refresh_opening_missions(player_data)
     return items
 
 

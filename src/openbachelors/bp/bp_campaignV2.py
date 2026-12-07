@@ -9,7 +9,9 @@ from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
 from ..util.helper import decode_battle_log
+from ..util.opening_base_visits import record_opening_assist_clear
 from ..util.opening_campaign import (
+    CAMPAIGN_ATTEMPT,
     claim_opening_campaign_break,
     claim_opening_campaign_mission,
     opening_campaign_error,
@@ -64,6 +66,9 @@ async def campaignV2_battleFinish(player_data, request: Request):
         response = settle_opening_campaign(player_data, decoded, int(faketime()))
         if response["result"]:
             return JSONResponse(response)
+        record_opening_assist_clear(
+            player_data, player_data.extra_save.save_obj[CAMPAIGN_ATTEMPT], decoded["completeState"]
+        )
         refresh_opening_missions(
             player_data, {"EnemyKillInAnyStage": decoded.get("killCnt", 0)}
         )

@@ -16,7 +16,7 @@ ASSIST_KEYS = (
 STATUS_KEYS = (
     "v", "stage", "il2cpp", "hooks", "bad", "battle", "wins", "last_win", "rev", "rva", "err", "up",
 )
-STATUS_VALUE_LIMIT = 200
+STATUS_VALUE_LIMIT = 512
 DEFAULT_WIN_DELAY = 3.0
 MAX_WIN_DELAY = 600
 logger = logging.getLogger(__name__)

@@ -1,0 +1,52 @@
+import logging
+
+from ..const.filepath import DISPLAY_META_TABLE
+from .admin_mail import COSMETIC_CATALOGS, SYSTEM_MAIL_KEY, normalize_attachments
+from .const_json_loader import const_json_loader
+from .faketime import faketime
+
+
+logger = logging.getLogger(__name__)
+
+# Rows of display_meta_table.mailArchiveData; the mail id is fixed per row and stays below FIRST_ADMIN_MAIL_ID.
+# MissC: officially a one-time 2025-06-19 mail, delivered once to every opening profile (用户裁定).
+SYSTEM_MAIL_RULES = (
+    {"mail_id": 900_001, "archive_id": "mail_special_2025_1"},
+)
+KIND_BY_TYPE = {item_type: kind for kind, (item_type, _) in COSMETIC_CATALOGS.items()}
+_reported_rules = set()
+
+
+def build_system_mail(rule, timestamp):
+    row = const_json_loader[DISPLAY_META_TABLE]["mailArchiveData"]["mailArchiveInfoDict"][rule["archive_id"]]
+    rewards = []
+    for _, reward in row["rewardList"]:
+        if reward["type"] not in KIND_BY_TYPE:
+            raise ValueError(f"unsupported reward type {reward['type']}")
+        rewards.append({"kind": KIND_BY_TYPE[reward["type"]], "id": reward["id"], "count": reward["count"]})
+    return {
+        "id": rule["mail_id"],
+        "subject": row["title"],
+        "content": row["content"],
+        "createdAt": timestamp,
+        "receiveAt": -1,
+        "attachments": normalize_attachments(rewards),
+        "from": row["senderId"],
+        "collectionId": row["id"],
+    }
+
+
+def deliver_opening_system_mail(player_data):
+    if not player_data.is_opening:
+        return
+    mailbox = player_data.extra_save.save_obj.setdefault(SYSTEM_MAIL_KEY, [])
+    delivered = {mail["id"] for mail in mailbox}
+    for rule in SYSTEM_MAIL_RULES:
+        if rule["mail_id"] in delivered:
+            continue
+        try:
+            mailbox.append(build_system_mail(rule, int(faketime())))
+        except (KeyError, ValueError) as error:
+            if rule["mail_id"] not in _reported_rules:
+                _reported_rules.add(rule["mail_id"])
+                logger.warning("Could not deliver system mail %s: %r", rule["archive_id"], error)

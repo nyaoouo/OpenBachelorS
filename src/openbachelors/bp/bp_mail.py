@@ -109,16 +109,9 @@ async def mail_receiveAllMail(player_data, request: Request):
     if player_data.is_opening and (
         "sysMailIdList" in request_json or "mailIdList" in request_json
     ):
-        requested = {
-            0: set(request_json.get("sysMailIdList") or ()),
-            1: set(request_json.get("mailIdList") or ()),
-        }
-        selected_mail_set = {
-            mail["mailId"]
-            for mail in mail_json_obj["mailList"]
-            if mail["mailId"] in pending_mail_set
-            and mail["mailId"] in requested.get(mail["type"], ())
-        }
+        # The client's split of ids between the two lists is unconfirmed, so either list selects a mail.
+        requested = set(request_json.get("sysMailIdList") or ()) | set(request_json.get("mailIdList") or ())
+        selected_mail_set = pending_mail_set & requested
     item_lst, claimed = claim_mail_items(player_data, mail_json_obj, selected_mail_set)
     player_data["pushFlags"]["hasGifts"] = int(bool(pending_mail_set - claimed))
     response = {

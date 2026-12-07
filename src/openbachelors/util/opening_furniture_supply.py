@@ -1,10 +1,12 @@
 from itertools import chain
 
 from ..const.filepath import (
-    BUILDING_DATA, CRISIS_V2_TABLE, RETRO_TABLE, STAGE_TABLE, STORY_REVIEW_META_TABLE,
-    STORY_REVIEW_TABLE, VERSION_JSON, ZONE_TABLE,
+    BUILDING_DATA, CRISIS_V2_TABLE, RETRO_TABLE, ROGUELIKE_TOPIC_TABLE, STAGE_TABLE,
+    STORY_REVIEW_META_TABLE, STORY_REVIEW_TABLE, VERSION_JSON, ZONE_TABLE,
 )
 from .const_json_loader import const_json_loader
+from .opening_building import dormitory_starter_furniture_ids
+from .opening_content_progress import opening_content_furniture_rewards
 from .opening_crisis import opening_crisis_catalog
 from .opening_crisis_shop import CRISIS_SHOP_DATA
 from .opening_drops import DROP_BANDS, DROP_CHANNELS
@@ -170,6 +172,40 @@ def _crisis_rewards(timestamp, reachable):
             yield rewards[treasure_id]["reward"]
 
 
+def _chapter_record_rewards(reachable):
+    # claim_opening_chapter_records pays these; a stage with a ZoneRecordMissionData entry also needs
+    # mainline.additionalMission progress, which no route writes, so its record is unclaimable.
+    table = const_json_loader[ZONE_TABLE]
+    missions = table["zoneMetaData"]["ZoneRecordMissionData"]
+    for zone_id, registered_ids in table["zoneRecordRewardData"]:
+        registered = {stage_id for _, stage_id in registered_ids}
+        for _, record in table["zoneRecordGroupedData"][zone_id]["records"]:
+            for _, row in record["rewards"]:
+                stage_id = row["bindStageId"]
+                if stage_id in registered and stage_id in reachable and stage_id not in missions:
+                    yield from (reward for _, reward in row["recordReward"] or ())
+
+
+def _recal_rune_rewards(timestamp, reachable):
+    data = const_json_loader[CRISIS_V2_TABLE]["recalRuneData"]
+    if not any(stage_id in reachable for _, stage_id in data["constData"]["unlockLevelIds"]):
+        return
+    for _, season in data["seasons"]:
+        if season["startTs"] <= timestamp:
+            yield season["juniorReward"]
+
+
+def _roguelike_milestone_rewards(timestamp):
+    # claim_opening_roguelike_rewards pays every milestone of every theme in the topic table.
+    table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
+    topics = table["topics"]
+    for theme_id, theme in table["details"]:
+        if theme_id in topics and topics[theme_id]["startTime"] > timestamp:
+            continue
+        for _, milestone in theme["milestones"]:
+            yield {"type": milestone["itemType"], "id": milestone["itemID"], "count": milestone["itemCount"]}
+
+
 def permanent_furniture_ids(timestamp):
     custom = const_json_loader[BUILDING_DATA]["customData"]
     furniture = custom["furnitures"]
@@ -178,12 +214,14 @@ def permanent_furniture_ids(timestamp):
         furniture_id for _, furniture_id in themes["furniM_set_basicRoom"]["furnitures"]
         if furniture_id in furniture and furniture[furniture_id]["quantity"] > 0
     } if "furniM_set_basicRoom" in themes else set()
+    items.update(dormitory_starter_furniture_ids())
     reachable = reachable_permanent_stages(timestamp)
     # Timed activity rewards remain limited even when the activity is reopened locally.
     rewards = chain(
         _retro_rewards(timestamp, reachable), _stage_rewards(reachable), _mission_rewards(reachable),
         _story_review_rewards(timestamp), _bundle_rewards(timestamp), _crisis_rewards(timestamp, reachable),
-        (row["item"] for _, row in team_collection_rewards()),
+        _chapter_record_rewards(reachable), _recal_rune_rewards(timestamp, reachable), _roguelike_milestone_rewards(timestamp),
+        (row["item"] for _, row in team_collection_rewards()), opening_content_furniture_rewards(timestamp),
     )
     collections = const_json_loader[ITEM_TABLE]["uniCollectionInfo"]
     for reward in rewards:

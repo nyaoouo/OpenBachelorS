@@ -1,0 +1,1510 @@
+{
+ "version": 1,
+ "set": {
+  "id": "easy",
+  "name": "轻松"
+ },
+ "successRate": {
+  "formula": "ratio_product",
+  "exponent": 1.0,
+  "floor": 0.1,
+  "step": 0.01
+ },
+ "draw": {
+  "eventsPerDraw": 3,
+  "pools": {
+   "stage_0": [
+    "event_0_1",
+    "event_0_2",
+    "event_0_3",
+    "event_0_4"
+   ],
+   "stage_1": [
+    "event_0_1",
+    "event_0_2",
+    "event_0_3",
+    "event_0_4",
+    "event_1_1",
+    "event_1_2",
+    "event_1_3"
+   ],
+   "stage_2": [
+    "event_1_1",
+    "event_1_2",
+    "event_1_3",
+    "event_2_1",
+    "event_2_2"
+   ],
+   "stage_3": [
+    "event_2_1",
+    "event_2_2",
+    "event_3_1",
+    "event_3_2",
+    "event_3_3",
+    "event_4_1",
+    "event_4_2",
+    "event_4_3"
+   ]
+  },
+  "fixed": [
+   {
+    "stageId": "stage_2",
+    "nodeIndex": 2,
+    "eventId": "event_2_3"
+   }
+  ]
+ },
+ "series": {
+  "maxPerDraw": 1,
+  "chains": [
+   {
+    "id": "serial_1",
+    "drawChance": 0.6,
+    "pity": 2,
+    "parts": [
+     {
+      "eventId": "eventSerial_1_1",
+      "stages": [
+       "stage_0"
+      ]
+     },
+     {
+      "eventId": "eventSerial_1_2",
+      "stages": [
+       "stage_1"
+      ]
+     },
+     {
+      "eventId": "eventSerial_1_3",
+      "stages": [
+       "stage_2"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "serial_2",
+    "drawChance": 0.6,
+    "pity": 2,
+    "parts": [
+     {
+      "eventId": "eventSerial_2_1",
+      "stages": [
+       "stage_1"
+      ]
+     },
+     {
+      "eventId": "eventSerial_2_2",
+      "stages": [
+       "stage_2"
+      ]
+     },
+     {
+      "eventId": "eventSerial_2_3",
+      "stages": [
+       "stage_2",
+       "stage_3"
+      ]
+     },
+     {
+      "eventId": "eventSerial_2_4",
+      "stages": [
+       "stage_3"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "serial_3",
+    "drawChance": 0.6,
+    "pity": 2,
+    "parts": [
+     {
+      "eventId": "eventSerial_3_1",
+      "stages": [
+       "stage_1"
+      ]
+     },
+     {
+      "eventId": "eventSerial_3_2",
+      "stages": [
+       "stage_1",
+       "stage_2"
+      ]
+     },
+     {
+      "eventId": "eventSerial_3_3",
+      "stages": [
+       "stage_2"
+      ]
+     },
+     {
+      "eventId": "eventSerial_3_4",
+      "stages": [
+       "stage_2",
+       "stage_3"
+      ]
+     },
+     {
+      "eventId": "eventSerial_3_5",
+      "stages": [
+       "stage_3"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "levels": {
+  "stage_0": {
+   "requirement": [
+    8.67,
+    10.24,
+    12.11,
+    14.31,
+    16.92
+   ],
+   "gain": [
+    6.4,
+    6.4,
+    6.4,
+    6.4,
+    6.4
+   ]
+  },
+  "stage_1": {
+   "requirement": [
+    20.0,
+    24.41,
+    29.79,
+    36.36,
+    44.38
+   ],
+   "gain": [
+    6.4,
+    6.4,
+    6.57,
+    8.02,
+    9.79
+   ]
+  },
+  "stage_2": {
+   "requirement": [
+    54.17,
+    62.74,
+    72.68,
+    84.19,
+    97.52,
+    112.96,
+    130.84,
+    151.56
+   ],
+   "gain": [
+    8.58,
+    9.93,
+    11.51,
+    13.33,
+    15.44,
+    17.89,
+    20.72,
+    24.0
+   ]
+  },
+  "stage_3": {
+   "requirement": [
+    175.56,
+    196.17,
+    219.2,
+    244.93,
+    273.69,
+    305.82,
+    341.72,
+    381.84
+   ],
+   "gain": [
+    20.61,
+    23.03,
+    25.73,
+    28.76,
+    32.13,
+    35.9,
+    40.12,
+    44.83
+   ]
+  }
+ },
+ "choices": {
+  "eventChoice_0_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_0_1_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.4,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_0_1_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_0_1_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_0_1_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.1,
+    "TEAMVALUE_2": 1.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.3,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_0_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_0_2_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_0_2_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.4,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_0_2_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_0_2_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.6,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 2.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_0_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.05,
+    "TEAMVALUE_3": 0.6
+   }
+  },
+  "eventChoice_0_3_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.5,
+    "TEAMVALUE_3": 0.5
+   }
+  },
+  "eventChoice_0_3_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.5,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.5
+   }
+  },
+  "eventChoice_0_3_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.5,
+    "TEAMVALUE_2": 0.5,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_0_3_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.85,
+    "TEAMVALUE_2": 0.85,
+    "TEAMVALUE_3": 1.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.75,
+    "TEAMVALUE_2": 1.75,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_0_4_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.05
+   }
+  },
+  "eventChoice_0_4_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_0_4_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_0_4_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.4
+   }
+  },
+  "eventChoice_0_4_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.6,
+    "TEAMVALUE_3": 1.1
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 2.3
+   }
+  },
+  "eventChoice_1_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.05
+   }
+  },
+  "eventChoice_1_1_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_1_1_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_1_1_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.4
+   }
+  },
+  "eventChoice_1_1_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.1
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 2.3
+   }
+  },
+  "eventChoice_1_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_1_2_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_1_2_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.4,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_1_2_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_1_2_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 1.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 2.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_1_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_1_3_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.4,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_1_3_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_1_3_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_1_3_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.1,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.3,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 1.2
+   }
+  },
+  "eventChoice_2_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_2_1_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.4,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_2_1_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_2_1_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_2_1_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.85,
+    "TEAMVALUE_2": 1.6,
+    "TEAMVALUE_3": 0.85
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.75,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 1.75
+   }
+  },
+  "eventChoice_2_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_2_2_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_2_2_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.4,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_2_2_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_2_2_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.1
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 2.3,
+    "TEAMVALUE_3": 1.2
+   }
+  },
+  "eventChoice_2_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.3
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 1.2
+   }
+  },
+  "eventChoice_3_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_3_1_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_3_1_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.4,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_3_1_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_3_1_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 1.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 2.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_3_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_3_2_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_3_2_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.4,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_3_2_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_3_2_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.6,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 2.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_3_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.05
+   }
+  },
+  "eventChoice_3_3_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_3_3_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_3_3_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.4
+   }
+  },
+  "eventChoice_3_3_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.1
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 2.3
+   }
+  },
+  "eventChoice_4_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.05
+   }
+  },
+  "eventChoice_4_1_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_4_1_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventChoice_4_1_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.3,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.4
+   }
+  },
+  "eventChoice_4_1_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.6,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 2.3
+   }
+  },
+  "eventChoice_4_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_4_2_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.0,
+    "TEAMVALUE_2": 0.5,
+    "TEAMVALUE_3": 0.5
+   }
+  },
+  "eventChoice_4_2_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.5,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.5
+   }
+  },
+  "eventChoice_4_2_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.5,
+    "TEAMVALUE_2": 0.5,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_4_2_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.85,
+    "TEAMVALUE_2": 1.6,
+    "TEAMVALUE_3": 0.85
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.75,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 1.75
+   }
+  },
+  "eventChoice_4_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.75,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.75
+   }
+  },
+  "eventChoice_4_3_21": {
+   "condition": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.4,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_4_3_22": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.3
+   }
+  },
+  "eventChoice_4_3_23": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.3,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventChoice_4_3_3": {
+   "condition": {
+    "TEAMVALUE_1": 1.1,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 2.3,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.7
+   }
+  },
+  "eventSerialChoice_1_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.85,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.6,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.6
+   }
+  },
+  "eventSerialChoice_1_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.95,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.8,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.6
+   }
+  },
+  "eventSerialChoice_1_2_2": {
+   "condition": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.95,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 1.4,
+    "TEAMVALUE_3": 0.6
+   }
+  },
+  "eventSerialChoice_1_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.8
+   },
+   "delta": {
+    "TEAMVALUE_1": 5.5,
+    "TEAMVALUE_2": 0.88,
+    "TEAMVALUE_3": 0.88
+   }
+  },
+  "eventSerialChoice_1_3_2": {
+   "condition": {
+    "TEAMVALUE_1": 1.1,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 1.0
+   },
+   "delta": {
+    "TEAMVALUE_1": 7.15,
+    "TEAMVALUE_2": 0.88,
+    "TEAMVALUE_3": 1.32
+   }
+  },
+  "eventSerialChoice_1_3_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 1.15,
+    "TEAMVALUE_3": 0.8
+   },
+   "delta": {
+    "TEAMVALUE_1": 6.6,
+    "TEAMVALUE_2": 1.76,
+    "TEAMVALUE_3": 0.88
+   }
+  },
+  "eventSerialChoice_2_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.8
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 1.4,
+    "TEAMVALUE_3": 0.8
+   }
+  },
+  "eventSerialChoice_2_1_2": {
+   "condition": {
+    "TEAMVALUE_1": 1.0,
+    "TEAMVALUE_2": 0.9,
+    "TEAMVALUE_3": 0.8
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 1.8,
+    "TEAMVALUE_3": 0.8
+   }
+  },
+  "eventSerialChoice_2_1_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.05,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 0.8
+   }
+  },
+  "eventSerialChoice_2_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.7
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.4,
+    "TEAMVALUE_3": 1.0
+   }
+  },
+  "eventSerialChoice_2_2_2": {
+   "condition": {
+    "TEAMVALUE_1": 0.85,
+    "TEAMVALUE_2": 0.85,
+    "TEAMVALUE_3": 0.85
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.0,
+    "TEAMVALUE_2": 1.6,
+    "TEAMVALUE_3": 1.0
+   }
+  },
+  "eventSerialChoice_2_2_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 2.4,
+    "TEAMVALUE_3": 0.6
+   }
+  },
+  "eventSerialChoice_2_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.75,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.4
+   }
+  },
+  "eventSerialChoice_2_3_2": {
+   "condition": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.95,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.0,
+    "TEAMVALUE_2": 1.8,
+    "TEAMVALUE_3": 0.4
+   }
+  },
+  "eventSerialChoice_2_3_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.85,
+    "TEAMVALUE_2": 1.2,
+    "TEAMVALUE_3": 0.7
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.4,
+    "TEAMVALUE_2": 2.6,
+    "TEAMVALUE_3": 0.6
+   }
+  },
+  "eventSerialChoice_2_4_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.88,
+    "TEAMVALUE_2": 6.6,
+    "TEAMVALUE_3": 0.88
+   }
+  },
+  "eventSerialChoice_3_1_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.9,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 0.7
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.2,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.2
+   }
+  },
+  "eventSerialChoice_3_1_2": {
+   "condition": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.8
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 1.6
+   }
+  },
+  "eventSerialChoice_3_1_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.95,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 1.05
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 1.4,
+    "TEAMVALUE_3": 2.0
+   }
+  },
+  "eventSerialChoice_3_2_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.6
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 1.0,
+    "TEAMVALUE_3": 1.0
+   }
+  },
+  "eventSerialChoice_3_2_2": {
+   "condition": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.95,
+    "TEAMVALUE_3": 0.7
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 1.4,
+    "TEAMVALUE_3": 1.4
+   }
+  },
+  "eventSerialChoice_3_2_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.85,
+    "TEAMVALUE_2": 1.15,
+    "TEAMVALUE_3": 0.8
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.0,
+    "TEAMVALUE_2": 2.0,
+    "TEAMVALUE_3": 1.8
+   }
+  },
+  "eventSerialChoice_3_3_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 0.8,
+    "TEAMVALUE_3": 0.85
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 1.8
+   }
+  },
+  "eventSerialChoice_3_3_2": {
+   "condition": {
+    "TEAMVALUE_1": 1.05,
+    "TEAMVALUE_2": 0.7,
+    "TEAMVALUE_3": 1.05
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.0,
+    "TEAMVALUE_2": 0.6,
+    "TEAMVALUE_3": 2.6
+   }
+  },
+  "eventSerialChoice_3_3_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 1.15,
+    "TEAMVALUE_3": 0.85
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 1.4,
+    "TEAMVALUE_3": 2.2
+   }
+  },
+  "eventSerialChoice_3_4_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.6,
+    "TEAMVALUE_2": 0.95,
+    "TEAMVALUE_3": 0.7
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.4,
+    "TEAMVALUE_2": 1.4,
+    "TEAMVALUE_3": 1.6
+   }
+  },
+  "eventSerialChoice_3_4_2": {
+   "condition": {
+    "TEAMVALUE_1": 0.9,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 0.8
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.4,
+    "TEAMVALUE_2": 1.6,
+    "TEAMVALUE_3": 1.8
+   }
+  },
+  "eventSerialChoice_3_5_1": {
+   "condition": {
+    "TEAMVALUE_1": 0.7,
+    "TEAMVALUE_2": 0.85,
+    "TEAMVALUE_3": 0.9
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.66,
+    "TEAMVALUE_2": 1.1,
+    "TEAMVALUE_3": 5.5
+   }
+  },
+  "eventSerialChoice_3_5_2": {
+   "condition": {
+    "TEAMVALUE_1": 0.8,
+    "TEAMVALUE_2": 1.0,
+    "TEAMVALUE_3": 1.0
+   },
+   "delta": {
+    "TEAMVALUE_1": 0.88,
+    "TEAMVALUE_2": 1.32,
+    "TEAMVALUE_3": 6.6
+   }
+  },
+  "eventSerialChoice_3_5_3": {
+   "condition": {
+    "TEAMVALUE_1": 0.95,
+    "TEAMVALUE_2": 1.15,
+    "TEAMVALUE_3": 1.1
+   },
+   "delta": {
+    "TEAMVALUE_1": 1.32,
+    "TEAMVALUE_2": 1.54,
+    "TEAMVALUE_3": 7.15
+   }
+  }
+ }
+}

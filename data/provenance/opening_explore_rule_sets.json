@@ -1,0 +1,4 @@
+[
+  {"target": "/default", "class": "用户裁定", "source": "index question [21] = B (2026-12-07): 标准 is the default set", "recorded": "2026-12-07"},
+  {"target": "/sets", "class": "生成", "source": "design doc .obs-lan/local-gap-fixes/design/explore-balance.md section 1 (the hint lines) and .obs-lan/local-gap-fixes/design/sim/explore_balance_sim.out.txt (600 simulated accounts, one seed)", "recorded": "2026-12-07"}
+]

@@ -21,8 +21,7 @@ CONTRACT_PRICES = {
     "creditGroup1": (100, 120, 140, 160, 180, 200),
     "creditGroup2": (200, 240, 300),
 }
-# The client table exports the recruitment thresholds. The material pool and prices
-# use the observed normal credit exchange offers, with a local daily rotation.
+# The 25 goods and prices equal PRTS 采购中心 "所有可能出现的物资与价格" (revid 434045).
 REGULAR_CREDIT_GOODS = (
     ("4001", 1800, 100), ("4001", 3600, 200),
     ("2001", 9, 100), ("2002", 9, 200),
@@ -35,6 +34,14 @@ REGULAR_CREDIT_GOODS = (
     ("30012", 3, 200), ("30022", 2, 200), ("30032", 2, 200),
     ("30042", 2, 240), ("30052", 2, 240), ("30062", 1, 160),
 )
+# PRTS 采购中心 (revid 434045): -95% only on these goods, -99% only on these; the weights are 推断.
+RARE_DISCOUNT_GOODS = {
+    95: {("4001", 1800), ("2001", 9)},
+    99: {("4001", 3600), ("2002", 9)},
+}
+DISCOUNT_TIERS = (50, 75, 95, 99)
+# 推断: the page only calls -95% / -99% "低概率"; 50 and 75 keep their old equal odds.
+DISCOUNT_WEIGHTS = (50, 50, 2, 2)
 
 
 def refresh_opening_credit_shop(player_data, timestamp):
@@ -111,6 +118,24 @@ def daily_credit_contract(player_data, shop, group_id, record):
     return good
 
 
+def discounted_offers(offers, tiers):
+    """Pair offers with tiers, rare tiers on their allowed goods first; a rare tier with no such offer drops to 75."""
+    rare, common = [], []
+    remaining = list(offers)
+    for tier in sorted(tiers, reverse=True):
+        match = next(
+            (offer for offer in remaining if (offer[0], offer[1]) in RARE_DISCOUNT_GOODS.get(tier, ())), None
+        )
+        if match is not None:
+            remaining.remove(match)
+            rare.append((match, tier))
+        else:
+            # 推断: PRTS names no outcome for a rare tier without its goods; -75% is the next tier down.
+            common.append(75 if tier > 75 else tier)
+    common_offers = [(offer, common[index] if index < len(common) else 0) for index, offer in enumerate(remaining)]
+    return rare + common_offers
+
+
 def opening_credit_goods(player_data, timestamp):
     shop = refresh_opening_credit_shop(player_data, timestamp)
     purchased = shop["charPurchase"].copy()
@@ -121,10 +146,9 @@ def opening_credit_goods(player_data, timestamp):
     profile = player_data.opening_profile_path.parent.name
     rng = Random(f"{profile}:{shop_id}")
     offers = rng.sample(REGULAR_CREDIT_GOODS, 10 - len(goods))
-    discounted = sorted(rng.choices((50, 75), k=rng.randint(3, 7)), reverse=True)
+    tiers = rng.choices(DISCOUNT_TIERS, DISCOUNT_WEIGHTS, k=rng.randint(3, 7))
     definitions = const_json_loader[ITEM_TABLE]["items"]
-    for index, (item_id, count, price) in enumerate(offers):
-        discount = discounted[index] if index < len(discounted) else 0
+    for (item_id, count, price), discount in discounted_offers(offers, tiers):
         item = definitions[item_id]
         goods.append(opening_credit_good(
             f"{shop_id}_local_{item_id}_{count}",

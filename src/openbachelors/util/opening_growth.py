@@ -138,6 +138,8 @@ def upgrade_opening_skill(player_data, char, target_level):
     upgrade = skill_levels[target_level - 2]
     if not meets_phase_level(char, upgrade["unlockCond"]):
         return "skill_upgrade_locked"
+    if upgrade["lvlUpCost"] is None:
+        return "skill_cost_unavailable"
     materials = collect_material_cost(upgrade["lvlUpCost"].copy())
     if not spend_upgrade_cost(player_data, materials):
         return "not_enough_skill_materials"
@@ -151,6 +153,8 @@ def evolve_opening_operator(player_data, char, target_phase):
     phase = char["evolvePhase"]
     if target_phase != phase + 1 or target_phase >= len(phases):
         return "invalid_evolve_phase"
+    if phases[target_phase]["evolveCost"] is None:
+        return "evolve_cost_unavailable"
     if char["level"] != phases[phase]["maxLevel"]:
         return "operator_level_required"
     rarity = int(definition["rarity"][-1])

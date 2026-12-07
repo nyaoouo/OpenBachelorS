@@ -7,6 +7,7 @@ from .gacha_schedule import (
     SHOP_CLIENT_TABLE, contract_shop_window, load_schedule, load_schedule_for_settlement,
     schedule_supported,
 )
+from .helper import get_char_num_id
 from .opening_mission import (
     ITEM_TABLE, grant_mission_consumable, grant_mission_reward, record_opening_mission_progress,
 )
@@ -38,6 +39,10 @@ CLASSIC_TICKET_TIERS = (
     ("classic_gacha_10", 1, 700),
     ("classic_gacha_10", 2, 1200),
 )
+# 官方公告: PRTS 通用凭证区/自动化 rev 456572, 常驻往期复刻: the operator at 400, then five tokens.
+CLASSIC_PAST_OPERATORS = ("char_4043_erato", "char_402_tuye", "char_336_folivo", "char_252_bibeak")
+CLASSIC_PAST_PRICES = (400, 30, 40, 50, 60, 70)
+CLASSIC_PAST_FIRST_SLOT = 6
 
 
 def voucher_shop(player_data, category):
@@ -166,6 +171,51 @@ def classic_ticket_catalog(timestamp):
     return good, tiers
 
 
+def classic_past_catalog():
+    characters = const_json_loader[CHARACTER_TABLE]
+    for slot, char_id in enumerate(CLASSIC_PAST_OPERATORS, CLASSIC_PAST_FIRST_SLOT):
+        token_id = characters[char_id]["potentialItemId"] if char_id in characters else None
+        if not token_id or token_id not in const_json_loader[ITEM_TABLE]["items"]:
+            logger.warning("Skipping past operator %s: current operator or token definition is missing", char_id)
+            continue
+        progress_id = f"opening_past_{char_id}"
+        tiers = []
+        for order, price in enumerate(CLASSIC_PAST_PRICES, 1):
+            name, item = voucher_item(char_id if order == 1 else token_id, 1)
+            tiers.append({"order": order, "price": price, "displayName": name, "item": item})
+        good = {
+            "goodId": f"KS_{progress_id}",
+            "displayName": tiers[0]["displayName"],
+            "goodType": "PROGRESS",
+            "progressGoodId": progress_id,
+            "originPrice": 0,
+            "price": 0,
+            "item": None,
+            "discount": 0,
+            "slotId": slot,
+            "priority": 0,
+            "number": slot,
+            "availCount": 1,
+            "goodStartTime": -1,
+            "goodEndTime": -1,
+            "disableMax": True,
+        }
+        yield good, tiers
+
+
+def classic_ladders(timestamp):
+    return [classic_ticket_catalog(timestamp), *classic_past_catalog()]
+
+
+def classic_ladder_state(player_data, good, tiers):
+    state = classic_progress(player_data, good["progressGoodId"])
+    item = tiers[state["order"] - 1]["item"] if state["order"] <= len(tiers) else None
+    # An operator owned from any source is never sold; the ladder continues at its tokens.
+    if item and item["type"] == "CHAR" and str(get_char_num_id(item["id"])) in player_data["troop"]["chars"]:
+        state["order"] += 1
+    return state
+
+
 def classic_goods(timestamp):
     goods = []
     for _, pool in const_json_loader[GACHA_TABLE]["gachaPoolClient"]:
@@ -208,22 +258,27 @@ def classic_progress(player_data, progress_id):
 
 def opening_classic_catalog(player_data, timestamp):
     goods = listed_voucher_goods(player_data, "CLASSIC", classic_goods(timestamp))
-    ticket, tiers = classic_ticket_catalog(timestamp)
-    progress_id = ticket["progressGoodId"]
-    state = classic_progress(player_data, progress_id)
-    ticket["availCount"] = int(state["order"] <= len(tiers))
-    return {"goodList": [*goods, ticket], "progressGoodList": {progress_id: tiers}, "newFlag": []}
+    ladders = classic_ladders(timestamp)
+    for good, tiers in ladders:
+        state = classic_ladder_state(player_data, good, tiers)
+        good["availCount"] = int(state["order"] <= len(tiers))
+    return {
+        "goodList": [*goods, *(good for good, _ in ladders)],
+        "progressGoodList": {good["progressGoodId"]: tiers for good, tiers in ladders},
+        "newFlag": [],
+    }
 
 
 def opening_buy_classic(player_data, good_id, count, timestamp):
-    ticket, tiers = classic_ticket_catalog(timestamp)
-    if good_id != ticket["goodId"]:
+    ladder = next((row for row in classic_ladders(timestamp) if row[0]["goodId"] == good_id), None)
+    if ladder is None:
         return buy_voucher_good(
             player_data, "CLASSIC", classic_goods(timestamp), good_id, count, timestamp,
         )
+    ticket, tiers = ladder
     if type(count) is not int or count != 1:
         return {"result": 1, "error": "Buy one ticket tier at a time"}
-    state = classic_progress(player_data, ticket["progressGoodId"])
+    state = classic_ladder_state(player_data, ticket, tiers)
     order = state["order"]
     if order > len(tiers):
         return {"result": 1, "error": "Good sold out"}
@@ -233,7 +288,11 @@ def opening_buy_classic(player_data, good_id, count, timestamp):
         return {"result": 1, "error": "Not enough currency"}
     status["classicShard"] -= tier["price"]
     items = []
-    grant_mission_reward(player_data, tier["item"], items)
+    if tier["item"]["type"] == "CHAR":
+        reward = award_opening_operator(player_data, tier["item"]["id"], timestamp)
+        items.append({**tier["item"], "charGet": reward})
+    else:
+        grant_mission_reward(player_data, tier["item"], items)
     state["count"] += 1
     state["order"] = order + 1
     record_opening_mission_progress(player_data, "BuyShopItem", 1)

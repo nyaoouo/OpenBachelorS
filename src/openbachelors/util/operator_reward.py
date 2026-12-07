@@ -7,13 +7,16 @@ from .opening_medals import refresh_opening_medals
 from .opening_template import add_opening_operator
 
 
-def get_gacha_bonus_item(char_id, potential_rank=5):
+def get_gacha_bonus_item(char_id, copy_number=None):
+    """Voucher for a duplicate; copy_number (1-based) picks the 5-6 star tier, None means the later copies."""
+    # 标准获取 per PRTS 采购中心/凭证交易所 revid 451223: copies 2-6 / 7+ pay 5/8 (5★), 10/15 (6★); 4★ 30, 3★ 5, else 1.
     rarity = const_json_loader[CHARACTER_TABLE][char_id]["rarity"]
+    later = copy_number is None or copy_number >= 7
     if rarity == "TIER_6":
-        count = 15 if potential_rank >= 5 else 10
+        count = 15 if later else 10
         return {"type": "HGG_SHD", "id": "4004", "count": count}
     if rarity == "TIER_5":
-        count = 8 if potential_rank >= 5 else 5
+        count = 8 if later else 5
         return {"type": "HGG_SHD", "id": "4004", "count": count}
     count = {"TIER_4": 30, "TIER_3": 5}.get(rarity, 1)
     return {"type": "LGG_SHD", "id": "4005", "count": count}
@@ -36,6 +39,7 @@ def award_opening_operator(player_data, char_id, gain_time=None, *, classic=Fals
             dex_entry["count"] = 0
         previous = dex_entry["classicCount"]
         dex_entry["classicCount"] = previous + 1
+        # 中坚获取 per PRTS 采购中心/凭证交易所 revid 451223: copies 2+ pay 1/5/50/100 (3-6★), first copy 10.
         by_rarity = {"TIER_3": 1, "TIER_4": 5, "TIER_5": 50, "TIER_6": 100}
         count = by_rarity[definition["rarity"]] if previous else 10
         shard_item = {"type": "CLASSIC_SHD", "id": "classic_normal_ticket", "count": count}
@@ -45,8 +49,8 @@ def award_opening_operator(player_data, char_id, gain_time=None, *, classic=Fals
         previous = 0 if is_new else dex_entry["count"]
         dex_entry["count"] = previous + 1
         shard_item = (
-            get_gacha_bonus_item(char_id, chars[inst_id]["potentialRank"])
-            if previous else {"type": "HGG_SHD", "id": "4004", "count": 1}
+            get_gacha_bonus_item(char_id, copy_number=previous + 1)
+            if previous else {"type": "HGG_SHD", "id": "4004", "count": 1}  # 标准获取 first copy: 入职 + 1 高级凭证
         )
         shard_field = "hggShard" if shard_item["type"] == "HGG_SHD" else "lggShard"
         item_id = definition["potentialItemId"]

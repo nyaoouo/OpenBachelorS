@@ -21,7 +21,9 @@ from ..util.assist_ext import (
     profession_assist_lst_dict,
 )
 from ..util.opening_activity_battle_medals import record_opening_activity_battle_medals
+from ..util.opening_base_visits import record_opening_assist_clear
 from ..util.opening_chapter_records import claim_opening_chapter_records
+from ..util.opening_content_progress import record_opening_content_battle, record_opening_content_story
 from ..util.opening_enemy_archive import record_opening_enemy_encounters
 from ..util.opening_mission import (
     record_opening_battle_missions,
@@ -43,6 +45,7 @@ from ..util.opening_quest import (
     settle_opening_battle,
     start_opening_battle,
 )
+from ..util.opening_six_star import confirm_six_star_rewards, unlock_six_star_fog
 
 from .bp_mission import require_opening_missions
 
@@ -110,9 +113,11 @@ def opening_battle_finish(player_data, request_json):
         trust_changed = award_opening_battle_trust(player_data, attempt, summary)
         record_opening_module_battle(player_data, attempt, summary)
         record_opening_battle_missions(player_data, attempt)
+        record_opening_assist_clear(player_data, attempt, attempt["completeState"])
         if trust_changed and attempt["completeState"] == FAILED:
             refresh_opening_missions(player_data)
         record_opening_activity_battle_medals(player_data, attempt, summary)
+        record_opening_content_battle(player_data, attempt, summary, response)
     return response
 
 
@@ -323,7 +328,11 @@ async def quest_finishStoryStage(player_data, request: Request):
     request_json = await request.json()
 
     if player_data.is_opening:
-        return finish_opening_story_stage(player_data, request_json.get("stageId"))
+        stage_id = request_json.get("stageId")
+        response = finish_opening_story_stage(player_data, stage_id)
+        if response["result"] == 0:
+            record_opening_content_story(player_data, stage_id, response)
+        return response
 
     response = {
         "result": 0,
@@ -366,3 +375,29 @@ async def quest_editStageSixStarTag(player_data, request: Request):
 
     response = {}
     return response
+
+
+@router.post("/quest/confirmSixStarReward")
+@player_data_decorator
+async def quest_confirmSixStarReward(player_data, request: Request):
+    request_json = await request.json()
+
+    if not player_data.is_opening:
+        return {"items": []}
+    items = confirm_six_star_rewards(
+        player_data, request_json.get("groupId"), request_json.get("rewardIds")
+    )
+    if items is None:
+        return battle_error("Six-star reward is unavailable")
+    return {"items": items}
+
+
+@router.post("/quest/unlockStageFog")
+@player_data_decorator
+async def quest_unlockStageFog(player_data, request: Request):
+    request_json = await request.json()
+
+    if not player_data.is_opening:
+        return {}
+    error = unlock_six_star_fog(player_data, request_json.get("stageId"))
+    return battle_error(error) if error else {}

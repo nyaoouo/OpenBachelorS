@@ -10,5 +10,68 @@
     {"seasonId": "crisis_v2_season_4_1", "mapId": "crisis_v2_04-01", "treasureId": "reward_2", "goodId": "good_cs_4_1_furniture1", "price": 1800, "limit": 1},
     {"seasonId": "crisis_v2_season_5_1", "mapId": "crisis_v2_05-01", "treasureId": "reward_1", "goodId": "good_cs_5_1_skin1", "price": 2000, "limit": 1},
     {"seasonId": "crisis_v2_season_5_1", "mapId": "crisis_v2_05-01", "treasureId": "reward_2", "goodId": "good_cs_5_1_furniture1", "price": 1800, "limit": 1}
-  ]
+  ],
+  "tokens": [
+    {"goodId": "good_cs_perm_royal_pioneer", "item": {"type": "MATERIAL", "id": "tier6_pioneer", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_royal_guard", "item": {"type": "MATERIAL", "id": "tier6_guard", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_royal_special", "item": {"type": "MATERIAL", "id": "tier6_special", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_royal_sniper", "item": {"type": "MATERIAL", "id": "tier6_sniper", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_royal_caster", "item": {"type": "MATERIAL", "id": "tier6_caster", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_royal_supporter", "item": {"type": "MATERIAL", "id": "tier6_supporter", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_royal_tank", "item": {"type": "MATERIAL", "id": "tier6_tank", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_royal_medic", "item": {"type": "MATERIAL", "id": "tier6_medic", "count": 1}, "price": 750, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_sniper", "item": {"type": "MATERIAL", "id": "tier5_sniper", "count": 1}, "price": 200, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_tank", "item": {"type": "MATERIAL", "id": "tier5_tank", "count": 1}, "price": 200, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_medic", "item": {"type": "MATERIAL", "id": "tier5_medic", "count": 1}, "price": 200, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_guard", "item": {"type": "MATERIAL", "id": "tier5_guard", "count": 1}, "price": 200, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_special", "item": {"type": "MATERIAL", "id": "tier5_special", "count": 1}, "price": 200, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_supporter", "item": {"type": "MATERIAL", "id": "tier5_supporter", "count": 1}, "price": 200, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_pioneer", "item": {"type": "MATERIAL", "id": "tier5_pioneer", "count": 1}, "price": 200, "limit": 4},
+    {"goodId": "good_cs_perm_legacy_caster", "item": {"type": "MATERIAL", "id": "tier5_caster", "count": 1}, "price": 200, "limit": 4}
+  ],
+  "unlimited": [
+    {"goodId": "good_cs_perm_inf_30103", "item": {"type": "MATERIAL", "id": "30103", "count": 1}, "price": 75, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30093", "item": {"type": "MATERIAL", "id": "30093", "count": 1}, "price": 60, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30083", "item": {"type": "MATERIAL", "id": "30083", "count": 1}, "price": 60, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30073", "item": {"type": "MATERIAL", "id": "30073", "count": 1}, "price": 45, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30053", "item": {"type": "MATERIAL", "id": "30053", "count": 1}, "price": 60, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30043", "item": {"type": "MATERIAL", "id": "30043", "count": 1}, "price": 60, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30023", "item": {"type": "MATERIAL", "id": "30023", "count": 1}, "price": 45, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30033", "item": {"type": "MATERIAL", "id": "30033", "count": 1}, "price": 45, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30063", "item": {"type": "MATERIAL", "id": "30063", "count": 1}, "price": 75, "limit": -1},
+    {"goodId": "good_cs_perm_inf_30013", "item": {"type": "MATERIAL", "id": "30013", "count": 1}, "price": 45, "limit": -1}
+  ],
+  "ladderPrices": [980, 60, 80, 100, 120, 130],
+  "ladders": [
+    {"goodId": "good_cs_ladder_bibeak", "char": "char_252_bibeak", "token": "p_char_252_bibeak"},
+    {"goodId": "good_cs_ladder_folivo", "char": "char_336_folivo", "token": "p_char_336_folivo"},
+    {"goodId": "good_cs_ladder_tuye", "char": "char_402_tuye", "token": "p_char_402_tuye"},
+    {"goodId": "good_cs_ladder_erato", "char": "char_4043_erato", "token": "p_char_4043_erato"}
+  ],
+  "special": {
+    "crisis_v2_season_5_1": [
+      {"goodId": "good_cs_5_1_sp01", "item": {"type": "MATERIAL", "id": "30115", "count": 1}, "price": 200, "limit": 2},
+      {"goodId": "good_cs_5_1_sp02", "item": {"type": "MATERIAL", "id": "mod_unlock_token", "count": 1}, "price": 120, "limit": 1},
+      {"goodId": "good_cs_5_1_sp03", "item": {"type": "MATERIAL", "id": "30014", "count": 1}, "price": 55, "limit": 3},
+      {"goodId": "good_cs_5_1_sp04", "item": {"type": "MATERIAL", "id": "31024", "count": 1}, "price": 65, "limit": 3},
+      {"goodId": "good_cs_5_1_sp05", "item": {"type": "MATERIAL", "id": "31064", "count": 1}, "price": 60, "limit": 3},
+      {"goodId": "good_cs_5_1_sp06", "item": {"type": "MATERIAL", "id": "31074", "count": 1}, "price": 65, "limit": 3},
+      {"goodId": "good_cs_5_1_sp07", "item": {"type": "MATERIAL", "id": "31114", "count": 1}, "price": 70, "limit": 3},
+      {"goodId": "good_cs_5_1_sp08", "item": {"type": "MATERIAL", "id": "30023", "count": 1}, "price": 15, "limit": 10},
+      {"goodId": "good_cs_5_1_sp09", "item": {"type": "MATERIAL", "id": "30053", "count": 1}, "price": 20, "limit": 10},
+      {"goodId": "good_cs_5_1_sp10", "item": {"type": "MATERIAL", "id": "31013", "count": 1}, "price": 20, "limit": 10},
+      {"goodId": "good_cs_5_1_sp11", "item": {"type": "MATERIAL", "id": "31043", "count": 1}, "price": 20, "limit": 10},
+      {"goodId": "good_cs_5_1_sp12", "item": {"type": "MATERIAL", "id": "31073", "count": 1}, "price": 25, "limit": 10},
+      {"goodId": "good_cs_5_1_sp13", "item": {"type": "GOLD", "id": "4001", "count": 6000}, "price": 17, "limit": 10},
+      {"goodId": "good_cs_5_1_sp14", "item": {"type": "CARD_EXP", "id": "2003", "count": 6}, "price": 17, "limit": 10},
+      {"goodId": "good_cs_5_1_sp15", "item": {"type": "MATERIAL", "id": "3401", "count": 20}, "price": 8, "limit": 20},
+      {"goodId": "good_cs_5_1_sp16", "item": {"type": "MATERIAL", "id": "30012", "count": 1}, "price": 5, "limit": 5},
+      {"goodId": "good_cs_5_1_sp17", "item": {"type": "MATERIAL", "id": "30022", "count": 1}, "price": 8, "limit": 5},
+      {"goodId": "good_cs_5_1_sp18", "item": {"type": "MATERIAL", "id": "30032", "count": 1}, "price": 8, "limit": 5},
+      {"goodId": "good_cs_5_1_sp19", "item": {"type": "MATERIAL", "id": "30042", "count": 1}, "price": 10, "limit": 5},
+      {"goodId": "good_cs_5_1_sp20", "item": {"type": "MATERIAL", "id": "30052", "count": 1}, "price": 10, "limit": 5},
+      {"goodId": "good_cs_5_1_sp21", "item": {"type": "MATERIAL", "id": "30062", "count": 1}, "price": 12, "limit": 5},
+      {"goodId": "good_cs_5_1_sp22", "item": {"type": "GOLD", "id": "4001", "count": 70}, "price": 1, "limit": -1}
+    ]
+  }
 }

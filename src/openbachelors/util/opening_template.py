@@ -213,4 +213,7 @@ def build_opening_player_data_template(timestamp):
     initialize_opening_missions(template, timestamp)
     for stage in template["trainingGround"]["stages"].values():
         stage.update(state=0, rts=-1)
+    from .opening_content_progress import reset_opening_content_template
+
+    reset_opening_content_template(template, timestamp)
     return template

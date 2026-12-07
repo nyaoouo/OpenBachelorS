@@ -1,0 +1,4 @@
+[
+  {"target": "/mission_archive_main_14/entry", "class": "官方公告", "source": "PRTS 关卡一览/主题曲/尘封密室 rev 446899: 解锁【尘封密室】后首次访问即可获得干员魔王; 魔王 page rev 446570 lists it as 主线奖励 (尘封密室解锁奖励); evidence .obs-lan/local-gap-fixes/evidence/content-progress.md F1-b", "recorded": "2026-12-07"},
+  {"target": "/mission_archive_main_14/nodes", "class": "官方公告", "source": "PRTS 关卡一览/主题曲 rev 446894 reward table (one 魔王的信物 per node, conditions in node order) and 关卡一览/主题曲/尘封密室 rev 446899: 每条留言首次收听可获得1枚魔王的信物; 魔王的信物 rev 306315 itemId p_char_4134_cetsyr; evidence .obs-lan/local-gap-fixes/evidence/content-progress.md F1-c, F1-e", "recorded": "2026-12-07"}
+]

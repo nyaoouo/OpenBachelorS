@@ -1,6 +1,6 @@
 from copy import deepcopy
 
-from .admin_mail import ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY
+from .admin_mail import ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY, SYSTEM_MAIL_KEY
 from .admin_players import existing_player_path, load_existing_player
 from .const_json_loader import ConstJson
 from .extra_save import BasicExtraSave
@@ -86,6 +86,9 @@ def graduated_template(profile):
     preserve_counts(template["inventory"], previous["inventory"].copy())
     if "GP" in previous["shop"]:
         template["shop"]["GP"] = previous["shop"]["GP"].copy()
+    package = previous["checkIn"]["newbiePackage"].copy() if "newbiePackage" in previous["checkIn"] else {}
+    if package.get("open") is True:
+        template["checkIn"]["newbiePackage"] = package
     # A live batch retains its expiration and slot IDs rather than gaining a duplicate.
     template["consumable"].update(previous["consumable"].copy())
     old_skin = previous["skin"].copy()
@@ -103,8 +106,8 @@ def graduated_template(profile):
 def graduated_extra(previous):
     extra = BasicExtraSave.get_default_save_obj()
     for key in (
-        *extra, ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY, ORDERS_KEY, BUNDLE_MONTH, MONTHLY_CARD_CLAIM_DAY,
-        DRAW_HISTORY_KEY, "last_message_ts",
+        *extra, ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY, SYSTEM_MAIL_KEY, ORDERS_KEY, BUNDLE_MONTH,
+        MONTHLY_CARD_CLAIM_DAY, DRAW_HISTORY_KEY, "last_message_ts",
     ):
         if key in previous:
             extra[key] = previous[key]

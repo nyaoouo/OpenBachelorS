@@ -5,7 +5,7 @@ from .const_json_loader import const_json_loader
 from .opening_base_efficiency import base_multiplier
 from .opening_building_medals import record_opening_manufacture_medals, refresh_opening_building_medals
 from .opening_guide import is_opening_feature_unlocked
-from .opening_mission import refresh_opening_missions
+from .opening_mission import ITEM_TABLE, grant_mission_reward, refresh_opening_missions
 from .opening_production import factory_staff_bonus, power_staff_bonus
 from .opening_quest import has_cleared_opening_stage, refresh_player_opening_ap
 from .opening_workforce import MAX_MORALE
@@ -143,6 +143,57 @@ def grant_opening_meeting_furniture(building):
         ensure_opening_furniture_stock(furniture, item_id, custom["furnitures"][item_id]["quantity"])
 
 
+def dormitory_starter_furniture_ids():
+    """The 初始配套 set (furni_set_warehouse) listed in defaultFurnitures for the dormitory prefab."""
+    data = const_json_loader[BUILDING_DATA]
+    custom = data["customData"]
+    room = data["rooms"]["DORMITORY"]
+    prefab = room["defaultPrefabId"] if "defaultPrefabId" in room else None
+    defaults = custom["defaultFurnitures"] if "defaultFurnitures" in custom else {}
+    if prefab not in defaults:
+        return []
+    themes = custom["themes"]
+    members = (
+        {item_id for _, item_id in themes["furni_set_warehouse"]["furnitures"]}
+        if "furni_set_warehouse" in themes else None
+    )
+    furnitures = custom["furnitures"]
+    return [
+        row["furnitureId"] for _, row in defaults[prefab]
+        if row["furnitureId"] in furnitures and furnitures[row["furnitureId"]]["quantity"] > 0
+        and (members is None or row["furnitureId"] in members)
+    ]
+
+
+def grant_opening_dormitory_furniture(building):
+    furnitures = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
+    changed = False
+    for item_id in dormitory_starter_furniture_ids():
+        changed |= ensure_opening_furniture_stock(building["furniture"], item_id, furnitures[item_id]["quantity"])
+    return changed
+
+
+def repair_dorm_starter_furniture(player_data, timestamp):
+    building = player_data["building"]
+    if any(slot["roomId"] == "DORMITORY" and slot["state"] == 2 for _, slot in building["roomSlots"]):
+        return grant_opening_dormitory_furniture(building)
+    return False
+
+
+def repair_collection_inventory(player_data, timestamp):
+    """Turn collection ids an old claim left in inventory into their furniture."""
+    inventory = player_data["inventory"]
+    collections = const_json_loader[ITEM_TABLE]["uniCollectionInfo"]
+    stale = [
+        item_id for item_id, count in inventory
+        if item_id in collections and type(count) is int and count > 0
+    ]
+    for item_id in stale:
+        grant_mission_reward(player_data, {"type": "UNI_COLLECTION", "id": item_id, "count": 1}, [])
+        del inventory[item_id]
+    return bool(stale)
+
+
 def get_room_initial_data(room_id, timestamp, *, multiplier=1):
     if room_id == "RECYCLE":
         config = const_json_loader[BUILDING_DATA]
@@ -208,6 +259,8 @@ def set_built_opening_room(building, slot_id, room_id, phase, timestamp, *, mult
     rooms[room_id][slot_id] = get_room_initial_data(room_id, timestamp, multiplier=multiplier)
     if room_id == "MEETING":
         grant_opening_meeting_furniture(building)
+    elif room_id == "DORMITORY":
+        grant_opening_dormitory_furniture(building)
 
 
 def resync_opening_room(player_data, slot_id, material_ids, timestamp):
@@ -620,6 +673,8 @@ def sync_opening_building(player_data, timestamp):
     building = player_data["building"]
     if any(slot["roomId"] == "MEETING" and slot["level"] > 0 for _, slot in building["roomSlots"]):
         grant_opening_meeting_furniture(building)
+    repair_dorm_starter_furniture(player_data, timestamp)
+    repair_collection_inventory(player_data, timestamp)
     sync_opening_base_clock(player_data, timestamp)
     refresh_opening_building_medals(player_data, timestamp)
     return {"ts": timestamp}

@@ -61,6 +61,14 @@ async def _prepare_embedded_assets(*, managed):
     return {"resVersion": version, "poolSchedulePending": pending}
 
 
+async def warm_android_assets():
+    try:
+        await bp_config.prepare_android_assets(save_settings=False)
+    except Exception:
+        # Best-effort warm-up: the version request repeats the preparation and surfaces any error.
+        logger.warning("Startup asset preparation deferred to the first version request", exc_info=True)
+
+
 def clear_embedded_startup(app):
     app.state.obc_startup_result = None
     gacha_schedule.set_effective_schedule(None)

@@ -1,0 +1,14 @@
+{
+  "mission_archive_main_14": {
+    "entry": [
+      {"type": "CHAR", "id": "char_4134_cetsyr", "count": 1}
+    ],
+    "nodes": {
+      "main_node_1": [{"type": "MATERIAL", "id": "p_char_4134_cetsyr", "count": 1}],
+      "main_node_2": [{"type": "MATERIAL", "id": "p_char_4134_cetsyr", "count": 1}],
+      "main_node_3": [{"type": "MATERIAL", "id": "p_char_4134_cetsyr", "count": 1}],
+      "main_node_4": [{"type": "MATERIAL", "id": "p_char_4134_cetsyr", "count": 1}],
+      "main_node_5": [{"type": "MATERIAL", "id": "p_char_4134_cetsyr", "count": 1}]
+    }
+  }
+}

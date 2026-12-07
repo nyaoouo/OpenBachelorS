@@ -9,6 +9,7 @@ from fractions import Fraction
 from hashlib import sha256
 from math import ceil, floor, gcd
 from pathlib import Path
+from time import time
 
 from ..const.filepath import ITEM_TABLE, OPENING_STAGE_DROP_CALIBRATION, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE
 
@@ -21,23 +22,26 @@ SOURCE_FILES = {
 }
 CHANNELS = {"NORMAL": "NORMAL_DROP", "ADDITIONAL": "EXTRA_DROP", "SPECIAL": "SPECIAL_DROP"}
 MINIMUM_RUNS = 100
+# Measured on CN 2026-12-07: openTime - startTs of rejected activity stages was 14400 s or 18000 s (maintenance end).
+OPEN_DELAY_LIMIT_MS = 18_000_000
 
 
-def matches_window(stage, observation):
+def matches_window(stage, observation, now_ms):
     close = stage["existence"]["CN"].get("closeTime")
     end = observation["end"]
     if close is None or end is None:
-        return close == end
+        # A run still open at the snapshot has no end yet.
+        return close == end or (end is None and close > now_ms)
     # Some historical stages use an inclusive last second in the stage index.
     return abs(close - end) <= 1000
 
 
-def matching_patterns(rows, stage):
+def matching_patterns(rows, stage, now_ms):
     if not rows:
         return ()
     first = rows[0]
     window = first["times"], first["start"], first["end"]
-    if (first["times"] < MINIMUM_RUNS or not matches_window(stage, first)
+    if (first["times"] < MINIMUM_RUNS or not matches_window(stage, first, now_ms)
             or any((row["times"], row["start"], row["end"]) != window for row in rows)
             or not 0 < sum(row["quantity"] for row in rows) <= first["times"]):
         return ()
@@ -125,7 +129,52 @@ def observed_item(row, bounds, patterns, drop):
     return result
 
 
-def generate_stages(root, matrix, patterns, penguin_stages):
+def drop_table(stage):
+    reward = stage["stageDropInfo"]
+    if not reward or reward["completeRewards"] is not None:
+        return None
+    return Counter(
+        (drop["type"], drop["id"], drop["dropType"], drop["occPercent"])
+        for drop in reward["displayDetailRewards"] or ()
+    )
+
+
+def reuse_stage_rows(result, stages, retro, report):
+    """Copy rows to `#s` and `_perm` stages whose drop table equals that of the stage they repeat."""
+    for stage_id, stage in stages.items():
+        base_id = stage_id.removesuffix("#s")
+        if base_id == stage_id or stage_id in result:
+            continue
+        table = drop_table(stage)
+        if table is None or base_id not in result or base_id not in stages:
+            report["#s without source"] += 1
+        elif table != drop_table(stages[base_id]):
+            report["#s rejected"] += 1
+        else:
+            result[stage_id] = {
+                key: {**row, "sourceStage": row.get("sourceStage", base_id)} for key, row in result[base_id].items()
+            }
+            report["#s reused"] += 1
+    for stage_id, stage in retro.items():
+        key = f"{stage_id}_perm"
+        if key in result or not stage["zoneId"].startswith("permanent_") or stage_id not in stages:
+            continue
+        table = drop_table(stage)
+        if table is None or stage_id not in result:
+            report["_perm without source"] += 1
+        elif table != drop_table(stages[stage_id]):
+            report["_perm rejected"] += 1
+        else:
+            result[key] = {
+                name: {**{k: v for k, v in row.items() if k != "stageWindow"},
+                       "sourceStage": row.get("sourceStage", stage_id)}
+                for name, row in result[stage_id].items()
+            }
+            report["_perm reused"] += 1
+
+
+def generate_stages(root, matrix, patterns, penguin_stages, report=None, now_ms=None):
+    now_ms = time() * 1000 if now_ms is None else now_ms
     stage_table = json.loads((root / STAGE_TABLE).read_bytes())
     stages = stage_table["stages"]
     windows = stage_table["stageValidInfo"]
@@ -156,7 +205,8 @@ def generate_stages(root, matrix, patterns, penguin_stages):
             if stage and stage["stageType"] == "ACTIVITY" and official and official["endTs"] >= 0:
                 start, end = official["startTs"], official["endTs"]
                 remote_start, remote_end = availability.get("openTime"), availability.get("closeTime")
-                if (remote_start is None or remote_end is None or abs(start * 1000 - remote_start) > 1000
+                if (remote_start is None or remote_end is None
+                        or not -1000 <= remote_start - start * 1000 <= OPEN_DELAY_LIMIT_MS
                         or abs(end * 1000 - remote_end) > 1000):
                     continue
                 stage_window = [start, end]
@@ -174,7 +224,7 @@ def generate_stages(root, matrix, patterns, penguin_stages):
         source_by_item = defaultdict(list)
         for drop in source_drops:
             source_by_item[drop.get("itemId")].append(drop)
-        stage_patterns = matching_patterns(pattern_index.get(source_id, ()), source)
+        stage_patterns = matching_patterns(pattern_index.get(source_id, ()), source, now_ms)
         is_chip_stage = weekly.get(stage["zoneId"], {}).get("type") == "EVOLVE"
         for drop in display:
             item_id, channel = drop["id"], drop["dropType"]
@@ -188,7 +238,7 @@ def generate_stages(root, matrix, patterns, penguin_stages):
             if source_drops and (len(source_rows) != 1 or source_rows[0]["dropType"] != CHANNELS[channel]):
                 continue
             row = by_stage[source_id].get(item_id)
-            if not row or row["times"] < MINIMUM_RUNS or not matches_window(source, row):
+            if not row or row["times"] < MINIMUM_RUNS or not matches_window(source, row, now_ms):
                 continue
             bounds = source_rows[0].get("bounds") if source_rows else None
             if entry := observed_item(row, bounds, stage_patterns, drop):
@@ -197,6 +247,7 @@ def generate_stages(root, matrix, patterns, penguin_stages):
                 if stage_window:
                     entry["stageWindow"] = stage_window
                 result.setdefault(stage_id, {})[f"{channel}/{item_id}"] = entry
+    reuse_stage_rows(result, stages, retro, Counter() if report is None else report)
     return result
 
 
@@ -223,12 +274,12 @@ def validate_penguin_rows(stages):
                 raise ValueError("Invalid statistical drop counts")
 
 
-def build_penguin_calibration(root, sources, previous_row_count=0):
+def build_penguin_calibration(root, sources, previous_row_count=0, report=None, now_ms=None):
     matrix, patterns, stage_list = (json.loads(source) for source in sources)
     matrix, patterns = matrix["matrix"], patterns["pattern_matrix"]
     if any(not isinstance(rows, list) or not rows for rows in (matrix, patterns, stage_list)):
         raise ValueError("Incomplete Penguin Statistics response")
-    stages = generate_stages(root, matrix, patterns, stage_list)
+    stages = generate_stages(root, matrix, patterns, stage_list, report, now_ms)
     packaged = json.loads((root / OPENING_STAGE_DROP_CALIBRATION).read_bytes())["stages"]
     packaged_row_count = sum("sample" in row for rows in packaged.values() for row in rows.values())
     row_count = sum(map(len, stages.values()))
@@ -258,7 +309,8 @@ def write_table(path, table, stages):
 def build_packaged_snapshot(root, path, sources, snapshot_at):
     table = json.loads((root / OPENING_STAGE_DROP_CALIBRATION).read_bytes())
     manual = table.pop("stages")
-    calibrated = build_penguin_calibration(root, sources)
+    report = Counter()
+    calibrated = build_penguin_calibration(root, sources, report=report, now_ms=snapshot_at.timestamp() * 1000)
     for stage_id, entries in manual.items():
         for key, row in entries.items():
             if "range" in row:
@@ -279,6 +331,8 @@ def build_packaged_snapshot(root, path, sources, snapshot_at):
     }
     write_table(path, table, calibrated)
     print(f"{len(calibrated)} stages, {sum(map(len, calibrated.values()))} calibrated items")
+    for name, count in sorted(report.items()):
+        print(f"{name}: {count}")
 
 
 async def fetch_release_sources():

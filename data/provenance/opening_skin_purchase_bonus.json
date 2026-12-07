@@ -1,0 +1,7 @@
+[
+  {"target": "*", "class": "用户裁定", "source": "本地端开发文档/index.md § 裁定记录 2026-12-07 (cosmetics.md § 六 item 4); owner backfill per plans/PLAN-local-gap-fixes Decision 8", "recorded": "2026-12-07"},
+  {"target": "/0", "class": "官方公告", "source": "https://ak.hypergryph.com/news/0736 (2024-12-23 [活动预告]「时光的赠礼」限时活动即将开启): 首次发售期间购买该时装将赠送头像：“兔兔小夜曲”*1; client display_meta_table avatarIdDesc of avatar_special_35; .obs-lan/local-gap-fixes/evidence/cosmetics.md (plan unit 1-2, retrieved 2026-12-07)", "recorded": "2026-12-07"},
+  {"target": "/1", "class": "官方公告", "source": "https://ak.hypergryph.com/news/3058 (2025-12-23 [活动预告]「星语共愿」限时活动即将开启): 首次发售期间购买该时装将赠送动态头像：“兔兔许愿星”*1; client display_meta_table avatarIdDesc of avatar_dyn_04; .obs-lan/local-gap-fixes/evidence/cosmetics.md (plan unit 1-2, retrieved 2026-12-07)", "recorded": "2026-12-07"},
+  {"target": "/0", "class": "用户裁定", "source": "〔本地端特色〕granted on every purchase and once to current owners (officially first sale window only); 本地端开发文档/index.md § 裁定记录 2026-12-07 (cosmetics.md § 六 item 4) and plan Decision 8", "recorded": "2026-12-07"},
+  {"target": "/1", "class": "用户裁定", "source": "〔本地端特色〕granted on every purchase and once to current owners (officially first sale window only); 本地端开发文档/index.md § 裁定记录 2026-12-07 (cosmetics.md § 六 item 4) and plan Decision 8", "recorded": "2026-12-07"}
+]

@@ -25,6 +25,7 @@ from ..util.opening_base_trust import (
     validate_opening_private_owner,
 )
 from ..util.opening_hire import sync_opening_hire
+from ..util.opening_mission import refresh_opening_missions
 from ..util.opening_building import (
     accelerate_opening_manufacture,
     build_opening_room,
@@ -442,7 +443,10 @@ async def building_changeDiySolution(player_data, request: Request):
     room_id = request_json["roomSlotId"]
     diy_solution = request_json["solution"]
     if player_data.is_opening:
-        return run_workforce_building_action(player_data, change_opening_room_decor, room_id, diy_solution)
+        response = run_workforce_building_action(player_data, change_opening_room_decor, room_id, diy_solution)
+        if not response.get("result"):
+            refresh_opening_missions(player_data)
+        return response
 
     room_type = player_data["building"]["roomSlots"][room_id]["roomId"]
 

@@ -1,14 +1,16 @@
-from ..const.filepath import BUILDING_DATA, RES_EXCEL_DIRPATH
+from ..const.filepath import BUILDING_DATA, GAMEDATA_CONST, RES_EXCEL_DIRPATH
 from .const_json_loader import const_json_loader
+from .faketime import faketime
 from .opening_base_efficiency import load_base_efficiency
 from .opening_building import building_error, opening_building_available
-from .opening_mission import copy_mission_state, opening_mission_day, record_opening_mission_progress
+from .opening_mission import RECEIVE_CREDIT_AMOUNT, copy_mission_state, opening_mission_day, refresh_opening_missions
 
 
 VISITS = "baseVisits"
 PARTY_REWARDS = "opening_party_visit_credit"
 BOARD_CLAIMS = "opening_board_claims"
 CREDIT_DAY = "opening_credit_day"
+ASSIST_USE = "opening_assist_use"
 CLUE_DATA = RES_EXCEL_DIRPATH + "clue_data.json"
 INFO_SHARE_BASE_END = "opening_info_share_base_end"
 PARTY_BONUS = 30
@@ -291,6 +293,28 @@ def confirm_opening_message_board(player_data, state, uid, timestamp):
     return {"reward": credit_rewards(amount)}
 
 
+def record_opening_assist_clear(player_data, attempt, complete_state):
+    if attempt.get("practice") or complete_state < 2 or not attempt["usedAssist"]:
+        return
+    timestamp = int(faketime())
+    sync_opening_credit_day(player_data, timestamp)
+    day = opening_mission_day(timestamp)
+    extra = player_data.extra_save.save_obj
+    use = extra.get(ASSIST_USE)
+    if use is None or use["day"] != day:
+        extra[ASSIST_USE] = {"day": day, "count": 1}
+    else:
+        use["count"] += 1
+
+
+def assist_credit_for_day(player_data, day):
+    use = player_data.extra_save.save_obj.get(ASSIST_USE)
+    if use is None or use["day"] != day:
+        return 0
+    constants = const_json_loader[GAMEDATA_CONST]
+    return min(use["count"], constants["useAssistSocialPtMaxCount"]) * constants["useAssistSocialPt"]
+
+
 def sync_opening_credit_day(player_data, timestamp):
     day = opening_mission_day(timestamp)
     extra = player_data.extra_save.save_obj
@@ -311,9 +335,10 @@ def sync_opening_credit_day(player_data, timestamp):
         if slot in slots and slots[slot]["state"] == 2
     ) if "DORMITORY" in rooms and opening_building_available(player_data) else ()
     comfort = sum(amounts)
+    assist = assist_credit_for_day(player_data, previous)
     player_data["social"]["yesterdayReward"] = {
-        "canReceive": bool(comfort),
-        "assistAmount": 0,
+        "canReceive": bool(comfort or assist),
+        "assistAmount": assist,
         "comfortAmount": comfort,
         "first": 0,
     }
@@ -330,5 +355,5 @@ def receive_opening_social_point(player_data, timestamp):
     yesterday["canReceive"] = False
     if amount:
         player_data["status"]["socialPoint"] += amount
-        record_opening_mission_progress(player_data, "ReceiveSocialPoint")
+        refresh_opening_missions(player_data, {"ReceiveSocialPoint": 1, RECEIVE_CREDIT_AMOUNT: amount})
     return {"reward": credit_rewards(amount)}

@@ -1,7 +1,9 @@
 from ..const.filepath import RES_EXCEL_DIRPATH
+from . import stock_base
 from .const_json_loader import const_json_loader
+from .opening_guide import NEWBIE_LIST, opening_newbie_group
 from .opening_medals import refresh_opening_medals
-from .opening_mission import grant_mission_reward, opening_mission_day
+from .opening_mission import DAY_SECONDS, grant_mission_reward, opening_mission_day
 from .opening_profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
 from .opening_shop import opening_shop_month
 from .skin_reward import grant_opening_skin
@@ -11,6 +13,10 @@ CHECKIN_TABLE = RES_EXCEL_DIRPATH + "checkin_table.json"
 OPEN_SERVER_TABLE = RES_EXCEL_DIRPATH + "open_server_table.json"
 DAILY_CHECKIN_DAY = "opening_daily_checkin_day"
 DAILY_CHECKIN_MONTH = "opening_daily_checkin_month"
+BUNDLE_TABLE = "data/opening_shop_bundles.json"
+# 推断 (PRTS 采购中心/组合包 revid 439177): the pack is bought once within 14 days of the registration day, and
+# the 04:00 game day of registration starts both that window and the 21-day counting period (economy.md L2-2).
+NEWBIE_PACKAGE_SALE_DAYS = 14
 
 
 def opening_daily_checkin_group(now):
@@ -37,7 +43,11 @@ def refresh_opening_daily_checkin(player_data, now):
         checkin["checkInRewardIndex"] = 0
         checkin["checkInHistory"] = []
     checkin["canCheckIn"] = int(opening_mission_day(now) > extra.get(DAILY_CHECKIN_DAY, -1))
+    signed = len(checkin["checkInHistory"])
+    # The client marks cell i signed when i < index or (i == index and not canCheckIn).
+    checkin["checkInRewardIndex"] = signed if checkin["canCheckIn"] else max(signed - 1, 0)
     extra[DAILY_CHECKIN_MONTH] = month
+    repair_newbie_package(player_data, now)
     return group
 
 
@@ -56,9 +66,138 @@ def claim_opening_daily_checkin(player_data, now):
     player_data.extra_save.save_obj[DAILY_CHECKIN_DAY] = opening_mission_day(now)
     checkin["canCheckIn"] = 0
     checkin["checkInHistory"] = checkin["checkInHistory"].copy() + [0]
-    checkin["checkInRewardIndex"] = index + 1
     checkin["showCount"] = (checkin["showCount"] if "showCount" in checkin else 0) + 1
+    items.extend(claim_newbie_package_day(player_data, now))
     refresh_opening_medals(player_data, now, templates={"TotalCheckinCount"})
+    return items
+
+
+def _package_rows():
+    table = const_json_loader[OPEN_SERVER_TABLE]
+    return table[NEWBIE_LIST].copy() if NEWBIE_LIST in table else []
+
+
+def _package_issue(row):
+    name = row["groupId"]
+    for field in ("checkInDuration", "totalCheckInDay"):
+        if type(row.get(field)) is not int or row[field] <= 0:
+            return f"{name} has no positive int {field}"
+    if not isinstance(row.get("bindGPGoodId"), str) or not row["bindGPGoodId"]:
+        return f"{name} binds no good"
+    rewards = row.get("checkInRewardDict")
+    for day in range(1, row["totalCheckInDay"] + 1):
+        bundles = rewards.get(str(day)) if isinstance(rewards, dict) else None
+        if not isinstance(bundles, list) or not bundles or any(
+            not isinstance(bundle, dict) or not isinstance(bundle.get("itemBundle"), dict)
+            or not {"id", "type", "count"} <= bundle["itemBundle"].keys() or "orderNum" not in bundle
+            for bundle in bundles
+        ):
+            return f"{name} has no usable rewards for day {day}"
+    return None
+
+
+def _has_local_good(row):
+    table = const_json_loader[BUNDLE_TABLE]
+    return "condtionTriggerGroup" in table and any(
+        good["goodId"] == row["bindGPGoodId"] for _, good in table["condtionTriggerGroup"]
+    )
+
+
+def _package_window(player_data, row):
+    """(stopSale, finish) anchored on the start of the registration game day."""
+    start = opening_mission_day(player_data["status"]["registerTs"]) * DAY_SECONDS - 4 * 3600
+    return start + NEWBIE_PACKAGE_SALE_DAYS * DAY_SECONDS, start + row["checkInDuration"] * DAY_SECONDS
+
+
+def newbie_package_row(player_data):
+    """The newbie package row the profile's registration time selects, or None (reported when the table is unusable)."""
+    register = player_data["status"]["registerTs"]
+    group = opening_newbie_group(register)
+    row = next((row for row in _package_rows() if row.get("groupId") == group), None) if group else None
+    if row is None:
+        stock_base.log_off("newbie-package", f"no eligible row in {NEWBIE_LIST}")
+        return None
+    if not row["trigStartTime"] <= register <= row["trigEndTime"]:
+        return None
+    issue = _package_issue(row)
+    if issue:
+        stock_base.log_off("newbie-package", issue)
+        return None
+    return row
+
+
+def newbie_package_status(player_data, now):
+    """(row, owned, stopSale) for the package the profile can buy or still holds at `now`, else None."""
+    row = newbie_package_row(player_data)
+    if row is None:
+        return None
+    checkin = player_data["checkIn"]
+    state = checkin["newbiePackage"].copy() if "newbiePackage" in checkin else {}
+    stop_sale, finish = _package_window(player_data, row)
+    if state.get("open") is True:
+        return (row, True, stop_sale) if now <= finish else None
+    start, end = row.get("startTime"), row.get("endTime")
+    on_sale = (type(start) is not int or start <= now) and (type(end) is not int or now <= end)
+    return (row, False, stop_sale) if on_sale and now <= stop_sale else None
+
+
+def repair_newbie_package(player_data, timestamp):
+    row = newbie_package_row(player_data)
+    if row is None or not _has_local_good(row):
+        return False
+    stop_sale, finish = _package_window(player_data, row)
+    if timestamp > finish:
+        return False
+    checkin = player_data["checkIn"]
+    current = checkin["newbiePackage"].copy() if "newbiePackage" in checkin else {}
+    state = {
+        "open": False,
+        "groupId": row["groupId"],
+        "checkInHistory": [],
+        "finish": finish,
+        "stopSale": stop_sale,
+    }
+    if current.get("open") is True:
+        state = {**state, **current}
+    if state == current:
+        return False
+    checkin["newbiePackage"] = state
+    return True
+
+
+def open_newbie_package(player_data, good_id, now):
+    """Mark the package bought and return day 1 when today's check-in is done; ValueError when it may not be bought."""
+    status = newbie_package_status(player_data, now)
+    if status is None or status[0]["bindGPGoodId"] != good_id:
+        raise ValueError("该礼包不在当前账号的购买条件内。")
+    if status[1]:
+        raise ValueError("该礼包已达到限购次数。")
+    repair_newbie_package(player_data, now)
+    checkin = player_data["checkIn"]
+    checkin["newbiePackage"] = {**checkin["newbiePackage"].copy(), "open": True}
+    # 推断: the purchase day counts as a login day of the counting period; earlier login days are not back-counted.
+    if player_data.extra_save.save_obj.get(DAILY_CHECKIN_DAY, -1) >= opening_mission_day(now):
+        return claim_newbie_package_day(player_data, now)
+    return []
+
+
+def claim_newbie_package_day(player_data, now):
+    """Items of the next unclaimed package day; the caller runs it inside one successful daily check-in."""
+    checkin = player_data["checkIn"]
+    state = checkin["newbiePackage"].copy() if "newbiePackage" in checkin else {}
+    if state.get("open") is not True or "groupId" not in state:
+        return []
+    row = next((row for row in _package_rows() if row.get("groupId") == state["groupId"]), None)
+    if row is None or _package_issue(row):
+        return []
+    history = state["checkInHistory"] if "checkInHistory" in state else []
+    day = len(history) + 1
+    if day > row["totalCheckInDay"] or now > _package_window(player_data, row)[1]:
+        return []
+    items = []
+    for bundle in sorted(row["checkInRewardDict"][str(day)], key=lambda bundle: bundle["orderNum"]):
+        grant_mission_reward(player_data, bundle["itemBundle"], items)
+    checkin["newbiePackage"] = {**state, "checkInHistory": [*history, now]}
     return items
 
 

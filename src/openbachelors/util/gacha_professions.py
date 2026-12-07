@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..const.filepath import CHARACTER_TABLE
+from ..const.filepath import CHARACTER_TABLE, RES_EXCEL_DIRPATH
 from .const_json_loader import const_json_loader
 
 
@@ -11,6 +11,14 @@ GUARANTEE_COUNT = 10
 RATE_POINTS = (1, 1, 40, 48, 8, 2)
 COLLABORATION_TEAMS = {"rainbow", "laios", "mujica", "sees"}
 COLLABORATION_SERIES = ("MH",)
+SPECIAL_OPERATOR_TABLE = RES_EXCEL_DIRPATH + "special_operator_table.json"
+
+
+def special_operator_ids():
+    """The character ids of the special operators, which no local pool offers."""
+    if SPECIAL_OPERATOR_TABLE not in const_json_loader:
+        return frozenset()
+    return frozenset(key for key, _ in const_json_loader[SPECIAL_OPERATOR_TABLE]["operatorBasicData"])
 
 
 @dataclass(frozen=True)
@@ -54,9 +62,11 @@ class ProfessionPool:
 
     def roster(self):
         tiers = [[] for _ in RATE_POINTS]
+        special = special_operator_ids()
         for char_id, row in const_json_loader[CHARACTER_TABLE]:
             if (
                 char_id.startswith("char_") and row["profession"] == self.profession and not row["isNotObtainable"]
+                and char_id not in special
                 and row["teamId"] not in COLLABORATION_TEAMS
                 and not (row["displayNumber"] or "").startswith(COLLABORATION_SERIES)
             ):

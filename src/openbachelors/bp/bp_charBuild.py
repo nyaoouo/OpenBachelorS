@@ -10,6 +10,7 @@ from ..util.helper import get_char_num_id
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
 from ..util.opening_archive_battles import finish_opening_paradox, start_opening_paradox
+from ..util.opening_char_forms import has_unlocked_form
 from ..util.opening_handbook import unlock_opening_handbook_story
 from ..util.opening_growth import (
     boost_opening_potential,
@@ -261,6 +262,15 @@ async def charBuild_changeCharTemplate(player_data, request: Request):
 
     char_num_id = request_json["charInstId"]
     tmpl_id = request_json["templateId"]
+
+    if player_data.is_opening:
+        char = get_owned_operator(player_data, char_num_id)
+        if char is None:
+            return opening_growth_error("operator_not_owned")
+        if not has_unlocked_form(char, tmpl_id):
+            return opening_growth_error("operator_form_locked")
+        char["currentTmpl"] = tmpl_id
+        return {}
 
     player_data["troop"]["chars"][str(char_num_id)]["currentTmpl"] = tmpl_id
 

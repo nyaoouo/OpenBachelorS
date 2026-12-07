@@ -2,7 +2,7 @@ import logging
 import re
 from pathlib import Path
 
-from ..const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE, OPENING_SAV_DIRPATH
+from ..const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE, OPENING_SAV_DIRPATH, TMPL_JSON
 from .const_json_loader import ConstJson, const_json_loader
 from .helper import str_tag_cn_dict
 from .opening_guide import skip_opening_guides
@@ -17,6 +17,10 @@ from .player_data import DeltaJson, OverlayJson
 
 
 logger = logging.getLogger(__name__)
+
+
+class OperatorNotOwned(Exception):
+    pass
 
 
 def existing_player_path(player_id):
@@ -95,13 +99,14 @@ async def get_player_roster(player_id):
         characters = const_json_loader[CHARACTER_TABLE]
         forms = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
         operators = []
-        for _, char in owned:
+        for inst_id, char in owned:
             char_id = char["charId"]
             form_id = char["currentTmpl"] if "currentTmpl" in char else None
             definition = characters[char_id] if char_id in characters else None
             form = forms[form_id] if form_id in forms else definition
             profession = form["profession"] if form is not None else ""
             operators.append({
+                "instId": inst_id,
                 "id": char_id,
                 "name": definition["name"] if definition is not None else char_id,
                 "profession": str_tag_cn_dict.get(profession, profession).removesuffix("干员"),
@@ -142,3 +147,137 @@ async def skip_player_tutorial(player_id):
         backup = backup_opening_profile(path, "skip-tutorial")
         write_opening_profile(path, profile)
     return {"id": player_id, "backup": backup.as_posix()}
+
+
+def emptied(values, inst_id):
+    return [-1 if str(value) == inst_id else value for value in values]
+
+
+def clear_building(building, extra, inst_id):
+    from .opening_facilities import TRAINING
+
+    for _, slot in building["roomSlots"]:
+        staff = slot["charInstIds"].copy() if "charInstIds" in slot else []
+        if inst_id in map(str, staff):
+            slot["charInstIds"] = emptied(staff, inst_id)
+    for _, rooms in building["rooms"]:
+        for _, room in rooms:
+            if "presetQueue" in room:
+                queues = room["presetQueue"].copy()
+                if any(inst_id in map(str, queue) for queue in queues):
+                    room["presetQueue"] = [emptied(queue, inst_id) for queue in queues]
+            if "owners" in room:
+                owners = room["owners"].copy()
+                if inst_id in map(str, owners):
+                    room["owners"] = emptied(owners, inst_id)
+    assist = building["assist"].copy()
+    if inst_id in map(str, assist):
+        building["assist"] = emptied(assist, inst_id)
+
+    running = extra[TRAINING] if TRAINING in extra else {}
+    for slot_id, room in building["rooms"]["TRAINING"] if "TRAINING" in building["rooms"] else ():
+        if "trainer" not in room or "trainee" not in room:
+            continue
+        if str(room["trainer"]["charInstId"]) == inst_id:
+            room["trainer"]["charInstId"] = -1
+            room["trainer"]["state"] = 0
+        if str(room["trainee"]["charInstId"]) == inst_id:
+            room["trainee"]["charInstId"] = -1
+            room["trainee"]["state"] = 0
+            room["trainee"]["targetSkill"] = -1
+            room["trainee"]["processPoint"] = 0
+            room["trainee"]["speed"] = 1
+        if slot_id in running and str(running[slot_id]["trainee"]) == inst_id:
+            del running[slot_id]
+            room["state"] = 0
+            room["completeWorkTime"] = -1
+            room["buff"]["speed"] = 0
+    if TRAINING in extra and not running:
+        del extra[TRAINING]
+    if inst_id in building["chars"]:
+        del building["chars"][inst_id]
+
+
+def fallback_operator(chars):
+    """The operator that stands in for a removed one: the template's secretary if owned, else the lowest id."""
+    owned = {char["charId"]: (inst_id, char) for inst_id, char in chars}
+    template = const_json_loader[TMPL_JSON]["status"]
+    if template["secretary"] in owned:
+        return template["secretary"], template["secretarySkinId"], int(owned[template["secretary"]][0])
+    inst_id, char = min(owned.values(), key=lambda pair: int(pair[0]))
+    skin = char["skin"] if "skin" in char and char["skin"] else f"{char['charId']}#1"
+    return char["charId"], skin, int(inst_id)
+
+
+def is_assist_of(card, inst_id, char_id):
+    if not isinstance(card, dict):
+        return False
+    return str(card["charInstId"]) == inst_id if "charInstId" in card else card.get("charId") == char_id
+
+
+def holds_inst(slot, inst_id):
+    return str(slot["charInstId"] if isinstance(slot, dict) and "charInstId" in slot else slot) == inst_id
+
+
+def clear_profile_references(view, extra, inst_id, char_id):
+    troop = view["troop"]
+    for _, squad in troop["squads"]:
+        slots = squad["slots"].copy()
+        kept = [
+            None if isinstance(slot, dict) and str(slot.get("charInstId")) == inst_id else slot for slot in slots
+        ]
+        if kept != slots:
+            squad["slots"] = kept
+    if not any(char["charId"] == char_id for _, char in troop["chars"]) and char_id in troop["charGroup"]:
+        del troop["charGroup"][char_id]
+    if "spOperator" in troop and char_id in troop["spOperator"]:
+        del troop["spOperator"][char_id]
+    clear_building(view["building"], extra, inst_id)
+    gallery = view["gallery"]
+    magazine = gallery["magazineSquad"].copy()
+    if any(holds_inst(slot, inst_id) for slot in magazine):
+        gallery["magazineSquad"] = [slot for slot in magazine if not holds_inst(slot, inst_id)]
+
+    stand_in, stand_in_skin, stand_in_inst = fallback_operator(troop["chars"])
+    social = view["social"]
+    cards = social["assistCharList"].copy()
+    if any(is_assist_of(card, inst_id, char_id) for card in cards):
+        social["assistCharList"] = [None if is_assist_of(card, inst_id, char_id) else card for card in cards]
+    status = view["status"]
+    if status["secretary"] == char_id:
+        status["secretary"] = stand_in
+        status["secretarySkinId"] = stand_in_skin
+        status["secretarySkinSp"] = False
+    for _, preset in view["charRotation"]["preset"]:
+        if "profile" in preset and (
+            ("profileInst" in preset and str(preset["profileInst"]) == inst_id)
+            or str(preset["profile"]).partition("#")[0] == char_id
+        ):
+            preset["profile"] = stand_in_skin
+            preset["profileInst"] = stand_in_inst
+            preset["profileSp"] = False
+        shown = preset["slots"].copy() if "slots" in preset else []
+        kept = [card for card in shown if not (isinstance(card, dict) and card.get("charId") == char_id)]
+        if kept != shown:
+            preset["slots"] = kept or [{"charId": stand_in, "skinId": stand_in_skin, "skinSp": False}]
+    mission = view["mission"]
+    if "pinnedSpecialOperator" in mission and mission["pinnedSpecialOperator"] == char_id:
+        mission["pinnedSpecialOperator"] = None
+
+
+async def remove_player_operator(player_id, inst_id):
+    path = existing_player_path(player_id)
+    async with get_opening_profile_lock(path):
+        profile = await load_existing_player(path)
+        view = profile_view(profile)
+        chars = view["troop"]["chars"]
+        if inst_id not in chars:
+            raise OperatorNotOwned(inst_id)
+        if len(chars) < 2:
+            raise ValueError("至少需要保留一名干员。")
+        char_id = chars[inst_id]["charId"]
+        backup = backup_opening_profile(path, "remove-operator")
+        del chars[inst_id]
+        clear_profile_references(view, profile["extra"], inst_id, char_id)
+        write_opening_profile(path, profile)
+    return {"id": player_id, "removed": char_id, "instId": inst_id, "backup": backup.as_posix()}

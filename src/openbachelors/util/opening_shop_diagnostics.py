@@ -2,7 +2,7 @@ from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, GACHA_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_furniture_shop import FURNITURE_SHOP, carousel_furniture_catalog, opening_furniture_catalog
-from .opening_high_voucher_shop import KERNEL_CONTRACTS, KERNEL_SELECTION, STANDARD_CONTRACTS
+from .opening_high_voucher_shop import SELECTION_RULE, STANDARD_CONTRACTS, high_voucher_issues, kernel_contracts
 from .opening_shop import SHOP_CLIENT_TABLE
 from .opening_shop_bundles import bundle_catalog, bundle_goods, carousel_bundle_issue
 from .opening_side_story_shop import historical_side_story_shop_issues
@@ -35,6 +35,7 @@ def shop_overlay_items():
         issues[f"shop-furniture:{key}"] = reason
     _, _, current_furniture_issues = opening_furniture_catalog(int(faketime()))
     issues.update(current_furniture_issues)
+    issues.update(high_voucher_issues(int(faketime())))
     current_update = voucher_skin_content_present()
     if current_update:
         release = voucher_skin_release_time()
@@ -43,13 +44,14 @@ def shop_overlay_items():
                 issues[f"shop-voucher-skin:{skin_id}"] = "Missing current activity release time"
             elif voucher_skin_item(skin_id) is None:
                 issues[f"shop-voucher-skin:{skin_id}"] = "Missing current skin definition"
-    contracts = {**STANDARD_CONTRACTS, **KERNEL_CONTRACTS, KERNEL_SELECTION: ()}
+    contracts = {**STANDARD_CONTRACTS, **kernel_contracts()}
     characters = const_json_loader[CHARACTER_TABLE]
     pools = {row["gachaPoolId"]: row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]}
+    checked_rules = {*CLASSIC_RULES, SELECTION_RULE}
     if current_update and "DOUBLE_80_0_2" not in pools:
         issues["shop-voucher-pool:DOUBLE_80_0_2"] = "Missing current standard headhunting pool"
     for pool_id, pool in pools.items():
-        if pool_id not in contracts and (pool["gachaRuleType"] not in CLASSIC_RULES or not pool["dynMeta"]):
+        if pool_id not in contracts and (pool["gachaRuleType"] not in checked_rules or not pool["dynMeta"]):
             continue
         if voucher_pool_window(pool) is None:
             issues[f"shop-voucher-pool:{pool_id}"] = "Invalid current headhunting pool window"

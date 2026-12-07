@@ -24,10 +24,13 @@ from ..util.opening_activity_medals import refresh_opening_activity_medal_progre
 from ..util.opening_ap import refresh_expired_ap_supplies
 from ..util.opening_building_medals import refresh_opening_building_medals
 from ..util.opening_campaign import reconcile_opening_campaign_medals
+from ..util.opening_char_forms import repair_unlocked_patch_forms
 from ..util.opening_clue_transfer import refresh_opening_clue_flag
+from ..util.opening_content_progress import sync_opening_content
 from ..util.opening_cosmetic_progress import refresh_opening_retro_backgrounds
 from ..util.opening_equipment import initialize_opening_equipment, refresh_opening_module_missions
 from ..util.opening_story_review import refresh_opening_story_review
+from ..util.opening_full_open import refresh_full_open, repair_full_open
 from ..util.opening_guide import refresh_opening_guide_progress
 from ..util.opening_handbook import refresh_opening_handbook_medals
 from ..util.opening_medals import refresh_opening_medal_progress, set_opening_medal_progress
@@ -35,6 +38,7 @@ from ..util.opening_mission import OPENING_COUNTERS, refresh_opening_missions
 from ..util.opening_profile_cosmetics import grant_opening_cosmetic
 from ..util.opening_quest import (
     refresh_player_opening_ap,
+    repair_story_stage_extras,
     sync_opening_linked_stage_clears,
     unlock_opening_stages,
 )
@@ -55,6 +59,7 @@ from .bp_rlv2 import (
     restore_opening_sarkaz_fragment,
     restore_opening_yan_pending,
 )
+from .bp_shop import repair_skin_purchase_bonus
 
 router = APIRouter()
 
@@ -121,6 +126,11 @@ async def account_syncData(request: Request):
             initialize_opening_equipment(char, missions=module_missions)
         refresh_opening_module_missions(player_data)
         refresh_opening_handbook_medals(player_data, t)
+        repair_story_stage_extras(player_data, t)
+        repair_full_open(player_data, t)
+        repair_skin_purchase_bonus(player_data, t)
+        sync_opening_content(player_data, t)
+        repair_unlocked_patch_forms(player_data, t)
         refresh_opening_missions(player_data)
         refresh_saved_mode_medals(player_data, t)
         initialize_open_linkage_pity(player_data)
@@ -172,6 +182,7 @@ async def account_syncStatus(player_data, request: Request):
     if player_data.is_opening:
         refresh_player_opening_ap(player_data, timestamp)
         refresh_opening_daily_checkin(player_data, timestamp)
+        refresh_full_open(player_data, timestamp)
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, timestamp)
         modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0

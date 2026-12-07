@@ -271,8 +271,10 @@ def settle_opening_campaign(player_data, battle_data, timestamp):
     kills = battle_data.get("killCnt", 0)
     config = const_json_loader[CAMPAIGN_TABLE]["campaigns"][stage_id]
     ladder = config["dropGains"][prior["kind"]]["gainLadders"]
-    if not ladder or not 0 <= kills <= ladder[len(ladder) - 1]["killCnt"]:
+    if not ladder or type(kills) is not int or kills < 0:
         return opening_campaign_error("Campaign kill count is out of range")
+    # Local approximation (user ruling 2026-12-07): a count above the top row pays the top row.
+    kills = min(kills, ladder[len(ladder) - 1]["killCnt"])
     tier = next(row for _, row in reversed(list(ladder)) if kills >= row["killCnt"])
     campaign = refresh_opening_campaign(player_data, timestamp)
     instance = ensure_opening_campaign_instance(campaign, stage_id, config)

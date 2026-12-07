@@ -1,7 +1,9 @@
 import re
 
 from ..const.filepath import RES_EXCEL_DIRPATH, STAGE_TABLE, STORY_TABLE, TMPL_JSON
+from . import stock_base
 from .const_json_loader import const_json_loader
+from .faketime import faketime
 
 
 OPEN_SERVER_TABLE = RES_EXCEL_DIRPATH + "open_server_table.json"
@@ -16,6 +18,12 @@ GUIDE_STORIES = {
     "chip_stages": "obt/guide/l2-3/0_weekly_evolve",
 }
 STAGE_STATES = {"PASS": 2, "COMPLETE": 3}
+NEWBIE_LIST = "newbieCheckInPackageList"
+# 推断 (economy.md 待核 5): the check-in group is the milestone group with new_bp_ swapped for new_login_.
+MILESTONE_PREFIX = "new_bp_"
+CHECKIN_PREFIX = "new_login_"
+# Literals the first build shipped; kept when the table offers no newbie group.
+FALLBACK_MILESTONE_GROUP = "new_bp_g_1"
 
 
 def opening_newcomer_data():
@@ -34,6 +42,7 @@ def is_opening_feature_unlocked(player_data, feature):
 
 
 def refresh_opening_guide_progress(player_data):
+    repair_newbie_group(player_data, int(faketime()))
     status = player_data["status"]
     flags = status["flags"]
     stories = const_json_loader[STORY_TABLE]
@@ -78,12 +87,105 @@ def skip_opening_guides(status):
     return changed
 
 
-def initial_open_server_v3():
+def newbie_row_issue(row, data):
+    if "groupId" not in row:
+        return "row without groupId"
+    group = row["groupId"]
+    if group not in data["milestoneGroupData"] or checkin_group_of(group) not in data["checkInData"]:
+        return f"{group} has no V3 milestone or check-in group"
+    for field in ("trigStartTime", "trigEndTime"):
+        if field not in row or type(row[field]) is not int:
+            return f"{group} has no int {field}"
+    return None
+
+
+def opening_newbie_group(register_ts):
+    data = opening_newcomer_data()
+    table = const_json_loader[OPEN_SERVER_TABLE]
+    rows = []
+    for _, row in table[NEWBIE_LIST] if NEWBIE_LIST in table else ():
+        issue = newbie_row_issue(row, data)
+        if issue:
+            stock_base.log_off("newbie-group", issue)
+        else:
+            rows.append(row)
+    if not rows:
+        return None
+    ts = register_ts if type(register_ts) is int and register_ts >= 0 else 0
+    inside = [row for row in rows if row["trigStartTime"] <= ts <= row["trigEndTime"]]
+    if inside:
+        return max(inside, key=lambda row: row["trigStartTime"])["groupId"]
+    if ts < min(row["trigStartTime"] for row in rows):
+        return min(rows, key=lambda row: row["trigStartTime"])["groupId"]
+    ended = [row for row in rows if row["trigEndTime"] < ts]
+    return max(ended, key=lambda row: row["trigEndTime"])["groupId"]
+
+
+def selected_newbie_group(register_ts):
+    group = opening_newbie_group(register_ts)
+    if group is None:
+        stock_base.log_off("newbie-group", f"no eligible row in {NEWBIE_LIST}")
+    return group
+
+
+def checkin_group_of(milestone_group):
+    return milestone_group.replace(MILESTONE_PREFIX, CHECKIN_PREFIX, 1)
+
+
+def initial_open_server_v3(register_ts):
+    group = selected_newbie_group(register_ts) or FALLBACK_MILESTONE_GROUP
     return {
-        "checkIn": {"groupId": "new_login_g_1", "history": [1]},
-        "mission": {"milestone": {"groupId": "new_bp_g_1", "point": 0, "got": []}},
+        "checkIn": {"groupId": checkin_group_of(group), "history": [1]},
+        "mission": {"milestone": {"groupId": group, "point": 0, "got": []}},
         "fullOpen": {"today": False, "remain": 0},
     }
+
+
+def milestone_points(group):
+    return {entry["level"]: entry["pointCnt"] for _, entry in group["itemList"]}
+
+
+def repair_newbie_group(player_data, timestamp):
+    if "openServerV3" not in player_data:
+        return False
+    group = selected_newbie_group(player_data["status"]["registerTs"])
+    if group is None:
+        return False
+    data = opening_newcomer_data()
+    open_server = player_data["openServerV3"]
+    changed = False
+
+    checkin = open_server["checkIn"]
+    target = checkin_group_of(group)
+    if checkin["groupId"] != target:
+        current = data["checkInData"][checkin["groupId"]] if checkin["groupId"] in data["checkInData"] else None
+        history = checkin["history"].copy()
+        # A history longer than the target group would index past its days.
+        fits = len(history) <= len(data["checkInData"][target]["checkInItemList"])
+        if fits and (current is None or history.count(0) < len(current["checkInItemList"])):
+            checkin["groupId"] = target
+            changed = True
+
+    milestone = open_server["mission"]["milestone"]
+    if milestone["groupId"] != group:
+        groups = data["milestoneGroupData"]
+        old_points = milestone_points(groups[milestone["groupId"]]) if milestone["groupId"] in groups else None
+        if old_points is None or milestone["point"] < max(old_points.values(), default=0):
+            new_points = milestone_points(groups[group])
+            by_point = {point: level for level, point in new_points.items()}
+            if old_points is None:
+                # Unknown old group: treat every level up to the point as paid; earlier unclaimed ones are lost.
+                paid = [level for level, point in new_points.items() if point <= milestone["point"]]
+            else:
+                paid = [
+                    by_point[old_points[level]]
+                    for level in milestone["got"].copy()
+                    if level in old_points and old_points[level] in by_point
+                ]
+            milestone["got"] = paid
+            milestone["groupId"] = group
+            changed = True
+    return changed
 
 
 def opening_items(mapping):

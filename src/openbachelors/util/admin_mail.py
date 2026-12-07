@@ -5,6 +5,7 @@ from typing import Literal, get_args
 from ..const.filepath import (
     BUILDING_DATA,
     CHARACTER_TABLE,
+    GACHA_TABLE,
     MAIL_JSON,
     SKIN_TABLE,
 )
@@ -48,6 +49,7 @@ from .skin_reward import grant_opening_skin
 
 ADMIN_MAIL_KEY = "admin_mail"
 ADMIN_MAIL_LAST_ID_KEY = "admin_mail_last_id"
+SYSTEM_MAIL_KEY = "opening_system_mail"
 FIRST_ADMIN_MAIL_ID = 1_000_000
 # The client decodes both mailbox and claim quantities as signed 32-bit integers.
 MAX_ATTACHMENT_COUNT = 2**31 - 1
@@ -57,7 +59,16 @@ MAIL_STATUS_FIELDS = STATUS_REWARDS | STATUS_REWARD_FIELDS | {
     "AP_GAMEPLAY": "ap",
     "TKT_TRY": "practiceTicket",
 }
-MAIL_CONSUMABLE_TYPES = CONSUMABLE_REWARDS | {"VOUCHER_CGACHA"}
+# The client counts gacha tickets from `consumable`, not `inventory`.
+GACHA_TICKET_TYPES = frozenset({
+    "EXCLUSIVE_TKT_GACHA",
+    "EXCLUSIVE_TKT_GACHA_10",
+    "LIMITED_TKT_GACHA_10",
+    "LINKAGE_TKT_GACHA",
+    "LINKAGE_TKT_GACHA_10",
+})
+GACHA_TICKET_TABLES = ("limitTenGachaItem", "linkageGachaItem", "normalGachaItem")
+MAIL_CONSUMABLE_TYPES = CONSUMABLE_REWARDS | GACHA_TICKET_TYPES | {"VOUCHER_CGACHA"}
 AttachmentKind = Literal["item", "operator", "skin", "avatar", "background", "theme", "namecard"]
 CATALOG_KINDS = frozenset(get_args(AttachmentKind))
 COSMETIC_CATALOGS = {
@@ -66,7 +77,7 @@ COSMETIC_CATALOGS = {
     "theme": ("HOME_THEME", "tmName"),
     "namecard": ("NAME_CARD_SKIN", "name"),
 }
-ITEM_REWARD_TYPES = STATUS_REWARD_FIELDS.keys() | {
+ITEM_REWARD_TYPES = STATUS_REWARD_FIELDS.keys() | GACHA_TICKET_TYPES | {
     "AP_GAMEPLAY",
     "AP_SUPPLY",
     "CARD_EXP",
@@ -310,6 +321,11 @@ def native_attachment(attachment):
     return {key: attachment[key] for key in ("type", "id", "count")}
 
 
+def player_mail_records(player_data):
+    save_obj = player_data.extra_save.save_obj
+    return [mail for key in (ADMIN_MAIL_KEY, SYSTEM_MAIL_KEY) for mail in save_obj.get(key, [])]
+
+
 def list_player_admin_mail(player_data):
     if not player_data.is_opening:
         return []
@@ -317,7 +333,7 @@ def list_player_admin_mail(player_data):
         {
             "mailId": mail["id"],
             "uid": player_data["status"]["uid"],
-            "from": "penguin_logistics",
+            "from": mail.get("from", "penguin_logistics"),
             "subject": mail["subject"],
             "content": mail["content"],
             "items": [native_attachment(item) for item in mail["attachments"]],
@@ -328,16 +344,23 @@ def list_player_admin_mail(player_data):
             "hasItem": int(bool(mail["attachments"])),
             "style": {"route": 0, "banner": ""},
             "platform": -1,
-            "collectionId": None,
+            "collectionId": mail.get("collectionId"),
             "type": 1,
         }
-        for mail in player_data.extra_save.save_obj.get(ADMIN_MAIL_KEY, [])
+        for mail in player_mail_records(player_data)
         if not has_invalid_attachment_count(mail)
     ]
 
 
+def gacha_ticket_expiration(item_id):
+    table = const_json_loader[GACHA_TABLE]
+    return next((row["endTime"] for name in GACHA_TICKET_TABLES for _, row in table[name] if row["itemId"] == item_id), -1)
+
+
 def mail_consumable_expiration(item, timestamp):
     item_type = item["type"]
+    if item_type in GACHA_TICKET_TYPES:
+        return gacha_ticket_expiration(item["id"])
     if item_type == "AP_SUPPLY":
         return timestamp + 14 * DAY_SECONDS
     if item_type == "VOUCHER_CGACHA":
@@ -368,9 +391,9 @@ def mail_grants_fit(player_data, attachments, timestamp):
                 return False
             first_copy = int(previous == 0)
             status_increases["hggShard"] += first_copy
-            rank = chars[inst_id]["potentialRank"] if owned else 0
-            bonus = get_gacha_bonus_item(item_id, rank)
-            status_increases[MAIL_STATUS_FIELDS[bonus["type"]]] += (count - first_copy) * bonus["count"]
+            for copy_number in range(previous + 1 + first_copy, previous + count + 1):
+                bonus = get_gacha_bonus_item(item_id, copy_number=copy_number)
+                status_increases[MAIL_STATUS_FIELDS[bonus["type"]]] += bonus["count"]
             token_id = const_json_loader[CHARACTER_TABLE][item_id]["potentialItemId"]
             if token_id:
                 inventory_increases[token_id] += count - int(not owned)
@@ -413,7 +436,7 @@ def mail_grants_fit(player_data, attachments, timestamp):
 def claim_player_admin_mail(player_data, mail_id):
     if not player_data.is_opening:
         return None
-    for mail in player_data.extra_save.save_obj.get(ADMIN_MAIL_KEY, []):
+    for mail in player_mail_records(player_data):
         if mail["id"] != mail_id or mail["receiveAt"] >= 0:
             continue
         timestamp = int(faketime())

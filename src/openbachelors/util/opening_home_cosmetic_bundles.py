@@ -1,5 +1,6 @@
 from functools import cache
 
+from ..const.filepath import DISPLAY_META_TABLE
 from .const_json_loader import const_json_loader
 from .opening_profile_cosmetics import opening_cosmetic_catalog, player_owns_opening_cosmetic
 from .opening_shop import SHOP_CLIENT_TABLE
@@ -9,6 +10,10 @@ from .stock_base import log_off
 HOME_BUNDLE_TABLE = "data/opening_home_cosmetic_bundles.json"
 HOME_BUNDLE_PREFIX = "GP_LocalHome_"
 HOME_BUNDLE_TABS = ("Tab_permPackage",)
+HOME_BUNDLE_FIELDS = (
+    ("backgrounds", "HOME_BACKGROUND"), ("themes", "HOME_THEME"), ("avatars", "PLAYER_AVATAR"),
+    ("nameCards", "NAME_CARD_SKIN"), ("stickers", "STICKER"),
+)
 
 
 @cache
@@ -19,9 +24,16 @@ def home_bundle_definitions():
 def _items(definition):
     return [
         {"id": item_id, "type": kind, "count": 1}
-        for field, kind in (("backgrounds", "HOME_BACKGROUND"), ("themes", "HOME_THEME"))
-        for item_id in definition[field]
+        for field, kind in HOME_BUNDLE_FIELDS
+        for item_id in definition.get(field, ())
     ]
+
+
+def _catalogs():
+    catalogs = {kind: opening_cosmetic_catalog(kind) for _, kind in HOME_BUNDLE_FIELDS if kind != "STICKER"}
+    meta = const_json_loader[DISPLAY_META_TABLE]
+    catalogs["STICKER"] = meta["stickerData"]["stickerMap"] if "stickerData" in meta else {}
+    return catalogs
 
 
 @cache
@@ -42,7 +54,7 @@ def current_permanent_bundle_tab(timestamp):
 @cache
 def _home_bundle_goods():
     goods = {}
-    catalogs = {kind: opening_cosmetic_catalog(kind) for kind in ("HOME_BACKGROUND", "HOME_THEME")}
+    catalogs = _catalogs()
     tabs = home_bundle_tabs()
     for priority, definition in enumerate(home_bundle_definitions(), 201):
         good_id = HOME_BUNDLE_PREFIX + definition["id"]
@@ -78,8 +90,11 @@ def home_bundle_goods():
     }
 
 
+def _owns(player_data, item):
+    if item["type"] == "STICKER":
+        return item["id"] in player_data["gallery"]["stickerMap"]
+    return player_owns_opening_cosmetic(player_data, item["type"], item["id"])
+
+
 def missing_home_bundle_items(player_data, good):
-    return [
-        item for item in good["items"]
-        if not player_owns_opening_cosmetic(player_data, item["type"], item["id"])
-    ]
+    return [item for item in good["items"] if not _owns(player_data, item)]

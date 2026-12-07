@@ -1,13 +1,24 @@
 from ..const.filepath import MAIL_JSON
 from ..util.const_json_loader import const_json_loader
 from .admin_mail import list_player_admin_mail
+from .opening_system_mail import deliver_opening_system_mail
+
+
+# Static birthday mails are not listed in opening mode; /user/bindBirthday is not implemented.
+BIRTHDAY_COLLECTION_PREFIX = "mail_birth_"
 
 
 def get_player_mailbox(player_data):
     received_mail_set = set(player_data.extra_save.save_obj["received_mail_lst"])
     removed_mail_set = set(player_data.extra_save.save_obj["removed_mail_lst"])
 
+    deliver_opening_system_mail(player_data)
     mail_json_obj = const_json_loader[MAIL_JSON].copy()
+    if player_data.is_opening:
+        mail_json_obj["mailList"] = [
+            mail for mail in mail_json_obj["mailList"]
+            if not (mail.get("collectionId") or "").startswith(BIRTHDAY_COLLECTION_PREFIX)
+        ]
     mail_json_obj["mailList"].extend(list_player_admin_mail(player_data))
 
     pending_mail_set = set()

@@ -40,6 +40,7 @@ let deletingMail = false;
 let identityRequest = 0;
 let rosterRequest = 0;
 let rosterRows = [];
+let removingOperator = false;
 let bundleRequest = 0;
 let gachaHistoryRequest = 0;
 let bundleRows = [];
@@ -414,7 +415,7 @@ function playerLabel(entry) {
   return itemLabel({ ...entry, name: display });
 }
 
-function makeCatalog(inputId, resultId, noteId, kind, minRarity = 0) {
+function makeCatalog(inputId, resultId, noteId, kind, minRarity = 0, extra = {}) {
   const input = el(inputId);
   const result = el(resultId);
   let items = [];
@@ -426,7 +427,7 @@ function makeCatalog(inputId, resultId, noteId, kind, minRarity = 0) {
     items = [];
     result.replaceChildren(new Option("正在搜索…", ""));
     try {
-      const query = new URLSearchParams({ kind: kind(), q: input.value.trim(), min_rarity: minRarity });
+      const query = new URLSearchParams({ kind: kind(), q: input.value.trim(), min_rarity: minRarity, ...extra });
       const data = await api("catalog?" + query);
       if (attempt !== request) return;
       items = data.items;
@@ -652,13 +653,41 @@ function drawRoster() {
     const name = node("th", entry.name);
     name.scope = "row";
     if (entry.profession) name.append(node("small", entry.profession));
+    const remove = node("button", "移除", "danger");
+    remove.type = "button";
+    remove.disabled = removingOperator;
+    remove.setAttribute("aria-label", "移除" + entry.name);
+    remove.addEventListener("click", () => removeOperator(entry));
+    const action = node("td");
+    action.append(remove);
     row.append(name, node("td", entry.rarity === null ? "—" : entry.rarity + "★"),
-      node("td", String(entry.phase)), node("td", String(entry.level)), node("td", String(entry.potential)));
+      node("td", String(entry.phase)), node("td", String(entry.level)), node("td", String(entry.potential)), action);
     return row;
   }));
   el("roster-table").hidden = !operators.length;
   const total = "已拥有 " + rosterRows.length + " 名";
   note("roster-status", query ? "找到 " + operators.length + " 名 · " + total : total);
+}
+
+async function removeOperator(entry) {
+  const target = identityPlayer.value;
+  if (!target || removingOperator) return;
+  const label = identityPlayer.selectedOptions[0].text;
+  if (!window.confirm("从「" + label + "」的存档中移除干员「" + entry.name + "」？"
+    + "操作前会备份存档，并清理编队、基建、助战位和首页干员中的该干员。")) return;
+  removingOperator = true;
+  drawRoster();
+  note("identity-status", "正在备份并移除干员…");
+  try {
+    const { backup } = await api(
+      "players/" + encodeURIComponent(target) + "/operators/" + encodeURIComponent(entry.instId), "DELETE");
+    note("identity-status", "已移除「" + entry.name + "」。请重新登录游戏。原存档备份 " + backup);
+  } catch (error) {
+    note("identity-status", error.message, true);
+  } finally {
+    removingOperator = false;
+    loadRoster();
+  }
 }
 
 async function loadRoster() {
@@ -851,7 +880,9 @@ el("reset-bundle").addEventListener("click", async () => {
   }
 });
 
-const operators = makeCatalog("operator-search", "operator-result", "operator-search-note", () => "operator", 3);
+const operators = makeCatalog(
+  "operator-search", "operator-result", "operator-search-note", () => "operator", 3, { for_pool: "true" },
+);
 const poolTotal = () => poolRows.reduce((total, entry) => total + (entry.weight ?? 0), 0);
 const scheduleDate = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai", month: "numeric", day: "numeric",

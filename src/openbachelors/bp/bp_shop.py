@@ -12,6 +12,7 @@ from ..util.opening_credit_shop import buy_opening_credit_good, opening_credit_g
 from ..util.opening_furniture_shop import buy_opening_furniture, opening_furniture_list
 from ..util.opening_high_voucher_shop import opening_buy_high, opening_high_catalog
 from ..util.opening_mission import record_opening_mission_progress
+from ..util.opening_profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
 from ..util.opening_recharge import opening_cash_goods, refresh_opening_cash_progress
 from ..util.opening_shop import (
     buy_opening_good,
@@ -43,7 +44,25 @@ from ..util.opening_voucher_shop import (
 from ..util.skin_reward import grant_opening_skin, player_owns_skin
 
 router = APIRouter()
-SKIN_PRICE = 15
+SKIN_PRICE_OVERRIDES = "data/opening_skin_prices.json"
+SKIN_PURCHASE_BONUS = "data/opening_skin_purchase_bonus.json"
+
+
+def skin_price(skin_id):
+    """Official 源石 tier of a skin: its override, else the tier its skin_table row implies."""
+    overrides = const_json_loader[SKIN_PRICE_OVERRIDES]
+    if skin_id in overrides:
+        return overrides[skin_id]
+    skin = const_json_loader[SKIN_TABLE]["charSkins"][skin_id]
+    # Tiers: user ruling 2026-12-07, evidence skin-prices.md rule A.
+    if not skin["dynIllustId"]:
+        return 18
+    if skin["dynEntranceId"]:
+        if skin["spDynIllustId"]:
+            return 27
+        if skin["voiceType"] == "ALL":
+            return 24
+    return 21
 
 
 def skin_good_catalog():
@@ -51,6 +70,7 @@ def skin_good_catalog():
         display = skin["displaySkin"]
         if "@" not in skin_id or not display["skinName"]:
             continue
+        price = skin_price(skin_id)
         yield {
             "goodId": f"SS_{skin_id}",
             "charId": skin["charId"],
@@ -58,8 +78,8 @@ def skin_good_catalog():
             "slotId": display["sortId"],
             "skinName": display["skinName"],
             "currencyUnit": "DIAMOND",
-            "originPrice": SKIN_PRICE,
-            "price": SKIN_PRICE,
+            "originPrice": price,
+            "price": price,
             "discount": 0,
             "desc1": null,
             "desc2": null,
@@ -67,6 +87,26 @@ def skin_good_catalog():
             "endDateTime": -1,
             "isRedeem": false,
         }
+
+
+def _grant_skin_bonus(player_data, skin_id, timestamp):
+    granted = False
+    for _, row in const_json_loader[SKIN_PURCHASE_BONUS]:
+        if row["skinId"] == skin_id:
+            result = grant_opening_cosmetic(
+                player_data, "PLAYER_AVATAR", row["avatarId"], timestamp, source="shop"
+            )
+            granted |= result is CosmeticGrantResult.GRANTED
+    return granted
+
+
+def repair_skin_purchase_bonus(player_data, timestamp):
+    """Grants the first-purchase avatar of every mapped skin the profile already owns."""
+    repaired = False
+    for _, row in const_json_loader[SKIN_PURCHASE_BONUS]:
+        if player_owns_skin(player_data, row["skinId"]):
+            repaired |= _grant_skin_bonus(player_data, row["skinId"], timestamp)
+    return repaired
 
 
 def skin_purchase_error(info):
@@ -109,6 +149,7 @@ async def shop_buySkinGood(player_data, request: Request):
     status["iosDiamond"] -= price
     grant_opening_skin(player_data, skin_id)
     if player_data.is_opening:
+        _grant_skin_bonus(player_data, skin_id, int(faketime()))
         record_opening_mission_progress(player_data, "BuyShopItem", 1)
     return {"result": 0}
 
@@ -174,6 +215,7 @@ async def shop_buySocialGood(player_data, request: Request):
 
 
 def low_good_catalog():
+    # Stage-2 rows and limits: PRTS 采购中心/凭证交易所 rev 451223; four T3 unlimited since 2026-11-01 (感谢庆典2026).
     response = {
         "groups": [
             "lggShdShopnumber84_Group_1",
@@ -401,7 +443,7 @@ def low_good_catalog():
                 "price": 30,
                 "discount": 0,
                 "slotId": 11,
-                "availCount": 15,
+                "availCount": -1,
                 "item": {"id": "30073", "count": 1, "type": "MATERIAL"},
                 "disableMax": false,
             },
@@ -413,7 +455,7 @@ def low_good_catalog():
                 "price": 35,
                 "discount": 0,
                 "slotId": 12,
-                "availCount": 15,
+                "availCount": -1,
                 "item": {"id": "30083", "count": 1, "type": "MATERIAL"},
                 "disableMax": false,
             },
@@ -425,7 +467,7 @@ def low_good_catalog():
                 "price": 40,
                 "discount": 0,
                 "slotId": 13,
-                "availCount": 15,
+                "availCount": -1,
                 "item": {"id": "30093", "count": 1, "type": "MATERIAL"},
                 "disableMax": false,
             },
@@ -437,7 +479,7 @@ def low_good_catalog():
                 "price": 45,
                 "discount": 0,
                 "slotId": 14,
-                "availCount": 10,
+                "availCount": -1,
                 "item": {"id": "30103", "count": 1, "type": "MATERIAL"},
                 "disableMax": false,
             },
@@ -550,6 +592,66 @@ def low_good_catalog():
                 "disableMax": false,
             },
             {
+                "goodId": "LS_lggShdShopnumber84_33",
+                "groupId": "lggShdShopnumber84_Group_2",
+                "displayName": "液化高能气体",
+                "originPrice": 45,
+                "price": 45,
+                "discount": 0,
+                "slotId": 24,
+                "availCount": 10,
+                "item": {"id": "31103", "count": 1, "type": "MATERIAL"},
+                "disableMax": false,
+            },
+            {
+                "goodId": "LS_lggShdShopnumber84_34",
+                "groupId": "lggShdShopnumber84_Group_2",
+                "displayName": "电极单元",
+                "originPrice": 40,
+                "price": 40,
+                "discount": 0,
+                "slotId": 25,
+                "availCount": 10,
+                "item": {"id": "31113", "count": 1, "type": "MATERIAL"},
+                "disableMax": false,
+            },
+            {
+                "goodId": "LS_lggShdShopnumber84_35",
+                "groupId": "lggShdShopnumber84_Group_2",
+                "displayName": "龙门币",
+                "originPrice": 25,
+                "price": 25,
+                "discount": 0,
+                "slotId": 26,
+                "availCount": 15,
+                "item": {"id": "4001", "count": 4000, "type": "GOLD"},
+                "disableMax": false,
+            },
+            {
+                "goodId": "LS_lggShdShopnumber84_36",
+                "groupId": "lggShdShopnumber84_Group_2",
+                "displayName": "高级作战记录",
+                "originPrice": 25,
+                "price": 25,
+                "discount": 0,
+                "slotId": 27,
+                "availCount": 15,
+                "item": {"id": "2004", "count": 2, "type": "CARD_EXP"},
+                "disableMax": false,
+            },
+            {
+                "goodId": "LS_lggShdShopnumber84_37",
+                "groupId": "lggShdShopnumber84_Group_2",
+                "displayName": "技巧概要·卷2",
+                "originPrice": 20,
+                "price": 20,
+                "discount": 0,
+                "slotId": 28,
+                "availCount": 15,
+                "item": {"id": "3302", "count": 3, "type": "MATERIAL"},
+                "disableMax": false,
+            },
+            {
                 "goodId": "LS_lggShdShopnumber84_31",
                 "groupId": "lggShdShopnumber84_Group_3",
                 "displayName": "龙门币",
@@ -579,6 +681,7 @@ def low_good_catalog():
         "groupsInfo": [
             {"groupId": "lggShdShopnumber84_Group_1", "lggThreshold": 0},
             {"groupId": "lggShdShopnumber84_Group_2", "lggThreshold": 1490},
+            # 1490 + 10500 (same PRTS rev); limited stage-2 rows total 10375, so the unlock needs unlimited buys.
             {"groupId": "lggShdShopnumber84_Group_3", "lggThreshold": 11990},
         ],
         "type": 0,
