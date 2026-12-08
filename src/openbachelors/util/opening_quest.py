@@ -41,6 +41,7 @@ from .opening_six_star import (
     score_six_star_clear,
     six_star_normal_stage,
 )
+from .opening_special_story import special_story_stage_allowed
 from .opening_story_review import refresh_opening_story_review
 from .opening_weekly_supply import zone_is_open
 from .stock_base import log_off
@@ -53,7 +54,8 @@ PASSED = 2
 COMPLETE = 3
 MAINLINE_ROOT_PREREQUISITES = {"main_04-01": "main_03-08"}
 WEEKLY_STAGE_UNLOCK = "main_00-10"
-CHIP_STAGE_UNLOCK = "main_02-03"
+# The client hard-codes the chip zone lock at 1-10; open_server_table resFullOpenDesc says the same.
+CHIP_STAGE_UNLOCK = "main_01-10"
 RETRO_STAGE_GOLD = "data/opening_stage_gold.json"
 # PRTS three-star totals by sanity cost. Matching newer rows use the same tiers by inference.
 # https://prts.wiki/w/龙门币#材料掉落
@@ -112,7 +114,7 @@ def _opening_lower_difficulty_stages(stage):
 def opening_unlock_conditions(stage_id, config, zone_table):
     zone_id = config["zoneId"]
     conditions = config["unlockCondition"]
-    if is_side_story_stage(stage_id):
+    if is_side_story_stage(stage_id) or config["stageType"] == "SPECIAL_STORY":
         return [
             (condition["stageId"], condition["completeState"])
             for _, condition in conditions
@@ -267,6 +269,8 @@ def unlock_opening_stages(
             if group_id not in groups or groups[group_id]["point"] < points:
                 continue
         if not opening_content_stage_allowed(player_data, stage_id):
+            continue
+        if not special_story_stage_allowed(player_data, stage_id):
             continue
         stages[stage_id] = _new_opening_stage_record(stage_id)
         if side_story or stage_id not in retro_stages or stage_id in opened_stages:

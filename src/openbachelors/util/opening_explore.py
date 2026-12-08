@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from .const_json_loader import ConstJson, ConstJsonLike, const_json_loader
 from .faketime import faketime
+from .helper import client_bool
 from .opening_explore_rules import active_explore_rule_set_id, load_explore_rule_set
 from .opening_mission import grant_mission_reward
 from .opening_quest import PASSED, has_cleared_opening_stage
@@ -512,7 +513,8 @@ def select_init_group(player_data, group_id, heritage) -> None:
     explore = _explore(player_data)
     if explore is None or "outer" not in explore or not _is_map(explore["outer"]):
         raise ValueError("No explore record")
-    if not isinstance(group_id, str) or type(heritage) is not bool:
+    heritage = client_bool(heritage)
+    if not isinstance(group_id, str) or heritage is None:
         raise ValueError("Invalid request")
     table = _table()
     if group_id not in table["exploreGroupData"]:

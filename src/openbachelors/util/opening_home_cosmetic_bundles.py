@@ -10,10 +10,17 @@ from .stock_base import log_off
 HOME_BUNDLE_TABLE = "data/opening_home_cosmetic_bundles.json"
 HOME_BUNDLE_PREFIX = "GP_LocalHome_"
 HOME_BUNDLE_TABS = ("Tab_permPackage",)
+CATEGORY_TAB = "Tab_permPackage_0"
+CATEGORY_TAB_NAME = "装扮组合"  # user ruling [74], the planner's default name
+CATEGORY_SORT_ID = 9999
 HOME_BUNDLE_FIELDS = (
     ("backgrounds", "HOME_BACKGROUND"), ("themes", "HOME_THEME"), ("avatars", "PLAYER_AVATAR"),
     ("nameCards", "NAME_CARD_SKIN"), ("stickers", "STICKER"),
 )
+
+# The in-place edit rewrites the retired row's 12-byte name; another length would need a relocating edit.
+if len(CATEGORY_TAB_NAME.encode()) != 12:
+    raise ValueError("CATEGORY_TAB_NAME must be 12 UTF-8 bytes")
 
 
 @cache
@@ -41,7 +48,7 @@ def home_bundle_tabs():
     tabs = const_json_loader[SHOP_CLIENT_TABLE]["tabDisplayData"]
     return {
         key: tab["tabStartTime"] for key, tab in tabs
-        if any(key == prefix or key.startswith(f"{prefix}_") for prefix in HOME_BUNDLE_TABS)
+        if key != CATEGORY_TAB and any(key == prefix or key.startswith(f"{prefix}_") for prefix in HOME_BUNDLE_TABS)
     }
 
 
@@ -56,7 +63,7 @@ def _home_bundle_goods():
     goods = {}
     catalogs = _catalogs()
     tabs = home_bundle_tabs()
-    for priority, definition in enumerate(home_bundle_definitions(), 201):
+    for priority, definition in enumerate(home_bundle_definitions(), -1000):
         good_id = HOME_BUNDLE_PREFIX + definition["id"]
         items = _items(definition)
         issue = None
@@ -80,11 +87,12 @@ def _home_bundle_goods():
 
 
 def home_bundle_goods():
-    from .opening_home_cosmetic_assets import home_cosmetic_covers
+    from .opening_home_cosmetic_assets import home_cosmetic_covers, home_cosmetic_tab
 
     goods = _home_bundle_goods()
+    category = {"tab": [CATEGORY_TAB]} if home_cosmetic_tab() == CATEGORY_TAB else {}
     return {
-        good_id: {**goods[good_id], "giftPackageId": art}
+        good_id: {**goods[good_id], "giftPackageId": art, **category}
         for good_id, art in home_cosmetic_covers().items()
         if good_id in goods
     }

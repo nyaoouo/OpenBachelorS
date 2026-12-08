@@ -7,8 +7,8 @@ import json
 import os
 from pathlib import Path
 import re
-from shutil import copyfileobj
 from string import Formatter
+from time import monotonic
 from typing import Literal
 from urllib.parse import quote, urlsplit
 from uuid import uuid4
@@ -17,11 +17,13 @@ from zlib import error as ZlibError
 
 import httpx
 
+from . import startup_progress
 from .helper import is_valid_asset_filename
 
 
 ArtifactKind = Literal["member", "transport"]
 BLOCK_SIZE = 1024 * 1024
+PULSE_S = 0.5
 HASH_LENGTHS = {"md5": 32, "sha256": 64}
 
 
@@ -150,15 +152,33 @@ class ResourceProgress:
     cached: bool = False
 
 
+def _pulse(last):
+    """Report startup progress when PULSE_S has passed since `last`; return the new reference time."""
+    now = monotonic()
+    if now - last < PULSE_S:
+        return last
+    startup_progress.tick()
+    return now
+
+
+def copy_blocks(source, destination):
+    last = monotonic()
+    for block in iter(lambda: source.read(BLOCK_SIZE), b""):
+        destination.write(block)
+        last = _pulse(last)
+
+
 def measure(stream, algorithms, output=None):
     hashes = {algorithm: new(algorithm, usedforsecurity=False) for algorithm in set(algorithms) | {"sha256"}}
     size = 0
+    last = monotonic()
     for block in iter(lambda: stream.read(BLOCK_SIZE), b""):
         for digest in hashes.values():
             digest.update(block)
         if output is not None:
             output.write(block)
         size += len(block)
+        last = _pulse(last)
     return {algorithm: digest.hexdigest() for algorithm, digest in hashes.items()}, size
 
 
@@ -258,6 +278,7 @@ def remove_staging_lease(path):
 
 
 async def run_file_operation(function, *args, **kwargs):
+    startup_progress.tick()
     task = asyncio.create_task(asyncio.to_thread(function, *args, **kwargs))
     try:
         return await asyncio.shield(task)
@@ -273,6 +294,8 @@ async def run_file_operation(function, *args, **kwargs):
         if not task.cancelled():
             task.exception()
         raise
+    finally:
+        startup_progress.tick()
 
 
 class ResourceCache:
@@ -299,6 +322,11 @@ class ResourceCache:
     def store_transport(self, contents: bytes):
         """Store verified transport bytes while the caller holds the storage lock for publication."""
         ref = ObjectRef("transport", sha256(contents).hexdigest(), len(contents))
+        try:
+            self.read_object(ref)
+            return ref
+        except (FileNotFoundError, InvalidResource):
+            pass
         with self._staging_file() as pending:
             pending.write_bytes(contents)
             self._install(pending, ref)
@@ -361,6 +389,7 @@ class ResourceCache:
         except (FileNotFoundError, InvalidResource):
             target = self.object_path(ref)
             target.parent.mkdir(parents=True, exist_ok=True)
+        startup_progress.tick()
         with path.open("r+b") as handle:
             os.fsync(handle.fileno())
         try:
@@ -385,7 +414,7 @@ class ResourceCache:
             return ref, self._install(local.path, ref)
         with self._staging_file() as archive:
             with open_input(local.path) as source, archive.open("wb") as destination:
-                copyfileobj(source, destination, BLOCK_SIZE)
+                copy_blocks(source, destination)
             ref = check_transport(archive, asset)
             return ref, self._install(archive, ref)
 
@@ -394,11 +423,13 @@ class ResourceCache:
             ref, path = self._verified_file(asset, local, staged)
         except (BadZipFile, KeyError, NotImplementedError, RuntimeError, ZlibError) as error:
             raise InvalidResource("resource archive could not be verified") from error
+        startup_progress.tick()
         receipt.parent.mkdir(parents=True, exist_ok=True)
         with self._staging_file() as temporary:
             with temporary.open("wb") as stream:
                 stream.write(json.dumps({"object": asdict(ref), "source": local.name}).encode())
                 stream.flush()
+                startup_progress.tick()
                 os.fsync(stream.fileno())
             os.replace(temporary, receipt)
         return AcquiredResource(ref, path, local.name, cached=False)

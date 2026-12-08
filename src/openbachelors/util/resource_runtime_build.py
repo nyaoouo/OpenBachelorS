@@ -3,14 +3,18 @@ from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
 
-from . import gacha_schedule, opening_crisis_assets
+from . import gacha_schedule, opening_crisis_assets, resource_generator_fingerprint, startup_progress
 from .const_json_loader import const_json_loader
 from .opening_home_cosmetic_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
 from .opening_side_story_reopen import ReopenWindow, build_reopen_window
 from .resource_inputs import AssetInput, InvalidResource, ResourceUnavailable, run_file_operation
 from .resource_jobs import ApplyResources, ResourceJobFailure
 from .resource_patch import FieldEdit, ResourcePatchError, _apply_routes, _collect, _order_patches, compose, composition_key
-from .resource_patch_cosmetics import cosmetic_compilers, cosmetic_hub_name, cosmetic_patch
+from .resource_patch_cosmetic_covers import donor_input
+from .resource_patch_cosmetics import (
+    DONOR_MISSING_REASON, Cosmetics, CoverInputs, cosmetic_compilers, cosmetic_hub_name, cosmetic_patches, cover_donor_member,
+    load_cover_store,
+)
 from .resource_patch_crisis import crisis_archive_inputs, crisis_member_names, crisis_patch
 from .resource_patch_fields import field_compilers
 from .resource_patch_gacha import HistoryInput, gacha_inputs, gacha_patch, supported_profession_pools
@@ -41,6 +45,17 @@ class _BuildPlan:
     graph: ResourceIndex
     gift_hub: tuple[str, AssetInput] | None
     gift_reason: str | None
+    shop_name: str | None
+    shop_input: AssetInput | None
+    shop_reason: str | None
+    covers: CoverInputs
+    donor: AssetInput | None
+
+
+def _ticked(items):
+    for item in items:
+        yield item
+        startup_progress.tick()
 
 
 def _requested_settings(settings):
@@ -83,6 +98,17 @@ def _gift_input(sources, stock, index):
         return None, str(error)
 
 
+def _shop_input(sources, stock, required):
+    """(member name, optional input, reason): the shop member is optional unless the build needs it anyway."""
+    if not home_bundle_definitions():
+        return None, None, None
+    try:
+        name = stock.index.locate("shop")
+        return name, None if name in required else sources.input_for_member(stock, name), None
+    except OPTIONAL_INPUT_ERRORS as error:
+        return None, None, str(error)
+
+
 def _plan_build(sources, stock, settings, window):
     schedule = settings["gachaSchedule"]
     catalog_path = gacha_schedule.HISTORY_CATALOG
@@ -95,10 +121,12 @@ def _plan_build(sources, stock, settings, window):
         raise ResourceJobFailure("当前资源不支持卡池：" + ", ".join(sorted(unsupported)), status_code=409, retryable=False)
     gacha_names, histories = gacha_inputs(schedule, stock.manifest, stock.index, catalog=catalog)
     names = set(gacha_names)
+    startup_progress.tick()
     if settings["weeklySupply"]:
         names.add(stock.index.locate("stage"))
     if window is not None:
         names.update(history_patch_members(window, stock.manifest_bytes, stock.raw_index))
+        startup_progress.tick()
     if settings["crisis"] and not opening_crisis_assets.active_season():
         raise ResourceJobFailure("当前客户端没有受支持的危机合约赛季。", status_code=409, retryable=False)
     crisis = crisis_archive_inputs() if settings["crisis"] else {}
@@ -106,13 +134,18 @@ def _plan_build(sources, stock, settings, window):
         names.update(crisis_member_names(stock.index))
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
     graph = read_resource_index(stock.raw_index)
+    startup_progress.tick()
     gift_hub, gift_reason = _gift_input(sources, stock, graph)
-    members = {name: sources.input_for_member(stock, name) for name in sorted(names)}
+    shop_name, shop_input, shop_reason = _shop_input(sources, stock, names)
+    members = {name: sources.input_for_member(stock, name) for name in _ticked(sorted(names))}
     history_remotes = history_remote_inputs(window) if window is not None else {}
-    return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, crisis, rogue, graph, gift_hub, gift_reason)
+    covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
+    startup_progress.tick()
+    return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, crisis, rogue, graph, gift_hub, gift_reason,
+                       shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
 
 
-async def _try_optional(sources, asset, progress, *, allow_network=False):
+async def _try_optional(sources, asset, progress, *, allow_network=False, degraded=None):
     events = [] if progress is not None else None
     if allow_network and progress is not None:
         progress.resources((asset,))
@@ -120,6 +153,8 @@ async def _try_optional(sources, asset, progress, *, allow_network=False):
         callback = progress.resource if allow_network and progress is not None else events.append if events is not None else None
         acquired = await sources.acquire(asset, allow_network=allow_network, on_progress=callback)
     except OPTIONAL_INPUT_ERRORS as error:
+        if degraded is not None and isinstance(error, ResourceUnavailable) and sources.online_bootstrap:
+            degraded.append(str(error))
         return None, str(error)
     if progress is not None and not allow_network:
         progress.resources((asset,))
@@ -128,7 +163,7 @@ async def _try_optional(sources, asset, progress, *, allow_network=False):
     return acquired, None
 
 
-async def _acquire_inputs(sources, plan, allow_network, progress):
+async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
     acquired = {}
     required = [*plan.stock_members.values(), *plan.crisis.values()]
     if plan.rogue is not None:
@@ -167,12 +202,32 @@ async def _acquire_inputs(sources, plan, allow_network, progress):
     if plan.gift_hub is not None:
         _, asset = plan.gift_hub
         if asset not in acquired:
-            gift, _ = await _try_optional(sources, asset, progress, allow_network=allow_network and sources.online_bootstrap)
+            gift, _ = await _try_optional(
+                sources, asset, progress, allow_network=allow_network and sources.online_bootstrap, degraded=degraded,
+            )
             if gift is None:
                 gift_reason = "本机没有已验证的装扮礼包封面索引。"
             else:
                 acquired[asset] = gift
-    return acquired, remote_files, gift_reason
+    shop_reason = plan.shop_reason
+    if plan.shop_input is not None:
+        shop, _ = await _try_optional(
+            sources, plan.shop_input, progress, allow_network=allow_network and sources.online_bootstrap, degraded=degraded,
+        )
+        if shop is None:
+            shop_reason = "本机没有已验证的客户端商店表。"
+        else:
+            acquired[plan.shop_input] = shop
+    donor_reason = None
+    if plan.donor is not None and plan.donor not in acquired:
+        donor, _ = await _try_optional(
+            sources, plan.donor, progress, allow_network=allow_network and sources.online_bootstrap, degraded=degraded,
+        )
+        if donor is None:
+            donor_reason = DONOR_MISSING_REASON
+        else:
+            acquired[plan.donor] = donor
+    return acquired, remote_files, gift_reason, shop_reason, donor_reason
 
 
 def _read_object(acquired):
@@ -191,27 +246,59 @@ def _projected_index(graph, patches):
     return replace(graph, addresses=addresses)
 
 
-def _cosmetic_result(sources, stock, plan, patches, acquired, members, gift_reason):
+def _cover_inputs(plan, acquired, donor_reason):
+    covers = plan.covers
+    if not covers.usable:
+        return covers
+    if plan.donor not in acquired:
+        return covers.refused(donor_reason or DONOR_MISSING_REASON)
+    try:
+        return covers.with_donor(cover_donor_member(_read_object(acquired[plan.donor])))
+    except OPTIONAL_INPUT_ERRORS as error:
+        return covers.refused(str(error))
+
+
+def _cosmetic_result(sources, stock, plan, patches, acquired, members, gift_reason, shop_reason, donor_reason):
     definitions = home_bundle_definitions()
     if not definitions:
-        return None, {}, {}
-    if gift_reason is None and plan.gift_hub is not None:
+        return Cosmetics([], {}, {}, None, None, {}, None)
+    covers = _cover_inputs(plan, acquired, donor_reason)
+    index, hub = plan.graph, gift_reason is None and plan.gift_hub is not None
+    shop_name = plan.shop_name if shop_reason is None else None
+    try:
+        if shop_name is not None and shop_name not in members:
+            members[shop_name] = sources.read_member(stock, shop_name, acquired[plan.shop_input])
+    except OPTIONAL_INPUT_ERRORS as error:
+        shop_name, shop_reason = None, str(error)
+    if hub:
         name, asset = plan.gift_hub
-        projected = _projected_index(plan.graph, patches)
+        index = _projected_index(plan.graph, patches)
         try:
-            if cosmetic_hub_name(projected) != name:
+            if cosmetic_hub_name(index) != name:
                 raise ResourcePatchError("候选版本的礼包封面索引没有已验证的编译输入。")
             if name not in members:
                 members[name] = sources.read_member(stock, name, acquired[asset])
-            return cosmetic_patch(projected, members.__getitem__)
+        except OPTIONAL_INPUT_ERRORS as error:
+            gift_reason, hub = str(error), False
+
+    def build(with_hub):
+        return cosmetic_patches(
+            index, members.__getitem__, hub=with_hub, shop_name=shop_name, shop_reason=shop_reason, covers=covers,
+        )
+
+    if hub:
+        try:
+            return build(True)
         except OPTIONAL_INPUT_ERRORS as error:
             gift_reason = str(error)
     reason = gift_reason or "当前资源索引缺少装扮礼包封面。"
-    return None, {}, {HOME_BUNDLE_PREFIX + item["id"]: reason for item in definitions}
+    return build(False)._replace(covers={}, reasons={HOME_BUNDLE_PREFIX + item["id"]: reason for item in definitions})
 
 
-def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason):
-    members = {name: sources.read_member(stock, name, acquired[asset]) for name, asset in plan.stock_members.items()}
+def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason):
+    members = {
+        name: sources.read_member(stock, name, acquired[asset]) for name, asset in _ticked(plan.stock_members.items())
+    }
 
     def read_history(asset):
         return _read_object(acquired[asset]) if asset in acquired else None
@@ -220,27 +307,35 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
         settings["gachaSchedule"], stock.manifest, stock.index, members.__getitem__, read_history,
         catalog=plan.gacha_catalog, graph=plan.graph,
     )
+    startup_progress.tick()
     weekly = weekly_patch(stock.index, members.__getitem__, enabled=settings["weeklySupply"])
+    startup_progress.tick()
     history = build_history_patch(
         plan.window, stock.manifest_bytes, stock.raw_index, members.__getitem__, remote_files=remote_files,
     ) if plan.window is not None else None
+    startup_progress.tick()
     crisis = crisis_patch(
         stock.index, members.__getitem__, lambda name: _read_object(acquired[plan.crisis[name]]),
     ) if settings["crisis"] else None
     rogue = rogue_repair_patch(
         stock.manifest_bytes, stock.raw_index, lambda asset: _read_object(acquired[asset]), enabled=settings["rogueRepair"],
     )
+    startup_progress.tick()
     for key, patch in (("gachaSchedule", gacha), ("weeklySupply", weekly), ("sideStoryReopen", history),
                        ("crisis", crisis), ("rogueRepair", rogue)):
         if settings[key] and patch is None:
             raise ResourceJobFailure(f"请求的补丁 {key} 无法应用到当前资源。", status_code=409, retryable=False)
 
     patches = [patch for patch in (gacha, weekly, history, crisis, rogue) if patch is not None]
-    cosmetic, covers, reasons = _cosmetic_result(sources, stock, plan, patches, acquired, members, gift_reason)
-    if cosmetic is not None:
-        patches.append(cosmetic)
+    startup_progress.tick()
+    cosmetic = _cosmetic_result(
+        sources, stock, plan, patches, acquired, members, gift_reason, shop_reason, donor_reason,
+    )
+    patches.extend(cosmetic.patches)
     effective = dict(settings, activeCrisisSeason=opening_crisis_assets.SEASON if crisis is not None else None,
-                     cosmeticCovers=covers, cosmeticReasons=reasons, gachaPoolIds=plan.pool_ids)
+                     cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
+                     cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
+                     cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids)
     return patches, members, effective
 
 
@@ -259,11 +354,18 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
     callback = progress.resource if progress is not None else None
     stock = await sources.load_stock(allow_network=allow_network, on_progress=callback)
     plan = await run_file_operation(_plan_build, sources, stock, requested, window)
-    acquired, remote_files, gift_reason = await _acquire_inputs(sources, plan, allow_network, progress)
+    degraded = []
+    acquired, remote_files, gift_reason, shop_reason, donor_reason = await _acquire_inputs(
+        sources, plan, allow_network, progress, degraded,
+    )
 
     if progress is not None:
         progress.phase("compiling")
-    patches, members, effective = await run_file_operation(_patches, sources, stock, requested, plan, acquired, remote_files, gift_reason)
+    patches, members, effective = await run_file_operation(
+        _patches, sources, stock, requested, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason,
+    )
+    fingerprint = None if degraded else await run_file_operation(resource_generator_fingerprint.generator_fingerprint)
+    effective["generatorFingerprint"] = fingerprint
     compilers = {**field_compilers(), **hub_compilers(), **cosmetic_compilers(), ACTIVITY_ASSET_MAP: ACTIVITY_ASSET_MAP_COMPILER}
     key, digests = await run_file_operation(_build_identity, stock, patches, members, compilers)
     cached = await run_file_operation(publications.cached_build, key)

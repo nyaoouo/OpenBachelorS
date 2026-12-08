@@ -12,6 +12,7 @@ from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
 from ..util.opening_archive_battles import finish_opening_training, start_opening_training
+from ..util.opening_deep_sea import change_deep_sea_branches
 from ..util.opening_gallery import claim_opening_gallery_collection_reward, claim_opening_gallery_first_rewards
 from ..util.opening_medals import claim_opening_medal_reward
 from .bp_quest import opening_battle_finish, opening_battle_start
@@ -23,6 +24,14 @@ router = APIRouter()
 @player_data_decorator
 async def deepSea_branch(player_data, request: Request):
     request_json = await request.json()
+
+    if player_data.is_opening:
+        try:
+            return change_deep_sea_branches(
+                player_data, request_json.get("branches") if isinstance(request_json, dict) else None
+            )
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error))
 
     for branch in request_json["branches"]:
         tech_tree_id = branch["techTreeId"]

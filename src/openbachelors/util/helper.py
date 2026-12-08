@@ -411,3 +411,8 @@ def get_en_launcher_header():
             }
         )
     }
+
+
+def client_bool(value) -> bool | None:
+    """The value as a bool when it is a bool or 0/1, else None; the 2.8.01 client writes C# bools as 0/1."""
+    return bool(value) if type(value) in (bool, int) and value in (0, 1) else None

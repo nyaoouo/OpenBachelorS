@@ -99,11 +99,20 @@ async def require_opening_mode():
 opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])
 
 
+def refresh_skill_rooms(player_data, timestamp):
+    if not player_data.is_opening or not opening_building_available(player_data):
+        return
+    # Factories first: trading skills read the stations' stored running and formula.
+    sync_opening_factories(player_data, timestamp)
+    sync_trading_rooms(player_data, timestamp)
+
+
 def run_workforce_building_action(player_data, action, *args, **kwargs):
     timestamp = int(faketime())
     sync_opening_credit_day(player_data, timestamp)
     sync_opening_base_clock(player_data, timestamp)
     response = action(player_data, *args, timestamp, **kwargs)
+    refresh_skill_rooms(player_data, timestamp)
     sync_workforce(player_data, timestamp)
     return response
 
@@ -128,23 +137,15 @@ async def building_sync(player_data, request: Request):
 @player_data_decorator
 async def building_cleanRoomSlot(player_data, request: Request):
     request_json = await request.json()
-    timestamp = int(faketime())
-    sync_opening_base_clock(player_data, timestamp)
-    return clean_opening_room(player_data, request_json["roomSlotId"], timestamp)
+    return run_workforce_building_action(player_data, clean_opening_room, request_json["roomSlotId"])
 
 
 @opening_router.post("/building/buildRoom")
 @player_data_decorator
 async def building_buildRoom(player_data, request: Request):
     request_json = await request.json()
-    timestamp = int(faketime())
-    sync_opening_credit_day(player_data, timestamp)
-    sync_opening_base_clock(player_data, timestamp)
-    return build_opening_room(
-        player_data,
-        request_json["roomSlotId"],
-        request_json["roomId"],
-        timestamp,
+    return run_workforce_building_action(
+        player_data, build_opening_room, request_json["roomSlotId"], request_json["roomId"]
     )
 
 
@@ -547,11 +548,10 @@ def assign_building_room_staff(player_data, room_id, char_num_id_lst, *, timesta
     if player_data.is_opening:
         if player_data["building"]["roomSlots"][room_id]["roomId"] == "TRAINING":
             prepare_opening_training(player_data, room_id, char_num_id_lst)
-        sync_opening_factories(player_data, timestamp, affected_rooms)
+        refresh_skill_rooms(player_data, timestamp)
         sync_opening_power(player_data, timestamp)
         sync_opening_hire(player_data, timestamp, affected_rooms)
         sync_opening_meeting(player_data, timestamp, affected_rooms)
-        sync_trading_rooms(player_data, timestamp, affected_rooms)
         sync_recycle_rooms(player_data, timestamp, affected_rooms)
         sync_workforce(player_data, timestamp)
 

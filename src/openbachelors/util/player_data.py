@@ -55,6 +55,11 @@ from ..const.filepath import (
 )
 from .const_json_loader import const_json_loader, ConstJson, ConstJsonLike, SavableThing
 from .opening_building_medals import opening_furniture_stock_increases, refresh_opening_furniture_acquisition_medals
+from .opening_medal_progress import (
+    opening_medal_progress_changed,
+    opening_medal_progress_marker,
+    publish_opening_medal_progress,
+)
 from .opening_medals import has_earned_medal
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
 from .extra_save import BasicExtraSave, ExtraSave, DBExtraSave
@@ -1577,6 +1582,7 @@ def player_data_decorator(func):
         # Migrated awards can already be pending when the handler starts.
         previous_pending_awards = set(pending_opening_medal_awards(player_data))
         previous_furniture = opening_furniture_stock_increases(player_data)
+        previous_progress = opening_medal_progress_marker(player_data) if player_data.is_opening else None
         json_response = await func(player_data, *args, **kwargs)
 
         if not isinstance(json_response, dict):
@@ -1588,6 +1594,9 @@ def player_data_decorator(func):
             json_response["pushMessage"] = json_response["pushMessage"].copy()
         if player_data.is_opening:
             refresh_opening_furniture_acquisition_medals(player_data, int(faketime()), previous_furniture)
+            stale_writers = opening_medal_progress_changed(player_data, previous_progress)
+            if stale_writers:
+                publish_opening_medal_progress(player_data, int(faketime()), stale_writers)
         handle_message(player_data, json_response)
         handle_opening_medal_message(player_data, json_response, previous_pending_awards)
 

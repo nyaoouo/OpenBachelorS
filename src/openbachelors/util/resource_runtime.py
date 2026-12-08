@@ -1,13 +1,19 @@
 import asyncio
+from dataclasses import dataclass
+import json
 import logging
 import os
 from pathlib import Path
+import time
 from uuid import uuid4
 
 from fastapi import HTTPException, Request
 
 from ..const.filepath import ASSET_DIRPATH
-from . import gacha_schedule, opening_crisis_assets, opening_side_story_reopen, opening_weekly_supply, runtime_assets
+from . import (
+    gacha_schedule, opening_crisis_assets, opening_side_story_reopen, opening_weekly_supply, resource_generator_fingerprint,
+    runtime_assets, startup_progress,
+)
 from .opening_side_story_frozen import frozen_snapshot_for_activity
 from .opening_state_epoch import OPENING_STATE_EPOCH
 from .resource_inputs import AcquiredResource, AssetInput, Digest, InvalidResource, ResourceProgress, ResourceUnavailable, run_file_operation
@@ -17,14 +23,21 @@ from .resource_patch_crisis import crisis_archive_inputs
 from .gacha_professions import POOLS as PROFESSION_POOLS
 from .resource_patch_gacha import gacha_inputs, supported_profession_pools
 from .resource_patch_rogue import BLACKFLOW_REPAIR, rogue_repair_input
-from .resource_publications import RESOURCE_SETTING_KEYS, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict
+from .resource_publications import (
+    RESOURCE_SETTING_KEYS, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict, json_bytes,
+)
 from .resource_runtime_build import build_resource_candidate
 from .resource_runtime_sources import ResourceRuntimeSources, online_bootstrap_enabled, packaged_cdn_input
-from .resource_runtime_state import resource_view
-from .stock_base import StockError
+from .resource_runtime_state import active_resources, resource_runtime, resource_view
+from .startup_progress import StartupBuildProgress
+from .stock_base import StockError, log_off
 
 
 STATE_ROOT = Path("admin_data")
+STARTUP_NETWORK_BUDGET_S = 20.0
+STARTUP_REBUILD_WINDOW_S = 40.0
+GENERATOR_ROW = "resource-publication:generator"
+PROJECT_ERRORS = (ResourceUnavailable, InvalidResource, ResourcePublicationError, ResourcePatchError, ResourceJobFailure, StockError)
 logger = logging.getLogger(__name__)
 
 
@@ -68,8 +81,75 @@ def _legacy_settings():
     }
 
 
+class _StartupSources:
+    """Caps the time one build spends in network acquisitions; the rest of the build sees the usual sources."""
+
+    def __init__(self, sources, seconds):
+        self._sources = sources
+        self._left = seconds
+        self._busy = 0
+        self._since = 0.0
+        self._spent = False
+
+    def __getattr__(self, name):
+        return getattr(self._sources, name)
+
+    async def acquire(self, asset, *, allow_network, on_progress=None):
+        return await self._run(asset, allow_network, lambda network: self._sources.acquire(
+            asset, allow_network=network, on_progress=on_progress,
+        ))
+
+    async def load_stock(self, *, allow_network, on_progress=None):
+        return await type(self._sources).load_stock(self, allow_network=allow_network, on_progress=on_progress)
+
+    async def _run(self, asset, allow_network, call):
+        if not allow_network or self._spent or self._left <= 0:
+            return await call(False)
+        try:
+            return await call(False)
+        except ResourceUnavailable:
+            pass
+        remaining = self._left - (time.monotonic() - self._since if self._busy else 0)
+        if remaining <= 0:
+            self._spent = True
+            raise ResourceUnavailable(asset, [("startup", "network time budget exhausted")])
+        if not self._busy:
+            self._since = time.monotonic()
+        self._busy += 1
+        try:
+            async with asyncio.timeout(remaining) as limit:
+                return await call(True)
+        except TimeoutError:
+            if not limit.expired():
+                raise
+            self._spent = True
+            raise ResourceUnavailable(asset, [("startup", "network time budget exhausted")]) from None
+        finally:
+            self._busy -= 1
+            if not self._busy:
+                self._left -= time.monotonic() - self._since
+
+
+def _failure_reason(error):
+    if isinstance(error, PROJECT_ERRORS):
+        return str(error)
+    kind = type(error)
+    name = kind.__qualname__ if kind.__module__ == "builtins" else f"{kind.__module__}.{kind.__qualname__}"
+    return f"资源重建失败（{name}），详见日志。"
+
+
+@dataclass(frozen=True)
+class _Activation:
+    frozen: object
+    settings: dict
+    base_revision: int
+    job_id: str
+    draft_revision: int | None
+
+
 class OpeningResourceRuntime:
-    def __init__(self, roots):
+    def __init__(self, roots, *, progress_launcher=False):
+        self.progress_launcher = progress_launcher
         self.publications = ResourcePublications(
             STATE_ROOT, roots[0].generated or Path(ASSET_DIRPATH),
             retained_generated=tuple(root.generated for root in roots[1:] if root.generated is not None),
@@ -77,40 +157,167 @@ class OpeningResourceRuntime:
         self.sources = ResourceRuntimeSources(self.publications.cache, base_version=gacha_schedule.base_version(), roots=roots)
         self.jobs = ResourceJobs(self.publications, self.prepare)
         self.ready = False
+        self.generator_error = None
+        self.generator_current = None
+        self.startup_phases = None
+        self.handoff_task = None
+        self.pending_activation = None
+        self._activation_lock = asyncio.Lock()
 
     async def start(self):
+        entered = time.monotonic()
+        window = None if self.progress_launcher else STARTUP_REBUILD_WINDOW_S
+        startup_progress.report("fingerprint")
+        self.generator_current = await run_file_operation(resource_generator_fingerprint.generator_fingerprint)
+        phases = self.startup_phases = {
+            "restoreSeconds": None, "rebuildStartSeconds": None, "rebuildSeconds": None, "handoff": False, "window": window,
+        }
         active = self.publications.current()
-        if active is not None:
+        if active is None:
+            await self._build_initial()
+        else:
+            began = time.monotonic()
+            startup_progress.report("restore")
             restored = await self.publications.restore_active()
+            phases["restoreSeconds"] = time.monotonic() - began
             if restored.base_version != gacha_schedule.base_version():
                 raise ResourceJobFailure("已发布资源的基线与当前客户端不符。")
             settings = active.settings.copy()
             repair = _blackflow_setting()
             if repair is not None:
                 settings["rogueRepair"] = repair
-            applied = await self._apply_startup_draft(active, settings)
-            if applied is not None:
-                active, settings = applied, applied.settings
+            current = self.generator_current
+            if current is not None and active.settings.get("generatorFingerprint") != current:
+                await self._start_stale(active, restored, settings, entered, window)
             else:
-                settings = await self._startup_settings(settings)
-                if settings == active.settings:
-                    await self._refresh_profession_choices(active, restored)
-        else:
-            settings = await self._startup_settings(_legacy_settings(), initial=True)
-        if active is None or active.settings != settings:
-            try:
-                candidate = await build_resource_candidate(
-                    self.publications, self.sources, settings, allow_network=active is None and self.sources.online_bootstrap,
-                )
-            except ResourceUnavailable as error:
-                if active is None or settings["rogueRepair"] != active.settings["rogueRepair"]:
-                    raise
-                logger.warning("Retaining the verified publication while optional resources remain pending: %s", error)
-            else:
-                revision = active.revision if active is not None else 0
-                await self.publications.activate(candidate.frozen, candidate.settings, base_revision=revision, job_id=f"startup:{revision}")
+                await self._start_current(active, restored, settings)
+        logger.info("Resource startup phases: %s", json.dumps(phases))
+        startup_progress.report("jobs")
         await self.jobs.recover()
         self.ready = True
+
+    async def _build_initial(self):
+        settings = await self._startup_settings(_legacy_settings(), initial=True)
+        candidate = await build_resource_candidate(
+            self.publications, self.sources, settings, allow_network=self.sources.online_bootstrap, progress=StartupBuildProgress(),
+        )
+        startup_progress.report("publish")
+        await self.publications.activate(candidate.frozen, candidate.settings, base_revision=0, job_id="startup:0")
+        self.generator_error = None
+
+    async def _start_current(self, active, restored, settings):
+        if await self._apply_startup_draft(active, settings) is not None:
+            return
+        settings = await self._startup_settings(settings)
+        if settings == active.settings:
+            await self._refresh_profession_choices(active, restored)
+            return
+        try:
+            candidate = await build_resource_candidate(
+                self.publications, self.sources, settings, allow_network=False, progress=StartupBuildProgress(),
+            )
+        except ResourceUnavailable as error:
+            if settings["rogueRepair"] != active.settings["rogueRepair"]:
+                raise
+            logger.warning("Retaining the verified publication while optional resources remain pending: %s", error)
+        else:
+            startup_progress.report("publish")
+            await self.publications.activate(
+                candidate.frozen, candidate.settings, base_revision=active.revision, job_id=f"startup:{active.revision}",
+            )
+            self.generator_error = None
+
+    async def _start_stale(self, active, restored, settings, entered, window):
+        repair_changed = settings["rogueRepair"] != active.settings["rogueRepair"]
+        phases = self.startup_phases
+        began = time.monotonic()
+        phases["rebuildStartSeconds"] = began - entered
+        build = asyncio.create_task(self._stale_build(active, settings, _StartupSources(self.sources, STARTUP_NETWORK_BUDGET_S)))
+        wait = None if repair_changed or window is None else window - (began - entered)
+        if wait is None or wait > 0:
+            try:
+                await asyncio.wait({build}, timeout=wait)
+            except BaseException:
+                build.cancel()
+                raise
+        if not build.done():
+            phases["handoff"] = True
+            self.handoff_task = asyncio.create_task(self._hold_handoff(build, active, restored, began))
+            return
+        phases["rebuildSeconds"] = time.monotonic() - began
+        try:
+            activation = self._stale_activation(active, *build.result())
+            if activation is not None:
+                startup_progress.report("publish")
+                await self._activate(activation)
+        except Exception as error:
+            if repair_changed:
+                raise
+            self._keep_publication(error)
+            await self._refresh_profession_choices(active, restored)
+        else:
+            self.generator_error = None
+
+    async def _stale_build(self, active, settings, sources):
+        try:
+            draft = await run_file_operation(self.publications.draft, active)
+            changes, draft_revision = draft.changes, draft.revision if draft.changes else None
+        except (ResourcePublicationError, OSError) as error:
+            logger.warning("Rebuilding without the saved resource settings draft: %s", error, exc_info=True)
+            changes, draft_revision = {}, None
+        desired = await self._startup_settings({**settings, **changes}, stale=True, sources=sources)
+        candidate = await build_resource_candidate(
+            self.publications, sources, desired, allow_network=self.sources.online_bootstrap, progress=StartupBuildProgress(),
+        )
+        return candidate, draft_revision
+
+    def _stale_activation(self, active, candidate, draft_revision):
+        unchanged = candidate.frozen.version == active.version and json_bytes(candidate.settings) == json_bytes(active.settings)
+        if unchanged and draft_revision is None:
+            return None
+        return _Activation(
+            candidate.frozen, candidate.settings, active.revision, f"startup-generator:{active.revision}", draft_revision,
+        )
+
+    async def _activate(self, activation):
+        return await self.publications.activate(
+            activation.frozen, activation.settings, base_revision=activation.base_revision, job_id=activation.job_id,
+            draft_revision=activation.draft_revision,
+        )
+
+    async def _hold_handoff(self, build, active, restored, began):
+        try:
+            self.pending_activation = self._stale_activation(active, *await build)
+            self.generator_error = None
+        except Exception as error:
+            self._keep_publication(error)
+            try:
+                await self._refresh_profession_choices(active, restored)
+            except Exception:
+                logger.exception("Could not refresh the pool choices after the background resource rebuild failed")
+        finally:
+            self.startup_phases["handoffSeconds"] = time.monotonic() - began
+
+    async def activate_pending(self):
+        """Activate the candidate a hand-off finished, if one is held; concurrent callers wait for it. Never raises."""
+        async with self._activation_lock:
+            activation, self.pending_activation = self.pending_activation, None
+            if activation is None:
+                return None
+            try:
+                active = await self._activate(activation)
+            except ResourceRevisionConflict as error:
+                logger.info("Dropping the background resource rebuild: %s", error)
+                return None
+            except Exception as error:
+                self._keep_publication(error)
+                return None
+            self.generator_error = None
+            return active
+
+    def _keep_publication(self, error):
+        logger.warning("Keeping the verified publication while the resource generator update fails: %s", error, exc_info=error)
+        self.generator_error = _failure_reason(error)
 
     async def _refresh_profession_choices(self, active, restored):
         allowed = active.settings["gachaPoolIds"]
@@ -122,16 +329,18 @@ class OpeningResourceRuntime:
             if new_choices:
                 # Adding closed choices changes the admin catalog without changing installed client resources.
                 settings = {**active.settings, "gachaPoolIds": [*allowed, *new_choices]}
+                startup_progress.report("publish")
                 await self.publications.activate(
                     restored, settings, base_revision=active.revision, job_id=f"startup-profession-pools:{active.revision}",
                 )
         except (ResourceUnavailable, InvalidResource, ResourceRevisionConflict, StockError, OSError) as error:
             logger.warning("Keeping the published pool catalog while profession choices are unavailable: %s", error)
 
-    async def _startup_settings(self, settings, *, initial=False):
-        if initial or settings.get("gachaPending"):
+    async def _startup_settings(self, settings, *, initial=False, stale=False, sources=None):
+        startup_progress.report("settings")
+        if initial or stale or settings.get("gachaPending"):
             try:
-                settings = await self._prepare_saved_schedule(settings, initial=initial)
+                settings = await self._prepare_saved_schedule(settings, initial=initial, stale=stale, sources=sources or self.sources)
             except ResourceUnavailable as error:
                 if initial:
                     raise
@@ -148,13 +357,15 @@ class OpeningResourceRuntime:
             desired = await self._startup_settings({**settings, **draft.changes})
             candidate = await build_resource_candidate(
                 self.publications, self.sources, desired, allow_network=self.sources.online_bootstrap,
+                progress=StartupBuildProgress(),
             )
+            startup_progress.report("publish")
             return await self.publications.activate(
                 candidate.frozen, candidate.settings, base_revision=active.revision,
                 job_id=f"startup-draft:{active.revision}:{draft.revision}", draft_revision=draft.revision,
             )
-        except (ResourceJobFailure, ResourceUnavailable, InvalidResource, ResourcePublicationError, ResourcePatchError, StockError, OSError) as error:
-            logger.warning("Keeping the verified publication while saved resource settings remain pending: %s", error)
+        except Exception as error:
+            logger.warning("Keeping the verified publication while saved resource settings remain pending: %s", error, exc_info=error)
             return None
 
     async def _crisis_available(self, *, allow_network):
@@ -167,33 +378,47 @@ class OpeningResourceRuntime:
             return False
         return True
 
-    async def _prepare_saved_schedule(self, settings, *, initial=False):
-        desired = settings["gachaSchedule"] if initial else settings.get("gachaPending", {})
-        effective = {} if initial else settings["gachaSchedule"].copy()
+    async def _prepare_saved_schedule(self, settings, *, initial=False, stale=False, sources=None):
+        sources = sources or self.sources
+        scheduled = settings["gachaSchedule"]
+        rows = [(pool, mode, initial) for pool, mode in scheduled.items() if initial or stale]
+        rows += [(pool, mode, True) for pool, mode in settings.get("gachaPending", {}).items() if not initial]
+        effective = {} if initial else {pool: mode for pool, mode in scheduled.items() if not stale}
         pending, checked = {}, {}
 
         async def available(asset, *, allow_network=False):
             key = asset, allow_network
             if key not in checked:
                 try:
-                    await self.sources.acquire(asset, allow_network=allow_network)
+                    await sources.acquire(asset, allow_network=allow_network)
                 except ResourceUnavailable:
                     checked[key] = False
                 else:
                     checked[key] = True
             return checked[key]
 
-        if desired:
-            online = initial and self.sources.online_bootstrap
-            stock = await self.sources.load_stock(allow_network=online)
+        if rows:
+            online = initial and sources.online_bootstrap
+            stock = await sources.load_stock(allow_network=online)
             custom_pools = supported_profession_pools(stock.index)
-            for pool_id, mode in desired.items():
+            for pool_id, mode, check in rows:
+                startup_progress.tick()
+                if pool_id in gacha_schedule.RETIRED_POOLS:
+                    continue
                 if pool_id in PROFESSION_POOLS and pool_id not in custom_pools:
                     logger.warning("%s 所需的卡面或角色表未通过当前资源检查。", pool_id)
                     pending[pool_id] = mode
                     continue
-                names, histories = gacha_inputs({pool_id: mode}, stock.manifest, stock.index)
-                inputs = [self.sources.input_for_member(stock, name) for name in names]
+                try:
+                    names, histories = gacha_inputs({pool_id: mode}, stock.manifest, stock.index)
+                    inputs = [sources.input_for_member(stock, name) for name in names]
+                except (StockError, InvalidResource) as error:
+                    log_off(f"gacha-pool:{pool_id}", str(error))
+                    pending[pool_id] = mode
+                    continue
+                if not check:
+                    effective[pool_id] = mode
+                    continue
                 for history in histories:
                     if history.local_alternative is None or not await available(history.local_alternative):
                         inputs.append(history.required)
@@ -207,6 +432,11 @@ class OpeningResourceRuntime:
 
     async def close(self):
         self.ready = False
+        task = self.handoff_task
+        if task is not None and not task.done():
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        self.pending_activation = None
         await self.jobs.close()
 
     async def resource_settings(self, change=None):
@@ -363,6 +593,29 @@ class OpeningResourceRuntime:
         return result.path
 
 
+def resource_overlay_items():
+    runtime, active = resource_runtime(), active_resources()
+    if runtime is None or active is None:
+        return []
+    current = runtime.generator_current
+    stored = active.settings.get("generatorFingerprint")
+    if current is None:
+        reason = "无法计算资源生成指纹。"
+    elif runtime.handoff_task is not None and not runtime.handoff_task.done():
+        reason = "资源正在后台重建，完成后下次进入游戏时生效。"
+    elif runtime.pending_activation is not None:
+        reason = "资源已在后台重建，下次进入游戏时生效。"
+    elif stored == current:
+        reason = None
+    elif runtime.generator_error is not None:
+        reason = runtime.generator_error
+    elif stored is None:
+        reason = "可选资源缺失，下次启动重试。"
+    else:
+        reason = "资源生成指纹已过期，下次启动重建。"
+    return [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason}]
+
+
 def runtime_for_app(app):
     embedded = getattr(app.state, "obc_embedded_runtime", False)
     delivery = getattr(app.state, "obc_delivery", None)
@@ -375,7 +628,8 @@ def runtime_for_app(app):
     roots = runtime_assets.read_roots()
     if embedded and (roots[0].release is None or roots[0].generated is None):
         return None
-    return OpeningResourceRuntime(roots)
+    flag = isinstance(delivery, dict) and type(delivery.get("startupProgress")) is int and delivery["startupProgress"] == 1
+    return OpeningResourceRuntime(roots, progress_launcher=flag and startup_progress.installed())
 
 
 def require_resource_runtime(request: Request):

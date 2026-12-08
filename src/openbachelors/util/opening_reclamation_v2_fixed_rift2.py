@@ -1,5 +1,7 @@
 from math import cos, radians, sin
 
+from .helper import client_bool
+
 
 FIXED_RIFT2_ID = "fixed_dungeon_2"
 FIXED_RIFT2_MAP_ID = "sandbox_1_rift_fixed_2"
@@ -109,7 +111,7 @@ def fixed_rift2_port_observation(entity_status):
             continue
 
         value = entity.get("value") or {}
-        hp_ratio, is_dead = value.get("hpRatio"), value.get("isDead")
+        hp_ratio, is_dead = value.get("hpRatio"), client_bool(value.get("isDead"))
         if is_dead is True or (type(hp_ratio) is int and hp_ratio == 0):
             observation = {"hpRatio": 0, "isDead": True}
         elif is_dead is False and type(hp_ratio) is int and 0 < hp_ratio <= 10000:

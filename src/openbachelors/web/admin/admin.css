@@ -15,6 +15,7 @@ body { margin: 0; }
 .top { background: #14253a; color: #f8fbff; }
 .top-inner { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 20px; }
 h1 { font-size: 17px; margin: 0; }
+#session-note { margin: 0; font-size: 13px; color: #d1def0; }
 h2 { font-size: 25px; margin: 0 0 20px; }
 h3 { font-size: 17px; margin: 0 0 16px; }
 nav { display: flex; flex-wrap: wrap; gap: 5px; }

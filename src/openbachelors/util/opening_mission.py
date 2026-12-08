@@ -694,7 +694,12 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
             expiration = opening_rename_card_expiration(item_id, int(faketime()))
         grant_mission_consumable(player_data, item_id, count, expiration)
     elif kind == "FURN":
-        grant_battle_item(player_data, {"type": kind, "id": item_id, "count": count})
+        from .opening_building import add_opening_furniture
+
+        added = add_opening_furniture(player_data["building"]["furniture"], item_id, count)
+        if added:
+            items.append({"type": kind, "id": item_id, "count": added})
+        return
     else:
         inventory = player_data["inventory"]
         inventory[item_id] = (inventory[item_id] if item_id in inventory else 0) + count

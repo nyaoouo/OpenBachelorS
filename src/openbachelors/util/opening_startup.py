@@ -5,7 +5,7 @@ from zipfile import BadZipFile
 from fastapi import HTTPException
 
 from ..bp import bp_admin, bp_config
-from . import gacha_schedule, runtime_assets, stock_base
+from . import gacha_schedule, runtime_assets, startup_progress, stock_base
 from .opening_state_epoch import (
     LEGACY_OPENING_STATE_EPOCH, OPENING_STATE_EPOCH, complete_opening_state_upgrade, read_opening_state_epoch,
 )
@@ -109,6 +109,7 @@ async def prepare_embedded_startup(app):
             raise ValueError("The selected state epoch does not match this runtime")
 
         stage = "profiles"
+        startup_progress.report("profiles")
         migrations = await migrate_opening_profiles(strict=True)
         result["profiles"] = migrations
         if migrations["failures"]:
@@ -124,8 +125,10 @@ async def prepare_embedded_startup(app):
             stage = "state"
             result["stateEpoch"] = complete_opening_state_upgrade()
         else:
+            startup_progress.report("assets")
             result["resources"] = await _prepare_embedded_assets(managed=True)
         result["strictReady"] = True
+        startup_progress.report("ready")
     except Exception:
         logger.exception("Managed opening startup was rejected during %s", stage)
         result["failedStage"] = stage

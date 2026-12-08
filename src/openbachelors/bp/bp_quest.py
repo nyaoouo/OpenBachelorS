@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, ASSIST_JSON
 from ..util.const_json_loader import const_json_loader
+from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from ..util.helper import (
     decode_battle_log,
@@ -46,6 +47,7 @@ from ..util.opening_quest import (
     start_opening_battle,
 )
 from ..util.opening_six_star import confirm_six_star_rewards, unlock_six_star_fog
+from ..util.opening_special_story import record_special_story_battle, record_special_story_story
 
 from .bp_mission import require_opening_missions
 
@@ -118,6 +120,7 @@ def opening_battle_finish(player_data, request_json):
             refresh_opening_missions(player_data)
         record_opening_activity_battle_medals(player_data, attempt, summary)
         record_opening_content_battle(player_data, attempt, summary, response)
+        record_special_story_battle(player_data, attempt, summary, response, int(faketime()))
     return response
 
 
@@ -332,6 +335,7 @@ async def quest_finishStoryStage(player_data, request: Request):
         response = finish_opening_story_stage(player_data, stage_id)
         if response["result"] == 0:
             record_opening_content_story(player_data, stage_id, response)
+            record_special_story_story(player_data, stage_id, response)
         return response
 
     response = {

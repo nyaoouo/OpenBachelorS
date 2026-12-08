@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from errno import EACCES
 from functools import lru_cache
@@ -12,6 +13,7 @@ from time import sleep
 from types import MappingProxyType
 from typing import Mapping
 
+from . import startup_progress
 from .gacha_professions import POOLS as PROFESSION_POOLS
 from .helper import get_asset_filename, is_valid_asset_filename, is_valid_res_version
 from .resource_inputs import (
@@ -29,6 +31,7 @@ RESOURCE_SETTING_KEYS = {
 }
 POOL_SETTING_KEYS = RESOURCE_SETTING_KEYS["pool-schedules"]
 APPLIED_RESOURCE_DRAFT = "appliedResourceDraft"
+TRANSPORT_STORE_WORKERS = 8
 
 
 class ResourcePublicationError(ValueError):
@@ -449,6 +452,7 @@ class ResourcePublications:
         for download in frozen.files.values():
             if download.ref is not None:
                 frozen.cache.read_object(download.ref)
+                startup_progress.tick()
 
     def _write_frozen(self, version, digest, base_version, manifest, files, expected_descriptor=None):
         directory = self.generated / "versions" / version
@@ -474,6 +478,18 @@ class ResourcePublications:
         async with acquisition_lock(build_lock), acquisition_lock(version_lock), self.cache.storage_lock():
             return await run_file_operation(self._prepare, candidate)
 
+    def _store_transports(self, payloads):
+        """Store each distinct payload once, concurrently; the caller holds the storage lock."""
+        def store(payload):
+            ref = self.cache.store_transport(payload)
+            startup_progress.tick()
+            return ref
+
+        if not payloads:
+            return {}
+        with ThreadPoolExecutor(min(TRANSPORT_STORE_WORKERS, len(payloads))) as pool:
+            return dict(zip(payloads, pool.map(store, payloads.values())))
+
     def _prepare(self, candidate):
         manifest = read_manifest(candidate.manifest, candidate.version)
         check_downloads(manifest, candidate.downloads)
@@ -487,16 +503,22 @@ class ResourcePublications:
         previous = self._find(candidate.version, candidate.digest, published[1] if published else None)
         if previous is not None and previous.manifest.read_bytes() != candidate.manifest:
             raise ResourcePublicationError(f"Conflicting candidate resource version: {candidate.version}")
-        files = {}
+        payloads = {}
         for name, download in candidate.downloads.items():
-            ref = None
             if download.payload is not None:
                 if (sha256(download.payload).hexdigest(), len(download.payload)) != (download.sha256, download.size):
                     raise ResourcePublicationError(f"Candidate transport does not match its identity: {name}")
-                ref = self.cache.store_transport(download.payload)
+                payloads[download.sha256, download.size] = download.payload
             elif download.base_version != candidate.base_version:
                 raise ResourcePublicationError(f"Unrelated baseline transport in candidate: {name}")
-            files[name] = FrozenDownload(download.name, download.size, download.members, download.base_version, ref)
+        refs = self._store_transports(payloads)
+        files = {
+            name: FrozenDownload(
+                download.name, download.size, download.members, download.base_version,
+                refs[download.sha256, download.size] if download.payload is not None else None,
+            )
+            for name, download in candidate.downloads.items()
+        }
         if previous is not None and previous.files != files:
             raise ResourcePublicationError(f"Resource version already has a different download map: {candidate.version}")
         if previous is not None and previous.cache.root == self.cache.root:
@@ -575,7 +597,9 @@ class ResourcePublications:
             if baseline is None:
                 raise ResourcePublicationError(f"The current resource version is unavailable: {active.version}")
             self._check_updates(baseline, approved)
+            startup_progress.tick()
             self._write_receipt(active)
+            startup_progress.tick()
         result = ActiveResources(
             revision + 1, frozen.version, frozen.digest, frozen.descriptor, settings, job_id, active.version if active else None,
         )
@@ -640,6 +664,7 @@ class ResourcePublications:
                     asset = AssetInput("Android", frozen.version, filename, transport=(Digest("sha256", ref.sha256, ref.size),))
                     source = LocalAsset(frozen.cache.object_path(ref), "retained publication")
                     await self.cache.acquire(asset, local=(source,))
+                    startup_progress.tick()
                 async with self.cache.storage_lock():
                     return await run_file_operation(
                         self._write_frozen, frozen.version, frozen.digest, frozen.base_version,

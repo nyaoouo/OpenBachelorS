@@ -2,9 +2,10 @@ from fastapi import APIRouter
 from fastapi import HTTPException
 from fastapi import Request
 
-from ..const.filepath import ACTIVITY_TABLE, CHARWORD_TABLE, HANDBOOK_INFO_TABLE
+from ..const.filepath import CHARWORD_TABLE, HANDBOOK_INFO_TABLE
 from ..const.json_const import null
 from ..util.const_json_loader import const_json_loader
+from ..util.opening_siracusa_map import select_siracusa_card
 from ..util.player_data import player_data_decorator
 
 
@@ -50,10 +51,10 @@ async def npcAudio_changeLan(player_data, request: Request):
 @player_data_decorator
 async def siracusaMap_cardSelect(player_data, request: Request):
     payload = await _request_payload(request, "groupId", nullable=("cardId",))
-    card_id = payload["cardId"]
-    if card_id is not null and card_id not in const_json_loader[ACTIVITY_TABLE]["siracusaData"]["charCardMap"]:
-        raise HTTPException(status_code=400, detail="Invalid cardId")
-    player_data["siracusaMap"]["select"] = card_id
+    try:
+        select_siracusa_card(player_data, payload["cardId"])
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
     return {}
 
 

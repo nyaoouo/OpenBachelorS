@@ -153,7 +153,7 @@ def start_opening_room_upgrade(player_data, slot_id, target_level, timestamp):
         advance_opening_factory(room, slot["level"], timestamp)
     elif room_id == "TRADING":
         room = building["rooms"][room_id][slot_id]
-        update_trading_room(player_data, slot, room, timestamp)
+        update_trading_room(player_data, slot, room, timestamp, slot_id=slot_id)
     elif room_id == "RECYCLE":
         room = building["rooms"][room_id][slot_id]
         update_recycle_room(player_data, slot, room, timestamp, slot_id=slot_id)
@@ -167,7 +167,7 @@ def start_opening_room_upgrade(player_data, slot_id, target_level, timestamp):
     elif room_id == "MANUFACTURE":
         update_opening_factory(player_data, slot, room, timestamp)
     elif room_id == "TRADING":
-        update_trading_room(player_data, slot, room, timestamp)
+        update_trading_room(player_data, slot, room, timestamp, slot_id=slot_id)
     elif room_id == "RECYCLE":
         update_recycle_room(player_data, slot, room, timestamp, slot_id=slot_id)
     elif room_id == "HIRE":
@@ -210,7 +210,7 @@ def finish_opening_room_upgrade(player_data, slot_id, target_level, timestamp):
         sync_opening_power(player_data, timestamp)
     if room_id == "TRADING":
         room = building["rooms"][room_id][slot_id]
-        update_trading_room(player_data, slot, room, timestamp)
+        update_trading_room(player_data, slot, room, timestamp, slot_id=slot_id)
     elif room_id == "RECYCLE":
         room = building["rooms"][room_id][slot_id]
         update_recycle_room(player_data, slot, room, timestamp, slot_id=slot_id)

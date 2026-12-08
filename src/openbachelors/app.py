@@ -40,6 +40,7 @@ from .bp import (
     bp_gacha,
     bp_general,
     bp_hidden_stage,
+    bp_lan_admin,
     bp_mail,
     bp_mainline_clue,
     bp_mission,
@@ -47,6 +48,7 @@ from .bp import (
     bp_openServerV3,
     bp_opening_minimal,
     bp_pay,
+    bp_pc_client,
     bp_quest,
     bp_recalRune,
     bp_reslock,
@@ -73,6 +75,7 @@ from .bp import (
 from .const.filepath import CONFIG_JSON
 from .bp.bp_resource_jobs import create_resource_jobs_router
 from .util.const_json_loader import const_json_loader
+from .util import lan_admin
 from .util.db_manager import get_db_conn_or_pool, IS_DB_READY, clear_db_pool
 from .util.helper import get_httpx_client, is_android, is_app_frozen
 from .util.opening_startup import clear_embedded_startup, prepare_embedded_startup, warm_android_assets
@@ -80,7 +83,6 @@ from .util.player_data import migrate_opening_profiles
 from .util.request_diagnostics import add_request_diagnostics
 from .util.resource_runtime import require_resource_jobs, runtime_for_app
 from .util.resource_runtime_state import resource_view
-from .util.runtime_announcement import close_runtime_announcement
 
 
 @asynccontextmanager
@@ -105,14 +107,15 @@ async def lifespan(app: FastAPI):
             else:
                 await runtime.start()
             await migrate_opening_profiles()
+        await lan_admin.restore_listener(app)
         yield
     finally:
+        await lan_admin.close_listener()
         if embedded:
             clear_embedded_startup(app)
         try:
             if runtime is not None:
                 await runtime.close()
-            await close_runtime_announcement(app)
             await httpx_client.aclose()
         finally:
             get_httpx_client.cache_clear()
@@ -166,6 +169,7 @@ app.include_router(bp_depot_option_voucher.router, dependencies=opening_item_use
 app.include_router(bp_depot_random_operator_voucher.router)
 app.include_router(bp_gacha.router)
 app.include_router(bp_general.router)
+app.include_router(bp_lan_admin.router)
 app.include_router(bp_mail.router)
 app.include_router(bp_mission.router)
 app.include_router(bp_openServerV3.router)
@@ -198,6 +202,7 @@ app.include_router(bp_mainline_clue.router)
 app.include_router(bp_hidden_stage.router)
 app.include_router(bp_deep_sea.router)
 app.include_router(bp_siracusa_map.router)
+bp_pc_client.include_pc_routers(app, const_json_loader[CONFIG_JSON])
 
 if not is_android():
     import truststore

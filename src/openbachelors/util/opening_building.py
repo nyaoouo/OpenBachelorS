@@ -6,7 +6,7 @@ from .opening_base_efficiency import base_multiplier
 from .opening_building_medals import record_opening_manufacture_medals, refresh_opening_building_medals
 from .opening_guide import is_opening_feature_unlocked
 from .opening_mission import ITEM_TABLE, grant_mission_reward, refresh_opening_missions
-from .opening_production import factory_staff_bonus, power_staff_bonus
+from .opening_production import factory_morale_display, factory_staff_bonus, power_staff_bonus
 from .opening_quest import has_cleared_opening_stage, refresh_player_opening_ap
 from .opening_workforce import MAX_MORALE
 
@@ -17,6 +17,8 @@ EARLY_ROOMS = {
 }
 AUTO_ROOMS = {"ELEVATOR": "ELEVATOR", "CORRIDOR": "CORRIDOR", "CUSTOM": "DORMITORY"}
 PAID_DORMITORY_CONSTRUCTION = "opening_paid_dormitory_construction"
+DORM_STARTER_GRANTED = "opening_dorm_starter_furniture_granted"
+DORM_STARTER_SLOTS = "opening_dorm_starter_granted_slots"
 
 
 def opening_building_available(player_data):
@@ -136,6 +138,27 @@ def ensure_opening_furniture_stock(furniture, item_id, minimum):
     return True
 
 
+def opening_furniture_room(furniture, item_id):
+    """Copies of a piece the player can still take under its isOnly cap; None when uncapped."""
+    definitions = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
+    cap = definitions[item_id]["isOnly"] if item_id in definitions else -1
+    if cap <= 0:
+        return None
+    return max(0, cap - (furniture[item_id]["count"] if item_id in furniture else 0))
+
+
+def add_opening_furniture(furniture, item_id, count):
+    """Add copies of a piece without passing its isOnly cap (-1 is unlimited); return how many were added."""
+    room = opening_furniture_room(furniture, item_id)
+    added = count if room is None else min(count, room)
+    if added > 0:
+        if item_id in furniture:
+            furniture[item_id]["count"] += added
+        else:
+            furniture[item_id] = {"count": added, "inUse": 0}
+    return added
+
+
 def grant_opening_meeting_furniture(building):
     custom = const_json_loader[BUILDING_DATA]["customData"]
     furniture = building["furniture"]
@@ -173,11 +196,37 @@ def grant_opening_dormitory_furniture(building):
     return changed
 
 
+def dorm_starter_granted_slots(player_data):
+    """Slots that already received their starter set; a profile-wide marker covers every dorm built now."""
+    extra = player_data.extra_save.save_obj
+    if DORM_STARTER_SLOTS not in extra:
+        granted = {}
+        if extra.get(DORM_STARTER_GRANTED):
+            granted = {
+                slot_id: True for slot_id, slot in player_data["building"]["roomSlots"]
+                if slot["roomId"] == "DORMITORY" and slot["state"] == 2
+            }
+        extra.pop(DORM_STARTER_GRANTED, None)
+        extra[DORM_STARTER_SLOTS] = granted
+    return extra[DORM_STARTER_SLOTS]
+
+
+def grant_dorm_starter_once(player_data, slot_id):
+    """Give a dormitory slot its starter set the first time it is built; return whether it was marked."""
+    granted = dorm_starter_granted_slots(player_data)
+    if slot_id in granted:
+        return False
+    granted[slot_id] = True
+    grant_opening_dormitory_furniture(player_data["building"])
+    return True
+
+
 def repair_dorm_starter_furniture(player_data, timestamp):
-    building = player_data["building"]
-    if any(slot["roomId"] == "DORMITORY" and slot["state"] == 2 for _, slot in building["roomSlots"]):
-        return grant_opening_dormitory_furniture(building)
-    return False
+    built = [
+        slot_id for slot_id, slot in player_data["building"]["roomSlots"]
+        if slot["roomId"] == "DORMITORY" and slot["state"] == 2
+    ]
+    return any([grant_dorm_starter_once(player_data, slot_id) for slot_id in built])
 
 
 def repair_collection_inventory(player_data, timestamp):
@@ -259,8 +308,6 @@ def set_built_opening_room(building, slot_id, room_id, phase, timestamp, *, mult
     rooms[room_id][slot_id] = get_room_initial_data(room_id, timestamp, multiplier=multiplier)
     if room_id == "MEETING":
         grant_opening_meeting_furniture(building)
-    elif room_id == "DORMITORY":
-        grant_opening_dormitory_furniture(building)
 
 
 def resync_opening_room(player_data, slot_id, material_ids, timestamp):
@@ -318,6 +365,8 @@ def clean_opening_room(player_data, slot_id, timestamp):
     if room_id:
         phase = config["rooms"][room_id]["phases"][0]
         set_built_opening_room(building, slot_id, room_id, phase, timestamp)
+        if room_id == "DORMITORY":
+            grant_dorm_starter_once(player_data, slot_id)
     else:
         slots[slot_id] = {
             "state": 0,
@@ -376,6 +425,7 @@ def build_opening_room(player_data, slot_id, room_id, timestamp):
         return error
     set_built_opening_room(building, slot_id, room_id, phase, timestamp, multiplier=base_multiplier(player_data))
     if room_id == "DORMITORY":
+        grant_dorm_starter_once(player_data, slot_id)
         player_data.extra_save.save_obj.setdefault(PAID_DORMITORY_CONSTRUCTION, {})[slot_id] = True
     return {"result": 0, "alert": []}
 
@@ -611,13 +661,15 @@ def update_opening_factory(player_data, slot, room, timestamp):
     stopped_at = advance_opening_factory(room, level, timestamp)
     config = const_json_loader[BUILDING_DATA]
     formula = config["manufactFormulas"][room["formulaId"]] if room["formulaId"] else None
-    speed, capacity_bonus = factory_staff_bonus(player_data, slot, formula["formulaType"] if formula else None)
+    formula_type = formula["formulaType"] if formula else None
+    speed, limit = factory_staff_bonus(player_data, slot, formula_type, timestamp)
     phase = config["manufactData"]["phases"][level - 1]
     multiplier = base_multiplier(player_data)
     if multiplier != 1:
         base_speed = phase["speed"]
         speed = (base_speed + (speed if speed > -1 else 0)) * multiplier - base_speed
-    capacity = phase["outputCapacity"] + capacity_bonus
+    capacity = max(1, phase["outputCapacity"] + limit)
+    capacity_bonus = capacity - phase["outputCapacity"]
     if room["buff"]["speed"] != speed:
         room["buff"]["speed"] = speed
     if room["buff"]["capacity"] != capacity_bonus:
@@ -628,6 +680,11 @@ def update_opening_factory(player_data, slot, room, timestamp):
     if running != room["state"]:
         room["state"] = running
         room["lastUpdateTime"] = max(timestamp, room["lastUpdateTime"])
+    if slot["state"] == 2:
+        display = factory_morale_display(player_data, slot, formula_type, room["state"] == 1, multiplier, timestamp)
+        for key, value in display.items():
+            if room["display"][key] != value:
+                room["display"][key] = value
     duration = formula["costPoint"] if formula else 1
     publish_factory_timer(room, level, duration, room["lastUpdateTime"], factory_progress(room))
     return stopped_at

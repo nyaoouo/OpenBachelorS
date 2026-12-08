@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from ..const.filepath import SANDBOX_TMPL_JSON
 from .const_json_loader import const_json_loader
+from .helper import client_bool
 from .opening_reclamation_v2_progress import ASSESSMENT_KEY, record_v2_decisions
 from .opening_reclamation_v2_race_rewards import select_race_rewards
 from .opening_reclamation_v2_special import reveal_v2_neighbors, side_outcome, side_state, special_error
@@ -124,8 +125,8 @@ def release_racers(world, request):
     error = _racing_error(world)
     if error:
         return error
-    ids, temporary = request.get("instIds"), request.get("tmp")
-    if not isinstance(ids, list) or type(temporary) is not bool:
+    ids, temporary = request.get("instIds"), client_bool(request.get("tmp"))
+    if not isinstance(ids, list) or temporary is None:
         return special_error("Invalid racer release")
     keys = [_inst_key(value) for value in ids]
     if not all(keys):
@@ -143,8 +144,8 @@ def mark_racer(world, request):
         return error
     key = _inst_key(request.get("instId"))
     racers = world.theme["racing"]["bag"]["racer"]
-    marked = request.get("mark")
-    if key not in racers or type(marked) is not bool:
+    marked = client_bool(request.get("mark"))
+    if key not in racers or marked is None:
         return special_error("Invalid Reclamation racer mark")
     racers[key]["mark"] = marked
     return {"instId": key, "mark": marked}

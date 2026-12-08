@@ -44,7 +44,7 @@ def count_operator_specializations(char, minimum):
     })
 
 
-def medal_counter_progress(player_data, template, params, counters, timestamp):
+def medal_counter_progress(player_data, template, params, counters, timestamp, chars=None):
     target = int(params[0])
     if template == "PlayerLevel":
         return player_data["status"]["level"], target
@@ -62,7 +62,8 @@ def medal_counter_progress(player_data, template, params, counters, timestamp):
         cleared = sum(stage_id in stages and stages[stage_id]["state"] >= target for stage_id in stage_ids)
         return cleared, int(params[2]) if len(params) > 2 else len(stage_ids)
 
-    chars = {char["charId"]: char for _, char in player_data["troop"]["chars"]}
+    if chars is None:
+        chars = {char["charId"]: char for _, char in player_data["troop"]["chars"]}
     if template == "CharNum":
         return len(chars), target
     minimum = int(params[1])
@@ -172,7 +173,7 @@ def set_opening_medal_progress(player_data, medal_id, current, target):
         medals[medal_id]["val"] = values
 
 
-def refresh_opening_medal_progress(player_data, timestamp, counters):
+def refresh_opening_medal_progress(player_data, timestamp, counters, chars=None):
     medals = player_data["medal"]["medals"]
     for _, rule in const_json_loader[MEDAL_TABLE]["medalList"]:
         template, medal_id = rule["template"], rule["medalId"]
@@ -180,7 +181,7 @@ def refresh_opening_medal_progress(player_data, timestamp, counters):
             continue
         if has_earned_medal(medals, medal_id) or not medal_in_window(rule, timestamp):
             continue
-        progress = medal_counter_progress(player_data, template, rule["unlockParam"], counters, timestamp)
+        progress = medal_counter_progress(player_data, template, rule["unlockParam"], counters, timestamp, chars)
         if progress is not None:
             set_opening_medal_progress(player_data, medal_id, *progress)
 

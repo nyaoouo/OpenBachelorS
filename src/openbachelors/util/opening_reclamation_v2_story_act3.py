@@ -1,3 +1,6 @@
+from .helper import client_bool
+
+
 _JOIN_DISK = ("nBAFC", "npc_tegmaus_main3_1", "BEFORE")
 _LIAISON = ("n918E", "npc_trademan_main3_2", "BEFORE")
 _PERFORMER = ("n8667", "npc_ttuye_main3_3", "AFTER")
@@ -60,7 +63,7 @@ def _performer_defeated(entities):
         if not isinstance(key, dict) or not isinstance(value, dict) or key.get("entityId") != _PERFORMER_ID:
             continue
         hp = value.get("hpRatio")
-        if value.get("isDead") is True or (type(hp) is int and hp == 0):
+        if client_bool(value.get("isDead")) is True or (type(hp) is int and hp == 0):
             return True
     return False
 

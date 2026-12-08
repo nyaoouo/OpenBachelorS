@@ -204,7 +204,14 @@ def opened_retro_stage(player_data, stage_id, timestamp):
     if stage_id in stages:
         stage = stages[stage_id]
         retro_id = table["zoneToRetro"][stage["zoneId"]]
-        if _is_battle_stage(stage) and opening_retro_opened(player_data, retro_id, timestamp):
+        if not opening_retro_opened(player_data, retro_id, timestamp):
+            return None
+        if _is_battle_stage(stage):
+            return stage
+        # A guard battle is open only while its 叙拉古人 task is DOING.
+        from .opening_siracusa_map import siracusa_map_stage_allowed
+
+        if siracusa_map_stage_allowed(player_data, stage_id) is True:
             return stage
 
 

@@ -7,7 +7,7 @@ from struct import pack, pack_into, unpack_from
 from zipfile import BadZipFile, ZipFile
 
 from . import gacha_bundle, gacha_linkage_asset, opening_crisis_entry_hub as entry_hub
-from . import opening_side_story_assets as side, stock_base
+from . import opening_side_story_assets as side, startup_progress, stock_base
 from .helper import get_asset_filename, is_valid_res_version
 from .opening_side_story_frozen import SNAPSHOT_FILE
 from .opening_side_story_history import CRYSTAL_ACTIVITY, _activity_asset_map
@@ -401,6 +401,7 @@ def build_history_patch(window, manifest_bytes, raw_index, read_member, *, templ
     try:
         for kind in WINDOW_TABLES:
             operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window, hidden, template))
+            startup_progress.tick()
         if template is not None:
             operations.extend(_historical_edits(activity, raw_index, manifest, entries, template, names, members))
     except ResourcePatchError:

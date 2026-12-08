@@ -4,6 +4,7 @@ from struct import unpack_from
 
 from ..const.filepath import GACHA_TABLE
 from . import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_professions, gacha_schedule, gacha_shop_bundle, stock_base
+from . import startup_progress
 from .const_json_loader import const_json_loader
 from .helper import get_asset_filename
 from .resource_inputs import AssetInput, Digest
@@ -110,8 +111,7 @@ def gacha_inputs(schedule, manifest, index, *, catalog=None):
         names.add(index.locate("shop"))
     if gacha_schedule.needs_linkage_script_asset(selected):
         names.add(index.scripts_name())
-    dependencies = _dependency_names(histories, index)
-    names.update(name for name in dependencies.values() if name not in gacha_history.UNITY2017_DEPENDENCIES)
+    _dependency_names(histories, index)  # resolve or raise; the patch reads only names, the client loads the bytes
     archived = gacha_history.archive_dependencies(histories.values())
     sources = [_legacy_input(spec) for spec in archived.values()]
     for pool_id, spec in histories.items():
@@ -163,7 +163,7 @@ def _shop_edits(name, member, windows):
     edits = []
     for pool_id, window in sorted(windows.items()):
         offset = offsets[pool_id]
-        edits.extend(_range_edits(name, "flatbuffer-i64", data, (offset, offset + 8), window))
+        edits.extend(_range_edits(name, "flatbuffer-fixed", data, (offset, offset + 8), window))
     return edits
 
 
@@ -183,8 +183,15 @@ def _history_edits(histories, index, read_stock, read_history):
         return [], []
     dependencies = _dependency_names(histories, index)
     for cab, name in dependencies.items():
-        if cab.startswith("CAB-") and gacha_bundle.bundle_cab(read_stock(name)) != cab:
+        if not cab.startswith("CAB-"):
+            continue
+        try:
+            member = read_stock(name)
+        except KeyError:
+            continue  # not a build input: the idx structure picks it, as StockIndex.resolve_cab does without the bundle
+        if gacha_bundle.bundle_cab(member) != cab:
             raise stock_base.StockError(f"Historical banner dependency {name} does not contain {cab}")
+        startup_progress.tick()
 
     inputs, edits = [], []
     archived = gacha_history.archive_dependencies(histories.values())
@@ -195,6 +202,7 @@ def _history_edits(histories, index, read_stock, read_history):
             AddBundle(name, member),
             BundleIndexEdit(name, None, BundleRoute(name, spec.cacheable, direct=spec.dependencies, closure=spec.dependencies)),
         ))
+        startup_progress.tick()
 
     names = (*index.names, *archived)
     positions = {name: number for number, name in enumerate(names)}
@@ -218,6 +226,7 @@ def _history_edits(histories, index, read_stock, read_history):
             )),
             AddressEdit(path, None, AssetRoute(path, name, asset, prefab)),
         ))
+        startup_progress.tick()
     return edits, inputs
 
 
@@ -234,11 +243,14 @@ def gacha_patch(schedule, manifest, index, read_member, read_history, *, catalog
         name = index.locate("gacha")
         original = read_member(name)
         edits = _pool_edits(name, original, selected, pools, manifest.banners) if selected else []
+        startup_progress.tick()
         if custom:
             previous = field_compilers()["gacha-field"].apply(name, original, tuple(edits)) if edits else original
             edits = [ReplaceBundle(name, sha256(original).hexdigest(), add_pools(name, previous, custom))]
+            startup_progress.tick()
             for pool in custom:
                 edits.extend(banner_edits(graph, read_member, pool))
+                startup_progress.tick()
     if shop:
         name = index.locate("shop")
         edits.extend(_shop_edits(name, read_member(name), shop))

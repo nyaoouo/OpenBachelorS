@@ -2465,5 +2465,54 @@
             "tab": [],
             "storeId": 1100006
         }
-    ]
+    ],
+    "conditionChooseGroup": [
+        {
+            "goodId": "GP_NpOne_nc_7",
+            "giftPackageId": "NpOne_nc_7",
+            "displayName": "新人特别寻访组合包",
+            "priority": 1,
+            "availCount": 2,
+            "currencyUnit": "CASH",
+            "currencyAvailableList": ["CASH"],
+            "price": 168,
+            "originPrice": 168,
+            "discount": 0,
+            "startDateTime": -1,
+            "endDateTime": -1,
+            "items": [],
+            "specialItemInfos": {},
+            "tab": [],
+            "options": [
+                {
+                    "goodId": "GP_NpOne_nc_7_NpOne_nc_7_v1",
+                    "OptionId": "GP_NpOne_nc_7_NpOne_nc_7_v1",
+                    "orderNum": 1,
+                    "item": {"id": "2026recruitment10_new_1", "count": 1, "type": "VOUCHER_CGACHA"},
+                    "storeId": 1200071
+                },
+                {
+                    "goodId": "GP_NpOne_nc_7_NpOne_nc_7_v2",
+                    "OptionId": "GP_NpOne_nc_7_NpOne_nc_7_v2",
+                    "orderNum": 2,
+                    "item": {"id": "2026recruitment10_new_2", "count": 1, "type": "VOUCHER_CGACHA"},
+                    "storeId": 1200072
+                },
+                {
+                    "goodId": "GP_NpOne_nc_7_NpOne_nc_7_v3",
+                    "OptionId": "GP_NpOne_nc_7_NpOne_nc_7_v3",
+                    "orderNum": 3,
+                    "item": {"id": "2026recruitment10_new_3", "count": 1, "type": "VOUCHER_CGACHA"},
+                    "storeId": 1200073
+                }
+            ],
+            "desc": "",
+            "itemDisplayDesc": "",
+            "itemDisplayNum": 0,
+            "type": "CHOOSE_NEWBIE"
+        }
+    ],
+    "chooseRules": {
+        "GP_NpOne_nc_7": {"registerStart": 1777608000, "registerEnd": 1798747199, "saleDays": 14, "voucherDays": 30}
+    }
 }

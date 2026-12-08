@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "block": [
+    6,
+    6
+  ],
+  "slots": {
+    "list": [
+      253,
+      500
+    ],
+    "detail": [
+      478,
+      360
+    ]
+  },
+  "covers": {
+    "alloy_models": {
+      "list": "alloy_models_list",
+      "detail": "alloy_models_detail"
+    },
+    "anime": {
+      "list": "anime_list",
+      "detail": "anime_detail"
+    },
+    "anniversary": {
+      "list": "anniversary_list",
+      "detail": "anniversary_detail"
+    },
+    "arcade": {
+      "list": "arcade_list",
+      "detail": "arcade_detail"
+    },
+    "as2022": {
+      "list": "as2022_list",
+      "detail": "as2022_detail"
+    },
+    "as2023": {
+      "list": "as2023_list",
+      "detail": "as2023_detail"
+    },
+    "as2024": {
+      "list": "as2024_list",
+      "detail": "as2024_detail"
+    },
+    "as2025": {
+      "list": "as2025_list",
+      "detail": "as2025_detail"
+    },
+    "as2026": {
+      "list": "as2026_list",
+      "detail": "as2026_detail"
+    },
+    "avemujica": {
+      "list": "avemujica_list",
+      "detail": "avemujica_detail"
+    },
+    "avemujica_plus": {
+      "list": "avemujica_plus_list",
+      "detail": "avemujica_plus_detail"
+    },
+    "carnival2024": {
+      "list": "carnival2024_list",
+      "detail": "carnival2024_detail"
+    },
+    "collab_goods": {
+      "list": "collab_goods_list",
+      "detail": "collab_goods_detail"
+    },
+    "dp": {
+      "list": "dp_list",
+      "detail": "dp_detail"
+    },
+    "dragon_boat": {
+      "list": "dragon_boat_list",
+      "detail": "dragon_boat_detail"
+    },
+    "dungeon": {
+      "list": "dungeon_list",
+      "detail": "dungeon_detail"
+    },
+    "dungeon_plus": {
+      "list": "dungeon_plus_list",
+      "detail": "dungeon_plus_detail"
+    },
+    "hunter": {
+      "list": "hunter_list",
+      "detail": "hunter_detail"
+    },
+    "hunter_plus": {
+      "list": "hunter_plus_list",
+      "detail": "hunter_plus_detail"
+    },
+    "little_pony": {
+      "list": "little_pony_list",
+      "detail": "little_pony_detail"
+    },
+    "little_pony_plus": {
+      "list": "little_pony_plus_list",
+      "detail": "little_pony_plus_detail"
+    },
+    "lonetrail": {
+      "list": "lonetrail_list",
+      "detail": "lonetrail_detail"
+    },
+    "mainline_support": {
+      "list": "mainline_support_list",
+      "detail": "mainline_support_detail"
+    },
+    "mid_autumn": {
+      "list": "mid_autumn_list",
+      "detail": "mid_autumn_detail"
+    },
+    "movie": {
+      "list": "movie_list",
+      "detail": "movie_detail"
+    },
+    "natgeo": {
+      "list": "natgeo_list",
+      "detail": "natgeo_detail"
+    },
+    "p3r": {
+      "list": "p3r_list",
+      "detail": "p3r_detail"
+    },
+    "p3r_plus": {
+      "list": "p3r_plus_list",
+      "detail": "p3r_plus_detail"
+    },
+    "publications": {
+      "list": "publications_list",
+      "detail": "publications_detail"
+    },
+    "rainbowsix": {
+      "list": "rainbowsix_list",
+      "detail": "rainbowsix_detail"
+    },
+    "rainbowsix_plus": {
+      "list": "rainbowsix_plus_list",
+      "detail": "rainbowsix_plus_detail"
+    },
+    "redvelvet": {
+      "list": "redvelvet_list",
+      "detail": "redvelvet_detail"
+    },
+    "return_to_terra": {
+      "list": "return_to_terra_list",
+      "detail": "return_to_terra_detail"
+    },
+    "rilakkuma": {
+      "list": "rilakkuma_list",
+      "detail": "rilakkuma_detail"
+    },
+    "sanrio": {
+      "list": "sanrio_list",
+      "detail": "sanrio_detail"
+    },
+    "sanrio_plus": {
+      "list": "sanrio_plus_list",
+      "detail": "sanrio_plus_detail"
+    },
+    "shenzhou": {
+      "list": "shenzhou_list",
+      "detail": "shenzhou_detail"
+    },
+    "taiko": {
+      "list": "taiko_list",
+      "detail": "taiko_detail"
+    },
+    "terra_travel": {
+      "list": "terra_travel_list",
+      "detail": "terra_travel_detail"
+    },
+    "valentine": {
+      "list": "valentine_list",
+      "detail": "valentine_detail"
+    },
+    "volcano": {
+      "list": "volcano_list",
+      "detail": null
+    }
+  }
+}

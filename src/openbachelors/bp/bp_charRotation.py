@@ -4,6 +4,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from ..util.const_json_loader import const_json_loader
+from ..util.helper import client_bool
 from ..util.opening_profile_cosmetics import player_owns_opening_cosmetic
 from ..util.player_data import player_data_decorator
 
@@ -125,9 +126,9 @@ async def charRotation_setPresetRandom(player_data, request: Request):
         raise HTTPException(status_code=404)
 
     request_json = await request.json()
-    enabled = request_json.get("enabled")
+    enabled = client_bool(request_json.get("enabled"))
     preset_id = request_json.get("instId", "")
-    if not isinstance(enabled, bool) or not isinstance(preset_id, str):
+    if enabled is None or not isinstance(preset_id, str):
         return _preset_edit_error("invalid random preset selection")
 
     rotation = player_data["charRotation"]

@@ -469,7 +469,7 @@ def claim_player_admin_mail(player_data, mail_id):
                 grant_furniture_reward(player_data, item, timestamp)
             elif item_type in MAIL_CONSUMABLE_TYPES:
                 grant_mission_consumable(player_data, item_id, count, mail_consumable_expiration(item, timestamp))
-            elif not grant_battle_item(player_data, item):
+            elif not grant_battle_item(player_data, item, enforce_furniture_cap=False):
                 grant_mission_reward(player_data, item, rewards)
                 continue
             rewards.append(item)

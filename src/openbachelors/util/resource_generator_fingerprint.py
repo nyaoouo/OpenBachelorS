@@ -1,0 +1,73 @@
+from functools import cache
+from hashlib import sha256
+import json
+import logging
+import os
+from pathlib import Path
+
+from . import runtime_assets, startup_progress
+
+
+GENERATOR_TABLES: tuple[str, ...] = (
+    "activity_table.json", "character_table.json", "crisis_v2_table.json", "gacha_table.json",
+    "shop_client_table.json", "special_operator_table.json", "stage_table.json", "zone_table.json",
+)
+logger = logging.getLogger(__name__)
+_PACKAGE_KEY = "openbachelors/"
+_CATALOG = "side_story_resources/catalog.json"
+_RELEASE_KEY = "release/assets-release.json"
+
+
+def _digest(path):
+    digest = sha256()
+    with path.open("rb") as stream:
+        while block := stream.read(1 << 20):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _sources():
+    package = Path(__file__).resolve().parents[1]
+    files = {}
+    for directory, names, filenames in os.walk(package, onerror=_raise):
+        names[:] = [name for name in names if name != "__pycache__"]
+        for filename in filenames:
+            path = Path(directory, filename)
+            if path.suffix == ".py" and path.is_file():
+                files[_PACKAGE_KEY + path.relative_to(package).as_posix()] = path
+    data = Path("data")
+    if data.is_dir():
+        for directory, _, filenames in os.walk(data, onerror=_raise):
+            for filename in filenames:
+                path = Path(directory, filename)
+                relative = path.relative_to(data).as_posix()
+                if path.is_file() and (not relative.startswith("side_story_resources/") or relative == _CATALOG):
+                    files["data/" + relative] = path
+    for name in GENERATOR_TABLES:
+        files["res/excel/" + name] = Path("res/excel", name)
+    if (release := runtime_assets.active_roots().release) is not None:
+        files[_RELEASE_KEY] = release / "assets-release.json"
+    return files
+
+
+def _raise(error):
+    raise error
+
+
+@cache
+def generator_fingerprint() -> str | None:
+    try:
+        entries = []
+        for key, path in sorted(_sources().items()):
+            try:
+                entries.append([key, _digest(path)])
+            except FileNotFoundError:
+                if not key.startswith(("res/excel/", "release/")):
+                    raise
+                entries.append([key, None])
+            startup_progress.tick()
+    except (OSError, ValueError) as error:
+        logger.warning("Cannot fingerprint the resource generator inputs (%s): %s", getattr(error, "filename", None) or "asset roots", error)
+        return None
+    document = ["obs-generator-fingerprint/1", entries]
+    return sha256(json.dumps(document, separators=(",", ":")).encode()).hexdigest()

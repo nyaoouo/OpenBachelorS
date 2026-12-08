@@ -26,6 +26,7 @@ const stageDropMultiplier = el("stage-drop-multiplier");
 const stageDropCacheRefresh = el("refresh-stage-drop-cache");
 const trustForm = el("trust-form");
 const trustMultiplier = el("trust-multiplier");
+const exploreRulesForm = el("explore-rules-form");
 const baseEfficiencyForm = el("base-efficiency-form");
 const baseEfficiencyMultiplier = el("base-efficiency-multiplier");
 const recruitSwitch = el("recruit-settings-enabled");
@@ -60,6 +61,9 @@ let stageDropCacheBusy = false;
 let stageDropCacheRequest = 0;
 let trustReady = false;
 let trustBusy = false;
+let exploreRulesReady = false;
+let exploreRulesBusy = false;
+let exploreRulesDefault = null;
 let baseEfficiencyReady = false;
 let baseEfficiencyBusy = false;
 let recruitSettingsBusy = false;
@@ -1311,6 +1315,56 @@ trustForm.addEventListener("submit", (event) => {
 });
 el("reset-trust").addEventListener("click", () => updateTrustSettings(1));
 
+function renderExploreRules(settings) {
+  exploreRulesDefault = settings.default;
+  const list = el("explore-rules-list");
+  list.replaceChildren();
+  for (const set of settings.sets) {
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "explore-rule";
+    radio.value = set.id;
+    radio.checked = set.id === settings.active;
+    radio.dataset.unavailable = String(!set.available);
+    const row = node("label", "", "assist-toggle");
+    row.append(radio, node("span", set.name + (set.id === settings.default ? " · 默认" : "")));
+    if (!set.available) row.append(node("span", "（不可用：" + set.reason + "）", "assist-bad"));
+    list.append(row, node("p", set.hint, "hint"));
+  }
+}
+
+async function updateExploreRules(setId) {
+  if (exploreRulesBusy) return;
+  exploreRulesBusy = true;
+  const saving = setId !== undefined;
+  for (const control of exploreRulesForm.elements) control.disabled = true;
+  note("explore-rules-status", saving ? "保存中…" : "读取中…");
+  try {
+    const settings = saving
+      ? await api("explore-rules", "PUT", { set: setId })
+      : await api("explore-rules");
+    renderExploreRules(settings);
+    exploreRulesReady = true;
+    note("explore-rules-status", saving ? "已保存，从下一局开始生效。" : "");
+  } catch (error) {
+    note("explore-rules-status", error.message, true);
+  } finally {
+    exploreRulesBusy = false;
+    for (const control of exploreRulesForm.elements) {
+      control.disabled = !exploreRulesReady || control.dataset.unavailable === "true";
+    }
+    el("reset-explore-rules").disabled = !exploreRulesReady || !exploreRulesDefault;
+  }
+}
+
+exploreRulesForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const chosen = exploreRulesForm.querySelector('input[name="explore-rule"]:checked');
+  if (chosen) updateExploreRules(chosen.value);
+  else note("explore-rules-status", "请先选择一套规则。", true);
+});
+el("reset-explore-rules").addEventListener("click", () => updateExploreRules(exploreRulesDefault));
+
 async function updateBaseEfficiency(multiplier) {
   if (baseEfficiencyBusy) return;
   baseEfficiencyBusy = true;
@@ -1629,13 +1683,27 @@ for (const button of document.querySelectorAll("nav button")) {
     }
     if (button.dataset.panel === "base-efficiency") updateBaseEfficiency();
     if (button.dataset.panel === "trust") updateTrustSettings();
+    if (button.dataset.panel === "explore-rules") updateExploreRules();
     if (button.dataset.panel === "assist") refreshAssist();
   });
+}
+
+async function showSessionNote() {
+  try {
+    const session = await api("session");
+    if (session.kind !== "lan") return;
+    const note = el("session-note");
+    note.textContent = "局域网会话 · 有效期至 " + new Date(session.expiresAt * 1000).toLocaleString("zh-CN");
+    note.hidden = false;
+  } catch (error) {
+    console.warn("会话状态读取失败：" + error.message);
+  }
 }
 
 updateSend();
 updatePoolTotal();
 loadPlayers();
+showSessionNote();
 giftSearch.search();
 revealAssistTab();
 assistRevealTimer = setInterval(revealAssistTab, 10000);

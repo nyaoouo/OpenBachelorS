@@ -50,6 +50,7 @@ from ..util.opening_roguelike_medals import refresh_opening_roguelike_medals
 from ..util.opening_roguelike_recruit import refresh_opening_recruit_quotes
 from ..util.opening_signin import refresh_opening_daily_checkin
 from ..util.opening_social import get_opening_public_uid, refresh_opening_social_status
+from ..util.opening_special_story import repair_special_story
 from ..util.opening_voucher_shop import refresh_contract_wallet
 from ..util.log_helper import IS_DEBUG
 from .bp_gacha import initialize_open_linkage_pity, sync_profession_pity
@@ -131,6 +132,7 @@ async def account_syncData(request: Request):
         repair_skin_purchase_bonus(player_data, t)
         sync_opening_content(player_data, t)
         repair_unlocked_patch_forms(player_data, t)
+        repair_special_story(player_data, t)
         refresh_opening_missions(player_data)
         refresh_saved_mode_medals(player_data, t)
         initialize_open_linkage_pity(player_data)

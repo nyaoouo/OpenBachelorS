@@ -1,3 +1,6 @@
+from .helper import client_bool
+
+
 STONE_MISSION_NODE = "n9B77"
 STONE_MISSION_STAGE = "sandbox_1_29"
 STONE_MISSION_EVENT = "mission_stone_m2"
@@ -24,7 +27,7 @@ def stone_station_opened(rows):
 
         value = row.get("value") or {}
         hp_ratio = value.get("hpRatio")
-        is_dead = value.get("isDead")
+        is_dead = client_bool(value.get("isDead"))
         if type(hp_ratio) is int and 0 <= hp_ratio <= 10000:
             if hp_ratio > 0 or is_dead is False:
                 return False

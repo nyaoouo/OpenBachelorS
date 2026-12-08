@@ -12,21 +12,21 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import (
-    BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, ValidationError, create_model,
+    BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, ValidationError, create_model,
 )
 
 from ..const.filepath import CHARACTER_TABLE
 from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admin_players, admin_shop_bundles
 from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle
-from ..util import opening_assist, opening_weekly_supply, runtime_assets, stock_base
+from ..util import lan_admin, opening_assist, opening_explore_rules, opening_weekly_supply, runtime_assets, stock_base
 from ..util.faketime import faketime
 from ..util.resource_runtime_state import active_resources, resource_runtime, resource_view
 from ..util.resource_inputs import acquisition_lock, run_file_operation
 from ..util.resource_jobs import ResourceJobFailure, ResourceSettingRequest
 from ..util.resource_publications import ResourcePublicationError, ResourceRevisionConflict
-from ..util.resource_runtime import require_resource_runtime
+from ..util.resource_runtime import require_resource_runtime, resource_overlay_items
 from ..util.const_json_loader import const_json_loader
-from ..util.gacha_professions import special_operator_ids
+from ..util.gacha_professions import POOLS as PROFESSION_POOLS, special_operator_ids
 from ..util.gacha_schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
 from ..util.opening_base_efficiency import BASE_EFFICIENCY_PATH, MAX_BASE_MULTIPLIER, load_base_efficiency
@@ -44,11 +44,13 @@ from ..util.opening_side_story_reopen import (
 )
 from ..util.opening_trust import TRUST_SETTINGS_PATH, load_opening_trust_multiplier
 from ..util.player_data import is_opening_mode
+from ..util.request_origin import reject_cross_site
 from .bp_assetbundle import DownloadAssetResult, HOT_UPDATE_LIST_JSON, download_asset
 from .bp_config import prepare_android_assets
 
 
 WEB_ROOT = Path(__file__).resolve().parents[1] / "web" / "admin"
+FRAME_HEADERS = {"X-Frame-Options": "SAMEORIGIN", "Content-Security-Policy": "frame-ancestors 'self'"}
 logger = logging.getLogger(__name__)
 pool_schedule_lock = asyncio.Lock()
 weekly_supply_lock = asyncio.Lock()
@@ -61,10 +63,12 @@ def allow_local_admin(request: Request):
         local_peer = request.client is not None and ip_address(request.client.host).is_loopback
     except ValueError:
         local_peer = False
-    if not local_peer or request.url.hostname not in {"localhost", "127.0.0.1", "::1"}:
+    local = local_peer and request.url.hostname in {"localhost", "127.0.0.1", "::1"}
+    if not local and lan_admin.lan_session(request.scope) is None:
         raise HTTPException(status_code=404)
     if not is_opening_mode():
         raise HTTPException(status_code=404, detail="网页后台需要开荒存档模式。")
+    reject_cross_site(request)
 
 
 router = APIRouter(
@@ -113,6 +117,11 @@ class StageDropDraft(BaseModel):
 
 class TrustDraft(BaseModel):
     multiplier: FiniteFloat = Field(ge=0, le=100_000, strict=True)
+
+
+class ExploreRulesDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    set: StrictStr
 
 
 class BaseEfficiencyDraft(BaseModel):
@@ -169,7 +178,15 @@ class SaveBackupResponse(StreamingResponse):
 
 @router.get("")
 async def admin_page():
-    return FileResponse(WEB_ROOT / "index.html", media_type="text/html")
+    return FileResponse(WEB_ROOT / "index.html", media_type="text/html", headers=FRAME_HEADERS)
+
+
+@router.get("/api/session")
+async def admin_session(request: Request):
+    session = lan_admin.lan_session(request.scope)
+    if session is None:
+        return {"kind": "local"}
+    return {"kind": "lan", "expiresAt": session["expiresAt"]}
 
 
 @router.get("/assets/{name}")
@@ -228,6 +245,34 @@ async def update_trust_settings(draft: TrustDraft):
         logger.warning("Could not save trust settings: %s", error)
         raise HTTPException(status_code=500, detail="保存信赖获取倍率失败。") from error
     return settings
+
+
+@router.get("/api/explore-rules")
+async def explore_rules_settings():
+    return {
+        "active": opening_explore_rules.active_explore_rule_set_id(),
+        "default": opening_explore_rules.default_explore_rule_set_id(),
+        "sets": opening_explore_rules.explore_rule_set_choices(),
+    }
+
+
+@router.put("/api/explore-rules")
+async def update_explore_rules_settings(draft: ExploreRulesDraft):
+    choice = next((row for row in opening_explore_rules.explore_rule_set_choices() if row["id"] == draft.set), None)
+    if choice is None:
+        raise HTTPException(status_code=422, detail="没有这套规则。")
+    if not choice["available"]:
+        raise HTTPException(status_code=422, detail="这套规则当前不可用：" + choice["reason"])
+    try:
+        await asyncio.to_thread(
+            gacha_schedule.write_atomic,
+            opening_explore_rules.EXPLORE_RULES_SETTINGS_PATH,
+            json.dumps({"set": draft.set}).encode(),
+        )
+    except OSError as error:
+        logger.warning("Could not save explore rule-set settings: %s", error)
+        raise HTTPException(status_code=500, detail="保存隐秘战线规则失败。") from error
+    return await explore_rules_settings()
 
 
 @router.get("/api/base-efficiency")
@@ -590,6 +635,7 @@ def pool_schedule_response(schedule):
 
 @router.get("/api/overlays")
 async def overlays():
+    from ..util.opening_base_skills import base_skill_overlay_items
     from ..util.opening_drops import drop_calibration_overlay_items
     from ..util.opening_home_cosmetic_assets import home_cosmetic_overlay_items
     from .bp_gacha import opening_recruit_tag_overlay_items
@@ -599,16 +645,28 @@ async def overlays():
     gate = gacha_schedule.schedule_gate()
     items = await asyncio.to_thread(stock_base.overlay_items, configured, gate)
     if active is not None:
-        items.extend({"id": f"gacha-pool:{pool_id}", "state": "off", "reason": "历史卡池资源待准备。"}
+        table, prepared = gacha_schedule.table_pool_ids(), active.settings.get("gachaPoolIds", [])
+
+        def pending_reason(pool_id):
+            if pool_id in PROFESSION_POOLS:
+                return "历史卡池资源待准备。"
+            if pool_id not in table:
+                return "当前卡池表没有此卡池。"
+            if pool_id not in prepared:
+                return "当前版本的热更新清单已不含此卡池的卡面，也没有历史来源。"
+            return "历史卡池资源待准备。"
+
+        items.extend({"id": f"gacha-pool:{pool_id}", "state": "off", "reason": pending_reason(pool_id)}
                      for pool_id in sorted(active.settings.get("gachaPending", {})))
     local_items = await asyncio.to_thread(
         lambda: side_story_missing_stages() + shop_overlay_items() + drop_calibration_overlay_items()
-        + opening_recruit_tag_overlay_items()
+        + opening_recruit_tag_overlay_items() + base_skill_overlay_items()
     )
     for item in local_items:
         stock_base.log_off(item["id"], item["reason"])
     items.extend(local_items)
     items.extend(home_cosmetic_overlay_items())
+    items.extend(resource_overlay_items())
     reopen = await side_story_reopen_settings()
     if reopen["configuredActivityId"] is not None:
         item_id = f"activity-reopen:{reopen['configuredActivityId']}"

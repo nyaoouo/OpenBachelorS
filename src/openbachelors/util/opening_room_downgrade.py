@@ -162,7 +162,7 @@ def degrade_opening_room(player_data, slot_id, target_level, timestamp):
         if error:
             return error
     elif room_id == "TRADING":
-        update_trading_room(player_data, slot, room, timestamp)
+        update_trading_room(player_data, slot, room, timestamp, slot_id=slot_id)
         if target_level == 0 and len(room["stock"]):
             return building_error("Deliver or delete the stock first", "building_room_output_pending")
 
@@ -192,7 +192,7 @@ def degrade_opening_room(player_data, slot_id, target_level, timestamp):
     elif room_id == "TRADING":
         if target_level < config["tradingStrategyUnlockLevel"]:
             room["strategy"] = "O_GOLD"
-        update_trading_room(player_data, slot, room, timestamp)
+        update_trading_room(player_data, slot, room, timestamp, slot_id=slot_id)
     elif room_id == "DORMITORY":
         room["lockQueue"] = [0] * capacity
         refresh_opening_room_comfort(building, slot_id)

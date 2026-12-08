@@ -15,8 +15,8 @@ from ..util import (
     gacha_bundle, gacha_schedule, opening_crisis_assets, opening_home_cosmetic_assets, opening_side_story_assets,
     opening_side_story_reopen, opening_weekly_supply, runtime_assets, stock_base,
 )
-from ..util.runtime_announcement import BRANCH, CHINA_TIME, format_china_time, read_runtime_announcement
-from ..util.resource_runtime_state import active_resources
+from ..util.runtime_announcement import ANNOUNCEMENT_JSON, CHINA_TIME, render_announcement_page
+from ..util.resource_runtime_state import active_resources, resource_runtime
 from ..util.server_url import get_server_url
 from . import bp_assetbundle
 
@@ -121,6 +121,9 @@ async def prepare_android_assets(*, reopen=_SAVED_REOPEN, save_settings=True):
 async def config_prod_official_Android_version(request: Request):
     if active := active_resources():
         version = const_json_loader[VERSION_JSON]["version"].copy()
+        if (runtime := resource_runtime()) is not None:
+            await runtime.activate_pending()
+            active = await asyncio.to_thread(runtime.publications.current) or active
         version["resVersion"] = active.version
         return version
     version = await prepare_android_assets()
@@ -151,13 +154,11 @@ async def config_prod_official_Windows_version(request: Request):
 
 @router.get("/config/prod/announce_meta/Android/announcement.meta.json")
 async def config_prod_announce_meta_Android_announcement_meta_json(request: Request):
-    commit = read_runtime_announcement(request.app)
-    title = "本地服版本"
-    if commit is None:
-        when = datetime.now(CHINA_TIME)
-    else:
-        title += f"\n{commit.sha[:7]}"
-        when = commit.committed_at.astimezone(CHINA_TIME)
+    releases = const_json_loader[ANNOUNCEMENT_JSON].copy().get("releases")
+    newest = releases[0] if releases else {}
+    title = newest.get("title") or "本地服版本"
+    date = newest.get("date")
+    when = datetime.fromisoformat(date) if date else datetime.now(CHINA_TIME)
 
     if const_json_loader[CONFIG_JSON]["adaptive"]:
         url = str(request.url_for("local_runtime_announcement"))
@@ -182,64 +183,7 @@ async def config_prod_announce_meta_Android_announcement_meta_json(request: Requ
 @router.get("/gameBulletin", name="runtime_announcement_portal")
 @router.get(RUNTIME_ANNOUNCEMENT_PATH)
 async def local_runtime_announcement(request: Request):
-    commit = read_runtime_announcement(request.app)
-    if commit is None:
-        detail = "<p>暂未查到发布分支的提交。查询完成后可刷新公告。</p>"
-    else:
-        detail = f"""<dl>
-<dt>最近查到的提交</dt><dd><code>{commit.sha}</code></dd>
-<dt>提交时间</dt><dd>{format_china_time(commit.committed_at)}</dd>
-<dt>上次成功检查</dt><dd>{format_china_time(commit.checked_at)}</dd>
-</dl>"""
-    content = f"""<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>本地服版本</title>
-<style>
-body {{ font-family: sans-serif; line-height: 1.6; margin: 1.5rem; }}
-dd {{ margin: 0 0 0.75rem; }}
-code {{ overflow-wrap: anywhere; }}
-</style>
-</head>
-<body>
-<h1>本地服版本</h1>
-<p>发布分支 <code>{BRANCH}</code></p>
-<div id="runtime-announcement-detail">{detail}</div>
-<p><a id="runtime-announcement-refresh" href="{request.url.path}">刷新公告</a>
-<span id="runtime-announcement-status" role="status"></span></p>
-<script>
-if (window.__JSBridge__ && typeof window.__JSBridge__.postMessage === "function") {{
-    window.__JSBridge__.postMessage(JSON.stringify({{type: "ready"}}));
-    const refresh = document.getElementById("runtime-announcement-refresh");
-    const status = document.getElementById("runtime-announcement-status");
-    let refreshing = false;
-    refresh.addEventListener("click", async event => {{
-        event.preventDefault();
-        if (refreshing) return;
-        refreshing = true;
-        status.textContent = "正在刷新…";
-        try {{
-            const response = await fetch(refresh.getAttribute("href"), {{
-                method: "GET", mode: "same-origin", cache: "no-store"
-            }});
-            if (!response.ok) throw new Error("Announcement request failed");
-            const page = new DOMParser().parseFromString(await response.text(), "text/html");
-            const next = page.getElementById("runtime-announcement-detail");
-            if (!next) throw new Error("Announcement detail is missing");
-            document.getElementById("runtime-announcement-detail").replaceWith(next);
-            status.textContent = "";
-        }} catch (error) {{
-            status.textContent = "刷新失败，可点击重试。";
-        }} finally {{
-            refreshing = false;
-        }}
-    }});
-}}
-</script>
-</body>
-</html>"""
+    content = render_announcement_page(const_json_loader[ANNOUNCEMENT_JSON].copy())
     return HTMLResponse(content, headers={"Cache-Control": "no-store"})
 
 

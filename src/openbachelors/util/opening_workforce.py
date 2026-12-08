@@ -1,6 +1,7 @@
 from ..const.filepath import BUILDING_DATA
 from .const_json_loader import const_json_loader
 from .opening_base_efficiency import base_multiplier
+from .opening_base_skills import base_skill_context, morale_deltas, record_base_assignments
 from .opening_guide import opening_items
 
 
@@ -8,13 +9,14 @@ ACTIVE_MORALE_CHARS = "opening_workforce_active_chars"
 FRACTIONAL_MORALE = "opening_workforce_fractional_morale"
 MAX_MORALE = 24 * 360000
 PRODUCTIVE_ROOMS = {"MANUFACTURE", "TRADING", "HIRE", "RECYCLE", "MEETING", "TRAINING"}
+SKILL_MORALE_ROOMS = {"MANUFACTURE", "TRADING"}
 TEAM_DISCOUNTS = {
     "MANUFACTURE": "manufactManpowerCostByNum",
     "TRADING": "tradingManpowerCostByNum",
 }
 
 
-def workforce_rates(building, timestamp):
+def workforce_rates(building, timestamp, morale=None):
     config = const_json_loader[BUILDING_DATA]
     chars = building["chars"]
     rooms = building["rooms"]
@@ -57,6 +59,9 @@ def workforce_rates(building, timestamp):
                 awake = sum(chars[char_id]["ap"] > threshold for char_id in staff)
                 team_discount = config[TEAM_DISCOUNTS[room_type]][awake]
             rate = -max(0, base_cost + global_discount + team_discount)
+            if morale is not None and room_type in SKILL_MORALE_ROOMS:
+                rates.update((char_id, rate + morale.get(char_id, 0)) for char_id in staff)
+                continue
             if room_type == "TRAINING":
                 trainer = slot["charInstIds"][0]
                 staff = [str(trainer)] if trainer != -1 else []
@@ -64,9 +69,15 @@ def workforce_rates(building, timestamp):
     return rates
 
 
+def in_dormitory(building, char):
+    slots = building["roomSlots"]
+    return char["roomSlotId"] in slots and slots[char["roomSlotId"]]["roomId"] == "DORMITORY"
+
+
 def sync_workforce(player_data, timestamp, stopped_at=None):
     if not player_data.is_opening:
         return
+    record_base_assignments(player_data, timestamp)
     building = player_data["building"]
     stopped_at = stopped_at or {}
     extra = player_data.extra_save.save_obj
@@ -81,7 +92,9 @@ def sync_workforce(player_data, timestamp, stopped_at=None):
         for char_id in affected:
             char = chars[char_id]
             rate, remainder = fractions.get(char_id, (char["changeScale"], 0))
-            cutoff = stopped_at.get(char["roomSlotId"]) if rate < 0 else None
+            cutoff = stopped_at.get(char["roomSlotId"])
+            if cutoff is not None and (not rate or in_dormitory(building, char)):
+                cutoff = None
             end = min(timestamp, cutoff) if cutoff is not None else timestamp
             elapsed = end - char["lastApAddTime"]
             if elapsed > 0 and rate:
@@ -99,7 +112,7 @@ def sync_workforce(player_data, timestamp, stopped_at=None):
             if cutoff is not None and char["lastApAddTime"] < timestamp:
                 char["lastApAddTime"] = timestamp
 
-    rates = workforce_rates(building, timestamp)
+    rates = workforce_rates(building, timestamp, morale_deltas(base_skill_context(player_data, timestamp)))
     multiplier = base_multiplier(player_data)
     for char_id in affected | rates.keys():
         char = chars[char_id]

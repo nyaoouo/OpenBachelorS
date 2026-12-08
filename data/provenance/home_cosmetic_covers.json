@@ -1,0 +1,3 @@
+[
+  {"target": "*", "class": "生成", "source": ".obs-lan/local-gap-fixes/tools/home-cosmetic-covers/covers.py build --block 6 (composes item art of the CN 2.8.01 archive into per-slot covers, ASTC; user ruling [73] = A, plans/PLAN-local-gap-fixes/19-cosmetic-bundle-fixes.md); consumed as home-cosmetic-covers", "recorded": "2026-12-07"}
+]

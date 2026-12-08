@@ -1,6 +1,7 @@
 from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, CHARACTER_TABLE, SKIN_TABLE
 from .const_json_loader import const_json_loader
 from .opening_activity_medals import record_opening_side_story_medal_spend
+from .opening_building import opening_furniture_room
 from .opening_mission import ITEM_TABLE, grant_mission_reward, refresh_opening_mission_medals
 from .opening_shop import opening_good_remaining
 from .opening_side_story import (
@@ -115,6 +116,17 @@ def _owns_exclusive_item(player_data, item):
     return False
 
 
+def _furniture_room(player_data, item):
+    if item["type"] != "FURN":
+        return None
+    return opening_furniture_room(player_data["building"]["furniture"], item["id"])
+
+
+def _furniture_cap_reached(player_data, item, count):
+    room = _furniture_room(player_data, item)
+    return room is not None and item["count"] * count > room
+
+
 def _shop_group(shop_id, tier, goods, progress_goods=None):
     group_id = f"{shop_id}_stage_{tier}"
     return {
@@ -134,7 +146,7 @@ def _stars_group(player_data, shop_id, shop):
     return _shop_group(shop_id, 1, goods)
 
 
-def _historical_group(shop_id, tier, rows):
+def _historical_group(player_data, shop, shop_id, tier, rows, listing):
     items = const_json_loader[ITEM_TABLE]["items"]
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
     goods, progress_goods = {}, {}
@@ -164,17 +176,26 @@ def _historical_group(shop_id, tier, rows):
             if limit < 0:
                 good_id += "_unlimited"
             good.update(goodType="NORMAL", progressGoodId=None, price=row["price"], availCount=limit)
-        goods[good_id] = {**good, "goodId": good_id}
+        good = {**good, "goodId": good_id}
+        room = _furniture_room(player_data, item)
+        if listing and room is not None and good["availCount"] >= 0:
+            remaining = opening_good_remaining(shop, good)
+            bought = good["availCount"] - remaining
+            good["availCount"] = bought + min(remaining, room // max(item["count"], 1))
+            if good["availCount"] < 1:
+                # The client reads availCount < 1 as unlimited and takes purchases from player data.
+                continue
+        goods[good_id] = good
     return _shop_group(shop_id, tier, goods, progress_goods)
 
 
-def _market_groups(player_data, activity_id, shop_id, shop):
+def _market_groups(player_data, activity_id, shop_id, shop, listing=True):
     if activity_id == ACTIVITY_ID:
         groups = [_stars_group(player_data, shop_id, shop)]
         name = "星光集市"
     else:
         config = const_json_loader[HISTORICAL_SHOPS][activity_id]
-        groups = [_historical_group(shop_id, index + 1, rows) for index, rows in config["groups"]]
+        groups = [_historical_group(player_data, shop, shop_id, index + 1, rows, listing) for index, rows in config["groups"]]
         name = config["name"]
     return name, {group["shopGroupId"]: group for group in groups}
 
@@ -226,7 +247,7 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id=ACTI
         return {"result": 1, "error": "Unknown good"}
     shop_id = side_story_shop_id(activity_id)
     shop = side_story_wallet(player_data, shop_id)
-    _, groups = _market_groups(player_data, activity_id, shop_id, shop)
+    _, groups = _market_groups(player_data, activity_id, shop_id, shop, listing=False)
     for group in groups.values():
         if good_id in group["shopGood"]:
             good = group["shopGood"][good_id]
@@ -246,7 +267,8 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id=ACTI
     else:
         remaining = opening_good_remaining(shop, good)
         if (remaining >= 0 and count > remaining) or (
-            activity_id == ACTIVITY_ID and _owns_exclusive_item(player_data, good["item"])
+            _owns_exclusive_item(player_data, good["item"]) if activity_id == ACTIVITY_ID
+            else _furniture_cap_reached(player_data, good["item"], count)
         ):
             return {"result": 1, "error": "Good sold out"}
         purchase = good

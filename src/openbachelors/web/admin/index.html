@@ -11,6 +11,7 @@
   <header class="top">
     <div class="shell top-inner">
       <h1>OpenBachelorS 管理后台</h1>
+      <p id="session-note" hidden></p>
       <nav aria-label="管理功能">
         <button type="button" data-panel="mail" aria-current="page">玩家邮件</button>
         <button type="button" data-panel="identity">玩家资料</button>
@@ -20,6 +21,7 @@
         <button type="button" data-panel="stage-drops">关卡掉落</button>
         <button type="button" data-panel="base-efficiency">基建</button>
         <button type="button" data-panel="trust">信赖</button>
+        <button type="button" data-panel="explore-rules">隐秘战线</button>
         <button type="button" data-panel="assist" hidden>战斗辅助</button>
         <button type="button" data-panel="backup">存档备份</button>
       </nav>
@@ -262,6 +264,22 @@
           <button type="submit" disabled>保存倍率</button>
           <button type="button" class="secondary" id="reset-trust" disabled>恢复默认</button>
           <span id="trust-status" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="explore-rules" hidden aria-labelledby="explore-rules-heading">
+      <h2 id="explore-rules-heading">隐秘战线</h2>
+      <form id="explore-rules-form" class="card identity-card">
+        <fieldset id="explore-rules-sets" aria-describedby="explore-rules-hint" disabled>
+          <legend>规则预设</legend>
+          <div id="explore-rules-list"></div>
+        </fieldset>
+        <p class="hint" id="explore-rules-hint">所有玩家共用这个设置，从下一局开始生效；正在进行的一局按开始时的预设打完，打完或在游戏里选“重新开始”后才换。</p>
+        <div class="actions">
+          <button type="submit" disabled>保存</button>
+          <button type="button" class="secondary" id="reset-explore-rules" disabled>恢复默认</button>
+          <span id="explore-rules-status" role="status"></span>
         </div>
       </form>
     </section>

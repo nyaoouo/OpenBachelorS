@@ -1,3 +1,6 @@
+from .helper import client_bool
+
+
 _GIFT = ("n918E", "npc_ttuye_main2_1", "BEFORE")
 _PRIEST = ("n80F5", "npc_ttuye_main2_2", "AFTER")
 _TEGMAUS = ("nBAFC", "npc_tegmaus_main2_3", "BEFORE")
@@ -61,7 +64,7 @@ def _entity_defeated(entities, entity_ids, *, position=None):
             continue
         value = entity.get("value") or {}
         hp_ratio = value.get("hpRatio")
-        if value.get("isDead") is True or (type(hp_ratio) is int and hp_ratio == 0):
+        if client_bool(value.get("isDead")) is True or (type(hp_ratio) is int and hp_ratio == 0):
             return True
     return False
 

@@ -11,7 +11,12 @@ from .gacha_linkage_asset import unity_string
 from .gacha_schedule import write_atomic
 from .helper import get_asset_filename
 from .opening_crisis_entry_hub import hub_record, string_vector
-from .opening_home_cosmetic_bundles import HOME_BUNDLE_FIELDS, HOME_BUNDLE_PREFIX, home_bundle_definitions
+from .opening_home_cosmetic_bundles import (
+    CATEGORY_TAB, HOME_BUNDLE_FIELDS, HOME_BUNDLE_PREFIX, home_bundle_definitions,
+)
+from .resource_patch import ResourcePatchError, compose
+from .resource_patch_fields import field_compilers
+from .resource_patch_index import read_resource_index
 from .resource_runtime_state import active_resources
 
 
@@ -154,7 +159,8 @@ def _indexed_art_paths(definitions, pictures):
     return desired
 
 
-def _project_pictures(definitions, indexed, pictures):
+def _project_pictures(definitions, indexed, pictures, art=None):
+    """Point the gift hub at each definition's cover; `art` maps a definition id to its (list, detail) cover addresses."""
     covers, reasons = {}, {}
     for definition in definitions:
         good_id = HOME_BUNDLE_PREFIX + definition["id"]
@@ -173,6 +179,9 @@ def _project_pictures(definitions, indexed, pictures):
         preview, icons = _selection(definition)
         front = front or next((path for path in icons if path in indexed), None)
         back = back or (preview if preview in indexed else None)
+        if art and cover != original:
+            listed, detailed = art.get(definition["id"], (None, None))
+            front, back = listed or front, detailed or back
         if not front or not back:
             reasons[good_id] = "当前资源索引缺少同活动的礼包封面或装扮预览。"
             continue
@@ -188,17 +197,95 @@ def _read_parent_entry(roots, base, files, entry):
     return opening_crisis_assets.read_bundle(path, entry)
 
 
-def _publish(parent_version, roots):
+def _parent_files(parent_version, roots):
     base = stock.base_version()
     parent = runtime_assets.publication(parent_version)
     if parent is not None:
         if parent.source_version != base or parent.roots != roots:
             raise stock.StockError("装扮礼包的父版本与当前资源根不一致。")
-        manifest_path, files = parent.manifest, dict(parent.files)
-    else:
-        if parent_version != base:
-            raise stock.StockError("装扮礼包的父资源版本尚未发布。")
-        manifest_path, files = runtime_assets.source_path(base, runtime_assets.MANIFEST_NAME, roots), {}
+        return base, parent.manifest, dict(parent.files)
+    if parent_version != base:
+        raise stock.StockError("装扮礼包的父资源版本尚未发布。")
+    return base, runtime_assets.source_path(base, runtime_assets.MANIFEST_NAME, roots), {}
+
+
+def _publish_ready(version, roots):
+    ready = runtime_assets.publication(version)
+    return bool(ready) and ready.roots == roots and ready.manifest.is_file() and all(
+        Path(path).is_file() for path in ready.files.values()
+    )
+
+
+def _legacy_covers(roots):
+    """The cover store with its donor read from the local archive, or why it has none."""
+    from .resource_patch_cosmetic_covers import DONOR_ARCHIVE_VERSION, DONOR_MEMBER
+    from .resource_patch_cosmetics import DONOR_MISSING_REASON, cover_donor_member, load_cover_store
+
+    covers = load_cover_store()
+    if not covers.usable:
+        return covers
+    try:
+        path = runtime_assets.source_path(DONOR_ARCHIVE_VERSION, get_asset_filename(DONOR_MEMBER), roots)
+        return covers.with_donor(cover_donor_member(path.read_bytes()))
+    except ResourcePatchError as error:
+        return covers.refused(str(error))
+    except OSError:
+        return covers.refused(DONOR_MISSING_REASON)
+
+
+def _publish(parent_version, roots):
+    covers = _legacy_covers(roots)
+    try:
+        return _publish_composed(parent_version, roots, covers)
+    except ResourcePatchError as error:
+        return (*_publish_hub_only(parent_version, roots), None, str(error), {}, covers.refused(str(error)).state)
+
+
+def _publish_composed(parent_version, roots, covers):
+    # resource_patch_cosmetics imports this module.
+    from .resource_patch_cosmetics import cosmetic_compilers, cosmetic_patches
+
+    base, manifest_path, files = _parent_files(parent_version, roots)
+    manifest_bytes = manifest_path.read_bytes()
+    manifest = json.loads(manifest_bytes)
+    if problem := stock.manifest_problem(manifest, parent_version):
+        raise stock.StockError(problem)
+    entries = stock.Manifest(manifest)
+    members = {}
+
+    def read_member(name):
+        if name not in members:
+            members[name] = _read_parent_entry(roots, base, files, entries.entries[name])
+        return members[name]
+
+    try:
+        shop_name, shop_reason = stock.stock_index().locate("shop"), None
+    except stock.StockError as error:
+        shop_name, shop_reason = None, str(error)
+    index = read_member(entries.index_name)
+    result = cosmetic_patches(
+        read_resource_index(index), read_member, shop_name=shop_name, shop_reason=shop_reason, covers=covers,
+    )
+    patches, published = result.patches, result[1:]
+    if not patches:
+        return parent_version, *published
+    candidate = compose(
+        manifest_bytes, index, patches, read_member=read_member,
+        compilers={**field_compilers(), **cosmetic_compilers()},
+    )
+    version = candidate.version
+    if _publish_ready(version, roots):
+        return version, *published
+    for filename, download in candidate.downloads.items():
+        if download.payload is not None:
+            files[filename] = runtime_assets.generated_path(version, filename)
+            write_atomic(files[filename], download.payload)
+    runtime_assets.freeze_publication(version, candidate.manifest, base, files)
+    return version, *published
+
+
+def _publish_hub_only(parent_version, roots):
+    base, manifest_path, files = _parent_files(parent_version, roots)
     manifest = json.loads(manifest_path.read_bytes())
     if problem := stock.manifest_problem(manifest, parent_version):
         raise stock.StockError(problem)
@@ -249,15 +336,15 @@ def publish_home_cosmetic_assets(parent_version):
             ):
                 return published_version
         try:
-            version, covers, reasons = _publish(parent_version, roots)
+            version, *published = _publish(parent_version, roots)
         except (*stock.PARSE_ERRORS, OSError, BadZipFile, TypeError) as error:
             reason = str(error) if isinstance(error, stock.StockError) else "缺少或无法读取当前礼包资源索引。"
             _last_publication = publication_key, None, {}, {
                 HOME_BUNDLE_PREFIX + row["id"]: reason for row in home_bundle_definitions()
-            }
+            }, None, reason, {}, None
             stock.log_off("home-cosmetic-bundles", reason)
             return parent_version
-        _last_publication = publication_key, version, covers, reasons
+        _last_publication = publication_key, version, *published
         return version
 
 
@@ -267,6 +354,42 @@ def home_cosmetic_covers():
     if _last_publication and _last_publication[0][0] == (runtime_assets.active_roots(), stock.base_version()):
         return _last_publication[2]
     return {}
+
+
+def _legacy_publication():
+    if _last_publication and _last_publication[0][0] == (runtime_assets.active_roots(), stock.base_version()):
+        return _last_publication
+    return None
+
+
+def home_cosmetic_tab():
+    if active := active_resources():
+        return active.settings.get("cosmeticTab")
+    return legacy[4] if (legacy := _legacy_publication()) else None
+
+
+def _home_cosmetic_tab_item():
+    if home_cosmetic_tab() == CATEGORY_TAB:
+        return {"id": "home-cosmetic-tab", "state": "on", "reason": None}
+    if active := active_resources():
+        reason = active.settings.get("cosmeticTabReason")
+    else:
+        reason = legacy[5] if (legacy := _legacy_publication()) else None
+    return {"id": "home-cosmetic-tab", "state": "off", "reason": reason or "装扮组合分类尚未发布。"}
+
+
+def _home_cosmetic_cover_items():
+    if active := active_resources():
+        reasons, state = active.settings.get("cosmeticCoverReasons", {}), active.settings.get("cosmeticCoverState")
+    elif legacy := _legacy_publication():
+        reasons, state = legacy[6], legacy[7]
+    else:
+        reasons, state = {}, None
+    items = [{"id": "home-cosmetic-covers", **state}] if state else []
+    return items + [
+        {"id": f"home-cosmetic-cover:{good_id}", "state": "off", "reason": reasons[good_id]}
+        for good_id in (HOME_BUNDLE_PREFIX + row["id"] for row in home_bundle_definitions()) if good_id in reasons
+    ]
 
 
 def home_cosmetic_overlay_items():
@@ -281,4 +404,4 @@ def home_cosmetic_overlay_items():
         {"id": f"home-cosmetic-bundle:{good_id}", "state": "on" if good_id in ready else "off",
          "reason": None if good_id in ready else reasons.get(good_id, "装扮礼包资源尚未发布。")}
         for good_id in (HOME_BUNDLE_PREFIX + row["id"] for row in home_bundle_definitions())
-    ]
+    ] + [_home_cosmetic_tab_item(), *_home_cosmetic_cover_items()]

@@ -13,23 +13,27 @@ def _pack_member(name, header, directory, data):
         return package.read(name)
 
 
-def _fixed_field(key, size, allow_text):
-    if len(key) not in ((1, 2) if allow_text else (1,)) or any(type(part) is not int for part in key):
+def _fixed_field(key, size, allow_text, allow_i32=False):
+    is_i32 = allow_i32 and len(key) == 2 and key[1] == "i32"
+    numbers = key[:1] if is_i32 else key
+    if len(key) not in ((1, 2) if allow_text or is_i32 else (1,)) or any(type(part) is not int for part in numbers):
         raise ResourcePatchError(f"Invalid fixed-width field: {key}")
     offset = key[0]
-    width = key[1] if len(key) == 2 else 8
+    width = 4 if is_i32 else key[1] if len(key) == 2 else 8
     if offset < 0 or width <= 0 or offset + width > size:
         raise ResourcePatchError(f"Fixed-width field is outside the bundle: {key}")
     return offset, width
 
 
-def _read_fixed_fields(name, bundle, keys, *, allow_text=False):
+def _read_fixed_fields(name, bundle, keys, *, allow_text=False, allow_i32=False):
     _, _, data = gacha_bundle.read_bundle(bundle)
     fields = {}
     for key in keys:
-        offset, width = _fixed_field(key, len(data), allow_text)
+        offset, width = _fixed_field(key, len(data), allow_text, allow_i32)
         if len(key) == 1:
             fields[key] = unpack_from("<q", data, offset)[0]
+        elif key[1] == "i32":
+            fields[key] = unpack_from("<i", data, offset)[0]
         else:
             try:
                 fields[key] = data[offset:offset + width].decode("utf-8")
@@ -41,18 +45,21 @@ def _read_fixed_fields(name, bundle, keys, *, allow_text=False):
 def _fixed_field_bytes(key, value, width):
     if len(key) == 1 and type(value) is int and -(1 << 63) <= value < (1 << 63):
         return pack("<q", value)
-    if len(key) == 2 and isinstance(value, str):
+    if len(key) == 2 and key[1] == "i32":
+        if type(value) is int and -(1 << 31) <= value < (1 << 31):
+            return pack("<i", value)
+    elif len(key) == 2 and isinstance(value, str):
         encoded = value.encode("utf-8")
         if len(encoded) == width:
             return encoded
     raise ResourcePatchError(f"Value does not fit fixed-width field: {key}")
 
 
-def _apply_fixed_fields(name, bundle, edits, *, allow_text=False):
+def _apply_fixed_fields(name, bundle, edits, *, allow_text=False, allow_i32=False):
     header, directory, data = gacha_bundle.read_bundle(bundle)
     changes = []
     for edit in edits:
-        offset, width = _fixed_field(edit.key, len(data), allow_text)
+        offset, width = _fixed_field(edit.key, len(data), allow_text, allow_i32)
         changes.append((offset, _fixed_field_bytes(edit.key, edit.value, width)))
     end = 0
     for offset, value in sorted(changes):
@@ -107,5 +114,9 @@ def field_compilers():
         "mono-script": BundleCompiler("1", _read_scripts, _add_scripts),
         "gacha-field": BundleCompiler(
             "1", partial(_read_fixed_fields, allow_text=True), partial(_apply_fixed_fields, allow_text=True),
+        ),
+        "flatbuffer-fixed": BundleCompiler(
+            "1", partial(_read_fixed_fields, allow_text=True, allow_i32=True),
+            partial(_apply_fixed_fields, allow_text=True, allow_i32=True),
         ),
     }

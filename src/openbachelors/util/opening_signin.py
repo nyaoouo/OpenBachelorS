@@ -48,6 +48,9 @@ def refresh_opening_daily_checkin(player_data, now):
     checkin["checkInRewardIndex"] = signed if checkin["canCheckIn"] else max(signed - 1, 0)
     extra[DAILY_CHECKIN_MONTH] = month
     repair_newbie_package(player_data, now)
+    from .opening_shop_bundles import repair_newbie_choose_packs
+
+    repair_newbie_choose_packs(player_data, now)
     return group
 
 
