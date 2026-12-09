@@ -13,6 +13,7 @@ from .opening_mission import (
     opening_mission_day,
     refresh_opening_missions,
 )
+from .opening_save import opening_profile_id
 from .opening_shop import opening_good_remaining
 
 
@@ -143,7 +144,7 @@ def opening_credit_goods(player_data, timestamp):
     contract = daily_credit_contract(player_data, shop, group_id, record)
     goods = [contract] if contract is not None else []
     shop_id = shop["curShopId"]
-    profile = player_data.opening_profile_path.parent.name
+    profile = opening_profile_id(player_data.opening_profile_path)
     rng = Random(f"{profile}:{shop_id}")
     offers = rng.sample(REGULAR_CREDIT_GOODS, 10 - len(goods))
     tiers = rng.choices(DISCOUNT_TIERS, DISCOUNT_WEIGHTS, k=rng.randint(3, 7))

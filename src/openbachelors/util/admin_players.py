@@ -1,22 +1,30 @@
 import logging
+import os
 import re
+import time
 from pathlib import Path
+from urllib.parse import quote
 
 from ..const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE, OPENING_SAV_DIRPATH, TMPL_JSON
 from .const_json_loader import ConstJson, const_json_loader
-from .helper import str_tag_cn_dict
+from .helper import MAX_USERNAME_LENGTH, str_tag_cn_dict
 from .opening_guide import skip_opening_guides
 from .opening_save import (
     backup_opening_profile,
+    encode_opening_profile_dir,
     get_opening_profile_lock,
     get_opening_profile_path,
+    iter_opening_profiles,
     load_opening_profile,
     write_opening_profile,
 )
+from .opening_save_layout import append_layout_record, parked_id
 from .player_data import DeltaJson, OverlayJson
+from .windows_sharing import retry_windows_sharing
 
 
 logger = logging.getLogger(__name__)
+MAX_PROFILE_DIR_LENGTH = 200
 
 
 class OperatorNotOwned(Exception):
@@ -31,7 +39,20 @@ def existing_player_path(player_id):
         or Path(player_id).name != player_id
     ):
         raise FileNotFoundError("未找到该开荒存档")
+    try:
+        if len(encode_opening_profile_dir(player_id)) > MAX_PROFILE_DIR_LENGTH:
+            raise FileNotFoundError("未找到该开荒存档")
+    except UnicodeEncodeError:
+        raise FileNotFoundError("未找到该开荒存档") from None
     return get_opening_profile_path(OPENING_SAV_DIRPATH, player_id)
+
+
+def is_openable_id(player_id):
+    try:
+        existing_player_path(player_id)
+    except FileNotFoundError:
+        return False
+    return True
 
 
 async def load_existing_player(path):
@@ -67,11 +88,13 @@ def player_identity(player_id, status):
 
 async def list_players():
     players = []
-    for path in sorted(Path(OPENING_SAV_DIRPATH).glob("*/profile.json")):
+    for player_id, path in iter_opening_profiles(OPENING_SAV_DIRPATH):
+        if not is_openable_id(player_id):
+            continue
         async with get_opening_profile_lock(path):
             try:
                 profile = await load_existing_player(path)
-                players.append(player_identity(path.parent.name, profile_status(profile)))
+                players.append(player_identity(player_id, profile_status(profile)))
             except (FileNotFoundError, ValueError, KeyError) as error:
                 logger.warning("Could not read opening profile %s: %s", path, error)
     return players
@@ -147,6 +170,45 @@ async def skip_player_tutorial(player_id):
         backup = backup_opening_profile(path, "skip-tutorial")
         write_opening_profile(path, profile)
     return {"id": player_id, "backup": backup.as_posix()}
+
+
+async def reassign_player(player_id, login):
+    source = existing_player_path(player_id)
+    if not isinstance(login, str) or not login:
+        raise ValueError("请输入新的登录账号。")
+    try:
+        target_id = quote(login, safe="")
+    except UnicodeEncodeError:
+        raise ValueError("登录账号无效。") from None
+    if len(target_id) > MAX_USERNAME_LENGTH:
+        raise ValueError("登录账号过长。")
+    if target_id == player_id:
+        raise ValueError("新账号与当前账号相同。")
+
+    target = get_opening_profile_path(OPENING_SAV_DIRPATH, target_id)
+    first, second = sorted((source, target), key=str)
+    async with get_opening_profile_lock(first), get_opening_profile_lock(second):
+        if not source.is_file():
+            raise FileNotFoundError("未找到该开荒存档")
+        parked = parked_dir = None
+        if os.path.lexists(target.parent):
+            parked = parked_id(target_id, OPENING_SAV_DIRPATH)
+            parked_dir = get_opening_profile_path(OPENING_SAV_DIRPATH, parked).parent
+            retry_windows_sharing(os.rename, target.parent, parked_dir)
+        try:
+            retry_windows_sharing(os.rename, source.parent, target.parent)
+        except Exception:
+            if parked is not None:
+                try:
+                    retry_windows_sharing(os.rename, parked_dir, target.parent)
+                except OSError:
+                    logger.exception("Could not restore %s from %s", target.parent, parked_dir)
+            raise
+        append_layout_record(
+            "reassignments", {"time": int(time.time()), "from": player_id, "to": target_id, "parked": parked}
+        )
+        logger.info("Reassigned opening save %s to %s (parked: %s)", player_id, target_id, parked)
+    return {"id": target_id, "parked": parked}
 
 
 def emptied(values, inst_id):

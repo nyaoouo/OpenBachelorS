@@ -3,7 +3,7 @@ from .const_json_loader import const_json_loader
 from .opening_building import building_error
 from .opening_guide import opening_items
 from .opening_mission import opening_mission_day
-from .opening_save import write_opening_profile
+from .opening_save import opening_profile_id, write_opening_profile
 from .opening_social import (
     OPENING_SOCIAL_PATH,
     opening_friend_ids,
@@ -33,7 +33,7 @@ def pending_opening_clues(player_data, state, uid, timestamp):
 def refresh_opening_clue_flag(player_data, timestamp, state=None, uid=None):
     if state is None:
         state = read_opening_social()
-        uid = state["uids"].get(player_data.opening_profile_path.parent.name)
+        uid = state["uids"].get(opening_profile_id(player_data.opening_profile_path))
     flags = player_data["pushFlags"]
     waiting = int(bool(uid and pending_opening_clues(player_data, state, uid, timestamp)))
     if flags["hasClues"] != waiting:
@@ -42,7 +42,7 @@ def refresh_opening_clue_flag(player_data, timestamp, state=None, uid=None):
 
 def reconcile_opening_clue_transfers(player_data, room, timestamp):
     state = read_opening_social()
-    uid = state["uids"].get(player_data.opening_profile_path.parent.name)
+    uid = state["uids"].get(opening_profile_id(player_data.opening_profile_path))
     if uid is None:
         return
     deliveries = state.get(CLUE_DELIVERIES, {})

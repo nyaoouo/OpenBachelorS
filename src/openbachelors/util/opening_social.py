@@ -21,7 +21,13 @@ from .opening_base_visits import (
 from .opening_building import building_error, opening_building_available
 from .opening_guide import opening_items
 from .opening_mission import copy_mission_state, opening_mission_day, record_opening_mission_progress
-from .opening_save import decode_opening_profile, write_opening_profile
+from .opening_save import (
+    decode_opening_profile,
+    get_opening_profile_path,
+    iter_opening_profiles,
+    opening_profile_id,
+    write_opening_profile,
+)
 
 
 OPENING_SOCIAL_PATH = Path("admin_data/base_social.json")
@@ -55,10 +61,10 @@ def get_opening_public_uid(username):
 
 def opening_social_context(player_data, *, find_existing=False):
     state = read_opening_social()
-    username = player_data.opening_profile_path.parent.name
+    username = opening_profile_id(player_data.opening_profile_path)
     names = [username]
     if find_existing:
-        names.extend(path.parent.name for path in sorted(Path(OPENING_SAV_DIRPATH).glob("*/profile.json")))
+        names.extend(player_id for player_id, _ in iter_opening_profiles(OPENING_SAV_DIRPATH))
     register_opening_social_profiles(state, names)
     return state, state["uids"][username]
 
@@ -95,7 +101,7 @@ def opening_profile_by_uid(state, uid):
     username = next((name for name, registered in state["uids"].items() if registered == uid), None)
     if username is None:
         return None
-    path = Path(OPENING_SAV_DIRPATH) / username / "profile.json"
+    path = get_opening_profile_path(OPENING_SAV_DIRPATH, username)
     try:
         # Close the snapshot before yielding so a peer can replace its file on Windows.
         data = path.read_bytes()
