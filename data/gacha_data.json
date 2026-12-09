@@ -662,6 +662,53 @@
                 "percent": 0.16666666666666666
             }
         },
+        "CLASSIC_DOUBLE_80_0_1": {
+            "TIER_6": {
+                "char_id_lst": [
+                    "char_362_saga",
+                    "char_188_helage"
+                ],
+                "percent": 0.25
+            },
+            "TIER_5": {
+                "char_id_lst": [
+                    "char_158_milu",
+                    "char_4016_kazema",
+                    "char_1024_hbisc2"
+                ],
+                "percent": 0.16666666666666666
+            }
+        },
+        "SINGLE_80_0_3": {
+            "TIER_6": {
+                "char_id_lst": [
+                    "char_4212_nasti"
+                ],
+                "percent": 0.5
+            },
+            "TIER_5": {
+                "char_id_lst": [
+                    "char_4214_cairn",
+                    "char_4040_rockr"
+                ],
+                "percent": 0.25
+            }
+        },
+        "DOUBLE_80_0_4": {
+            "TIER_6": {
+                "char_id_lst": [
+                    "char_1019_siege2",
+                    "char_4132_ascln"
+                ],
+                "percent": 0.25
+            },
+            "TIER_5": {
+                "char_id_lst": [
+                    "char_493_firwhl"
+                ],
+                "percent": 0.16666666666666666
+            }
+        },
         "LINKAGE_65_0_1": {
             "TIER_6": {
                 "char_id_lst": [

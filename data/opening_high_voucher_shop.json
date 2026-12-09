@@ -45,10 +45,24 @@
     "DOUBLE_78_0_2": ["char_4146_nymph", "char_487_bobb"],
     "DOUBLE_79_0_2": ["char_4098_vvana", "char_4109_baslin"],
     "DOUBLE_79_0_5": ["char_4138_narant", "char_4155_talr"],
-    "DOUBLE_80_0_2": ["char_4082_qiubai", "char_4081_warmy"]
+    "DOUBLE_80_0_2": ["char_4082_qiubai", "char_4081_warmy"],
+    "DOUBLE_80_0_4": ["char_1019_siege2", "char_493_firwhl"]
   },
   "standardShelves": {
     "DOUBLE_80_0_2": [
+      ["tier5_guard", 35, 4],
+      ["tier5_sniper", 35, 4],
+      ["tier6_guard", 135, 4],
+      ["tier6_sniper", 135, 4],
+      ["30054", 15, -1],
+      ["30074", 10, -1],
+      ["30084", 10, -1],
+      ["31014", 15, -1],
+      ["31064", 15, -1],
+      ["31074", 15, -1],
+      ["32001", 15, 30]
+    ],
+    "DOUBLE_80_0_4": [
       ["tier5_guard", 35, 4],
       ["tier5_sniper", 35, 4],
       ["tier6_guard", 135, 4],
