@@ -852,7 +852,15 @@
         "carnival_17": {"furniId": "furni_carnival_cabinet_01", "shopDisplay": 0, "priceCoin": 330, "priceDia": 2, "end": -1, "count": -1, "sequence": 0},
         "carnival_18": {"furniId": "furni_carnival_trolley_01", "shopDisplay": 0, "priceCoin": 330, "priceDia": 2, "end": -1, "count": -1, "sequence": 0},
         "carnival_19": {"furniId": "furni_carnival_wallpaper_01", "shopDisplay": 0, "priceCoin": 370, "priceDia": 2, "end": -1, "count": -1, "sequence": 0},
-        "carnival_20": {"furniId": "furni_carnival_floor_01", "shopDisplay": 0, "priceCoin": 370, "priceDia": 2, "end": -1, "count": -1, "sequence": 0}
+        "carnival_20": {"furniId": "furni_carnival_floor_01", "shopDisplay": 0, "priceCoin": 370, "priceDia": 2, "end": -1, "count": -1, "sequence": 0},
+        "shipRoom_1": {"furniId": "furni_shipRoom_bed_01", "shopDisplay": 1, "priceCoin": 845, "priceDia": 4, "end": 1797969599, "count": 1, "sequence": 401},
+        "shipRoom_2": {"furniId": "furni_shipRoom_box_01", "shopDisplay": 1, "priceCoin": 460, "priceDia": 2, "end": 1797969599, "count": 1, "sequence": 402},
+        "shipRoom_3": {"furniId": "furni_shipRoom_lampshelf_01", "shopDisplay": 1, "priceCoin": 355, "priceDia": 2, "end": 1797969599, "count": 1, "sequence": 403},
+        "shipRoom_4": {"furniId": "furni_shipRoom_oldladder_01", "shopDisplay": 1, "priceCoin": 145, "priceDia": 1, "end": 1797969599, "count": 1, "sequence": 404},
+        "shipRoom_5": {"furniId": "furni_shipRoom_bed_01", "shopDisplay": 1, "priceCoin": 845, "priceDia": 4, "end": -1, "count": 1, "sequence": 401},
+        "shipRoom_6": {"furniId": "furni_shipRoom_box_01", "shopDisplay": 1, "priceCoin": 460, "priceDia": 2, "end": -1, "count": 1, "sequence": 402},
+        "shipRoom_7": {"furniId": "furni_shipRoom_lampshelf_01", "shopDisplay": 1, "priceCoin": 355, "priceDia": 2, "end": -1, "count": 1, "sequence": 403},
+        "shipRoom_8": {"furniId": "furni_shipRoom_oldladder_01", "shopDisplay": 1, "priceCoin": 145, "priceDia": 1, "end": -1, "count": 1, "sequence": 404}
     },
     "groups": {
         "pizza_2020": {
@@ -3437,6 +3445,66 @@
                 {"picId": "carnival_2024_4", "index": 3},
                 {"picId": "carnival_2024_5", "index": 4},
                 {"picId": "carnival_2024_6", "index": 5}
+            ]
+        },
+        "shipRoom_2024": {
+            "themeId": "furni_set_shipRoom",
+            "icon": "icon_furngroup_shipRoom_2024",
+            "sequence": 400,
+            "saleBegin": 1796745600,
+            "saleEnd": 1797969599,
+            "decoration": 5000,
+            "goodList": [
+                {"goodId": "shipRoom_1", "count": 1, "sequence": 1},
+                {"goodId": "shipRoom_2", "count": 1, "sequence": 1},
+                {"goodId": "shipRoom_3", "count": 1, "sequence": 1},
+                {"goodId": "shipRoom_4", "count": 1, "sequence": 2}
+            ],
+            "eventGoodList": [],
+            "imageList": [
+                {"picId": "shipRoom_2024_1", "index": 0},
+                {"picId": "shipRoom_2024_2", "index": 1},
+                {"picId": "shipRoom_2024_3", "index": 2},
+                {"picId": "shipRoom_2024_4", "index": 3},
+                {"picId": "shipRoom_2024_5", "index": 4},
+                {"picId": "shipRoom_2024_6", "index": 5}
+            ]
+        },
+        "shipRoom_2024_trail": {
+            "themeId": "furni_set_shipRoom",
+            "icon": "icon_furngroup_shipRoom_2024",
+            "sequence": 400,
+            "saleBegin": 1797969600,
+            "saleEnd": -1,
+            "decoration": 5000,
+            "goodList": [
+                {"goodId": "shipRoom_5", "count": 1, "sequence": 1},
+                {"goodId": "shipRoom_6", "count": 1, "sequence": 1},
+                {"goodId": "shipRoom_7", "count": 1, "sequence": 1},
+                {"goodId": "shipRoom_8", "count": 1, "sequence": 2}
+            ],
+            "eventGoodList": [
+                {"furniId": "furni_shipRoom_gridcarpet_01", "count": 1, "sequence": 1},
+                {"furniId": "furni_shipRoom_shelf_01", "count": 1, "sequence": 2},
+                {"furniId": "furni_shipRoom_leftchair_01", "count": 1, "sequence": 3},
+                {"furniId": "furni_shipRoom_rightchair_01", "count": 2, "sequence": 3},
+                {"furniId": "furni_shipRoom_table_01", "count": 1, "sequence": 3},
+                {"furniId": "furni_shipRoom_canvas_01", "count": 1, "sequence": 4},
+                {"furniId": "furni_shipRoom_bonelamp_01", "count": 1, "sequence": 3},
+                {"furniId": "furni_shipRoom_candle_01", "count": 1, "sequence": 4},
+                {"furniId": "furni_shipRoom_shipshelf_01", "count": 1, "sequence": 4},
+                {"furniId": "furni_shipRoom_carpet_01", "count": 1, "sequence": 3},
+                {"furniId": "furni_shipRoom_ladder_01", "count": 1, "sequence": 4},
+                {"furniId": "furni_shipRoom_wallpaper_01", "count": 1, "sequence": 2},
+                {"furniId": "furni_shipRoom_floor_01", "count": 1, "sequence": 2}
+            ],
+            "imageList": [
+                {"picId": "shipRoom_2024_1", "index": 0},
+                {"picId": "shipRoom_2024_2", "index": 1},
+                {"picId": "shipRoom_2024_3", "index": 2},
+                {"picId": "shipRoom_2024_4", "index": 3},
+                {"picId": "shipRoom_2024_5", "index": 4},
+                {"picId": "shipRoom_2024_6", "index": 5}
             ]
         }
     }

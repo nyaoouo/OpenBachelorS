@@ -1,13 +1,25 @@
 from random import getrandbits, sample
 
-from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE, STORY_REVIEW_TABLE, ZONE_TABLE
-from .const_json_loader import const_json_loader
+from ..const.filepath import (
+    ACTIVITY_TABLE,
+    BUILDING_DATA,
+    RES_EXCEL_DIRPATH,
+    STAGE_TABLE,
+    STORY_REVIEW_TABLE,
+    ZONE_TABLE,
+)
+from .const_json_loader import ConstJson, const_json_loader
+from .faketime import faketime
 from .opening_guide import STAGE_STATES
 from .opening_side_story_reopen import (
     ACTIVITY_ID,
     ACTIVITY_TYPE,
     ACTIVITY_TYPES,
+    RERUN_TYPE,
     active_reopen,
+    json_field,
+    live_reruns,
+    rerun_basic,
     side_story_basic,
 )
 from .stock_base import log_off
@@ -15,6 +27,7 @@ from .stock_base import log_off
 
 ENTRY_REQUIREMENT = "main_01-10"
 REWARDS_CONFIG = "data/opening_side_story_rewards.json"
+REPLICATE_TABLE = RES_EXCEL_DIRPATH + "replicate_table.json"
 MOON_ACTIVITY_ID = "act54side"
 MOON_NORMAL_ZONE = "act54side_zone1"
 MOON_CARD_LOCKED, MOON_CARD_AVAILABLE, MOON_CARD_COLLECTED = range(3)
@@ -22,18 +35,73 @@ MOON_SPREAD_LOCKED, MOON_SPREAD_AVAILABLE, MOON_SPREAD_COMPLETE = 0, 2, 3
 MOON_REWARD_LOCKED, MOON_REWARD_AVAILABLE, MOON_REWARD_CLAIMED = range(3)
 
 
-def side_story_stage_activity(stage_id):
+def _check_timestamp(timestamp):
+    if timestamp is not None and type(timestamp) is not int:
+        raise ValueError("The side-story timestamp must be an integer")
+
+
+_rerun_zone_cache = (None, {})
+
+
+def _rerun_zones():
+    """zone id -> (rerun id, rewardEndTime) for the current activity table, rebuilt when the table object changes."""
+    global _rerun_zone_cache
+    activity = const_json_loader[ACTIVITY_TABLE]
+    if "zoneToActivity" not in activity:
+        return {}
+    table, zones = _rerun_zone_cache
+    if table is not activity.json_obj:
+        zones = {}
+        for zone_id, rerun_id in activity["zoneToActivity"]:
+            basic = rerun_basic(rerun_id)
+            if basic is not None:
+                zones[zone_id] = (rerun_id, basic["rewardEndTime"])
+        _rerun_zone_cache = (activity.json_obj, zones)
+    return zones
+
+
+def side_story_stage_activity(stage_id, timestamp=None):
+    _check_timestamp(timestamp)
+    if not isinstance(stage_id, str):
+        return None
     activity_id, separator, _ = stage_id.partition("_")
-    return activity_id if separator and activity_id in ACTIVITY_TYPES else None
+    if separator and activity_id in ACTIVITY_TYPES:
+        return activity_id
+    stages = const_json_loader[STAGE_TABLE]["stages"]
+    if stage_id not in stages:
+        return None
+    zones = _rerun_zones()
+    zone_id = stages[stage_id]["zoneId"]
+    if zone_id not in zones:
+        return None
+    rerun_id, reward_end = zones[zone_id]
+    now = int(faketime()) if timestamp is None else timestamp
+    return rerun_id if now <= reward_end else None
 
 
-def is_side_story_stage(stage_id):
-    return side_story_stage_activity(stage_id) is not None
+def is_side_story_stage(stage_id, timestamp=None):
+    return side_story_stage_activity(stage_id, timestamp) is not None
 
 
 def active_side_story_id():
     window = active_reopen()
     return window.activity_id if window else ACTIVITY_ID
+
+
+def live_side_stories(timestamp):
+    configured = active_side_story_id()
+    return (configured, *(activity_id for activity_id in live_reruns(timestamp) if activity_id != configured))
+
+
+def side_story_activity_type(activity_id):
+    if activity_id in ACTIVITY_TYPES:
+        return ACTIVITY_TYPES[activity_id]
+    return RERUN_TYPE if rerun_basic(activity_id) is not None else None
+
+
+def _activity_basic(activity_id):
+    basic = side_story_basic(activity_id)
+    return basic if basic is not None else rerun_basic(activity_id)
 
 
 def side_story_can_enter(player_data):
@@ -53,6 +121,8 @@ def side_story_reward_window(activity_id=ACTIVITY_ID):
     window = active_reopen()
     if basic is not None and activity_id == (window.activity_id if window else ACTIVITY_ID):
         return basic["startTime"], window.reward_end if window else basic["rewardEndTime"]
+    if (rerun := rerun_basic(activity_id)) is not None:
+        return rerun["startTime"], rerun["rewardEndTime"]
 
 
 def side_story_rewards_open(timestamp, activity_id=ACTIVITY_ID):
@@ -61,13 +131,16 @@ def side_story_rewards_open(timestamp, activity_id=ACTIVITY_ID):
 
 
 def side_story_shop_id(activity_id=ACTIVITY_ID):
-    basic = side_story_basic(activity_id)
+    basic = _activity_basic(activity_id)
     return basic["templateShopId"] if basic is not None else None
 
 
 def side_story_token_id(activity_id=ACTIVITY_ID):
     activity = const_json_loader[ACTIVITY_TABLE]
-    if ACTIVITY_TYPES[activity_id] == ACTIVITY_TYPE:
+    activity_type = side_story_activity_type(activity_id)
+    if activity_type is None:
+        return None
+    if activity_type == ACTIVITY_TYPE:
         by_type = activity["activity"]
         if ACTIVITY_TYPE in by_type and activity_id in by_type[ACTIVITY_TYPE]:
             return by_type[ACTIVITY_TYPE][activity_id]["tokenItemId"]
@@ -115,7 +188,9 @@ def side_story_wallet(player_data, shop_id):
 def sync_side_story_coin(player_data, coin, activity_id=ACTIVITY_ID):
     # The activity and mission screens read this field. The shop wallet owns the balance.
     activities = player_data["activity"]
-    activity_type = ACTIVITY_TYPES[activity_id]
+    activity_type = side_story_activity_type(activity_id)
+    if activity_type is None:
+        return None
     if activity_type not in activities:
         activities[activity_type] = {}
     side_stories = activities[activity_type]
@@ -222,7 +297,7 @@ def collect_moon_cards(player_data, battle_times):
 def grant_side_story_token(player_data, item_id, count):
     if count <= 0:
         return False
-    for activity_id in ACTIVITY_TYPES:
+    for activity_id in (*ACTIVITY_TYPES, *live_reruns(int(faketime()))):
         if item_id == side_story_token_id(activity_id) and (shop_id := side_story_shop_id(activity_id)):
             wallet = side_story_wallet(player_data, shop_id)
             wallet["coin"] += count
@@ -260,11 +335,13 @@ def current_side_story_battle_end(activity_id=ACTIVITY_ID):
     window = active_reopen()
     if basic is not None and activity_id == (window.activity_id if window else ACTIVITY_ID):
         return window.battle_end if window else basic["endTime"]
+    if (rerun := rerun_basic(activity_id)) is not None:
+        return rerun["endTime"]
 
 
 def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
     activity_id = side_story_stage_activity(stage["stageId"])
-    basic = side_story_basic(activity_id)
+    basic = _activity_basic(activity_id)
     if basic is None:
         return False
     original_end = basic["endTime"]
@@ -283,15 +360,17 @@ def refresh_side_story_entry(player_data, timestamp):
         return
     _refresh_side_story_archive(player_data, timestamp)
     activity_id = active_side_story_id()
-    if not side_story_rewards_open(timestamp, activity_id):
-        return
-    shop_id = side_story_shop_id(activity_id)
-    coin = side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0
-    state = sync_side_story_coin(player_data, coin, activity_id)
-    if activity_id == "act45side":
-        _refresh_act45side_state(player_data, state, timestamp)
-    elif activity_id == MOON_ACTIVITY_ID:
-        refresh_moon_activity(player_data, state)
+    if side_story_rewards_open(timestamp, activity_id):
+        shop_id = side_story_shop_id(activity_id)
+        coin = side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0
+        state = sync_side_story_coin(player_data, coin, activity_id)
+        if activity_id == "act45side":
+            _refresh_act45side_state(player_data, state, timestamp)
+        elif activity_id == MOON_ACTIVITY_ID:
+            refresh_moon_activity(player_data, state)
+    for rerun_id in live_reruns(timestamp):
+        shop_id = side_story_shop_id(rerun_id)
+        sync_side_story_coin(player_data, side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0, rerun_id)
 
 
 def _refresh_side_story_archive(player_data, timestamp):
@@ -351,3 +430,53 @@ def side_story_missing_stages():
         log_off(item_id, reason)
         items.append({"id": item_id, "state": "off", "reason": reason})
     return items
+
+
+def replicate_rows(activity_id):
+    basic = rerun_basic(activity_id)
+    if basic is None or not basic["startTime"] <= int(faketime()) <= basic["rewardEndTime"]:
+        return {}
+    off_id, off_reason = f"activity-rep-coin:{activity_id}", "当前活动缺少情报凭证转换数据。"
+    table = const_json_loader[REPLICATE_TABLE] if REPLICATE_TABLE in const_json_loader else {}
+    listed = json_field(table[activity_id] if activity_id in table else None, "replicateList")
+    if not isinstance(listed, ConstJson) or listed.is_dict:
+        log_off(off_id, off_reason)
+        return {}
+    furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
+    rows = {}
+    for _, row in listed:
+        item, token = json_field(row, "item"), json_field(row, "replicateTokenItem")
+        count, pays = json_field(item, "count"), json_field(token, "count")
+        if (
+            json_field(item, "type") == "FURN" and json_field(item, "id") in furniture
+            and type(count) is int and count >= 1
+            and json_field(token, "type") == "REP_COIN" and json_field(token, "id") == "REP_COIN"
+            and type(pays) is int and pays >= 1
+        ):
+            rows[item["id"]] = {"count": count, "repCoin": pays}
+        else:
+            log_off(off_id, off_reason)
+    return rows
+
+
+def replicate_reward(player_data, activity_id, reward):
+    """The grants for a reward: the furniture that fits plus REP_COIN for the overflow; `[reward]` when none converts."""
+    from .opening_building import opening_furniture_room
+
+    if reward["type"] != "FURN":
+        return [reward]
+    rows = replicate_rows(activity_id)
+    row = rows[reward["id"]] if reward["id"] in rows else None
+    if row is None:
+        return [reward]
+    room = opening_furniture_room(player_data["building"]["furniture"], reward["id"])
+    if room is None or room >= reward["count"]:
+        return [reward]
+    overflow = reward["count"] - room
+    pays, remainder = divmod(row["repCoin"] * overflow, row["count"])
+    if remainder:
+        log_off(f"activity-rep-coin:{activity_id}", "当前活动情报凭证转换数据不能整除。")
+    grants = [{**reward, "count": room}] if room else []
+    if pays:
+        grants.append({"type": "REP_COIN", "id": "REP_COIN", "count": pays})
+    return grants

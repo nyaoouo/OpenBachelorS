@@ -21,6 +21,7 @@ from ..util.opening_crisis_battle import (
 from ..util.opening_crisis_missions import claim_opening_crisis_missions
 from ..util.opening_crisis_shop import buy_opening_crisis_good, list_opening_crisis_goods
 from ..util.opening_crisis_snapshot import opening_crisis_snapshots
+from ..util.opening_shop_order import keep_in_order
 from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 
@@ -86,6 +87,7 @@ async def crisisV2_getInfo(player_data, request: Request):
 async def crisisV2_getGoodList(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
+        keep_in_order("/crisisV2/getGoodList")
         return list_opening_crisis_goods(player_data, int(faketime()))
 
     response = {

@@ -7,6 +7,7 @@ from .opening_drops import grant_battle_item
 from .opening_furniture_supply import permanent_furniture_ids
 from .opening_mission import record_opening_mission_progress
 from .opening_shop import shop_carousel_window
+from .opening_shop_order import by_field, load_newest_first, newest_first
 
 
 # Sale metadata from LocalArknights 5cd68ae, checked against the 2.7.91 client table.
@@ -197,6 +198,23 @@ def opening_furniture_list(timestamp):
             item.update(name=furniture[furniture_id]["name"], set=set_name(furniture_id))
         group_list.append(row)
     return {"goods": good_list, "groups": group_list}
+
+
+def furniture_newest_first(response):
+    """Newest sale first; the client lists the group cards by `sequence`, so it is renumbered to the new order."""
+    if not load_newest_first():
+        return response
+    route = "/shop/getFurniGoodList"
+    by_sequence = sorted(response["groups"], key=lambda group: group["sequence"])
+    groups = newest_first(by_sequence, by_field("saleBegin"), route=route, renumber=("sequence",))
+    if groups is by_sequence:
+        groups = response["groups"]
+    began = {}
+    for group in response["groups"]:
+        for item in group["goodList"]:
+            began[item["goodId"]] = max(began.get(item["goodId"], 0), group["saleBegin"])
+    goods = newest_first(response["goods"], lambda good: began.get(good["goodId"]), route=route)
+    return {**response, "groups": groups, "goods": goods}
 
 
 def furniture_purchase_error(message):

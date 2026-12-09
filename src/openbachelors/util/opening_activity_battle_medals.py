@@ -3,13 +3,13 @@ from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_activity_medals import (
     award_opening_side_story_medal,
+    medal_activity_basic,
     side_story_medal_battle_in_window,
 )
 from .opening_equipment import opening_battle_stats
 from .opening_guide import STAGE_STATES
 from .opening_medals import medal_expiration_type, set_opening_medal_progress
-from .opening_side_story import ACTIVITY_ID, is_side_story_stage
-from .opening_side_story_reopen import side_story_basic
+from .opening_side_story import side_story_stage_activity
 
 
 BATTLE_TOKEN_PROGRESS = "opening_side_story_battle_medal_progress"
@@ -46,7 +46,7 @@ def _simple_token_count(counters, token, *, missing=None):
 def _record_token_totals(player_data, activity, rules, counters):
     tokens = {
         rule["unlockParam"][1] for rule in rules
-        if rule["template"] == TOTAL_TOKEN_TEMPLATE and rule["unlockParam"][0] == ACTIVITY_ID
+        if rule["template"] == TOTAL_TOKEN_TEMPLATE and rule["unlockParam"][0] == activity["id"]
     }
     reported = {
         token: count for token in tokens if (count := _simple_token_count(counters, token))
@@ -55,7 +55,7 @@ def _record_token_totals(player_data, activity, rules, counters):
         return {}
 
     extra = player_data.extra_save.save_obj
-    activity_progress = extra.setdefault(BATTLE_TOKEN_PROGRESS, {}).setdefault(ACTIVITY_ID, {})
+    activity_progress = extra.setdefault(BATTLE_TOKEN_PROGRESS, {}).setdefault(activity["id"], {})
     totals = activity_progress.setdefault(str(activity["startTime"]), {})
     # The packet already reports the settled battle. The AP/drop multiplier is not a statistic.
     for token, count in reported.items():
@@ -87,11 +87,8 @@ def _publish_counter_progress(player_data, activity, rule, timestamp, count, tar
 
 
 def record_opening_activity_battle_medals(player_data, attempt, summary):
-    if (
-        not is_side_story_stage(attempt["stageId"])
-        or attempt["practice"]
-        or attempt["completeState"] < STAGE_STATES["PASS"]
-    ):
+    activity_id = side_story_stage_activity(attempt["stageId"])
+    if activity_id is None or attempt["practice"] or attempt["completeState"] < STAGE_STATES["PASS"]:
         return
     timestamp = int(faketime())
     if not side_story_medal_battle_in_window(attempt, timestamp):
@@ -100,15 +97,15 @@ def record_opening_activity_battle_medals(player_data, attempt, summary):
     counters = opening_battle_stats(summary).get("extraBattleInfo")
     if not isinstance(counters, dict):
         return
-    activity = side_story_basic()
+    activity = medal_activity_basic(activity_id)
     if activity is None:
         return
     rules = _battle_medal_rules(activity)
     totals = _record_token_totals(player_data, activity, rules, counters)
     for rule in rules:
         if rule["template"] == TOTAL_TOKEN_TEMPLATE:
-            activity_id, token, target = rule["unlockParam"].copy()
-            if activity_id != ACTIVITY_ID or token not in totals:
+            rule_activity, token, target = rule["unlockParam"].copy()
+            if rule_activity != activity_id or token not in totals:
                 continue
             count, target = totals[token], int(target)
             if count < target:
@@ -116,4 +113,4 @@ def record_opening_activity_battle_medals(player_data, attempt, summary):
                 continue
         elif not _same_battle_rule_met(rule, attempt, counters):
             continue
-        award_opening_side_story_medal(player_data, rule, timestamp, attempt=attempt)
+        award_opening_side_story_medal(player_data, rule, timestamp, attempt=attempt, activity_id=activity_id)

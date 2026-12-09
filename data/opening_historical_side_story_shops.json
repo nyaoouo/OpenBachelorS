@@ -133,5 +133,38 @@
         {"id": "4001", "price": 1, "limit": -1, "count": 20}
       ]
     ]
+  },
+  "act47sre": {
+    "name": "平流层售楼处",
+    "source": "https://prts.wiki/index.php?title=%E6%9C%AA%E8%AE%B8%E4%B9%8B%E5%9C%B0&action=raw revid 431153 retrieved 2026-12-09; https://prts.wiki/index.php?title=%E9%9B%AA%E5%B1%B1%E9%99%8D%E4%B8%B41101%202026&action=raw revid 451253 retrieved 2026-12-09; https://prts.wiki/index.php?title=%E5%A2%9F2026&action=raw revid 447042 retrieved 2026-12-09; https://prts.wiki/index.php?title=%E7%BA%A2%E4%B8%9D%E7%BB%922026&action=raw revid 431317 retrieved 2026-12-09",
+    "groups": [
+      [
+        {"id": "p_char_4213_skybx", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "furni_cloudRestaurant_stool_01", "price": 30, "limit": 2},
+        {"id": "furni_cloudRestaurant_shelf_02", "price": 40, "limit": 1},
+        {"id": "furni_cloudRestaurant_shelf_03", "price": 50, "limit": 1},
+        {"id": "furni_cloudRestaurant_diners_01", "price": 65, "limit": 1},
+        {"id": "furni_cloudRestaurant_curtain_01", "price": 80, "limit": 1}
+      ],
+      [
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "3241", "price": 6, "limit": 5}
+      ],
+      [
+        {"id": "30103", "price": 40, "limit": -1},
+        {"id": "30093", "price": 35, "limit": -1},
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
   }
 }

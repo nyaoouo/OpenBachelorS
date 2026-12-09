@@ -38,6 +38,7 @@ from ..util.opening_draw_history import DRAW_HISTORY_LIMIT, group_draw_history, 
 from ..util.opening_drops import STAGE_DROPS_PATH, load_stage_drop_multiplier
 from ..util.opening_recruitment import RECRUIT_SETTINGS_PATH, load_guaranteed_senior_tags
 from ..util.opening_shop_diagnostics import shop_overlay_items
+from ..util.opening_shop_order import SHOP_ORDER_SETTINGS_PATH, load_newest_first
 from ..util.opening_side_story import side_story_missing_stages
 from ..util.opening_side_story_frozen import frozen_snapshot_for_activity
 from ..util.opening_side_story_reopen import (
@@ -151,6 +152,10 @@ class BaseEfficiencyDraft(BaseModel):
 
 class RecruitSettingsDraft(BaseModel):
     enabled: StrictBool
+
+
+class ShopOrderDraft(BaseModel):
+    newestFirst: StrictBool
 
 
 class WeeklySupplyDraft(BaseModel):
@@ -374,6 +379,23 @@ async def update_recruit_settings(draft: RecruitSettingsDraft):
         logger.warning("Could not save recruitment settings: %s", error)
         raise HTTPException(status_code=500, detail="保存公开招募设置失败。") from error
     return settings
+
+
+@router.get("/api/shop-order")
+async def shop_order_settings():
+    return {"newestFirst": load_newest_first(), "default": True}
+
+
+@router.put("/api/shop-order")
+async def update_shop_order_settings(draft: ShopOrderDraft):
+    try:
+        await asyncio.to_thread(
+            gacha_schedule.write_atomic, SHOP_ORDER_SETTINGS_PATH, json.dumps(draft.model_dump()).encode()
+        )
+    except OSError as error:
+        logger.warning("Could not save shop order settings: %s", error)
+        raise HTTPException(status_code=500, detail="保存商城排序设置失败。") from error
+    return {"newestFirst": draft.newestFirst, "default": True}
 
 
 @router.get("/api/weekly-supply")

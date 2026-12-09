@@ -9,7 +9,7 @@ from ..util.player_data import player_data_decorator, serialize_legacy_player_re
 
 from ..util.faketime import faketime
 from ..util.opening_credit_shop import buy_opening_credit_good, opening_credit_goods
-from ..util.opening_furniture_shop import buy_opening_furniture, opening_furniture_list
+from ..util.opening_furniture_shop import buy_opening_furniture, furniture_newest_first, opening_furniture_list
 from ..util.opening_high_voucher_shop import opening_buy_high, opening_high_catalog
 from ..util.opening_mission import record_opening_mission_progress
 from ..util.opening_profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
@@ -20,6 +20,7 @@ from ..util.opening_shop import (
     opening_extra_goods,
     opening_good_remaining,
     refresh_opening_shop,
+    SHOP_CLIENT_TABLE,
 )
 from ..util.opening_shop_bundles import (
     buy_opening_bundle,
@@ -27,6 +28,7 @@ from ..util.opening_shop_bundles import (
     opening_bundle_purchase_state,
     refresh_bundle_shop,
 )
+from ..util.opening_shop_order import by_field, current_pool_key, keep_in_order, newest_first, rank_by_added
 from ..util.opening_skin_blindbox import opening_skin_blindbox_goods
 from ..util.opening_voucher_shop import (
     buy_voucher_good,
@@ -89,6 +91,57 @@ def skin_good_catalog():
         }
 
 
+def _skin_window_starts(now):
+    """{skin id: latest start among its SKINSHOP carousel windows open at `now`}."""
+    starts = {}
+    for _, carousel in const_json_loader[SHOP_CLIENT_TABLE]["carousels"] or ():
+        for _, item in carousel["items"] or ():
+            if "cmd" not in item or item["cmd"] != "SKINSHOP" or "skinId" not in item:
+                continue
+            if "startTime" not in item or "endTime" not in item:
+                continue
+            start, end = item["startTime"], item["endTime"]
+            if type(start) is int and type(end) is int and 0 <= start <= now <= end:
+                starts[item["skinId"]] = max(start, starts.get(item["skinId"], 0))
+    return starts
+
+
+def _skin_added_at(now):
+    """Key of a skin: its getTime, or the start of the re-release window open now when that is later."""
+    window_starts = _skin_window_starts(now)
+
+    def added_at(good):
+        display = const_json_loader[SKIN_TABLE]["charSkins"][good["skinId"]]["displaySkin"]
+        times = [display["getTime"]] if "getTime" in display else []
+        if good["skinId"] in window_starts:
+            times.append(window_starts[good["skinId"]])
+        return max(times, default=None)
+
+    return added_at
+
+
+def _high_good_kind(good):
+    """'one-time' for a voucher skin, 'recurring' for a month's ladder or module, else the open pool's."""
+    good_id = good["goodId"]
+    if good_id.startswith(("HS_opening_skin_", "HS_opening_meteor_")):
+        return "one-time"
+    if good["progressGoodId"] is not None or good_id.startswith("HS_opening_module_"):
+        return "recurring"
+    return "pool"
+
+
+def _classic_good_kind(good):
+    if good["goodId"].startswith("KS_skin_"):
+        return "one-time"
+    return "recurring" if "progressGoodId" in good and good["progressGoodId"] is not None else "pool"
+
+
+def _pool_goods_key(goods, kind):
+    return current_pool_key(
+        goods, pool=lambda good: kind(good) == "pool", one_time=lambda good: kind(good) == "one-time",
+    )
+
+
 def _grant_skin_bonus(player_data, skin_id, timestamp):
     granted = False
     for _, row in const_json_loader[SKIN_PURCHASE_BONUS]:
@@ -119,8 +172,12 @@ def skin_purchase_error(info):
 @router.post("/shop/getSkinGoodList")
 @player_data_decorator
 async def shop_getSkinGoodList(player_data, request: Request):
+    # The client lists skins by slotId descending (MuMu 2026-12-09), so the newest gets the highest.
+    goods = rank_by_added(
+        list(skin_good_catalog()), _skin_added_at(int(faketime())), route="/shop/getSkinGoodList", field="slotId",
+    )
     return {
-        "goodList": list(skin_good_catalog()),
+        "goodList": goods,
         "gachaGoodList": opening_skin_blindbox_goods(player_data, int(faketime())),
     }
 
@@ -158,7 +215,7 @@ async def shop_buySkinGood(player_data, request: Request):
 @player_data_decorator
 async def shop_getFurniGoodList(player_data, request: Request):
     if player_data.is_opening:
-        return opening_furniture_list(int(faketime()))
+        return furniture_newest_first(opening_furniture_list(int(faketime())))
     return {"goods": [], "groups": []}
 
 
@@ -188,6 +245,7 @@ async def shop_buyFurniGroup(player_data, request: Request):
 @player_data_decorator
 async def shop_getSocialGoodList(player_data, request: Request):
     if player_data.is_opening:
+        keep_in_order("/shop/getSocialGoodList")
         return opening_credit_goods(player_data, int(faketime()))
     request_json = await request.json()
     response = {
@@ -694,6 +752,7 @@ def low_good_catalog():
 async def shop_getLowGoodList(player_data, request: Request):
     response = low_good_catalog()
     if player_data.is_opening:
+        keep_in_order("/shop/getLowGoodList")
         shop = refresh_opening_shop(player_data, "LS", int(faketime()))
         for good in response["goodList"]:
             good["availCount"] = opening_good_remaining(shop, good)
@@ -720,7 +779,13 @@ async def shop_buyLowGood(player_data, request: Request):
 @player_data_decorator
 async def shop_getHighGoodList(player_data, request: Request):
     if player_data.is_opening:
-        return opening_high_catalog(player_data, int(faketime()))
+        response = opening_high_catalog(player_data, int(faketime()))
+        goods = response["goodList"]
+        response["goodList"] = newest_first(
+            goods, _pool_goods_key(goods, _high_good_kind), route="/shop/getHighGoodList",
+            renumber=("slotId", "number"),
+        )
+        return response
     return {"goodList": [], "progressGoodList": {}, "newFlag": []}
 
 
@@ -737,7 +802,13 @@ async def shop_buyHighGood(player_data, request: Request):
 @player_data_decorator
 async def shop_getClassicGoodList(player_data, request: Request):
     if player_data.is_opening:
-        return opening_classic_catalog(player_data, int(faketime()))
+        response = opening_classic_catalog(player_data, int(faketime()))
+        goods = response["goodList"]
+        response["goodList"] = newest_first(
+            goods, _pool_goods_key(goods, _classic_good_kind), route="/shop/getClassicGoodList",
+            renumber=("slotId", "number"),
+        )
+        return response
     response = {
         "goodList": [],
         "progressGoodList": {},
@@ -778,6 +849,7 @@ async def shop_getExtraGoodList(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         now = int(faketime())
+        keep_in_order("/shop/getExtraGoodList")
         shop = refresh_opening_shop(player_data, "ES", now)
         goods = opening_extra_goods(now)
         for good in goods:
@@ -804,13 +876,20 @@ async def shop_buyExtraGood(player_data, request: Request):
     )
 
 
+def _newest_exchange_goods(response, route):
+    response["goodList"] = newest_first(
+        response["goodList"], by_field("startTime"), route=route,
+    )
+    return response
+
+
 @router.post("/shop/getEPGSGoodList")
 @player_data_decorator
 async def shop_getEPGSGoodList(player_data, request: Request):
     if not player_data.is_opening:
         return {"goodList": []}
     refresh_contract_wallet(player_data, int(faketime()))
-    return voucher_exchange_response(model_goods())
+    return _newest_exchange_goods(voucher_exchange_response(model_goods()), "/shop/getEPGSGoodList")
 
 
 @router.post("/shop/buyEPGSGood")
@@ -830,7 +909,7 @@ async def shop_buyEPGSGood(player_data, request: Request):
 @player_data_decorator
 async def shop_getRepGoodList(player_data, request: Request):
     goods = listed_voucher_goods(player_data, "REP", intelligence_goods()) if player_data.is_opening else []
-    return voucher_exchange_response(goods)
+    return _newest_exchange_goods(voucher_exchange_response(goods), "/shop/getRepGoodList")
 
 
 @router.post("/shop/buyRepGood")
@@ -850,6 +929,7 @@ async def shop_getCashGoodList(player_data, request: Request):
     if not player_data.is_opening:
         return {"goodList": []}
     refresh_opening_cash_progress(player_data)
+    keep_in_order("/shop/getCashGoodList")
     return {"goodList": opening_cash_goods()}
 
 
@@ -859,7 +939,11 @@ async def shop_getGPGoodList(player_data, request: Request):
     if player_data.is_opening:
         now = int(faketime())
         refresh_bundle_shop(player_data, player_data.extra_save.save_obj, now)
-        return opening_bundle_catalog(now, player_data)
+        response = opening_bundle_catalog(now, player_data)
+        response["oneTimeGP"] = newest_first(
+            response["oneTimeGP"], by_field("startDateTime"), route="/shop/getGPGoodList",
+        )
+        return response
     response = {
         "weeklyGroup": {},
         "monthlyGroup": {},
@@ -937,7 +1021,7 @@ async def shop_getLMTGSGoodList(player_data, request: Request):
         return {"goodList": []}
     now = int(faketime())
     refresh_contract_wallet(player_data, now)
-    return voucher_exchange_response(contract_goods(now))
+    return _newest_exchange_goods(voucher_exchange_response(contract_goods(now)), "/shop/getLMTGSGoodList")
 
 
 @router.post("/shop/buyLMTGSGood")

@@ -1,115 +1,76 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from hashlib import md5, sha256
+from hashlib import sha256
 from io import BytesIO
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZipDataError
 
+from . import stock_base
 from .helper import get_asset_filename
-from .resource_inputs import AssetInput, Digest
+from .resource_inputs import AssetInput
 from .resource_patch import BundleArchive, BundleMetadata, Patch, ReplaceBundle, ResourcePatchError, _load_manifest
-from .resource_patch_index import AssetRoute, BundleRoute, ResourceIndexError, read_resource_index
+from .resource_runtime_sources import FILES_ITEM, _file_reason, _pinned_transport, pin_mismatch
 
 
 @dataclass(frozen=True)
 class RogueSceneRepair:
     stage: str
-    version: str
-    asset: AssetRoute
-    bundle: BundleRoute
-    cid: int
-    pack: str
-    update_hash: str
-    member_digest: Digest
-    transport_digest: Digest
+    bundle: str
 
-    def __post_init__(self):
-        if (
-            self.asset.bundle != self.bundle.name or self.member_digest.algorithm != "md5"
-            or self.transport_digest.algorithm != "sha256"
-            or not self.member_digest.size or not self.transport_digest.size
-        ):
-            raise ValueError("A scene repair needs consistent routes and pinned member and transport identities")
-
-
-_BLACKFLOW_ADDRESS = "scenes/obt/roguelike/ro6/level_rogue6_b-4/level_rogue6_b-4"
-_BLACKFLOW_MEMBER = f"{_BLACKFLOW_ADDRESS}.ab"
 
 BLACKFLOW_REPAIR = RogueSceneRepair(
-    stage="ro6_b_4",
-    version="26-11-27-15-06-12-14016618",
-    asset=AssetRoute(_BLACKFLOW_ADDRESS, _BLACKFLOW_MEMBER, "level_rogue6_b-4", f"dyn/{_BLACKFLOW_ADDRESS}.unity"),
-    bundle=BundleRoute(_BLACKFLOW_MEMBER, cacheable=True, scc=11559, direct=(
-        "[uc]shaders.e9507f.ab",
-        "arts/[pack]common.8dcacb.ab",
-        "arts/maps/effect.749657.ab",
-        "arts/maps/map_flowersea/bkg_mesh.3350dd.ab",
-        "arts/maps/map_flowersea/res.a06d50.ab",
-        "arts/maps/playmodeprofile.a1cca0.ab",
-        "arts/maps/sceneeffectprofile.7ada76.ab",
-        "arts/ui/[uc]battlecommon.2de1fa.ab",
-        "arts/ui/[uc]fxcommon.512bd6.ab",
-        "battle/[pack]common.79ac0a.ab",
-        "anon/508dbc8e5479f0c8b4b24cf1d9c558e8.bin",
-        "scenes/lightingsettings/lighting_settings.ab",
-        f"{_BLACKFLOW_ADDRESS}/lightingdata.ab",
-        "shaders/special.c3e442.ab",
-        "shaders/standarddirectional.1ef159.ab",
-        "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
-        "anon/c43f29ece5d302ba5b24e1f1aee81907.bin",
-    )),
-    cid=14759,
-    pack="lpack_scene10",
-    update_hash="14870cbb744efe4134f563e778915742",
-    member_digest=Digest("md5", "f82a27afbed8b74aa6ddad0121ed396a", 3164731),
-    transport_digest=Digest("sha256", "4082cd4bb8924231e8913569f5982dd22c83133b6571aeea0c44d21a625f0c8c", 2556147),
+    stage="ro6_b_4", bundle="scenes/obt/roguelike/ro6/level_rogue6_b-4/level_rogue6_b-4.ab",
 )
 
 
+def _scene_entry(entries, repair):
+    """The packed manifest entry of the scene, or None (after an off row) when no repair applies."""
+    item = f"rogue-repair:{repair.stage}"
+    entry = entries.get(repair.bundle)
+    if entry is None:
+        stock_base.log_off(item, "当前资源没有此关卡场景，无法修复。")
+    elif "pid" not in entry:
+        stock_base.log_off(item, "当前资源已单独提供此关卡场景，无需修复。")
+    else:
+        return entry
+    return None
+
+
 def rogue_repair_input(manifest_bytes, raw_index, *, enabled=False, repair=BLACKFLOW_REPAIR) -> AssetInput | None:
-    """Declare the original standalone transport when the selected stock route matches the repair."""
+    """Declare the scene's standalone transport at the current version, or None when no repair applies."""
     if not enabled:
         return None
     manifest, entries, _ = _load_manifest(manifest_bytes, raw_index)
-    version = manifest["versionId"]
-    if version != repair.version:
-        raise ResourcePatchError(f"Roguelike scene {repair.stage} requires its pinned stock version {repair.version}")
+    entry = _scene_entry(entries, repair)
+    if entry is None:
+        return None
+    return _transport_input(manifest["versionId"], entry, repair)
 
-    name = repair.bundle.name
-    expected = {
-        "hash": repair.update_hash, "md5": repair.member_digest.value, "cid": repair.cid,
-        "pid": repair.pack, "abSize": repair.member_digest.size, "totalSize": repair.transport_digest.size,
-    }
-    entry = entries.get(name)
-    if entry is None or any(entry.get(key) != value for key, value in expected.items()):
-        raise ResourcePatchError(f"Roguelike scene manifest entry differs from its verified repair: {repair.stage}")
-    try:
-        index = read_resource_index(raw_index)
-    except ResourceIndexError as error:
-        raise ResourcePatchError(f"Cannot read the stock index for roguelike scene {repair.stage}") from error
-    if (
-        index.addresses.get(repair.asset.address) != repair.asset or index.bundles.get(name) != repair.bundle
-        or any(dependency not in entries for dependency in repair.bundle.direct + repair.bundle.closure)
-    ):
-        raise ResourcePatchError(f"Roguelike scene index route or dependencies differ: {repair.stage}")
-    return AssetInput("Android", version, get_asset_filename(name), transport=(repair.transport_digest,))
+
+def _transport_input(version, entry, repair):
+    filename, size = get_asset_filename(repair.bundle), entry["totalSize"]
+    pin = _pinned_transport(version, filename, size)
+    if pin is None:
+        pin_mismatch(FILES_ITEM, _file_reason(filename), f"No verified transport identity for roguelike scene {repair.stage}")
+        return AssetInput("Android", version, filename, transport_size=size, unverified=True)
+    members = ((repair.bundle, pin.member),) if pin.member is not None else ()
+    return AssetInput("Android", version, filename, transport=pin.transport, complete_members=members, transport_size=size)
 
 
 def rogue_repair_patch(
     manifest_bytes, raw_index, read_transport: Callable[[AssetInput], bytes], *, enabled=False, repair=BLACKFLOW_REPAIR,
 ) -> Patch | None:
-    """Publish the pinned original scene separately from its missing aggregate pack."""
-    asset = rogue_repair_input(manifest_bytes, raw_index, enabled=enabled, repair=repair)
-    if asset is None:
+    """Publish the scene's standalone original separately from its aggregate pack."""
+    if not enabled:
         return None
-    payload = read_transport(asset)
-    if (
-        not isinstance(payload, bytes) or len(payload) != repair.transport_digest.size
-        or sha256(payload).hexdigest() != repair.transport_digest.value
-    ):
-        raise ResourcePatchError(f"Roguelike scene transport SHA-256 or size mismatch: {repair.stage}")
-
-    name = repair.bundle.name
+    manifest, entries, _ = _load_manifest(manifest_bytes, raw_index)
+    patch_id, name = f"rogue-repair:{repair.stage}", repair.bundle
+    entry = _scene_entry(entries, repair)
+    if entry is None:
+        return Patch(patch_id, (), parameters={"stage": repair.stage})
+    payload = read_transport(_transport_input(manifest["versionId"], entry, repair))
+    if not isinstance(payload, bytes):
+        raise ResourcePatchError(f"Missing transport for roguelike scene {repair.stage}")
     try:
         with ZipFile(BytesIO(payload)) as package:
             if package.namelist() != [name]:
@@ -117,12 +78,12 @@ def rogue_repair_patch(
             member = package.read(name)
     except (BadZipFile, OSError, RuntimeError, ZipDataError) as error:
         raise ResourcePatchError(f"Invalid archive for roguelike scene {repair.stage}") from error
-    if len(member) != repair.member_digest.size or md5(member).hexdigest() != repair.member_digest.value:
+    if not stock_base.matches_entry(member, entry):
         raise ResourcePatchError(f"Roguelike scene member checksum or size mismatch: {repair.stage}")
 
     archive = BundleArchive(payload, sha256(member).hexdigest())
-    metadata = BundleMetadata(hash=repair.update_hash, md5=repair.member_digest.value)
+    metadata = BundleMetadata(hash=entry["hash"], md5=entry["md5"])
     return Patch(
-        f"rogue-repair:{repair.stage}", (ReplaceBundle(name, repair.member_digest.value, archive, metadata),),
-        inputs=(repair.transport_digest.value,), parameters={"stage": repair.stage},
+        patch_id, (ReplaceBundle(name, entry["md5"], archive, metadata),),
+        inputs=(sha256(payload).hexdigest(),), parameters={"stage": repair.stage},
     )
