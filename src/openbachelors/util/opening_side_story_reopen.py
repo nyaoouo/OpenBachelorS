@@ -7,7 +7,7 @@ from threading import RLock
 
 from ..const.filepath import ACTIVITY_TABLE
 from . import runtime_assets
-from .const_json_loader import const_json_loader
+from .const_json_loader import ConstJson, const_json_loader
 from .gacha_schedule import base_version, write_atomic
 from .resource_runtime_state import active_resources
 from .stock_base import log_off
@@ -15,6 +15,7 @@ from .stock_base import log_off
 
 ACTIVITY_ID = "act56side"
 ACTIVITY_TYPE = "TYPE_ACT9D0"
+RERUN_TYPE = "TYPE_ACT9D0"
 ACTIVITY_TYPES = {
     ACTIVITY_ID: ACTIVITY_TYPE,
     "act45side": "TYPE_ACT45SIDE",
@@ -40,6 +41,38 @@ def side_story_basic(activity_id=ACTIVITY_ID):
         activity = activities[activity_id]
         if activity["type"] == ACTIVITY_TYPES[activity_id] and activity["hasStage"]:
             return activity
+
+
+def json_field(node, key):
+    return node[key] if isinstance(node, ConstJson) and node.is_dict and key in node else None
+
+
+def rerun_basic(activity_id):
+    if type(activity_id) is not str or activity_id in ACTIVITY_TYPES:
+        return None
+    table = const_json_loader[ACTIVITY_TABLE]
+    row = json_field(table["basicInfo"], activity_id)
+    if (
+        json_field(row, "type") != RERUN_TYPE
+        or json_field(row, "isReplicate") is not True
+        or json_field(row, "hasStage") is not True
+    ):
+        return None
+    start, end, reward_end = (json_field(row, key) for key in ("startTime", "endTime", "rewardEndTime"))
+    if not all(type(value) is int for value in (start, end, reward_end)) or not 0 <= start <= end <= reward_end:
+        return None
+    activities = json_field(table["activity"], RERUN_TYPE)
+    token = json_field(json_field(activities, activity_id), "tokenItemId")
+    return row if isinstance(token, str) and token else None
+
+
+def live_reruns(timestamp):
+    if type(timestamp) is not int:
+        raise ValueError("The side-story timestamp must be an integer")
+    return tuple(sorted(
+        activity_id for activity_id, _ in const_json_loader[ACTIVITY_TABLE]["basicInfo"]
+        if (row := rerun_basic(activity_id)) is not None and row["startTime"] <= timestamp <= row["rewardEndTime"]
+    ))
 
 
 def build_reopen_window(battle_end, activity_id=ACTIVITY_ID):

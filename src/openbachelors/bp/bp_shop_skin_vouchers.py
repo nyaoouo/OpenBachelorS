@@ -11,6 +11,7 @@ from ..util.opening_save import (
     get_opening_profile_path,
     load_opening_profile,
 )
+from ..util.opening_shop_order import by_field, newest_first
 from ..util.player_data import PlayerData, is_opening_mode, player_data_decorator
 from ..util.skin_reward import grant_opening_skin, player_owns_skin
 from .bp_mission import require_opening_missions
@@ -67,7 +68,8 @@ async def shop_getVoucherSkinGoodList(request: Request):
         entry["count"] > 0 and (entry["ts"] <= 0 or now < entry["ts"])
         for _, entry in consumable[SKIN_VOUCHER_ID]
     ):
-        return {"goodList": [SKIN_VOUCHER_GOOD.copy()]}
+        goods = [SKIN_VOUCHER_GOOD.copy()]
+        return {"goodList": newest_first(goods, by_field("startDateTime"), route="/shop/getVoucherSkinGoodList")}
     return {"goodList": []}
 
 

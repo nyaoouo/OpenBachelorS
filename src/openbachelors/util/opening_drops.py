@@ -219,11 +219,17 @@ def drop_calibration_overlay_items():
     for stage_key, entries in const_json_loader[OPENING_STAGE_DROP_CALIBRATION]["stages"]:
         stage_id = stage_key.removesuffix("_perm")
         source = retro if stage_key != stage_id else stages
-        stage_drops = source[stage_id]["stageDropInfo"] if stage_id in source else None
+        stage = source[stage_id] if stage_id in source else None
+        stage_drops = stage["stageDropInfo"] if stage else None
         details = stage_drops["displayDetailRewards"] if stage_drops else None
         display = {drop_calibration_key(drop): drop for _, drop in details or ()}
+        item_matches = matching_item_entries(stage, stage_drops, stage_key, entries.copy()) if stage_drops else {}
         for key, entry in entries:
-            if key not in display or not calibration_matches(stage_key, display[key], entry, items):
+            if key.startswith("ITEM/"):
+                applies = key[5:] in item_matches
+            else:
+                applies = key in display and calibration_matches(stage_key, display[key], entry, items)
+            if not applies:
                 issues.append({
                     "id": f"stage-drop:{stage_key}/{key}", "state": "off",
                     "reason": "关卡掉落校正项与当前官方关卡或物品表不符。",

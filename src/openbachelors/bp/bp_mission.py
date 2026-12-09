@@ -19,8 +19,8 @@ from ..util.opening_side_story import (
     MOON_REWARD_CLAIMED,
     MOON_SPREAD_AVAILABLE,
     MOON_SPREAD_COMPLETE,
-    active_side_story_id,
     grant_side_story_token,
+    live_side_stories,
     moon_activity_data,
     moon_spread_cards,
     refresh_moon_activity,
@@ -159,7 +159,10 @@ async def mission_confirmMultiGroupMissionList(player_data, request: Request):
     mission_ids = payload.get("missionIds") if isinstance(payload, dict) else None
     if not isinstance(mission_ids, list):
         return {"items": []}
-    return {"items": claim_opening_side_story_missions(player_data, active_side_story_id(), mission_ids)}
+    items = []
+    for activity_id in live_side_stories(int(faketime())):
+        items.extend(claim_opening_side_story_missions(player_data, activity_id, mission_ids))
+    return {"items": items}
 
 
 @router.post("/mission/confirmMission")

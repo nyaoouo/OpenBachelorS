@@ -32,9 +32,10 @@ from .opening_profile_cosmetics import (
 )
 from .opening_side_story import (
     ACTIVITY_ID,
-    active_side_story_id,
     grant_side_story_token,
     is_side_story_stage,
+    live_side_stories,
+    replicate_reward,
     side_story_can_enter,
     side_story_reward_window,
     side_story_shop_id,
@@ -371,7 +372,9 @@ def active_side_story_missions(player_data, timestamp, activity_id=ACTIVITY_ID):
 
 
 def update_side_story_missions(player_data, missions, timestamp, stages, counters):
-    rules = active_side_story_missions(player_data, timestamp, active_side_story_id())
+    rules = {}
+    for activity_id in live_side_stories(timestamp):
+        rules.update(active_side_story_missions(player_data, timestamp, activity_id))
     if not rules:
         return
     activity = missions.setdefault("ACTIVITY", {})
@@ -793,9 +796,9 @@ def grant_side_story_furniture(player_data, reward, items):
 
 
 def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
-    if activity_id != active_side_story_id():
-        return []
     timestamp = int(faketime())
+    if activity_id not in live_side_stories(timestamp):
+        return []
     rules = active_side_story_missions(player_data, timestamp, activity_id)
     if not rules:
         return []
@@ -831,12 +834,14 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
                 operator = award_opening_operator(player_data, reward["id"], timestamp)
                 items.append({**reward.copy(), "charGet": operator})
             elif reward["type"] == "FURN":
-                grant_side_story_furniture(player_data, reward, items)
+                for grant in replicate_reward(player_data, activity_id, reward):
+                    (grant_side_story_furniture if grant["type"] == "FURN" else grant_mission_reward)(
+                        player_data, grant, items
+                    )
             else:
                 grant_mission_reward(player_data, reward, items)
         mission["state"] = 3
-        if activity_id == ACTIVITY_ID:
-            record_opening_side_story_medal_claim(player_data, mission_id, timestamp)
+        record_opening_side_story_medal_claim(player_data, mission_id, timestamp, activity_id=activity_id)
         claimed = True
     if claimed:
         refresh_opening_mission_medals(player_data, timestamp)
