@@ -5,5 +5,9 @@
     },
     "funcVer": "V070",
     "tower_season": null,
-    "crisis_v2_season": "crisis_v2_season_5_1"
+    "crisis_v2_season": "crisis_v2_season_5_1",
+    "launcherCompatibility": {
+        "minLauncherVersion": "0.1.38",
+        "maxLauncherVersion": null
+    }
 }

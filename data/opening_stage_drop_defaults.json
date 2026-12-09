@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "provenance": "生成。Source table SHA-256: 4e8ff9c4e10e9604ff4452d7ba77254064120ccde32a049723410f3646c75bb3. Data: Penguin Statistics (penguin-stats.io), CC BY-NC 4.0.",
+  "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+  "source": {
+    "table": "data/opening_stage_drop_calibration.json",
+    "sha256": "4e8ff9c4e10e9604ff4452d7ba77254064120ccde32a049723410f3646c75bb3",
+    "minimumRows": 5
+  },
+  "prior": {
+    "runs": 100
+  },
+  "classes": {
+    "ADDITIONAL|OFTEN|CARD_EXP|TIER_2": {
+      "chance": [
+        612385,
+        2705388
+      ],
+      "rows": 14,
+      "basis": "median",
+      "interval": null
+    },
+    "ADDITIONAL|OFTEN|MATERIAL|TIER_1": {
+      "chance": [
+        19118965,
+        59494806
+      ],
+      "rows": 504,
+      "basis": "median",
+      "interval": [
+        [
+          19,
+          100
+        ],
+        [
+          23,
+          50
+        ]
+      ]
+    },
+    "ADDITIONAL|OFTEN|MATERIAL|TIER_2": {
+      "chance": [
+        5105622163,
+        15424389760
+      ],
+      "rows": 224,
+      "basis": "median",
+      "interval": [
+        [
+          19,
+          100
+        ],
+        [
+          23,
+          50
+        ]
+      ]
+    },
+    "ADDITIONAL|SOMETIMES|CARD_EXP|TIER_2": {
+      "chance": [
+        28799,
+        288509
+      ],
+      "rows": 157,
+      "basis": "median",
+      "interval": null
+    },
+    "ADDITIONAL|SOMETIMES|CARD_EXP|TIER_3": {
+      "chance": [
+        554,
+        3529
+      ],
+      "rows": 181,
+      "basis": "median",
+      "interval": null
+    },
+    "ADDITIONAL|SOMETIMES|CARD_EXP|TIER_4": {
+      "chance": [
+        199916809,
+        2836874211
+      ],
+      "rows": 114,
+      "basis": "median",
+      "interval": null
+    },
+    "ADDITIONAL|SOMETIMES|MATERIAL|TIER_1": {
+      "chance": [
+        8469854343,
+        95702259632
+      ],
+      "rows": 984,
+      "basis": "median",
+      "interval": [
+        [
+          1,
+          200
+        ],
+        [
+          7,
+          25
+        ]
+      ]
+    },
+    "ADDITIONAL|SOMETIMES|MATERIAL|TIER_2": {
+      "chance": [
+        715,
+        6824
+      ],
+      "rows": 865,
+      "basis": "median",
+      "interval": [
+        [
+          1,
+          200
+        ],
+        [
+          7,
+          25
+        ]
+      ]
+    },
+    "ADDITIONAL|SOMETIMES|MATERIAL|TIER_3": {
+      "chance": [
+        45,
+        3103
+      ],
+      "rows": 2197,
+      "basis": "median",
+      "interval": [
+        [
+          1,
+          200
+        ],
+        [
+          7,
+          200
+        ]
+      ]
+    },
+    "ADDITIONAL|SOMETIMES|MATERIAL|TIER_4": {
+      "chance": [
+        1318999291,
+        13204660064
+      ],
+      "rows": 270,
+      "basis": "median",
+      "interval": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    "NORMAL|ALMOST|MATERIAL|TIER_1": {
+      "chance": [
+        4240,
+        5101
+      ],
+      "rows": 25,
+      "basis": "median",
+      "interval": null
+    },
+    "NORMAL|ALMOST|MATERIAL|TIER_2": {
+      "chance": [
+        3914935,
+        4588232
+      ],
+      "rows": 102,
+      "basis": "median",
+      "interval": null
+    },
+    "NORMAL|ALMOST|MATERIAL|TIER_3": {
+      "chance": [
+        223891594987,
+        255826325664
+      ],
+      "rows": 42,
+      "basis": "median",
+      "interval": [
+        [
+          4,
+          5
+        ],
+        [
+          99,
+          100
+        ]
+      ]
+    },
+    "NORMAL|OFTEN|MATERIAL|TIER_1": {
+      "chance": [
+        15996147,
+        47455444
+      ],
+      "rows": 712,
+      "basis": "median",
+      "interval": null
+    },
+    "NORMAL|OFTEN|MATERIAL|TIER_2": {
+      "chance": [
+        61991917,
+        140357780
+      ],
+      "rows": 66,
+      "basis": "median",
+      "interval": null
+    },
+    "NORMAL|OFTEN|MATERIAL|TIER_3": {
+      "chance": [
+        653845487,
+        1776043126
+      ],
+      "rows": 212,
+      "basis": "median",
+      "interval": [
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "NORMAL|USUAL|MATERIAL|TIER_1": {
+      "chance": [
+        6563,
+        10536
+      ],
+      "rows": 179,
+      "basis": "median",
+      "interval": null
+    },
+    "NORMAL|USUAL|MATERIAL|TIER_2": {
+      "chance": [
+        377,
+        578
+      ],
+      "rows": 109,
+      "basis": "median",
+      "interval": null
+    },
+    "NORMAL|USUAL|MATERIAL|TIER_3": {
+      "chance": [
+        231736036421,
+        357586035432
+      ],
+      "rows": 154,
+      "basis": "median",
+      "interval": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    "SPECIAL|SOMETIMES|MATERIAL|TIER_4": {
+      "chance": [
+        288290995,
+        6900777268
+      ],
+      "rows": 234,
+      "basis": "median",
+      "interval": [
+        [
+          3,
+          200
+        ],
+        [
+          11,
+          200
+        ]
+      ]
+    }
+  }
+}

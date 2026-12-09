@@ -1,23 +1,60 @@
-from ..const.filepath import CLIMB_TOWER_TABLE
+from ..const.filepath import CHARACTER_TABLE, CLIMB_TOWER_TABLE
 from .const_json_loader import const_json_loader
 from .opening_mission import grant_mission_reward
+from .opening_tower import TOWER_RUN, opening_tower_run_dispatch
 from .opening_tower_records import tower_record
 from .opening_tower_seasons import (
     opening_tower_layer_ledger,
-    opening_tower_season,
     refresh_opening_tower_season,
     tower_mission_target,
 )
 
 
+def _squad_count(squad_char_ids, matches):
+    characters = const_json_loader[CHARACTER_TABLE]
+    return sum(1 for char_id in squad_char_ids if char_id in characters and matches(characters[char_id]))
+
+
+def _mission_matches(rule, source, battle):
+    template, param = rule["template"], rule["param"]
+    before, after = battle["previously_cleared"], battle["cleared_layers"]
+    if template == "TowerSettlePass":
+        return source == "settlement" and battle["full_clear"] and rule["bindTowerId"] == battle["tower_id"]
+    if template == "TowerSettleLayer":
+        return (
+            source != "settlement" and battle["difficulty"] in param[1].split(",")
+            and before < int(param[2]) <= after
+        )
+    if source != "battle" or not template.startswith("TowerCard") or battle["god_card_id"] != param[1]:
+        return False
+    if template == "TowerCardPassLayer":
+        return before < int(param[2]) <= after
+    if not battle["full_crossing"]:
+        return False
+    if template == "TowerCardChallenge":
+        return battle["tower_id"] == param[2]
+    if template == "TowerCardSquad":
+        return _squad_count(
+            battle["squad_char_ids"],
+            lambda row: param[3] in (row["nationId"], row["groupId"], row["teamId"]),
+        ) >= int(param[2])
+    if template == "TowerCardSquadWithProfession":
+        professions = param[3].split("^")
+        return _squad_count(
+            battle["squad_char_ids"], lambda row: row["profession"] in professions
+        ) >= int(param[2])
+    return False
+
+
 def record_opening_tower_dispatch_progress(
-    player_data, timestamp, *, season_id, tower_id, is_hard,
+    player_data, timestamp, *, dispatch_id, tower_id, is_hard,
     cleared_layers, counted_missions, source, previously_cleared=0,
+    god_card_id="", squad_char_ids=(),
 ):
     table = const_json_loader[CLIMB_TOWER_TABLE]
-    info = opening_tower_season(timestamp)
+    info = refresh_opening_tower_season(player_data, timestamp)
     if (
-        not cleared_layers or season_id != info["id"]
+        not cleared_layers or dispatch_id != info["dispatchId"]
         or tower_id not in info["towers"].copy()
     ):
         return
@@ -25,27 +62,28 @@ def record_opening_tower_dispatch_progress(
         return
 
     ledger = opening_tower_layer_ledger(player_data, table)
-    dispatch = ledger["dispatches"].setdefault(season_id, {})
+    dispatch = ledger["dispatches"].setdefault(info["dispatchId"], {})
     recorded_map = dispatch.setdefault(tower_id, {})
     if cleared_layers > recorded_map.get("cleared", 0):
         recorded_map["cleared"] = cleared_layers
 
     stages = table["towers"][tower_id]["hardLevels" if is_hard else "levels"]
-    full_clear = bool(stages) and cleared_layers == len(stages)
-    difficulty = "HARD" if is_hard else "NORMAL"
+    battle = {
+        "tower_id": tower_id, "difficulty": "HARD" if is_hard else "NORMAL",
+        "previously_cleared": previously_cleared, "cleared_layers": cleared_layers,
+        "full_clear": bool(stages) and cleared_layers == len(stages),
+        "full_crossing": bool(stages) and previously_cleared < len(stages) == cleared_layers,
+        "god_card_id": god_card_id, "squad_char_ids": squad_char_ids,
+    }
     missions = player_data["tower"]["season"]["missions"]
-    for _, mission_id in table["missionGroup"][season_id]["missionIds"]:
+    for _, mission_id in table["missionGroup"][info["id"]]["missionIds"]:
         if mission_id in counted_missions:
             continue
         rule = table["missionData"][mission_id]
-        template = rule["template"]
-        if source == "settlement":
-            matches = template == "TowerSettlePass" and full_clear and rule["bindTowerId"] == tower_id
-        else:
-            matches = template == "TowerSettleLayer" and (
-                difficulty in rule["param"][1].split(",")
-                and previously_cleared < int(rule["param"][2]) <= cleared_layers
-            )
+        try:
+            matches = _mission_matches(rule, source, battle)
+        except ValueError:
+            matches = False
         if not matches:
             continue
 
@@ -59,6 +97,32 @@ def record_opening_tower_dispatch_progress(
         counted_missions.append(mission_id)
 
 
+def record_opening_tower_recruit(player_data, timestamp, char_id):
+    table = const_json_loader[CLIMB_TOWER_TABLE]
+    info = refresh_opening_tower_season(player_data, timestamp)
+    run = player_data.extra_save.save_obj.get(TOWER_RUN)
+    status = player_data["tower"]["current"]["status"]
+    characters = const_json_loader[CHARACTER_TABLE]
+    if (
+        run is None or opening_tower_run_dispatch(run) != info["dispatchId"]
+        or status["tower"] not in info["towers"].copy() or char_id not in characters
+    ):
+        return
+
+    profession = characters[char_id]["profession"]
+    missions = player_data["tower"]["season"]["missions"]
+    for _, mission_id in table["missionGroup"][info["id"]]["missionIds"]:
+        rule = table["missionData"][mission_id]
+        if rule["template"] != "TowerRecruit" or rule["param"][2] != profession:
+            continue
+        target = tower_mission_target(rule)
+        if mission_id not in missions:
+            missions[mission_id] = {"value": 0, "target": target, "hasRecv": False}
+        state = missions[mission_id]
+        if not state["hasRecv"] and state["value"] < target:
+            state["value"] += 1
+
+
 def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers):
     table = const_json_loader[CLIMB_TOWER_TABLE]
     info = refresh_opening_tower_season(player_data, timestamp)
@@ -66,7 +130,7 @@ def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers):
         return []
 
     ledger = opening_tower_layer_ledger(player_data, table)
-    dispatch_id = info["id"]
+    dispatch_id = info["dispatchId"]
     history = ledger["dispatches"].get(dispatch_id, {}).get(tower_id, {})
     cleared = history.get("cleared", 0)
     records = player_data["tower"]["outer"]["towers"]

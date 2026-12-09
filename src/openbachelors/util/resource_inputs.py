@@ -31,10 +31,16 @@ class InvalidResource(ValueError):
     pass
 
 
+class IncompleteTransfer(InvalidResource):
+    def __init__(self):
+        super().__init__("incomplete resource transfer")
+
+
 class ResourceUnavailable(ValueError):
-    def __init__(self, asset, attempts):
+    def __init__(self, asset, attempts, mismatches=()):
         self.asset = asset
         self.attempts = tuple(attempts)
+        self.mismatches = tuple(mismatches)
         reason = "; ".join(f"{source}: {problem}" for source, problem in attempts)
         super().__init__(f"{asset.version}/{asset.filename}: {reason or 'no matching local resource'}")
 
@@ -54,6 +60,15 @@ class Digest:
 
     def matches(self, measured, size):
         return measured[self.algorithm] == self.value and (self.size is None or self.size == size)
+
+
+class MemberMismatch(InvalidResource):
+    def __init__(self, member: str, expected: Digest, observed: Digest, container: Digest | None):
+        self.member = member
+        self.expected = expected
+        self.observed = observed
+        self.container = container
+        super().__init__(f"archive member checksum or size does not match: {member}")
 
 
 @dataclass(frozen=True)
@@ -204,7 +219,10 @@ def check_transport(path, asset):
             with package.open(name) as member:
                 hashes, member_size = measure(member, (digest.algorithm,))
             if not digest.matches(hashes, member_size):
-                raise InvalidResource(f"archive member checksum or size does not match: {name}")
+                raise MemberMismatch(
+                    name, digest, Digest("sha256", hashes["sha256"], member_size),
+                    Digest("sha256", measured["sha256"], size),
+                )
     return ObjectRef("transport", measured["sha256"], size)
 
 
@@ -230,7 +248,7 @@ def extract_member(source, destination, member, archive_member, extracted):
             with package.open(path) as contents, destination.open("wb") as output:
                 hashes, size = measure(contents, (digest.algorithm,), output)
     if not digest.matches(hashes, size):
-        raise InvalidResource(f"archive member checksum or size does not match: {name}")
+        raise MemberMismatch(name, digest, Digest("sha256", hashes["sha256"], size), None)
     return ObjectRef("member", hashes["sha256"], size)
 
 
@@ -266,6 +284,10 @@ async def acquisition_lock(path):
 
 def request_key(asset):
     return sha256(json.dumps(asdict(asset), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def mismatch_id(version: str, filename: str, observed_sha256: str) -> str:
+    return sha256(f"{version}\n{filename}\n{observed_sha256}".encode()).hexdigest()[:32]
 
 
 def remove_staging_lease(path):
@@ -331,6 +353,19 @@ class ResourceCache:
             pending.write_bytes(contents)
             self._install(pending, ref)
         return ref
+
+    def copy_object(self, path: Path, ref: ObjectRef) -> Path:
+        """Copy a verified object while the caller holds the storage lock."""
+        try:
+            return self.read_object(ref)
+        except (FileNotFoundError, InvalidResource):
+            pass
+        with open_input(path) as source, self._staging_file() as pending:
+            with pending.open("wb") as destination:
+                hashes, size = measure(source, (), destination)
+            if (hashes["sha256"], size) != (ref.sha256, ref.size):
+                raise InvalidResource("transport checksum or size does not match")
+            return self._install(pending, ref)
 
     @contextmanager
     def _staging_file(self):
@@ -459,12 +494,12 @@ class ResourceCache:
                     received += len(data)
                     emit("download_bytes", source.name, received=received, total=total)
         if total is not None and received != total:
-            raise InvalidResource("incomplete resource transfer")
+            raise IncompleteTransfer()
 
     async def _download(self, source, asset, path, emit):
         try:
             await self._transfer(source, asset, path, emit)
-        except (httpx.TimeoutException, httpx.ReadError, httpx.RemoteProtocolError):
+        except (httpx.TimeoutException, httpx.ReadError, httpx.RemoteProtocolError, IncompleteTransfer):
             await self._transfer(source, asset, path, emit)
 
     async def acquire(self, asset, *, local=(), retained=(), remotes=(), allow_network=False, on_progress=None):
@@ -481,12 +516,15 @@ class ResourceCache:
                 emit("available", result.source, cached=True)
                 return result
             attempts = []
+            mismatches = []
             async for candidate in self._local_sources(asset, key, local, retained):
                 try:
                     result = await self._cache_input(receipt, asset, candidate)
                 except InvalidResource as error:
                     problem = str(error)
                     attempts.append((candidate.name, problem))
+                    if isinstance(error, MemberMismatch):
+                        mismatches.append((candidate.name, error))
                     emit("source_failed", candidate.name, reason=problem)
                 else:
                     emit("available", result.source, cached=True)
@@ -501,8 +539,10 @@ class ResourceCache:
                     except (httpx.HTTPError, InvalidResource) as error:
                         problem = type(error).__name__ if isinstance(error, httpx.HTTPError) else str(error)
                         attempts.append((source.name, problem))
+                        if isinstance(error, MemberMismatch):
+                            mismatches.append((source.name, error))
                         emit("source_failed", source.name, reason=problem)
                     else:
                         emit("available", source.name)
                         return result
-        raise ResourceUnavailable(asset, attempts)
+        raise ResourceUnavailable(asset, attempts, mismatches)

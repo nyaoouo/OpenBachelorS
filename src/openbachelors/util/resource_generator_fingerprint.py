@@ -10,7 +10,8 @@ from . import runtime_assets, startup_progress
 
 GENERATOR_TABLES: tuple[str, ...] = (
     "activity_table.json", "character_table.json", "crisis_v2_table.json", "gacha_table.json",
-    "shop_client_table.json", "special_operator_table.json", "stage_table.json", "zone_table.json",
+    "roguelike_topic_table.json", "shop_client_table.json", "special_operator_table.json", "stage_table.json",
+    "zone_table.json",
 )
 logger = logging.getLogger(__name__)
 _PACKAGE_KEY = "openbachelors/"

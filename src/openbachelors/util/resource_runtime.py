@@ -198,8 +198,9 @@ class OpeningResourceRuntime:
 
     async def _build_initial(self):
         settings = await self._startup_settings(_legacy_settings(), initial=True)
+        sources = self.sources if self.sources.online_bootstrap else _StartupSources(self.sources, STARTUP_NETWORK_BUDGET_S)
         candidate = await build_resource_candidate(
-            self.publications, self.sources, settings, allow_network=self.sources.online_bootstrap, progress=StartupBuildProgress(),
+            self.publications, sources, settings, allow_network=True, progress=StartupBuildProgress(),
         )
         startup_progress.report("publish")
         await self.publications.activate(candidate.frozen, candidate.settings, base_revision=0, job_id="startup:0")
@@ -267,7 +268,7 @@ class OpeningResourceRuntime:
             changes, draft_revision = {}, None
         desired = await self._startup_settings({**settings, **changes}, stale=True, sources=sources)
         candidate = await build_resource_candidate(
-            self.publications, sources, desired, allow_network=self.sources.online_bootstrap, progress=StartupBuildProgress(),
+            self.publications, sources, desired, allow_network=True, progress=StartupBuildProgress(),
         )
         return candidate, draft_revision
 
@@ -600,20 +601,20 @@ def resource_overlay_items():
     current = runtime.generator_current
     stored = active.settings.get("generatorFingerprint")
     if current is None:
-        reason = "无法计算资源生成指纹。"
+        code, reason = "fingerprint-unavailable", "无法计算资源生成指纹。"
     elif runtime.handoff_task is not None and not runtime.handoff_task.done():
-        reason = "资源正在后台重建，完成后下次进入游戏时生效。"
+        code, reason = "handoff-running", "资源正在后台重建，完成后下次进入游戏时生效。"
     elif runtime.pending_activation is not None:
-        reason = "资源已在后台重建，下次进入游戏时生效。"
+        code, reason = "handoff-pending-entry", "资源已在后台重建，下次进入游戏时生效。"
     elif stored == current:
-        reason = None
+        code, reason = None, None
     elif runtime.generator_error is not None:
-        reason = runtime.generator_error
+        code, reason = "generator-error", runtime.generator_error
     elif stored is None:
-        reason = "可选资源缺失，下次启动重试。"
+        code, reason = "optional-missing", "可选资源缺失，下次启动重试。"
     else:
-        reason = "资源生成指纹已过期，下次启动重建。"
-    return [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason}]
+        code, reason = "fingerprint-stale", "资源生成指纹已过期，下次启动重建。"
+    return [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason, "code": code}]
 
 
 def runtime_for_app(app):

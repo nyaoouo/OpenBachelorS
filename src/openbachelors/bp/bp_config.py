@@ -1,7 +1,9 @@
 import asyncio
 import json
+import logging
 import re
 from datetime import datetime
+from decimal import Decimal
 from uuid import uuid4
 
 from fastapi import APIRouter
@@ -21,6 +23,7 @@ from ..util.server_url import get_server_url
 from . import bp_assetbundle
 
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 RUNTIME_ANNOUNCEMENT_ID = "900001"
 RUNTIME_ANNOUNCEMENT_PATH = "/announce/Android/announcement/local-runtime.html"
@@ -227,9 +230,36 @@ def game_compatibility_range(config):
     return low, high
 
 
+def launcher_compatibility_range(config) -> tuple[str | None, str | None] | None:
+    """Return the declared launcher bounds, or None if both sides are unbounded."""
+    if not isinstance(config, dict):
+        raise TypeError("version file must be a JSON object")
+    configured = config.get("launcherCompatibility")
+    if configured is None:
+        return None
+    if not isinstance(configured, dict):
+        raise ValueError("launcherCompatibility must be an object")
+    bounds = []
+    for key in ("minLauncherVersion", "maxLauncherVersion"):
+        value = configured.get(key)
+        if value is not None and (not isinstance(value, str) or not GAME_VERSION_PATTERN.fullmatch(value)):
+            raise ValueError(f"launcherCompatibility.{key} {VERSION_FORMAT_DETAIL}")
+        bounds.append(value)
+    low, high = bounds
+    if low is None and high is None:
+        return None
+    if low is not None and high is not None:
+        # Decimal avoids Python's digit limit for direct string-to-int conversion.
+        low_parts = tuple(int(Decimal(part)) for part in low.split("."))
+        high_parts = tuple(int(Decimal(part)) for part in high.split("."))
+        if low_parts > high_parts:
+            raise ValueError("launcherCompatibility.minLauncherVersion is greater than launcherCompatibility.maxLauncherVersion")
+    return low, high
+
+
 @router.get("/obc/game-compatibility")
 async def obc_game_compatibility():
-    """Report the supported game client range; `gameCompatibility` in the version file overrides the default."""
+    """Report the game client range and any declared launcher range."""
     headers = {"Cache-Control": "no-store"}
     config = const_json_loader[VERSION_JSON].copy()
     try:
@@ -237,4 +267,12 @@ async def obc_game_compatibility():
     except ValueError as e:
         body = {"error": "invalid_game_compatibility", "detail": str(e)}
         return JSONResponse(body, status_code=500, headers=headers)
-    return JSONResponse({"minClientVersion": low, "maxClientVersion": high}, headers=headers)
+    body = {"minClientVersion": low, "maxClientVersion": high}
+    try:
+        launcher_range = launcher_compatibility_range(config)
+    except ValueError as e:
+        logger.warning("Ignoring invalid launcher range: %s", e)
+    else:
+        if launcher_range is not None:
+            body["minLauncherVersion"], body["maxLauncherVersion"] = launcher_range
+    return JSONResponse(body, headers=headers)

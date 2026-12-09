@@ -30,7 +30,11 @@ from .opening_roguelike_meta import (
 from .opening_roguelike_medals import record_opening_roguelike_medal_run, refresh_opening_roguelike_medals
 from .opening_roguelike_mizuki_endings import MIZUKI_ASCENSION
 from .opening_roguelike_month_mission import settle_opening_roguelike_month_missions
-from .opening_roguelike_month_team import refresh_opening_month_teams, settle_opening_month_team
+from .opening_roguelike_month_team import (
+    MONTH_TEAM_BP_ELIGIBLE,
+    refresh_opening_month_teams,
+    settle_opening_month_team,
+)
 from .opening_roguelike_progress import (
     restore_opening_roguelike_band,
     settle_opening_roguelike_progress,
@@ -324,6 +328,8 @@ def settle_opening_roguelike(player_data):
     if pending is None:
         return extra.get(LAST_SETTLEMENT, {"result": 1, "error": "No Integrated Strategies run to settle"})
 
+    timestamp = int(faketime())
+    run = extra.get(RUN_PROGRESS, {})
     result = pending["content"]["result"].copy()
     brief, record = result["brief"], result["record"]
     theme = opening_roguelike_theme(brief["theme"])
@@ -340,7 +346,7 @@ def settle_opening_roguelike(player_data):
         theme,
         progress,
         brief,
-        extra.get(RUN_PROGRESS, {}).get("clearedStages", {}),
+        run.get("clearedStages", {}),
         started=started,
     )
     theme_id = brief["theme"]
@@ -364,17 +370,16 @@ def settle_opening_roguelike(player_data):
         times[settled_ending] = max(times.get(settled_ending, 0), brief["endTs"])
     new_points = {"cnt": score, "from": point_before, "to": bp["point"]}
     mission, mission_points, mission_growth = settle_opening_roguelike_month_missions(
-        player_data, brief, result, extra.get(RUN_PROGRESS, {}), int(faketime())
+        player_data, brief, result, run, timestamp,
     )
     no_points = {"cnt": 0, "from": bp["point"], "to": bp["point"]}
     month_team = settle_opening_month_team(
-        player_data, theme, progress, brief, started=started,
-        actions=extra.get(RUN_PROGRESS, {}).get("monthTeamActions", 0),
+        player_data, theme, progress, brief, timestamp, started=started,
+        actions=run.get("monthTeamActions", 0), bp_eligible=run.get(MONTH_TEAM_BP_ELIGIBLE),
     )
     if month_team is None:
-        refresh_opening_month_teams(brief["theme"], theme, progress, brief["endTs"])
+        refresh_opening_month_teams(theme_id, theme, progress, timestamp)
     challenge = None
-    run = extra.get(RUN_PROGRESS, {})
     if preset := opening_challenge_variant(brief, run):
         tasks = opening_challenge_tasks(
             theme, preset, run.get("facts", ()), current["player"]["property"]["level"],
@@ -385,7 +390,7 @@ def settle_opening_roguelike(player_data):
         brief.update(innerMission=False, innerMissionProcess=[0, 1], innerMissionProcessAddition={})
     if started:
         record_opening_roguelike_medal_run(player_data, theme, progress, brief, record, run)
-    refresh_opening_roguelike_medals(player_data, int(faketime()), theme_id)
+    refresh_opening_roguelike_medals(player_data, timestamp, theme_id)
     summary = {
         "game": {
             "brief": brief, "record": record,

@@ -66,6 +66,7 @@ def list_admin_pools():
             "name": pool["gachaPoolName"],
             "active": pool_is_live(pool, schedule.get(pool["gachaPoolId"], "default")),
             "customized": pool["gachaPoolId"] in overrides,
+            "openTime": pool["openTime"],
         }
         for pool in pools
     ]
@@ -79,7 +80,7 @@ def get_pool_override(pool_id):
 
 def normalize_pool_override(rows):
     if not isinstance(rows, list) or not rows:
-        raise ValueError("Provide at least one operator and weight")
+        raise ValueError("至少需要一名干员和概率。")
 
     character_table = const_json_loader[CHARACTER_TABLE]
     special = special_operator_ids()
@@ -87,7 +88,7 @@ def normalize_pool_override(rows):
     seen = set()
     for row in rows:
         if not isinstance(row, dict):
-            raise ValueError("Each operator weight must be an object")
+            raise ValueError("概率表格式有误。")
         char_id = row.get("id")
         weight = row.get("weight")
         if (
@@ -96,18 +97,18 @@ def normalize_pool_override(rows):
             or char_id not in character_table
             or char_id in special
         ):
-            raise ValueError(f"Unknown operator: {char_id}")
+            raise ValueError(f"不认识的干员：{char_id}")
         character = character_table[char_id]
         if character["isNotObtainable"] or character["rarity"] not in OBTAINABLE_RARITIES:
-            raise ValueError(f"Operator must be obtainable and 3–6 star: {char_id}")
+            raise ValueError(f"只能加入可获得的 3–6★ 干员：{char_id}")
         if char_id in seen:
-            raise ValueError(f"Duplicate operator: {char_id}")
+            raise ValueError(f"干员重复：{char_id}")
         if type(weight) is not int or weight <= 0:
-            raise ValueError(f"Weight must be a positive integer: {char_id}")
+            raise ValueError(f"概率需大于 0：{char_id}")
         seen.add(char_id)
         normalized.append({"id": char_id, "weight": weight})
     if sum(row["weight"] for row in normalized) != GACHA_WEIGHT_TOTAL:
-        raise ValueError(f"Weights must sum to {GACHA_WEIGHT_TOTAL} basis points")
+        raise ValueError("概率合计需为 100%。")
     return normalized
 
 

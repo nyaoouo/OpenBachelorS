@@ -7,6 +7,8 @@ from weakref import WeakValueDictionary
 
 import aiofiles
 
+from .windows_sharing import retry_windows_sharing
+
 
 OPENING_TEMPLATE_VERSION = 1
 opening_profile_locks = WeakValueDictionary()
@@ -72,7 +74,7 @@ def backup_opening_profile(path, operation):
             file.flush()
             os.fsync(file.fileno())
         backup = directory / f"{temporary.name[1:]}.json"
-        os.replace(temporary, backup)
+        retry_windows_sharing(os.replace, temporary, backup)
         return backup
     finally:
         if temporary is not None:
@@ -94,7 +96,7 @@ def write_opening_profile(path, profile):
             json.dump(profile, f, ensure_ascii=False, indent=4)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp_path, path)
+        retry_windows_sharing(os.replace, tmp_path, path)
     finally:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)

@@ -92,6 +92,6 @@ def refresh_opening_modes(player_data, timestamp):
     if opening_roguelike_available(player_data):
         initialize_opening_roguelike(player_data)
         for theme, progress in player_data["rlv2"]["outer"]:
-            refresh_opening_roguelike_month_board(progress, theme, timestamp)
+            refresh_opening_roguelike_month_board(progress, theme, timestamp, player_data.extra_save.save_obj)
         if "rogue_1" in player_data["rlv2"]["outer"]:
             sync_opening_roguelike_talent_points(player_data, "rogue_1")

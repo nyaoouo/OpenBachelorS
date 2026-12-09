@@ -22,6 +22,7 @@ ASSET_PATTERNS = {
     "activity": r"gamedata/excel/activity_table[0-9a-f]{6}",
     "zone": r"gamedata/excel/zone_table[0-9a-f]{6}",
     "gacha": r"gamedata/excel/gacha_table[0-9a-f]{6}",
+    "roguelike": r"gamedata/excel/roguelike_topic_table[0-9a-f]{6}",
     "shop": r"gamedata/excel/shop_client_table[0-9a-f]{6}",
     "stage": r"gamedata/excel/stage_table[0-9a-f]{6}",
     "crisis": r"gamedata/excel/crisis_v2_table[0-9a-f]{6}",
@@ -30,6 +31,7 @@ ASSET_PATTERNS = {
 ASSET_LABELS = {
     "activity": "活动表", "zone": "区域表", "gacha": "卡池数据", "shop": "契约交换所数据",
     "stage": "关卡表", "crisis": "危机合约数据", "hub": "终端入口索引",
+    "roguelike": "集成战略主题表",
 }
 # Role of each shared banner dependency by its internal CAB; the bundle name is derived from the index.
 SHARED_BANNER_CABS = {

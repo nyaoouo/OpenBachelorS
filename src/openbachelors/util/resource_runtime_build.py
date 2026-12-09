@@ -17,16 +17,17 @@ from .resource_patch_cosmetics import (
 )
 from .resource_patch_crisis import crisis_archive_inputs, crisis_member_names, crisis_patch
 from .resource_patch_fields import field_compilers
-from .resource_patch_gacha import HistoryInput, gacha_inputs, gacha_patch, supported_profession_pools
+from .resource_patch_gacha import HistoryInput, gacha_inputs, gacha_patch_and_inertia, inertia_member_name, supported_profession_pools
 from .resource_patch_history import (
     ACTIVITY_ASSET_MAP, ACTIVITY_ASSET_MAP_COMPILER, build_history_patch, history_patch_members, history_remote_inputs,
 )
 from .resource_patch_hub import hub_compilers
 from .resource_patch_index import ResourceIndex, read_resource_index
 from .resource_patch_rogue import rogue_repair_input, rogue_repair_patch
+from .resource_patch_rogue_month import rogue_month_member_name, rogue_month_patch
 from .resource_patch_weekly import weekly_patch
 from .resource_publications import json_bytes
-from .stock_base import StockError
+from .stock_base import StockError, log_off
 
 
 OPTIONAL_INPUT_ERRORS = (InvalidResource, ResourceUnavailable, ResourcePatchError, StockError, OSError)
@@ -40,6 +41,10 @@ class _BuildPlan:
     history_remotes: dict[str, AssetInput]
     gacha_catalog: dict
     pool_ids: list[str]
+    inertia_name: str | None
+    inertia_input: AssetInput | None
+    rogue_month_name: str | None
+    rogue_month_input: AssetInput | None
     crisis: dict[str, AssetInput]
     rogue: AssetInput | None
     graph: ResourceIndex
@@ -121,6 +126,20 @@ def _plan_build(sources, stock, settings, window):
         raise ResourceJobFailure("当前资源不支持卡池：" + ", ".join(sorted(unsupported)), status_code=409, retryable=False)
     gacha_names, histories = gacha_inputs(schedule, stock.manifest, stock.index, catalog=catalog)
     names = set(gacha_names)
+    inertia_name = inertia_input = None
+    try:
+        inertia_name = inertia_member_name(schedule, stock.manifest, stock.index, catalog=catalog)
+        if inertia_name is not None and inertia_name not in names:
+            inertia_input = sources.input_for_member(stock, inertia_name)
+    except OPTIONAL_INPUT_ERRORS as error:
+        log_off("inertia-headhunting", str(error))
+    rogue_month_name = rogue_month_input = None
+    try:
+        rogue_month_name = rogue_month_member_name(stock.index)
+        if rogue_month_name is not None:
+            rogue_month_input = sources.input_for_member(stock, rogue_month_name)
+    except OPTIONAL_INPUT_ERRORS as error:
+        log_off("inertia-roguelike", str(error))
     startup_progress.tick()
     if settings["weeklySupply"]:
         names.add(stock.index.locate("stage"))
@@ -141,8 +160,9 @@ def _plan_build(sources, stock, settings, window):
     history_remotes = history_remote_inputs(window) if window is not None else {}
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
-    return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, crisis, rogue, graph, gift_hub, gift_reason,
-                       shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
+    return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
+                      rogue_month_name, rogue_month_input, crisis, rogue, graph, gift_hub, gift_reason,
+                      shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
 
 
 async def _try_optional(sources, asset, progress, *, allow_network=False, degraded=None):
@@ -218,6 +238,26 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
             shop_reason = "本机没有已验证的客户端商店表。"
         else:
             acquired[plan.shop_input] = shop
+    if plan.inertia_input is not None:
+        member, reason = await _try_optional(
+            sources, plan.inertia_input, progress, allow_network=allow_network,
+        )
+        if member is None:
+            log_off("inertia-headhunting", reason)
+            if sources.online_bootstrap:
+                degraded.append(reason)
+        else:
+            acquired[plan.inertia_input] = member
+    if plan.rogue_month_input is not None:
+        member, reason = await _try_optional(
+            sources, plan.rogue_month_input, progress, allow_network=allow_network,
+        )
+        if member is None:
+            log_off("inertia-roguelike", reason)
+            if sources.online_bootstrap:
+                degraded.append(reason)
+        else:
+            acquired[plan.rogue_month_input] = member
     donor_reason = None
     if plan.donor is not None and plan.donor not in acquired:
         donor, _ = await _try_optional(
@@ -295,17 +335,37 @@ def _cosmetic_result(sources, stock, plan, patches, acquired, members, gift_reas
     return build(False)._replace(covers={}, reasons={HOME_BUNDLE_PREFIX + item["id"]: reason for item in definitions})
 
 
-def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason):
+def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason, degraded):
     members = {
         name: sources.read_member(stock, name, acquired[asset]) for name, asset in _ticked(plan.stock_members.items())
     }
+    if plan.inertia_input is not None and plan.inertia_input in acquired:
+        try:
+            members[plan.inertia_name] = sources.read_member(stock, plan.inertia_name, acquired[plan.inertia_input])
+        except OPTIONAL_INPUT_ERRORS as error:
+            reason = str(error)
+            log_off("inertia-headhunting", reason)
+            if sources.online_bootstrap:
+                degraded.append(reason)
+    rogue_month, rogue_month_inertia = None, {}
+    if plan.rogue_month_input is not None and plan.rogue_month_input in acquired:
+        name = plan.rogue_month_name
+        try:
+            members[name] = sources.read_member(stock, name, acquired[plan.rogue_month_input])
+        except OPTIONAL_INPUT_ERRORS as error:
+            reason = str(error)
+            log_off("inertia-roguelike", reason)
+            if sources.online_bootstrap:
+                degraded.append(reason)
+        else:
+            rogue_month, rogue_month_inertia = rogue_month_patch(name, members[name])
 
     def read_history(asset):
         return _read_object(acquired[asset]) if asset in acquired else None
 
-    gacha = gacha_patch(
+    gacha, inertia_pool_ids = gacha_patch_and_inertia(
         settings["gachaSchedule"], stock.manifest, stock.index, members.__getitem__, read_history,
-        catalog=plan.gacha_catalog, graph=plan.graph,
+        catalog=plan.gacha_catalog, graph=plan.graph, include_inertia=plan.inertia_name in members,
     )
     startup_progress.tick()
     weekly = weekly_patch(stock.index, members.__getitem__, enabled=settings["weeklySupply"])
@@ -326,7 +386,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
         if settings[key] and patch is None:
             raise ResourceJobFailure(f"请求的补丁 {key} 无法应用到当前资源。", status_code=409, retryable=False)
 
-    patches = [patch for patch in (gacha, weekly, history, crisis, rogue) if patch is not None]
+    patches = [patch for patch in (gacha, weekly, history, crisis, rogue, rogue_month) if patch is not None]
     startup_progress.tick()
     cosmetic = _cosmetic_result(
         sources, stock, plan, patches, acquired, members, gift_reason, shop_reason, donor_reason,
@@ -335,7 +395,8 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     effective = dict(settings, activeCrisisSeason=opening_crisis_assets.SEASON if crisis is not None else None,
                      cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
                      cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
-                     cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids)
+                     cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,
+                     gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia)
     return patches, members, effective
 
 
@@ -362,7 +423,7 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
     if progress is not None:
         progress.phase("compiling")
     patches, members, effective = await run_file_operation(
-        _patches, sources, stock, requested, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason,
+        _patches, sources, stock, requested, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason, degraded,
     )
     fingerprint = None if degraded else await run_file_operation(resource_generator_fingerprint.generator_fingerprint)
     effective["generatorFingerprint"] = fingerprint

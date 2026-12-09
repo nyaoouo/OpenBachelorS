@@ -243,7 +243,13 @@ def normalize_attachments(attachments):
     return result
 
 
-def mail_summary(mail):
+def attachment_names(mails):
+    kinds = {item["kind"] for mail in mails for item in mail["attachments"]} & CATALOG_KINDS
+    return {kind: {entry["id"]: entry["name"] for entry in catalog_entries(kind)} for kind in kinds}
+
+
+def mail_summary(mail, names=None):
+    names = attachment_names([mail]) if names is None else names
     return {
         "id": mail["id"],
         "subject": mail["subject"],
@@ -251,7 +257,10 @@ def mail_summary(mail):
         "claimed": mail["receiveAt"] >= 0,
         "invalidCount": has_invalid_attachment_count(mail),
         "attachments": [
-            {key: item[key] for key in ("kind", "id", "count")}
+            {
+                "kind": item["kind"], "id": item["id"], "count": item["count"],
+                "name": names.get(item["kind"], {}).get(item["id"], item["id"]),
+            }
             for item in mail["attachments"]
         ],
     }
@@ -261,10 +270,9 @@ async def list_admin_mail(player_id):
     path = existing_player_path(player_id)
     async with get_opening_profile_lock(path):
         profile = await load_existing_player(path)
-        return [
-            mail_summary(mail)
-            for mail in reversed(profile["extra"].get(ADMIN_MAIL_KEY, []))
-        ]
+        mails = profile["extra"].get(ADMIN_MAIL_KEY, [])
+        names = attachment_names(mails)
+        return [mail_summary(mail, names) for mail in reversed(mails)]
 
 
 async def send_admin_mail(player_id, subject, content, attachments):

@@ -119,6 +119,22 @@ def gacha_inputs(schedule, manifest, index, *, catalog=None):
     return tuple(sorted(names)), tuple(sources)
 
 
+def _inertia_pool_ids(schedule, manifest, catalog):
+    if catalog is None:
+        path = gacha_schedule.HISTORY_CATALOG
+        catalog = const_json_loader[path] if path in const_json_loader else {}
+    return {
+        pool_id for pool_id in gacha_schedule.inertia_candidates() - schedule.keys()
+        if pool_id.lower() in manifest.banners or pool_id in catalog
+    }
+
+
+def inertia_member_name(schedule, manifest, index, *, catalog=None):
+    if _inertia_pool_ids(schedule, manifest, catalog):
+        return index.locate("gacha")
+    return None
+
+
 def _read_history(source, read_member):
     asset = source.local_alternative
     member = read_member(asset) if asset is not None else None
@@ -143,18 +159,30 @@ def _range_edits(name, compiler, data, offsets, values):
 def _pool_edits(name, member, selected, pools, banners):
     header, directory, data = gacha_bundle.read_bundle(member)
     database = header, directory, data, stock_base.references(data)
-    edits = []
+    edits, extended = [], []
     for pool_id, mode in sorted(selected.items()):
         pool = pools[pool_id]
-        *offsets, summary = gacha_bundle.locate_pool(database, pool_id, mode, base_banners=banners)
+        try:
+            *offsets, summary = gacha_bundle.locate_pool(database, pool_id, mode, base_banners=banners)
+        except stock_base.StockError as error:
+            if mode is not None:
+                raise
+            stock_base.log_off("inertia-headhunting", str(error))
+            continue
         window = gacha_schedule.pool_window(pool, mode)
+        if mode is None:
+            end_edits = _range_edits(name, "gacha-field", data, offsets[1::2], (window[1],) * 2)
+            if end_edits:
+                edits.extend(end_edits)
+                extended.append(pool_id)
+            continue
         edits.extend(_range_edits(name, "gacha-field", data, offsets, window * 2))
         if mode == "open":
             original = pool["gachaPoolSummary"]
             width = len(original.encode("utf-8"))
             label = gacha_bundle.OPEN_LABEL.encode("utf-8").ljust(width).decode("utf-8")
             edits.append(FieldEdit(name, "gacha-field", (summary, width), original, label))
-    return edits
+    return edits, tuple(extended)
 
 
 def _shop_edits(name, member, windows):
@@ -230,19 +258,36 @@ def _history_edits(histories, index, read_stock, read_history):
     return edits, inputs
 
 
-def gacha_patch(schedule, manifest, index, read_member, read_history, *, catalog=None, graph=None):
+def gacha_patch(schedule, manifest, index, read_member, read_history, *, catalog=None, graph=None,
+                include_inertia=True) -> Patch | None:
     """Describe the effective schedule using verified source members and no publication writes."""
+    return gacha_patch_and_inertia(
+        schedule, manifest, index, read_member, read_history, catalog=catalog, graph=graph, include_inertia=include_inertia,
+    )[0]
+
+
+def gacha_patch_and_inertia(schedule, manifest, index, read_member, read_history, *, catalog=None, graph=None,
+                            include_inertia=True) -> tuple[Patch | None, tuple[str, ...]]:
+    """Build the gacha patch and record the pools it extends through inertia."""
     selected, pools, histories, shop = _selection(schedule, manifest, catalog)
     custom = [
         pool for pool in gacha_professions.POOLS.values() if schedule.get(pool.id) == "open"
     ]
-    if not selected and not (schedule.keys() & gacha_professions.POOLS.keys()):
-        return None
+    inertia = _inertia_pool_ids(schedule, manifest, catalog) if include_inertia else set()
+    if not selected and not inertia and not (schedule.keys() & gacha_professions.POOLS.keys()):
+        return None, ()
+    if inertia and not pools:
+        pools = {
+            row["gachaPoolId"]: row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]
+            if row["gachaPoolId"] in inertia
+        }
     edits = []
-    if selected or custom:
+    extended = ()
+    if selected or custom or inertia:
         name = index.locate("gacha")
         original = read_member(name)
-        edits = _pool_edits(name, original, selected, pools, manifest.banners) if selected else []
+        if selected or inertia:
+            edits, extended = _pool_edits(name, original, selected | dict.fromkeys(inertia), pools, manifest.banners)
         startup_progress.tick()
         if custom:
             previous = field_compilers()["gacha-field"].apply(name, original, tuple(edits)) if edits else original
@@ -259,4 +304,6 @@ def gacha_patch(schedule, manifest, index, read_member, read_history, *, catalog
         edits.extend(_linkage_edits(name, read_member(name)))
     historical_edits, inputs = _history_edits(histories, index, read_member, read_history)
     edits.extend(historical_edits)
-    return Patch("gacha-schedule", tuple(edits), inputs=tuple(inputs), parameters=schedule)
+    if not schedule and not edits:
+        return None, ()
+    return Patch("gacha-schedule", tuple(edits), inputs=tuple(inputs), parameters=schedule), extended

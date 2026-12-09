@@ -12,7 +12,8 @@ from ..const.filepath import ASSET_DIRPATH
 from . import runtime_assets, stock_base
 from .helper import get_asset_filename, get_httpx_client
 from .resource_inputs import (
-    AssetInput, Digest, InvalidResource, LocalAsset, RemoteSource, ResourceCache, member_names, run_file_operation,
+    AssetInput, Digest, InvalidResource, LocalAsset, ObjectRef, RemoteSource, ResourceCache,
+    member_names, run_file_operation,
 )
 
 
@@ -21,6 +22,12 @@ V080_MANIFEST_SHA256 = "90b057306537d43bfbda48d8616a071e04453ca00412c9e63d611006
 TRANSPORT_PINS = Path("data/resource_transport_pins.json")
 DELIVERY_CONFIG = Path("data/resource_delivery.json")
 OFFICIAL_ANDROID = RemoteSource("official", "https://ak.hycdn.cn/assetbundle/official/{platform}/assets/{version}/{filename}")
+
+
+@dataclass(frozen=True)
+class TransportPin:
+    transport: tuple[Digest, ...]
+    member: Digest | None
 
 
 @dataclass(frozen=True)
@@ -38,10 +45,22 @@ def online_bootstrap_enabled():
         return False
 
 
-def packaged_cdn_input(row):
+def packaged_cdn_input(row: dict) -> AssetInput:
+    members = ()
+    fields = {"member", "memberSha256", "memberBytes"}
+    if present := fields.intersection(row):
+        if present != fields:
+            raise InvalidResource(f"Incomplete member identity in catalog row: {row['path']}")
+        if not isinstance(row["memberSha256"], str):
+            raise ValueError("Expected a full lowercase SHA-256 or MD5 digest")
+        if row["memberBytes"] is None:
+            raise ValueError("Expected a nonnegative resource size")
+        digest = Digest("sha256", row["memberSha256"], row["memberBytes"])
+        members = ((row["member"], digest),)
     return AssetInput(
         "Android", row["cdnVersion"], Path(row["path"]).name,
-        transport=(Digest("sha256", row["sha256"], row["bytes"]),), transport_size=row["bytes"],
+        transport=(Digest("sha256", row["sha256"], row["bytes"]),), complete_members=members,
+        transport_size=row["bytes"],
     )
 
 
@@ -62,19 +81,49 @@ def _transport_pins(path):
     data = json.loads(path.read_bytes())
     if data["version"] != V080_VERSION or data["manifestSha256"] != V080_MANIFEST_SHA256:
         raise InvalidResource("Resource transport pins do not match the verified base manifest")
-    return {
-        name: tuple(Digest("sha256", row[key], row["size"]) for key in ("sha256", "cdnSha256") if key in row)
-        for name, row in data["files"].items()
-    }
+    pins = {}
+    for name, row in data["files"].items():
+        transport = tuple(Digest("sha256", row[key], row["size"]) for key in ("sha256", "cdnSha256") if key in row)
+        member = None
+        if "memberSha256" in row or "memberSize" in row:
+            digest, size = row.get("memberSha256"), row.get("memberSize")
+            if not isinstance(digest, str) or type(size) is not int:
+                raise InvalidResource(f"Invalid member pin: {name}")
+            try:
+                member = Digest("sha256", digest, size)
+            except ValueError as error:
+                raise InvalidResource(f"Invalid member pin: {name}") from error
+        pins[name] = TransportPin(transport, member)
+
+    obs_inputs = data.get("obsInputs", {})
+    kinds = set(stock_base.ASSET_PATTERNS) | {"scripts"}
+    if (
+        not isinstance(obs_inputs, dict)
+        or any(
+            not isinstance(name, str) or not isinstance(kind, str) or kind not in kinds
+            for name, kind in obs_inputs.items()
+        )
+        or len(set(obs_inputs.values())) != len(obs_inputs)
+    ):
+        raise InvalidResource("Invalid OBS input map in the transport pins")
+    return pins, obs_inputs
 
 
-def _pinned_transport(version, filename, size):
+def _pinned_transport(version: str, filename: str, size: int) -> TransportPin | None:
     if version != V080_VERSION:
         return None
-    pin = _transport_pins(TRANSPORT_PINS.resolve()).get(filename)
-    if pin is not None and any(digest.size != size for digest in pin):
+    pins, _ = _transport_pins(TRANSPORT_PINS.resolve())
+    pin = pins.get(filename)
+    if pin is not None and any(digest.size != size for digest in pin.transport):
         raise InvalidResource(f"Transport size does not match its pin: {filename}")
     return pin
+
+
+def obs_input_kind(version: str, filename: str) -> str | None:
+    if version != V080_VERSION:
+        return None
+    _, obs_inputs = _transport_pins(TRANSPORT_PINS.resolve())
+    return obs_inputs.get(filename)
 
 
 def _manifest_entry(stock, name):
@@ -137,6 +186,13 @@ class ResourceRuntimeSources:
             add(_release_candidate(roots, asset), "retained-release")
             if roots.generated is not None:
                 add(runtime_assets.download_path(asset.version, asset.filename, roots), "retained-cache")
+        for digest in asset.transport:
+            if digest.algorithm == "sha256" and digest.size is not None:
+                ref = ObjectRef("transport", digest.value, digest.size)
+                for cache in (self.cache, *self.retained_caches):
+                    path = cache.object_path(ref)
+                    if path.is_file():
+                        add(path, "retained-object")
         return tuple(LocalAsset(path, name) for path, name in candidates.items())
 
     async def acquire(self, asset: AssetInput, *, allow_network, on_progress=None):
@@ -183,7 +239,11 @@ class ResourceRuntimeSources:
         pin = _pinned_transport(self.base_version, filename, entry["totalSize"])
         if pin is None:
             raise InvalidResource(f"No verified transport identity for base member: {name}")
-        return AssetInput("Android", self.base_version, filename, transport=pin, transport_size=entry["totalSize"])
+        members = ((name, pin.member),) if pin.member is not None else ()
+        return AssetInput(
+            "Android", self.base_version, filename, transport=pin.transport,
+            complete_members=members, transport_size=entry["totalSize"],
+        )
 
     def input_for_member(self, stock, name):
         return self._input_for_member(name, _manifest_entry(stock, name))
@@ -191,11 +251,15 @@ class ResourceRuntimeSources:
     def _read_member(self, name, entry, acquired):
         if len(entry["md5"]) != 32:
             pin = _pinned_transport(self.base_version, get_asset_filename(name), entry["totalSize"])
+            if pin is None or acquired.ref.kind != "transport":
+                raise InvalidResource(f"Base member needs its verified transport: {name}")
             contents = acquired.path.read_bytes()
             digest = Digest("sha256", sha256(contents).hexdigest(), len(contents))
-            if pin is None or acquired.ref.kind != "transport" or digest not in pin:
-                raise InvalidResource(f"Base member needs its verified transport: {name}")
             member = _read_archive_member(BytesIO(contents), name)
+            if digest not in pin.transport:
+                member_digest = Digest("sha256", sha256(member).hexdigest(), len(member))
+                if member_digest != pin.member:
+                    raise InvalidResource(f"Base member needs its verified transport: {name}")
         elif acquired.ref.kind == "transport":
             member = _read_archive_member(acquired.path, name)
         else:
@@ -219,7 +283,11 @@ class ResourceRuntimeSources:
                 digest = Digest("md5", member.md5, member.size)
             else:
                 if pin := _pinned_transport(version, filename, download.size):
-                    return AssetInput("Android", version, filename, transport=pin, transport_size=download.size)
+                    complete_members = ((member.name, pin.member),) if len(download.members) == 1 and pin.member else ()
+                    return AssetInput(
+                        "Android", version, filename, transport=pin.transport,
+                        complete_members=complete_members, transport_size=download.size,
+                    )
                 raise InvalidResource(f"Missing a complete digest for {member.name} in {filename}")
             members.append((member.name, digest))
         if not members:

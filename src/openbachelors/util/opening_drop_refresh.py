@@ -91,17 +91,13 @@ def refreshed_drop_stages():
 
 
 def can_refresh_drops():
-    from .player_data import is_opening_mode
-
-    return GAME_REGION == GameRegion.GAME_REGION_CN and bool(is_opening_mode())
+    return False
 
 
 def drop_refresh_status():
-    packaged_timestamp = packaged_drop_timestamp()
-    snapshot = current_drop_snapshot(packaged_timestamp)
-    timestamp = snapshot["updatedAt"] if snapshot else packaged_timestamp
+    timestamp = packaged_drop_timestamp()
     return {
-        "source": "user" if snapshot else "packaged",
+        "source": "packaged",
         "updatedAt": (UTC_EPOCH + timedelta(seconds=timestamp)).isoformat() if timestamp is not None else None,
         "canRefresh": can_refresh_drops(),
     }

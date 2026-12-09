@@ -1,0 +1,8 @@
+[
+  {"target": "/0/goodIds", "class": "用户裁定", "source": "2026-12-09 [179] = B", "recorded": "2026-12-09"},
+  {"target": "/0/months", "class": "官方公告", "source": "PRTS 采购中心/组合包 https://prts.wiki/index.php?title=采购中心/组合包&action=raw rev 439177, retrieved 2026-12-09", "recorded": "2026-12-09"},
+  {"target": "/1/goodIds", "class": "用户裁定", "source": "2026-12-09 [179] = B", "recorded": "2026-12-09"},
+  {"target": "/1/months", "class": "官方公告", "source": "PRTS 采购中心/组合包 https://prts.wiki/index.php?title=采购中心/组合包&action=raw rev 439177, retrieved 2026-12-09", "recorded": "2026-12-09"},
+  {"target": "/2/goodIds", "class": "用户裁定", "source": "2026-12-09 [179] = B", "recorded": "2026-12-09"},
+  {"target": "/2/months", "class": "官方公告", "source": "PRTS 采购中心/组合包 https://prts.wiki/index.php?title=采购中心/组合包&action=raw rev 439177, retrieved 2026-12-09", "recorded": "2026-12-09"}
+]

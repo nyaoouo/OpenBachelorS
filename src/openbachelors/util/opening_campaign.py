@@ -8,6 +8,8 @@ from .opening_equipment import add_opening_squad_trust, remember_opening_battle_
 from .opening_medals import award_opening_medal
 from .opening_quest import add_battle_exp, has_cleared_opening_stage, refresh_player_opening_ap
 from .opening_sweep import campaign_week_start
+from .schedule_inertia import EverySeconds, anchor, repeat
+from .stock_base import log_off
 
 
 CAMPAIGN_ATTEMPT = "opening_campaign_battle"
@@ -26,6 +28,95 @@ def active_campaign_event(config, field, timestamp):
          if entry["startTs"] <= timestamp <= entry["endTs"]),
         None,
     )
+
+
+def _campaign_span(row):
+    if "startTs" in row and "endTs" in row:
+        start, end = row["startTs"], row["endTs"]
+        if type(start) is int and type(end) is int and start <= end:
+            return start, end
+    return None
+
+
+def _campaign_event(config, field, timestamp, replay, **replay_args):
+    rows = [row for _, row in config[field]]
+    spans = [_campaign_span(row) for row in rows]
+    if not spans or None in spans:
+        log_off("inertia-annihilation", f"{field} needs valid windows")
+        return next(
+            (row for row, span in zip(rows, spans) if span and span[0] <= timestamp <= span[1]),
+            None,
+        )
+    after = anchor(spans)
+    if timestamp <= after:
+        return active_campaign_event(config, field, timestamp)
+    return replay(rows, spans, timestamp, after, **replay_args)
+
+
+def _repeat_rotation(rows, spans, timestamp, after):
+    start, end = spans[-1]
+    occurrence = repeat(spans[-1:], EverySeconds(end - start + 1), timestamp, after=after)
+    if occurrence is not None:
+        return rows[(occurrence.cycle - 1) % len(rows)]
+    return None
+
+
+def _training_joiners(rotation, template, trained, occurrence):
+    count = len(template)
+    positions = [
+        {position % count for position, (_, row) in enumerate(rotation, 1) if row["stageId"] in stages}
+        for stages in template
+    ]
+    joiners = []
+    # 77 days was the shortest join lag among the last 12 maps added to training.
+    join_lag = 77 * 86400
+    for position, (_, row) in enumerate(rotation, 1):
+        stage = row["stageId"]
+        if stage in trained:
+            continue
+        matches = [index for index, residues in enumerate(positions) if residues == {position % count}]
+        if len(matches) != 1:
+            log_off("inertia-annihilation", f"{stage} matches {len(matches)} training lists")
+            continue
+        span = _campaign_span(row)
+        if span and matches[0] == occurrence.item and occurrence.start >= span[1] + 1 + join_lag:
+            joiners.append(stage)
+    return joiners
+
+
+def _repeat_training(rows, spans, timestamp, after, *, rotation):
+    stage_lists = [row["stages"].copy() for row in rows]
+    template_members = set()
+    for index in range(len(rows) - 1, -1, -1):
+        stages = stage_lists[index]
+        if not template_members.isdisjoint(stages):
+            template_start = index + 1
+            break
+        template_members.update(stages)
+    else:
+        template_start = 0
+
+    template = spans[template_start:]
+    cadence = EverySeconds(template[-1][1] + 1 - template[0][0])
+    if cadence.seconds <= 0:
+        log_off("inertia-annihilation", "Training template needs a positive cadence")
+        return None
+    occurrence = repeat(template, cadence, timestamp, after=after)
+    if occurrence is None:
+        return None
+    index = template_start + occurrence.item
+    trained = {stage for stages in stage_lists for stage in stages}
+    joiners = _training_joiners(rotation, stage_lists[template_start:], trained, occurrence)
+    return {"groupId": rows[index]["groupId"], "stages": stage_lists[index] + joiners}
+
+
+def _repeat_all_open(rows, spans, timestamp, after):
+    if len(spans) < 2 or spans[-1][0] <= spans[-2][0]:
+        log_off("inertia-annihilation", "All-open needs two windows with increasing starts")
+        return None
+    cadence = EverySeconds(spans[-1][0] - spans[-2][0])
+    occurrence = repeat(spans[-1:], cadence, timestamp, after=after)
+    return rows[-1] if occurrence is not None else None
 
 
 def refresh_opening_campaign_fee(campaign, config):
@@ -79,15 +170,18 @@ def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
         )
     ]
     rotate = training = all_open = None
+    rotation = config["campaignRotateStageOpenTimes"]
     if has_cleared_opening_stage(player_data, conditions["rotatePreposedStage"]):
-        rotate = active_campaign_event(config, "campaignRotateStageOpenTimes", timestamp)
-        training = active_campaign_event(config, "campaignTrainingStageOpenTimes", timestamp)
-        all_open = active_campaign_event(config, "campaignTrainingAllOpenTimes", timestamp)
+        rotate = _campaign_event(config, "campaignRotateStageOpenTimes", timestamp, _repeat_rotation)
+        training = _campaign_event(
+            config, "campaignTrainingStageOpenTimes", timestamp, _repeat_training, rotation=rotation,
+        )
+        all_open = _campaign_event(config, "campaignTrainingAllOpenTimes", timestamp, _repeat_all_open)
     training_stages = training["stages"].copy() if training else []
     if all_open:
         training_stages = [
-            entry["stageId"] for _, entry in config["campaignRotateStageOpenTimes"]
-            if entry["endTs"] < timestamp
+            entry["stageId"] for _, entry in rotation
+            if (span := _campaign_span(entry)) and span[1] < timestamp
         ]
     campaign_open = campaign["open"]
     for field, value in {

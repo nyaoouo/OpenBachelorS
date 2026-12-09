@@ -1,3 +1,5 @@
+from dataclasses import replace
+from datetime import datetime, timedelta
 from hashlib import sha256
 from random import choice
 from re import search
@@ -9,9 +11,13 @@ from .helper import decode_battle_replay, get_char_num_id
 from .opening_mission import grant_mission_reward
 from .opening_roguelike_meta import sync_opening_roguelike_talent_points
 from .opening_roguelike_recruit import base_recruit_hope
+from .resource_runtime_state import active_resources
+from .schedule_inertia import EveryMonths, anchor, next_repeat
+from .stock_base import log_off
 
 
 MONTH_TEAM = "MONTH_TEAM"
+MONTH_TEAM_BP_ELIGIBLE = "monthTeamBpEligible"
 SKILL_TABLE = RES_EXCEL_DIRPATH + "skill_table.json"
 # Match the published starting collectible names to the versioned item IDs.
 MONTH_TEAM_RELICS = {
@@ -64,17 +70,88 @@ def _month_team_target(team):
     return int(search(r"[0-9]+", team["taskDes"]).group())
 
 
+def _calendar_month(timestamp):
+    wall = datetime(1970, 1, 1) + timedelta(seconds=timestamp + 8 * 3600)
+    return wall.year * 12 + wall.month
+
+
+def month_inertia(theme_id, topic, detail):
+    updates = [row for _, row in detail["updates"]]
+    squads = list(detail["monthSquad"])
+    stop = topic["fullStoredTime"]
+    try:
+        spans = [(row["topicUpdateTime"], row["topicEndTime"] - 1) for row in updates]
+        last_end = anchor([*spans, *((row["startTime"], row["endTime"] - 1) for _, row in squads)])
+        if last_end is not None and last_end + 1 >= stop:
+            return
+        if len(spans) < 2:
+            raise ValueError
+        months = _calendar_month(spans[-1][0]) - _calendar_month(spans[-2][0])
+        if months <= 0:
+            raise ValueError
+    except (KeyError, OverflowError, TypeError, ValueError):
+        log_off("inertia-roguelike", f"{theme_id} 的月度轮换模板无效。")
+        return
+
+    template, cadence = spans[-1:], EveryMonths(months)
+    timestamp = last_end
+    while (occ := next_repeat(template, cadence, timestamp, after=last_end)) is not None and occ.start < stop:
+        timestamp = occ.start
+        if not squads or occ.cycle > len(updates):
+            log_off("inertia-roguelike", f"{theme_id} 缺少月度轮换记录（第 {occ.cycle} 轮）。")
+            continue
+        team_id, team = squads[(occ.cycle - 1) % len(squads)]
+        update = updates[occ.cycle - 1]
+        if last_end in (team["endTime"] - 1, update["topicEndTime"] - 1):
+            log_off("inertia-roguelike", f"{theme_id} 第 {occ.cycle} 轮会覆盖最后一期正式月度记录。")
+            continue
+        yield replace(occ, end=min(occ.end, stop - 1)), team_id, update
+
+
+def delivered_month(theme_id, topic, detail, timestamp):
+    publication = active_resources()
+    if publication is None or not topic["startTime"] <= timestamp < topic["fullStoredTime"]:
+        return None
+    record = publication.settings.get("roguelikeMonthInertia")
+    starts = record.get(theme_id) if isinstance(record, dict) else None
+    if not isinstance(starts, list):
+        return None
+    delivered = {start for start in starts if type(start) is int}
+    if not delivered:
+        return None
+    return next(
+        (entry for entry in month_inertia(theme_id, topic, detail)
+         if entry[0].start in delivered and entry[0].start <= timestamp <= entry[0].end),
+        None,
+    )
+
+
+def start_opening_month_team(game, run_progress):
+    table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
+    theme_id, team_id, timestamp = game["theme"], game["predefined"], game["start"]
+    topic, detail = table["topics"][theme_id], table["details"][theme_id]
+    delivered = delivered_month(theme_id, topic, detail, timestamp)
+    run_progress[MONTH_TEAM_BP_ELIGIBLE] = (
+        (delivered is not None and delivered[1] == team_id)
+        or _month_team_active(topic, detail["monthSquad"][team_id], timestamp)
+    )
+
+
 def refresh_opening_month_teams(theme_id, theme, progress, timestamp):
     modes = progress["collect"]["mode"]
     topic = const_json_loader[ROGUELIKE_TOPIC_TABLE]["topics"][theme_id]
     archived = timestamp >= topic["fullStoredTime"]
     valid = []
     if MONTH_TEAM in modes and modes[MONTH_TEAM]["state"] >= 1:
-        valid = [
-            team_id for team_id, team in theme["monthSquad"]
-            if _month_team_active(topic, team, timestamp)
-            or (archived and timestamp >= team["startTime"])
-        ]
+        occurrence = delivered_month(theme_id, topic, theme, timestamp)
+        if occurrence is not None:
+            valid = [occurrence[1]]
+        else:
+            valid = [
+                team_id for team_id, team in theme["monthSquad"]
+                if _month_team_active(topic, team, timestamp)
+                or (archived and timestamp >= team["startTime"])
+            ]
     if "monthTeam" not in progress:
         progress["monthTeam"] = {"valid": valid, "reward": {}, "mission": {}}
     month = progress["monthTeam"]
@@ -304,13 +381,12 @@ def _record_month_chat(theme, progress, team, floor):
         zones[chat_id] = previous_zones + unlocked
 
 
-def settle_opening_month_team(player_data, theme, progress, brief, *, started, actions=0):
+def settle_opening_month_team(player_data, theme, progress, brief, timestamp, *, started, actions=0, bp_eligible=None):
     if brief["mode"] != MONTH_TEAM or brief["predefined"] not in theme["monthSquad"]:
         return None
     theme_id, team_id = brief["theme"], brief["predefined"]
     team = theme["monthSquad"][team_id]
-    topic = const_json_loader[ROGUELIKE_TOPIC_TABLE]["topics"][theme_id]
-    refresh_opening_month_teams(theme_id, theme, progress, brief["endTs"])
+    refresh_opening_month_teams(theme_id, theme, progress, timestamp)
     month = progress["monthTeam"]
     mission, claimed = month["mission"], month["reward"]
     target = _month_team_target(team)
@@ -332,7 +408,10 @@ def settle_opening_month_team(player_data, theme, progress, brief, *, started, a
     if started and complete and not before:
         for _, item in team["items"]:
             grant_mission_reward(player_data, item, items)
-        if _month_team_active(topic, team, brief["startTs"]):
+        if bp_eligible is None:
+            topic = const_json_loader[ROGUELIKE_TOPIC_TABLE]["topics"][theme_id]
+            bp_eligible = _month_team_active(topic, team, brief["startTs"])
+        if bp_eligible:
             bp["point"] += team["tokenRewardNum"]
             sync_opening_roguelike_talent_points(player_data, theme_id)
         claimed[team_id] = 1

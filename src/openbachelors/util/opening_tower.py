@@ -64,15 +64,24 @@ def tower_error(message):
     return {"result": 1, "error": message}
 
 
-def opening_tower_run(player_data, season_id):
+def opening_tower_run(player_data, season):
     extra = player_data.extra_save.save_obj
     if TOWER_RUN not in extra:
         extra[TOWER_RUN] = {
             "runId": str(uuid4()),
-            "seasonId": season_id,
+            "seasonId": season["id"],
+            "dispatchId": season["dispatchId"],
             "usedAssist": None,
         }
     return extra[TOWER_RUN]
+
+
+def opening_tower_run_dispatch(run):
+    for key in ("dispatchId", "seasonId"):
+        value = run.get(key)
+        if isinstance(value, str) and value:
+            return value
+    return None
 
 
 def _settled_tower_materials(run, cleared_layers, training):
@@ -88,7 +97,7 @@ def _settled_tower_materials(run, cleared_layers, training):
     return {"items": items, "allLayersRecorded": all_layers_recorded}
 
 
-def finish_opening_tower_game(player_data, timestamp, season_id):
+def finish_opening_tower_game(player_data, timestamp, season):
     tower = player_data["tower"]
     current = tower["current"]
     status = current["status"]
@@ -99,7 +108,7 @@ def finish_opening_tower_game(player_data, timestamp, season_id):
 
     from .opening_tower_records import opening_tower_cleared_layers
 
-    run = opening_tower_run(player_data, season_id)
+    run = opening_tower_run(player_data, season)
     towers = const_json_loader[CLIMB_TOWER_TABLE]["towers"]
     tower_id = status["tower"]
     stages = ()
@@ -112,6 +121,7 @@ def finish_opening_tower_game(player_data, timestamp, season_id):
     extra[TOWER_SETTLEMENT] = {
         "runId": run["runId"],
         "seasonId": run["seasonId"],
+        "dispatchId": opening_tower_run_dispatch(run),
         "usedAssist": run["usedAssist"],
         "tower": status["tower"],
         "isHard": status["isHard"],
@@ -129,7 +139,7 @@ def finish_opening_tower_game(player_data, timestamp, season_id):
     return {"finishTs": timestamp, "ts": timestamp}
 
 
-def start_opening_tower_layer(player_data, stage_id, season_id):
+def start_opening_tower_layer(player_data, stage_id, season):
     current = player_data["tower"]["current"]
     status = current["status"]
     layers = current["layer"].copy()
@@ -147,7 +157,7 @@ def start_opening_tower_layer(player_data, stage_id, season_id):
         return tower_error("Tower is not ready for battle")
 
     battle_id = str(uuid4())
-    run = opening_tower_run(player_data, season_id)
+    run = opening_tower_run(player_data, season)
     run.pop("initialSquad", None)
     extra[TOWER_BATTLE] = {"battleId": battle_id, "coord": coord, "runId": run["runId"]}
     layers[coord]["try"] += 1

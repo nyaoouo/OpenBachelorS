@@ -37,10 +37,14 @@ from .opening_shop import (
     MONTHLY_RESET_OFFSET, SHOP_CLIENT_TABLE, opening_good_remaining, opening_shop_month, shop_carousel_window,
 )
 from .opening_signin import newbie_package_status, open_newbie_package
+from .schedule_inertia import EveryMonths, occurrence_id, repeat
 
 
 BUNDLE_TABLE = "data/opening_shop_bundles.json"
 BUNDLE_MONTH = "opening_bundle_month"
+PERIODIC_BUNDLE_TABLE = "data/opening_periodic_packs.json"
+PERIODIC_BUNDLE_SALES = "opening_periodic_bundle_sales"
+PERIODIC_BUNDLE_COUNTS = "opening_periodic_bundle_counts"
 logger = logging.getLogger(__name__)
 
 
@@ -241,12 +245,49 @@ def carousel_bundle_issue(good):
     return None
 
 
+@cache
+def _periodic_bundle_templates():
+    goods = bundle_catalog()["oneTimeGP"]
+    by_id = {good["goodId"]: good for good in goods}
+    family_ends = {}
+    for good in goods:
+        end = good.get("endDateTime")
+        if type(end) is int and end >= 0:
+            name = good["displayName"]
+            family_ends[name] = max(family_ends.get(name, end), end)
+
+    templates = {}
+    for family in const_json_loader[PERIODIC_BUNDLE_TABLE].copy():
+        for good_id in family["goodIds"]:
+            good = by_id.get(good_id)
+            if good is None:
+                stock_base.log_off("inertia-cash-packs", f"{good_id} has no catalog row")
+                continue
+            start, end = good.get("startDateTime"), good.get("endDateTime")
+            if good.get("carouselWindow") or type(start) is not int or type(end) is not int or not 0 <= start <= end:
+                stock_base.log_off("inertia-cash-packs", f"{good_id} has no fixed catalog window")
+                continue
+            templates[good_id] = (((start, end),), EveryMonths(family["months"]), family_ends[good["displayName"]])
+    return templates
+
+
+def _periodic_bundle_occurrence(good_id, timestamp):
+    if timestamp is None or (rule := _periodic_bundle_templates().get(good_id)) is None:
+        return None
+    template, cadence, after = rule
+    if timestamp <= after:
+        return None
+    return repeat(template, cadence, timestamp, after=after)
+
+
 def bundle_sale_window(good, timestamp=None):
     if good.get("carouselWindow"):
         return shop_carousel_window("GIFTPACKAGE", good["goodId"], timestamp)
     start, end = good.get("startDateTime", -1), good.get("endDateTime", -1)
     if timestamp is None or ((start < 0 or start <= timestamp) and (end < 0 or timestamp <= end)):
         return start, end
+    if occurrence := _periodic_bundle_occurrence(good["goodId"], timestamp):
+        return occurrence.start, occurrence.end
     return None
 
 
@@ -257,23 +298,31 @@ def bundle_on_sale(good, timestamp):
     return bundle_sale_window(good, timestamp) is not None
 
 
-def _normalize_permanent_bundle_tab(row, timestamp):
-    if timestamp is None or not any(tab in home_bundle_tabs() for tab in row.get("tab", ())):
+def _normalize_permanent_bundle_tab(row, timestamp, *, recurring=False):
+    if timestamp is None:
+        return row
+    permanent_tabs = home_bundle_tabs()
+    if recurring:
+        permanent_tabs = {*permanent_tabs, "Tab_limitTime_83"}
+    if not any(tab in permanent_tabs for tab in row.get("tab", ())):
         return row
     current = current_permanent_bundle_tab(timestamp)
-    tabs = list(dict.fromkeys(current if tab in home_bundle_tabs() else tab for tab in row["tab"]))
+    tabs = list(dict.fromkeys(current if tab in permanent_tabs else tab for tab in row["tab"]))
     return {**row, "tab": [tab for tab in tabs if tab is not None]}
 
 
 def client_bundle(good, timestamp=None):
+    occurrence = _periodic_bundle_occurrence(good["goodId"], timestamp)
+    row = good
+    if occurrence is not None:
+        row = {**good, "startDateTime": occurrence.start, "endDateTime": occurrence.end}
     if good["currencyUnit"] == "CASH":
-        row = good.copy()
+        row = row.copy()
         row.pop("storeId")
         if row.pop("carouselWindow", False):
             row["startDateTime"], row["endDateTime"] = bundle_sale_window(good, timestamp)
         row["gpTicketIdList"] = gift_package_ticket_ids(good["goodId"])
-        return _normalize_permanent_bundle_tab(row, timestamp)
-    return _normalize_permanent_bundle_tab(good, timestamp)
+    return _normalize_permanent_bundle_tab(row, timestamp, recurring=occurrence is not None)
 
 
 def opening_bundle_catalog(timestamp, player_data=None):
@@ -334,6 +383,40 @@ def _ensure_gp(shop):
     return gp
 
 
+def _refresh_periodic_bundle_counts(one_time, extra, timestamp):
+    active = extra.get(PERIODIC_BUNDLE_SALES, {})
+    info = None
+    for good_id in dict.fromkeys((*_periodic_bundle_templates(), *active)):
+        occurrence = _periodic_bundle_occurrence(good_id, timestamp)
+        marker = occurrence_id(good_id, occurrence) if occurrence is not None else None
+        saved = active.get(good_id)
+        if marker == (saved["occurrenceId"] if saved is not None else None):
+            continue
+
+        if info is None:
+            info = one_time["info"].copy()
+        index = next((i for i, row in enumerate(info) if row["id"] == good_id), len(info))
+        current_count = info[index]["count"] if index < len(info) else None
+        official_count = saved["officialCount"] if saved is not None else current_count
+        if saved is not None:
+            counts = extra.setdefault(PERIODIC_BUNDLE_COUNTS, {})
+            counts[saved["occurrenceId"]] = current_count
+        if marker is None:
+            del active[good_id]
+            count = official_count
+        else:
+            active[good_id] = {"occurrenceId": marker, "officialCount": official_count}
+            count = extra.get(PERIODIC_BUNDLE_COUNTS, {}).get(marker, 0)
+        info[index:index + 1] = [] if count is None else [{"id": good_id, "count": count}]
+
+    if info is not None:
+        one_time["info"] = info
+        if active:
+            extra[PERIODIC_BUNDLE_SALES] = active
+        else:
+            extra.pop(PERIODIC_BUNDLE_SALES, None)
+
+
 def refresh_bundle_shop(profile, extra, timestamp):
     shop = profile["shop"]
     gp = _ensure_gp(shop)
@@ -344,6 +427,7 @@ def refresh_bundle_shop(profile, extra, timestamp):
         monthly["info"] = []
         monthly["curGroupId"] = bundle_catalog()["monthlyGroup"]["groupId"]
         extra[BUNDLE_MONTH] = month
+    _refresh_periodic_bundle_counts(gp["oneTime"], extra, timestamp)
     return gp
 
 
