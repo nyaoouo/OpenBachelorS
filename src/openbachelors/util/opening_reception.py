@@ -8,6 +8,7 @@ from .opening_base_visits import INFO_SHARE_BASE_END, info_share_duration, info_
 from .opening_building import building_error, opening_building_available
 from .opening_clue_transfer import publish_opening_clue, reconcile_opening_clue_transfers, take_opening_clues
 from .opening_mission import copy_mission_state, opening_mission_day
+from .opening_save import opening_profile_id
 from .opening_social import get_opening_public_uid
 
 
@@ -36,7 +37,7 @@ def unavailable_meeting_room():
 
 def new_opening_clue(player_data, clock, timestamp, workers):
     clock["serial"] += 1
-    uid = get_opening_public_uid(player_data.opening_profile_path.parent.name)
+    uid = get_opening_public_uid(opening_profile_id(player_data.opening_profile_path))
     status = player_data["status"]
     kind = random.choice(CLUE_TYPES)
     return {

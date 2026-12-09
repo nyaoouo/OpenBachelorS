@@ -31,7 +31,7 @@ def resolve_web_player(u8_token: object) -> str:
     try:
         player_id = get_username_by_token(u8_token)
         path = existing_player_path(player_id)
-        found = path.is_file() and path.resolve(strict=True).parent.name == player_id
+        found = path.is_file() and path.resolve(strict=True).parent.name == path.parent.name
     except (UnicodeEncodeError, FileNotFoundError, OSError):
         found = False
     if not found:

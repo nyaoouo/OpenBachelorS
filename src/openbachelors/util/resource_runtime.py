@@ -28,7 +28,7 @@ from .resource_publications import (
 )
 from .resource_runtime_build import build_resource_candidate
 from .resource_runtime_sources import ResourceRuntimeSources, online_bootstrap_enabled, packaged_cdn_input
-from .resource_runtime_state import active_resources, resource_runtime, resource_view
+from .resource_runtime_state import active_resources, resource_runtime, resource_view, warning_items
 from .startup_progress import StartupBuildProgress
 from .stock_base import StockError, log_off
 
@@ -55,6 +55,8 @@ def _reopen_settings(input):
         if end is not None:
             raise ResourceJobFailure("官方默认活动使用官服结束时间。", status_code=422, retryable=False)
         return None
+    if _history_blocked(activity_id):
+        raise ResourceJobFailure(opening_side_story_reopen.HISTORY_UNAVAILABLE, status_code=422, retryable=False)
     if end is None:
         snapshot = frozen_snapshot_for_activity(activity_id)
         if snapshot is None:
@@ -65,6 +67,19 @@ def _reopen_settings(input):
     except ValueError as error:
         raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
     return {"activityId": window.activity_id, "battleEndTime": window.battle_end}
+
+
+def _history_blocked(activity_id):
+    if opening_side_story_reopen.history_available(activity_id):
+        return False
+    log_off(f"activity-reopen:{activity_id}", opening_side_story_reopen.HISTORY_UNAVAILABLE)
+    return True
+
+
+def _without_blocked_history(reopen):
+    if reopen is not None and _history_blocked(reopen.get("activityId", opening_side_story_reopen.ACTIVITY_ID)):
+        return None
+    return reopen
 
 
 def _legacy_settings():
@@ -180,14 +195,14 @@ class OpeningResourceRuntime:
             startup_progress.report("restore")
             restored = await self.publications.restore_active()
             phases["restoreSeconds"] = time.monotonic() - began
-            if restored.base_version != gacha_schedule.base_version():
-                raise ResourceJobFailure("已发布资源的基线与当前客户端不符。")
             settings = active.settings.copy()
             repair = _blackflow_setting()
             if repair is not None:
                 settings["rogueRepair"] = repair
             current = self.generator_current
-            if current is not None and active.settings.get("generatorFingerprint") != current:
+            if restored.base_version != gacha_schedule.base_version():
+                await self._start_cross_base(active, settings, entered)
+            elif current is not None and active.settings.get("generatorFingerprint") != current:
                 await self._start_stale(active, restored, settings, entered, window)
             else:
                 await self._start_current(active, restored, settings)
@@ -197,7 +212,9 @@ class OpeningResourceRuntime:
         self.ready = True
 
     async def _build_initial(self):
-        settings = await self._startup_settings(_legacy_settings(), initial=True)
+        legacy = _legacy_settings()
+        legacy["sideStoryReopen"] = _without_blocked_history(legacy["sideStoryReopen"])
+        settings = await self._startup_settings(legacy, initial=True)
         sources = self.sources if self.sources.online_bootstrap else _StartupSources(self.sources, STARTUP_NETWORK_BUDGET_S)
         candidate = await build_resource_candidate(
             self.publications, sources, settings, allow_network=True, progress=StartupBuildProgress(),
@@ -259,13 +276,36 @@ class OpeningResourceRuntime:
         else:
             self.generator_error = None
 
-    async def _stale_build(self, active, settings, sources):
+    async def _saved_changes(self, active):
         try:
             draft = await run_file_operation(self.publications.draft, active)
-            changes, draft_revision = draft.changes, draft.revision if draft.changes else None
+            return draft.changes, draft.revision if draft.changes else None
         except (ResourcePublicationError, OSError) as error:
             logger.warning("Rebuilding without the saved resource settings draft: %s", error, exc_info=True)
-            changes, draft_revision = {}, None
+            return {}, None
+
+    async def _start_cross_base(self, active, settings, entered):
+        phases = self.startup_phases
+        began = time.monotonic()
+        phases["rebuildStartSeconds"] = began - entered
+        changes, draft_revision = await self._saved_changes(active)
+        desired = {**settings, **changes}
+        desired["sideStoryReopen"] = _without_blocked_history(desired["sideStoryReopen"])
+        startup_progress.report("settings")
+        stock = await self.sources.load_stock(allow_network=True, on_progress=StartupBuildProgress().resource)
+        desired = await self._prepare_saved_schedule(desired, cross_base=True, stock=stock)
+        if not desired["crisis"]:
+            desired["crisis"] = await self._crisis_available(allow_network=True)
+        candidate = await build_resource_candidate(
+            self.publications, self.sources, desired, allow_network=True, progress=StartupBuildProgress(),
+        )
+        phases["rebuildSeconds"] = time.monotonic() - began
+        startup_progress.report("publish")
+        await self._activate(self._stale_activation(active, candidate, draft_revision))
+        self.generator_error = None
+
+    async def _stale_build(self, active, settings, sources):
+        changes, draft_revision = await self._saved_changes(active)
         desired = await self._startup_settings({**settings, **changes}, stale=True, sources=sources)
         candidate = await build_resource_candidate(
             self.publications, sources, desired, allow_network=True, progress=StartupBuildProgress(),
@@ -379,12 +419,14 @@ class OpeningResourceRuntime:
             return False
         return True
 
-    async def _prepare_saved_schedule(self, settings, *, initial=False, stale=False, sources=None):
+    async def _prepare_saved_schedule(
+        self, settings, *, initial=False, stale=False, cross_base=False, sources=None, stock=None,
+    ):
         sources = sources or self.sources
         scheduled = settings["gachaSchedule"]
-        rows = [(pool, mode, initial) for pool, mode in scheduled.items() if initial or stale]
+        rows = [(pool, mode, initial or cross_base) for pool, mode in scheduled.items() if initial or stale or cross_base]
         rows += [(pool, mode, True) for pool, mode in settings.get("gachaPending", {}).items() if not initial]
-        effective = {} if initial else {pool: mode for pool, mode in scheduled.items() if not stale}
+        effective = {} if initial else {pool: mode for pool, mode in scheduled.items() if not (stale or cross_base)}
         pending, checked = {}, {}
 
         async def available(asset, *, allow_network=False):
@@ -399,8 +441,8 @@ class OpeningResourceRuntime:
             return checked[key]
 
         if rows:
-            online = initial and sources.online_bootstrap
-            stock = await sources.load_stock(allow_network=online)
+            online = cross_base or (initial and sources.online_bootstrap)
+            stock = stock or await sources.load_stock(allow_network=online)
             custom_pools = supported_profession_pools(stock.index)
             for pool_id, mode, check in rows:
                 startup_progress.tick()
@@ -614,7 +656,7 @@ def resource_overlay_items():
         code, reason = "optional-missing", "可选资源缺失，下次启动重试。"
     else:
         code, reason = "fingerprint-stale", "资源生成指纹已过期，下次启动重建。"
-    return [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason, "code": code}]
+    return [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason, "code": code}, *warning_items()]
 
 
 def runtime_for_app(app):
@@ -622,7 +664,7 @@ def runtime_for_app(app):
     delivery = getattr(app.state, "obc_delivery", None)
     if embedded and (not isinstance(delivery, dict) or delivery.get("stateEpoch") != OPENING_STATE_EPOCH):
         return None
-    if gacha_schedule.base_client_version() != "2.8.01" or not gacha_schedule.schedule_supported():
+    if not gacha_schedule.schedule_supported():
         return None
     if not embedded and not (os.environ.get("OBS_RESOURCE_MANAGER") == "1" or online_bootstrap_enabled()):
         return None

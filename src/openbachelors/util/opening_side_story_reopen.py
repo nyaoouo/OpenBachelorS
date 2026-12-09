@@ -1,13 +1,16 @@
 import json
 import logging
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 
 from ..const.filepath import ACTIVITY_TABLE
+from . import runtime_assets
 from .const_json_loader import const_json_loader
 from .gacha_schedule import base_version, write_atomic
 from .resource_runtime_state import active_resources
+from .stock_base import log_off
 
 
 ACTIVITY_ID = "act56side"
@@ -19,6 +22,7 @@ ACTIVITY_TYPES = {
     "act32side": "TYPE_ACT9D0",
 }
 SETTINGS_PATH = Path("admin_data/side_story_reopen.json")
+HISTORY_UNAVAILABLE = "历史活动资源尚未适配当前资源基线。"
 _lock = RLock()
 logger = logging.getLogger(__name__)
 
@@ -49,6 +53,29 @@ def build_reopen_window(battle_end, activity_id=ACTIVITY_ID):
     if type(battle_end) is not int or not end < battle_end <= (1 << 63) - 1 - tail:
         raise ValueError("重开结束时间须晚于活动原结束时间。")
     return ReopenWindow(battle_end, battle_end + tail, activity_id)
+
+
+@lru_cache(maxsize=2)
+def _catalog_baseline(path, modified, size):
+    try:
+        catalog = json.loads(path.read_bytes())
+        return catalog["baseline"]["resVersion"], frozenset(catalog["activities"])
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        logger.warning("Could not read the side-story resource catalog %s: %r", path, error)
+        return None, frozenset()
+
+
+def history_available(activity_id) -> bool:
+    if activity_id == ACTIVITY_ID:
+        return True
+    path = runtime_assets.SIDE_STORY_RESOURCES.absolute() / "catalog.json"
+    try:
+        signature = path.stat()
+    except OSError as error:
+        logger.warning("Could not read the side-story resource catalog %s: %r", path, error)
+        return False
+    version, activities = _catalog_baseline(path, signature.st_mtime_ns, signature.st_size)
+    return version == base_version() and isinstance(activity_id, str) and activity_id in activities
 
 
 def _read_settings():
@@ -136,6 +163,9 @@ def reopen_settings():
                 reason = "当前资源版本没有经验证的重开发布。"
     activities = []
     for activity_id in ACTIVITY_TYPES:
+        if not history_available(activity_id):
+            log_off(f"activity-reopen:{activity_id}", HISTORY_UNAVAILABLE)
+            continue
         if basic := side_story_basic(activity_id):
             frozen = frozen_snapshot_for_activity(activity_id)
             activities.append({

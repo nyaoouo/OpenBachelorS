@@ -223,7 +223,7 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
         _, asset = plan.gift_hub
         if asset not in acquired:
             gift, _ = await _try_optional(
-                sources, asset, progress, allow_network=allow_network and sources.online_bootstrap, degraded=degraded,
+                sources, asset, progress, allow_network=allow_network, degraded=degraded,
             )
             if gift is None:
                 gift_reason = "本机没有已验证的装扮礼包封面索引。"
@@ -232,7 +232,7 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
     shop_reason = plan.shop_reason
     if plan.shop_input is not None:
         shop, _ = await _try_optional(
-            sources, plan.shop_input, progress, allow_network=allow_network and sources.online_bootstrap, degraded=degraded,
+            sources, plan.shop_input, progress, allow_network=allow_network, degraded=degraded,
         )
         if shop is None:
             shop_reason = "本机没有已验证的客户端商店表。"
@@ -261,7 +261,7 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
     donor_reason = None
     if plan.donor is not None and plan.donor not in acquired:
         donor, _ = await _try_optional(
-            sources, plan.donor, progress, allow_network=allow_network and sources.online_bootstrap, degraded=degraded,
+            sources, plan.donor, progress, allow_network=allow_network, degraded=degraded,
         )
         if donor is None:
             donor_reason = DONOR_MISSING_REASON

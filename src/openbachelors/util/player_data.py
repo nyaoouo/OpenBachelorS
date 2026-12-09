@@ -84,6 +84,7 @@ from .opening_save import (
     load_opening_profile,
     save_opening_profile,
 )
+from .opening_save_layout import SaveLayoutError, migrate_opening_save_layout
 from .opening_template import build_opening_player_data_template
 
 logger = logging.getLogger(__name__)
@@ -1419,6 +1420,15 @@ async def migrate_opening_profiles(*, strict=False):
             report["failures"].append(
                 {"stage": "configuration", "profile": None, "error": "OpeningModeRequired"}
             )
+        return report
+
+    layout = migrate_opening_save_layout()
+    if layout["failures"]:
+        if not strict:
+            raise SaveLayoutError(layout["failures"])
+        report["failures"].extend(
+            {"stage": "layout", "profile": None, "error": failure["error"]} for failure in layout["failures"]
+        )
         return report
 
     root = Path(OPENING_SAV_DIRPATH)

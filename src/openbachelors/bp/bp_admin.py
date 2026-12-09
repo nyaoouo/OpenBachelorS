@@ -110,6 +110,10 @@ class IdentityDraft(BaseModel):
     number: str
 
 
+class ReassignDraft(BaseModel):
+    login: str
+
+
 class PoolEntry(BaseModel):
     id: str
     weight: StrictInt
@@ -548,6 +552,19 @@ async def skip_player_tutorial(player_id: str):
     except OSError as error:
         logger.warning("Could not skip opening tutorial: %s", error)
         raise HTTPException(status_code=500, detail="跳过新手教程失败。") from error
+
+
+@router.post("/api/players/{player_id}/reassign")
+async def reassign_player(player_id: str, draft: ReassignDraft):
+    try:
+        return await admin_players.reassign_player(player_id, draft.login)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.exception("Could not reassign opening save %s", player_id)
+        raise HTTPException(status_code=500, detail="更换登录账号失败。") from error
 
 
 @router.get("/api/players/{player_id}/identity")

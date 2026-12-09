@@ -62,6 +62,11 @@ class Digest:
         return measured[self.algorithm] == self.value and (self.size is None or self.size == size)
 
 
+class TransportMismatch(InvalidResource):
+    def __init__(self):
+        super().__init__("transport checksum or size does not match")
+
+
 class MemberMismatch(InvalidResource):
     def __init__(self, member: str, expected: Digest, observed: Digest, container: Digest | None):
         self.member = member
@@ -80,6 +85,7 @@ class AssetInput:
     transport: tuple[Digest, ...] = ()
     complete_members: tuple[tuple[str, Digest], ...] = ()
     transport_size: int | None = None
+    unverified: bool = False
 
     def __post_init__(self):
         if (
@@ -88,7 +94,10 @@ class AssetInput:
             or not self.filename or not is_valid_asset_filename(self.filename)
         ):
             raise ValueError("Invalid resource platform, version, or transport filename")
-        if self.member is None:
+        if self.unverified:
+            if self.member is not None or self.transport or self.complete_members:
+                raise ValueError("Invalid unverified resource request")
+        elif self.member is None:
             if not (self.transport or self.complete_members):
                 raise ValueError("Transport needs a full digest or complete archive membership")
         elif self.transport or self.complete_members or self.transport_size is not None:
@@ -206,10 +215,10 @@ def check_transport(path, asset):
         if asset.transport_size is not None and os.fstat(source.fileno()).st_size != asset.transport_size:
             raise InvalidResource("transport size does not match")
         measured, size = measure(source, (item.algorithm for item in asset.transport))
-    if any(digest.matches(measured, size) for digest in asset.transport):
+    if asset.unverified or any(digest.matches(measured, size) for digest in asset.transport):
         return ObjectRef("transport", measured["sha256"], size)
     if not asset.complete_members:
-        raise InvalidResource("transport checksum or size does not match")
+        raise TransportMismatch()
     expected = dict(asset.complete_members)
     with ZipFile(path) as package:
         names = member_names(package)
@@ -283,7 +292,10 @@ async def acquisition_lock(path):
 
 
 def request_key(asset):
-    return sha256(json.dumps(asdict(asset), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    fields = asdict(asset)
+    if not asset.unverified:
+        del fields["unverified"]
+    return sha256(json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def mismatch_id(version: str, filename: str, observed_sha256: str) -> str:
@@ -523,7 +535,7 @@ class ResourceCache:
                 except InvalidResource as error:
                     problem = str(error)
                     attempts.append((candidate.name, problem))
-                    if isinstance(error, MemberMismatch):
+                    if isinstance(error, (MemberMismatch, TransportMismatch)):
                         mismatches.append((candidate.name, error))
                     emit("source_failed", candidate.name, reason=problem)
                 else:
@@ -539,7 +551,7 @@ class ResourceCache:
                     except (httpx.HTTPError, InvalidResource) as error:
                         problem = type(error).__name__ if isinstance(error, httpx.HTTPError) else str(error)
                         attempts.append((source.name, problem))
-                        if isinstance(error, MemberMismatch):
+                        if isinstance(error, (MemberMismatch, TransportMismatch)):
                             mismatches.append((source.name, error))
                         emit("source_failed", source.name, reason=problem)
                     else:
