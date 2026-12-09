@@ -28,6 +28,7 @@ from .bp import (
     bp_common,
     bp_communication_channel,
     bp_config,
+    bp_cpp,
     bp_crisisV2,
     bp_deep_sea,
     bp_depot,
@@ -38,6 +39,7 @@ from .bp import (
     bp_depot_random_operator_voucher,
     bp_explore,
     bp_gacha,
+    bp_gacha_log,
     bp_general,
     bp_hidden_stage,
     bp_lan_admin,
@@ -160,6 +162,7 @@ app.include_router(bp_charRotation.router)
 app.include_router(bp_common.router)
 app.include_router(bp_communication_channel.router)
 app.include_router(bp_config.router)
+app.include_router(bp_cpp.router)
 app.include_router(bp_crisisV2.router)
 app.include_router(bp_depot.router)
 app.include_router(bp_depot_char_voucher.router, dependencies=opening_item_use_dependencies)
@@ -168,6 +171,8 @@ app.include_router(bp_depot_material_voucher.router)
 app.include_router(bp_depot_option_voucher.router, dependencies=opening_item_use_dependencies)
 app.include_router(bp_depot_random_operator_voucher.router)
 app.include_router(bp_gacha.router)
+app.include_router(bp_gacha_log.router)
+app.include_router(bp_gacha_log.admin_router, prefix="/admin", dependencies=[Depends(bp_admin.allow_local_admin)])
 app.include_router(bp_general.router)
 app.include_router(bp_lan_admin.router)
 app.include_router(bp_mail.router)

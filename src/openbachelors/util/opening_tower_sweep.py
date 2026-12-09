@@ -23,17 +23,22 @@ def opening_tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, ti
 
     record_key = "hardBest" if is_hard else "best"
     activity = player_data.extra_save.save_obj.get(TOWER_NO_ASSIST_RECORDS, {})
-    best = activity.get(dispatch["id"], {}).get(tower_id, {}).get(record_key, 0)
+    best = activity.get(dispatch["dispatchId"], {}).get(tower_id, {}).get(record_key, 0)
     if (
         dispatch["startTs"] >= details["recordNoResetStartTime"]
         and tower_id in dispatch["replicatedTowers"].copy()
     ):
         known_dispatches = table["seasonInfos"]
-        for season_id, records in activity.items():
+        for dispatch_id, records in activity.items():
+            season_id, separator, start = dispatch_id.partition("@")
             if season_id not in known_dispatches:
                 continue
             previous = known_dispatches[season_id]
-            if previous["startTs"] < dispatch["startTs"] and tower_id in previous["towers"].copy():
+            try:
+                previous_start = int(start) if separator else previous["startTs"]
+            except ValueError:
+                continue
+            if previous_start < dispatch["startTs"] and tower_id in previous["towers"].copy():
                 best = max(best, records.get(tower_id, {}).get(record_key, 0))
 
     minimum = details["sweepOpenDifficultLayer" if is_hard else "sweepOpenOrdinaryLayer"]
@@ -103,7 +108,7 @@ def sweep_opening_tower(player_data, request_json, timestamp):
         stock[inst_id]["count"] -= count
     rewards = grant_opening_tower_materials(player_data, amounts, timestamp)
     record_opening_tower_dispatch_progress(
-        player_data, timestamp, season_id=dispatch["id"], tower_id=tower_id,
+        player_data, timestamp, dispatch_id=dispatch["dispatchId"], tower_id=tower_id,
         is_hard=is_hard, cleared_layers=best, counted_missions=[], source="sweep",
     )
     return {"reward": rewards, "ts": timestamp, "tower": tower_id, "isHard": is_hard, "best": best}

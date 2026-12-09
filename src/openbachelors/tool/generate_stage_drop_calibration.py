@@ -306,8 +306,14 @@ def write_table(path, table, stages):
     write_atomic(path, "\n".join(lines).encode("utf-8"))
 
 
+def require_legacy_schema(table):
+    if table.get("schema", 1) >= 2:
+        raise SystemExit("Use openbachelors.tool.stage_drop_table for schema 2 and later.")
+
+
 def build_packaged_snapshot(root, path, sources, snapshot_at):
     table = json.loads((root / OPENING_STAGE_DROP_CALIBRATION).read_bytes())
+    require_legacy_schema(table)
     manual = table.pop("stages")
     report = Counter()
     calibrated = build_penguin_calibration(root, sources, report=report, now_ms=snapshot_at.timestamp() * 1000)
@@ -353,6 +359,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="OpenBachelorS checkout")
     parser.add_argument("--output", type=Path, help="Override the generated table path")
     args = parser.parse_args()
+    require_legacy_schema(json.loads((args.root / OPENING_STAGE_DROP_CALIBRATION).read_bytes()))
     if args.download:
         if args.snapshot_at is not None:
             parser.error("--snapshot-at requires local --snapshots")

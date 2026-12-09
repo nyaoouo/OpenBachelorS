@@ -1,6 +1,6 @@
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
-from errno import EACCES
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
-from time import sleep
+from threading import Event, Lock
 from types import MappingProxyType
 from typing import Mapping
 
@@ -17,9 +17,11 @@ from . import startup_progress
 from .gacha_professions import POOLS as PROFESSION_POOLS
 from .helper import get_asset_filename, is_valid_asset_filename, is_valid_res_version
 from .resource_inputs import (
-    AssetInput, Digest, InvalidResource, LocalAsset, ObjectRef, ResourceCache, acquisition_lock, run_file_operation,
+    AssetInput, Digest, InvalidResource, ObjectRef, ResourceCache, ResourceUnavailable, acquisition_lock,
+    run_file_operation,
 )
 from .resource_patch import MemberIdentity
+from .windows_sharing import retry_windows_sharing as _retry_windows_sharing
 
 
 MANIFEST = "hot_update_list.json"
@@ -137,19 +139,6 @@ def write_atomic(path, contents):
         replace_record(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
-
-
-def _retry_windows_sharing(operation, *args):
-    for retry in range(11):
-        try:
-            return operation(*args)
-        except PermissionError as error:
-            # Windows can report a concurrent replace as either WinError or CRT EACCES.
-            winerror = getattr(error, "winerror", None)
-            sharing = winerror in (5, 32, 33) or (winerror is None and error.errno == EACCES)
-            if os.name != "nt" or not sharing or retry == 10:
-                raise
-            sleep(0.02)
 
 
 def replace_record(temporary, path):
@@ -657,19 +646,66 @@ class ResourcePublications:
                 if frozen.cache.root == self.cache.root:
                     await run_file_operation(self._verify_files, frozen)
                     return frozen
-                for filename, download in frozen.files.items():
-                    if download.ref is None:
-                        continue
-                    ref = download.ref
-                    asset = AssetInput("Android", frozen.version, filename, transport=(Digest("sha256", ref.sha256, ref.size),))
-                    source = LocalAsset(frozen.cache.object_path(ref), "retained publication")
-                    await self.cache.acquire(asset, local=(source,))
-                    startup_progress.tick()
                 async with self.cache.storage_lock():
-                    return await run_file_operation(
-                        self._write_frozen, frozen.version, frozen.digest, frozen.base_version,
-                        frozen.manifest.read_bytes(), frozen.files, frozen.descriptor,
-                    )
+                    await self._restore_objects(frozen)
+                    return await run_file_operation(self._write_restored, frozen)
+
+    def _write_restored(self, frozen):
+        return self._write_frozen(
+            frozen.version, frozen.digest, frozen.base_version,
+            frozen.manifest.read_bytes(), frozen.files, frozen.descriptor,
+        )
+
+    async def _restore_objects(self, frozen):
+        files = {}
+        for filename, download in frozen.files.items():
+            if download.ref is not None:
+                files.setdefault(download.ref, filename)
+        if not files:
+            return
+
+        pending = iter(files.items())
+        lock = Lock()
+        stopped = Event()
+
+        def copy():
+            while True:
+                with lock:
+                    if stopped.is_set():
+                        return
+                    item = next(pending, None)
+                if item is None:
+                    return
+                ref, filename = item
+                try:
+                    self.cache.copy_object(frozen.cache.object_path(ref), ref)
+                except BaseException as error:
+                    stopped.set()
+                    return ref, filename, error
+                startup_progress.tick()
+
+        loop = asyncio.get_running_loop()
+        workers = min(TRANSPORT_STORE_WORKERS, len(files))
+        with ThreadPoolExecutor(workers) as pool:
+            copies = asyncio.gather(*(loop.run_in_executor(pool, copy) for _ in range(workers)))
+            try:
+                failures = await asyncio.shield(copies)
+            except asyncio.CancelledError:
+                stopped.set()
+                while not copies.done():
+                    try:
+                        await asyncio.shield(copies)
+                    except asyncio.CancelledError:
+                        continue
+                raise
+
+        for failure in failures:
+            if failure is not None:
+                ref, filename, error = failure
+                if isinstance(error, InvalidResource):
+                    asset = AssetInput("Android", frozen.version, filename, transport=(Digest("sha256", ref.sha256, ref.size),))
+                    raise ResourceUnavailable(asset, [("retained publication", str(error))])
+                raise error
 
     async def prune_unreferenced(self):
         """Reclaim orphaned objects in this generation while keeping snapshots and verified inputs."""

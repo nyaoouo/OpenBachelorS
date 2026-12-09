@@ -14,6 +14,7 @@ from .faketime import faketime
 from .resource_runtime_state import active_resources
 from .runtime_assets import active_version, version_key
 from .stock_base import base_banners, base_client_version, base_version  # noqa: F401
+from .stock_base import log_off
 
 
 SCHEDULE_PATH = Path("admin_data/gacha_schedule.json")
@@ -29,6 +30,8 @@ RETIRED_POOLS = {"LINKAGE_17_0_1", "LINKAGE_36_0_1"}
 LINKAGE_NATIVE_UI_POOLS = {"LINKAGE_65_0_1", "LINKAGE_74_0_1", "LINKAGE_74_0_3", "LINKAGE_77_0_1"}
 
 _table_pools = (None, frozenset())
+_inertia_candidates = (None, frozenset(), {})
+_INERTIA_RULES = {"DOUBLE", "CLASSIC_DOUBLE", "NORMAL"}
 
 
 def history_catalog():
@@ -46,6 +49,42 @@ def table_pool_ids():
     if _table_pools[0] is not rows.json_obj:
         _table_pools = (rows.json_obj, frozenset(row["gachaPoolId"] for _, row in rows))
     return _table_pools[1]
+
+
+def inertia_candidates() -> frozenset[str]:
+    global _inertia_candidates
+    rows = const_json_loader[GACHA_TABLE]["gachaPoolClient"]
+    cached = _inertia_candidates
+    if cached[0] is not rows.json_obj:
+        last = {}
+        for _, row in rows:
+            rule = row["gachaRuleType"]
+            if rule not in _INERTIA_RULES:
+                continue
+            window = _table_window(row)
+            if window is None:
+                continue
+            opens, closes = window
+            order = closes, opens, row["gachaPoolId"]
+            if rule not in last or order > last[rule]:
+                last[rule] = order
+        anchors = {pool_id: closes for closes, _, pool_id in last.values()}
+        cached = _inertia_candidates = rows.json_obj, frozenset(anchors), anchors
+    return cached[1]
+
+
+def inertia_pools() -> frozenset[str]:
+    active = active_resources()
+    if active is None:
+        return frozenset()
+    candidates = inertia_candidates()
+    record = active.settings.get("gachaInertiaPoolIds")
+    if not isinstance(record, list):
+        record = []
+    eligible = frozenset(pool_id for pool_id in candidates if pool_id in record)
+    for pool_id in sorted(candidates - eligible):
+        log_off("inertia-headhunting", f"{pool_id} is absent from the resource publication")
+    return eligible
 
 
 def is_schedulable(pool_id):
@@ -211,22 +250,50 @@ def schedule_pools():
     return pools
 
 
+def _table_window(pool):
+    if "openTime" in pool and "endTime" in pool:
+        opens, closes = pool["openTime"], pool["endTime"]
+        if type(opens) is int and type(closes) is int:
+            return opens, closes
+    return None
+
+
 def pool_window(pool, mode):
     if mode == "open":
         return OPEN_WINDOW
     if mode == "closed":
         return CLOSED_WINDOW
+    if mode is None and pool["gachaPoolId"] in inertia_candidates():
+        return pool["openTime"], OPEN_WINDOW[1]
     return pool["openTime"], pool["endTime"]
 
 
-def pool_is_live(pool, mode=None):
+def pool_live_window(pool: dict, timestamp: int, mode: str | None = None) -> tuple[int, int] | None:
+    if type(timestamp) is not int:
+        raise ValueError("The pool timestamp must be an integer")
     pool_id = pool["gachaPoolId"]
     if mode is None and (pool_id in RETIRED_POOLS or is_schedulable(pool_id)) and schedule_supported():
         mode = load_schedule().get(pool_id)
     if pool_id in RETIRED_POOLS and mode != "open":
-        return False
-    opens, closes = pool_window(pool, mode)
-    return opens <= int(faketime()) <= closes
+        return None
+    if mode == "open":
+        return OPEN_WINDOW if OPEN_WINDOW[0] <= timestamp <= OPEN_WINDOW[1] else None
+    if mode == "closed":
+        return None
+    window = _table_window(pool)
+    if window is None:
+        return None
+    opens, closes = window
+    if opens <= timestamp <= closes:
+        return window
+    if opens <= timestamp <= OPEN_WINDOW[1] and pool_id in inertia_pools():
+        if _inertia_candidates[2].get(pool_id, OPEN_WINDOW[1]) < timestamp:
+            return opens, OPEN_WINDOW[1]
+    return None
+
+
+def pool_is_live(pool, mode=None):
+    return pool_live_window(pool, int(faketime()), mode) is not None
 
 
 def list_schedule_pools(schedule, overrides):

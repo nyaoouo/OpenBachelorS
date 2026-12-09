@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from struct import pack, pack_into, unpack_from
 from zipfile import BadZipFile, ZipFile
+from zlib import error as ZipDataError
 
 from . import gacha_bundle, gacha_linkage_asset, opening_crisis_entry_hub as entry_hub
 from . import opening_side_story_assets as side, startup_progress, stock_base
@@ -12,9 +13,10 @@ from .helper import get_asset_filename, is_valid_res_version
 from .opening_side_story_frozen import SNAPSHOT_FILE
 from .opening_side_story_history import CRYSTAL_ACTIVITY, _activity_asset_map
 from .opening_side_story_reopen import ACTIVITY_ID, ReopenWindow, build_reopen_window
+from .resource_inputs import member_names
 from .resource_patch import (
     AddBundle, AddressEdit, BundleArchive, BundleCompiler, BundleIndexEdit, BundleMetadata, FieldEdit, Patch,
-    ResourcePatchError, _load_manifest, _read_member,
+    ResourcePatchError, _archive, _load_manifest, _read_member,
 )
 from .resource_patch_index import ResourceIndexError, read_resource_index
 from .resource_runtime_sources import packaged_cdn_input
@@ -32,18 +34,36 @@ def _stock_layout(manifest_bytes, raw_index):
     return manifest, entries, stock_base.StockIndex(raw_index, name, entries[name]["md5"])
 
 
+def _matches_cdn_member(receipt, payload):
+    if "cdnVersion" not in receipt:
+        return False
+    asset = packaged_cdn_input(receipt)
+    if not asset.complete_members or len(payload) != asset.transport_size:
+        return False
+    (name, digest), = asset.complete_members
+    with ZipFile(BytesIO(payload)) as package:
+        if member_names(package) != [name]:
+            return False
+        member = package.read(name)
+    return digest.matches({"sha256": sha256(member).hexdigest()}, len(member))
+
+
 def _package_file(directory, receipts, filename, remote_files=None):
     key = f"{directory.name}/{filename}"
     try:
         receipt = receipts[key]
         path = (remote_files or {}).get(key, directory / filename)
         payload = path.read_bytes()
-        digest = sha256(payload).hexdigest()
-        if len(payload) != receipt["bytes"] or digest != receipt["sha256"]:
-            raise ResourcePatchError(f"Packaged activity resource checksum mismatch: {key}")
+        if len(payload) == receipt["bytes"] and sha256(payload).hexdigest() == receipt["sha256"]:
+            return payload
     except (OSError, KeyError) as error:
         raise ResourcePatchError(f"Missing packaged activity resource or receipt: {key}") from error
-    return payload
+    try:
+        if _matches_cdn_member(receipt, payload):
+            return payload
+    except (BadZipFile, KeyError, RuntimeError, ValueError, ZipDataError) as error:
+        raise ResourcePatchError(f"Invalid packaged activity archive or member identity: {key}") from error
+    raise ResourcePatchError(f"Packaged activity resource checksum mismatch: {key}")
 
 
 @dataclass(frozen=True)
@@ -64,14 +84,19 @@ class _Template:
         transport = _package_file(self.directory, self.receipts, filename, self.remote_files)
         try:
             with ZipFile(BytesIO(transport)) as package:
-                if package.namelist() != [name]:
+                single_member = package.namelist() == [name]
+                receipt = self.receipts[f"{self.directory.name}/{filename}"]
+                if not single_member and (
+                    "cdnVersion" not in receipt or not packaged_cdn_input(receipt).complete_members
+                    or member_names(package) != [name]
+                ):
                     raise ResourcePatchError(f"Expected one packaged activity member in {filename}: {name}")
                 raw = package.read(name)
         except (BadZipFile, RuntimeError, OSError) as error:
             raise ResourcePatchError(f"Invalid packaged activity archive: {filename}") from error
         if len(transport) != entry["totalSize"] or not stock_base.matches_entry(raw, entry):
             raise ResourcePatchError(f"Packaged activity member does not match its manifest: {name}")
-        return raw, transport
+        return raw, transport if single_member else _archive(name, raw)
 
     def input_digests(self):
         return tuple(self.receipts[f"{self.directory.name}/{name}"]["sha256"] for name in sorted({

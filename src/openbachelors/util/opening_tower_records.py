@@ -2,7 +2,7 @@ from ..const.filepath import CLIMB_TOWER_TABLE, MEDAL_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_medals import award_opening_medal
-from .opening_tower import TOWER_RUN
+from .opening_tower import TOWER_RUN, opening_tower_run_dispatch
 
 
 TOWER_NO_ASSIST_RECORDS = "opening_tower_no_assist_records"
@@ -158,7 +158,7 @@ def _record_opening_tower_clear(player_data, table, timestamp):
     season_id = run.get("seasonId")
     if season_id in table["seasonInfos"] and run.get("usedAssist") is False:
         seasons = extra.setdefault(TOWER_NO_ASSIST_RECORDS, {})
-        history = seasons.setdefault(season_id, {}).setdefault(tower_id, {})
+        history = seasons.setdefault(opening_tower_run_dispatch(run), {}).setdefault(tower_id, {})
         if cleared > history.get(best_key, 0):
             history[best_key] = cleared
 

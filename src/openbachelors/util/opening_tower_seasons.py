@@ -1,21 +1,71 @@
+from datetime import datetime, timedelta, timezone
+
 from ..const.filepath import CLIMB_TOWER_TABLE, VERSION_JSON
-from .const_json_loader import const_json_loader
+from .const_json_loader import ConstJson, const_json_loader
 from .opening_tower import refresh_opening_tower_period
+from .schedule_inertia import EveryMonths, anchor, occurrence_id, repeat
+from .stock_base import log_off
 
 
 TOWER_LAYER_REWARDS = "opening_tower_layer_rewards"
+TOWER_SEASON_DISPATCH = "opening_tower_season_dispatch"
+TOWER_SEASON_MISSIONS = "opening_tower_season_missions"
+
+
+def _inertia_season(table, seasons, timestamp, after):
+    rotation = []
+    for season_id, season in seasons:
+        if season_id not in table["missionGroup"]:
+            log_off("inertia-sss", f"{season_id} has no mission group")
+        elif any(tower_id not in table["towers"] for _, tower_id in season["towers"]):
+            log_off("inertia-sss", f"{season_id} has an unknown tower")
+        else:
+            rotation.append(season)
+    rotation.sort(key=lambda season: (season["startTs"], season["id"]))
+    if len(rotation) < 2:
+        log_off("inertia-sss", "Fewer than two resolvable seasons")
+        return None
+
+    china_time = timezone(timedelta(hours=8))
+    starts = [datetime.fromtimestamp(season["startTs"], china_time) for season in rotation[-2:]]
+    months = [start.year * 12 + start.month for start in starts]
+    cadence = months[1] - months[0]
+    if cadence <= 0:
+        log_off("inertia-sss", "No positive season month cadence")
+        return None
+
+    last = rotation[-1]
+    occurrence = repeat([(last["startTs"], last["endTs"])], EveryMonths(cadence), timestamp, after=after)
+    if occurrence is None:
+        return None
+    season = rotation[(occurrence.cycle - 1) % len(rotation)].copy()
+    season.update(
+        startTs=occurrence.start, endTs=occurrence.end,
+        dispatchId=occurrence_id(season["id"], occurrence),
+    )
+    return ConstJson(season)
 
 
 def opening_tower_season(timestamp):
-    seasons = const_json_loader[CLIMB_TOWER_TABLE]["seasonInfos"]
+    table = const_json_loader[CLIMB_TOWER_TABLE]
+    seasons = table["seasonInfos"]
     configured = const_json_loader[VERSION_JSON]["tower_season"]
     if configured in seasons:
-        return seasons[configured]
+        season = seasons[configured].copy()
+        return ConstJson({**season, "dispatchId": season["id"]})
 
     for _, season in seasons:
         if season["startTs"] <= timestamp <= season["endTs"]:
+            return ConstJson({**season.copy(), "dispatchId": season["id"]})
+
+    after = anchor((season["startTs"], season["endTs"]) for _, season in seasons)
+    if after is None or timestamp > after:
+        season = _inertia_season(table, seasons, timestamp, after)
+        if season is not None:
             return season
-    return max((season for _, season in seasons), key=lambda season: season["startTs"])
+
+    season = max((season for _, season in seasons), key=lambda season: season["startTs"])
+    return ConstJson({**season.copy(), "dispatchId": season["id"]})
 
 
 def tower_mission_target(mission):
@@ -33,6 +83,7 @@ def opening_tower_layer_ledger(player_data, table):
 
     tower = player_data["tower"]
     prior_id = tower["season"]["id"]
+    prior_dispatch = extra.get(TOWER_SEASON_DISPATCH, prior_id)
     seasons = table["seasonInfos"]
     prior_maps = seasons[prior_id]["towers"].copy() if prior_id in seasons else []
     ledger = {"dispatches": {}, "unassignedClaims": {}}
@@ -41,7 +92,7 @@ def opening_tower_layer_ledger(player_data, table):
         if not claimed:
             continue
         if tower_id in prior_maps:
-            ledger["dispatches"].setdefault(prior_id, {})[tower_id] = {"claimed": claimed}
+            ledger["dispatches"].setdefault(prior_dispatch, {})[tower_id] = {"claimed": claimed}
         else:
             ledger["unassignedClaims"][tower_id] = claimed
     extra[TOWER_LAYER_REWARDS] = ledger
@@ -51,9 +102,9 @@ def opening_tower_layer_ledger(player_data, table):
 def restore_opening_tower_layer_rewards(player_data, ledger, info):
     records = player_data["tower"]["outer"]["towers"]
     dispatches = ledger["dispatches"]
-    dispatch_id = info["id"]
+    dispatch_id = info["dispatchId"]
     for _, tower_id in info["towers"]:
-        if tower_id in ledger["unassignedClaims"]:
+        if dispatch_id == info["id"] and tower_id in ledger["unassignedClaims"]:
             record = dispatches.setdefault(dispatch_id, {}).setdefault(tower_id, {})
             record["claimed"] = ledger["unassignedClaims"].pop(tower_id)
         if tower_id in records:
@@ -62,17 +113,39 @@ def restore_opening_tower_layer_rewards(player_data, ledger, info):
                 records[tower_id]["reward"] = claimed
 
 
+def _swap_dispatch_missions(table, extra, missions, previous_dispatch, dispatch_id):
+    groups, data = table["missionGroup"], table["missionData"]
+    base = previous_dispatch.partition("@")[0]
+    own = {mission_id for _, mission_id in groups[base]["missionIds"]} if base in groups else set()
+    for mission_id, state in missions.copy().items():
+        if not state["value"] and not state["hasRecv"]:
+            continue
+        owner = previous_dispatch
+        if mission_id not in own and mission_id in data:
+            # 8dc3035 kept every visited season's entries in one dict.
+            owner = data[mission_id]["missionGroup"]
+        extra.setdefault(TOWER_SEASON_MISSIONS, {}).setdefault(owner, {})[mission_id] = state
+    for mission_id in missions.copy():
+        del missions[mission_id]
+    for mission_id, state in extra.get(TOWER_SEASON_MISSIONS, {}).pop(dispatch_id, {}).items():
+        missions[mission_id] = state
+
+
 def refresh_opening_tower_season(player_data, timestamp):
     table = const_json_loader[CLIMB_TOWER_TABLE]
     info = opening_tower_season(timestamp)
     ledger = opening_tower_layer_ledger(player_data, table)
     season = player_data["tower"]["season"]
+    extra = player_data.extra_save.save_obj
+    previous_dispatch = extra.get(TOWER_SEASON_DISPATCH, season["id"])
     if season["id"] != info["id"]:
         season["id"] = info["id"]
     if season["finishTs"] != info["endTs"]:
         season["finishTs"] = info["endTs"]
 
     missions = season["missions"]
+    if previous_dispatch != info["dispatchId"]:
+        _swap_dispatch_missions(table, extra, missions, previous_dispatch, info["dispatchId"])
     for _, mission_id in table["missionGroup"][info["id"]]["missionIds"]:
         if mission_id not in missions:
             missions[mission_id] = {
@@ -80,6 +153,7 @@ def refresh_opening_tower_season(player_data, timestamp):
                 "target": tower_mission_target(table["missionData"][mission_id]),
                 "hasRecv": False,
             }
+    extra[TOWER_SEASON_DISPATCH] = info["dispatchId"]
     restore_opening_tower_layer_rewards(player_data, ledger, info)
     refresh_opening_tower_period(player_data, timestamp)
     return info

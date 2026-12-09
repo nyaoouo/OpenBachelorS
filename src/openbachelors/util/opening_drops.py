@@ -2,10 +2,17 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
-from ..const.filepath import ITEM_TABLE, OPENING_STAGE_DROP_CALIBRATION, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE
+from ..const.filepath import (
+    ITEM_TABLE,
+    OPENING_STAGE_DROP_CALIBRATION,
+    OPENING_STAGE_DROP_DEFAULTS,
+    RETRO_TABLE,
+    STAGE_TABLE,
+    ZONE_TABLE,
+)
+from ..tool.stage_drop_defaults import drop_class_key
 from .const_json_loader import const_json_loader
 from .faketime import faketime
-from .opening_drop_refresh import refreshed_drop_stages
 from .opening_profile_cosmetics import (
     COSMETIC_TYPES,
     CosmeticGrantResult,
@@ -92,49 +99,116 @@ def drop_calibration_stage_key(stage):
     return f"{stage_id}_perm" if stage["zoneId"].startswith("permanent_") else stage_id
 
 
+def calibration_window_matches(stage_key, entry):
+    if "stageWindow" not in entry:
+        return True
+    windows = const_json_loader[STAGE_TABLE]["stageValidInfo"]
+    if stage_key not in windows:
+        return False
+    window = windows[stage_key]
+    return [window["startTs"], window["endTs"]] == entry["stageWindow"].copy()
+
+
 def calibration_matches(stage_key, drop, entry, items):
     item_id = drop["id"]
-    if "stageWindow" in entry:
-        windows = const_json_loader[STAGE_TABLE]["stageValidInfo"]
-        if stage_key not in windows:
-            return False
-        window = windows[stage_key]
-        if [window["startTs"], window["endTs"]] != entry["stageWindow"].copy():
-            return False
     return (
-        drop["type"] == entry["type"] and drop["occPercent"] == entry["band"]
+        calibration_window_matches(stage_key, entry)
+        and drop["type"] == entry["type"] and drop["occPercent"] == entry["band"]
         and item_id in items and items[item_id]["itemType"] == entry["type"]
     )
 
 
 def stage_calibration(stage_key):
     stages = const_json_loader[OPENING_STAGE_DROP_CALIBRATION]["stages"]
-    packaged = stages[stage_key].copy() if stage_key in stages else {}
-    refreshed = refreshed_drop_stages()
-    if refreshed is None:
-        return packaged
-    # Curated quantities are independent of the active statistics snapshot.
-    manual = {key: row for key, row in packaged.items() if "range" in row}
-    return {**refreshed.get(stage_key, {}), **manual}
+    return stages[stage_key].copy() if stage_key in stages else {}
 
 
-def calibrated_drop_count(stage_id, drop, rng, multiplier, calibration):
+def matching_calibration_entry(stage_key, drop, calibration):
     entry = calibration.get(drop_calibration_key(drop))
-    if entry is None or not calibration_matches(stage_id, drop, entry, const_json_loader[ITEM_TABLE]["items"]):
+    if entry is None or not calibration_matches(stage_key, drop, entry, const_json_loader[ITEM_TABLE]["items"]):
         return None
+    return entry
+
+
+def band_drop_chance(drop):
+    band = drop["occPercent"]
+    if band == "ALWAYS":
+        drop["dropType"], drop["type"], drop["id"]
+        return Fraction(1)
+    key = drop_class_key(drop, const_json_loader[ITEM_TABLE]["items"])
+    classes = const_json_loader[OPENING_STAGE_DROP_DEFAULTS]["classes"]
+    if key in classes:
+        chance = classes[key]["chance"]
+        return Fraction(chance[0], chance[1])
+    chance = DROP_BANDS.get(band, 0)
+    if band == "SOMETIMES":
+        chance = {"ADDITIONAL": 0.25, "SPECIAL": 0.05}.get(drop["dropType"], chance)
+    return Fraction(str(chance))
+
+
+def calibration_pair(pair, field):
+    if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+        raise ValueError(f"invalid calibration {field}")
+    first, second = pair
+    if type(first) is not int or type(second) is not int:
+        raise ValueError(f"invalid calibration {field}")
+    return first, second
+
+
+def calibration_range(entry):
+    lower, upper = calibration_pair(entry["range"], "range")
+    if not 0 <= lower <= upper:
+        raise ValueError("invalid calibration range")
+    return lower, upper
+
+
+def calibration_counts(entry):
+    counts = entry["counts"]
+    if not isinstance(counts, (list, tuple)):
+        raise ValueError("invalid calibration counts")
+    seen = set()
+    total = 0
+    for pair in counts:
+        count, weight = calibration_pair(pair, "counts")
+        if count < 0 or weight < 1 or count in seen:
+            raise ValueError("invalid calibration counts")
+        seen.add(count)
+        total += weight
+    if not total:
+        raise ValueError("calibration weights sum to zero")
+    return counts, total
+
+
+def calibration_mean(entry):
+    field = "mean" if "mean" in entry else "sample"
+    quantity, times = calibration_pair(entry[field], field)
+    if quantity < 0 or times < 1:
+        raise ValueError(f"invalid calibration {field}")
+    value = Fraction(quantity, times)
+    if field == "mean" and value.denominator != times:
+        raise ValueError("calibration mean must be reduced")
+    return value
+
+
+def draw_calibration_entry(entry, rng, multiplier):
     if "range" in entry:
-        lower, upper = entry["range"]
+        lower, upper = calibration_range(entry)
         count = lower if lower == upper else rng.randint(lower, upper)
         return scaled_drop_count(count, multiplier, rng)
     if "counts" in entry:
-        counts = entry["counts"]
-        draw = rng.randrange(sum(weight for _, weight in counts))
+        counts, total = calibration_counts(entry)
+        draw = rng.randrange(total)
         for count, weight in counts:
             if draw < weight:
                 return scaled_drop_count(count, multiplier, rng)
             draw -= weight
-    quantity, times = entry["sample"]
-    return scaled_drop_count(Fraction(quantity, times), multiplier, rng)
+    return scaled_drop_count(calibration_mean(entry), multiplier, rng)
+
+
+def calibrated_drop_count(stage_id, drop, rng, multiplier, calibration):
+    entry = matching_calibration_entry(stage_id, drop, calibration)
+    if entry is not None:
+        return draw_calibration_entry(entry, rng, multiplier)
 
 
 def drop_calibration_overlay_items():
@@ -163,13 +237,92 @@ def display_drop_count(stage_id, drop, rng, multiplier=1, *, calibration=None):
     calibrated = calibrated_drop_count(stage_id, drop, rng, multiplier, calibration)
     if calibrated is not None:
         return calibrated
-    drop_type, band = drop["dropType"], drop["occPercent"]
-    if band == "ALWAYS":
-        return scaled_drop_count(1, multiplier, rng)
-    chance = DROP_BANDS.get(band, 0)
-    if band == "SOMETIMES":
-        chance = {"ADDITIONAL": 0.25, "SPECIAL": 0.05}.get(drop_type, chance)
-    return scaled_drop_count(Fraction(str(chance)), multiplier, rng)
+    return scaled_drop_count(band_drop_chance(drop), multiplier, rng)
+
+
+def expected_calibration_entry(entry):
+    if "range" in entry:
+        lower, upper = calibration_range(entry)
+        return Fraction(lower + upper, 2)
+    if "counts" in entry:
+        counts, total = calibration_counts(entry)
+        return Fraction(sum(count * weight for count, weight in counts), total)
+    return calibration_mean(entry)
+
+
+def expected_drop_count(stage_key, drop, *, calibration):
+    drop["type"]  # settlement reads it for every row, so a row without it fails here too
+    entry = matching_calibration_entry(stage_key, drop, calibration)
+    return band_drop_chance(drop) if entry is None else expected_calibration_entry(entry)
+
+
+def display_drops(stage, drops):
+    weekly = const_json_loader[ZONE_TABLE]["weeklyAdditionInfo"]
+    zone_id = stage["zoneId"]
+    is_chip_stage = zone_id in weekly and weekly[zone_id]["type"] == "EVOLVE"
+    for _, drop in drops["displayDetailRewards"] or ():
+        drop_type, item_type = drop["dropType"], drop["type"]
+        if drop_type not in DROP_CHANNELS or is_side_story_token(stage, drop):
+            continue
+        if item_type == "GOLD" and stage["goldGain"]:
+            continue
+        yield drop, is_chip_stage and drop_type == "NORMAL" and drop["occPercent"] == "USUAL"
+
+
+def matching_item_entries(stage, drops, stage_key, calibration):
+    item_entries = {key[5:]: entry for key, entry in calibration.items() if key.startswith("ITEM/")}
+    if not item_entries:
+        return {}
+    item_drops = {}
+    for drop, is_chip_drop in display_drops(stage, drops):
+        item_id = drop["id"]
+        if not is_chip_drop and item_id in item_entries:
+            item_drops.setdefault(item_id, []).append(drop)
+
+    items = const_json_loader[ITEM_TABLE]["items"]
+    matches = {}
+    for item_id, rows in item_drops.items():
+        entry = item_entries[item_id]
+        item_type = entry["type"]
+        bands = {drop["dropType"]: drop["occPercent"] for drop in rows}
+        if (bands == entry["bands"].copy()
+                and all(drop["type"] == item_type for drop in rows)
+                and item_id in items and items[item_id]["itemType"] == item_type
+                and calibration_window_matches(stage_key, entry)):
+            matches[item_id] = entry
+    return matches
+
+
+def draw_item_calibration(item_id, entry, rng, multiplier):
+    count = draw_calibration_entry(entry, rng, 1)
+    caps = entry["caps"]
+    floors = entry["floors"]
+    bands = entry["bands"]
+    allocated = {channel: 0 for channel in DROP_CHANNELS if channel in caps}
+    for channel in allocated:
+        if count and bands[channel] == "ALWAYS":
+            allocated[channel] = 1
+            count -= 1
+    for channel in allocated:
+        units = min(count, floors[channel] - allocated[channel])
+        allocated[channel] += units
+        count -= units
+
+    fallback = max(allocated, key=lambda channel: caps[channel])
+    for _ in range(count):
+        candidates = [(channel, weight) for channel, weight in entry["split"] if allocated[channel] < caps[channel]]
+        if not candidates:
+            allocated[fallback] += 1
+            continue
+        draw = rng.randrange(sum(weight for _, weight in candidates))
+        for channel, weight in candidates:
+            if draw < weight:
+                allocated[channel] += 1
+                break
+            draw -= weight
+    for channel, units in allocated.items():
+        if units and (scaled := scaled_drop_count(units, multiplier, rng)) > 0:
+            yield DROP_CHANNELS[channel], {"id": item_id, "type": entry["type"], "count": scaled}
 
 
 def repeatable_battle_drops(stage, completed, rng, multiplier=1, battle_times=1):
@@ -206,22 +359,22 @@ def single_battle_drops(stage, completed, rng, multiplier, stage_key, calibratio
                 yield "rewards", {**item, "count": count}
         return
 
-    weekly = const_json_loader[ZONE_TABLE]["weeklyAdditionInfo"]
-    zone_id = stage["zoneId"]
-    is_chip_stage = zone_id in weekly and weekly[zone_id]["type"] == "EVOLVE"
+    item_entries = matching_item_entries(stage, drops, stage_key, calibration)
+    drawn_items = set()
     chip_drops = []
     deferred_cosmetics = []
-    for _, drop in drops["displayDetailRewards"] or ():
+    for drop, is_chip_drop in display_drops(stage, drops):
         drop_type, item_id, item_type = drop["dropType"], drop["id"], drop["type"]
-        if drop_type not in DROP_CHANNELS or is_side_story_token(stage, drop):
-            continue
-        if item_type == "GOLD" and stage["goldGain"]:
-            continue
-        if is_chip_stage and drop_type == "NORMAL" and drop["occPercent"] == "USUAL":
+        if is_chip_drop:
             if item_type in COSMETIC_TYPES:
                 deferred_cosmetics.append(drop)
             else:
                 chip_drops.append({"id": item_id, "type": item_type, "count": 1})
+            continue
+        if item_id in item_entries:
+            if item_id not in drawn_items:
+                yield from draw_item_calibration(item_id, item_entries[item_id], rng, multiplier)
+                drawn_items.add(item_id)
             continue
         drop_multiplier = 1 if item_type in COSMETIC_TYPES else multiplier
         count = display_drop_count(stage_key, drop, rng, drop_multiplier, calibration=calibration)
@@ -246,3 +399,48 @@ def single_battle_drops(stage, completed, rng, multiplier, stage_key, calibratio
         count = display_drop_count(stage_key, drop, rng, calibration=calibration)
         if count:
             yield "rewards", {"id": drop["id"], "type": drop["type"], "count": count}
+
+
+def expected_battle_drops(stage, *, completed=True):
+    stage_key = drop_calibration_stage_key(stage)
+    calibration = stage_calibration(stage_key)
+    drops = stage["stageDropInfo"]
+    if not drops:
+        return {}
+    expected = {}
+
+    def add(item_id, count):
+        expected[item_id] = expected.get(item_id, Fraction(0)) + count
+
+    token = side_story_battle_token(stage, "NORMAL")
+    if token:
+        add(token["id"], token["count"])
+    reward_key = "completeRewards" if completed else "passRewards"
+    if drops[reward_key] is not None:
+        for item in drops[reward_key].copy():
+            if not is_side_story_token(stage, item):
+                add(item["id"], item["count"])
+        return {item_id: count for item_id, count in expected.items() if count}
+
+    item_entries = matching_item_entries(stage, drops, stage_key, calibration)
+    counted_items = set()
+    chip_ids = []
+    deferred_cosmetics = []
+    for drop, is_chip_drop in display_drops(stage, drops):
+        item_id, item_type = drop["id"], drop["type"]
+        if is_chip_drop:
+            if item_type in COSMETIC_TYPES:
+                deferred_cosmetics.append(drop)
+            else:
+                chip_ids.append(item_id)
+            continue
+        if item_id not in item_entries:
+            add(item_id, expected_drop_count(stage_key, drop, calibration=calibration))
+        elif item_id not in counted_items:
+            add(item_id, expected_calibration_entry(item_entries[item_id]))
+            counted_items.add(item_id)
+    for item_id in chip_ids:
+        add(item_id, Fraction(1, len(chip_ids)))
+    for drop in deferred_cosmetics:
+        add(drop["id"], expected_drop_count(stage_key, drop, calibration=calibration))
+    return {item_id: count for item_id, count in expected.items() if count}

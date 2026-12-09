@@ -28,6 +28,8 @@ COOKIE_NAME = "obs_lan_admin"
 COOKIE_LIFETIME_S = 2592000
 LAN_SESSION_SCOPE_KEY = "obs_lan_admin_session"
 VERIFY_PATH = "/lan-verify"
+CPP_PATH = "/cpp"
+CPP_OPEN_PREFIXES = ("/cpp/obs/", "/cpp/assets/")
 START_WAIT_S = 5
 CLOSE_WAIT_S = 5
 NO_STORE = {"Cache-Control": "no-store"}
@@ -402,14 +404,16 @@ class LanAdminApp:
             response = _not_found()
         elif path == VERIFY_PATH:
             response = await _verify(request)
-        elif path == "/admin" or path.startswith("/admin/"):
+        elif path in ("/admin", CPP_PATH) or path.startswith(("/admin/", CPP_PATH + "/")):
             expires = verify_cookie(request.cookies.get(COOKIE_NAME))
             if expires is not None:
                 scope[LAN_SESSION_SCOPE_KEY] = {"expiresAt": expires}
                 return await self.app(scope, receive, send)
             if is_loopback_host(_peer(scope)):
                 return await self.app(scope, receive, send)
-            if path == "/admin" and request.method == "GET":
+            if request.method == "GET" and (
+                path == "/admin" or (path.startswith(CPP_PATH) and not path.startswith(CPP_OPEN_PREFIXES))
+            ):
                 response = _page(403, "此浏览器尚未验证，或登录已失效。请在启动器「本机服务」中复制局域网链接后打开。")
             else:
                 response = _not_found()

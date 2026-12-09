@@ -29,6 +29,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.gacha_professions import POOLS as PROFESSION_POOLS, special_operator_ids
 from ..util.gacha_schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
+from ..util.web_player import web_token_for_player
 from ..util.opening_base_efficiency import BASE_EFFICIENCY_PATH, MAX_BASE_MULTIPLIER, load_base_efficiency
 from ..util.opening_drop_refresh import (
     DropRefreshError, can_refresh_drops, drop_refresh_status, refresh_drop_snapshot,
@@ -51,6 +52,22 @@ from .bp_config import prepare_android_assets
 
 WEB_ROOT = Path(__file__).resolve().parents[1] / "web" / "admin"
 FRAME_HEADERS = {"X-Frame-Options": "SAMEORIGIN", "Content-Security-Policy": "frame-ancestors 'self'"}
+ADMIN_APP_ROOT = Path(__file__).resolve().parents[1] / "web" / "admin-web" / "app"
+ADMIN_PAGE_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
+    "frame-ancestors 'self'"
+)
+ADMIN_PAGE_HEADERS = {
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": ADMIN_PAGE_POLICY,
+    "Cache-Control": "no-cache",
+    "Referrer-Policy": "same-origin",
+}
+STATIC_TYPES = {
+    ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+    ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".ico": "image/x-icon",
+}
 logger = logging.getLogger(__name__)
 pool_schedule_lock = asyncio.Lock()
 weekly_supply_lock = asyncio.Lock()
@@ -176,17 +193,51 @@ class SaveBackupResponse(StreamingResponse):
             self.backup.close()
 
 
+def classic_page():
+    return FileResponse(WEB_ROOT / "index.html", media_type="text/html", headers=FRAME_HEADERS)
+
+
 @router.get("")
 async def admin_page():
-    return FileResponse(WEB_ROOT / "index.html", media_type="text/html", headers=FRAME_HEADERS)
+    page = ADMIN_APP_ROOT / "index.html"
+    if not page.is_file():
+        return classic_page()
+    return FileResponse(page, media_type="text/html; charset=utf-8", headers=ADMIN_PAGE_HEADERS)
+
+
+@router.get("/classic")
+async def admin_classic_page():
+    return classic_page()
+
+
+@router.get("/static/{path:path}")
+async def admin_static(path: str):
+    root = (ADMIN_APP_ROOT / "static").resolve()
+    target = None
+    if (
+        not {"", ".", ".."}.intersection(path.split("/"))
+        and not {"\\", "\0", ":"}.intersection(path)
+    ):
+        candidate = (root / path).resolve()
+        if root in candidate.parents and candidate.is_file():
+            target = candidate
+    if target is None:
+        raise HTTPException(status_code=404)
+    content_type = STATIC_TYPES.get(target.suffix, "application/octet-stream")
+    return FileResponse(
+        target, media_type=content_type,
+        headers={"Content-Type": content_type, "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 @router.get("/api/session")
 async def admin_session(request: Request):
+    runtime = getattr(request.app.state, "opening_resources", None)
+    resources = "legacy" if runtime is None else "jobs" if runtime.ready else "unavailable"
     session = lan_admin.lan_session(request.scope)
     if session is None:
-        return {"kind": "local"}
-    return {"kind": "lan", "expiresAt": session["expiresAt"]}
+        return {"kind": "local", "resources": resources}
+    return {"kind": "lan", "expiresAt": session["expiresAt"], "resources": resources}
 
 
 @router.get("/assets/{name}")
@@ -196,12 +247,18 @@ async def admin_asset(name: Literal["admin.css", "admin.js"]):
 
 @router.get("/api/players")
 async def players():
-    return {"players": await admin_players.list_players()}
+    return {
+        "players": [
+            {**player, "cppUrl": None if web_token_for_player(player["id"]) is None
+             else f"/cpp/arknights/{player['id']}?u8_token={player['id']}"}
+            for player in await admin_players.list_players()
+        ]
+    }
 
 
 @router.get("/api/stage-drops")
 async def stage_drop_settings():
-    return {"multiplier": float(load_stage_drop_multiplier()), "calibration": drop_refresh_status()}
+    return {"multiplier": float(load_stage_drop_multiplier()), "default": 1.0, "calibration": drop_refresh_status()}
 
 
 @router.put("/api/stage-drops")
@@ -231,7 +288,7 @@ async def refresh_stage_drops():
 
 @router.get("/api/trust")
 async def trust_settings():
-    return {"multiplier": float(load_opening_trust_multiplier())}
+    return {"multiplier": float(load_opening_trust_multiplier()), "default": 1.0}
 
 
 @router.put("/api/trust")
@@ -277,7 +334,7 @@ async def update_explore_rules_settings(draft: ExploreRulesDraft):
 
 @router.get("/api/base-efficiency")
 async def base_efficiency_settings():
-    return {"multiplier": load_base_efficiency().configured_multiplier}
+    return {"multiplier": load_base_efficiency().configured_multiplier, "default": 1}
 
 
 @router.put("/api/base-efficiency")
@@ -299,7 +356,7 @@ async def update_base_efficiency_settings(draft: BaseEfficiencyDraft):
 
 @router.get("/api/recruit-settings")
 async def recruit_settings():
-    return {"enabled": load_guaranteed_senior_tags()}
+    return {"enabled": load_guaranteed_senior_tags(), "default": False}
 
 
 @router.put("/api/recruit-settings")
@@ -674,6 +731,8 @@ async def overlays():
         if reason is not None:
             stock_base.log_off(item_id, reason)
         items.append({"id": item_id, "state": "off" if reason else "on", "reason": reason})
+    for item in items:
+        item.setdefault("code", None)
     return {
         "base": {
             "resVersion": gacha_schedule.base_version(), "clientVersion": gacha_schedule.base_client_version(),
@@ -930,8 +989,12 @@ async def pool_override(pool_id: str):
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到可编辑的标准寻访卡池。") from error
     characters = const_json_loader[CHARACTER_TABLE]
-    names = {row["id"]: characters[row["id"]]["name"] for row in rows or ()}
-    return {"rows": rows, "names": names}
+    names = {row["id"]: characters[row["id"]]["name"] if row["id"] in characters else row["id"] for row in rows or ()}
+    rarities = {
+        row["id"]: int(characters[row["id"]]["rarity"][-1]) if row["id"] in characters else None
+        for row in rows or ()
+    }
+    return {"rows": rows, "names": names, "rarities": rarities}
 
 
 @router.put("/api/pools/{pool_id}")

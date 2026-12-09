@@ -1,12 +1,17 @@
+from copy import deepcopy
 from random import choices
 
 from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .opening_roguelike_meta import sync_opening_roguelike_talent_points
+from .opening_roguelike_month_team import MONTH_TEAM, delivered_month, start_opening_month_team
 from .opening_roguelike_progress import ORDINARY_MODES
+from .schedule_inertia import occurrence_id
 
 
 RUN_MONTH_MISSION = "monthMission"
+_BOARD_OCCURRENCES = "roguelikeMonthBoardOccurrences"
+_SAVED_BOARDS = "roguelikeMonthSavedBoards"
 _YAN_CANDLE_TASK = "rogue_5_task_14"
 SLOT_TYPES = ("A", "B", "C", "C")
 EMPTY_BOARD = {"updateId": "", "refresh": 0, "list": []}
@@ -29,26 +34,37 @@ CORE_TEMPLATES = {
 
 
 def _period(theme_id, timestamp):
+    return _period_and_occurrence(theme_id, timestamp)[0]
+
+
+def _period_and_occurrence(theme_id, timestamp):
     table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
     if theme_id not in table["topics"] or theme_id not in table["details"]:
-        return None
+        return None, None
     topic = table["topics"][theme_id]
     if not topic["startTime"] <= timestamp < topic["fullStoredTime"]:
-        return None
+        return None, None
     detail = table["details"][theme_id]
     update = next(
         (entry for _, entry in detail["updates"]
          if entry["topicUpdateTime"] <= timestamp < entry["topicEndTime"]),
         None,
     )
+    if update is None:
+        delivered = delivered_month(theme_id, topic, detail, timestamp)
+        milestones = detail["milestoneUpdates"]
+        if delivered is not None and len(milestones):
+            occurrence, _, row = delivered
+            return (detail, row["updateId"], milestones[len(milestones) - 1]["maxBpCount"]), occurrence_id(
+                theme_id, occurrence,
+            )
+        return None, None
     cap = next(
         (entry["maxBpCount"] for _, entry in detail["milestoneUpdates"]
          if entry["updateTime"] <= timestamp and (entry["endTime"] == -1 or timestamp < entry["endTime"])),
         None,
     )
-    if update is None or cap is None:
-        return None
-    return detail, update["updateId"], cap
+    return ((detail, update["updateId"], cap) if cap is not None else None), None
 
 
 def _supported(theme_id, row, *, route_tasks=False):
@@ -138,28 +154,42 @@ def _new_board(theme_id, detail, update_id, progress):
     return {"updateId": update_id, "refresh": limit, "list": slots}
 
 
-def _current_board(progress, theme_id, period):
+def _current_board(progress, theme_id, period, extra, occurrence):
     detail, update_id, cap = period
-    if "mission" in progress and progress["mission"]["updateId"] == update_id:
-        return progress["mission"].copy()
-    if progress["bp"]["point"] >= cap:
+    marker = extra.get(_BOARD_OCCURRENCES, {}).get(theme_id)
+    if marker == occurrence and "mission" in progress:
+        board = progress["mission"]
+        if board["updateId"] == update_id or (occurrence is not None and board["updateId"]):
+            return dict(board.copy(), updateId=update_id)
+    if occurrence is not None:
+        saved = extra.get(_SAVED_BOARDS, {}).get(occurrence)
+        if saved is not None:
+            return dict(deepcopy(saved), updateId=update_id)
+    elif progress["bp"]["point"] >= cap:
         return None
     return _new_board(theme_id, detail, update_id, progress)
 
 
-def refresh_opening_roguelike_month_board(progress, theme_id, timestamp):
-    period = _period(theme_id, timestamp)
-    if period is None:
-        if "mission" in progress and progress["mission"]["updateId"]:
-            progress["mission"] = EMPTY_BOARD.copy()
-        return None
-    board = _current_board(progress, theme_id, period)
+def _show_board(progress, theme_id, extra, occurrence, board):
+    marker = extra.get(_BOARD_OCCURRENCES, {}).get(theme_id)
+    previous = progress["mission"].copy() if "mission" in progress else None
+    if marker is not None and marker != occurrence and previous and previous["updateId"]:
+        extra.setdefault(_SAVED_BOARDS, {})[marker] = previous
     if board is None:
-        if "mission" in progress and progress["mission"]["updateId"]:
+        if previous and previous["updateId"]:
             progress["mission"] = EMPTY_BOARD.copy()
-        return None
-    if "mission" not in progress or progress["mission"].copy() != board:
+    elif previous != board:
         progress["mission"] = board
+    if occurrence is not None:
+        extra.setdefault(_BOARD_OCCURRENCES, {})[theme_id] = occurrence
+    elif _BOARD_OCCURRENCES in extra:
+        extra[_BOARD_OCCURRENCES].pop(theme_id, None)
+
+
+def refresh_opening_roguelike_month_board(progress, theme_id, timestamp, extra):
+    period, occurrence = _period_and_occurrence(theme_id, timestamp)
+    board = _current_board(progress, theme_id, period, extra, occurrence) if period is not None else None
+    _show_board(progress, theme_id, extra, occurrence if board is not None else None, board)
     return board
 
 
@@ -173,12 +203,16 @@ def _eligible(detail, game):
 
 
 def start_opening_roguelike_month_missions(player_data, game, run_progress):
+    if game["mode"] == MONTH_TEAM:
+        start_opening_month_team(game, run_progress)
+        return
     theme_id = game["theme"]
     period = _period(theme_id, game["start"])
     if period is None or not _eligible(period[0], game):
         return
     progress = player_data["rlv2"]["outer"][theme_id]
-    board = refresh_opening_roguelike_month_board(progress, theme_id, game["start"])
+    extra = player_data.extra_save.save_obj
+    board = refresh_opening_roguelike_month_board(progress, theme_id, game["start"], extra)
     if board is None or progress["bp"]["point"] >= period[2]:
         return
     # Only the local NORMAL 0 route produces candle facts.
@@ -196,19 +230,22 @@ def start_opening_roguelike_month_missions(player_data, game, run_progress):
             and (slot["mission"]["id"] != _YAN_CANDLE_TASK or candle_task)
         },
     }
+    if occurrence := extra.get(_BOARD_OCCURRENCES, {}).get(theme_id):
+        run_progress[RUN_MONTH_MISSION]["occurrence"] = occurrence
 
 
 def replace_opening_roguelike_month_mission(player_data, theme_id, index, timestamp, run_progress):
     unavailable = {"result": 1, "error": "Integrated Strategies month mission is unavailable"}
     if not isinstance(theme_id, str) or type(index) is not int or index < 0:
         return unavailable
-    period = _period(theme_id, timestamp)
+    period, occurrence = _period_and_occurrence(theme_id, timestamp)
     outer = player_data["rlv2"]["outer"]
     if period is None or theme_id not in outer:
         return unavailable
     detail, update_id, cap = period
     progress = outer[theme_id]
-    board = _current_board(progress, theme_id, period)
+    extra = player_data.extra_save.save_obj
+    board = _current_board(progress, theme_id, period, extra, occurrence)
     if (
         board is None or progress["bp"]["point"] >= cap or board["refresh"] <= 0
         or index >= len(board["list"]) or board["list"][index]["mission"]["state"] != 0
@@ -220,10 +257,13 @@ def replace_opening_roguelike_month_mission(player_data, theme_id, index, timest
         return unavailable
     board["list"][index] = slot
     board["refresh"] -= 1
-    progress["mission"] = board
+    _show_board(progress, theme_id, extra, occurrence, board)
 
     captured = run_progress.get(RUN_MONTH_MISSION)
-    if captured and captured["theme"] == theme_id and captured["updateId"] == update_id:
+    if (
+        captured and captured["theme"] == theme_id and captured["updateId"] == update_id
+        and captured.get("occurrence") == occurrence
+    ):
         # A new offering cannot use facts from the expedition already in progress.
         captured["slots"].pop(str(index), None)
     return {}
@@ -290,10 +330,12 @@ def settle_opening_roguelike_month_missions(player_data, brief, result, run_prog
     if not captured or captured["theme"] != theme_id:
         return empty
 
-    board = refresh_opening_roguelike_month_board(progress, theme_id, timestamp)
-    period = _period(theme_id, timestamp)
+    extra = player_data.extra_save.save_obj
+    board = refresh_opening_roguelike_month_board(progress, theme_id, timestamp, extra)
+    period, occurrence = _period_and_occurrence(theme_id, timestamp)
     if (
         period is None or board is None or captured["updateId"] != period[1]
+        or captured.get("occurrence") != occurrence
         or not _eligible(period[0], brief) or points >= period[2]
     ):
         return empty

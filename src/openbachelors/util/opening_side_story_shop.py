@@ -20,6 +20,7 @@ from .stock_base import log_off
 
 
 HISTORICAL_SHOPS = "data/opening_historical_side_story_shops.json"
+EXTERNAL_RECEIPTS = "opening_side_story_external_receipts"
 
 
 def historical_side_story_shop_issues():
@@ -136,13 +137,22 @@ def _shop_group(shop_id, tier, goods, progress_goods=None):
     }
 
 
-def _stars_group(player_data, shop_id, shop):
+def _stars_group(player_data, shop_id, shop, timestamp):
+    extra = player_data.extra_save.save_obj
+    external_receipts = extra.get(EXTERNAL_RECEIPTS, {})
     goods = {}
     for good in _side_story_goods():
-        # The client subtracts purchases from the listed total. Items owned from another source have no receipt.
-        if _owns_exclusive_item(player_data, good["item"]) and opening_good_remaining(shop, good) == good["availCount"]:
-            good = {**good, "availCount": 0}
-        goods[good["goodId"]] = good
+        good_id = good["goodId"]
+        owned = _owns_exclusive_item(player_data, good["item"])
+        # The client reads sold-out status from purchase history.
+        if owned and opening_good_remaining(shop, good) == good["availCount"]:
+            _record_normal_purchase(shop, good_id, good["availCount"], timestamp)
+            external_receipts[good_id] = True
+            extra[EXTERNAL_RECEIPTS] = external_receipts
+        elif not owned and good_id in external_receipts:
+            shop["info"] = [row for row in shop["info"].copy() if row["id"] != good_id]
+            del external_receipts[good_id]
+        goods[good_id] = good
     return _shop_group(shop_id, 1, goods)
 
 
@@ -189,9 +199,9 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing):
     return _shop_group(shop_id, tier, goods, progress_goods)
 
 
-def _market_groups(player_data, activity_id, shop_id, shop, listing=True):
+def _market_groups(player_data, activity_id, shop_id, shop, timestamp, listing=True):
     if activity_id == ACTIVITY_ID:
-        groups = [_stars_group(player_data, shop_id, shop)]
+        groups = [_stars_group(player_data, shop_id, shop, timestamp)]
         name = "星光集市"
     else:
         config = const_json_loader[HISTORICAL_SHOPS][activity_id]
@@ -205,7 +215,7 @@ def side_story_market_listing(player_data, timestamp, activity_id=ACTIVITY_ID):
         return {"result": 1, "error": "Activity rewards are unavailable"}
     shop_id = side_story_shop_id(activity_id)
     shop = side_story_wallet(player_data, shop_id)
-    shop_name, groups = _market_groups(player_data, activity_id, shop_id, shop)
+    shop_name, groups = _market_groups(player_data, activity_id, shop_id, shop, timestamp)
     start, end = side_story_reward_window(activity_id)
     return {
         "data": {
@@ -247,7 +257,7 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id=ACTI
         return {"result": 1, "error": "Unknown good"}
     shop_id = side_story_shop_id(activity_id)
     shop = side_story_wallet(player_data, shop_id)
-    _, groups = _market_groups(player_data, activity_id, shop_id, shop, listing=False)
+    _, groups = _market_groups(player_data, activity_id, shop_id, shop, timestamp, listing=False)
     for group in groups.values():
         if good_id in group["shopGood"]:
             good = group["shopGood"][good_id]

@@ -7,6 +7,7 @@ from .opening_mission import grant_mission_reward, record_opening_mission_progre
 from .opening_shop import opening_good_remaining, opening_shop_month
 from .opening_voucher_shop import CN_TIME, voucher_item, voucher_pool_window, voucher_shop, voucher_skins
 from .operator_reward import award_opening_operator
+from .schedule_inertia import EverySeconds, anchor, occurrence_id, repeat
 from .skin_reward import player_owns_skin
 from .stock_base import log_off
 
@@ -71,7 +72,8 @@ def kernel_contracts():
     return contracts
 
 
-def _open_pools(timestamp):
+def _open_pools(timestamp, *, kernel=None):
+    families = {} if kernel is None else {"DOUBLE": [], "CLASSIC_DOUBLE": []}
     for _, pool in const_json_loader[GACHA_TABLE]["gachaPoolClient"]:
         pool_id, rule = pool["gachaPoolId"], pool["gachaRuleType"]
         if rule not in ("DOUBLE", "CLASSIC_DOUBLE", SELECTION_RULE):
@@ -80,8 +82,35 @@ def _open_pools(timestamp):
         if window is None:
             logger.warning("Skipping voucher pool %s: invalid current headhunting pool window", pool_id)
             continue
+        if rule in families:
+            families[rule].append((window, pool_id))
         if window[0] <= timestamp <= window[1]:
-            yield pool_id, rule, *window
+            if kernel is None:
+                yield pool_id, rule, *window
+            else:
+                yield pool_id, rule, *window, None
+
+    for rule, rows in families.items():
+        after = anchor(window for window, _ in rows)
+        if after is None:
+            log_off("inertia-high-voucher-operator-periods", f"No valid {rule} window")
+            continue
+        if timestamp <= after:
+            continue
+        contracts = STANDARD_CONTRACTS if rule == "DOUBLE" else kernel
+        pairs = [
+            pool_id for _, pool_id in sorted(rows, key=lambda row: (row[0][0], row[1]))
+            if pool_id in contracts
+        ]
+        if not pairs:
+            log_off("inertia-high-voucher-operator-periods", f"No evidenced {rule} operator pairs")
+            continue
+        template, _ = max(rows, key=lambda row: (row[0][1], row[0][0], row[1]))
+        cadence = EverySeconds(template[1] - template[0] + 1)
+        occurrence = repeat([template], cadence, timestamp, after=after)
+        if occurrence is not None:
+            pool_id = pairs[(occurrence.cycle - 1) % len(pairs)]
+            yield pool_id, rule, occurrence.start, occurrence.end, occurrence
 
 
 def _pool_issues(pool_id, rule, kernel):
@@ -111,13 +140,14 @@ def high_voucher_issues(timestamp):
 
 def _rotating_goods(timestamp):
     kernel = kernel_contracts()
-    for pool_id, rule, start, end in _open_pools(timestamp):
-        for key, reason in _pool_issues(pool_id, rule, kernel).items():
+    for pool_id, rule, start, end, occurrence in _open_pools(timestamp, kernel=kernel):
+        standard = rule == "DOUBLE"
+        shelf_pool_id = "DOUBLE_80_0_2" if standard and occurrence is not None else pool_id
+        for key, reason in _pool_issues(shelf_pool_id, rule, kernel).items():
             log_off(key, reason)
         if rule == SELECTION_RULE:
             yield _direct_good(f"{pool_id}_extra", "classic_gacha_10", 60, 9, 1, start, end)
             continue
-        standard = rule == "DOUBLE"
         contracts = (STANDARD_CONTRACTS if standard else kernel).get(pool_id)
         if contracts is None:
             continue
@@ -127,13 +157,19 @@ def _rotating_goods(timestamp):
             if char_id not in characters:
                 logger.warning("Skipping voucher contract %s/%s: current character definition is missing", pool_id, char_id)
                 continue
-            yield _direct_good(f"{pool_id}_{char_id}", char_id, price, slot, 1, start, end)
-        if not standard or pool_id not in STANDARD_SHELVES:
+            key = f"{pool_id}_{char_id}"
+            if occurrence is not None:
+                key = occurrence_id(key, occurrence)
+            yield _direct_good(key, char_id, price, slot, 1, start, end)
+        if not standard or shelf_pool_id not in STANDARD_SHELVES:
             continue
         items = const_json_loader[ITEM_TABLE]["items"]
-        for slot, (item_id, price, limit) in enumerate(STANDARD_SHELVES[pool_id], 10):
+        for slot, (item_id, price, limit) in enumerate(STANDARD_SHELVES[shelf_pool_id], 10):
             if item_id in items:
-                yield _direct_good(f"{pool_id}_{item_id}", item_id, price, slot, limit, start, end)
+                key = f"{shelf_pool_id}_{item_id}"
+                if occurrence is not None:
+                    key = occurrence_id(key, occurrence)
+                yield _direct_good(key, item_id, price, slot, limit, start, end)
 
 
 def _catalog(timestamp):

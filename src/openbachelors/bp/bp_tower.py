@@ -24,6 +24,7 @@ from ..util.opening_tower import (
     award_opening_tower_tokens,
     finish_opening_tower_game,
     opening_tower_run,
+    opening_tower_run_dispatch,
     start_opening_tower_layer,
     tower_error,
     tower_game,
@@ -40,6 +41,7 @@ from ..util.opening_tower_rewards import (
     claim_opening_tower_layers,
     claim_opening_tower_missions,
     record_opening_tower_dispatch_progress,
+    record_opening_tower_recruit,
 )
 from ..util.opening_tower_seasons import opening_tower_season, refresh_opening_tower_season
 from ..util.opening_tower_sweep import (
@@ -95,7 +97,7 @@ def create_opening_tower_game(player_data, tower_id, is_hard, timestamp):
         return tower_error("Tower difficulty is unavailable")
 
     level_ids = levels.copy()
-    refresh_opening_tower_season(player_data, timestamp)
+    season = refresh_opening_tower_season(player_data, timestamp)
     tower["outer"]["hasTowerPass"] = 1
     record = tower_record(player_data, tower_id)
     if is_hard and not record["unlockHard"]:
@@ -107,7 +109,7 @@ def create_opening_tower_game(player_data, tower_id, is_hard, timestamp):
     extra = player_data.extra_save.save_obj
     extra.pop(TOWER_BATTLE, None)
     extra.pop(TOWER_RUN, None)
-    run = opening_tower_run(player_data, opening_tower_season(timestamp)["id"])
+    run = opening_tower_run(player_data, season)
     if training:
         run["usedAssist"] = False
     return {}
@@ -123,14 +125,12 @@ async def tower_settleGame(player_data, request: Request):
         extra = player_data.extra_save.save_obj
         active = player_data["tower"]["current"]["status"]["state"] != "NONE"
         established = TOWER_RUN in extra
-        result = finish_opening_tower_game(
-            player_data, timestamp, opening_tower_season(timestamp)["id"]
-        )
+        result = finish_opening_tower_game(player_data, timestamp, opening_tower_season(timestamp))
         if active and established:
             receipt = extra[TOWER_SETTLEMENT]
             record_opening_tower_dispatch_progress(
                 player_data, timestamp,
-                season_id=receipt["seasonId"], tower_id=receipt["tower"],
+                dispatch_id=receipt["dispatchId"], tower_id=receipt["tower"],
                 is_hard=receipt["isHard"], cleared_layers=receipt["clearedLayers"],
                 counted_missions=[], source="settlement",
             )
@@ -276,8 +276,7 @@ def init_opening_tower_cards(player_data, request_json):
 
     current["cards"] = cards
     status["state"] = "STANDBY"
-    season_id = opening_tower_season(int(faketime()))["id"]
-    run = opening_tower_run(player_data, season_id)
+    run = opening_tower_run(player_data, opening_tower_season(int(faketime())))
     run["initialSquad"] = request_json
     run["usedAssist"] = bool(assists)
     return {}
@@ -315,8 +314,8 @@ def apply_opening_tower_loadout(card, slot):
 async def tower_battleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        season_id = opening_tower_season(int(faketime()))["id"]
-        return start_opening_tower_layer(player_data, request_json.get("stageId"), season_id)
+        season = opening_tower_season(int(faketime()))
+        return start_opening_tower_layer(player_data, request_json.get("stageId"), season)
 
     coord = player_data["tower"]["current"]["status"]["coord"]
 
@@ -414,7 +413,7 @@ def finish_opening_tower_layer(player_data, data):
         return tower_error("Tower layer was not completed")
 
     timestamp = int(faketime())
-    run = opening_tower_run(player_data, opening_tower_season(timestamp)["id"])
+    run = opening_tower_run(player_data, opening_tower_season(timestamp))
     table = const_json_loader[CLIMB_TOWER_TABLE]
     current = player_data["tower"]["current"]
     status = current["status"]
@@ -445,10 +444,11 @@ def finish_opening_tower_layer(player_data, data):
         refresh_opening_tower_sweep_flags(player_data, timestamp)
         record_opening_tower_dispatch_progress(
             player_data, timestamp,
-            season_id=run["seasonId"], tower_id=tower_id, is_hard=hard,
+            dispatch_id=opening_tower_run_dispatch(run), tower_id=tower_id, is_hard=hard,
             cleared_layers=opening_tower_cleared_layers(layers, stage_ids),
             counted_missions=run.setdefault("countedMissions", []), source="battle",
-            previously_cleared=previously_cleared,
+            previously_cleared=previously_cleared, god_card_id=current["godCard"]["id"],
+            squad_char_ids=[card["charId"] for _, card in current["cards"]],
         )
     reward = award_opening_tower_tokens(player_data, None if training else coord, timestamp)
     return {"isNewRecord": is_new_record, "reward": reward, "show": "1", "trap": []}
@@ -561,6 +561,7 @@ def recruit_opening_tower_operator(player_data, request_json):
                 break
         else:
             return tower_error("Tower recruit candidate is unavailable")
+        record_opening_tower_recruit(player_data, int(faketime()), char_id)
 
     set_opening_tower_halftime(player_data, halftime["count"])
     return {}

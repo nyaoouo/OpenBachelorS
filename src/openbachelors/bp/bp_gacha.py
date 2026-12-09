@@ -2154,21 +2154,65 @@ POOL_TICKET_TABLES = {
 
 
 def refresh_opening_free_pulls(player_data, timestamp):
-    """Set `leastFree` to the table's freeCount once per 04:00 game day inside each freeGacha window, else 0."""
+    """Refresh limited free pulls once per 04:00 game day in official and recurring windows."""
+    from datetime import datetime, timedelta, timezone
+    from statistics import median
+
+    from ..util.schedule_inertia import EveryMonths, anchor, repeat
+    from ..util.stock_base import log_off
+
+    table = const_json_loader[GACHA_TABLE]
+    rows = [row for _, row in table["freeGacha"]]
+    last_end = anchor((row["openTime"], row["endTime"]) for row in rows)
+    recurring_count = 0
+    if last_end is None or timestamp > last_end:
+        recent = sorted(rows, key=lambda row: row["openTime"])[-4:]
+        if len(recent) < 4:
+            log_off("inertia-free-pulls", "Fewer than four freeGacha windows")
+        else:
+            china_time = timezone(timedelta(hours=8))
+            starts = [datetime.fromtimestamp(row["openTime"], china_time) for row in recent]
+            months = [start.year * 12 + start.month for start in starts]
+            cadence = median(right - left for left, right in zip(months, months[1:]))
+            last = recent[-1]
+            if cadence <= 0:
+                log_off("inertia-free-pulls", "No positive freeGacha month cadence")
+            elif repeat([(last["openTime"], last["endTime"])], EveryMonths(cadence), timestamp, after=last_end):
+                recurring_count = last["freeCount"]
+
     limited = player_data["gacha"]["limit"]
     refreshed = player_data.extra_save.save_obj.setdefault(FREE_PULL_DAY_KEY, {})
     day = opening_mission_day(timestamp)
-    for _, row in const_json_loader[GACHA_TABLE]["freeGacha"]:
-        pool_id = row["poolId"]
-        if row["freeCount"] > 0 and row["openTime"] <= timestamp <= row["endTime"]:
-            if refreshed.get(pool_id) == day:
-                continue
-            if pool_id not in limited:
-                limited[pool_id] = {"poolCnt": 0, "recruitedFreeChar": false, "leastFree": 0}
-            limited[pool_id]["leastFree"] = row["freeCount"]
-            refreshed[pool_id] = day
+    if recurring_count > 0:
+        window_counts = {
+            pool["gachaPoolId"]: recurring_count
+            for _, pool in table["gachaPoolClient"]
+            if pool["gachaRuleType"] == "LIMITED"
+        }
+        reset_ids = set(refreshed)
+    else:
+        window_counts = {
+            row["poolId"]: row["freeCount"]
+            for row in rows
+            if row["freeCount"] > 0 and row["openTime"] <= timestamp <= row["endTime"]
+        }
+        reset_ids = refreshed.keys() | {row["poolId"] for row in rows}
+
+    for _, pool in table["gachaPoolClient"]:
+        pool_id = pool["gachaPoolId"]
+        if pool_id not in window_counts or not opening_pool_is_live(pool):
             continue
-        refreshed.pop(pool_id, None)
+        reset_ids.discard(pool_id)
+        if refreshed.get(pool_id) == day:
+            continue
+        if pool_id not in limited:
+            limited[pool_id] = {"poolCnt": 0, "recruitedFreeChar": false, "leastFree": 0}
+        limited[pool_id]["leastFree"] = window_counts[pool_id]
+        refreshed[pool_id] = day
+
+    for pool_id in reset_ids:
+        if recurring_count <= 0 and pool_id not in window_counts:
+            refreshed.pop(pool_id, None)
         if pool_id in limited and limited[pool_id]["leastFree"]:
             limited[pool_id]["leastFree"] = 0
 
