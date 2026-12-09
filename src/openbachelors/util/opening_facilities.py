@@ -60,11 +60,16 @@ def sync_opening_facility_timers(player_data, timestamp, efficiency):
                 slot["completeConstructTime"] = new_deadline
 
     stopped_at = {}
+    rooms = player_data["building"]["rooms"]
     for slot_id, training in extra.get(TRAINING, {}).items():
         if efficiency.changes and training["completeTs"] > efficiency.changes[0][0]:
             sync_specialization_timer(player_data, slot_id, training, timestamp, efficiency)
         if training["completeTs"] <= timestamp:
             stopped_at[slot_id] = training["completeTs"]
+            if "TRAINING" in rooms and slot_id in rooms["TRAINING"]:
+                trainee = rooms["TRAINING"][slot_id]["trainee"]
+                if trainee["state"] == 1:
+                    trainee["state"] = 2  # OUTOFDATE: the client settles when it sees this
     return stopped_at
 
 
