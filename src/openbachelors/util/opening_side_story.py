@@ -1,8 +1,11 @@
+import re
+from collections import defaultdict
 from random import getrandbits, sample
 
 from ..const.filepath import (
     ACTIVITY_TABLE,
     BUILDING_DATA,
+    OPENING_STAGE_DROP_CALIBRATION,
     RES_EXCEL_DIRPATH,
     STAGE_TABLE,
     STORY_REVIEW_TABLE,
@@ -25,6 +28,9 @@ from .opening_side_story_reopen import (
 from .stock_base import log_off
 
 
+_NORMAL_CODE = re.compile(r"^[A-Z]+-\d+$")
+_S_CODE = re.compile(r"-S-\d+(-[AB])?$")
+_ZERO_AP_CODE = re.compile(r"-(MO|P|SP)-(\d+)$")
 ENTRY_REQUIREMENT = "main_01-10"
 REWARDS_CONFIG = "data/opening_side_story_rewards.json"
 REPLICATE_TABLE = RES_EXCEL_DIRPATH + "replicate_table.json"
@@ -168,12 +174,102 @@ def is_side_story_token(stage, item):
     )
 
 
+def _code_number(code):
+    return int(re.search(r"(\d+)(?:-[AB])?$", code)[1])
+
+
+def first_clear_tokens():
+    return const_json_loader[OPENING_STAGE_DROP_CALIBRATION]["firstClearTokens"]
+
+
+def activity_token_ids():
+    table = const_json_loader[ACTIVITY_TABLE]
+    tokens = {}
+    for _, group in table["activity"]:
+        for activity_id, row in group:
+            if isinstance(json_field(row, "tokenItemId"), str):
+                tokens[activity_id] = row["tokenItemId"]
+    for _, theme in table["actThemes"]:
+        if theme["type"] == "ACTIVITY":
+            tokens.setdefault(theme["funcId"], theme["itemId"])
+    return tokens
+
+
+def has_complete_token_row(stage, token_id):
+    drops = stage["stageDropInfo"]
+    return any(
+        drop["dropType"] == "COMPLETE" and drop["type"] == "ACTIVITY_ITEM" and drop["id"] == token_id
+        for _, drop in (drops["displayDetailRewards"] if drops else None) or ()
+    )
+
+
+_first_clear_cache = ((), {})
+
+
+def _big_event_ranks():
+    """stage id -> rank among the normal stages of each big event, rebuilt when a source table object changes."""
+    global _first_clear_cache
+    stage_table, activity = const_json_loader[STAGE_TABLE], const_json_loader[ACTIVITY_TABLE]
+    stages, zones = stage_table["stages"], activity["zoneToActivity"]
+    config = first_clear_tokens()["rule"]["bigEvent"]
+    sources = (stage_table.json_obj, activity.json_obj, const_json_loader[OPENING_STAGE_DROP_CALIBRATION].json_obj)
+    cached_sources, ranks = _first_clear_cache
+    if len(cached_sources) == len(sources) and all(a is b for a, b in zip(cached_sources, sources)):
+        return ranks
+    tokens = activity_token_ids()
+    normal, with_s = defaultdict(list), defaultdict(int)
+    for stage_id, stage in stages:
+        zone_id = stage["zoneId"]
+        if "#f#" in stage_id or zone_id not in zones or not has_complete_token_row(stage, tokens.get(zones[zone_id])):
+            continue
+        code = stage["code"]
+        if _NORMAL_CODE.match(code):
+            normal[zones[zone_id]].append((_code_number(code), stage_id))
+        elif _S_CODE.search(code):
+            with_s[zones[zone_id]] += 1
+    ranks = {}
+    for activity_id, entries in normal.items():
+        if len(entries) >= config["minNormalStages"] and with_s[activity_id] >= config["minSStages"]:
+            ranks.update((stage_id, rank) for rank, (_, stage_id) in enumerate(sorted(entries), 1))
+    _first_clear_cache = (sources, ranks)
+    return ranks
+
+
+def rule_token_count(stage):
+    """First-clear count from the table's rule: big-event ladder, zero-AP kinds, then the per-AP map."""
+    rule = first_clear_tokens()["rule"]
+    rank = _big_event_ranks().get(stage["stageId"])
+    if rank is not None:
+        ladder = rule["bigEvent"]["ladder"]
+        return ladder[rank - 1] if rank <= len(ladder) else rule["bigEvent"]["afterLadder"]
+    ap_cost = stage["apCost"]
+    if ap_cost <= 0:
+        zero = rule["zeroAp"]
+        match = _ZERO_AP_CODE.search(stage["code"])
+        if match is None:
+            return zero["other"]
+        return zero["MO"] if match[1] == "MO" else zero["pBase"] + zero["pStep"] * int(match[2])
+    by_ap = rule["byApCost"]
+    return by_ap[str(ap_cost)] if str(ap_cost) in by_ap else rule["perAp"] * ap_cost
+
+
+def first_clear_token_count(stage):
+    """Listed official count for the stage, else the rule's; a raid (#f#) stage keeps its AP cost."""
+    if "#f#" in stage["stageId"]:
+        return stage["apCost"]
+    listed = first_clear_tokens()["stages"]
+    return listed[stage["stageId"]]["count"] if stage["stageId"] in listed else rule_token_count(stage)
+
+
 def side_story_battle_token(stage, drop_type):
-    if not is_side_story_stage(stage["stageId"]) or not stage["stageDropInfo"] or stage["apCost"] <= 0:
+    if not is_side_story_stage(stage["stageId"]) or not stage["stageDropInfo"]:
+        return None
+    count = first_clear_token_count(stage) if drop_type == "COMPLETE" else stage["apCost"]
+    if count <= 0:
         return None
     for _, drop in stage["stageDropInfo"]["displayDetailRewards"] or ():
         if drop["dropType"] == drop_type and is_side_story_token(stage, drop):
-            return {"type": drop["type"], "id": drop["id"], "count": stage["apCost"]}
+            return {"type": drop["type"], "id": drop["id"], "count": count}
 
 
 def side_story_wallet(player_data, shop_id):

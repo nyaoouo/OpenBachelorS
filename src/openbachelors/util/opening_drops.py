@@ -3,6 +3,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from ..const.filepath import (
+    ACTIVITY_TABLE,
     ITEM_TABLE,
     OPENING_STAGE_DROP_CALIBRATION,
     OPENING_STAGE_DROP_DEFAULTS,
@@ -18,7 +19,16 @@ from .opening_profile_cosmetics import (
     CosmeticGrantResult,
     grant_opening_cosmetic,
 )
-from .opening_side_story import grant_side_story_token, is_side_story_token, side_story_battle_token
+from .opening_side_story import (
+    activity_token_ids,
+    first_clear_tokens,
+    grant_side_story_token,
+    has_complete_token_row,
+    is_side_story_token,
+    rule_token_count,
+    side_story_battle_token,
+    side_story_stage_activity,
+)
 
 
 STAGE_DROPS_PATH = Path("admin_data/stage_drops.json")
@@ -211,6 +221,40 @@ def calibrated_drop_count(stage_id, drop, rng, multiplier, calibration):
         return draw_calibration_entry(entry, rng, multiplier)
 
 
+def first_clear_overlay_items():
+    """Items for first-clear token entries the stage table contradicts or the rule already gives, and stages that would grant none."""
+    stages = const_json_loader[STAGE_TABLE]["stages"]
+    zones = const_json_loader[ACTIVITY_TABLE]["zoneToActivity"]
+    tokens = activity_token_ids()
+    listed = first_clear_tokens()["stages"]
+    issues = []
+    for stage_id, entry in listed:
+        count = entry["count"]
+        stage = stages[stage_id] if stage_id in stages else None
+        if stage is None or "#f#" in stage_id:
+            reason = "首通代币表项的关卡不在当前关卡表，或是突袭关卡。"
+        elif stage["zoneId"] not in zones or not has_complete_token_row(stage, tokens.get(zones[stage["zoneId"]])):
+            reason = "首通代币表项的关卡没有对应活动代币的首通掉落。"
+        elif entry["code"] != stage["code"]:
+            reason = "首通代币表项的关卡代码与当前关卡表不符。"
+        elif type(count) is not int or count <= 0:
+            reason = "首通代币表项的数量不是正整数。"
+        elif count == rule_token_count(stage):
+            reason = "首通代币表项与规则给出的数量相同，可删除。"
+        else:
+            continue
+        issues.append({"id": f"first-clear-token:{stage_id}", "state": "off", "reason": reason})
+    for stage_id, stage in stages:
+        activity_id = side_story_stage_activity(stage_id, 0)
+        if (activity_id is not None and "#f#" not in stage_id and stage_id not in listed
+                and has_complete_token_row(stage, tokens.get(activity_id)) and rule_token_count(stage) <= 0):
+            issues.append({
+                "id": f"first-clear-token:{stage_id}", "state": "off",
+                "reason": "关卡有首通代币掉落，但规则给出的数量为 0 且首通代币表没有例外。",
+            })
+    return issues
+
+
 def drop_calibration_overlay_items():
     stages = const_json_loader[STAGE_TABLE]["stages"]
     retro = const_json_loader[RETRO_TABLE]["stageList"]
@@ -234,7 +278,7 @@ def drop_calibration_overlay_items():
                     "id": f"stage-drop:{stage_key}/{key}", "state": "off",
                     "reason": "关卡掉落校正项与当前官方关卡或物品表不符。",
                 })
-    return issues
+    return issues + first_clear_overlay_items()
 
 
 def display_drop_count(stage_id, drop, rng, multiplier=1, *, calibration=None):
