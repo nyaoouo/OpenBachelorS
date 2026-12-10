@@ -292,6 +292,26 @@ async def user_agreement_confirm(request: Request):
     return response
 
 
+@router.post("/user/bindNickName")
+@player_data_decorator
+async def user_bindNickName(player_data, request: Request):
+    if not player_data.is_opening:
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+
+    payload = await request.json()
+    nickname = payload.get("nickName") if isinstance(payload, dict) else None
+    if not isinstance(nickname, str) or not nickname.strip():
+        return JSONResponse({"result": 1})
+
+    status = player_data["status"]
+    if status["nickName"] and status["nickName"] != nickname:
+        return JSONResponse({"result": 4})
+
+    # Resend the nickname delta if the original reply was lost.
+    status["nickName"] = nickname
+    return {"result": 0}
+
+
 @router.post("/user/useRenameCard")
 @player_data_decorator
 async def user_useRenameCard(player_data, request: Request):
