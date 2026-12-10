@@ -161,6 +161,9 @@ app.include_router(bp_charBuild_vouchers.router, dependencies=opening_item_use_d
 app.include_router(bp_charRotation.router)
 app.include_router(bp_common.router)
 app.include_router(bp_communication_channel.router)
+app.include_router(
+    bp_communication_channel.admin_router, prefix="/admin", dependencies=[Depends(bp_admin.allow_local_admin)],
+)
 app.include_router(bp_config.router)
 app.include_router(bp_cpp.router)
 app.include_router(bp_crisisV2.router)

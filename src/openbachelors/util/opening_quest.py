@@ -112,6 +112,9 @@ def _opening_lower_difficulty_stages(stage):
 
 
 def opening_unlock_conditions(stage_id, config, zone_table):
+    if stage_id == "guide_02":
+        return [("guide_01", "PASS")]
+
     zone_id = config["zoneId"]
     conditions = config["unlockCondition"]
     if is_side_story_stage(stage_id) or config["stageType"] == "SPECIAL_STORY":
