@@ -1,5 +1,6 @@
 from ..const.filepath import ACTIVITY_TABLE, MEDAL_TABLE, STAGE_TABLE
 from .const_json_loader import const_json_loader
+from .opening_local_reopen import local_reopen_ids, local_reopen_record
 from .opening_medals import (
     award_opening_medal,
     has_earned_medal,
@@ -12,6 +13,7 @@ from .opening_side_story import (
     active_side_story_id,
     side_story_stage_activity,
     side_story_reward_window,
+    side_story_rewards_open,
     side_story_stage_is_open,
     side_story_token_id,
 )
@@ -20,7 +22,7 @@ from .stock_base import log_off
 
 
 PROGRESS_KEY = "opening_side_story_medal_progress"
-HISTORICAL_MEDAL_ACTIVITIES = {"act32side", "act45side", "act54side"}
+HISTORICAL_MEDAL_ACTIVITIES = set(local_reopen_ids(medals="hidden"))
 OWNED_TEMPLATES = {"GotCharsBeforeTime", "ActivityCoinCost", "PassStageSome", "MissionCompleteSome"}
 BATTLE_TEMPLATES = {
     "PassStageSome", "TotalSimpleTokenCount", "PassStageWithSimpleTokenCountMore", "PassStageWithSimpleTokenCountLess",
@@ -38,7 +40,17 @@ def medal_activity_basic(activity_id):
 
 
 def _medal_activities(timestamp):
-    return (ACTIVITY_ID, *(live_reruns(timestamp) if type(timestamp) is int else ()))
+    if type(timestamp) is not int:
+        return (ACTIVITY_ID,)
+    activities = (ACTIVITY_ID, *live_reruns(timestamp))
+    configured = active_side_story_id()
+    record = local_reopen_record(configured)
+    if (
+        record is not None and record.kind == "rerun" and configured not in activities
+        and side_story_rewards_open(timestamp, configured)
+    ):
+        return (*activities, configured)
+    return activities
 
 
 def _in_reward_window(window, timestamp):
@@ -255,6 +267,16 @@ def _side_story_medal_reopened(rule, timestamp, activity):
     )
 
 
+def rerun_rule_reopened(rule, timestamp, activity, reward_window):
+    """True for a rule of the configured rerun whose reopened reward window outlasts the table's."""
+    record = local_reopen_record(activity["id"])
+    return (
+        record is not None and record.kind == "rerun" and reward_window is not None
+        and reward_window[1] > activity["rewardEndTime"] and rule["displayTime"] <= timestamp
+        and medal_expiration_type(rule, timestamp) in (None, "TEMP", "PERM")
+    )
+
+
 def _award_side_story_medal(player_data, rule, timestamp, activity, reward_window):
     if not _in_reward_window(reward_window, timestamp):
         return False
@@ -264,7 +286,9 @@ def _award_side_story_medal(player_data, rule, timestamp, activity, reward_windo
             and medal_expiration_type(rule, timestamp) == "PERM"
         )
     else:
-        reopened = _side_story_medal_reopened(rule, timestamp, activity)
+        reopened = _side_story_medal_reopened(rule, timestamp, activity) or rerun_rule_reopened(
+            rule, timestamp, activity, reward_window,
+        )
     return award_opening_medal(player_data, rule, timestamp, allow_outside_window=reopened)
 
 
@@ -322,7 +346,10 @@ def _refresh_activity_medals(player_data, activity, timestamp, battle_reward_win
     medals = player_data["medal"]["medals"]
     aggregate_window = reward_window
     for rule in rules:
-        if has_earned_medal(medals, rule["medalId"]) or medal_expiration_type(rule, timestamp) == "PERM":
+        if has_earned_medal(medals, rule["medalId"]) or (
+            medal_expiration_type(rule, timestamp) == "PERM"
+            and not rerun_rule_reopened(rule, timestamp, activity, reward_window)
+        ):
             continue
         template = rule["template"]
         window = battle_reward_window if template == "PassStageSome" and battle_reward_window else reward_window
@@ -359,7 +386,10 @@ def _publish_activity_progress(player_data, activity, timestamp):
         _backfill_rerun_progress(player_data, activity, timestamp)
     progress = _progress(player_data, activity)
     for rule in _side_story_rules(activity):
-        if not (medal_in_window(rule, timestamp) or _side_story_medal_reopened(rule, timestamp, activity)):
+        if not (
+            medal_in_window(rule, timestamp) or _side_story_medal_reopened(rule, timestamp, activity)
+            or rerun_rule_reopened(rule, timestamp, activity, reward_window)
+        ):
             continue
         template = rule["template"]
         params = rule["unlockParam"].copy()

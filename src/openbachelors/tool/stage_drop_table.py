@@ -17,6 +17,7 @@ from tempfile import TemporaryDirectory
 from ..const.filepath import (
     ITEM_TABLE, OPENING_STAGE_DROP_CALIBRATION, OPENING_STAGE_DROP_DEFAULTS, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE,
 )
+from ..util.opening_hand_table import HAND_SECTIONS, validate_hand_sections
 from ..util.resource_publications import write_atomic
 from .generate_stage_drop_calibration import CHANNELS, SOURCE_FILES, write_table
 from .stage_drop_defaults import RELEASE_THRESHOLD, drop_class_key, load_defaults
@@ -142,8 +143,8 @@ def _validate_row(name, row, version, mode, prior_runs):
         raise ValueError("Value does not match fit evidence")
 
 
-def validate_table(table: dict) -> None:
-    """Validate a schema-2 table and its version against the written rows."""
+def validate_table(table: dict, *, hand: bool = True) -> None:
+    """Validate a schema-2 table and its version against the written rows; hand=True also checks the hand sections."""
     try:
         metadata, stages = table["table"], table["stages"]
         version, mode, at, prior_runs = (metadata[key] for key in ("version", "mode", "at", "priorRuns"))
@@ -187,6 +188,8 @@ def validate_table(table: dict) -> None:
             raise ValueError("Table version does not match stages")
     except (KeyError, TypeError, AttributeError, OverflowError) as error:
         raise ValueError(f"Invalid drop table: {error}") from error
+    if hand:
+        validate_hand_sections(table)
 
 
 def _row_differences(before, after):
@@ -418,8 +421,32 @@ def _report(mode):
         "table": {"before": None, "after": None, "version": None}, "inputs": [], "newVersions": [],
         "auto": [], "carried": [], "outOfScope": [], "mismatched": [], "itemChannels": [],
         "diagnostics": dict.fromkeys(_DIAGNOSTICS, 0),
-        "summary": {"byClass": {}, "byKind": {}, "byBasis": {}},
+        "summary": {"byClass": {}, "byKind": {}, "byBasis": {}}, "hand": [],
     }
+
+
+def _hand_records(previous, current):
+    records = []
+    for name in HAND_SECTIONS:
+        if name not in previous and name not in current:
+            continue
+        before, after = previous.get(name, {}), current.get(name, {})
+        fields = sorted(key for key in before.keys() | after.keys()
+                        if (key in before) != (key in after) or before[key] != after[key])
+        if name not in previous:
+            change = "added"
+        elif name not in current:
+            change = "removed"
+        else:
+            change = "changed" if fields else "same"
+        old, new = before.get("stages"), after.get("stages")
+        entries = None
+        if isinstance(old, dict) or isinstance(new, dict):
+            old, new = old if isinstance(old, dict) else {}, new if isinstance(new, dict) else {}
+            entries = {"added": sorted(new.keys() - old.keys()), "removed": sorted(old.keys() - new.keys()),
+                       "changed": sorted(key for key in old.keys() & new.keys() if old[key] != new[key])}
+        records.append({"section": name, "change": change, "fields": fields, "entries": entries})
+    return records
 
 
 def _write_report(directory, report, missing_windows):
@@ -441,6 +468,10 @@ def _write_report(directory, report, missing_windows):
     section("By basis", ("Basis", "Rows"), sorted(summary["byBasis"].items()))
     section("Run", ("Field", "Value"), ((key, report[key]) for key in ("mode", "result", "reason", "at", "previousAt")))
     section("Table", ("Field", "Value"), report["table"].items())
+    section("Hand sections against the previous table", ("Section", "Change", "Fields", "Added", "Removed", "Changed"),
+            ((record["section"], record["change"], ", ".join(record["fields"]),
+              *(str(len(record["entries"][key])) if record["entries"] else "-" for key in ("added", "removed", "changed")))
+             for record in report["hand"] if record["change"] != "same"))
     section("Inputs", ("Name", "URL", "SHA-256", "Retrieved at", "License"),
             (value.values() for value in report["inputs"]))
     section("New versions", ("Stage",), ((stage,) for stage in report["newVersions"]))
@@ -486,12 +517,13 @@ def _build(args, report, missing_windows):
     current = json.loads(current_bytes)
     previous_bytes = args.previous.read_bytes()
     previous = json.loads(previous_bytes)
+    report["hand"] = _hand_records(previous, current)
     schema, previous_schema = _schema(current), _schema(previous)
     mode = args.mode
     for label, table, revision in (("Current", current, schema), ("Previous", previous, previous_schema)):
         if revision == 2:
             try:
-                validate_table(table)
+                validate_table(table, hand=label == "Current")
             except ValueError as error:
                 raise ValueError(f"{label} table: {error}") from error
     if mode == "correct" and schema != 1:
@@ -613,11 +645,67 @@ def _build(args, report, missing_windows):
     return 0, candidate
 
 
+def _row(*cells):
+    return "\t".join(" ".join(str(cell).split()) for cell in cells)
+
+
+def _check_list(root, table):
+    rows = [row for stage in table["stages"].values() for row in stage.values()]
+    inputs = table["table"]["inputs"]
+    defaults = json.loads((root / OPENING_STAGE_DROP_DEFAULTS).read_bytes())
+    fetched = ",".join(sorted({source["retrievedAt"] for source in inputs if source["retrievedAt"]})) or "-"
+    lines = [
+        _row("stages", "; ".join(f"{source['name']} {source['sha256'][:12]}" for source in inputs), fetched,
+             sum("range" not in row for row in rows)),
+        _row("stages.range", table["community"]["provenance"], "-", sum("range" in row for row in rows)),
+        _row("defaults", f"source.sha256 {defaults['source']['sha256'][:12]}", "-", len(defaults["classes"])),
+    ]
+    for name in HAND_SECTIONS:
+        section = table[name]
+        source = section["source"]
+        if isinstance(source, dict):
+            source = "; ".join(f"{key}: {text}" for key, text in source.items())
+        lines.append(_row(name, source, section["retrievedAt"] or "-", len(section["stages"]) if "stages" in section else "-"))
+    return ["CHECK LIST", *lines]
+
+
+def _hand(root):
+    """List the update check list, the conflicts and the review items of the tree at root."""
+    try:
+        if os.path.normcase(str(Path.cwd().resolve())) != os.path.normcase(str(root.resolve())):
+            raise ValueError("run from the root: the listing reads the tables through the runtime loader")
+        table = json.loads((root / OPENING_STAGE_DROP_CALIBRATION).read_bytes())
+        if _schema(table) != 2:
+            raise ValueError("The table must be schema 2")
+        validate_hand_sections(table)
+        from ..util.opening_drops import drop_calibration_overlay_items, hand_overrides, hand_review
+
+        lines = _check_list(root, table)
+        off = sorted((item for item in drop_calibration_overlay_items() if item["state"] == "off"), key=lambda item: item["id"])
+        overrides = hand_overrides()
+        lines.append(f"CONFLICTS {len(off)} off, {len(overrides)} override")
+        lines.extend(_row(item["state"], item["id"], item["reason"]) for item in (*off, *overrides))
+        review = hand_review()
+        unconfirmed, stale = review["unconfirmed"], review["stale"]
+        hand_only = sum(item["id"].startswith("hand-only:") for item in unconfirmed)
+        lines.append(f"REVIEW {len(unconfirmed)} unconfirmed ({hand_only} hand-only, {len(unconfirmed) - hand_only} built-in-only), "
+                     f"{review['confirmed']} confirmed, {len(stale)} stale")
+        lines.extend(_row(kind, item["section"], item["id"], item["reason"])
+                     for kind, items in (("unconfirmed", unconfirmed), ("stale", stale)) for item in items)
+    except _INPUT_ERRORS as error:
+        print(str(error) or repr(error), file=sys.stderr)
+        return 2
+    sys.stdout.reconfigure(encoding="utf-8")
+    print("\n".join(lines))
+    return 0
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     released = commands.add_parser("released")
     build = commands.add_parser("build")
+    commands.add_parser("hand").add_argument("--root", required=True, type=Path)
     for command in (released, build):
         command.add_argument("--root", required=True, type=Path)
         command.add_argument("--at", required=True)
@@ -630,6 +718,8 @@ def main():
     build.add_argument("--keys", type=Path)
     build.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.command == "hand":
+        return _hand(args.root)
     if args.command == "released":
         try:
             names, _, _, _ = _released(_read_client(args.root), _instant(args.at)[0])

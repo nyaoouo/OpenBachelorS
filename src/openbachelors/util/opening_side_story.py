@@ -14,6 +14,7 @@ from ..const.filepath import (
 from .const_json_loader import ConstJson, const_json_loader
 from .faketime import faketime
 from .opening_guide import STAGE_STATES
+from .opening_hand_table import hand_section
 from .opening_side_story_reopen import (
     ACTIVITY_ID,
     ACTIVITY_TYPE,
@@ -82,7 +83,10 @@ def side_story_stage_activity(stage_id, timestamp=None):
         return None
     rerun_id, reward_end = zones[zone_id]
     now = int(faketime()) if timestamp is None else timestamp
-    return rerun_id if now <= reward_end else None
+    if now <= reward_end:
+        return rerun_id
+    window = active_reopen()
+    return rerun_id if window is not None and window.activity_id == rerun_id and now <= window.reward_end else None
 
 
 def is_side_story_stage(stage_id, timestamp=None):
@@ -236,8 +240,10 @@ def _big_event_ranks():
 
 
 def rule_token_count(stage):
-    """First-clear count from the table's rule: big-event ladder, zero-AP kinds, then the per-AP map."""
+    """First-clear count from the table's rule: raid stage, big-event ladder, zero-AP kinds, then the per-AP map."""
     rule = first_clear_tokens()["rule"]
+    if "#f#" in stage["stageId"]:
+        return rule["raidPerAp"] * stage["apCost"]
     rank = _big_event_ranks().get(stage["stageId"])
     if rank is not None:
         ladder = rule["bigEvent"]["ladder"]
@@ -254,9 +260,7 @@ def rule_token_count(stage):
 
 
 def first_clear_token_count(stage):
-    """Listed official count for the stage, else the rule's; a raid (#f#) stage keeps its AP cost."""
-    if "#f#" in stage["stageId"]:
-        return stage["apCost"]
+    """Listed official count for the stage, else the rule's."""
     listed = first_clear_tokens()["stages"]
     return listed[stage["stageId"]]["count"] if stage["stageId"] in listed else rule_token_count(stage)
 
@@ -264,7 +268,10 @@ def first_clear_token_count(stage):
 def side_story_battle_token(stage, drop_type):
     if not is_side_story_stage(stage["stageId"]) or not stage["stageDropInfo"]:
         return None
-    count = first_clear_token_count(stage) if drop_type == "COMPLETE" else stage["apCost"]
+    count = (
+        first_clear_token_count(stage) if drop_type == "COMPLETE"
+        else stage["apCost"] * hand_section("defaultRules")["repeatTokensPerAp"]
+    )
     if count <= 0:
         return None
     for _, drop in stage["stageDropInfo"]["displayDetailRewards"] or ():
@@ -393,7 +400,7 @@ def collect_moon_cards(player_data, battle_times):
 def grant_side_story_token(player_data, item_id, count):
     if count <= 0:
         return False
-    for activity_id in (*ACTIVITY_TYPES, *live_reruns(int(faketime()))):
+    for activity_id in (*ACTIVITY_TYPES, active_side_story_id(), *live_reruns(int(faketime()))):
         if item_id == side_story_token_id(activity_id) and (shop_id := side_story_shop_id(activity_id)):
             wallet = side_story_wallet(player_data, shop_id)
             wallet["coin"] += count
@@ -529,8 +536,7 @@ def side_story_missing_stages():
 
 
 def replicate_rows(activity_id):
-    basic = rerun_basic(activity_id)
-    if basic is None or not basic["startTime"] <= int(faketime()) <= basic["rewardEndTime"]:
+    if rerun_basic(activity_id) is None or not side_story_rewards_open(int(faketime()), activity_id):
         return {}
     off_id, off_reason = f"activity-rep-coin:{activity_id}", "当前活动缺少情报凭证转换数据。"
     table = const_json_loader[REPLICATE_TABLE] if REPLICATE_TABLE in const_json_loader else {}

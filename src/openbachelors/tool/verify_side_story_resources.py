@@ -4,6 +4,7 @@ import argparse
 from hashlib import file_digest, sha256
 import json
 from pathlib import Path
+import re
 from struct import pack
 from zipfile import ZipFile
 
@@ -16,6 +17,11 @@ from ..util.runtime_assets import SIDE_STORY_RESOURCES
 
 def verify(root, client_apk=None, stock_assets=None, history_assets=None):
     catalog = json.loads((root / "catalog.json").read_bytes())
+    schema = catalog["schema"]
+    if schema not in (1, 2):
+        raise ValueError(f"Unsupported catalog schema: {schema}")
+    if schema == 2 and (client_apk is not None or stock_assets is not None):
+        raise ValueError("Catalog schema 2 has no baseline to verify against")
     records = {row["path"]: row for row in catalog["files"]}
     if len(records) != len(catalog["files"]):
         raise ValueError("Duplicate historical resource receipt")
@@ -55,27 +61,41 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
 
     level_count = 0
     for activity_id, activity in catalog["activities"].items():
-        version = activity["version"]
-        manifest = json.loads((root / version / "hot_update_list.json").read_bytes())
-        entries = {row["name"]: row for row in manifest["abInfos"]}
-        for row in activity["required"]:
-            if row["name"] not in entries:
-                raise ValueError(f"Required bundle is absent from the manifest: {row['name']}")
-            if "path" in row and row["path"] not in records:
-                raise ValueError(f"Required bundle is absent from the package: {row['path']}")
-            if "path" in row and entries[row["name"]].get("pid"):
-                raise ValueError(f"Standalone dependency still requests an aggregate pack: {row['name']}")
-            if stock_assets is not None and "sourceVersion" in row:
-                source = stock_assets / row["sourceVersion"] / row["filename"]
-                with ZipFile(source) as archive:
-                    if sha256(archive.read(row["name"])).hexdigest() != row["memberSha256"]:
-                        raise ValueError(f"Stock CDN dependency differs: {row['name']}")
-            if client_apk is not None and "clientSha256" in row and embedded[row["name"]] != row["clientSha256"]:
-                raise ValueError(f"Client-embedded dependency differs: {row['name']}")
-        name = RECOMPILED_LEVEL_BUNDLES[activity_id]
-        with ZipFile(root / version / get_asset_filename(name)) as archive:
-            bundle = archive.read(name)
-        _, _, data = gacha_bundle.read_bundle(bundle)
+        if schema == 2:
+            version = activity["directory"]
+            if re.fullmatch(r"[A-Za-z0-9._-]+", version) is None or version in (".", ".."):
+                raise ValueError(f"Invalid catalog directory: {version}")
+            for row in activity["required"]:
+                if type(row) is not dict or row.keys() != {"name", "path"}:
+                    raise ValueError(f"Malformed required row: {row}")
+                if row["path"] not in records:
+                    raise ValueError(f"Required bundle is absent from the package: {row['path']}")
+            name = activity["levelBundle"]
+        else:
+            version = activity["version"]
+            manifest = json.loads((root / version / "hot_update_list.json").read_bytes())
+            entries = {row["name"]: row for row in manifest["abInfos"]}
+            for row in activity["required"]:
+                if row["name"] not in entries:
+                    raise ValueError(f"Required bundle is absent from the manifest: {row['name']}")
+                if "path" in row and row["path"] not in records:
+                    raise ValueError(f"Required bundle is absent from the package: {row['path']}")
+                if "path" in row and entries[row["name"]].get("pid"):
+                    raise ValueError(f"Standalone dependency still requests an aggregate pack: {row['name']}")
+                if stock_assets is not None and "sourceVersion" in row:
+                    source = stock_assets / row["sourceVersion"] / row["filename"]
+                    with ZipFile(source) as archive:
+                        if sha256(archive.read(row["name"])).hexdigest() != row["memberSha256"]:
+                            raise ValueError(f"Stock CDN dependency differs: {row['name']}")
+                if client_apk is not None and "clientSha256" in row and embedded[row["name"]] != row["clientSha256"]:
+                    raise ValueError(f"Client-embedded dependency differs: {row['name']}")
+            name = RECOMPILED_LEVEL_BUNDLES[activity_id]
+        if name is None and activity["levels"]:
+            raise ValueError(f"Compiled levels without a level bundle: {activity_id}")
+        if name is not None:
+            with ZipFile(root / version / get_asset_filename(name)) as archive:
+                bundle = archive.read(name)
+            _, _, data = gacha_bundle.read_bundle(bundle)
         for row in activity["levels"]:
             encoded = row["asset"].encode()
             prefix = pack("<I", len(encoded)) + encoded

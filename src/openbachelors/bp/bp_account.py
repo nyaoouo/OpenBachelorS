@@ -29,6 +29,7 @@ from ..util.opening_clue_transfer import refresh_opening_clue_flag
 from ..util.opening_content_progress import sync_opening_content
 from ..util.opening_cosmetic_progress import refresh_opening_retro_backgrounds
 from ..util.opening_equipment import initialize_opening_equipment, refresh_opening_module_missions
+from ..util.opening_facilities import refresh_opening_training_event
 from ..util.opening_story_review import refresh_opening_story_review
 from ..util.opening_full_open import refresh_full_open, repair_full_open
 from ..util.opening_guide import refresh_opening_guide_progress
@@ -107,6 +108,7 @@ async def account_syncData(request: Request):
     t = int(faketime())
     refresh_expired_ap_supplies(player_data, t)
     if player_data.is_opening:
+        refresh_opening_training_event(player_data, t)
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, t)
         refresh_player_opening_ap(player_data, t)

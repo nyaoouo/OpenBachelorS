@@ -70,7 +70,17 @@ def sync_opening_facility_timers(player_data, timestamp, efficiency):
                 trainee = rooms["TRAINING"][slot_id]["trainee"]
                 if trainee["state"] == 1:
                     trainee["state"] = 2  # OUTOFDATE: the client settles when it sees this
+    refresh_opening_training_event(player_data, timestamp)
     return stopped_at
+
+
+def refresh_opening_training_event(player_data, timestamp):
+    pending = player_data.extra_save.save_obj.get(TRAINING, {})
+    # The client's DateTime converter treats zero as no event.
+    player_data["event"]["building"] = min(
+        (training["completeTs"] for training in pending.values() if training["completeTs"] > timestamp),
+        default=0,
+    )
 
 
 def sync_specialization_timer(player_data, slot_id, training, timestamp, efficiency):
@@ -388,6 +398,7 @@ def start_opening_specialization(player_data, skill_index, timestamp):
     trainee["processPoint"] = points
     multiplier = efficiency.multiplier_at(timestamp)
     trainee["speed"] = speed if multiplier == 1 else speed * multiplier
+    refresh_opening_training_event(player_data, timestamp)
     return {"result": 0}
 
 
@@ -417,5 +428,6 @@ def finish_opening_specialization(player_data, timestamp):
     room["trainee"]["processPoint"] = 0
     room["trainee"]["speed"] = 1
     del pending[slot_id]
+    refresh_opening_training_event(player_data, timestamp)
     refresh_opening_missions(player_data, {"UpgradeSpecialization": 1})
     return {"result": 0}

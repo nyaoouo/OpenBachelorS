@@ -14,7 +14,6 @@ from . import (
     gacha_schedule, opening_crisis_assets, opening_side_story_reopen, opening_weekly_supply, resource_generator_fingerprint,
     runtime_assets, startup_progress,
 )
-from .opening_side_story_frozen import frozen_snapshot_for_activity
 from .opening_state_epoch import OPENING_STATE_EPOCH
 from .resource_inputs import AcquiredResource, AssetInput, Digest, InvalidResource, ResourceProgress, ResourceUnavailable, run_file_operation
 from .resource_jobs import PreparedInputs, ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceJobs
@@ -27,7 +26,7 @@ from .resource_publications import (
     RESOURCE_SETTING_KEYS, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict, json_bytes,
 )
 from .resource_runtime_build import build_resource_candidate
-from .resource_runtime_sources import ResourceRuntimeSources, online_bootstrap_enabled, packaged_cdn_input
+from .resource_runtime_sources import ResourceRuntimeSources, online_bootstrap_enabled
 from .resource_runtime_state import active_resources, resource_runtime, resource_view, warning_items
 from .startup_progress import StartupBuildProgress
 from .stock_base import StockError, log_off
@@ -58,10 +57,7 @@ def _reopen_settings(input):
     if _history_blocked(activity_id):
         raise ResourceJobFailure(opening_side_story_reopen.HISTORY_UNAVAILABLE, status_code=422, retryable=False)
     if end is None:
-        snapshot = frozen_snapshot_for_activity(activity_id)
-        if snapshot is None:
-            raise ResourceJobFailure("请选择本地活动的关卡结束时间。", status_code=422, retryable=False)
-        end = snapshot.window.battle_end
+        raise ResourceJobFailure("请选择本地活动的关卡结束时间。", status_code=422, retryable=False)
     try:
         window = opening_side_story_reopen.build_reopen_window(end, activity_id)
     except ValueError as error:
@@ -620,17 +616,6 @@ class OpeningResourceRuntime:
         asset = self.sources.input_for_download(item, filename)
         try:
             result = await self.sources.acquire(asset, allow_network=not local_only)
-        except ResourceUnavailable as error:
-            raise HTTPException(404 if local_only else 503, str(error)) from error
-        return result.path
-
-    async def download_packaged(self, version, filename, *, local_only):
-        catalog = runtime_assets.packaged_assets(runtime_assets.SIDE_STORY_RESOURCES.absolute())
-        row = catalog.get(f"{version}/{filename}")
-        if row is None or "cdnVersion" not in row:
-            return None
-        try:
-            result = await self.sources.acquire(packaged_cdn_input(row), allow_network=not local_only)
         except ResourceUnavailable as error:
             raise HTTPException(404 if local_only else 503, str(error)) from error
         return result.path

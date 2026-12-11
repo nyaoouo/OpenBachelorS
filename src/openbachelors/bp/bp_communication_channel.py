@@ -26,11 +26,13 @@ CDN_ASSET = re.compile(
     re.ASCII,
 )
 CDN_MEDIA = re.compile(
-    r"(?:[\w@.-]+/)*(?:images|text-covers|avatars|emojis|post-image|text-cover|character-avatar|"
-    r"emoji|text-cover-render|post-music)/v1/"
+    r"(?:[\w@.-]+/)*(?:(?:images|text-covers|avatars|emojis|post-image|text-cover|character-avatar|"
+    r"emoji)/v1/|(?:text-cover-render|post-music)/(?:v1/)?)"
     r"(?:[a-fA-F0-9]{64}|[\w@.-]+\.(?:avif|gif|jpeg|jpg|m4a|mp3|ogg|png|wav|webp))",
     re.ASCII,
 )
+POST_IMAGE_ORIGINAL = re.compile(r"((?:[\w@.-]+/)*post-image/v1/[\w@.-]+)\.(?:jpe?g|png|webp)", re.ASCII | re.I)
+IMAGE_VARIANT = re.compile(r"-[wh][0-9]+$")
 NO_STORE = {"Cache-Control": "no-store"}
 PAGE_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -58,14 +60,19 @@ def valid_asset(name):
     }.intersection(name.split("/"))
 
 
-def rewrite_channel_media(value):
+def rewrite_channel_media(value, *, cover=False):
     if isinstance(value, list):
-        return [rewrite_channel_media(item) for item in value]
+        return [rewrite_channel_media(item, cover=cover) for item in value]
     if isinstance(value, dict):
-        return {key: rewrite_channel_media(item) for key, item in value.items()}
+        return {key: rewrite_channel_media(item, cover=key == "coverUrl") for key, item in value.items()}
     if isinstance(value, str) and value.startswith(OFFICIAL_CDN):
         name = value.removeprefix(OFFICIAL_CDN)
         if valid_asset(name):
+            # The H5 only derives variants from absolute HTTPS URLs. The CDN rejects these originals.
+            image = POST_IMAGE_ORIGINAL.fullmatch(name)
+            if image and not IMAGE_VARIANT.search(image[1]):
+                size = "w800" if cover else "h1440"
+                name = f"{image[1]}-{size}.webp"
             return ASSETS + name
     return value
 

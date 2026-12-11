@@ -9,6 +9,45 @@
       "AP-5"
     ]
   },
+  "defaultRules": {
+    "provenance": "没有校正行也没有默认类的掉落行与活动代币所用的默认规则，从 util/opening_drops.py 与 util/opening_side_story.py 原样搬入（A13、A15）。",
+    "source": {
+      "bandChance": "本地近似（A13）；数值为基线 B 处的代码值",
+      "sometimesByChannel": "本地近似（A13）；数值为基线 B 处的代码值",
+      "repeatTokensPerAp": "PRTS 活动页 + A15（2026-12-07）"
+    },
+    "retrievedAt": null,
+    "bandChance": {
+      "ALMOST": [
+        4,
+        5
+      ],
+      "USUAL": [
+        1,
+        2
+      ],
+      "OFTEN": [
+        3,
+        20
+      ],
+      "SOMETIMES": [
+        1,
+        10
+      ]
+    },
+    "sometimesByChannel": {
+      "ADDITIONAL": [
+        1,
+        4
+      ],
+      "SPECIAL": [
+        1,
+        20
+      ]
+    },
+    "repeatTokensPerAp": 1,
+    "confirmed": []
+  },
   "firstClearTokens": {
     "provenance": "PRTS event pages, retrieved 2026-12-10, frozen by hand. The first three-star token count of a side-story stage is what rule gives (default-rule-research.md, rule R3: a big event's normal stages follow ladder by code order, zero-AP stages go by kind, the rest follow byApCost or perAp x AP); stages lists the stages PRTS gives a different count. inferred lists stages whose PRTS cell is 「调查中」, so the rule stands in. apMismatches lists stages whose AP on PRTS differs from the rerun client; stages is keyed by stage id with the PRTS count. A table update re-checks the PRTS page of each event in checkedEvents.",
     "source": "https://prts.wiki/index.php?title=<event>&action=raw, the {{关卡报酬|<token>|三星获得|60px|n=N}} cell of the stage row; pages and generator in .obs-lan/first-clear-tokens/ (plan 20-11-35)",
@@ -84,6 +123,7 @@
         "25": 100
       },
       "perAp": 4,
+      "raidPerAp": 1,
       "bigEvent": {
         "minNormalStages": 9,
         "minSStages": 1,
@@ -1698,7 +1738,8 @@
         "count": 40,
         "event": "画中人"
       }
-    }
+    },
+    "confirmed": []
   },
   "penguin": {
     "provenance": "生成。Data: Penguin Statistics (penguin-stats.io), CC BY-NC 4.0.",
@@ -1727,6 +1768,97 @@
     "stageWindow": "[start, end] of the official limited stage, in epoch seconds."
   },
   "schema": 2,
+  "stageGold": {
+    "provenance": "手动值，从 util/opening_quest.py 与 data/opening_stage_gold.json 原样搬入；用户在 A14（2026-12-07）保留了这些数值。",
+    "source": "https://prts.wiki/w/龙门币#材料掉落",
+    "retrievedAt": null,
+    "rule": {
+      "byApCost": {
+        "6": 660,
+        "9": 1020,
+        "12": 1500,
+        "15": 2040,
+        "18": 2700,
+        "21": 3480
+      },
+      "goldGainBonus": {
+        "180": 1000
+      }
+    },
+    "stages": {
+      "act11d0_04": {
+        "code": "TW-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_4_zone1"
+      },
+      "act16d5_04": {
+        "code": "WR-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_8_zone1"
+      },
+      "act17side_03": {
+        "code": "SN-3",
+        "total": 1128,
+        "zoneId": "permanent_sub_4_zone1"
+      },
+      "act18d0_05": {
+        "code": "WD-5",
+        "total": 1644,
+        "zoneId": "permanent_sub_2_zone1"
+      },
+      "act5d0_01": {
+        "code": "CB-1",
+        "total": 1000
+      },
+      "act5d0_03": {
+        "code": "CB-3",
+        "total": 1000
+      },
+      "act5d0_05": {
+        "code": "CB-5",
+        "total": 2000
+      },
+      "act5d0_07": {
+        "code": "CB-7",
+        "total": 2000
+      },
+      "act5d0_09": {
+        "code": "CB-9",
+        "total": 3000
+      },
+      "wk_melee_1": {
+        "code": "CE-1",
+        "total": 1700,
+        "zoneId": "weekly_9"
+      },
+      "wk_melee_2": {
+        "code": "CE-2",
+        "total": 2800,
+        "zoneId": "weekly_9"
+      },
+      "wk_melee_3": {
+        "code": "CE-3",
+        "total": 4100,
+        "zoneId": "weekly_9"
+      },
+      "wk_melee_4": {
+        "code": "CE-4",
+        "total": 5700,
+        "zoneId": "weekly_9"
+      },
+      "wk_melee_5": {
+        "code": "CE-5",
+        "total": 7500,
+        "zoneId": "weekly_9"
+      },
+      "wk_melee_6": {
+        "code": "CE-6",
+        "total": 10000,
+        "zoneId": "weekly_9"
+      }
+    },
+    "confirmed": []
+  },
   "table": {
     "version": "20261208-105e51cf",
     "mode": "correct",

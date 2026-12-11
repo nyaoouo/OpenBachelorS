@@ -4,12 +4,13 @@ from .faketime import faketime
 from .opening_activity_medals import (
     award_opening_side_story_medal,
     medal_activity_basic,
+    rerun_rule_reopened,
     side_story_medal_battle_in_window,
 )
 from .opening_equipment import opening_battle_stats
 from .opening_guide import STAGE_STATES
 from .opening_medals import medal_expiration_type, set_opening_medal_progress
-from .opening_side_story import side_story_stage_activity
+from .opening_side_story import side_story_reward_window, side_story_stage_activity
 
 
 BATTLE_TOKEN_PROGRESS = "opening_side_story_battle_medal_progress"
@@ -81,6 +82,7 @@ def _publish_counter_progress(player_data, activity, rule, timestamp, count, tar
     expiration = medal_expiration_type(rule, timestamp)
     if rule["displayTime"] > timestamp or (
         expiration is not None and (expiration != "TEMP" or timestamp <= activity["rewardEndTime"])
+        and not rerun_rule_reopened(rule, timestamp, activity, side_story_reward_window(activity["id"]))
     ):
         return
     set_opening_medal_progress(player_data, rule["medalId"], count, target)

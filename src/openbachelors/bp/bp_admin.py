@@ -9,7 +9,7 @@ from urllib.parse import quote
 from zipfile import BadZipFile, ZipFile
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import (
     BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, ValidationError, create_model,
@@ -17,6 +17,7 @@ from pydantic import (
 
 from ..const.filepath import CHARACTER_TABLE
 from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admin_players, admin_shop_bundles
+from ..util import battle_reports
 from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle
 from ..util import lan_admin, opening_assist, opening_explore_rules, opening_weekly_supply, runtime_assets, stock_base
 from ..util.faketime import faketime
@@ -34,15 +35,13 @@ from ..util.opening_base_efficiency import BASE_EFFICIENCY_PATH, MAX_BASE_MULTIP
 from ..util.opening_drop_refresh import (
     DropRefreshError, can_refresh_drops, drop_refresh_status, refresh_drop_snapshot,
 )
-from ..util.opening_draw_history import DRAW_HISTORY_LIMIT, group_draw_history, list_draw_history
 from ..util.opening_drops import STAGE_DROPS_PATH, load_stage_drop_multiplier
 from ..util.opening_recruitment import RECRUIT_SETTINGS_PATH, load_guaranteed_senior_tags
 from ..util.opening_shop_diagnostics import shop_overlay_items
 from ..util.opening_shop_order import SHOP_ORDER_SETTINGS_PATH, load_newest_first
 from ..util.opening_side_story import side_story_missing_stages
-from ..util.opening_side_story_frozen import frozen_snapshot_for_activity
 from ..util.opening_side_story_reopen import (
-    ACTIVITY_ID, apply_reopen_setting, build_reopen_window, configured_reopen, reopen_settings,
+    ACTIVITY_ID, apply_reopen_setting, build_reopen_window, reopen_settings,
 )
 from ..util.opening_trust import TRUST_SETTINGS_PATH, load_opening_trust_multiplier
 from ..util.player_data import is_opening_mode
@@ -51,8 +50,6 @@ from .bp_assetbundle import DownloadAssetResult, HOT_UPDATE_LIST_JSON, download_
 from .bp_config import prepare_android_assets
 
 
-WEB_ROOT = Path(__file__).resolve().parents[1] / "web" / "admin"
-FRAME_HEADERS = {"X-Frame-Options": "SAMEORIGIN", "Content-Security-Policy": "frame-ancestors 'self'"}
 ADMIN_APP_ROOT = Path(__file__).resolve().parents[1] / "web" / "admin-web" / "app"
 ADMIN_PAGE_POLICY = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -165,7 +162,7 @@ class WeeklySupplyDraft(BaseModel):
 class SideStoryReopenDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    activityId: Literal["act56side", "act45side", "act54side", "act32side"] | None = None
+    activityId: StrictStr | None = Field(default=None, min_length=1)
     battleEndTime: StrictInt | None = None
 
 
@@ -202,21 +199,12 @@ class SaveBackupResponse(StreamingResponse):
             self.backup.close()
 
 
-def classic_page():
-    return FileResponse(WEB_ROOT / "index.html", media_type="text/html", headers=FRAME_HEADERS)
-
-
 @router.get("")
 async def admin_page():
     page = ADMIN_APP_ROOT / "index.html"
     if not page.is_file():
-        return classic_page()
+        raise HTTPException(status_code=404)
     return FileResponse(page, media_type="text/html; charset=utf-8", headers=ADMIN_PAGE_HEADERS)
-
-
-@router.get("/classic")
-async def admin_classic_page():
-    return classic_page()
 
 
 @router.get("/static/{path:path}")
@@ -247,11 +235,6 @@ async def admin_session(request: Request):
     if session is None:
         return {"kind": "local", "resources": resources}
     return {"kind": "lan", "expiresAt": session["expiresAt"], "resources": resources}
-
-
-@router.get("/assets/{name}")
-async def admin_asset(name: Literal["admin.css", "admin.js"]):
-    return FileResponse(WEB_ROOT / name)
 
 
 @router.get("/api/players")
@@ -444,17 +427,11 @@ async def save_resource_settings(change: ResourceSettingRequest, response: Respo
     return await _resource_settings_response(runtime, change)
 
 
-def require_default_frozen_overlays(custom):
-    if custom and (window := configured_reopen()) and frozen_snapshot_for_activity(window.activity_id):
-        raise HTTPException(status_code=409, detail="切回默认活动后可调整卡池档期和资源关日程。")
-
-
 @router.put("/api/weekly-supply")
 async def update_weekly_supply_settings(draft: WeeklySupplyDraft):
     if active_resources() is not None:
         return await _save_resource_setting("weekly-supply", draft.model_dump(), weekly_supply_settings)
     async with side_story_reopen_lock, weekly_supply_lock:
-        require_default_frozen_overlays(draft.enabled)
         try:
             await asyncio.to_thread(opening_weekly_supply.save_settings, draft.enabled)
         except (BadZipFile, ValueError) as error:
@@ -494,8 +471,6 @@ async def update_side_story_reopen(draft: SideStoryReopenDraft):
                 window = None
             else:
                 end = draft.battleEndTime
-                if end is None and (frozen := frozen_snapshot_for_activity(activity_id)):
-                    end = frozen.window.battle_end
                 if end is None:
                     raise ValueError("请选择本地活动的关卡结束时间。")
                 window = build_reopen_window(end, activity_id)
@@ -666,15 +641,42 @@ async def reset_player_bundle_limit(player_id: str, good_id: str):
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
-@router.get("/api/players/{player_id}/gacha-history")
-async def player_gacha_history(player_id: str, grouped: bool = False):
+@router.get("/api/battle-reports")
+async def recent_battle_reports(
+    route: str = "", stage: str = "", outcome: battle_reports.Outcome | None = None,
+    limit: int = Query(20, ge=1, le=100),
+):
+    return await battle_reports.list_recent_reports(route=route, stage=stage, outcome=outcome, limit=limit)
+
+
+@router.get("/api/players/{player_id}/battle-reports")
+async def player_battle_reports(
+    player_id: str, route: str = "", stage: str = "", outcome: battle_reports.Outcome | None = None,
+    before: int | None = Query(None, ge=1),
+    limit: int = Query(battle_reports.DEFAULT_LIMIT, ge=1, le=battle_reports.MAX_LIMIT),
+):
     try:
-        history = await list_draw_history(player_id)
-        if grouped:
-            return group_draw_history(history)
-        return {"history": history, "limit": DRAW_HISTORY_LIMIT}
+        profile = admin_players.existing_player_path(player_id)
+        reports, unreadable = await battle_reports.list_reports(
+            profile, route=route, stage=stage, outcome=outcome, before=before, limit=limit,
+        )
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    return {"reports": reports, "limit": battle_reports.report_limit(), "unreadable": unreadable}
+
+
+@router.get("/api/players/{player_id}/battle-reports/{report_id}")
+async def player_battle_report(player_id: str, report_id: int):
+    try:
+        profile = admin_players.existing_player_path(player_id)
+        return await battle_reports.get_report(profile, report_id)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except battle_reports.ReportNotFound as error:
+        raise HTTPException(status_code=404, detail="找不到该战报。") from error
+    except battle_reports.UnreadableReport as error:
+        logger.warning("Could not read battle report %s for %s", report_id, profile)
+        raise HTTPException(status_code=500, detail="读取战报失败。") from error
 
 
 @router.get("/api/catalog")
@@ -991,7 +993,6 @@ async def save_all_pool_schedules(draft: BulkPoolScheduleDraft):
         return await _save_resource_setting("pool-schedules", draft.model_dump(), pool_schedules)
     async with side_story_reopen_lock, pool_schedule_lock:
         schedule = {pool_id: "open" for pool_id in gacha_schedule.schedule_pools()} if draft.mode == "open" else {}
-        require_default_frozen_overlays(schedule)
         if (
             schedule != gacha_schedule.load_configured_schedule()
             or schedule != gacha_schedule.load_schedule()
@@ -1015,7 +1016,6 @@ async def save_pool_schedule(pool_id: str, draft: PoolScheduleDraft):
             schedule.pop(pool_id, None)
         else:
             schedule[pool_id] = draft.mode
-        require_default_frozen_overlays(schedule)
         if schedule != active or schedule != gacha_schedule.load_schedule() or schedule_needs_publish(schedule):
             await publish_pool_schedule(schedule)
     return pool_schedule_response(schedule)

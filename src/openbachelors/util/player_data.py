@@ -62,6 +62,7 @@ from .opening_medal_progress import (
 )
 from .opening_medals import has_earned_medal
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
+from . import battle_reports
 from .extra_save import BasicExtraSave, ExtraSave, DBExtraSave
 from .faketime import faketime
 from .helper import (
@@ -1593,9 +1594,15 @@ def player_data_decorator(func):
         previous_pending_awards = set(pending_opening_medal_awards(player_data))
         previous_furniture = opening_furniture_stock_increases(player_data)
         previous_progress = opening_medal_progress_marker(player_data) if player_data.is_opening else None
-        json_response = await func(player_data, *args, **kwargs)
+        battle = battle_reports.prepare(request, player_data)
+        try:
+            json_response = await func(player_data, *args, **kwargs)
+        except Exception as error:
+            await battle_reports.record(battle, player_data, error=error)
+            raise
 
         if not isinstance(json_response, dict):
+            await battle_reports.record(battle, player_data, response=json_response)
             return json_response
 
         # Receipt-bearing handlers can reuse their stored return value on retry.
@@ -1621,9 +1628,9 @@ def player_data_decorator(func):
             delta_response_str = json.dumps(delta_response, ensure_ascii=False)
             logger.debug(delta_response_str)
 
-        return Response(
-            content=orjson.dumps(json_response), media_type="application/json"
-        )
+        response = Response(content=orjson.dumps(json_response), media_type="application/json")
+        await battle_reports.record(battle, player_data, response=json_response)
+        return response
 
     wrapper.__signature__ = func_sig.replace(parameters=func_param_lst)
 

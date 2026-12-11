@@ -2,13 +2,6 @@
     "normal_avail_char_info": {
         "TIER_6": {
             "char_id_lst": [
-                "char_322_lmlee",
-                "char_377_gdglow",
-                "char_300_phenxi",
-                "char_4039_horn",
-                "char_4009_irene",
-                "char_4046_ebnhlz",
-                "char_4048_doroth",
                 "char_4055_bgsnow",
                 "char_4064_mlynar",
                 "char_4072_ironmn",
@@ -46,13 +39,6 @@
         },
         "TIER_5": {
             "char_id_lst": [
-                "char_476_blkngt",
-                "char_492_quercu",
-                "char_4016_kazema",
-                "char_4040_rockr",
-                "char_433_windft",
-                "char_1024_hbisc2",
-                "char_1027_greyy2",
                 "char_497_ctable",
                 "char_4032_provs",
                 "char_4071_peper",
@@ -206,7 +192,13 @@
                 "char_430_fartth",
                 "char_420_flamtl",
                 "char_206_gnosis",
-                "char_4046_ebnhlz"
+                "char_4046_ebnhlz",
+                "char_322_lmlee",
+                "char_377_gdglow",
+                "char_300_phenxi",
+                "char_4039_horn",
+                "char_4009_irene",
+                "char_4048_doroth"
             ],
             "total_percent": 0.02
         },
@@ -272,7 +264,14 @@
                 "char_473_mberry",
                 "char_431_ashlok",
                 "char_489_serum",
-                "char_422_aurora"
+                "char_422_aurora",
+                "char_4016_kazema",
+                "char_1024_hbisc2",
+                "char_476_blkngt",
+                "char_492_quercu",
+                "char_4040_rockr",
+                "char_433_windft",
+                "char_1027_greyy2"
             ],
             "total_percent": 0.08
         },

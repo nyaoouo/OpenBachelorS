@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -9,21 +10,18 @@ from ..const.filepath import ACTIVITY_TABLE
 from . import runtime_assets
 from .const_json_loader import ConstJson, const_json_loader
 from .gacha_schedule import base_version, write_atomic
+from .opening_local_reopen import (
+    ACTIVITY_ID, RERUN_TYPE, local_reopen_ids, local_reopen_record, report_dropped_records,
+)
 from .resource_runtime_state import active_resources
 from .stock_base import log_off
 
 
-ACTIVITY_ID = "act56side"
 ACTIVITY_TYPE = "TYPE_ACT9D0"
-RERUN_TYPE = "TYPE_ACT9D0"
-ACTIVITY_TYPES = {
-    ACTIVITY_ID: ACTIVITY_TYPE,
-    "act45side": "TYPE_ACT45SIDE",
-    "act54side": "TYPE_ACT54SIDE",
-    "act32side": "TYPE_ACT9D0",
-}
+ACTIVITY_TYPES = {activity_id: local_reopen_record(activity_id).type for activity_id in local_reopen_ids(kind="story")}
 SETTINGS_PATH = Path("admin_data/side_story_reopen.json")
 HISTORY_UNAVAILABLE = "历史活动资源尚未适配当前资源基线。"
+DIRECTORY_NAME = re.compile(r"[A-Za-z0-9._-]+")
 _lock = RLock()
 logger = logging.getLogger(__name__)
 
@@ -36,10 +34,15 @@ class ReopenWindow:
 
 
 def side_story_basic(activity_id=ACTIVITY_ID):
+    record = local_reopen_record(activity_id)
+    if record is None:
+        return None
+    if record.kind == "rerun":
+        return rerun_basic(activity_id)
     activities = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
-    if activity_id in ACTIVITY_TYPES and activity_id in activities:
+    if activity_id in activities:
         activity = activities[activity_id]
-        if activity["type"] == ACTIVITY_TYPES[activity_id] and activity["hasStage"]:
+        if activity["type"] == record.type and activity["hasStage"] and json_field(activity, "isReplicate") is not True:
             return activity
 
 
@@ -89,26 +92,47 @@ def build_reopen_window(battle_end, activity_id=ACTIVITY_ID):
 
 
 @lru_cache(maxsize=2)
-def _catalog_baseline(path, modified, size):
+def _catalog_entries(path, modified, size):
+    """(schema, baseline resVersion or None, activities object) of the catalog, or (None, None, {}) when unreadable."""
     try:
         catalog = json.loads(path.read_bytes())
-        return catalog["baseline"]["resVersion"], frozenset(catalog["activities"])
+        schema, activities = catalog["schema"], catalog["activities"]
+        if not isinstance(activities, dict):
+            raise TypeError("activities is not an object")
+        return schema, catalog["baseline"]["resVersion"] if schema == 1 else None, activities
     except (OSError, KeyError, TypeError, ValueError) as error:
         logger.warning("Could not read the side-story resource catalog %s: %r", path, error)
-        return None, frozenset()
+        return None, None, {}
+
+
+def _delta_listed(root, activity_id, activities):
+    entry = activities.get(activity_id)
+    if not isinstance(entry, dict):
+        return False
+    directory, delta = entry.get("directory"), entry.get("delta")
+    return (
+        isinstance(directory, str) and DIRECTORY_NAME.fullmatch(directory) is not None and directory not in (".", "..")
+        and delta == f"{directory}/delta.json" and (root / directory / "delta.json").is_file()
+    )
 
 
 def history_available(activity_id) -> bool:
-    if activity_id == ACTIVITY_ID:
+    record = local_reopen_record(activity_id)
+    if record is None:
+        return False
+    if record.resources == "base":
         return True
-    path = runtime_assets.SIDE_STORY_RESOURCES.absolute() / "catalog.json"
+    root = runtime_assets.SIDE_STORY_RESOURCES.absolute()
+    path = root / "catalog.json"
     try:
         signature = path.stat()
     except OSError as error:
         logger.warning("Could not read the side-story resource catalog %s: %r", path, error)
         return False
-    version, activities = _catalog_baseline(path, signature.st_mtime_ns, signature.st_size)
-    return version == base_version() and isinstance(activity_id, str) and activity_id in activities
+    schema, version, activities = _catalog_entries(path, signature.st_mtime_ns, signature.st_size)
+    if schema == 2:
+        return _delta_listed(root, activity_id, activities)
+    return schema == 1 and version == base_version() and activity_id in activities
 
 
 def _read_settings():
@@ -178,8 +202,6 @@ def active_reopen_version():
 
 
 def reopen_settings():
-    from .opening_side_story_frozen import frozen_snapshot_for_activity
-
     active = active_resources()
     settings = (active.settings["sideStoryReopen"] or {}) if active else _read_settings()
     window = _configured_window(settings)
@@ -194,20 +216,20 @@ def reopen_settings():
             reason = reopen_publication_problem(window)
             if reason is None and version is None:
                 reason = "当前资源版本没有经验证的重开发布。"
+    report_dropped_records()
     activities = []
-    for activity_id in ACTIVITY_TYPES:
-        if not history_available(activity_id):
+    for activity_id in local_reopen_ids():
+        basic = side_story_basic(activity_id) if history_available(activity_id) else None
+        if basic is None:
             log_off(f"activity-reopen:{activity_id}", HISTORY_UNAVAILABLE)
             continue
-        if basic := side_story_basic(activity_id):
-            frozen = frozen_snapshot_for_activity(activity_id)
-            activities.append({
-                "id": activity_id,
-                "name": basic["name"],
-                "originalBattleEndTime": basic["endTime"],
-                "rewardDuration": basic["rewardEndTime"] - basic["endTime"],
-                "bundledBattleEndTime": frozen.window.battle_end if frozen else None,
-            })
+        activities.append({
+            "id": activity_id,
+            "name": basic["name"],
+            "originalBattleEndTime": basic["endTime"],
+            "rewardDuration": basic["rewardEndTime"] - basic["endTime"],
+            "bundledBattleEndTime": None,
+        })
     return {
         "activities": activities,
         "configuredActivityId": _configured_activity(settings),
