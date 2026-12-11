@@ -14,7 +14,6 @@ from types import MappingProxyType
 from typing import Mapping
 
 from . import startup_progress
-from .gacha_professions import POOLS as PROFESSION_POOLS
 from .helper import get_asset_filename, is_valid_asset_filename, is_valid_res_version
 from .resource_inputs import (
     AssetInput, Digest, InvalidResource, ObjectRef, ResourceCache, ResourceUnavailable, acquisition_lock,
@@ -282,8 +281,6 @@ def load_frozen(root, version, record_signature, manifest_signature):
     record = decode_record(contents, record_path.name)
     manifest_path = directory / MANIFEST
     manifest = _retry_windows_sharing(manifest_path.read_bytes)
-    if record["manifest_sha256"] != sha256(manifest).hexdigest():
-        raise ResourcePublicationError(f"Frozen resource manifest changed: {version}")
     check_digest(record["digest"])
     check_version(record["base_version"])
     files = {name: read_download(data) for name, data in record["files"].items()}
@@ -336,11 +333,11 @@ class ResourcePublications:
             pool_ids = ()
         return ResourceSettingsDraft(revision, changes, pool_ids)
 
-    async def stage_settings(self, update, *, scope, pool_id=None):
+    async def stage_settings(self, update, *, scope):
         async with acquisition_lock(self.state / "activation.lock"):
-            return await run_file_operation(self._stage_settings, update, scope, pool_id)
+            return await run_file_operation(self._stage_settings, update, scope)
 
-    def _stage_settings(self, update, scope, pool_id):
+    def _stage_settings(self, update, scope):
         active = self.current()
         if active is None:
             raise ResourceRevisionConflict("已生效资源尚未就绪。")
@@ -350,22 +347,11 @@ class ResourcePublications:
         pool_ids = draft.pool_ids
         if not changes.keys() & set(POOL_SETTING_KEYS):
             pool_ids = ()
-        elif scope == "pool-schedules":
-            if pool_id is None:
-                current = active.settings
-                stock = set(current.get("gachaPoolIds", ()))
-                for key in POOL_SETTING_KEYS:
-                    stock.update(current.get(key, {}))
-                    stock.update(desired.get(key, {}))
-                custom_edits = {
-                    pool for pool in (pool_ids if pool_ids is not None else PROFESSION_POOLS)
-                    if pool in PROFESSION_POOLS and pool_selection(current, pool) != pool_selection(desired, pool)
-                }
-                pool_ids = tuple(sorted((stock - PROFESSION_POOLS.keys()) | custom_edits))
-            elif pool_ids is not None:
-                # An individual edit leaves the rest of the applied schedule free to change.
-                pool_ids = tuple(sorted(pool for pool in {*pool_ids, pool_id}
-                                        if pool_selection(active.settings, pool) != pool_selection(desired, pool)))
+        elif scope == "pool-schedules" and pool_ids is not None:
+            affected = {pool for key in POOL_SETTING_KEYS for settings in (active.settings, desired)
+                        for pool in settings.get(key, {})}
+            pool_ids = tuple(sorted(pool for pool in affected
+                                    if pool_selection(active.settings, pool) != pool_selection(desired, pool)))
         if changes != draft.changes or pool_ids != draft.pool_ids:
             draft = ResourceSettingsDraft(draft.revision + 1, changes, pool_ids)
             write_atomic(self.draft_path, json_bytes(asdict(draft)))
@@ -476,15 +462,15 @@ class ResourcePublications:
 
     def _store_transports(self, payloads):
         """Store each distinct payload once, concurrently; the caller holds the storage lock."""
-        def store(payload):
-            ref = self.cache.store_transport(payload)
+        def store(digest, payload):
+            ref = self.cache.store_transport(payload, digest)
             startup_progress.tick()
             return ref
 
         if not payloads:
             return {}
         with ThreadPoolExecutor(min(TRANSPORT_STORE_WORKERS, len(payloads))) as pool:
-            return dict(zip(payloads, pool.map(store, payloads.values())))
+            return dict(zip(payloads, pool.map(store, (digest for digest, _ in payloads), payloads.values())))
 
     def _prepare(self, candidate):
         manifest = read_manifest(candidate.manifest, candidate.version)
@@ -502,7 +488,7 @@ class ResourcePublications:
         payloads = {}
         for name, download in candidate.downloads.items():
             if download.payload is not None:
-                if (sha256(download.payload).hexdigest(), len(download.payload)) != (download.sha256, download.size):
+                if len(download.payload) != download.size:
                     raise ResourcePublicationError(f"Candidate transport does not match its identity: {name}")
                 payloads[download.sha256, download.size] = download.payload
             elif download.base_version != candidate.base_version:

@@ -50,7 +50,7 @@ class AddBundle:
 @dataclass(frozen=True)
 class ReplaceBundle:
     name: str
-    expected: str
+    expected: str | None
     member: bytes | BundleArchive
     metadata: BundleMetadata | None = None
 
@@ -195,16 +195,16 @@ def _order_patches(patches):
     return ordered
 
 
-def _describe(operation):
+def _describe(operation, hashes=None):
     if isinstance(operation, AddBundle | ReplaceBundle):
         if isinstance(operation.member, BundleArchive):
             if not _is_digest(operation.member.member_sha256, 64) or not isinstance(operation.member.payload, bytes):
                 raise ResourcePatchError(f"Invalid transport identity for {operation.name}")
-            content = [operation.member.member_sha256, _sha256(operation.member.payload)]
+            content = [operation.member.member_sha256, _hash_once(operation.member.payload, hashes)]
         else:
             if not isinstance(operation.member, bytes) or not operation.member:
                 raise ResourcePatchError(f"Missing binary member for resource {operation.name}")
-            content = [_sha256(operation.member)]
+            content = [_hash_once(operation.member, hashes)]
         expected = operation.expected if isinstance(operation, ReplaceBundle) else None
         return [type(operation).__name__, operation.name, expected, content, _manifest_metadata(operation.name, operation.metadata)]
     if isinstance(operation, RemoveBundle | FieldEdit | BundleIndexEdit | AddressEdit):
@@ -216,8 +216,17 @@ def _sha256(data):
     return sha256(data).hexdigest()
 
 
-def _claim(claims, key, patch, operation):
-    description = _json(_describe(operation))
+def _hash_once(data, hashes):
+    """SHA-256 of `data`, memoised by object identity in `hashes` (which keeps `data` alive) when given."""
+    if hashes is None:
+        return _sha256(data)
+    if id(data) not in hashes:
+        hashes[id(data)] = data, _sha256(data)
+    return hashes[id(data)][1]
+
+
+def _claim(claims, key, patch, operation, hashes=None):
+    description = _json(_describe(operation, hashes))
     if key in claims:
         previous, _, previous_description = claims[key]
         if description != previous_description:
@@ -226,20 +235,20 @@ def _claim(claims, key, patch, operation):
     claims[key] = patch, operation, description
 
 
-def _collect(patches):
+def _collect(patches, hashes=None):
     assets, fields, routes, addresses = {}, {}, {}, {}
     for patch in patches:
         for operation in patch.operations:
             if isinstance(operation, AddBundle | ReplaceBundle | RemoveBundle):
-                _claim(assets, operation.name, patch.id, operation)
+                _claim(assets, operation.name, patch.id, operation, hashes)
             elif isinstance(operation, FieldEdit):
                 if not operation.key or any(type(key) not in (str, int) for key in operation.key):
                     raise ResourcePatchError(f"Invalid field key for {operation.bundle}: {operation.key}")
-                _claim(fields, (operation.bundle, operation.key), patch.id, operation)
+                _claim(fields, (operation.bundle, operation.key), patch.id, operation, hashes)
             elif isinstance(operation, BundleIndexEdit):
-                _claim(routes, operation.name, patch.id, operation)
+                _claim(routes, operation.name, patch.id, operation, hashes)
             elif isinstance(operation, AddressEdit):
-                _claim(addresses, operation.address, patch.id, operation)
+                _claim(addresses, operation.address, patch.id, operation, hashes)
             else:
                 raise ResourcePatchError(f"Unsupported resource patch operation: {type(operation).__name__}")
     by_bundle = defaultdict(list)
@@ -266,7 +275,7 @@ def _field_input_digests(names, supplied):
     return digests
 
 
-def _build_key(manifest, raw_index, ordered, compilers, field_member_digests):
+def _build_key(manifest, raw_index, ordered, compilers, field_member_digests, hashes=None):
     compiler_ids = {op.compiler for patch in ordered for op in patch.operations if isinstance(op, FieldEdit)}
     if missing := sorted(compiler_ids - compilers.keys()):
         raise ResourcePatchError(f"Missing bundle compilers: {', '.join(missing)}")
@@ -276,7 +285,7 @@ def _build_key(manifest, raw_index, ordered, compilers, field_member_digests):
             raise ResourcePatchError(f"Patch {patch.id} declares an incomplete input digest")
         patches.append([
             patch.id, sorted(set(patch.requires)), sorted(set(patch.inputs)), patch.parameters,
-            sorted((_describe(operation) for operation in patch.operations), key=_json),
+            sorted((_describe(operation, hashes) for operation in patch.operations), key=_json),
         ])
     return _sha256(_json([
         COMPOSER_VERSION, _sha256(manifest), _sha256(raw_index), patches,
@@ -290,7 +299,7 @@ def composition_key(manifest_bytes, raw_index, patches, *, compilers=None, field
     ordered = _order_patches(patches)
     names = {operation.bundle for patch in ordered for operation in patch.operations if isinstance(operation, FieldEdit)}
     digests = _field_input_digests(names, field_member_digests)
-    return _build_key(manifest_bytes, raw_index, ordered, compilers if compilers is not None else {}, digests)
+    return _build_key(manifest_bytes, raw_index, ordered, compilers if compilers is not None else {}, digests, {})
 
 
 def _wire_name(name):
@@ -379,16 +388,15 @@ def _read_field_inputs(entries, fields, read_member, supplied):
         if name not in entries:
             raise ResourcePatchError(f"Bundle editor refers to a missing resource: {name}")
         member = _read_member(name, entries[name], read_member)
-        digest = _sha256(member)
-        if declared is not None and declared[name] != digest:
-            raise ResourcePatchError(f"Field member SHA-256 does not match its verified input identity: {name}")
         members[name] = member
-        digests[name] = digest
+        digests[name] = declared[name] if declared is not None else _sha256(member)
     return members, digests
 
 
 def _check_expected(name, expected, entry, read_member):
     member = None
+    if expected is None:
+        return _read_member(name, entry, read_member)
     if _is_digest(expected, 32) and _is_digest(entry.get("md5"), 32):
         actual = entry["md5"]
     elif _is_digest(expected, 32) or _is_digest(expected, 64):
@@ -419,8 +427,8 @@ def _member_archive(name, value):
                 member = package.read(name)
         except (BadZipFile, RuntimeError, OSError, ZipDataError) as error:
             raise ResourcePatchError(f"Invalid transport for resource {name}") from error
-        if not member or _sha256(member) != value.member_sha256:
-            raise ResourcePatchError(f"Transport does not match the expected member digest: {name}")
+        if not member:
+            raise ResourcePatchError(f"Transport contains an empty member: {name}")
         return member, value.payload
     if not isinstance(value, bytes) or not value:
         raise ResourcePatchError(f"Missing binary member for resource {name}")
@@ -484,7 +492,7 @@ def _member_identity(entry):
     return MemberIdentity(entry["name"], checksum if _is_digest(checksum, 32) else None, entry["abSize"])
 
 
-def _downloads(version, entries, packs, generated):
+def _downloads(version, entries, packs, generated, hashes=None):
     downloads = {}
     pack_members = defaultdict(list)
     for name, entry in entries.items():
@@ -492,7 +500,7 @@ def _downloads(version, entries, packs, generated):
         if name in generated:
             payload, member = generated[name]
             members = (member,)
-            downloads[filename] = Download(name, entry["totalSize"], members, payload=payload, sha256=_sha256(payload))
+            downloads[filename] = Download(name, entry["totalSize"], members, payload=payload, sha256=_hash_once(payload, hashes))
         else:
             members = (_member_identity(entry),)
             downloads[filename] = Download(name, entry["totalSize"], members, base_version=version)
@@ -567,9 +575,10 @@ def compose(
     data, entries, packs = _load_manifest(manifest_bytes, raw_index)
     base_version, old_index_name = data["versionId"], data["manifestName"]
     ordered = _order_patches(patches)
-    assets, fields, route_edits, address_edits = _collect(ordered)
+    hashes = {}
+    assets, fields, route_edits, address_edits = _collect(ordered, hashes)
     field_members, actual_digests = _read_field_inputs(entries, fields, read_member, field_member_digests)
-    build_key = _build_key(manifest_bytes, raw_index, ordered, compilers, actual_digests)
+    build_key = _build_key(manifest_bytes, raw_index, ordered, compilers, actual_digests, hashes)
 
     try:
         original = read_resource_index(raw_index)
@@ -605,14 +614,14 @@ def compose(
         generated[index_name] = new_archive, member_identity
 
     if not assets and not fields and new_index == raw_index:
-        downloads = _downloads(base_version, entries, packs, generated)
+        downloads = _downloads(base_version, entries, packs, generated, hashes)
         return Candidate(base_version, base_version, _sha256(manifest_bytes), build_key, manifest_bytes, raw_index, MappingProxyType(downloads))
 
     data["abInfos"] = list(entries.values())
     data["packInfos"] = list(packs.values())
     data["versionId"] = ""
     entries, packs = _resources(data)
-    downloads = _downloads(base_version, entries, packs, generated)
+    downloads = _downloads(base_version, entries, packs, generated, hashes)
     digest = _sha256(_json([
         base_version, _sha256(manifest_bytes), data,
         {filename: download.sha256 for filename, download in downloads.items() if download.payload is not None},

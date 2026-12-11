@@ -153,7 +153,18 @@ def _pins_file(path):
     return _read_pins(path)
 
 
+@lru_cache(maxsize=8)
+def _pins_present(path):
+    return path.exists()
+
+
+def pins_present() -> bool:
+    return _pins_present(TRANSPORT_PINS.resolve())
+
+
 def pins_enforced() -> bool:
+    if not pins_present():
+        return False
     pins = _pins_file(TRANSPORT_PINS.resolve())
     return pins is not None and pins.enforce
 
@@ -178,6 +189,8 @@ def _warn_invalid_enforce(pins):
 
 
 def _current_pins():
+    if not pins_present():
+        return None
     pins = _pins_file(TRANSPORT_PINS.resolve())
     if pins is None:
         record_warning(PINS_ITEM, "资源钉值文件无法读取，已按官方清单照常运行。")
@@ -267,7 +280,7 @@ def _release_candidate(roots, asset):
 
 
 class ResourceRuntimeSources:
-    def __init__(self, cache: ResourceCache, *, base_version, mirrors=None, stock_root=None, roots=None):
+    def __init__(self, cache: ResourceCache, *, base_version, mirrors=None, stock_root=None, roots=None, fixed_inputs=()):
         self.cache = cache
         self.base_version = base_version
         self.mirrors = _mirrors(mirrors)
@@ -276,6 +289,7 @@ class ResourceRuntimeSources:
         self.roots = runtime_assets.read_roots() if roots is None else tuple(roots)
         self.online_bootstrap = online_bootstrap_enabled()
         self._relaxed = set()
+        self._fixed = frozenset(request_key(asset) for asset in fixed_inputs)
         self._unpinned = set()
         self.retained_caches = tuple(
             ResourceCache(root.generated / "resource-manager" / "cache")
@@ -321,7 +335,7 @@ class ResourceRuntimeSources:
             try:
                 result = await self._acquire(asset, allow_network, on_progress)
             except ResourceUnavailable as error:
-                if asset.member is not None or not error.mismatches or pins_enforced():
+                if asset.member is not None or not error.mismatches or pins_enforced() or key in self._fixed:
                     raise
                 strict = error
             else:
@@ -406,10 +420,11 @@ class ResourceRuntimeSources:
         pin = _pinned_transport(self.base_version, filename, entry["totalSize"], _ignore)
         if pin is None:
             asset = AssetInput("Android", self.base_version, filename, transport_size=entry["totalSize"], unverified=True)
-            pin_mismatch(
-                FILES_ITEM, _file_reason(filename), f"No verified transport identity for base member: {name}",
-                self._defer_warning(asset),
-            )
+            if pins_present():
+                pin_mismatch(
+                    FILES_ITEM, _file_reason(filename), f"No verified transport identity for base member: {name}",
+                    self._defer_warning(asset),
+                )
             return asset
         members = ((name, pin.member),) if pin.member is not None else ()
         return AssetInput(
@@ -426,13 +441,16 @@ class ResourceRuntimeSources:
             if acquired.ref.kind != "transport":
                 raise InvalidResource(f"Base member needs its verified transport: {name}")
             pin = _pinned_transport(self.base_version, filename, entry["totalSize"])
-            contents = acquired.path.read_bytes()
-            digest = Digest("sha256", sha256(contents).hexdigest(), len(contents))
-            member = _read_archive_member(BytesIO(contents), name)
-            if pin is not None and digest not in pin.transport:
-                member_digest = Digest("sha256", sha256(member).hexdigest(), len(member))
-                if member_digest != pin.member:
-                    pin_mismatch(FILES_ITEM, _file_reason(filename), f"Base member needs its verified transport: {name}")
+            if pin is None:
+                member = _read_archive_member(acquired.path, name)
+            else:
+                contents = acquired.path.read_bytes()
+                digest = Digest("sha256", sha256(contents).hexdigest(), len(contents))
+                member = _read_archive_member(BytesIO(contents), name)
+                if digest not in pin.transport:
+                    member_digest = Digest("sha256", sha256(member).hexdigest(), len(member))
+                    if member_digest != pin.member:
+                        pin_mismatch(FILES_ITEM, _file_reason(filename), f"Base member needs its verified transport: {name}")
         elif acquired.ref.kind == "transport":
             member = _read_archive_member(acquired.path, name)
         else:
@@ -462,10 +480,11 @@ class ResourceRuntimeSources:
                         complete_members=complete_members, transport_size=download.size,
                     )
                 asset = AssetInput("Android", version, filename, transport_size=download.size, unverified=True)
-                pin_mismatch(
-                    FILES_ITEM, _file_reason(filename), f"Missing a complete digest for {member.name} in {filename}",
-                    self._defer_warning(asset),
-                )
+                if pins_present():
+                    pin_mismatch(
+                        FILES_ITEM, _file_reason(filename), f"Missing a complete digest for {member.name} in {filename}",
+                        self._defer_warning(asset),
+                    )
                 return asset
             members.append((member.name, digest))
         if not members:

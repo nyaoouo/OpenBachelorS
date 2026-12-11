@@ -11,7 +11,7 @@ from . import gacha_shop_bundle, stock_base
 from .const_json_loader import const_json_loader
 from .gacha_history import revision_history
 from .gacha_schedule import (
-    base_version, open_contract_shop_windows, pool_window, resource_version, resource_versions, schedule_pools,
+    base_version, inertia_candidate, open_contract_shop_windows, pool_window, resource_version, resource_versions, schedule_pools,
     write_atomic,
 )
 from .helper import get_asset_filename
@@ -256,7 +256,24 @@ def is_published_version(res_version, *, require_shop=False):
     )
 
 
+def legacy_schedule_with_inertia(schedule):
+    pool_id = inertia_candidate()
+    if pool_id is not None and pool_id.lower() in stock_base.base_banners():
+        return {**schedule, pool_id: None}
+    return schedule
+
+
+def legacy_inertia_version(schedule):
+    augmented = legacy_schedule_with_inertia(schedule)
+    if augmented == schedule:
+        return None
+    version = resource_version(augmented)
+    return version if is_published_version(version, require_shop=bool(open_contract_shop_windows(augmented))) else None
+
+
 def active_resource_version(schedule):
+    if version := legacy_inertia_version(schedule):
+        return version
     versions = resource_versions(schedule)
     if len(versions) == 1:
         return versions[0]

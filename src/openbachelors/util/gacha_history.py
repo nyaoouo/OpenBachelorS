@@ -127,8 +127,9 @@ def preferred_index(pool_id, spec):
     name = compact_index_name(pool_id, digest)
     path = source_path(spec["version"], get_asset_filename(name))
     try:
-        read_member(path, name, digest)
-    except (OSError, BadZipFile, ValueError, ZlibError):
+        with ZipFile(path) as archive:
+            archive.read(name)
+    except (OSError, BadZipFile, KeyError, ZlibError):
         return spec, None
     return dict(spec, index=name, indexSha256=digest), path
 

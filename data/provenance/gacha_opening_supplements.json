@@ -1,4 +1,3 @@
 [
-  {"target": "/role:standard", "class": "用户裁定", "source": "user ruling C 2026-12-02: the fallback roster resolves by role to every open DOUBLE banner with guaranteeName 标准选调; 33 names moved verbatim from DOUBLE_79_0_5, content per docs/opening-operator-pools.md (.obs-lan/cn-2.8.01/v080-data/provenance-2-1b.md; commit dadc1f16)", "recorded": "2026-12-07"},
-  {"target": "/NORM_79_0_4", "class": "推断", "source": "docs/opening-operator-pools.md: 联合行动 roster of 51 operators, audited against PRTS 主要获得方式 (活动获得) plus event and banner notices; commits 05f9a476, a2b5121b", "recorded": "2026-12-07"}
+  {"target": "/role:standard", "class": "用户裁定", "source": "The 33 entries from the role-based standard pool ruling (2026-12-02, commit dadc1f16) and the 51 entries formerly assigned to NORM_79_0_4 (commits 05f9a476, a2b5121b) now share the live standard role after historical ordinary pools were retired. See docs/opening-operator-pools.md.", "recorded": "2026-12-11"}
 ]

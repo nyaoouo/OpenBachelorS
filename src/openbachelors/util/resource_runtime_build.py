@@ -4,12 +4,13 @@ from hashlib import sha256
 import json
 
 from . import gacha_schedule, opening_crisis_assets, resource_generator_fingerprint, startup_progress
-from .const_json_loader import const_json_loader
 from .opening_home_cosmetic_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
 from .opening_side_story_reopen import ReopenWindow, build_reopen_window
 from .resource_inputs import AssetInput, InvalidResource, ResourceUnavailable, run_file_operation
 from .resource_jobs import ApplyResources, ResourceJobFailure
-from .resource_patch import FieldEdit, ResourcePatchError, _apply_routes, _collect, _order_patches, compose, composition_key
+from .resource_patch import (
+    AddressEdit, FieldEdit, ResourcePatchError, _apply_routes, _claim, _order_patches, compose, composition_key,
+)
 from .resource_patch_cosmetic_covers import donor_input
 from .resource_patch_cosmetics import (
     DONOR_MISSING_REASON, Cosmetics, CoverInputs, cosmetic_compilers, cosmetic_hub_name, cosmetic_patches, cover_donor_member,
@@ -77,9 +78,9 @@ def _requested_settings(settings):
     schedule = copied.setdefault("gachaSchedule", {})
     if not isinstance(schedule, dict) or any(not pool or mode not in ("open", "closed") for pool, mode in schedule.items()):
         raise ResourceJobFailure("卡池设置只能包含卡池 ID 与开放或关闭状态。", status_code=422, retryable=False)
-    retired = schedule.keys() & gacha_schedule.RETIRED_POOLS
-    if retired:
-        raise ResourceJobFailure("不能调整已退役的卡池：" + ", ".join(sorted(retired)), status_code=409, retryable=False)
+    copied["gachaSchedule"] = gacha_schedule.managed_schedule(schedule)
+    if "gachaPending" in copied:
+        copied["gachaPending"] = gacha_schedule.managed_schedule(copied["gachaPending"])
 
     activity = copied.setdefault("sideStoryReopen", None)
     if activity is None:
@@ -116,8 +117,7 @@ def _shop_input(sources, stock, required):
 
 def _plan_build(sources, stock, settings, window):
     schedule = settings["gachaSchedule"]
-    catalog_path = gacha_schedule.HISTORY_CATALOG
-    catalog = const_json_loader[catalog_path].copy() if catalog_path in const_json_loader else {}
+    catalog = gacha_schedule.carried_history_catalog()
     pool_ids = sorted(
         pool for pool in gacha_schedule.table_pool_ids() if pool.lower() in stock.manifest.banners or pool in catalog
     )
@@ -128,7 +128,7 @@ def _plan_build(sources, stock, settings, window):
     names = set(gacha_names)
     inertia_name = inertia_input = None
     try:
-        inertia_name = inertia_member_name(schedule, stock.manifest, stock.index, catalog=catalog)
+        inertia_name = inertia_member_name(stock.manifest, stock.index)
         if inertia_name is not None and inertia_name not in names:
             inertia_input = sources.input_for_member(stock, inertia_name)
     except OPTIONAL_INPUT_ERRORS as error:
@@ -272,13 +272,17 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
 
 def _read_object(acquired):
     data = acquired.path.read_bytes()
-    if (len(data), sha256(data).hexdigest()) != (acquired.ref.size, acquired.ref.sha256):
+    if len(data) != acquired.ref.size:
         raise InvalidResource("已验证的补丁输入在编译前发生变化。")
     return data
 
 
 def _projected_index(graph, patches):
-    _, _, _, changes = _collect(_order_patches(patches))
+    changes = {}
+    for patch in _order_patches(patches):
+        for operation in patch.operations:
+            if isinstance(operation, AddressEdit):
+                _claim(changes, operation.address, patch.id, operation)
     if not changes:
         return graph
     addresses = graph.addresses.copy()

@@ -10,6 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
 
+from .gacha_schedule import PoolCategory
 from .resource_inputs import (
     AcquiredResource, AssetInput, InvalidResource, ResourceProgress, ResourceUnavailable,
     acquisition_lock, lock_file, request_key, run_file_operation,
@@ -34,9 +35,12 @@ class _Input(BaseModel):
 class _PoolInput(_Input):
     mode: Literal["default", "open", "closed"]
     poolId: StrictStr | None = Field(default=None, min_length=1)
+    category: PoolCategory | None = None
 
     @model_validator(mode="after")
     def check_selection(self):
+        if self.poolId is not None and self.category is not None:
+            raise ValueError("Choose either a pool or a category")
         if self.mode == "closed" and self.poolId is None:
             raise ValueError("Closing a pool requires its ID")
         return self

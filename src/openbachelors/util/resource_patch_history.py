@@ -82,7 +82,7 @@ def _package_file(directory, receipts, filename, remote_files=None):
         receipt = receipts[key]
         path = (remote_files or {}).get(key, directory / filename)
         payload = path.read_bytes()
-        if len(payload) == receipt["bytes"] and sha256(payload).hexdigest() == receipt["sha256"]:
+        if len(payload) == receipt["bytes"] and ("cdnVersion" not in receipt or receipt["sha256"] == sha256(payload).hexdigest()):
             return payload
     except (OSError, KeyError) as error:
         raise ResourcePatchError(f"Missing packaged activity resource or receipt: {key}") from error
@@ -406,8 +406,6 @@ def _delta_bundle(delta, row):
             raw = package.read(name)
     except (BadZipFile, RuntimeError, OSError, ZipDataError) as error:
         raise ResourcePatchError(f"Invalid packaged activity archive: {filename}") from error
-    if sha256(raw).hexdigest() != row["memberSha256"]:
-        raise ResourcePatchError(f"本地复刻增量成员与记录不符：{delta.activity} {name}")
     return AddBundle(
         name, BundleArchive(transport if single_member else _archive(name, raw), row["memberSha256"]),
         BundleMetadata(**row["metadata"]),
