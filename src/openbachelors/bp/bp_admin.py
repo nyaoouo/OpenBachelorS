@@ -41,7 +41,7 @@ from ..util.opening_shop_diagnostics import shop_overlay_items
 from ..util.opening_shop_order import SHOP_ORDER_SETTINGS_PATH, load_newest_first
 from ..util.opening_side_story import side_story_missing_stages
 from ..util.opening_side_story_reopen import (
-    ACTIVITY_ID, apply_reopen_setting, build_reopen_window, reopen_settings,
+    ACTIVITY_ID, DEFAULT_BATTLE_END, apply_reopen_setting, build_reopen_window, reopen_settings,
 )
 from ..util.opening_trust import TRUST_SETTINGS_PATH, load_opening_trust_multiplier
 from ..util.player_data import is_opening_mode
@@ -127,6 +127,7 @@ class PoolScheduleDraft(BaseModel):
 
 class BulkPoolScheduleDraft(BaseModel):
     mode: Literal["default", "open"]
+    category: gacha_schedule.PoolCategory | None = None
 
 
 class StageDropDraft(BaseModel):
@@ -470,9 +471,7 @@ async def update_side_story_reopen(draft: SideStoryReopenDraft):
                     raise ValueError("官方默认活动使用官服结束时间。")
                 window = None
             else:
-                end = draft.battleEndTime
-                if end is None:
-                    raise ValueError("请选择本地活动的关卡结束时间。")
+                end = DEFAULT_BATTLE_END if draft.battleEndTime is None else draft.battleEndTime
                 window = build_reopen_window(end, activity_id)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
@@ -915,7 +914,8 @@ async def verify_local_android_manifest(version):
 async def publish_pool_schedule(schedule, *, local_only=False, save_settings=True):
     try:
         effective = schedule
-        if schedule:
+        published = gacha_bundle.legacy_schedule_with_inertia(schedule)
+        if published:
             options = {"force_local": True}
             if local_only:
                 options["local_only"] = True
@@ -924,15 +924,22 @@ async def publish_pool_schedule(schedule, *, local_only=False, save_settings=Tru
             if not isinstance(manifest, DownloadAssetResult.SendFile):
                 raise ValueError("未取得原始热更新清单。")
             stock_manifest = gacha_bundle.load_stock_manifest(manifest.file_path)
-            await fetch_stock_inputs(schedule, options)
+            await fetch_stock_inputs(published, options)
             historical = gacha_schedule.history_catalog()
             await fetch_history_sources(
                 {key: historical[key] for key, mode in schedule.items() if mode == "open" and key in historical},
                 options,
             )
             effective = await asyncio.to_thread(stock_base.effective_schedule, schedule)
-        if effective:
-            version = gacha_schedule.resource_version(effective)
+            published = gacha_bundle.legacy_schedule_with_inertia(effective)
+            if published != effective:
+                try:
+                    await asyncio.to_thread(gacha_bundle.check_pool, gacha_schedule.inertia_candidate())
+                except stock_base.StockError as error:
+                    stock_base.log_off("inertia-headhunting", str(error))
+                    published = effective
+        if published:
+            version = gacha_schedule.resource_version(published)
             windows = gacha_schedule.open_contract_shop_windows(effective)
             prepare_shop = windows and not gacha_bundle.is_published_version(version, require_shop=True)
             if prepare_shop:
@@ -947,7 +954,7 @@ async def publish_pool_schedule(schedule, *, local_only=False, save_settings=Tru
             }
             if opened:
                 await asyncio.to_thread(prepare_historical_pools, version, opened)
-            gacha_bundle.publish_asset(source, effective, stock_manifest)
+            gacha_bundle.publish_asset(source, published, stock_manifest)
             if prepare_shop:
                 gacha_shop_bundle.mark_publication(version, ready=True)
         if save_settings:
@@ -969,7 +976,7 @@ async def migrate_pool_schedules():
         return
     async with pool_schedule_lock:
         active = gacha_schedule.load_configured_schedule()
-        schedule = gacha_schedule.without_retired_pools(active)
+        schedule = gacha_schedule.managed_schedule(active)
         if schedule != active or schedule_needs_publish(schedule):
             try:
                 await publish_pool_schedule(schedule)
@@ -980,7 +987,7 @@ async def migrate_pool_schedules():
 
 def schedule_needs_publish(schedule):
     effective = stock_base.effective_schedule(schedule)
-    versions = gacha_schedule.resource_versions(effective)
+    versions = gacha_schedule.resource_versions(gacha_bundle.legacy_schedule_with_inertia(effective))
     return len(versions) > 1 and not gacha_bundle.is_published_version(
         versions[0], require_shop=bool(gacha_schedule.open_contract_shop_windows(effective)),
     )
@@ -992,9 +999,14 @@ async def save_all_pool_schedules(draft: BulkPoolScheduleDraft):
     if active_resources() is not None:
         return await _save_resource_setting("pool-schedules", draft.model_dump(), pool_schedules)
     async with side_story_reopen_lock, pool_schedule_lock:
-        schedule = {pool_id: "open" for pool_id in gacha_schedule.schedule_pools()} if draft.mode == "open" else {}
+        active = gacha_schedule.load_configured_schedule()
+        candidates = gacha_schedule.schedule_pools() if draft.mode == "open" else active
+        selected = gacha_schedule.editable_pool_ids(candidates, draft.category)
+        if draft.category is None:
+            selected -= PROFESSION_POOLS.keys()
+        schedule = gacha_schedule.apply_schedule_selection(active, selected, draft.mode)
         if (
-            schedule != gacha_schedule.load_configured_schedule()
+            schedule != active
             or schedule != gacha_schedule.load_schedule()
             or schedule_needs_publish(schedule)
         ):
@@ -1005,17 +1017,13 @@ async def save_all_pool_schedules(draft: BulkPoolScheduleDraft):
 @router.put("/api/pool-schedules/{pool_id}")
 async def save_pool_schedule(pool_id: str, draft: PoolScheduleDraft):
     require_pool_schedule()
-    if pool_id not in gacha_schedule.schedule_pools():
+    if not gacha_schedule.editable_pool_ids({pool_id}) or pool_id not in gacha_schedule.schedule_pools():
         raise HTTPException(status_code=404, detail="找不到可调整档期的卡池。")
     if active_resources() is not None:
         return await _save_resource_setting("pool-schedules", {"mode": draft.mode, "poolId": pool_id}, pool_schedules)
     async with side_story_reopen_lock, pool_schedule_lock:
         active = gacha_schedule.load_configured_schedule()
-        schedule = gacha_schedule.without_retired_pools(active)
-        if draft.mode == "default":
-            schedule.pop(pool_id, None)
-        else:
-            schedule[pool_id] = draft.mode
+        schedule = gacha_schedule.apply_schedule_selection(active, {pool_id}, draft.mode)
         if schedule != active or schedule != gacha_schedule.load_schedule() or schedule_needs_publish(schedule):
             await publish_pool_schedule(schedule)
     return pool_schedule_response(schedule)

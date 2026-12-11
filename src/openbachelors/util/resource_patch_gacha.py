@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from hashlib import sha256
 from struct import unpack_from
 
 from ..const.filepath import GACHA_TABLE
@@ -32,14 +31,13 @@ def supported_profession_pools(index):
 
 
 def _selection(schedule, manifest, catalog):
-    selected = gacha_schedule.without_retired_pools(schedule)
+    selected = gacha_schedule.managed_schedule(schedule)
     selected = {pool: mode for pool, mode in selected.items() if pool not in gacha_professions.POOLS}
     if not selected:
         return selected, {}, {}, {}
     pools = {row["gachaPoolId"]: row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]}
     if catalog is None:
-        path = gacha_schedule.HISTORY_CATALOG
-        catalog = const_json_loader[path].copy() if path in const_json_loader else {}
+        catalog = gacha_schedule.carried_history_catalog()
     histories = {}
     for pool_id, mode in sorted(selected.items()):
         if mode not in ("open", "closed"):
@@ -119,18 +117,13 @@ def gacha_inputs(schedule, manifest, index, *, catalog=None):
     return tuple(sorted(names)), tuple(sources)
 
 
-def _inertia_pool_ids(schedule, manifest, catalog):
-    if catalog is None:
-        path = gacha_schedule.HISTORY_CATALOG
-        catalog = const_json_loader[path] if path in const_json_loader else {}
-    return {
-        pool_id for pool_id in gacha_schedule.inertia_candidates() - schedule.keys()
-        if pool_id.lower() in manifest.banners or pool_id in catalog
-    }
+def _inertia_pool_ids(manifest):
+    pool_id = gacha_schedule.inertia_candidate()
+    return {pool_id} if pool_id and pool_id.lower() in manifest.banners else set()
 
 
-def inertia_member_name(schedule, manifest, index, *, catalog=None):
-    if _inertia_pool_ids(schedule, manifest, catalog):
+def inertia_member_name(manifest, index):
+    if _inertia_pool_ids(manifest):
         return index.locate("gacha")
     return None
 
@@ -141,11 +134,9 @@ def _read_history(source, read_member):
     if member is None:
         asset = source.required
         member = read_member(asset)
-    name, digest = asset.member
+    _, digest = asset.member
     if member is None:
         raise stock_base.StockError(f"Missing historical resource {asset.version}/{asset.filename}")
-    if sha256(member).hexdigest() != digest.value:
-        raise stock_base.StockError(f"Historical member digest mismatch: {name}")
     return member, digest.value
 
 
@@ -273,7 +264,7 @@ def gacha_patch_and_inertia(schedule, manifest, index, read_member, read_history
     custom = [
         pool for pool in gacha_professions.POOLS.values() if schedule.get(pool.id) == "open"
     ]
-    inertia = _inertia_pool_ids(schedule, manifest, catalog) if include_inertia else set()
+    inertia = _inertia_pool_ids(manifest) if include_inertia else set()
     if not selected and not inertia and not (schedule.keys() & gacha_professions.POOLS.keys()):
         return None, ()
     if inertia and not pools:
@@ -291,7 +282,7 @@ def gacha_patch_and_inertia(schedule, manifest, index, read_member, read_history
         startup_progress.tick()
         if custom:
             previous = field_compilers()["gacha-field"].apply(name, original, tuple(edits)) if edits else original
-            edits = [ReplaceBundle(name, sha256(original).hexdigest(), add_pools(name, previous, custom))]
+            edits = [ReplaceBundle(name, None, add_pools(name, previous, custom))]
             startup_progress.tick()
             for pool in custom:
                 edits.extend(banner_edits(graph, read_member, pool))

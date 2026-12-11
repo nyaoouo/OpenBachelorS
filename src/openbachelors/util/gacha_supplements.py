@@ -60,7 +60,7 @@ def role_state(name, modes=None):
             return None
     if not carried:
         return f"卡池表没有规则为 {rule}、保底名为「{guarantee}」的卡池，补位角色 {name} 不生效。"
-    return f"当前没有开放中的 {rule}「{guarantee}」卡池，补位角色 {name} 不生效，可在后台重开一个。"
+    return f"当前没有开放中的 {rule}「{guarantee}」卡池，补位角色 {name} 将在对应卡池开放时生效。"
 
 
 def pool_supplements(pool_id):

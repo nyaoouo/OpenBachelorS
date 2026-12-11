@@ -9,7 +9,7 @@ from . import stock_base
 from .helper import get_asset_filename
 from .resource_inputs import AssetInput
 from .resource_patch import BundleArchive, BundleMetadata, Patch, ReplaceBundle, ResourcePatchError, _load_manifest
-from .resource_runtime_sources import FILES_ITEM, _file_reason, _pinned_transport, pin_mismatch
+from .resource_runtime_sources import FILES_ITEM, _file_reason, _pinned_transport, pin_mismatch, pins_present
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,8 @@ def _transport_input(version, entry, repair):
     filename, size = get_asset_filename(repair.bundle), entry["totalSize"]
     pin = _pinned_transport(version, filename, size)
     if pin is None:
-        pin_mismatch(FILES_ITEM, _file_reason(filename), f"No verified transport identity for roguelike scene {repair.stage}")
+        if pins_present():
+            pin_mismatch(FILES_ITEM, _file_reason(filename), f"No verified transport identity for roguelike scene {repair.stage}")
         return AssetInput("Android", version, filename, transport_size=size, unverified=True)
     members = ((repair.bundle, pin.member),) if pin.member is not None else ()
     return AssetInput("Android", version, filename, transport=pin.transport, complete_members=members, transport_size=size)

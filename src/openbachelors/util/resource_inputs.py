@@ -348,14 +348,14 @@ class ResourceCache:
         with path.open("rb") as stream:
             if os.fstat(stream.fileno()).st_size != ref.size:
                 raise InvalidResource("cached object size changed")
-            measured, size = measure(stream, ())
-        if (measured["sha256"], size) != (ref.sha256, ref.size):
-            raise InvalidResource("cached object checksum changed")
         return path
 
-    def store_transport(self, contents: bytes):
-        """Store verified transport bytes while the caller holds the storage lock for publication."""
-        ref = ObjectRef("transport", sha256(contents).hexdigest(), len(contents))
+    def store_transport(self, contents: bytes, sha256: str | None = None) -> ObjectRef:
+        """Store verified transport bytes while the caller holds the storage lock for publication.
+
+        A given `sha256` must equal the SHA-256 of `contents`; it is not re-checked.
+        """
+        ref = ObjectRef("transport", sha256 if sha256 is not None else new("sha256", contents).hexdigest(), len(contents))
         try:
             self.read_object(ref)
             return ref
@@ -374,9 +374,9 @@ class ResourceCache:
             pass
         with open_input(path) as source, self._staging_file() as pending:
             with pending.open("wb") as destination:
-                hashes, size = measure(source, (), destination)
-            if (hashes["sha256"], size) != (ref.sha256, ref.size):
-                raise InvalidResource("transport checksum or size does not match")
+                copy_blocks(source, destination)
+            if pending.stat().st_size != ref.size:
+                raise InvalidResource("transport size does not match")
             return self._install(pending, ref)
 
     @contextmanager

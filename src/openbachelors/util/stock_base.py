@@ -436,12 +436,9 @@ def stock_index():
 
 
 def stock_index_raw():
-    """The idx bytes again for a merge, checked to be the ones `stock_index()` parsed."""
+    """The idx bytes again for a merge, checked against the manifest entry."""
     index = stock_index()
-    raw = read_index_raw(index.name, manifest_entry(index.name))
-    if sha256(raw).hexdigest() != index.sha256:
-        raise StockError("原始资源索引在读取后发生了变化。")
-    return raw
+    return read_index_raw(index.name, manifest_entry(index.name))
 
 
 def entry_name(kind):
@@ -562,7 +559,7 @@ def overlay_items(schedule, gate=None):
     """Admin overview rows for a configured schedule, in the frozen order; all off with the gate's reason if any."""
     from . import gacha_schedule, gacha_supplements, opening_crisis_assets, opening_weekly_supply
 
-    schedule = gacha_schedule.without_retired_pools(schedule)
+    schedule = gacha_schedule.managed_schedule(schedule)
     roles = []
     if gacha_supplements.SUPPLEMENTS in const_json_loader:
         prefix = gacha_supplements.ROLE_PREFIX

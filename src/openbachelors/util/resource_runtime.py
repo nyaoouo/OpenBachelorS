@@ -57,7 +57,7 @@ def _reopen_settings(input):
     if _history_blocked(activity_id):
         raise ResourceJobFailure(opening_side_story_reopen.HISTORY_UNAVAILABLE, status_code=422, retryable=False)
     if end is None:
-        raise ResourceJobFailure("请选择本地活动的关卡结束时间。", status_code=422, retryable=False)
+        end = opening_side_story_reopen.DEFAULT_BATTLE_END
     try:
         window = opening_side_story_reopen.build_reopen_window(end, activity_id)
     except ValueError as error:
@@ -84,7 +84,7 @@ def _legacy_settings():
     if activity is None and old_reopen.get("battleEndTime") is not None:
         raise ResourceJobFailure("当前活动数据无法读取原有重开设置。")
     return {
-        "gachaSchedule": gacha_schedule.without_retired_pools(gacha_schedule.load_configured_schedule()),
+        "gachaSchedule": gacha_schedule.managed_schedule(gacha_schedule.load_configured_schedule()),
         "weeklySupply": opening_weekly_supply.configured(),
         "sideStoryReopen": {"activityId": activity.activity_id, "battleEndTime": activity.battle_end} if activity else None,
         "crisis": False,
@@ -165,7 +165,10 @@ class OpeningResourceRuntime:
             STATE_ROOT, roots[0].generated or Path(ASSET_DIRPATH),
             retained_generated=tuple(root.generated for root in roots[1:] if root.generated is not None),
         )
-        self.sources = ResourceRuntimeSources(self.publications.cache, base_version=gacha_schedule.base_version(), roots=roots)
+        self.sources = ResourceRuntimeSources(
+            self.publications.cache, base_version=gacha_schedule.base_version(), roots=roots,
+            fixed_inputs=crisis_archive_inputs().values(),
+        )
         self.jobs = ResourceJobs(self.publications, self.prepare)
         self.ready = False
         self.generator_error = None
@@ -419,9 +422,10 @@ class OpeningResourceRuntime:
         self, settings, *, initial=False, stale=False, cross_base=False, sources=None, stock=None,
     ):
         sources = sources or self.sources
-        scheduled = settings["gachaSchedule"]
+        scheduled = gacha_schedule.managed_schedule(settings["gachaSchedule"])
         rows = [(pool, mode, initial or cross_base) for pool, mode in scheduled.items() if initial or stale or cross_base]
-        rows += [(pool, mode, True) for pool, mode in settings.get("gachaPending", {}).items() if not initial]
+        if not initial:
+            rows.extend((pool, mode, True) for pool, mode in gacha_schedule.managed_schedule(settings.get("gachaPending", {})).items())
         effective = {} if initial else {pool: mode for pool, mode in scheduled.items() if not (stale or cross_base)}
         pending, checked = {}, {}
 
@@ -442,8 +446,6 @@ class OpeningResourceRuntime:
             custom_pools = supported_profession_pools(stock.index)
             for pool_id, mode, check in rows:
                 startup_progress.tick()
-                if pool_id in gacha_schedule.RETIRED_POOLS:
-                    continue
                 if pool_id in PROFESSION_POOLS and pool_id not in custom_pools:
                     logger.warning("%s 所需的卡面或角色表未通过当前资源检查。", pool_id)
                     pending[pool_id] = mode
@@ -486,7 +488,7 @@ class OpeningResourceRuntime:
             draft = await run_file_operation(self.publications.draft, active)
         else:
             active, draft = await self.publications.stage_settings(
-                lambda settings: self.updated_settings(change, settings), scope=change.scope, pool_id=change.input.get("poolId"),
+                lambda settings: self.updated_settings(change, settings), scope=change.scope,
             )
         desired = {**active.settings, **draft.changes}
         return {
@@ -522,23 +524,22 @@ class OpeningResourceRuntime:
                 settings["sideStoryReopen"] = _reopen_settings(request.input)
             case "pool-schedules":
                 pool_id, mode = request.input.get("poolId"), request.input["mode"]
-                allowed = settings["gachaPoolIds"]
-                selected = settings["gachaSchedule"].copy()
-                pending = settings.get("gachaPending", {}).copy()
+                category = request.input.get("category")
+                allowed = gacha_schedule.editable_pool_ids(settings["gachaPoolIds"], category)
+                current = settings["gachaSchedule"]
+                pending = settings.get("gachaPending", {})
                 if pool_id is None:
-                    selected = {pool: value for pool, value in selected.items() if pool in PROFESSION_POOLS}
-                    pending = {pool: value for pool, value in pending.items() if pool in PROFESSION_POOLS}
-                    if mode == "open":
-                        selected.update((pool, "open") for pool in allowed if pool not in PROFESSION_POOLS)
+                    selected = allowed if mode == "open" else gacha_schedule.editable_pool_ids(
+                        current.keys() | pending.keys(), category,
+                    )
+                    if category is None:
+                        selected -= PROFESSION_POOLS.keys()
                 elif pool_id not in allowed:
                     raise ResourceJobFailure("找不到可调整档期的卡池。", status_code=404, retryable=False)
-                elif mode == "default":
-                    selected.pop(pool_id, None)
                 else:
-                    selected[pool_id] = mode
-                pending.pop(pool_id, None)
-                settings["gachaSchedule"] = gacha_schedule.without_retired_pools(selected)
-                settings["gachaPending"] = pending
+                    selected = {pool_id}
+                settings["gachaSchedule"] = gacha_schedule.apply_schedule_selection(current, selected, mode)
+                settings["gachaPending"] = gacha_schedule.apply_schedule_selection(pending, selected, "default")
         return settings
 
     async def prepare_inputs(self, asset_ids, active, progress):
@@ -552,7 +553,13 @@ class OpeningResourceRuntime:
         for asset_id in asset_ids:
             if asset_id == BLACKFLOW_REPAIR.stage:
                 stock = await self.sources.load_stock(allow_network=True, on_progress=progress.resource)
-                inputs[asset_id] = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=True)
+                repair = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=True)
+                if repair is None:
+                    raise ResourceJobFailure(
+                        f"当前资源没有需要修复的 {asset_id} 关卡场景（已单独提供，或当前资源没有此场景）。",
+                        status_code=409, retryable=False,
+                    )
+                inputs[asset_id] = repair
                 continue
             download = snapshot.files.get(asset_id)
             if download is None:

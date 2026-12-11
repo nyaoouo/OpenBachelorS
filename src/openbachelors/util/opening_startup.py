@@ -5,7 +5,7 @@ from zipfile import BadZipFile
 from fastapi import HTTPException
 
 from ..bp import bp_admin, bp_config
-from . import gacha_schedule, runtime_assets, startup_progress, stock_base
+from . import gacha_bundle, gacha_schedule, runtime_assets, startup_progress, stock_base
 from .opening_state_epoch import (
     LEGACY_OPENING_STATE_EPOCH, OPENING_STATE_EPOCH, complete_opening_state_upgrade, read_opening_state_epoch,
 )
@@ -40,12 +40,13 @@ async def _prepare_embedded_assets(*, managed):
         version = await _prepare_android_version(managed=managed)
         return {"resVersion": version, "poolSchedulePending": False}
 
-    schedule = gacha_schedule.without_retired_pools(configured)
+    schedule = gacha_schedule.managed_schedule(configured)
     pending = False
     async with bp_admin.pool_schedule_lock:
-        if schedule:
+        if gacha_bundle.legacy_schedule_with_inertia(schedule):
             try:
-                schedule = await asyncio.to_thread(stock_base.effective_schedule, schedule)
+                if schedule:
+                    schedule = await asyncio.to_thread(stock_base.effective_schedule, schedule)
                 if bp_admin.schedule_needs_publish(schedule):
                     await bp_admin.publish_pool_schedule(schedule, local_only=True, save_settings=False)
                 with gacha_schedule.preparing_schedule(schedule):
@@ -54,8 +55,11 @@ async def _prepare_embedded_assets(*, managed):
                 logger.warning("Optional gacha schedule preparation deferred", exc_info=True)
                 schedule = {}
                 pending = True
-        if not schedule:
+        else:
             with gacha_schedule.preparing_schedule(schedule):
+                version = await _prepare_android_version(managed=managed)
+        if pending:
+            with gacha_schedule.preparing_schedule({}):
                 version = await _prepare_android_version(managed=managed)
         gacha_schedule.set_effective_schedule(schedule if schedule != configured else None)
     return {"resVersion": version, "poolSchedulePending": pending}

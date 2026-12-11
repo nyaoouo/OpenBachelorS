@@ -5,6 +5,7 @@ from contextvars import ContextVar
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Literal
 
 from ..const.filepath import CHARACTER_TABLE, CONFIG_JSON, GACHA_DATA, GACHA_TABLE, RES_EXCEL_DIRPATH
 from ..const.region import GAME_REGION, GameRegion
@@ -29,62 +30,87 @@ _preparing_schedule = ContextVar("preparing_gacha_schedule", default=None)
 RETIRED_POOLS = {"LINKAGE_17_0_1", "LINKAGE_36_0_1"}
 LINKAGE_NATIVE_UI_POOLS = {"LINKAGE_65_0_1", "LINKAGE_74_0_1", "LINKAGE_74_0_3", "LINKAGE_77_0_1"}
 
-_table_pools = (None, frozenset())
-_inertia_candidates = (None, frozenset(), {})
-_INERTIA_RULES = {"DOUBLE", "CLASSIC_DOUBLE", "NORMAL"}
+_table_pools = (None, frozenset(), {})
+_inertia_candidate = (None, None)
+_INERTIA_RULES = {"DOUBLE", "CLASSIC_DOUBLE", "NORMAL", "SINGLE", "CLASSIC"}
+PoolCategory = Literal["profession", "linkage", "limited"]
+_RULE_CATEGORIES = {"LINKAGE": "linkage", "LIMITED": "limited"}
 
 
 def history_catalog():
     """Pools a history source can restore: the catalog without the pools whose banner is in the base."""
+    banners = base_banners()
+    return {pool_id: spec for pool_id, spec in carried_history_catalog().items() if pool_id.lower() not in banners}
+
+
+def carried_history_catalog():
     if HISTORY_CATALOG not in const_json_loader:
         return {}
-    banners = base_banners()
     catalog = const_json_loader[HISTORY_CATALOG].copy()
-    return {pool_id: spec for pool_id, spec in catalog.items() if pool_id.lower() not in banners}
+    return {pool_id: spec for pool_id, spec in catalog.items() if pool_category(pool_id) in ("linkage", "limited")}
 
 
 def table_pool_ids():
     global _table_pools
     rows = const_json_loader[GACHA_TABLE]["gachaPoolClient"]
     if _table_pools[0] is not rows.json_obj:
-        _table_pools = (rows.json_obj, frozenset(row["gachaPoolId"] for _, row in rows))
+        rules = {row["gachaPoolId"]: row["gachaRuleType"] for _, row in rows}
+        _table_pools = (rows.json_obj, frozenset(rules), rules)
     return _table_pools[1]
 
 
-def inertia_candidates() -> frozenset[str]:
-    global _inertia_candidates
+def pool_category(pool_id):
+    if pool_id in gacha_professions.POOLS:
+        return "profession"
+    table_pool_ids()
+    rule = _table_pools[2].get(pool_id)
+    if rule is None:
+        rule = pool_id.partition("_")[0]
+    return _RULE_CATEGORIES.get(rule, "ordinary")
+
+
+def editable_pool_ids(pool_ids, category=None):
+    return {pool_id for pool_id in pool_ids if pool_id not in RETIRED_POOLS
+            and (kind := pool_category(pool_id)) != "ordinary" and (category is None or category == kind)}
+
+
+def apply_schedule_selection(schedule, pool_ids, mode):
+    result = {pool_id: value for pool_id, value in managed_schedule(schedule).items() if pool_id not in pool_ids}
+    if mode != "default":
+        result.update(dict.fromkeys(sorted(pool_ids), mode))
+    return result
+
+
+def inertia_candidate() -> str | None:
+    global _inertia_candidate
     rows = const_json_loader[GACHA_TABLE]["gachaPoolClient"]
-    cached = _inertia_candidates
-    if cached[0] is not rows.json_obj:
-        last = {}
+    if _inertia_candidate[0] is not rows.json_obj:
+        latest = None
         for _, row in rows:
-            rule = row["gachaRuleType"]
-            if rule not in _INERTIA_RULES:
-                continue
-            window = _table_window(row)
-            if window is None:
-                continue
-            opens, closes = window
-            order = closes, opens, row["gachaPoolId"]
-            if rule not in last or order > last[rule]:
-                last[rule] = order
-        anchors = {pool_id: closes for closes, _, pool_id in last.values()}
-        cached = _inertia_candidates = rows.json_obj, frozenset(anchors), anchors
-    return cached[1]
+            if row["gachaRuleType"] in _INERTIA_RULES and (window := _table_window(row)) is not None:
+                opens, closes = window
+                order = closes, opens, row["gachaPoolId"]
+                if latest is None or order > latest:
+                    latest = order
+        _inertia_candidate = rows.json_obj, latest[2] if latest else None
+    return _inertia_candidate[1]
 
 
 def inertia_pools() -> frozenset[str]:
     active = active_resources()
     if active is None:
+        from .gacha_bundle import legacy_inertia_version
+
+        if schedule_supported() and (pool_id := inertia_candidate()) and legacy_inertia_version(load_schedule()):
+            return frozenset((pool_id,))
         return frozenset()
-    candidates = inertia_candidates()
     record = active.settings.get("gachaInertiaPoolIds")
     if not isinstance(record, list):
         record = []
-    eligible = frozenset(pool_id for pool_id in candidates if pool_id in record)
-    for pool_id in sorted(candidates - eligible):
+    if (pool_id := inertia_candidate()) is not None and pool_id not in record:
         log_off("inertia-headhunting", f"{pool_id} is absent from the resource publication")
-    return eligible
+    # A prior publication may still be served while an update builds its replacement.
+    return frozenset(record) & table_pool_ids()
 
 
 def is_schedulable(pool_id):
@@ -97,7 +123,8 @@ def is_schedulable(pool_id):
         return False
     if pool_id.lower() in base_banners():
         return True
-    return HISTORY_CATALOG in const_json_loader and pool_id in const_json_loader[HISTORY_CATALOG]
+    return (pool_category(pool_id) in ("linkage", "limited")
+            and HISTORY_CATALOG in const_json_loader and pool_id in const_json_loader[HISTORY_CATALOG])
 
 
 def stock_schedule_supported():
@@ -156,7 +183,7 @@ def load_schedule_for_settlement():
         schedule.update((pool_id, "open") for pool_id, mode in active.settings.get("gachaPending", {}).items() if mode == "open")
     elif _effective_schedule is not None:
         # A deferred publication must not convert contracts that the saved schedule would keep active.
-        desired = without_retired_pools(load_configured_schedule())
+        desired = managed_schedule(load_configured_schedule())
         schedule.update(
             (pool_id, "open") for pool_id, mode in desired.items()
             if mode == "open" and pool_id in table_pool_ids()
@@ -178,8 +205,9 @@ def preparing_schedule(schedule):
         _preparing_schedule.reset(token)
 
 
-def without_retired_pools(schedule):
-    return {pool_id: mode for pool_id, mode in schedule.items() if pool_id not in RETIRED_POOLS}
+def managed_schedule(schedule):
+    editable = editable_pool_ids(schedule)
+    return {pool_id: mode for pool_id, mode in schedule.items() if pool_id in editable}
 
 
 def write_atomic(path, data):
@@ -263,7 +291,7 @@ def pool_window(pool, mode):
         return OPEN_WINDOW
     if mode == "closed":
         return CLOSED_WINDOW
-    if mode is None and pool["gachaPoolId"] in inertia_candidates():
+    if mode is None and pool["gachaPoolId"] == inertia_candidate():
         return pool["openTime"], OPEN_WINDOW[1]
     return pool["openTime"], pool["endTime"]
 
@@ -287,8 +315,7 @@ def pool_live_window(pool: dict, timestamp: int, mode: str | None = None) -> tup
     if opens <= timestamp <= closes:
         return window
     if opens <= timestamp <= OPEN_WINDOW[1] and pool_id in inertia_pools():
-        if _inertia_candidates[2].get(pool_id, OPEN_WINDOW[1]) < timestamp:
-            return opens, OPEN_WINDOW[1]
+        return opens, OPEN_WINDOW[1]
     return None
 
 
@@ -315,7 +342,21 @@ def list_schedule_pools(schedule, overrides):
     rows = []
     active = active_resources()
     effective = active.settings["gachaSchedule"] if active else (schedule if _effective_schedule is None else _effective_schedule)
-    for pool_id, pool in schedule_pools().items():
+    options = schedule_pools()
+    now = int(faketime())
+    extended = inertia_pools()
+    for _, pool in table:
+        pool_id = pool["gachaPoolId"]
+        if pool_category(pool_id) != "ordinary" or pool["gachaRuleType"] not in _INERTIA_RULES:
+            continue
+        if pool["endTime"] >= now or pool_id in extended:
+            options[pool_id] = pool
+        else:
+            options.pop(pool_id, None)
+    for pool_id, pool in options.items():
+        category = pool_category(pool_id)
+        if category == "ordinary" and pool["gachaRuleType"] not in _INERTIA_RULES:
+            continue
         limited = {pool["limitParam"]["limitedCharId"]} if pool["limitParam"] else set()
         if pool_id in limited_data:
             for _, rate in limited_data[pool_id]["weight_up_char_info"]:
@@ -330,9 +371,10 @@ def list_schedule_pools(schedule, overrides):
             display_name = "标准选调 · " + " / ".join(characters[char_id]["name"] for _, char_id in stars)
         elif pool_id == "NORM_79_0_4":
             display_name = "联合行动"
-        mode = schedule.get(pool_id, "default")
+        mode = "default" if category == "ordinary" else schedule.get(pool_id, "default")
         rows.append({
             "id": pool_id,
+            "category": category,
             "name": display_name,
             "limited": sorted(characters[char_id]["name"] for char_id in limited),
             "active": pool_is_live(pool, effective.get(pool_id, "default")),

@@ -18,6 +18,7 @@ from .stock_base import log_off
 
 
 ACTIVITY_TYPE = "TYPE_ACT9D0"
+DEFAULT_BATTLE_END = 4_102_415_999  # 2099-12-31 23:59:59 UTC+8
 ACTIVITY_TYPES = {activity_id: local_reopen_record(activity_id).type for activity_id in local_reopen_ids(kind="story")}
 SETTINGS_PATH = Path("admin_data/side_story_reopen.json")
 HISTORY_UNAVAILABLE = "历史活动资源尚未适配当前资源基线。"

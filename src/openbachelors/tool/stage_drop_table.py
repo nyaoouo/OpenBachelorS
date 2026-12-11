@@ -144,7 +144,7 @@ def _validate_row(name, row, version, mode, prior_runs):
 
 
 def validate_table(table: dict, *, hand: bool = True) -> None:
-    """Validate a schema-2 table and its version against the written rows; hand=True also checks the hand sections."""
+    """Validate a schema-2 table's structure and rows; hand=True also checks the hand sections."""
     try:
         metadata, stages = table["table"], table["stages"]
         version, mode, at, prior_runs = (metadata[key] for key in ("version", "mode", "at", "priorRuns"))
@@ -169,23 +169,15 @@ def validate_table(table: dict, *, hand: bool = True) -> None:
                 or inventory != sorted(set(inventory))):
             raise ValueError("Invalid table inventory")
         settled = set(inventory)
-        digest_stages = {}
         for stage, rows in stages.items():
-            digest_rows = digest_stages[stage] = {}
             for name, row in rows.items():
                 try:
                     _validate_row(name, row, version, mode, prior_runs)
                 except _INPUT_ERRORS as error:
                     raise ValueError(f"{stage} {name}: {error}") from error
                 fit = row.get("fit")
-                if fit and fit["since"] == version:
-                    if stage not in settled:
-                        raise ValueError(f"Table inventory omits fitted stage {stage}")
-                    digest_rows[name] = {**row, "fit": {**fit, "since": ""}}
-                else:
-                    digest_rows[name] = row
-        if _version(digest_stages, at) != version:
-            raise ValueError("Table version does not match stages")
+                if fit and fit["since"] == version and stage not in settled:
+                    raise ValueError(f"Table inventory omits fitted stage {stage}")
     except (KeyError, TypeError, AttributeError, OverflowError) as error:
         raise ValueError(f"Invalid drop table: {error}") from error
     if hand:

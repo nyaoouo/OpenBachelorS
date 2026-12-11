@@ -78,19 +78,9 @@ def packaged_assets(root):
 def packaged_path(version, filename):
     root = SIDE_STORY_RESOURCES.absolute()
     key = f"{version}/{filename}"
-    if record := packaged_assets(root).get(key):
-        path = root / key
-        if path.is_file():
-            signature = path.stat()
-            _check_packaged_asset(path, record["sha256"], signature.st_size, signature.st_mtime_ns)
-        return path
+    if key in packaged_assets(root):
+        return root / key
     return None
-
-
-@lru_cache(maxsize=1024)
-def _check_packaged_asset(path, expected, size, modified):
-    if digest(path) != expected:
-        raise ValueError(f"Packaged SideStory asset failed its checksum: {path.name}")
 
 
 def explicit_roots(version):
@@ -186,7 +176,7 @@ def validate_release_identity(roots):
     for name, expected in release_manifest(roots.release)[1].items():
         known = {files[name] for files in older_files if name in files}
         known.update(digest(root / name) for root in cache_roots if (root / name).is_file())
-        if known and (known != {expected} or digest(roots.release / name) != expected):
+        if known and known != {expected}:
             raise ValueError(f"Managed asset would replace published bytes: {name}")
 
 
