@@ -44,6 +44,8 @@ class BasePins:
     enforce: bool
     files: dict
     obs_inputs: dict
+    skipped: tuple = ()
+    enforce_invalid: bool = False
 
 
 @dataclass(frozen=True)
@@ -92,38 +94,44 @@ def _mirrors(configured):
     return sources
 
 
+def _read_row(name, row):
+    if not isinstance(row, dict) or "sha256" not in row:
+        raise ValueError(f"bad row: {name}")
+    try:
+        transport = tuple(Digest("sha256", row[key], row["size"]) for key in ("sha256", "cdnSha256") if key in row)
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"bad row: {name}") from error
+    member = None
+    if "memberSha256" in row or "memberSize" in row:
+        digest, size = row.get("memberSha256"), row.get("memberSize")
+        if not isinstance(digest, str) or type(size) is not int:
+            raise ValueError(f"bad member pin: {name}")
+        try:
+            member = Digest("sha256", digest, size)
+        except ValueError as error:
+            raise ValueError(f"bad member pin: {name}") from error
+    return TransportPin(transport, member)
+
+
 def _read_pins(path):
     try:
         data = json.loads(path.read_bytes())
         version, files = data["version"], data["files"]
         client, enforce, obs_inputs = data.get("clientVersion"), data.get("enforce", False), data.get("obsInputs", {})
-        if (
-            not isinstance(version, str) or not isinstance(files, dict)
-            or not (client is None or isinstance(client, str)) or type(enforce) is not bool
-        ):
-            raise ValueError("bad version, files, clientVersion or enforce")
+        if not isinstance(version, str) or not isinstance(files, dict) or not (client is None or isinstance(client, str)):
+            raise ValueError("bad version, files or clientVersion")
         manifest_sha256 = Digest("sha256", data["manifestSha256"]).value
-        pins = {}
-        for name, row in files.items():
-            if not isinstance(row, dict) or "sha256" not in row:
-                raise ValueError(f"bad row: {name}")
-            try:
-                transport = tuple(Digest("sha256", row[key], row["size"]) for key in ("sha256", "cdnSha256") if key in row)
-            except (KeyError, TypeError, ValueError) as error:
-                raise ValueError(f"bad row: {name}") from error
-            member = None
-            if "memberSha256" in row or "memberSize" in row:
-                digest, size = row.get("memberSha256"), row.get("memberSize")
-                if not isinstance(digest, str) or type(size) is not int:
-                    raise ValueError(f"bad member pin: {name}")
-                try:
-                    member = Digest("sha256", digest, size)
-                except ValueError as error:
-                    raise ValueError(f"bad member pin: {name}") from error
-            pins[name] = TransportPin(transport, member)
     except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
         logger.warning("Ignoring resource pins %s: %r", path, error)
         return None
+    pins, skipped = {}, []
+    for name, row in files.items():
+        try:
+            pins[name] = _read_row(name, row)
+        except ValueError as error:
+            logger.warning("Ignoring a row of resource pins %s: %r", path, error)
+            skipped.append(name)
+    enforce_invalid = type(enforce) is not bool
     kinds = set(stock_base.ASSET_PATTERNS) | {"scripts"}
     if (
         not isinstance(obs_inputs, dict)
@@ -135,7 +143,9 @@ def _read_pins(path):
     ):
         logger.warning("Ignoring resource pins %s: invalid obsInputs", path)
         return None
-    return BasePins(version, manifest_sha256, client, enforce, pins, obs_inputs)
+    return BasePins(
+        version, manifest_sha256, client, enforce is True, pins, obs_inputs, tuple(skipped), enforce_invalid,
+    )
 
 
 @lru_cache(maxsize=8)
@@ -148,14 +158,23 @@ def pins_enforced() -> bool:
     return pins is not None and pins.enforce
 
 
-def pin_mismatch(item: str, reason: str, error: str) -> None:
+def pin_mismatch(item: str, reason: str, error: str, warn=record_warning) -> None:
     if pins_enforced():
         raise InvalidResource(error)
-    record_warning(item, reason)
+    warn(item, reason)
+
+
+def _ignore(item, reason):
+    pass
 
 
 def _file_reason(filename):
     return f"{filename} 与记录的校验值不符或没有钉值，已照常使用官方文件。"
+
+
+def _warn_invalid_enforce(pins):
+    if pins.enforce_invalid:
+        record_warning(PINS_ITEM, "资源钉值的 enforce 不是布尔值，按未启用处理。")
 
 
 def _current_pins():
@@ -169,6 +188,7 @@ def _current_pins():
             PINS_ITEM, f"资源钉值属于 {pins.version}，当前资源版本是 {base}，已忽略钉值。",
             "Resource transport pins do not match the configured base",
         )
+        _warn_invalid_enforce(pins)
         return None
     client = stock_base.base_client_version()
     if pins.client_version is not None and pins.client_version != client:
@@ -176,6 +196,9 @@ def _current_pins():
             CLIENT_ITEM, f"资源钉值记录的客户端版本 {pins.client_version} 与当前 {client} 不同。",
             "Resource transport pins do not match the configured client",
         )
+    _warn_invalid_enforce(pins)
+    for name in pins.skipped:
+        pin_mismatch(PINS_ITEM, f"资源钉值中 {name} 的记录无效，已忽略该记录。", f"Invalid resource pins row: {name}")
     return pins
 
 
@@ -188,7 +211,7 @@ def base_pins(version: str) -> BasePins | None:
     if not path.is_file():
         return None
     pins = _pins_file(path.resolve())
-    if pins is None or pins.version != version:
+    if pins is None or pins.version != version or pins.skipped:
         pin_mismatch(PINS_ITEM, f"保留的资源钉值 {version} 无法使用，已忽略。", f"Invalid retained resource pins: {version}")
         return None
     return pins
@@ -200,11 +223,11 @@ def pinned_member(version: str, filename: str) -> Digest | None:
     return pin.member if pin else None
 
 
-def _pinned_transport(version: str, filename: str, size: int) -> TransportPin | None:
+def _pinned_transport(version: str, filename: str, size: int, warn=record_warning) -> TransportPin | None:
     pins = base_pins(version)
     pin = pins.files.get(filename) if pins else None
     if pin is not None and any(digest.size != size for digest in pin.transport):
-        pin_mismatch(FILES_ITEM, _file_reason(filename), f"Transport size does not match its pin: {filename}")
+        pin_mismatch(FILES_ITEM, _file_reason(filename), f"Transport size does not match its pin: {filename}", warn)
         return None
     return pin
 
@@ -232,6 +255,10 @@ def _read_archive_member(source, name):
         raise InvalidResource(f"Resource archive is unreadable: {name}") from error
 
 
+def _relaxed_request(asset):
+    return AssetInput(asset.platform, asset.version, asset.filename, transport_size=asset.transport_size, unverified=True)
+
+
 def _release_candidate(roots, asset):
     try:
         return runtime_assets.release_path(roots, asset.version, asset.filename)
@@ -249,6 +276,7 @@ class ResourceRuntimeSources:
         self.roots = runtime_assets.read_roots() if roots is None else tuple(roots)
         self.online_bootstrap = online_bootstrap_enabled()
         self._relaxed = set()
+        self._unpinned = set()
         self.retained_caches = tuple(
             ResourceCache(root.generated / "resource-manager" / "cache")
             for root in self.roots[1:] if root.generated is not None
@@ -291,16 +319,17 @@ class ResourceRuntimeSources:
         strict = None
         if key not in self._relaxed:
             try:
-                return await self._acquire(asset, allow_network, on_progress)
+                result = await self._acquire(asset, allow_network, on_progress)
             except ResourceUnavailable as error:
                 if asset.member is not None or not error.mismatches or pins_enforced():
                     raise
                 strict = error
-        relaxed = AssetInput(
-            asset.platform, asset.version, asset.filename, transport_size=asset.transport_size, unverified=True,
-        )
+            else:
+                if key in self._unpinned:
+                    record_warning(FILES_ITEM, _file_reason(asset.filename))
+                return result
         try:
-            result = await self._acquire(relaxed, allow_network, on_progress)
+            result = await self._acquire(_relaxed_request(asset), allow_network, on_progress)
         except ResourceUnavailable as error:
             if strict is None:
                 raise
@@ -335,28 +364,53 @@ class ResourceRuntimeSources:
         )
         acquired = await self.acquire(request, allow_network=allow_network, on_progress=on_progress)
         manifest_bytes = await run_file_operation(acquired.path.read_bytes)
-        document = json.loads(manifest_bytes)
-        if problem := stock_base.manifest_problem(document, self.base_version):
-            raise InvalidResource(problem)
-        manifest = stock_base.Manifest(document)
-        name = manifest.index_name
-        if name not in manifest.entries or name in manifest.duplicates:
-            raise InvalidResource(f"Unknown or duplicate base index: {name}")
-        index_request = self._input_for_member(name, manifest.entries[name])
+        try:
+            document = json.loads(manifest_bytes)
+            if problem := stock_base.manifest_problem(document, self.base_version):
+                raise InvalidResource(problem)
+            manifest = stock_base.Manifest(document)
+            name = manifest.index_name
+            if name not in manifest.entries or name in manifest.duplicates:
+                raise InvalidResource(f"Unknown or duplicate base index: {name}")
+            index_request = self._input_for_member(name, manifest.entries[name])
+        except Exception:
+            self._discard_unverified(request)
+            raise
         acquired = await self.acquire(index_request, allow_network=allow_network, on_progress=on_progress)
         raw_index = await run_file_operation(self._read_member, name, manifest.entries[name], acquired)
         index = await run_file_operation(stock_base.StockIndex, raw_index, name, manifest.entries[name]["md5"])
         return ResourceStock(manifest_bytes, raw_index, manifest, index)
+
+    def _discard_unverified(self, request):
+        """Forget the receipt of an unverified acquisition so the next read fetches again."""
+        key = request_key(request)
+        if not request.unverified:
+            if key not in self._relaxed:
+                return
+            self._relaxed.discard(key)
+            request = _relaxed_request(request)
+        try:
+            self.cache._receipt(request_key(request)).unlink(missing_ok=True)
+        except OSError as error:
+            logger.warning("Could not discard the receipt of %s/%s: %r", request.version, request.filename, error)
+
+    def _defer_warning(self, asset):
+        key = request_key(asset)
+        return lambda item, reason: self._unpinned.add(key)
 
     def _input_for_member(self, name, entry):
         filename = get_asset_filename(name)
         if len(entry["md5"]) == 32:
             digest = Digest("md5", entry["md5"], entry["abSize"])
             return AssetInput("Android", self.base_version, filename, member=(name, digest))
-        pin = _pinned_transport(self.base_version, filename, entry["totalSize"])
+        pin = _pinned_transport(self.base_version, filename, entry["totalSize"], _ignore)
         if pin is None:
-            pin_mismatch(FILES_ITEM, _file_reason(filename), f"No verified transport identity for base member: {name}")
-            return AssetInput("Android", self.base_version, filename, transport_size=entry["totalSize"], unverified=True)
+            asset = AssetInput("Android", self.base_version, filename, transport_size=entry["totalSize"], unverified=True)
+            pin_mismatch(
+                FILES_ITEM, _file_reason(filename), f"No verified transport identity for base member: {name}",
+                self._defer_warning(asset),
+            )
+            return asset
         members = ((name, pin.member),) if pin.member is not None else ()
         return AssetInput(
             "Android", self.base_version, filename, transport=pin.transport,
@@ -401,16 +455,18 @@ class ResourceRuntimeSources:
             elif member.md5:
                 digest = Digest("md5", member.md5, member.size)
             else:
-                if pin := _pinned_transport(version, filename, download.size):
+                if pin := _pinned_transport(version, filename, download.size, _ignore):
                     complete_members = ((member.name, pin.member),) if len(download.members) == 1 and pin.member else ()
                     return AssetInput(
                         "Android", version, filename, transport=pin.transport,
                         complete_members=complete_members, transport_size=download.size,
                     )
+                asset = AssetInput("Android", version, filename, transport_size=download.size, unverified=True)
                 pin_mismatch(
                     FILES_ITEM, _file_reason(filename), f"Missing a complete digest for {member.name} in {filename}",
+                    self._defer_warning(asset),
                 )
-                return AssetInput("Android", version, filename, transport_size=download.size, unverified=True)
+                return asset
             members.append((member.name, digest))
         if not members:
             raise InvalidResource(f"No verified members for inherited transport: {filename}")

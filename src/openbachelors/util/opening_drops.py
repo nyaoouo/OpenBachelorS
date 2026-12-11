@@ -14,6 +14,7 @@ from ..const.filepath import (
 from ..tool.stage_drop_defaults import drop_class_key
 from .const_json_loader import const_json_loader
 from .faketime import faketime
+from .opening_hand_table import BAND_NAMES, HAND_SECTIONS, fixed_gold_row_present, hand_section
 from .opening_profile_cosmetics import (
     COSMETIC_TYPES,
     CosmeticGrantResult,
@@ -32,7 +33,10 @@ from .opening_side_story import (
 
 
 STAGE_DROPS_PATH = Path("admin_data/stage_drops.json")
-DROP_BANDS = {"ALMOST": 0.8, "USUAL": 0.5, "OFTEN": 0.15, "SOMETIMES": 0.1}
+DROP_BANDS = BAND_NAMES
+FIRST_CLEAR_NO_STAGE = "首通代币表项的关卡不在当前关卡表。"
+FIRST_CLEAR_NO_TOKEN = "首通代币表项的关卡没有对应活动代币的首通掉落。"
+GOLD_NO_CONFIG = "龙门币表项的关卡不在当前关卡表，或区域、固定龙门币掉落与当前关卡表不符。"
 DROP_CHANNELS = {
     "NORMAL": "rewards",
     "ADDITIONAL": "additionalRewards",
@@ -150,10 +154,11 @@ def band_drop_chance(drop):
     if key in classes:
         chance = classes[key]["chance"]
         return Fraction(chance[0], chance[1])
-    chance = DROP_BANDS.get(band, 0)
-    if band == "SOMETIMES":
-        chance = {"ADDITIONAL": 0.25, "SPECIAL": 0.05}.get(drop["dropType"], chance)
-    return Fraction(str(chance))
+    rules = hand_section("defaultRules")
+    chance = rules["bandChance"][band] if band in rules["bandChance"] else None
+    if band == "SOMETIMES" and drop["dropType"] in rules["sometimesByChannel"]:
+        chance = rules["sometimesByChannel"][drop["dropType"]]
+    return Fraction(chance[0], chance[1]) if chance is not None else Fraction(0)
 
 
 def calibration_pair(pair, field):
@@ -231,10 +236,10 @@ def first_clear_overlay_items():
     for stage_id, entry in listed:
         count = entry["count"]
         stage = stages[stage_id] if stage_id in stages else None
-        if stage is None or "#f#" in stage_id:
-            reason = "首通代币表项的关卡不在当前关卡表，或是突袭关卡。"
+        if stage is None:
+            reason = FIRST_CLEAR_NO_STAGE
         elif stage["zoneId"] not in zones or not has_complete_token_row(stage, tokens.get(zones[stage["zoneId"]])):
-            reason = "首通代币表项的关卡没有对应活动代币的首通掉落。"
+            reason = FIRST_CLEAR_NO_TOKEN
         elif entry["code"] != stage["code"]:
             reason = "首通代币表项的关卡代码与当前关卡表不符。"
         elif type(count) is not int or count <= 0:
@@ -246,13 +251,169 @@ def first_clear_overlay_items():
         issues.append({"id": f"first-clear-token:{stage_id}", "state": "off", "reason": reason})
     for stage_id, stage in stages:
         activity_id = side_story_stage_activity(stage_id, 0)
-        if (activity_id is not None and "#f#" not in stage_id and stage_id not in listed
+        if (activity_id is not None and stage_id not in listed
                 and has_complete_token_row(stage, tokens.get(activity_id)) and rule_token_count(stage) <= 0):
             issues.append({
                 "id": f"first-clear-token:{stage_id}", "state": "off",
                 "reason": "关卡有首通代币掉落，但规则给出的数量为 0 且首通代币表没有例外。",
             })
     return issues
+
+
+def _stage_configs(stage_id):
+    """The stage's configs in the stage table, then the retro table."""
+    tables = (const_json_loader[STAGE_TABLE]["stages"], const_json_loader[RETRO_TABLE]["stageList"])
+    return [table[stage_id] for table in tables if stage_id in table]
+
+
+def _first_matching_gold_config(stage_id, entry):
+    for config in _stage_configs(stage_id):
+        if ("zoneId" not in entry or entry["zoneId"] == config["zoneId"]) and fixed_gold_row_present(config):
+            return config
+    return None
+
+
+def _first_guard_config(stage_id):
+    return next((config for config in _stage_configs(stage_id) if fixed_gold_row_present(config)), None)
+
+
+def _gold_stage_ids():
+    ids = {}
+    for table in (const_json_loader[STAGE_TABLE]["stages"], const_json_loader[RETRO_TABLE]["stageList"]):
+        for stage_id, _ in table:
+            ids[stage_id] = None
+    return list(ids)
+
+
+def _gold_entry_matches(entries, stage_id):
+    return stage_id in entries and _first_matching_gold_config(stage_id, entries[stage_id]) is not None
+
+
+def stage_gold_overlay_items():
+    """Items for stage-gold entries the stage table contradicts or the client already gives, and fixed-LMD stages with no value."""
+    gold = hand_section("stageGold")
+    entries, by_ap = gold["stages"], gold["rule"]["byApCost"]
+    issues = {}
+    for stage_id, entry in entries:
+        config = _first_matching_gold_config(stage_id, entry)
+        if config is None:
+            issues[stage_id] = GOLD_NO_CONFIG
+        elif entry["code"] != config["code"]:
+            issues[stage_id] = "龙门币表项的关卡代码与当前关卡表不符。"
+        elif entry["total"] == int(config["goldGain"] * 1.2):
+            issues[stage_id] = "龙门币表项与客户端表给出的数量相同，可删除。"
+    for table in (const_json_loader[STAGE_TABLE]["stages"], const_json_loader[RETRO_TABLE]["stageList"]):
+        for stage_id, config in table:
+            if (config["stageType"] in ("MAIN", "SUB") and config["goldGain"] == 0
+                    and str(config["apCost"]) not in by_ap and fixed_gold_row_present(config)
+                    and not _gold_entry_matches(entries, stage_id)):
+                issues.setdefault(stage_id, "关卡有固定龙门币掉落，但理智档没有规则值，且龙门币表没有表项。")
+    return [{"id": f"stage-gold:{stage_id}", "state": "off", "reason": issues[stage_id]} for stage_id in sorted(issues)]
+
+
+def hand_overrides():
+    """Items for stages whose hand LMD total applies over the client's goldGain amount."""
+    gold = hand_section("stageGold")
+    entries, bonus = gold["stages"], gold["rule"]["goldGainBonus"]
+    totals = {}
+    for stage_id, entry in entries:
+        config = _first_matching_gold_config(stage_id, entry)
+        if config is not None and config["goldGain"] > 0:
+            totals[stage_id] = (entry["total"], config["goldGain"])
+    for stage_id in _gold_stage_ids():
+        config = _first_guard_config(stage_id)
+        if (config is not None and not _gold_entry_matches(entries, stage_id)
+                and config["stageType"] in ("MAIN", "SUB") and config["goldGain"] > 0
+                and str(config["goldGain"]) in bonus):
+            totals[stage_id] = (int(config["goldGain"] * 1.2) + bonus[str(config["goldGain"])], config["goldGain"])
+    return [
+        {
+            "id": f"stage-gold:{stage_id}", "state": "on",
+            "reason": f"手动表三星龙门币 {total}，客户端表 {int(gold_gain * 1.2)}。",
+        }
+        for stage_id, (total, gold_gain) in sorted(totals.items())
+    ]
+
+
+def _stage_gold_review():
+    gold = hand_section("stageGold")
+    entries, bonus = gold["stages"], gold["rule"]["goldGainBonus"]
+    items = {}
+    for stage_id, entry in entries:
+        if _first_matching_gold_config(stage_id, entry) is None:
+            items[f"hand-only:{stage_id}"] = GOLD_NO_CONFIG
+    for stage_id in _gold_stage_ids():
+        config = _first_guard_config(stage_id)
+        if (config is not None and not _gold_entry_matches(entries, stage_id) and config["goldGain"] > 0
+                and not (config["stageType"] in ("MAIN", "SUB") and str(config["goldGain"]) in bonus)):
+            items[f"built-in-only:{stage_id}"] = "客户端表有固定龙门币掉落，手动表没有该关卡，按客户端 goldGain × 1.2 发放。"
+    return items
+
+
+def _first_clear_review():
+    stages = const_json_loader[STAGE_TABLE]["stages"]
+    zones = const_json_loader[ACTIVITY_TABLE]["zoneToActivity"]
+    tokens = activity_token_ids()
+    listed = first_clear_tokens()["stages"]
+    items = {}
+    for stage_id, _ in listed:
+        stage = stages[stage_id] if stage_id in stages else None
+        if stage is None:
+            items[f"hand-only:{stage_id}"] = FIRST_CLEAR_NO_STAGE
+        elif stage["zoneId"] not in zones or not has_complete_token_row(stage, tokens.get(zones[stage["zoneId"]])):
+            items[f"hand-only:{stage_id}"] = FIRST_CLEAR_NO_TOKEN
+    ruled = {}
+    for stage_id, stage in stages:
+        activity_id = side_story_stage_activity(stage_id, 0)
+        if activity_id is not None and stage_id not in listed and has_complete_token_row(stage, tokens.get(activity_id)):
+            ruled[activity_id] = ruled.get(activity_id, 0) + 1
+    for activity_id, count in ruled.items():
+        items[f"built-in-only:{activity_id}"] = f"活动 {activity_id} 有 {count} 个关卡的首通代币数量由规则给出，手动表没有表项。"
+    return items
+
+
+def _default_rules_review():
+    items_table = const_json_loader[ITEM_TABLE]["items"]
+    classes = const_json_loader[OPENING_STAGE_DROP_DEFAULTS]["classes"]
+    items = {}
+    seen = set()
+    for table in (const_json_loader[STAGE_TABLE]["stages"], const_json_loader[RETRO_TABLE]["stageList"]):
+        for _, stage in table:
+            stage_key = drop_calibration_stage_key(stage)
+            if stage_key in seen:
+                continue
+            seen.add(stage_key)
+            drops = stage["stageDropInfo"]
+            if not drops:
+                continue
+            calibration = stage_calibration(stage_key)
+            item_entries = matching_item_entries(stage, drops, stage_key, calibration)
+            for drop, is_chip_drop in display_drops(stage, drops):
+                if (is_chip_drop or drop["occPercent"] == "ALWAYS" or drop["id"] in item_entries
+                        or drop_class_key(drop, items_table) in classes
+                        or matching_calibration_entry(stage_key, drop, calibration) is not None):
+                    continue
+                items[f"built-in-only:{stage_key}/{drop['dropType']}/{drop['id']}"] = "掉落行没有校正行和默认类，按档位默认概率发放。"
+    return items
+
+
+def hand_review():
+    """Hand entries the built-in tables lack and built-in rows the hand sections lack, minus each section's confirmed ids."""
+    builders = {"firstClearTokens": _first_clear_review, "stageGold": _stage_gold_review, "defaultRules": _default_rules_review}
+    unconfirmed, stale, confirmed_count = [], [], 0
+    for name in HAND_SECTIONS:
+        items = builders[name]()
+        confirmed = {record["id"] for _, record in hand_section(name)["confirmed"]}
+        for item_id in sorted(items):
+            if item_id in confirmed:
+                confirmed_count += 1
+            else:
+                unconfirmed.append({"section": name, "id": item_id, "reason": items[item_id]})
+        stale.extend(
+            {"section": name, "id": item_id, "reason": "已确认记录没有对应项目，可删除。"}
+            for item_id in sorted(confirmed - items.keys())
+        )
+    return {"unconfirmed": unconfirmed, "confirmed": confirmed_count, "stale": stale}
 
 
 def drop_calibration_overlay_items():
@@ -278,7 +439,7 @@ def drop_calibration_overlay_items():
                     "id": f"stage-drop:{stage_key}/{key}", "state": "off",
                     "reason": "关卡掉落校正项与当前官方关卡或物品表不符。",
                 })
-    return issues + first_clear_overlay_items()
+    return issues + first_clear_overlay_items() + stage_gold_overlay_items()
 
 
 def display_drop_count(stage_id, drop, rng, multiplier=1, *, calibration=None):

@@ -1,6 +1,6 @@
 import io
 import json
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path
 from struct import pack, pack_into, unpack_from
@@ -9,10 +9,9 @@ from zipfile import BadZipFile, ZipFile
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE, ZONE_TABLE
 from . import gacha_bundle, gacha_schedule, opening_crisis_assets, opening_crisis_entry_hub, runtime_assets, stock_base as stock
-from . import opening_weekly_supply
 from .const_json_loader import const_json_loader
 from .helper import get_asset_filename
-from .opening_side_story_frozen import frozen_snapshot_for_activity, frozen_snapshot_for_version
+from .opening_local_reopen import local_reopen_record
 from .opening_side_story_reopen import ACTIVITY_ID, ReopenWindow, side_story_basic
 from .opening_side_story_history import HistoricalAssets
 
@@ -278,9 +277,19 @@ def _write_publication(parent_version, window, roots, plan):
         "side-story-reopen-v1", manifest, plan_data, window.battle_end, window.reward_end,
         [sha256(bundle).hexdigest() for _, _, _, bundle in selected],
     ]
+    record = local_reopen_record(plan.activity_id)
     if plan.activity_id == ACTIVITY_ID:
         # Keep resource versions for existing Stars reopen settings stable.
         del plan_data["activity_id"]
+    if record is not None and record.resources == "base":
+        if plan.activity_id != ACTIVITY_ID:
+            from .resource_patch_history import ENTRY_MISSING, hub_has_entry
+
+            hub_bundle = parent_asset(stock.stock_index().locate("hub"), standalone=True)[2]
+            if not hub_has_entry(hub_bundle, plan.activity_id):
+                raise stock.StockError(ENTRY_MISSING.format(plan.activity_id))
+            hidden = _windows() if side_story_basic() is not None else None
+            identity_data.append(asdict(hidden) if hidden is not None else None)
     else:
         history = HistoricalAssets(plan.activity_id)
         parent_index = parent_asset(entries.index_name)[2]
@@ -354,56 +363,9 @@ def _write_publication(parent_version, window, roots, plan):
     return version
 
 
-def _frozen_overlay_conflict():
-    return bool(
-        gacha_schedule.load_schedule() or gacha_schedule.load_configured_schedule()
-        or opening_weekly_supply.configured()
-    )
-
-
-def _write_bundled_publication(template, window, plan):
-    if _frozen_overlay_conflict():
-        raise stock.StockError("本地历史活动需要默认卡池档期和默认资源关日程，当前设置已保留。")
-    if template.publication.source_version != stock.base_version() or not template.available():
-        raise stock.StockError("本地历史活动资源缺件，或与当前基础资源版本不符。")
-    manifest = json.loads(template.publication.manifest.read_bytes())
-    entries = stock.Manifest(manifest)
-    source_plan = replace(
-        plan, battle_end=template.window.battle_end, reward_end=template.window.reward_end,
-        sync_points=tuple(template.window.battle_end if point == plan.battle_end else point for point in plan.sync_points),
-        zones={key: (start, max(start, template.window.battle_end)) for key, (start, _) in plan.zones.items()},
-        stages={key: (start, max(start, template.window.battle_end)) for key, (start, _) in plan.stages.items()},
-    )
-    replacements = []
-    for kind in ("activity", "zone", "stage"):
-        name = stock.stock_index().locate(kind)
-        entry = entries.entries[name]
-        filename = get_asset_filename(name)
-        original = _parent_bundle(Path(template.publication.files[filename]), entry)
-        archive = _rewrite(kind, name, original, source_plan, window)
-        opening_crisis_assets.replace_asset_entry(entry, archive)
-        replacements.append((filename, archive))
-    identity = sha256(_json_bytes([
-        "bundled-side-story-reopen-v1", template.version, asdict(window),
-        [sha256(archive).hexdigest() for _, archive in replacements],
-    ])).hexdigest()
-    version = f"{stock.base_version().rsplit('-', 1)[0]}-{identity[:16]}"
-    paths = dict(template.publication.files)
-    for filename, archive in replacements:
-        path = runtime_assets.generated_path(version, filename)
-        gacha_schedule.write_atomic(path, archive)
-        paths[filename] = path
-    manifest["versionId"] = version
-    entries.entries[entries.index_name]["hash"] = version
-    gacha_schedule.write_atomic(_publication_identity(version), _json_bytes(_publication_marker(identity, window)))
-    runtime_assets.freeze_publication(version, _json_bytes(manifest), stock.base_version(), paths)
-    return version
-
-
 def publish_reopen(parent_version, window):
     global _published
     roots = runtime_assets.active_roots()
-    frozen = frozen_snapshot_for_activity(window.activity_id)
     if roots.generated is None:
         raise stock.StockError("活动重开需要配置独立的 OBS_ASSET_GENERATED_ROOT。")
     if problem := gacha_schedule.schedule_gate():
@@ -421,7 +383,7 @@ def publish_reopen(parent_version, window):
                 or window.reward_end - window.battle_end != plan.reward_end - plan.battle_end
             ):
                 raise stock.StockError("活动重开窗口与当前活动和领奖尾窗不一致。")
-            version = _write_bundled_publication(frozen, window, plan) if frozen else _write_publication(parent_version, window, roots, plan)
+            version = _write_publication(parent_version, window, roots, plan)
             _published = key, version
             return version
     except stock.StockError:
@@ -449,11 +411,6 @@ def reopen_publication_ready(version, window):
     if gacha_schedule.schedule_gate():
         return False
     try:
-        if frozen := frozen_snapshot_for_version(version):
-            return (
-                frozen.publication.source_version == stock.base_version()
-                and frozen.window == window and frozen.available() and not _frozen_overlay_conflict()
-            )
         ready = runtime_assets.publication(version)
         if ready is None or ready.source_version != stock.base_version() or not ready.manifest.is_file():
             return False

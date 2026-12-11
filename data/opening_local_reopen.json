@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "activities": {
+    "act56side": {"kind": "story", "type": "TYPE_ACT9D0", "resources": "base", "medals": "table"},
+    "act45side": {"kind": "story", "type": "TYPE_ACT45SIDE", "resources": "delta", "medals": "hidden"},
+    "act54side": {"kind": "story", "type": "TYPE_ACT54SIDE", "resources": "delta", "medals": "hidden"},
+    "act32side": {"kind": "story", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "hidden"},
+    "act47sre": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "base", "medals": "table"}
+  }
+}

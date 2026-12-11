@@ -27,7 +27,6 @@ from ..util import (
     opening_crisis_assets, opening_weekly_supply, runtime_assets, stock_base,
 )
 from ..util.mod_loader import mod_loader, mod_windows_loader
-from ..util.opening_side_story_frozen import frozen_snapshot_for_version
 from ..util.resource_inputs import InvalidResource
 from ..util.resource_publications import ResourcePublicationError
 from ..util.resource_runtime_state import resource_runtime
@@ -303,14 +302,6 @@ async def download_asset(res_version, asset_filename, platform_name, *, force_lo
                 return DownloadAssetResult.HttpStatusCode(status_code=503)
             if path is not None:
                 return DownloadAssetResult.SendFile(file_path=path)
-        if frozen := frozen_snapshot_for_version(res_version):
-            if runtime is not None:
-                path = await runtime.download_packaged(res_version, asset_filename, local_only=local_only)
-                if path is not None:
-                    return DownloadAssetResult.SendFile(file_path=path)
-            return await serve_publication(
-                frozen.publication, asset_filename, force_local=force_local, local_only=local_only, prepare=prepare,
-            )
         if publication := runtime_assets.publication(res_version):
             return await serve_publication(
                 publication, asset_filename, force_local=force_local, local_only=local_only, prepare=prepare,

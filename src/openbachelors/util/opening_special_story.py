@@ -11,9 +11,8 @@ from .stock_base import log_off
 
 STATE_KEY = "opening_special_story"
 PLAYED, PASSED = 1, 2
-# 〔本地近似〕 AMa-10's firewall holes are in no battle upload (NS-K3), so the item stays unobtainable.
-# True grants it once on the first PASS of main_17-17 (index question [18], answer A).
-AMA10_FIRST_PASS_GRANT = False
+# 〔本地近似·偏宽：通关即给〕 AMa-10's firewall holes are in no battle upload (NS-K3); the first PASS grants it, even with a side standing.
+AMA10_FIRST_PASS_GRANT = True
 AMA10_ITEM = "main17_spitem_1"
 _ID_LIST = re.compile(r"[,;]")
 _ENEMY_COUNTERS = {0: "HP_ZERO", 1: "FALLDOWN", 2: "REACH_EXIT", 3: "ENCOUNTER", 4: "DEADLIKE_REACH_EXIT"}
@@ -248,8 +247,7 @@ def _evaluate_flags(player_data, attempt, summary):
 
 
 def _miners_evacuated(battle):
-    # 〔本地近似〕 inferred: 16-13's evacuation row was not sampled (NS-K1); the same enemy's 16-17 row
-    # is DEADLIKE_REACH_EXIT with SIMPLE,enemy_3010_mcreep,reach_exit.
+    # 〔本地近似〕 sampled (NS-K1): finish-1033 has the exit rows and the key, finish-2611 has neither.
     reached = battle.extra().get("SIMPLE,enemy_3010_mcreep,reach_exit")
     return _exits(battle, "enemy_3010_mcreep") > 0 or _positive_number(reached)
 
@@ -340,6 +338,10 @@ def record_special_story_story(player_data, stage_id: str, response: dict) -> No
 def repair_special_story(player_data, timestamp: int) -> bool:
     if not AMA10_FIRST_PASS_GRANT:
         log_off(f"special_story:{AMA10_ITEM}", "the firewall holes are in no battle upload; the item is unobtainable")
+        return False
+    granted = player_data.extra_save.save_obj.get(STATE_KEY, {}).get("items", {})
+    inventory = player_data["inventory"]
+    if AMA10_ITEM in granted or (AMA10_ITEM in inventory and inventory[AMA10_ITEM] > 0):
         return False
     from .opening_quest import has_cleared_opening_stage
 

@@ -1,4 +1,5 @@
 import copy
+import re
 from collections import defaultdict
 from collections.abc import Iterable
 from functools import cache
@@ -66,8 +67,8 @@ def _parse_mission(mission_id, row):
             if code == 15:
                 return ("distinct", stage_id, stars, param[4], int(param[3]))
             if code == 14:
-                # 〔本地近似〕 定向进化 kinds are not countable until sample NS-D1: 3 stars on the stage opens it.
-                return _star_rule(param)
+                # Sampled (NS-D1): one `SIMPLE,<unit>_<n>,dsdevr_buff` key per 定向进化 kind.
+                return ("kinds", stage_id, stars, param[4], int(param[3]))
     except (IndexError, ValueError, AttributeError):
         pass
     log_off(f"deep_sea:{mission_id}", f"mission {template} {param!r} is not readable; star part only")
@@ -321,6 +322,31 @@ class _Map:
                 self.put(("places", place_id), PLACE_UNKNOWN)
         if node_id in tables["choices"]:
             self.put(("choices", node_id), _starting_options(node_id, self.triggered))
+        if tables["nodes"][node_id]["type"] == "TREASURE":
+            # The retro client builds no treasure node, so the map passes it unpaid.
+            self.trigger(node_id)
+
+    def trigger(self, node_id):
+        tables = _tables()
+        self.put(("nodes", node_id), NODE_TRIGGERED)
+        if node_id in tables["events"]:
+            self.put(("events", tables["events"][node_id]), EVENT_READ)
+        for chapter_id, item_id in tables["logs"].get(node_id, ()):
+            held = self.view["logs"].get(chapter_id)
+            if not isinstance(held, list) or item_id not in held:
+                self.put(("logs", chapter_id), [*(held if isinstance(held, list) else ()), item_id])
+        if node_id in tables["landmarks"]:
+            self.pushes.append(_push(LANDMARK_PUSH, {"landmarkId": tables["landmarks"][node_id]}))
+
+    def _trigger_read_stories(self):
+        for node_id, story_key in _tables()["stories"].items():
+            if self.status("nodes", node_id) == NODE_UNLOCK and self.status("stories", story_key) == STORY_READ:
+                self.trigger(node_id)
+
+    def _trigger_treasures(self):
+        for node_id, node in _tables()["nodes"].items():
+            if node["type"] == "TREASURE" and self.status("nodes", node_id) == NODE_UNLOCK:
+                self.trigger(node_id)
 
     def reopen(self):
         """Raise LOCKED options whose nodes are TRIGGERED to UNLOCK; every other state stays."""
@@ -338,8 +364,10 @@ class _Map:
                 self.put(("choices", node_id), raised)
 
     def advance(self):
-        """Unlock every node the finished ones lead to, until nothing more opens."""
+        """Trigger read story and treasure nodes, then unlock what the finished ones lead to, until nothing opens."""
         graph = _tables()["graph"]
+        self._trigger_read_stories()
+        self._trigger_treasures()
         self.reopen()
         moved = True
         while moved:
@@ -524,6 +552,8 @@ def _detail_met(rule, summary, tech_trees) -> bool:
         _, _, _, unit, key, count, at_least = rule
         total = sum(value for (unit_id, name), value in counts.items() if name == key and unit in (None, unit_id))
         return total >= count if at_least else total <= count
+    if kind == "kinds":
+        return len({re.sub(r"_\d+$", "", unit_id) for (unit_id, name) in counts if name == rule[3]}) >= rule[4]
     # 〔本地近似〕 「干员」 is an operator id: a unit id that starts with `char_`.
     hit = {unit_id for (unit_id, name) in counts if name == rule[3] and unit_id.startswith("char_")}
     return len(hit) <= rule[4]
@@ -550,7 +580,7 @@ def record_deep_sea_battle(player_data, attempt: dict, summary: dict, response: 
             if count:
                 kills = store.setdefault("kills", {})
                 kills[mission_id] = kills.get(mission_id, 0) + count * times
-        elif rule[0] in ("star", "sum", "distinct", "techs") and rule[1] == stage_id:
+        elif rule[0] in ("star", "sum", "distinct", "kinds", "techs") and rule[1] == stage_id:
             if not store.get("flags", {}).get(mission_id) and _stage_rule_met(
                 rule, attempt, summary, deep.view["techTrees"]
             ):
@@ -611,17 +641,8 @@ def discover_place(player_data, place_id) -> dict:
 
 def activate_node(player_data, place_id, node_id) -> dict:
     deep = _require_map(player_data)
-    tables = _tables()
     _require_node(deep, place_id, node_id, state=NODE_UNLOCK)
-    deep.put(("nodes", node_id), NODE_TRIGGERED)
-    if node_id in tables["events"]:
-        deep.put(("events", tables["events"][node_id]), EVENT_READ)
-    for chapter_id, item_id in tables["logs"].get(node_id, ()):
-        held = deep.view["logs"].get(chapter_id)
-        if not isinstance(held, list) or item_id not in held:
-            deep.put(("logs", chapter_id), [*(held if isinstance(held, list) else ()), item_id])
-    if node_id in tables["landmarks"]:
-        deep.pushes.append(_push(LANDMARK_PUSH, {"landmarkId": tables["landmarks"][node_id]}))
+    deep.trigger(node_id)
     return _response(deep)
 
 
@@ -658,6 +679,8 @@ def read_story(player_data, place_id, node_id, story_key) -> dict:
     if story_key != _tables()["stories"].get(node_id) or deep.status("stories", story_key) == STORY_READ:
         raise ValueError("Invalid story")
     deep.put(("stories", story_key), STORY_READ)
+    if deep.status("nodes", node_id) == NODE_UNLOCK:
+        deep.trigger(node_id)
     return _response(deep)
 
 

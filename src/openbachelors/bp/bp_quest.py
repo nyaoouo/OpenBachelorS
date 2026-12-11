@@ -40,9 +40,11 @@ from ..util.opening_equipment import (
 from ..util.opening_quest import (
     BATTLE_ATTEMPT_KEY,
     FAILED,
+    award_story_stage_extras,
     battle_error,
     edit_opening_stage_runes,
     finish_opening_story_stage,
+    get_opening_stage,
     settle_opening_battle,
     start_opening_battle,
 )
@@ -345,6 +347,32 @@ async def quest_finishStoryStage(player_data, request: Request):
         "alert": [],
     }
     return response
+
+
+def unlock_opening_cow_level(player_data, stage_id):
+    config = get_opening_stage(player_data, stage_id) if isinstance(stage_id, str) else None
+    if config is None or config["stageType"] != "SPECIAL_STORY" or not config["extraInfo"]:
+        return battle_error("Special story stage is unavailable")
+    key_item = config["extraInfo"][0]["keyItemId"]
+    inventory = player_data["inventory"]
+    if key_item and not (key_item in inventory and inventory[key_item] > 0):
+        return battle_error("Key item is not held")
+
+    rewards = []
+    if not award_story_stage_extras(player_data, config, rewards, int(faketime())):
+        return battle_error("Special story reward is already paid")
+    return {"result": 0, "rewards": rewards}
+
+
+@router.post("/quest/getCowLevelReward")
+@player_data_decorator
+async def quest_getCowLevelReward(player_data, request: Request):
+    request_json = await request.json()
+
+    if player_data.is_opening:
+        return unlock_opening_cow_level(player_data, request_json.get("stageId"))
+
+    return {"result": 0, "rewards": []}
 
 
 @router.post("/quest/getMainlineRecordRewards", dependencies=[Depends(require_opening_missions)])

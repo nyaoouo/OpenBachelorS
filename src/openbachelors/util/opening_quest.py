@@ -6,6 +6,7 @@ from ..const.filepath import GAMEDATA_CONST, RETRO_TABLE, STAGE_TABLE, TMPL_JSON
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_full_open import full_open_today, settle_full_open
+from .opening_hand_table import fixed_gold_row_present, hand_section
 from .operator_reward import award_opening_operator
 from .opening_char_forms import repair_unlocked_patch_forms
 from .opening_content_progress import opening_content_stage_allowed
@@ -56,10 +57,6 @@ MAINLINE_ROOT_PREREQUISITES = {"main_04-01": "main_03-08"}
 WEEKLY_STAGE_UNLOCK = "main_00-10"
 # The client hard-codes the chip zone lock at 1-10; open_server_table resFullOpenDesc says the same.
 CHIP_STAGE_UNLOCK = "main_01-10"
-RETRO_STAGE_GOLD = "data/opening_stage_gold.json"
-# PRTS three-star totals by sanity cost. Matching newer rows use the same tiers by inference.
-# https://prts.wiki/w/龙门币#材料掉落
-MAIN_STAGE_GOLD_BY_AP = {6: 660, 9: 1020, 12: 1500, 15: 2040, 18: 2700, 21: 3480}
 
 
 def get_opening_stage(player_data, stage_id, timestamp=None, *, side_story_end=None):
@@ -601,30 +598,23 @@ def add_battle_exp(status, gain, timestamp):
 
 
 def fixed_stage_gold(stage, gold_per_battle):
-    drops = stage["stageDropInfo"]
-    if not drops or drops["completeRewards"] is not None or not any(
-        drop["type"] == "GOLD" and drop["id"] == "4001"
-        and drop["dropType"] == "NORMAL" and drop["occPercent"] == "ALWAYS"
-        for _, drop in drops["displayDetailRewards"] or ()
-    ):
+    if not fixed_gold_row_present(stage):
         return None
 
-    stage_type = stage["stageType"]
-    if stage_type in ("MAIN", "SUB"):
+    gold = hand_section("stageGold")
+    entries = gold["stages"]
+    if stage["stageId"] in entries:
+        entry = entries[stage["stageId"]]
+        if "zoneId" not in entry or entry["zoneId"] == stage["zoneId"]:
+            return entry["total"]
+    if stage["stageType"] in ("MAIN", "SUB"):
+        rule = gold["rule"]
         if stage["goldGain"] == 0:
-            return MAIN_STAGE_GOLD_BY_AP.get(stage["apCost"])
-        if stage["goldGain"] == 180:
-            return gold_per_battle + 1000
-    elif stage_type == "ACTIVITY":
-        stage_id = stage["stageId"]
-        if (
-            stage_id.startswith("act5d0_") and (stage["code"] or "").startswith("CB-")
-            and stage["apCost"] > 5
-        ):
-            return 200 * (stage["apCost"] - 5)
-        retro = const_json_loader[RETRO_STAGE_GOLD]["retroStages"]
-        if stage_id in retro and stage["zoneId"] == retro[stage_id]["zoneId"]:
-            return retro[stage_id]["total"]
+            by_ap = rule["byApCost"]
+            return by_ap[str(stage["apCost"])] if str(stage["apCost"]) in by_ap else None
+        bonus = rule["goldGainBonus"]
+        if str(stage["goldGain"]) in bonus:
+            return gold_per_battle + bonus[str(stage["goldGain"])]
     return None
 
 
@@ -638,13 +628,6 @@ def award_battle_rewards(
     if stage["expGain"]:
         add_battle_exp(status, int(stage["expGain"] * scale) * battle_times, timestamp)
     gold_per_battle = int(stage["goldGain"] * scale)
-    if (
-        complete_state == COMPLETE and stage["stageType"] == "DAILY"
-        and stage["zoneId"] == "weekly_9" and stage["stageId"].startswith("wk_melee_")
-    ):
-        # Rounding up matches PRTS's observed three-star CE totals.
-        # https://prts.wiki/w/龙门币#材料掉落
-        gold_per_battle = (gold_per_battle + 99) // 100 * 100
     fixed_gold = fixed_stage_gold(stage, gold_per_battle) if complete_state == COMPLETE else None
     if fixed_gold is not None:
         gold_per_battle = fixed_gold
@@ -935,8 +918,10 @@ def _record_story_extras_paid(player_data, stage_id, timestamp):
     template = const_json_loader[TMPL_JSON]["dungeon"]["cowLevel"]
     if stage_id in template:
         record["val"] = template[stage_id]["val"].copy()
-    record.update(fts=timestamp, rts=timestamp)
-    player_data["dungeon"]["cowLevel"][stage_id] = record
+    cow_level = player_data["dungeon"]["cowLevel"]
+    unlocked_at = cow_level[stage_id]["fts"] if stage_id in cow_level else 0
+    record.update(fts=unlocked_at if unlocked_at > 0 else timestamp, rts=timestamp)
+    cow_level[stage_id] = record
 
 
 def award_story_stage_extras(player_data, stage_config, items, timestamp):

@@ -6,12 +6,14 @@ from .const_json_loader import const_json_loader
 from .opening_drops import grant_battle_item
 from .opening_furniture_supply import permanent_furniture_ids
 from .opening_mission import record_opening_mission_progress
-from .opening_shop import shop_carousel_window
+from .opening_shop import SHOP_CLIENT_TABLE, shop_carousel_window
 from .opening_shop_order import by_field, load_newest_first, newest_first
+from .stock_base import log_off
 
 
 # Sale metadata from LocalArknights 5cd68ae, checked against the 2.7.91 client table.
 FURNITURE_SHOP = "data/opening_furniture_shop.json"
+THEME_CARDS = "data/opening_furniture_theme_cards.json"
 logger = logging.getLogger(__name__)
 LOCAL_FURNITURE_PRICES = {1: 160, 2: 315, 3: 500}
 CURRENCY_FIELDS = {
@@ -61,7 +63,7 @@ def carousel_furniture_catalog(data, custom, timestamp=None):
             elif approach == "家具商店限时购买":
                 good_id = carousel_furniture_good_id(group_id, furniture_id)
                 goods[good_id] = {
-                    "furniId": furniture_id, "shopDisplay": 1,
+                    "furniId": furniture_id, "shopDisplay": 0,
                     "priceCoin": source["priceCoin"], "priceDia": 0, "end": window[1],
                     "count": count, "sequence": item["sortId"],
                 }
@@ -80,8 +82,10 @@ def carousel_furniture_catalog(data, custom, timestamp=None):
     return goods, groups, issues
 
 
-def local_furniture_catalog(furniture, visible, timestamp):
-    available = permanent_furniture_ids(timestamp) | {row["furniId"] for row in visible.values()}
+def local_furniture_catalog(furniture, visible, timestamp, permanent=None):
+    if permanent is None:
+        permanent = permanent_furniture_ids(timestamp)
+    available = permanent | {row["furniId"] for row in visible.values()}
     goods, issues = {}, {}
     for furniture_id, item in furniture:
         if furniture_id in available:
@@ -114,6 +118,126 @@ def local_furniture_catalog(furniture, visible, timestamp):
     return goods, issues
 
 
+def valid_theme_card(row):
+    if not isinstance(row, dict):
+        return False
+    images = row["imageList"] if "imageList" in row else None
+    return (
+        isinstance(row.get("groupId"), str) and bool(row["groupId"])
+        and isinstance(row.get("icon"), str) and bool(row["icon"])
+        and isinstance(images, list) and bool(images) and all(
+            isinstance(image, dict) and isinstance(image.get("picId"), str) and type(image.get("index")) is int
+            for image in images
+        )
+    )
+
+
+def theme_card_data():
+    """The cards and the art-less theme ids of the data file; a missing or unreadable file has none."""
+    if THEME_CARDS not in const_json_loader:
+        return {}, []
+    try:
+        data = const_json_loader[THEME_CARDS]
+        cards = data["cards"].copy() if "cards" in data else {}
+        no_art = data["noArt"].copy() if "noArt" in data else []
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        log_off("furniture-theme-card:data", f"家具套组商店数据无法读取：{error}")
+        return {}, []
+    if not isinstance(cards, dict) or not isinstance(no_art, list):
+        log_off("furniture-theme-card:data", "家具套组商店数据的格式不对。")
+        return {}, []
+    return cards, no_art
+
+
+def furniture_sale_starts():
+    """The start of the first valid FURNSHOP carousel window per group id, as `shop_carousel_window` returns it."""
+    starts = {}
+    for _, carousel in const_json_loader[SHOP_CLIENT_TABLE]["carousels"] or ():
+        for _, item in carousel["items"] or ():
+            if "cmd" not in item or "param1" not in item or item["cmd"] != "FURNSHOP" or item["param1"] in starts:
+                continue
+            if "startTime" not in item or "endTime" not in item:
+                continue
+            start, end = item["startTime"], item["endTime"]
+            if type(start) is int and type(end) is int and 0 <= start <= end:
+                starts[item["param1"]] = start
+    return starts
+
+
+def theme_card_catalog(shop, custom, goods, permanent):
+    """Store cards for the loose goods of themes that have art but no official card; never writes `goods`."""
+    cards, no_art = theme_card_data()
+    themes, furniture = custom["themes"], custom["furnitures"]
+    entries = [group for _, group in shop["groups"]]
+    if "carouselGroups" in shop:
+        entries.extend(group for _, group in shop["carouselGroups"])
+    official = {group["themeId"] for group in entries}
+    taken = {group_id for group_id, _ in shop["groups"]}
+    if "carouselGroups" in shop:
+        taken.update(group_id for group_id, _ in shop["carouselGroups"])
+    ceiling = max((group["sequence"] for group in entries), default=0)
+    loose = {
+        good["furniId"] for good_id, good in goods.items()
+        if good_id == local_furniture_good_id(good["furniId"]) and good["shopDisplay"] == 0
+    }
+    ready = []
+    for theme_id, row in cards.items():
+        if theme_id not in themes or "sortId" not in themes[theme_id]:
+            log_off(f"furniture-theme-card:{theme_id}", "家具套组在当前建筑数据中不存在。")
+        elif theme_id in official:
+            log_off(f"furniture-theme-card:{theme_id}", "家具套组已有官方商店卡片。")
+        elif not valid_theme_card(row):
+            log_off(f"furniture-theme-card:{theme_id}", "家具套组商店数据缺少有效的图标或图片。")
+        elif row["groupId"] in taken:
+            log_off(f"furniture-theme-card:{theme_id}", "家具套组商店卡片编号与现有卡片重复。")
+        else:
+            taken.add(row["groupId"])
+            ready.append((theme_id, row))
+    ready.sort(key=lambda item: (themes[item[0]]["sortId"], item[0]))
+    starts = furniture_sale_starts()
+
+    groups, themed = {}, set()
+    for _, theme in themes:
+        themed.update(furniture_id for _, furniture_id in theme["furnitures"])
+    for theme_id in no_art:
+        if not isinstance(theme_id, str) or theme_id not in themes:
+            continue
+        if any(furniture_id in loose for _, furniture_id in themes[theme_id]["furnitures"]):
+            log_off(f"furniture-theme-card:{theme_id}", "该家具套组没有商店图片，只在宿舍装修中出售。")
+    if loose - themed:
+        log_off("furniture-theme-card:no-theme", "部分家具不属于任何家具套组，只在宿舍装修中出售。")
+    for rank, (theme_id, row) in enumerate(ready, 1):
+        theme = themes[theme_id]
+        layout = Counter(item["furnitureId"] for _, item in theme["quickSetup"])
+        order = {key: custom["groups"][key]["sortId"] for _, key in theme["groups"] if key in custom["groups"]}
+        decoration = sum(custom["groups"][key]["comfort"] for key in order)
+        sale, event = [], []
+        for _, furniture_id in theme["furnitures"]:
+            if furniture_id not in furniture:
+                continue
+            item = furniture[furniture_id]
+            count = layout.get(furniture_id, 1)
+            decoration += count * item["comfort"]
+            sequence = order.get(item["groupId"], 0)
+            if furniture_id in permanent:
+                event.append({"furniId": furniture_id, "count": count, "sequence": sequence})
+            elif furniture_id in loose:
+                limit = goods[local_furniture_good_id(furniture_id)]["count"]
+                sale.append({
+                    "goodId": local_furniture_good_id(furniture_id),
+                    "count": min(count, limit) if limit > 0 else count, "sequence": sequence,
+                })
+        if not sale:
+            continue
+        groups[row["groupId"]] = {
+            "themeId": theme_id, "icon": row["icon"], "sequence": ceiling + rank,
+            "saleBegin": starts.get(row["groupId"], 0), "saleEnd": -1, "decoration": decoration,
+            "isPackSell": False, "goodList": sale, "eventGoodList": event,
+            "imageList": [{"picId": image["picId"], "index": image["index"]} for image in row["imageList"]],
+        }
+    return groups
+
+
 def opening_furniture_catalog(timestamp):
     data = const_json_loader[FURNITURE_SHOP]
     custom = const_json_loader[BUILDING_DATA]["customData"]
@@ -141,8 +265,10 @@ def opening_furniture_catalog(timestamp):
     carousel_goods, carousel_groups, carousel_issues = carousel_furniture_catalog(data, custom, timestamp)
     goods.update(carousel_goods)
     groups.update(carousel_groups)
-    local_goods, local_issues = local_furniture_catalog(furniture, goods, timestamp)
+    permanent = permanent_furniture_ids(timestamp)
+    local_goods, local_issues = local_furniture_catalog(furniture, goods, timestamp, permanent)
     goods.update(local_goods)
+    groups.update(theme_card_catalog(data, custom, goods, permanent))
     for good_id, good in goods.items():
         if good["priceDia"] != 0 or good["priceCoin"] <= 0:
             continue
