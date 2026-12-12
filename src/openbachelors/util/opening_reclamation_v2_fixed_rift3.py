@@ -101,6 +101,8 @@ def build_fixed_rift3_dungeon(min_distances, raid_counts):
 def fixed_rift3_raid_report(rows):
     if not isinstance(rows, list) or len(rows) != 4:
         return None
+    if all(type(count) is int and count >= 0 for count in rows):
+        return tuple(rows)
     counts = {}
     for row in rows:
         if not isinstance(row, dict):

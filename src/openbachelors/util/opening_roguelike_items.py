@@ -1,9 +1,11 @@
 from random import sample
 
-from ..const.filepath import ROGUELIKE_TOPIC_TABLE
+from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
+from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_challenge import opening_challenge_battle_gold
 from .opening_roguelike_meta import opening_roguelike_experience_gain
+from .opening_roguelike_recruit import opening_obtainable, opening_ticket_traits
 from .opening_roguelike_sarkaz_lotus import sarkaz_lotus_battle_rewards
 from .opening_roguelike_yan_memory import YAN_RECORDING, YAN_SCOPE, yan_memory_battle_earn
 
@@ -42,16 +44,74 @@ def starting_roguelike_property(init, levels):
     }
 
 
-def available_run_relics(theme, inventory):
-    owned = {relic["id"] for _, relic in inventory["relic"]}
+def _blackflow_temporary_relic(theme, item_id, troop):
+    # Only callers that can open a granted ticket pass the current troop.
+    if troop is None or not item_id.startswith("rogue_6_relic_") or len(theme["relics"][item_id]["buffs"]) != 1:
+        return False
+    tickets = immediate_reward_tickets(theme, item_id)
+    if len(tickets) != 1 or tickets[0] not in theme["recruitTickets"]:
+        return False
+    ticket_id = tickets[0]
+    _, temporary, _ = opening_ticket_traits(theme, ticket_id)
+    if not temporary:
+        return False
+
+    from .player_data import player_data_template
+
+    ticket = theme["recruitTickets"][ticket_id]
+    professions = ticket["professionList"].copy()
+    rarities = ticket["rarityList"].copy()
+    recruited = {card["charId"] for _, card in troop["chars"]}
+    characters = const_json_loader[CHARACTER_TABLE]
+    for _, card in player_data_template["troop"]["chars"]:
+        char_id = card["charId"]
+        if char_id in recruited or not opening_obtainable(char_id):
+            continue
+        if characters[char_id]["profession"] in professions and characters[char_id]["rarity"] in rarities:
+            return True
+    return False
+
+
+def _exclude_blackflow_variants(theme, grade, excluded):
+    for _, group in theme["difficultyUpgradeRelicGroups"]:
+        variants = {row["relicId"]: row["equivalentGrade"] for _, row in group["relicData"]}
+        eligible = [item_id for item_id, minimum in variants.items() if grade >= minimum]
+        if eligible and excluded.isdisjoint(variants):
+            # Exactly one tier may drop, and owning any tier exhausts the group.
+            del variants[max(eligible, key=variants.__getitem__)]
+        excluded.update(variants)
+
+
+def _blackflow_direct_reward(theme, item_id, buff):
+    if not item_id.startswith("rogue_6_relic_legacy_") or buff["key"] != "immediate_reward":
+        return False
+    fields = {row["key"]: row for _, row in buff["blackboard"]}
+    if fields.keys() != {"id", "count"} or fields["count"]["value"] <= 0:
+        return False
+    resource = fields["id"]["valueStr"]
+    items = theme["items"]
+    return resource in items and items[resource]["type"] in ("HP", "HPMAX", "POPULATION", "SQUAD_CAPACITY", "SHIELD")
+
+
+def available_run_relics(theme, inventory, *, troop=None, grade=None):
+    excluded = {relic["id"] for _, relic in inventory["relic"]}
+    blackflow = grade is not None and theme["gameConst"]["goldItemId"] == "rogue_6_gold"
+    if blackflow:
+        _exclude_blackflow_variants(theme, grade, excluded)
     definitions = theme["relics"]
     return [
         (item_id, item["rarity"])
         for item_id, item in theme["items"]
         if item["type"] == "RELIC" and item["subType"] == "NONE"
-        and item["unlockCondDesc"] in ("", None) and item_id not in owned
+        and item["unlockCondDesc"] in ("", None) and item_id not in excluded
         and item_id in definitions and len(definitions[item_id]["buffs"])
-        and all(buff["key"] in BATTLE_BUFFS for _, buff in definitions[item_id]["buffs"])
+        and (
+            all(
+                buff["key"] in BATTLE_BUFFS or (blackflow and _blackflow_direct_reward(theme, item_id, buff))
+                for _, buff in definitions[item_id]["buffs"]
+            )
+            or _blackflow_temporary_relic(theme, item_id, troop)
+        )
     ]
 
 
@@ -215,7 +275,15 @@ def opening_battle_rewards(
         "count": gold_amount,
     }
     groups = [{"index": 0, "items": [gold], "done": False}]
-    relics = available_run_relics(theme, current["inventory"])
+    troop = current["troop"] if "troop" in current else None
+    grade = None
+    if player_data is not None and game["theme"] == "rogue_6" and game["mode"] == "NORMAL":
+        from .opening_roguelike import RUN_PROGRESS
+
+        run = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") == 2:
+            grade = game["modeGrade"]
+    relics = available_run_relics(theme, current["inventory"], troop=troop, grade=grade)
     if relics:
         choices = [
             {"sub": sub, "id": item_id, "count": 1}

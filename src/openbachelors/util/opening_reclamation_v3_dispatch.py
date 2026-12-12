@@ -1,3 +1,6 @@
+import random
+
+
 _RA4 = "sandbox_2_node_04"
 _RA5 = "sandbox_2_node_05"
 _SCENES = {
@@ -18,43 +21,74 @@ _RESOURCE_POOL = "expedition_resource_pool"
 _NORMAL_FOOD_POOL = "expedition_normal_food_pool"
 _ADVANCE_RESOURCE_POOL = "expedition_advance_resource_pool"
 _ADVANCE_TACTICAL_POOL = "expedition_advance_tactical_pool"
+# Local pool assignments by family and option. Keep the fixed rewards for the original windows.
 _LOCAL_REWARDS = {
-    "choice_afterparty_1_1": (_RESOURCE_POOL, "sandbox_2_wood", "BUILDINGMAT"),
-    "choice_afterparty_1_2": (_RESOURCE_POOL, "sandbox_2_stone", "BUILDINGMAT"),
-    "choice_tree_insect_1_1": (_RESOURCE_POOL, "sandbox_2_wood", "BUILDINGMAT"),
-    "choice_tree_insect_1_2": (_NORMAL_FOOD_POOL, "sandbox_2_venison", "FOODMAT"),
-    "choice_treasure_bird_1_1": ("expedition_normal_tactical_pool", "sandbox_2_tactical_1", "TACTICAL"),
-    "choice_treasure_bird_1_2": (_RESOURCE_POOL, "sandbox_2_iron", "BUILDINGMAT"),
-    "choice_lofty_character_1_1": (_NORMAL_FOOD_POOL, "sandbox_2_poultry", "FOODMAT"),
-    "choice_lofty_character_1_2": ("expedition_ultra_food_pool", "sandbox_2_supermeat", "FOODMAT"),
-    "choice_wander_tamer_2_1": (_NORMAL_FOOD_POOL, "sandbox_2_beef", "FOODMAT"),
-    "choice_wander_tamer_2_2": ("expedition_advance_food_pool", "sandbox_2_supermeat", "FOODMAT"),
-    "choice_war_anxiety_1_1": (_RESOURCE_POOL, "sandbox_2_stone", "BUILDINGMAT"),
-    "choice_war_anxiety_1_2": (_RESOURCE_POOL, "sandbox_2_wood", "BUILDINGMAT"),
-    "choice_no_where_2_1": (_NORMAL_FOOD_POOL, "sandbox_2_crab", "FOODMAT"),
-    "choice_no_where_2_2": (_NORMAL_FOOD_POOL, "sandbox_2_wheat", "FOODMAT"),
-    "choice_wanted_research_2_1": (_ADVANCE_TACTICAL_POOL, "sandbox_2_tactical_4", "TACTICAL"),
-    "choice_wanted_research_2_2": (_ADVANCE_TACTICAL_POOL, "sandbox_2_tactical_8", "TACTICAL"),
-    "choice_young_teacher_1_1": (_NORMAL_FOOD_POOL, "sandbox_2_beef", "FOODMAT"),
-    "choice_young_teacher_1_2": (_ADVANCE_RESOURCE_POOL, "sandbox_2_plank", "BUILDINGMAT"),
-    "choice_weird_prank_2_1": (_RESOURCE_POOL, "sandbox_2_iron", "BUILDINGMAT"),
-    "choice_weird_prank_2_2": ("expedition_normal_tactical_pool", "sandbox_2_tactical_2", "TACTICAL"),
-    "choice_unfair_distribution_2_1": ("expedition_ultra_food_pool", "sandbox_2_supermeat", "FOODMAT"),
-    "choice_unfair_distribution_2_2": (_ADVANCE_RESOURCE_POOL, "sandbox_2_brick", "BUILDINGMAT"),
-    "choice_liasion_sos_1_1": (_ADVANCE_RESOURCE_POOL, "sandbox_2_steel", "BUILDINGMAT"),
-    "choice_liasion_sos_1_2": (_ADVANCE_TACTICAL_POOL, "sandbox_2_tactical_7", "TACTICAL"),
+    "choice_afterparty": (
+        (_RESOURCE_POOL, "sandbox_2_wood"),
+        (_RESOURCE_POOL, "sandbox_2_stone"),
+    ),
+    "choice_tree_insect": (
+        (_RESOURCE_POOL, "sandbox_2_wood"),
+        (_NORMAL_FOOD_POOL, "sandbox_2_venison"),
+    ),
+    "choice_treasure_bird": (
+        ("expedition_normal_tactical_pool", "sandbox_2_tactical_1"),
+        (_RESOURCE_POOL, "sandbox_2_iron"),
+    ),
+    "choice_lofty_character": (
+        (_NORMAL_FOOD_POOL, "sandbox_2_poultry"),
+        ("expedition_ultra_food_pool", "sandbox_2_supermeat"),
+    ),
+    "choice_wander_tamer": (
+        (_NORMAL_FOOD_POOL, "sandbox_2_beef"),
+        ("expedition_advance_food_pool", "sandbox_2_supermeat"),
+    ),
+    "choice_war_anxiety": (
+        (_RESOURCE_POOL, "sandbox_2_stone"),
+        (_RESOURCE_POOL, "sandbox_2_wood"),
+    ),
+    "choice_no_where": (
+        (_NORMAL_FOOD_POOL, "sandbox_2_crab"),
+        (_NORMAL_FOOD_POOL, "sandbox_2_wheat"),
+    ),
+    "choice_wanted_research": (
+        (_ADVANCE_TACTICAL_POOL, "sandbox_2_tactical_4"),
+        (_ADVANCE_TACTICAL_POOL, "sandbox_2_tactical_8"),
+    ),
+    "choice_young_teacher": (
+        (_NORMAL_FOOD_POOL, "sandbox_2_beef"),
+        (_ADVANCE_RESOURCE_POOL, "sandbox_2_plank"),
+    ),
+    "choice_weird_prank": (
+        (_RESOURCE_POOL, "sandbox_2_iron"),
+        ("expedition_normal_tactical_pool", "sandbox_2_tactical_2"),
+    ),
+    "choice_unfair_distribution": (
+        ("expedition_ultra_food_pool", "sandbox_2_supermeat"),
+        (_ADVANCE_RESOURCE_POOL, "sandbox_2_brick"),
+    ),
+    "choice_liasion_sos": (
+        (_ADVANCE_RESOURCE_POOL, "sandbox_2_steel"),
+        (_ADVANCE_TACTICAL_POOL, "sandbox_2_tactical_7"),
+    ),
 }
 
 
-def dispatch_day(node_id, day, power, previous):
+def dispatch_day(node_id, day, power, previous, *, stage=None):
+    if (
+        previous is None or previous.get("day") != day - 1
+        or previous.get("terminal") is not False or previous.get("success") is not False
+    ):
+        return False
+    if stage is not None:
+        return (
+            2 <= day <= stage["maxDay"]
+            and stage["dayTargetValues"][day - 2] <= power < stage["targetPowerValue"]
+        )
     if node_id not in _SCENES:
         return False
     _, rest_day, minimum_power, target_power = _SCENES[node_id]
-    return (
-        day == rest_day and minimum_power <= power < target_power
-        and previous is not None and previous.get("day") == day - 1
-        and previous.get("terminal") is False and previous.get("success") is False
-    )
+    return day == rest_day and minimum_power <= power < target_power
 
 
 def dispatch_candidates(owned, characters, *, hired_char_ids, garrison_ids, dispatched_ids):
@@ -74,16 +108,26 @@ def dispatch_candidates(owned, characters, *, hired_char_ids, garrison_ids, disp
     return candidates
 
 
-def _dispatch_offer(config, choice_id):
+def _requirement(config, choice_id):
     expedition_id = config["eventChoiceData"][choice_id]["expeditionId"]
     if expedition_id is None:
-        return None, []
-    requirement = config["eventExpeditionData"][expedition_id].copy()
-    # The item rows are fixed. Their assignment to these choices is the local rule.
-    pool_id, reward_id, item_type = _LOCAL_REWARDS[choice_id]
+        return None
+    return config["eventExpeditionData"][expedition_id].copy()
+
+
+def _dispatch_reward(config, choice_id, fixed):
+    family, _, option = choice_id.rsplit("_", 2)
+    pool_id, reward_id = _LOCAL_REWARDS[family][int(option) - 1]
     pool = config["itemRandomPoolData"][pool_id]["normalItemList"].copy()
-    item = next(row for row in pool if row["itemId"] == reward_id)
-    return requirement, [{"id": item["itemId"], "count": item["count"], "type": item_type}]
+    if fixed:
+        item = next(row for row in pool if row["itemId"] == reward_id)
+    else:
+        pool = [row for row in pool if row["weight"] > 0 and row["count"] > 0]
+        if not pool:
+            return []
+        item = random.choices(pool, weights=[row["weight"] for row in pool])[0]
+    item_type = config["itemExtraData"][item["itemId"]]["itemType"]
+    return [{"id": item["itemId"], "count": item["count"], "type": item_type}]
 
 
 def _matches(candidate, requirement):
@@ -93,16 +137,24 @@ def _matches(candidate, requirement):
     )
 
 
-def dispatch_event(config, candidates, *, node_id=_RA4):
-    if node_id not in _SCENES:
+def dispatch_event(config, candidates, *, node_id=_RA4, day=None):
+    scenes = config["eventSceneData"]
+    fixed = node_id in _SCENES and (day is None or day == _SCENES[node_id][1])
+    if fixed:
+        scene_id = _SCENES[node_id][0]
+    elif day is None:
         return None
-    scene_id = _SCENES[node_id][0]
+    else:
+        # No scene weights or stage bindings in the table. Other days sample the remaining variants.
+        scheduled = {row[0] for row in _SCENES.values()}
+        scene_id = random.choice([key for key, _ in scenes if key not in scheduled])
     choices = []
     feasible = False
-    for choice_id in config["eventSceneData"][scene_id]["choiceIdList"].copy():
-        requirement, items = _dispatch_offer(config, choice_id)
+    for choice_id in scenes[scene_id]["choiceIdList"].copy():
+        requirement = _requirement(config, choice_id)
+        items = [] if requirement is None else _dispatch_reward(config, choice_id, fixed)
         available = requirement is None or (
-            sum(_matches(candidate, requirement) for candidate in candidates.values())
+            bool(items) and sum(_matches(candidate, requirement) for candidate in candidates.values())
             >= requirement["charCount"]
         )
         if requirement is not None and available:
@@ -113,24 +165,29 @@ def dispatch_event(config, candidates, *, node_id=_RA4):
             "expeditionModel": requirement,
             "rewardItemList": items,
         })
-    if feasible:
+    if feasible or day is not None:
         return {"sceneId": scene_id, "choices": choices}
     return None
 
 
-def dispatch_choice(config, candidates, choice_id, char_list, *, node_id=_RA4):
-    if not isinstance(choice_id, str) or not isinstance(char_list, list) or node_id not in _SCENES:
+def dispatch_choice(config, candidates, choice_id, char_list, *, node_id=_RA4, scene_id=None):
+    if not isinstance(choice_id, str) or not isinstance(char_list, list):
         return None
-    scene_id = _SCENES[node_id][0]
-    if choice_id not in config["eventSceneData"][scene_id]["choiceIdList"].copy():
+    if scene_id is None:
+        if node_id not in _SCENES:
+            return None
+        scene_id = _SCENES[node_id][0]
+    scenes = config["eventSceneData"]
+    if scene_id not in scenes or choice_id not in scenes[scene_id]["choiceIdList"].copy():
         return None
 
-    requirement, items = _dispatch_offer(config, choice_id)
+    # The caller settles the saved preview. Never draw another reward at claim time.
+    requirement = _requirement(config, choice_id)
     if requirement is None:
-        return {"charInstIds": [], "items": []} if not char_list else None
+        return {"charInstIds": []} if not char_list else None
     selected = [str(instance) for instance in char_list]
     if len(selected) != requirement["charCount"] or len(set(selected)) != len(selected):
         return None
     if any(key not in candidates or not _matches(candidates[key], requirement) for key in selected):
         return None
-    return {"charInstIds": selected, "items": items}
+    return {"charInstIds": selected}

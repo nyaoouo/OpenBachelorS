@@ -1,4 +1,5 @@
 NATURAL_SOURCE = "opening-natural"
+INHERITED_SOURCE = "opening-challenge-inherited"
 CHALLENGE_D31_SOURCE = "opening-challenge-d31"
 CHALLENGE_D34_SOURCE = "opening-challenge-d34"
 CHALLENGE_D40_SOURCE = "opening-challenge-d40"
@@ -27,13 +28,13 @@ def advance_reclamation_raids(world, detail):
     for raid in raids.values():
         source = raid.get("src", {}).get("id")
         if (
-            (source != NATURAL_SOURCE and source not in _CHALLENGE_SOURCES)
+            (source not in (NATURAL_SOURCE, INHERITED_SOURCE) and source not in _CHALLENGE_SOURCES)
             or not any(row[0] > 0 for row in raid["enemy"])
         ):
             continue
         if source == NATURAL_SOURCE:
             natural_active = True
-        elif day <= raid["day"]:
+        if source != INHERITED_SOURCE and day <= raid["day"]:
             continue
         if len(raid["path"]) > 1:
             raid["path"] = raid["path"][1:]
@@ -62,13 +63,21 @@ def advance_reclamation_raids(world, detail):
             return
 
     const = detail["gameConst"]
-    if natural_active or (day - 1) % const["daysBetweenAssessment"]:
+    if (natural_active and not status.get("isChallenge")) or (day - 1) % const["daysBetweenAssessment"]:
+        return
+    if any(raid.get("src", {}).get("id") == NATURAL_SOURCE and raid["day"] == day for raid in raids.values()):
         return
     home = detail["mapData"][game["mapId"]]["centerNodeId"]
     if home not in nodes or not nodes[home]["relate"]["adj"]:
         return
     neighbor = nodes[home]["relate"]["adj"][0]
-    group = detail["rushEnemyData"]["rushEnemyGroupConfigs"]["NORMAL"][0]
+    groups = [
+        group for _, group in detail["rushEnemyData"]["rushEnemyGroupConfigs"]["NORMAL"]
+        if group["enemyGroupKey"].startswith("normal_group") and not len(group["dynamicEnemy"])
+    ]
+    # Keep the original first wave and rotate only fixed, non-event enemy rosters.
+    cycle = max(0, (day - 1) // const["daysBetweenAssessment"] - int(not status.get("isChallenge")))
+    group = groups[cycle % len(groups)]
     _append_raid(raids, group, day, [neighbor, home], NATURAL_SOURCE, 0)
 
 

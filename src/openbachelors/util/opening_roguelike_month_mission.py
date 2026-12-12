@@ -5,7 +5,7 @@ from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .opening_roguelike_meta import sync_opening_roguelike_talent_points
 from .opening_roguelike_month_team import MONTH_TEAM, delivered_month, start_opening_month_team
-from .opening_roguelike_progress import ORDINARY_MODES
+from .opening_roguelike_progress import ORDINARY_MODES, opening_roguelike_grade_available
 from .schedule_inertia import occurrence_id
 
 
@@ -13,6 +13,8 @@ RUN_MONTH_MISSION = "monthMission"
 _BOARD_OCCURRENCES = "roguelikeMonthBoardOccurrences"
 _SAVED_BOARDS = "roguelikeMonthSavedBoards"
 _YAN_CANDLE_TASK = "rogue_5_task_14"
+_BLACKFLOW_INCIDENT_TASK = "rogue_6_task_15"
+_BLACKFLOW_BOSS_KILL_TASK = "rogue_6_task_20"
 SLOT_TYPES = ("A", "B", "C", "C")
 EMPTY_BOARD = {"updateId": "", "refresh": 0, "list": []}
 FACT_AMOUNTS = {
@@ -69,6 +71,13 @@ def _period_and_occurrence(theme_id, timestamp):
 
 def _supported(theme_id, row, *, route_tasks=False):
     template = row["template"]
+    if template in (
+        "AccelerateCharacter", "UseGold", "AccelerateLevel", "FreeGainCharacter",
+        "CntBattlePawn", "PerfectBattle", "GrowSeed",
+    ):
+        return route_tasks and theme_id == "rogue_6"
+    if template == "PassBattleStage":
+        return route_tasks and theme_id == "rogue_6" and row["id"] == "rogue_6_task_29"
     if template == "SoldItemInStore":
         return (
             route_tasks and theme_id == "rogue_6"
@@ -86,6 +95,7 @@ def _supported(theme_id, row, *, route_tasks=False):
         return (
             node == "BATTLE_ELITE" or (theme_id == "rogue_1" and node == "INCIDENT")
             or (route_tasks and theme_id == "rogue_3" and node == "SACRIFICE")
+            or (route_tasks and theme_id == "rogue_6" and node in ("EMPLOY", "INCIDENT"))
         )
     return template in CORE_TEMPLATES
 
@@ -124,11 +134,17 @@ def _route_tasks_available(theme_id, detail, progress):
 def _slot(theme_id, detail, grade, occupied, progress=None):
     route_tasks = _route_tasks_available(theme_id, detail, progress)
     candle_task = theme_id == "rogue_5" and _yan_candle_unlocked(progress)
+    # Blackflow incidents start on the first difficulty with weather.
+    incident_task = (
+        theme_id == "rogue_6" and route_tasks and "collect" in progress and "modeGrade" in progress["collect"]
+        and opening_roguelike_grade_available(progress, "NORMAL", 2)
+    )
     pool = [
         row for _, row in detail["monthMission"]
         if row["taskClass"] == grade and row["id"] not in occupied
         and _supported(theme_id, row, route_tasks=route_tasks)
         and (row["id"] != _YAN_CANDLE_TASK or candle_task)
+        and (row["id"] != _BLACKFLOW_INCIDENT_TASK or incident_task)
     ]
     if not pool:
         return None
@@ -228,8 +244,11 @@ def start_opening_roguelike_month_missions(player_data, game, run_progress):
             for index, slot in enumerate(board["list"])
             if slot["mission"]["state"] == 0
             and (slot["mission"]["id"] != _YAN_CANDLE_TASK or candle_task)
+            and (slot["mission"]["id"] != _BLACKFLOW_INCIDENT_TASK or game["modeGrade"] >= 2)
         },
     }
+    if theme_id == "rogue_6" and any(slot["mission"]["tmpl"] == "AccelerateLevel" for slot in board["list"]):
+        run_progress[RUN_MONTH_MISSION]["startLevel"] = player_data["rlv2"]["current"]["player"]["property"]["level"]
     if occurrence := extra.get(_BOARD_OCCURRENCES, {}).get(theme_id):
         run_progress[RUN_MONTH_MISSION]["occurrence"] = occurrence
 
@@ -269,8 +288,68 @@ def replace_opening_roguelike_month_mission(player_data, theme_id, index, timest
     return {}
 
 
-def _delta(row, facts, detail, brief, result):
+def _positive_count(value):
+    return value if type(value) is int and value > 0 else 0
+
+
+def _specific_enemy_kills(row, facts, detail):
+    enemies = set(row["paramList"][1].split(","))
+    stages = detail["stages"]
+    total = 0
+    for fact in facts:
+        counts = fact.get("enemyKills")
+        if fact["kind"] != "battle_finish" or not isinstance(counts, dict):
+            continue
+        stage_id = fact.get("stageId")
+        if row["id"] == _BLACKFLOW_BOSS_KILL_TASK and (
+            stage_id not in stages or stages[stage_id]["isBoss"] != 1
+        ):
+            continue
+        total += sum(_positive_count(counts.get(enemy)) for enemy in enemies)
+    return total
+
+
+def _delta(row, facts, detail, brief, result, *, level_ups=0):
     template = row["template"]
+    if template == "CntBattlePawn":
+        return sum(_positive_count(fact.get("deployments")) for fact in facts if fact["kind"] == "battle_finish")
+    if template == "PerfectBattle":
+        return sum(
+            fact.get("perfect") is True and fact.get("won") is True
+            for fact in facts if fact["kind"] == "battle_finish"
+        )
+    if template == "GrowSeed":
+        return sum(_positive_count(fact.get("count")) for fact in facts if fact["kind"] == "seed_identify")
+    if template == "KillCerternEnemy":
+        return _specific_enemy_kills(row, facts, detail)
+    if template == "AccelerateLevel":
+        return level_ups
+    if template == "AccelerateCharacter":
+        return sum(fact["kind"] == "recruit" and fact["isUpgrade"] for fact in facts)
+    if template == "FreeGainCharacter":
+        return sum(
+            fact["kind"] == "recruit" and not fact["isUpgrade"] and fact.get("isTemporary", False)
+            for fact in facts
+        )
+    if template == "UseGold":
+        return sum(
+            fact["cost"] if fact["kind"] == "shop_refresh" else fact.get("goldCost", 0)
+            for fact in facts if fact["kind"] in ("shop_purchase", "shop_refresh", "choice_resolve")
+        )
+    if template == "PassBattleStage":
+        # Several eligible bosses also appear outside a hunt.
+        stages = set(row["paramList"][1].split(","))
+        return len({
+            fact["reportId"] for fact in facts
+            if fact["kind"] == "hunt_escape" and fact.get("reportId") and fact["stageId"] in stages
+        })
+    if template == "BuyItemInStore" and brief["theme"] == "rogue_6":
+        # The two merchant types share shop_purchase with EMPLOY operator hires.
+        items = detail["items"]
+        return sum(
+            fact["count"] for fact in facts if fact["kind"] == "shop_purchase"
+            and fact["itemId"] in items and items[fact["itemId"]]["type"] != "CHARACTER"
+        )
     if template == "SoldItemInStore":
         return sum(
             fact["kind"] == "scrap_sale" and fact["itemType"] == "SCRAP" and fact["count"] == 1
@@ -296,6 +375,12 @@ def _delta(row, facts, detail, brief, result):
     if template == "PassNode":
         return sum(fact["kind"] == "node_enter" and fact["nodeType"] != "EMPTY" for fact in facts)
     if template == "PassNodeType":
+        node_type = row["paramList"][1]
+        if brief["theme"] == "rogue_6" and node_type in ("EMPLOY", "INCIDENT"):
+            return len({
+                (fact["zoneIndex"], fact["nodeId"]) for fact in facts
+                if fact["kind"] == "node_enter" and fact["nodeType"] == node_type
+            })
         return sum(
             fact["kind"] == "node_enter" and fact["nodeType"] == row["paramList"][1]
             for fact in facts
@@ -311,6 +396,11 @@ def _delta(row, facts, detail, brief, result):
     if template in ("GainCharacter", "GainCerternProfession"):
         recruits = [fact for fact in facts if fact["kind"] == "recruit" and not fact["isUpgrade"]]
         if template == "GainCharacter":
+            if brief["theme"] == "rogue_6":
+                # Zone-entry grants share the hire fact without using an EMPLOY node.
+                return len(recruits) + sum(
+                    fact["kind"] == "employ_hire" and fact.get("source") != "zone_into_reward" for fact in facts
+                )
             return len(recruits)
         characters = const_json_loader[CHARACTER_TABLE]
         professions = set(row["paramList"][1].split(","))
@@ -341,6 +431,10 @@ def settle_opening_roguelike_month_missions(player_data, brief, result, run_prog
         return empty
 
     detail, _, cap = period
+    level_ups = 0
+    if "startLevel" in captured:
+        level = player_data["rlv2"]["current"]["player"]["property"]["level"]
+        level_ups = max(0, level - captured["startLevel"])
     rows = {row["id"]: row for _, row in detail["monthMission"]}
     before = [slot["mission"].copy() for slot in board["list"]]
     earned = 0
@@ -352,7 +446,7 @@ def settle_opening_roguelike_month_missions(player_data, brief, result, run_prog
             or mission_id not in rows or not _supported(theme_id, rows[mission_id], route_tasks=True)
         ):
             continue
-        delta = _delta(rows[mission_id], run_progress.get("facts", ()), detail, brief, result)
+        delta = _delta(rows[mission_id], run_progress.get("facts", ()), detail, brief, result, level_ups=level_ups)
         if delta <= 0:
             continue
         mission["value"] = min(mission["target"], mission["value"] + delta)

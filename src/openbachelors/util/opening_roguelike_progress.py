@@ -1,3 +1,5 @@
+from re import fullmatch
+
 from .opening_guide import opening_items
 from .opening_roguelike_challenge import opening_challenge_progress
 
@@ -90,6 +92,23 @@ def restore_opening_roguelike_band(theme, current):
     if initial is None or relic_id not in initial["initialBandRelic"].copy():
         return ""
     return opening_roguelike_band(theme, relic_id)
+
+
+def record_blackflow_endbook(theme, progress, ending):
+    counts = progress["record"]["endingCnt"]["NORMAL"]
+    if ending not in counts:
+        return
+    for _, book in theme["archiveComp"]["endbook"]["endbook"]:
+        if book["endingId"] != ending:
+            continue
+        for _, chapter in book["clientEndbookItemDatas"]:
+            # The other chapters require specific story triggers that a clear cannot prove.
+            goal = fullmatch(r"见证(\d+)次“(.+)”", chapter["unlockDesc"] or "")
+            if goal and goal.group(2) == book["title"] and counts[ending] >= int(goal.group(1)):
+                entries = _nested(progress["collect"], "endBook")
+                chapter_id = chapter["endBookId"]
+                if chapter_id not in entries or entries[chapter_id]["state"] < 1:
+                    entries[chapter_id] = {"state": 1, "progress": None}
 
 
 def _increment(mapping, key, count=1):

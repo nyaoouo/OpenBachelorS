@@ -11,6 +11,7 @@ from .opening_reclamation_v2_special import reveal_v2_neighbors, side_outcome, s
 
 
 RACE_CLAIMS = "opening_reclamation_v2_race_claims"
+RACE_CATCHES = "opening_reclamation_v2_race_catches"
 LEGACY_RACE_TOKEN = "opening_reclamation_v2_pre_prize_token"
 RACE_ZONE = "z_1_5"
 RACES = {
@@ -59,6 +60,15 @@ def _capture_rows(world, reported):
             yield items[item], count
 
 
+def racing_catches(world):
+    if RACE_CATCHES in world.extra:
+        return world.extra[RACE_CATCHES]
+    if "racing" not in world.theme or world.theme["racing"] is None:
+        return 0
+    racing = world.theme["racing"]
+    return sum(len(racing[key]["racer"]) for key in ("bag", "bagTmp") if key in racing)
+
+
 def capture_racers(world, reported):
     if not isinstance(reported, dict) or not reported:
         return
@@ -74,6 +84,8 @@ def capture_racers(world, reported):
          *(int(key) for key, _ in racing["bag"]["racer"])],
     ) + 1
     born = _born_talents()
+    previous = racing_catches(world)
+    first = next_id
     for row, count in _capture_rows(world, reported):
         for _ in range(min(count, available)):
             racers[str(next_id)] = {
@@ -84,7 +96,9 @@ def capture_racers(world, reported):
             }
             next_id += 1
             available -= 1
-    side["next_racer"] = next_id
+    if next_id > first:
+        world.extra[RACE_CATCHES] = previous + next_id - first
+        side["next_racer"] = next_id
 
 
 def _racing_error(world):
@@ -132,6 +146,7 @@ def release_racers(world, request):
     if not all(keys):
         return special_error("Invalid racer release")
     racers = world.theme["racing"]["bagTmp" if temporary else "bag"]["racer"]
+    world.extra.setdefault(RACE_CATCHES, racing_catches(world))
     for key in set(keys):
         if key in racers:
             del racers[key]

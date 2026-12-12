@@ -6,7 +6,7 @@ from .helper import decode_battle_log
 from .opening_mission import copy_mission_state, grant_mission_reward
 from .opening_quest import COMPLETE, FAILED, PASSED
 from .opening_reclamation_v2_progress import PROSPERITY_ITEM, credit_v2_prosperity
-from .opening_reclamation_v2_raids import advance_reclamation_raids
+from .opening_reclamation_v2_raids import INHERITED_SOURCE, NATURAL_SOURCE, advance_reclamation_raids
 
 
 SPECIAL_KEY = "opening_reclamation_v2_special"
@@ -104,24 +104,22 @@ def active_challenge(world):
 
 def _prepare_challenge_environment(world, projected, start_day):
     from .opening_reclamation_v2 import _daily_report, _season
-    from .opening_reclamation_v2_challenge_environment import challenge_entry_returns
-    from .opening_reclamation_v2_economy import add_balance
-    from .opening_reclamation_v2_missions import WOOD_ITEM
+    from .opening_reclamation_v2_missions import advance_v2_missions
 
     main = projected["main"]
+    # A main-world wave keeps its route, but its birth day belongs to the suspended calendar.
+    for raid in main.get("enemy", {}).get("enemyRush", {}).values():
+        if raid.get("src", {}).get("id") == NATURAL_SOURCE:
+            raid["src"]["id"] = INHERITED_SOURCE
+    for key in ("npc", "event"):
+        main.get(key, {}).get("node", {}).pop("n918E", None)
     region = main["map"]
     season = region.get("season") or _season(world.game_const, start_day)
     region["season"] = {**season, "type": _CHALLENGE_SEASON}
     daily = _daily_report(0, season_change=True)
     main.setdefault("report", {})["daily"] = daily
 
-    mission = projected.get("mission")
-    if mission:
-        squads, wood, returned = challenge_entry_returns(mission["squad"])
-        if wood:
-            mission["squad"] = squads
-            add_balance(projected["bag"]["material"], WOOD_ITEM, wood)
-            daily["mission"] = returned
+    advance_v2_missions(projected, start_day, world.detail, challenge=True)
 
 
 def enter_challenge(world, _request):

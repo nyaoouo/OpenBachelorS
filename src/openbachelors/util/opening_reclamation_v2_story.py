@@ -27,6 +27,8 @@ def story_raid_remaining(before, rows, *, won):
     if won is not True or not before or not isinstance(rows, list) or len(rows) != len(before):
         return before, False
 
+    if all(type(count) is int for count in rows):
+        rows = [{"enemyIndex": index, "count": count} for index, count in enumerate(rows)]
     counts = {}
     for row in rows:
         if not isinstance(row, dict):

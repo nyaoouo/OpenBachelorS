@@ -20,6 +20,7 @@ from ..util.player_data import (
 from ..util.mail_helper import get_player_mailbox
 from ..util.helper import get_username_by_token
 from ..util.faketime import faketime
+from ..util.opening_action_receipts import ACTION_RECEIPTS
 from ..util.opening_activity_medals import refresh_opening_activity_medal_progress
 from ..util.opening_ap import refresh_expired_ap_supplies
 from ..util.opening_building_medals import refresh_opening_building_medals
@@ -46,6 +47,7 @@ from ..util.opening_quest import (
 from ..util.opening_recharge import refresh_opening_cash_progress
 from ..util.opening_recal_rune import refresh_opening_recal_rune
 from ..util.opening_reclamation_medals import refresh_opening_reclamation_medals
+from ..util.opening_reclamation_v2 import project_v2_drink_for_client
 from ..util.opening_retro import refresh_opening_retro_coins
 from ..util.opening_roguelike_medals import refresh_opening_roguelike_medals
 from ..util.opening_roguelike_recruit import refresh_opening_recruit_quotes
@@ -144,6 +146,7 @@ async def account_syncData(request: Request):
         restore_opening_sarkaz_fragment(player_data)
         restore_opening_yan_pending(player_data)
         clear_opening_replay_seqs(player_data)
+        player_data.extra_save.save_obj.pop(ACTION_RECEIPTS, None)
     player_data["status"]["lastRefreshTs"] = t
 
     battle_replay_lst = await player_data.battle_replay_manager.get_battle_replay_lst()
@@ -166,6 +169,9 @@ async def account_syncData(request: Request):
             await f.write(
                 json.dumps(player_data_json_obj, ensure_ascii=False, indent=4)
             )
+
+    if player_data.is_opening:
+        project_v2_drink_for_client(player_data_json_obj)
 
     response = {
         "result": 0,

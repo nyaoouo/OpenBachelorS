@@ -2,7 +2,8 @@ from ..const.filepath import CLIMB_TOWER_TABLE, MEDAL_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_medals import award_opening_medal
-from .opening_tower import TOWER_RUN, opening_tower_run_dispatch
+from .opening_tower import TOWER_RUN, TOWER_SEASON_DISPATCH, opening_tower_run_dispatch
+from .opening_tower_seasons import record_opening_tower_layers
 
 
 TOWER_NO_ASSIST_RECORDS = "opening_tower_no_assist_records"
@@ -156,9 +157,18 @@ def _record_opening_tower_clear(player_data, table, timestamp):
     if completed and not hard and run.get("perfectLayers") == list(range(cleared)):
         extra.setdefault(TOWER_PERFECT_RECORDS, {}).setdefault(tower_id, timestamp)
     season_id = run.get("seasonId")
-    if season_id in table["seasonInfos"] and run.get("usedAssist") is False:
+    if season_id not in table["seasonInfos"] or tower_id not in table["seasonInfos"][season_id]["towers"].copy():
+        return new_record
+
+    dispatch_id = opening_tower_run_dispatch(run)
+    season = tower["season"]
+    active = dispatch_id == extra.get(TOWER_SEASON_DISPATCH, season["id"])
+    if active:
+        # Restore proven progress even if old profiles lack per-layer payment details.
+        record_opening_tower_layers(player_data, table, dispatch_id, tower_id, cleared)
+    if run.get("usedAssist") is False:
         seasons = extra.setdefault(TOWER_NO_ASSIST_RECORDS, {})
-        history = seasons.setdefault(opening_tower_run_dispatch(run), {}).setdefault(tower_id, {})
+        history = seasons.setdefault(dispatch_id, {}).setdefault(tower_id, {})
         if cleared > history.get(best_key, 0):
             history[best_key] = cleared
 
@@ -174,8 +184,7 @@ def _record_opening_tower_clear(player_data, table, timestamp):
     else:
         record_opening_tower_card(player_data, god_card)
 
-    season = tower["season"]
-    if completed and season_id == season["id"]:
+    if completed and active:
         passes = season["passWithGodCard"]
         maps = passes[god_card].copy() if god_card in passes else []
         if tower_id not in maps:

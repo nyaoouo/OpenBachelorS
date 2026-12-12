@@ -4,9 +4,10 @@ from ..const.filepath import SANDBOX_PERM_TABLE, SANDBOX_TMPL_JSON
 from .const_json_loader import const_json_loader
 from .opening_mission import apply_mission_changes, copy_mission_state
 from .opening_reclamation import _fill_missing
-from .opening_reclamation_v2_base import MOTH_PEN_KEY, advance_v2_base
+from .opening_reclamation_v2_base import advance_v2_base
+from .opening_reclamation_v2_base_animal import PEN_KEY
 from .opening_reclamation_v2_missions import (
-    STONE_MISSION_READY_DAY, advance_v2_missions, refresh_v2_stone_mission,
+    STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, advance_v2_missions, refresh_v2_missions,
 )
 from .opening_reclamation_v2_progress import (
     ASSESSMENT_KEY,
@@ -14,7 +15,7 @@ from .opening_reclamation_v2_progress import (
     record_v2_assessment,
     v2_prosperity_balance,
 )
-from .opening_reclamation_v2_racing import LEGACY_RACE_TOKEN, RACE_CLAIMS
+from .opening_reclamation_v2_racing import LEGACY_RACE_TOKEN, RACE_CATCHES, RACE_CLAIMS
 from .opening_reclamation_v2_raids import advance_reclamation_raids
 from .opening_reclamation_v2_rift import (
     FIXED_RIFT2_REVISIT_STATE, RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, active_rift, discard_rift_ap,
@@ -39,16 +40,28 @@ WORLD_FIELDS = (
     "cook", "build", "bag", "tech", "bank", "buff", "supply", "shop", "racing",
 )
 WORLD_EXTRA_FIELDS = (
-    *RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE, RACE_CLAIMS, STORY_KEY,
-    STONE_MISSION_READY_DAY, MOTH_PEN_KEY,
+    *RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE, RACE_CATCHES, RACE_CLAIMS, STORY_KEY,
+    STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, PEN_KEY,
 )
-_NESTED_EXTRA_FIELDS = (STORY_KEY, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE)
 SEASON_TYPES = {"NONE": 0, "DRY": 1, "RAINY": 2}
 V2_CHALLENGE_MODE = 0
 STANDARD_RUNES = ("normal_mode_buff1", "normal_mode_buff3")
 LOAD_COOLDOWN = 30
 V2_STARTER_STAMP = "starterSupply"
 V2_GUIDE_NODE = "n918E"
+
+
+def project_v2_drink_for_client(response_data):
+    cook = response_data
+    for key in ("sandboxPerm", "template", V2_TEMPLATE, V2_TOPIC, "cook"):
+        cook = cook.get(key)
+        if not isinstance(cook, dict):
+            return
+    if type(cook.get("drink")) is int:
+        # Gameplay counts bottles, while the client expects food energy.
+        table = const_json_loader[SANDBOX_PERM_TABLE]
+        basic = table["detail"][V2_TEMPLATE][V2_TOPIC]["basicConst"]
+        cook["drink"] *= basic["drinkCostOnce"]
 
 
 def active_reclamation_battle(extra):
@@ -176,6 +189,15 @@ def recover_v2_starter(theme, detail, extra):
     _grant_starter(theme, detail, checkpoints)
 
 
+def _checkpoint_day(snapshot):
+    if not isinstance(snapshot, dict):
+        return
+    main = snapshot.get("main")
+    game = main.get("game") if isinstance(main, dict) else None
+    if isinstance(game, dict) and type(game.get("day")) is int:
+        return game["day"]
+
+
 def _snapshot_metadata(world, timestamp, slot):
     main = world["main"]
     game = main["game"]
@@ -222,10 +244,11 @@ class OpeningReclamationV2:
         if not active_challenge(self):
             return self._require_main_world()
 
-    def _require_day_transition(self, *, challenge=False):
-        error = self._require_playable_world() if challenge else self._require_main_world()
-        if error:
-            return error
+    def _require_day_transition(self, *, challenge=False, rift=False):
+        if not (rift and active_rift(self)):
+            error = self._require_playable_world() if challenge else self._require_main_world()
+            if error:
+                return error
         if active_reclamation_battle(self.extra) or active_side_battle(self.extra):
             return {"result": 1, "error": "Reclamation Algorithm battle is still active"}
         return self._require_base()
@@ -248,8 +271,7 @@ class OpeningReclamationV2:
         }
         for key in WORLD_EXTRA_FIELDS:
             if key in self.extra:
-                value = self.extra[key]
-                world[key] = deepcopy(value) if key in _NESTED_EXTRA_FIELDS else copy_mission_state(value)
+                world[key] = deepcopy(self.extra[key])
         return world
 
     def _restore_world(self, world):
@@ -265,8 +287,7 @@ class OpeningReclamationV2:
         apply_mission_changes(self.theme, previous, {**empty, **state})
         for key in WORLD_EXTRA_FIELDS:
             if key in world:
-                value = world[key]
-                self.extra[key] = deepcopy(value) if key in _NESTED_EXTRA_FIELDS else copy_mission_state(value)
+                self.extra[key] = deepcopy(world[key])
             else:
                 self.extra.pop(key, None)
 
@@ -329,7 +350,7 @@ class OpeningReclamationV2:
         if V2_STARTER_STAMP in self.checkpoints:
             self.extra[STORY_ORIGIN_KEY] = "ready"
         self.extra.pop(BATTLE_ATTEMPT_KEY, None)
-        self.extra.pop(MOTH_PEN_KEY, None)
+        self.extra.pop(PEN_KEY, None)
         self._save_daily(self._world())
         return {}
 
@@ -376,12 +397,12 @@ class OpeningReclamationV2:
         world["status"]["isGuide"] = False
         if ordinary:
             advance_v2_base(world, self.detail, day + 1, self.game_const["daysBetweenAssessment"])
-            advance_v2_missions(world, day + 1)
+            advance_v2_missions(world, day + 1, self.detail)
         advance_reclamation_raids(world, self.detail)
         if ordinary:
             advance_story(world, self.detail, self.extra.get(STORY_ORIGIN_KEY))
             expire_rift_order_visit(world)
-            refresh_v2_stone_mission(world, world.get(STONE_MISSION_READY_DAY))
+            refresh_v2_missions(world, world, self.detail)
         return world
 
     def settle_day(self, _request):
@@ -454,12 +475,22 @@ class OpeningReclamationV2:
         if type(day) is not int or day < 1:
             return {"result": 1, "error": "Unknown Reclamation Algorithm checkpoint"}
         daily = self.checkpoints.get("daily")
-        if daily and daily["main"]["game"]["day"] == day:
+        if _checkpoint_day(daily) == day:
             world = daily
+            expected_day = day
         else:
             world = self.checkpoints.get("assessments", {}).get(str(day))
-        if world is None:
+            expected_day = day + 1
+        if _checkpoint_day(world) != expected_day:
             return {"result": 1, "error": "Reclamation Algorithm checkpoint is unavailable"}
+        main = world["main"]
+        if (
+            main["game"].get("mapId") != self.game_const["mainMapId"] or not isinstance(main.get("map"), dict)
+            or any(not isinstance(world.get(key), dict) for key in ("status", "base", "bank", "bag", "cook", "troop"))
+            or world["status"].get("isChallenge") or world["status"].get("isRift")
+            or not isinstance(world["bank"].get("coin"), dict)
+        ):
+            return {"result": 1, "error": "Invalid Reclamation Algorithm checkpoint"}
         if "nextLoadTs" in self.archive and self.timestamp < self.archive["nextLoadTs"]:
             return {"result": 1, "error": "Reclamation Algorithm load is cooling down"}
 
@@ -496,7 +527,7 @@ class OpeningReclamationV2:
         for char, date in list(removals.items()):
             if date >= target_day:
                 del removals[char]
-        if daily and daily["main"]["game"]["day"] != target_day:
+        if daily and _checkpoint_day(daily) != target_day:
             self.archive["daily"] = None
             self.checkpoints.pop("daily", None)
         return {}

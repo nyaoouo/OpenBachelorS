@@ -1,26 +1,39 @@
-from ..const.filepath import CHARACTER_TABLE
+import re
+
+from ..const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .opening_reclamation_v2_economy import add_balance, economy_error
 from .opening_reclamation_v2_progress import ASSESSMENT_KEY, record_v2_decisions
 from .opening_reclamation_v2_rift import choose_rift_order
 from .opening_reclamation_v2_story_progress import choose_story_event
-from .opening_reclamation_v2_town_mission import (
-    STONE_ITEM, STONE_MISSION_CHOICES, STONE_MISSION_EVENT, STONE_MISSION_NODE,
-    STONE_MISSION_SCENE, STONE_RETURN, stone_station_opened,
-)
+from .opening_reclamation_v2_town_mission import STONE_MISSION_NODE, TOWNS, station_opened
 
 
-# Both of these descriptions in the pinned table state a return of 28–32 wood.
-WOOD_EXPEDITIONS = {"mission_wood_m2_1", "mission_wood_m2_2"}
-WOOD_ITEM = "sandbox_1_wood"
-WOOD_RETURN = 28
 STONE_MISSION_READY_DAY = "opening_reclamation_v2_stone_mission_day"
-_STONE_SOURCE = "opening-stone-mission"
-_STONE_EXPEDITIONS = set(STONE_MISSION_CHOICES.values())
-_EXPEDITION_REWARDS = {
-    **dict.fromkeys(WOOD_EXPEDITIONS, (WOOD_ITEM, WOOD_RETURN)),
-    **dict.fromkeys(_STONE_EXPEDITIONS, (STONE_ITEM, STONE_RETURN)),
-}
+TOWN_MISSION_DAYS = "opening_reclamation_v2_town_mission_days"
+_MISSION_SOURCE = "opening-stone-mission"  # Also recognizes pins saved by the single-town implementation.
+_EXPEDITION = 10
+_BANDIT = 3
+
+
+def expedition_rewards(detail, expedition_id):
+    # Use the lower bound as before. Some expedition IDs name a different food than the actual return.
+    if expedition_id not in detail["expeditionData"]:
+        return
+    desc = detail["expeditionData"][expedition_id]["desc"]
+    _, _, reward = desc.strip().rstrip("。").partition("，获得")
+    items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
+    names = {
+        item["itemName"]: key for key, item in items
+        if key.startswith("sandbox_1_") and item["itemType"] in ("BUILDINGMAT", "FOODMAT", "SPECIALMAT")
+    }
+    amounts = {}
+    for entry in re.split("[与、]", reward):
+        match = re.fullmatch(r"([0-9]+)-[0-9]+份(.+)", entry)
+        if not match or match[2] not in names:
+            return
+        amounts[names[match[2]]] = int(match[1])
+    return amounts
 
 
 def _event_choice(world, request):
@@ -63,43 +76,82 @@ def _mission_rows(theme):
     return []
 
 
-def _stone_mission_row(row):
-    return (
-        row.get("nodeId") == STONE_MISSION_NODE
-        and row.get("eventId") == STONE_MISSION_EVENT
-        and row.get("expeditionId") in _STONE_EXPEDITIONS
+def _town_day(extra, node):
+    if node == STONE_MISSION_NODE:
+        return extra.get(STONE_MISSION_READY_DAY)
+    return extra.get(TOWN_MISSION_DAYS, {}).get(node)
+
+
+def _set_town_day(extra, node, day):
+    if node == STONE_MISSION_NODE:
+        extra[STONE_MISSION_READY_DAY] = day
+    else:
+        extra.setdefault(TOWN_MISSION_DAYS, {})[node] = day
+
+
+def _occupied(main, node):
+    return any(
+        raid["enemyRushType"] == _BANDIT and raid["path"] and raid["path"][0] == node
+        and any(count for count, _ in raid["enemy"])
+        for raid in main["enemy"]["enemyRush"].copy().values()
     )
 
 
-def refresh_v2_stone_mission(theme, ready_day):
-    if ready_day is None:
-        return
+def refresh_v2_missions(theme, extra, detail):
     main = theme["main"]
     day = main["game"]["day"]
-    nodes = main["event"]["node"]
-    rows = nodes[STONE_MISSION_NODE].copy() if STONE_MISSION_NODE in nodes else []
-    other_events = [row for row in rows if (row.get("src") or {}).get("id") != _STONE_SOURCE]
-    has_offer = len(other_events) != len(rows)
-    if day < ready_day or any(_stone_mission_row(row) for row in _mission_rows(theme)):
-        if has_offer:
-            nodes[STONE_MISSION_NODE] = other_events
-    elif not has_offer:
-        occupied = {row["instId"] for pins in nodes.copy().values() for row in pins if "instId" in row}
-        # Keep the next offer distinct after removing the prior day's pin.
-        instance = ready_day * 1000
-        while instance in occupied:
+    pins = main["event"]["node"]
+    existing = pins.copy()
+    busy = {row["nodeId"] for row in _mission_rows(theme) if "nodeId" in row}
+    events = detail["eventData"]
+    used = {row["instId"] for rows in existing.values() for row in rows if "instId" in row}
+    offers = None
+    for node, info in main["map"]["node"].copy().items():
+        if node not in TOWNS and info["type"] != _EXPEDITION:
+            continue
+        rows = existing.get(node, [])
+        others = [row for row in rows if (row.get("src") or {}).get("id") != _MISSION_SOURCE]
+        offer = next((row for row in rows if row not in others), None)
+        if node in TOWNS:
+            ready = _town_day(extra, node)
+            event = TOWNS[node][1]
+            available = ready is not None and ready <= day and not _occupied(main, node)
+        else:
+            # A local rotation keeps a caravan's offer stable until it is taken.
+            available = info["state"] >= 2 and not others
+            if not available or node in busy or offer:
+                if offer and (not available or node in busy):
+                    pins[node] = others
+                continue
+            if offers is None:
+                offers = [
+                    key for key, row in events if row["type"] == "MISSION"
+                    and expedition_rewards(detail, key + "_1") and expedition_rewards(detail, key + "_2")
+                ]
+            if not offers:
+                continue
+            event = offers[(day + int(node[1:], 16)) % len(offers)]
+        if not available or node in busy:
+            if offer:
+                pins[node] = others
+            continue
+        if offer or any(row["id"] == event for row in others):
+            continue
+        instance = day * 1000
+        while instance in used:
             instance += 1
-        nodes[STONE_MISSION_NODE] = [*rows, {
-            "id": STONE_MISSION_EVENT, "scene": STONE_MISSION_SCENE,
-            "src": {"type": 2, "id": _STONE_SOURCE}, "day": day, "instId": instance,
+        used.add(instance)
+        pins[node] = [*others, {
+            "id": event, "scene": events[event]["enterSceneId"],
+            "src": {"type": 2, "id": _MISSION_SOURCE}, "day": day, "instId": instance,
         }]
 
 
-def finish_stone_mission_battle(world, rows):
-    if STONE_MISSION_READY_DAY not in world.extra and stone_station_opened(rows):
-        day = world._game()["day"]
-        world.extra[STONE_MISSION_READY_DAY] = day
-        refresh_v2_stone_mission(world.theme, day)
+def finish_town_mission_battle(world, node, rows):
+    station = world.game_const["mineTrapId"]
+    if _town_day(world.extra, node) is None and station_opened(rows, station, TOWNS[node][2]):
+        _set_town_day(world.extra, node, world._game()["day"])
+        refresh_v2_missions(world.theme, world.extra, world.detail)
 
 
 def _supply_operators(theme):
@@ -120,34 +172,33 @@ def _available_operators(player_data, theme, requested, *, other=()):
 
 def start_mission(world, request):
     node, event, choice_id = request.get("nodeId"), request.get("eventId"), request.get("choiceId")
-    stone_choice = None
-    if (node, event) == (STONE_MISSION_NODE, STONE_MISSION_EVENT) and isinstance(choice_id, str):
-        stone_choice = STONE_MISSION_CHOICES.get(choice_id)
-    choice = _event_choice(world, request)
-    ready_day = world.extra.get(STONE_MISSION_READY_DAY)
-    if choice is not None and choice["type"] == "MISSION":
-        expedition_id = choice["expeditionId"]
-    elif stone_choice is not None and ready_day is not None:
-        expedition_id = stone_choice
-    else:
-        return economy_error("Unknown Reclamation expedition")
-    if expedition_id not in _EXPEDITION_REWARDS:
-        return economy_error("Reclamation expedition reward data is unavailable")
     theme = world.theme
     rows = _mission_rows(theme)
     chars = request.get("charList")
+    choices = world.detail["eventChoiceData"]
+    if not isinstance(choice_id, str) or choice_id not in choices or choices[choice_id]["type"] != "MISSION":
+        return economy_error("Unknown Reclamation expedition")
+    expedition_id = choices[choice_id]["expeditionId"]
     for row in rows:
-        if row.get("nodeId") == node and row.get("eventId") == event:
-            if row.get("charList") == chars and row.get("expeditionId") == expedition_id:
+        if row.get("nodeId") == node:
+            if (
+                row.get("eventId") == event and row.get("charList") == chars
+                and row.get("expeditionId") == expedition_id
+            ):
                 return {"finish": True}
             return economy_error("That Reclamation expedition is already active")
-    if choice is None or choice["type"] != "MISSION":
+    if _event_choice(world, request) is None:
         return economy_error("Unknown Reclamation expedition")
+    if not expedition_rewards(world.detail, expedition_id):
+        return economy_error("Reclamation expedition reward data is unavailable")
     game = world._game()
-    if expedition_id in _STONE_EXPEDITIONS and (
-        stone_choice != expedition_id or ready_day is None or game["day"] < ready_day
-    ):
-        return economy_error("Reclamation expedition is unavailable")
+    if node in TOWNS:
+        ready_day = _town_day(world.extra, node)
+        if (
+            event != TOWNS[node][1] or ready_day is None or game["day"] < ready_day
+            or _occupied(theme["main"], node)
+        ):
+            return economy_error("Reclamation expedition is unavailable")
     unavailable = _supply_operators(theme)
     for row in rows:
         unavailable.extend(row.get("charList", []))
@@ -177,34 +228,46 @@ def start_mission(world, request):
         "charList": chars, "endDay": game["day"] + info["duration"],
     })
     theme["mission"] = {"squad": rows}
-    if expedition_id in _STONE_EXPEDITIONS:
-        refresh_v2_stone_mission(theme, ready_day)
+    refresh_v2_missions(theme, world.extra, world.detail)
     return {"finish": True}
 
 
-def advance_v2_missions(world, day):
+def advance_v2_missions(world, day, detail, *, challenge=False):
     mission = world.get("mission")
     if not mission:
         return
-    squads = mission["squad"]
-    completing = [
-        row for row in squads
-        if (
-            row.get("expeditionId") in WOOD_EXPEDITIONS
-            or (STONE_MISSION_READY_DAY in world and _stone_mission_row(row))
-        ) and row["endDay"] <= day
-    ]
+    completing = []
+    rewards = {}
+    for row in mission["squad"]:
+        if not challenge and row["endDay"] > day:
+            continue
+        node = row.get("nodeId")
+        expedition = row.get("expeditionId")
+        # The original wood expedition had no readiness marker in saved worlds.
+        if node in TOWNS and (
+            (_town_day(world, node) is None and node != "n0446") or row.get("eventId") != TOWNS[node][1]
+            or expedition not in (TOWNS[node][1] + "_1", TOWNS[node][1] + "_2")
+        ):
+            continue
+        if not isinstance(expedition, str):
+            continue
+        amounts = expedition_rewards(detail, expedition)
+        if not amounts:
+            continue
+        completing.append(row)
+        if node in TOWNS:
+            # Confirmed minimum gains from 采掘技巧要领. Stone and mixed-town bounds are ambiguous.
+            if node in ("n0446", "nCF3F") and "sandbox_1_craft_13" in world["bag"].get("craft", []):
+                for item in amounts:
+                    amounts[item] += 3
+            if not challenge:
+                _set_town_day(world, node, day + 1)
+        for item, count in amounts.items():
+            add_balance(world["bag"]["material"], item, count)
+            add_balance(rewards, item, count)
     if not completing:
         return
-    material = world["bag"]["material"]
-    rewards = {}
-    for row in completing:
-        item, count = _EXPEDITION_REWARDS[row["expeditionId"]]
-        add_balance(material, item, count)
-        add_balance(rewards, item, count)
-        if item == STONE_ITEM:
-            world[STONE_MISSION_READY_DAY] = day + 1
-    mission["squad"] = [row for row in squads if row not in completing]
+    mission["squad"] = [row for row in mission["squad"] if row not in completing]
     world["main"]["report"]["daily"]["mission"] = {
         "squad": [row["charList"] for row in completing],
         "reward": [{"itemId": item, "count": count} for item, count in rewards.items()],
@@ -227,6 +290,10 @@ def set_supply(world, request):
     if not _available_operators(world.player_data, theme, requested, other=unavailable):
         return economy_error("Invalid Reclamation logistics operators")
     prior = _supply_operators(theme)
+    if not requested and prior:
+        for char in prior:
+            remove_supply(world, {"charInstId": char})
+        return {}
     added = [char for char in requested if char not in prior]
     slot_count = world.detail["baseUpdate"][level - 1]["entryCount"]
     removed = world.checkpoints.get("supply_removals", {})

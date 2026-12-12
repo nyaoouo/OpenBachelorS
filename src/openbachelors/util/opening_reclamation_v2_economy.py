@@ -11,8 +11,8 @@ def economy_error(message):
     return {"result": 1, "error": message}
 
 
-def economy_precondition(world, *, challenge=False):
-    error = world._require_day_transition(challenge=challenge)
+def economy_precondition(world, *, challenge=False, rift=False):
+    error = world._require_day_transition(challenge=challenge, rift=rift)
     if error:
         return error
     if not world.theme["status"]["isChallenge"] and world.checkpoints.get("assessment_day") == world._game()["day"]:
@@ -62,6 +62,9 @@ def _ingredient_counts(entries):
 
 
 def extract_drinks(world, request):
+    from .opening_reclamation_v2_random_rift import RANDOM_RIFT_ID
+    from .opening_reclamation_v2_rift import active_rift
+
     materials = _ingredient_counts(request.get("material", {}))
     foods = _ingredient_counts(request.get("food", {}))
     if materials is None or foods is None or not (materials or foods):
@@ -87,6 +90,9 @@ def extract_drinks(world, request):
         energy += energy_data[item]["count"] * count
     if theme["status"]["mode"] != 0:
         energy *= 2
+    rift = active_rift(world)
+    if rift and rift.get("rift") == RANDOM_RIFT_ID and rift["difficultyLevel"] >= 3:
+        energy = energy * 7 // 10
     basic = world.detail["basicConst"]
     bottles, rest = divmod(cook["extraDrink"] + energy, basic["drinkCostOnce"])
     if not _valid_count(bottles, basic["drinkMakeLimit"]):
@@ -312,6 +318,12 @@ def unlock_tech(world, request):
         return economy_error("Not enough Reclamation technology points")
     tech["token"] -= node["tokenCost"]
     tech["unlock"] = [*owned, tech_id]
+    if node["techType"] == "DUNGEON" and "riftInfo" in theme and theme["riftInfo"] is not None:
+        from .opening_reclamation_v2_rift import team_level_from_tech
+
+        info = theme["riftInfo"]
+        prior = info["teamLv"] if "teamLv" in info else 1
+        info["teamLv"] = max(prior, team_level_from_tech(world.detail, [*owned, tech_id]))
     runes = [
         rune_id for rune_id, rune in world.detail["runeDatas"]
         if rune_id.startswith("sandbox_1_tech_") and rune["description"] == node["rawDesc"]

@@ -1,11 +1,516 @@
 📦
-378076 /src/assist/index.js
+392685 /src/assist/index.js
 ✄
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
 };
+
+// src/common/file_log.ts
+var SOURCE_PATTERN = /^[a-z0-9]+$/;
+var CAPS = { resident: 262144, assist: 524288 };
+var DEFAULT_CAP = 524288;
+var PUBLIC_DIR = "/sdcard/Download/OpenBachelorC/logs";
+var DEFAULT_PACKAGE = "anime.pvz.online";
+var MAX_SETS = 100;
+var MAX_LINE_CHARS = 4e3;
+var MAX_RECORD_LINES = 256;
+var BUFFER_RECORDS = 2e3;
+var FLUSH_BYTES = 16384;
+var CHUNK_BYTES = 65536;
+var FLUSH_MS = 1e3;
+var FAILURE_WINDOW_MS = 3e4;
+var COLLAPSE_MAX = 1e4;
+var MAX_FLUSH_ROUNDS = 8;
+var EEXIST = 17;
+var ENOENT = 2;
+function utf8Length(text5) {
+  let bytes = 0;
+  for (let i = 0; i < text5.length; i++) {
+    const code = text5.charCodeAt(i);
+    if (code < 128)
+      bytes += 1;
+    else if (code < 2048)
+      bytes += 2;
+    else if (code >= 55296 && code < 56320 && i + 1 < text5.length && (text5.charCodeAt(i + 1) & 64512) === 56320) {
+      bytes += 4;
+      i++;
+    } else
+      bytes += 3;
+  }
+  return bytes;
+}
+function pad(value, width) {
+  return String(value).padStart(width, "0");
+}
+function stamp(ms, offsetMinutes) {
+  const shifted = new Date(ms + offsetMinutes * 6e4);
+  const zone = Math.abs(offsetMinutes);
+  return `${pad(shifted.getUTCFullYear(), 4)}-${pad(shifted.getUTCMonth() + 1, 2)}-${pad(shifted.getUTCDate(), 2)} ${pad(shifted.getUTCHours(), 2)}:${pad(shifted.getUTCMinutes(), 2)}:${pad(shifted.getUTCSeconds(), 2)}.${pad(shifted.getUTCMilliseconds(), 3)}${offsetMinutes < 0 ? "-" : "+"}${pad(Math.floor(zone / 60), 2)}${pad(zone % 60, 2)}`;
+}
+function describe(error) {
+  try {
+    const text5 = error instanceof Error ? `${error.name}: ${error.message}` : `Error: ${String(error)}`;
+    return text5.replace(/[\r\n]+/g, " ");
+  } catch {
+    return "Error: unknown";
+  }
+}
+function normalizePackage(raw) {
+  if (typeof raw !== "string")
+    return DEFAULT_PACKAGE;
+  const name = raw.split("\0")[0].split(":")[0];
+  return name === "" ? DEFAULT_PACKAGE : name;
+}
+function readPackage() {
+  const bytes = new Uint8Array(File.readAllBytes("/proc/self/cmdline"));
+  let text5 = "";
+  for (let i = 0; i < bytes.length && bytes[i] !== 0; i++)
+    text5 += String.fromCharCode(bytes[i]);
+  return text5;
+}
+function errnoOf(result) {
+  return result.errno;
+}
+function toNumber(value) {
+  return typeof value === "number" ? value : value.toNumber();
+}
+var libcState;
+function libc() {
+  if (libcState !== void 0)
+    return libcState;
+  try {
+    const module = Process.getModuleByName("libc.so");
+    const at = (name) => module.getExportByName(name);
+    libcState = {
+      fopen: new NativeFunction(at("fopen"), "pointer", ["pointer", "pointer"]),
+      fputs: new NativeFunction(at("fputs"), "int", ["pointer", "pointer"]),
+      fflush: new NativeFunction(at("fflush"), "int", ["pointer"]),
+      fclose: new NativeFunction(at("fclose"), "int", ["pointer"]),
+      fseek: new NativeFunction(at("fseek"), "int", ["pointer", "long", "int"]),
+      ftell: new NativeFunction(at("ftell"), "long", ["pointer"]),
+      mkdir: new SystemFunction(at("mkdir"), "int", ["pointer", "int"]),
+      rename: new NativeFunction(at("rename"), "int", ["pointer", "pointer"]),
+      unlink: new SystemFunction(at("unlink"), "int", ["pointer"])
+    };
+  } catch {
+    libcState = null;
+  }
+  return libcState;
+}
+var libcOs = {
+  mkdirs(path) {
+    try {
+      const lib = libc();
+      if (lib === null)
+        return false;
+      let prefix = path.startsWith("/") ? "" : null;
+      let ok2 = false;
+      for (const part of path.split("/")) {
+        if (part === "")
+          continue;
+        prefix = prefix === null ? part : `${prefix}/${part}`;
+        const result = lib.mkdir(Memory.allocUtf8String(prefix), 511);
+        ok2 = result.value === 0 || errnoOf(result) === EEXIST;
+      }
+      return ok2;
+    } catch {
+      return false;
+    }
+  },
+  open(path) {
+    const lib = libc();
+    if (lib === null)
+      throw new Error("libc unavailable");
+    const fp = lib.fopen(Memory.allocUtf8String(path), Memory.allocUtf8String("a"));
+    if (fp.isNull())
+      throw new Error(`fopen failed: ${path}`);
+    let base;
+    try {
+      if (lib.fseek(fp, 0, 2) !== 0)
+        throw new Error(`fseek failed: ${path}`);
+      base = toNumber(lib.ftell(fp));
+      if (!(base >= 0))
+        throw new Error(`ftell failed: ${path}`);
+    } catch (error) {
+      lib.fclose(fp);
+      throw error;
+    }
+    let written = 0;
+    let closed = false;
+    return {
+      size: () => base + written,
+      write(text5) {
+        if (lib.fputs(Memory.allocUtf8String(text5), fp) < 0)
+          throw new Error(`fputs failed: ${path}`);
+        written += utf8Length(text5);
+      },
+      flush() {
+        if (lib.fflush(fp) !== 0)
+          throw new Error(`fflush failed: ${path}`);
+      },
+      close() {
+        if (closed)
+          return;
+        closed = true;
+        try {
+          lib.fclose(fp);
+        } catch {
+        }
+      }
+    };
+  },
+  rename(from, to) {
+    try {
+      const lib = libc();
+      return lib !== null && lib.rename(Memory.allocUtf8String(from), Memory.allocUtf8String(to)) === 0;
+    } catch {
+      return false;
+    }
+  },
+  remove(path) {
+    try {
+      const lib = libc();
+      if (lib === null)
+        return false;
+      const result = lib.unlink(Memory.allocUtf8String(path));
+      return result.value === 0 || errnoOf(result) === ENOENT;
+    } catch {
+      return false;
+    }
+  }
+};
+var unloadAnchors = [];
+function bindUnload(flush) {
+  const anchor = {};
+  unloadAnchors.push(anchor);
+  Script.bindWeak(anchor, flush);
+}
+var NOOP = { add() {
+}, flush() {
+} };
+function createFileLog(source, env) {
+  try {
+    if (typeof source !== "string" || !SOURCE_PATTERN.test(source))
+      return NOOP;
+    return build(source, env ?? {});
+  } catch {
+    return NOOP;
+  }
+}
+function build(source, given) {
+  const os = given.os ?? libcOs;
+  const now = given.now ?? (() => Date.now());
+  const zoneOffsetMinutes = given.zoneOffsetMinutes ?? (() => -(/* @__PURE__ */ new Date()).getTimezoneOffset());
+  const tid = given.tid ?? (() => Process.getCurrentThreadId());
+  const timer = given.setInterval ?? ((fn, ms) => setInterval(fn, ms));
+  const packageName2 = given.packageName ?? readPackage;
+  const cap = CAPS[source] ?? DEFAULT_CAP;
+  let buffer = [];
+  let bufferedBytes = 0;
+  let started2 = false;
+  let flushing = false;
+  let target = null;
+  let startPending = true;
+  let failedAt = null;
+  let dropped = 0;
+  let reason = null;
+  let keyLevel = null;
+  let keyText = null;
+  let repeats = 0;
+  let lastTime = 0;
+  let lastOffset = 0;
+  let lastPid = 0;
+  let lastTid = 0;
+  const pidNow = () => given.pid ?? Process.id;
+  const setName = (k) => k === 0 ? source : `${source}-${k}`;
+  const filePath = (dir, k) => `${dir}/${setName(k)}.log`;
+  function render(level, tag, text5, time, offset, pid, thread, user) {
+    const prefix = `${stamp(time, offset)} ${pid} ${thread} ${level} ${tag}: `;
+    let lines = text5.split(/\r\n|\n|\r/);
+    if (lines.length > MAX_RECORD_LINES) {
+      const extra = lines.length - MAX_RECORD_LINES;
+      lines = lines.slice(0, MAX_RECORD_LINES);
+      lines.push(`\u2026[+${extra} lines]`);
+    }
+    let bytes = 0;
+    const out = lines.map((line) => {
+      const cut3 = line.length > MAX_LINE_CHARS ? `${line.slice(0, MAX_LINE_CHARS)} \u2026[+${line.length - MAX_LINE_CHARS} chars]` : line;
+      const full = prefix + cut3;
+      bytes += utf8Length(full) + 1;
+      return full;
+    });
+    return { lines: out, bytes, user };
+  }
+  function push(entry) {
+    if (buffer.length >= BUFFER_RECORDS) {
+      dropped++;
+      return false;
+    }
+    buffer.push(entry);
+    bufferedBytes += entry.bytes;
+    return true;
+  }
+  function pushSummary() {
+    if (repeats < 1 || keyLevel === null)
+      return;
+    const text5 = `(previous line repeated ${repeats} more times, last at ${stamp(lastTime, lastOffset)})`;
+    push(render(keyLevel, `OBC-${source}`, text5, lastTime, lastOffset, lastPid, lastTid, true));
+    repeats = 0;
+  }
+  function closeTarget() {
+    if (target !== null)
+      target.handle.close();
+    target = null;
+  }
+  function fail2(error, count) {
+    try {
+      closeTarget();
+    } catch {
+      target = null;
+    }
+    failedAt = now();
+    dropped += count;
+    reason = describe(error);
+  }
+  function openFrom(dir, from) {
+    for (let k = from; k < MAX_SETS; k++) {
+      try {
+        return { dir, k, handle: os.open(filePath(dir, k)) };
+      } catch {
+      }
+    }
+    return null;
+  }
+  function selectTarget() {
+    let pkg = DEFAULT_PACKAGE;
+    try {
+      pkg = normalizePackage(packageName2());
+    } catch {
+    }
+    const gameFiles = `/sdcard/Android/data/${pkg}/files`;
+    for (const dir of [PUBLIC_DIR, `${gameFiles}/obc-logs`]) {
+      let usable = false;
+      try {
+        usable = (dir === PUBLIC_DIR || os.rename(gameFiles, gameFiles)) && os.mkdirs(dir);
+      } catch {
+        usable = false;
+      }
+      if (!usable)
+        continue;
+      const opened = openFrom(dir, 0);
+      if (opened !== null)
+        return opened;
+    }
+    throw new Error("no writable log directory");
+  }
+  function emptyOrAbsent(path) {
+    const probe = os.open(path);
+    try {
+      return probe.size() === 0;
+    } finally {
+      probe.close();
+    }
+  }
+  function rotate(t) {
+    const base = filePath(t.dir, t.k);
+    t.handle.close();
+    if (!os.remove(`${base}.2`))
+      throw new Error(`cannot delete ${base}.2`);
+    if (!emptyOrAbsent(`${base}.1`)) {
+      if (!os.rename(`${base}.1`, `${base}.2`))
+        throw new Error(`cannot rename ${base}.1`);
+    } else if (!os.remove(`${base}.1`)) {
+      throw new Error(`cannot delete ${base}.1`);
+    }
+    if (!os.rename(base, `${base}.1`))
+      throw new Error(`cannot rename ${base}`);
+    t.handle = os.open(base);
+  }
+  function advanceSet(t) {
+    const next = openFrom(t.dir, t.k + 1);
+    if (next === null)
+      throw new Error("no writable name set");
+    t.k = next.k;
+    t.handle = next.handle;
+  }
+  function flushBatch() {
+    const batch = buffer;
+    buffer = [];
+    bufferedBytes = 0;
+    let written = 0;
+    try {
+      const time = now();
+      if (failedAt !== null && time - failedAt < FAILURE_WINDOW_MS) {
+        dropped += batch.length;
+        return false;
+      }
+      if (target === null)
+        target = selectTarget();
+      const t = target;
+      const offset = zoneOffsetMinutes();
+      const pid = pidNow();
+      const thread = tid();
+      const entries = [];
+      const startEntry = startPending ? render("I", "OBC-Log", `start source=${source} pid=${pid} dir=${t.dir}`, time, offset, pid, thread, false) : null;
+      if (startEntry !== null)
+        entries.push(startEntry);
+      const carried = dropped;
+      const droppedEntry = carried > 0 ? render("W", "OBC-Log", `dropped ${carried} records (${reason ?? "queue full"})`, time, offset, pid, thread, false) : null;
+      if (droppedEntry !== null)
+        entries.push(droppedEntry);
+      entries.push(...batch);
+      let chunk = [];
+      let chunkBytes = 0;
+      let chunkUser = 0;
+      let chunkEntries = [];
+      const emit = () => {
+        if (chunk.length === 0)
+          return;
+        t.handle.write(`${chunk.join("\n")}
+`);
+        written += chunkUser;
+        if (chunkEntries.includes(startEntry))
+          startPending = false;
+        if (droppedEntry !== null && chunkEntries.includes(droppedEntry)) {
+          dropped -= carried;
+          if (dropped === 0)
+            reason = null;
+        }
+        chunk = [];
+        chunkBytes = 0;
+        chunkUser = 0;
+        chunkEntries = [];
+      };
+      for (const entry of entries) {
+        const size = t.handle.size() + chunkBytes;
+        if (size > 0 && size + entry.bytes > cap) {
+          emit();
+          t.handle.flush();
+          try {
+            rotate(t);
+          } catch {
+            t.handle.close();
+            advanceSet(t);
+          }
+        }
+        for (const line of entry.lines) {
+          const lineBytes2 = utf8Length(line) + 1;
+          if (chunk.length > 0 && chunkBytes + lineBytes2 > CHUNK_BYTES)
+            emit();
+          chunk.push(line);
+          chunkBytes += lineBytes2;
+        }
+        chunkEntries.push(entry);
+        if (entry.user)
+          chunkUser++;
+      }
+      emit();
+      t.handle.flush();
+      failedAt = null;
+      return true;
+    } catch (error) {
+      fail2(error, batch.length - written);
+      return false;
+    }
+  }
+  function flushNow() {
+    if (flushing)
+      return;
+    flushing = true;
+    try {
+      for (let round = 0; round < MAX_FLUSH_ROUNDS && buffer.length > 0; round++) {
+        if (!flushBatch())
+          break;
+      }
+    } finally {
+      flushing = false;
+    }
+  }
+  function begin() {
+    started2 = true;
+    try {
+      timer(() => flushNow(), FLUSH_MS);
+    } catch {
+    }
+    try {
+      bindUnload(() => flushNow());
+    } catch {
+    }
+  }
+  function add(level, text5) {
+    try {
+      if (!started2)
+        begin();
+      const letter = level === "W" || level === "E" ? level : "I";
+      let body;
+      try {
+        body = String(text5);
+      } catch {
+        body = "[unprintable]";
+      }
+      body = body.replace(/\0/g, "\\0");
+      const time = now();
+      if (failedAt !== null && time - failedAt < FAILURE_WINDOW_MS) {
+        dropped++;
+        return;
+      }
+      const offset = zoneOffsetMinutes();
+      const pid = pidNow();
+      const thread = tid();
+      if (keyText !== null && letter === keyLevel && body === keyText) {
+        repeats++;
+        lastTime = time;
+        lastOffset = offset;
+        lastPid = pid;
+        lastTid = thread;
+        if (repeats >= COLLAPSE_MAX)
+          pushSummary();
+      } else {
+        pushSummary();
+        if (push(render(letter, `OBC-${source}`, body, time, offset, pid, thread, true))) {
+          keyLevel = letter;
+          keyText = body;
+        }
+      }
+      if (letter !== "I" || bufferedBytes >= FLUSH_BYTES)
+        flushNow();
+    } catch {
+      dropped++;
+    }
+  }
+  return {
+    add,
+    flush() {
+      try {
+        flushNow();
+      } catch {
+      }
+    }
+  };
+}
+
+// src/assist/console_file.ts
+var fileLog = createFileLog("assist");
+function text(args) {
+  return args.map((value) => {
+    try {
+      return String(value);
+    } catch {
+      return "[unprintable]";
+    }
+  }).join(" ");
+}
+function wrap(level, original) {
+  return (...args) => {
+    original(...args);
+    fileLog.add(level, text(args));
+  };
+}
+console.log = wrap("I", console.log.bind(console));
+console.warn = wrap("W", console.warn.bind(console));
+console.error = wrap("E", console.error.bind(console));
 
 // node_modules/frida-il2cpp-bridge/dist/index.js
 var __decorate = function(decorators, target, key, desc) {
@@ -3416,8 +3921,8 @@ function applyState(state3) {
   if (typeof state3.rev === "number" && Number.isInteger(state3.rev))
     status.rev = state3.rev;
 }
-function asciiBytes(text4) {
-  return Array.from(text4, (ch) => ch.charCodeAt(0) & 255);
+function asciiBytes(text5) {
+  return Array.from(text5, (ch) => ch.charCodeAt(0) & 255);
 }
 async function settledWithin(task, ms) {
   let timer;
@@ -3456,7 +3961,7 @@ Connection: close\r
       throw new Error("request abandoned");
     }
     await connection.output.writeAll(asciiBytes(request));
-    let text4 = "";
+    let text5 = "";
     let total = 0;
     for (; ; ) {
       const chunk = await connection.input.read(4096);
@@ -3465,9 +3970,9 @@ Connection: close\r
       total += chunk.byteLength;
       if (total > MAX_RESPONSE_BYTES)
         throw new Error("response too large");
-      text4 += String.fromCharCode(...new Uint8Array(chunk));
+      text5 += String.fromCharCode(...new Uint8Array(chunk));
     }
-    return text4;
+    return text5;
   })();
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => {
@@ -3476,12 +3981,12 @@ Connection: close\r
     }, timeoutMs);
   });
   try {
-    const text4 = await Promise.race([exchange, timeout]);
-    const split = text4.indexOf("\r\n\r\n");
-    const code = parseInt(text4.slice(9, 12), 10);
+    const text5 = await Promise.race([exchange, timeout]);
+    const split = text5.indexOf("\r\n\r\n");
+    const code = parseInt(text5.slice(9, 12), 10);
     if (split < 0 || code !== 200)
       throw new Error(`HTTP ${code || "?"}`);
-    const body = JSON.parse(text4.slice(split + 4));
+    const body = JSON.parse(text5.slice(split + 4));
     if (typeof body !== "object" || body === null || Array.isArray(body))
       throw new Error("not a JSON object");
     return body;
@@ -4208,12 +4713,12 @@ var MAX_REQUEST_LINE = 65536;
 var MAX_RESPONSE_LINE = 1048576;
 var LOG_RING_SIZE = 1e3;
 var LIMITS = { firstLineMs: 1e4, idleMs: 3e5, jobMs: 5e3 };
-function encodeUtf8(text4) {
+function encodeUtf8(text5) {
   const out = [];
-  for (let i = 0; i < text4.length; i++) {
-    let cp = text4.charCodeAt(i);
-    if (cp >= 55296 && cp <= 56319 && i + 1 < text4.length) {
-      const low = text4.charCodeAt(i + 1);
+  for (let i = 0; i < text5.length; i++) {
+    let cp = text5.charCodeAt(i);
+    if (cp >= 55296 && cp <= 56319 && i + 1 < text5.length) {
+      const low = text5.charCodeAt(i + 1);
       if (low >= 56320 && low <= 57343) {
         cp = 65536 + (cp - 55296 << 10) + (low - 56320);
         i++;
@@ -4282,11 +4787,11 @@ function decodeUtf8(bytes) {
       units2.push(cp);
     }
   }
-  let text4 = "";
+  let text5 = "";
   for (let start4 = 0; start4 < units2.length; start4 += 8192) {
-    text4 += String.fromCharCode(...units2.slice(start4, start4 + 8192));
+    text5 += String.fromCharCode(...units2.slice(start4, start4 + 8192));
   }
-  return text4;
+  return text5;
 }
 function concat(a, b2) {
   if (a.length === 0)
@@ -4314,8 +4819,8 @@ var LogRing = class {
     this.timers = timers2;
     this.capacity = capacity;
   }
-  add(level, text4) {
-    this.entries.push({ seq: this.nextSeq++, ts_ms: this.timers.now(), level, text: text4.slice(0, 500) });
+  add(level, text5) {
+    this.entries.push({ seq: this.nextSeq++, ts_ms: this.timers.now(), level, text: text5.slice(0, 500) });
     if (this.entries.length > this.capacity)
       this.entries.shift();
   }
@@ -4332,7 +4837,7 @@ var LogRing = class {
 function isThenable(value) {
   return value !== null && (typeof value === "object" || typeof value === "function") && typeof value.then === "function";
 }
-function describe(error) {
+function describe2(error) {
   try {
     return String(error);
   } catch {
@@ -4346,7 +4851,7 @@ function toTaggedError(error) {
       tagged.data = error.data;
     return tagged;
   }
-  return { code: "internal", message: describe(error).slice(0, 300) };
+  return { code: "internal", message: describe2(error).slice(0, 300) };
 }
 function runTagged(job) {
   try {
@@ -4394,7 +4899,7 @@ var MainRunner = class {
       try {
         this.ensure();
       } catch (error) {
-        reject(new OpsError("internal", `ops runner: ${describe(error)}`.slice(0, 160)));
+        reject(new OpsError("internal", `ops runner: ${describe2(error)}`.slice(0, 160)));
         return;
       }
       const entry = {
@@ -4427,7 +4932,7 @@ var MainRunner = class {
       entry.state = "settled";
       entry.rejected = true;
       if (!wasRejected)
-        entry.reject(new OpsError("internal", `ops post: ${describe(error)}`.slice(0, 160)));
+        entry.reject(new OpsError("internal", `ops post: ${describe2(error)}`.slice(0, 160)));
     }
   }
   deadline(entry) {
@@ -4450,7 +4955,7 @@ var MainRunner = class {
       entry.state = "running";
       this.finish(entry, runTagged(entry.job));
     } catch (error) {
-      this.options.onError?.(`ops runner callback: ${describe(error)}`);
+      this.options.onError?.(`ops runner callback: ${describe2(error)}`);
     }
   };
   finish(entry, tagged) {
@@ -4490,7 +4995,7 @@ function makeCtx(deps) {
       deps.timers.setTimeout(resolve2, ms);
     }),
     now: () => deps.timers.now(),
-    log: (level, text4) => deps.log(level, text4)
+    log: (level, text5) => deps.log(level, text5)
   };
 }
 var sharedAdapters = /* @__PURE__ */ new WeakMap();
@@ -4576,11 +5081,11 @@ function isBlank(bytes) {
   }
   return true;
 }
-function jsonNestsDeeperThan(text4, max) {
+function jsonNestsDeeperThan(text5, max) {
   let depth = 0;
   let inString = false;
-  for (let i = 0; i < text4.length; i++) {
-    const ch = text4.charCodeAt(i);
+  for (let i = 0; i < text5.length; i++) {
+    const ch = text5.charCodeAt(i);
     if (inString) {
       if (ch === 92)
         i++;
@@ -4722,8 +5227,8 @@ var Session = class {
     try {
       outcome = await this.respond(body);
     } catch (error) {
-      this.engine.deps.log("error", `request handling failed: ${describe(error)}`.slice(0, 300));
-      outcome = { bytes: lineBytes(errLine(null, "internal", describe(error))), close: false, code: "internal" };
+      this.engine.deps.log("error", `request handling failed: ${describe2(error)}`.slice(0, 300));
+      outcome = { bytes: lineBytes(errLine(null, "internal", describe2(error))), close: false, code: "internal" };
     }
     if (this.closed) {
       this.busy = false;
@@ -4733,7 +5238,7 @@ var Session = class {
     try {
       await this.transport.write(outcome.bytes);
     } catch (error) {
-      this.engine.deps.log("warn", `response write failed: ${describe(error)}`.slice(0, 160));
+      this.engine.deps.log("warn", `response write failed: ${describe2(error)}`.slice(0, 160));
     }
     this.busy = false;
     if (this.closed) {
@@ -4751,14 +5256,14 @@ var Session = class {
   }
   async respond(body) {
     const { deps } = this.engine;
-    const text4 = decodeUtf8(body);
-    if (text4 === null)
+    const text5 = decodeUtf8(body);
+    if (text5 === null)
       return this.fail(null, "parse_error", "invalid UTF-8", true);
-    if (jsonNestsDeeperThan(text4, MAX_JSON_DEPTH))
+    if (jsonNestsDeeperThan(text5, MAX_JSON_DEPTH))
       return this.fail(null, "parse_error", "JSON nests too deeply", true);
     let parsed;
     try {
-      parsed = JSON.parse(text4);
+      parsed = JSON.parse(text5);
     } catch {
       return this.fail(null, "parse_error", "invalid JSON", true);
     }
@@ -4972,9 +5477,9 @@ function pressGate(active, interactable) {
     return "inactive";
   return interactable === false ? "not_interactable" : null;
 }
-function pressVerdict(clickTaken, stamp) {
-  const readable = stamp !== null && Number.isFinite(stamp.before) && Number.isFinite(stamp.after);
-  if (readable && stamp.after !== stamp.before)
+function pressVerdict(clickTaken, stamp2) {
+  const readable = stamp2 !== null && Number.isFinite(stamp2.before) && Number.isFinite(stamp2.after);
+  if (readable && stamp2.after !== stamp2.before)
     return "fired";
   if (!clickTaken)
     return "no_handler";
@@ -5270,8 +5775,8 @@ function centreOf(go, pins) {
 function readStamp(button) {
   try {
     const guard2 = objectOrNull(button.tryField("_clickGuard")?.value);
-    const stamp = guard2?.tryField("m_lastClickTs")?.value;
-    return typeof stamp === "number" && Number.isFinite(stamp) ? stamp : null;
+    const stamp2 = guard2?.tryField("m_lastClickTs")?.value;
+    return typeof stamp2 === "number" && Number.isFinite(stamp2) ? stamp2 : null;
   } catch (error) {
     warnOnce("stamp", error);
     return null;
@@ -5480,15 +5985,15 @@ function start(game2) {
   kept = game2;
   game2.onEvent((event) => ring.add(event));
 }
-function utf8Length(text4) {
+function utf8Length2(text5) {
   let bytes = 0;
-  for (let i = 0; i < text4.length; i++) {
-    const unit = text4.charCodeAt(i);
+  for (let i = 0; i < text5.length; i++) {
+    const unit = text5.charCodeAt(i);
     if (unit < 128)
       bytes += 1;
     else if (unit < 2048)
       bytes += 2;
-    else if (unit >= 55296 && unit <= 56319 && i + 1 < text4.length) {
+    else if (unit >= 55296 && unit <= 56319 && i + 1 < text5.length) {
       bytes += 4;
       i++;
     } else
@@ -5530,7 +6035,7 @@ var events = {
     for (const entry of entries) {
       if (out.length >= params.limit)
         break;
-      bytes += utf8Length(JSON.stringify(entry)) + 1;
+      bytes += utf8Length2(JSON.stringify(entry)) + 1;
       if (out.length > 0 && bytes > EVENTS_BYTE_BUDGET)
         break;
       out.push(entry);
@@ -5768,8 +6273,8 @@ var HOOKS = [
 function stringArg(pointer) {
   return pointer.isNull() ? null : new Il2Cpp.String(pointer).content;
 }
-function cut(text4) {
-  return text4 === null ? null : text4.slice(0, MAX_TEXT);
+function cut(text5) {
+  return text5 === null ? null : text5.slice(0, MAX_TEXT);
 }
 function readItems(pointer) {
   const list3 = objectOrNull2(new Il2Cpp.Object(pointer));
@@ -6083,7 +6588,7 @@ function sideOf(unit) {
 function round3(value) {
   return typeof value === "number" ? Math.round(value * 1e3) / 1e3 : NaN;
 }
-function describe2(unit, uid) {
+function describe3(unit, uid) {
   const tile = objectOrNull3(call2(unit, "get_rootTile"));
   const x = round3(call2(unit, "get_x"));
   const y = round3(call2(unit, "get_y"));
@@ -6113,14 +6618,14 @@ function adapter2() {
       for (const unit of allUnits(battle)) {
         const uid = uidOf(unit);
         if (uid !== null)
-          listed.push(describe2(unit, uid));
+          listed.push(describe3(unit, uid));
       }
       return listed;
     },
     unit(uid) {
       const battle = battleController();
       const unit = battle === null ? null : unitByUid(battle, uid);
-      return unit === null ? null : describe2(unit, uid);
+      return unit === null ? null : describe3(unit, uid);
     },
     writeHp(uid, hp2) {
       const battle = battleController();
@@ -6135,7 +6640,7 @@ function adapter2() {
       if (fromFloat === null)
         throw new Error("method missing: FP::FromFloat/1");
       call2(unit, "set_hp", 1, fromFloat.invoke(hp2));
-      return describe2(unit, uid);
+      return describe3(unit, uid);
     }
   };
 }
@@ -6319,7 +6824,7 @@ function shown(button) {
 function gridOf(tile) {
   return [call2(tile, "get_row"), call2(tile, "get_col")];
 }
-function describe3(entry) {
+function describe4(entry) {
   const destroyed = new Set(setItems(entry.data.field("destroyedFirewallTiles").value).map(handleOf));
   const buttons = /* @__PURE__ */ new Map();
   for (const { key, value } of dictionaryEntries(entry.data.field("tileButtonMap").value)) {
@@ -6401,7 +6906,7 @@ function adapter3() {
     firewall() {
       const battle = battleController();
       const manager = battle === null ? null : findManager(battle);
-      return manager === null ? null : bossesOf(manager).map(describe3);
+      return manager === null ? null : bossesOf(manager).map(describe4);
     },
     click(target) {
       const battle = battleController();
@@ -6541,7 +7046,7 @@ var PAUSE_SYMBOLS = [
 var notInBattle3 = () => new OpsError("bad_state", "not in a battle", { reason: "not_in_battle" });
 var notPlaying = () => new OpsError("bad_state", "the battle is not playing", { reason: "not_playing" });
 var autoReplay = () => new OpsError("bad_state", "the battle is an auto replay", { reason: "auto_replay" });
-var state2 = (reason, text4) => new OpsError("bad_state", text4, { reason });
+var state2 = (reason, text5) => new OpsError("bad_state", text5, { reason });
 var gone = (what) => new OpsError("not_found", `no such ${what}`, { what });
 var noBattleUi = () => state2("no_battle_ui", "there is no UIController instance");
 function playGate(game2) {
@@ -7227,7 +7732,7 @@ function live(value) {
   const object = value;
   return object.handle.isNull() ? null : object;
 }
-function text(value) {
+function text2(value) {
   const object = live(value);
   return object === null ? null : object.content;
 }
@@ -7299,7 +7804,7 @@ function enumeratePageNames(pages2) {
   const names = [];
   while (names.length < MAX_PAGES && next.invoke() === true) {
     const config = live(current.invoke());
-    const name = config === null ? null : text(read(config, "GetName"));
+    const name = config === null ? null : text2(read(config, "GetName"));
     if (name !== null)
       names.push(name);
   }
@@ -7323,7 +7828,7 @@ function adapter5() {
     activityLock(activityId) {
       const out = Il2Cpp.reference(str(""));
       const unlocked = callOnClass(ACTIVITY, "CheckIfActivityUnlocked", 2, str(activityId), out);
-      return unlocked === true ? null : text(out.value) ?? "";
+      return unlocked === true ? null : text2(out.value) ?? "";
     },
     // D43 arm 3 (D55): `RouteToStageActivity` (0x36ebe10) checks nothing; its policy builder is unread; the lock check above has run.
     routeActivity: (activityId) => void callOnClass(ROUTE2, "RouteToStageActivity", 1, str(activityId)),
@@ -7502,8 +8007,8 @@ function live2(value) {
   return object.handle.isNull() ? null : object;
 }
 function str2(value) {
-  const text4 = value;
-  return text4 === null || text4.handle.isNull() ? "" : text4.content ?? "";
+  const text5 = value;
+  return text5 === null || text5.handle.isNull() ? "" : text5.content ?? "";
 }
 function call3(object, name, arity = 0, ...args) {
   const found = findMethod(object.class, name, arity);
@@ -7560,11 +8065,11 @@ function listensTo(button, matchesTarget, handler) {
 }
 var warned3 = /* @__PURE__ */ new Set();
 function warnOnce3(error) {
-  const text4 = error instanceof Error ? error.message : String(error);
-  if (warned3.has(text4))
+  const text5 = error instanceof Error ? error.message : String(error);
+  if (warned3.has(text5))
     return;
-  warned3.add(text4);
-  console.warn(`[ops] stage: reading a button's listeners failed: ${text4}`);
+  warned3.add(text5);
+  console.warn(`[ops] stage: reading a button's listeners failed: ${text5}`);
 }
 function buttonsIn(scope, matchesTarget, handler) {
   const type = need(`${UI6}:UnityEngine.UI.Button`).type.object;
@@ -8109,7 +8614,7 @@ function fieldObject2(object, name) {
     throw new Error(`field missing: ${object.class.name}.${name}`);
   return live3(field2.value);
 }
-function text2(value) {
+function text3(value) {
   const object = live3(value);
   return object === null ? null : object.content;
 }
@@ -8148,7 +8653,7 @@ function shownOptions() {
       if (!activeInHierarchy(go))
         continue;
       const label = texts !== null && i < texts.length ? live3(texts.get(i)) : null;
-      shown3.push({ text: label === null ? "" : text2(on2(method2(TEXT, "get_text", 0), label).invoke()) ?? "", go });
+      shown3.push({ text: label === null ? "" : text3(on2(method2(TEXT, "get_text", 0), label).invoke()) ?? "", go });
     }
     if (shown3.length > 0)
       break;
@@ -8195,7 +8700,7 @@ function adapter7() {
         skippable: typeof skippable === "boolean" ? skippable : null,
         decision: decisionShown2(avg),
         executeIndex: typeof index === "number" ? index : null,
-        storyId: text2(call4(avg, "get_storyId"))
+        storyId: text3(call4(avg, "get_storyId"))
       };
     },
     options() {
@@ -8261,7 +8766,7 @@ function adapter7() {
       return {
         running,
         coroutine: coroutine === null ? null : coroutine.handle.toString(),
-        storyId: text2(call4(avg, "get_storyId")),
+        storyId: text3(call4(avg, "get_storyId")),
         skippable: typeof skippable === "boolean" ? skippable : null,
         decision: decisionShown2(avg),
         executeIndex: typeof index === "number" ? index : null
@@ -8526,7 +9031,7 @@ function fieldObject3(object, name) {
     throw new Error(`field missing: ${object.class.name}.${name}`);
   return live4(field2.value);
 }
-function text3(value) {
+function text4(value) {
   const object = live4(value);
   return object === null ? null : object.content;
 }
@@ -8558,7 +9063,7 @@ function listenersOf(button) {
     const count = calls.method("get_Count").invoke();
     for (let i = 0; i < count; i++) {
       const persistent = live4(calls.method("get_Item", 1).invoke(i));
-      const name = persistent === null ? null : text3(persistent.tryField("m_MethodName")?.value);
+      const name = persistent === null ? null : text4(persistent.tryField("m_MethodName")?.value);
       if (name !== null)
         names.push(name);
     }
@@ -8652,7 +9157,7 @@ function adapter8() {
       for (const _ of showing(GAIN2))
         entries.push({ kind: "gain_items", text: null });
       for (const dialog of showingDialogs())
-        entries.push({ kind: "dialog", text: text3(call5(dialog, "get_message")) });
+        entries.push({ kind: "dialog", text: text4(call5(dialog, "get_message")) });
       for (const _ of showing(HOME2))
         entries.push({ kind: "battle_finish", text: null });
       for (const _ of showing(LEVEL_UP2))
@@ -8705,7 +9210,7 @@ var MAX_INDEX = 2147483647;
 function formatPath(segments) {
   return segments.map((segment) => `${segment.name.replace(/[\\/#]/g, "\\$&")}#${segment.index}`).join("/");
 }
-function parsePath(text4) {
+function parsePath(text5) {
   const segments = [];
   let name = "";
   let index = "";
@@ -8719,10 +9224,10 @@ function parsePath(text4) {
     inIndex = false;
     return true;
   };
-  for (let i = 0; i < text4.length; i++) {
-    const c = text4[i];
+  for (let i = 0; i < text5.length; i++) {
+    const c = text5[i];
     if (c === "\\") {
-      const next = text4[++i];
+      const next = text5[++i];
       if (inIndex || next !== "\\" && next !== "/" && next !== "#")
         return null;
       name += next;
@@ -8741,15 +9246,15 @@ function parsePath(text4) {
   }
   return inIndex && close() ? segments : null;
 }
-function utf8Length2(text4) {
+function utf8Length3(text5) {
   let bytes = 0;
-  for (let i = 0; i < text4.length; i++) {
-    const c = text4.charCodeAt(i);
+  for (let i = 0; i < text5.length; i++) {
+    const c = text5.charCodeAt(i);
     if (c < 128)
       bytes += 1;
     else if (c < 2048)
       bytes += 2;
-    else if (c >= 55296 && c <= 56319 && i + 1 < text4.length && (text4.charCodeAt(i + 1) & 64512) === 56320) {
+    else if (c >= 55296 && c <= 56319 && i + 1 < text5.length && (text5.charCodeAt(i + 1) & 64512) === 56320) {
       bytes += 4;
       i++;
     } else
@@ -8761,7 +9266,7 @@ function collect(game2, maxNodes, buttonsOnly) {
   const screen = game2.screen();
   const nodes = [];
   let truncated = false;
-  let used = utf8Length2(`{"screen":${JSON.stringify(screen)},"nodes":[],"truncated":false}`);
+  let used = utf8Length3(`{"screen":${JSON.stringify(screen)},"nodes":[],"truncated":false}`);
   const stack = [];
   game2.walk((visit) => {
     stack.length = visit.depth;
@@ -8779,7 +9284,7 @@ function collect(game2, maxNodes, buttonsOnly) {
       interactable: visit.interactable,
       rect: visit.rect()
     };
-    const added = utf8Length2(JSON.stringify(node)) + (nodes.length > 0 ? 1 : 0);
+    const added = utf8Length3(JSON.stringify(node)) + (nodes.length > 0 ? 1 : 0);
     if (used + added > MAX_RESULT_BYTES) {
       truncated = true;
       return false;
@@ -8965,8 +9470,8 @@ function eventSystemLive() {
   return !(cached instanceof NativePointer && cached.isNull());
 }
 function str3(value) {
-  const text4 = value;
-  return text4 === null || text4.handle.isNull() ? "" : text4.content ?? "";
+  const text5 = value;
+  return text5 === null || text5.handle.isNull() ? "" : text5.content ?? "";
 }
 function enumNumber(value) {
   return typeof value === "number" ? value : value.field("value__").value;
@@ -9128,8 +9633,8 @@ function adapter9() {
           button: button !== null,
           interactable: button === null ? null : interactableOf2(button),
           text: () => {
-            const text4 = getComponent(object, env.textType);
-            return text4 === null ? null : str3(on4(method4(`${UI12}:UnityEngine.UI.Text`, "get_text", 0), text4).invoke());
+            const text5 = getComponent(object, env.textType);
+            return text5 === null ? null : str3(on4(method4(`${UI12}:UnityEngine.UI.Text`, "get_text", 0), text5).invoke());
           },
           rect: () => env.rect(transform, object)
         });
@@ -9216,15 +9721,15 @@ function isObjectLike(value) {
 function isThenable2(value) {
   return isObjectLike(value) && typeof value.then === "function";
 }
-function utf8Length3(text4) {
+function utf8Length4(text5) {
   let bytes = 0;
-  for (let i = 0; i < text4.length; i++) {
-    const unit = text4.charCodeAt(i);
+  for (let i = 0; i < text5.length; i++) {
+    const unit = text5.charCodeAt(i);
     if (unit < 128)
       bytes += 1;
     else if (unit < 2048)
       bytes += 2;
-    else if (unit >= 55296 && unit < 56320 && i + 1 < text4.length && (text4.charCodeAt(i + 1) & 64512) === 56320) {
+    else if (unit >= 55296 && unit < 56320 && i + 1 < text5.length && (text5.charCodeAt(i + 1) & 64512) === 56320) {
       bytes += 4;
       i++;
     } else
@@ -9232,31 +9737,31 @@ function utf8Length3(text4) {
   }
   return bytes;
 }
-function boundedJson(value, maxBytes, describe5) {
+function boundedJson(value, maxBytes, describe6) {
   const parts = [];
   let used = 0;
   let closers = 0;
   let truncated = false;
   const path = [];
   const room = () => maxBytes - used - closers;
-  const emit = (text4, bytes) => {
-    parts.push(text4);
+  const emit = (text5, bytes) => {
+    parts.push(text5);
     used += bytes;
   };
-  const put = (text4) => {
-    const bytes = utf8Length3(text4);
+  const put = (text5) => {
+    const bytes = utf8Length4(text5);
     if (bytes > room()) {
       truncated = true;
       return false;
     }
-    emit(text4, bytes);
+    emit(text5, bytes);
     return true;
   };
-  const putString = (lead, text4) => {
-    const leadBytes = utf8Length3(lead);
-    if (text4.length + 2 <= room() - leadBytes) {
-      const whole = JSON.stringify(text4);
-      if (utf8Length3(whole) <= room() - leadBytes)
+  const putString = (lead, text5) => {
+    const leadBytes = utf8Length4(lead);
+    if (text5.length + 2 <= room() - leadBytes) {
+      const whole = JSON.stringify(text5);
+      if (utf8Length4(whole) <= room() - leadBytes)
         return put(lead + whole);
     }
     truncated = true;
@@ -9264,9 +9769,9 @@ function boundedJson(value, maxBytes, describe5) {
       return false;
     let budget = room() - leadBytes - 2;
     let kept3 = "";
-    for (const point of text4) {
+    for (const point of text5) {
       const escaped = JSON.stringify(point).slice(1, -1);
-      const bytes = utf8Length3(escaped);
+      const bytes = utf8Length4(escaped);
       if (bytes > budget)
         break;
       budget -= bytes;
@@ -9276,7 +9781,7 @@ function boundedJson(value, maxBytes, describe5) {
     return false;
   };
   const open = (lead, bracket) => {
-    const bytes = utf8Length3(lead) + 1;
+    const bytes = utf8Length4(lead) + 1;
     if (bytes + 1 > room()) {
       truncated = true;
       return false;
@@ -9293,7 +9798,7 @@ function boundedJson(value, maxBytes, describe5) {
     let current = raw;
     if (offer && isObjectLike(current)) {
       try {
-        const described = describe5(current);
+        const described = describe6(current);
         if (described !== null)
           return walk(described.json, lead, depth, false);
       } catch {
@@ -9374,7 +9879,7 @@ function boundedJson(value, maxBytes, describe5) {
         if (member2 === void 0)
           continue;
         const prefix = `${first ? "" : ","}${JSON.stringify(key)}:`;
-        if (utf8Length3(prefix) + 2 > room()) {
+        if (utf8Length4(prefix) + 2 > room()) {
           truncated = true;
           more = false;
           break;
@@ -9390,8 +9895,8 @@ function boundedJson(value, maxBytes, describe5) {
   walk(value, "", 1, true);
   return { value: JSON.parse(parts.join("")), truncated };
 }
-function cut2(text4, limit) {
-  return text4.length > limit ? text4.slice(0, limit) : text4;
+function cut2(text5, limit) {
+  return text5.length > limit ? text5.slice(0, limit) : text5;
 }
 function printable(value) {
   try {
@@ -9421,9 +9926,9 @@ function errorLine(thrown) {
 function failure(phase, error) {
   return { threw: true, phase, value: null, type: null, truncated: false, error };
 }
-function success(value, maxBytes, describe5) {
+function success(value, maxBytes, describe6) {
   const type = typeof value;
-  const bounded = boundedJson(value, maxBytes, describe5);
+  const bounded = boundedJson(value, maxBytes, describe6);
   return { threw: false, phase: null, value: bounded.value, type, truncated: bounded.truncated, error: null };
 }
 function logPart(part) {
@@ -9619,13 +10124,13 @@ ${params.code}
     }
     const h = buildKit(game2, ctx, params.thread, n);
     const call6 = body;
-    const describe5 = (value) => game2.describe(value);
+    const describe6 = (value) => game2.describe(value);
     if (params.thread === "main") {
-      const outcome = await ctx.main(() => runMain(call6, h, params.maxBytes, describe5));
+      const outcome = await ctx.main(() => runMain(call6, h, params.maxBytes, describe6));
       return finish(outcome, ctx, started2);
     }
     const settled = await Promise.race([
-      game2.onJs(() => runJs(call6, h, params.maxBytes, describe5)).then((outcome) => ({ outcome }), (error) => ({ outcome: failure("run", errorObject(error)) })),
+      game2.onJs(() => runJs(call6, h, params.maxBytes, describe6)).then((outcome) => ({ outcome }), (error) => ({ outcome: failure("run", errorObject(error)) })),
       ctx.sleep(params.timeoutMs).then(() => null)
     ]);
     if (settled === null) {
@@ -9637,7 +10142,7 @@ ${params.code}
 function finish(outcome, ctx, started2) {
   return { ...outcome, elapsed_ms: Math.max(0, Math.round(ctx.now() - started2)), non_human: true };
 }
-function runMain(call6, h, maxBytes, describe5) {
+function runMain(call6, h, maxBytes, describe6) {
   try {
     const value = call6(h);
     if (isThenable2(value)) {
@@ -9645,14 +10150,14 @@ function runMain(call6, h, maxBytes, describe5) {
       });
       return failure("run", { name: "Error", message: THEN_MESSAGE, stack: null });
     }
-    return success(value, maxBytes, describe5);
+    return success(value, maxBytes, describe6);
   } catch (error) {
     return failure("run", errorObject(error));
   }
 }
-async function runJs(call6, h, maxBytes, describe5) {
+async function runJs(call6, h, maxBytes, describe6) {
   try {
-    return success(await call6(h), maxBytes, describe5);
+    return success(await call6(h), maxBytes, describe6);
   } catch (error) {
     return failure("run", errorObject(error));
   }
@@ -9886,9 +10391,9 @@ function resultOf(type, returned) {
 function managedException(exception) {
   const thrown = new Il2Cpp.Object(exception);
   const message2 = thrown.tryField("_message")?.value;
-  const text4 = message2 === void 0 || message2.handle.isNull() ? null : message2.content;
+  const text5 = message2 === void 0 || message2.handle.isNull() ? null : message2.content;
   const named = thrown.class.fullName;
-  const error = new Error(text4 === null || text4 === "" ? named : `${named}: ${text4}`);
+  const error = new Error(text5 === null || text5 === "" ? named : `${named}: ${text5}`);
   error.name = "ManagedException";
   return error;
 }
@@ -9944,7 +10449,7 @@ function invoke(method5, instance, ...args) {
 function handleOf2(value) {
   return value.handle.toString();
 }
-function describe4(value) {
+function describe5(value) {
   if (value === Il2Cpp || value === Il2Cpp.application)
     return { json: "[Il2Cpp]" };
   if (value instanceof Il2Cpp.String)
@@ -10017,11 +10522,11 @@ var ADAPTERS = {
 };
 function adaptersView() {
   const view = {};
-  for (const [name, build] of Object.entries(ADAPTERS)) {
+  for (const [name, build2] of Object.entries(ADAPTERS)) {
     let built = null;
     Object.defineProperty(view, name, {
       enumerable: true,
-      get: () => built ??= guardAll(`adapters.${name}.`, build())
+      get: () => built ??= guardAll(`adapters.${name}.`, build2())
     });
   }
   return view;
@@ -10056,7 +10561,7 @@ function adapter10() {
     compile: (name, source) => Script.evaluate(name, source),
     onJs: (fn) => Il2Cpp.perform(fn),
     kit,
-    describe: describe4,
+    describe: describe5,
     attach
   };
 }
@@ -10173,8 +10678,8 @@ var resolved = false;
 var clientVersion = null;
 var versionRead = "none";
 var versionWarned = false;
-function opsLog(level, text4) {
-  const line = `[ops] ${text4}`;
+function opsLog(level, text5) {
+  const line = `[ops] ${text5}`;
   if (level === "info")
     console.log(line);
   else if (level === "warn")
@@ -10192,13 +10697,13 @@ function formatArg(value) {
   }
 }
 function installConsoleCapture() {
-  const wrap = (level, original) => (...args) => {
+  const wrap2 = (level, original) => (...args) => {
     ring2.add(level, args.map(formatArg).join(" "));
     original(...args);
   };
-  console.log = wrap("info", console.log.bind(console));
-  console.warn = wrap("warn", console.warn.bind(console));
-  console.error = wrap("error", console.error.bind(console));
+  console.log = wrap2("info", console.log.bind(console));
+  console.warn = wrap2("warn", console.warn.bind(console));
+  console.error = wrap2("error", console.error.bind(console));
 }
 function sleep(ms) {
   return new Promise((resolve2) => setTimeout(resolve2, ms));
@@ -10345,7 +10850,7 @@ async function waitForIl2Cpp() {
 }
 function resolveOps() {
   try {
-    runner = createGameRunner((text4) => opsLog("error", text4));
+    runner = createGameRunner((text5) => opsLog("error", text5));
   } catch (error) {
     markUnresolvable(message(error));
     return;

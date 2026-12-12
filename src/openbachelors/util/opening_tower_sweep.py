@@ -84,12 +84,16 @@ def sweep_opening_tower(player_data, request_json, timestamp):
 
     table = const_json_loader[CLIMB_TOWER_TABLE]
     dispatch = opening_tower_season(timestamp)
-    tower_id, is_hard = request_json["tower"], request_json["isHard"]
+    if not isinstance(request_json, dict):
+        return tower_error("Invalid Tower delegation")
+    tower_id, is_hard = request_json.get("tower"), request_json.get("isHard")
+    if not isinstance(tower_id, str) or not isinstance(is_hard, int) or is_hard not in (0, 1):
+        return tower_error("Invalid Tower delegation")
     best = opening_tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, timestamp)
     if not best:
         return tower_error("Tower delegation requires an available no-assist record")
     payment = tower_sweep_card_debits(
-        player_data, request_json["itemId"], request_json["instIds"],
+        player_data, request_json.get("itemId"), request_json.get("instIds"),
         table["detailConst"]["sweepCostCount"], timestamp,
     )
     if payment is None:

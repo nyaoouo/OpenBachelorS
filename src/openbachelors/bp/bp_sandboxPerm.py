@@ -632,9 +632,9 @@ def _opening_v2_battle_action(player_data, request_json, action):
     return _opening_v2_action(player_data, request_json, perform)
 
 
-def _opening_v2_economy_action(player_data, request_json, action, *, challenge=False):
+def _opening_v2_economy_action(player_data, request_json, action, *, challenge=False, rift=False):
     def perform(world, body):
-        error = economy_precondition(world, challenge=challenge)
+        error = economy_precondition(world, challenge=challenge, rift=rift)
         return error if error else action(world, body)
 
     return _opening_v2_action(player_data, request_json, perform)
@@ -772,7 +772,7 @@ async def sandboxPerm_sandboxV2_homeBuildSave(player_data, request: Request):
 @router.post("/sandboxPerm/sandboxV2/extract")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_extract(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), extract_drinks, challenge=True)
+    return _opening_v2_economy_action(player_data, await request.json(), extract_drinks, challenge=True, rift=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/cook")

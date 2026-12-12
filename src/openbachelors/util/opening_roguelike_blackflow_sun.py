@@ -9,6 +9,11 @@ BUTTON_SCENE = "scene_ro6_end4_enter"
 ISLAND_EXPLORER = "trap_344_shadvr"
 ASH_PIT_EXPLORER = "trap_345_shadvt"
 EXCAVATION_SKILL = "sktok_shadvt"
+RESCUE_RELIC = "rogue_6_relic_final_9"
+EXPLORERS = {
+    ISLAND_BATTLE_STAGE: ((ISLAND_EXPLORER, None), ("trap_348_shadvr2", None)),
+    ASH_PIT_STAGE: ((ASH_PIT_EXPLORER, EXCAVATION_SKILL), ("trap_349_shadvt2", "sktok_shadvt2")),
+}
 
 _PRAYER_OFFERS = {
     "scene_ro6_final1_enter": ("choice_ro6_final1_8", "scene_ro6_final1_4"),
@@ -123,28 +128,32 @@ def _explorer_state(observation, actor_id, *, skill_id=None):
 
 
 def blackflow_sun_after_battle(route, *, binding, accepted_battle, relic_ids):
+    held = set(relic_ids)
     if (
         not route or not binding or not accepted_battle
         or binding["floor"] != 3 or not binding["nodeId"]
         or accepted_battle.get("won") is not True or not accepted_battle.get("reportId")
         or any(accepted_battle.get(field) != binding[field] for field in ("floor", "nodeId", "stageId"))
-        or not _has_open_prayer(set(relic_ids))
+        or not _has_open_prayer(held)
     ):
         return None
 
     observation = accepted_battle.get("observation")
+    variant = 1 if RESCUE_RELIC in held else 0
     if (
         binding["role"] == "islandBattle" and binding["stageId"] == ISLAND_BATTLE_STAGE
         and route["phase"] == "prayer"
     ):
-        explorer = _explorer_state(observation, ISLAND_EXPLORER)
+        actor_id, _ = EXPLORERS[ISLAND_BATTLE_STAGE][variant]
+        explorer = _explorer_state(observation, actor_id)
         return {"route": {**route, "explorer": explorer}, "rewardRelicId": None}
     if (
         binding["role"] == "ashPit" and binding["stageId"] == ASH_PIT_STAGE
         and route["phase"] == "ashPit" and route["ashNodeId"] == binding["nodeId"]
     ):
-        explorer = _explorer_state(observation, ASH_PIT_EXPLORER, skill_id=EXCAVATION_SKILL)
-        excavated = explorer == "alive" and observation["skillId"] == EXCAVATION_SKILL
+        actor_id, skill_id = EXPLORERS[ASH_PIT_STAGE][variant]
+        explorer = _explorer_state(observation, actor_id, skill_id=skill_id)
+        excavated = explorer == "alive" and observation["skillId"] == skill_id
         return {
             "route": {"phase": "resolved", "explorer": explorer, "reportId": accepted_battle["reportId"]},
             "rewardRelicId": PACT_RELIC if excavated else None,

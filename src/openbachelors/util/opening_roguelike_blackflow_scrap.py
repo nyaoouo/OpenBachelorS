@@ -20,7 +20,8 @@ BLACKFLOW_STARTING_SCRAP = {
     "rogue_6_band_27": (BLACKFLOW_MOSS_BALL,) * 3,
 }
 BLACKFLOW_TRAVEL_FLUFF = "rogue_6_scrap_G_16"
-BLACKFLOW_SUPPORTED_SCRAPS = frozenset({BLACKFLOW_WHEEL})
+BLACKFLOW_SUPPORTED_SCRAPS = frozenset(f"rogue_6_scrap_M_{number:02d}" for number in range(1, 17))
+LOCAL_VEHICLES = {"rogue_6_scrap_M_04", "rogue_6_scrap_M_07"}
 PIONEER_ZONE_POOL = "pool_scrap_6"
 PIONEER_START_POOLS = {
     "rogue_6_band_18": ("pool_scrap_3",),
@@ -74,21 +75,25 @@ def migrate_blackflow_use_counts(player_data):
 
 def blackflow_selected_band(current):
     relics = current["inventory"]["relic"]
-    return relics["r_0"]["id"] if "r_0" in relics else None
+    # The monthly team awards its fixed collectible before the selected squad.
+    for slot in ("r_0", "r_1"):
+        if slot in relics and relics[slot]["id"].startswith("rogue_6_band_"):
+            return relics[slot]["id"]
+    return None
 
 
-def blackflow_scrap_capacity(band):
-    return 10 + BLACKFLOW_TRADE_CAPACITY.get(band, 0)
+def blackflow_scrap_capacity(band, *, grade=0):
+    return 10 + BLACKFLOW_TRADE_CAPACITY.get(band, 0) - (2 if grade >= 7 else 0)
 
 
-def new_blackflow_scrap(player_data, band=None):
-    progress = {"nextNumber": 1, "discarded": []}
+def new_blackflow_scrap(player_data, band=None, *, grade=0):
+    progress = {"nextNumber": 1, "discarded": [], "vehiclePool": 2}
     if band in PIONEER_BANDS:
         progress["zoneGrants"] = {}
     player_data.extra_save.save_obj[RUN_PROGRESS][BLACKFLOW_SCRAP] = progress
     return {
         "activeVehicle": {"isWalk": True}, "inventory": {},
-        "limit": blackflow_scrap_capacity(band),
+        "limit": blackflow_scrap_capacity(band, grade=grade),
     }
 
 
@@ -110,6 +115,8 @@ def add_blackflow_scrap(scrap, progress, item_id):
     for _, entry in inventory:
         if entry["id"] == BLACKFLOW_MOSS:
             entry["value"] += 1
+        elif entry["id"] == "rogue_6_scrap_G_09" and progress.get("vehiclePool") == 2:
+            entry["value"] += 4
     number = progress["nextNumber"]
     while f"s_{number}" in inventory:
         number += 1
@@ -119,27 +126,51 @@ def add_blackflow_scrap(scrap, progress, item_id):
         "instId": inst_id, "id": item_id, "value": definition["sellPrice"],
         "useCnt": scrap_use_count(item_id), "ts": int(faketime()),
     }
+    if progress.get("vehiclePool") == 2:
+        acquired = progress.setdefault("acquired", [])
+        if item_id not in acquired:
+            acquired.append(item_id)
     if item_id == BLACKFLOW_MOSS:
         for _ in range(3):
             add_blackflow_scrap(scrap, progress, BLACKFLOW_MOSS_BALL)
     return inst_id
 
 
-def wheel_step_cost(item, origin, destination, target_type):
-    if item["id"] != BLACKFLOW_WHEEL or not target_type or origin == destination:
+def vehicle_step_cost(item, origin, destination, target_type):
+    if item["id"] not in BLACKFLOW_SUPPORTED_SCRAPS or not target_type or origin == destination:
         return None
     catalogue = scrap_catalogue()
-    wheel = catalogue["moveScrapData"][BLACKFLOW_WHEEL]
+    move = catalogue["moveScrapData"][item["id"]]
     if remaining_scrap_uses(item) <= 0:
         return None
-    kinds = wheel["node"].copy()
-    if "ALL" not in kinds and target_type not in kinds:
+    kinds = move["node"].copy()
+    battle = target_type in ("BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS", "BATTLE_SAVAGE")
+    if not (
+        "ALL" in kinds or target_type in kinds or ("BATTLES" in kinds and battle)
+        or ("EVENTS" in kinds and not battle and target_type not in ("EMPTY", "UNKNOWN"))
+        or ("BATTLE_SHOP" in kinds and target_type == "SHOP")
+    ):
         return None
     column = destination["x"] - origin["x"]
     row = destination["y"] - origin["y"]
-    for _, offset in catalogue["moveScrapRangeData"][wheel["range"]]["grids"]:
+    if move["rangeType"] == "FULL_MAP":
+        return move["step"]
+    if move["rangeType"] == "FULL_ROW_COL":
+        return move["step"] if not column or not row else None
+    if move["rangeType"] != "RANGE":
+        return None
+    for _, offset in catalogue["moveScrapRangeData"][move["range"]]["grids"]:
         if offset["col"] == column and offset["row"] == row:
-            return wheel["step"]
+            return move["step"]
+
+
+def expire_zone_vehicles(scrap):
+    vehicle = scrap["activeVehicle"]
+    inventory = scrap["inventory"]
+    for slot in [slot for slot, item in inventory if item["id"] in LOCAL_VEHICLES]:
+        if "instId" in vehicle and vehicle["instId"] == slot:
+            walk_blackflow_vehicle(vehicle)
+        del inventory[slot]
 
 
 def current_blackflow_scrap(player_data):

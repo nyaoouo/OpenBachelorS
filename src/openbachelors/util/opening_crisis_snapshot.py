@@ -1,25 +1,34 @@
-from .opening_crisis import opening_crisis_catalog
+from .opening_crisis import CRISIS_BEST_SNAPSHOTS, opening_crisis_catalog, opening_crisis_scores
+from .opening_crisis_comments import opening_crisis_comment_ids
 
 
-CRISIS_BEST_SNAPSHOTS = "opening_crisis_best_snapshots"
-
-
-def record_opening_crisis_comments(detail, progress, response):
+def record_opening_crisis_comments(detail, progress, response, attempt=None, summary=None):
     rules = detail["commentDataMap"]
     if not len(rules):
         return
     prior = progress["comment"].copy()
     obtained = set(prior)
-    current_score = response["scoreCurrent"]
-    for comment_id, rule in sorted(rules, key=lambda item: item[1]["sortId"]):
-        if comment_id in obtained or rule["condition"] != "PassWithDimensionScoreMore":
-            continue
-        dimensions, threshold = rule["paramList"].copy()
-        if sum(current_score[int(index)] for index in dimensions.split(";")) < int(threshold):
-            continue
-        response["commentNew"].append(comment_id)
+    attempt = attempt or {}
+    group = attempt.get("squadSnapshot") or {}
+    matched = opening_crisis_comment_ids(
+        rules, response["scoreCurrent"], group.get("squadCharList"),
+        _selected_assist(attempt.get("assistFriend")), summary or {},
+    )
+    response["commentNew"] = [comment_id for comment_id in matched if comment_id not in obtained]
     if response["commentNew"]:
         progress["comment"] = [*prior, *response["commentNew"]]
+
+
+def _selected_assist(assist, *, default_index=None):
+    if not isinstance(assist, dict):
+        return None
+    if "assistCharList" not in assist:
+        return assist.get("assistChar")
+    operators = assist["assistCharList"]
+    index = assist.get("assistSlotIndex", default_index)
+    if isinstance(operators, list) and type(index) is int and 0 <= index < len(operators):
+        return operators[index]
+    return None
 
 
 def opening_crisis_squad_snapshot(player_data, squad, assist):
@@ -27,7 +36,7 @@ def opening_crisis_squad_snapshot(player_data, squad, assist):
     squad = squad if isinstance(squad, dict) else {}
     members = []
     for slot in squad.get("slots") or ():
-        if not slot:
+        if not isinstance(slot, dict):
             continue
         inst_id = str(slot.get("charInstId", ""))
         if inst_id not in roster:
@@ -37,13 +46,8 @@ def opening_crisis_squad_snapshot(player_data, squad, assist):
         if not tmpl_id and "currentTmpl" in char:
             tmpl_id = char["currentTmpl"]
         members.append({"charId": char["charId"], "currTmplId": tmpl_id or char["charId"]})
-    assist = assist if isinstance(assist, dict) else {}
-    if "assistCharList" in assist:
-        operators = assist["assistCharList"] or ()
-        index = assist.get("assistSlotIndex", 0)
-        assist_char = operators[index] if isinstance(index, int) and 0 <= index < len(operators) else None
-    else:
-        assist_char = assist.get("assistChar")
+    # Older snapshots used the first skin for display. It is not evidence of squad membership.
+    assist_char = _selected_assist(assist, default_index=0)
     return {
         "squadCharList": members,
         "assistSkinId": (assist_char.get("skinId") or "") if isinstance(assist_char, dict) else "",
@@ -65,13 +69,15 @@ def opening_crisis_snapshots(player_data):
         )
         progress = season["permanent"]
         snapshot = saved.get(season_id, {}).get(main_map, {})
-        maxima = progress["scoreTotal"].copy() if "scoreTotal" in progress else [0] * 6
-        single = progress["scoreSingle"].copy() if "scoreSingle" in progress else [0] * 6
+        single, maxima = opening_crisis_scores(progress, snapshot)
+        if snapshot.get("scoreCurrent", single) != single:
+            # A stale replay cannot supply the squad and runes for a different best.
+            snapshot = {}
         if not snapshot and not (any(maxima) or any(single)):
             continue
 
         base = {
-            "scoreCurrent": snapshot.get("scoreCurrent", single),
+            "scoreCurrent": single,
             "oldCommentIdList": snapshot.get("oldCommentIdList", []),
             "newCommentIdList": snapshot.get("newCommentIdList", []),
             "runeIdList": snapshot.get("runeIdList", []),
@@ -89,6 +95,6 @@ def opening_crisis_snapshots(player_data):
             "squad": squad if squad is not None else {"slots": []},
             "assistFriend": assist,
         }
-        if "leftHp" in snapshot:
+        if type(snapshot.get("leftHp")) is int:
             detail[season_id]["leftHp"] = snapshot["leftHp"]
     return {"simple": simple, "detail": detail}

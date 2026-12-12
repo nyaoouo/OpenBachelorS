@@ -3,7 +3,13 @@ from decimal import Decimal
 
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
-from .opening_reclamation_v3 import ReclamationExpeditionError, _current, _preparing, bag_item_group
+from .opening_reclamation_v3 import (
+    ReclamationExpeditionError,
+    _current,
+    _preparing,
+    _require_no_pending_dispatch,
+    bag_item_group,
+)
 from .opening_reclamation_v3_base import coin_item, debit, property_count
 from .opening_reclamation_v3_settlement import value_of
 
@@ -12,11 +18,16 @@ _BUNDLE_SHOP = "shop_rest_random_04"
 _TOOLKIT = "sandbox_2_guarantee_1"
 _RANDOM_RELIC = "sandbox_2_randrelic_1"
 _BUNDLE_ITEMS = (_TOOLKIT, _RANDOM_RELIC)
-_LOCAL_RANDOM_RELICS = {"sandbox_2_relic_2", "sandbox_2_relic_7"}
+_OLD_RANDOM_RELICS = {"sandbox_2_relic_2", "sandbox_2_relic_7"}
 
 
 def _bundle_items(shop_id, run):
-    return _BUNDLE_ITEMS if shop_id == _BUNDLE_SHOP and not run.get("legacy") else ()
+    if run.get("legacy"):
+        return ()
+    if shop_id == _BUNDLE_SHOP:
+        return _BUNDLE_ITEMS
+    # Earlier saves omitted the money bag from the other shelves.
+    return (_TOOLKIT,) if run.get("expandedRest") else ()
 
 
 def _rest_slots(config, shop_id, bag, run):
@@ -66,10 +77,16 @@ def _refresh_recruit_offer(config, current, purchases):
     current["shop"]["recruit"] = {"show": visible, "price": price if visible else 0}
 
 
+def _has_rest_shop(config, current, run):
+    return bool(current["shop"]["shopId"]) and (
+        not run.get("expandedRest") or current["nodeId"] not in config["gameConst"]["hideShopEntryNodeIds"].copy()
+    )
+
+
 def open_rest_shop(config, current, run):
     shop = current["shop"]
     day = current["game"]["day"]
-    if not shop["shopId"] or run.get("restShopDay") == day:
+    if not _has_rest_shop(config, current, run) or run.get("restShopDay") == day:
         return
     run["restShopDay"] = day
     shop["slots"] = _rest_slots(config, shop["shopId"], current["bag"], run)
@@ -78,13 +95,16 @@ def open_rest_shop(config, current, run):
     _refresh_recruit_offer(config, current, 0)
 
 
-def _rest_shop(theme):
+def _rest_shop(theme, config, metadata):
     current = _current(theme)
     daily = current["game"]["day"] > 1
     _preparing(theme, daily=daily)
-    if not current["shop"]["shopId"]:
+    run = metadata["run"]
+    if run.get("expandedRest"):
+        _require_no_pending_dispatch(run)
+    if not _has_rest_shop(config, current, run):
         raise ReclamationExpeditionError("No shop on this expedition")
-    return current
+    return current, run
 
 
 def _add_to_bag(bag, item_id, count):
@@ -100,18 +120,31 @@ def _add_to_bag(bag, item_id, count):
         items[item_id] = value_of(items, item_id) + count
 
 
-def _bundle_reward(config, item_id, held_relics, rng):
+def _has_relic_effect(config, item_id):
+    items = config["itemExtraData"]
+    if item_id not in items or items[item_id]["itemType"] != "RELIC":
+        return False
+    relic_id = items[item_id]["relicCfgId"]
+    return relic_id in config["relicData"] and bool(config["relicData"][relic_id]["parts"])
+
+
+def _bundle_reward(config, item_id, held_relics, rng, *, expanded=True):
     if item_id == _RANDOM_RELIC:
         pool_id = config["randomItemData"][item_id]["poolId"]
         pool = config["itemRandomPoolData"][pool_id]
-        candidates = {
-            row["itemId"]: row for _, row in pool["normalItemList"]
-            if row["itemId"] in _LOCAL_RANDOM_RELICS and row["itemId"] not in held_relics and row["weight"] > 0
-        }
+        candidates = [
+            row for _, row in pool["normalItemList"]
+            if row["weight"] > 0 and row["count"] == 1 and row["itemId"] not in held_relics
+            and (expanded or row["itemId"] in _OLD_RANDOM_RELICS)
+            and _has_relic_effect(config, row["itemId"])
+        ]
         if candidates:
-            selected = rng.choices(list(candidates), weights=[row["weight"] for row in candidates.values()])[0]
-            return {"id": selected, "count": candidates[selected]["count"]}
-        item_id = pool["guaranteeItemList"][0]["itemId"]
+            selected = rng.choices(candidates, weights=[row["weight"] for row in candidates])[0]
+            return {"id": selected["itemId"], "count": selected["count"]}
+        guarantee = pool["guaranteeItemList"]
+        if not guarantee or guarantee[0]["itemId"] not in config["toolkitContentData"]:
+            raise ReclamationExpeditionError("No expedition bundle reward available")
+        item_id = guarantee[0]["itemId"]
 
     contents = config["toolkitContentData"][item_id]
     return {
@@ -120,8 +153,13 @@ def _bundle_reward(config, item_id, held_relics, rng):
     }
 
 
+def _record_shop_spending(config, run, currency, amount):
+    if run.get("expandedRest") and currency == config["gameConst"]["dayPassRecruitRefreshItemId"]:
+        run["goldSpent"] = run.get("goldSpent", 0) + amount
+
+
 def shop_buy(player, request, theme, summary, config, metadata):
-    current = _rest_shop(theme)
+    current, run = _rest_shop(theme, config, metadata)
     index = request.get("index")
     count = property_count(request.get("count"))
     shop = current["shop"]
@@ -133,16 +171,21 @@ def shop_buy(player, request, theme, summary, config, metadata):
         raise ReclamationExpeditionError("Expedition shop slot is sold out")
     item = config["shopGoodData"][slot["goodId"]]
     bag = current["bag"].copy()
-    debit(bag["coin"], coin_item(config, item["coinType"]), slot["price"] * count)
+    currency = coin_item(config, item["coinType"])
+    amount = slot["price"] * count
+    debit(bag["coin"], currency, amount)
     item_id = item["itemId"]
-    if item_id in _bundle_items(shop["shopId"], metadata["run"]):
-        reward = _bundle_reward(config, item_id, bag["relic"], random)
+    if item_id in _bundle_items(shop["shopId"], run):
+        reward = _bundle_reward(
+            config, item_id, bag["relic"], random, expanded=run.get("expandedRest", False),
+        )
     else:
         reward = {"id": item_id, "count": item["count"] * count}
     _add_to_bag(bag, reward["id"], reward["count"])
     if slot["count"] >= 0:
         slot["count"] -= count
     current["bag"], shop["slots"] = bag, slots
+    _record_shop_spending(config, run, currency, amount)
     return {"items": [reward]}
 
 
@@ -157,7 +200,7 @@ def _rest_sell_price(config, current, item_id):
 
 
 def shop_sell(player, request, theme, summary, config, metadata):
-    current = _rest_shop(theme)
+    current, _ = _rest_shop(theme, config, metadata)
     item_id = request.get("itemId")
     count = property_count(request.get("count"))
     catalog = config["shopSellData"]
@@ -175,23 +218,24 @@ def shop_sell(player, request, theme, summary, config, metadata):
 
 
 def shop_refresh(player, request, theme, summary, config, metadata):
-    current = _rest_shop(theme)
+    current, run = _rest_shop(theme, config, metadata)
     shop = current["shop"]
     constants = config["gameConst"]
     price = shop["refreshPrice"]
-    slots = _rest_slots(config, shop["shopId"], current["bag"], metadata["run"])
+    slots = _rest_slots(config, shop["shopId"], current["bag"], run)
     coins = current["bag"]["coin"]
-    debit(coins, coin_item(config, constants["refreshCoinType"]), price)
+    currency = coin_item(config, constants["refreshCoinType"])
+    debit(coins, currency, price)
     shop["slots"] = slots
     shop["refreshPrice"] = min(
         int(Decimal(str(constants["multiplyFactor"])) * price), constants["maxRefreshPrice"]
     )
+    _record_shop_spending(config, run, currency, price)
     return {}
 
 
 def shop_buy_recruit(player, request, theme, summary, config, metadata):
-    current = _rest_shop(theme)
-    run = metadata["run"]
+    current, run = _rest_shop(theme, config, metadata)
     purchases = run.get("restRecruitPurchases", 0)
     troop = current["troop"]
     remaining = troop["maxRecruit"] - len(troop["slots"])
@@ -202,8 +246,10 @@ def shop_buy_recruit(player, request, theme, summary, config, metadata):
     ):
         raise ReclamationExpeditionError("No expedition recruit slot available")
     price = int(Decimal(str(constants["recruitPriceMultiply"])) ** purchases * constants["recruitStartPrice"])
-    debit(current["bag"]["coin"], coin_item(config, constants["recruitCoinType"]), price)
+    currency = coin_item(config, constants["recruitCoinType"])
+    debit(current["bag"]["coin"], currency, price)
     troop["canRecruit"] += 1
     run["restRecruitPurchases"] = purchases + 1
     _refresh_recruit_offer(config, current, purchases + 1)
+    _record_shop_spending(config, run, currency, price)
     return {}

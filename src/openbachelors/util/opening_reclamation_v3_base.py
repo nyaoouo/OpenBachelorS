@@ -6,6 +6,7 @@ from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_mission import grant_mission_reward
 from .opening_reclamation_v3 import ReclamationExpeditionError
+from .opening_reclamation_v3_achievements import project_achievements, record_base_activity
 from .opening_reclamation_v3_progress import project_bands, project_base_progress, project_difficulties
 from .opening_reclamation_v3_settlement import node_cleared, project_world, value_of
 
@@ -213,6 +214,7 @@ def home_enter(player, request, theme, summary, config, metadata):
         base["debris"] = _initial_debris(request["topicId"])
     if "shop" not in base:
         base["shop"] = {"good": {}}
+    project_achievements(theme, config)
     production, accrued = _production_state(theme, config, metadata, int(faketime()))
     _save_production(theme, metadata, production, accrued)
     return {}
@@ -231,9 +233,16 @@ def production_harvest(player, request, theme, summary, config, metadata):
     if not production["unlock"] or now - production["harvestTs"] < minimum:
         raise ReclamationExpeditionError("Base production is not ready to harvest")
     coins = theme["inventory"]["coin"]
+    produced = 0
+    harvested = 0
     for item_id, subtotal in accrued.items():
         units, accrued[item_id] = divmod(subtotal, SECONDS_PER_HOUR)
-        credit_base_coin(coins, config, item_id, units)
+        credited = credit_base_coin(coins, config, item_id, units)
+        harvested += credited
+        if item_id == config["gameConst"]["basementGoldItemId"]:
+            produced = credited
+    if harvested:
+        record_base_activity(theme, config, metadata, harvests=1, produced=produced)
     production.update(harvestTs=now, refreshTs=now)
     _save_production(theme, metadata, production, accrued)
     return {}
@@ -281,7 +290,9 @@ def home_shop_buy(player, request, theme, summary, config, metadata):
     cookbook = item_table[item_id]["itemType"] == "COOKBOOK"
     if cookbook and (item_id in inventory["cookbook"].copy() or total != 1):
         raise ReclamationExpeditionError("Cookbook already owned")
-    debit(inventory["coin"], coin_item(config, good["coinType"]), good["value"] * amount)
+    payment = coin_item(config, good["coinType"])
+    cost = good["value"] * amount
+    debit(inventory["coin"], payment, cost)
     if cookbook:
         inventory["cookbook"] = [*inventory["cookbook"].copy(), item_id]
     else:
@@ -290,6 +301,10 @@ def home_shop_buy(player, request, theme, summary, config, metadata):
     if "shop" not in base:
         base["shop"] = {"good": {}}
     base["shop"]["good"][good_id] = {"count": bought + amount}
+    if payment == config["gameConst"]["basementGoldItemId"]:
+        record_base_activity(theme, config, metadata, spent=cost)
+    if cookbook:
+        project_achievements(theme, config)
     return _items_reply(item_id, total)
 
 
@@ -325,6 +340,13 @@ def _placement(op):
     return {"pos": pos, "dir": direction}
 
 
+def _placed_count(config, buildings, trap_id):
+    return sum(
+        len(rows) for item_id, rows in buildings.items()
+        if (definition := _item_definition(config, item_id)) is not None and definition["trapId"] == trap_id
+    )
+
+
 def _apply_construction(config, operation, buildings, coins, traps, debris, level):
     placement = _placement(operation)
     item_id = operation.get("itemId")
@@ -337,16 +359,23 @@ def _apply_construction(config, operation, buildings, coins, traps, debris, leve
         debit(traps, cleaner, 1)
         debris.remove(pos)
         return
-    if not isinstance(item_id, str) or _item_definition(config, item_id) is None:
+    definition = _item_definition(config, item_id) if isinstance(item_id, str) else None
+    if definition is None:
         raise ReclamationExpeditionError("Unknown base building")
     placements = buildings.get(item_id, [])
     existing = next((row for row in placements if row["pos"] == pos), None)
     if action == 1:
         if pos in debris or any(row["pos"] == pos for group in buildings.values() for row in group):
             raise ReclamationExpeditionError("Base position is occupied")
-        cores = _core_items(config)
-        if item_id in cores and any(buildings.get(core_id) for core_id in cores):
-            raise ReclamationExpeditionError("Only one base energy core may be placed")
+        trap_id = definition["trapId"]
+        limits = config["baseTrapDeployMap"]
+        if trap_id in limits:
+            maximum = max(
+                (row["maxDeployCnt"] for _, row in limits[trap_id] if row["baseLevel"] <= level),
+                default=0,
+            )
+            if _placed_count(config, buildings, trap_id) >= maximum:
+                raise ReclamationExpeditionError("Base building deployment limit reached")
         debit(traps, item_id, 1)
         buildings[item_id] = [*placements, placement]
         return
@@ -392,8 +421,15 @@ def home_save(player, request, theme, summary, config, metadata):
     base["building"], base["debris"] = buildings, debris
     if animals is not None:
         base["animal"] = animals
+    gold = config["gameConst"]["basementGoldItemId"]
+    spent = value_of(inventory["coin"], gold) - coins.get(gold, 0)
     inventory["coin"], inventory["trap"] = coins, traps
     _save_production(theme, metadata, production, accrued)
+    record_base_activity(
+        theme, config, metadata, placements=sum(op["type"] == 1 for op in operations), spent=spent,
+    )
+    cleared = len(set(map(tuple, initial_debris)) - set(map(tuple, debris)))
+    project_achievements(theme, config, energy=base_energy(config, buildings), cleared=cleared)
     return {}
 
 
@@ -405,12 +441,7 @@ def _upgrade_ready(theme, config, upgrade, topic_id):
         args = condition["param"]
         if condition_type == "BaseHasTrap":
             target = _item_definition(config, args[1])["trapId"]
-            placed = sum(
-                len(rows) for item_id, rows in buildings.items()
-                if _item_definition(config, item_id) is not None
-                and _item_definition(config, item_id)["trapId"] == target
-            )
-            if placed < int(args[0]):
+            if _placed_count(config, buildings, target) < int(args[0]):
                 return False
         elif condition_type == "FinishNode":
             if not node_cleared(theme, args[0]):
@@ -442,8 +473,12 @@ def home_upgrade(player, request, theme, summary, config, metadata):
         grant_mission_reward(player, reward, items)
     inventory["coin"] = wallet
     base["level"] = summary["baseLv"] = upgrade["baseLevel"]
+    project_world(theme, config)
     project_base_progress(theme, config)
     project_difficulties(theme, config, metadata)
+    spent = value_of(upgrade["items"], config["gameConst"]["basementGoldItemId"])
+    record_base_activity(theme, config, metadata, spent=spent)
+    project_achievements(theme, config)
     _ensure_initial_core(theme, config, metadata)
     return {"items": items}
 
@@ -467,4 +502,5 @@ def unlock_tech(player, request, theme, summary, config, metadata):
     tech["unlock"] = [*unlocked, tech_id]
     tech["token"] -= rule["tokenCost"]
     project_bands(theme, config, metadata)
+    project_achievements(theme, config)
     return {}

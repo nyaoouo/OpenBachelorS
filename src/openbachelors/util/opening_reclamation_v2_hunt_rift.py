@@ -1,3 +1,6 @@
+import random
+
+
 HUNT_RIFT_ID = "hunt_dungeon_1"
 HUNT_RIFT_MAP_ID = "sandbox_1_hunt_normal_1"
 HUNT_RIFT_TARGET_STAGE = "sandbox_1_104"
@@ -16,7 +19,16 @@ HUNT_RIFT_FIRST_GIFT = (
 )
 
 _LOW_PRESSURE_RUNES = ("sandbox_1_hunt_difficulty_0", "sandbox_1_hunt_difficulty_0a")
-_LEVEL_AWARDS = {0: (10, 25, 960), 1: (16, 40, 1200)}
+_LEVEL_AWARDS = (
+    ("wood", 10, 1, 1, 25, 960),
+    ("wood", 16, 1, 2, 40, 1200),
+    ("stone", 10, 1, 2, 50, 1440),
+    ("stone", 12, 2, 3, 60, 1680),
+    ("stone", 14, 2, 3, 70, 1920),
+    ("iron", 8, 3, 4, 80, 2160),
+    ("iron", 9, 3, 4, 90, 1920),
+    ("iron", 10, 4, 4, 100, 2400),
+)
 
 
 def hunt_rift_reservation():
@@ -28,9 +40,14 @@ def hunt_rift_reservation():
     }
 
 
-def hunt_rift_target_result(rows, expected_uid, *, won):
-    if not won or rows is None or rows == []:
+def hunt_rift_target_result(rows, expected_uid, *, won, hunted=None):
+    if not won:
         return False
+    if isinstance(rows, dict) or not rows:
+        # Captures are checked separately against the current launcher and active raid.
+        if rows:
+            return False
+        return isinstance(hunted, list) and hunted in ([str(expected_uid)], [HUNT_RIFT_TARGET_ENEMY])
     if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
         return None
     row = rows[0]
@@ -44,19 +61,47 @@ def hunt_rift_target_result(rows, expected_uid, *, won):
 
 
 def hunt_rift_runes(level):
-    if level not in _LEVEL_AWARDS:
+    if type(level) is not int or not 0 <= level < len(_LEVEL_AWARDS):
         return None
-    return _LOW_PRESSURE_RUNES
+    # n0 and n3 select mutually exclusive spawn groups. 0a adds the launcher and +40% stats.
+    if level < 3:
+        return _LOW_PRESSURE_RUNES[:1] if level == 2 else _LOW_PRESSURE_RUNES
+    return tuple(f"sandbox_1_hunt_difficulty_{n}" for n in (1, 3, 4, 5, 6, 7) if n <= level)
 
 
-def hunt_rift_award(level, *, core_complete):
-    award = _LEVEL_AWARDS.get(level)
-    if award is None:
+def hunt_rift_award(level, *, core_complete, legacy=False):
+    if hunt_rift_runes(level) is None:
         return None
-    wood, compensation, score = award
+    resource, count, low, high, compensation, score = _LEVEL_AWARDS[level]
     if not core_complete:
         return [{"id": "sandbox_1_gold", "count": compensation}], 0
-    return [
-        {"id": "sandbox_1_preserve", "count": 1},
-        {"id": "sandbox_1_wood", "count": wood},
-    ], score
+    items = [
+        {"id": "sandbox_1_preserve", "count": low if legacy else random.randint(low, high)},
+        {"id": "sandbox_1_" + resource, "count": count},
+    ]
+    if legacy:
+        return items, score
+
+    # PRTS 沙洲遗闻/陌域, revision 434001. Sample each group once, with local uniform weights.
+    def add(pool, minimum, maximum):
+        amount = random.randint(minimum, maximum)
+        if amount:
+            items.append({"id": "sandbox_1_" + random.choice(pool), "count": amount})
+
+    if not level:
+        add(("drop",), 0, 1)
+        add(("flower",), 0, 1)
+    else:
+        minimum = 2 if level == 7 else int(level >= 2)
+        add(("beak", "shell", "drop"), minimum, 2 if level >= 3 else 1)
+        add(("dragon", "snake", "flower"), minimum, 2 if level >= 4 else 1)
+    if level >= 3:
+        add(("puree", "alcohol", "mud", "wings"), int(level >= 6), 1)
+        foods = tuple(f"food_{n}" for n in range(45, 53))
+        if level == 7:
+            add(foods[2:], 1, 1)
+            add(("food_45",), 0, 1)
+            add(("food_46",), 0, 1)
+        else:
+            add(foods, 0, 1)
+    return items, score

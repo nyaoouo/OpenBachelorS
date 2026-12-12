@@ -1,10 +1,14 @@
 from uuid import uuid4
 
 from .opening_crisis import (
+    CRISIS_LAST_SETTLEMENT,
+    initialize_opening_crisis_season,
     opening_crisis_catalog,
     opening_crisis_map_progress,
     opening_crisis_open_rotations,
+    opening_crisis_scores,
     refresh_opening_crisis,
+    valid_opening_crisis_score,
 )
 from .opening_crisis_missions import record_opening_crisis_missions
 from .opening_crisis_score import score_opening_crisis_selection
@@ -17,7 +21,6 @@ from .opening_quest import COMPLETE, FAILED, PASSED
 
 
 CRISIS_BATTLE = "opening_crisis_battle"
-CRISIS_LAST_SETTLEMENT = "opening_crisis_last_settlement"
 
 
 def opening_crisis_battle_error(error):
@@ -82,7 +85,7 @@ def start_opening_crisis_battle(player_data, request, timestamp):
     }
     extra = player_data.extra_save.save_obj
     prior = extra.get(CRISIS_BATTLE)
-    if prior and all(prior.get(key) == value for key, value in selection.items()):
+    if _valid_attempt(prior) and all(prior.get(key) == value for key, value in selection.items()):
         return {"result": 0, "battleId": prior["battleId"]}
 
     battle_id = str(uuid4())
@@ -95,9 +98,26 @@ def start_opening_crisis_battle(player_data, request, timestamp):
     return {"result": 0, "battleId": battle_id}
 
 
+def _valid_attempt(attempt):
+    return (
+        isinstance(attempt, dict)
+        and all(
+            isinstance(attempt.get(key), str) and attempt[key]
+            for key in ("battleId", "seasonId", "mapId", "stageId")
+        )
+        and all(
+            isinstance(attempt.get(key), list) and all(isinstance(value, str) for value in attempt[key])
+            for key in ("runeIds", "runeSlots", "completedPackIds")
+        )
+        and valid_opening_crisis_score(attempt.get("score"))
+    )
+
+
 def _matches_battle(attempt, summary):
     return (
-        attempt is not None
+        isinstance(attempt, dict)
+        and bool(attempt.get("battleId"))
+        and "mapId" in attempt and "stageId" in attempt
         and summary.get("battleId") == attempt["battleId"]
         and summary.get("mapId", attempt["mapId"]) == attempt["mapId"]
         and summary.get("stageId", attempt["stageId"]) == attempt["stageId"]
@@ -114,10 +134,10 @@ def _completed_runes(progress):
     }
 
 
-def _record_victory(player_data, catalog, progress, attempt, summary, response):
+def _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score):
     selection = attempt["score"]
     maxima = [max(old, new) for old, new in zip(response["scoreRecord"], selection)]
-    if maxima != response["scoreRecord"]:
+    if maxima != progress["scoreTotal"].copy():
         progress["scoreTotal"] = maxima
     response["scoreRecord"] = maxima
     response["scoreCurrent"] = selection
@@ -129,21 +149,13 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response):
             key = "exRunes" if node_id in spot["dailyRuneUnlcokDataMap"] else "rune"
             progress[key][node_id] = 3
     response["runeCount"][1] = len(completed.union(attempt["runeSlots"]))
-    record_opening_crisis_comments(spot, progress, response)
+    record_opening_crisis_comments(spot, progress, response, attempt, summary)
 
-    extra = player_data.extra_save.save_obj
-    best_by_map = extra.get(CRISIS_BEST_SNAPSHOTS, {}).get(attempt["seasonId"], {})
-    prior = best_by_map.get(attempt["mapId"])
-    prior_score = prior["scoreCurrent"] if prior else None
-    if "scoreSingle" in progress:
-        saved_score = progress["scoreSingle"].copy()
-        if (progress["state"] or any(saved_score)) and (
-            prior_score is None or sum(saved_score) >= sum(prior_score)
-        ):
-            prior_score = saved_score
     if not progress["state"]:
         progress["state"] = 1
     if prior_score is not None and sum(selection) <= sum(prior_score):
+        if "scoreSingle" in progress and progress["scoreSingle"].copy() != prior_score:
+            progress["scoreSingle"] = prior_score
         return
 
     response["isNewRecord"] = True
@@ -152,27 +164,27 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response):
     crisis = player_data["crisisV2"]
     if response["ts"] > crisis["newRecordTs"]:
         crisis["newRecordTs"] = response["ts"]
+    squad = attempt.get("squad")
+    assist = attempt.get("assistFriend")
     squad_snapshot = attempt.get("squadSnapshot")
     if squad_snapshot is None:
-        squad_snapshot = opening_crisis_squad_snapshot(
-            player_data, attempt["squad"], attempt["assistFriend"]
-        )
+        squad_snapshot = opening_crisis_squad_snapshot(player_data, squad, assist)
     snapshot = {
         "battleId": attempt["battleId"],
         "stageId": attempt["stageId"],
         "scoreCurrent": selection,
         "scoreRecord": maxima,
         "runeIdList": attempt["runeIds"],
-        "squad": attempt["squad"],
-        "assistFriend": attempt["assistFriend"],
+        "squad": squad,
+        "assistFriend": assist,
         "ts": response["ts"],
         "oldCommentIdList": response["commentOld"],
         "newCommentIdList": response["commentNew"],
         **squad_snapshot,
     }
-    if isinstance(summary.get("leftHp"), int):
+    if type(summary.get("leftHp")) is int:
         snapshot["leftHp"] = summary["leftHp"]
-    best_by_season = extra.setdefault(CRISIS_BEST_SNAPSHOTS, {})
+    best_by_season = player_data.extra_save.save_obj.setdefault(CRISIS_BEST_SNAPSHOTS, {})
     best_by_season.setdefault(attempt["seasonId"], {})[attempt["mapId"]] = snapshot
 
 
@@ -183,10 +195,14 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
 
     extra = player_data.extra_save.save_obj
     receipt = extra.get(CRISIS_LAST_SETTLEMENT)
-    if _matches_battle(receipt, summary) and outcome == receipt["completeState"]:
+    if (
+        _matches_battle(receipt, summary)
+        and outcome == receipt.get("completeState")
+        and isinstance(receipt.get("response"), dict)
+    ):
         return receipt["response"].copy()
     attempt = extra.get(CRISIS_BATTLE)
-    if not _matches_battle(attempt, summary):
+    if not _valid_attempt(attempt) or not _matches_battle(attempt, summary):
         return opening_crisis_battle_error("crisis_battle_not_active")
 
     catalog = opening_crisis_catalog(attempt["seasonId"])
@@ -198,14 +214,20 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
     ):
         return opening_crisis_battle_error("crisis_battle_catalog_unavailable")
 
+    # Resume directly in the season saved at start, even if getInfo now selects another.
+    initialize_opening_crisis_season(player_data, catalog)
     progress = opening_crisis_map_progress(player_data, catalog, map_id)
+    prior = extra.get(CRISIS_BEST_SNAPSHOTS, {}).get(attempt["seasonId"], {}).get(map_id, {})
+    prior_score, maxima = opening_crisis_scores(progress, prior)
+    if not prior and not progress["state"] and not any(prior_score):
+        prior_score = None
     count = len(_completed_runes(progress))
     response = {
         "result": 0,
         "mapId": map_id,
         "runeIds": attempt["runeIds"],
         "isNewRecord": False,
-        "scoreRecord": progress["scoreTotal"].copy(),
+        "scoreRecord": maxima,
         "scoreCurrent": [0] * 6,
         "runeCount": [count, count],
         "commentNew": [],
@@ -213,7 +235,7 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         "ts": timestamp,
     }
     if outcome != FAILED:
-        _record_victory(player_data, catalog, progress, attempt, summary, response)
+        _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score)
         record_opening_crisis_missions(catalog, progress, attempt)
 
     extra[CRISIS_LAST_SETTLEMENT] = {

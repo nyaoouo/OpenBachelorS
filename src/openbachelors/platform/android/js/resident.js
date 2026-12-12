@@ -2936,7 +2936,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
   })(Il2Cpp2 || (Il2Cpp2 = {}));
   var Il2Cpp2;
   (function(Il2Cpp3) {
-    class String extends NativeStruct {
+    class String2 extends NativeStruct {
       /** Gets the content of this string. */
       get content() {
         return Il2Cpp3.exports.stringGetChars(this).readUtf16String(this.length);
@@ -2965,7 +2965,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         return this.isNull() ? "null" : `"${this.content}"`;
       }
     }
-    Il2Cpp3.String = String;
+    Il2Cpp3.String = String2;
     function string(content) {
       return new Il2Cpp3.String(Il2Cpp3.exports.stringNew(Memory.allocUtf8String(content ?? "")));
     }
@@ -3344,9 +3344,494 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
   })(Il2Cpp2 || (Il2Cpp2 = {}));
   globalThis.Il2Cpp = Il2Cpp2;
 
+  // src/common/file_log.ts
+  var SOURCE_PATTERN = /^[a-z0-9]+$/;
+  var CAPS = { resident: 262144, assist: 524288 };
+  var DEFAULT_CAP = 524288;
+  var PUBLIC_DIR = "/sdcard/Download/OpenBachelorC/logs";
+  var DEFAULT_PACKAGE = "anime.pvz.online";
+  var MAX_SETS = 100;
+  var MAX_LINE_CHARS = 4e3;
+  var MAX_RECORD_LINES = 256;
+  var BUFFER_RECORDS = 2e3;
+  var FLUSH_BYTES = 16384;
+  var CHUNK_BYTES = 65536;
+  var FLUSH_MS = 1e3;
+  var FAILURE_WINDOW_MS = 3e4;
+  var COLLAPSE_MAX = 1e4;
+  var MAX_FLUSH_ROUNDS = 8;
+  var EEXIST = 17;
+  var ENOENT = 2;
+  function utf8Length(text) {
+    let bytes = 0;
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (code < 128)
+        bytes += 1;
+      else if (code < 2048)
+        bytes += 2;
+      else if (code >= 55296 && code < 56320 && i + 1 < text.length && (text.charCodeAt(i + 1) & 64512) === 56320) {
+        bytes += 4;
+        i++;
+      } else
+        bytes += 3;
+    }
+    return bytes;
+  }
+  function pad(value, width) {
+    return String(value).padStart(width, "0");
+  }
+  function stamp(ms, offsetMinutes) {
+    const shifted = new Date(ms + offsetMinutes * 6e4);
+    const zone = Math.abs(offsetMinutes);
+    return `${pad(shifted.getUTCFullYear(), 4)}-${pad(shifted.getUTCMonth() + 1, 2)}-${pad(shifted.getUTCDate(), 2)} ${pad(shifted.getUTCHours(), 2)}:${pad(shifted.getUTCMinutes(), 2)}:${pad(shifted.getUTCSeconds(), 2)}.${pad(shifted.getUTCMilliseconds(), 3)}${offsetMinutes < 0 ? "-" : "+"}${pad(Math.floor(zone / 60), 2)}${pad(zone % 60, 2)}`;
+  }
+  function describe(error) {
+    try {
+      const text = error instanceof Error ? `${error.name}: ${error.message}` : `Error: ${String(error)}`;
+      return text.replace(/[\r\n]+/g, " ");
+    } catch {
+      return "Error: unknown";
+    }
+  }
+  function normalizePackage(raw) {
+    if (typeof raw !== "string")
+      return DEFAULT_PACKAGE;
+    const name = raw.split("\0")[0].split(":")[0];
+    return name === "" ? DEFAULT_PACKAGE : name;
+  }
+  function readPackage() {
+    const bytes = new Uint8Array(File.readAllBytes("/proc/self/cmdline"));
+    let text = "";
+    for (let i = 0; i < bytes.length && bytes[i] !== 0; i++)
+      text += String.fromCharCode(bytes[i]);
+    return text;
+  }
+  function errnoOf(result) {
+    return result.errno;
+  }
+  function toNumber(value) {
+    return typeof value === "number" ? value : value.toNumber();
+  }
+  var libcState;
+  function libc() {
+    if (libcState !== void 0)
+      return libcState;
+    try {
+      const module = Process.getModuleByName("libc.so");
+      const at = (name) => module.getExportByName(name);
+      libcState = {
+        fopen: new NativeFunction(at("fopen"), "pointer", ["pointer", "pointer"]),
+        fputs: new NativeFunction(at("fputs"), "int", ["pointer", "pointer"]),
+        fflush: new NativeFunction(at("fflush"), "int", ["pointer"]),
+        fclose: new NativeFunction(at("fclose"), "int", ["pointer"]),
+        fseek: new NativeFunction(at("fseek"), "int", ["pointer", "long", "int"]),
+        ftell: new NativeFunction(at("ftell"), "long", ["pointer"]),
+        mkdir: new SystemFunction(at("mkdir"), "int", ["pointer", "int"]),
+        rename: new NativeFunction(at("rename"), "int", ["pointer", "pointer"]),
+        unlink: new SystemFunction(at("unlink"), "int", ["pointer"])
+      };
+    } catch {
+      libcState = null;
+    }
+    return libcState;
+  }
+  var libcOs = {
+    mkdirs(path) {
+      try {
+        const lib = libc();
+        if (lib === null)
+          return false;
+        let prefix = path.startsWith("/") ? "" : null;
+        let ok2 = false;
+        for (const part of path.split("/")) {
+          if (part === "")
+            continue;
+          prefix = prefix === null ? part : `${prefix}/${part}`;
+          const result = lib.mkdir(Memory.allocUtf8String(prefix), 511);
+          ok2 = result.value === 0 || errnoOf(result) === EEXIST;
+        }
+        return ok2;
+      } catch {
+        return false;
+      }
+    },
+    open(path) {
+      const lib = libc();
+      if (lib === null)
+        throw new Error("libc unavailable");
+      const fp = lib.fopen(Memory.allocUtf8String(path), Memory.allocUtf8String("a"));
+      if (fp.isNull())
+        throw new Error(`fopen failed: ${path}`);
+      let base;
+      try {
+        if (lib.fseek(fp, 0, 2) !== 0)
+          throw new Error(`fseek failed: ${path}`);
+        base = toNumber(lib.ftell(fp));
+        if (!(base >= 0))
+          throw new Error(`ftell failed: ${path}`);
+      } catch (error) {
+        lib.fclose(fp);
+        throw error;
+      }
+      let written = 0;
+      let closed = false;
+      return {
+        size: () => base + written,
+        write(text) {
+          if (lib.fputs(Memory.allocUtf8String(text), fp) < 0)
+            throw new Error(`fputs failed: ${path}`);
+          written += utf8Length(text);
+        },
+        flush() {
+          if (lib.fflush(fp) !== 0)
+            throw new Error(`fflush failed: ${path}`);
+        },
+        close() {
+          if (closed)
+            return;
+          closed = true;
+          try {
+            lib.fclose(fp);
+          } catch {
+          }
+        }
+      };
+    },
+    rename(from, to) {
+      try {
+        const lib = libc();
+        return lib !== null && lib.rename(Memory.allocUtf8String(from), Memory.allocUtf8String(to)) === 0;
+      } catch {
+        return false;
+      }
+    },
+    remove(path) {
+      try {
+        const lib = libc();
+        if (lib === null)
+          return false;
+        const result = lib.unlink(Memory.allocUtf8String(path));
+        return result.value === 0 || errnoOf(result) === ENOENT;
+      } catch {
+        return false;
+      }
+    }
+  };
+  var unloadAnchors = [];
+  function bindUnload(flush) {
+    const anchor = {};
+    unloadAnchors.push(anchor);
+    Script.bindWeak(anchor, flush);
+  }
+  var NOOP = { add() {
+  }, flush() {
+  } };
+  function createFileLog(source, env) {
+    try {
+      if (typeof source !== "string" || !SOURCE_PATTERN.test(source))
+        return NOOP;
+      return build(source, env ?? {});
+    } catch {
+      return NOOP;
+    }
+  }
+  function build(source, given) {
+    const os = given.os ?? libcOs;
+    const now = given.now ?? (() => Date.now());
+    const zoneOffsetMinutes = given.zoneOffsetMinutes ?? (() => -(/* @__PURE__ */ new Date()).getTimezoneOffset());
+    const tid = given.tid ?? (() => Process.getCurrentThreadId());
+    const timer = given.setInterval ?? ((fn, ms) => setInterval(fn, ms));
+    const packageName = given.packageName ?? readPackage;
+    const cap = CAPS[source] ?? DEFAULT_CAP;
+    let buffer = [];
+    let bufferedBytes = 0;
+    let started = false;
+    let flushing = false;
+    let target = null;
+    let startPending = true;
+    let failedAt = null;
+    let dropped = 0;
+    let reason = null;
+    let keyLevel = null;
+    let keyText = null;
+    let repeats = 0;
+    let lastTime = 0;
+    let lastOffset = 0;
+    let lastPid = 0;
+    let lastTid = 0;
+    const pidNow = () => given.pid ?? Process.id;
+    const setName = (k) => k === 0 ? source : `${source}-${k}`;
+    const filePath = (dir, k) => `${dir}/${setName(k)}.log`;
+    function render(level, tag2, text, time, offset, pid, thread, user) {
+      const prefix = `${stamp(time, offset)} ${pid} ${thread} ${level} ${tag2}: `;
+      let lines = text.split(/\r\n|\n|\r/);
+      if (lines.length > MAX_RECORD_LINES) {
+        const extra = lines.length - MAX_RECORD_LINES;
+        lines = lines.slice(0, MAX_RECORD_LINES);
+        lines.push(`\u2026[+${extra} lines]`);
+      }
+      let bytes = 0;
+      const out = lines.map((line) => {
+        const cut = line.length > MAX_LINE_CHARS ? `${line.slice(0, MAX_LINE_CHARS)} \u2026[+${line.length - MAX_LINE_CHARS} chars]` : line;
+        const full = prefix + cut;
+        bytes += utf8Length(full) + 1;
+        return full;
+      });
+      return { lines: out, bytes, user };
+    }
+    function push(entry) {
+      if (buffer.length >= BUFFER_RECORDS) {
+        dropped++;
+        return false;
+      }
+      buffer.push(entry);
+      bufferedBytes += entry.bytes;
+      return true;
+    }
+    function pushSummary() {
+      if (repeats < 1 || keyLevel === null)
+        return;
+      const text = `(previous line repeated ${repeats} more times, last at ${stamp(lastTime, lastOffset)})`;
+      push(render(keyLevel, `OBC-${source}`, text, lastTime, lastOffset, lastPid, lastTid, true));
+      repeats = 0;
+    }
+    function closeTarget() {
+      if (target !== null)
+        target.handle.close();
+      target = null;
+    }
+    function fail(error, count) {
+      try {
+        closeTarget();
+      } catch {
+        target = null;
+      }
+      failedAt = now();
+      dropped += count;
+      reason = describe(error);
+    }
+    function openFrom(dir, from) {
+      for (let k = from; k < MAX_SETS; k++) {
+        try {
+          return { dir, k, handle: os.open(filePath(dir, k)) };
+        } catch {
+        }
+      }
+      return null;
+    }
+    function selectTarget() {
+      let pkg = DEFAULT_PACKAGE;
+      try {
+        pkg = normalizePackage(packageName());
+      } catch {
+      }
+      const gameFiles = `/sdcard/Android/data/${pkg}/files`;
+      for (const dir of [PUBLIC_DIR, `${gameFiles}/obc-logs`]) {
+        let usable = false;
+        try {
+          usable = (dir === PUBLIC_DIR || os.rename(gameFiles, gameFiles)) && os.mkdirs(dir);
+        } catch {
+          usable = false;
+        }
+        if (!usable)
+          continue;
+        const opened = openFrom(dir, 0);
+        if (opened !== null)
+          return opened;
+      }
+      throw new Error("no writable log directory");
+    }
+    function emptyOrAbsent(path) {
+      const probe = os.open(path);
+      try {
+        return probe.size() === 0;
+      } finally {
+        probe.close();
+      }
+    }
+    function rotate(t) {
+      const base = filePath(t.dir, t.k);
+      t.handle.close();
+      if (!os.remove(`${base}.2`))
+        throw new Error(`cannot delete ${base}.2`);
+      if (!emptyOrAbsent(`${base}.1`)) {
+        if (!os.rename(`${base}.1`, `${base}.2`))
+          throw new Error(`cannot rename ${base}.1`);
+      } else if (!os.remove(`${base}.1`)) {
+        throw new Error(`cannot delete ${base}.1`);
+      }
+      if (!os.rename(base, `${base}.1`))
+        throw new Error(`cannot rename ${base}`);
+      t.handle = os.open(base);
+    }
+    function advanceSet(t) {
+      const next = openFrom(t.dir, t.k + 1);
+      if (next === null)
+        throw new Error("no writable name set");
+      t.k = next.k;
+      t.handle = next.handle;
+    }
+    function flushBatch() {
+      const batch = buffer;
+      buffer = [];
+      bufferedBytes = 0;
+      let written = 0;
+      try {
+        const time = now();
+        if (failedAt !== null && time - failedAt < FAILURE_WINDOW_MS) {
+          dropped += batch.length;
+          return false;
+        }
+        if (target === null)
+          target = selectTarget();
+        const t = target;
+        const offset = zoneOffsetMinutes();
+        const pid = pidNow();
+        const thread = tid();
+        const entries = [];
+        const startEntry = startPending ? render("I", "OBC-Log", `start source=${source} pid=${pid} dir=${t.dir}`, time, offset, pid, thread, false) : null;
+        if (startEntry !== null)
+          entries.push(startEntry);
+        const carried = dropped;
+        const droppedEntry = carried > 0 ? render("W", "OBC-Log", `dropped ${carried} records (${reason ?? "queue full"})`, time, offset, pid, thread, false) : null;
+        if (droppedEntry !== null)
+          entries.push(droppedEntry);
+        entries.push(...batch);
+        let chunk = [];
+        let chunkBytes = 0;
+        let chunkUser = 0;
+        let chunkEntries = [];
+        const emit = () => {
+          if (chunk.length === 0)
+            return;
+          t.handle.write(`${chunk.join("\n")}
+`);
+          written += chunkUser;
+          if (chunkEntries.includes(startEntry))
+            startPending = false;
+          if (droppedEntry !== null && chunkEntries.includes(droppedEntry)) {
+            dropped -= carried;
+            if (dropped === 0)
+              reason = null;
+          }
+          chunk = [];
+          chunkBytes = 0;
+          chunkUser = 0;
+          chunkEntries = [];
+        };
+        for (const entry of entries) {
+          const size = t.handle.size() + chunkBytes;
+          if (size > 0 && size + entry.bytes > cap) {
+            emit();
+            t.handle.flush();
+            try {
+              rotate(t);
+            } catch {
+              t.handle.close();
+              advanceSet(t);
+            }
+          }
+          for (const line of entry.lines) {
+            const lineBytes = utf8Length(line) + 1;
+            if (chunk.length > 0 && chunkBytes + lineBytes > CHUNK_BYTES)
+              emit();
+            chunk.push(line);
+            chunkBytes += lineBytes;
+          }
+          chunkEntries.push(entry);
+          if (entry.user)
+            chunkUser++;
+        }
+        emit();
+        t.handle.flush();
+        failedAt = null;
+        return true;
+      } catch (error) {
+        fail(error, batch.length - written);
+        return false;
+      }
+    }
+    function flushNow() {
+      if (flushing)
+        return;
+      flushing = true;
+      try {
+        for (let round = 0; round < MAX_FLUSH_ROUNDS && buffer.length > 0; round++) {
+          if (!flushBatch())
+            break;
+        }
+      } finally {
+        flushing = false;
+      }
+    }
+    function begin() {
+      started = true;
+      try {
+        timer(() => flushNow(), FLUSH_MS);
+      } catch {
+      }
+      try {
+        bindUnload(() => flushNow());
+      } catch {
+      }
+    }
+    function add(level, text) {
+      try {
+        if (!started)
+          begin();
+        const letter = level === "W" || level === "E" ? level : "I";
+        let body;
+        try {
+          body = String(text);
+        } catch {
+          body = "[unprintable]";
+        }
+        body = body.replace(/\0/g, "\\0");
+        const time = now();
+        if (failedAt !== null && time - failedAt < FAILURE_WINDOW_MS) {
+          dropped++;
+          return;
+        }
+        const offset = zoneOffsetMinutes();
+        const pid = pidNow();
+        const thread = tid();
+        if (keyText !== null && letter === keyLevel && body === keyText) {
+          repeats++;
+          lastTime = time;
+          lastOffset = offset;
+          lastPid = pid;
+          lastTid = thread;
+          if (repeats >= COLLAPSE_MAX)
+            pushSummary();
+        } else {
+          pushSummary();
+          if (push(render(letter, `OBC-${source}`, body, time, offset, pid, thread, true))) {
+            keyLevel = letter;
+            keyText = body;
+          }
+        }
+        if (letter !== "I" || bufferedBytes >= FLUSH_BYTES)
+          flushNow();
+      } catch {
+        dropped++;
+      }
+    }
+    return {
+      add,
+      flush() {
+        try {
+          flushNow();
+        } catch {
+        }
+      }
+    };
+  }
+
   // src/resident/log.ts
   var TAG = "OBC-resident";
   var ANDROID_LOG_INFO = 4;
+  var fileLog = createFileLog("resident");
   var write = null;
   var tag = null;
   try {
@@ -3364,6 +3849,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         write(ANDROID_LOG_INFO, tag, Memory.allocUtf8String(message));
     } catch (error) {
     }
+    fileLog.add("I", message);
   }
 
   // src/resident/java-hooks.ts
@@ -3380,25 +3866,6 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     const hooks = [
       () => {
         java.use("com.hypergryph.eventlog.utils.Utils")._GetOAID.implementation = () => {
-        };
-      },
-      () => {
-        java.use("com.hypergryph.gamebi.Utils")._GetOAID.implementation = () => {
-        };
-      },
-      () => {
-        java.use("com.reyun.tracking.sdk.Tracking").activation.implementation = () => {
-        };
-      },
-      () => {
-        java.use("com.hypergryph.platform.hgsdk.common.utils.Util").check.implementation = () => true;
-      },
-      () => {
-        java.use("com.hypergryph.gameupdate.utils.OkHttpUtils$TrustAllCerts").checkServerTrusted.implementation = () => {
-        };
-      },
-      () => {
-        java.use("com.hypergryph.platform.hgsdk.http.NetworkService$TrustAllCerts").checkServerTrusted.implementation = () => {
         };
       },
       () => {
