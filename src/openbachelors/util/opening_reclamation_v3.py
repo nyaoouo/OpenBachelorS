@@ -785,6 +785,9 @@ def event_choice(player, request, theme, summary, config, metadata):
     if dispatch is None:
         raise ReclamationExpeditionError("No active expedition dispatch")
     choice_id, char_list = request.get("choiceId"), request.get("charList")
+    if char_list is None and "charList" in request:
+        # The client sends null for a choice that requires no operators.
+        char_list = []
     if "reply" in dispatch:
         if (
             choice_id == dispatch["choiceId"] and isinstance(char_list, list)
@@ -818,6 +821,8 @@ def event_choice(player, request, theme, summary, config, metadata):
         run["dispatches"] = run.get("dispatches", 0) + 1
     dispatch.update(choiceId=choice_id, charInstIds=choice["charInstIds"], reply=reply)
     current["event"] = None
+    # Republish preparation to leave the projected client expedition state.
+    current["state"] = PREPARING
     return reply
 
 

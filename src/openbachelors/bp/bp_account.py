@@ -48,6 +48,7 @@ from ..util.opening_recharge import refresh_opening_cash_progress
 from ..util.opening_recal_rune import refresh_opening_recal_rune
 from ..util.opening_reclamation_medals import refresh_opening_reclamation_medals
 from ..util.opening_reclamation_v2 import project_v2_drink_for_client
+from ..util.opening_reclamation_v3_dispatch import project_v3_rest_for_client
 from ..util.opening_retro import refresh_opening_retro_coins
 from ..util.opening_roguelike_medals import refresh_opening_roguelike_medals
 from ..util.opening_roguelike_recruit import refresh_opening_recruit_quotes
@@ -172,6 +173,7 @@ async def account_syncData(request: Request):
 
     if player_data.is_opening:
         project_v2_drink_for_client(player_data_json_obj)
+        project_v3_rest_for_client(player_data_json_obj)
 
     response = {
         "result": 0,

@@ -1,7 +1,17 @@
+from copy import deepcopy
+
 from ..const.filepath import CHAR_PATCH_TABLE
 from .const_json_loader import const_json_loader
 from .opening_crisis import CRISIS_BEST_SNAPSHOTS, opening_crisis_catalog, opening_crisis_scores
 from .opening_crisis_comments import opening_crisis_comment_ids
+from .opening_equipment import active_equipment_node, select_opening_equipment
+from .helper import convert_char_obj_to_assist_char_obj
+
+
+_SHARED_CHAR_FIELDS = (
+    "charId", "potentialRank", "skillIndex", "skinId", "skills", "currentEquip", "equip",
+    "mainSkillLvl", "evolvePhase", "level", "favorPoint", "currentTmpl", "tmpl",
+)
 
 
 def record_opening_crisis_comments(detail, progress, response, attempt=None, summary=None):
@@ -33,11 +43,38 @@ def _selected_assist(assist, *, default_index=None):
     return None
 
 
+def _freeze_squad_member(char, slot, template_id):
+    frozen = deepcopy(char) if isinstance(char, dict) else char.copy()
+    loadout, form = active_equipment_node(frozen, template_id)
+    if loadout is None:
+        return None
+    if frozen.get("tmpl"):
+        frozen["currentTmpl"] = form
+
+    form_slots = slot.get("tmpl")
+    form_slot = form_slots.get(form) if isinstance(form_slots, dict) else None
+    selection = slot | form_slot if isinstance(form_slot, dict) else slot
+    index = selection.get("skillIndex")
+    skills = loadout.get("skills", ())
+    if type(index) is int and 0 <= index < len(skills) and skills[index].get("unlock"):
+        loadout["defaultSkillIndex"] = index
+    if "currentEquip" in selection:
+        equip_id = selection["currentEquip"]
+        if equip_id is None or isinstance(equip_id, str) and (
+            not equip_id or select_opening_equipment(frozen, equip_id, form)
+        ):
+            loadout["currentEquip"] = equip_id
+
+    convert_char_obj_to_assist_char_obj(frozen)
+    return {key: frozen[key] for key in _SHARED_CHAR_FIELDS if key in frozen}
+
+
 def opening_crisis_squad_snapshot(player_data, squad, assist, *, historical=False):
     roster = player_data["troop"]["chars"]
     patch_infos = const_json_loader[CHAR_PATCH_TABLE]["infos"] if historical else None
+    freeze_detail = not historical and isinstance(squad, dict)
     squad = squad if isinstance(squad, dict) else {}
-    members = []
+    members, detail = [], []
     for slot in squad.get("slots") or ():
         if not isinstance(slot, dict):
             continue
@@ -54,13 +91,21 @@ def opening_crisis_squad_snapshot(player_data, squad, assist, *, historical=Fals
                     continue
             elif "currentTmpl" in char:
                 tmpl_id = char["currentTmpl"]
-        members.append({"charId": char_id, "currTmplId": tmpl_id or char_id})
+        form = tmpl_id or char_id
+        members.append({"charId": char_id, "currTmplId": form})
+        if freeze_detail:
+            member = _freeze_squad_member(char, slot, form)
+            if member is not None:
+                detail.append(member)
     # Older snapshots used the first skin for display. It is not evidence of squad membership.
     assist_char = _selected_assist(assist, default_index=0)
-    return {
+    snapshot = {
         "squadCharList": members,
         "assistSkinId": (assist_char.get("skinId") or "") if isinstance(assist_char, dict) else "",
     }
+    if freeze_detail:
+        snapshot["squadDetail"] = detail
+    return snapshot
 
 
 def opening_crisis_snapshots(player_data):
@@ -104,6 +149,8 @@ def opening_crisis_snapshots(player_data):
             "squad": squad if squad is not None else {"slots": []},
             "assistFriend": assist,
         }
+        if "squadDetail" in snapshot:
+            detail[season_id]["squadDetail"] = snapshot["squadDetail"]
         if type(snapshot.get("leftHp")) is int:
             detail[season_id]["leftHp"] = snapshot["leftHp"]
     return {"simple": simple, "detail": detail}
@@ -124,7 +171,7 @@ def _has_saved_char_id(row):
 
 
 def _snapshot_wire_detail(row):
-    squad = row["squad"]
+    squad = row.get("squadDetail", row["squad"])
     assist = row["assistFriend"]
     if not _has_saved_char_id(assist):
         assist = _selected_assist(assist)

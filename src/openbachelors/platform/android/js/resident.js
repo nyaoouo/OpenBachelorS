@@ -3861,8 +3861,31 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     const path = url.indexOf("/", url.indexOf("://") + 3);
     return path === -1 ? parameters.proxy_url : parameters.proxy_url + url.substring(path);
   }
+  var classInitThread = null;
+  var classInitSkipLogged = false;
+  function limitClassInitProbe(java) {
+    const env = java.vm.getEnv();
+    const proto = Object.getPrototypeOf(env);
+    const getFieldId = proto.getFieldId;
+    proto.getFieldId = function(klass, name, signature) {
+      if (name === "x" && signature === "Z" && Process.getCurrentThreadId() !== classInitThread) {
+        if (!classInitSkipLogged) {
+          classInitSkipLogged = true;
+          log(`Java class init probe skipped on thread ${Process.getCurrentThreadId()}`);
+        }
+        return NULL;
+      }
+      return getFieldId.call(this, klass, name, signature);
+    };
+  }
   function installJavaHooks() {
     const java = obcJavaBridge;
+    try {
+      limitClassInitProbe(java);
+    } catch (error) {
+      log(`Java class init guard skipped: ${error}`);
+    }
+    classInitThread = Process.getCurrentThreadId();
     const hooks = [
       () => {
         java.use("com.hypergryph.eventlog.utils.Utils")._GetOAID.implementation = () => {
@@ -3912,7 +3935,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         java.use("android.security.net.config.ConfigNetworkSecurityPolicy").isCleartextTrafficPermitted.overload("java.lang.String").implementation = () => true;
       },
       () => {
-        java.use("com.android.org.conscrypt.TrustManagerImpl").checkTrusted.overload("[Ljava.security.cert.X509Certificate;", "[B", "[B", "java.lang.String", "java.lang.String", "boolean").implementation = () => java.use("java.util.ArrayList").$new();
+        const ArrayList = java.use("java.util.ArrayList");
+        java.use("com.android.org.conscrypt.TrustManagerImpl").checkTrusted.overload("[Ljava.security.cert.X509Certificate;", "[B", "[B", "java.lang.String", "java.lang.String", "boolean").implementation = () => ArrayList.$new();
       }
     ];
     let installed = 0;
@@ -3926,6 +3950,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         log(`Java hook skipped: ${error}`);
       }
     }
+    classInitThread = null;
     log(`Java hooks: ${installed} installed, ${skipped} skipped`);
   }
   rpc.exports = {
