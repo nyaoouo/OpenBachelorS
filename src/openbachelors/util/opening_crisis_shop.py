@@ -16,6 +16,7 @@ PERMANENT_EXCHANGE = 1
 SEASON_EXCHANGE = 0
 NORMAL_GOOD = 1
 UNLIMITED = -1
+SHOP_RARITIES = ("common", "rare", "unusual")
 CRISIS_GOOD_COUNTS = "opening_crisis_bought_goods"
 # slotId1 of the tabs: 1 and 2 are the season skins and flags above, the rest follow them.
 TOKEN_TAB, LADDER_TAB, UNLIMITED_TAB = 3, 4, 5
@@ -166,6 +167,13 @@ def _wire_extra_good(player_data, offer):
     }
 
 
+def _shop_rarity(offer):
+    value = offer.get("rarity")
+    if value not in SHOP_RARITIES:
+        raise ValueError(f"Invalid Crisis Contract shop rarity for {offer['goodId']}: {value!r}")
+    return value
+
+
 def _wire_season_good(player_data, offer, slot):
     item, price, remaining = _offered_step(player_data, offer)
     return {
@@ -176,7 +184,7 @@ def _wire_season_good(player_data, offer, slot):
         "goodType": NORMAL_GOOD,
         "progressGoodId": None,
         "slotId": slot,
-        "rarity": const_json_loader[ITEM_TABLE]["items"][item["id"]]["rarity"],
+        "rarity": _shop_rarity(offer),
         "price": price,
         "availCount": remaining,
     }

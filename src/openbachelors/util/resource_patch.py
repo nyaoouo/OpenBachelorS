@@ -15,9 +15,11 @@ from .helper import get_asset_filename, is_valid_asset_filename, is_valid_res_ve
 from .resource_patch_index import (
     AssetRoute, BundleRoute, ResourceIndexError, read_resource_index, write_resource_index,
 )
+from .resource_runtime_state import record_warning
 
 
 COMPOSER_VERSION = 4
+LOGICAL_NAME_ITEM = "resource-publication:logical-names"
 Progress = Callable[[int, int, str], None]
 
 
@@ -566,6 +568,19 @@ def _apply_assets(entries, packs, protected, assets, fields, *, compilers, read_
     return generated, removed
 
 
+def _warn_logical_duplicates(bundles, assets):
+    """Warn once per logical name that two or more published bundles share, when a patch added one of them."""
+    added = {name for name, (_, operation, _) in assets.items() if isinstance(operation, AddBundle)}
+    groups = defaultdict(list)
+    for name in bundles:
+        groups[stock_base.logical_name(name)].append(name)
+    for logical, found in sorted(groups.items()):
+        if len(found) > 1 and added.intersection(found):
+            record_warning(
+                LOGICAL_NAME_ITEM, f"资源逻辑名重复：{logical}（{'、'.join(sorted(found))}），客户端会把它们视作同一下载。",
+            )
+
+
 def compose(
     manifest_bytes, raw_index, patches, *, read_member=None, compilers=None, field_member_digests=None,
     on_compile: Progress | None = None,
@@ -595,6 +610,7 @@ def compose(
                 raise ResourcePatchError(f"Cannot update the bundle index route for removed resource {name}")
             bundles.pop(name, None)
         _assert_index(old_index_name, entries, bundles)
+        _warn_logical_duplicates(bundles, assets)
         new_index = write_resource_index(original, bundles, addresses)
     except ResourceIndexError as error:
         raise ResourcePatchError(str(error)) from error

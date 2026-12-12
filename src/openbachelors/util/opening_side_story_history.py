@@ -353,7 +353,9 @@ class HistoricalAssets:
                 if parent == current.scripts_name():
                     self.scripts = self._restore_activity_scripts(parent, raw, read_parent(parent))
                 continue
-            destination = f"local/history/{self.activity_id}/{name}" if name in numbers or present else name
+            destination = name
+            if name in numbers or present or logical.get(stock.logical_name(name)):
+                destination = f"local/history/{self.activity_id}/{name}"
             if isolated:
                 destination = isolated["destination"]
                 if matches or name in level_bundles or destination in numbers or destination in parent_entries:

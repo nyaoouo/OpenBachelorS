@@ -255,8 +255,13 @@ def _shared_bundles(index, delta, activity_id):
 
 def history_patch_members(window, manifest_bytes, raw_index, *, template_root=SIDE_STORY_RESOURCES):
     """Declare which stock members must be verified before compiling one activity patch."""
-    index = _stock_layout(manifest_bytes, raw_index)[2]
-    return tuple(_shared_bundles(index, _load_delta(window.activity_id, template_root), window.activity_id).values())
+    _, entries, index = _stock_layout(manifest_bytes, raw_index)
+    delta = _load_delta(window.activity_id, template_root)
+    names = list(_shared_bundles(index, delta, window.activity_id).values())
+    if delta is not None:
+        rows = [row for row in delta.data["bundles"] if row["name"] not in entries and row["name"] not in index.names]
+        names.extend(name for found in _stock_siblings(rows, index.names).values() for name in found)
+    return tuple(names)
 
 
 def history_remote_inputs(window, *, template_root=SIDE_STORY_RESOURCES):
@@ -390,8 +395,8 @@ def _missing(activity_id, name):
     return ResourcePatchError(f"本地复刻增量缺少依赖资源：{activity_id} {name}")
 
 
-def _delta_bundle(delta, row):
-    """The `AddBundle` for one stored row, once its transport and member match the record."""
+def _delta_package(delta, row):
+    """The transport, member bytes and single-member flag of one stored row, once they match the record."""
     name, filename = row["name"], row["file"]
     transport = _package_file(delta.directory, delta.receipts, filename, delta.remote_files)
     try:
@@ -406,13 +411,43 @@ def _delta_bundle(delta, row):
             raw = package.read(name)
     except (BadZipFile, RuntimeError, OSError, ZipDataError) as error:
         raise ResourcePatchError(f"Invalid packaged activity archive: {filename}") from error
-    return AddBundle(
-        name, BundleArchive(transport if single_member else _archive(name, raw), row["memberSha256"]),
-        BundleMetadata(**row["metadata"]),
-    )
+    return transport, raw, single_member
 
 
-def _delta_operations(delta, entries, raw_index, names, members):
+def _delta_bundle(row, destination, package):
+    """The `AddBundle` for one stored row under its destination name."""
+    transport, raw, single_member = package
+    archive = transport if single_member and destination == row["name"] else _archive(destination, raw)
+    return AddBundle(destination, BundleArchive(archive, row["memberSha256"]), BundleMetadata(**row["metadata"]))
+
+
+def _stock_siblings(rows, stock_names):
+    """For each row sharing a logical name with stock bundles, those bundle names in sorted order."""
+    groups = {}
+    for name in stock_names:
+        groups.setdefault(stock_base.logical_name(name), []).append(name)
+    return {row["name"]: sorted(groups[logical]) for row in rows if (logical := stock_base.logical_name(row["name"])) in groups}
+
+
+def _stock_twins(activity, name, raw, siblings, entries, read_member):
+    """The siblings holding the row's CAB; warns when none does and one could not be compared."""
+    try:
+        own = gacha_bundle.bundle_cab(raw)
+    except stock_base.PARSE_ERRORS:
+        own = None
+    twins, unread = [], own is None
+    for sibling in siblings:
+        try:
+            if gacha_bundle.bundle_cab(_read_member(sibling, entries[sibling], read_member)) == own:
+                twins.append(sibling)
+        except (*stock_base.PARSE_ERRORS, OSError, BadZipFile, ZipDataError):
+            unread = True
+    if unread and not twins:
+        record_warning(COLLISION_ITEM, f"{activity}: {name} 未能比对 CAB，按历史资源单独发布。")
+    return twins
+
+
+def _delta_operations(delta, entries, raw_index, names, members, read_member):
     """The stored additions as operations on the current base, and the receipt digests they read."""
     activity, data = delta.activity, delta.data
     try:
@@ -426,28 +461,50 @@ def _delta_operations(delta, entries, raw_index, names, members):
             rows[name] = row
         elif md5 is None or entries.get(name, {}).get("md5") != md5:
             _collision(activity, name)
-    routes = {
-        name: BundleRoute(name, row["route"]["cacheable"], None, tuple(row["route"]["direct"]), tuple(row["route"]["closure"]))
-        for name, row in rows.items()
-    }
-    for name, route in routes.items():
-        if missing := next((item for item in (*route.direct, *route.closure) if item not in index.bundles and item not in rows), None):
+    # The client treats a stock bundle and its unsuffixed historical name as the same download.
+    siblings = _stock_siblings(rows.values(), index.bundles)
+    packages, destinations = {}, {}
+    for name, row in rows.items():
+        destinations[name] = name
+        if name in siblings:
+            packages[name] = _delta_package(delta, row)
+            if twins := _stock_twins(activity, name, packages[name][1], siblings[name], entries, read_member):
+                record_warning(COLLISION_ITEM, f"{activity}: {name} 与当前资源 {twins[0]} 的 CAB 相同，客户端无法同时加载，保留官方资源，它新增的资源地址可能缺图。")
+                destinations[name] = twins[0]
+            else:
+                destinations[name] = f"local/history/{activity}/{name}"
+    routes = {}
+    for name, row in rows.items():
+        if destinations[name] in index.bundles:
+            continue
+        destination, route = destinations[name], row["route"]
+        routes[destination] = BundleRoute(
+            destination, route["cacheable"], None,
+            tuple(destinations.get(dep, dep) for dep in route["direct"]),
+            tuple(destinations.get(dep, dep) for dep in route["closure"]),
+        )
+    known_bundles = index.bundles.keys() | routes.keys()
+    for route in routes.values():
+        if missing := next((item for item in (*route.direct, *route.closure) if item not in known_bundles), None):
             raise _missing(activity, missing)
     groups = _added_components(index.bundles, routes)
     operations = [BundleIndexEdit(name, None, replace(route, scc=groups.get(name))) for name, route in routes.items()]
     addresses = {}
     for row in data["addresses"]:
-        route = AssetRoute(row["address"], row["bundle"], row["asset"], row["path"])
+        bundle = row["bundle"]
+        route = AssetRoute(row["address"], destinations.get(bundle, bundle), row["asset"], row["path"])
         if (current := index.addresses.get(route.address)) is None:
-            if route.bundle not in index.bundles and route.bundle not in rows:
+            if route.bundle not in known_bundles:
                 raise _missing(activity, route.bundle)
             addresses[route.address] = route
         elif current != route:
             _collision(activity, route.address)
     operations.extend(AddressEdit(address, None, route) for address, route in addresses.items())
     inputs = {f"{delta.directory.name}/delta.json": delta.receipts[f"{delta.directory.name}/delta.json"]["sha256"]}
-    for row in rows.values():
-        operations.append(_delta_bundle(delta, row))
+    for name, row in rows.items():
+        if destinations[name] not in index.bundles:
+            package = packages.get(name) or _delta_package(delta, row)
+            operations.append(_delta_bundle(row, destinations[name], package))
         path = f"{delta.directory.name}/{row['file']}"
         inputs[path] = delta.receipts[path]["sha256"]
     known = index.addresses.keys() | addresses.keys()
@@ -499,7 +556,7 @@ def build_history_patch(window, manifest_bytes, raw_index, read_member, *, templ
             operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window, hidden))
             startup_progress.tick()
         if delta is not None:
-            added, inputs = _delta_operations(delta, entries, raw_index, names, members)
+            added, inputs = _delta_operations(delta, entries, raw_index, names, members, read_member)
             operations.extend(added)
     except ResourcePatchError:
         raise

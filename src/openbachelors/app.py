@@ -12,6 +12,7 @@ import uvicorn
 from .bp import (
     bp_account,
     bp_admin,
+    bp_android_scripts,
     bp_api,
     bp_app,
     bp_aprilFool,
@@ -143,6 +144,7 @@ async def bind_opening_resource_view(request: Request, call_next):
 
 app.include_router(bp_account.router)
 app.include_router(bp_admin.router)
+app.include_router(bp_android_scripts.router)
 app.include_router(create_resource_jobs_router(require_resource_jobs), prefix="/admin", dependencies=[Depends(bp_admin.allow_local_admin)])
 app.include_router(bp_assist.router)
 app.include_router(bp_api.router)
