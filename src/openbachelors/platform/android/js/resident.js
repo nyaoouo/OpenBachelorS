@@ -3869,6 +3869,25 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         };
       },
       () => {
+        java.use("com.hypergryph.gamebi.Utils")._GetOAID.implementation = () => {
+        };
+      },
+      () => {
+        java.use("com.reyun.tracking.sdk.Tracking").activation.implementation = () => {
+        };
+      },
+      () => {
+        java.use("com.hypergryph.platform.hgsdk.common.utils.Util").check.implementation = () => true;
+      },
+      () => {
+        java.use("com.hypergryph.gameupdate.utils.OkHttpUtils$TrustAllCerts").checkServerTrusted.implementation = () => {
+        };
+      },
+      () => {
+        java.use("com.hypergryph.platform.hgsdk.http.NetworkService$TrustAllCerts").checkServerTrusted.implementation = () => {
+        };
+      },
+      () => {
         const get = java.use("okhttp3.HttpUrl").get.overload("java.lang.String");
         get.implementation = function(url) {
           return get.call(this, proxyUrl(url));

@@ -20,7 +20,7 @@ from ..util.opening_crisis_battle import (
 )
 from ..util.opening_crisis_missions import claim_opening_crisis_missions
 from ..util.opening_crisis_shop import buy_opening_crisis_good, list_opening_crisis_goods
-from ..util.opening_crisis_snapshot import opening_crisis_snapshots
+from ..util.opening_crisis_snapshot import opening_crisis_snapshot_response
 from ..util.opening_shop_order import keep_in_order
 from ..util.opening_action_receipts import opening_action
 from ..util.player_data import player_data_decorator
@@ -116,7 +116,7 @@ async def crisisV2_buyGood(player_data, request: Request):
 async def crisisV2_getSnapshot(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_crisis_snapshots(player_data)
+        return opening_crisis_snapshot_response(player_data)
 
     response = {
         "detail": {},

@@ -1,3 +1,5 @@
+from ..const.filepath import CHAR_PATCH_TABLE
+from .const_json_loader import const_json_loader
 from .opening_crisis import CRISIS_BEST_SNAPSHOTS, opening_crisis_catalog, opening_crisis_scores
 from .opening_crisis_comments import opening_crisis_comment_ids
 
@@ -31,8 +33,9 @@ def _selected_assist(assist, *, default_index=None):
     return None
 
 
-def opening_crisis_squad_snapshot(player_data, squad, assist):
+def opening_crisis_squad_snapshot(player_data, squad, assist, *, historical=False):
     roster = player_data["troop"]["chars"]
+    patch_infos = const_json_loader[CHAR_PATCH_TABLE]["infos"] if historical else None
     squad = squad if isinstance(squad, dict) else {}
     members = []
     for slot in squad.get("slots") or ():
@@ -42,10 +45,16 @@ def opening_crisis_squad_snapshot(player_data, squad, assist):
         if inst_id not in roster:
             continue
         char = roster[inst_id]
+        char_id = char["charId"]
         tmpl_id = slot.get("currentTmpl") or slot.get("tmplId")
-        if not tmpl_id and "currentTmpl" in char:
-            tmpl_id = char["currentTmpl"]
-        members.append({"charId": char["charId"], "currTmplId": tmpl_id or char["charId"]})
+        if not tmpl_id:
+            if historical:
+                # A multi-form operator needs a form recorded at battle time.
+                if char_id in patch_infos and len(patch_infos[char_id]["tmplIds"]) > 1:
+                    continue
+            elif "currentTmpl" in char:
+                tmpl_id = char["currentTmpl"]
+        members.append({"charId": char_id, "currTmplId": tmpl_id or char_id})
     # Older snapshots used the first skin for display. It is not evidence of squad membership.
     assist_char = _selected_assist(assist, default_index=0)
     return {
@@ -87,7 +96,7 @@ def opening_crisis_snapshots(player_data):
         assist = snapshot.get("assistFriend")
         group = {key: snapshot[key] for key in ("squadCharList", "assistSkinId") if key in snapshot}
         if len(group) < 2:
-            group = {**opening_crisis_squad_snapshot(player_data, squad, assist), **group}
+            group = {**opening_crisis_squad_snapshot(player_data, squad, assist, historical=True), **group}
         simple[season_id] = {**base, **group}
         detail[season_id] = {
             **base,
@@ -98,3 +107,55 @@ def opening_crisis_snapshots(player_data):
         if type(snapshot.get("leftHp")) is int:
             detail[season_id]["leftHp"] = snapshot["leftHp"]
     return {"simple": simple, "detail": detail}
+
+
+def _snapshot_wire_base(row):
+    return {
+        "scoreCurrent": row["scoreCurrent"],
+        "CommentOld": row["oldCommentIdList"],
+        "CommentNew": row["newCommentIdList"],
+        "rune": row["runeIdList"],
+        "ts": row["ts"],
+    }
+
+
+def _has_saved_char_id(row):
+    return isinstance(row, dict) and isinstance(row.get("charId"), str) and bool(row["charId"])
+
+
+def _snapshot_wire_detail(row):
+    squad = row["squad"]
+    assist = row["assistFriend"]
+    if not _has_saved_char_id(assist):
+        assist = _selected_assist(assist)
+    detail = {
+        **_snapshot_wire_base(row),
+        "scoreRecord": row["scoreRecord"],
+        # Old battle-start slots carry instance IDs, not frozen character data.
+        "squad": [member for member in squad if _has_saved_char_id(member)] if isinstance(squad, list) else [],
+        "assistFriend": assist if _has_saved_char_id(assist) else None,
+    }
+    if "leftHp" in row:
+        detail["leftHp"] = row["leftHp"]
+    return detail
+
+
+def opening_crisis_snapshot_response(player_data):
+    snapshot = opening_crisis_snapshots(player_data)
+    return {
+        "simple": {
+            season: {
+                **_snapshot_wire_base(row),
+                "squad": [
+                    {"charId": member["charId"], "tmplId": member["currTmplId"]}
+                    for member in row["squadCharList"] or ()
+                    if isinstance(member, dict)
+                    and isinstance(member.get("charId"), str)
+                    and isinstance(member.get("currTmplId"), str)
+                ],
+                "assistSkinId": row["assistSkinId"],
+            }
+            for season, row in snapshot["simple"].items()
+        },
+        "detail": {season: _snapshot_wire_detail(row) for season, row in snapshot["detail"].items()},
+    }

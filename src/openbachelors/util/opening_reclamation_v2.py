@@ -22,7 +22,9 @@ from .opening_reclamation_v2_rift import (
     expire_rift_order_visit, legacy_rift_info, next_rift_day,
 )
 from .opening_reclamation_v2_story import STORY_KEY, STORY_ORIGIN_KEY
-from .opening_reclamation_v2_story_progress import advance_story, close_story_intro, offer_story_intro
+from .opening_reclamation_v2_story_progress import (
+    STARTER_HUNT_NODE, advance_story, close_story_intro, offer_story_intro,
+)
 from .opening_reclamation_v2_special import (
     BATTLE_ATTEMPT_KEY,
     SPECIAL_KEY,
@@ -351,7 +353,11 @@ class OpeningReclamationV2:
             self.extra[STORY_ORIGIN_KEY] = "ready"
         self.extra.pop(BATTLE_ATTEMPT_KEY, None)
         self.extra.pop(PEN_KEY, None)
-        self._save_daily(self._world())
+        daily = self._world()
+        # Day-one rewind bypasses the intro, so it must retain a route out of the outposts.
+        daily["main"]["map"]["node"][STARTER_HUNT_NODE]["state"] = 2
+        self._save_daily(daily)
+        offer_story_intro(self)
         return {}
 
     def guide_load(self, request):
