@@ -170,6 +170,35 @@ def dispatch_event(config, candidates, *, node_id=_RA4, day=None):
     return None
 
 
+def project_v3_rest_for_client(response_data):
+    current = response_data
+    for key in ("sandboxPerm", "template", "SANDBOX_V3", "sandbox_2", "current"):
+        current = current.get(key)
+        if not isinstance(current, dict):
+            return
+    # Only a continuable day result has a report and can open the next-day screen.
+    if current.get("state") == 5 and isinstance(current.get("dailyReport"), dict):
+        current["state"] = 3
+    event = current.get("event")
+    if not isinstance(event, dict):
+        return
+    scene = event.get("sceneId")
+    if not isinstance(scene, str) or not isinstance(event.get("choices"), list):
+        return
+
+    # Dispatches keep the server's preparation state until the assigned crew is resolved.
+    # The client enters its EXPEDITION view only when this event is projected as state 4.
+    if current.get("state", 1) == 1:
+        current["state"] = 4
+    # The client reads the scene and reward previews from its event DTO.
+    event.setdefault("id", scene)
+    event.setdefault("scene", scene)
+    event.setdefault("choiceReward", {
+        offer["choiceId"]: [{"id": reward["id"], "count": reward["count"]} for reward in offer["rewardItemList"]]
+        for offer in event["choices"]
+    })
+
+
 def dispatch_choice(config, candidates, choice_id, char_list, *, node_id=_RA4, scene_id=None):
     if not isinstance(choice_id, str) or not isinstance(char_list, list):
         return None

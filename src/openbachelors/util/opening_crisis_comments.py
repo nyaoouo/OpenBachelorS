@@ -23,7 +23,7 @@ def _squad_professions(members, assist):
         if not isinstance(char_id, str):
             continue
         base_id = base_ids.get(char_id, char_id)
-        form = member.get("currTmplId") or member.get("templateId") or char_id
+        form = member.get("currTmplId") or member.get("templateId") or member.get("currentTmpl") or char_id
         if base_id in operators or not isinstance(form, str) or base_ids.get(form, form) != base_id:
             continue
         definition = battle_member_definition(form)
