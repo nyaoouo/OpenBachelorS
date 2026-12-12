@@ -168,7 +168,7 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response, 
     assist = attempt.get("assistFriend")
     squad_snapshot = attempt.get("squadSnapshot")
     if squad_snapshot is None:
-        squad_snapshot = opening_crisis_squad_snapshot(player_data, squad, assist)
+        squad_snapshot = opening_crisis_squad_snapshot(player_data, squad, assist, historical=True)
     snapshot = {
         "battleId": attempt["battleId"],
         "stageId": attempt["stageId"],

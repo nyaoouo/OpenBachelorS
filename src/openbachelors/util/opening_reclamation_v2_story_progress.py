@@ -11,8 +11,9 @@ from .opening_reclamation_v2_story_act2 import act2_proposal, act2_view
 from .opening_reclamation_v2_story_act3 import act3_proposal, act3_view
 
 
+STARTER_HUNT_NODE = "n35C1"
 _STORY_SOURCE = "opening-story"
-_DIALOG_PHASES = {"BEFORE": "0", "AFTER": "1", "REACT": "2"}
+_DIALOG_PHASES = {"BEFORE": "1", "REACT": "2", "AFTER": "3"}
 _GATES = {
     "n8375": ("z_1_2", "act1_gate_clear"),
     "n2AF0": ("z_1_3", "act2_gate_clear"),
@@ -155,10 +156,22 @@ def offer_story_intro(world):
         _project_story_pins(world.theme["main"], {"npc": (intro_npc(origin, day=1, step="intro"),)})
 
 
+def _open_starter_hunt(world):
+    daily = world.checkpoints.get("daily") or {}
+    saved_map = daily.get("main", {}).get("map", {})
+    saved_hunt = saved_map.get("node", {}).get(STARTER_HUNT_NODE, {})
+    if saved_hunt.get("state") != 2:
+        return
+    hunt = world.theme["main"]["map"]["node"][STARTER_HUNT_NODE]
+    if hunt["state"] < 2:
+        hunt["state"] = 2
+
+
 def close_story_intro(world):
     if world.extra.get(STORY_ORIGIN_KEY) != "ready":
         return
     world.extra[STORY_ORIGIN_KEY] = "closed"
+    _open_starter_hunt(world)
     if world.extra.pop(STORY_KEY, None) is not None:
         _project_story_pins(world.theme["main"], {})
 
@@ -303,6 +316,7 @@ def finish_story_battle(world, attempt, *, won, retreat, entities, npc_output=No
         )
         if proposal:
             world.extra[STORY_ORIGIN_KEY] = "started"
+            _open_starter_hunt(world)
     else:
         proposal = _story_proposal(world, state, action)
     side = miner_battle(state.get("miner"), action, npc_output)
