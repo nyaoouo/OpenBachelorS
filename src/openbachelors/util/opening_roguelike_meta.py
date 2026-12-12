@@ -4,6 +4,7 @@ from ..const.filepath import RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_roguelike_band_unlock import refresh_opening_roguelike_bands
+from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_phantom_mizuki_squads import squad_buff_fields
 from .opening_roguelike_shop_event import is_shop_event, shop_content
 
@@ -310,15 +311,70 @@ def _talent_values(player_data, theme, game):
     return dict(values)
 
 
-def opening_blackflow_life_game_snapshot(unlocked):
+def opening_blackflow_life_game_snapshot(unlocked, grade=0):
+    config = _talent_config("rogue_6")
+    gates = config["developmentsDifficultyNodeInfos"]
     return [
-        node_id for node_id in (BLACKFLOW_WINGS, BLACKFLOW_EYE, BLACKFLOW_FOREHEAD, BLACKFLOW_SPINE, BLACKFLOW_TONGUE)
-        if node_id in unlocked and unlocked[node_id]
+        node_id for node_id, node in config["developments"]
+        if node_id in unlocked and unlocked[node_id] and node["nodeType"] in ("KEY", "DIFFICULTY")
+        and (node["nodeType"] != "DIFFICULTY" or grade >= gates[node_id]["enableGrade"])
     ]
 
 
 def has_opening_blackflow_life_game_node(progress, node_id):
     return node_id in progress.get(BLACKFLOW_LIFE_GAME, ())
+
+
+def blackflow_extra_shop_slots(run):
+    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
+        return 0
+    return 2 if has_opening_blackflow_life_game_node(run, "rogue_6_difficulty_2") else 0
+
+
+def blackflow_starting_seeds(run):
+    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
+        return 0
+    return sum(
+        has_opening_blackflow_life_game_node(run, node)
+        for node in ("rogue_6_outbuff_25", "rogue_6_outbuff_35")
+    )
+
+
+def apply_blackflow_zone_change(current, run, previous_zone, *, via_exit):
+    rules = run.get(BLACKFLOW_RULES, {})
+    if rules.get("layoutVersion") != 2 or current["game"]["mode"] != "NORMAL":
+        return
+    player = current["player"]
+    destination = player["cursor"]["zone"]
+    if destination == previous_zone or destination in rules.get("enteredZones", ()):
+        return
+    rules.setdefault("enteredZones", []).append(destination)
+    prop = player["property"]
+    if current["game"]["modeGrade"] >= 9:
+        # zone_into_cost_ratio is 0.1. Round the cost down like other local Blackflow ingot adjustments.
+        prop["gold"] -= prop["gold"] // 10
+    if via_exit and has_opening_blackflow_life_game_node(run, "rogue_6_difficulty_3"):
+        from .opening_roguelike_items import apply_run_resource
+
+        apply_run_resource(prop, "HPMAX", 2)
+
+
+def apply_blackflow_squad_battle_reward(current, run, earn):
+    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
+        return
+    theme = _theme_config("rogue_6")
+    prop = current["player"]["property"]
+    for fields in squad_buff_fields(theme, current, "battle_extra_reward"):
+        if fields["id"]["valueStr"] == "rogue_6_hp":
+            hp = prop["hp"]
+            healed = min(int(fields["count"]["value"]), max(0, hp["max"] - hp["current"]))
+            hp["current"] += healed
+            earn["hp"] += healed
+    for fields in squad_buff_fields(theme, current, "battle_extra_drop"):
+        if fields["id"]["valueStr"] == "rogue_6_shield" and prop["shield"] < fields["has_less"]["value"]:
+            gained = int(fields["count"]["value"])
+            prop["shield"] += gained
+            earn["shield"] += gained
 
 
 def apply_opening_roguelike_talents(player_data, theme, run):
@@ -377,6 +433,30 @@ def opening_roguelike_experience_gain(player_data, experience):
     return int(experience * (1 + bonus) + 0.5)
 
 
+def _blackflow_ending_deposit(extra, progress, ending):
+    from .opening_roguelike import RUN_PROGRESS
+
+    run = extra.get(RUN_PROGRESS, {})
+    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
+        return
+    theme = _theme_config("rogue_6")
+    if ending not in theme["endings"]:
+        return
+    nodes = _talent_config("rogue_6")["developments"]
+    count = sum(
+        node in nodes and nodes[node]["buffName"] == "瘤胃"
+        for node in run.get(BLACKFLOW_LIFE_GAME, ())
+    )
+    if not count:
+        return
+    # Each unlocked node credits the balance. Only manual investments count toward TOTAL_SUM.
+    bank = progress["bank"]
+    limit = theme["gameConst"]["bankMaxGold"]
+    if bank["current"] < limit:
+        bank["current"] = min(limit, bank["current"] + 5 * count)
+        bank["record"] = max(bank["record"], bank["current"])
+
+
 def settle_opening_roguelike_meta(player_data, brief, score):
     theme = brief["theme"]
     progress = player_data["rlv2"]["outer"][theme]
@@ -384,6 +464,7 @@ def settle_opening_roguelike_meta(player_data, brief, score):
     score_before = buff["score"]
     points_before = buff["pointOwned"]
     extra = player_data.extra_save.save_obj
+    had_talent_snapshot = RUN_TALENTS in extra
     values = extra.pop(RUN_TALENTS, {})
     extra.pop(BANK_WITHDRAWN, None)
     if score > 0:
@@ -395,6 +476,8 @@ def settle_opening_roguelike_meta(player_data, brief, score):
         _sync_talent_points(theme, progress)
 
     if brief["success"] and brief["mode"] == "NORMAL" and not brief["predefined"]:
+        if theme == "rogue_6" and had_talent_snapshot:
+            _blackflow_ending_deposit(extra, progress, brief["ending"])
         grade = brief["modeGrade"]
         grades = progress["collect"]["modeGrade"]["NORMAL"]
         grade_id = str(grade)

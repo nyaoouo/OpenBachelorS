@@ -1,10 +1,13 @@
 import random
+from decimal import Decimal
+from math import isfinite
 from uuid import uuid4
 
 from ..const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .helper import decode_battle_log
+from .opening_mission import apply_mission_changes
 from .opening_quest import COMPLETE, FAILED, PASSED
 from .opening_reclamation import (
     opening_reclamation_available,
@@ -23,7 +26,7 @@ from .opening_reclamation_v3_dispatch import (
 )
 from .opening_reclamation_v3_flax import flax_task_credit
 from .opening_reclamation_v3_reserves import reserve_operator, reserve_recruits
-from .opening_reclamation_v3_weather import next_expedition_weather
+from .opening_reclamation_v3_weather import expedition_forecast, next_expedition_weather
 
 
 EXPEDITION_KEY = "opening_reclamation_v3"
@@ -32,6 +35,7 @@ PREPARING = 1
 BATTLING = 2
 DAY_RESULT = 5
 DEFAULT_BAND = "band_farmer"
+START_ROOM_MASK = 1
 LEGACY_BATTLE_ID = "00000000-0000-0000-0000-000000000000"
 BAG_ITEM_GROUPS = {
     "COIN": "coin",
@@ -103,6 +107,60 @@ def _stage(config, current):
     return config["stageData"][_node(config, current["nodeId"])["stageId"]]
 
 
+def _room_neighbors(index):
+    row, col = divmod(index, 3)
+    if row:
+        yield index - 3, "top"
+    if row < 2:
+        yield index + 3, "bottom"
+    if col:
+        yield index - 1, "left"
+    if col < 2:
+        yield index + 1, "right"
+
+
+def _explore_map(config, pool_id):
+    pools = config["randomMapPool"]
+    if pool_id in pools:
+        elements = pools[pool_id]["elements"].copy()
+    elif pool_id == "subStagePool_all":
+        # RA-SUB-1 refers to the union, without a separate all-map pool.
+        elements = {key: row.copy() for _, pool in pools for key, row in pool["elements"]}
+    else:
+        raise ReclamationExpeditionError(f"Expedition map pool is missing: {pool_id}")
+
+    rooms = config["subStageData"]
+    starts = [key for key in elements if key in rooms and rooms[key]["typeMask"] & START_ROOM_MASK]
+    if not starts:
+        raise ReclamationExpeditionError(f"Expedition map has no starting room: {pool_id}")
+    start = random.randrange(9)
+    layout = {start: random.choice(starts)}
+    # Reserve a route to every cell before choosing rooms with blocked exits.
+    frontier = [(start, i, d) for i, d in _room_neighbors(start) if elements[layout[start]][d]]
+    exits = {start: []}
+    links = []
+    while frontier:
+        source, target, direction = frontier.pop(random.randrange(len(frontier)))
+        if target in exits:
+            continue
+        links.append((source, target, direction))
+        exits[source].append(direction)
+        exits[target] = []
+        frontier.extend((target, i, d) for i, d in _room_neighbors(target) if i not in exits)
+    if len(exits) != 9:
+        raise ReclamationExpeditionError(f"Expedition map cannot connect nine rooms: {pool_id}")
+    for source, target, direction in links:
+        options = {
+            key: weight for key, weight in elements[layout[source]][direction].items()
+            if weight > 0 and key in elements and key in rooms and key not in layout.values()
+            and all(elements[key][outgoing] for outgoing in exits[target])
+        }
+        if not options:
+            raise ReclamationExpeditionError(f"Expedition map has no room for cell {target}: {pool_id}")
+        layout[target] = random.choices(list(options), weights=list(options.values()))[0]
+    return [layout[index] for index in range(9)], [start]
+
+
 def _map_for_stage(config, stage_id):
     stories = config["storyStageData"]
     if stage_id in stories:
@@ -110,17 +168,7 @@ def _map_for_stage(config, stage_id):
         stages = story["subStageIdList"].copy()
         initial = story["initialSubStageIndexList"].copy()
     else:
-        pool_id = config["exploreStageData"][stage_id]["subStagePoolId"]
-        pools = config["randomMapPool"]
-        if pool_id in pools:
-            parts = [part for part, _ in pools[pool_id]["elements"]]
-        elif pool_id == "subStagePool_all":
-            # RA-SUB-1 refers to the union; the pinned table has no separate all-map pool.
-            parts = sorted({part for _, pool in pools for part, _ in pool["elements"]})
-        else:
-            raise ReclamationExpeditionError("Expedition map pool is missing")
-        stages = random.sample(parts, 9)
-        initial = [random.randrange(len(stages))]
+        stages, initial = _explore_map(config, config["exploreStageData"][stage_id]["subStagePoolId"])
     return {"subStage": stages, "initIndex": initial, "unlockIndex": initial.copy()}
 
 
@@ -164,7 +212,9 @@ def _bag(rows, config):
 
 
 def create_game(player, request, theme, summary, config, metadata):
-    from .opening_reclamation_v3_progress import expedition_garrison, project_bands, project_difficulties
+    from .opening_reclamation_v3_progress import (
+        expedition_garrison, initial_tech_items, node_available, project_bands, project_difficulties,
+    )
 
     node = _node(config, request.get("nodeId"))
     node_id = node["nodeId"]
@@ -184,8 +234,7 @@ def create_game(player, request, theme, summary, config, metadata):
         raise ReclamationExpeditionError("Finish the active expedition first")
 
     progress = theme["map"]["node"]
-    front = node["frontNodeId"]
-    if front and (front not in progress or progress[front]["state"] != 2):
+    if not node_available(theme, config, node):
         raise ReclamationExpeditionError("Expedition node is locked")
     difficulties = config["exploreStageDifficultyData"]
     if not isinstance(difficulty, str) or difficulty not in difficulties:
@@ -196,7 +245,7 @@ def create_game(player, request, theme, summary, config, metadata):
         if (
             stage_id not in variations
             or difficulties[difficulty]["difficultyLevel"] > variations[stage_id]["stageDifficultyMax"]
-            or difficulty not in unlocked or unlocked[difficulty]["state"] != 2
+            or difficulty not in unlocked or unlocked[difficulty]["state"] not in (1, 2)
         ):
             raise ReclamationExpeditionError("Expedition difficulty is locked")
 
@@ -215,6 +264,7 @@ def create_game(player, request, theme, summary, config, metadata):
         {"itemId": row["itemId"], "cnt": row["count"]}
         for _, row in stage["initialItemData"] or ()
     ]
+    initial.extend(initial_tech_items(theme, config))
     defend, supplies = expedition_garrison(player, theme, config, node)
     theme["current"] = {
         "nodeId": node_id, "state": SELECT_BAND,
@@ -245,11 +295,11 @@ def create_game(player, request, theme, summary, config, metadata):
             "initGainItem": {}, "rookieCharIds": [], "sellPrice": {},
         },
     }
-    if node_id not in progress:
+    if node_id not in progress or progress[node_id]["state"] == 0:
         progress[node_id] = {"state": 1}
     summary["inCurrent"] = True
     metadata.pop("settlement", None)
-    run = {"modeId": mode_id, "localBands": True}
+    run = {"modeId": mode_id, "localBands": True, "expandedRest": True}
     if next_expedition_weather(node_id, difficulty, 1) is not None:
         run["localWeather"] = True
     metadata.update(index=index, run=run)
@@ -280,6 +330,9 @@ def choose_band(player, request, theme, summary, config, metadata):
     current["band"] = {"id": band_id, "level": level}
     apply_band(current, config, band_id, level)
     run = metadata["run"]
+    if run.get("expandedRest"):
+        run["startingRelics"] = len(current["bag"]["relic"])
+        run["startingRecipes"] = len(current["bag"]["recipe"])
     if band_id == "band_slaveholder" and run.get("localBands"):
         troop = current["troop"]
         owned_ids = {char["charId"] for _, char in player["troop"]["chars"]}
@@ -302,8 +355,9 @@ def _preparing(theme, daily):
 
 
 def _dispatched_ids(run):
-    dispatch = run.get("dispatch", {})
-    return dispatch.get("charInstIds", ())
+    if "dispatchedIds" in run:
+        return run["dispatchedIds"]
+    return run.get("dispatch", {}).get("charInstIds", ())
 
 
 def _require_no_pending_dispatch(run):
@@ -488,7 +542,11 @@ def battle_start(player, request, theme, summary, config, metadata):
     stage = _stage(config, current)
     if current["state"] == BATTLING:
         if pending is not None:
+            if pending["stageId"] != stage["stageId"] or pending["day"] != current["game"]["day"]:
+                raise ReclamationExpeditionError("Expedition battle is no longer active")
             return pending["reply"]
+        if not run.get("legacy"):
+            raise ReclamationExpeditionError("Expedition battle is missing")
         # A mid-battle import can re-enter using the baseline's public ID.
         battle_id = LEGACY_BATTLE_ID
     elif current["state"] == PREPARING and len(current["troop"]["slots"]):
@@ -520,10 +578,12 @@ def battle_start(player, request, theme, summary, config, metadata):
 def _battle_snapshot(request, day):
     payload = request.get("sandboxV3Data")
     snapshot = payload.get("saveData") if isinstance(payload, dict) else None
-    if not isinstance(snapshot, dict) or snapshot.get("day", day) != day:
+    saved_day = snapshot.get("day", day) if isinstance(snapshot, dict) else None
+    if type(saved_day) is not int or saved_day != day:
         raise ReclamationExpeditionError("Expedition snapshot does not match the current day")
     for key in ("powerValue", "prosperity", "aesthetics"):
-        if type(snapshot.get(key)) not in (int, float) or snapshot[key] < 0:
+        value = snapshot.get(key)
+        if type(value) not in (int, float) or value < 0 or (type(value) is float and not isfinite(value)):
             raise ReclamationExpeditionError("Invalid expedition snapshot totals")
     item_rows = snapshot.get("itemSave", [])
     if not isinstance(item_rows, list) or any(
@@ -541,7 +601,10 @@ def battle_finish(player, request, theme, summary, config, metadata):
         decoded = decode_battle_log(player, request.get("data"))
     except (TypeError, ValueError):
         raise ReclamationExpeditionError("Invalid expedition battle report") from None
-    if not isinstance(decoded, dict) or decoded.get("completeState") not in (FAILED, PASSED, COMPLETE):
+    if (
+        not isinstance(decoded, dict) or type(decoded.get("completeState")) is not int
+        or decoded["completeState"] not in (FAILED, PASSED, COMPLETE)
+    ):
         raise ReclamationExpeditionError("Invalid expedition battle result")
 
     battle_id = decoded.get("battleId")
@@ -563,6 +626,8 @@ def battle_finish(player, request, theme, summary, config, metadata):
 
     day = pending["day"]
     stage = _stage(config, current)
+    if stage["stageId"] != pending["stageId"]:
+        raise ReclamationExpeditionError("Expedition battle is no longer active")
     if not 1 <= day <= stage["maxDay"]:
         raise ReclamationExpeditionError("Expedition day limit reached")
     payload, snapshot = _battle_snapshot(request, day)
@@ -598,29 +663,48 @@ def battle_finish(player, request, theme, summary, config, metadata):
         ):
             run["flaxCredit"] = credit
     game = current["game"]
-    if run.get("localWeather"):
-        weather = next_expedition_weather(current["nodeId"], game["difficultyId"], day) if can_continue else None
-        current["dailyReport"] = None if weather is None else {
-            "gainPower": int(power - game["power"]),
-            "pros": int(snapshot["prosperity"]),
-            "aesth": int(snapshot["aesthetics"]),
-            "aesthCoin": 0,
-            "weather": weather,
-        }
+    if run.get("expandedRest") or run.get("localWeather"):
+        report = None
+        if can_continue:
+            if run.get("expandedRest"):
+                weather, run["nextWindDir"] = expedition_forecast(
+                    config, current["nodeId"], game["difficultyId"], day,
+                )
+                factor = config["paramData"][stage["statParams"]]["aesthParams"][str(day)]
+                income = int(Decimal(str(snapshot["aesthetics"])) * Decimal(str(factor)))
+            else:
+                weather = next_expedition_weather(current["nodeId"], game["difficultyId"], day)
+                income = 0
+            report = {
+                "gainPower": int(power - game["power"]),
+                "pros": int(snapshot["prosperity"]),
+                "aesth": int(snapshot["aesthetics"]),
+                "aesthCoin": income,
+                "weather": weather or game["weather"],
+            }
+        current["dailyReport"] = report
     game["power"] = power
     game["pros"] = snapshot["prosperity"]
     game["aesth"] = snapshot["aesthetics"]
     game["success"] = success
-    current["save"] = snapshot
+    # A supplied snapshot replaces old keys. OverlayJson normally merges dictionaries.
+    if "save" not in current or current["save"] is None:
+        current["save"] = snapshot
+    else:
+        apply_mission_changes(current["save"], current["save"].copy(), snapshot)
     if "itemSave" in snapshot:
-        current["bag"] = _bag(snapshot["itemSave"], config)
+        bag = current["bag"]
+        apply_mission_changes(bag, bag.copy(), _bag(snapshot["itemSave"], config))
     if indices is not None:
+        if run.get("expandedRest"):
+            indices = [*current["map"]["unlockIndex"].copy(), *indices]
         current["map"]["unlockIndex"] = list(dict.fromkeys(indices))
     current["state"] = DAY_RESULT
     run.setdefault("weatherByDay", {})[str(day)] = game["weather"]
     run["lastBattle"] = {
         "id": battle_id, "day": day, "terminal": not can_continue,
         "success": success, "finishedTs": int(faketime()),
+        "stageId": stage["stageId"],
         **{key: payload[key] for key in ("giveUp", "npcOutput", "boxDrop", "statis") if key in payload},
     }
     run.pop("battle", None)
@@ -642,12 +726,16 @@ def next_day(player, request, theme, summary, config, metadata):
     if (
         current["state"] != DAY_RESULT or not previous or previous["day"] != day
         or previous["terminal"] or day >= stage["maxDay"]
+        or previous.get("stageId", stage["stageId"]) != stage["stageId"]
+        or run.get("expandedRest") and (current["dailyReport"] is None or "nextWindDir" not in run)
     ):
         raise ReclamationExpeditionError("Expedition cannot continue to the next day")
     troop = current["troop"]
     game["day"] = day + 1
-    if run.get("localWeather"):
+    if run.get("expandedRest") or run.get("localWeather"):
         game["weather"] = current["dailyReport"]["weather"]
+    if run.get("expandedRest"):
+        game["windDir"] = run.pop("nextWindDir")
     current["state"] = PREPARING
     troop["canRecruit"] = max(
         0, min(stage["dayPassRecruitNum"], troop["maxRecruit"] - len(troop["slots"]))
@@ -659,7 +747,9 @@ def next_day(player, request, theme, summary, config, metadata):
     from .opening_reclamation_v3_shop import _add_to_bag, open_rest_shop
 
     rest_income = 0
-    if (
+    if run.get("expandedRest"):
+        rest_income = current["dailyReport"]["aesthCoin"]
+    elif (
         day == 1 and not run.get("legacy") and current["nodeId"] == "sandbox_2_node_23"
         and game["difficultyId"] == "difficulty_0"
     ):
@@ -671,12 +761,14 @@ def next_day(player, request, theme, summary, config, metadata):
         _add_to_bag(bag, config["gameConst"]["aestheticsRewardItem"], rest_income)
         current["bag"] = bag
     open_rest_shop(config, current, run)
+    expanded = run.get("expandedRest")
     if (
         not run.get("legacy") and current["event"] is None
-        and dispatch_day(current["nodeId"], day + 1, current["game"]["power"], previous)
+        and dispatch_day(current["nodeId"], day + 1, game["power"], previous, stage=stage if expanded else None)
     ):
         event = dispatch_event(
             config, _dispatch_candidates(player, current, run), node_id=current["nodeId"],
+            day=day + 1 if expanded else None,
         )
         if event is not None:
             current["event"] = event
@@ -709,7 +801,7 @@ def event_choice(player, request, theme, summary, config, metadata):
         raise ReclamationExpeditionError("Unknown or unavailable expedition dispatch choice")
     choice = dispatch_choice(
         config, _dispatch_candidates(player, current, run), choice_id, char_list,
-        node_id=current["nodeId"],
+        node_id=current["nodeId"], scene_id=event["sceneId"],
     )
     if choice is None:
         raise ReclamationExpeditionError("Expedition dispatch requires eligible operators")
@@ -721,6 +813,9 @@ def event_choice(player, request, theme, summary, config, metadata):
             _add_to_bag(bag, item["id"], item["count"])
         current["bag"] = bag
     reply = {"items": items, "finish": True}
+    if run.get("expandedRest") and choice["charInstIds"]:
+        run.setdefault("dispatchedIds", []).extend(choice["charInstIds"])
+        run["dispatches"] = run.get("dispatches", 0) + 1
     dispatch.update(choiceId=choice_id, charInstIds=choice["charInstIds"], reply=reply)
     current["event"] = None
     return reply

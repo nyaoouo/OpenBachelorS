@@ -1,11 +1,32 @@
 import random
 
-from .opening_roguelike_blackflow_scrap import scrap_catalogue
+from ..const.filepath import ROGUELIKE_TOPIC_TABLE
+from .const_json_loader import const_json_loader
+from .opening_roguelike_blackflow_scrap import (
+    PIONEER_ZONE_POOL,
+    add_blackflow_scrap,
+    blackflow_scrap_progress,
+    current_blackflow_scrap,
+    pioneer_scrap_draw,
+    scrap_catalogue,
+)
+from .opening_roguelike_blackflow_vision import FOG_BAND, VISIBLE, blackflow_fog_visibility
+from .opening_roguelike_items import apply_run_resource
+from .opening_roguelike_map import GRID_EMPTY
 
 
 BLACKFLOW_WEATHER = "blackflowWeather"
 WEATHER_MIN_GRADE = 2
 WEATHER_STORAGE = "rogue_6_weather_5"
+WEATHER_FERTILE = "rogue_6_weather_8"
+WEATHER_FOG = "rogue_6_weather_9"
+WEATHER_POLICY_GRADE = 6
+WEATHER_COSTS = {
+    "rogue_6_subweather_1": ("GOLD", 2),
+    "rogue_6_subweather_2": ("SHIELD", 1),
+    "rogue_6_subweather_3": ("HP", 1),
+}
+WEATHER_APPRAISAL = "rogue_6_subweather_4"
 WEATHER_CHANCES = (
     (12, {1: 10, 2: 20, 3: 40, 4: 40, 5: 40, 6: 30}),
     (6, {1: 10, 2: 20, 3: 30, 4: 30, 5: 30, 6: 30}),
@@ -46,22 +67,84 @@ def blackflow_weather_roll(map_seed, floor, grade):
     return random.Random(f"{map_seed}:{floor}:weather").random() * 100 < blackflow_weather_chance(grade, floor)
 
 
-def blackflow_weather_plan(zone, *, grade, floor, map_seed, elite_type):
-    """Roll the floor's weather once; the eye is its only non-exit elite node."""
-    if not blackflow_weather_roll(map_seed, floor, grade):
+def _weather_choice(grade, floor, map_seed, band, hunted, force_id):
+    if grade < WEATHER_MIN_GRADE:
         return None
+    catalogue = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["weather"]
+    # The red moss event is the sole source of fertile weather. The syrinx's
+    # weather_prob_up_once has prob=1 after a successful pursuit departure.
+    fertile = force_id == WEATHER_FERTILE
+    guaranteed = hunted and band == "rogue_6_band_25"
+    if not fertile and not guaranteed and not blackflow_weather_roll(map_seed, floor, grade):
+        return None
+    rng = random.Random(f"{map_seed}:{floor}:weather:effects")
+    # The table has no family weights or battle-effect blackboards. Use only
+    # effects the server can apply without inventing an additional battle buff.
+    families = (WEATHER_STORAGE, WEATHER_FOG)
+    if fertile:
+        families = (WEATHER_FERTILE,)
+    elif floor == 6:
+        # Neither ending layout has a merchant.
+        families = (WEATHER_FOG,)
+    tier = blackflow_weather_tier(grade)
+    mains = [f"{family}_{tier}" for family in families if f"{family}_{tier}" in catalogue["mainWeatherData"]]
+    if not mains:
+        return None
+    main_id = rng.choice(mains)
+    sub_id = ""
+    if grade >= WEATHER_POLICY_GRADE:
+        allowed = (WEATHER_APPRAISAL,) if fertile else WEATHER_COSTS
+        subs = [key for key in allowed if key in catalogue["subWeatherData"]]
+        if subs:
+            sub_id = rng.choice(subs)
+    return main_id, sub_id
+
+
+def blackflow_weather_plan(
+    zone, *, grade, floor, map_seed, elite_type, weather=None, band=None, hunted=False, force_id=None,
+):
     nodes = zone["nodes"]
-    eyes = [
-        node_id for node_id, node in nodes.items()
-        if node["type"] == elite_type and "zone_end" not in node
-    ]
-    if len(eyes) != 1:
+    expanded = weather is not None and weather.get("version") == 2
+    if expanded:
+        choice = _weather_choice(grade, floor, map_seed, band, hunted, force_id)
+        if choice is None:
+            return None
+        main_id, sub_id = choice
+    else:
+        if not blackflow_weather_roll(map_seed, floor, grade):
+            return None
+        main_id, sub_id = f"{WEATHER_STORAGE}_{blackflow_weather_tier(grade)}", ""
+    family = main_id.rsplit("_", 1)[0]
+    if family == WEATHER_FERTILE:
+        eyes = [
+            key for key, node in nodes.items()
+            if (node.get("stage") or "").startswith("ro6_n_") and "zone_end" not in node
+        ]
+    else:
+        eyes = [key for key, node in nodes.items() if node["type"] == elite_type and "zone_end" not in node]
+    if not eyes or (not expanded and len(eyes) != 1):
         return None
-    return {
-        "zoneIndex": zone["index"], "zoneId": zone["id"],
-        "mainId": f"{WEATHER_STORAGE}_{blackflow_weather_tier(grade)}", "subId": "",
-        "eye": eyes[0], "area": blackflow_weather_area(nodes, eyes[0], grade), "state": "active",
+    eye = random.Random(f"{map_seed}:{floor}:weather:eye").choice(sorted(eyes))
+    area = blackflow_weather_area(nodes, eye, grade)
+    if expanded:
+        area = [key for key in area if "zone_end" not in nodes[key]]
+    state = {
+        "zoneIndex": zone["index"], "zoneId": zone["id"], "mainId": main_id, "subId": sub_id,
+        "eye": eye, "area": area, "state": "active",
     }
+    if sub_id in WEATHER_COSTS and band in ("rogue_6_band_16", "rogue_6_band_25"):
+        state["ignoreCosts"] = True
+    # Footfall has permanent fog on floors I-V. Both ending maps start fully visible.
+    if family == WEATHER_FOG and (band != FOG_BAND or floor == 6):
+        hidden = []
+        for key in area:
+            node = nodes[key]
+            visibility = blackflow_fog_visibility(node, GRID_EMPTY)
+            if visibility and not node.get("visibility") and node["pos"] != {"x": 0, "y": 0}:
+                node["visibility"] = visibility
+                hidden.append(key)
+        state["hidden"] = hidden
+    return state
 
 
 def blackflow_weather_module(state, step=0):
@@ -74,10 +157,84 @@ def blackflow_weather_module(state, step=0):
     }
 
 
+def blackflow_weather_reveal(current, revealed):
+    """Suppress only natural reveals. Explicit reveals and arriving at a node still work."""
+    module = current["module"]
+    if "weather" not in module or not module["weather"]["currentMain"].startswith(WEATHER_FOG + "_"):
+        return revealed
+    area = module["weather"]["effectArea"]
+    return [key for key in revealed if key not in area]
+
+
+def restore_blackflow_weather_visibility(current, state):
+    zone_index = current["player"]["cursor"]["zone"]
+    if state["state"] != "cleared" or state["zoneIndex"] != zone_index or not state.get("hidden"):
+        return 0
+    nodes = current["map"]["zones"][str(zone_index)]["nodes"]
+    revealed = 0
+    for key in state["hidden"]:
+        if key in nodes and nodes[key]["visibility"] != VISIBLE:
+            nodes[key]["visibility"] = VISIBLE
+            revealed += 1
+    return revealed
+
+
+def apply_blackflow_weather_step(current, weather, path):
+    """Apply an accepted path without its origin, or the landing alone for a vehicle."""
+    if not weather or weather.get("version") != 2 or not path:
+        return 0
+    player = current["player"]
+    zone_key = str(player["cursor"]["zone"])
+    state = weather["floors"].get(zone_key)
+    trace_length = len(player["trace"])
+    if state is None or state["state"] != "active" or state.get("lastTrace") == trace_length:
+        return 0
+    count = sum(key in state["area"] for key in path)
+    if not count:
+        return 0
+    module = current["module"]
+    if state["mainId"].startswith(WEATHER_FOG + "_") and path[-1] in state["area"]:
+        node = current["map"]["zones"][zone_key]["nodes"][path[-1]]
+        if "visibility" in node and node["visibility"] != VISIBLE:
+            node["visibility"] = VISIBLE
+            for _, item in module["scrap"]["inventory"]:
+                if item["id"] == "rogue_6_scrap_G_03":
+                    item["value"] += 1
+    sub_id = state["subId"]
+    if sub_id in WEATHER_COSTS and not state.get("ignoreCosts"):
+        kind, cost = WEATHER_COSTS[sub_id]
+        apply_run_resource(player["property"], kind, -cost * count)
+    elif sub_id == WEATHER_APPRAISAL and "scrap" in module:
+        kinds = scrap_catalogue()["scrapItemToType"]
+        for _, item in module["scrap"]["inventory"]:
+            if item["id"] in kinds and kinds[item["id"]] == "GOODS":
+                item["value"] += 2 * count
+    module["weather"]["weatherStep"] += count
+    state["lastTrace"] = trace_length
+    return count
+
+
+def blackflow_weather_victory(*, player_data, state, node, result, map_seed):
+    if (
+        state is None or state["state"] != "active" or not state["mainId"].startswith(WEATHER_FERTILE + "_")
+        or not result[0] or not result[3] or node["index"] not in state["area"] or "zone_end" in node
+        or "stage" not in node or result[3] in state.get("wins", {})
+    ):
+        return None
+    scrap = current_blackflow_scrap(player_data)
+    if scrap is None or player_data["rlv2"]["current"]["player"]["cursor"]["zone"] != state["zoneIndex"]:
+        return None
+    # No dedicated pool is listed. Reuse the supported random parts and remember a full box as well.
+    item_id = pioneer_scrap_draw(PIONEER_ZONE_POOL, f"{map_seed}:{state['zoneIndex']}:{result[3]}:weather")
+    instance = add_blackflow_scrap(scrap, blackflow_scrap_progress(player_data), item_id)
+    state.setdefault("wins", {})[result[3]] = instance
+    return instance
+
+
 def blackflow_weather_effect(state, *, zone_index, node_id, zone_end):
     if (
         state is None or state["state"] != "active" or state["zoneIndex"] != zone_index
-        or zone_end or node_id not in state["area"]
+        or zone_end or node_id not in state["area"] or not state["mainId"].startswith(WEATHER_STORAGE + "_")
     ):
         return None
     removed_slots, sale_percent = WEATHER_STORAGE_TIERS[state["mainId"][-1]]
@@ -88,7 +245,7 @@ def blackflow_weather_sale_site(state, *, zone_index, node_id, zone_end):
     """Whether the shop sits in this floor's weather area, active or already cleared."""
     return (
         state is not None and state["state"] in ("active", "cleared") and state["zoneIndex"] == zone_index
-        and not zone_end and node_id in state["area"]
+        and not zone_end and node_id in state["area"] and state["mainId"].startswith(WEATHER_STORAGE + "_")
     )
 
 
@@ -96,6 +253,7 @@ def blackflow_weather_clear(state, *, zone_index, node_id, won):
     return (
         won and state is not None and state["state"] == "active"
         and state["zoneIndex"] == zone_index and state["eye"] == node_id
+        and not state["mainId"].startswith(WEATHER_FERTILE + "_")
     )
 
 

@@ -1,14 +1,14 @@
 from .const_json_loader import ConstJsonLike
 from .opening_roguelike_blackflow_scrap import (
-    BLACKFLOW_WHEEL,
+    BLACKFLOW_SUPPORTED_SCRAPS,
     remaining_scrap_uses,
     scrap_catalogue,
     walk_blackflow_vehicle,
-    wheel_step_cost,
+    vehicle_step_cost,
 )
 
 
-def _active_wheel(scrap):
+def _active_vehicle(scrap):
     if scrap is None or "activeVehicle" not in scrap or "inventory" not in scrap:
         return None
     vehicle = scrap["activeVehicle"]
@@ -19,7 +19,7 @@ def _active_wheel(scrap):
     if not isinstance(inst_id, str) or inst_id not in inventory:
         return None
     item = inventory[inst_id]
-    if item["id"] == BLACKFLOW_WHEEL and remaining_scrap_uses(item) > 0:
+    if item["id"] in BLACKFLOW_SUPPORTED_SCRAPS and remaining_scrap_uses(item) > 0:
         return inst_id, item
 
 
@@ -41,11 +41,11 @@ def blackflow_vehicle_landing(
         return None
     if (origin_pos["x"], origin_pos["y"]) == (destination_pos["x"], destination_pos["y"]):
         return None
-    active = _active_wheel(scrap)
+    active = _active_vehicle(scrap)
     if active is None:
         return None
     inst_id, item = active
-    step = wheel_step_cost(item, origin_pos, destination_pos, target_type)
+    step = vehicle_step_cost(item, origin_pos, destination_pos, target_type)
     if step is not None:
         return {"instId": inst_id, "step": step}
 
@@ -53,13 +53,13 @@ def blackflow_vehicle_landing(
 def blackflow_vehicle_spend(scrap, landing):
     if not isinstance(landing, dict):
         return None
-    active = _active_wheel(scrap)
+    active = _active_vehicle(scrap)
     if active is None:
         return None
     inst_id, item = active
     if landing.get("instId") != inst_id:
         return None
-    step = scrap_catalogue()["moveScrapData"][BLACKFLOW_WHEEL]["step"]
+    step = scrap_catalogue()["moveScrapData"][item["id"]]["step"]
     if type(landing.get("step")) is not int or landing["step"] != step:
         return None
 

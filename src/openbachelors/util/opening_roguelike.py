@@ -15,6 +15,7 @@ from .opening_mission import grant_mission_reward
 from .opening_profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
 from .opening_roguelike_band_unlock import settle_opening_roguelike_bands
 from .opening_roguelike_blackflow_endings import BLACKFLOW_ENDING_FLOOR, blackflow_ending_destination
+from .opening_roguelike_blackflow_report import blackflow_sun_observation
 from .opening_roguelike_challenge import (
     SAMI_MERCHANT,
     SAMI_TRAVELER,
@@ -85,9 +86,10 @@ def begin_opening_roguelike_progress(player_data):
     extra.pop(LAST_SETTLEMENT, None)
 
 
-def record_opening_roguelike_visit(player_data, battle_type=None, kills=0):
+def record_opening_roguelike_visit(player_data, battle_type=None, kills=0, *, arrived=True):
     progress = player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
-    progress["cntArrivedNode"] = progress.get("cntArrivedNode", 0) + 1
+    if arrived:
+        progress["cntArrivedNode"] = progress.get("cntArrivedNode", 0) + 1
     if battle_type is not None:
         progress[battle_type] = progress.get(battle_type, 0) + 1
         progress["cntKillEnemy"] = progress.get("cntKillEnemy", 0) + kills
@@ -172,7 +174,13 @@ def opening_roguelike_battle_result(
                 if observation is None:
                     return None
         elif sun_seed is not None and "battleLog" in payload and metadata.get("stageId") == stage_id:
-            observation = opening_blackflow_sun_observation(metadata, sun_seed)
+            if "data" in payload:
+                observation = blackflow_sun_observation(player_data, payload, stage_id, metadata, sun_seed)
+            else:
+                # Archived runs used an observation absent from native reports.
+                progress = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+                if progress.get("blackflowRules", {}).get("layoutVersion") != 2:
+                    observation = opening_blackflow_sun_observation(metadata, sun_seed)
         elif shadow_seed is not None and "battleLog" in payload and "shadowWitness" in report["journal"]:
             if metadata.get("stageId") != stage_id:
                 return None

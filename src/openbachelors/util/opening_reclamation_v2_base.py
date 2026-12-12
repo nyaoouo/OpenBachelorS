@@ -2,8 +2,8 @@ from collections import Counter
 
 from .opening_mission import copy_mission_state
 from .opening_reclamation_v2_base_animal import (
-    MOTH_CAPTURE_ITEM, MOTH_PEN_ENEMY, MOTH_PEN_ITEM, MOTH_PEN_NODE, MOTH_PEN_POSITION,
-    MOTH_PRODUCT_ITEM, moth_pen_eligible, moth_pen_product,
+    HOME, HOME_STAGE, PEN_KEY, animal_rooms, livestock_products, place_animal, placement_available,
+    reported_rooms_match, resolve_repeated_placements, save_livestock, saved_livestock,
 )
 from .opening_reclamation_v2_economy import add_balance, can_afford, debit, economy_error
 
@@ -18,33 +18,6 @@ HOME_TYPES = (1, 2, 14)
 PLANTER = "sandbox_1_building_1"
 WHEAT = "sandbox_1_wheat"
 DRY = 1
-MOTH_PEN_KEY = "baseMothPen"
-_MOTH_PEN_STAGE = "sandbox_1_27"
-
-
-def _moth_pen(buildings):
-    return next((
-        row for row in buildings
-        if row["key"] == MOTH_PEN_ITEM and row["pos"] == list(MOTH_PEN_POSITION)
-    ), None)
-
-
-def _moth_room():
-    return {"room": 0, "enemy": [{"id": MOTH_PEN_ENEMY, "count": 1}]}
-
-
-def _without_moth(animals):
-    moth_room = _moth_room()
-    return [room for room in animals if room != moth_room]
-
-
-def clear_destroyed_moth_pen(world, stage):
-    if not world.extra.get(MOTH_PEN_KEY) or world.theme["status"]["isChallenge"]:
-        return
-    if _moth_pen(stage["building"].copy()) is None:
-        # Battle destruction does not use the voluntary withdrawal refund.
-        stage["animal"] = _without_moth(stage["animal"].copy())
-        world.extra.pop(MOTH_PEN_KEY)
 
 
 def _base_buildings(world):
@@ -67,6 +40,20 @@ def _upgrade_ready(world, conditions):
                 for _, row in _base_buildings(world)
             )
             if count < int(args[0]):
+                return False
+        elif condition["limitCond"] == "RacingCatch":
+            from .opening_reclamation_v2_racing import racing_catches
+
+            if racing_catches(world) < int(args[0]):
+                return False
+        elif condition["limitCond"] == "PassHuntRiftLevel":
+            from .opening_reclamation_v2_hunt_rift import HUNT_RIFT_ID
+
+            if "riftInfo" not in world.theme or world.theme["riftInfo"] is None:
+                return False
+            info = world.theme["riftInfo"]
+            levels = info["completedDifficultyLevel"] if "completedDifficultyLevel" in info else {}
+            if int(args[1]) != 1 or HUNT_RIFT_ID not in levels or levels[HUNT_RIFT_ID] < int(args[0]):
                 return False
         else:
             return False
@@ -117,16 +104,14 @@ def advance_v2_base(world, detail, day, interval):
         wheat = 2 * sum(row["key"] == PLANTER and row["hpRatio"] > 0 for row in stage["building"])
         if wheat:
             products.append({"itemId": WHEAT, "count": wheat})
-    if home == MOTH_PEN_NODE and world.get(MOTH_PEN_KEY):
-        pen = _moth_pen(stage["building"])
-        poultry = moth_pen_product(
-            ordinary=True, occupied=_moth_room() in stage.get("animal", []),
-            pen_health=pen["hpRatio"] if pen else 0,
+    if home == HOME and world.get(PEN_KEY):
+        products.extend(
+            {"itemId": item, "count": count} for item, count in livestock_products(world, detail, stage).items()
         )
-        if poultry:
-            products.append({"itemId": MOTH_PRODUCT_ITEM, "count": poultry})
     for product in products:
-        add_balance(world["bag"]["material"], product["itemId"], product["count"])
+        item = product["itemId"]
+        balance = world["bank"]["coin"] if item == detail["basicConst"]["goldItemId"] else world["bag"]["material"]
+        add_balance(balance, item, product["count"])
     if products:
         main["report"]["daily"]["baseProduct"] = products
 
@@ -251,8 +236,6 @@ def save_home_buildings(world, request):
         node_type != 1 and theme["base"]["baseLv"] < world.game_const["outpostConstructUnlockLevel"]
     ):
         return economy_error("This Reclamation building location is locked")
-    if request.get("catchedAnimals"):
-        return economy_error("Reclamation animal placement is not supported here")
     operations = request.get("operation")
     if not isinstance(operations, list):
         return economy_error("Invalid Reclamation building operations")
@@ -263,42 +246,49 @@ def save_home_buildings(world, request):
     materials = copy_mission_state(theme["bag"]["material"])
     coins = copy_mission_state(theme["bank"]["coin"])
     ordinary_pen = (
-        not theme["status"]["isChallenge"] and node_id == MOTH_PEN_NODE
-        and nodes[node_id]["stageId"] == _MOTH_PEN_STAGE
+        not theme["status"]["isChallenge"] and node_id == HOME and nodes[node_id]["stageId"] == HOME_STAGE
     )
-    had_moth = housed = ordinary_pen and world.extra.get(MOTH_PEN_KEY, False)
-    animal_stock = copy_mission_state(theme["build"]["animal"]) if ordinary_pen and "animal" in theme["build"] else {}
-    animals = stage["animal"].copy() if ordinary_pen and "animal" in stage else []
-    moth_room = _moth_room()
+    stock = copy_mission_state(theme["build"]["animal"]) if ordinary_pen and "animal" in theme["build"] else {}
+    occupants = saved_livestock(world.extra) if ordinary_pen else []
+    previous_animals = stage["animal"].copy() if ordinary_pen and "animal" in stage else []
+    placements = Counter()
+    repeats = set()
+    reported = request.get("catchedAnimals")
     unavailable = "Reclamation building operation is not available"
     for operation in operations:
         if not isinstance(operation, dict):
             return economy_error(unavailable)
         kind = operation.get("type")
+        pos = _position(operation)
+        item = operation.get("buildingId")
         if kind == PLACE_ANIMAL:
-            if not ordinary_pen or operation.get("buildingId") != MOTH_CAPTURE_ITEM:
+            if not ordinary_pen or pos is None or not isinstance(item, str):
                 return economy_error(unavailable)
-            pen_position = _position(operation) == list(MOTH_PEN_POSITION)
-            pen = _moth_pen(buildings)
-            if housed and pen_position and pen is not None and moth_room in animals:
-                continue
-            if not moth_pen_eligible(
-                node_id, operation.get("pos"), ordinary=ordinary_pen,
-                pen_present=pen is not None and pen["hpRatio"] > 0, terrain_ok=pen_position,
-                occupied=housed or any(room["enemy"] for room in animals),
-                animal_count=animal_stock.get(MOTH_CAPTURE_ITEM, 0),
-            ):
+            key = (tuple(pos), item)
+            placements[key] += 1
+            if not place_animal(world.detail, buildings, occupants, stock, pos, item, placements[key], repeats):
                 return economy_error(unavailable)
-            add_balance(animal_stock, MOTH_CAPTURE_ITEM, -1)
-            animals = [room for room in animals if room["room"] != moth_room["room"]] + [moth_room]
-            housed = True
             continue
+        if kind == PLACE and ordinary_pen and pos and not placement_available(buildings, pos, item):
+            return economy_error(unavailable)
         if not _apply_operation(operation, buildings, inventory, materials, coins, world.detail, node_type == 1):
             return economy_error(unavailable)
-        if housed and kind == WITHDRAW and _position(operation) == list(MOTH_PEN_POSITION):
-            add_balance(animal_stock, MOTH_CAPTURE_ITEM, 1)
-            animals = _without_moth(animals)
-            housed = False
+        if kind == WITHDRAW and ordinary_pen:
+            for resident in occupants.copy():
+                if resident["pos"] == pos:
+                    add_balance(stock, resident["item"], 1)
+                    key = (tuple(pos), resident["item"])
+                    repeats.discard(key)
+                    placements.pop(key, None)
+                    occupants.remove(resident)
+    if repeats and reported:
+        if not resolve_repeated_placements(world.detail, buildings, occupants, stock, repeats, reported):
+            return economy_error(unavailable)
+    rooms = animal_rooms(world.detail, buildings, occupants) if occupants else []
+    if previous_animals and not world.extra.get(PEN_KEY) and placements:
+        return economy_error(unavailable)
+    if not reported_rooms_match(reported, rooms):
+        return economy_error("Reclamation animal rooms do not match the placed livestock")
     runes = theme["buff"]["rune"]["global"].copy()
     current = _building_runes(buildings, world.detail)
     for rune in previous - current:
@@ -311,11 +301,7 @@ def save_home_buildings(world, request):
     theme["bag"]["material"] = materials
     theme["bank"]["coin"] = coins
     stage["building"] = buildings
-    if housed != had_moth:
-        theme["build"]["animal"] = animal_stock
-        stage["animal"] = animals
-        if housed:
-            world.extra[MOTH_PEN_KEY] = True
-        else:
-            world.extra.pop(MOTH_PEN_KEY)
+    if ordinary_pen and (placements or world.extra.get(PEN_KEY)):
+        theme["build"]["animal"] = stock
+        save_livestock(world.extra, stage, occupants, rooms)
     return {}

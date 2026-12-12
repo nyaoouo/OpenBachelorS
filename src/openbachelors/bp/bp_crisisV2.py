@@ -22,6 +22,7 @@ from ..util.opening_crisis_missions import claim_opening_crisis_missions
 from ..util.opening_crisis_shop import buy_opening_crisis_good, list_opening_crisis_goods
 from ..util.opening_crisis_snapshot import opening_crisis_snapshots
 from ..util.opening_shop_order import keep_in_order
+from ..util.opening_action_receipts import opening_action
 from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 
@@ -103,7 +104,11 @@ async def crisisV2_getGoodList(player_data, request: Request):
 async def crisisV2_buyGood(player_data, request: Request):
     if not player_data.is_opening:
         raise HTTPException(status_code=404, detail="Not Found")
-    return buy_opening_crisis_good(player_data, await request.json(), int(faketime()))
+    payload = await request.json()
+    return opening_action(
+        player_data, request, "crisis_buy", payload,
+        lambda: buy_opening_crisis_good(player_data, payload, int(faketime())),
+    )
 
 
 @router.post("/crisisV2/getSnapshot")

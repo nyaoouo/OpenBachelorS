@@ -5,8 +5,9 @@ from .const_json_loader import const_json_loader
 from .opening_guide import opening_items
 from .opening_medals import award_opening_medal
 from .opening_roguelike_band_unlock import opening_roguelike_medal_band_count
+from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_mizuki_battle import battle_journal
-from .opening_roguelike_progress import ORDINARY_MODES
+from .opening_roguelike_progress import ORDINARY_MODES, record_blackflow_endbook
 
 
 ROGUELIKE_MEDAL_RECORD = "opening_roguelike_medal_record"
@@ -48,20 +49,58 @@ def opening_roguelike_medal_squad(current, payload):
     return sorted({chars[inst_id]["charId"] for inst_id in inst_ids if inst_id in chars})
 
 
-def _record_collected_relics(theme, progress, record, facts):
+def _record_collected_relics(theme, progress, record, facts, *, grouped=False):
     archive = _archive_relics(theme)
     observed = set(record["relicList"])
     observed.update(fact["itemId"] for fact in facts if fact["kind"] == "item_gain" and fact["count"] > 0)
-    collect = progress["collect"]
-    attained = sorted(relic_id for relic_id in observed if relic_id in archive)
-    if not attained:
-        return
-    if "relic" not in collect:
-        collect["relic"] = {}
-    relics = collect["relic"]
-    for relic_id in attained:
-        if relic_id not in relics or relics[relic_id]["state"] != ARCHIVE_ATTAINED:
-            relics[relic_id] = {"state": ARCHIVE_ATTAINED, "progress": None}
+    if grouped:
+        # The archive has one base entry for each group of difficulty variants.
+        for _, group in theme["difficultyUpgradeRelicGroups"]:
+            variants = {entry["relicId"] for _, entry in group["relicData"]}
+            if not variants.isdisjoint(observed):
+                observed.update(item_id for item_id in variants if item_id in archive)
+    for relic_id in sorted(item_id for item_id in observed if item_id in archive):
+        _record_archive_item(progress["collect"], "relic", relic_id)
+
+
+def _record_archive_item(collection, kind, item_id):
+    if kind not in collection:
+        collection[kind] = {}
+    entries = collection[kind]
+    if item_id not in entries or entries[item_id]["state"] != ARCHIVE_ATTAINED:
+        entries[item_id] = {"state": ARCHIVE_ATTAINED, "progress": None}
+
+
+def _record_blackflow_scrap(theme, collect, brief, run):
+    from .opening_roguelike_blackflow_scrap import BLACKFLOW_SCRAP
+
+    scraps = theme["archiveComp"]["scrap"]["scraps"]
+    for item_id in run.get(BLACKFLOW_SCRAP, {}).get("acquired", ()):
+        if item_id not in scraps:
+            continue
+        enroll = scraps[item_id]["enrollConditionId"]
+        if enroll and (enroll not in theme["enrolls"] or theme["enrolls"][enroll]["enrollTime"] > brief["startTs"]):
+            continue
+        _record_archive_item(collect, "scrap", item_id)
+
+
+def _record_blackflow_weather(theme, collect, facts, run):
+    from .opening_roguelike_blackflow_weather import BLACKFLOW_WEATHER
+
+    # Weather is visible on entry. The medal separately requires clearing the eye.
+    visited = {"zone_" + str(fact["floor"]) for fact in facts if fact["kind"] == "floor_enter"}
+    floors = run.get(BLACKFLOW_WEATHER, {}).get("floors", {})
+    observed = [state for state in floors.values() if state["zoneId"] in visited]
+    observed.extend(fact for fact in facts if fact["kind"] == "weather_clear")
+    archive = theme["archiveComp"]["weather"]["weathers"]
+    module = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["weather"]
+    for state in observed:
+        for kind in ("main", "sub"):
+            item_id = state.get(kind + "Id")
+            if item_id and item_id in archive and item_id in module[kind + "WeatherData"]:
+                if "weather" not in collect:
+                    collect["weather"] = {"main": {}, "sub": {}}
+                _record_archive_item(collect["weather"], kind, item_id)
 
 
 def _run_action_counters(theme_id, facts):
@@ -109,7 +148,16 @@ def record_opening_roguelike_medal_run(player_data, theme, progress, brief, reco
 
     theme_id = brief["theme"]
     facts = run.get("facts", ())
-    _record_collected_relics(theme, progress, record, facts)
+    blackflow = (
+        theme_id == "rogue_6" and mode == "NORMAL" and not preset
+        and run.get(BLACKFLOW_RULES, {}).get("layoutVersion") == 2
+    )
+    _record_collected_relics(theme, progress, record, facts, grouped=blackflow)
+    if blackflow:
+        _record_blackflow_scrap(theme, progress["collect"], brief, run)
+        _record_blackflow_weather(theme, progress["collect"], facts, run)
+        if brief["success"] and brief["ending"] in theme["endings"]:
+            record_blackflow_endbook(theme, progress, brief["ending"])
     stored = player_data.extra_save.save_obj.setdefault(ROGUELIKE_MEDAL_RECORD, {}).setdefault(theme_id, {})
     counters = stored.setdefault("counts", {})
     for template, count in _run_action_counters(theme_id, facts).items():

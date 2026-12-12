@@ -1,3 +1,4 @@
+from collections import Counter
 from decimal import Decimal
 
 from ..const.filepath import SANDBOX_PERM_TABLE
@@ -46,12 +47,28 @@ def _score(theme, current, config, run, battle, stage, snapshot):
     statis = battle.get("statis")
     if not isinstance(statis, dict):
         statis = {}
+    kills = snapshot.get("enemyDeathCountByLevel", statis.get("enemyKillByType"))
+    tasks = statis.get("quest")
+    if run.get("expandedRest"):
+        if isinstance(kills, dict):
+            # EnemyLevelType is serialized as an integer dictionary key by the client.
+            kills = {
+                kind: kills.get(str(tier), kills.get(tier, kills.get(kind)))
+                for tier, kind in enumerate(ENEMY_SCORE)
+            }
+        # Validated questComplete IDs survive across days, including cumulative reports.
+        if "medalTaskIds" in run:
+            tasks = Counter()
+            for key in run["medalTaskIds"]:
+                if key not in config["taskData"]:
+                    raise ReclamationExpeditionError(f"Missing completed expedition task: {key}")
+                tasks[config["taskData"][key]["difficulty"]] += 1
     enemy = _score_items(
-        snapshot.get("enemyDeathCountByLevel", statis.get("enemyKillByType")),
+        kills,
         ENEMY_SCORE,
         SUBSTAGE_LIMITS if stage["code"] == "RA-SUB-1" else None,
     )
-    quest = _score_items(statis.get("quest"), TASK_SCORE)
+    quest = _score_items(tasks, TASK_SCORE)
     power = int(game["power"])
     power_score = min(power, stage["targetPowerValue"]) * POWER_SCORE
     total = power_score + sum(row["score"] for row in [*quest.values(), *enemy.values()])
@@ -68,6 +85,8 @@ def node_cleared(theme, node_id):
 
 
 def project_world(theme, config):
+    from .opening_reclamation_v3_progress import node_available
+
     world = config["mainMapData"]
     nodes = theme["map"]["node"]
     zones = theme["map"]["zone"]
@@ -75,15 +94,8 @@ def project_world(theme, config):
         if zone_id not in zones:
             zones[zone_id] = {"defend": {"main": -1, "sub": []}}
     for node_id, node in world["nodes"]:
-        front = node["frontNodeId"]
-        if node["nodeType"] == "HOME":
-            if node_id not in nodes:
-                nodes[node_id] = {"state": 0}
-        elif not front or node_cleared(theme, front):
-            if node_id not in nodes:
-                nodes[node_id] = {"state": 1}
-            elif nodes[node_id]["state"] == 0:
-                nodes[node_id]["state"] = 1
+        if node_id not in nodes and node_available(theme, config, node):
+            nodes[node_id] = {"state": 0}
 
 
 def _credit_rewards(player, token, theme, config, amounts, remaining):
@@ -150,7 +162,8 @@ def _detail(current, stage, battle, run):
 def settle_game(player, request, theme, summary, config, metadata):
     from .opening_reclamation_medals import record_opening_reclamation_expedition
     from .opening_reclamation_shop import reclamation_shop_issuance_remaining
-    from .opening_reclamation_v3_progress import record_expedition
+    from .opening_reclamation_v3_achievements import project_achievements, record_expedition_achievements
+    from .opening_reclamation_v3_progress import project_base_progress, record_expedition
 
     current = theme["current"]
     if current is None and "settlement" in metadata:
@@ -164,6 +177,8 @@ def settle_game(player, request, theme, summary, config, metadata):
         raise ReclamationExpeditionError("Expedition does not have a verified final result")
 
     stage = _stage(config, current)
+    if battle.get("stageId", stage["stageId"]) != stage["stageId"]:
+        raise ReclamationExpeditionError("Expedition result belongs to another stage")
     node_id = current["nodeId"]
     snapshot = current["save"].copy()
     score = _score(theme, current, config, run, battle, stage, snapshot)
@@ -195,6 +210,10 @@ def settle_game(player, request, theme, summary, config, metadata):
         theme["map"]["node"][node_id]["state"] = 2
         project_world(theme, config)
     record_expedition(theme, config, metadata, current, battle, stage)
+    if run.get("expandedRest"):
+        project_base_progress(theme, config)
+        project_achievements(theme, config)
+        record_expedition_achievements(theme, config, metadata, current, stage, battle, score)
     reply = {
         "score": score, "reward": {"first": first, "score": earned, "extra": extra, "shopCoinMax": remaining == 0},
         "detail": detail,

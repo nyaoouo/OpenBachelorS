@@ -1,3 +1,6 @@
+from .helper import client_bool
+
+
 _LIAISON = ("nCA3B", "npc_trademan_main1_2a", "BEFORE")
 _AMBUSH = ("nED84", "npc_ttuye_main1_3", "AFTER")
 _RETURN = ("n918E", "npc_tzumama_main1_5", "REACT")
@@ -31,6 +34,53 @@ _KODO = ("act1_kodo", "kodo_group", ("n3740", "nCFA1", "n35C1", "n3259", "nB32E"
 _STEPS = _BATTLES.keys() | _EVENTS.keys() | {"act1_gate_raid", "act1_kodo"}
 
 
+MINER_NODE = "nA1AD"
+MINER_EVENT = "questevent_miner"
+RESCUE_NPC = "npc_tfalco1_main1_4"
+MINER_NPC = "npc_tfalco1_miner_1"
+
+
+def add_miner_pins(view, state, visible_nodes, day):
+    step = state.get("miner")
+    npc = None
+    if step == "rescue" and "nA659" in visible_nodes:
+        npc = ("nA659", RESCUE_NPC, "REACT")
+    elif step == "event" and MINER_NODE in visible_nodes:
+        event = (MINER_NODE, MINER_EVENT, "scene_miner_enter")
+        view["events"] = (*view.get("events", ()), event)
+    elif step == "battle" and MINER_NODE in visible_nodes:
+        npc = (MINER_NODE, MINER_NPC, "AFTER")
+    elif step == "finished" and day > state["minerDay"]:
+        npc = ("n918E", "npc_market_tfalco", "REACT")
+    if npc:
+        view["npc"] = (*view.get("npc", ()), npc)
+
+
+def miner_battle(step, action, npc_output):
+    if not action["won"] or action["retreat"] or not isinstance(npc_output, list):
+        return
+    current = action["nodeId"], action["stageId"], action["npcId"]
+    for row in npc_output:
+        if not isinstance(row, dict) or row.get("npcId") != action["npcId"]:
+            continue
+        choices = row.get("choice")
+        if client_bool(row.get("isFinished")) is not True or not isinstance(choices, list) or not choices:
+            continue
+        # The two endings of the rescue dialogue grant the same keepsake.
+        if step == "rescue" and current == ("nA659", "sandbox_1_39", RESCUE_NPC):
+            if row.get("dialogue") != 2 or choices[-1] not in ("4.1", "5.1"):
+                continue
+            for entity in action["entities"]:
+                if (entity.get("key") or {}).get("entityId") != "enemy_1341_bthtms":
+                    continue
+                value = entity.get("value") or {}
+                if client_bool(value.get("isDead")) is True or value.get("hpRatio") == 0:
+                    return {"miner": "event", "craft": ("sandbox_1_craft_15",)}
+        if step == "battle" and current == (MINER_NODE, "sandbox_1_78", MINER_NPC):
+            if row.get("dialogue") == 3 and choices[-1] == "2.1":
+                return {"miner": "finished", "craft": ("sandbox_1_craft_13",), "complete": ("sideline_miner",)}
+
+
 def act1_view(step, *, day, mode, visible_nodes, spawned_slots):
     view = {}
     npc = _NPCS.get(step)
@@ -56,7 +106,7 @@ def _battle_proposal(step, action, visible_nodes):
     if step == "act1_liaison" and visited:
         return {"step": "act1_ambush"}
     if step == "act1_ambush" and won:
-        return {"step": "act1_logging", "craft": ("sandbox_1_craft_2",)}
+        return {"step": "act1_logging", "craft": ("sandbox_1_craft_2",), "miner": "rescue"}
     if step == "act1_logging" and won:
         return {"step": "act1_gate_choice", "complete": ("mainline1a",)}
     if step == "act1_gate_clear" and won:

@@ -5,6 +5,7 @@ from .opening_tower import TOWER_RUN, opening_tower_run_dispatch
 from .opening_tower_records import tower_record
 from .opening_tower_seasons import (
     opening_tower_layer_ledger,
+    record_opening_tower_layers,
     refresh_opening_tower_season,
     tower_mission_target,
 )
@@ -19,7 +20,10 @@ def _mission_matches(rule, source, battle):
     template, param = rule["template"], rule["param"]
     before, after = battle["previously_cleared"], battle["cleared_layers"]
     if template == "TowerSettlePass":
-        return source == "settlement" and battle["full_clear"] and rule["bindTowerId"] == battle["tower_id"]
+        return (
+            source in ("settlement", "sweep") and battle["full_clear"]
+            and rule["bindTowerId"] == battle["tower_id"]
+        )
     if template == "TowerSettleLayer":
         return (
             source != "settlement" and battle["difficulty"] in param[1].split(",")
@@ -61,11 +65,7 @@ def record_opening_tower_dispatch_progress(
     if source == "sweep" and info["startTs"] < table["detailConst"]["recordNoResetStartTime"]:
         return
 
-    ledger = opening_tower_layer_ledger(player_data, table)
-    dispatch = ledger["dispatches"].setdefault(info["dispatchId"], {})
-    recorded_map = dispatch.setdefault(tower_id, {})
-    if cleared_layers > recorded_map.get("cleared", 0):
-        recorded_map["cleared"] = cleared_layers
+    record_opening_tower_layers(player_data, table, dispatch_id, tower_id, cleared_layers)
 
     stages = table["towers"][tower_id]["hardLevels" if is_hard else "levels"]
     battle = {

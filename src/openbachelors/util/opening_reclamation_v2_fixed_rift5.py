@@ -65,7 +65,11 @@ def build_fixed_rift5_dungeon(min_distances):
     }
 
 
-def fixed_rift5_boss_outcome(rows, expected_uid):
+def fixed_rift5_boss_outcome(rows, expected_uid, *, hunted=None):
+    if not rows or isinstance(rows, dict):
+        if not rows and isinstance(hunted, list) and hunted in ([str(expected_uid)], [FIXED_RIFT5_BOSS_ID]):
+            return "defeated"
+        return "alive"
     if not isinstance(rows, list) or len(rows) != 1:
         return None
     row = rows[0]

@@ -2,13 +2,12 @@ from datetime import datetime, timedelta, timezone
 
 from ..const.filepath import CLIMB_TOWER_TABLE, VERSION_JSON
 from .const_json_loader import ConstJson, const_json_loader
-from .opening_tower import refresh_opening_tower_period
+from .opening_tower import TOWER_SEASON_DISPATCH, opening_tower_run, refresh_opening_tower_period
 from .schedule_inertia import EveryMonths, anchor, occurrence_id, repeat
 from .stock_base import log_off
 
 
 TOWER_LAYER_REWARDS = "opening_tower_layer_rewards"
-TOWER_SEASON_DISPATCH = "opening_tower_season_dispatch"
 TOWER_SEASON_MISSIONS = "opening_tower_season_missions"
 
 
@@ -99,6 +98,13 @@ def opening_tower_layer_ledger(player_data, table):
     return ledger
 
 
+def record_opening_tower_layers(player_data, table, dispatch_id, tower_id, cleared):
+    ledger = opening_tower_layer_ledger(player_data, table)
+    record = ledger["dispatches"].setdefault(dispatch_id, {}).setdefault(tower_id, {})
+    if cleared > record.get("cleared", 0):
+        record["cleared"] = cleared
+
+
 def restore_opening_tower_layer_rewards(player_data, ledger, info):
     records = player_data["tower"]["outer"]["towers"]
     dispatches = ledger["dispatches"]
@@ -138,15 +144,20 @@ def refresh_opening_tower_season(player_data, timestamp):
     season = player_data["tower"]["season"]
     extra = player_data.extra_save.save_obj
     previous_dispatch = extra.get(TOWER_SEASON_DISPATCH, season["id"])
+    if player_data["tower"]["current"]["status"]["state"] != "NONE":
+        opening_tower_run(player_data, info)
     if season["id"] != info["id"]:
         season["id"] = info["id"]
     if season["finishTs"] != info["endTs"]:
         season["finishTs"] = info["endTs"]
 
     missions = season["missions"]
-    if previous_dispatch != info["dispatchId"]:
+    active_ids = table["missionGroup"][info["id"]]["missionIds"].copy()
+    if previous_dispatch != info["dispatchId"] or any(
+        mid not in active_ids and mid in table["missionData"] for mid, _ in missions
+    ):
         _swap_dispatch_missions(table, extra, missions, previous_dispatch, info["dispatchId"])
-    for _, mission_id in table["missionGroup"][info["id"]]["missionIds"]:
+    for mission_id in active_ids:
         if mission_id not in missions:
             missions[mission_id] = {
                 "value": 0,
@@ -156,4 +167,8 @@ def refresh_opening_tower_season(player_data, timestamp):
     extra[TOWER_SEASON_DISPATCH] = info["dispatchId"]
     restore_opening_tower_layer_rewards(player_data, ledger, info)
     refresh_opening_tower_period(player_data, timestamp)
+    if previous_dispatch != info["dispatchId"]:
+        from .opening_tower_sweep import refresh_opening_tower_sweep_flags
+
+        refresh_opening_tower_sweep_flags(player_data, timestamp)
     return info

@@ -1,3 +1,5 @@
+import random
+
 from .opening_roguelike_blackflow_expedition import EXPEDITION_CHOICE
 
 
@@ -12,7 +14,12 @@ BLACKFLOW_SCOUT_CHOICES = {
     "scene_ro6_scout_3": (BLACKFLOW_SCOUT_CLOSE,),
 }
 BLACKFLOW_STEPS = {1: 5, 2: 6, 3: 7, 4: 8, 5: 8}
+BLACKFLOW_LIGHT = 67108864
+_INCIDENT = 32
 BLACKFLOW_STORY = 32768
+BLACKFLOW_STORY_HIDDEN = 65536
+BLACKFLOW_TRUTH_MARK = "rogue_6_bubble_03"
+BLACKFLOW_ALPHA = "rogue_6_relic_final_1"
 BLACKFLOW_BETA = "rogue_6_relic_final_2"
 BLACKFLOW_DEFAULT_ENDING = "ro6_ending_1"
 BLACKFLOW_ALT_ENDING = "ro6_ending_2"
@@ -28,6 +35,21 @@ SUN_BUTTON_SCENES = {"scene_ro6_end4_enter", "scene_ro6_end4_1", "scene_ro6_end4
 SUN_PRAYER_CHOICES = {"choice_ro6_final1_8", "choice_ro6_final1_10"}
 
 BLACKFLOW_SCENES = {
+    "scene_ro6_normal1_enter": ("choice_ro6_normal1_1", "choice_ro6_normal1_2", "choice_ro6_normal1_3"),
+    "scene_ro6_normal1_1": ("choice_leave",),
+    "scene_ro6_normal1_2": ("choice_leave",),
+    "scene_ro6_normal1_3": ("choice_leave",),
+    "scene_ro6_normal3_enter": ("choice_ro6_normal3_1", "choice_ro6_normal3_2", "choice_ro6_normal3_3"),
+    "scene_ro6_normal3_1": ("choice_leave",),
+    "scene_ro6_normal3_2": ("choice_leave",),
+    "scene_ro6_normal3_3": ("choice_leave",),
+    "scene_ro6_bomb1_enter": ("choice_ro6_bomb1_1", "choice_ro6_bomb1_2", "choice_ro6_bomb1_3"),
+    "scene_ro6_bomb1_1": ("choice_leave",),
+    "scene_ro6_bomb1_2": ("choice_leave",),
+    "scene_ro6_bomb1_3": ("choice_leave",),
+    "scene_ro6_end1_enter": ("choice_ro6_end1_1", "choice_ro6_end1_2", "choice_leave"),
+    "scene_ro6_end1_1": ("choice_leave",),
+    "scene_ro6_end1_2": ("choice_leave",),
     BLACKFLOW_SCENE: ("choice_ro6_end2_1", "choice_ro6_end2_2"),
     "scene_ro6_end2_1": ("choice_leave",),
     "scene_ro6_end2_2": (BLACKFLOW_ALT_CHOICE,),
@@ -44,7 +66,108 @@ def has_blackflow_beta(inventory):
     return any(item["id"] == BLACKFLOW_BETA for _, item in inventory["relic"])
 
 
-def prepare_blackflow_floor(zone, floor, has_beta, node_index):
+def _node_items(zone):
+    nodes = zone["nodes"]
+    return nodes.items() if isinstance(nodes, dict) else nodes
+
+
+def _truth_node(zone):
+    for _, node in _node_items(zone):
+        if node["type"] == BLACKFLOW_STORY_HIDDEN and node["realContent"]["scene"] == BLACKFLOW_SCENE:
+            return node
+
+
+def blackflow_truth_marked(zone):
+    node = _truth_node(zone)
+    return node is not None and "attach" in node and BLACKFLOW_TRUTH_MARK in node["attach"].copy()
+
+
+def mark_blackflow_truth(zone):
+    node = _truth_node(zone)
+    if node is None:
+        return None
+    marks = node["attach"].copy() if "attach" in node else []
+    if BLACKFLOW_TRUTH_MARK not in marks:
+        node["attach"] = [*marks, BLACKFLOW_TRUTH_MARK]
+    return node["index"]
+
+
+def _place_incident(nodes, node_index, row, scene):
+    pos = {"x": 1, "y": row}
+    key = node_index(1, row)
+    nodes[key] = {
+        "index": key, "pos": pos, "next": [nodes[node_index(2, 0)]["pos"]], "type": _INCIDENT,
+        "realContent": {"scene": scene},
+    }
+    nodes[node_index(0, 0)]["next"].append(pos)
+    return nodes[key]
+
+
+def add_blackflow_extras(zone, floor, node_index, *, seed, house_seen=False, weather=False, light=False):
+    if floor not in (2, 3, 4, 5):
+        return
+    nodes = zone["nodes"]
+    # Leave one free second-column row for the employ node and (1, 3) for the informant.
+    if light and node_index(2, 3) not in nodes:
+        key = node_index(2, 3)
+        position = {"x": 2, "y": 3}
+        nodes[key] = {
+            "index": key, "pos": position, "next": [nodes[node_index(3, 0)]["pos"]],
+            "type": BLACKFLOW_LIGHT,
+        }
+        nodes[node_index(1, 0)]["next"].append(position)
+    if not weather:
+        return
+    row = next((y for y in (1, 2) if node_index(1, y) not in nodes), None)
+    if row is None:
+        return
+    if floor == 2:
+        _place_incident(nodes, node_index, row, "scene_ro6_normal1_enter")
+    elif house_seen and floor == random.Random(f"{seed}:red-moss").choice((3, 4)):
+        _place_incident(nodes, node_index, row, "scene_ro6_normal3_enter")
+
+
+def blackflow_light_nodes(zone, *, grade, split, visited):
+    light = next((node["pos"] for _, node in _node_items(zone) if node["type"] == BLACKFLOW_LIGHT), None)
+    if light is None:
+        return []
+    # The r-1, r-3 and r-5 diamonds include the center and 4, 12 or 24 surrounding cells.
+    radius = 1 + int(grade >= 3 and split) + int(visited)
+    return [
+        key for key, node in _node_items(zone)
+        if abs(node["pos"]["x"] - light["x"]) + abs(node["pos"]["y"] - light["y"]) <= radius
+    ]
+
+
+def _place_sandboxes(zone, node_index, seed, *, marked):
+    nodes = zone["nodes"]
+    passage = nodes[node_index(3, 0)]
+    boss = nodes[node_index(4, 0)]
+    truth = random.Random(f"{seed}:sandboxes").choice((1, 2, 3))
+    places = [{"x": 5, "y": y} for y in (1, 2, 3)]
+    for pos in places:
+        key = node_index(pos["x"], pos["y"])
+        real = pos["y"] == truth
+        nodes[key] = {
+            "index": key, "pos": pos, "type": BLACKFLOW_STORY_HIDDEN if real else BLACKFLOW_STORY,
+            "realContent": {"scene": BLACKFLOW_SCENE if real else "scene_ro6_end1_enter"},
+            "next": [boss["pos"], *(other for other in places if pos != other)],
+        }
+    passage["next"].extend(places)
+    if marked:
+        mark_blackflow_truth(zone)
+
+
+def prepare_blackflow_floor(zone, floor, has_beta, node_index, *, rules=None, seed=0, has_alpha=False):
+    if rules and rules.get("layoutVersion") == 2:
+        if not rules.get("betaUnlocked"):
+            return
+        if floor == 5 and (has_alpha or has_beta):
+            _place_sandboxes(zone, node_index, seed, marked=has_alpha and has_beta)
+        elif not has_alpha and floor == random.Random(f"{seed}:informant").choice((2, 3, 4)):
+            informant = _place_incident(zone["nodes"], node_index, 3, "scene_ro6_bomb1_enter")
+            informant["attach"] = ["rogue_6_bubble_02"]
+        return
     if floor != 5:
         return
     nodes = zone["nodes"]
@@ -110,9 +233,26 @@ def client_choice_preview(pending):
     return pending
 
 
-def blackflow_choice_pending(scene_id):
+def blackflow_choice_pending(scene_id, *, marked=False, disabled=()):
     choices = BLACKFLOW_SCENES[scene_id]
     additional = {choice: {"costs": [], "rewards": []} for choice in choices}
+    locked = set(disabled)
+    if scene_id == "scene_ro6_normal1_enter":
+        for choice, item, count, kind in (
+            ("choice_ro6_normal1_1", "rogue_6_hp", 2, "HP"),
+            ("choice_ro6_normal1_2", "rogue_6_gold", 8, "GOLD"),
+        ):
+            additional[choice]["costs"] = [{"id": item, "type": kind, "count": count}]
+            additional[choice]["rewards"] = [{"id": "rogue_6_scrap_G_12", "count": 1}]
+    if scene_id == "scene_ro6_normal3_enter":
+        additional["choice_ro6_normal3_1"]["rewards"] = [{"id": "rogue_6_gold", "count": 30}]
+        additional["choice_ro6_normal3_2"]["costs"] = [{"id": "rogue_6_scrap_G_01", "type": "SCRAP", "count": 1}]
+    if "choice_ro6_bomb1_1" in additional:
+        additional["choice_ro6_bomb1_1"]["rewards"] = [{"id": BLACKFLOW_ALPHA, "count": 1}]
+    if "choice_ro6_end1_1" in additional:
+        additional["choice_ro6_end1_1"]["costs"] = [{"id": "rogue_6_gold", "type": "GOLD", "count": 50}]
+        if marked:
+            locked.add("choice_ro6_end1_1")
     if BLACKFLOW_SCOUT_REST in additional:
         additional[BLACKFLOW_SCOUT_REST]["rewards"] = [{"id": "rogue_6_population", "count": 2}]
     return client_choice_preview({
@@ -120,7 +260,7 @@ def blackflow_choice_pending(scene_id):
         "type": "SCENE",
         "content": {"scene": {
             "id": scene_id,
-            "choices": dict.fromkeys(choices, 1),
+            "choices": {choice: int(choice not in locked) for choice in choices},
             "choiceAdditional": additional,
         }},
     })

@@ -30,7 +30,7 @@ MONTH_TEAM_RELICS = {
                 "legacy_76", "fight_19", "fight_3", "fight_15"),
     "rogue_5": ("fight_15", "blockg_2", "legacy_18", "legacy_46",
                 "fight_2", "legacy_80", "fight_4", "legacy_57"),
-    "rogue_6": ("legacy_21", "fight_25", "legacy_79", "hand_5", "fight_1"),
+    "rogue_6": ("legacy_21", "fight_25", "legacy_79", "hand_5", "fight_1", "legacy_56"),
 }
 # The localized task text identifies deployments of these exact token actors.
 MONTH_TEAM_DEPLOY_TOKENS = {

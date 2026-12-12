@@ -93,6 +93,8 @@ def fixed_rift4_arrivals(reached_uids, expected_uids):
         return None
     arrivals = set()
     for uid in reached_uids:
+        if isinstance(uid, str) and uid in {str(value) for value in expected_uids}:
+            uid = int(uid)
         if type(uid) is not int or uid not in expected_uids or uid in arrivals:
             return None
         arrivals.add(uid)

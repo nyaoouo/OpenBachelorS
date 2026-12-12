@@ -120,8 +120,11 @@ def refresh_opening_reclamation(player_data, timestamp):
             refresh_v2_rift(theme)
             summary = {"day": day, "inChallenge": theme["status"]["isChallenge"]}
         else:
+            from .opening_reclamation_v3_settlement import project_world
+
             defaults = _initial_v3_theme(detail)
             _fill_missing(theme, defaults)
+            project_world(theme, detail)
             inventory = theme["inventory"]
             cookbooks = inventory["cookbook"].copy()
             missing = [recipe for recipe in defaults["inventory"]["cookbook"] if recipe not in cookbooks]

@@ -4,6 +4,7 @@ import re
 from ..const.filepath import RLV2_DATA
 from .const_json_loader import const_json_loader
 from .opening_roguelike import opening_roguelike_boss_ending, opening_roguelike_theme
+from .opening_roguelike_blackflow import BLACKFLOW_DEFAULT_STAGE
 from .opening_roguelike_scene import (
     DOLL_SCENE,
     INCIDENT,
@@ -16,18 +17,31 @@ GRID_EMPTY = 268435456
 EXTRA_SCENE_ROW = 3
 
 
-def stage_choices(theme):
+def stage_choices(theme, *, blackflow_v2=False):
     floors = const_json_loader[RLV2_DATA]["stage_floor"]
     battles, middle, endings = {}, [], {}
-    for stage_id, stage in opening_roguelike_theme(theme)["stages"]:
+    stages = opening_roguelike_theme(theme)["stages"]
+    for stage_id, stage in stages:
+        if blackflow_v2 and not stage["levelId"]:
+            continue
         if re.fullmatch(r"ro\d+_b_\d+", stage_id) and stage["isBoss"]:
             ending = opening_roguelike_boss_ending(theme, stage_id, None)
             if ending is not None:
                 endings[stage_id] = floors[stage_id] if stage_id in floors else 5
             elif stage_id not in floors or floors[stage_id] == 3:
                 middle.append(stage_id)
+        # Blackflow's same-name DLC1 stages carry the island explorer, not an extra ordinary roll.
         if match := re.fullmatch(r"ro\d+_([ne])_(\d+)_\d+", stage_id):
             kind, floor = match.groups()
+            if blackflow_v2 and (stage["isBoss"] or bool(stage["isElite"]) != (kind == "e")):
+                continue
+            if blackflow_v2 and kind == "e":
+                normal = stage["linkedStageId"]
+                if (
+                    normal != stage_id.replace("_e_", "_n_") or normal not in stages
+                    or not stages[normal]["levelId"] or stages[normal]["isBoss"]
+                ):
+                    continue
             battles.setdefault((int(floor), kind), []).append(stage_id)
     return battles, middle, endings
 
@@ -36,10 +50,47 @@ def available_stages(battles, floor, kind):
     return next(battles[level, kind] for level in range(floor, 0, -1) if (level, kind) in battles)
 
 
+def _blackflow_paths(add, rng, floor, battles, middle):
+    # The central shop, passage and exits are anchors for vehicles, hunts and the ending scenes.
+    entry = add(0, 0, "shop")
+    lane = rng.choice((1, 2))
+    regular = rng.sample(battles[floor, "n"], 2)
+    near = add(1, 0, "battle", stage=regular[0])
+    far = add(1, lane, "battle", stage=regular[1])
+    shop = add(2, 0, "shop")
+    elite = add(2, lane, "elite", stage=rng.choice(battles[floor, "e"]))
+    passage = add(3, 0, "empty")
+    entry["next"] = [near["pos"], far["pos"]]
+    near["next"] = [shop["pos"]]
+    far["next"] = [elite["pos"]]
+    if rng.getrandbits(1):
+        near["next"].append(elite["pos"])
+    if rng.getrandbits(1):
+        far["next"].append(shop["pos"])
+    shop["next"] = [passage["pos"]]
+    elite["next"] = [passage["pos"]]
+    if floor == 3:
+        end = add(4, 0, "boss", stage=rng.choice(middle))
+        end["next"] = [add(5, 0, "shop", end=True)["pos"]]
+    elif floor == 5:
+        end = add(4, 0, "boss", stage=BLACKFLOW_DEFAULT_STAGE)
+    else:
+        end = add(4, 0, "shop", end=True)
+    passage["next"] = [end["pos"]]
+    if floor >= 2:
+        # Optional detour fits the budget even after a hunt or a scout visit.
+        choices = [stage for stage in battles[floor, "n"] if stage not in regular]
+        detour = add(3, lane, "battle", stage=rng.choice(choices))
+        rng.choice((shop, elite))["next"].append(detour["pos"])
+        detour["next"] = [end["pos"]]
+
+
 def build_opening_floor(
     theme, index, floor, seed, node_index, types, *, finale=None, doll_scene=False, route=None,
+    blackflow_v2=False,
 ):
-    battles, middle, endings = stage_choices(theme)
+    blackflow_v2 = blackflow_v2 and theme == "rogue_6"
+    battles, middle, endings = stage_choices(theme, blackflow_v2=blackflow_v2)
     rng = random.Random(f"{seed}:{floor}")
     nodes = {}
     node_types = {**types, "empty": GRID_EMPTY, "incident": INCIDENT}
@@ -53,6 +104,10 @@ def build_opening_floor(
             entry["zone_end"] = True
         nodes[key] = entry
         return entry
+
+    if blackflow_v2 and 1 <= floor <= 5:
+        _blackflow_paths(add, rng, floor, battles, middle)
+        return {"id": f"zone_{floor}", "index": index, "nodes": nodes, "variation": []}
 
     entry = add(0, 0, "shop")
     second_lane = rng.choice((1, 2))

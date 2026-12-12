@@ -7,6 +7,7 @@ from .opening_roguelike import RUN_PROGRESS, opening_roguelike_pending, opening_
 from .opening_roguelike_blackflow_refresh import BLACKFLOW_REFRESH, BLACKFLOW_REFRESH_RULE
 from .opening_roguelike_blackflow_scrap import blackflow_selected_band
 from .opening_roguelike_blackflow_vision import BLACKFLOW_FOG, VISIBLE
+from .opening_roguelike_blackflow_weather import BLACKFLOW_WEATHER, blackflow_weather_effect
 from .opening_roguelike_meta import (
     BLACKFLOW_TONGUE, has_opening_blackflow_life_game_node, opening_roguelike_shop_bank,
 )
@@ -123,6 +124,23 @@ def employable_ids(theme):
     }
 
 
+def _employ_slots(weather, zone_index, node):
+    if not weather or weather.get("version") != 2:
+        return EMPLOY_OFFERS
+    # An opened shelf keeps its original limit through refreshes, even after the eye is cleared.
+    key = f"{zone_index}:{node['index']}"
+    shops = weather["shops"]
+    if key not in shops:
+        effect = blackflow_weather_effect(
+            weather["floors"].get(str(zone_index)), zone_index=zone_index,
+            node_id=node["index"], zone_end="zone_end" in node,
+        )
+        if effect is None:
+            return EMPLOY_OFFERS
+        shops[key] = {"removedSlots": effect["removedSlots"]}
+    return EMPLOY_OFFERS - shops[key]["removedSlots"]
+
+
 def employ_goods(rows, gold_id):
     return [
         {
@@ -217,16 +235,19 @@ class EmployRoute(NodeHost):
     def employ_goods(self, current, generation):
         theme = opening_roguelike_theme(self.theme_id)
         node = self.get_current_node()
-        floor = self.logical_floor(current["player"]["cursor"]["zone"])
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        zone_index = current["player"]["cursor"]["zone"]
+        floor = self.logical_floor(zone_index)
         rng = Random(f"{self.procedural_seed()}:employ:{floor}:{node['index']}:{generation}")
         discount_ids = [item["id"] for _, item in current["inventory"]["relic"]]
-        if has_opening_blackflow_life_game_node(self.player_data.extra_save.save_obj[RUN_PROGRESS], BLACKFLOW_TONGUE):
+        if has_opening_blackflow_life_game_node(progress, BLACKFLOW_TONGUE):
             discount_ids.append(TONGUE_DISCOUNT)
         rows = employ_offer(
             theme, rng, owned={char["charId"] for _, char in current["troop"]["chars"]},
             discounts=employ_discounts(theme, discount_ids), available=employable_ids(theme),
         )
-        return employ_goods(rows, theme["gameConst"]["goldItemId"])
+        limit = _employ_slots(progress.get(BLACKFLOW_WEATHER), zone_index, node)
+        return employ_goods(rows[:limit], theme["gameConst"]["goldItemId"])
 
     def employ_limit_fields(self, current):
         """The hire cap the client shows: hires still allowed at this node."""

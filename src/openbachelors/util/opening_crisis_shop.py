@@ -84,7 +84,23 @@ def _owns_operator(player_data, char_id):
 
 
 def _bought_counts(player_data):
-    return player_data.extra_save.save_obj.get(CRISIS_GOOD_COUNTS, {})
+    counts = player_data.extra_save.save_obj.get(CRISIS_GOOD_COUNTS, {}).copy()
+    # Old profiles can carry the same purchase history in either save field.
+    for entry in opening_crisis_wallet(player_data)["info"].copy():
+        good_id = entry["id"]
+        counts[good_id] = max(counts.get(good_id, 0), entry["count"])
+    return counts
+
+
+def _sync_bought_counts(wallet, counts):
+    # The client subtracts these purchase counts from the cached catalog limits.
+    info = wallet["info"].copy()
+    rows = {entry["id"]: entry for entry in info}
+    for good_id, count in counts.items():
+        rows[good_id] = {**rows.get(good_id, {"id": good_id}), "count": count}
+    updated_info = list(rows.values())
+    if info != updated_info:
+        wallet["info"] = updated_info
 
 
 def _remaining(player_data, offer):
@@ -150,7 +166,10 @@ def _offered_step(player_data, offer):
 
 
 def _wire_extra_good(player_data, offer):
-    item, price, remaining = _offered_step(player_data, offer)
+    if "steps" in offer:
+        item, price, limit = _offered_step(player_data, offer)
+    else:
+        item, price, limit = offer["item"], offer["price"], offer["limit"]
     return {
         "goodId": offer["goodId"],
         "seasonId": "",
@@ -163,7 +182,7 @@ def _wire_extra_good(player_data, offer):
         "slotId1": offer["slotId1"],
         "slotId2": offer["slotId2"],
         "price": price,
-        "availCount": remaining,
+        "availCount": limit,
     }
 
 
@@ -174,8 +193,8 @@ def _shop_rarity(offer):
     return value
 
 
-def _wire_season_good(player_data, offer, slot):
-    item, price, remaining = _offered_step(player_data, offer)
+def _wire_season_good(offer, slot):
+    item = offer["item"]
     return {
         "goodId": offer["goodId"],
         "item": item.copy(),
@@ -185,8 +204,8 @@ def _wire_season_good(player_data, offer, slot):
         "progressGoodId": None,
         "slotId": slot,
         "rarity": _shop_rarity(offer),
-        "price": price,
-        "availCount": remaining,
+        "price": offer["price"],
+        "availCount": offer["limit"],
     }
 
 
@@ -195,6 +214,7 @@ def list_opening_crisis_goods(player_data, timestamp):
     catalog = refresh_opening_crisis(player_data)
     if catalog is None:
         return result
+    _sync_bought_counts(opening_crisis_wallet(player_data), _bought_counts(player_data))
     claimed = opening_crisis_claimed_goods(player_data)
     for good in _permanent_goods(timestamp):
         if _good_owned(player_data, good, claimed):
@@ -208,7 +228,7 @@ def list_opening_crisis_goods(player_data, timestamp):
                 for step in offer["steps"]
             ]
     for slot, offer in enumerate(_season_offers(catalog["seasonId"]), 1):
-        result["season"].append(_wire_season_good(player_data, offer, slot))
+        result["season"].append(_wire_season_good(offer, slot))
     return result
 
 
@@ -232,8 +252,11 @@ def _buy_extra_offer(player_data, offer, wallet, timestamp):
         else:
             state["count"] = 1
     else:
-        counts = player_data.extra_save.save_obj.setdefault(CRISIS_GOOD_COUNTS, {})
+        counts = _bought_counts(player_data)
         counts[offer["goodId"]] = counts.get(offer["goodId"], 0) + 1
+        saved_counts = player_data.extra_save.save_obj.setdefault(CRISIS_GOOD_COUNTS, {})
+        saved_counts[offer["goodId"]] = counts[offer["goodId"]]
+        _sync_bought_counts(wallet, counts)
     return {"items": items}
 
 

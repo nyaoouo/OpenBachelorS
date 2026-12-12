@@ -1,6 +1,9 @@
-from ..const.filepath import CHARACTER_TABLE
+import re
+
+from ..const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
-from .opening_reclamation_v3 import DEFAULT_BAND, ReclamationExpeditionError
+from .opening_reclamation_v3 import DEFAULT_BAND, ReclamationExpeditionError, _dispatched_ids
+from .opening_reclamation_v3_achievements import project_achievements
 from .opening_reclamation_v3_settlement import node_cleared
 
 
@@ -50,6 +53,20 @@ def _upgrade_wonder(config, front):
     return 0
 
 
+def node_available(theme, config, node):
+    front = node["frontNodeId"]
+    if not front:
+        return True
+    if not node_cleared(theme, front):
+        return False
+    # Previously published nodes stay playable even on older, lower-level bases.
+    if node["nodeId"] in theme["map"]["node"] or node["nodeType"] != "STORY":
+        return True
+    if config["mainMapData"]["nodes"][front]["zoneId"] == node["zoneId"]:
+        return True
+    return theme["base"]["level"] >= _upgrade_wonder(config, front)
+
+
 def region_open(theme, config, zone_id):
     nodes = config["mainMapData"]["nodes"]
     for node_id, node in nodes:
@@ -86,6 +103,13 @@ def change_defend(player, request, theme, summary, config, metadata):
     if any(str(instance) not in owned for instance in chars):
         raise ReclamationExpeditionError("Garrison assignment requires owned operators")
 
+    # Only account IDs occupy garrison posts. A reserve's local slot can share an ID.
+    run = metadata.get("run", {})
+    if run.get("expandedRest"):
+        assigned = set(run.get("recruited", ())) | set(_dispatched_ids(run))
+        if any(str(instance) in assigned for instance in chars):
+            raise ReclamationExpeditionError("Operator is already on an expedition")
+
     zones = theme["map"]["zone"]
     selected = set(chars)
     for _, zone in zones:
@@ -103,6 +127,11 @@ def change_defend(player, request, theme, summary, config, metadata):
         defend["main"] = chars[0] if chars else -1
     else:
         defend["sub"] = chars
+    support = sum(
+        _garrison_score(player, config, entry["defend"]["sub"].copy())
+        for key, entry in zones if key in config["zoneDefendDatas"]
+    )
+    project_achievements(theme, config, support=support)
     return {}
 
 
@@ -159,16 +188,23 @@ def project_difficulties(theme, config, metadata):
     for difficulty_id, info in config["exploreStageDifficultyData"]:
         level = info["difficultyLevel"]
         required = info["unlockCondDescList"]
-        unlocked = level == 0 or (
-            levels[level - 1] in wins and required is not None and all(
-                region_open(theme, config, zones[desc.removeprefix("解锁区域-")])
-                for _, desc in required if desc.startswith("解锁区域-")
-            )
-        )
+        conditions = []
+        for _, desc in required or ():
+            if desc.startswith("解锁区域-"):
+                zone_id = zones.get(desc.removeprefix("解锁区域-"))
+                conditions.append(zone_id is not None and region_open(theme, config, zone_id))
+            else:
+                conditions.append(desc == f"通过建设难度Lv.{level - 1}" and levels.get(level - 1) in wins)
+        unlocked = level == 0 or bool(conditions) and all(conditions)
+        state = 2 if difficulty_id in wins else int(unlocked)
         if difficulty_id not in difficulty:
-            difficulty[difficulty_id] = {"state": 2 if unlocked else 0, "cond": []}
-        elif unlocked and difficulty[difficulty_id]["state"] != 2:
-            difficulty[difficulty_id]["state"] = 2
+            difficulty[difficulty_id] = {"state": state, "cond": conditions}
+        else:
+            saved = difficulty[difficulty_id]
+            if state > saved["state"]:
+                saved["state"] = state
+            if "cond" not in saved or saved["cond"].copy() != conditions:
+                saved["cond"] = conditions
 
 
 def project_bands(theme, config, metadata):
@@ -194,6 +230,21 @@ def project_bands(theme, config, metadata):
         elif level > saved_level:
             bands[band_id]["level"] = level
             bands[band_id]["badge"] = True
+
+
+def initial_tech_items(theme, config):
+    grants = []
+    for tech_id in dict.fromkeys(theme["tech"]["unlock"].copy()):
+        if tech_id not in config["developmentData"]:
+            continue
+        tech = config["developmentData"][tech_id]
+        if tech["techType"] == "INITIAL" and tech["rawDesc"].startswith("初始获得："):
+            grants.extend(re.findall(r"<([^>]+)>(?:([0-9]+)份)?", tech["rawDesc"]))
+    if not grants:
+        return []
+    items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
+    by_name = {items[key]["itemName"]: key for key, _ in config["itemExtraData"] if key in items}
+    return [{"itemId": by_name[name], "cnt": int(count or 1)} for name, count in grants if name in by_name]
 
 
 def apply_band(current, config, band_id, level):
@@ -263,6 +314,19 @@ def project_base_progress(theme, config):
                 for _, rule in upgrade["conditions"] if rule["limitCond"] == "FinishNode"
             )
         ):
+            logs.append(story_id)
+    side_stories = {
+        row["name"]: key for key, row in config["archiveQuestData"] if row["questType"] == "SIDE"
+    }
+    for key, line in config["questLineData"]:
+        story_id = side_stories.get(line["questLineTitle"])
+        if not story_id or story_id in logs:
+            continue
+        stages = [
+            quest["questRouteParam"] for _, quest in config["questData"]
+            if quest["questLine"] == key and quest["questRouteParam"] != config["gameConst"]["basementNodeId"]
+        ]
+        if stages and all(node_cleared(theme, node) for node in stages):
             logs.append(story_id)
     base["wonder"] = current
     if logs:
