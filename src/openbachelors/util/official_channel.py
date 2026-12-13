@@ -215,6 +215,10 @@ class OfficialChannel:
         self.u8_token, _ = await _u8_token(self.account.token, self.account.uid)
         return await _channel_token(self.u8_token)
 
+    @staticmethod
+    def _log_failure(endpoint, error):
+        logger.warning("Official channel %s read failed: %s %d %s", endpoint, type(error).__name__, error.status, error)
+
     async def read(self, endpoint, params=None):
         async with self.lock:
             if self.account is None or self.status == "expired":
@@ -229,12 +233,14 @@ class OfficialChannel:
                         self.bearer = None
                 self.bearer, self.expires_at = await self._renew()
                 data = await self._read(endpoint, params)
-            except OfficialAuthError:
+            except OfficialAuthError as error:
+                self._log_failure(endpoint, error)
                 self.status = "expired"
                 return None
             except CursorExpired:
                 raise
-            except OfficialError:
+            except OfficialError as error:
+                self._log_failure(endpoint, error)
                 self.status = "unavailable"
                 return None
             self.status = "connected"

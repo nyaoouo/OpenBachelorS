@@ -1,14 +1,20 @@
+import json
 import logging
 import re
+from pathlib import Path
 from typing import Literal
+from urllib.parse import quote, unquote
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
-from ..util import lan_admin, official_channel
+from ..util import channel_likes, lan_admin, official_channel
+from ..util.admin_players import get_player_snapshot
+from ..util.gacha_schedule import write_atomic
 from ..util.helper import get_httpx_client
+from ..util.web_player import WebPlayerError, resolve_web_player
 
 
 logger = logging.getLogger(__name__)
@@ -39,6 +45,30 @@ PAGE_POLICY = (
     "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
     "media-src 'self' blob:; base-uri 'none'; form-action 'none'"
 )
+ANONYMOUS_NAME = "博士"
+MAX_LOGIN_LENGTH = 512
+STATUS_ID = "local:relay-"
+STATUS_TEXT = {
+    "disconnected": (
+        "动态频道未连接",
+        "本地服务器还没有登录官服账号，暂时看不到官方动态。"
+        "请在本地服务器网页后台的「系统」页登录官服账号，然后重新打开动态频道。",
+    ),
+    "expired": (
+        "官服登录已过期",
+        "本地服务器保存的官服登录已经失效，官方动态暂时无法更新。"
+        "请在本地服务器网页后台的「系统」页重新登录官服账号，然后重新打开动态频道。",
+    ),
+    "unavailable": (
+        "暂时连不上官服",
+        "本地服务器暂时无法从官服获取动态，可能是网络问题或官服正在维护。"
+        "请稍后重新打开动态频道；如果一直这样，请检查本地服务器所在设备能否访问网络。",
+    ),
+}
+MAX_RECENT_POSTS = 512
+RECENT_POSTS = {}
+EMOJI_CACHE_PATH = Path("admin_data/channel_emojis.json")
+LAST_EMOJIS = {}
 
 
 async def fetch_official_static(method, url, *, range_headers=None, stream=False):
@@ -183,13 +213,60 @@ def channel_response(data):
     return {"code": 0, "msg": "", "data": data}
 
 
+def _player(request):
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not token.startswith("u8."):
+        return None
+    return _resolve(unquote(token.removeprefix("u8.")))
+
+
+def _resolve(login):
+    if not 1 <= len(login) <= MAX_LOGIN_LENGTH:
+        return None
+    try:
+        return resolve_web_player(login)
+    except WebPlayerError:
+        return None
+
+
+async def _nickname(player_id):
+    try:
+        status = (await get_player_snapshot(player_id))["status"]
+        name = status["nickName"].strip() if "nickName" in status and isinstance(status["nickName"], str) else ""
+        number = status["nickNumber"] if "nickNumber" in status else ""
+    except (FileNotFoundError, ValueError, KeyError, OSError):
+        return ANONYMOUS_NAME
+    if not name:
+        return ANONYMOUS_NAME
+    if isinstance(number, str) and number.isascii() and number.isdigit():
+        return f"{name}#{number}"
+    return name
+
+
+def _error(status, message):
+    return JSONResponse({"code": status, "msg": message, "data": None}, status_code=status)
+
+
+def _cursor_expired():
+    return JSONResponse({"code": 1101, "msg": "动态分页已过期。", "data": None}, status_code=410)
+
+
 @router.post(API + "/auth/token")
-async def communication_channel_token():
+async def communication_channel_token(request: Request):
+    anonymous = {"accessToken": "local", "expiresIn": 86400, "uid": "local", "nickname": ANONYMOUS_NAME}
+    try:
+        body = await request.json()
+    except ValueError:
+        return channel_response(anonymous)
+    token = body.get("token") if isinstance(body, dict) else None
+    player_id = _resolve(token.strip()) if isinstance(token, str) else None
+    if player_id is None:
+        return channel_response(anonymous)
     return channel_response({
-        "accessToken": "local",
+        "accessToken": "u8." + quote(token.strip(), safe=""),
         "expiresIn": 86400,
-        "uid": "local",
-        "nickname": "博士",
+        "uid": player_id,
+        "nickname": await _nickname(player_id),
     })
 
 
@@ -199,10 +276,106 @@ async def communication_channel_categories(request: Request):
     return channel_response(data if data is not None else {"categories": []})
 
 
+def _last_emojis():
+    if "data" not in LAST_EMOJIS:
+        try:
+            data = json.loads(EMOJI_CACHE_PATH.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError) as error:
+            logger.warning("Could not read the saved emoji map: %s", type(error).__name__)
+            return None
+        if not _emoji_map(data):
+            logger.warning("The saved emoji map has an unexpected shape")
+            return None
+        LAST_EMOJIS["data"] = data
+    return LAST_EMOJIS["data"]
+
+
+def _emoji_map(data):
+    return isinstance(data, dict) and isinstance(data.get("emojis"), dict) and bool(data["emojis"])
+
+
+def _remember_emojis(data):
+    if not _emoji_map(data) or LAST_EMOJIS.get("data") == data:
+        return
+    LAST_EMOJIS["data"] = data
+    try:
+        write_atomic(EMOJI_CACHE_PATH, json.dumps(data, ensure_ascii=False).encode("utf-8"))
+    except OSError as error:
+        logger.warning("Could not save the emoji map: %s", type(error).__name__)
+
+
 @router.get(API + "/emojis")
 async def communication_channel_emojis(request: Request):
     data = await official_channel.service(request).read("emojis")
-    return channel_response(rewrite_channel_media(data) if data is not None else {"emojis": {}})
+    if data is not None:
+        _remember_emojis(data)
+    else:
+        # An empty map would overwrite the H5's own emoji cache and break the codes in saved posts.
+        data = _last_emojis()
+    if data is None:
+        return channel_response({"emojis": {}})
+    data = rewrite_channel_media(data)
+    if isinstance(data, dict) and isinstance(data.get("emojis"), dict):
+        # The H5 rejects the whole emoji map unless every value parses as an absolute URL.
+        origin = str(request.base_url).rstrip("/")
+        data["emojis"] = {
+            name: origin + url if isinstance(url, str) and url.startswith(ASSETS) else url
+            for name, url in data["emojis"].items()
+        }
+    return channel_response(data)
+
+
+def _status_post(status):
+    kind = status if status in ("disconnected", "expired") else "unavailable"
+    title, content = STATUS_TEXT[kind]
+    return {
+        "id": STATUS_ID + kind, "type": "text", "title": title, "content": content,
+        "author": {"name": "本地服务器", "avatar": ""}, "assets": [], "categories": [], "likedBy": [],
+        "isFavorited": False, "isNew": False, "coverUrl": "", "coverAspectRatio": 0,
+        "coverParams": None, "displayParams": None,
+    }
+
+
+def _post_id(post):
+    post_id = post.get("id")
+    return post_id if isinstance(post_id, str) and channel_likes.POST_ID.fullmatch(post_id) else None
+
+
+def _snapshot(post):
+    return {key: value for key, value in post.items() if key not in ("isFavorited", "isNew")}
+
+
+def _remember(post_id, snapshot):
+    RECENT_POSTS.pop(post_id, None)
+    RECENT_POSTS[post_id] = snapshot
+    while len(RECENT_POSTS) > MAX_RECENT_POSTS:
+        del RECENT_POSTS[next(iter(RECENT_POSTS))]
+
+
+def _served(post, liked):
+    return rewrite_channel_media({**post, "isFavorited": liked, "isNew": False})
+
+
+async def _favorites_page(player_id, cursor, limit):
+    if player_id is None:
+        return channel_response({"posts": [], "nextCursor": None, "hasMore": False})
+    records = [record for record in await channel_likes.list_likes(player_id) if record["post"] is not None]
+    if cursor is not None:
+        ids = [record["id"] for record in records]
+        if cursor not in ids:
+            return _cursor_expired()
+        records = records[ids.index(cursor) + 1:]
+    page = records[:limit]
+    for record in page:
+        _remember(record["id"], record["post"])
+    more = len(records) > limit
+    return channel_response({
+        "posts": [_served(record["post"], True) for record in page],
+        "nextCursor": page[-1]["id"] if more else None,
+        "hasMore": more,
+    })
 
 
 @router.get(API + "/posts")
@@ -212,22 +385,32 @@ async def communication_channel_posts(
     cursor: str | None = None,
     limit: int = Query(20, ge=1, le=20),
 ):
-    empty = {"posts": [], "nextCursor": None, "hasMore": False}
+    player_id = _player(request)
     if category == "favorites":
-        return channel_response(empty)
+        return await _favorites_page(player_id, cursor, limit)
     params = {"category": category, "limit": limit}
     if cursor is not None:
         params["cursor"] = cursor
+    channel = official_channel.service(request)
     try:
-        data = await official_channel.service(request).read("posts", params)
+        data = await channel.read("posts", params)
     except official_channel.CursorExpired:
-        return JSONResponse({"code": 1101, "msg": "动态分页已过期。", "data": None}, status_code=410)
+        return _cursor_expired()
     if not isinstance(data, dict) or not isinstance(data.get("posts"), list):
-        return channel_response(empty)
-    posts = [
-        rewrite_channel_media({**post, "isFavorited": False, "isNew": False})
-        for post in data["posts"] if isinstance(post, dict)
-    ]
+        if data is not None:
+            logger.warning("Official channel posts data is malformed")
+        posts = [_status_post(channel.status)] if category == "all" and cursor is None else []
+        return channel_response({"posts": posts, "nextCursor": None, "hasMore": False})
+
+    relayed = [post for post in data["posts"] if isinstance(post, dict)]
+    snapshots = {}
+    for post in relayed:
+        post_id = _post_id(post)
+        if post_id is not None:
+            snapshots[post_id] = _snapshot(post)
+            _remember(post_id, snapshots[post_id])
+    liked = await channel_likes.refresh(player_id, snapshots) if player_id is not None else set()
+    posts = [_served(post, _post_id(post) in liked) for post in relayed]
     return channel_response({"posts": posts, "nextCursor": data.get("nextCursor"), "hasMore": data.get("hasMore") is True})
 
 
@@ -239,7 +422,25 @@ async def communication_channel_mark_read():
 @router.post(API + "/posts/{post_id}/favorite")
 @router.delete(API + "/posts/{post_id}/favorite")
 async def communication_channel_favorite(post_id: str, request: Request):
-    return channel_response({"favorited": request.method == "POST"})
+    like = request.method == "POST"
+    if post_id in {STATUS_ID + kind for kind in STATUS_TEXT}:
+        if like:
+            return _error(409, "这是本地服务器的提示，不能点赞。")
+        return channel_response({"favorited": False})
+    if channel_likes.POST_ID.fullmatch(post_id) is None:
+        return _error(404, "动态不存在。")
+    player_id = _player(request)
+    if player_id is not None:
+        try:
+            if like:
+                await channel_likes.add_like(player_id, post_id, RECENT_POSTS.get(post_id))
+            else:
+                await channel_likes.remove_like(player_id, post_id)
+        except channel_likes.LikesFull:
+            return _error(409, "点赞的动态太多了，请先取消一些。")
+        except channel_likes.LikesUnreadable:
+            return _error(409, "点赞记录无法读取，请联系本地服务器管理者。")
+    return channel_response({"favorited": like})
 
 
 class SmsDraft(BaseModel):

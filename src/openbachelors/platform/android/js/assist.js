@@ -1,5 +1,5 @@
 📦
-392685 /src/assist/index.js
+392816 /src/assist/index.js
 ✄
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
@@ -9,7 +9,7 @@ var __export = (target, all) => {
 
 // src/common/file_log.ts
 var SOURCE_PATTERN = /^[a-z0-9]+$/;
-var CAPS = { resident: 262144, assist: 524288 };
+var CAPS = { resident: 262144, assist: 524288, gamecrash: 524288 };
 var DEFAULT_CAP = 524288;
 var PUBLIC_DIR = "/sdcard/Download/OpenBachelorC/logs";
 var DEFAULT_PACKAGE = "anime.pvz.online";
@@ -189,6 +189,7 @@ function bindUnload(flush) {
 }
 var NOOP = { add() {
 }, flush() {
+  return false;
 } };
 function createFileLog(source, env) {
   try {
@@ -485,7 +486,9 @@ function build(source, given) {
     flush() {
       try {
         flushNow();
+        return buffer.length === 0 && failedAt === null && dropped === 0;
       } catch {
+        return false;
       }
     }
   };

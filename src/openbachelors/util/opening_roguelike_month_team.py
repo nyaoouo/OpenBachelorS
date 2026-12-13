@@ -381,6 +381,35 @@ def _record_month_chat(theme, progress, team, floor):
         zones[chat_id] = previous_zones + unlocked
 
 
+def _month_team_mission_status(month, team, earned, *, started):
+    team_id = team["id"]
+    target = _month_team_target(team)
+    mission, claimed = month["mission"], month["reward"]
+    prior = mission[team_id][0] if team_id in mission else 0
+    before = team_id in claimed and bool(claimed[team_id])
+    value = prior
+    if started:
+        value = max(prior, earned) if team["zoneId"] else prior + earned
+    value = target if before else min(value, target)
+    return {"before": before, "complete": before or value >= target, "process": [value, target]}
+
+
+def project_opening_month_team_ending(current, theme, progress, actions):
+    team_id = current["game"]["predefined"]
+    player = current["player"]
+    if (team_id not in theme["monthSquad"] or "monthTeam" not in progress
+            or ("innerMission" in player and player["innerMission"])):
+        return
+    team = theme["monthSquad"][team_id]
+    if team["zoneId"]:
+        return
+    status = _month_team_mission_status(
+        progress["monthTeam"], team, actions, started=bool(len(current["map"]["zones"])),
+    )
+    # The ending view caches this current-run progress before calling gameSettle.
+    player["innerMission"] = [{"progress": status["process"]}]
+
+
 def settle_opening_month_team(player_data, theme, progress, brief, timestamp, *, started, actions=0, bp_eligible=None):
     if brief["mode"] != MONTH_TEAM or brief["predefined"] not in theme["monthSquad"]:
         return None
@@ -388,24 +417,17 @@ def settle_opening_month_team(player_data, theme, progress, brief, timestamp, *,
     team = theme["monthSquad"][team_id]
     refresh_opening_month_teams(theme_id, theme, progress, timestamp)
     month = progress["monthTeam"]
-    mission, claimed = month["mission"], month["reward"]
-    target = _month_team_target(team)
-    prior = mission[team_id][0] if team_id in mission else 0
-    before = team_id in claimed and bool(claimed[team_id])
-    value = prior
+    earned = brief["level"] if team["zoneId"] else actions
+    status = _month_team_mission_status(month, team, earned, started=started)
     if started:
         _record_month_chat(theme, progress, team, brief["level"])
-        value = max(prior, brief["level"]) if team["zoneId"] else prior + actions
-    value = target if before else min(value, target)
-    if started:
-        mission[team_id] = [value, target]
-    complete = before or value >= target
+        month["mission"][team_id] = status["process"]
 
     bp = progress["bp"]
     bp_before = bp["point"]
     gp_before = progress["buff"]["pointOwned"]
     items = []
-    if started and complete and not before:
+    if started and status["complete"] and not status["before"]:
         for _, item in team["items"]:
             grant_mission_reward(player_data, item, items)
         if bp_eligible is None:
@@ -414,10 +436,10 @@ def settle_opening_month_team(player_data, theme, progress, brief, timestamp, *,
         if bp_eligible:
             bp["point"] += team["tokenRewardNum"]
             sync_opening_roguelike_talent_points(player_data, theme_id)
-        claimed[team_id] = 1
+        month["reward"][team_id] = 1
     return {
         "bp": {"cnt": bp["point"] - bp_before, "from": bp_before, "to": bp["point"]},
         "gp": progress["buff"]["pointOwned"] - gp_before,
         "items": items,
-        "mission": {"before": before, "complete": complete, "process": [value, target]},
+        "mission": status,
     }

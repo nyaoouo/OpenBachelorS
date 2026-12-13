@@ -73,7 +73,7 @@ def _supported(theme_id, row, *, route_tasks=False):
     template = row["template"]
     if template in (
         "AccelerateCharacter", "UseGold", "AccelerateLevel", "FreeGainCharacter",
-        "CntBattlePawn", "PerfectBattle", "GrowSeed",
+        "CntBattlePawn", "PerfectBattle", "GrowSeed", "HelpfulGainCharacter",
     ):
         return route_tasks and theme_id == "rogue_6"
     if template == "PassBattleStage":
@@ -326,6 +326,11 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
         return level_ups
     if template == "AccelerateCharacter":
         return sum(fact["kind"] == "recruit" and fact["isUpgrade"] for fact in facts)
+    if template == "HelpfulGainCharacter":
+        return len({
+            fact["ticketId"] for fact in facts
+            if fact["kind"] == "recruit" and not fact["isUpgrade"] and fact.get("isAssist") is True
+        })
     if template == "FreeGainCharacter":
         return sum(
             fact["kind"] == "recruit" and not fact["isUpgrade"] and fact.get("isTemporary", False)

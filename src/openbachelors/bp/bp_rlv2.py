@@ -422,9 +422,10 @@ from ..util.opening_roguelike_progress import (
 )
 from ..util.helper import (
     get_char_num_id,
+    get_friend_uid_from_assist_lst_idx,
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
-from ..util.assist_ext import profession_lst
+from ..util.assist_ext import build_assist_char_obj, profession_assist_lst_dict, profession_lst
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -624,7 +625,7 @@ class Rlv2BasicManager:
                 progress[BLACKFLOW_HUNT] = {"version": 2}
             if self.theme_id == "rogue_6" and mode == "NORMAL" and predefined_id is None:
                 game["theme"] = self.theme_id
-                progress[BLACKFLOW_RULES] = {"layoutVersion": 2, "eventNodes": 1}
+                progress[BLACKFLOW_RULES] = {"layoutVersion": 2, "eventNodes": 1, "initialSupport": True}
                 progress[BLACKFLOW_HUNT] = {"version": 2}
                 if mode_grade == 2:
                     progress[BLACKFLOW_STORAGE_WEATHER] = {"version": 1}
@@ -2876,8 +2877,12 @@ class Rlv2BasicManager:
         char_obj = self.player_data["rlv2"]["current"]["inventory"]["recruit"][
             ticket_id
         ]["list"][char_idx].copy()
+        self.finish_recruit(current, ticket_id, char_obj, option_id=str(char_idx))
+
+    def finish_recruit(self, current, ticket_id, char_obj, *, option_id=None):
         promotion_slot = None
         if self.player_data.is_opening:
+            ticket = current["inventory"]["recruit"][ticket_id]
             quote_opening_recruits(
                 opening_roguelike_theme(self.theme_id), current, [char_obj], ticket["id"],
                 initial=opening_initial_recruit(current, ticket),
@@ -2908,7 +2913,8 @@ class Rlv2BasicManager:
             char_obj["charBuff"] = [*char_obj["charBuff"], *buffs]
             if spent_relic is not None:
                 mark_relic_spent(current, spent_relic)
-            self.commit_opening_squad_direct_upgrade(current, ticket_id, str(char_idx))
+            if option_id is not None:
+                self.commit_opening_squad_direct_upgrade(current, ticket_id, option_id)
 
         char_inst_id = promotion_slot or self.get_next_char_inst_id()
         if self.player_data.is_opening:
@@ -2923,6 +2929,8 @@ class Rlv2BasicManager:
         self.player_data["rlv2"]["current"]["inventory"]["recruit"][ticket_id][
             "result"
         ] = char_obj
+        if self.player_data.is_opening and self.theme_id == "rogue_6":
+            self.close_initial_support_offer(ticket)
 
         if promotion_slot is not None:
             current["troop"]["chars"][char_inst_id] = {
@@ -2941,14 +2949,27 @@ class Rlv2BasicManager:
             self.player_data["rlv2"]["current"]["player"]["state"] = "WAIT_MOVE"
 
         if self.player_data.is_opening:
+            blackflow_recruit = {}
+            if self.theme_id == "rogue_6":
+                blackflow_recruit["isTemporary"] = char_obj["type"] == "FREE"
+                if char_obj["type"] == "ASSIST" and promotion_slot is None:
+                    blackflow_recruit["isAssist"] = True
             record_opening_roguelike_fact(
                 self.player_data, "recruit", ticketId=ticket_id, charId=char_obj["charId"],
-                isUpgrade=promotion_slot is not None, hopeCost=char_obj["population"],
-                **({"isTemporary": char_obj["type"] == "FREE"} if self.theme_id == "rogue_6" else {}),
+                isUpgrade=promotion_slot is not None, hopeCost=char_obj["population"], **blackflow_recruit,
             )
             if self.theme_id == "rogue_6" and promotion_slot is None:
                 apply_blackflow_goods(current, self.player_data.extra_save.save_obj[RUN_PROGRESS], "recruit")
         self.response.update({"chars": [char_obj]})
+
+    @staticmethod
+    def close_initial_support_offer(ticket):
+        if "needAssist" not in ticket or not ticket["needAssist"]:
+            return
+        ticket["needAssist"] = False
+        for key in ("assistList", "starFriendAssistList"):
+            if key in ticket:
+                del ticket[key]
 
     def rlv2_closeRecruitTicket(self):
         ticket_id = str(self.request_json["id"])
@@ -2971,6 +2992,8 @@ class Rlv2BasicManager:
             "list"
         ] = []
 
+        if self.player_data.is_opening and self.theme_id == "rogue_6":
+            self.close_initial_support_offer(tickets[ticket_id])
         pending_lst = self.player_data["rlv2"]["current"]["player"]["pending"].copy()
         pending_lst.pop(0)
         self.player_data["rlv2"]["current"]["player"]["pending"] = pending_lst
@@ -6415,6 +6438,112 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         self.vehicle_landing = None
         self.vehicle_replay_deleted = None
 
+    def open_run_ticket(self, ticket_id):
+        event = super().open_run_ticket(ticket_id)
+        current = self.player_data["rlv2"]["current"]
+        ticket = current["inventory"]["recruit"][ticket_id]
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        if not progress.get(BLACKFLOW_RULES, {}).get("initialSupport") or "initialAssist" in progress:
+            return event
+        theme = opening_roguelike_theme(self.theme_id)
+        if (
+            opening_initial_recruit(current, ticket)
+            and ticket["id"] in theme["recruitTickets"]
+            and "TIER_6" in theme["recruitTickets"][ticket["id"]]["rarityList"].copy()
+            and not opening_ticket_traits(theme, ticket["id"])[1]
+        ):
+            ticket["needAssist"] = True
+        return event
+
+    def initial_support(self, *, recruit):
+        unavailable = {"result": 1, "error": "Unavailable initial support recruitment"}
+        request = self.request_json
+        ticket_id, profession = request.get("ticketIndex"), request.get("profession")
+        if not isinstance(ticket_id, str) or not isinstance(profession, str):
+            return unavailable
+        current = self.player_data["rlv2"]["current"]
+        tickets = current["inventory"]["recruit"]
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        if ticket_id not in tickets or not progress.get(BLACKFLOW_RULES, {}).get("initialSupport"):
+            return unavailable
+        ticket = tickets[ticket_id]
+        receipt = [ticket_id, profession, request.get("assistUid"), request.get("assistCharId")]
+        if (
+            recruit and progress.get("initialAssist") == receipt and ticket["state"] == 2
+            and opening_initial_recruit(current, ticket)
+            and ticket["result"] is not None and ticket["result"]["type"] == "ASSIST"
+        ):
+            card = ticket["result"].copy()
+            player = current["player"]
+            self.response["chars"] = [card]
+            self.replay_player_pending(player, None)
+            delta = self.replay_delta["rlv2"]["current"]
+            delta["player"]["property"] = {"population": copy_mission_state(player["property"]["population"])}
+            delta["inventory"] = {
+                "recruit": {ticket_id: ticket.copy()},
+                "relic": copy_mission_state(current["inventory"]["relic"]),
+            }
+            card_id = str(card["instId"])
+            delta["troop"] = {"chars": {card_id: current["troop"]["chars"][card_id].copy()}}
+            deleted = {"rlv2": {"current": {"inventory": {"recruit": {
+                ticket_id: ["assistList", "starFriendAssistList"],
+            }}}}}
+            return super().movement_response(deleted=deleted)
+        pending = opening_roguelike_pending(current, "RECRUIT")
+        if (
+            pending is None or pending["content"]["recruit"]["ticket"] != ticket_id
+            or ticket["state"] != 1 or not ticket["needAssist"]
+            or not opening_initial_recruit(current, ticket) or "initialAssist" in progress
+        ):
+            return unavailable
+        theme = opening_roguelike_theme(self.theme_id)
+        definition = theme["recruitTickets"][ticket["id"]]
+        if profession not in definition["professionList"].copy() or profession not in profession_assist_lst_dict:
+            return unavailable
+        lists = ticket["assistList"].copy() if "assistList" in ticket else {}
+        if not recruit:
+            lists[profession] = self.initial_support_options(theme, current, ticket, profession)
+            ticket["assistList"] = lists
+            ticket["starFriendAssistList"] = {}
+            return self.response
+        offer = next(
+            (item for item in lists.get(profession, ())
+             if item["orig"]["uid"] == receipt[2] and item["recruit"]["charId"] == receipt[3]),
+            None,
+        )
+        if offer is None:
+            return unavailable
+        self.finish_recruit(current, ticket_id, offer["recruit"].copy())
+        if "chars" in self.response:
+            progress["initialAssist"] = receipt
+        return self.response
+
+    def initial_support_options(self, theme, current, ticket, profession):
+        owned = {char["charId"] for _, char in current["troop"]["chars"]}
+        roster = player_data_template["troop"]["chars"]
+        offers = []
+        for _, char_id in profession_assist_lst_dict[profession]:
+            num_id = get_char_num_id(char_id)
+            key = str(num_id)
+            if char_id in owned or key not in roster or not opening_obtainable(char_id):
+                continue
+            shared = build_assist_char_obj(self.player_data, char_id)
+            option = self.run_recruit_option(roster[key].copy(), str(len(offers)), limited=True)
+            option["type"] = "ASSIST"
+            quote_opening_recruits(theme, current, [option], ticket["id"], initial=True)
+            offers.append({
+                "orig": {
+                    "uid": get_friend_uid_from_assist_lst_idx(num_id), "nickName": "罗德岛", "nickNumber": "0000",
+                    "level": 120, "avatarId": "0", "avatar": {"type": "ICON", "id": "avatar_def_01"},
+                    "aliasName": null, "assistSlotIndex": 0, "assistCharList": [shared, null, null],
+                    "isFriend": false, "canRequestFriend": false, "isStarFriend": false,
+                },
+                "recruit": option,
+            })
+            if len(offers) == 9:
+                break
+        return offers
+
     def rlv2_finishEvent(self):
         current = self.player_data["rlv2"]["current"]
         if (
@@ -7113,6 +7242,22 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         nodes[site["key"]] = {"done": done + used}
         self.record_node_fact("shop_refresh", cost=0, count=done + used)
 
+    def blackflow_walk_battle_route(self, current, nodes, origin_id):
+        stage_id = self.request_json.get("stageId")
+        if not isinstance(stage_id, str) or not stage_id or origin_id not in nodes:
+            return []
+        origin = nodes[origin_id]
+        if opening_roguelike_pending(current, "BATTLE") is not None and "stage" in origin and origin["stage"] == stage_id:
+            return [origin_id]
+        if current["player"]["state"] != "WAIT_MOVE":
+            return []
+        adjacent = origin["next"].copy()
+        matches = [
+            key for key, node in nodes
+            if "stage" in node and node["stage"] == stage_id and node["pos"].copy() in adjacent
+        ]
+        return matches if len(matches) == 1 else []
+
     def convert_gridZone_req(self, *, battle=False):
         scrap = current_blackflow_scrap(self.player_data) if self.has_blackflow_route() else None
         if scrap is None:
@@ -7136,6 +7281,11 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if route and self.replay_vehicle_landing(current, scrap, last, route, battle):
             return False
         nodes = current["map"]["zones"][str(cursor["zone"])]["nodes"]
+        if battle and self.request_json.get("route", ()) is None and active["isWalk"]:
+            # The native direct-battle flow can omit the path for an adjacent selected stage.
+            route = self.blackflow_walk_battle_route(current, nodes, origin_id)
+            if route:
+                self.request_json["route"] = route
         implicit = not route
         if implicit:
             if battle or active["isWalk"] or inst_id not in inventory or inventory[inst_id]["id"] != "rogue_6_scrap_M_07":
@@ -7509,7 +7659,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         player = current["player"]
         position = player["cursor"]["position"]
         self.replay_player_pending(player, position.copy() if position is not None else None)
-        self.replay_delta["rlv2"]["current"]["player"]["property"] = copy_mission_state(player["property"])
+        replay_player = self.replay_delta["rlv2"]["current"]["player"]
+        replay_player["property"] = copy_mission_state(player["property"])
+        if opening_roguelike_pending(current, "GAME_SETTLE") is not None and "innerMission" in player:
+            replay_player["innerMission"] = copy_mission_state(player["innerMission"])
         grid = current["module"]["gridZone"]
         self.replay_delta["rlv2"]["current"]["module"] = {"gridZone": {
             "stepRemain": grid["stepRemain"], "needConfirmStepZero": grid["needConfirmStepZero"],
@@ -7549,7 +7702,20 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         state = self.blackflow_hunt_state()
         hunt = state.get("encounter") if state is not None else None
         if not hunt or hunt["phase"] not in ("offered", "active"):
-            return super().rlv2_gridZone_moveAndBattleStart()
+            route_is_null = self.request_json.get("route", ()) is None
+            super().rlv2_gridZone_moveAndBattleStart()
+            if route_is_null and self.replay_delta is not None:
+                current = self.player_data["rlv2"]["current"]
+                self.replay_entry_grants(current)
+                delta = self.replay_delta["rlv2"]["current"]
+                player = current["player"]
+                delta["player"]["trace"] = player["trace"].copy()
+                zone_id = str(player["cursor"]["zone"])
+                nodes = current["map"]["zones"][zone_id]["nodes"]
+                delta["map"] = {"zones": {zone_id: {"nodes": {
+                    key: {"visibility": node["visibility"]} for key, node in nodes if "visibility" in node
+                }}}}
+            return
 
         current = self.player_data["rlv2"]["current"]
         pending = opening_roguelike_pending(current, "BATTLE")
@@ -8994,6 +9160,18 @@ async def rlv2_activeRecruitTicket(player_data, request: Request):
     response = {}
     get_rlv2_manager(player_data, await request.json(), response).rlv2_activeRecruitTicket()
     return response
+
+
+@router.post("/rlv2/getTicketAssistList")
+@router.post("/rlv2/recruitAssistChar")
+@player_data_decorator
+async def rlv2_initialSupport(player_data, request: Request):
+    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+        return {"result": 1, "error": "Unavailable initial support recruitment"}
+    manager = get_rlv2_manager(player_data, await request.json(), {})
+    if not isinstance(manager, Rlv2Theme6BasicManager):
+        return {"result": 1, "error": "Unavailable initial support recruitment"}
+    return manager.initial_support(recruit=request.url.path == "/rlv2/recruitAssistChar")
 
 
 @router.post("/rlv2/recruitChar")

@@ -19,6 +19,8 @@ from .opening_reclamation_medals import (
     refresh_opening_reclamation_medals,
 )
 from .opening_reclamation_v3_dispatch import (
+    EXPEDITION_KEY,
+    _dispatched_ids,
     dispatch_candidates,
     dispatch_choice,
     dispatch_day,
@@ -29,11 +31,11 @@ from .opening_reclamation_v3_reserves import reserve_operator, reserve_recruits
 from .opening_reclamation_v3_weather import expedition_forecast, next_expedition_weather
 
 
-EXPEDITION_KEY = "opening_reclamation_v3"
 SELECT_BAND = 0
 PREPARING = 1
 BATTLING = 2
 DAY_RESULT = 5
+FINISH_REASON_QUIT = 4
 DEFAULT_BAND = "band_farmer"
 START_ROOM_MASK = 1
 LEGACY_BATTLE_ID = "00000000-0000-0000-0000-000000000000"
@@ -354,12 +356,6 @@ def _preparing(theme, daily):
     return current
 
 
-def _dispatched_ids(run):
-    if "dispatchedIds" in run:
-        return run["dispatchedIds"]
-    return run.get("dispatch", {}).get("charInstIds", ())
-
-
 def _require_no_pending_dispatch(run):
     dispatch = run.get("dispatch")
     if dispatch is not None and "reply" not in dispatch:
@@ -646,14 +642,25 @@ def battle_finish(player, request, theme, summary, config, metadata):
         raise ReclamationExpeditionError("Invalid expedition room snapshot")
 
     power = snapshot["powerValue"]
-    completed = decoded["completeState"] != FAILED and not payload.get("giveUp")
-    success = bool(completed and power >= stage["targetPowerValue"])
+    target_met = power >= stage["targetPowerValue"]
+    give_up = payload.get("giveUp")
+    statis = payload.get("statis")
+    finish_reason = statis.get("finishType") if isinstance(statis, dict) else None
+    # The V3 immediate-settlement action reports QUIT even when the target was reached.
+    completed = not give_up and (
+        decoded["completeState"] != FAILED
+        or (
+            target_met and type(give_up) is int and give_up == 0
+            and type(finish_reason) is int and finish_reason == FINISH_REASON_QUIT
+        )
+    )
+    success = completed and target_met
     can_continue = bool(
         completed and not success and day < stage["maxDay"]
         and power >= stage["dayTargetValues"][day - 1]
     )
     if completed:
-        record_opening_reclamation_expedition_tasks(config, stage, run, payload.get("statis"), day)
+        record_opening_reclamation_expedition_tasks(config, stage, run, statis, day)
     if run.get("localBands"):
         if payload.get("giveUp"):
             run.pop("flaxCredit", None)
@@ -821,8 +828,9 @@ def event_choice(player, request, theme, summary, config, metadata):
         run["dispatches"] = run.get("dispatches", 0) + 1
     dispatch.update(choiceId=choice_id, charInstIds=choice["charInstIds"], reply=reply)
     current["event"] = None
-    # Republish preparation to leave the projected client expedition state.
+    # Republish the day so the response leaves dispatch for the right rest phase.
     current["state"] = PREPARING
+    current["game"]["day"] = dispatch["day"]
     return reply
 
 

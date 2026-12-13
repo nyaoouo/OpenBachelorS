@@ -1,6 +1,9 @@
 import random
 
+from .const_json_loader import ConstJsonLike
 
+
+EXPEDITION_KEY = "opening_reclamation_v3"
 _RA4 = "sandbox_2_node_04"
 _RA5 = "sandbox_2_node_05"
 _SCENES = {
@@ -91,6 +94,12 @@ def dispatch_day(node_id, day, power, previous, *, stage=None):
     return day == rest_day and minimum_power <= power < target_power
 
 
+def _dispatched_ids(run):
+    if "dispatchedIds" in run:
+        return run["dispatchedIds"]
+    return run.get("dispatch", {}).get("charInstIds", ())
+
+
 def dispatch_candidates(owned, characters, *, hired_char_ids, garrison_ids, dispatched_ids):
     hired = set(hired_char_ids)
     occupied = {str(instance) for instance in garrison_ids}
@@ -170,16 +179,56 @@ def dispatch_event(config, candidates, *, node_id=_RA4, day=None):
     return None
 
 
-def project_v3_rest_for_client(response_data):
-    current = response_data
+def _v3_current(data):
     for key in ("sandboxPerm", "template", "SANDBOX_V3", "sandbox_2", "current"):
-        current = current.get(key)
-        if not isinstance(current, dict):
+        if not isinstance(data, (dict, ConstJsonLike)) or key not in data:
+            return None
+        data = data[key]
+    return data
+
+
+def _project_v3_removed_crew(current, profile, run):
+    if "dispatchedIds" not in run and not isinstance(run.get("dispatch", {}), dict):
+        return
+    assigned = _dispatched_ids(run)
+    if not isinstance(assigned, (list, tuple)) or not assigned:
+        return
+
+    owned = profile["troop"]["chars"]
+    instances = (str(instance) for instance in assigned)
+    removed = [owned[instance]["charId"] for instance in instances if instance in owned]
+    if removed:
+        saved = _v3_current(profile)
+        if saved is None or "troop" not in saved:
             return
-    # Only a continuable day result has a report and can open the next-day screen.
-    if current.get("state") == 5 and isinstance(current.get("dailyReport"), dict):
-        current["state"] = 3
+        troop = saved["troop"]
+        stored = troop["removeChar"] if "removeChar" in troop else None
+        previous = stored.copy() if isinstance(stored, (list, ConstJsonLike)) else []
+        # The daily roster consumes character IDs, while the run tracks owned instances.
+        current.setdefault("troop", {})["removeChar"] = list(dict.fromkeys([*previous, *removed]))
+
+
+def project_v3_rest_for_client(response_data, *, profile=None):
+    current = _v3_current(response_data)
+    if not isinstance(current, dict):
+        return
+    metadata = profile.extra_save.save_obj.get(EXPEDITION_KEY) if profile is not None else None
+    run = metadata.get("run") if isinstance(metadata, dict) else None
+    if isinstance(run, dict):
+        _project_v3_removed_crew(current, profile, run)
+    if current.get("state") == 5:
+        last = run.get("lastBattle") if isinstance(run, dict) else None
+        if isinstance(last, dict) and last.get("terminal") is True:
+            # GAME_FINISH opens settlement; NORM_GAP opens the next construction screen.
+            current["state"] = 6
+        elif isinstance(current.get("dailyReport"), dict):
+            current["state"] = 3
     event = current.get("event")
+    if event is None and current.get("state") == 1:
+        game = current.get("game")
+        if isinstance(game, dict) and type(game.get("day")) is int and game["day"] > 1:
+            # Later rest uses the client's daily recruitment flow.
+            current["state"] = 5
     if not isinstance(event, dict):
         return
     scene = event.get("sceneId")
