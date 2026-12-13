@@ -32,7 +32,9 @@ from .opening_roguelike_medals import record_opening_roguelike_medal_run, refres
 from .opening_roguelike_mizuki_endings import MIZUKI_ASCENSION
 from .opening_roguelike_month_mission import settle_opening_roguelike_month_missions
 from .opening_roguelike_month_team import (
+    MONTH_TEAM,
     MONTH_TEAM_BP_ELIGIBLE,
+    project_opening_month_team_ending,
     refresh_opening_month_teams,
     settle_opening_month_team,
 )
@@ -217,6 +219,10 @@ def queue_opening_roguelike_settlement(player_data, ending=None):
     zone = player["cursor"]["zone"]
     level = max(1, zone - 999)
     progress = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+    if game["mode"] == MONTH_TEAM:
+        theme = opening_roguelike_theme(game["theme"])
+        outer = player_data["rlv2"]["outer"][game["theme"]]
+        project_opening_month_team_ending(current, theme, outer, progress.get("monthTeamActions", 0))
     end_zone_id = f"zone_{level}"
     portal = sarkaz_angel_portal_context(progress.get(SARKAZ_ANGEL), zone_index=zone)
     if game["theme"] == "rogue_4" and portal is not None:

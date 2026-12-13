@@ -173,7 +173,7 @@ async def account_syncData(request: Request):
 
     if player_data.is_opening:
         project_v2_drink_for_client(player_data_json_obj)
-        project_v3_rest_for_client(player_data_json_obj)
+        project_v3_rest_for_client(player_data_json_obj, profile=player_data)
 
     response = {
         "result": 0,

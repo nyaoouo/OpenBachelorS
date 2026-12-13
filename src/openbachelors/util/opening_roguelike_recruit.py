@@ -427,7 +427,7 @@ def opening_troop_promotions(theme, current, roster, template_roster, ticket_def
         ):
             continue
         num_id = str(get_char_num_id(char_id))
-        if num_id in roster and not (slot.get("isFree") or char_id in granted):
+        if num_id in roster and slot["type"] != "ASSIST" and not (slot.get("isFree") or char_id in granted):
             source = roster[num_id].copy()
         elif num_id in template_roster:
             source = template_roster[num_id].copy()

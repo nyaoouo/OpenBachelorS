@@ -42,6 +42,7 @@ def write_opening_files(archive, path):
     archive.write(path, path.as_posix())
     write_save_files(archive, path.parent / "backups")
     write_save_files(archive, path.parent / "replay")
+    write_save_files(archive, path.parent / "channel")
 
 
 async def finish_archive_write(write, *args):

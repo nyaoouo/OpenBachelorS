@@ -159,6 +159,14 @@ def _detail(current, stage, battle, run):
     }
 
 
+def _settlement_response(reply):
+    # ItemBundle uses the global ItemType enum. The settlement view resolves V3 item kinds by ID.
+    reward = reply["reward"].copy()
+    for group in ("first", "score", "extra"):
+        reward[group] = [{**item, "type": "SANDBOX_PERM"} for item in reward[group]]
+    return {**reply, "reward": reward}
+
+
 def settle_game(player, request, theme, summary, config, metadata):
     from .opening_reclamation_medals import record_opening_reclamation_expedition
     from .opening_reclamation_shop import reclamation_shop_issuance_remaining
@@ -167,7 +175,7 @@ def settle_game(player, request, theme, summary, config, metadata):
 
     current = theme["current"]
     if current is None and "settlement" in metadata:
-        return metadata["settlement"]["reply"].copy()
+        return _settlement_response(metadata["settlement"]["reply"])
     run = metadata.get("run", {})
     battle = run.get("lastBattle")
     if (
@@ -222,4 +230,4 @@ def settle_game(player, request, theme, summary, config, metadata):
     metadata.pop("run", None)
     theme["current"] = None
     summary["inCurrent"] = False
-    return reply
+    return _settlement_response(reply)

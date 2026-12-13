@@ -174,7 +174,10 @@ def record_opening_reclamation_expedition_tasks(detail, stage, run, statis, day)
         row["taskId"] for row in completed
         if isinstance(row, dict) and isinstance(row.get("taskId"), str)
         and row["taskId"] in allowed and row["taskId"] in task_data
-        and type(row.get("difficulty")) is int and 0 <= row["difficulty"] <= 3
+        and (
+            row.get("difficulty") == task_data[row["taskId"]]["difficulty"]
+            or (type(row.get("difficulty")) is int and 0 <= row["difficulty"] <= 3)
+        )
         and type(row.get("time")) is int and row["time"] >= 0
     }
     if eligible:

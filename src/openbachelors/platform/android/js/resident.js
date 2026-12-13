@@ -90,8 +90,8 @@
       return UnityVersion.lt(Il2Cpp3.unityVersion, "2021.2.0");
     }, lazy);
     function unityEngineCall(method) {
-      const handle = Il2Cpp3.exports.resolveInternalCall(Memory.allocUtf8String("UnityEngine.Application::" + method));
-      const nativeFunction = new NativeFunction(handle, "pointer", []);
+      const handle2 = Il2Cpp3.exports.resolveInternalCall(Memory.allocUtf8String("UnityEngine.Application::" + method));
+      const nativeFunction = new NativeFunction(handle2, "pointer", []);
       return nativeFunction.isNull() ? null : new Il2Cpp3.String(nativeFunction()).asNullable()?.content ?? null;
     }
   })(Il2Cpp2 || (Il2Cpp2 = {}));
@@ -569,17 +569,17 @@
     decorate(Il2Cpp3.exports, lazy);
     getter(Il2Cpp3, "memorySnapshotExports", () => new CModule("#include <stdint.h>\n#include <string.h>\n\ntypedef struct Il2CppManagedMemorySnapshot Il2CppManagedMemorySnapshot;\ntypedef struct Il2CppMetadataType Il2CppMetadataType;\n\nstruct Il2CppManagedMemorySnapshot\n{\n  struct Il2CppManagedHeap\n  {\n    uint32_t section_count;\n    void * sections;\n  } heap;\n  struct Il2CppStacks\n  {\n    uint32_t stack_count;\n    void * stacks;\n  } stacks;\n  struct Il2CppMetadataSnapshot\n  {\n    uint32_t type_count;\n    Il2CppMetadataType * types;\n  } metadata_snapshot;\n  struct Il2CppGCHandles\n  {\n    uint32_t tracked_object_count;\n    void ** pointers_to_objects;\n  } gc_handles;\n  struct Il2CppRuntimeInformation\n  {\n    uint32_t pointer_size;\n    uint32_t object_header_size;\n    uint32_t array_header_size;\n    uint32_t array_bounds_offset_in_header;\n    uint32_t array_size_offset_in_header;\n    uint32_t allocation_granularity;\n  } runtime_information;\n  void * additional_user_information;\n};\n\nstruct Il2CppMetadataType\n{\n  uint32_t flags;\n  void * fields;\n  uint32_t field_count;\n  uint32_t statics_size;\n  uint8_t * statics;\n  uint32_t base_or_element_type_index;\n  char * name;\n  const char * assembly_name;\n  uint64_t type_info_address;\n  uint32_t size;\n};\n\nuintptr_t\nil2cpp_memory_snapshot_get_classes (\n    const Il2CppManagedMemorySnapshot * snapshot, Il2CppMetadataType ** iter)\n{\n  const int zero = 0;\n  const void * null = 0;\n\n  if (iter != NULL && snapshot->metadata_snapshot.type_count > zero)\n  {\n    if (*iter == null)\n    {\n      *iter = snapshot->metadata_snapshot.types;\n      return (uintptr_t) (*iter)->type_info_address;\n    }\n    else\n    {\n      Il2CppMetadataType * metadata_type = *iter + 1;\n\n      if (metadata_type < snapshot->metadata_snapshot.types +\n                              snapshot->metadata_snapshot.type_count)\n      {\n        *iter = metadata_type;\n        return (uintptr_t) (*iter)->type_info_address;\n      }\n    }\n  }\n  return 0;\n}\n\nvoid **\nil2cpp_memory_snapshot_get_objects (\n    const Il2CppManagedMemorySnapshot * snapshot, uint32_t * size)\n{\n  *size = snapshot->gc_handles.tracked_object_count;\n  return snapshot->gc_handles.pointers_to_objects;\n}\n"), lazy);
     function r(exportName, retType, argTypes) {
-      const handle = Il2Cpp3.$config.exports?.[exportName]?.() ?? Il2Cpp3.module.findExportByName(exportName) ?? Il2Cpp3.memorySnapshotExports[exportName];
-      const target = new NativeFunction(handle ?? NULL, retType, argTypes);
+      const handle2 = Il2Cpp3.$config.exports?.[exportName]?.() ?? Il2Cpp3.module.findExportByName(exportName) ?? Il2Cpp3.memorySnapshotExports[exportName];
+      const target = new NativeFunction(handle2 ?? NULL, retType, argTypes);
       return target.isNull() ? new Proxy(target, {
         get(value, name) {
           const property = value[name];
           return typeof property === "function" ? property.bind(value) : property;
         },
         apply() {
-          if (handle == null) {
+          if (handle2 == null) {
             raise(`couldn't resolve export ${exportName}`);
-          } else if (handle.isNull()) {
+          } else if (handle2.isNull()) {
             raise(`export ${exportName} points to NULL IL2CPP library has likely been stripped, obfuscated, or customized`);
           }
         }
@@ -676,9 +676,9 @@
           Il2Cpp3.exports.livenessCalculationFromStatics(state);
           Il2Cpp3.exports.livenessCalculationEnd(state);
         } else {
-          const realloc = (handle, size) => {
-            if (!handle.isNull() && size.compare(0) == 0) {
-              Il2Cpp3.free(handle);
+          const realloc = (handle2, size) => {
+            if (!handle2.isNull() && size.compare(0) == 0) {
+              Il2Cpp3.free(handle2);
               return NULL;
             } else {
               return Il2Cpp3.alloc(size);
@@ -734,9 +734,9 @@
       return value ? parseInt(value) : null;
     }, lazy);
     function getProperty(name) {
-      const handle = Process.findModuleByName("libc.so")?.findExportByName("__system_property_get");
-      if (handle) {
-        const __system_property_get = new NativeFunction(handle, "void", ["pointer", "pointer"]);
+      const handle2 = Process.findModuleByName("libc.so")?.findExportByName("__system_property_get");
+      if (handle2) {
+        const __system_property_get = new NativeFunction(handle2, "void", ["pointer", "pointer"]);
         const value = Memory.alloc(92).writePointer(NULL);
         __system_property_get(Memory.allocUtf8String(name), value);
         return value.readCString() ?? void 0;
@@ -836,10 +836,10 @@
   function readNativeIterator(block) {
     const array = [];
     const iterator = Memory.alloc(Process.pointerSize);
-    let handle = block(iterator);
-    while (!handle.isNull()) {
-      array.push(handle);
-      handle = block(iterator);
+    let handle2 = block(iterator);
+    while (!handle2.isNull()) {
+      array.push(handle2);
+      handle2 = block(iterator);
     }
     return array;
   }
@@ -859,11 +859,11 @@
     return new Proxy(Class, {
       cache: /* @__PURE__ */ new Map(),
       construct(Target, argArray) {
-        const handle = argArray[0].toUInt32();
-        if (!this.cache.has(handle)) {
-          this.cache.set(handle, new Target(argArray[0]));
+        const handle2 = argArray[0].toUInt32();
+        if (!this.cache.has(handle2)) {
+          this.cache.set(handle2, new Target(argArray[0]));
         }
-        return this.cache.get(handle);
+        return this.cache.get(handle2);
       }
     });
   }
@@ -998,13 +998,13 @@
     Il2Cpp3.write = write2;
     function fromFridaValue(value, type) {
       if (globalThis.Array.isArray(value)) {
-        const handle = Memory.alloc(type.class.valueTypeSize);
+        const handle2 = Memory.alloc(type.class.valueTypeSize);
         const fields = type.class.fields.filter((_) => !_.isStatic);
         for (let i = 0; i < fields.length; i++) {
           const convertedValue = fromFridaValue(value[i], fields[i].type);
-          write2(handle.add(fields[i].offset).sub(Il2Cpp3.Object.headerSize), convertedValue, fields[i].type);
+          write2(handle2.add(fields[i].offset).sub(Il2Cpp3.Object.headerSize), convertedValue, fields[i].type);
         }
-        return new Il2Cpp3.ValueType(handle, type);
+        return new Il2Cpp3.ValueType(handle2, type);
       } else if (value instanceof NativePointer) {
         if (type.isByReference) {
           return new Il2Cpp3.Reference(value, type);
@@ -1147,8 +1147,8 @@
         if (flag == "bind" && attachedThread != null) {
           Script.bindWeak(globalThis, () => attachedThread?.detach());
         }
-        const result = block();
-        return result instanceof Promise ? await result : result;
+        const result2 = block();
+        return result2 instanceof Promise ? await result2 : result2;
       } catch (error) {
         Script.nextTick((_) => {
           throw _;
@@ -1420,11 +1420,11 @@ ${this.#state.buffer.join("\n")}
           if (this.threadId == threadId) {
             const handles = globalThis.Thread.backtrace(this.context, mode);
             handles.unshift(method.virtualAddress);
-            for (const handle of handles) {
-              if (handle.compare(Il2Cpp3.module.base) > 0 && handle.compare(Il2Cpp3.module.base.add(Il2Cpp3.module.size)) < 0) {
-                const method2 = searchInsert(handle);
+            for (const handle2 of handles) {
+              if (handle2.compare(Il2Cpp3.module.base) > 0 && handle2.compare(Il2Cpp3.module.base.add(Il2Cpp3.module.size)) < 0) {
+                const method2 = searchInsert(handle2);
                 if (method2) {
-                  const offset = handle.sub(method2.virtualAddress);
+                  const offset = handle2.sub(method2.virtualAddress);
                   if (offset.compare(4095) < 0) {
                     state.buffer.push(`\x1B[2m0x${method2.relativeVirtualAddress.toString(16).padStart(8, "0")}\x1B[0m\x1B[2m+0x${offset.toString(16).padStart(3, `0`)}\x1B[0m ${method2.class.type.name}::\x1B[1m${method2.name}\x1B[0m`);
                   }
@@ -2045,9 +2045,9 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         if (!this.isStatic) {
           raise(`cannot access instance field ${this.class.type.name}::${this.name} from a class, use an object instead`);
         }
-        const handle = Memory.alloc(Process.pointerSize);
-        Il2Cpp3.exports.fieldGetStaticValue(this.handle, handle);
-        return Il2Cpp3.read(handle, this.type);
+        const handle2 = Memory.alloc(Process.pointerSize);
+        Il2Cpp3.exports.fieldGetStaticValue(this.handle, handle2);
+        return Il2Cpp3.read(handle2, this.type);
       }
       /** Sets the value of this field. Thread static or literal values cannot be altered yet. */
       set value(value) {
@@ -2057,12 +2057,12 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         if (this.isThreadStatic || this.isLiteral) {
           raise(`cannot write the value of field ${this.name} as it's thread static or literal`);
         }
-        const handle = (
+        const handle2 = (
           // pointer-like values should be passed as-is, but boxed
           // value types (primitives included) must be unboxed first
           value instanceof Il2Cpp3.Object && this.type.class.isValueType ? value.unbox() : value instanceof NativeStruct ? value.handle : value instanceof NativePointer ? value : Il2Cpp3.write(Memory.alloc(this.type.class.valueTypeSize), value, this.type)
         );
-        Il2Cpp3.exports.fieldSetStaticValue(this.handle, handle);
+        Il2Cpp3.exports.fieldSetStaticValue(this.handle, handle2);
       }
       /** */
       toString() {
@@ -2132,8 +2132,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     class GCHandle {
       handle;
       /** @internal */
-      constructor(handle) {
-        this.handle = handle;
+      constructor(handle2) {
+        this.handle = handle2;
       }
       /** Gets the object associated to this handle. */
       get target() {
@@ -2219,8 +2219,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         return new Il2Cpp3.MemorySnapshot();
       }
       /** Creates a memory snapshot with the given handle. */
-      constructor(handle = Il2Cpp3.exports.memorySnapshotCapture()) {
-        super(handle);
+      constructor(handle2 = Il2Cpp3.exports.memorySnapshotCapture()) {
+        super(handle2);
       }
       /** Gets any initialized class. */
       get classes() {
@@ -2244,9 +2244,9 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     Il2Cpp3.MemorySnapshot = MemorySnapshot;
     function memorySnapshot(block) {
       const memorySnapshot2 = Il2Cpp3.MemorySnapshot.capture();
-      const result = block(memorySnapshot2);
+      const result2 = block(memorySnapshot2);
       memorySnapshot2.free();
-      return result;
+      return result2;
     }
     Il2Cpp3.memorySnapshot = memorySnapshot;
   })(Il2Cpp2 || (Il2Cpp2 = {}));
@@ -2532,8 +2532,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
           get(target, property, receiver) {
             switch (property) {
               case "invoke":
-                const handle = instance instanceof Il2Cpp3.ValueType ? target.class.isValueType ? instance.handle.sub(structMethodsRequireObjectInstances() ? Il2Cpp3.Object.headerSize : 0) : raise(`cannot invoke method ${target.class.type.name}::${target.name} against a value type, you must box it first`) : target.class.isValueType ? instance.handle.add(structMethodsRequireObjectInstances() ? 0 : Il2Cpp3.Object.headerSize) : instance.handle;
-                return target.invokeRaw.bind(target, handle);
+                const handle2 = instance instanceof Il2Cpp3.ValueType ? target.class.isValueType ? instance.handle.sub(structMethodsRequireObjectInstances() ? Il2Cpp3.Object.headerSize : 0) : raise(`cannot invoke method ${target.class.type.name}::${target.name} against a value type, you must box it first`) : target.class.isValueType ? instance.handle.add(structMethodsRequireObjectInstances() ? 0 : Il2Cpp3.Object.headerSize) : instance.handle;
+                return target.invokeRaw.bind(target, handle2);
               case "overloads":
                 return function* () {
                   for (const method of target[property]()) {
@@ -2560,8 +2560,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         return new NativeCallback((...args) => {
           const thisObject = this.isStatic ? this.class : this.class.isValueType ? new Il2Cpp3.ValueType(args[0].add(structMethodsRequireObjectInstances() ? Il2Cpp3.Object.headerSize : 0), this.class.type) : new Il2Cpp3.Object(args[0]);
           const parameters2 = this.parameters.map((_, i) => Il2Cpp3.fromFridaValue(args[i + startIndex], _.type));
-          const result = block.call(thisObject, ...parameters2);
-          return Il2Cpp3.toFridaValue(result);
+          const result2 = block.call(thisObject, ...parameters2);
+          return Il2Cpp3.toFridaValue(result2);
         }, this.returnType.fridaAlias, this.fridaSignature);
       }
     }
@@ -2623,8 +2623,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     let structMethodsRequireObjectInstances = () => {
       const object = Il2Cpp3.corlib.class("System.Int64").alloc();
       object.field("m_value").value = 3735928559;
-      const result = object.method("Equals", 1).overload(object.class).invokeRaw(object, 3735928559);
-      return (structMethodsRequireObjectInstances = () => result)();
+      const result2 = object.method("Equals", 1).overload(object.class).invokeRaw(object, 3735928559);
+      return (structMethodsRequireObjectInstances = () => result2)();
     };
   })(Il2Cpp2 || (Il2Cpp2 = {}));
   var Il2Cpp2;
@@ -2766,8 +2766,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
       class Monitor {
         handle;
         /** @internal */
-        constructor(handle) {
-          this.handle = handle;
+        constructor(handle2) {
+          this.handle = handle2;
         }
         /** Acquires an exclusive lock on the current object. */
         enter() {
@@ -2826,8 +2826,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
   (function(Il2Cpp3) {
     class Pointer extends NativeStruct {
       type;
-      constructor(handle, type) {
-        super(handle);
+      constructor(handle2, type) {
+        super(handle2);
         this.type = type;
       }
       /** Gets the element at the given index. */
@@ -2863,8 +2863,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
   (function(Il2Cpp3) {
     class Reference extends NativeStruct {
       type;
-      constructor(handle, type) {
-        super(handle);
+      constructor(handle2, type) {
+        super(handle2);
         this.type = type;
       }
       /** Gets the element referenced by the current reference. */
@@ -2882,51 +2882,51 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     }
     Il2Cpp3.Reference = Reference;
     function reference(value, type) {
-      const handle = Memory.alloc(Process.pointerSize);
+      const handle2 = Memory.alloc(Process.pointerSize);
       switch (typeof value) {
         case "boolean":
-          return new Il2Cpp3.Reference(handle.writeS8(+value), Il2Cpp3.corlib.class("System.Boolean").type);
+          return new Il2Cpp3.Reference(handle2.writeS8(+value), Il2Cpp3.corlib.class("System.Boolean").type);
         case "number":
           switch (type?.enumValue) {
             case Il2Cpp3.Type.Enum.UBYTE:
-              return new Il2Cpp3.Reference(handle.writeU8(value), type);
+              return new Il2Cpp3.Reference(handle2.writeU8(value), type);
             case Il2Cpp3.Type.Enum.BYTE:
-              return new Il2Cpp3.Reference(handle.writeS8(value), type);
+              return new Il2Cpp3.Reference(handle2.writeS8(value), type);
             case Il2Cpp3.Type.Enum.CHAR:
             case Il2Cpp3.Type.Enum.USHORT:
-              return new Il2Cpp3.Reference(handle.writeU16(value), type);
+              return new Il2Cpp3.Reference(handle2.writeU16(value), type);
             case Il2Cpp3.Type.Enum.SHORT:
-              return new Il2Cpp3.Reference(handle.writeS16(value), type);
+              return new Il2Cpp3.Reference(handle2.writeS16(value), type);
             case Il2Cpp3.Type.Enum.UINT:
-              return new Il2Cpp3.Reference(handle.writeU32(value), type);
+              return new Il2Cpp3.Reference(handle2.writeU32(value), type);
             case Il2Cpp3.Type.Enum.INT:
-              return new Il2Cpp3.Reference(handle.writeS32(value), type);
+              return new Il2Cpp3.Reference(handle2.writeS32(value), type);
             case Il2Cpp3.Type.Enum.ULONG:
-              return new Il2Cpp3.Reference(handle.writeU64(value), type);
+              return new Il2Cpp3.Reference(handle2.writeU64(value), type);
             case Il2Cpp3.Type.Enum.LONG:
-              return new Il2Cpp3.Reference(handle.writeS64(value), type);
+              return new Il2Cpp3.Reference(handle2.writeS64(value), type);
             case Il2Cpp3.Type.Enum.FLOAT:
-              return new Il2Cpp3.Reference(handle.writeFloat(value), type);
+              return new Il2Cpp3.Reference(handle2.writeFloat(value), type);
             case Il2Cpp3.Type.Enum.DOUBLE:
-              return new Il2Cpp3.Reference(handle.writeDouble(value), type);
+              return new Il2Cpp3.Reference(handle2.writeDouble(value), type);
           }
         case "object":
           if (value instanceof Il2Cpp3.ValueType || value instanceof Il2Cpp3.Pointer) {
             return new Il2Cpp3.Reference(value.handle, value.type);
           } else if (value instanceof Il2Cpp3.Object) {
-            return new Il2Cpp3.Reference(handle.writePointer(value), value.class.type);
+            return new Il2Cpp3.Reference(handle2.writePointer(value), value.class.type);
           } else if (value instanceof Il2Cpp3.String || value instanceof Il2Cpp3.Array) {
-            return new Il2Cpp3.Reference(handle.writePointer(value), value.object.class.type);
+            return new Il2Cpp3.Reference(handle2.writePointer(value), value.object.class.type);
           } else if (value instanceof NativePointer) {
             switch (type?.enumValue) {
               case Il2Cpp3.Type.Enum.NUINT:
               case Il2Cpp3.Type.Enum.NINT:
-                return new Il2Cpp3.Reference(handle.writePointer(value), type);
+                return new Il2Cpp3.Reference(handle2.writePointer(value), type);
             }
           } else if (value instanceof Int64) {
-            return new Il2Cpp3.Reference(handle.writeS64(value), Il2Cpp3.corlib.class("System.Int64").type);
+            return new Il2Cpp3.Reference(handle2.writeS64(value), Il2Cpp3.corlib.class("System.Int64").type);
           } else if (value instanceof UInt64) {
-            return new Il2Cpp3.Reference(handle.writeU64(value), Il2Cpp3.corlib.class("System.UInt64").type);
+            return new Il2Cpp3.Reference(handle2.writeU64(value), Il2Cpp3.corlib.class("System.UInt64").type);
           }
         default:
           raise(`couldn't create a reference to ${value} using an unhandled type ${type?.name}`);
@@ -3030,8 +3030,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         }
         return new Promise((resolve) => {
           const delegate = Il2Cpp3.delegate(Il2Cpp3.corlib.class("System.Threading.SendOrPostCallback"), () => {
-            const result = block();
-            setImmediate(() => resolve(result));
+            const result2 = block();
+            setImmediate(() => resolve(result2));
           });
           Script.bindWeak(globalThis, () => {
             delegate.field("method_ptr").value = delegate.field("invoke_impl").value = Il2Cpp3.exports.domainGet;
@@ -3081,11 +3081,11 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
             const matches = Memory.scanSync(range.base, range.size, pattern);
             if (matches.length == 1) {
               while (true) {
-                const handle = matches[0].address.sub(matches[0].size * threads.length).readPointer();
-                if (handle.isNull() || !handle.readPointer().equals(currentThreadHandle.readPointer())) {
+                const handle2 = matches[0].address.sub(matches[0].size * threads.length).readPointer();
+                if (handle2.isNull() || !handle2.readPointer().equals(currentThreadHandle.readPointer())) {
                   break;
                 }
-                threads.unshift(new Il2Cpp3.Thread(handle));
+                threads.unshift(new Il2Cpp3.Thread(handle2));
               }
               break;
             }
@@ -3225,11 +3225,11 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
       }
       /** Gets the name of this type. */
       get name() {
-        const handle = Il2Cpp3.exports.typeGetName(this);
+        const handle2 = Il2Cpp3.exports.typeGetName(this);
         try {
-          return handle.readUtf8String();
+          return handle2.readUtf8String();
         } finally {
-          Il2Cpp3.free(handle);
+          Il2Cpp3.free(handle2);
         }
       }
       /** Gets the encompassing object of the current type. */
@@ -3284,8 +3284,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
   (function(Il2Cpp3) {
     class ValueType extends NativeStruct {
       type;
-      constructor(handle, type) {
-        super(handle);
+      constructor(handle2, type) {
+        super(handle2);
         this.type = type;
       }
       /** Boxes the current value type in a object. */
@@ -3346,7 +3346,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
 
   // src/common/file_log.ts
   var SOURCE_PATTERN = /^[a-z0-9]+$/;
-  var CAPS = { resident: 262144, assist: 524288 };
+  var CAPS = { resident: 262144, assist: 524288, gamecrash: 524288 };
   var DEFAULT_CAP = 524288;
   var PUBLIC_DIR = "/sdcard/Download/OpenBachelorC/logs";
   var DEFAULT_PACKAGE = "anime.pvz.online";
@@ -3407,8 +3407,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
       text += String.fromCharCode(bytes[i]);
     return text;
   }
-  function errnoOf(result) {
-    return result.errno;
+  function errnoOf(result2) {
+    return result2.errno;
   }
   function toNumber(value) {
     return typeof value === "number" ? value : value.toNumber();
@@ -3448,8 +3448,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
           if (part === "")
             continue;
           prefix = prefix === null ? part : `${prefix}/${part}`;
-          const result = lib.mkdir(Memory.allocUtf8String(prefix), 511);
-          ok2 = result.value === 0 || errnoOf(result) === EEXIST;
+          const result2 = lib.mkdir(Memory.allocUtf8String(prefix), 511);
+          ok2 = result2.value === 0 || errnoOf(result2) === EEXIST;
         }
         return ok2;
       } catch {
@@ -3511,8 +3511,8 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         const lib = libc();
         if (lib === null)
           return false;
-        const result = lib.unlink(Memory.allocUtf8String(path));
-        return result.value === 0 || errnoOf(result) === ENOENT;
+        const result2 = lib.unlink(Memory.allocUtf8String(path));
+        return result2.value === 0 || errnoOf(result2) === ENOENT;
       } catch {
         return false;
       }
@@ -3526,6 +3526,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
   }
   var NOOP = { add() {
   }, flush() {
+    return false;
   } };
   function createFileLog(source, env) {
     try {
@@ -3563,7 +3564,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     const pidNow = () => given.pid ?? Process.id;
     const setName = (k) => k === 0 ? source : `${source}-${k}`;
     const filePath = (dir, k) => `${dir}/${setName(k)}.log`;
-    function render(level, tag2, text, time, offset, pid, thread, user) {
+    function render2(level, tag2, text, time, offset, pid, thread, user) {
       const prefix = `${stamp(time, offset)} ${pid} ${thread} ${level} ${tag2}: `;
       let lines = text.split(/\r\n|\n|\r/);
       if (lines.length > MAX_RECORD_LINES) {
@@ -3593,7 +3594,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
       if (repeats < 1 || keyLevel === null)
         return;
       const text = `(previous line repeated ${repeats} more times, last at ${stamp(lastTime, lastOffset)})`;
-      push(render(keyLevel, `OBC-${source}`, text, lastTime, lastOffset, lastPid, lastTid, true));
+      push(render2(keyLevel, `OBC-${source}`, text, lastTime, lastOffset, lastPid, lastTid, true));
       repeats = 0;
     }
     function closeTarget() {
@@ -3690,11 +3691,11 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
         const pid = pidNow();
         const thread = tid();
         const entries = [];
-        const startEntry = startPending ? render("I", "OBC-Log", `start source=${source} pid=${pid} dir=${t.dir}`, time, offset, pid, thread, false) : null;
+        const startEntry = startPending ? render2("I", "OBC-Log", `start source=${source} pid=${pid} dir=${t.dir}`, time, offset, pid, thread, false) : null;
         if (startEntry !== null)
           entries.push(startEntry);
         const carried = dropped;
-        const droppedEntry = carried > 0 ? render("W", "OBC-Log", `dropped ${carried} records (${reason ?? "queue full"})`, time, offset, pid, thread, false) : null;
+        const droppedEntry = carried > 0 ? render2("W", "OBC-Log", `dropped ${carried} records (${reason ?? "queue full"})`, time, offset, pid, thread, false) : null;
         if (droppedEntry !== null)
           entries.push(droppedEntry);
         entries.push(...batch);
@@ -3806,7 +3807,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
             pushSummary();
         } else {
           pushSummary();
-          if (push(render(letter, `OBC-${source}`, body, time, offset, pid, thread, true))) {
+          if (push(render2(letter, `OBC-${source}`, body, time, offset, pid, thread, true))) {
             keyLevel = letter;
             keyText = body;
           }
@@ -3822,7 +3823,9 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
       flush() {
         try {
           flushNow();
+          return buffer.length === 0 && failedAt === null && dropped === 0;
         } catch {
+          return false;
         }
       }
     };
@@ -3972,6 +3975,986 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     }
   };
 
+  // src/common/fd_os.ts
+  var OPEN_FLAGS = 525377;
+  var OPEN_MODE = 438;
+  var SEEK_END = 2;
+  var EINTR = 4;
+  var MAX_INTERRUPTS = 16;
+  var fdState;
+  var bindResult;
+  function fd() {
+    if (fdState !== void 0)
+      return fdState;
+    try {
+      const module = Process.getModuleByName("libc.so");
+      const at = (name) => module.getExportByName(name);
+      fdState = {
+        open: new SystemFunction(at("open"), "int", ["pointer", "int", "int"]),
+        lseek: new NativeFunction(at("lseek"), "long", ["int", "long", "int"]),
+        write: new SystemFunction(at("write"), "ssize_t", ["int", "pointer", "size_t"]),
+        close: new NativeFunction(at("close"), "int", ["int"])
+      };
+    } catch {
+      fdState = null;
+    }
+    return fdState ?? null;
+  }
+  function errnoOf2(result2) {
+    return result2.errno;
+  }
+  function toNumber2(value) {
+    return typeof value === "number" ? value : value.toNumber();
+  }
+  function bindFdOs() {
+    if (bindResult !== void 0)
+      return bindResult;
+    try {
+      const bound = fd() !== null;
+      libcOs.mkdirs("");
+      bindResult = bound;
+    } catch {
+      bindResult = false;
+    }
+    return bindResult;
+  }
+  var fdOs = {
+    mkdirs: libcOs.mkdirs,
+    rename: libcOs.rename,
+    remove: libcOs.remove,
+    open(path) {
+      const lib = fd();
+      if (lib === null)
+        throw new Error("libc unavailable");
+      const opened = lib.open(Memory.allocUtf8String(path), OPEN_FLAGS, OPEN_MODE);
+      const handleFd = toNumber2(opened.value);
+      if (handleFd < 0)
+        throw new Error(`open failed: ${path} errno ${errnoOf2(opened)}`);
+      let size;
+      try {
+        size = toNumber2(lib.lseek(handleFd, 0, SEEK_END));
+        if (!(size >= 0))
+          throw new Error(`lseek failed: ${path}`);
+      } catch (error) {
+        lib.close(handleFd);
+        throw error;
+      }
+      let closed = false;
+      return {
+        size: () => size,
+        write(text) {
+          if (closed)
+            throw new Error(`write after close: ${path}`);
+          if (text === "")
+            return;
+          const bytes = utf8Length(text);
+          const buffer = Memory.allocUtf8String(text);
+          let done = 0;
+          let interrupts = 0;
+          while (done < bytes) {
+            const result2 = lib.write(handleFd, buffer.add(done), bytes - done);
+            const count = toNumber2(result2.value);
+            if (count > 0) {
+              done += count;
+              size += count;
+              interrupts = 0;
+            } else if (count === -1 && errnoOf2(result2) === EINTR && interrupts < MAX_INTERRUPTS) {
+              interrupts++;
+            } else {
+              throw new Error(`write failed: ${path} result ${count} errno ${errnoOf2(result2)}`);
+            }
+          }
+        },
+        flush() {
+        },
+        close() {
+          if (closed)
+            return;
+          closed = true;
+          try {
+            lib.close(handleFd);
+          } catch {
+          }
+        }
+      };
+    }
+  };
+
+  // src/resident/crash_fault.ts
+  var MAX_FAULTS = 8;
+  var DUPLICATE_MS = 1e3;
+  var SURVIVAL_MS = 2e3;
+  var MAX_FRAMES = 32;
+  var MAX_STACK_SPAN = 8388608;
+  var REFRESH_FAST_MS = 2e3;
+  var REFRESH_SLOW_MS = 3e4;
+  var REFRESH_FAST_WINDOW_MS = 3e4;
+  var JAVA_SUFFIXES = [".oat", ".odex", ".vdex", ".art"];
+  var SIGNALS = {
+    "abort": "SIGABRT",
+    "access-violation": "SIGSEGV/SIGBUS",
+    "illegal-instruction": "SIGILL",
+    "arithmetic": "SIGFPE",
+    "breakpoint": "SIGTRAP",
+    "system": "SIGSYS"
+  };
+  var ARM64_REGISTERS = ["pc", "lr", "sp", "fp", "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7"];
+  var OTHER_REGISTERS = ["pc", "sp"];
+  var result = null;
+  var modules = null;
+  var recorded = 0;
+  var limitNoted = false;
+  var inside = /* @__PURE__ */ new Set();
+  var lastByThread = /* @__PURE__ */ new Map();
+  function hex(pointer) {
+    const digits = pointer.toString(16).replace(/^0x/i, "").toLowerCase();
+    return `0x${digits === "" ? "0" : digits}`;
+  }
+  function strip(pointer) {
+    return pointer.and(ptr("0xffffffffffff"));
+  }
+  function threadName(tid) {
+    try {
+      const name = File.readAllText(`/proc/self/task/${tid}/comm`).replace(/\r?\n$/, "");
+      return name === "" ? "?" : name;
+    } catch {
+      return "?";
+    }
+  }
+  function isJavaRange(address) {
+    const path = Process.findRangeByAddress(address)?.file?.path;
+    if (path === void 0)
+      return false;
+    return JAVA_SUFFIXES.some((suffix) => path.endsWith(suffix)) || path.includes("jit-cache") || path.includes("jit-code-cache");
+  }
+  function registerValues(context, names) {
+    const values = context;
+    return names.map((name) => `${name}=${hex(values[name])}`).join(" ");
+  }
+  function walk(context) {
+    const values = context;
+    const frames = [values.pc];
+    const lr = strip(values.lr);
+    const sp = values.sp;
+    const span = ptr(MAX_STACK_SPAN);
+    let fp = values.fp;
+    let chained = false;
+    while (frames.length < MAX_FRAMES) {
+      if (fp.isNull() || !fp.and(ptr(7)).isNull() || fp.compare(sp) < 0 || fp.sub(sp).compare(span) > 0)
+        break;
+      let next;
+      let ret;
+      try {
+        next = fp.readPointer();
+        ret = fp.add(8).readPointer();
+      } catch {
+        break;
+      }
+      if (ret.isNull() || next.compare(fp) <= 0)
+        break;
+      const address = strip(ret);
+      if (!chained) {
+        chained = true;
+        if (!lr.equals(address))
+          frames.push(lr);
+        if (frames.length >= MAX_FRAMES)
+          break;
+      }
+      frames.push(address);
+      fp = next;
+    }
+    if (!chained && frames.length < MAX_FRAMES)
+      frames.push(lr);
+    return frames;
+  }
+  function locate(addresses) {
+    const map = modules;
+    return addresses.map((address) => {
+      const module = map.find(address);
+      return module === null ? "?" : `${module.name}+0x${address.sub(module.base).toString(16).replace(/^0x/i, "")}`;
+    });
+  }
+  function scheduleRefresh(map, installedAt) {
+    const fast = Date.now() - installedAt < REFRESH_FAST_WINDOW_MS;
+    setTimeout(() => {
+      try {
+        map.update();
+      } catch {
+      }
+      try {
+        scheduleRefresh(map, installedAt);
+      } catch {
+      }
+    }, fast ? REFRESH_FAST_MS : REFRESH_SLOW_MS);
+  }
+  function describeFault(details, tid, n) {
+    const context = details.context;
+    const arm64 = Process.arch === "arm64";
+    const frames = arm64 ? walk(context) : [];
+    const pc = context.pc;
+    const where = locate(arm64 ? frames : [pc]);
+    const memory = details.memory === void 0 ? "" : ` memory=${details.memory.operation} ${hex(details.memory.address)}`;
+    const lines = [
+      `fault #${n} type=${details.type} signal=${SIGNALS[details.type] ?? "-"} thread=${threadName(tid)} pc=${hex(pc)} ${where[0]}${memory}`,
+      `registers ${registerValues(context, arm64 ? ARM64_REGISTERS : OTHER_REGISTERS)}`
+    ];
+    if (arm64) {
+      lines.push(`backtrace (frame pointers, ${frames.length} frames)`);
+      frames.forEach((frame, i) => lines.push(`#${String(i).padStart(2, "0")} ${hex(frame)} ${where[i]}`));
+    } else {
+      lines.push(`backtrace unavailable (arch ${Process.arch})`);
+    }
+    return lines.join("\n");
+  }
+  function handle(sink, javaVisible2, details) {
+    const tid = Process.getCurrentThreadId();
+    if (inside.has(tid))
+      return;
+    inside.add(tid);
+    try {
+      if (javaVisible2 && isJavaRange(details.address))
+        return;
+      if (recorded >= MAX_FAULTS) {
+        if (!limitNoted) {
+          limitNoted = true;
+          sink.add("W", `fault limit reached (${MAX_FAULTS}): later faults are not recorded`);
+          sink.flush();
+        }
+        return;
+      }
+      const key = `${details.type}|${details.address}|${details.memory?.address ?? ""}`;
+      const now = Date.now();
+      const last = lastByThread.get(tid);
+      if (last !== void 0 && last.key === key && now - last.at < DUPLICATE_MS)
+        return;
+      const n = ++recorded;
+      lastByThread.set(tid, { key, at: now });
+      sink.add("E", describeFault(details, tid, n));
+      sink.flush();
+      setTimeout(() => {
+        try {
+          sink.add("I", `fault #${n}: the process was still alive 2 s later`);
+          sink.flush();
+        } catch {
+        }
+      }, SURVIVAL_MS);
+    } finally {
+      inside.delete(tid);
+    }
+  }
+  function installFaultRecorder(sink, javaVisible2, allowWithJava) {
+    if (result !== null)
+      return result;
+    if (javaVisible2 && !allowWithJava) {
+      result = "off-java";
+      return result;
+    }
+    try {
+      const map = new ModuleMap();
+      modules = map;
+      Process.setExceptionHandler((details) => {
+        try {
+          handle(sink, javaVisible2, details);
+        } catch {
+        }
+        return false;
+      });
+      result = "on";
+      try {
+        scheduleRefresh(map, Date.now());
+      } catch {
+      }
+    } catch {
+      result = "failed";
+    }
+    return result;
+  }
+
+  // src/resident/crash_history.ts
+  var START_DELAY_MS = 15e3;
+  var RETRY_MS = 5e3;
+  var ATTEMPTS = 6;
+  var EXIT_LIMIT = 16;
+  var MIN_SDK = 30;
+  var ANR_BYTES = 65536;
+  var PART_LINES = 250;
+  var TOMBSTONE_BYTES = 4194304;
+  var REASON_NATIVE = 5;
+  var REASON_ANR = 6;
+  var SKIPPED_REASONS = [10, 11, 15, 16];
+  var PREFS = "obc_crash_log";
+  var SEEN = "exit_seen_ms";
+  var TRACE_FILE = "obc-crash-trace.tmp";
+  var REASON_NAMES = [
+    "UNKNOWN",
+    "EXIT_SELF",
+    "SIGNALED",
+    "LOW_MEMORY",
+    "CRASH",
+    "CRASH_NATIVE",
+    "ANR",
+    "INITIALIZATION_FAILURE",
+    "PERMISSION_CHANGE",
+    "EXCESSIVE_RESOURCE_USAGE",
+    "USER_REQUESTED",
+    "USER_STOPPED",
+    "DEPENDENCY_DIED",
+    "OTHER",
+    "FREEZER",
+    "PACKAGE_STATE_CHANGE",
+    "PACKAGE_UPDATED"
+  ];
+  var historyStarted = false;
+  var recorderStarted = false;
+  function javaAvailable() {
+    try {
+      return typeof obcJavaBridge !== "undefined" && obcJavaBridge.available === true;
+    } catch {
+      return false;
+    }
+  }
+  function say(deps, message) {
+    try {
+      deps.log(message);
+    } catch {
+    }
+  }
+  function toNumber3(value) {
+    return typeof value === "number" ? value : value.toNumber();
+  }
+  function reasonName(reason) {
+    return REASON_NAMES[reason] ?? `REASON_${reason}`;
+  }
+  function errorClass(error) {
+    const e = error;
+    if (e !== null && typeof e === "object" && e.$h !== void 0 && typeof e.message === "string") {
+      return e.message.split(":")[0].trim() || "java.lang.Throwable";
+    }
+    return e !== null && typeof e === "object" && typeof e.name === "string" ? e.name : "Error";
+  }
+  function processName() {
+    try {
+      const bytes = new Uint8Array(File.readAllBytes("/proc/self/cmdline"));
+      let name = "";
+      for (let i = 0; i < bytes.length && bytes[i] !== 0; i++)
+        name += String.fromCharCode(bytes[i]);
+      return name;
+    } catch {
+      return "";
+    }
+  }
+  function withTraceFile(app, stream, read) {
+    const java = obcJavaBridge;
+    let file = null;
+    try {
+      const path = `${app.getCacheDir().getAbsolutePath()}/${TRACE_FILE}`;
+      file = java.use("java.io.File").$new(path);
+      const Files = java.use("java.nio.file.Files");
+      const replace = java.use("java.nio.file.StandardCopyOption").REPLACE_EXISTING.value;
+      const options = java.array("java.nio.file.CopyOption", [replace]);
+      Files.copy.overload("java.io.InputStream", "java.nio.file.Path", "[Ljava.nio.file.CopyOption;").call(Files, stream, file.toPath(), options);
+      return read(path);
+    } finally {
+      try {
+        stream.close();
+      } catch {
+      }
+      try {
+        file?.delete();
+      } catch {
+      }
+    }
+  }
+  function textParts(text) {
+    const lines = text.split(/\r\n|\n|\r/);
+    if (lines[lines.length - 1] === "")
+      lines.pop();
+    const parts = [];
+    for (let i = 0; i < lines.length; i += PART_LINES)
+      parts.push(lines.slice(i, i + PART_LINES));
+    return parts;
+  }
+  function addTrace(sink, deps, app, info, reason, pid) {
+    let records;
+    try {
+      const stream = info.getTraceInputStream();
+      if (stream === null)
+        return;
+      const bytes = withTraceFile(app, stream, (path) => new Uint8Array(File.readAllBytes(path)));
+      if (reason === REASON_ANR) {
+        const parts = textParts(deps.decodeUtf8(bytes.subarray(0, ANR_BYTES)));
+        records = parts.map((lines, i) => `trace pid=${pid} part ${i + 1}/${parts.length}
+${lines.join("\n")}`);
+      } else {
+        records = [`tombstone pid=${pid}
+${deps.formatTombstone(bytes.subarray(0, TOMBSTONE_BYTES))}`];
+      }
+    } catch (error) {
+      records = [`trace unavailable pid=${pid} (${errorClass(error)})`];
+    }
+    for (const record of records)
+      sink.add("I", record);
+  }
+  function addExit(sink, deps, app, info, reason, at) {
+    const pid = Number(info.getPid());
+    const description = info.getDescription();
+    sink.add("W", `exit process=${info.getProcessName()} pid=${pid} reason=${reasonName(reason)}(${reason}) status=${info.getStatus()} importance=${info.getImportance()} pss=${toNumber3(info.getPss())} rss=${toNumber3(info.getRss())} at=${deps.formatTime(at)} description=${description === null || description === "" ? "-" : description}`);
+    if (reason === REASON_NATIVE || reason === REASON_ANR)
+      addTrace(sink, deps, app, info, reason, pid);
+  }
+  function scan(sink, deps, attempt2) {
+    try {
+      const java = obcJavaBridge;
+      const sdk = toNumber3(java.use("android.os.Build$VERSION").SDK_INT.value);
+      if (sdk < MIN_SDK) {
+        say(deps, `crash history skipped: API ${sdk}`);
+        return;
+      }
+      const app = java.use("android.app.ActivityThread").currentApplication();
+      if (app === null) {
+        if (attempt2 >= ATTEMPTS)
+          say(deps, "crash history skipped: no application context");
+        else
+          schedule(sink, deps, attempt2 + 1, RETRY_MS);
+        return;
+      }
+      const prefs = app.getSharedPreferences(PREFS, 0);
+      const mark = toNumber3(prefs.getLong(SEEN, 0));
+      const manager = java.cast(app.getSystemService("activity"), java.use("android.app.ActivityManager"));
+      const list = manager.getHistoricalProcessExitReasons(null, 0, EXIT_LIMIT);
+      const Info = java.use("android.app.ApplicationExitInfo");
+      const entries = [];
+      for (let i = 0; i < list.size(); i++) {
+        const info = java.cast(list.get(i), Info);
+        const at = toNumber3(info.getTimestamp());
+        if (at > mark)
+          entries.push({ info, at });
+      }
+      entries.sort((a, b) => a.at - b.at);
+      let written = 0;
+      let skipped = 0;
+      let newest = mark;
+      for (const { info, at } of entries) {
+        const reason = Number(info.getReason());
+        if (SKIPPED_REASONS.includes(reason)) {
+          skipped++;
+        } else {
+          addExit(sink, deps, app, info, reason, at);
+          written++;
+        }
+        newest = at;
+      }
+      if (newest > mark && sink.flush())
+        prefs.edit().putLong(SEEN, newest).commit();
+      say(deps, `crash history: ${written} new, ${skipped} skipped`);
+    } catch (error) {
+      say(deps, `crash history failed: ${error}`);
+    }
+  }
+  function schedule(sink, deps, attempt2, delay) {
+    setTimeout(() => {
+      try {
+        obcJavaBridge.perform(() => scan(sink, deps, attempt2));
+      } catch (error) {
+        say(deps, `crash history failed: ${error}`);
+      }
+    }, delay);
+  }
+  function startExitHistory(sink, deps) {
+    if (historyStarted)
+      return;
+    historyStarted = true;
+    try {
+      if (!javaAvailable()) {
+        say(deps, "crash history skipped: Java API not available");
+        return;
+      }
+      const name = processName();
+      if (name.includes(":")) {
+        say(deps, `crash history skipped: process ${name}`);
+        return;
+      }
+      schedule(sink, deps, 1, START_DELAY_MS);
+    } catch (error) {
+      say(deps, `crash history failed: ${error}`);
+    }
+  }
+  function warmConversions(Thread, Throwable, Log, stackTrace) {
+    const fresh = Throwable.$new("obc warm-up", Throwable.$new("obc warm-up cause"));
+    const returned = fresh.getCause();
+    stackTrace.call(Log, fresh);
+    stackTrace.call(Log, returned);
+    fresh.toString();
+    returned.toString();
+    Thread.currentThread().getName();
+  }
+  function attempt(read, fallback) {
+    try {
+      const value = read();
+      return value === null || value === void 0 ? fallback : String(value);
+    } catch {
+      return fallback;
+    }
+  }
+  function cutBreaks(text) {
+    return text.replace(/[\r\n]+$/, "");
+  }
+  function stackText(stackTrace, Log, error) {
+    const stack = attempt(() => stackTrace.call(Log, error), "");
+    if (stack !== "")
+      return cutBreaks(stack);
+    const text = error === null ? "" : attempt(() => error.toString(), "");
+    if (text === "")
+      return "(no stack text available)";
+    return `${cutBreaks(text)}
+(stack trace unavailable: Log.getStackTraceString returned nothing)`;
+  }
+  function installRecorder(sink) {
+    const java = obcJavaBridge;
+    const Thread = java.use("java.lang.Thread");
+    const Throwable = java.use("java.lang.Throwable");
+    const Log = java.use("android.util.Log");
+    const dispatch = Thread.dispatchUncaughtException.overload("java.lang.Throwable");
+    const stackTrace = Log.getStackTraceString.overload("java.lang.Throwable");
+    warmConversions(Thread, Throwable, Log, stackTrace);
+    dispatch.implementation = function(error) {
+      try {
+        const name = attempt(() => this.getName(), "?");
+        sink.add("E", `java-uncaught thread="${name}"
+${stackText(stackTrace, Log, error)}`);
+        sink.flush();
+      } catch {
+      }
+      return dispatch.call(this, error);
+    };
+  }
+  function installJavaCrashRecorder(sink, deps) {
+    if (recorderStarted)
+      return;
+    recorderStarted = true;
+    try {
+      if (!javaAvailable()) {
+        say(deps, "java crash recorder skipped: Java API not available");
+        return;
+      }
+      obcJavaBridge.perform(() => {
+        try {
+          installRecorder(sink);
+          say(deps, "java crash recorder installed");
+        } catch (error) {
+          say(deps, `java crash recorder skipped: ${error}`);
+        }
+      });
+    } catch (error) {
+      say(deps, `java crash recorder skipped: ${error}`);
+    }
+  }
+
+  // src/resident/tombstone.ts
+  var MAX_FRAMES2 = 64;
+  var ABI_NAMES = ["arm", "arm64", "x86", "x86_64", "riscv64"];
+  var REPLACEMENT = 65533;
+  var Undecodable = class {
+    reason;
+    constructor(reason) {
+      this.reason = reason;
+    }
+  };
+  function readNum(r) {
+    let v = 0;
+    let mul = 1;
+    for (let i = 0; i < 10; i++) {
+      if (r.p >= r.end)
+        throw new Undecodable("truncated varint");
+      const b = r.buf[r.p++];
+      v += (b & 127) * mul;
+      if (b < 128)
+        return v;
+      mul *= 128;
+    }
+    throw new Undecodable("varint longer than 10 bytes");
+  }
+  function readBig(r) {
+    let v = 0n;
+    for (let i = 0; i < 10; i++) {
+      if (r.p >= r.end)
+        throw new Undecodable("truncated varint");
+      const b = r.buf[r.p++];
+      v |= BigInt(b & 127) << BigInt(7 * i);
+      if (b < 128)
+        return BigInt.asUintN(64, v);
+    }
+    throw new Undecodable("varint longer than 10 bytes");
+  }
+  function walk2(buf, start, end, visit) {
+    const r = { buf, p: start, end };
+    while (r.p < end) {
+      const wire = buf[r.p] & 7;
+      const num = Math.floor(readNum(r) / 8);
+      if (wire === 0) {
+        visit(num, 0, readBig(r), 0, 0);
+      } else if (wire === 1 || wire === 5) {
+        const size = wire === 1 ? 8 : 4;
+        if (size > end - r.p)
+          throw new Undecodable(`truncated fixed${size * 8} field`);
+        r.p += size;
+      } else if (wire === 2) {
+        const len = readNum(r);
+        if (len > end - r.p)
+          throw new Undecodable("length past end");
+        const s = r.p;
+        r.p += len;
+        visit(num, 2, 0n, s, s + len);
+      } else {
+        throw new Undecodable(`wire type ${wire}`);
+      }
+    }
+  }
+  function utf8(buf, start, end) {
+    const units = [];
+    const parts = [];
+    const push = (cp) => {
+      if (cp > 65535) {
+        units.push(55296 + (cp - 65536 >> 10), 56320 + (cp - 65536 & 1023));
+      } else {
+        units.push(cp);
+      }
+      if (units.length >= 1024) {
+        parts.push(String.fromCharCode(...units));
+        units.length = 0;
+      }
+    };
+    let p = start;
+    while (p < end) {
+      const b = buf[p++];
+      if (b < 128) {
+        push(b);
+        continue;
+      }
+      let need = 0;
+      let cp = 0;
+      let lower = 128;
+      let upper = 191;
+      if (b >= 194 && b <= 223) {
+        need = 1;
+        cp = b & 31;
+      } else if (b >= 224 && b <= 239) {
+        need = 2;
+        cp = b & 15;
+        if (b === 224)
+          lower = 160;
+        if (b === 237)
+          upper = 159;
+      } else if (b >= 240 && b <= 244) {
+        need = 3;
+        cp = b & 7;
+        if (b === 240)
+          lower = 144;
+        if (b === 244)
+          upper = 143;
+      } else {
+        push(REPLACEMENT);
+        continue;
+      }
+      let ok2 = true;
+      for (let i = 0; i < need; i++) {
+        const c = p < end ? buf[p] : -1;
+        if (c < lower || c > upper) {
+          ok2 = false;
+          break;
+        }
+        lower = 128;
+        upper = 191;
+        cp = cp << 6 | c & 63;
+        p++;
+      }
+      push(ok2 ? cp : REPLACEMENT);
+    }
+    parts.push(String.fromCharCode(...units));
+    return parts.join("");
+  }
+  function decodeUtf8(bytes) {
+    return utf8(bytes, 0, bytes.length);
+  }
+  function int32(v) {
+    return Number(BigInt.asIntN(32, v));
+  }
+  function uint32(v) {
+    return Number(BigInt.asUintN(32, v));
+  }
+  function parseSignal(buf, start, end) {
+    const g = {
+      number: 0,
+      name: "",
+      code: 0,
+      codeName: "",
+      hasSender: false,
+      senderUid: 0,
+      senderPid: 0,
+      hasFault: false,
+      fault: 0n
+    };
+    walk2(buf, start, end, (num, wire, v, s, e) => {
+      if (wire === 0) {
+        if (num === 1)
+          g.number = int32(v);
+        else if (num === 3)
+          g.code = int32(v);
+        else if (num === 5)
+          g.hasSender = v !== 0n;
+        else if (num === 6)
+          g.senderUid = int32(v);
+        else if (num === 7)
+          g.senderPid = int32(v);
+        else if (num === 8)
+          g.hasFault = v !== 0n;
+        else if (num === 9)
+          g.fault = v;
+      } else if (num === 2) {
+        g.name = utf8(buf, s, e);
+      } else if (num === 4) {
+        g.codeName = utf8(buf, s, e);
+      }
+    });
+    return g;
+  }
+  function parseFrame(buf, start, end, f) {
+    walk2(buf, start, end, (num, wire, v, s, e) => {
+      if (wire === 0) {
+        if (num === 1)
+          f.relPc = v;
+        else if (num === 5)
+          f.fo = v;
+        else if (num === 7)
+          f.fmo = v;
+      } else if (num === 4) {
+        f.fn = utf8(buf, s, e);
+      } else if (num === 6) {
+        f.file = utf8(buf, s, e);
+      } else if (num === 8) {
+        f.bid = utf8(buf, s, e);
+      }
+    });
+  }
+  function parseRegister(buf, start, end) {
+    let name = "";
+    let value = 0n;
+    walk2(buf, start, end, (num, wire, v, s, e) => {
+      if (wire === 0 && num === 2)
+        value = v;
+      else if (wire === 2 && num === 1)
+        name = utf8(buf, s, e);
+    });
+    return [name, value];
+  }
+  function parseThread(buf, start, end, t) {
+    walk2(buf, start, end, (num, wire, _v, s, e) => {
+      if (wire !== 2)
+        return;
+      if (num === 2) {
+        t.name = utf8(buf, s, e);
+      } else if (num === 3) {
+        t.regs.push(parseRegister(buf, s, e));
+      } else if (num === 4) {
+        t.frameCount++;
+        if (t.frames.length < MAX_FRAMES2) {
+          const f = { relPc: 0n, fn: "", fo: 0n, file: "", fmo: 0n, bid: "" };
+          t.frames.push(f);
+          parseFrame(buf, s, e, f);
+        }
+      }
+    });
+  }
+  function parseThreadEntry(buf, start, end, into) {
+    let key = 0;
+    let range = null;
+    walk2(buf, start, end, (num, wire, v, s, e) => {
+      if (wire === 0 && num === 1)
+        key = uint32(v);
+      else if (wire === 2 && num === 2)
+        range = [s, e];
+    });
+    if (range !== null)
+      into.set(key, range);
+  }
+  function parseTombstone(buf, p) {
+    walk2(buf, 0, buf.length, (num, wire, v, s, e) => {
+      if (wire === 0) {
+        if (num === 1)
+          p.arch = int32(v);
+        else if (num === 5)
+          p.pid = uint32(v);
+        else if (num === 6)
+          p.tid = uint32(v);
+        else if (num === 29)
+          p.ppid = uint32(v);
+        else
+          return;
+        p.known = true;
+        return;
+      }
+      p.known = true;
+      if (num === 2)
+        p.fingerprint = utf8(buf, s, e);
+      else if (num === 4)
+        p.timestamp = utf8(buf, s, e);
+      else if (num === 9)
+        p.cmd.push(utf8(buf, s, e));
+      else if (num === 10)
+        p.signal = parseSignal(buf, s, e);
+      else if (num === 14)
+        p.abort = utf8(buf, s, e);
+      else if (num === 15) {
+        walk2(buf, s, e, (n2, w2, _v2, s2, e2) => {
+          if (n2 === 1 && w2 === 2)
+            p.causes.push(utf8(buf, s2, e2));
+        });
+      } else if (num === 16)
+        parseThreadEntry(buf, s, e, p.threads);
+    });
+  }
+  function resolveThread(buf, p) {
+    const range = p.threads.get(p.tid ?? 0);
+    if (range === void 0)
+      return;
+    p.thread = { name: "", regs: [], frames: [], frameCount: 0 };
+    parseThread(buf, range[0], range[1], p.thread);
+  }
+  function hex2(v, width) {
+    return v.toString(16).padStart(width, "0");
+  }
+  function render(p, fault) {
+    const lines = [];
+    const wide = p.arch !== 0 && p.arch !== 2;
+    const width = wide ? 16 : 8;
+    if (p.fingerprint !== null)
+      lines.push(`Build fingerprint: '${p.fingerprint}'`);
+    if (p.known)
+      lines.push(`ABI: '${ABI_NAMES[p.arch] ?? "unknown"}'`);
+    if (p.timestamp !== null)
+      lines.push(`Timestamp: ${p.timestamp}`);
+    if (p.cmd.length > 0)
+      lines.push(`Cmdline: ${p.cmd.join(" ")}`);
+    if (p.pid !== null || p.tid !== null || p.ppid !== null) {
+      const ppid = p.ppid !== null ? `ppid: ${p.ppid}, ` : "";
+      lines.push(`pid: ${p.pid ?? 0}, ${ppid}tid: ${p.tid ?? 0}, name: ${p.thread?.name ?? ""}  >>> ${p.cmd[0] ?? ""} <<<`);
+    }
+    const g = p.signal;
+    if (g !== null) {
+      const sender = g.hasSender ? ` from pid ${g.senderPid}, uid ${g.senderUid}` : "";
+      const addr = g.hasFault ? `0x${hex2(g.fault, width)}` : "--------";
+      lines.push(`signal ${g.number} (${g.name}), code ${g.code} (${g.codeName}${sender}), fault addr ${addr}`);
+    }
+    if (p.abort !== "")
+      lines.push(`Abort message: '${p.abort}'`);
+    for (const c of p.causes)
+      lines.push(`Cause: ${c}`);
+    const t = p.thread;
+    if (t === null) {
+      if (fault === null)
+        lines.push(`backtrace unavailable (no thread ${p.tid ?? 0})`);
+      return lines;
+    }
+    for (let i = 0; i < t.regs.length; i += 4) {
+      const row = t.regs.slice(i, i + 4).map(([name, value]) => `${name}=${hex2(value, 16)}`);
+      lines.push(`regs ${row.join(" ")}`);
+    }
+    lines.push("backtrace:");
+    t.frames.forEach((f, i) => {
+      let line = `#${String(i).padStart(2, "0")} pc ${hex2(f.relPc, width)}  ${f.file}`;
+      if (f.fmo !== 0n)
+        line += ` (offset 0x${f.fmo.toString(16)})`;
+      if (f.fn !== "")
+        line += ` (${f.fn}+${f.fo})`;
+      if (f.bid !== "")
+        line += ` (BuildId: ${f.bid})`;
+      lines.push(line);
+    });
+    if (t.frameCount > MAX_FRAMES2)
+      lines.push(`\u2026 ${t.frameCount - MAX_FRAMES2} more frames`);
+    return lines;
+  }
+  function formatTombstone(bytes) {
+    let size = 0;
+    try {
+      size = bytes.length;
+      if (size === 0)
+        return "[tombstone empty]";
+      const p = {
+        known: false,
+        arch: 0,
+        fingerprint: null,
+        timestamp: null,
+        pid: null,
+        tid: null,
+        ppid: null,
+        cmd: [],
+        signal: null,
+        abort: "",
+        causes: [],
+        threads: /* @__PURE__ */ new Map(),
+        thread: null
+      };
+      let fault = null;
+      for (const step2 of [parseTombstone, resolveThread]) {
+        try {
+          step2(bytes, p);
+        } catch (error) {
+          if (!(error instanceof Undecodable))
+            throw error;
+          fault ??= error.reason;
+        }
+      }
+      const lines = render(p, fault);
+      if (fault !== null)
+        lines.unshift(`[tombstone undecodable] ${size} bytes: ${fault}`);
+      return lines.join("\n");
+    } catch (error) {
+      return `[tombstone undecodable] ${size} bytes: internal error`;
+    }
+  }
+
+  // src/resident/crash.ts
+  var FAULT_HANDLER_WITH_ART = false;
+  function javaVisible() {
+    try {
+      return typeof obcJavaBridge === "undefined" || obcJavaBridge.available !== false;
+    } catch {
+      return true;
+    }
+  }
+  function step(name, run) {
+    try {
+      run();
+    } catch (error) {
+      log(`crash wiring: ${name} failed: ${error}`);
+    }
+  }
+  step("libc", () => {
+    if (!bindFdOs())
+      log("crash wiring: libc failed: libc.so or an export is missing");
+  });
+  var crashLog = null;
+  step("writer", () => {
+    const zone = -(/* @__PURE__ */ new Date()).getTimezoneOffset();
+    crashLog = createFileLog("gamecrash", { os: fdOs, zoneOffsetMinutes: () => zone });
+  });
+  if (crashLog !== null) {
+    const sink = crashLog;
+    step("fault recorder", () => {
+      const state = installFaultRecorder(sink, javaVisible(), FAULT_HANDLER_WITH_ART);
+      log(state === "on" ? "crash recorder: native faults on" : state === "off-java" ? "crash recorder: native faults off (Java runtime visible)" : "crash recorder: native faults failed");
+    });
+    const deps = {
+      formatTombstone,
+      decodeUtf8,
+      formatTime: (ms) => stamp(ms, -new Date(ms).getTimezoneOffset()),
+      log
+    };
+    step("exit history", () => startExitHistory(sink, deps));
+    step("java recorder", () => installJavaCrashRecorder(sink, deps));
+  }
+
   // src/resident/index.ts
   var IL2CPP_WAIT_TRIES = 600;
   var HOOK_START_MS = 1e4;
@@ -4053,7 +5036,7 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
   async function waitForIl2Cpp() {
-    for (let attempt = 0; attempt < IL2CPP_WAIT_TRIES; attempt++) {
+    for (let attempt2 = 0; attempt2 < IL2CPP_WAIT_TRIES; attempt2++) {
       if (Process.findModuleByName("libil2cpp.so") !== null) {
         const remaining = HOOK_START_MS - (Date.now() - startedAt);
         if (remaining > 0)

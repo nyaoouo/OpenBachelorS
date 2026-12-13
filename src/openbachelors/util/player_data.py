@@ -1623,7 +1623,7 @@ def player_data_decorator(func):
         delta_response = player_data.build_delta_response()
         if player_data.is_opening:
             project_v2_drink_for_client(delta_response["modified"])
-            project_v3_rest_for_client(delta_response["modified"])
+            project_v3_rest_for_client(delta_response["modified"], profile=player_data)
         json_response["playerDataDelta"] = delta_response
         if player_data.is_opening and request is not None:
             # Publish the receipt and gameplay changes together, including the original UI delta.
