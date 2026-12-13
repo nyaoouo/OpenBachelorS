@@ -253,6 +253,7 @@ def mail_summary(mail, names=None):
     return {
         "id": mail["id"],
         "subject": mail["subject"],
+        "content": mail.get("content", ""),
         "createdAt": mail["createdAt"],
         "claimed": mail["receiveAt"] >= 0,
         "invalidCount": has_invalid_attachment_count(mail),
