@@ -52,7 +52,7 @@ from .bp_config import prepare_android_assets
 
 ADMIN_APP_ROOT = Path(__file__).resolve().parents[1] / "web" / "admin-web" / "app"
 ADMIN_PAGE_POLICY = (
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://web.hycdn.cn; "
     "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
     "frame-ancestors 'self'"
 )
