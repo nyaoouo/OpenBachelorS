@@ -333,6 +333,14 @@ def _merge_opening_alter_trust(player_data, _timestamp):
     merge_opening_alter_trust(player_data["troop"])
 
 
+def _backfill_battle_reports(player_data, _timestamp):
+    if player_data.opening_profile_path is None:
+        return
+    from .battle_reports import migrate_profile_reports
+
+    migrate_profile_reports(player_data.opening_profile_path)
+
+
 # The profile marker is the number of migrations applied. Append new entries.
 OPENING_PROFILE_MIGRATIONS = (
     _backfill_opening_cosmetics,
@@ -351,6 +359,7 @@ OPENING_PROFILE_MIGRATIONS = (
     _backfill_opening_archive_unlocks,
     _backfill_opening_activity_medal_awards,
     _merge_opening_alter_trust,
+    _backfill_battle_reports,
 )
 
 
