@@ -5030,6 +5030,26 @@ ${stackText(stackTrace, Log, error)}`);
           });
         };
       }
+    },
+    {
+      name: "battle_speed_cycle",
+      install() {
+        const image = Il2Cpp.domain.assembly("Assembly-CSharp").image;
+        const topBar = image.class("Torappu.Battle.UI.UITopBar");
+        const speedLevel = image.class("Torappu.Battle.SpeedLevel");
+        const clicked = topBar.method("OnSpeedSwitcherClicked", 0);
+        const maxField = topBar.field("_maxSpeedLevel");
+        const offset = maxField.offset;
+        const count = speedLevel.field("E_NUM").value.field("value__").value;
+        const address = clicked.virtualAddress;
+        if (maxField.isStatic || !maxField.type.class.handle.equals(speedLevel.handle) || speedLevel.baseType?.enumValue !== Il2Cpp.Type.Enum.INT || offset <= 0 || count !== 4 || address.isNull()) {
+          throw new Error(`unexpected layout ${clicked} / ${maxField} +${offset} / E_NUM ${count}`);
+        }
+        Interceptor.attach(address, function(args) {
+          args[0].add(offset).writeS32(count);
+        });
+        log(`battle_speed_cycle _maxSpeedLevel +0x${offset.toString(16)} -> ${count} at ${address}`);
+      }
     }
   ];
   function sleep(ms) {

@@ -1,5 +1,5 @@
 📦
-392816 /src/assist/index.js
+392106 /src/assist/index.js
 ✄
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
@@ -3863,7 +3863,6 @@ globalThis.Il2Cpp = Il2Cpp2;
 var KEYS = [
   "auto_win",
   "eat_enemy",
-  "speed_3x",
   "zero_cost",
   "zero_deploy_cnt",
   "deploy_everywhere",
@@ -4090,21 +4089,6 @@ var FEATURES = [
     revert() {
       Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Enemy").method("get_lifePointReduce").overload().revert();
       Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.BattleController").method("ModifyLifePoint").overload("System.Int32", "Torappu.Battle.Entity", "Torappu.PlayerSide", "System.Boolean").revert();
-    }
-  },
-  {
-    key: "speed_3x",
-    install() {
-      Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.UI.UITopBar").method("OnSpeedSwitcherClicked").overload().implementation = function() {
-        const speedLevel = this.method("get_speedLevel").invoke();
-        let nextSpeedLevel = speedLevel.field("value__").value + 1;
-        nextSpeedLevel > 3 && (nextSpeedLevel = 1);
-        speedLevel.field("value__").value = nextSpeedLevel;
-        this.method("set_speedLevel").invoke(speedLevel);
-      };
-    },
-    revert() {
-      Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.UI.UITopBar").method("OnSpeedSwitcherClicked").overload().revert();
     }
   },
   {
