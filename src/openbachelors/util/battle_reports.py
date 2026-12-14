@@ -17,7 +17,21 @@ import orjson
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from ..const.filepath import CONFIG_JSON, OPENING_SAV_DIRPATH
+from ..const.filepath import (
+    ACTIVITY_TABLE,
+    CLIMB_TOWER_TABLE,
+    CONFIG_JSON,
+    CRISIS_V2_DATA_DIRPATH,
+    CRISIS_V2_TABLE,
+    HANDBOOK_INFO_TABLE,
+    OPENING_SAV_DIRPATH,
+    RES_EXCEL_DIRPATH,
+    RETRO_TABLE,
+    ROGUELIKE_TOPIC_TABLE,
+    SANDBOX_PERM_TABLE,
+    STAGE_TABLE,
+    STORY_REVIEW_META_TABLE,
+)
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .helper import decode_battle_log
@@ -37,7 +51,23 @@ STARTS_WITHOUT_ID = {"/activity/enemyDuel/multiBattleStart", "/activity/multipla
 ZIP_FINISH_ROUTES = {"/rlv2/battleFinish", "/recalRune/battleFinish"}
 ROGUE_FINISH = "/rlv2/battleFinish"
 MATRIX_FINISH = "/recalRune/battleFinish"
+CRISIS_V2_FINISH = "/crisisV2/battleFinish"
+ROGUELIKE_TABLE = RES_EXCEL_DIRPATH + "roguelike_table.json"
+_STAGE_INDEX_SOURCES = (
+    STAGE_TABLE,
+    RETRO_TABLE,
+    ROGUELIKE_TOPIC_TABLE,
+    ROGUELIKE_TABLE,
+    CLIMB_TOWER_TABLE,
+    SANDBOX_PERM_TABLE,
+    HANDBOOK_INFO_TABLE,
+    CRISIS_V2_TABLE,
+    ACTIVITY_TABLE,
+    STORY_REVIEW_META_TABLE,
+)
+_stage_index_cache = (None, None)
 ZERO_BATTLE_ID = "00000000-0000-0000-0000-000000000000"
+BATTLE_RESULTS = frozenset(("fail", "2star", "3star", "win"))
 Outcome = Literal["ok", "rejected", "error", "other"]
 
 
@@ -136,6 +166,216 @@ def prepare(request, player_data):
 
 def _text(value):
     return value[:128] if isinstance(value, str) and value else None
+
+
+def _clean_text(value):
+    if not isinstance(value, str):
+        return None
+    trimmed = value.strip()
+    return trimmed[:128] if trimmed else None
+
+
+def _is_omitted(value):
+    return isinstance(value, dict) and value.get("omitted") is True
+
+
+def _dict(mapping, key):
+    value = mapping.get(key) if isinstance(mapping, dict) else None
+    return value if isinstance(value, dict) else {}
+
+
+def _load_table(path):
+    if path not in const_json_loader:
+        return None
+    table = const_json_loader[path]
+    try:
+        if hasattr(table, "loaded") and not table.loaded:
+            table.load_json_obj()
+        raw = table if isinstance(table, dict) else getattr(table, "json_obj", None)
+    except (OSError, ValueError):
+        return None
+    return raw if isinstance(raw, dict) else None
+
+
+def _variant_tag(entry, *, roguelike=False):
+    if roguelike:
+        return "（紧急）" if entry.get("isElite") == 1 else ""
+    difficulty = entry.get("difficulty")
+    if difficulty == "FOUR_STAR":
+        return "（突袭）"
+    if difficulty == "SIX_STAR":
+        return "（险境）"
+    diff_group = entry.get("diffGroup")
+    if diff_group == "TOUGH":
+        return "（磨难）"
+    if diff_group == "EASY":
+        return "（剧情）"
+    return ""
+
+
+def _register_stage(index, stage_id, raw_code, raw_name, entry, *, roguelike=False):
+    stage_id = _text(stage_id)
+    if stage_id is None or stage_id in index or not isinstance(entry, dict):
+        return
+    code = _clean_text(raw_code)
+    if code == stage_id:
+        code = None
+    name = raw_name.strip() if isinstance(raw_name, str) else ""
+    if name:
+        tag = _variant_tag(entry, roguelike=roguelike)
+        name = name[: 128 - len(tag)] + tag if tag else name[:128]
+    else:
+        name = None
+    if code is not None or name is not None:
+        index[stage_id] = (code, name)
+
+
+def _crisis_v2_files():
+    return tuple(sorted(
+        path for path in const_json_loader.const_json_dict
+        if path.startswith(CRISIS_V2_DATA_DIRPATH) and path.endswith(".json")
+        and "/" not in path[len(CRISIS_V2_DATA_DIRPATH):]
+    ))
+
+
+def _stage_index():
+    global _stage_index_cache
+    crisis_files = _crisis_v2_files()
+    entries = tuple(
+        (path, const_json_loader.const_json_dict.get(path))
+        for path in _STAGE_INDEX_SOURCES + crisis_files
+    )
+    cached_entries, cached_index = _stage_index_cache
+    if (
+        cached_entries is not None
+        and len(cached_entries) == len(entries)
+        and all(
+            old_path == new_path and old_entry is new_entry
+            for (old_path, old_entry), (new_path, new_entry) in zip(cached_entries, entries)
+        )
+    ):
+        return cached_index
+
+    index = {}
+    for path, field in ((STAGE_TABLE, "stages"), (RETRO_TABLE, "stageList")):
+        for stage_id, entry in _dict(_load_table(path), field).items():
+            if isinstance(entry, dict):
+                _register_stage(index, entry.get("stageId") or stage_id, entry.get("code"), entry.get("name"), entry)
+
+    for detail in _dict(_load_table(ROGUELIKE_TOPIC_TABLE), "details").values():
+        for stage_id, entry in _dict(detail, "stages").items():
+            if isinstance(entry, dict):
+                _register_stage(
+                    index, entry.get("id") or stage_id, entry.get("code"), entry.get("name"), entry, roguelike=True,
+                )
+    for stage_id, entry in _dict(_load_table(ROGUELIKE_TABLE), "stages").items():
+        if isinstance(entry, dict):
+            _register_stage(
+                index, entry.get("id") or stage_id, entry.get("code"), entry.get("name"), entry, roguelike=True,
+            )
+
+    for stage_id, entry in _dict(_load_table(CLIMB_TOWER_TABLE), "levels").items():
+        if isinstance(entry, dict):
+            _register_stage(index, entry.get("id") or stage_id, entry.get("code"), entry.get("name"), entry)
+
+    sandbox_detail = _dict(_load_table(SANDBOX_PERM_TABLE), "detail")
+    for group in ("SANDBOX_V2", "SANDBOX_V3"):
+        for topic in _dict(sandbox_detail, group).values():
+            for stage_id, entry in _dict(topic, "stageData").items():
+                if isinstance(entry, dict):
+                    _register_stage(
+                        index, entry.get("stageId") or stage_id, entry.get("code"), entry.get("name"), entry,
+                    )
+
+    for entry in _dict(_load_table(HANDBOOK_INFO_TABLE), "handbookStageData").values():
+        if isinstance(entry, dict):
+            _register_stage(index, entry.get("stageId"), entry.get("code"), entry.get("name"), entry)
+
+    recal_seasons = _dict(_dict(_load_table(CRISIS_V2_TABLE), "recalRuneData"), "seasons")
+    for season in recal_seasons.values():
+        for stage_id, entry in _dict(season, "stages").items():
+            if isinstance(entry, dict):
+                for key in (entry.get("stageId") or stage_id, entry.get("levelId")):
+                    _register_stage(index, key, entry.get("levelCode"), entry.get("levelName"), entry)
+
+    for path in crisis_files:
+        for map_id, entry in _dict(_load_table(path), "mapStageDataMap").items():
+            if isinstance(entry, dict):
+                for key in (entry.get("stageId"), entry.get("mapId") or map_id):
+                    _register_stage(index, key, entry.get("code"), entry.get("name"), entry)
+
+    activity_table = _load_table(ACTIVITY_TABLE)
+    for stage_id, entry in _dict(_dict(activity_table, "actFunData"), "stages").items():
+        if isinstance(entry, dict):
+            _register_stage(index, entry.get("stageId") or stage_id, entry.get("code"), entry.get("name"), entry)
+    activities = _dict(activity_table, "activity")
+    for activity in _dict(activities, "TYPE_ACT42D0").values():
+        for table_key in ("stageInfoData", "challengeInfoData"):
+            for stage_id, entry in _dict(activity, table_key).items():
+                if isinstance(entry, dict):
+                    _register_stage(
+                        index, entry.get("stageId") or stage_id, entry.get("code"), entry.get("name"), entry,
+                    )
+    for activity in _dict(activities, "TYPE_ACT46SIDE").values():
+        for stage_id, entry in _dict(activity, "monopolyStageDataMap").items():
+            if isinstance(entry, dict):
+                _register_stage(
+                    index, entry.get("stageId") or stage_id, entry.get("code"),
+                    entry.get("stageName") or entry.get("name"), entry,
+                )
+
+    training_camp = _dict(_load_table(STORY_REVIEW_META_TABLE), "trainingCampData")
+    for stage_id, entry in _dict(training_camp, "stageData").items():
+        if isinstance(entry, dict):
+            _register_stage(index, entry.get("stageId") or stage_id, entry.get("code"), entry.get("name"), entry)
+
+    _stage_index_cache = (entries, index)
+    return index
+
+
+def _stage_meta(stage_id):
+    if not isinstance(stage_id, str) or not stage_id:
+        return None, None
+    return _stage_index().get(stage_id, (None, None))
+
+
+def _battle_result(route, complete_state, decoded, outer):
+    state = complete_state if type(complete_state) is int else None
+    decoded = decoded if isinstance(decoded, dict) else {}
+    outer = outer if isinstance(outer, dict) else {}
+    if route in ZIP_FINISH_ROUTES:
+        game_result = decoded.get("gameResult")
+        if type(game_result) is int:
+            if game_result == 1:
+                return "win"
+            if game_result in (0, 2):
+                return "fail"
+            return None
+        if state == 1:
+            return "fail"
+        if state in (2, 3):
+            return "win"
+        return None
+    if isinstance(route, str) and route.startswith("/sandboxPerm/"):
+        v3_data = outer.get("sandboxV3Data")
+        if (
+            decoded.get("giveUp") == 1
+            or outer.get("giveUp") == 1
+            or (isinstance(v3_data, dict) and v3_data.get("giveUp") == 1)
+        ):
+            return "fail"
+        if state == 1:
+            return "fail"
+        if state in (2, 3):
+            return "win"
+        return None
+    if state == 1:
+        return "fail"
+    if state == 2:
+        return "2star"
+    if state == 3:
+        return "3star"
+    return None
 
 
 def _omission(size):
@@ -354,7 +594,7 @@ def _bounded_report(record):
             target = target[component]
         else:
             key = path[-1]
-            if key in target and target[key] is not None:
+            if key in target and target[key] is not None and not _is_omitted(target[key]):
                 target[key] = _omission(len(orjson.dumps(target[key])))
                 record["omitted"].append(".".join(path))
                 encoded = orjson.dumps(record)
@@ -378,18 +618,25 @@ def _record(battle, response, error, settled):
     finish, decoded, decode_error = _finish_payload(battle, body, body_error)
     decoded = decoded or {}
     outer = body or {}
-    stage_id = _text(decoded.get("stageId")) or _text(outer.get("stageId"))
-    if battle.route == MATRIX_FINISH and outcome == "ok":
+    stage_id = _text(decoded.get("stageId")) or _text(outer.get("stageId")) or _text(outer.get("mapId"))
+    if battle.route == MATRIX_FINISH and outcome == "ok" and isinstance(response_body, dict):
         stage_id = _text(response_body.get("stageId")) or stage_id
+    if battle.route == CRISIS_V2_FINISH and outcome == "ok" and isinstance(response_body, dict):
+        stage_id = stage_id or _text(response_body.get("mapId"))
     battle_id = _text(decoded.get("battleId")) or _text(outer.get("battleId"))
     complete_state = decoded.get("completeState")
+    complete_state = complete_state if type(complete_state) is int else None
     start = _matched_start(pending, battle_id, stage_id, outcome, battle.finish_route, settled)
+    if stage_id is None and isinstance(start, dict) and isinstance(start.get("request"), dict):
+        stage_id = _text(start["request"].get("stageId")) or _text(start["request"].get("mapId"))
+    stage_code, stage_name = _stage_meta(stage_id)
+    battle_result = _battle_result(battle.route, complete_state, decoded, outer)
     files = _files(archive)
     report_id = files[0][0] + 1 if files else 1
     report = {
         "schema": 1, "id": report_id, "recordedAt": battle.recorded_at, "gameTime": battle.game_time,
-        "route": battle.route, "stageId": stage_id, "battleId": battle_id,
-        "completeState": complete_state if type(complete_state) is int else None,
+        "route": battle.route, "stageId": stage_id, "stageCode": stage_code, "stageName": stage_name,
+        "battleId": battle_id, "completeState": complete_state, "battleResult": battle_result,
         "outcome": outcome, "start": start, "request": finish, "decodeError": decode_error,
         "response": payload, "error": error,
         "omitted": [],
@@ -420,9 +667,16 @@ async def record(battle, player_data, response=None, error=None):
 
 
 def _summary(report_id, report, size):
+    stage_id = _text(report.get("stageId"))
+    stage_code = _clean_text(report.get("stageCode"))
+    if stage_code == stage_id:
+        stage_code = None
+    battle_result = report.get("battleResult")
     row = {
         "id": report_id, "bytes": size, "route": _text(report.get("route")) or "",
-        "stageId": _text(report.get("stageId")), "battleId": _text(report.get("battleId")),
+        "stageId": stage_id, "stageCode": stage_code, "stageName": _clean_text(report.get("stageName")),
+        "battleId": _text(report.get("battleId")),
+        "battleResult": battle_result if isinstance(battle_result, str) and battle_result in BATTLE_RESULTS else None,
     }
     for field, default in (("recordedAt", 0), ("gameTime", 0), ("completeState", None)):
         value = report.get(field)
@@ -445,13 +699,16 @@ def _check_display_fields(path, report):
     nullable_text = (str, type(None))
     if not isinstance(report.get("route"), str):
         raise UnreadableReport(path)
-    for field in ("stageId", "battleId", "decodeError"):
+    for field in ("stageId", "stageCode", "stageName", "battleId", "decodeError"):
         if not isinstance(report.get(field), nullable_text):
             raise UnreadableReport(path)
     for field in ("recordedAt", "gameTime"):
         if type(report.get(field, 0)) is not int:
             raise UnreadableReport(path)
     if type(report.get("completeState")) not in (int, type(None)):
+        raise UnreadableReport(path)
+    battle_result = report.get("battleResult")
+    if battle_result is not None and (not isinstance(battle_result, str) or battle_result not in BATTLE_RESULTS):
         raise UnreadableReport(path)
     error = report.get("error")
     if error is not None and not (
@@ -463,6 +720,7 @@ def _check_display_fields(path, report):
 def _list(profile, route, stage, outcome, before, limit):
     if not profile.is_file():
         raise FileNotFoundError(profile)
+    stage_query = stage.casefold() if stage else None
     reports, unreadable = [], 0
     for report_id, path in _files(profile.parent / REPORT_DIR):
         if before is not None and report_id >= before:
@@ -479,7 +737,11 @@ def _list(profile, route, stage, outcome, before, limit):
         row = _summary(report_id, report, size)
         if route and row["route"] != route:
             continue
-        if stage and stage not in (row["stageId"] or ""):
+        if stage_query and not any(
+            stage_query in value.casefold()
+            for value in (row["stageId"], row["stageCode"], row["stageName"])
+            if value
+        ):
             continue
         if outcome and row["outcome"] != outcome:
             continue
@@ -522,10 +784,92 @@ def _get(profile, report_id):
                 except OSError as error:
                     raise UnreadableReport(path) from error
                 _check_display_fields(path, report)
-                return dict(report, id=report_id, bytes=size)
+                result = dict(report, id=report_id, bytes=size)
+                result.setdefault("stageCode", None)
+                result.setdefault("stageName", None)
+                result.setdefault("battleResult", None)
+                return result
     raise ReportNotFound(report_id)
 
 
 async def get_report(profile, report_id):
     async with get_opening_profile_lock(profile):
         return await run_file_operation(_get, profile, report_id)
+
+
+def _stored_request_parts(route, request):
+    if not isinstance(request, dict) or _is_omitted(request):
+        return {}, {}
+    if route in ZIP_FINISH_ROUTES:
+        battle_log = request.get("battleLog")
+        if isinstance(battle_log, dict) and not _is_omitted(battle_log):
+            journal = battle_log.get("journal")
+            metadata = journal.get("metadata") if isinstance(journal, dict) else None
+            if isinstance(metadata, dict) and not _is_omitted(metadata):
+                return metadata, request
+    data = request.get("data")
+    if isinstance(data, dict) and not _is_omitted(data):
+        return data, request
+    return {}, request
+
+
+def _stored_response_body(response):
+    if not isinstance(response, dict) or _is_omitted(response):
+        return {}
+    body = response.get("body")
+    if isinstance(body, dict) and not _is_omitted(body):
+        return body
+    return response
+
+
+def migrate_profile_reports(profile_path):
+    archive = Path(profile_path).parent / REPORT_DIR
+    try:
+        files = _files(archive)
+    except OSError as error:
+        logger.warning("Could not scan battle reports in %s: %s", archive, type(error).__name__)
+        return
+    for _, path in files:
+        try:
+            report, _ = _read_report(path)
+        except FileNotFoundError:
+            continue
+        except (OSError, UnreadableReport) as error:
+            logger.warning("Skipping unreadable battle report %s: %s", path, type(error).__name__)
+            continue
+        if "stageCode" in report and "stageName" in report and "battleResult" in report:
+            continue
+        route = _text(report.get("route")) or ""
+        decoded, outer = _stored_request_parts(route, report.get("request"))
+        stage_id = _text(report.get("stageId"))
+        if stage_id is None:
+            stage_id = _text(decoded.get("stageId")) or _text(outer.get("stageId")) or _text(outer.get("mapId"))
+        if stage_id is None:
+            response_body = _stored_response_body(report.get("response"))
+            if route == MATRIX_FINISH:
+                stage_id = _text(response_body.get("stageId"))
+            elif route == CRISIS_V2_FINISH:
+                stage_id = _text(response_body.get("mapId")) or _text(response_body.get("stageId"))
+            else:
+                stage_id = _text(response_body.get("stageId")) or _text(response_body.get("mapId"))
+        if stage_id is None:
+            start = report.get("start")
+            start_req = start.get("request") if isinstance(start, dict) else None
+            if isinstance(start_req, dict) and not _is_omitted(start_req):
+                stage_id = _text(start_req.get("stageId")) or _text(start_req.get("mapId"))
+        if stage_id is not None:
+            report["stageId"] = stage_id
+        stage_code, stage_name = _stage_meta(stage_id)
+        report["stageCode"] = stage_code
+        report["stageName"] = stage_name
+        complete_state = report.get("completeState")
+        if type(complete_state) is not int:
+            decoded_state = decoded.get("completeState")
+            if type(decoded_state) is int:
+                complete_state = decoded_state
+        report["battleResult"] = _battle_result(route, complete_state, decoded, outer)
+        try:
+            _write(path, _bounded_report(report))
+        except OSError as error:
+            logger.warning("Could not rewrite battle report %s: %s", path, type(error).__name__)
+            continue
