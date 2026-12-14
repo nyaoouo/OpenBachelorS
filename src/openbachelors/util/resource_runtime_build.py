@@ -26,8 +26,12 @@ from .resource_patch_hub import hub_compilers
 from .resource_patch_index import ResourceIndex, read_resource_index
 from .resource_patch_rogue import rogue_repair_input, rogue_repair_patch
 from .resource_patch_rogue_month import rogue_month_member_name, rogue_month_patch
+from .resource_patch_shop_portraits import (
+    PATCH_ID as SHOP_PORTRAIT_PATCH, PORTRAIT_COMPILER, hub_name as shop_portrait_hub_name, shop_portrait_patch,
+)
 from .resource_patch_weekly import weekly_patch
 from .resource_publications import json_bytes
+from .resource_runtime_state import record_warning
 from .stock_base import StockError, log_off
 
 
@@ -49,6 +53,7 @@ class _BuildPlan:
     crisis: dict[str, AssetInput]
     rogue: AssetInput | None
     graph: ResourceIndex
+    portrait_hub: tuple[str, AssetInput] | None
     gift_hub: tuple[str, AssetInput] | None
     gift_reason: str | None
     shop_name: str | None
@@ -92,6 +97,15 @@ def _requested_settings(settings):
     except ValueError as error:
         raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
     return copied, window
+
+
+def _portrait_input(sources, stock, index):
+    try:
+        name = shop_portrait_hub_name(index)
+        return name, sources.input_for_member(stock, name)
+    except OPTIONAL_INPUT_ERRORS as error:
+        record_warning(SHOP_PORTRAIT_PATCH, str(error))
+        return None
 
 
 def _gift_input(sources, stock, index):
@@ -154,6 +168,7 @@ def _plan_build(sources, stock, settings, window):
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
     graph = read_resource_index(stock.raw_index)
     startup_progress.tick()
+    portrait_hub = _portrait_input(sources, stock, graph)
     gift_hub, gift_reason = _gift_input(sources, stock, graph)
     shop_name, shop_input, shop_reason = _shop_input(sources, stock, names)
     members = {name: sources.input_for_member(stock, name) for name in _ticked(sorted(names))}
@@ -161,7 +176,7 @@ def _plan_build(sources, stock, settings, window):
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
     return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
-                      rogue_month_name, rogue_month_input, crisis, rogue, graph, gift_hub, gift_reason,
+                      rogue_month_name, rogue_month_input, crisis, rogue, graph, portrait_hub, gift_hub, gift_reason,
                       shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
 
 
@@ -267,6 +282,15 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
             donor_reason = DONOR_MISSING_REASON
         else:
             acquired[plan.donor] = donor
+    if plan.portrait_hub is not None:
+        _, asset = plan.portrait_hub
+        if asset not in acquired:
+            member, reason = await _try_optional(sources, asset, progress, allow_network=allow_network)
+            if member is None:
+                degraded.append(reason)
+                record_warning(SHOP_PORTRAIT_PATCH, f"无法取得时装商店缩图索引：{reason}")
+            else:
+                acquired[asset] = member
     return acquired, remote_files, gift_reason, shop_reason, donor_reason
 
 
@@ -339,6 +363,28 @@ def _cosmetic_result(sources, stock, plan, patches, acquired, members, gift_reas
     return build(False)._replace(covers={}, reasons={HOME_BUNDLE_PREFIX + item["id"]: reason for item in definitions})
 
 
+def _portrait_patch(sources, stock, plan, acquired, members, patches):
+    if plan.portrait_hub is None:
+        return None
+    name, asset = plan.portrait_hub
+    if asset not in acquired:
+        return None
+    try:
+        index = _projected_index(plan.graph, patches)
+        if shop_portrait_hub_name(index) != name:
+            raise ResourcePatchError("候选版本的时装商店缩图索引没有已验证的编译输入。")
+        member = sources.read_member(stock, name, acquired[asset])
+        patch, unresolved = shop_portrait_patch(index, name, member)
+    except OPTIONAL_INPUT_ERRORS as error:
+        record_warning(SHOP_PORTRAIT_PATCH, str(error))
+        return None
+    if unresolved:
+        record_warning(SHOP_PORTRAIT_PATCH, "时装缩图没有可用资源：" + "、".join(unresolved))
+    if patch is not None:
+        members[name] = member
+    return patch
+
+
 def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason, degraded):
     members = {
         name: sources.read_member(stock, name, acquired[asset]) for name, asset in _ticked(plan.stock_members.items())
@@ -396,6 +442,8 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
         sources, stock, plan, patches, acquired, members, gift_reason, shop_reason, donor_reason,
     )
     patches.extend(cosmetic.patches)
+    if portraits := _portrait_patch(sources, stock, plan, acquired, members, patches):
+        patches.append(portraits)
     effective = dict(settings, activeCrisisSeason=opening_crisis_assets.SEASON if crisis is not None else None,
                      cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
                      cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
@@ -431,7 +479,10 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
     )
     fingerprint = None if degraded else await run_file_operation(resource_generator_fingerprint.generator_fingerprint)
     effective["generatorFingerprint"] = fingerprint
-    compilers = {**field_compilers(), **hub_compilers(), **cosmetic_compilers(), ACTIVITY_ASSET_MAP: ACTIVITY_ASSET_MAP_COMPILER}
+    compilers = {
+        **field_compilers(), **hub_compilers(), **cosmetic_compilers(),
+        ACTIVITY_ASSET_MAP: ACTIVITY_ASSET_MAP_COMPILER, SHOP_PORTRAIT_PATCH: PORTRAIT_COMPILER,
+    }
     key, digests = await run_file_operation(_build_identity, stock, patches, members, compilers)
     cached = await run_file_operation(publications.cached_build, key)
     if cached is not None:

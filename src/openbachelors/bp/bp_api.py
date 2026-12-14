@@ -1,3 +1,9 @@
+import json
+import logging
+import re
+import zlib
+from datetime import datetime
+
 from fastapi import APIRouter
 from fastapi import Request
 
@@ -8,12 +14,78 @@ from ..util.player_data import player_data_decorator
 from ..util.server_url import get_server_url
 
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
+
+MAX_EVENT_BODY = 4 * 1024 * 1024
+MAX_LOGGED_URL = 300
+WV_DETAIL_KEYS = ("type", "sys_err_code", "dur", "url")
+SDK_FAILURE_EVENT = "sdk_launch_failed"
+SDK_FAILURE_KEYS = ("target", "error_code", "sys_error_code", "error_message")
+WARNING_EVENTS = ("wv_page_err", SDK_FAILURE_EVENT)
+TOKEN_PARAM = re.compile(r"([?&][^=&#]*token[^=&#]*=)[^&#]*", re.IGNORECASE)
+body_failures = 0
+
+
+def _printable(value, limit):
+    return "".join(c if c.isprintable() else "?" for c in str(value)[:limit])
+
+
+def _decode_batch_events(body):
+    if body.startswith(b"\x1f\x8b"):
+        inflater = zlib.decompressobj(wbits=31)
+        body = inflater.decompress(body, MAX_EVENT_BODY + 1)
+        if len(body) > MAX_EVENT_BODY:
+            raise ValueError("decompressed body exceeds the size cap")
+        if not inflater.eof:
+            raise ValueError("truncated gzip body")
+    payload = json.loads(body)
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        raise ValueError("body is not an object with a data list")
+    return payload["data"]
+
+
+def _format_wv_event(event):
+    parts = [_printable(event["#name"], 64)]
+    ts = event.get("#ts_c")
+    if isinstance(ts, (int, float)) and not isinstance(ts, bool):
+        try:
+            parts.append(datetime.fromtimestamp(ts / 1000).strftime("%H:%M:%S.%f")[:-3])
+        except (OverflowError, OSError, ValueError):
+            pass
+    for key in SDK_FAILURE_KEYS if event["#name"] == SDK_FAILURE_EVENT else WV_DETAIL_KEYS:
+        value = event.get(key)
+        if key == "url" and isinstance(value, str):
+            value = TOKEN_PARAM.sub(r"\g<1><redacted>", value[:MAX_LOGGED_URL])
+            parts.append(f"url={_printable(value, MAX_LOGGED_URL)}")
+        elif key != "url" and isinstance(value, (str, int, float)):
+            parts.append(f"{key}={_printable(value, 64)}")
+    return " ".join(parts)
+
+
+def _note_body_failure(error):
+    global body_failures
+    body_failures += 1
+    if body_failures == 1:
+        logger.warning("Unusable batch_event body: %s: %s", type(error).__name__, error, exc_info=error)
+    elif body_failures % 100 == 0:
+        logger.warning(
+            "Unusable batch_event bodies so far: %d, last %s: %s", body_failures, type(error).__name__, error
+        )
 
 
 @router.post("/batch_event")
-async def batch_event():
-    # Acknowledge discarded telemetry with the SDK's default heartbeat interval.
+async def batch_event(request: Request):
+    """Log the WebView SDK's wv_* and sdk_launch_failed events and acknowledge the batch."""
+    try:
+        for event in _decode_batch_events(await request.body()):
+            name = event.get("#name") if isinstance(event, dict) else None
+            if isinstance(name, str) and (name.startswith("wv_") or name == SDK_FAILURE_EVENT):
+                level = logging.WARNING if name in WARNING_EVENTS else logging.INFO
+                logger.log(level, "WebView event %s", _format_wv_event(event))
+    except Exception as error:
+        _note_body_failure(error)
+    # The SDK's default heartbeat interval.
     return {"next": 60}
 
 

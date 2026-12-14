@@ -67,7 +67,7 @@ def _apply_fields(name, member, edits):
         pictures[key] = edit.value
     if pictures == original:
         return member
-    with ZipFile(BytesIO(cosmetics._pack_gift_hub(name, *layout, pictures))) as archive:
+    with ZipFile(BytesIO(cosmetics.pack_picture_hub(name, *layout, pictures))) as archive:
         return archive.read(name)
 
 
