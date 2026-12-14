@@ -122,11 +122,11 @@ def _read_gift_hub(bundle):
     return header, directory, raw, row, record[:key_offset], pictures
 
 
-def _pack_gift_hub(entry, header, directory, data, row, prefix, pictures):
+def pack_picture_hub(entry, header, directory, data, row, prefix, pictures):
     file_count, cabinet_start, cabinet_size = unpack_from(">IQQ", directory)
     data_offset = unpack_from(">Q", data, 32)[0]
     if file_count not in (1, 2) or cabinet_start != 0 or not data_offset <= cabinet_size <= len(data):
-        raise stock.StockError("未识别组合包图片索引的资源结构。")
+        raise stock.StockError("未识别图片索引的资源结构。")
     record = prefix
     for column in (pictures, pictures.values()):
         record += len(pictures).to_bytes(4, "little") + b"".join(unity_string(value) for value in column)
@@ -140,10 +140,10 @@ def _pack_gift_hub(entry, header, directory, data, row, prefix, pictures):
     if file_count == 2:
         second = directory.index(0, 24) + 1
         if unpack_from(">Q", directory, second)[0] != cabinet_size:
-            raise stock.StockError("组合包图片索引的资源流与清单不一致。")
+            raise stock.StockError("图片索引的资源流与清单不一致。")
         pack_into(">Q", directory, second, len(cabinet))
     elif cabinet_size != len(data):
-        raise stock.StockError("组合包图片索引存在未识别的资源流。")
+        raise stock.StockError("图片索引存在未识别的资源流。")
     return pack_asset(entry, header, directory, cabinet + data[cabinet_size:], stable=True)
 
 
@@ -299,7 +299,7 @@ def _publish_hub_only(parent_version, roots):
     covers, reasons = _project_pictures(definitions, indexed, pictures)
     if not covers:
         return parent_version, covers, reasons
-    archive = _pack_gift_hub(hub_entry["name"], header, directory, raw, row, prefix, pictures)
+    archive = pack_picture_hub(hub_entry["name"], header, directory, raw, row, prefix, pictures)
     identity = sha256(f"home-cosmetic-art:{parent_version}:".encode() + archive).hexdigest()[:16]
     version = f"{base.rsplit('-', 1)[0]}-{identity}"
     if ready := runtime_assets.publication(version):

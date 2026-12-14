@@ -3864,6 +3864,9 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     const path = url.indexOf("/", url.indexOf("://") + 3);
     return path === -1 ? parameters.proxy_url : parameters.proxy_url + url.substring(path);
   }
+  function needsHttpsTlsBypass() {
+    return !parameters.no_proxy && Boolean(parameters.proxy_url && /^https:\/\//i.test(parameters.proxy_url));
+  }
   var classInitThread = null;
   var classInitSkipLogged = false;
   function limitClassInitProbe(java) {
@@ -3936,12 +3939,35 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
       },
       () => {
         java.use("android.security.net.config.ConfigNetworkSecurityPolicy").isCleartextTrafficPermitted.overload("java.lang.String").implementation = () => true;
-      },
-      () => {
-        const ArrayList = java.use("java.util.ArrayList");
-        java.use("com.android.org.conscrypt.TrustManagerImpl").checkTrusted.overload("[Ljava.security.cert.X509Certificate;", "[B", "[B", "java.lang.String", "java.lang.String", "boolean").implementation = () => ArrayList.$new();
       }
     ];
+    if (needsHttpsTlsBypass()) {
+      hooks.push(() => {
+        const ArrayList = java.use("java.util.ArrayList");
+        const Arrays = java.use("java.util.Arrays");
+        const certExceptionClass = java.use("java.security.cert.CertificateException").class;
+        java.use("java.util.List");
+        java.use("java.util.Collection");
+        java.use("java.security.cert.X509Certificate");
+        const asList = Arrays.asList.overload("[Ljava.lang.Object;");
+        const newList = ArrayList.$new.overload("java.util.Collection");
+        const checkTrusted = java.use("com.android.org.conscrypt.TrustManagerImpl").checkTrusted.overload("[Ljava.security.cert.X509Certificate;", "[B", "[B", "java.lang.String", "java.lang.String", "boolean");
+        checkTrusted.implementation = function(chain, ocspData, tlsSctData, authType, host, clientAuth) {
+          try {
+            return checkTrusted.call(this, chain, ocspData, tlsSctData, authType, host, clientAuth);
+          } catch (error) {
+            const handle2 = error?.$h;
+            const env = java.vm.getEnv();
+            if (handle2 && !handle2.isNull() && env.isInstanceOf(handle2, certExceptionClass.$h) && chain && chain.length > 0) {
+              return newList.call(ArrayList, asList.call(Arrays, chain));
+            }
+            throw error;
+          }
+        };
+      });
+    } else {
+      log(`TrustManagerImpl.checkTrusted hook skipped (${parameters.no_proxy ? "no_proxy" : "non-https proxy_url"})`);
+    }
     let installed = 0;
     let skipped = 0;
     for (const install of hooks) {
