@@ -8,7 +8,7 @@ from urllib.parse import parse_qsl
 
 ASSIST_PATH = Path("admin_data/assist.json")
 ASSIST_KEYS = (
-    "auto_win", "eat_enemy", "speed_3x", "zero_cost", "zero_deploy_cnt", "deploy_everywhere",
+    "auto_win", "eat_enemy", "zero_cost", "zero_deploy_cnt", "deploy_everywhere",
     "zero_cooldown", "unlimited_token", "no_sp", "withdraw_everything", "heal_everyone",
     "unlimited_ammo", "global_range", "anti_air", "true_aoe", "no_ban_card", "cloner_assist",
     "allow_dup_char", "auto_skill",
