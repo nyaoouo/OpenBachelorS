@@ -3,6 +3,7 @@ import json
 import logging
 import re
 from pathlib import Path
+from time import monotonic
 from typing import Literal
 from urllib.parse import quote, unquote
 
@@ -70,6 +71,9 @@ MAX_RECENT_POSTS = 512
 RECENT_POSTS = {}
 EMOJI_CACHE_PATH = Path("admin_data/channel_emojis.json")
 LAST_EMOJIS = {}
+NEWEST_POST_TTL = 60
+NEWEST_POST = {"id": None, "expires": 0.0}
+NEWEST_POST_LOCK = asyncio.Lock()
 
 
 async def fetch_official_static(method, url, *, range_headers=None, stream=False):
@@ -120,17 +124,33 @@ class OfficialAssetResponse(StreamingResponse):
             await self.upstream.aclose()
 
 
+async def _newest_post_id(channel):
+    if monotonic() < NEWEST_POST["expires"]:
+        return NEWEST_POST["id"]
+    async with NEWEST_POST_LOCK:
+        # Polls queued behind the refreshing one re-check here and reuse its result.
+        if monotonic() < NEWEST_POST["expires"]:
+            return NEWEST_POST["id"]
+        post_id = None
+        try:
+            async with asyncio.timeout(5):
+                data = await channel.read("posts", {"category": "all", "limit": 1})
+            posts = data.get("posts") if isinstance(data, dict) else None
+            if isinstance(posts, list) and posts and isinstance(posts[0], dict):
+                post_id = _post_id(posts[0])
+        except Exception as error:
+            logger.warning("Could not refresh the newest official post: %s", type(error).__name__)
+        NEWEST_POST.update(id=post_id, expires=monotonic() + NEWEST_POST_TTL)
+        return post_id
+
+
 async def _has_unread(channel, player_id):
     try:
-        async with asyncio.timeout(5):
-            data = await channel.read("posts", {"category": "all", "limit": 1})
-    except (TimeoutError, official_channel.CursorExpired):
+        post_id = await _newest_post_id(channel)
+        return post_id is not None and bool(await channel_notice.unread_ids(player_id, [post_id]))
+    except Exception as error:
+        logger.warning("Could not check the channel red dot: %s", type(error).__name__)
         return False
-    posts = data.get("posts") if isinstance(data, dict) else None
-    if not isinstance(posts, list) or not posts or not isinstance(posts[0], dict):
-        return False
-    post_id = _post_id(posts[0])
-    return post_id is not None and bool(await channel_notice.unread_ids(player_id, [post_id]))
 
 
 @router.get(API + "/user-notice")
