@@ -137,6 +137,57 @@ def _swap_dispatch_missions(table, extra, missions, previous_dispatch, dispatch_
         missions[mission_id] = state
 
 
+def _archive_unassigned_god_card_passes(table, ledger, passes, season_id):
+    from .opening_tower_records import opening_tower_god_card_available
+
+    seasons = table["seasonInfos"]
+    if season_id not in seasons:
+        return
+    active_towers = set(seasons[season_id]["towers"].copy())
+    other_towers = {tower_id for _, season in seasons for _, tower_id in season["towers"]} - active_towers
+    # Legacy clears lack a dispatch ID. Archive combinations ruled out by the saved season.
+    for card_id, towers in passes.copy().items():
+        unavailable = other_towers
+        if card_id in table["mainCards"]:
+            unavailable = other_towers | {
+                tower_id for tower_id in towers
+                if tower_id in active_towers and tower_id in table["towers"]
+                and not opening_tower_god_card_available(table, tower_id, season_id, card_id)
+            }
+        unassigned = [tower_id for tower_id in towers if tower_id in unavailable]
+        if not unassigned:
+            continue
+        ledger.setdefault("unassignedGodCardPasses", {})[card_id] = unassigned
+        retained = [tower_id for tower_id in towers if tower_id not in unavailable]
+        if retained:
+            passes[card_id] = retained
+        else:
+            del passes[card_id]
+
+
+def _refresh_dispatch_god_card_passes(table, ledger, season, previous_dispatch, dispatch_id):
+    passes = season["passWithGodCard"]
+    if "godCardPasses" not in ledger:
+        if not passes:
+            return
+        _archive_unassigned_god_card_passes(table, ledger, passes, season["id"])
+        ledger["godCardPasses"] = {}
+    if previous_dispatch == dispatch_id:
+        return
+
+    history = ledger["godCardPasses"]
+    previous = passes.copy()
+    if previous:
+        history[previous_dispatch] = previous
+    active = history.pop(dispatch_id, {})
+    # OverlayJson merges dictionary assignments, so old keys need explicit deletion.
+    for card_id in previous:
+        if card_id not in active:
+            del passes[card_id]
+    for card_id, towers in active.items():
+        passes[card_id] = towers
+
+
 def refresh_opening_tower_season(player_data, timestamp):
     table = const_json_loader[CLIMB_TOWER_TABLE]
     info = opening_tower_season(timestamp)
@@ -146,6 +197,7 @@ def refresh_opening_tower_season(player_data, timestamp):
     previous_dispatch = extra.get(TOWER_SEASON_DISPATCH, season["id"])
     if player_data["tower"]["current"]["status"]["state"] != "NONE":
         opening_tower_run(player_data, info)
+    _refresh_dispatch_god_card_passes(table, ledger, season, previous_dispatch, info["dispatchId"])
     if season["id"] != info["id"]:
         season["id"] = info["id"]
     if season["finishTs"] != info["endTs"]:

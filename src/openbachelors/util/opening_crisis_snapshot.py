@@ -92,13 +92,17 @@ def opening_crisis_squad_snapshot(player_data, squad, assist, *, historical=Fals
             elif "currentTmpl" in char:
                 tmpl_id = char["currentTmpl"]
         form = tmpl_id or char_id
-        members.append({"charId": char_id, "currTmplId": form})
         if freeze_detail:
+            if not isinstance(form, str):
+                continue
             member = _freeze_squad_member(char, slot, form)
-            if member is not None:
-                detail.append(member)
+            # A requested but unavailable form is neither a portrait nor profession evidence.
+            if member is None:
+                continue
+            detail.append(member)
+        members.append({"charId": char_id, "currTmplId": form})
     # Older snapshots used the first skin for display. It is not evidence of squad membership.
-    assist_char = _selected_assist(assist, default_index=0)
+    assist_char = assist if historical and _has_saved_char_id(assist) else _selected_assist(assist, default_index=0)
     snapshot = {
         "squadCharList": members,
         "assistSkinId": (assist_char.get("skinId") or "") if isinstance(assist_char, dict) else "",

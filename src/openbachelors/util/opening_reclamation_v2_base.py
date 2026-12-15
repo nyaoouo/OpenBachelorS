@@ -6,6 +6,7 @@ from .opening_reclamation_v2_base_animal import (
     reported_rooms_match, resolve_repeated_placements, save_livestock, saved_livestock,
 )
 from .opening_reclamation_v2_economy import add_balance, can_afford, debit, economy_error
+from .opening_reclamation_v2_progress import record_v2_achievement
 
 
 PLACE = 1
@@ -18,6 +19,7 @@ HOME_TYPES = (1, 2, 14)
 PLANTER = "sandbox_1_building_1"
 WHEAT = "sandbox_1_wheat"
 DRY = 1
+BASE_LEVEL_ACHIEVEMENTS = {3: "achieve_2_1", 6: "achieve_2_2", 7: "achieve_2_20"}
 
 
 def _base_buildings(world):
@@ -131,7 +133,14 @@ def upgrade_base(world, _request):
     if not can_afford(bag, costs):
         return economy_error("Not enough Reclamation materials")
     debit(bag, costs)
-    base["baseLv"] = row["baseLevel"]
+    new_level = row["baseLevel"]
+    base["baseLv"] = new_level
+    achievement = BASE_LEVEL_ACHIEVEMENTS.get(new_level)
+    if achievement and achievement in world.detail["achievementData"]:
+        complete = theme["collect"]["complete"]
+        previous = complete["achievement"].copy() if "achievement" in complete else []
+        if achievement not in previous:
+            complete["achievement"] = [*previous, achievement]
     if level == 1:
         base["portableUnlock"] = base["outpostUnlock"] = True
         theme["shop"] = {"unlock": True, "day": world._game()["day"],
@@ -249,6 +258,7 @@ def save_home_buildings(world, request):
         not theme["status"]["isChallenge"] and node_id == HOME and nodes[node_id]["stageId"] == HOME_STAGE
     )
     stock = copy_mission_state(theme["build"]["animal"]) if ordinary_pen and "animal" in theme["build"] else {}
+    previous_stock = stock.copy()
     occupants = saved_livestock(world.extra) if ordinary_pen else []
     previous_animals = stage["animal"].copy() if ordinary_pen and "animal" in stage else []
     placements = Counter()
@@ -304,4 +314,7 @@ def save_home_buildings(world, request):
     if ordinary_pen and (placements or world.extra.get(PEN_KEY)):
         theme["build"]["animal"] = stock
         save_livestock(world.extra, stage, occupants, rooms)
+        # Withdrawals return stock, so a net debit means the batch kept a new resident.
+        if any(stock.get(item, 0) < count for item, count in previous_stock.items()):
+            record_v2_achievement(world, "achieve_2_4")
     return {}

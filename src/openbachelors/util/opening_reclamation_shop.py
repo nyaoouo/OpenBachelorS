@@ -5,6 +5,7 @@ from .opening_mission import ITEM_TABLE, grant_mission_reward
 from .opening_profile_cosmetics import (
     CosmeticGrantResult,
     grant_opening_cosmetic,
+    opening_cosmetic_grantable,
     player_owns_opening_cosmetic,
 )
 from .opening_reclamation import refresh_opening_reclamation
@@ -16,6 +17,10 @@ from .skin_reward import player_owns_skin
 
 SHOP_NAMES = {"sandbox_1": "繁荣馈赠", "sandbox_2": "罗德岛采购平台"}
 _COSMETIC_GOOD_TYPES = ("PLAYER_AVATAR", "HOME_BACKGROUND", "NAME_CARD_SKIN")
+_REWARD_COMPONENTS = {
+    "UNI_COLLECTION": ("uniCollectionInfo", "uniqueItem"),
+    "ITEM_PACK": ("itemPackInfos", "content"),
+}
 
 
 def reclamation_shop_topic(shop_id):
@@ -115,7 +120,24 @@ def _progress_order(shop, good):
     return progress[progress_id]["order"] if progress_id in progress else 1
 
 
+def _good_available(good):
+    if "steps" in good:
+        return True
+    item_id, kind = good["item"]["id"], good["item"]["type"]
+    if kind in _COSMETIC_GOOD_TYPES:
+        return opening_cosmetic_grantable(kind, item_id)
+    if kind in _REWARD_COMPONENTS:
+        table, contents = _REWARD_COMPONENTS[kind]
+        items = const_json_loader[ITEM_TABLE]
+        return table in items and item_id in items[table] and contents in items[table][item_id] and bool(
+            items[table][item_id][contents]
+        )
+    return True
+
+
 def _remaining(player_data, shop, good):
+    if not _good_available(good):
+        return 0
     if "steps" in good:
         return max(0, len(good["steps"]) + 1 - _progress_order(shop, good))
     if _owns(player_data, good["item"]):
@@ -161,7 +183,9 @@ def opening_reclamation_shop_catalog(player_data, shop_id, timestamp):
         group_id = f"{shop_id}_stage_{tier}"
         groups.append({
             "shopGroupId": group_id, "sortId": tier, "preGroup": previous,
-            "shopGood": [_display_good(player_data, shop, good, progress_goods) for good in goods],
+            "shopGood": [
+                _display_good(player_data, shop, good, progress_goods) for good in goods if _good_available(good)
+            ],
             "progressGoods": progress_goods,
         })
         previous = group_id

@@ -1,6 +1,6 @@
 from enum import Enum
 import random
-from functools import cmp_to_key
+from functools import cmp_to_key, partial
 from copy import deepcopy
 import logging
 
@@ -1920,7 +1920,7 @@ async def sandboxPerm_sandboxV3_getDailyRecruitList(player_data, request: Reques
     request_json = await request.json()
     if player_data.is_opening:
         return opening_v3.handle_opening_expedition(
-            player_data, request_json, opening_v3.get_daily_recruits
+            player_data, request_json, partial(opening_v3.get_daily_recruits, http_request=request)
         )
     response = {}
 

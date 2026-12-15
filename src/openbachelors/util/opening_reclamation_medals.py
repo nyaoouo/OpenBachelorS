@@ -17,7 +17,7 @@ def _valid_count(ids, catalog):
 
 
 def _completed_rift_types(theme):
-    if "riftInfo" not in theme:
+    if "riftInfo" not in theme or theme["riftInfo"] is None:
         return set()
     info = theme["riftInfo"].copy()
     return set(info.get("fixFinish", ())) | info.get("completedDifficultyLevel", {}).keys()
@@ -36,7 +36,7 @@ def _has_v2_building(theme, item_id):
 
 def _v2_rift_level(theme, detail, difficulty_id):
     catalog = detail["riftDifficultyData"]
-    if difficulty_id not in catalog or "riftInfo" not in theme:
+    if difficulty_id not in catalog or "riftInfo" not in theme or theme["riftInfo"] is None:
         return False
     info = theme["riftInfo"]
     if "completedDifficultyLevel" not in info:
@@ -87,9 +87,11 @@ def _medal_progress(theme, detail, topic_id, template, args, progress):
     if template in ("Sbv2UnlockTech", "Sbv3TechUnlock"):
         return _valid_count(theme["tech"]["unlock"].copy(), detail["developmentData"]), int(args[0])
     if template == "Sbv2UnlockCook":
-        if "cook" not in theme:
+        # A finished run clears its cooking state before medal refresh runs.
+        cook = theme["cook"] if "cook" in theme else None
+        if cook is None or "book" not in cook or cook["book"] is None:
             return 0, int(args[0])
-        book = theme["cook"]["book"]
+        book = cook["book"]
         count = sum(food_id in book and bool(food["recipes"]) for food_id, food in detail["foodData"])
         return count, int(args[0])
     if template == "Sbv3GainCookbook":
@@ -147,11 +149,11 @@ def record_opening_reclamation_v2_battle(player_data, topic_id, attempt):
         counts[char_id] = counts.get(char_id, 0) + 1
 
 
-def record_opening_reclamation_expedition_tasks(detail, stage, run, statis, day):
+def record_opening_reclamation_expedition_tasks(detail, stage, run, statis, day) -> set[str]:
     quest = statis.get("quest") if isinstance(statis, dict) else None
     completed = quest.get("questComplete") if isinstance(quest, dict) else None
     if not isinstance(completed, list):
-        return
+        return set()
     slots = detail["taskSlotData"]
     available_slots = [
         slots[slot_id]
@@ -183,6 +185,7 @@ def record_opening_reclamation_expedition_tasks(detail, stage, run, statis, day)
     if eligible:
         prior = run.get("medalTaskIds", ())
         run["medalTaskIds"] = sorted(set(prior) | eligible)
+    return eligible
 
 
 def record_opening_reclamation_expedition(player_data, topic_id, theme, detail, stage, run, battle, score, snapshot):

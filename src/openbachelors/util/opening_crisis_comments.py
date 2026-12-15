@@ -35,7 +35,7 @@ def _squad_professions(members, assist):
 def _operator_deployments(rows):
     if not isinstance(rows, list):
         return None
-    total = None
+    deployments = Counter()
     for row in rows:
         key = row.get("Key") if isinstance(row, dict) else None
         if not isinstance(key, dict) or "counterType" not in key:
@@ -47,13 +47,38 @@ def _operator_deployments(rows):
             continue
         if counter != "SPAWN":
             return None
-        actor = battle_member_definition(key.get("charId"))
+        char_id = key.get("charId")
+        actor = battle_member_definition(char_id)
         amount = row.get("Value")
         if actor is None or type(amount) is not int or amount < 0:
             return None
         if actor["profession"] not in NON_OPERATOR_PROFESSIONS:
-            total = (total or 0) + amount
-    return total
+            deployments[char_id] += amount
+    return deployments or None
+
+
+def _has_deployment_cost(events, deployments, threshold):
+    if not isinstance(events, dict) or deployments is None:
+        return False
+    for key, count in events.items():
+        if not isinstance(key, str) or type(count) is not int or count <= 0:
+            continue
+        fields = key.split(",")
+        if len(fields) != 4:
+            continue
+        category, char_id, attribute, cost = fields
+        if (
+            category != "ATTRIBUTE" or attribute != "COST" or deployments[char_id] <= 0
+            or not cost.isascii() or not cost.isdecimal()
+        ):
+            continue
+        try:
+            paid_cost = int(cost)
+        except ValueError:
+            continue
+        if paid_cost >= threshold:
+            return True
+    return False
 
 
 def opening_crisis_comment_ids(rules, score, members, assist, summary):
@@ -61,7 +86,8 @@ def opening_crisis_comment_ids(rules, score, members, assist, summary):
     # support, deployments count operator spawns. Missing counters never establish a low count.
     professions = _squad_professions(members, assist)
     stats = opening_battle_stats(summary)
-    deployments = _operator_deployments(stats.get("charStats"))
+    operator_spawns = _operator_deployments(stats.get("charStats"))
+    deployments = None if operator_spawns is None else sum(operator_spawns.values())
     events = stats.get("extraBattleInfo")
     matched = []
     for comment_id, rule in sorted(rules, key=lambda item: item[1]["sortId"]):
@@ -83,8 +109,9 @@ def opening_crisis_comment_ids(rules, score, members, assist, summary):
             if count is None:
                 continue
             met = count <= int(threshold) if condition == "PassWithEventLess" else count >= int(threshold)
+        elif condition == "PassWithAttrExistMore" and params[0] == "COST":
+            met = _has_deployment_cost(events, operator_spawns, int(params[1]))
         else:
-            # A SIMPLE COST counter cannot establish the deployment cost of a particular operator.
             continue
         if met:
             matched.append(comment_id)

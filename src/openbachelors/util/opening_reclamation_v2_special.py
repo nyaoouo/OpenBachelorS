@@ -5,7 +5,7 @@ from .const_json_loader import const_json_loader
 from .helper import decode_battle_log
 from .opening_mission import copy_mission_state, grant_mission_reward
 from .opening_quest import COMPLETE, FAILED, PASSED
-from .opening_reclamation_v2_progress import PROSPERITY_ITEM, credit_v2_prosperity
+from .opening_reclamation_v2_progress import PROSPERITY_ITEM, credit_v2_prosperity, record_v2_achievement
 from .opening_reclamation_v2_raids import INHERITED_SOURCE, NATURAL_SOURCE, advance_reclamation_raids
 
 
@@ -13,6 +13,13 @@ SPECIAL_KEY = "opening_reclamation_v2_special"
 BATTLE_ATTEMPT_KEY = "opening_reclamation_v2_battle"
 CHALLENGE_PARENT = "challenge_parent"
 _CHALLENGE_SEASON = 3
+ZONE_UNLOCK_ACHIEVEMENTS = {
+    "z_1_1": "achieve_3_4",
+    "z_1_2": "achieve_3_5",
+    "z_1_3": "achieve_3_6",
+    "z_1_4": "achieve_3_7",
+    "z_1_5": "achieve_3_23",
+}
 
 
 def special_error(message):
@@ -22,6 +29,7 @@ def special_error(message):
 def reveal_v2_neighbors(map_data, node_id):
     nodes = map_data["node"]
     zones = map_data["zone"]
+    opened_zones = []
     for _, neighbor in nodes[node_id]["relate"]["adj"]:
         node = nodes[neighbor]
         if node["state"] < 2:
@@ -29,6 +37,14 @@ def reveal_v2_neighbors(map_data, node_id):
         zone = zones[node["zone"]]
         if not zone["state"]:
             zone["state"] = 1
+            opened_zones.append(node["zone"])
+    return opened_zones
+
+
+def record_v2_zone_unlock(world, zone_id):
+    achievement = ZONE_UNLOCK_ACHIEVEMENTS.get(zone_id)
+    if achievement is not None:
+        record_v2_achievement(world, achievement)
 
 
 def side_state(extra):
@@ -220,6 +236,8 @@ def settle_challenge(world, _request):
         tracker["best"] = record
     tracker["status"] = 2
     _restore_challenge_parent(world)
+    if record["day"] >= 18:
+        record_v2_achievement(world, "achieve_3_24")
     return {}
 
 

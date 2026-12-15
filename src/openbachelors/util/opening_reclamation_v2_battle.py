@@ -17,7 +17,10 @@ from .opening_reclamation_v2_base_animal import (
 )
 from .opening_reclamation_v2_economy import add_balance
 from .opening_reclamation_v2_missions import finish_town_mission_battle, refresh_v2_missions
-from .opening_reclamation_v2_special import active_challenge, active_side_battle, reveal_v2_neighbors
+from .opening_reclamation_v2_progress import record_v2_achievement
+from .opening_reclamation_v2_special import (
+    active_challenge, active_side_battle, record_v2_zone_unlock, reveal_v2_neighbors,
+)
 from .opening_reclamation_v2_racing import RACES, capture_racers, refresh_v2_racing
 from .opening_reclamation_v2_fixed_rift import (
     FIXED_RIFT_RAID_GROUP,
@@ -310,6 +313,16 @@ def start_reclamation_battle(world, manager):
             ):
                 attempt["performerUid"] = FIXED_RIFT5_BOSS_UID
     elif ordinary:
+        if not visit:
+            stock = world.theme["build"]["tactical"]
+            emitted_runes = Counter(start["extraRunes"])
+            standard_tool_count = 0
+            for item, equipped in Counter(tools).items():
+                tool = world.detail["itemTrapData"][item]
+                if tool["itemType"] == "TACTICAL" and "buffId" in tool and tool["buffId"] and item in stock:
+                    standard_tool_count += min(equipped, stock[item], emitted_runes[tool["buffId"]])
+            if standard_tool_count >= 6:
+                record_v2_achievement(world, "achieve_2_21")
         if ap_cost:
             close_story_intro(world)
         binding, runes = bind_story_battle(world, node_id, raid_ids)
@@ -479,6 +492,8 @@ def _record_activity(world, attempt, first_clear, defeated):
     for kind in defeated:
         key = str(kind)
         report["raids"][key] = report["raids"].get(key, 0) + 1
+    if 3 in defeated:
+        record_v2_achievement(world, "achieve_3_10")
     world.extra[ASSESSMENT_KEY] = world.checkpoints
 
 
@@ -755,7 +770,10 @@ def finish_reclamation_battle(world, manager):
                     resources.append({"id": item, "count": count})
         if output.get("exploredMap"):
             stage["view"] = output["exploredMap"]
-        reveal_v2_neighbors(main["map"], node_id)
+        opened_zones = reveal_v2_neighbors(main["map"], node_id)
+        if not world._require_main_world():
+            for zone_id in opened_zones:
+                record_v2_zone_unlock(world, zone_id)
     if raid_ids:
         counts, defeated = _settle_raids(raid_map, ordinary_raids, reported, won)
     if raid_ids and node["type"] == HOME and "base" in stage:

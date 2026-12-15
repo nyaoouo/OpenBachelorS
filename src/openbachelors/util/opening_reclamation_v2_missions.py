@@ -3,7 +3,7 @@ import re
 from ..const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .opening_reclamation_v2_economy import add_balance, economy_error
-from .opening_reclamation_v2_progress import ASSESSMENT_KEY, record_v2_decisions
+from .opening_reclamation_v2_progress import ASSESSMENT_KEY, record_v2_achievement, record_v2_decisions
 from .opening_reclamation_v2_rift import choose_rift_order
 from .opening_reclamation_v2_story_progress import choose_story_event
 from .opening_reclamation_v2_town_mission import STONE_MISSION_NODE, TOWNS, station_opened
@@ -11,6 +11,7 @@ from .opening_reclamation_v2_town_mission import STONE_MISSION_NODE, TOWNS, stat
 
 STONE_MISSION_READY_DAY = "opening_reclamation_v2_stone_mission_day"
 TOWN_MISSION_DAYS = "opening_reclamation_v2_town_mission_days"
+SUPPLY_GROUPS_PAID = "opening_reclamation_v2_supply_groups_paid"
 _MISSION_SOURCE = "opening-stone-mission"  # Also recognizes pins saved by the single-town implementation.
 _EXPEDITION = 10
 _BANDIT = 3
@@ -279,6 +280,34 @@ def _week(world, day):
     return (day - 1) // days
 
 
+def _owned_supply_count(roster, assigned):
+    return len({char for char in assigned if type(char) is int and str(char) in roster})
+
+
+def _pay_supply_groups(cook, count, paid):
+    groups = (count + 5) // 6
+    cost = max(0, groups - paid)
+    if cost > cook["drink"]:
+        return None
+    if cost:
+        cook["drink"] -= cost
+    return max(groups, paid)
+
+
+def advance_supply_week(snapshot, roster):
+    if SUPPLY_GROUPS_PAID not in snapshot:
+        return
+    snapshot[SUPPLY_GROUPS_PAID] = 0
+    supply = snapshot.get("supply")
+    if not supply or not supply["char"]:
+        return
+    count = _owned_supply_count(roster, supply["char"])
+    paid = _pay_supply_groups(snapshot["cook"], count, 0)
+    if paid is not None:
+        snapshot[SUPPLY_GROUPS_PAID] = paid
+    supply["enable"] = bool(paid)
+
+
 def set_supply(world, request):
     theme = world.theme
     level = theme["base"]["baseLv"]
@@ -302,17 +331,31 @@ def set_supply(world, request):
         return economy_error("That operator can only return in the next Reclamation week")
     if len(prior) + len(added) > slot_count:
         return economy_error("Not enough Reclamation logistics slots")
-    if not added:
+    grouped = SUPPLY_GROUPS_PAID in world.extra
+    retry = grouped and prior and not theme["supply"]["enable"] and set(requested) == set(prior)
+    if not added and not retry:
         return {}
     if (world._game()["day"] - 1) % world.game_const["daysBetweenAssessment"]:
         return economy_error("Assign Reclamation logistics at the start of a week")
+    assigned = [*prior, *added]
+    roster = world.player_data["troop"]["chars"]
+    previous_count = _owned_supply_count(roster, prior)
+    current_count = _owned_supply_count(roster, assigned)
     cook = theme["cook"]
-    cost = len(added) * basic["logisticsDrinkCost"]
-    if cook["drink"] < cost:
-        return economy_error("Not enough Reclamation energy drinks")
-    cook["drink"] -= cost
-    theme["supply"] = {"unlock": True, "enable": True, "slotCnt": slot_count,
-                       "char": [*prior, *added]}
+    if grouped:
+        paid = _pay_supply_groups(cook, current_count, world.extra[SUPPLY_GROUPS_PAID])
+        if paid is None:
+            return economy_error("Not enough Reclamation energy drinks")
+        world.extra[SUPPLY_GROUPS_PAID] = paid
+    else:
+        cost = len(added) * basic["logisticsDrinkCost"]
+        if cook["drink"] < cost:
+            return economy_error("Not enough Reclamation energy drinks")
+        cook["drink"] -= cost
+    theme["supply"] = {"unlock": True, "enable": True, "slotCnt": slot_count, "char": assigned}
+    for threshold, achievement in ((6, "achieve_2_9"), (12, "achieve_2_10")):
+        if previous_count < threshold <= current_count:
+            record_v2_achievement(world, achievement)
     return {}
 
 
@@ -324,7 +367,10 @@ def remove_supply(world, request):
         return economy_error("Unknown Reclamation logistics operator")
     assigned.remove(char)
     theme["supply"]["char"] = assigned
-    theme["supply"]["enable"] = bool(assigned)
+    if not assigned:
+        theme["supply"]["enable"] = False
+    elif SUPPLY_GROUPS_PAID not in world.extra:
+        theme["supply"]["enable"] = True
     removals = world.checkpoints.setdefault("supply_removals", {})
     removals[str(char)] = world._game()["day"]
     world.extra[ASSESSMENT_KEY] = world.checkpoints

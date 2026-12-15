@@ -7,6 +7,7 @@ from ..const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .helper import decode_battle_log
+from .opening_action_receipts import opening_action
 from .opening_mission import apply_mission_changes
 from .opening_quest import COMPLETE, FAILED, PASSED
 from .opening_reclamation import (
@@ -81,6 +82,8 @@ def handle_opening_expedition(player, request, action):
         response = action(player, request, theme, summary, config, metadata)
     except ReclamationExpeditionError as error:
         return {"result": 1, "error": str(error)}
+    if not isinstance(response, dict):
+        return response
     extra[EXPEDITION_KEY] = metadata
     if "error" not in response:
         refresh_opening_reclamation_medals(player, timestamp, topic_id=topic_id)
@@ -267,6 +270,7 @@ def create_game(player, request, theme, summary, config, metadata):
         for _, row in stage["initialItemData"] or ()
     ]
     initial.extend(initial_tech_items(theme, config))
+    unlocked_tech = set(theme["tech"]["unlock"].copy())
     defend, supplies = expedition_garrison(player, theme, config, node)
     theme["current"] = {
         "nodeId": node_id, "state": SELECT_BAND,
@@ -290,8 +294,10 @@ def create_game(player, request, theme, summary, config, metadata):
         },
         "save": None, "dailyReport": None, "event": None,
         "effect": {
-            "rune": runes, "shopRefreshDiscount": 0, "shopRefreshFree": 0,
-            "shopSlotAdd": 0, "shopStockAdd": {}, "shopDiscountRate": 0,
+            "rune": runes, "shopRefreshDiscount": 0,
+            "shopRefreshFree": int("sandbox_2_tech_resource_16" in unlocked_tech),
+            "shopSlotAdd": len(unlocked_tech & {"sandbox_2_tech_resource_4", "sandbox_2_tech_resource_12"}),
+            "shopStockAdd": {}, "shopDiscountRate": 0,
             "gapGainItem": {}, "recipeRefreshDiscount": 0, "productAdd": {},
             "trapDrop": {}, "buildReturn": {}, "taskRefreshAdd": 0,
             "initGainItem": {}, "rookieCharIds": [], "sellPrice": {},
@@ -480,29 +486,41 @@ def _daily_subclasses(player, current, constants, run):
     return random.sample(subclasses, min(len(subclasses), constants["dayPassRecruitSubProfessionCount"]))
 
 
-def get_daily_recruits(player, request, theme, summary, config, metadata):
+def get_daily_recruits(player, request, theme, summary, config, metadata, *, http_request=None):
     current = _preparing(theme, daily=True)
     run = metadata["run"]
     _require_no_pending_dispatch(run)
     constants = config["gameConst"]
     prices = constants["dayPassRecruitRefreshCount"].copy()
     refresh = request.get("refresh") and current["troop"]["canRecruit"] > 0
-    if "dailySubclasses" not in run or refresh:
-        subclasses = _daily_subclasses(player, current, constants, run)
-        if refresh and "dailySubclasses" in run and subclasses:
-            times = run.get("refreshCount", 0)
-            cost = prices[min(times, len(prices) - 1)]
-            coins = current["bag"]["coin"]
-            gold = constants["dayPassRecruitRefreshItemId"]
-            amount = coins[gold] if gold in coins else 0
-            if amount < cost:
-                raise ReclamationExpeditionError("Not enough expedition gold to refresh recruitment")
-            if cost:
-                coins[gold] = amount - cost
-            run["refreshCount"] = times + 1
-            current["troop"]["refreshPrice"] = prices[min(times + 1, len(prices) - 1)]
-        run["dailySubclasses"] = subclasses
-    return {"subProfessionList": run["dailySubclasses"], "tempCharList": [], "rookieCharList": []}
+
+    def execute():
+        if "dailySubclasses" not in run or refresh:
+            subclasses = _daily_subclasses(player, current, constants, run)
+            if refresh and "dailySubclasses" in run and subclasses:
+                times = run.get("refreshCount", 0)
+                cost = prices[min(times, len(prices) - 1)]
+                coins = current["bag"]["coin"]
+                gold = constants["dayPassRecruitRefreshItemId"]
+                amount = coins[gold] if gold in coins else 0
+                if amount < cost:
+                    raise ReclamationExpeditionError("Not enough expedition gold to refresh recruitment")
+                if cost:
+                    coins[gold] = amount - cost
+                run["refreshCount"] = times + 1
+                current["troop"]["refreshPrice"] = prices[min(times + 1, len(prices) - 1)]
+            run["dailySubclasses"] = subclasses
+        return {"subProfessionList": run["dailySubclasses"], "tempCharList": [], "rookieCharList": []}
+
+    game = current["game"]
+    if http_request is None or not refresh or "dailySubclasses" not in run or "idx" not in game:
+        return execute()
+    before = run.get("refreshCount", 0)
+    return opening_action(
+        player, http_request, "sandbox_v3_daily_recruit_refresh",
+        {"run": game["idx"], "day": game["day"], "request": request}, execute,
+        record_if=lambda: run.get("refreshCount", 0) != before,
+    )
 
 
 def daily_recruit(player, request, theme, summary, config, metadata):
@@ -659,17 +677,19 @@ def battle_finish(player, request, theme, summary, config, metadata):
         completed and not success and day < stage["maxDay"]
         and power >= stage["dayTargetValues"][day - 1]
     )
+    completed_tasks = set()
     if completed:
-        record_opening_reclamation_expedition_tasks(config, stage, run, statis, day)
+        completed_tasks = record_opening_reclamation_expedition_tasks(config, stage, run, statis, day)
     if run.get("localBands"):
         if payload.get("giveUp"):
             run.pop("flaxCredit", None)
         elif credit := flax_task_credit(
-            current["nodeId"], payload.get("statis"),
+            current["nodeId"], completed_tasks,
             can_continue=can_continue, success=success, credited=run.get("flaxCredit", 0),
         ):
             run["flaxCredit"] = credit
     game = current["game"]
+    gain_power = int(power - game["power"])
     if run.get("expandedRest") or run.get("localWeather"):
         report = None
         if can_continue:
@@ -683,7 +703,7 @@ def battle_finish(player, request, theme, summary, config, metadata):
                 weather = next_expedition_weather(current["nodeId"], game["difficultyId"], day)
                 income = 0
             report = {
-                "gainPower": int(power - game["power"]),
+                "gainPower": gain_power,
                 "pros": int(snapshot["prosperity"]),
                 "aesth": int(snapshot["aesthetics"]),
                 "aesthCoin": income,
@@ -714,6 +734,12 @@ def battle_finish(player, request, theme, summary, config, metadata):
         "stageId": stage["stageId"],
         **{key: payload[key] for key in ("giveUp", "npcOutput", "boxDrop", "statis") if key in payload},
     }
+    if can_continue and day > 1 and not (run.get("expandedRest") or run.get("localWeather")):
+        run["lastBattle"]["gainPower"] = gain_power
+    if run.get("expandedRest") and not give_up and isinstance(statis, dict):
+        shop_cost = statis.get("shopCostGold")
+        if type(shop_cost) is int and shop_cost > 0:
+            run["goldSpent"] = run.get("goldSpent", 0) + shop_cost
     run.pop("battle", None)
     return {}
 

@@ -124,6 +124,11 @@ def _is_assistant_avatar(item_type, entry):
     return item_type == "PLAYER_AVATAR" and entry["avatarType"] == "ASSISTANT"
 
 
+def opening_cosmetic_grantable(item_type, item_id):
+    entry = _cosmetic_entry(item_type, item_id)
+    return entry is not None and not _is_assistant_avatar(item_type, entry)
+
+
 def player_owns_opening_cosmetic(player_data, item_type, item_id, *, allow_assistant=False):
     entry = _cosmetic_entry(item_type, item_id)
     if entry is None:
@@ -134,8 +139,7 @@ def player_owns_opening_cosmetic(player_data, item_type, item_id, *, allow_assis
 
 
 def grant_opening_cosmetic(player_data, item_type, item_id, timestamp, *, source=None):
-    entry = _cosmetic_entry(item_type, item_id)
-    if entry is None or _is_assistant_avatar(item_type, entry):
+    if not opening_cosmetic_grantable(item_type, item_id):
         return CosmeticGrantResult.INVALID
 
     record = _ownership_record(player_data, item_type, item_id)

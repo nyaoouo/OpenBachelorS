@@ -31,6 +31,34 @@ BATTLE_BUFFS = {
     "squad_attribute_add", "squad_attribute_mul", "zone_into_buff",
 }
 CLIENT_APPLIED_TYPES = ("RELIC", "BAND")
+BLACKFLOW_BANK_CUP = "rogue_6_relic_legacy_60"
+BLACKFLOW_BANK_CUP_UNLOCKED = "blackflowBankCupUnlocked"
+BLACKFLOW_GROUND_ARMOR = "rogue_6_relic_legacy_14"
+BLACKFLOW_GROUND_ARMOR_UNLOCKED = "groundArmorUnlocked"
+BLACKFLOW_BAND_RELICS_UNLOCKED = "bandRelicsUnlocked"
+BLACKFLOW_BAND_RELICS = {
+    "rogue_6_band_8": "rogue_6_relic_legacy_17",
+    "rogue_6_band_12": "rogue_6_relic_legacy_20",
+    "rogue_6_band_11": "rogue_6_relic_legacy_56",
+    "rogue_6_band_9": "rogue_6_relic_legacy_101",
+    "rogue_6_band_10": "rogue_6_relic_hand_7",
+}
+
+
+BLACKFLOW_SMALL_GIFT = "rogue_6_relic_legacy_50"
+BLACKFLOW_SMALL_GIFT_PRICE = 12
+BLACKFLOW_SMALL_GIFT_DRAW_COUNT = 3
+BLACKFLOW_SMALL_GIFT_UNLOCKED = "smallGiftUnlocked"
+BLACKFLOW_SMALL_GIFT_POOL = tuple(
+    f"rogue_6_relic_{suffix}"
+    for suffix in (
+        "legacy_2", "legacy_5", "legacy_8", "legacy_12", "legacy_15", "legacy_18", "legacy_33",
+        "legacy_61", "legacy_64", "legacy_68", "legacy_70", "legacy_72", "legacy_76", "legacy_78",
+        "legacy_84", "legacy_87", "legacy_92", "legacy_107", "legacy_114", "legacy_128", "legacy_130",
+        "fight_16", "fight_17", "fight_27",
+    )
+)
+BLACKFLOW_SMALL_GIFT_ENDING_RELICS = {"rogue_6_relic_fight_16", "rogue_6_relic_fight_17"}
 
 
 def starting_roguelike_property(init, levels):
@@ -93,21 +121,74 @@ def _blackflow_direct_reward(theme, item_id, buff):
     return resource in items and items[resource]["type"] in ("HP", "HPMAX", "POPULATION", "SQUAD_CAPACITY", "SHIELD")
 
 
-def available_run_relics(theme, inventory, *, troop=None, grade=None):
+def _blackflow_band_completed_ending(theme, record, band):
+    endings = record.get("bandCnt", {}).get(band, {})
+    return any(ending in endings and type(endings[ending]) is int and endings[ending] > 0
+               for ending, _ in theme["endings"])
+
+
+def blackflow_ground_armor_eligible(theme, record):
+    return _blackflow_band_completed_ending(theme, record, "rogue_6_band_13")
+
+
+def blackflow_band_relics_eligible(theme, record):
+    return [item_id for band, item_id in BLACKFLOW_BAND_RELICS.items()
+            if _blackflow_band_completed_ending(theme, record, band)]
+
+
+def blackflow_small_gift_unlock(theme, record):
+    if not _blackflow_band_completed_ending(theme, record, "rogue_6_band_21"):
+        return None
+    normal = record.get("endingCnt", {}).get("NORMAL", {})
+    count = sum(normal[ending] for ending, _ in theme["endings"]
+                if ending in normal and type(normal[ending]) is int and normal[ending] > 0)
+    return 2 if count >= 4 else 1
+
+
+def blackflow_small_gift_candidates(theme, inventory, unlock, *, excluded=()):
+    if unlock not in (1, 2) or theme["gameConst"]["goldItemId"] != "rogue_6_gold":
+        return ()
+    unavailable = {row["id"] for _, row in inventory["relic"]}.union(excluded)
+    items = theme["items"]
+    return tuple(
+        item_id for item_id in BLACKFLOW_SMALL_GIFT_POOL
+        if item_id not in unavailable and item_id in items and item_id in theme["relics"]
+        and items[item_id]["type"] == "RELIC" and items[item_id]["subType"] == "NONE"
+        and (
+            items[item_id]["unlockCondDesc"] in ("", None)
+            or (unlock == 2 and item_id in BLACKFLOW_SMALL_GIFT_ENDING_RELICS)
+        )
+    )
+
+
+def available_run_relics(
+    theme, inventory, *, troop=None, grade=None, bank_cup_unlocked=False, ground_armor_unlocked=False,
+    band_relics_unlocked=(),
+):
     excluded = {relic["id"] for _, relic in inventory["relic"]}
     blackflow = grade is not None and theme["gameConst"]["goldItemId"] == "rogue_6_gold"
     if blackflow:
         _exclude_blackflow_variants(theme, grade, excluded)
+    bank_relic = BLACKFLOW_BANK_CUP if blackflow and bank_cup_unlocked else None
+    unlocked_armor = BLACKFLOW_GROUND_ARMOR if blackflow and ground_armor_unlocked else None
+    unlocked_band_relics = BLACKFLOW_BAND_RELICS.values() if blackflow else ()
     definitions = theme["relics"]
     return [
         (item_id, item["rarity"])
         for item_id, item in theme["items"]
         if item["type"] == "RELIC" and item["subType"] == "NONE"
-        and item["unlockCondDesc"] in ("", None) and item_id not in excluded
+        and (
+            item["unlockCondDesc"] in ("", None)
+            or item_id in (bank_relic, unlocked_armor)
+            or (item_id in unlocked_band_relics and item_id in band_relics_unlocked)
+        )
+        and item_id not in excluded
         and item_id in definitions and len(definitions[item_id]["buffs"])
         and (
             all(
-                buff["key"] in BATTLE_BUFFS or (blackflow and _blackflow_direct_reward(theme, item_id, buff))
+                buff["key"] in BATTLE_BUFFS
+                or (item_id == bank_relic and buff["key"] == "layer_char_attribute_add")
+                or (blackflow and _blackflow_direct_reward(theme, item_id, buff))
                 for _, buff in definitions[item_id]["buffs"]
             )
             or _blackflow_temporary_relic(theme, item_id, troop)
@@ -226,12 +307,15 @@ def life_after_battle(theme, current, battle, remaining):
 
 def opening_battle_rewards(
     player_data, theme, current, battle_type, *, levels=None, experience=None, lotus_petal=False, stage_id=None,
+    resident_rewards=None,
 ):
     amount, default_experience = {
         "cntBattleNormal": (4, 8),
         "cntBattleElite": (6, 12),
         "cntBattleBoss": (8, 16),
     }[battle_type]
+    if resident_rewards is not None:
+        default_experience, amount = resident_rewards
     game = current["game"]
     held_ids = ()
     if (
@@ -277,13 +361,24 @@ def opening_battle_rewards(
     groups = [{"index": 0, "items": [gold], "done": False}]
     troop = current["troop"] if "troop" in current else None
     grade = None
+    bank_cup_unlocked = ground_armor_unlocked = False
+    band_relics_unlocked = ()
     if player_data is not None and game["theme"] == "rogue_6" and game["mode"] == "NORMAL":
         from .opening_roguelike import RUN_PROGRESS
 
         run = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") == 2:
+        rules = run.get(BLACKFLOW_RULES, {})
+        if rules.get("layoutVersion") == 2:
             grade = game["modeGrade"]
-    relics = available_run_relics(theme, current["inventory"], troop=troop, grade=grade)
+            bank_cup_unlocked = run.get(BLACKFLOW_BANK_CUP_UNLOCKED, False)
+            ground_armor_unlocked = rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False)
+            band_relics_unlocked = rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ())
+    relics = ()
+    if resident_rewards is None:
+        relics = available_run_relics(
+            theme, current["inventory"], troop=troop, grade=grade, bank_cup_unlocked=bank_cup_unlocked,
+            ground_armor_unlocked=ground_armor_unlocked, band_relics_unlocked=band_relics_unlocked,
+        )
     if relics:
         choices = [
             {"sub": sub, "id": item_id, "count": 1}

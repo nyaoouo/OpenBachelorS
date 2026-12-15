@@ -137,6 +137,7 @@ def _completed_runes(progress):
 def _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score):
     selection = attempt["score"]
     maxima = [max(old, new) for old, new in zip(response["scoreRecord"], selection)]
+    maxima_changed = maxima != response["scoreRecord"]
     if maxima != progress["scoreTotal"].copy():
         progress["scoreTotal"] = maxima
     response["scoreRecord"] = maxima
@@ -153,16 +154,21 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response, 
 
     if not progress["state"]:
         progress["state"] = 1
-    if prior_score is not None and sum(selection) <= sum(prior_score):
-        if "scoreSingle" in progress and progress["scoreSingle"].copy() != prior_score:
+    permanent = "scoreSingle" in progress
+    new_best = prior_score is None or sum(selection) > sum(prior_score)
+    crisis = player_data["crisisV2"]
+    if permanent and (maxima_changed or new_best):
+        # The client validates its cached snapshot against this marker, independently of battle time.
+        crisis["newRecordTs"] = max(response["ts"], crisis["newRecordTs"] + 1)
+    if not new_best:
+        if permanent and progress["scoreSingle"].copy() != prior_score:
             progress["scoreSingle"] = prior_score
         return
 
     response["isNewRecord"] = True
-    if "scoreSingle" in progress:
+    if permanent:
         progress["scoreSingle"] = selection
-    crisis = player_data["crisisV2"]
-    if response["ts"] > crisis["newRecordTs"]:
+    elif response["ts"] > crisis["newRecordTs"]:
         crisis["newRecordTs"] = response["ts"]
     squad = attempt.get("squad")
     assist = attempt.get("assistFriend")

@@ -8,7 +8,7 @@ from fastapi import Response
 ACTION_RECEIPTS = "opening_action_receipts"
 
 
-def opening_action(player_data, request, operation, payload, execute):
+def opening_action(player_data, request, operation, payload, execute, *, record_if=None):
     """Replay only the last successful request of this kind since syncData."""
     seq = request.headers.get("seqnum")
     previous = player_data.extra_save.save_obj.get(ACTION_RECEIPTS, {}).get(operation)
@@ -20,7 +20,10 @@ def opening_action(player_data, request, operation, payload, execute):
             return Response(content=orjson.dumps(previous["reply"]), media_type="application/json")
 
     reply = execute()
-    if isinstance(reply, dict) and not reply.get("result") and "error" not in reply:
+    if (
+        isinstance(reply, dict) and not reply.get("result") and "error" not in reply
+        and (record_if is None or record_if())
+    ):
         if seq:
             request.state.opening_action = operation, seq, digest
         elif previous:

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import re
@@ -10,7 +11,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
-from ..util import channel_likes, lan_admin, official_channel
+from ..util import channel_likes, channel_notice, lan_admin, official_channel
 from ..util.admin_players import get_player_snapshot
 from ..util.gacha_schedule import write_atomic
 from ..util.helper import get_httpx_client
@@ -119,9 +120,24 @@ class OfficialAssetResponse(StreamingResponse):
             await self.upstream.aclose()
 
 
+async def _has_unread(channel, player_id):
+    try:
+        async with asyncio.timeout(5):
+            data = await channel.read("posts", {"category": "all", "limit": 1})
+    except (TimeoutError, official_channel.CursorExpired):
+        return False
+    posts = data.get("posts") if isinstance(data, dict) else None
+    if not isinstance(posts, list) or not posts or not isinstance(posts[0], dict):
+        return False
+    post_id = _post_id(posts[0])
+    return post_id is not None and bool(await channel_notice.unread_ids(player_id, [post_id]))
+
+
 @router.get(API + "/user-notice")
-async def communication_channel_user_notice():
-    return {"data": {"redDot": False}}
+async def communication_channel_user_notice(request: Request):
+    player_id = _resolve(request.query_params.get("u8_token", "").strip())
+    red_dot = player_id is not None and await _has_unread(official_channel.service(request), player_id)
+    return JSONResponse({"data": {"redDot": red_dot}}, headers=NO_STORE)
 
 
 @router.get(ENTRY, response_class=HTMLResponse)
@@ -354,8 +370,8 @@ def _remember(post_id, snapshot):
         del RECENT_POSTS[next(iter(RECENT_POSTS))]
 
 
-def _served(post, liked):
-    return rewrite_channel_media({**post, "isFavorited": liked, "isNew": False})
+def _served(post, liked, is_new=False):
+    return rewrite_channel_media({**post, "isFavorited": liked, "isNew": is_new})
 
 
 async def _favorites_page(player_id, cursor, limit):
@@ -410,12 +426,32 @@ async def communication_channel_posts(
             snapshots[post_id] = _snapshot(post)
             _remember(post_id, snapshots[post_id])
     liked = await channel_likes.refresh(player_id, snapshots) if player_id is not None else set()
-    posts = [_served(post, _post_id(post) in liked) for post in relayed]
+    unread = set()
+    if player_id is not None and category == "all" and cursor is None:
+        unread = await channel_notice.unread_ids(player_id, list(snapshots), remember_page=True)
+    posts = []
+    for post in relayed:
+        post_id = _post_id(post)
+        posts.append(_served(post, post_id in liked, post_id in unread))
     return channel_response({"posts": posts, "nextCursor": data.get("nextCursor"), "hasMore": data.get("hasMore") is True})
 
 
 @router.post(API + "/posts/mark-read")
-async def communication_channel_mark_read():
+async def communication_channel_mark_read(request: Request):
+    player_id = _player(request)
+    if player_id is None:
+        return channel_response({})
+    try:
+        body = await request.json()
+    except ValueError:
+        return channel_response({})
+    last_seen_id = body.get("lastSeenId") if isinstance(body, dict) else None
+    if isinstance(last_seen_id, str):
+        try:
+            await channel_notice.mark_read(player_id, last_seen_id)
+        except OSError as error:
+            logger.warning("Could not save channel read state: %s", type(error).__name__)
+            return _error(500, "无法保存动态已读记录。")
     return channel_response({})
 
 

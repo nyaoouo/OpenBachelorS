@@ -65,9 +65,9 @@ _STAGE_INDEX_SOURCES = (
     ACTIVITY_TABLE,
     STORY_REVIEW_META_TABLE,
 )
-_stage_index_cache = (None, None)
+_stage_index_cache = (None, None, frozenset())
 ZERO_BATTLE_ID = "00000000-0000-0000-0000-000000000000"
-BATTLE_RESULTS = frozenset(("fail", "2star", "3star", "win"))
+BATTLE_RESULTS = frozenset(("fail", "2star", "3star", "4star", "win"))
 Outcome = Literal["ok", "rejected", "error", "other"]
 
 
@@ -238,14 +238,14 @@ def _crisis_v2_files():
     ))
 
 
-def _stage_index():
+def _stage_catalog():
     global _stage_index_cache
     crisis_files = _crisis_v2_files()
     entries = tuple(
         (path, const_json_loader.const_json_dict.get(path))
         for path in _STAGE_INDEX_SOURCES + crisis_files
     )
-    cached_entries, cached_index = _stage_index_cache
+    cached_entries, cached_index, cached_four_star = _stage_index_cache
     if (
         cached_entries is not None
         and len(cached_entries) == len(entries)
@@ -254,13 +254,17 @@ def _stage_index():
             for (old_path, old_entry), (new_path, new_entry) in zip(cached_entries, entries)
         )
     ):
-        return cached_index
+        return cached_index, cached_four_star
 
     index = {}
+    four_star = set()
     for path, field in ((STAGE_TABLE, "stages"), (RETRO_TABLE, "stageList")):
         for stage_id, entry in _dict(_load_table(path), field).items():
             if isinstance(entry, dict):
-                _register_stage(index, entry.get("stageId") or stage_id, entry.get("code"), entry.get("name"), entry)
+                key = _text(entry.get("stageId") or stage_id)
+                _register_stage(index, key, entry.get("code"), entry.get("name"), entry)
+                if key is not None and entry.get("difficulty") == "FOUR_STAR":
+                    four_star.add(key)
 
     for detail in _dict(_load_table(ROGUELIKE_TOPIC_TABLE), "details").values():
         for stage_id, entry in _dict(detail, "stages").items():
@@ -329,8 +333,17 @@ def _stage_index():
         if isinstance(entry, dict):
             _register_stage(index, entry.get("stageId") or stage_id, entry.get("code"), entry.get("name"), entry)
 
-    _stage_index_cache = (entries, index)
-    return index
+    four_star_frozen = frozenset(four_star)
+    _stage_index_cache = (entries, index, four_star_frozen)
+    return index, four_star_frozen
+
+
+def _stage_index():
+    return _stage_catalog()[0]
+
+
+def _is_four_star_stage(stage_id):
+    return isinstance(stage_id, str) and stage_id in _stage_catalog()[1]
 
 
 def _stage_meta(stage_id):
@@ -339,7 +352,15 @@ def _stage_meta(stage_id):
     return _stage_index().get(stage_id, (None, None))
 
 
-def _battle_result(route, complete_state, decoded, outer):
+def _display_battle_result(stage_id, value):
+    if not isinstance(value, str) or value not in BATTLE_RESULTS:
+        return None
+    if value == "3star" and _is_four_star_stage(stage_id):
+        return "4star"
+    return value
+
+
+def _battle_result(route, complete_state, decoded, outer, stage_id=None):
     state = complete_state if type(complete_state) is int else None
     decoded = decoded if isinstance(decoded, dict) else {}
     outer = outer if isinstance(outer, dict) else {}
@@ -374,7 +395,7 @@ def _battle_result(route, complete_state, decoded, outer):
     if state == 2:
         return "2star"
     if state == 3:
-        return "3star"
+        return "4star" if _is_four_star_stage(stage_id) else "3star"
     return None
 
 
@@ -630,7 +651,7 @@ def _record(battle, response, error, settled):
     if stage_id is None and isinstance(start, dict) and isinstance(start.get("request"), dict):
         stage_id = _text(start["request"].get("stageId")) or _text(start["request"].get("mapId"))
     stage_code, stage_name = _stage_meta(stage_id)
-    battle_result = _battle_result(battle.route, complete_state, decoded, outer)
+    battle_result = _battle_result(battle.route, complete_state, decoded, outer, stage_id)
     files = _files(archive)
     report_id = files[0][0] + 1 if files else 1
     report = {
@@ -676,7 +697,7 @@ def _summary(report_id, report, size):
         "id": report_id, "bytes": size, "route": _text(report.get("route")) or "",
         "stageId": stage_id, "stageCode": stage_code, "stageName": _clean_text(report.get("stageName")),
         "battleId": _text(report.get("battleId")),
-        "battleResult": battle_result if isinstance(battle_result, str) and battle_result in BATTLE_RESULTS else None,
+        "battleResult": _display_battle_result(stage_id, battle_result),
     }
     for field, default in (("recordedAt", 0), ("gameTime", 0), ("completeState", None)):
         value = report.get(field)
@@ -787,7 +808,7 @@ def _get(profile, report_id):
                 result = dict(report, id=report_id, bytes=size)
                 result.setdefault("stageCode", None)
                 result.setdefault("stageName", None)
-                result.setdefault("battleResult", None)
+                result["battleResult"] = _display_battle_result(_text(report.get("stageId")), report.get("battleResult"))
                 return result
     raise ReportNotFound(report_id)
 
@@ -867,7 +888,7 @@ def migrate_profile_reports(profile_path):
             decoded_state = decoded.get("completeState")
             if type(decoded_state) is int:
                 complete_state = decoded_state
-        report["battleResult"] = _battle_result(route, complete_state, decoded, outer)
+        report["battleResult"] = _battle_result(route, complete_state, decoded, outer, stage_id)
         try:
             _write(path, _bounded_report(report))
         except OSError as error:

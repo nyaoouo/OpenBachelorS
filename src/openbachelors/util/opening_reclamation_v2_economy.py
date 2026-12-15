@@ -4,7 +4,7 @@ import re
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .opening_reclamation import _fill_missing
-from .opening_reclamation_v2_progress import record_v2_economy_activity
+from .opening_reclamation_v2_progress import record_v2_achievement, record_v2_economy_activity
 
 
 def economy_error(message):
@@ -150,7 +150,8 @@ def cook_food(world, request):
     if not can_afford(bag, costs):
         return economy_error("Not enough Reclamation materials")
 
-    item = _recipe_food(world.detail["foodData"], Counter(main)) or basic["failedCookFood"]
+    recipe = _recipe_food(world.detail["foodData"], Counter(main))
+    item = recipe or basic["failedCookFood"]
     cook = world.theme["cook"]
     book = cook["book"]
     new_book = item not in book
@@ -158,8 +159,19 @@ def cook_food(world, request):
     inst_id, food = add_food_stack(cook["food"], item, sub, count)
     if new_book:
         book[item] = 0
-    record_v2_economy_activity(world, "food", item, count)
+    record_v2_economy_activity(world, "food", item, count, seasoned=bool(recipe and sub))
     return {"instId": inst_id, "food": food, "newBook": new_book}
+
+
+def _preserved_food_operator_count(world, roster, foods):
+    troop = world.theme["troop"]
+    if "food" not in troop or troop["food"] is None:
+        return 0
+    return sum(
+        instance in roster and isinstance(meal, dict) and meal.get("day") == -1
+        and isinstance(food_id := meal.get("id"), str) and food_id in foods and foods[food_id]["duration"] < 0
+        for instance, meal in troop["food"].copy().items()
+    )
 
 
 def eat_food(world, manager):
@@ -169,7 +181,8 @@ def eat_food(world, manager):
     player = manager.player_data
     request = manager.request_json
     operator, inst_id = request.get("charInstId"), request.get("foodInstId")
-    if type(operator) is not int or str(operator) not in player["troop"]["chars"]:
+    roster = player["troop"]["chars"]
+    if type(operator) is not int or str(operator) not in roster:
         return economy_error("Unknown Reclamation operator")
     foods = world.theme["cook"]["food"]
     if not isinstance(inst_id, str) or inst_id not in foods or foods[inst_id]["count"] <= 0:
@@ -185,11 +198,15 @@ def eat_food(world, manager):
             config[ingredient]["bonusDuration"] for _, ingredient in food["sub"] if ingredient in config
         )
         duration = min(world.detail["basicConst"]["maxFoodDuration"], duration)
+    ordinary_preserved = duration < 0 and not world.theme["status"]["isChallenge"]
+    previous = _preserved_food_operator_count(world, roster, items) if ordinary_preserved else 0
     manager.sandboxPerm_sandboxV2_eatFood()
     world.theme["troop"]["food"][str(operator)]["day"] = (
         world._game()["day"] + duration if duration >= 0 else -1
     )
     food["count"] -= 1
+    if ordinary_preserved and previous < 6 <= _preserved_food_operator_count(world, roster, items):
+        record_v2_achievement(world, "achieve_2_28")
     return {}
 
 

@@ -62,7 +62,7 @@ from .opening_medal_progress import (
     publish_opening_medal_progress,
 )
 from .opening_medals import has_earned_medal
-from .opening_reclamation_v2 import project_v2_drink_for_client
+from .opening_reclamation_v2 import project_v2_for_client
 from .opening_reclamation_v3_dispatch import project_v3_rest_for_client
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
 from . import battle_reports
@@ -1622,7 +1622,9 @@ def player_data_decorator(func):
 
         delta_response = player_data.build_delta_response()
         if player_data.is_opening:
-            project_v2_drink_for_client(delta_response["modified"])
+            project_v2_for_client(
+                delta_response["modified"], profile=player_data, deleted=delta_response["deleted"],
+            )
             project_v3_rest_for_client(delta_response["modified"], profile=player_data)
         json_response["playerDataDelta"] = delta_response
         if player_data.is_opening and request is not None:

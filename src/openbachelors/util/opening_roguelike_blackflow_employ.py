@@ -4,6 +4,7 @@ from ..const.filepath import CHARACTER_TABLE
 from .const_json_loader import const_json_loader
 from .opening_mission import copy_mission_state
 from .opening_roguelike import RUN_PROGRESS, opening_roguelike_pending, opening_roguelike_theme
+from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_blackflow_refresh import BLACKFLOW_REFRESH, BLACKFLOW_REFRESH_RULE
 from .opening_roguelike_blackflow_scrap import blackflow_selected_band
 from .opening_roguelike_blackflow_vision import BLACKFLOW_FOG, VISIBLE
@@ -238,7 +239,9 @@ class EmployRoute(NodeHost):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         zone_index = current["player"]["cursor"]["zone"]
         floor = self.logical_floor(zone_index)
-        rng = Random(f"{self.procedural_seed()}:employ:{floor}:{node['index']}:{generation}")
+        seed_nodes = progress.get(BLACKFLOW_RULES, {}).get("employSeedNodes", {})
+        seed_node = seed_nodes.get(str(zone_index), node["index"])
+        rng = Random(f"{self.procedural_seed()}:employ:{floor}:{seed_node}:{generation}")
         discount_ids = [item["id"] for _, item in current["inventory"]["relic"]]
         if has_opening_blackflow_life_game_node(progress, BLACKFLOW_TONGUE):
             discount_ids.append(TONGUE_DISCOUNT)

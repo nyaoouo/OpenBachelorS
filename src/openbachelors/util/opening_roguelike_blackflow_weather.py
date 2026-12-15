@@ -16,10 +16,12 @@ from .opening_roguelike_map import GRID_EMPTY
 
 
 BLACKFLOW_WEATHER = "blackflowWeather"
+BLACKFLOW_NEW_LAND_VERSION = "beautifulNewLandVersion"
 WEATHER_MIN_GRADE = 2
 WEATHER_STORAGE = "rogue_6_weather_5"
 WEATHER_FERTILE = "rogue_6_weather_8"
 WEATHER_FOG = "rogue_6_weather_9"
+WEATHER_NEW_LAND = "rogue_6_weather_10"
 WEATHER_POLICY_GRADE = 6
 WEATHER_COSTS = {
     "rogue_6_subweather_1": ("GOLD", 2),
@@ -67,22 +69,27 @@ def blackflow_weather_roll(map_seed, floor, grade):
     return random.Random(f"{map_seed}:{floor}:weather").random() * 100 < blackflow_weather_chance(grade, floor)
 
 
-def _weather_choice(grade, floor, map_seed, band, hunted, force_id):
+def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, beautiful_new_land):
     if grade < WEATHER_MIN_GRADE:
         return None
     catalogue = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["weather"]
     # The red moss event is the sole source of fertile weather. The syrinx's
     # weather_prob_up_once has prob=1 after a successful pursuit departure.
     fertile = force_id == WEATHER_FERTILE
+    forced_new_land = beautiful_new_land and force_id == WEATHER_NEW_LAND
     guaranteed = hunted and band == "rogue_6_band_25"
-    if not fertile and not guaranteed and not blackflow_weather_roll(map_seed, floor, grade):
+    natural = (
+        not (fertile or forced_new_land) and (beautiful_new_land or not guaranteed)
+        and blackflow_weather_roll(map_seed, floor, grade)
+    )
+    if not (fertile or forced_new_land or guaranteed or natural):
         return None
     rng = random.Random(f"{map_seed}:{floor}:weather:effects")
-    # The table has no family weights or battle-effect blackboards. Use only
-    # effects the server can apply without inventing an additional battle buff.
     families = (WEATHER_STORAGE, WEATHER_FOG)
     if fertile:
         families = (WEATHER_FERTILE,)
+    elif forced_new_land:
+        families = (WEATHER_NEW_LAND,)
     elif floor == 6:
         # Neither ending layout has a merchant.
         families = (WEATHER_FOG,)
@@ -91,6 +98,14 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id):
     if not mains:
         return None
     main_id = rng.choice(mains)
+    new_land = f"{WEATHER_NEW_LAND}_{tier}"
+    # The official rate is unknown. Use a separate local 1-in-1000 roll
+    # so selecting this family cannot change the existing policy draw.
+    if (
+        beautiful_new_land and natural and new_land in catalogue["mainWeatherData"]
+        and random.Random(f"{map_seed}:{floor}:weather:beautiful-new-land").randrange(1000) == 0
+    ):
+        main_id = new_land
     sub_id = ""
     if grade >= WEATHER_POLICY_GRADE:
         allowed = (WEATHER_APPRAISAL,) if fertile else WEATHER_COSTS
@@ -102,11 +117,16 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id):
 
 def blackflow_weather_plan(
     zone, *, grade, floor, map_seed, elite_type, weather=None, band=None, hunted=False, force_id=None,
+    beautiful_new_land=False,
 ):
     nodes = zone["nodes"]
+    eyes = [key for key, node in nodes.items() if node["type"] == elite_type and "zone_end" not in node]
     expanded = weather is not None and weather.get("version") == 2
     if expanded:
-        choice = _weather_choice(grade, floor, map_seed, band, hunted, force_id)
+        choice = _weather_choice(
+            grade, floor, map_seed, band, hunted, force_id,
+            beautiful_new_land=beautiful_new_land and bool(eyes),
+        )
         if choice is None:
             return None
         main_id, sub_id = choice
@@ -120,8 +140,6 @@ def blackflow_weather_plan(
             key for key, node in nodes.items()
             if (node.get("stage") or "").startswith("ro6_n_") and "zone_end" not in node
         ]
-    else:
-        eyes = [key for key, node in nodes.items() if node["type"] == elite_type and "zone_end" not in node]
     if not eyes or (not expanded and len(eyes) != 1):
         return None
     eye = random.Random(f"{map_seed}:{floor}:weather:eye").choice(sorted(eyes))

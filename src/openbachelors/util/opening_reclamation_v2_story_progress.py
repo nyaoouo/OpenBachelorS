@@ -5,13 +5,16 @@ from .opening_reclamation_v2_story import (
     STORY_KEY, STORY_ORIGIN_KEY, finish_intro, intro_npc, story_raid_remaining,
 )
 from .opening_reclamation_v2_story_act1 import (
-    MINER_EVENT, MINER_NODE, MINER_NPC, RESCUE_NPC, act1_proposal, act1_view, add_miner_pins, miner_battle,
+    MINER_EVENT, MINER_NODE, MINER_NPC, RESCUE_NPC, _STEPS as _ACT1_STEPS, act1_proposal, act1_view,
+    add_miner_pins, miner_battle,
 )
-from .opening_reclamation_v2_story_act2 import act2_proposal, act2_view
-from .opening_reclamation_v2_story_act3 import act3_proposal, act3_view
+from .opening_reclamation_v2_story_act2 import _STEPS as _ACT2_STEPS, act2_proposal, act2_view
+from .opening_reclamation_v2_story_act3 import _STEPS as _ACT3_STEPS, act3_proposal, act3_view
 
 
 STARTER_HUNT_NODE = "n35C1"
+_LIAISON_STEP = "act1_liaison"
+_POST_INTRO_STEPS = _ACT1_STEPS | _ACT2_STEPS | _ACT3_STEPS | {"finished"}
 _STORY_SOURCE = "opening-story"
 _DIALOG_PHASES = {"BEFORE": "1", "REACT": "2", "AFTER": "3"}
 _GATES = {
@@ -24,6 +27,15 @@ _BLOCKING_EVENTS = {"act2_notes": "n6AB0", "act3_circus": "n8667"}
 _DEFENSE_DIALOGS = {
     "dialog_sandbox_1_main1_5_react", "dialog_sandbox_1_main2_4_react",
     "dialog_sandbox_1_main3_5_react",
+}
+
+
+# The three main endings and the miner's final dialogue each complete a distinct archive entry.
+_STORY_COLLECTION = {
+    "mainline1b": ("story_1", "achieve_1_1"),
+    "mainline2b": ("story_2", "achieve_1_2"),
+    "mainline3c": ("story_3", "achieve_1_3"),
+    "sideline_miner": ("story_4", "achieve_1_4"),
 }
 
 
@@ -138,10 +150,38 @@ def _refresh_story_pins(world, state):
     _project_story_pins(main, view)
 
 
+def _story_started(origin, state):
+    return origin == "started" or (
+        origin == "closed" and isinstance(state, dict)
+        and isinstance(state.get("step"), str) and state["step"] in _POST_INTRO_STEPS
+        and isinstance(state.get("raidIds"), dict) and isinstance(state.get("clearedGates"), list)
+        and isinstance(state.get("receipts"), dict)
+    )
+
+
 def _active_story(world):
     state = world.extra.get(STORY_KEY)
-    if state and world.extra.get(STORY_ORIGIN_KEY) in ("ready", "started") and not world._require_main_world():
+    origin = world.extra.get(STORY_ORIGIN_KEY)
+    if state and (origin == "ready" or _story_started(origin, state)) and not world._require_main_world():
         return state
+
+
+def _closed_story_liaison(world):
+    if world.extra.get(STORY_ORIGIN_KEY) != "closed" or STORY_KEY in world.extra or world._require_main_world():
+        return
+    if any(quest.startswith("mainline") for quest in world.theme["quest"]["complete"].copy()):
+        return
+    state = {"step": _LIAISON_STEP, "raidIds": {}, "clearedGates": [], "receipts": {}}
+    if _story_view(world.theme, state, "closed").get("npc"):
+        return state
+
+
+def resume_closed_story(world):
+    state = _closed_story_liaison(world)
+    if state:
+        # Keep the skip origin so an earlier checkpoint cannot reopen the intro.
+        world.extra[STORY_KEY] = state
+        _refresh_story_pins(world, state)
 
 
 def offer_story_intro(world):
@@ -188,7 +228,7 @@ def _spawn_story_raid(main, detail, state, wave):
 
 def advance_story(snapshot, detail, origin):
     state = snapshot.get(STORY_KEY)
-    if not state or origin != "started":
+    if not state or not _story_started(origin, state):
         return
     main = snapshot["main"]
     raids = main["enemy"]["enemyRush"]
@@ -207,8 +247,8 @@ def advance_story(snapshot, detail, origin):
 
 
 def story_battle_allowed(world, node_id, raid_ids):
-    state = _active_story(world)
-    if not state or world.extra[STORY_ORIGIN_KEY] != "started":
+    state = _active_story(world) or _closed_story_liaison(world)
+    if not state or not _story_started(world.extra[STORY_ORIGIN_KEY], state):
         return True
     step = state["step"]
     if state.get("miner") == "event" and node_id == MINER_NODE and not raid_ids:
@@ -229,6 +269,7 @@ def story_battle_allowed(world, node_id, raid_ids):
 
 
 def bind_story_battle(world, node_id, raid_ids):
+    resume_closed_story(world)
     state = _active_story(world)
     if not state:
         return None, ()
@@ -258,6 +299,18 @@ def bind_story_battle(world, node_id, raid_ids):
     return binding, runes
 
 
+def _record_story_collection(theme, quest_lines):
+    for quest_line in quest_lines:
+        if quest_line not in _STORY_COLLECTION:
+            continue
+        story, achievement = _STORY_COLLECTION[quest_line]
+        complete = theme["collect"]["complete"]
+        for category, item in (("quest", story), ("achievement", achievement)):
+            entries = complete[category].copy() if category in complete else []
+            if item not in entries:
+                complete[category] = [*entries, item]
+
+
 def _apply_story_proposal(world, state, proposal, *, battle_id=None):
     if "craft" in proposal:
         bag = world.theme["bag"]
@@ -276,6 +329,7 @@ def _apply_story_proposal(world, state, proposal, *, battle_id=None):
         quest = world.theme["quest"]
         completed = quest["complete"].copy()
         quest["complete"] = list(dict.fromkeys([*completed, *proposal["complete"]]))
+        _record_story_collection(world.theme, (key for key in proposal["complete"] if key not in completed))
     if "gate" in proposal:
         node, _ = proposal["gate"]
         if node not in state["clearedGates"]:
@@ -293,6 +347,7 @@ def _apply_story_proposal(world, state, proposal, *, battle_id=None):
 
 
 def finish_story_battle(world, attempt, *, won, retreat, entities, npc_output=None):
+    resume_closed_story(world)
     state = _active_story(world)
     binding = attempt.get("story")
     if not state or not binding or state["step"] != binding["step"] or attempt["raidIds"]:
@@ -330,7 +385,7 @@ def finish_story_battle(world, attempt, *, won, retreat, entities, npc_output=No
 
 def evaluate_story_raids(world, attempt, raid_map, reported, won):
     state = _active_story(world)
-    if not state or world.extra[STORY_ORIGIN_KEY] != "started":
+    if not state or not _story_started(world.extra[STORY_ORIGIN_KEY], state):
         return attempt["raidIds"], []
     bound = attempt.get("story", {})
     captured = bound.get("raidSlots", {})
@@ -379,7 +434,7 @@ def commit_story_raids(world, raid_map, updates, won):
 
 def choose_story_event(world, request, listed_choice):
     state = _active_story(world)
-    if not state or world.extra[STORY_ORIGIN_KEY] != "started":
+    if not state or not _story_started(world.extra[STORY_ORIGIN_KEY], state):
         return None
     node, event, choice = request.get("nodeId"), request.get("eventId"), request.get("choiceId")
     if not all(isinstance(key, str) for key in (node, event, choice)):
