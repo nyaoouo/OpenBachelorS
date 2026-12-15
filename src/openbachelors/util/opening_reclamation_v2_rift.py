@@ -61,6 +61,7 @@ from .opening_reclamation_v2_hunt_rift import (
     hunt_rift_reservation,
     hunt_rift_runes,
 )
+from .opening_reclamation_v2_progress import record_v2_achievement
 from .opening_reclamation_v2_random_rift import (
     RANDOM_RIFT_ID,
     RANDOM_RIFT_RAID_GROUP,
@@ -952,6 +953,8 @@ def settle_rift(world, _request, *, final_battle=None):
     finished = info["fixFinish"].copy()
     reservation = info["reservation"]
     rift_id = reservation["rift"]
+    if done and rift_id == RANDOM_RIFT_ID:
+        record_v2_achievement(world, "achieve_3_16")
     if done:
         from .opening_reclamation_medals import record_opening_reclamation_rift_clear
 

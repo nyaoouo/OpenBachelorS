@@ -7,11 +7,12 @@ from .opening_medals import award_opening_medal
 from .opening_roguelike_band_unlock import opening_roguelike_medal_band_count
 from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_mizuki_battle import battle_journal
-from .opening_roguelike_progress import ORDINARY_MODES, record_blackflow_endbook
+from .opening_roguelike_progress import ORDINARY_MODES
 
 
 ROGUELIKE_MEDAL_RECORD = "opening_roguelike_medal_record"
 ARCHIVE_ATTAINED = 2
+BLACKFLOW_HUNT_BADGE = "rogue_6_relic_fight_30"
 FACT_COUNTERS = {
     "scrap_move": ("rogue_6", "Rlv2MoveByScrap"),
     "weather_clear": ("rogue_6", "Rlv2KillWeather"),
@@ -49,11 +50,19 @@ def opening_roguelike_medal_squad(current, payload):
     return sorted({chars[inst_id]["charId"] for inst_id in inst_ids if inst_id in chars})
 
 
-def _record_collected_relics(theme, progress, record, facts, *, grouped=False):
+def _record_collected_relics(theme, progress, record, facts, *, grouped=False, accepted_reports=()):
     archive = _archive_relics(theme)
     observed = set(record["relicList"])
     observed.update(fact["itemId"] for fact in facts if fact["kind"] == "item_gain" and fact["count"] > 0)
     if grouped:
+        # A pursuit escape fact is written only after the badge has been granted.
+        if any(
+            fact["kind"] == "hunt_escape" and type(fact.get("count")) is int and fact["count"] == 1
+            and fact.get("stageId") in theme["stages"] and isinstance(fact.get("reportId"), str)
+            and fact["reportId"] and fact["reportId"] in accepted_reports
+            for fact in facts
+        ):
+            observed.add(BLACKFLOW_HUNT_BADGE)
         # The archive has one base entry for each group of difficulty variants.
         for _, group in theme["difficultyUpgradeRelicGroups"]:
             variants = {entry["relicId"] for _, entry in group["relicData"]}
@@ -152,12 +161,12 @@ def record_opening_roguelike_medal_run(player_data, theme, progress, brief, reco
         theme_id == "rogue_6" and mode == "NORMAL" and not preset
         and run.get(BLACKFLOW_RULES, {}).get("layoutVersion") == 2
     )
-    _record_collected_relics(theme, progress, record, facts, grouped=blackflow)
+    _record_collected_relics(
+        theme, progress, record, facts, grouped=blackflow, accepted_reports=run.get("acceptedBattleReports", ()),
+    )
     if blackflow:
         _record_blackflow_scrap(theme, progress["collect"], brief, run)
         _record_blackflow_weather(theme, progress["collect"], facts, run)
-        if brief["success"] and brief["ending"] in theme["endings"]:
-            record_blackflow_endbook(theme, progress, brief["ending"])
     stored = player_data.extra_save.save_obj.setdefault(ROGUELIKE_MEDAL_RECORD, {}).setdefault(theme_id, {})
     counters = stored.setdefault("counts", {})
     for template, count in _run_action_counters(theme_id, facts).items():

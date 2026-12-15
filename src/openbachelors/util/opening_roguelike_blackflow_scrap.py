@@ -13,6 +13,7 @@ BLACKFLOW_WHEEL = "rogue_6_scrap_M_01"
 BLACKFLOW_WHEEL_PRICE = 2
 BLACKFLOW_MOSS = "rogue_6_scrap_G_07"
 BLACKFLOW_MOSS_BALL = "rogue_6_scrap_G_08"
+_SCRAP_BYPRODUCTS = {BLACKFLOW_MOSS: (BLACKFLOW_MOSS_BALL,) * 3}
 BLACKFLOW_TRADE_CAPACITY = {"rogue_6_band_19": 2, "rogue_6_band_20": 4, "rogue_6_band_27": 4}
 BLACKFLOW_TRADE_GIFT_BANDS = {"rogue_6_band_20", "rogue_6_band_27"}
 BLACKFLOW_STARTING_SCRAP = {
@@ -105,6 +106,16 @@ def add_blackflow_wheel(scrap, progress):
     return add_blackflow_scrap(scrap, progress, BLACKFLOW_WHEEL)
 
 
+def can_add_blackflow_scraps(scrap, item_ids):
+    """Check the paid items in insertion order, including their immediate byproducts."""
+    free = scrap["limit"] - len(scrap["inventory"])
+    for item_id in item_ids:
+        if free <= 0:
+            return False
+        free -= 1 + len(_SCRAP_BYPRODUCTS.get(item_id, ()))
+    return True
+
+
 def add_blackflow_scrap(scrap, progress, item_id):
     inventory = scrap["inventory"]
     if len(inventory) >= scrap["limit"]:
@@ -130,9 +141,8 @@ def add_blackflow_scrap(scrap, progress, item_id):
         acquired = progress.setdefault("acquired", [])
         if item_id not in acquired:
             acquired.append(item_id)
-    if item_id == BLACKFLOW_MOSS:
-        for _ in range(3):
-            add_blackflow_scrap(scrap, progress, BLACKFLOW_MOSS_BALL)
+    for byproduct in _SCRAP_BYPRODUCTS.get(item_id, ()):
+        add_blackflow_scrap(scrap, progress, byproduct)
     return inst_id
 
 

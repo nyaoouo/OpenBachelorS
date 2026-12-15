@@ -208,10 +208,57 @@ def _project_v3_removed_crew(current, profile, run):
         current.setdefault("troop", {})["removeChar"] = list(dict.fromkeys([*previous, *removed]))
 
 
+def _legacy_day_report(profile, run, last):
+    from .opening_reclamation_v3 import DAY_RESULT
+
+    if run.get("expandedRest") or run.get("localWeather") or not isinstance(last, dict):
+        return None
+    if last.get("terminal") is not False or last.get("success") is not False:
+        return None
+    # Traversing a live overlay can create empty pending deltas after the response flush.
+    saved = _v3_current(profile.copy())
+    if saved is None or saved["state"] != DAY_RESULT or saved["save"] is None:
+        return None
+    game = saved["game"]
+    day = game["day"]
+    snapshot = saved["save"]
+    if day != last.get("day") or ("day" in snapshot and snapshot["day"] != day):
+        return None
+    # Mirror the legacy aesthetics payment in next_day; band bonuses remain separate.
+    income = 0
+    if (
+        day == 1 and not run.get("legacy") and saved["nodeId"] == "sandbox_2_node_23"
+        and game["difficultyId"] == "difficulty_0"
+    ):
+        income = int(game["aesth"])
+    # Older results may lack the gain because only the current power was retained.
+    return {
+        "gainPower": int(game["power"]) if day == 1 else last.get("gainPower", 0),
+        "pros": int(game["pros"]),
+        "aesth": int(game["aesth"]),
+        "aesthCoin": income,
+        "weather": game["weather"],
+    }
+
+
+def _project_v3_rest_shop_slots(current):
+    shop = current.get("shop")
+    if not isinstance(shop, dict) or not isinstance(shop.get("slots"), list):
+        return
+
+    for slot in shop["slots"]:
+        if not isinstance(slot, dict):
+            continue
+        for client_key, saved_key in (("stock", "count"), ("nowPrice", "price")):
+            if type(slot.get(saved_key)) is int:
+                slot.setdefault(client_key, slot[saved_key])
+
+
 def project_v3_rest_for_client(response_data, *, profile=None):
     current = _v3_current(response_data)
     if not isinstance(current, dict):
         return
+    _project_v3_rest_shop_slots(current)
     metadata = profile.extra_save.save_obj.get(EXPEDITION_KEY) if profile is not None else None
     run = metadata.get("run") if isinstance(metadata, dict) else None
     if isinstance(run, dict):
@@ -222,6 +269,9 @@ def project_v3_rest_for_client(response_data, *, profile=None):
             # GAME_FINISH opens settlement; NORM_GAP opens the next construction screen.
             current["state"] = 6
         elif isinstance(current.get("dailyReport"), dict):
+            current["state"] = 3
+        elif run is not None and (report := _legacy_day_report(profile, run, last)) is not None:
+            current["dailyReport"] = report
             current["state"] = 3
     event = current.get("event")
     if event is None and current.get("state") == 1:

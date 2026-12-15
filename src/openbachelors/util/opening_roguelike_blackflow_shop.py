@@ -2,6 +2,7 @@ from copy import deepcopy
 from random import Random
 
 from .opening_roguelike import opening_roguelike_pending
+from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_blackflow_seeds import blackflow_shop_prices, identify_blackflow_seeds
 from .opening_roguelike_shop_event import is_shop_event, shop_content
 
@@ -35,7 +36,9 @@ def blackflow_scrap_shop_event(run, *, zone, node_id, removed_slots=0, generatio
         goods = deepcopy(stored.copy())
     else:
         slots = len(stored) if stored is not None else max(0, _DEFAULT_SLOTS - removed_slots)
-        goods = _generate_goods(run["map_seed"], shop_id=shop_id, size=slots, generation=generation)
+        foot_version = run.get(BLACKFLOW_RULES, {}).get("eventFootVersion")
+        seed_shop = _shop_id(zone, "303") if foot_version in (3, 4) else shop_id
+        goods = _generate_goods(run["map_seed"], shop_id=seed_shop, size=slots, generation=generation)
     shop = {
         "id": shop_id, "goods": goods, "_done": False,
         "bank": {"open": False, "canPut": False, "canWithdraw": False, "withdraw": 0, "cost": 1},

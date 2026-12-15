@@ -3,6 +3,7 @@ from random import choices
 
 from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
+from .opening_roguelike_blackflow_residents import BLACKFLOW_RESIDENTS, RESIDENT_MIN_GRADE, RESIDENT_STRONGHOLD_CLEAR
 from .opening_roguelike_meta import sync_opening_roguelike_talent_points
 from .opening_roguelike_month_team import MONTH_TEAM, delivered_month, start_opening_month_team
 from .opening_roguelike_progress import ORDINARY_MODES, opening_roguelike_grade_available
@@ -15,6 +16,7 @@ _SAVED_BOARDS = "roguelikeMonthSavedBoards"
 _YAN_CANDLE_TASK = "rogue_5_task_14"
 _BLACKFLOW_INCIDENT_TASK = "rogue_6_task_15"
 _BLACKFLOW_BOSS_KILL_TASK = "rogue_6_task_20"
+_BLACKFLOW_RESIDENT_TASK = "rogue_6_task_21"
 SLOT_TYPES = ("A", "B", "C", "C")
 EMPTY_BOARD = {"updateId": "", "refresh": 0, "list": []}
 FACT_AMOUNTS = {
@@ -73,7 +75,7 @@ def _supported(theme_id, row, *, route_tasks=False):
     template = row["template"]
     if template in (
         "AccelerateCharacter", "UseGold", "AccelerateLevel", "FreeGainCharacter",
-        "CntBattlePawn", "PerfectBattle", "GrowSeed", "HelpfulGainCharacter",
+        "CntBattlePawn", "PerfectBattle", "GrowSeed", "HelpfulGainCharacter", "KillCerternEnemy",
     ):
         return route_tasks and theme_id == "rogue_6"
     if template == "PassBattleStage":
@@ -96,6 +98,8 @@ def _supported(theme_id, row, *, route_tasks=False):
             node == "BATTLE_ELITE" or (theme_id == "rogue_1" and node == "INCIDENT")
             or (route_tasks and theme_id == "rogue_3" and node == "SACRIFICE")
             or (route_tasks and theme_id == "rogue_6" and node in ("EMPLOY", "INCIDENT"))
+            or (route_tasks and theme_id == "rogue_6" and row["id"] == _BLACKFLOW_RESIDENT_TASK
+                and node == "BATTLE_SAVAGE")
         )
     return template in CORE_TEMPLATES
 
@@ -139,12 +143,17 @@ def _slot(theme_id, detail, grade, occupied, progress=None):
         theme_id == "rogue_6" and route_tasks and "collect" in progress and "modeGrade" in progress["collect"]
         and opening_roguelike_grade_available(progress, "NORMAL", 2)
     )
+    resident_task = (
+        theme_id == "rogue_6" and route_tasks and "collect" in progress and "modeGrade" in progress["collect"]
+        and opening_roguelike_grade_available(progress, "NORMAL", RESIDENT_MIN_GRADE)
+    )
     pool = [
         row for _, row in detail["monthMission"]
         if row["taskClass"] == grade and row["id"] not in occupied
         and _supported(theme_id, row, route_tasks=route_tasks)
         and (row["id"] != _YAN_CANDLE_TASK or candle_task)
         and (row["id"] != _BLACKFLOW_INCIDENT_TASK or incident_task)
+        and (row["id"] != _BLACKFLOW_RESIDENT_TASK or resident_task)
     ]
     if not pool:
         return None
@@ -245,6 +254,7 @@ def start_opening_roguelike_month_missions(player_data, game, run_progress):
             if slot["mission"]["state"] == 0
             and (slot["mission"]["id"] != _YAN_CANDLE_TASK or candle_task)
             and (slot["mission"]["id"] != _BLACKFLOW_INCIDENT_TASK or game["modeGrade"] >= 2)
+            and (slot["mission"]["id"] != _BLACKFLOW_RESIDENT_TASK or BLACKFLOW_RESIDENTS in run_progress)
         },
     }
     if theme_id == "rogue_6" and any(slot["mission"]["tmpl"] == "AccelerateLevel" for slot in board["list"]):
@@ -295,14 +305,17 @@ def _positive_count(value):
 def _specific_enemy_kills(row, facts, detail):
     enemies = set(row["paramList"][1].split(","))
     stages = detail["stages"]
+    task_id = row["id"]
+    requires_catalog_stage = task_id.startswith("rogue_6_task_")
     total = 0
     for fact in facts:
         counts = fact.get("enemyKills")
         if fact["kind"] != "battle_finish" or not isinstance(counts, dict):
             continue
         stage_id = fact.get("stageId")
-        if row["id"] == _BLACKFLOW_BOSS_KILL_TASK and (
-            stage_id not in stages or stages[stage_id]["isBoss"] != 1
+        if requires_catalog_stage and (
+            stage_id not in stages
+            or (task_id == _BLACKFLOW_BOSS_KILL_TASK and stages[stage_id]["isBoss"] != 1)
         ):
             continue
         total += sum(_positive_count(counts.get(enemy)) for enemy in enemies)
@@ -381,6 +394,11 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
         return sum(fact["kind"] == "node_enter" and fact["nodeType"] != "EMPTY" for fact in facts)
     if template == "PassNodeType":
         node_type = row["paramList"][1]
+        if row["id"] == _BLACKFLOW_RESIDENT_TASK:
+            return len({
+                (fact["zoneIndex"], fact["nodeId"]) for fact in facts
+                if fact["kind"] == RESIDENT_STRONGHOLD_CLEAR
+            })
         if brief["theme"] == "rogue_6" and node_type in ("EMPLOY", "INCIDENT"):
             return len({
                 (fact["zoneIndex"], fact["nodeId"]) for fact in facts

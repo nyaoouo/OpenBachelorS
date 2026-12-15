@@ -49,20 +49,19 @@ def _score(theme, current, config, run, battle, stage, snapshot):
         statis = {}
     kills = snapshot.get("enemyDeathCountByLevel", statis.get("enemyKillByType"))
     tasks = statis.get("quest")
-    if run.get("expandedRest"):
-        if isinstance(kills, dict):
-            # EnemyLevelType is serialized as an integer dictionary key by the client.
-            kills = {
-                kind: kills.get(str(tier), kills.get(tier, kills.get(kind)))
-                for tier, kind in enumerate(ENEMY_SCORE)
-            }
-        # Validated questComplete IDs survive across days, including cumulative reports.
-        if "medalTaskIds" in run:
-            tasks = Counter()
-            for key in run["medalTaskIds"]:
-                if key not in config["taskData"]:
-                    raise ReclamationExpeditionError(f"Missing completed expedition task: {key}")
-                tasks[config["taskData"][key]["difficulty"]] += 1
+    if isinstance(kills, dict):
+        # EnemyLevelType is serialized as an integer dictionary key by the client.
+        kills = {
+            kind: kills.get(str(tier), kills.get(tier, kills.get(kind)))
+            for tier, kind in enumerate(ENEMY_SCORE)
+        }
+    # Validated questComplete IDs survive across days, including cumulative reports.
+    if "medalTaskIds" in run:
+        tasks = Counter()
+        for key in run["medalTaskIds"]:
+            if key not in config["taskData"]:
+                raise ReclamationExpeditionError(f"Missing completed expedition task: {key}")
+            tasks[config["taskData"][key]["difficulty"]] += 1
     enemy = _score_items(
         kills,
         ENEMY_SCORE,
@@ -185,13 +184,18 @@ def settle_game(player, request, theme, summary, config, metadata):
         raise ReclamationExpeditionError("Expedition does not have a verified final result")
 
     stage = _stage(config, current)
-    if battle.get("stageId", stage["stageId"]) != stage["stageId"]:
+    stage_id = stage["stageId"]
+    if battle.get("stageId", stage_id) != stage_id:
         raise ReclamationExpeditionError("Expedition result belongs to another stage")
+    stage_drops = config["stageDropData"]
+    if stage_id not in stage_drops:
+        raise ReclamationExpeditionError(f"Expedition reward data is missing: {stage_id}")
+    drops = stage_drops[stage_id]
+
     node_id = current["nodeId"]
     snapshot = current["save"].copy()
     score = _score(theme, current, config, run, battle, stage, snapshot)
     detail = _detail(current, stage, battle, run)
-    drops = config["stageDropData"][stage["stageId"]]
     topic_id = request["topicId"]
     token = purchase_token_id(topic_id)
     remaining = reclamation_shop_issuance_remaining(

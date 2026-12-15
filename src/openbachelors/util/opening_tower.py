@@ -121,12 +121,20 @@ def _settled_tower_materials(run, cleared_layers, training):
     return {"items": items, "allLayersRecorded": all_layers_recorded}
 
 
+def clear_opening_tower_cards(current):
+    cards = current["cards"]
+    # An empty dictionary assignment merges without removing old card instances.
+    for index, _ in list(cards):
+        del cards[index]
+
+
 def finish_opening_tower_game(player_data, timestamp, season):
     tower = player_data["tower"]
     current = tower["current"]
     status = current["status"]
     extra = player_data.extra_save.save_obj
     if status["state"] == "NONE":
+        clear_opening_tower_cards(current)
         finish_ts = extra.get(TOWER_SETTLEMENT, {}).get("finishTs", timestamp)
         return {"finishTs": finish_ts, "ts": finish_ts}
 
@@ -159,8 +167,69 @@ def finish_opening_tower_game(player_data, timestamp, season):
     }
     extra.pop(TOWER_BATTLE, None)
     del extra[TOWER_RUN]
+    clear_opening_tower_cards(current)
     tower["current"] = tower_game()
     return {"finishTs": timestamp, "ts": timestamp}
+
+
+def apply_opening_tower_loadout(card, slot):
+    if not any(key in slot for key in ("skillIndex", "currentEquip", "currentTmpl", "tmpl")):
+        return None
+    from .opening_equipment import active_equipment_node, select_opening_equipment
+
+    template_id = slot.get("currentTmpl")
+    if template_id is not None and not isinstance(template_id, str):
+        return "Tower operator form is unavailable"
+    node, form = active_equipment_node(card, template_id)
+    if node is None:
+        return "Tower operator form is unavailable"
+    if card.get("tmpl"):
+        card["currentTmpl"] = form
+
+    form_slots = slot.get("tmpl") or {}
+    if not isinstance(form_slots, dict) or not isinstance(form_slots.get(form) or {}, dict):
+        return "Tower operator form is unavailable"
+    selection = slot | (form_slots.get(form) or {})
+    if "skillIndex" in selection:
+        index = selection["skillIndex"]
+        skills = node["skills"]
+        if type(index) is not int or (
+            index != -1 and (not 0 <= index < len(skills) or not skills[index]["unlock"])
+        ):
+            return "Tower skill is unavailable"
+        node["defaultSkillIndex"] = index
+    if "currentEquip" in selection:
+        equip_id = selection["currentEquip"]
+        if equip_id is not None and not isinstance(equip_id, str):
+            return "Tower module is unavailable"
+        if equip_id and not select_opening_equipment(card, equip_id):
+            return "Tower module is unavailable"
+        node["currentEquip"] = equip_id
+    return None
+
+
+def _apply_opening_tower_layer_loadouts(cards, slots):
+    if not isinstance(slots, list):
+        return "Tower squad is unavailable"
+
+    seen = set()
+    updates = {}
+    for slot in slots:
+        inst_id = slot.get("charInstId") if isinstance(slot, dict) else None
+        if type(inst_id) is not int or str(inst_id) not in cards or inst_id in seen:
+            return "Tower operator is unavailable"
+        seen.add(inst_id)
+        key = str(inst_id)
+        original = cards[key]
+        card = original.copy()
+        if error := apply_opening_tower_loadout(card, slot):
+            return error
+        if card != original.copy():
+            updates[key] = card
+
+    for key, card in updates.items():
+        cards[key] = card
+    return None
 
 
 def _playable_tower_layer(status, layers):
@@ -175,7 +244,7 @@ def _playable_tower_layer(status, layers):
     )
 
 
-def start_opening_tower_layer(player_data, stage_id, season):
+def start_opening_tower_layer(player_data, stage_id, season, *, squad=None):
     current = player_data["tower"]["current"]
     status = current["status"]
     layers = current["layer"].copy()
@@ -189,6 +258,13 @@ def start_opening_tower_layer(player_data, stage_id, season):
     run_id = extra.get(TOWER_RUN, {}).get("runId")
     if prior and prior["coord"] == coord and prior.get("runId") == run_id:
         return {"battleId": prior["battleId"]}
+
+    if squad is not None:
+        if not isinstance(squad, dict):
+            return tower_error("Tower squad is unavailable")
+        slots = squad.get("slots")
+        if slots is not None and (error := _apply_opening_tower_layer_loadouts(current["cards"], slots)):
+            return tower_error(error)
 
     battle_id = str(uuid4())
     run = opening_tower_run(player_data, season)
@@ -214,9 +290,12 @@ def accept_opening_tower_layer(player_data, summary):
         or not _playable_tower_layer(current["status"], current["layer"].copy())
     ):
         return None
+    layer = current["layer"][coord]
+    stage_id = layer["id"]
+    if summary.get("stageId", stage_id) != stage_id:
+        return None
     del extra[TOWER_BATTLE]
     if run_id and summary["completeState"] == 3:
-        layer = current["layer"][coord]
         if "try" in layer and layer["try"] == 1:
             extra[TOWER_RUN].setdefault("perfectLayers", []).append(coord)
     return summary["completeState"] >= 2

@@ -44,6 +44,15 @@ def credit_v2_prosperity(world, amount):
     return actual
 
 
+def record_v2_achievement(world, achievement):
+    if "achievementData" not in world.detail or achievement not in world.detail["achievementData"]:
+        return
+    complete = world.theme["collect"]["complete"]
+    previous = complete["achievement"].copy() if "achievement" in complete else []
+    if achievement not in previous:
+        complete["achievement"] = [*previous, achievement]
+
+
 def _score_buildings(theme, detail):
     stages = theme["main"]["stage"]["node"] if "stage" in theme["main"] else {}
     items = detail["buildingItemData"]
@@ -59,9 +68,31 @@ def _score_buildings(theme, detail):
     return points
 
 
-def record_v2_economy_activity(world, kind, item, count):
+def _record_v2_craft_units(world, category, count, achievements):
+    if PROGRESS_KEY not in world.extra:
+        inventory = world.player_data["inventory"]
+        pocket = world.theme["bank"]["coin"]
+        earned = pocket[PROSPERITY_ITEM] if PROSPERITY_ITEM in pocket else 0
+        if PROSPERITY_ITEM in inventory:
+            earned = inventory[PROSPERITY_ITEM]
+        world.extra[PROGRESS_KEY] = {"earned": earned}
+    crafting = world.extra[PROGRESS_KEY].setdefault("crafting", {})
+    total = crafting.get(category, 0) + count
+    crafting[category] = total
+    for threshold, achievement in achievements:
+        if total >= threshold:
+            record_v2_achievement(world, achievement)
+
+
+def record_v2_economy_activity(world, kind, item, count, *, seasoned=False):
     if world.theme["status"]["isChallenge"]:
         return
+    if kind == "tactical":
+        _record_v2_craft_units(world, "tactical", count, ((20, "achieve_2_11"), (60, "achieve_2_12")))
+    elif world.detail["foodData"][item]["duration"] < 0:
+        _record_v2_craft_units(world, "preservedFood", count, ((20, "achieve_2_29"),))
+    if seasoned:
+        record_v2_achievement(world, "achieve_2_13")
     items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
     points = COOK_POINTS if kind == "food" else TACTICAL_POINTS
     score = points.get(items[item]["itemRarity"], 0) * count
@@ -91,13 +122,14 @@ def _assessment_score(world, day):
     craft_days = world.checkpoints.get("craft_days", {})
     day_score = max(points for start, points in SURVIVAL if start <= day)
     ap_score = sum(battle_days.get(str(d), {}).get("decisions", 0) * 50 for d in week)
-    raids = {}
+    raid_counts = {}
     explored = set()
     for d in week:
         row = battle_days.get(str(d), {})
         explored.update(row.get("firstNodes", ()))
         for key, count in row.get("raids", {}).items():
-            raids[key] = raids.get(key, 0) + count * RAID_POINTS.get(key, 0)
+            raid_counts[key] = raid_counts.get(key, 0) + count
+    raids = {key: [count, count * RAID_POINTS.get(key, 0)] for key, count in raid_counts.items()}
     explore_score = sum(
         EXPLORATION_POINTS.get(nodes[node]["type"], 0) for node in explored if node in nodes
     )
@@ -106,7 +138,8 @@ def _assessment_score(world, day):
     home = _score_buildings(theme, world.detail)
     base = world.detail["baseUpdate"][theme["base"]["baseLv"] - 1]
     ratio = base["scoreFactor"]
-    survival = day_score + ap_score + sum(raids.values()) + sum(make.values()) + sum(home.values())
+    raid_score = sum(points for _, points in raids.values())
+    survival = day_score + ap_score + raid_score + sum(make.values()) + sum(home.values())
     rift_score = fixed_rift_score(world, week)
     score = int(Decimal(ratio) * survival) + explore_score + rift_score
     return score, ratio, {

@@ -67,6 +67,17 @@ def _counters(rows):
             yield key, counter, count
 
 
+def blackflow_frostcrystal_defeat(payload, stage_id):
+    journal = battle_journal(payload) if "battleLog" in payload else None
+    metadata = journal.get("metadata") if isinstance(journal, dict) else None
+    if not isinstance(metadata, dict) or metadata.get("stageId") != stage_id:
+        return False
+    outcome = metadata.get("gameResult")
+    life = metadata.get("remainingLifePoint")
+    # The client journal reports GameResult.LOSE as 2 and NOT_YET as 0.
+    return type(outcome) is int and outcome == 2 and type(life) is int and life == 0
+
+
 def blackflow_battle_facts(player_data, payload, stage_id, *, won, damage, remaining_hp):
     """Additional facts for a battle_finish already accepted by the current run."""
     facts = {}

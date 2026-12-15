@@ -7,11 +7,14 @@ from .opening_reclamation import _fill_missing
 from .opening_reclamation_v2_base import advance_v2_base
 from .opening_reclamation_v2_base_animal import PEN_KEY
 from .opening_reclamation_v2_missions import (
-    STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, advance_v2_missions, refresh_v2_missions,
+    STONE_MISSION_READY_DAY, SUPPLY_GROUPS_PAID, TOWN_MISSION_DAYS, advance_supply_week,
+    advance_v2_missions, refresh_v2_missions,
 )
 from .opening_reclamation_v2_progress import (
     ASSESSMENT_KEY,
+    RAID_POINTS,
     begin_v2_progress,
+    record_v2_achievement,
     record_v2_assessment,
     v2_prosperity_balance,
 )
@@ -19,11 +22,11 @@ from .opening_reclamation_v2_racing import LEGACY_RACE_TOKEN, RACE_CATCHES, RACE
 from .opening_reclamation_v2_raids import advance_reclamation_raids
 from .opening_reclamation_v2_rift import (
     FIXED_RIFT2_REVISIT_STATE, RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, active_rift, discard_rift_ap,
-    expire_rift_order_visit, legacy_rift_info, next_rift_day,
+    expire_rift_order_visit, legacy_rift_info, next_rift_day, team_level_from_tech,
 )
 from .opening_reclamation_v2_story import STORY_KEY, STORY_ORIGIN_KEY
 from .opening_reclamation_v2_story_progress import (
-    STARTER_HUNT_NODE, advance_story, close_story_intro, offer_story_intro,
+    STARTER_HUNT_NODE, advance_story, close_story_intro, offer_story_intro, resume_closed_story,
 )
 from .opening_reclamation_v2_special import (
     BATTLE_ATTEMPT_KEY,
@@ -32,6 +35,7 @@ from .opening_reclamation_v2_special import (
     active_side_battle,
     challenge_next_day,
     clear_side_battles,
+    record_v2_zone_unlock,
 )
 
 
@@ -43,7 +47,7 @@ WORLD_FIELDS = (
 )
 WORLD_EXTRA_FIELDS = (
     *RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE, RACE_CATCHES, RACE_CLAIMS, STORY_KEY,
-    STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, PEN_KEY,
+    STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, PEN_KEY, SUPPLY_GROUPS_PAID,
 )
 SEASON_TYPES = {"NONE": 0, "DRY": 1, "RAINY": 2}
 V2_CHALLENGE_MODE = 0
@@ -51,19 +55,133 @@ STANDARD_RUNES = ("normal_mode_buff1", "normal_mode_buff3")
 LOAD_COOLDOWN = 30
 V2_STARTER_STAMP = "starterSupply"
 V2_GUIDE_NODE = "n918E"
+ORDINARY_SURVIVAL_ACHIEVEMENTS = {
+    30: "achieve_2_16",
+    60: "achieve_2_17",
+    100: "achieve_2_18",
+    150: "achieve_2_19",
+}
 
 
-def project_v2_drink_for_client(response_data):
-    cook = response_data
-    for key in ("sandboxPerm", "template", V2_TEMPLATE, V2_TOPIC, "cook"):
-        cook = cook.get(key)
-        if not isinstance(cook, dict):
+_V2_CLIENT_TOPIC_PATH = ("sandboxPerm", "template", V2_TEMPLATE, V2_TOPIC)
+_ASSESSMENT_RAIDS_PATH = ("main", "report", "settle", "detail", "enemyRush")
+
+
+def _v2_client_topic(data):
+    for key in _V2_CLIENT_TOPIC_PATH:
+        data = data.get(key)
+        if not isinstance(data, dict):
             return
-    if type(cook.get("drink")) is int:
+    return data
+
+
+def _project_v2_rift_team_level(topic, profile):
+    rift = topic.get("riftInfo")
+    if "riftInfo" in topic and not isinstance(rift, dict):
+        return
+    tech = topic.get("tech")
+    current = topic
+    if profile is not None:
+        # A checkpoint can change the effective level by changing only tech.unlock.
+        if not (
+            isinstance(tech, dict) and "unlock" in tech
+            or isinstance(rift, dict) and "teamLv" in rift
+        ):
+            return
+        # Reading nested live OverlayJson dictionaries adds empty pending delta entries.
+        current = _v2_client_topic(profile.copy())
+        if current is None:
+            return
+
+    current_rift = current.get("riftInfo")
+    if not isinstance(current_rift, dict) or type(current_rift.get("teamLv")) is not int:
+        return
+    current_tech = current.get("tech")
+    unlocked = current_tech.get("unlock") if isinstance(current_tech, dict) else None
+    if not isinstance(unlocked, list):
+        unlocked = []
+    detail = const_json_loader[SANDBOX_PERM_TABLE]["detail"][V2_TEMPLATE][V2_TOPIC]
+    level = team_level_from_tech(detail, [key for key in unlocked if isinstance(key, str)])
+    topic.setdefault("riftInfo", {})["teamLv"] = max(current_rift["teamLv"], level)
+
+
+def _project_v2_shop_slots(topic):
+    shop = topic.get("shop")
+    if not isinstance(shop, dict) or not isinstance(shop.get("slots"), list):
+        return
+
+    table = const_json_loader[SANDBOX_PERM_TABLE]
+    goods = table["detail"][V2_TEMPLATE][V2_TOPIC]["shopGoodData"]
+    for slot in shop["slots"]:
+        if not isinstance(slot, dict):
+            continue
+        for client_key, saved_key in (("id", "goodId"), ("count", "stock"), ("price", "nowPrice")):
+            if saved_key in slot:
+                slot.setdefault(client_key, slot[saved_key])
+        if "price" not in slot:
+            good_id = slot.get("goodId", slot.get("id"))
+            if isinstance(good_id, str) and good_id in goods:
+                slot["price"] = goods[good_id]["value"]
+
+
+def _project_v2_assessment_raids(topic, deleted):
+    raids = topic
+    for key in _ASSESSMENT_RAIDS_PATH:
+        raids = raids.get(key)
+        if not isinstance(raids, dict):
+            return
+    omitted = []
+    for kind, row in tuple(raids.items()):
+        if isinstance(row, list) and len(row) == 2 and all(type(value) is int for value in row):
+            continue
+        # Older local reports stored only the weighted points.
+        points_per_raid = RAID_POINTS.get(kind)
+        if type(row) is int and points_per_raid and row > 0 and row % points_per_raid == 0:
+            raids[kind] = [row // points_per_raid, row]
+        else:
+            del raids[kind]
+            omitted.append(kind)
+
+    if omitted and deleted is not None:
+        # An incremental load can replace valid client rows with unusable legacy values.
+        for key in (*_V2_CLIENT_TOPIC_PATH, *_ASSESSMENT_RAIDS_PATH[:-1]):
+            deleted = deleted.setdefault(key, {})
+            if not isinstance(deleted, dict):
+                return
+        keys = deleted.setdefault(_ASSESSMENT_RAIDS_PATH[-1], [])
+        if isinstance(keys, list):
+            keys.extend(kind for kind in omitted if kind not in keys)
+
+
+def project_v2_for_client(response_data, *, profile=None, deleted=None):
+    topic = _v2_client_topic(response_data)
+    if topic is None:
+        return
+
+    _project_v2_rift_team_level(topic, profile)
+    _project_v2_shop_slots(topic)
+    _project_v2_assessment_raids(topic, deleted)
+    cook = topic.get("cook")
+    if isinstance(cook, dict) and type(cook.get("drink")) is int:
         # Gameplay counts bottles, while the client expects food energy.
         table = const_json_loader[SANDBOX_PERM_TABLE]
         basic = table["detail"][V2_TEMPLATE][V2_TOPIC]["basicConst"]
         cook["drink"] *= basic["drinkCostOnce"]
+
+    daily = topic
+    for key in ("main", "report", "daily"):
+        daily = daily.get(key)
+        if not isinstance(daily, dict):
+            return
+
+    mission = daily.get("mission")
+    rewards = mission.get("reward") if isinstance(mission, dict) else None
+    for rows in (rewards, daily.get("baseProduct")):
+        if isinstance(rows, list):
+            # ReportGainItem uses the JSON name "id" for itemId.
+            for row in rows:
+                if isinstance(row, dict) and "itemId" in row:
+                    row.setdefault("id", row.pop("itemId"))
 
 
 def active_reclamation_battle(extra):
@@ -138,18 +256,21 @@ def _open_starter_guide(main):
     zone = map_data["zone"][node["zone"]]
     if not zone["state"]:
         zone["state"] = 1
+        return node["zone"]
+    return None
 
 
 def _grant_starter(theme, detail, checkpoints):
     main = theme["main"]
     drinks = main["game"]["maxAp"] * detail["basicConst"]["miniSquadDrinkCost"]
     theme["cook"]["drink"] = drinks
-    _open_starter_guide(main)
+    opened_zone = _open_starter_guide(main)
     daily = checkpoints.get("daily")
     if daily is not None:
         daily["cook"]["drink"] = drinks
         _open_starter_guide(daily["main"])
     checkpoints[V2_STARTER_STAMP] = True
+    return opened_zone
 
 
 def recover_v2_starter(theme, detail, extra):
@@ -347,12 +468,15 @@ class OpeningReclamationV2:
         self.archive["loadTimes"] = 0
         self.archive["loadTs"] = self.timestamp
         self.checkpoints = {}
-        _grant_starter(self.theme, self.detail, self.checkpoints)
+        opened_zone = _grant_starter(self.theme, self.detail, self.checkpoints)
+        if opened_zone is not None:
+            record_v2_zone_unlock(self, opened_zone)
         begin_v2_progress(self.player_data, self.theme)
         if V2_STARTER_STAMP in self.checkpoints:
             self.extra[STORY_ORIGIN_KEY] = "ready"
         self.extra.pop(BATTLE_ATTEMPT_KEY, None)
         self.extra.pop(PEN_KEY, None)
+        self.extra[SUPPLY_GROUPS_PAID] = 0
         daily = self._world()
         # Day-one rewind bypasses the intro, so it must retain a route out of the outposts.
         daily["main"]["map"]["node"][STARTER_HUNT_NODE]["state"] = 2
@@ -366,6 +490,7 @@ class OpeningReclamationV2:
         error = self._require_main_world()
         if error:
             return error
+        resume_closed_story(self)
         if self._game()["day"] == 1:
             self.theme["status"]["isGuide"] = True
             if not active_reclamation_battle(self.extra):
@@ -402,7 +527,10 @@ class OpeningReclamationV2:
         world.setdefault("troop", {})["usedChar"] = []
         world["status"]["isGuide"] = False
         if ordinary:
-            advance_v2_base(world, self.detail, day + 1, self.game_const["daysBetweenAssessment"])
+            interval = self.game_const["daysBetweenAssessment"]
+            if day % interval == 0:
+                advance_supply_week(world, self.player_data["troop"]["chars"])
+            advance_v2_base(world, self.detail, day + 1, interval)
             advance_v2_missions(world, day + 1, self.detail)
         advance_reclamation_raids(world, self.detail)
         if ordinary:
@@ -423,7 +551,9 @@ class OpeningReclamationV2:
             return {}
 
         _fill_missing(self.theme["main"], {"report": {}})
-        self.theme["main"]["report"]["settle"] = record_v2_assessment(self, day)
+        report = self.theme["main"]["report"]
+        previous = {"settle": copy_mission_state(report["settle"])} if "settle" in report else {}
+        apply_mission_changes(report, previous, {"settle": record_v2_assessment(self, day)})
         limit = self.game_const["maxSaveCnt"]
         prior = self.archive["save"].copy() if "save" in self.archive else []
         kept = [save for save in prior if save["day"] != day][:limit - 1]
@@ -441,7 +571,15 @@ class OpeningReclamationV2:
         self.checkpoints["assessments"][str(day)] = world
         self.checkpoints["assessment_day"] = day
         self.extra[ASSESSMENT_KEY] = self.checkpoints
+        self._record_ordinary_survival(day)
         return {}
+
+    def _record_ordinary_survival(self, day):
+        if type(day) is not int:
+            return
+        achievement = ORDINARY_SURVIVAL_ACHIEVEMENTS.get(day)
+        if achievement is not None:
+            record_v2_achievement(self, achievement)
 
     def next_day(self, _request):
         if active_rift(self):
@@ -469,6 +607,8 @@ class OpeningReclamationV2:
             self.checkpoints.pop("daily", None)
         else:
             self._save_daily(world)
+        if not is_assessment:
+            self._record_ordinary_survival(day)
         return {}
 
     def load(self, request):

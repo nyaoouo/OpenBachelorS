@@ -72,7 +72,7 @@ def _expanded(run):
     return run.get(BLACKFLOW_RULES, {}).get("layoutVersion") == 2
 
 
-def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distance=0):
+def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distance=0, frostcrystal_defeat=False):
     """Apply one accepted action. A shop visit already includes the non-battle node effect."""
     if not _expanded(run) or BLACKFLOW_SCRAP not in run or type(count) is not int or count <= 0:
         return
@@ -96,7 +96,7 @@ def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distanc
         key = item["id"]
         gain = gains.get(key, 0) * count
         if event == "battle" and key == "rogue_6_scrap_G_06":
-            if perfect is False:
+            if perfect is False or frostcrystal_defeat:
                 del inventory[slot]
                 continue
             if perfect is True:
