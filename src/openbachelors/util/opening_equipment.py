@@ -15,6 +15,7 @@ from .opening_trust import add_opening_trust, load_opening_trust_multiplier
 MODULE_PROGRESS = "opening_module_missions"
 LEGACY_DOBERMANN_MISSIONS = ("uniequip_002_doberm_1", "uniequip_002_doberm_2")
 NON_OPERATOR_PROFESSIONS = {"TOKEN", "TRAP"}
+CHAR_LIST_DAMAGE, CHAR_LIST_BURST, CHAR_LIST_BY_TYPE = 4, 5, 6
 logger = logging.getLogger(__name__)
 
 BATTLE_COUNT_MODULE_MISSIONS = {
@@ -327,6 +328,15 @@ def battle_counter(stats, field, **expected):
     )
 
 
+def positive_count(count):
+    return count if type(count) is int and count > 0 else 0
+
+
+def wildcard_match(pattern, name):
+    parts = name.split(",")
+    return len(parts) == len(pattern) and all(expected in ("*", part) for expected, part in zip(pattern, parts))
+
+
 def extra_battle_count(stats, key):
     counters = stats.get("extraBattleInfo")
     if not isinstance(counters, dict):
@@ -334,9 +344,10 @@ def extra_battle_count(stats, key):
     keys = (key,) if key in counters else dict.fromkeys(key.split(";"))
     total = 0
     for counter in keys:
-        count = counters.get(counter)
-        if type(count) is int and count > 0:
-            total += count
+        if "*" in (pattern := counter.split(",")):
+            total += sum(positive_count(count) for name, count in counters.items() if wildcard_match(pattern, name))
+        else:
+            total += positive_count(counters.get(counter))
     return total
 
 
@@ -344,23 +355,40 @@ def actor_totals(stats, counter, actors):
     return sum(extra_battle_count(stats, f"{counter},{actor}") for actor in actors.split(";"))
 
 
-def advanced_stat_count(stats, char_id, field, index):
-    advanced = stats.get("charAdvancedStats")
-    actor = advanced.get(char_id) if isinstance(advanced, dict) else None
-    values = actor.get(field) if isinstance(actor, dict) else None
+def damage_total(stats, actors):
+    counters = stats.get("extraBattleInfo")
+    if not isinstance(counters, dict):
+        return 0
+    return sum(
+        abs(count) for actor in actors.split(";")
+        if type(count := counters.get(f"OUTPUT_DAMAGE_TOTAL,{actor}")) is int
+    )
+
+
+def list_amount(values, index, magnitude=False, integer=False):
     index = int(index)
     if not isinstance(values, list) or not 0 <= index < len(values):
         return 0
     amount = values[index]
-    if type(amount) not in (int, float) or amount <= 0 or not isfinite(amount):
+    if type(amount) not in ((int,) if integer else (int, float)) or type(amount) is float and not isfinite(amount):
         return 0
-    return round(amount)
+    amount = abs(amount) if magnitude else amount
+    return round(amount) if amount > 0 else 0
 
 
-def element_damage_count(stats, char_id, element):
+def char_list_count(row, section, index, magnitude=False, integer=False):
+    values = row[section] if isinstance(row, list) and len(row) > section else None
+    return list_amount(values, index, magnitude, integer)
+
+
+def element_damage_count(stats, char_id, element, char_row=None):
     if element == "0":
-        return actor_totals(stats, "OUTPUT_DAMAGE_TOTAL", char_id)
-    return advanced_stat_count(stats, char_id, "outputElementDamageTotal", element)
+        return damage_total(stats, char_id) or char_list_count(char_row, CHAR_LIST_DAMAGE, 0, magnitude=True)
+    return char_list_count(char_row, CHAR_LIST_DAMAGE, element, magnitude=True)
+
+
+def element_burst_count(char_row, element):
+    return char_list_count(char_row, CHAR_LIST_BURST, int(element) - 1, integer=True)
 
 
 def deployment_count(stats, actors):
@@ -416,7 +444,7 @@ def matching_module_squad(members, field, requirements):
                Counter(definition[field] for definition in definitions).items())
 
 
-def module_mission_delta(rule, attempt, stats, char_id, other_members):
+def module_mission_delta(rule, attempt, stats, char_id, other_members, char_row=None):
     template, params = rule["template"], rule["paramList"]
     if template in STAGE_MODULE_MISSIONS and (
         attempt["stageId"] != params[1] or attempt["completeState"] < int(params[0])
@@ -432,19 +460,19 @@ def module_mission_delta(rule, attempt, stats, char_id, other_members):
         case "EquipmentDeployCharOrder" if params[2] == char_id and params[1] == "1":
             return int(attempt.get("moduleFirstDeployed") == char_id)
         case "EquipmentDamageTotal" if params[0] == char_id:
-            return element_damage_count(stats, char_id, params[2])
+            return element_damage_count(stats, char_id, params[2], char_row)
         case "EquipmentDamageTypeTotal" if params[0] == char_id:
-            return advanced_stat_count(stats, char_id, "outputDamageByTypeTotal", params[2])
+            return char_list_count(char_row, CHAR_LIST_BY_TYPE, params[2])
         case "EquipmentElementBurst" if params[0] == char_id:
-            return advanced_stat_count(stats, char_id, "outputEpBreakCnt", params[2])
+            return element_burst_count(char_row, params[2])
         case "EquipmentDamageTotalWithToken" if params[2] == char_id:
-            return actor_totals(stats, "OUTPUT_DAMAGE_TOTAL", params[0])
+            return damage_total(stats, params[0])
         case "EquipmentEventTotal" if params[0] == char_id:
             return extra_battle_count(stats, params[1])
         case "EquipmentBattleCharDamage" if params[1] == char_id:
-            return int(actor_totals(stats, "OUTPUT_DAMAGE_TOTAL", char_id) >= int(params[2]))
-        case "EquipmentBattleCharKilled" if params[1] == char_id:
-            return int(actor_totals(stats, "KILL_COUNT", char_id) >= int(params[2]))
+            return int(element_damage_count(stats, char_id, "0", char_row) >= int(params[2]))
+        case "EquipmentBattleCharKilled" if char_id in (actors := params[1].replace(",", ";")).split(";"):
+            return int(actor_totals(stats, "KILL_COUNT", actors) >= int(params[2]))
         case "EquipmentDeployStage" if params[3] == char_id:
             return int(deployment_count(stats, params[2]) >= int(params[1]))
         case "EquipmentDeployCharAndKillCnt" if params[2] == char_id:
@@ -469,14 +497,14 @@ def module_mission_delta(rule, attempt, stats, char_id, other_members):
             definitions = [battle_member_definition(member) for member in other_members]
             return int(all(definition is not None and definition["profession"] not in excluded
                            for definition in definitions))
-        case "EquipmentCharKilledStage" if params[2] == char_id:
-            return int(actor_totals(stats, "KILL_COUNT", params[4]) >= int(params[3]))
+        case "EquipmentCharKilledStage" if params[4] == char_id:
+            return int(actor_totals(stats, "KILL_COUNT", params[2]) >= int(params[3]))
         case "EquipmentDamageStage" if params[2] == char_id:
-            return int(element_damage_count(stats, char_id, params[4]) >= int(params[3]))
+            return int(element_damage_count(stats, char_id, params[4], char_row) >= int(params[3]))
         case "EquipmentDamageTypeStage" if params[2] == char_id:
-            return int(advanced_stat_count(stats, char_id, "outputDamageByTypeTotal", params[4]) >= int(params[3]))
+            return int(char_list_count(char_row, CHAR_LIST_BY_TYPE, params[4]) >= int(params[3]))
         case "EquipmentElementBurstStage" if params[2] == char_id:
-            return int(advanced_stat_count(stats, char_id, "outputEpBreakCnt", params[4]) >= int(params[3]))
+            return int(element_burst_count(char_row, params[4]) >= int(params[3]))
         case "EquipmentEventStageKill" if params[2] == char_id:
             return int(actor_totals(stats, "KILL_COUNT", char_id) >= int(params[3])
                        and extra_battle_count(stats, params[4]) >= int(params[5]))
@@ -558,7 +586,7 @@ def record_opening_module_battle(player_data, attempt, summary):
                                     for event in ("DEAD", "WITHDRAW"))
                     ):
                         attempt.setdefault("moduleNoEvac", []).append(mission_id)
-                    delta = module_mission_delta(rule, attempt, stats, char_id, others)
+                    delta = module_mission_delta(rule, attempt, stats, char_id, others, deployments.get(inst_id))
                     target = module_mission_target(rule)
                 except (IndexError, ValueError):
                     logger.warning("Invalid module objective parameters for %s", mission_id)

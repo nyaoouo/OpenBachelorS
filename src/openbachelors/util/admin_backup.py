@@ -1,14 +1,20 @@
 import asyncio
+import logging
 from pathlib import Path
 from tempfile import TemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from ..const.filepath import MULTI_USER_SAV_DIRPATH, OPENING_SAV_DIRPATH, SAV_DELTA_JSON
 from .admin_gacha import GACHA_OVERRIDES_PATH, pool_overrides_lock
+from .battle_reports import REPORT_DIR, REPORT_NAME
 from .opening_drops import STAGE_DROPS_PATH
 from .opening_save import get_opening_profile_lock
 from .opening_social import OPENING_SOCIAL_PATH
 from .opening_trust import TRUST_SETTINGS_PATH
+from .windows_sharing import retry_windows_sharing
+
+
+logger = logging.getLogger(__name__)
 
 
 SAVE_ROOTS = (Path(OPENING_SAV_DIRPATH), Path(SAV_DELTA_JSON).parent, Path(MULTI_USER_SAV_DIRPATH))
@@ -18,6 +24,24 @@ def write_save_files(archive, directory):
     for path in sorted(directory.rglob("*")):
         if path.is_file() and not path.name.startswith("."):
             archive.write(path, path.as_posix())
+
+
+def write_report_files(archive, directory):
+    try:
+        paths = sorted(directory.iterdir())
+    except (FileNotFoundError, NotADirectoryError):
+        return
+    for path in paths:
+        if not REPORT_NAME.fullmatch(path.name):
+            continue
+        try:
+            content = retry_windows_sharing(path.read_bytes)
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            logger.warning("Skipping unreadable battle report %s: %s", path, type(error).__name__)
+            continue
+        archive.writestr(path.as_posix(), content)
 
 
 def write_gacha_settings(archive):
@@ -43,6 +67,7 @@ def write_opening_files(archive, path):
     write_save_files(archive, path.parent / "backups")
     write_save_files(archive, path.parent / "replay")
     write_save_files(archive, path.parent / "channel")
+    write_report_files(archive, path.parent / REPORT_DIR)
 
 
 async def finish_archive_write(write, *args):
