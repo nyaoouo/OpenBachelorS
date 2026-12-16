@@ -703,7 +703,9 @@
             },
             "TIER_5": {
                 "char_id_lst": [
-                    "char_493_firwhl"
+                    "char_493_firwhl",
+                    "char_4014_lunacu",
+                    "char_497_ctable"
                 ],
                 "percent": 0.16666666666666666
             }
