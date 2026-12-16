@@ -38,9 +38,13 @@ def _battle_medal_rules(activity):
 
 
 def _simple_token_count(counters, token, *, missing=None):
-    count = counters.get(f"SIMPLE,,{token}", missing)
-    if type(count) is int and count >= 0:
-        return count
+    # The client logs `SIMPLE,<unit id>,<token>` per logging unit, and the unit part may be empty.
+    values = [
+        value for key, value in counters.items()
+        if isinstance(key, str) and len(parts := key.split(",")) == 3 and parts[0] == "SIMPLE" and parts[2] == token
+    ] or [missing]
+    if all(type(value) is int and value >= 0 for value in values):
+        return sum(values)
     return None
 
 

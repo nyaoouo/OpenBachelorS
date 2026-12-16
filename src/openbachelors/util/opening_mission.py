@@ -390,9 +390,11 @@ def update_side_story_missions(player_data, missions, timestamp, stages, counter
             activity[mission_id] = mission_progress(2, 1, int(achieved))
         elif rule["template"] == "CompleteStageAct":
             # Older profiles recorded bonus clears separately from completeTimes.
+            min_state = int(params[3]) if len(params) > 3 else 0
             count = sum(
                 stages.get(stage_id, {}).get("completeTimes", 0) + counters.get(f"SideStoryAutoDeploy:{stage_id}", 0)
                 for stage_id in stage_ids
+                if stages.get(stage_id, {}).get("state", 0) >= min_state
             )
             activity[mission_id] = mission_progress(2, threshold, count)
 
