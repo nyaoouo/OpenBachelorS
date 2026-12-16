@@ -25,5 +25,8 @@
       {"id": "2003", "price": 3, "limit": 50, "count": 2},
       {"id": "2002", "price": 1, "limit": 150, "count": 2}
     ]
+  },
+  "act47sre": {
+    "favorOperators": ["char_4212_nasti", "char_4214_cairn", "char_4213_skybx"]
   }
 }
