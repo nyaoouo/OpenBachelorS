@@ -1,12 +1,15 @@
 import json
+import logging
 from dataclasses import dataclass
 from math import ceil
 from pathlib import Path
 
 
 BASE_EFFICIENCY_PATH = Path("admin_data/base_efficiency.json")
+ONE_SECOND_TRAINING_PATH = Path("admin_data/one_second_training.json")
 BASE_EFFICIENCY_STATE = "opening_base_efficiency"
 MAX_BASE_MULTIPLIER = 100
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -67,6 +70,17 @@ def load_base_efficiency():
     except FileNotFoundError:
         return BaseEfficiency()
     return BaseEfficiency(tuple((start, rate) for start, rate in settings["changes"]))
+
+
+def load_one_second_training() -> bool:
+    try:
+        settings = json.loads(ONE_SECOND_TRAINING_PATH.read_bytes())
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError) as error:
+        logger.warning("Could not load one-second training setting: %s", error)
+        return False
+    return isinstance(settings, dict) and settings.get("enabled") is True
 
 
 def base_multiplier(player_data):
