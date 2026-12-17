@@ -32,7 +32,9 @@ from ..util.gacha_professions import POOLS as PROFESSION_POOLS, special_operator
 from ..util.gacha_schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
 from ..util.web_player import web_token_for_player
-from ..util.opening_base_efficiency import BASE_EFFICIENCY_PATH, MAX_BASE_MULTIPLIER, load_base_efficiency
+from ..util.opening_base_efficiency import (
+    BASE_EFFICIENCY_PATH, MAX_BASE_MULTIPLIER, ONE_SECOND_TRAINING_PATH, load_base_efficiency, load_one_second_training,
+)
 from ..util.opening_drop_refresh import (
     DropRefreshError, can_refresh_drops, drop_refresh_status, refresh_drop_snapshot,
 )
@@ -147,6 +149,10 @@ class ExploreRulesDraft(BaseModel):
 
 class BaseEfficiencyDraft(BaseModel):
     multiplier: FiniteFloat = Field(ge=1, le=MAX_BASE_MULTIPLIER, strict=True)
+
+
+class OneSecondTrainingDraft(BaseModel):
+    enabled: StrictBool
 
 
 class RecruitSettingsDraft(BaseModel):
@@ -346,6 +352,24 @@ async def update_base_efficiency_settings(draft: BaseEfficiencyDraft):
         logger.warning("Could not save base efficiency settings: %s", error)
         raise HTTPException(status_code=500, detail="保存基建时间倍率失败。") from error
     return {"multiplier": updated.configured_multiplier}
+
+
+@router.get("/api/one-second-training")
+async def one_second_training_settings():
+    return {"enabled": load_one_second_training(), "default": False}
+
+
+@router.put("/api/one-second-training")
+async def update_one_second_training_settings(draft: OneSecondTrainingDraft):
+    settings = draft.model_dump()
+    try:
+        await asyncio.to_thread(
+            gacha_schedule.write_atomic, ONE_SECOND_TRAINING_PATH, json.dumps(settings).encode()
+        )
+    except OSError as error:
+        logger.warning("Could not save one-second training setting: %s", error)
+        raise HTTPException(status_code=500, detail="保存训练时间设置失败。") from error
+    return settings
 
 
 @router.get("/api/recruit-settings")

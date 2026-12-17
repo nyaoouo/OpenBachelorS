@@ -4,7 +4,7 @@ from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, CHAR_PATCH_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_base_decor import refresh_opening_room_comfort
-from .opening_base_efficiency import load_base_efficiency
+from .opening_base_efficiency import load_base_efficiency, load_one_second_training
 from .opening_base_trust import sync_opening_trust
 from .opening_building import (
     advance_opening_factory,
@@ -63,7 +63,7 @@ def sync_opening_facility_timers(player_data, timestamp, efficiency):
     stopped_at = {}
     rooms = player_data["building"]["rooms"]
     for slot_id, training in extra.get(TRAINING, {}).items():
-        if efficiency.changes and training["completeTs"] > efficiency.changes[0][0]:
+        if efficiency.changes and training["completeTs"] > efficiency.changes[0][0] and not training.get("oneSecond"):
             sync_specialization_timer(player_data, slot_id, training, timestamp, efficiency)
         if training["completeTs"] <= timestamp:
             stopped_at[slot_id] = training["completeTs"]
@@ -372,9 +372,10 @@ def start_opening_specialization(player_data, skill_index, timestamp):
         return building_error("Not enough training materials")
     prepare_opening_training(player_data, slot_id, staffing)
     speed, bonus = specialization_speed(player_data, staffing, definition["profession"])
-    efficiency = load_base_efficiency().effective_through(timestamp)
     points = condition["lvlUpTime"]
-    end = efficiency.finish_at(timestamp, points / speed)
+    one_second = load_one_second_training()
+    efficiency = load_base_efficiency().effective_through(timestamp)
+    end = timestamp + 1 if one_second else efficiency.finish_at(timestamp, points / speed)
     skill["completeUpgradeTime"] = end
     node["skills"] = skills
     training = {
@@ -383,7 +384,9 @@ def start_opening_specialization(player_data, skill_index, timestamp):
         "skillIndex": skill_index,
         "completeTs": end,
     }
-    if efficiency.changes:
+    if one_second:
+        training["oneSecond"] = True
+    elif efficiency.changes:
         training["clock"] = (timestamp, points, speed)
     ongoing[slot_id] = training
     player_data.extra_save.save_obj[TRAINING] = ongoing
@@ -398,7 +401,7 @@ def start_opening_specialization(player_data, skill_index, timestamp):
     trainee["targetSkill"] = skill_index
     trainee["processPoint"] = points
     multiplier = efficiency.multiplier_at(timestamp)
-    trainee["speed"] = speed if multiplier == 1 else speed * multiplier
+    trainee["speed"] = points if one_second else speed * multiplier
     refresh_opening_training_event(player_data, timestamp)
     return {"result": 0}
 
