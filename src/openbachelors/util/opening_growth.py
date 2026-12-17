@@ -8,6 +8,7 @@ from ..const.filepath import (
     SKIN_TABLE,
 )
 from .const_json_loader import const_json_loader
+from .opening_growth_cost import active_growth_cost
 
 
 ITEM_TABLE = f"{RES_EXCEL_DIRPATH}item_table.json"
@@ -106,8 +107,9 @@ def upgrade_opening_operator(player_data, char, exp_mats):
     )
 
     game = const_json_loader[GAMEDATA_CONST]
-    exp_per_level = game["characterExpMap"][phase]
-    gold_per_level = game["characterUpgradeCostMap"][phase]
+    cost = active_growth_cost()
+    exp_per_level = [cost.scale(value) for value in game["characterExpMap"][phase].copy()]
+    gold_per_level = [cost.scale(value) for value in game["characterUpgradeCostMap"][phase].copy()]
     # Keep costs consistent across partial progress and a later full level.
     need = exp_per_level[level - 1]
     gold = -((2 * gold_per_level[level - 1] * exp + need) // (2 * need))
@@ -122,6 +124,8 @@ def upgrade_opening_operator(player_data, char, exp_mats):
         need = exp_per_level[level - 1]
         gold += (2 * gold_per_level[level - 1] * exp + need) // (2 * need)
 
+    # Stored exp may exceed a lowered need; never refund LMD for it.
+    gold = max(gold, 0)
     if not spend_upgrade_cost(player_data, materials, gold):
         return "not_enough_upgrade_materials_or_gold"
     char["level"] = level
@@ -140,7 +144,7 @@ def upgrade_opening_skill(player_data, char, target_level):
         return "skill_upgrade_locked"
     if upgrade["lvlUpCost"] is None:
         return "skill_cost_unavailable"
-    materials = collect_material_cost(upgrade["lvlUpCost"].copy())
+    materials = active_growth_cost().materials(upgrade["lvlUpCost"].copy())
     if not spend_upgrade_cost(player_data, materials):
         return "not_enough_skill_materials"
     char["mainSkillLvl"] = target_level
@@ -158,8 +162,9 @@ def evolve_opening_operator(player_data, char, target_phase):
     if char["level"] != phases[phase]["maxLevel"]:
         return "operator_level_required"
     rarity = int(definition["rarity"][-1])
-    gold = const_json_loader[GAMEDATA_CONST]["evolveGoldCost"][rarity - 1][phase]
-    materials = collect_material_cost(phases[target_phase]["evolveCost"].copy())
+    cost = active_growth_cost()
+    gold = cost.scale(const_json_loader[GAMEDATA_CONST]["evolveGoldCost"][rarity - 1][phase])
+    materials = cost.materials(phases[target_phase]["evolveCost"].copy())
     if not spend_upgrade_cost(player_data, materials, gold):
         return "not_enough_evolve_materials_or_gold"
     promote_opening_operator(player_data, char, target_phase)
@@ -196,7 +201,7 @@ def boost_opening_potential(player_data, char, target_rank, item_id):
         potential_items = const_json_loader[ITEM_TABLE]["potentialItems"]
         if item_id != potential_items[rarity][definition["profession"]]:
             return "invalid_potential_material"
-        count = const_json_loader[GAMEDATA_CONST]["commonPotentialLvlUpCount"]
+        count = active_growth_cost().scale(const_json_loader[GAMEDATA_CONST]["commonPotentialLvlUpCount"])
     else:
         return "invalid_potential_material"
     if not spend_upgrade_cost(player_data, {item_id: count}):

@@ -247,13 +247,46 @@ def initial_tech_items(theme, config):
     return [{"itemId": by_name[name], "cnt": int(count or 1)} for name, count in grants if name in by_name]
 
 
+_BATTLE_SHOP_DISCOUNT_TECHS = ("sandbox_2_tech_resource_1", "sandbox_2_tech_resource_6")
+_BUILDING_STOCK_GOODS = ("sandbox_2_good_wood_10", "sandbox_2_good_stone_10", "sandbox_2_good_iron_10")
+_RARE_BUILDING_STOCK_GOODS = (
+    "sandbox_2_good_brick_5", "sandbox_2_good_plank_5", "sandbox_2_good_steel_5", "sandbox_2_good_diamond_5",
+)
+# Only wheat_10 is sold in battle shops; the other five food goods are REST-only and inert here.
+_FOOD_STOCK_GOODS = (
+    "sandbox_2_good_wheat_10", "sandbox_2_good_wheat_9", "sandbox_2_good_beef_6", "sandbox_2_good_poultry_6",
+    "sandbox_2_good_crab_9", "sandbox_2_good_venison_9",
+)
+_BATTLE_SHOP_STOCK_TECHS = (
+    ("sandbox_2_tech_resource_2", 10, _BUILDING_STOCK_GOODS),
+    ("sandbox_2_tech_resource_10", 5, _RARE_BUILDING_STOCK_GOODS),
+    ("sandbox_2_tech_resource_7", 3, _FOOD_STOCK_GOODS),
+    ("sandbox_2_tech_resource_8", 6, _FOOD_STOCK_GOODS),
+)
+_BATTLE_SHOP_RATE_POINTS = {"sandbox_2_tech_resource_9": 10, "sandbox_2_tech_resource_14": 20}
+_TASK_REFRESH_TECHS = ("sandbox_2_tech_resource_3", "sandbox_2_tech_resource_5", "sandbox_2_tech_resource_11")
+
+
+def battle_shop_effect(unlocked_tech):
+    discount = 10 * len(unlocked_tech.intersection(_BATTLE_SHOP_DISCOUNT_TECHS))
+    stock = {}
+    for tech, added, goods in _BATTLE_SHOP_STOCK_TECHS:
+        if tech in unlocked_tech:
+            for good in goods:
+                stock[good] = (stock[good] if good in stock else 0) + added
+    rate = sum(points for tech, points in _BATTLE_SHOP_RATE_POINTS.items() if tech in unlocked_tech)
+    task_refresh = len(unlocked_tech.intersection(_TASK_REFRESH_TECHS))
+    return discount, stock, rate, task_refresh
+
+
 def apply_band(current, config, band_id, level):
-    from .opening_reclamation_v3_shop import _add_to_bag
+    from .opening_reclamation_v3_shop import _add_to_bag, merchant_sell_prices
 
     bag = current["bag"].copy()
     effect = current["effect"]
     if band_id == "band_merchant":
         _add_to_bag(bag, config["gameConst"]["dayPassRecruitRefreshItemId"], 30)
+        current["shop"]["sellPrice"] = merchant_sell_prices(config, current)
     elif band_id == "band_nomadic":
         effect["rune"] = [*effect["rune"].copy(), "sandbox_v3_talent_29"]
     elif band_id == "band_urbanplanner":

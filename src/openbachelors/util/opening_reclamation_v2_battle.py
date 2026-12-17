@@ -12,6 +12,7 @@ from .opening_reclamation_v2 import (
     V2_TOPIC,
     active_reclamation_battle,
 )
+from .opening_reclamation_v2_base import planter_count, record_planters, record_spectacle, spectacle_counts
 from .opening_reclamation_v2_base_animal import (
     CAGES, HOME as HOME_NODE, capture_costs, capture_items, clear_destroyed_pens,
 )
@@ -386,6 +387,8 @@ def _persistent_buildings(detail, placed_items):
 def _settle_buildings(world, manager, node_id, node_type, stage, placed_items):
     if not placed_items:
         return
+    previous_spectacles = spectacle_counts(world, stage["building"].copy())
+    previous_planters = planter_count(stage["building"].copy())
     occupied = {tuple(row["pos"].copy()): row["key"] for _, row in stage["building"]}
     observed = {}
     for row in _persistent_buildings(world.detail, placed_items):
@@ -422,6 +425,8 @@ def _settle_buildings(world, manager, node_id, node_type, stage, placed_items):
             clear_destroyed_pens(world, stage)
     for item, count in spent.items():
         stock[item] -= count
+    record_spectacle(world, previous_spectacles, stage["building"].copy(), spent)
+    record_planters(world, previous_planters, stage["building"].copy(), spent)
 
 
 def _record_base_condition(stage, trap_id, statuses):

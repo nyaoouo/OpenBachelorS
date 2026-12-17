@@ -2,8 +2,9 @@ from collections import Counter
 
 from .opening_mission import copy_mission_state
 from .opening_reclamation_v2_base_animal import (
-    HOME, HOME_STAGE, PEN_KEY, animal_rooms, livestock_products, place_animal, placement_available,
-    reported_rooms_match, resolve_repeated_placements, save_livestock, saved_livestock,
+    HOME, HOME_STAGE, LARGE_PEN, PEN, PEN_KEY, _livestock, animal_rooms, livestock_products,
+    place_animal, placement_available, reported_rooms_match, resolve_repeated_placements,
+    save_livestock, saved_livestock,
 )
 from .opening_reclamation_v2_economy import add_balance, can_afford, debit, economy_error
 from .opening_reclamation_v2_progress import record_v2_achievement
@@ -20,6 +21,9 @@ PLANTER = "sandbox_1_building_1"
 WHEAT = "sandbox_1_wheat"
 DRY = 1
 BASE_LEVEL_ACHIEVEMENTS = {3: "achieve_2_1", 6: "achieve_2_2", 7: "achieve_2_20"}
+CORRAL_ACHIEVEMENTS = ((PEN, 10, "achieve_2_23"), (LARGE_PEN, 4, "achieve_2_24"))
+SPECTACLE = "SPECTACLE"
+PLANTER_GOAL = 8
 
 
 def _base_buildings(world):
@@ -233,6 +237,48 @@ def _building_runes(buildings, detail):
     )
 
 
+def _usable_corrals(buildings):
+    return {
+        tuple(row["pos"]): row["key"] for row in buildings
+        if row["key"] in (PEN, LARGE_PEN) and row["hpRatio"] > 0
+        and placement_available((), row["pos"], row["key"])
+    }
+
+
+def _corral_populations(corrals, occupants, animal_corrals):
+    return Counter(
+        corral for row in occupants
+        if (corral := corrals.get(tuple(row["pos"]))) is not None and animal_corrals.get(row["item"]) == corral
+    )
+
+
+def _is_spectacle(traps, item):
+    return item in traps and traps[item]["itemTag"] == SPECTACLE
+
+
+def spectacle_counts(world, buildings):
+    traps = world.detail["itemTrapData"]
+    return Counter(row["key"] for row in buildings if row["hpRatio"] > 0 and _is_spectacle(traps, row["key"]))
+
+
+def record_spectacle(world, previous, buildings, spent):
+    current = spectacle_counts(world, buildings)
+    if world._require_main_world() is None and any(current[item] > previous[item] for item in spent):
+        record_v2_achievement(world, "achieve_2_5")
+
+
+def planter_count(buildings):
+    return sum(row["key"] == PLANTER and row["hpRatio"] > 0 for row in buildings)
+
+
+def record_planters(world, previous, buildings, spent):
+    if (
+        world._require_main_world() is None and PLANTER in spent
+        and previous < PLANTER_GOAL <= planter_count(buildings)
+    ):
+        record_v2_achievement(world, "achieve_2_3")
+
+
 def save_home_buildings(world, request):
     theme = world.theme
     main = theme["main"]
@@ -251,6 +297,8 @@ def save_home_buildings(world, request):
     stage = main["stage"]["node"][node_id]
     buildings = stage["building"].copy()
     previous = _building_runes(buildings, world.detail)
+    previous_spectacles = spectacle_counts(world, buildings)
+    previous_planters = planter_count(buildings)
     inventory = copy_mission_state(theme["build"]["building"])
     materials = copy_mission_state(theme["bag"]["material"])
     coins = copy_mission_state(theme["bank"]["coin"])
@@ -259,9 +307,13 @@ def save_home_buildings(world, request):
     )
     stock = copy_mission_state(theme["build"]["animal"]) if ordinary_pen and "animal" in theme["build"] else {}
     previous_stock = stock.copy()
-    occupants = saved_livestock(world.extra) if ordinary_pen else []
+    previous_occupants = saved_livestock(world.extra) if ordinary_pen else []
+    previous_corrals = _usable_corrals(buildings) if previous_occupants else {}
+    occupants = previous_occupants.copy()
     previous_animals = stage["animal"].copy() if ordinary_pen and "animal" in stage else []
     placements = Counter()
+    before = {(tuple(row["pos"]), row["key"]) for row in buildings if row["hpRatio"] > 0}
+    placed_here = set()
     repeats = set()
     reported = request.get("catchedAnimals")
     unavailable = "Reclamation building operation is not available"
@@ -283,6 +335,8 @@ def save_home_buildings(world, request):
             return economy_error(unavailable)
         if not _apply_operation(operation, buildings, inventory, materials, coins, world.detail, node_type == 1):
             return economy_error(unavailable)
+        if kind == PLACE:
+            placed_here.add((tuple(pos), item))
         if kind == WITHDRAW and ordinary_pen:
             for resident in occupants.copy():
                 if resident["pos"] == pos:
@@ -311,10 +365,29 @@ def save_home_buildings(world, request):
     theme["bag"]["material"] = materials
     theme["bank"]["coin"] = coins
     stage["building"] = buildings
+    deployed = {
+        row["key"] for row in buildings if row["hpRatio"] > 0 and (tuple(row["pos"]), row["key"]) in placed_here
+    }
+    # Repaired rows do not count toward the increase; only rows that were valid before or placed here do.
+    kept = [row for row in buildings if row["hpRatio"] > 0 and (tuple(row["pos"]), row["key"]) in before | placed_here]
+    record_spectacle(world, previous_spectacles, kept, deployed)
+    record_planters(world, previous_planters, kept, deployed)
     if ordinary_pen and (placements or world.extra.get(PEN_KEY)):
         theme["build"]["animal"] = stock
         save_livestock(world.extra, stage, occupants, rooms)
         # Withdrawals return stock, so a net debit means the batch kept a new resident.
-        if any(stock.get(item, 0) < count for item, count in previous_stock.items()):
+        placed_items = {item for item, count in previous_stock.items() if stock.get(item, 0) < count}
+        if placed_items:
             record_v2_achievement(world, "achieve_2_4")
+            traps = world.detail["itemTrapData"]
+            corral_by_trap = {traps[corral]["trapId"]: corral for corral in (PEN, LARGE_PEN) if corral in traps}
+            animal_corrals = {
+                item: corral_by_trap.get(row["targetFenceId"]) for item, row in _livestock(world.detail).items()
+            }
+            previous_population = _corral_populations(previous_corrals, previous_occupants, animal_corrals)
+            population = _corral_populations(_usable_corrals(buildings), occupants, animal_corrals)
+            placed_corrals = {animal_corrals.get(item) for item in placed_items}
+            for corral, threshold, achievement in CORRAL_ACHIEVEMENTS:
+                if corral in placed_corrals and previous_population[corral] < threshold <= population[corral]:
+                    record_v2_achievement(world, achievement)
     return {}

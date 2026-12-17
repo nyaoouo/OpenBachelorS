@@ -8,13 +8,16 @@ import re
 from time import monotonic, time_ns
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+from pydantic import (
+    BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, model_validator,
+)
 
 from .gacha_schedule import PoolCategory
 from .resource_inputs import (
     AcquiredResource, AssetInput, InvalidResource, ResourceProgress, ResourceUnavailable,
     acquisition_lock, lock_file, request_key, run_file_operation,
 )
+from .opening_growth_cost import parse_growth_setting
 from .resource_patch import ResourcePatchError
 from .resource_publications import (
     ActiveResources, FrozenResources, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict,
@@ -61,6 +64,16 @@ class _ActivityInput(_Input):
         return self
 
 
+class _GrowthCostInput(_Input):
+    multiplier: FiniteFloat = Field(ge=0, le=10, strict=True)
+    rounding: Literal["up", "down", "nearest"]
+
+    @model_validator(mode="after")
+    def check_setting(self):
+        parse_growth_setting(self.model_dump())
+        return self
+
+
 class _PrepareInput(_Input):
     assetIds: list[StrictStr] = Field(min_length=1)
 
@@ -75,9 +88,10 @@ class _RebuildInput(_Input):
     draftRevision: StrictInt = Field(ge=1)
 
 
-ResourceSettingScope = Literal["pool-schedules", "weekly-supply", "side-story-reopen"]
+ResourceSettingScope = Literal["pool-schedules", "weekly-supply", "side-story-reopen", "growth-cost"]
 _SETTING_INPUTS = {
     "pool-schedules": _PoolInput, "weekly-supply": _WeeklyInput, "side-story-reopen": _ActivityInput,
+    "growth-cost": _GrowthCostInput,
 }
 
 

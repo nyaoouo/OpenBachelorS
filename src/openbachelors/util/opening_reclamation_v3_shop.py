@@ -199,6 +199,15 @@ def _rest_sell_price(config, current, item_id):
     return price
 
 
+def merchant_sell_prices(config, current):
+    prices = {}
+    for item_id, row in config["shopSellData"]:
+        price = _rest_sell_price(config, current, item_id)
+        if price != row["sellVal"]:
+            prices[item_id] = price
+    return prices
+
+
 def shop_sell(player, request, theme, summary, config, metadata):
     current, _ = _rest_shop(theme, config, metadata)
     item_id = request.get("itemId")

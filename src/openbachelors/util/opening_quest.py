@@ -57,6 +57,8 @@ MAINLINE_ROOT_PREREQUISITES = {"main_04-01": "main_03-08"}
 WEEKLY_STAGE_UNLOCK = "main_00-10"
 # The client hard-codes the chip zone lock at 1-10; open_server_table resFullOpenDesc says the same.
 CHIP_STAGE_UNLOCK = "main_01-10"
+# PRTS 博士等级: the official cap is playerApMap + 75 (+45 揭幕者们, +30 相变临界).
+AP_CAP_BONUS = 75
 
 
 def get_opening_stage(player_data, stage_id, timestamp=None, *, side_story_end=None):
@@ -363,6 +365,20 @@ def is_weekly_stage_open(stage, timestamp, player_data=None):
     return any(day == game_day for _, day in weekly[zone_id]["daysOfWeek"])
 
 
+def opening_max_ap(level):
+    return const_json_loader[GAMEDATA_CONST]["playerApMap"][level - 1] + AP_CAP_BONUS
+
+
+def sync_opening_max_ap(status, timestamp):
+    max_ap = opening_max_ap(status["level"])
+    if status["maxAp"] == max_ap:
+        return
+    # Regen under the raised cap starts now, with no credit for the time the old cap held it.
+    if status["maxAp"] <= status["ap"] < max_ap:
+        status["lastApAddTime"] = timestamp
+    status["maxAp"] = max_ap
+
+
 def refresh_opening_ap(status, timestamp):
     ap = status["ap"]
     if ap >= status["maxAp"] or timestamp <= status["lastApAddTime"]:
@@ -591,9 +607,10 @@ def add_battle_exp(status, gain, timestamp):
         exp -= exp_map[level - 1]
         level += 1
         status["level"] = level
-        status["maxAp"] = ap_map[level - 1]
-        status["ap"] += status["maxAp"]
-        status["lastApAddTime"] = timestamp
+        status["maxAp"] = opening_max_ap(level)
+        status["ap"] += ap_map[level - 1]
+        if status["ap"] >= status["maxAp"]:
+            status["lastApAddTime"] = max(timestamp, status["lastApAddTime"])
     status["exp"] = exp if level < len(ap_map) else 0
 
 
