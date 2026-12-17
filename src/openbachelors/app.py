@@ -81,6 +81,7 @@ from .util.const_json_loader import const_json_loader
 from .util import lan_admin
 from .util.db_manager import get_db_conn_or_pool, IS_DB_READY, clear_db_pool
 from .util.helper import get_httpx_client, is_android, is_app_frozen
+from .util.official_version_check import start_official_version_check
 from .util.opening_startup import clear_embedded_startup, prepare_embedded_startup, warm_android_assets
 from .util.player_data import migrate_opening_profiles
 from .util.request_diagnostics import add_request_diagnostics
@@ -98,6 +99,7 @@ async def lifespan(app: FastAPI):
 
     embedded = getattr(app.state, "obc_embedded_runtime", False)
     runtime = None
+    version_check = None
     try:
         runtime = runtime_for_app(app)
         app.state.opening_resources = runtime
@@ -111,8 +113,12 @@ async def lifespan(app: FastAPI):
                 await runtime.start()
             await migrate_opening_profiles()
         await lan_admin.restore_listener(app)
+        version_check = start_official_version_check()
         yield
     finally:
+        if version_check is not None:
+            version_check.cancel()
+            await asyncio.gather(version_check, return_exceptions=True)
         await lan_admin.close_listener()
         if embedded:
             clear_embedded_startup(app)
