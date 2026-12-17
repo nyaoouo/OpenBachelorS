@@ -27,11 +27,16 @@ ASSET_PATTERNS = {
     "stage": r"gamedata/excel/stage_table[0-9a-f]{6}",
     "crisis": r"gamedata/excel/crisis_v2_table[0-9a-f]{6}",
     "hub": r"arts/ui/stage/\[uc\]homeentry/entry_hub",
+    "character": r"gamedata/excel/character_table[0-9a-f]{6}",
+    "char_patch": r"gamedata/excel/char_patch_table[0-9a-f]{6}",
+    "uniequip": r"gamedata/excel/uniequip_table[0-9a-f]{6}",
+    "gamedata_const": r"gamedata/excel/gamedata_const[0-9a-f]{6}",
 }
 ASSET_LABELS = {
     "activity": "活动表", "zone": "区域表", "gacha": "卡池数据", "shop": "契约交换所数据",
     "stage": "关卡表", "crisis": "危机合约数据", "hub": "终端入口索引",
-    "roguelike": "集成战略主题表",
+    "roguelike": "集成战略主题表", "character": "角色表", "char_patch": "角色形态表", "uniequip": "模组表",
+    "gamedata_const": "游戏常量表",
 }
 # Role of each shared banner dependency by its internal CAB; the bundle name is derived from the index.
 SHARED_BANNER_CABS = {

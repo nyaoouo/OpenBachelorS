@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 
 from . import gacha_schedule, opening_crisis_assets, resource_generator_fingerprint, startup_progress
+from .opening_growth_cost import growth_setting_value, parse_growth_setting
 from .opening_home_cosmetic_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
 from .opening_side_story_reopen import ReopenWindow, build_reopen_window
 from .resource_inputs import AssetInput, InvalidResource, ResourceUnavailable, run_file_operation
@@ -19,6 +20,7 @@ from .resource_patch_cosmetics import (
 from .resource_patch_crisis import crisis_archive_inputs, crisis_member_names, crisis_patch
 from .resource_patch_fields import field_compilers
 from .resource_patch_gacha import HistoryInput, gacha_inputs, gacha_patch_and_inertia, inertia_member_name, supported_profession_pools
+from .resource_patch_growth import PATCH_ID as GROWTH_PATCH, growth_cost_patch, growth_member_names
 from .resource_patch_history import (
     ACTIVITY_ASSET_MAP, ACTIVITY_ASSET_MAP_COMPILER, build_history_patch, history_patch_members, history_remote_inputs,
 )
@@ -86,6 +88,11 @@ def _requested_settings(settings):
     copied["gachaSchedule"] = gacha_schedule.managed_schedule(schedule)
     if "gachaPending" in copied:
         copied["gachaPending"] = gacha_schedule.managed_schedule(copied["gachaPending"])
+
+    try:
+        copied["growthCost"] = growth_setting_value(parse_growth_setting(copied.setdefault("growthCost", None)))
+    except ValueError as error:
+        raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
 
     activity = copied.setdefault("sideStoryReopen", None)
     if activity is None:
@@ -157,6 +164,11 @@ def _plan_build(sources, stock, settings, window):
     startup_progress.tick()
     if settings["weeklySupply"]:
         names.add(stock.index.locate("stage"))
+    if settings["growthCost"] is not None:
+        try:
+            names.update(growth_member_names(stock.index))
+        except StockError:
+            pass
     if window is not None:
         names.update(history_patch_members(window, stock.manifest_bytes, stock.raw_index))
         startup_progress.tick()
@@ -436,7 +448,11 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
         if settings[key] and patch is None:
             raise ResourceJobFailure(f"请求的补丁 {key} 无法应用到当前资源。", status_code=409, retryable=False)
 
-    patches = [patch for patch in (gacha, weekly, history, crisis, rogue, rogue_month) if patch is not None]
+    growth_cost = parse_growth_setting(settings["growthCost"])
+    growth, growth_reason = growth_cost_patch(stock.index, members.__getitem__, growth_cost)
+    if growth_reason is not None:
+        record_warning(GROWTH_PATCH, growth_reason)
+    patches = [patch for patch in (gacha, weekly, history, crisis, rogue, rogue_month, growth) if patch is not None]
     startup_progress.tick()
     cosmetic = _cosmetic_result(
         sources, stock, plan, patches, acquired, members, gift_reason, shop_reason, donor_reason,
@@ -448,7 +464,9 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                      cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
                      cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
                      cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,
-                     gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia)
+                     gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
+                     growthCostEffective=growth_cost is not None and growth_reason is None,
+                     growthCostReason=growth_reason)
     return patches, members, effective
 
 

@@ -281,6 +281,7 @@ def init_opening_tower_cards(player_data, request_json):
 
     cards = {}
     char_ids = set()
+    assist_char_ids = []
     selections = []
     for slot in selected:
         if not isinstance(slot, dict) or "charInstId" not in slot:
@@ -298,6 +299,8 @@ def init_opening_tower_cards(player_data, request_json):
         if card["charId"] in char_ids:
             return tower_error("Tower squad already contains the operator")
         char_ids.add(card["charId"])
+        if roster is assist_roster:
+            assist_char_ids.append(card["charId"])
         error = apply_opening_tower_loadout(card, slot)
         if error:
             return tower_error(error)
@@ -310,6 +313,7 @@ def init_opening_tower_cards(player_data, request_json):
     run = opening_tower_run(player_data, opening_tower_season(int(faketime())))
     run["initialSquad"] = request_json
     run["usedAssist"] = bool(assists)
+    run["assistCharIds"] = assist_char_ids
     return {}
 
 
@@ -341,9 +345,19 @@ def get_candidate_obj(player_data):
         if player_data.is_opening else set(char_id_lst.copy())
     )
 
+    owned_char_id_set = src_char_id_set.copy()
+    deck_char_id_set = set()
     for tower_char_idx_str, tower_char_obj in player_data["tower"]["current"]["cards"]:
         tower_char_id = tower_char_obj["charId"]
+        deck_char_id_set.add(tower_char_id)
         src_char_id_set.discard(tower_char_id)
+
+    # Runs without assistCharIds predate the marker: every deck card counts as used.
+    unused_count = len(src_char_id_set)
+    if player_data.is_opening:
+        assist_char_ids = player_data.extra_save.save_obj.get(TOWER_RUN, {}).get("assistCharIds")
+        if assist_char_ids is not None:
+            unused_count = len(owned_char_id_set - (deck_char_id_set - set(assist_char_ids)))
 
     reserve_ids = []
     if player_data.is_opening:
@@ -371,7 +385,7 @@ def get_candidate_obj(player_data):
             professions.add(profession)
             candidate_char_id_lst.append(char_id)
 
-        if len(src_char_id_set) < 4:
+        if unused_count < 4:
             available = [char_id for char_id in TOWER_RESERVE_CHAR_IDS if char_id in characters]
             for char_id in random.sample(available, len(available)):
                 if len(candidate_char_id_lst) + len(reserve_ids) >= choices:
@@ -431,7 +445,10 @@ def _tower_reserve_card(char_id):
 async def tower_battleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return finish_opening_tower_layer(player_data, request_json.get("data"))
+        return opening_action(
+            player_data, request, "tower_finish", request_json,
+            lambda: finish_opening_tower_layer(player_data, request_json.get("data")),
+        )
 
     coord = player_data["tower"]["current"]["status"]["coord"]
     log_battle_log_if_necessary(player_data, request_json["data"])

@@ -159,6 +159,10 @@ def cook_food(world, request):
     inst_id, food = add_food_stack(cook["food"], item, sub, count)
     if new_book:
         book[item] = 0
+        if recipe and not world.theme["status"]["isChallenge"]:
+            recipe_count = sum(food_id in book and bool(food["recipes"]) for food_id, food in world.detail["foodData"])
+            if recipe_count == 43:
+                record_v2_achievement(world, "achieve_2_15")
     record_v2_economy_activity(world, "food", item, count, seasoned=bool(recipe and sub))
     return {"instId": inst_id, "food": food, "newBook": new_book}
 

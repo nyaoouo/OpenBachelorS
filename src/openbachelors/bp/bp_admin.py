@@ -17,6 +17,7 @@ from pydantic import (
 
 from ..const.filepath import CHARACTER_TABLE
 from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admin_players, admin_shop_bundles
+from ..util import admin_operator_edit
 from ..util import battle_reports
 from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle
 from ..util import lan_admin, opening_assist, opening_explore_rules, opening_weekly_supply, runtime_assets, stock_base
@@ -602,6 +603,61 @@ async def remove_player_operator(player_id: str, inst_id: str):
     except OSError as error:
         logger.exception("Could not remove operator %s from an opening profile", inst_id)
         raise HTTPException(status_code=500, detail="移除干员失败。") from error
+
+
+class OperatorSkillEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    form: StrictStr
+    index: StrictInt
+    specializeLevel: StrictInt
+
+
+class OperatorModuleEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    form: StrictStr
+    id: StrictStr
+    level: StrictInt
+
+
+class OperatorEditDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    phase: StrictInt | None = None
+    level: StrictInt | None = None
+    potential: StrictInt | None = None
+    trust: StrictInt | None = None
+    skillLevel: StrictInt | None = None
+    skills: list[OperatorSkillEdit] | None = Field(default_factory=list, max_length=32)
+    modules: list[OperatorModuleEdit] | None = Field(default_factory=list, max_length=32)
+
+
+@router.get("/api/players/{player_id}/operators/{inst_id}")
+async def player_operator(player_id: str, inst_id: str):
+    try:
+        return await admin_operator_edit.get_operator_detail(player_id, inst_id)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except admin_players.OperatorNotOwned as error:
+        raise HTTPException(status_code=404, detail="找不到该干员。") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.put("/api/players/{player_id}/operators/{inst_id}")
+async def edit_player_operator(player_id: str, inst_id: str, draft: OperatorEditDraft):
+    try:
+        return await admin_operator_edit.edit_player_operator(player_id, inst_id, draft.model_dump(exclude_none=True))
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except admin_players.OperatorNotOwned as error:
+        raise HTTPException(status_code=404, detail="找不到该干员。") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.exception("Could not edit operator %s of an opening profile", inst_id)
+        raise HTTPException(status_code=500, detail="编辑干员失败。") from error
 
 
 @router.get("/api/players/{player_id}/export")

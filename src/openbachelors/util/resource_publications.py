@@ -30,6 +30,7 @@ RESOURCE_SETTING_KEYS = {
     "pool-schedules": ("gachaSchedule", "gachaPending"),
     "weekly-supply": ("weeklySupply",),
     "side-story-reopen": ("sideStoryReopen",),
+    "growth-cost": ("growthCost",),
 }
 POOL_SETTING_KEYS = RESOURCE_SETTING_KEYS["pool-schedules"]
 APPLIED_RESOURCE_DRAFT = "appliedResourceDraft"

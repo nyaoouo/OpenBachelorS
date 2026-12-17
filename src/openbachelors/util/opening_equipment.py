@@ -7,6 +7,7 @@ from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, STAGE_TABLE, UNI
 from .const_json_loader import const_json_loader
 from .helper import encode_stage_id
 from .opening_growth import spend_upgrade_cost
+from .opening_growth_cost import active_growth_cost
 from .opening_side_story import side_story_local_rewards, side_story_stage_activity, side_story_stage_is_open
 from .opening_trust import FAVOR_TABLE as FAVOR_TABLE
 from .opening_trust import add_opening_trust, load_opening_trust_multiplier
@@ -115,13 +116,7 @@ def upgrade_opening_module(player_data, char, template_id, equip_id, level):
         for _, mission_id in equip["missionList"]:
             if module_mission_count(player_data, mission_id) < module_mission_target(missions[mission_id]):
                 return "module_objective_incomplete"
-    gold = 0
-    materials = {}
-    for _, item in costs[str(level)]:
-        if item["type"] == "GOLD":
-            gold += item["count"]
-        else:
-            materials[item["id"]] = materials.get(item["id"], 0) + item["count"]
+    materials, gold = active_growth_cost().materials_and_gold(costs[str(level)].copy())
     if not spend_upgrade_cost(player_data, materials, gold):
         return "not_enough_module_materials"
     slots[equip_id] = {"hide": 0, "locked": 0, "level": level}

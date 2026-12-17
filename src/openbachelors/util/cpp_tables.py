@@ -13,6 +13,7 @@ from typing import Literal
 from ..const import region
 from ..const.filepath import RES_EXCEL_DIRPATH
 from .const_json_loader import const_json_loader
+from .opening_growth_cost import GrowthCost, active_growth_cost
 
 
 logger = logging.getLogger(__name__)
@@ -867,19 +868,42 @@ def _table(table: str):
     return loaded.json_obj
 
 
-def _project() -> dict:
+def _scale_rows(rows, cost: GrowthCost) -> None:
+    for row in rows or ():
+        row["count"] = cost.scale(row["count"])
+
+
+def _scale_growth(data: dict, cost: GrowthCost) -> None:
+    characters = [*data["exCharacters"].values(), *data["exPatchCharacters"]["patchChars"].values()]
+    for character in characters:
+        for phase in character["phases"]:
+            _scale_rows(phase["evolveCost"], cost)
+        for level in character["allSkillLvlup"]:
+            _scale_rows(level["lvlUpCost"], cost)
+        for skill in character["skills"]:
+            for condition in skill.get("levelUpCostCond", ()):
+                _scale_rows(condition["levelUpCost"], cost)
+    for equip in data["exUniEquips"]["equipDict"].values():
+        for rows in (equip["itemCost"] or {}).values():
+            _scale_rows(rows, cost)
+
+
+def _project(cost: GrowthCost) -> dict:
     raw = {key: _table(table) for key, table in TABLES.items()}
     char_master, gacha = raw.pop("charMaster"), raw.pop("gacha")
     raw["exSkin"] = _slim_skins(raw["exSkin"])
     raw["exShop"] = _slim_shop(raw["exShop"])
     raw["exSpecialOperators"] = _slim_special_operators(raw["exSpecialOperators"], char_master)
     raw["exRecruit"] = _slim_recruit(gacha, raw["exCharacters"])
-    return _sorted_keys(_unwrap(_ARKNIGHTS_KENGXXIAO, raw))
+    data = _unwrap(_ARKNIGHTS_KENGXXIAO, raw)
+    if cost.key != "1":
+        _scale_growth(data, cost)
+    return _sorted_keys(data)
 
 
 _version_lock = threading.Lock()
 _project_lock = threading.Lock()
-_version_cache: dict[str, dict] = {}
+_version_cache: dict[tuple[str, str], dict] = {}
 _container_cache: dict[str, dict | Exception] = {}
 
 
@@ -888,26 +912,29 @@ def _require_cn() -> None:
         raise CppDataUnavailable("unsupported_region")
 
 
-def _version() -> dict:
+def _version(cost: GrowthCost) -> dict:
+    key = (CONTAINER_NAME, cost.key)
     with _version_lock:
-        if CONTAINER_NAME not in _version_cache:
-            _version_cache[CONTAINER_NAME] = container_version(CONTAINER_NAME, SCHEMA, PROJECTOR_REVISION, _sources())
-        return _version_cache[CONTAINER_NAME]
+        if key not in _version_cache:
+            revision = PROJECTOR_REVISION if cost.key == "1" else f"{PROJECTOR_REVISION}:growth={cost.key}"
+            _version_cache[key] = container_version(CONTAINER_NAME, SCHEMA, revision, _sources())
+        return _version_cache[key]
 
 
-def header() -> dict:
+def header(cost: GrowthCost | None = None) -> dict:
     _require_cn()
     return {
         "@type": CONTAINER_TYPE,
         "@version": CONTAINER_VERSION,
         "name": CONTAINER_NAME,
-        "version": copy.deepcopy(_version()),
+        "version": copy.deepcopy(_version(active_growth_cost() if cost is None else cost)),
     }
 
 
 def container() -> dict:
     """Return an envelope around the shared cached data, which the caller must not mutate."""
-    head = header()
+    cost = active_growth_cost()
+    head = header(cost)
     version_id = head["version"]["id"]
     with _project_lock:
         data = _container_cache.get(version_id)
@@ -915,7 +942,7 @@ def container() -> dict:
             raise data.with_traceback(None)
         if data is None:
             try:
-                data = _project()
+                data = _project(cost)
             except Exception as exc:
                 _container_cache.clear()
                 _container_cache[version_id] = exc

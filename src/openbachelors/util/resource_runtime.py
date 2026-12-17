@@ -14,6 +14,7 @@ from . import (
     gacha_schedule, opening_crisis_assets, opening_side_story_reopen, opening_weekly_supply, resource_generator_fingerprint,
     runtime_assets, startup_progress,
 )
+from .opening_growth_cost import growth_setting_value, parse_growth_setting
 from .opening_state_epoch import OPENING_STATE_EPOCH
 from .resource_inputs import AcquiredResource, AssetInput, Digest, InvalidResource, ResourceProgress, ResourceUnavailable, run_file_operation
 from .resource_jobs import PreparedInputs, ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceJobs
@@ -89,6 +90,7 @@ def _legacy_settings():
         "sideStoryReopen": {"activityId": activity.activity_id, "battleEndTime": activity.battle_end} if activity else None,
         "crisis": False,
         "rogueRepair": bool(_blackflow_setting()),
+        "growthCost": None,
     }
 
 
@@ -498,6 +500,12 @@ class OpeningResourceRuntime:
             "schedule": {**desired["gachaSchedule"], **desired.get("gachaPending", {})},
             "weeklySupply": desired["weeklySupply"],
             "sideStoryReopen": desired["sideStoryReopen"],
+            "growthCost": desired.get("growthCost"),
+            "growthCostActive": {
+                "setting": active.settings.get("growthCost"),
+                "effective": active.settings.get("growthCostEffective") is True,
+                "reason": active.settings.get("growthCostReason"),
+            },
         }
 
     async def prepare(self, request, active, progress):
@@ -522,6 +530,8 @@ class OpeningResourceRuntime:
                 settings["weeklySupply"] = request.input["enabled"]
             case "side-story-reopen":
                 settings["sideStoryReopen"] = _reopen_settings(request.input)
+            case "growth-cost":
+                settings["growthCost"] = growth_setting_value(parse_growth_setting(request.input))
             case "pool-schedules":
                 pool_id, mode = request.input.get("poolId"), request.input["mode"]
                 category = request.input.get("category")

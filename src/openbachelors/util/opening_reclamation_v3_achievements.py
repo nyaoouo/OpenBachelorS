@@ -19,6 +19,14 @@ EXPEDITION_TOTALS = {
     "meals": ("achieve_3_28", 20),
     "dispatches": ("achieve_3_29", 10),
 }
+PROCESSED_GOODS = {
+    "sandbox_2_fiber": ("achieve_3_16", 10),
+    "sandbox_2_leather": ("achieve_3_17", 10),
+    "sandbox_2_binder": ("achieve_3_18", 10),
+    "sandbox_2_protein": ("achieve_3_19", 10),
+    "sandbox_2_rice": ("achieve_3_20", 30),
+    "sandbox_2_fabric": ("achieve_3_21", 30),
+}
 STORY_ACHIEVEMENTS = {
     "story_1": "achieve_1_1", "story_2": "achieve_1_2", "story_3": "achieve_1_3", "story_4": "achieve_1_4",
     "story_5": "achieve_1_5", "story_7": "achieve_1_6", "story_6": "achieve_1_7",
@@ -127,4 +135,9 @@ def record_expedition_achievements(theme, config, metadata, current, stage, batt
             eligible.append("achieve_3_23")
         if counts["aesthetics"] >= 200:
             eligible.append("achieve_3_24")
+        processed = run.get("processedGoods", {})
+        eligible.extend(
+            achievement for item_id, (achievement, target) in PROCESSED_GOODS.items()
+            if processed.get(item_id, 0) >= target
+        )
     _award(theme, config, eligible)

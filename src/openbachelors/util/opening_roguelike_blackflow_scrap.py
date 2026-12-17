@@ -23,6 +23,16 @@ BLACKFLOW_STARTING_SCRAP = {
 BLACKFLOW_TRAVEL_FLUFF = "rogue_6_scrap_G_16"
 BLACKFLOW_SUPPORTED_SCRAPS = frozenset(f"rogue_6_scrap_M_{number:02d}" for number in range(1, 17))
 LOCAL_VEHICLES = {"rogue_6_scrap_M_04", "rogue_6_scrap_M_07"}
+BLACKFLOW_INFORMANT_POOL = "informantPool"
+# Local approximation: observed informant draw counts (lubiao blackstream archive, n=5676), not official weights.
+BLACKFLOW_INFORMANT_WEIGHTS = (
+    ("rogue_6_scrap_M_04", 1363),
+    ("rogue_6_scrap_M_08", 1403),
+    ("rogue_6_scrap_M_09", 1384),
+    ("rogue_6_scrap_M_10", 1338),
+    ("rogue_6_scrap_M_11", 163),
+    ("rogue_6_scrap_M_12", 25),
+)
 PIONEER_ZONE_POOL = "pool_scrap_6"
 PIONEER_START_POOLS = {
     "rogue_6_band_18": ("pool_scrap_3",),
@@ -52,6 +62,20 @@ def pioneer_scrap_draw(pool_id, seed, supported=None):
     supported = BLACKFLOW_SUPPORTED_SCRAPS if supported is None else supported
     candidates = [item_id for item_id in pioneer_pool_candidates(pool_id) if item_id in supported]
     return random.Random(seed).choice(candidates) if candidates else BLACKFLOW_WHEEL
+
+
+def informant_scrap_pick(roll):
+    """The informant scrap whose weight interval holds `roll`, in [0, total weight)."""
+    for item_id, weight in BLACKFLOW_INFORMANT_WEIGHTS:
+        if roll < weight:
+            return item_id
+        roll -= weight
+    raise ValueError("Informant roll out of range")
+
+
+def informant_scrap_draw(seed):
+    total = sum(weight for _, weight in BLACKFLOW_INFORMANT_WEIGHTS)
+    return informant_scrap_pick(random.Random(seed).randrange(total))
 
 
 def scrap_use_count(item_id):

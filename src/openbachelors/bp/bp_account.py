@@ -42,6 +42,7 @@ from ..util.opening_quest import (
     refresh_player_opening_ap,
     repair_story_stage_extras,
     sync_opening_linked_stage_clears,
+    sync_opening_max_ap,
     unlock_opening_stages,
 )
 from ..util.opening_recharge import refresh_opening_cash_progress
@@ -115,6 +116,7 @@ async def account_syncData(request: Request):
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, t)
         refresh_player_opening_ap(player_data, t)
+        sync_opening_max_ap(player_data["status"], t)
         refresh_opening_guide_progress(player_data)
         refresh_opening_daily_checkin(player_data, t)
         if CELEBRATION_BACKGROUND_START <= t < CELEBRATION_BACKGROUND_END:
@@ -193,6 +195,7 @@ async def account_syncStatus(player_data, request: Request):
     refresh_expired_ap_supplies(player_data, timestamp)
     if player_data.is_opening:
         refresh_player_opening_ap(player_data, timestamp)
+        sync_opening_max_ap(player_data["status"], timestamp)
         refresh_opening_daily_checkin(player_data, timestamp)
         refresh_full_open(player_data, timestamp)
         refresh_opening_social_status(player_data)

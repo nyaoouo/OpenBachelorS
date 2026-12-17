@@ -18,6 +18,7 @@ from .opening_building import (
 )
 from .opening_building_medals import record_opening_workshop_medals
 from .opening_growth import meets_phase_level, spend_upgrade_cost
+from .opening_growth_cost import active_growth_cost
 from .opening_mission import refresh_opening_missions
 from .opening_production import active_production_skills
 from .opening_hire import sync_opening_hire
@@ -366,7 +367,7 @@ def start_opening_specialization(player_data, skill_index, timestamp):
     condition = costs[level]
     if not meets_phase_level(char, condition["unlockCond"]):
         return building_error("Operator has not reached the required level")
-    required = {item["id"]: item["count"] for _, item in condition["levelUpCost"]}
+    required = active_growth_cost().materials(condition["levelUpCost"].copy())
     if not spend_upgrade_cost(player_data, required):
         return building_error("Not enough training materials")
     prepare_opening_training(player_data, slot_id, staffing)

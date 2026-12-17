@@ -4,6 +4,7 @@ from .opening_roguelike_blackflow_expedition import EXPEDITION_CHOICE
 
 
 BLACKFLOW_RULES = "blackflowRules"
+BLACKFLOW_FACT_VERSION = "factVersion"
 BLACKFLOW_EXPEDITION = "blackflowExpedition"
 BLACKFLOW_SCOUT = "scene_ro6_scout_enter"
 BLACKFLOW_SCOUT_REST = "choice_ro6_scout_2"
@@ -56,6 +57,16 @@ BLACKFLOW_SCENES = {
     **BLACKFLOW_SCOUT_CHOICES,
 }
 BLACKFLOW_CHOICES = {choice for choices in BLACKFLOW_SCENES.values() for choice in choices}
+
+
+def blackflow_fact_version(progress):
+    version = progress.get(BLACKFLOW_RULES, {}).get(BLACKFLOW_FACT_VERSION)
+    return version if type(version) is int else 0
+
+
+def purchase_batch(fact):
+    batch = fact.get("batch")
+    return batch if type(batch) is int else None
 
 
 def blackflow_route_unlocked(record):

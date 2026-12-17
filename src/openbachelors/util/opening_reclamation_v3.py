@@ -19,6 +19,7 @@ from .opening_reclamation_medals import (
     record_opening_reclamation_expedition_tasks,
     refresh_opening_reclamation_medals,
 )
+from .opening_reclamation_v3_achievements import PROCESSED_GOODS
 from .opening_reclamation_v3_dispatch import (
     EXPEDITION_KEY,
     _dispatched_ids,
@@ -29,7 +30,7 @@ from .opening_reclamation_v3_dispatch import (
 )
 from .opening_reclamation_v3_flax import flax_task_credit
 from .opening_reclamation_v3_reserves import reserve_operator, reserve_recruits
-from .opening_reclamation_v3_weather import expedition_forecast, next_expedition_weather
+from .opening_reclamation_v3_weather import expedition_forecast, next_expedition_weather, weather_tech_runes
 
 
 SELECT_BAND = 0
@@ -218,7 +219,8 @@ def _bag(rows, config):
 
 def create_game(player, request, theme, summary, config, metadata):
     from .opening_reclamation_v3_progress import (
-        expedition_garrison, initial_tech_items, node_available, project_bands, project_difficulties,
+        battle_shop_effect, expedition_garrison, initial_tech_items, node_available, project_bands,
+        project_difficulties,
     )
 
     node = _node(config, request.get("nodeId"))
@@ -271,7 +273,9 @@ def create_game(player, request, theme, summary, config, metadata):
     ]
     initial.extend(initial_tech_items(theme, config))
     unlocked_tech = set(theme["tech"]["unlock"].copy())
+    runes.extend(weather_tech_runes(unlocked_tech, runes))
     defend, supplies = expedition_garrison(player, theme, config, node)
+    shop_discount, shop_stock, shop_rate, task_refresh = battle_shop_effect(unlocked_tech)
     theme["current"] = {
         "nodeId": node_id, "state": SELECT_BAND,
         "game": {
@@ -294,12 +298,12 @@ def create_game(player, request, theme, summary, config, metadata):
         },
         "save": None, "dailyReport": None, "event": None,
         "effect": {
-            "rune": runes, "shopRefreshDiscount": 0,
+            "rune": runes, "shopRefreshDiscount": shop_discount,
             "shopRefreshFree": int("sandbox_2_tech_resource_16" in unlocked_tech),
             "shopSlotAdd": len(unlocked_tech & {"sandbox_2_tech_resource_4", "sandbox_2_tech_resource_12"}),
-            "shopStockAdd": {}, "shopDiscountRate": 0,
+            "shopStockAdd": shop_stock, "shopDiscountRate": shop_rate,
             "gapGainItem": {}, "recipeRefreshDiscount": 0, "productAdd": {},
-            "trapDrop": {}, "buildReturn": {}, "taskRefreshAdd": 0,
+            "trapDrop": {}, "buildReturn": {}, "taskRefreshAdd": task_refresh,
             "initGainItem": {}, "rookieCharIds": [], "sellPrice": {},
         },
     }
@@ -307,7 +311,7 @@ def create_game(player, request, theme, summary, config, metadata):
         progress[node_id] = {"state": 1}
     summary["inCurrent"] = True
     metadata.pop("settlement", None)
-    run = {"modeId": mode_id, "localBands": True, "expandedRest": True}
+    run = {"modeId": mode_id, "localBands": True, "expandedRest": True, "processedGoods": {}}
     if next_expedition_weather(node_id, difficulty, 1) is not None:
         run["localWeather"] = True
     metadata.update(index=index, run=run)
@@ -740,6 +744,17 @@ def battle_finish(player, request, theme, summary, config, metadata):
         shop_cost = statis.get("shopCostGold")
         if type(shop_cost) is int and shop_cost > 0:
             run["goldSpent"] = run.get("goldSpent", 0) + shop_cost
+    built = statis.get("buildItem") if isinstance(statis, dict) else None
+    if (
+        "processedGoods" in run and not give_up and isinstance(built, dict)
+        and stage["stageId"] in config["exploreStageData"]
+    ):
+        totals = run["processedGoods"].copy()
+        for item_id in PROCESSED_GOODS:
+            count = built.get(item_id)
+            if type(count) is int and count > 0:
+                totals[item_id] = totals.get(item_id, 0) + count
+        run["processedGoods"] = totals
     run.pop("battle", None)
     return {}
 
