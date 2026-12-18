@@ -12,6 +12,7 @@ RATE_POINTS = (1, 1, 40, 48, 8, 2)
 COLLABORATION_TEAMS = {"rainbow", "laios", "mujica", "sees"}
 COLLABORATION_SERIES = ("MH",)
 SPECIAL_OPERATOR_TABLE = RES_EXCEL_DIRPATH + "special_operator_table.json"
+NON_GACHA_OPERATORS = "data/non_gacha_channel_operators.json"
 
 
 def special_operator_ids():
@@ -19,6 +20,11 @@ def special_operator_ids():
     if SPECIAL_OPERATOR_TABLE not in const_json_loader:
         return frozenset()
     return frozenset(key for key, _ in const_json_loader[SPECIAL_OPERATOR_TABLE]["operatorBasicData"])
+
+
+def non_gacha_operator_ids():
+    """The character ids with a non-gacha channel, which no local pool offers."""
+    return frozenset(key for key, _ in const_json_loader[NON_GACHA_OPERATORS])
 
 
 @dataclass(frozen=True)
@@ -62,11 +68,11 @@ class ProfessionPool:
 
     def roster(self):
         tiers = [[] for _ in RATE_POINTS]
-        special = special_operator_ids()
+        excluded = special_operator_ids() | non_gacha_operator_ids()
         for char_id, row in const_json_loader[CHARACTER_TABLE]:
             if (
                 char_id.startswith("char_") and row["profession"] == self.profession and not row["isNotObtainable"]
-                and char_id not in special
+                and char_id not in excluded
                 and row["teamId"] not in COLLABORATION_TEAMS
                 and not (row["displayNumber"] or "").startswith(COLLABORATION_SERIES)
             ):

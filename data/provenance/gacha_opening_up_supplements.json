@@ -1,3 +1,4 @@
 [
-  {"target": "*", "class": "推断", "source": "docs/opening-operator-pools.md: rate-up supplements for 34 operators in 32 related banners, audited against PRTS 主要获得方式 (活动获得) plus event and banner notices; commit a2b5121b (2026-12-03)", "recorded": "2026-12-07"}
+  {"target": "*", "class": "推断", "source": "docs/opening-operator-pools.md: rate-up supplements for 34 operators in 32 related banners, audited against PRTS 主要获得方式 (活动获得) plus event and banner notices; commit a2b5121b (2026-12-03)", "recorded": "2026-12-07"},
+  {"target": "*", "class": "用户裁定", "source": "Removal of 27 operators on 2026-12-19: user ruling 2026-12-19 (item 1a, profession pools included): the 68 operators in data/non_gacha_channel_operators.json have a working non-gacha channel in OBS, so they are removed from every pool; channels per the operator-channels inventory of 2026-12-19 (.obs-lan/pool-event-ops/operator-channels-inventory.md)", "recorded": "2026-12-19"}
 ]
