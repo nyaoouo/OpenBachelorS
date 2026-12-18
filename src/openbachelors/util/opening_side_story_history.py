@@ -16,6 +16,7 @@ RECOMPILED_LEVEL_BUNDLES = {
     "act54side": "anon/265b80a6d533b180480b50b7711c67cb.bin",
     "act32side": "gamedata/levels/activities.ab",
     "act1r6sre": "gamedata/levels/activities.ab",
+    "act36side": "gamedata/levels/activities.ab",
     "act24sre": "anon/eeec28316d51334582a9825207cf37c5.bin",
     "act50side": "anon/eeec28316d51334582a9825207cf37c5.bin",
 }
@@ -23,7 +24,7 @@ LEVEL_HEADER_SIZE = 128
 MOON_LIGHTING_BUNDLE = "scenes/lightingsettings/lighting_settings.ab"
 TD_AUDIO_BUNDLE = "audio/custom_se/act50side.ab"
 CF_STORY_BACKGROUNDS = "avg/bg/avg_bkg_h1_36_0.ab"
-LEGACY_STAGE_IDS = {"act32side": "act32side", "act1r6sre": "act17d0"}
+LEGACY_STAGE_IDS = {"act32side": "act32side", "act1r6sre": "act17d0", "act36side": "act36side"}
 HUNTING_STAGE_IDS = {"act24sre": "act24side", "act50side": "act50side"}
 
 
