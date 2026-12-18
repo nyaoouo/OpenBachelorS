@@ -1,56 +1,4 @@
 {
-  "LIMITED_16_0_1": [
-    "char_383_snsant"
-  ],
-  "LIMITED_16_0_4": [
-    "char_1011_lava2"
-  ],
-  "LIMITED_18_0_3": [
-    "char_474_glady"
-  ],
-  "LIMITED_21_0_1": [
-    "char_486_takila"
-  ],
-  "LIMITED_23_0_1": [
-    "char_496_wildmn"
-  ],
-  "LIMITED_25_0_1": [
-    "char_1021_kroos2"
-  ],
-  "LIMITED_27_0_3": [
-    "char_4042_lumen"
-  ],
-  "LIMITED_30_0_1": [
-    "char_4054_malist"
-  ],
-  "LIMITED_33_0_1": [
-    "char_427_vigil"
-  ],
-  "LIMITED_35_0_1": [
-    "char_4078_bdhkgt"
-  ],
-  "LIMITED_38_0_1": [
-    "char_1031_slent2"
-  ],
-  "LIMITED_41_0_1": [
-    "char_4106_bryota"
-  ],
-  "LIMITED_44_0_1": [
-    "char_4011_lessng"
-  ],
-  "LIMITED_47_0_1": [
-    "char_4119_wanqin"
-  ],
-  "LIMITED_50_0_1": [
-    "char_4134_cetsyr",
-    "char_336_folivo"
-  ],
-  "LIMITED_53_0_1": [
-    "char_4139_papyrs"
-  ],
-  "LIMITED_56_0_1": [
-    "char_1502_crosly"
-  ],
   "LIMITED_58_0_1": [
     "char_4172_xingzh"
   ],
@@ -66,35 +14,10 @@
   "LIMITED_70_0_1": [
     "char_4221_ju"
   ],
-  "LIMITED_73_0_1": [
-    "char_4226_veen"
-  ],
   "LIMITED_76_0_1": [
     "char_4236_tmslot"
   ],
   "LIMITED_79_0_1": [
     "char_4246_dminon"
-  ],
-  "LINKAGE_48_0_1": [
-    "char_4126_fuze"
-  ],
-  "LINKAGE_48_0_3": [
-    "char_459_tachak"
-  ],
-  "LINKAGE_54_0_1": [
-    "char_4143_sensi"
-  ],
-  "LINKAGE_65_0_1": [
-    "char_4186_tmoris",
-    "char_4185_amoris"
-  ],
-  "LINKAGE_74_0_1": [
-    "char_4215_buddy"
-  ],
-  "LINKAGE_74_0_3": [
-    "char_4077_palico"
-  ],
-  "LINKAGE_77_0_1": [
-    "char_4220_kormr"
   ]
 }
