@@ -1,0 +1,415 @@
+"""Player state and evidence-based progression for the Monster Hunter SideStories."""
+
+from collections import Counter
+from functools import cache
+from random import choices, randrange
+
+from ..const.filepath import ACTIVITY_TABLE
+from .const_json_loader import const_json_loader
+from .opening_local_reopen import HUNTING_ACTIVITY_TYPE
+
+
+HUNTING_ACTIVITIES = {"act24sre", "act50side"}
+HUNTING_PROGRESS = "opening_hunting_progress"
+HUNTING_PATTERNS = "data/opening_hunting_patterns.json"
+# The archived tool rows describe these gates in toolUnlockDesc without a stage ID.
+TOOL_STAGES = {
+    "tool_trap": "act24side_02", "tool_wirebug": "act24side_03",
+    "tool_flashbomb": "act24side_05", "tool_bomb": "act24side_07",
+    "skill_turn": "act50side_tr01", "skill_gp": "act50side_03",
+    "skill_fly": "act50side_05", "skill_stop": "act50side_06",
+}
+# The original activity rows identify each first-clear material. These counts are documented
+# in the event-era PRTS stage tables and absent from the client display-only drop records.
+FIRST_MATERIAL_COUNTS = {
+    "act24sre": ("act24side", [40, 40, 40, 40, 30, 20, 20, 20, 1]),
+    "act50side": ("act50side", [40, 40, 40, 40, 30, 30, 20, 1]),
+}
+EX_FIRST_COUNTS = [20, 20, 15, 15, 15, 15, 10, 1]
+# Yituliu alchemy-result.vue post-stock estimates by item ID, in tenths of a percent.
+# These estimates apply only after the limited stock has sold out.
+REPEAT_ALCHEMY_WEIGHTS = {
+    "act24sre": {"30063": 202, "30033": 182, "31063": 221, "4001": 395},
+    "act50side": {"31043": 310, "31083": 310, "31093": 310, "4001": 70},
+}
+# Local mixed-pool approximation, calibrated to the 2023 CF community clear-out range.
+# TD uses the same split because its original mixed-pool ratio is unknown.
+UNLIMITED_DRAW_INTERVAL = 5
+
+
+@cache
+def hunting_config(activity_id):
+    if activity_id in HUNTING_ACTIVITIES:
+        return const_json_loader[ACTIVITY_TABLE]["activity"][HUNTING_ACTIVITY_TYPE][activity_id].copy()
+
+
+def hunting_state(player_data, activity_id, timestamp=None):
+    config = hunting_config(activity_id)
+    activities = player_data["activity"]
+    if HUNTING_ACTIVITY_TYPE not in activities:
+        activities[HUNTING_ACTIVITY_TYPE] = {}
+    events = activities[HUNTING_ACTIVITY_TYPE]
+    if activity_id not in events:
+        events[activity_id] = {}
+    state = events[activity_id]
+    defaults = {
+        "meal": {"chance": config["constData"]["mealDayTimesLimit"], "id": "", "digested": True},
+        "alchemy": {"price": 0, "item": {}, "gacha": {}},
+        "tool": {},
+        "favorList": [],
+        "hunt": {"infoBook": {}, "enemyKillCntStats": {}, "collectRewards": 0},
+        "unlockItemMap": {},
+        "globalBan": False,
+    }
+    for field, value in defaults.items():
+        if field not in state:
+            state[field] = value
+    if not state["meal"]["id"] and not state["meal"]["digested"]:
+        state["meal"]["digested"] = True
+    if timestamp is not None and config["constData"]["mealDayTimesLimit"]:
+        from .opening_mission import opening_mission_day
+
+        day = opening_mission_day(timestamp)
+        progress = _progress(player_data, activity_id)
+        used = progress.get("mealUses", 0) if progress.get("mealDay") == day else 0
+        chance = max(0, config["constData"]["mealDayTimesLimit"] - used)
+        if state["meal"]["chance"] != chance:
+            state["meal"]["chance"] = chance
+    for box in config["meldingGachaBoxDataList"]:
+        boxes = state["alchemy"]["gacha"]
+        if box not in boxes:
+            boxes[box] = {}
+    tools = state["tool"]
+    for tool_id, tool in config["toolDataList"].items():
+        stage_id = tool["toolStageId"] or TOOL_STAGES[tool_id]
+        if not stage_id:
+            unlocked = True
+        else:
+            stages = player_data["dungeon"]["stages"]
+            unlocked = stage_id in stages and stages[stage_id]["state"] >= 2
+        if tool_id not in tools or (tools[tool_id] == 0 and unlocked):
+            tools[tool_id] = int(unlocked)
+    _sync_hunting_notes(state, config)
+    return state
+
+
+def _sync_hunting_notes(state, config):
+    # The client's hunt view indexes infoBook by monster ID, while missions grant clue items.
+    unlocked, book = state["unlockItemMap"], state["hunt"]["infoBook"]
+    for enemy, row in (config["huntDatabaseDict"] or {}).items():
+        clue = row["secretTaskItemId"]
+        if clue and clue in unlocked and unlocked[clue] > 0 and enemy not in book:
+            book[enemy] = 1
+
+
+def set_hunting_tools(player_data, activity_id, tools):
+    config = hunting_config(activity_id)
+    if not isinstance(tools, list) or any(not isinstance(tool, str) for tool in tools):
+        return False
+    selected = set(tools)
+    if len(selected) != len(tools) or len(tools) > config["constData"]["toolMaximum"]:
+        return False
+    state = hunting_state(player_data, activity_id)["tool"]
+    if any(tool not in state or state[tool] == 0 for tool in selected):
+        return False
+    for tool_id, status in state:
+        if status:
+            state[tool_id] = 2 if tool_id in selected else 1
+    return True
+
+
+def _progress(player_data, activity_id, *, create=False):
+    extra = player_data.extra_save.save_obj
+    if create:
+        return extra.setdefault(HUNTING_PROGRESS, {}).setdefault(activity_id, {})
+    return extra.get(HUNTING_PROGRESS, {}).get(activity_id, {})
+
+
+def hunting_reward_item_allowed(activity_id, reward):
+    config = hunting_config(activity_id)
+    item_id = reward["id"]
+    return reward["count"] > 0 and (
+        item_id in config["meldingDict"] or item_id in config["stageIdToUnlockItemIdDict"].values()
+        or any(row["secretTaskItemId"] == item_id for row in (config["huntDatabaseDict"] or {}).values())
+    )
+
+
+def grant_hunting_item(player_data, activity_id, reward):
+    config = hunting_config(activity_id)
+    state = hunting_state(player_data, activity_id)
+    item_id, count = reward["id"], reward["count"]
+    if item_id in config["meldingDict"]:
+        materials = state["alchemy"]["item"]
+        materials[item_id] = (materials[item_id] if item_id in materials else 0) + count
+        earned = _progress(player_data, activity_id, create=True).setdefault("earnedMaterials", {})
+        earned[item_id] = earned.get(item_id, 0) + count
+    else:
+        unlock_items = state["unlockItemMap"]
+        unlock_items[item_id] = (unlock_items[item_id] if item_id in unlock_items else 0) + count
+        _sync_hunting_notes(state, config)
+
+
+def hunting_stage_allowed(player_data, stage_id):
+    if not stage_id.startswith("act50side_"):
+        return True
+    unlock_id = hunting_config("act50side")["stageIdToUnlockItemIdDict"].get(stage_id)
+    if unlock_id is None:
+        return True
+    unlocks = hunting_state(player_data, "act50side")["unlockItemMap"]
+    return unlock_id in unlocks and unlocks[unlock_id] > 0
+
+
+def _battle_kills(summary):
+    from .opening_deep_sea import KILLED_COUNTERS, _counter_name
+    from .opening_equipment import opening_battle_stats
+
+    rows = opening_battle_stats(summary).get("enemyStats")
+    counts = Counter()
+    if isinstance(rows, list):
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            key, value = row.get("Key"), row.get("Value")
+            if (
+                isinstance(key, dict) and isinstance(key.get("enemyId"), str)
+                and type(value) is int and value > 0 and _counter_name(key.get("counterType")) in KILLED_COUNTERS
+            ):
+                counts[key["enemyId"]] += value
+    return counts
+
+
+def _condition_stats(summary):
+    from .opening_deep_sea import _extra_counts
+
+    stats = Counter(_extra_counts(summary) or {})
+    for enemy, total in _battle_kills(summary).items():
+        stats[enemy, "killed"] = max(stats[enemy, "killed"], total)
+    return stats
+
+
+def record_hunting_battle(player_data, attempt, summary, response, *, first_complete):
+    from .opening_side_story import side_story_battle_activity
+
+    stage_id = attempt["stageId"]
+    activity_id = side_story_battle_activity(attempt)
+    if activity_id not in HUNTING_ACTIVITIES:
+        return
+    for bucket in ("meldingRewards", "firstMeldingRewards", "mealMeldingRewards"):
+        response.setdefault(bucket, [])
+    clear = attempt["completeState"]
+    if attempt["practice"] or clear < 2:
+        return
+    counts = _condition_stats(summary)
+    progress = _progress(player_data, activity_id, create=True)
+    stage = progress.setdefault("stages", {}).setdefault(stage_id, {})
+    for (unit, stat), value in counts.items():
+        data = stage.setdefault(unit, {}).setdefault(stat, {"total": 0, "best": {}})
+        data["total"] += value
+        for required_rank in range(2, clear + 1):
+            rank = str(required_rank)
+            data["best"][rank] = max(data["best"].get(rank, 0), value)
+    if activity_id == "act50side":
+        hunt = hunting_state(player_data, activity_id)["hunt"]
+        for enemy in hunting_config(activity_id)["huntDatabaseDict"]:
+            kills = counts[enemy, "killed"]
+            if kills:
+                entries = hunt["enemyKillCntStats"]
+                entries[enemy] = (entries[enemy] if enemy in entries else 0) + kills
+    _grant_hunting_battle_rewards(player_data, activity_id, stage_id, response, first_complete, clear)
+    if clear == 3:
+        _grant_hunting_repeat_materials(player_data, activity_id, stage_id, attempt.get("settledBattleTimes", 1), response)
+
+
+def hunting_mission_progress(player_data, rule, activity_id, stages):
+    template = rule["template"]
+    params = rule["param"].copy()
+    progress = _progress(player_data, activity_id)
+    metrics = progress.get("stages", {})
+
+    def entries(stage_ids, unit, name):
+        return (stat for stage_id in stage_ids for key, values in metrics.get(stage_id, {}).items()
+                if unit is None or key == unit for metric, stat in values.items() if metric == name)
+
+    if template == "ActivityCoinGain":
+        _, owner, threshold, item_id = params
+        if owner == activity_id:
+            return int(threshold), progress.get("earnedMaterials", {}).get(item_id, 0)
+    if template == "CompleteStageCondition" and params[0] == "8":
+        _, rank, stage_id, unit, name, threshold = params
+        best = max((stat["best"].get(rank, 0) for stat in entries([stage_id], unit, name)), default=0)
+        return int(threshold), best
+    if template == "StageWithCondition":
+        mode, stage_ids, *conditions, threshold = params
+        if mode == "0":
+            unit, name = conditions[0], "killed"
+        elif mode == "3":
+            unit, name = conditions
+        elif mode == "4":
+            unit, name = None, conditions[0]
+        else:
+            return None
+        return int(threshold), sum(stat["total"] for stat in entries(stage_ids.split("^"), unit, name))
+    if template == "PassActStageAndTargetSimple":
+        _, owner, stage_ids, units, name = params
+        if owner == activity_id:
+            stage_ids = stage_ids.split(";")
+            units = units.split(";")
+            passed = sum(stages.get(stage_id, {}).get("state", 0) >= 2 for stage_id in stage_ids)
+            performed = sum(any(entries(metrics, unit, name)) for unit in units)
+            return len(stage_ids) + len(units), passed + performed
+
+
+def _grant_hunting_battle_rewards(player_data, activity_id, stage_id, response, first_complete, rank):
+    config = hunting_config(activity_id)
+    drops = config["meldingDropDict"].get(stage_id, {})
+    if first_complete and rank == 3 and drops:
+        prefix, ordinary = FIRST_MATERIAL_COUNTS[activity_id]
+        first_counts = {f"{prefix}_{index:02d}": count for index, count in enumerate(ordinary, start=1)}
+        first_counts.update({f"{prefix}_ex{index:02d}": count for index, count in enumerate(EX_FIRST_COUNTS, start=1)})
+        first_counts.update({f"{prefix}_s01": 1, "act50side_p-1": 20})
+        count = first_counts.get(stage_id)
+        if count:
+            first, = [row for row in drops["displayDetailRewards"] if row["dropType"] == "COMPLETE"]
+            reward = {"type": "ACTIVITY_ITEM", "id": first["id"], "count": count}
+            grant_hunting_item(player_data, activity_id, reward)
+            response["firstMeldingRewards"].append(reward)
+
+    if "_tr" in stage_id or not config["mealDataList"]:
+        return
+    meal = hunting_state(player_data, activity_id)["meal"]
+    if meal["id"] in config["mealDataList"] and not meal["digested"]:
+        reward = config["mealDataList"][meal["id"]]["mealRewardItemInfo"]
+        grant_hunting_item(player_data, activity_id, reward)
+        response["mealMeldingRewards"].append(reward)
+        meal["digested"] = True
+
+
+@cache
+def _hunting_patterns():
+    return const_json_loader[HUNTING_PATTERNS]["stages"].copy() if HUNTING_PATTERNS in const_json_loader else {}
+
+
+def _grant_hunting_repeat_materials(player_data, activity_id, stage_id, clears, response):
+    record = _hunting_patterns().get(stage_id)
+    if record is None:
+        return
+    patterns = record["patterns"]
+    counts = Counter()
+    for sample in choices(patterns, weights=[sample["count"] for sample in patterns], k=clears):
+        counts.update(sample["drops"])
+    for item_id, count in sorted(counts.items()):
+        reward = {"id": item_id, "type": "ACTIVITY_ITEM", "count": count}
+        grant_hunting_item(player_data, activity_id, reward)
+        response["meldingRewards"].append(reward)
+
+
+def eat_hunting_meal(player_data, activity_id, meal_id, timestamp):
+    from .opening_mission import opening_mission_day
+    from .opening_quest import refresh_opening_ap
+
+    config = hunting_config(activity_id)
+    meals = config["mealDataList"] or {}
+    selected = meals.get(meal_id)
+    if selected is None:
+        return 1
+    state = hunting_state(player_data, activity_id)["meal"]
+    if state["id"] and not state["digested"]:
+        return 1
+    day = opening_mission_day(timestamp)
+    progress = _progress(player_data, activity_id, create=True)
+    used = progress.get("mealUses", 0) if progress.get("mealDay") == day else 0
+    limit = config["constData"]["mealDayTimesLimit"]
+    status = player_data["status"]
+    if used >= limit or status["gold"] < selected["mealCost"]:
+        return 1
+    refresh_opening_ap(status, timestamp)
+    if status["ap"] + selected["mealRewardAP"] > 999:
+        return 2
+    status["gold"] -= selected["mealCost"]
+    status["ap"] += selected["mealRewardAP"]
+    if status["ap"] >= status["maxAp"]:
+        status["lastApAddTime"] = timestamp
+    progress.update(mealDay=day, mealUses=used + 1)
+    player_data["activity"][HUNTING_ACTIVITY_TYPE][activity_id]["meal"] = {
+        "chance": limit - used - 1, "id": meal_id, "digested": False,
+    }
+    return 0
+
+
+def claim_hunting_notes(player_data, activity_id):
+    from .opening_mission import grant_side_story_furniture
+
+    config = hunting_config(activity_id)
+    notes = config["huntDatabaseDict"]
+    if not notes:
+        return []
+    state = hunting_state(player_data, activity_id)
+    hunt, unlocks = state["hunt"], state["unlockItemMap"]
+    clues = {row["secretTaskItemId"] for row in notes.values() if row["secretTaskItemId"]}
+    if hunt["collectRewards"] or not clues or not all(key in unlocks and unlocks[key] > 0 for key in clues):
+        return []
+    constants = config["constData"]
+    reward = {"id": constants["hunterGuideRewardItemId"], "type": constants["hunterGuideRewardItemType"],
+              "count": constants["hunterGuideRewardItemCount"]}
+    result = []
+    grant_side_story_furniture(player_data, reward, result)
+    hunt["collectRewards"] = 1
+    return result
+
+
+def hunting_alchemy(player_data, activity_id, box_id, inputs):
+    from .opening_mission import grant_mission_reward, grant_side_story_furniture
+    from .opening_side_story import replicate_reward
+
+    config = hunting_config(activity_id)
+    box = config["meldingGachaBoxDataList"].get(box_id)
+    if box is None or not isinstance(inputs, dict):
+        return {"result": 1, "error": "Unknown alchemy pool"}
+    alchemy = hunting_state(player_data, activity_id)["alchemy"]
+    owned, inventory = alchemy["item"], alchemy["gacha"][box_id]
+    substances = config["meldingDict"]
+    if any(key not in substances or type(count) is not int or count < 0
+           or (count and (key not in owned or owned[key] < count)) for key, count in inputs.items()):
+        return {"result": 1, "error": "Invalid alchemy materials"}
+    collected = alchemy["price"] + sum(substances[key]["meldingPrice"] * count for key, count in inputs.items())
+    cost, limit = box["gachaCost"], box["gachaTimesLimit"]
+    times = collected // cost
+    if not 1 <= times <= limit:
+        return {"result": 1, "error": "Invalid alchemy batch size"}
+    rewards = config["meldingGachaBoxGoodDataMap"][box_id]
+    remaining = {row["goodId"]: max(0, row["totalCount"] - (inventory[row["goodId"]] if row["goodId"] in inventory else 0))
+                 for row in rewards if row["gachaType"] == "LIMITED"}
+    if not any(row["gachaType"] == "UNLIMITED" for row in rewards) and times > sum(remaining.values()):
+        return {"result": 1, "error": "Alchemy pool is exhausted"}
+
+    drawn = []
+    unlimited = [row for row in rewards if row["gachaType"] == "UNLIMITED"]
+    for _ in range(times):
+        finite = [row for row in rewards if remaining.get(row["goodId"], 0)]
+        available = finite + unlimited
+        weights = [row["weight"] for row in available]
+        if not all(weight > 0 for weight in weights):
+            if unlimited and (not finite or randrange(UNLIMITED_DRAW_INTERVAL) == 0):
+                available = unlimited
+                weights = [REPEAT_ALCHEMY_WEIGHTS[activity_id][row["itemId"]] for row in unlimited]
+            else:
+                available = finite
+                weights = [remaining[row["goodId"]] for row in finite]
+        row, = choices(available, weights=weights)
+        drawn.append(row)
+        if row["gachaType"] == "LIMITED":
+            remaining[row["goodId"]] -= 1
+
+    for key, count in inputs.items():
+        if count:
+            owned[key] -= count
+    alchemy["price"] = collected - times * cost
+    result = []
+    for row in drawn:
+        good_id = row["goodId"]
+        if row["gachaType"] == "LIMITED":
+            inventory[good_id] = (inventory[good_id] if good_id in inventory else 0) + 1
+        reward = {"id": row["itemId"], "type": row["itemType"], "count": row["perCount"]}
+        for grant in replicate_reward(player_data, activity_id, reward):
+            (grant_side_story_furniture if grant["type"] == "FURN" else grant_mission_reward)(player_data, grant, result)
+    return {"rewards": result}

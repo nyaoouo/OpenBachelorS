@@ -5,6 +5,9 @@
     "act45side": {"kind": "story", "type": "TYPE_ACT45SIDE", "resources": "delta", "medals": "hidden"},
     "act54side": {"kind": "story", "type": "TYPE_ACT54SIDE", "resources": "delta", "medals": "hidden"},
     "act32side": {"kind": "story", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "hidden"},
+    "act1r6sre": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+    "act24sre": {"kind": "rerun", "type": "TYPE_ACT24SIDE", "resources": "delta", "medals": "hidden"},
+    "act50side": {"kind": "story", "type": "TYPE_ACT24SIDE", "resources": "delta", "medals": "hidden"},
     "act47sre": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "base", "medals": "table"}
   }
 }

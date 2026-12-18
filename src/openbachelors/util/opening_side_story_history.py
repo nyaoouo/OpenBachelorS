@@ -15,10 +15,16 @@ RECOMPILED_LEVEL_BUNDLES = {
     "act45side": "anon/06eab610f9e177e9f15772c2f37be73a.bin",
     "act54side": "anon/265b80a6d533b180480b50b7711c67cb.bin",
     "act32side": "gamedata/levels/activities.ab",
+    "act1r6sre": "gamedata/levels/activities.ab",
+    "act24sre": "anon/eeec28316d51334582a9825207cf37c5.bin",
+    "act50side": "anon/eeec28316d51334582a9825207cf37c5.bin",
 }
 LEVEL_HEADER_SIZE = 128
 MOON_LIGHTING_BUNDLE = "scenes/lightingsettings/lighting_settings.ab"
-CRYSTAL_ACTIVITY = "act32side"
+TD_AUDIO_BUNDLE = "audio/custom_se/act50side.ab"
+CF_STORY_BACKGROUNDS = "avg/bg/avg_bkg_h1_36_0.ab"
+LEGACY_STAGE_IDS = {"act32side": "act32side", "act1r6sre": "act17d0"}
+HUNTING_STAGE_IDS = {"act24sre": "act24side", "act50side": "act50side"}
 
 
 def _read_index(raw):
@@ -65,13 +71,13 @@ def _activity_asset_map(bundle):
     return header, directory, data, row, data_offset, name, mapping
 
 
-def _recompiled_level_cab(directory, original, input_path):
+def _recompiled_level_cab(directory, original, input_path, expected_count):
     if unpack_from(">IQQ", directory) != (1, 0, len(original)):
         raise stock.StockError("历史关卡的重编资源需要单个序列化文件。")
     receipt = json.loads(input_path("all-levels.json").read_bytes())
     expected = {row["asset"]: row for row in receipt}
-    if len(expected) != len(receipt) or len(expected) != 17:
-        raise stock.StockError("活动需要 17 个唯一的重编关卡。")
+    if len(expected) != len(receipt) or len(expected) != expected_count:
+        raise stock.StockError(f"活动需要 {expected_count} 个唯一的重编关卡。")
     _, classes, first, count = gacha_linkage_asset.object_rows(original)
     _, _, data_offset = unpack_from(">IQQ", original, 20)
     cab = bytearray(original)
@@ -146,26 +152,27 @@ class HistoricalAssets:
         self.legacy = None
         self.isolated_bundles = {}
         self.battle_ui = None
-        if activity_id == CRYSTAL_ACTIVITY:
+        self.stage_activity_id = LEGACY_STAGE_IDS.get(activity_id, HUNTING_STAGE_IDS.get(activity_id, activity_id))
+        if activity_id in LEGACY_STAGE_IDS:
             legacy_path = self._compiled_input("legacy-projection.json")
             if not legacy_path.is_file():
-                raise stock.StockError("缺少水晶箭行动的 Unity 2017 资源索引。")
+                raise stock.StockError("缺少历史活动的 Unity 2017 资源索引。")
             self.legacy = json.loads(legacy_path.read_bytes())
             if self.legacy["sourceVersion"] != manifest["versionId"]:
-                raise stock.StockError("水晶箭行动的历史索引与原清单版本不同。")
+                raise stock.StockError("历史活动的历史索引与原清单版本不同。")
             manifest["manifestName"] = "torappu_index.ab"
             self.graph = {name: row["closure"] for name, row in self.legacy["bundles"].items()}
             self.required = {
                 address[0] for row in self.legacy["bundles"].values() for address in row["addresses"]
-                if activity_id in address[0]
+                if activity_id in address[0] or self.stage_activity_id in address[0]
             }
             self.receipts = self.legacy["archiveHashes"]
             isolation = self._compiled_input("legacy-isolation.json")
             if not isolation.is_file():
-                raise stock.StockError("缺少水晶箭行动的 Unity 2017 资源包隔离记录。")
+                raise stock.StockError("缺少历史活动的 Unity 2017 资源包隔离记录。")
             record = json.loads(isolation.read_bytes())
             if record["parentVersion"] != stock.base_version() or not record["bundles"].keys() <= self.graph.keys():
-                raise stock.StockError("水晶箭行动的资源包隔离记录与当前父版本不符。")
+                raise stock.StockError("历史活动的资源包隔离记录与当前父版本不符。")
             self.isolated_bundles = record["bundles"]
             self.battle_ui = record["battleUI"]
         else:
@@ -178,7 +185,7 @@ class HistoricalAssets:
             self.graph = selection["dependency_graph"]
             self.required = {
                 path for path, bundle in selection["addresses"].items()
-                if bundle in self.graph and activity_id in path
+                if bundle in self.graph and (activity_id in path or self.stage_activity_id in path)
             }
             receipts = json.loads(self._history_input("battle-support-report.json").read_bytes())
             self.receipts = {
@@ -263,7 +270,7 @@ class HistoricalAssets:
             or receipt["sourceArchiveSha256"] != self.digests[name]
             or sha256(archive).hexdigest() != receipt["archiveSha256"]
         ):
-            raise stock.StockError("水晶箭行动重编关卡未通过完整性校验。")
+            raise stock.StockError("历史活动重编关卡未通过完整性校验。")
         with ZipFile(io.BytesIO(archive)) as reader:
             return reader.read(name)
 
@@ -271,12 +278,12 @@ class HistoricalAssets:
         destination = record["destination"]
         archive = self._compiled_input(f"isolated/{get_asset_filename(destination)}").read_bytes()
         if record["sourceArchiveSha256"] != self.digests[name] or sha256(archive).hexdigest() != record["archiveSha256"]:
-            raise stock.StockError(f"水晶箭行动隔离资源未通过完整性校验：{name}。")
+            raise stock.StockError(f"历史活动隔离资源未通过完整性校验：{name}。")
         with ZipFile(io.BytesIO(archive)) as reader:
             raw = reader.read(destination)
         directory = gacha_bundle.read_directory(raw)[1]
         if sha256(raw).hexdigest() != record["bundleSha256"] or record["cab"].encode() + b"\0" not in directory:
-            raise stock.StockError(f"水晶箭行动隔离资源的内容与记录不符：{name}。")
+            raise stock.StockError(f"历史活动隔离资源的内容与记录不符：{name}。")
         digest = md5(raw).hexdigest()
         return archive, {"hash": digest, "md5": digest, "abSize": len(raw)}
 
@@ -299,21 +306,21 @@ class HistoricalAssets:
         if self.legacy is not None:
             renamed = {name for name, record in self.isolated_bundles.items() if record["destination"] != name}
             if renamed != self.graph.keys() & logical.keys():
-                raise stock.StockError("水晶箭行动需要重新隔离与父版本同名的历史资源包。")
+                raise stock.StockError("历史活动需要重新隔离与父版本同名的历史资源包。")
             ui_name = self.battle_ui["member"]
             ui_index = numbers.get(ui_name)
             if ui_index is None:
-                raise stock.StockError("父版本缺少水晶箭行动需用的战斗界面资源。")
+                raise stock.StockError("父版本缺少历史活动需用的战斗界面资源。")
             ui_bundle = read_parent(ui_name)
             if sha256(ui_bundle).hexdigest() != self.battle_ui["memberSha256"] or gacha_bundle.bundle_cab(ui_bundle) != self.battle_ui["cab"]:
-                raise stock.StockError("水晶箭行动的战斗界面资源与父版本不符。")
+                raise stock.StockError("历史活动的战斗界面资源与父版本不符。")
             ui_dependencies = tuple(
                 stock.uint(base, pos) for pos in stock.vector_slots(base, stock.field(base, bundles[ui_index], 4))
             )
         current = stock.stock_index()
         level_bundles = {
             name for name, row in history.items()
-            if any(address[0].startswith(f"gamedata/levels/activities/{self.activity_id}/") for address in row["addresses"])
+            if any(address[0].startswith(f"gamedata/levels/activities/{self.stage_activity_id}/") for address in row["addresses"])
         }
         lighting = MOON_LIGHTING_BUNDLE if self.activity_id == "act54side" else None
         if lighting:
@@ -321,6 +328,11 @@ class HistoricalAssets:
             old_name, new_name = old_light_cab.encode(), self._local_cab(old_light_cab)
             original_light_ref = b"archive:/" + old_name + b"/" + old_name + b"\0"
             local_light_ref = b"archive:/" + new_name + b"/" + new_name + b"\0"
+        audio = TD_AUDIO_BUNDLE if self.activity_id == "act50side" and TD_AUDIO_BUNDLE in self.graph else None
+        if audio:
+            audio_cab = gacha_bundle.bundle_cab(self._source(audio)[2])
+            audio_replacements = [(audio_cab.encode(), self._local_cab(audio_cab))]
+            audio_replacements += [(old.lower(), new.lower()) for old, new in audio_replacements]
         shared = {}
         selected = {}
         cab_cache = {}
@@ -329,8 +341,9 @@ class HistoricalAssets:
             present = parent_entries.get(name)
             separate_lighting = name == lighting
             uses_lighting = lighting in self.graph[name]
+            audio_refs = audio and (name == audio or audio in self.graph[name])
             isolated = self.isolated_bundles.get(name)
-            if present and present["md5"] == entry["md5"] and name in numbers and not addresses[name] and not uses_lighting and not isolated:
+            if present and present["md5"] == entry["md5"] and name in numbers and not addresses[name] and not uses_lighting and not isolated and not audio_refs:
                 continue
             candidates = logical[stock.logical_name(name)]
             if name.startswith("anon/") and name not in candidates:
@@ -347,7 +360,12 @@ class HistoricalAssets:
                 if cab_cache[candidate] == cab:
                     matches.append(candidate)
             new_addresses = addresses.get(name, ())
-            if matches and not isolated and not uses_lighting and not separate_lighting and not any(address[0] in self.required for address in new_addresses):
+            # The stock bundle keeps the same CAB but omits several CF backgrounds.
+            restore_cf_backgrounds = self.activity_id == "act24sre" and name == CF_STORY_BACKGROUNDS and new_addresses
+            if restore_cf_backgrounds and matches and any(name in refs for refs in self.graph.values()):
+                raise stock.StockError(f"历史活动剧情背景包需要重新链接依赖：{name}。")
+            if (matches and not isolated and not uses_lighting and not separate_lighting and not audio_refs
+                and not restore_cf_backgrounds and not any(address[0] in self.required for address in new_addresses)):
                 parent = stock.only(matches, f"{name} 的同名 CAB")
                 shared[name] = parent
                 if parent == current.scripts_name():
@@ -359,12 +377,12 @@ class HistoricalAssets:
             if isolated:
                 destination = isolated["destination"]
                 if matches or name in level_bundles or destination in numbers or destination in parent_entries:
-                    raise stock.StockError(f"水晶箭行动隔离资源与现有资源冲突：{name}。")
+                    raise stock.StockError(f"历史活动隔离资源与现有资源冲突：{name}。")
                 asset, metadata = self._isolated_bundle(name, isolated)
                 entry = dict(entry, **metadata)
-            elif matches or name in level_bundles or separate_lighting or uses_lighting:
+            elif matches or name in level_bundles or separate_lighting or uses_lighting or audio_refs:
                 entry_art = any(address[0] == self.entry_address for address in new_addresses)
-                if (matches or name in level_bundles) and not separate_lighting and (
+                if (matches or name in level_bundles) and not separate_lighting and not restore_cf_backgrounds and name != audio and (
                     (not entry_art and name not in level_bundles) or any(name in refs for refs in self.graph.values())
                 ):
                     raise stock.StockError(f"历史资源与父版本共用 CAB 并包含新增资源：{name}。")
@@ -374,14 +392,18 @@ class HistoricalAssets:
                     raw = self._legacy_levels(name)
                 header, directory, data = gacha_bundle.read_bundle(raw)
                 if self.legacy is None and name == RECOMPILED_LEVEL_BUNDLES[self.activity_id]:
-                    directory, data = _recompiled_level_cab(directory, data, self._compiled_input)
-                if matches or name in level_bundles or separate_lighting:
+                    count = 19 if self.activity_id in HUNTING_STAGE_IDS else 17
+                    directory, data = _recompiled_level_cab(directory, data, self._compiled_input, count)
+                if (matches or name in level_bundles or separate_lighting) and name != audio:
                     own, replacement = cab.encode(), self._local_cab(cab)
                     directory, data = directory.replace(own, replacement), data.replace(own, replacement)
                 if uses_lighting:
                     if original_light_ref not in data:
                         raise stock.StockError(f"月行水上场景缺少原版灯光引用：{name}。")
                     data = data.replace(original_light_ref, local_light_ref)
+                if audio_refs:
+                    for old, new in audio_replacements:
+                        directory, data = directory.replace(old, new), data.replace(old, new)
                 archive = gacha_bundle.pack_asset(destination, header, directory, data, stable=True)
                 with ZipFile(io.BytesIO(archive)) as reader:
                     patched = reader.read(destination)
@@ -454,7 +476,9 @@ class HistoricalAssets:
                     raise stock.StockError(f"历史活动资源映射缺少目标：{path}。")
                 selected.setdefault(aspect, {})[key] = item
         required = {"ZONE_MAP", "TEMPLATE_SHOP"}
-        if self.legacy is None:
+        if self.activity_id in HUNTING_STAGE_IDS:
+            required = {"ZONE_MAP", "BATTLE_FINISH", "SQUAD_HOME_PLUGIN", "STAGE_PREVIEW_PLUGIN"}
+        elif self.legacy is None:
             required.add("TEMPLATE_MISSION")
         if not required <= selected.keys():
             raise stock.StockError("历史活动资源映射缺少地图、商店或任务。")

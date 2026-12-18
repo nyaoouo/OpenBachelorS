@@ -372,6 +372,8 @@ def active_side_story_missions(player_data, timestamp, activity_id=ACTIVITY_ID):
 
 
 def update_side_story_missions(player_data, missions, timestamp, stages, counters):
+    from .opening_hunting import HUNTING_ACTIVITIES, hunting_mission_progress
+
     rules = {}
     for activity_id in live_side_stories(timestamp):
         rules.update(active_side_story_missions(player_data, timestamp, activity_id))
@@ -381,6 +383,13 @@ def update_side_story_missions(player_data, missions, timestamp, stages, counter
     current_stages = const_json_loader[STAGE_TABLE]["stages"]
     for mission_id, rule in rules.items():
         if activity.get(mission_id, {}).get("state") == 3:
+            continue
+        template = rule["template"]
+        owner = rule["missionGroup"]
+        if owner in HUNTING_ACTIVITIES and template not in {"CompleteAnyStage", "CompleteStageAct"}:
+            progress = hunting_mission_progress(player_data, rule, owner, stages)
+            if progress is not None:
+                activity[mission_id] = mission_progress(2, *progress)
             continue
         params = rule["param"]
         stage_ids = [stage_id for stage_id in params[1].split("^") if stage_id in current_stages]
@@ -586,7 +595,7 @@ def record_opening_battle_missions(player_data, attempt):
     battle_reward_window = None
     if state == 3:
         events["CompleteStageAnyType:3"] = battle_times
-        if is_side_story_stage(attempt["stageId"]):
+        if attempt.get("sideStoryBattleEnd") is not None or is_side_story_stage(attempt["stageId"]):
             battle_reward_window = record_opening_side_story_medal_clear(player_data, attempt, int(faketime()))
     stage = const_json_loader[STAGE_TABLE]["stages"][attempt["stageId"]]
     if stage["bossMark"] and attempt["killCnt"]:
@@ -798,6 +807,9 @@ def grant_side_story_furniture(player_data, reward, items):
 
 
 def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
+    from .opening_hunting import HUNTING_ACTIVITIES, grant_hunting_item, hunting_reward_item_allowed
+
+    hunting = activity_id in HUNTING_ACTIVITIES
     timestamp = int(faketime())
     if activity_id not in live_side_stories(timestamp):
         return []
@@ -821,14 +833,18 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
         rewards = rules[mission_id]["rewards"]
         if any(
             reward["type"] == "ACTIVITY_ITEM"
-            and (not shop_exists or reward["id"] != token_id or reward["count"] <= 0)
+            and (not hunting_reward_item_allowed(activity_id, reward) if hunting else
+                 not shop_exists or reward["id"] != token_id or reward["count"] <= 0)
             for _, reward in rewards
         ):
             log_off(f"activity-mission:{mission_id}", "当前活动无法发放任务代币。")
             continue
         for _, reward in rewards:
             if reward["type"] == "ACTIVITY_ITEM":
-                if grant_side_story_token(player_data, reward["id"], reward["count"]):
+                if hunting:
+                    grant_hunting_item(player_data, activity_id, reward)
+                    items.append(reward.copy())
+                elif grant_side_story_token(player_data, reward["id"], reward["count"]):
                     items.append(reward.copy())
             elif reward["type"] == "CHAR":
                 from .operator_reward import award_opening_operator
@@ -846,6 +862,10 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
         record_opening_side_story_medal_claim(player_data, mission_id, timestamp, activity_id=activity_id)
         claimed = True
     if claimed:
+        if hunting:
+            from .opening_quest import unlock_opening_stages
+
+            unlock_opening_stages(player_data, advance_main_progress=False)
         refresh_opening_mission_medals(player_data, timestamp)
     return items
 
