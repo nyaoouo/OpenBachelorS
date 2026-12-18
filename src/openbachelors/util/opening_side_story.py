@@ -67,7 +67,7 @@ def _rerun_zones():
     return zones
 
 
-def side_story_stage_activity(stage_id, timestamp=None):
+def side_story_stage_activity(stage_id, timestamp=None, *, battle_end=None):
     _check_timestamp(timestamp)
     if not isinstance(stage_id, str):
         return None
@@ -83,10 +83,16 @@ def side_story_stage_activity(stage_id, timestamp=None):
         return None
     rerun_id, reward_end = zones[zone_id]
     now = int(faketime()) if timestamp is None else timestamp
-    if now <= reward_end:
+    if now <= reward_end or (battle_end is not None and now <= battle_end):
         return rerun_id
     window = active_reopen()
     return rerun_id if window is not None and window.activity_id == rerun_id and now <= window.reward_end else None
+
+
+def side_story_battle_activity(attempt):
+    return side_story_stage_activity(
+        attempt.get("stageId"), attempt.get("stageConfigTs"), battle_end=attempt.get("sideStoryBattleEnd"),
+    )
 
 
 def is_side_story_stage(stage_id, timestamp=None):
@@ -106,7 +112,8 @@ def live_side_stories(timestamp):
 def side_story_activity_type(activity_id):
     if activity_id in ACTIVITY_TYPES:
         return ACTIVITY_TYPES[activity_id]
-    return RERUN_TYPE if rerun_basic(activity_id) is not None else None
+    if (row := rerun_basic(activity_id)) is not None:
+        return row["type"]
 
 
 def _activity_basic(activity_id):
@@ -409,7 +416,7 @@ def grant_side_story_token(player_data, item_id, count):
     return False
 
 
-def _stage_windows(stage):
+def _stage_windows(stage, activity_id):
     stage_table = const_json_loader[STAGE_TABLE]
     zone_table = const_json_loader[ZONE_TABLE]
     activity_table = const_json_loader[ACTIVITY_TABLE]
@@ -426,7 +433,7 @@ def _stage_windows(stage):
     stage_id, zone_id = stage["stageId"], stage["zoneId"]
     if (
         stage_id in stages and zone_id in zones
-        and zone_id in locations and locations[zone_id] == side_story_stage_activity(stage_id)
+        and zone_id in locations and locations[zone_id] == activity_id
     ):
         windows = stages[stage_id], zones[zone_id]
         if all(window is not None and "startTs" in window and "endTs" in window for window in windows):
@@ -443,7 +450,7 @@ def current_side_story_battle_end(activity_id=ACTIVITY_ID):
 
 
 def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
-    activity_id = side_story_stage_activity(stage["stageId"])
+    activity_id = side_story_stage_activity(stage["stageId"], timestamp, battle_end=battle_end)
     basic = _activity_basic(activity_id)
     if basic is None:
         return False
@@ -451,7 +458,7 @@ def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
     end = current_side_story_battle_end(activity_id) if battle_end is None else battle_end
     if end is None or not _within(timestamp, basic["startTime"], end):
         return False
-    windows = _stage_windows(stage)
+    windows = _stage_windows(stage, activity_id)
     return windows is not None and all(
         _within(timestamp, window["startTs"], end if window["endTs"] == original_end else window["endTs"])
         for window in windows
@@ -459,6 +466,8 @@ def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
 
 
 def refresh_side_story_entry(player_data, timestamp):
+    from .opening_hunting import HUNTING_ACTIVITIES, hunting_state
+
     if not side_story_can_enter(player_data):
         return
     _refresh_side_story_archive(player_data, timestamp)
@@ -467,11 +476,16 @@ def refresh_side_story_entry(player_data, timestamp):
         shop_id = side_story_shop_id(activity_id)
         coin = side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0
         state = sync_side_story_coin(player_data, coin, activity_id)
-        if activity_id == "act45side":
+        if activity_id in HUNTING_ACTIVITIES:
+            hunting_state(player_data, activity_id, timestamp)
+        elif activity_id == "act45side":
             _refresh_act45side_state(player_data, state, timestamp)
         elif activity_id == MOON_ACTIVITY_ID:
             refresh_moon_activity(player_data, state)
     for rerun_id in live_reruns(timestamp):
+        if rerun_id in HUNTING_ACTIVITIES:
+            hunting_state(player_data, rerun_id, timestamp)
+            continue
         shop_id = side_story_shop_id(rerun_id)
         sync_side_story_coin(player_data, side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0, rerun_id)
 
@@ -525,7 +539,7 @@ def side_story_missing_stages():
     for stage_id in sorted(stage_ids):
         if stage_id not in stages:
             reason = "当前 stage_table 没有此活动关卡。"
-        elif _stage_windows(stages[stage_id]) is None:
+        elif _stage_windows(stages[stage_id], ACTIVITY_ID) is None:
             reason = "当前活动关卡缺少所属区域或开放时间。"
         else:
             continue

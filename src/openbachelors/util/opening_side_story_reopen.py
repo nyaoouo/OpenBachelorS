@@ -11,7 +11,7 @@ from . import runtime_assets
 from .const_json_loader import ConstJson, const_json_loader
 from .gacha_schedule import base_version, write_atomic
 from .opening_local_reopen import (
-    ACTIVITY_ID, RERUN_TYPE, local_reopen_ids, local_reopen_record, report_dropped_records,
+    ACTIVITY_ID, HUNTING_ACTIVITY_TYPE, RERUN_TYPE, local_reopen_ids, local_reopen_record, report_dropped_records,
 )
 from .resource_runtime_state import active_resources
 from .stock_base import log_off
@@ -56,8 +56,10 @@ def rerun_basic(activity_id):
         return None
     table = const_json_loader[ACTIVITY_TABLE]
     row = json_field(table["basicInfo"], activity_id)
+    record = local_reopen_record(activity_id)
+    activity_type = record.type if record is not None and record.kind == "rerun" else RERUN_TYPE
     if (
-        json_field(row, "type") != RERUN_TYPE
+        json_field(row, "type") != activity_type
         or json_field(row, "isReplicate") is not True
         or json_field(row, "hasStage") is not True
     ):
@@ -65,8 +67,10 @@ def rerun_basic(activity_id):
     start, end, reward_end = (json_field(row, key) for key in ("startTime", "endTime", "rewardEndTime"))
     if not all(type(value) is int for value in (start, end, reward_end)) or not 0 <= start <= end <= reward_end:
         return None
-    activities = json_field(table["activity"], RERUN_TYPE)
-    token = json_field(json_field(activities, activity_id), "tokenItemId")
+    config = json_field(json_field(table["activity"], activity_type), activity_id)
+    if activity_type == HUNTING_ACTIVITY_TYPE:
+        return row if json_field(config, "meldingDict") else None
+    token = json_field(config, "tokenItemId")
     return row if isinstance(token, str) and token else None
 
 

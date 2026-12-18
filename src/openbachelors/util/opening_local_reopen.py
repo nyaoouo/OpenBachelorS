@@ -8,6 +8,7 @@ from .stock_base import log_off
 
 ACTIVITY_ID = "act56side"
 RERUN_TYPE = "TYPE_ACT9D0"
+HUNTING_ACTIVITY_TYPE = "TYPE_ACT24SIDE"
 LOCAL_REOPEN_PATH = "data/opening_local_reopen.json"
 KINDS = ("story", "rerun")
 RESOURCES = ("base", "delta")
@@ -46,11 +47,11 @@ def _record(activity_id, raw):
     kind, resources, medals, type_ = raw["kind"], raw["resources"], raw["medals"], raw["type"]
     if kind not in KINDS or resources not in RESOURCES or medals not in MEDALS:
         return None
-    if not isinstance(type_, str) or not type_ or (kind == "rerun" and type_ != RERUN_TYPE):
+    if not isinstance(type_, str) or not type_ or (kind == "rerun" and type_ not in (RERUN_TYPE, HUNTING_ACTIVITY_TYPE)):
         return None
     if medals == "table" and not (kind == "rerun" or activity_id == ACTIVITY_ID):
         return None
-    if medals == "hidden" and (kind != "story" or activity_id == ACTIVITY_ID):
+    if medals == "hidden" and (activity_id == ACTIVITY_ID or (kind == "rerun" and type_ != HUNTING_ACTIVITY_TYPE)):
         return None
     replicate = _is_replicate(activity_id)
     if replicate is not None and replicate != (kind == "rerun"):

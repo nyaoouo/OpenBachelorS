@@ -22,6 +22,7 @@ from ..util.assist_ext import (
     profession_assist_lst_dict,
 )
 from ..util.opening_activity_battle_medals import record_opening_activity_battle_medals
+from ..util.opening_hunting import record_hunting_battle
 from ..util.opening_base_visits import record_opening_assist_clear
 from ..util.opening_chapter_records import claim_opening_chapter_records
 from ..util.opening_content_progress import record_opening_content_battle, record_opening_content_story
@@ -107,6 +108,10 @@ def opening_battle_finish(player_data, request_json):
         summary = decode_battle_log(player_data, data)
     except ValueError:
         return battle_error("Invalid battle result")
+    started = player_data.extra_save.save_obj.get(BATTLE_ATTEMPT_KEY, {})
+    stage_id = started.get("stageId")
+    stages = player_data["dungeon"]["stages"]
+    first_complete = isinstance(stage_id, str) and stage_id in stages and stages[stage_id]["state"] < 3
     response = settle_opening_battle(player_data, summary)
     if response["result"] == 0:
         attempt = player_data.extra_save.save_obj[BATTLE_ATTEMPT_KEY]
@@ -116,6 +121,7 @@ def opening_battle_finish(player_data, request_json):
             record_opening_enemy_encounters(player_data, attempt["stageId"], summary)
         trust_changed = award_opening_battle_trust(player_data, attempt, summary)
         record_opening_module_battle(player_data, attempt, summary)
+        record_hunting_battle(player_data, attempt, summary, response, first_complete=first_complete)
         record_opening_battle_missions(player_data, attempt)
         record_opening_assist_clear(player_data, attempt, attempt["completeState"])
         if trust_changed and attempt["completeState"] == FAILED:

@@ -16,6 +16,7 @@ from .opening_drops import (
     repeatable_battle_drops,
     scaled_drop_count,
 )
+from .opening_hunting import hunting_stage_allowed
 from .opening_mission import grant_mission_reward
 from .opening_profile_cosmetics import COSMETIC_TYPES
 from .opening_retro import (
@@ -65,10 +66,10 @@ def get_opening_stage(player_data, stage_id, timestamp=None, *, side_story_end=N
     stages = player_data["dungeon"]["stages"]
     stage_table = const_json_loader[STAGE_TABLE]
     configs = stage_table["stages"]
-    if stage_id not in stages or stage_id not in configs:
+    if stage_id not in stages or stage_id not in configs or not hunting_stage_allowed(player_data, stage_id):
         return None
     config = configs[stage_id]
-    if is_side_story_stage(stage_id):
+    if side_story_end is not None or is_side_story_stage(stage_id):
         now = int(faketime()) if timestamp is None else timestamp
         if side_story_can_enter(player_data) and side_story_stage_is_open(config, now, battle_end=side_story_end):
             return config
@@ -272,7 +273,7 @@ def unlock_opening_stages(
                 continue
         if not opening_content_stage_allowed(player_data, stage_id):
             continue
-        if not special_story_stage_allowed(player_data, stage_id):
+        if not special_story_stage_allowed(player_data, stage_id) or not hunting_stage_allowed(player_data, stage_id):
             continue
         stages[stage_id] = _new_opening_stage_record(stage_id)
         if side_story or stage_id not in retro_stages or stage_id in opened_stages:

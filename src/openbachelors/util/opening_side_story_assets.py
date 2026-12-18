@@ -29,12 +29,12 @@ class _Windows:
     start: int
     battle_end: int
     reward_end: int
-    shop_id: str
+    shop_id: str | None
     mission_start: int
     mission_ids: tuple[str, ...]
     theme_id: str
     theme_start: int
-    token_id: str
+    token_id: str | None
     sync_points: tuple[int, ...]
     zones: dict[str, tuple[int, int]]
     stages: dict[str, tuple[int, int]]
@@ -167,12 +167,13 @@ def _valid_until(data, refs, key, start, end):
 
 def _activity_updates(data, plan, window):
     activity_id = plan.activity_id
-    refs = _references(data, (activity_id, plan.theme_id, plan.shop_id))
+    refs = _references(data, tuple(key for key in (activity_id, plan.theme_id, plan.shop_id) if key))
     _, end, reward = _activity_row(
-        data, refs, plan.shop_id, (plan.start, plan.battle_end, plan.reward_end), strings=(activity_id,),
+        data, refs, plan.shop_id or activity_id, (plan.start, plan.battle_end, plan.reward_end),
+        strings=(activity_id,) if plan.shop_id else (),
     )
     _, mission_end = _activity_row(data, refs, activity_id, (plan.mission_start, plan.reward_end), mission_ids=plan.mission_ids)
-    _, theme_end = _activity_row(data, refs, plan.theme_id, (plan.theme_start, plan.battle_end), strings=(activity_id, plan.token_id))
+    _, theme_end = _activity_row(data, refs, plan.theme_id, (plan.theme_start, plan.battle_end), strings=(activity_id, plan.token_id) if plan.token_id else (activity_id,))
     changes = [(end, window.battle_end), (reward, window.reward_end), (mission_end, window.reward_end), (theme_end, window.battle_end)]
     if plan.battle_end in plan.sync_points:
         changes.append((_sync_end(data, refs, activity_id, plan.sync_points, plan.battle_end), window.battle_end))

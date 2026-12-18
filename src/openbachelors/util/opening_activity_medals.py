@@ -11,6 +11,7 @@ from .opening_medals import (
 from .opening_side_story import (
     ACTIVITY_ID,
     active_side_story_id,
+    side_story_battle_activity,
     side_story_stage_activity,
     side_story_reward_window,
     side_story_rewards_open,
@@ -36,6 +37,8 @@ def _activity_basic(activity_id):
 
 def medal_activity_basic(activity_id):
     """act56side or a rerun; reopened historical stories keep their own medal paths."""
+    if activity_id in HISTORICAL_MEDAL_ACTIVITIES:
+        return None
     return _activity_basic(activity_id) if activity_id == ACTIVITY_ID or activity_id not in ACTIVITY_TYPES else None
 
 
@@ -91,7 +94,7 @@ def record_opening_side_story_medal_spend(player_data, amount, timestamp, *, act
 
 def _battle_reward_window(activity, attempt, timestamp):
     stage_id = attempt["stageId"]
-    if attempt["practice"] or side_story_stage_activity(stage_id) != activity["id"]:
+    if attempt["practice"] or side_story_battle_activity(attempt) != activity["id"]:
         return None
     original_end = activity["endTime"]
     battle_end = attempt.get("sideStoryBattleEnd", original_end)
@@ -115,19 +118,19 @@ def _battle_reward_window(activity, attempt, timestamp):
 
 
 def side_story_medal_battle_in_window(attempt, timestamp):
-    activity = medal_activity_basic(side_story_stage_activity(attempt["stageId"]))
+    activity = medal_activity_basic(side_story_battle_activity(attempt))
     return activity is not None and _battle_reward_window(activity, attempt, timestamp) is not None
 
 
 def record_opening_side_story_medal_clear(player_data, attempt, timestamp):
-    activity_id = side_story_stage_activity(attempt["stageId"])
+    activity_id = side_story_battle_activity(attempt)
     activity = _activity_basic(activity_id)
     if activity is None or attempt["completeState"] != 3:
         return None
     window = _battle_reward_window(activity, attempt, timestamp)
     if window is None:
         return None
-    if activity_id == ACTIVITY_ID or activity_id not in ACTIVITY_TYPES:
+    if activity_id not in HISTORICAL_MEDAL_ACTIVITIES and (activity_id == ACTIVITY_ID or activity_id not in ACTIVITY_TYPES):
         progress = _progress(player_data, activity, create=True)
         _track_earliest(progress, "threeStar", attempt["stageId"], timestamp)
         # The caller applies a returned window to act56side's medals, so a rerun must hand back None.
@@ -150,9 +153,11 @@ def record_opening_side_story_medal_clear(player_data, attempt, timestamp):
 def _historical_medal_rule(activity_id, suffix, template):
     if activity_id in HISTORICAL_MEDAL_ACTIVITIES:
         medal_id = f"medal_hidden_{activity_id[3:]}_{suffix}"
+        activity = _activity_basic(activity_id)
+        configured = {value for _, value in activity["ungroupedMedalIds"]} if activity and "ungroupedMedalIds" in activity else set()
         return next((
             rule for _, rule in const_json_loader[MEDAL_TABLE]["medalList"]
-            if rule["medalId"] == medal_id and rule["template"] == template
+            if rule["medalId"] in configured | {medal_id} and rule["template"] == template
         ), None)
 
 
@@ -318,7 +323,7 @@ def award_opening_side_story_medal(player_data, rule, timestamp, *, attempt=None
 
 def _report_unsupported_medals(activity, rules):
     supported = OWNED_TEMPLATES | BATTLE_TEMPLATES
-    if not rules or any(
+    if (not rules and activity["medalGroupId"]) or any(
         not (rule["template"] in supported or (rule["template"] is None and rule["preMedalIdList"]))
         for rule in rules
     ):
