@@ -51,6 +51,7 @@ from ..util.opening_quest import (
 )
 from ..util.opening_six_star import confirm_six_star_rewards, unlock_six_star_fog
 from ..util.opening_special_story import record_special_story_battle, record_special_story_story
+from ..util.opening_terra_meal import record_terra_meal_handbook
 
 from .bp_mission import require_opening_missions
 
@@ -122,6 +123,7 @@ def opening_battle_finish(player_data, request_json):
         trust_changed = award_opening_battle_trust(player_data, attempt, summary)
         record_opening_module_battle(player_data, attempt, summary)
         record_hunting_battle(player_data, attempt, summary, response, first_complete=first_complete)
+        record_terra_meal_handbook(player_data, attempt, summary, response)
         record_opening_battle_missions(player_data, attempt)
         record_opening_assist_clear(player_data, attempt, attempt["completeState"])
         if trust_changed and attempt["completeState"] == FAILED:

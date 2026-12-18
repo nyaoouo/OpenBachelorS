@@ -37,5 +37,13 @@
   },
   "act50side": {
     "favorOperators": ["char_1048_orchd2", "char_1049_catap2", "char_4215_buddy"]
+  },
+  "act36side": {
+    "favorOperators": [
+      "char_4141_marcil",
+      "char_4142_laios",
+      "char_4144_chilc",
+      "char_4143_sensi"
+    ]
   }
 }

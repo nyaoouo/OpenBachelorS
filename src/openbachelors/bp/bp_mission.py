@@ -28,6 +28,7 @@ from ..util.opening_side_story import (
     side_story_can_enter,
     side_story_rewards_open,
 )
+from ..util.opening_terra_meal import claim_terra_meal_handbook
 from ..util.player_data import is_opening_mode, player_data_decorator
 
 
@@ -134,6 +135,15 @@ async def activity_moon_final_reward(player_data, request: Request):
     grant_mission_reward(player_data, moon_activity_data()["constData"]["finalReward"], rewards)
     state["rewardState"] = MOON_REWARD_CLAIMED
     return {"result": 0, "rewards": rewards}
+
+
+@router.post("/act36side/confirmDexNavReward")
+@player_data_decorator
+async def activity_terra_meal_claim_handbook(player_data, request: Request):
+    payload = await request.json()
+    activity_id = payload.get("actId") if isinstance(payload, dict) else None
+    return {"reward": claim_terra_meal_handbook(player_data, activity_id, int(faketime()))}
+
 
 @router.post("/activity/confirmActivityMission")
 @player_data_decorator

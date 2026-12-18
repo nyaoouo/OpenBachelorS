@@ -11,10 +11,10 @@ FIXED_ENCOUNTERS = "data/opening_enemy_fixed_encounters.json"
 logger = logging.getLogger(__name__)
 
 
-def record_opening_enemy_encounters(player_data, stage_id, summary):
+def battle_enemy_encounters(summary):
     statistics = opening_battle_stats(summary).get("enemyStats")
     if not isinstance(statistics, list):
-        return
+        return set()
 
     encountered = set()
     for row in statistics:
@@ -26,7 +26,11 @@ def record_opening_enemy_encounters(player_data, stage_id, summary):
         enemy_id = key.get("enemyId")
         if isinstance(enemy_id, str):
             encountered.add(enemy_id)
-    register_enemy_encounters(player_data, stage_id, encountered)
+    return encountered
+
+
+def record_opening_enemy_encounters(player_data, stage_id, summary):
+    register_enemy_encounters(player_data, stage_id, battle_enemy_encounters(summary))
 
 
 def register_enemy_encounters(player_data, stage_id, encountered):

@@ -467,6 +467,7 @@ def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
 
 def refresh_side_story_entry(player_data, timestamp):
     from .opening_hunting import HUNTING_ACTIVITIES, hunting_state
+    from .opening_terra_meal import TERRA_MEAL_ID, terra_meal_handbook
 
     if not side_story_can_enter(player_data):
         return
@@ -482,6 +483,10 @@ def refresh_side_story_entry(player_data, timestamp):
             _refresh_act45side_state(player_data, state, timestamp)
         elif activity_id == MOON_ACTIVITY_ID:
             refresh_moon_activity(player_data, state)
+        elif activity_id == TERRA_MEAL_ID:
+            if "favorList" not in state:
+                state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
+            terra_meal_handbook(player_data)
     for rerun_id in live_reruns(timestamp):
         if rerun_id in HUNTING_ACTIVITIES:
             hunting_state(player_data, rerun_id, timestamp)
