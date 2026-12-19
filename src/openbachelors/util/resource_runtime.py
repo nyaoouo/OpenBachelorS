@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException, Request
 
+from .. import features
 from ..const.filepath import ASSET_DIRPATH
 from . import (
     gacha_schedule, opening_crisis_assets, opening_side_story_reopen, opening_weekly_supply, resource_generator_fingerprint,
@@ -91,6 +92,7 @@ def _legacy_settings():
         "crisis": False,
         "rogueRepair": bool(_blackflow_setting()),
         "growthCost": None,
+        **{f.setting.key: f.setting.default for f in features.FEATURES if f.setting},
     }
 
 
@@ -493,7 +495,7 @@ class OpeningResourceRuntime:
                 lambda settings: self.updated_settings(change, settings), scope=change.scope,
             )
         desired = {**active.settings, **draft.changes}
-        return {
+        response = {
             "revision": active.revision,
             "draftRevision": draft.revision,
             "pending": [scope for scope, keys in RESOURCE_SETTING_KEYS.items() if draft.changes.keys() & set(keys)],
@@ -507,6 +509,12 @@ class OpeningResourceRuntime:
                 "reason": active.settings.get("growthCostReason"),
             },
         }
+        for feature in features.FEATURES:
+            if feature.setting is not None and feature.admin_view is not None:
+                response[feature.setting.key] = feature.admin_view(
+                    {feature.setting.key: feature.setting.default, **desired}, active.settings,
+                )
+        return response
 
     async def prepare(self, request, active, progress):
         with resource_view(None, None):
@@ -550,6 +558,9 @@ class OpeningResourceRuntime:
                     selected = {pool_id}
                 settings["gachaSchedule"] = gacha_schedule.apply_schedule_selection(current, selected, mode)
                 settings["gachaPending"] = gacha_schedule.apply_schedule_selection(pending, selected, "default")
+            case scope:
+                feature = next(f for f in features.FEATURES if f.setting is not None and f.setting.scope == scope)
+                settings[feature.setting.key] = feature.setting.to_value(request.input)
         return settings
 
     async def prepare_inputs(self, asset_ids, active, progress):

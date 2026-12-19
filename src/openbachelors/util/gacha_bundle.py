@@ -208,15 +208,21 @@ def build_asset(source, schedule):
     return pack_asset(entry_name(), header, directory, data)
 
 
-def pack_asset(name, header, directory, data, *, stable=False):
-    # Ship a stored UnityFS block inside a compressed download archive.
+def stored_bundle(header, directory, data):
+    # The stored UnityFS bundle that pack_asset ships inside its zip.
+    header, directory = bytes(header), bytes(directory)
     index = bytes(16) + pack(">IIIH", 1, len(data), len(data), 0) + directory
     legacy = header[8:12] == b"\x00\x00\x00\x06" and b"\x002017." in header[12:]
     prefix_size = len(header) + 20 if legacy else (len(header) + 35) & ~15
     index_size = len(index) if legacy else (len(index) + 15) & ~15
     flags = 0x40 if legacy else 0x240
     header += pack(">QIII", prefix_size + index_size + len(data), len(index), len(index), flags)
-    bundle = header.ljust(prefix_size, b"\0") + index.ljust(index_size, b"\0") + data
+    return b"".join((header.ljust(prefix_size, b"\0"), index.ljust(index_size, b"\0"), data))
+
+
+def pack_asset(name, header, directory, data, *, stable=False):
+    # Ship a stored UnityFS block inside a compressed download archive.
+    bundle = stored_bundle(header, directory, data)
     result = io.BytesIO()
     with ZipFile(result, "w", ZIP_DEFLATED) as archive:
         archive.writestr(ZipInfo(name) if stable else name, bundle, ZIP_DEFLATED)

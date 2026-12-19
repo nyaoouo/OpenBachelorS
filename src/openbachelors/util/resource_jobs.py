@@ -12,6 +12,8 @@ from pydantic import (
     BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, model_validator,
 )
 
+from .. import features
+from ..features.base import check_distinct
 from .gacha_schedule import PoolCategory
 from .resource_inputs import (
     AcquiredResource, AssetInput, InvalidResource, ResourceProgress, ResourceUnavailable,
@@ -88,11 +90,13 @@ class _RebuildInput(_Input):
     draftRevision: StrictInt = Field(ge=1)
 
 
-ResourceSettingScope = Literal["pool-schedules", "weekly-supply", "side-story-reopen", "growth-cost"]
-_SETTING_INPUTS = {
+_BUILTIN_INPUTS = {
     "pool-schedules": _PoolInput, "weekly-supply": _WeeklyInput, "side-story-reopen": _ActivityInput,
     "growth-cost": _GrowthCostInput,
 }
+check_distinct("scope", (f.setting.scope for f in features.FEATURES if f.setting), (*_BUILTIN_INPUTS, "prepare", "rebuild"))
+_SETTING_INPUTS = {**_BUILTIN_INPUTS, **{f.setting.scope: f.setting.input_model for f in features.FEATURES if f.setting}}
+ResourceSettingScope = Literal[tuple(_SETTING_INPUTS)]
 
 
 class ResourceSettingRequest(_Input):

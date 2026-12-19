@@ -7,6 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from ..const.filepath import MULTI_USER_SAV_DIRPATH, OPENING_SAV_DIRPATH, SAV_DELTA_JSON
 from .admin_gacha import GACHA_OVERRIDES_PATH, pool_overrides_lock
 from .battle_reports import REPORT_DIR, REPORT_NAME
+from .item_audit import SETTINGS_PATH as ITEM_AUDIT_SETTINGS_PATH
 from .opening_drops import STAGE_DROPS_PATH
 from .opening_save import get_opening_profile_lock
 from .opening_social import OPENING_SOCIAL_PATH
@@ -54,7 +55,7 @@ def write_gacha_settings(archive):
 
 
 def write_multiplier_settings(archive):
-    for path in (STAGE_DROPS_PATH, TRUST_SETTINGS_PATH):
+    for path in (STAGE_DROPS_PATH, TRUST_SETTINGS_PATH, ITEM_AUDIT_SETTINGS_PATH):
         try:
             content = path.read_bytes()
         except FileNotFoundError:
@@ -68,6 +69,7 @@ def write_opening_files(archive, path):
     write_save_files(archive, path.parent / "replay")
     write_save_files(archive, path.parent / "channel")
     write_report_files(archive, path.parent / REPORT_DIR)
+    write_save_files(archive, path.parent / "item_audit")
 
 
 async def finish_archive_write(write, *args):

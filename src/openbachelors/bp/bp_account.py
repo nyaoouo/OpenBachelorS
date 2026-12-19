@@ -17,6 +17,7 @@ from ..util.player_data import (
     serialize_legacy_player_request,
     serialize_opening_player_request,
 )
+from ..util import item_audit
 from ..util.mail_helper import get_player_mailbox
 from ..util.helper import get_username_by_token
 from ..util.faketime import faketime
@@ -108,6 +109,7 @@ async def account_login(request: Request):
 @serialize_opening_player_request
 async def account_syncData(request: Request):
     player_data = await PlayerData.create(request=request)
+    audit = item_audit.begin(request, player_data)
 
     t = int(faketime())
     refresh_expired_ap_supplies(player_data, t)
@@ -161,6 +163,7 @@ async def account_syncData(request: Request):
 
     delta_response = player_data.build_delta_response()
     await player_data.save()
+    await item_audit.finish(audit, player_data)
 
     player_data_json_obj = player_data.copy()
 

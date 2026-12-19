@@ -15,6 +15,7 @@ from pydantic import (
     BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, ValidationError, create_model,
 )
 
+from .. import features
 from ..const.filepath import CHARACTER_TABLE
 from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admin_players, admin_shop_bundles
 from ..util import admin_operator_edit
@@ -844,6 +845,9 @@ async def overlays():
     items.extend(local_items)
     items.extend(home_cosmetic_overlay_items())
     items.extend(resource_overlay_items())
+    for feature in features.FEATURES:
+        if feature.overlay_items is not None:
+            items.extend(feature.overlay_items())
     reopen = await side_story_reopen_settings()
     if reopen["configuredActivityId"] is not None:
         item_id = f"activity-reopen:{reopen['configuredActivityId']}"

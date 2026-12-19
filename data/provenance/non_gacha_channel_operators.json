@@ -1,3 +1,4 @@
 [
-  {"target": "*", "class": "用户裁定", "source": "User ruling 2026-12-19 (item 1a, profession pools included): the 68 operators listed have a working non-gacha channel in OBS and are removed from every pool; the channel per operator is taken from .obs-lan/pool-event-ops/operator-channels-inventory.md and event-ops-survey.md", "recorded": "2026-12-19"}
+  {"target": "*", "class": "用户裁定", "source": "User ruling 2026-12-19 (item 1a, profession pools included): the 68 operators listed have a working non-gacha channel in OBS and are removed from every pool; the channel per operator is taken from .obs-lan/pool-event-ops/operator-channels-inventory.md and event-ops-survey.md", "recorded": "2026-12-19"},
+  {"target": "/char_002_amiya", "class": "用户裁定", "source": "User ruling 2026-12-19 (item 5a): the seven operators the 2.7.91 audit counted as having a fixed claim path are also left out of the profession pools once their channel is confirmed; Amiya is an opening starter operator in every new profile (opening_template.OPENING_CHAR_IDS), the other six are already listed; see .obs-lan/pool-event-ops/fixed-path-seven.md", "recorded": "2026-12-19"}
 ]
