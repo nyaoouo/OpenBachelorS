@@ -5078,6 +5078,30 @@ ${stackText(stackTrace, Log, error)}`);
       }
     }
   ];
+  var added = [];
+  var installing = false;
+  function installHook(hook) {
+    try {
+      hook.install();
+      log(`${hook.name} installed`);
+    } catch (error) {
+      log(`${hook.name} failed: ${error}`);
+    }
+  }
+  function addHook(hook) {
+    try {
+      if (hook === null || typeof hook !== "object" || typeof hook.name !== "string" || typeof hook.install !== "function") {
+        log(`addHook: invalid hook ${hook}`);
+      } else if (installing) {
+        Il2Cpp.perform(() => installHook(hook)).catch((error) => log(`${hook.name} failed: ${error}`));
+      } else {
+        added.push(hook);
+      }
+    } catch (error) {
+      log(`addHook failed: ${error}`);
+    }
+  }
+  globalThis.obcResident = { addHook, log: (message) => log(String(message)) };
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
@@ -5099,14 +5123,11 @@ ${stackText(stackTrace, Log, error)}`);
       return;
     }
     Il2Cpp.perform(() => {
-      for (const hook of HOOKS) {
-        try {
-          hook.install();
-          log(`${hook.name} installed`);
-        } catch (error) {
-          log(`${hook.name} failed: ${error}`);
-        }
-      }
+      for (const hook of HOOKS)
+        installHook(hook);
+      for (const hook of added)
+        installHook(hook);
+      installing = true;
     }).catch((error) => log(`hooks: ${error}`));
   });
 })();

@@ -1,9 +1,14 @@
 import asyncio
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
+from types import MappingProxyType
 
-from . import gacha_schedule, opening_crisis_assets, resource_generator_fingerprint, startup_progress
+from .. import features
+from ..features.base import BuildInputs
+from . import gacha_schedule, history_level_reexport, opening_crisis_assets, resource_generator_fingerprint
+from . import startup_progress
 from .opening_growth_cost import growth_setting_value, parse_growth_setting
 from .opening_home_cosmetic_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
 from .opening_side_story_reopen import ReopenWindow, build_reopen_window
@@ -32,7 +37,7 @@ from .resource_patch_shop_portraits import (
     PATCH_ID as SHOP_PORTRAIT_PATCH, PORTRAIT_COMPILER, hub_name as shop_portrait_hub_name, shop_portrait_patch,
 )
 from .resource_patch_weekly import weekly_patch
-from .resource_publications import json_bytes
+from .resource_publications import BUILT_IN_EFFECTIVE_KEYS, json_bytes
 from .resource_runtime_state import record_warning
 from .stock_base import StockError, log_off
 
@@ -71,6 +76,39 @@ def _ticked(items):
         startup_progress.tick()
 
 
+def _active_features(settings):
+    return [f for f in features.FEATURES if f.setting is not None and settings[f.setting.key]]
+
+
+class _GatedEffective(Mapping):
+    """A feature's effective view, readable only after the history patch has run its member edits."""
+
+    def __init__(self, feature_id, view):
+        self._feature_id, self._view, self._open = feature_id, view, False
+
+    def open(self):
+        self._open = True
+
+    def _read(self):
+        if not self._open:
+            raise RuntimeError(f"Feature {self._feature_id!r} effective keys were read before the history patch ran")
+        return self._view
+
+    def __getitem__(self, key):
+        return self._read()[key]
+
+    def __iter__(self):
+        return iter(self._read())
+
+    def __len__(self):
+        return len(self._read())
+
+
+def _check_built_in_effective(keys):
+    if unlisted := sorted(set(keys) - BUILT_IN_EFFECTIVE_KEYS):
+        raise RuntimeError(f"Hub effective keys missing from BUILT_IN_EFFECTIVE_KEYS: {unlisted}")
+
+
 def _requested_settings(settings):
     if not isinstance(settings, dict):
         raise ResourceJobFailure("资源设置必须是对象。", status_code=422, retryable=False)
@@ -93,6 +131,15 @@ def _requested_settings(settings):
         copied["growthCost"] = growth_setting_value(parse_growth_setting(copied.setdefault("growthCost", None)))
     except ValueError as error:
         raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
+
+    for feature in features.FEATURES:
+        if feature.setting is not None:
+            try:
+                copied[feature.setting.key] = feature.setting.normalize(
+                    copied.setdefault(feature.setting.key, feature.setting.default),
+                )
+            except ValueError as error:
+                raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
 
     activity = copied.setdefault("sideStoryReopen", None)
     if activity is None:
@@ -179,6 +226,10 @@ def _plan_build(sources, stock, settings, window):
         names.update(crisis_member_names(stock.index))
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
     graph = read_resource_index(stock.raw_index)
+    inputs = BuildInputs(MappingProxyType(settings), stock, graph)
+    for feature in _active_features(settings):
+        if feature.stock_members is not None:
+            names.update(feature.stock_members(inputs))
     startup_progress.tick()
     portrait_hub = _portrait_input(sources, stock, graph)
     gift_hub, gift_reason = _gift_input(sources, stock, graph)
@@ -432,9 +483,23 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     startup_progress.tick()
     weekly = weekly_patch(stock.index, members.__getitem__, enabled=settings["weeklySupply"])
     startup_progress.tick()
+    inputs = BuildInputs(MappingProxyType(settings), stock, plan.graph)
+    feature_builds = []
+    gates = []
+    for feature in _active_features(settings):
+        if feature.build is not None:
+            built = feature.build(inputs, members.__getitem__)
+            gates.append(_GatedEffective(feature.id, built.effective))
+            feature_builds.append((feature, replace(built, effective=gates[-1])))
     history = build_history_patch(
         plan.window, stock.manifest_bytes, stock.raw_index, members.__getitem__, remote_files=remote_files,
+        member_edits=(
+            history_level_reexport.member_edit(plan.window.activity_id),
+            *(built.history_member_edit for _, built in feature_builds if built.history_member_edit is not None),
+        ),
     ) if plan.window is not None else None
+    for gate in gates:
+        gate.open()
     startup_progress.tick()
     crisis = crisis_patch(
         stock.index, members.__getitem__, lambda name: _read_object(acquired[plan.crisis[name]]),
@@ -453,6 +518,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     if growth_reason is not None:
         record_warning(GROWTH_PATCH, growth_reason)
     patches = [patch for patch in (gacha, weekly, history, crisis, rogue, rogue_month, growth) if patch is not None]
+    patches.extend(built.patch for _, built in feature_builds if built.patch is not None)
     startup_progress.tick()
     cosmetic = _cosmetic_result(
         sources, stock, plan, patches, acquired, members, gift_reason, shop_reason, donor_reason,
@@ -460,14 +526,27 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     patches.extend(cosmetic.patches)
     if portraits := _portrait_patch(sources, stock, plan, acquired, members, patches):
         patches.append(portraits)
-    effective = dict(settings, activeCrisisSeason=opening_crisis_assets.SEASON if crisis is not None else None,
-                     cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
-                     cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
-                     cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,
-                     gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
-                     growthCostEffective=growth_cost is not None and growth_reason is None,
-                     growthCostReason=growth_reason)
-    return patches, members, effective
+    added = dict(activeCrisisSeason=opening_crisis_assets.SEASON if crisis is not None else None,
+                 cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
+                 cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
+                 cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,
+                 gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
+                 growthCostEffective=growth_cost is not None and growth_reason is None,
+                 growthCostReason=growth_reason)
+    _check_built_in_effective(added)
+    effective = dict(settings, **added)
+    for feature in features.FEATURES:
+        if feature.setting is not None and not settings[feature.setting.key]:
+            for key in [k for k in effective if k != feature.setting.key and k.startswith(feature.setting.key)]:
+                del effective[key]
+    feature_compilers = {}
+    for feature, built in feature_builds:
+        reported = dict(built.effective)
+        if foreign := [key for key in reported if not key.startswith(feature.setting.key)]:
+            raise RuntimeError(f"Feature {feature.id!r} reports effective keys outside its setting: {foreign}")
+        effective.update(reported)
+        feature_compilers.update(built.compilers)
+    return patches, members, effective, feature_compilers
 
 
 def _build_identity(stock, patches, members, compilers):
@@ -492,7 +571,7 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
 
     if progress is not None:
         progress.phase("compiling")
-    patches, members, effective = await run_file_operation(
+    patches, members, effective, feature_compilers = await run_file_operation(
         _patches, sources, stock, requested, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason, degraded,
     )
     fingerprint = None if degraded else await run_file_operation(resource_generator_fingerprint.generator_fingerprint)
@@ -501,6 +580,9 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
         **field_compilers(), **hub_compilers(), **cosmetic_compilers(),
         ACTIVITY_ASSET_MAP: ACTIVITY_ASSET_MAP_COMPILER, SHOP_PORTRAIT_PATCH: PORTRAIT_COMPILER,
     }
+    if clash := compilers.keys() & feature_compilers.keys():
+        raise RuntimeError(f"Feature compiler ids collide with built-in ones: {sorted(clash)}")
+    compilers.update(feature_compilers)
     key, digests = await run_file_operation(_build_identity, stock, patches, members, compilers)
     cached = await run_file_operation(publications.cached_build, key)
     if cached is not None:

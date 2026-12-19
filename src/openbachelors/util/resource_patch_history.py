@@ -447,7 +447,23 @@ def _stock_twins(activity, name, raw, siblings, entries, read_member):
     return twins
 
 
-def _delta_operations(delta, entries, raw_index, names, members, read_member):
+def _edited_bundle(row, destination, raw, member_edits):
+    """The `AddBundle` carrying the member after the edits, or None when no edit changed it."""
+    member = raw
+    for edit in member_edits:
+        result = edit(destination, member)
+        if result is None:
+            continue
+        if not isinstance(result, bytes) or not result:
+            raise ResourcePatchError(f"Invalid member edit result for {destination}")
+        member = result
+    if member is raw:
+        return None
+    metadata = {key: value for key, value in row["metadata"].items() if key not in ("md5", "hash")}
+    return AddBundle(destination, member, BundleMetadata(**metadata))
+
+
+def _delta_operations(delta, entries, raw_index, names, members, read_member, member_edits=()):
     """The stored additions as operations on the current base, and the receipt digests they read."""
     activity, data = delta.activity, delta.data
     try:
@@ -504,7 +520,10 @@ def _delta_operations(delta, entries, raw_index, names, members, read_member):
     for name, row in rows.items():
         if destinations[name] not in index.bundles:
             package = packages.get(name) or _delta_package(delta, row)
-            operations.append(_delta_bundle(row, destinations[name], package))
+            operations.append(
+                _edited_bundle(row, destinations[name], package[1], member_edits)
+                or _delta_bundle(row, destinations[name], package)
+            )
         path = f"{delta.directory.name}/{row['file']}"
         inputs[path] = delta.receipts[path]["sha256"]
     known = index.addresses.keys() | addresses.keys()
@@ -537,7 +556,10 @@ def _delta_operations(delta, entries, raw_index, names, members, read_member):
     return operations, tuple(digest for _, digest in sorted(inputs.items()))
 
 
-def build_history_patch(window, manifest_bytes, raw_index, read_member, *, template_root=SIDE_STORY_RESOURCES, remote_files=None):
+def build_history_patch(
+    window, manifest_bytes, raw_index, read_member, *, template_root=SIDE_STORY_RESOURCES, remote_files=None,
+    member_edits=(),
+):
     """Build one current or packaged historical activity declaration from verified stock members."""
     activity = window.activity_id
     if build_reopen_window(window.battle_end, activity) != window:
@@ -556,7 +578,7 @@ def build_history_patch(window, manifest_bytes, raw_index, read_member, *, templ
             operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window, hidden))
             startup_progress.tick()
         if delta is not None:
-            added, inputs = _delta_operations(delta, entries, raw_index, names, members, read_member)
+            added, inputs = _delta_operations(delta, entries, raw_index, names, members, read_member, member_edits)
             operations.extend(added)
     except ResourcePatchError:
         raise

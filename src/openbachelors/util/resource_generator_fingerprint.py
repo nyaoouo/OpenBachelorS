@@ -5,6 +5,7 @@ import logging
 import os
 from pathlib import Path
 
+from .. import features
 from . import runtime_assets, startup_progress
 
 
@@ -12,7 +13,7 @@ GENERATOR_TABLES: tuple[str, ...] = (
     "activity_table.json", "char_patch_table.json", "character_table.json", "crisis_v2_table.json",
     "gacha_table.json", "gamedata_const.json", "roguelike_topic_table.json", "shop_client_table.json",
     "skin_table.json", "special_operator_table.json", "stage_table.json", "uniequip_table.json",
-    "zone_table.json",
+    "zone_table.json", *(table for feature in features.FEATURES for table in feature.generator_tables),
 )
 logger = logging.getLogger(__name__)
 _PACKAGE_KEY = "openbachelors/"

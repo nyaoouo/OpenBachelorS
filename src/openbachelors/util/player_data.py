@@ -65,7 +65,7 @@ from .opening_medals import has_earned_medal
 from .opening_reclamation_v2 import project_v2_for_client
 from .opening_reclamation_v3_dispatch import project_v3_rest_for_client
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
-from . import battle_reports
+from . import battle_reports, item_audit
 from .extra_save import BasicExtraSave, ExtraSave, DBExtraSave
 from .faketime import faketime
 from .helper import (
@@ -1598,6 +1598,7 @@ def player_data_decorator(func):
         previous_furniture = opening_furniture_stock_increases(player_data)
         previous_progress = opening_medal_progress_marker(player_data) if player_data.is_opening else None
         battle = battle_reports.prepare(request, player_data)
+        audit = item_audit.begin(request, player_data)
         try:
             json_response = await func(player_data, *args, **kwargs)
         except Exception as error:
@@ -1631,6 +1632,7 @@ def player_data_decorator(func):
             # Publish the receipt and gameplay changes together, including the original UI delta.
             store_opening_action(player_data, request, json_response)
         await player_data.save()
+        await item_audit.finish(audit, player_data)
 
         if request is not None and "errorCode" in json_response:
             request.state.diagnostic_error_code = json_response["errorCode"]

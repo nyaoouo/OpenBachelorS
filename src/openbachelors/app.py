@@ -76,6 +76,7 @@ from .bp import (
     misc_bp,
 )
 from .const.filepath import CONFIG_JSON
+from .bp import bp_admin_item_audit
 from .bp.bp_resource_jobs import create_resource_jobs_router
 from .util.const_json_loader import const_json_loader
 from .util import lan_admin
@@ -150,6 +151,7 @@ async def bind_opening_resource_view(request: Request, call_next):
 
 app.include_router(bp_account.router)
 app.include_router(bp_admin.router)
+app.include_router(bp_admin_item_audit.router, prefix="/admin", dependencies=[Depends(bp_admin.allow_local_admin)])
 app.include_router(bp_android_scripts.router)
 app.include_router(create_resource_jobs_router(require_resource_jobs), prefix="/admin", dependencies=[Depends(bp_admin.allow_local_admin)])
 app.include_router(bp_assist.router)

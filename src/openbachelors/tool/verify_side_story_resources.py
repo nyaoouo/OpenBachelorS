@@ -8,7 +8,7 @@ import re
 from struct import pack
 from zipfile import ZipFile
 
-from ..util import gacha_bundle
+from ..util import gacha_bundle, level_data
 from ..util.helper import get_asset_filename
 from ..util.opening_side_story_history import LEVEL_HEADER_SIZE, RECOMPILED_LEVEL_BUNDLES
 from ..util.resource_runtime_sources import packaged_cdn_input
@@ -92,6 +92,11 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
             name = RECOMPILED_LEVEL_BUNDLES[activity_id]
         if name is None and activity["levels"]:
             raise ValueError(f"Compiled levels without a level bundle: {activity_id}")
+        revision = None
+        if schema == 2 and activity["levels"]:
+            revision = activity.get("levelSchema")
+            if type(revision) is not str or revision not in level_data.REVISIONS:
+                raise ValueError(f"Missing or unknown level schema revision: {activity_id}")
         if name is not None:
             with ZipFile(root / version / get_asset_filename(name)) as archive:
                 bundle = archive.read(name)
@@ -107,6 +112,11 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
             start = position + len(prefix)
             if sha256(data[start:start + row["v080Size"]]).hexdigest() != row["v080FlatbufferSha256"]:
                 raise ValueError(f"Compiled level differs from its receipt: {row['asset']}")
+            if revision is not None:
+                try:
+                    level_data.decode(data[start:start + row["v080Size"]], revision)
+                except level_data.LevelDataError as error:
+                    raise ValueError(f"Compiled level does not decode as {revision}: {row['asset']}") from error
             level_count += 1
         print(f"{activity_id}: {len(activity['required'])} dependencies, {len(activity['levels'])} compiled levels OK")
     print(f"OK: {len(records) - len(remote)} bundled files, {len(remote)} CDN files, {level_count} compiled levels")

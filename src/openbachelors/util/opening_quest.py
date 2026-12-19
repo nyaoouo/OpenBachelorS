@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 import random
 from uuid import uuid4
 
+from .. import features
 from ..const.filepath import GAMEDATA_CONST, RETRO_TABLE, STAGE_TABLE, TMPL_JSON, ZONE_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
@@ -495,6 +496,11 @@ def start_opening_battle(player_data, request_json):
     ):
         return battle_error("Stage is unavailable for multiple auto-deploy rewards")
     start_error = opening_stage_start_error(player_data, stage_id, request_json)
+    for feature in features.FEATURES:
+        if start_error:
+            break
+        if feature.battle_start_error is not None:
+            start_error = feature.battle_start_error(player_data, stage_id, request_json)
     if start_error:
         return battle_error(start_error)
 

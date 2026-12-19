@@ -5,6 +5,7 @@
       "directory": "26-11-27-15-06-12-53e52e07581cd803",
       "delta": "26-11-27-15-06-12-53e52e07581cd803/delta.json",
       "levelBundle": "anon/06eab610f9e177e9f15772c2f37be73a.bin",
+      "levelSchema": "f05471a",
       "levels": [
         {
           "asset": "level_act45side_01",
@@ -388,6 +389,7 @@
       "directory": "26-11-27-15-06-12-efc79de24ad9a513",
       "delta": "26-11-27-15-06-12-efc79de24ad9a513/delta.json",
       "levelBundle": "anon/265b80a6d533b180480b50b7711c67cb.bin",
+      "levelSchema": "f05471a",
       "levels": [
         {
           "asset": "level_act54side_01",
@@ -717,6 +719,7 @@
       "directory": "26-11-27-15-06-12-55ab28dc6e75810a",
       "delta": "26-11-27-15-06-12-55ab28dc6e75810a/delta.json",
       "levelBundle": "gamedata/levels/activities.ab",
+      "levelSchema": "f05471a",
       "levels": [
         {
           "asset": "level_act32side_01",
@@ -1134,6 +1137,7 @@
       "directory": "26-12-16-16-43-14-ad0b7207cc9bf7a4",
       "delta": "26-12-16-16-43-14-ad0b7207cc9bf7a4/delta.json",
       "levelBundle": "gamedata/levels/activities.ab",
+      "levelSchema": "f05471a",
       "levels": [
         {
           "asset": "level_act17d0_01",
@@ -1531,6 +1535,7 @@
       "directory": "26-12-16-16-43-14-274d5f4a649897ca",
       "delta": "26-12-16-16-43-14-274d5f4a649897ca/delta.json",
       "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "levelSchema": "f05471a",
       "levels": [
         {
           "asset": "level_act24side_01",
@@ -1961,6 +1966,7 @@
       "directory": "26-12-16-16-43-14-26c8d7a32d05e0ad",
       "delta": "26-12-16-16-43-14-26c8d7a32d05e0ad/delta.json",
       "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "levelSchema": "f05471a",
       "levels": [
         {
           "asset": "level_act50side_01",
@@ -2391,6 +2397,7 @@
       "directory": "26-12-16-16-43-14-67a509e30933d50b",
       "delta": "26-12-16-16-43-14-67a509e30933d50b/delta.json",
       "levelBundle": "gamedata/levels/activities.ab",
+      "levelSchema": "f05471a",
       "levels": [
         {
           "address": "gamedata/levels/activities/act36side/level_act36side_01",

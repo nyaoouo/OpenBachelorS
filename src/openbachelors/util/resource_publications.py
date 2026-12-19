@@ -13,6 +13,8 @@ from threading import Event, Lock
 from types import MappingProxyType
 from typing import Mapping
 
+from .. import features
+from ..features.base import check_distinct, check_key_overlap
 from . import startup_progress
 from .helper import get_asset_filename, is_valid_asset_filename, is_valid_res_version
 from .resource_inputs import (
@@ -32,8 +34,21 @@ RESOURCE_SETTING_KEYS = {
     "side-story-reopen": ("sideStoryReopen",),
     "growth-cost": ("growthCost",),
 }
-POOL_SETTING_KEYS = RESOURCE_SETTING_KEYS["pool-schedules"]
 APPLIED_RESOURCE_DRAFT = "appliedResourceDraft"
+# Keys the hubs write into publication settings beyond the requested ones; a feature key may not touch them.
+BUILT_IN_EFFECTIVE_KEYS = frozenset((
+    "activeCrisisSeason", "cosmeticCovers", "cosmeticReasons", "cosmeticTab", "cosmeticTabReason", "cosmeticCoverReasons",
+    "cosmeticCoverState", "gachaPoolIds", "gachaInertiaPoolIds", "roguelikeMonthInertia", "growthCostEffective",
+    "growthCostReason", "generatorFingerprint", APPLIED_RESOURCE_DRAFT,
+))
+_FEATURE_KEYS = tuple(f.setting.key for f in features.FEATURES if f.setting)
+_RESERVED_KEYS = (
+    *(key for keys in RESOURCE_SETTING_KEYS.values() for key in keys), "rogueRepair", "crisis", "generatorFingerprint",
+)
+check_distinct("key", _FEATURE_KEYS, _RESERVED_KEYS)
+check_key_overlap(_FEATURE_KEYS, (*_RESERVED_KEYS, *BUILT_IN_EFFECTIVE_KEYS))
+RESOURCE_SETTING_KEYS.update({f.setting.scope: (f.setting.key,) for f in features.FEATURES if f.setting})
+POOL_SETTING_KEYS = RESOURCE_SETTING_KEYS["pool-schedules"]
 TRANSPORT_STORE_WORKERS = 8
 
 
@@ -319,7 +334,7 @@ class ResourcePublications:
         if revision < applied:
             return ResourceSettingsDraft(applied, {})
         if revision == applied:
-            consumed = {key for scope in receipt.get("scopes", ()) for key in RESOURCE_SETTING_KEYS[scope]}
+            consumed = {key for scope in receipt.get("scopes", ()) for key in RESOURCE_SETTING_KEYS.get(scope, ())}
             changes = {key: value for key, value in changes.items() if key not in consumed}
             if any(key in consumed for key in POOL_SETTING_KEYS):
                 pool_ids = ()
