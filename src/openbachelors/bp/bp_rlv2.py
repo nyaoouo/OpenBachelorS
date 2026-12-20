@@ -120,6 +120,7 @@ from ..util.opening_roguelike_blackflow_weather import (
     BLACKFLOW_WEATHER,
     WEATHER_CLEAR_RELICS,
     WEATHER_CLEAR_STEPS,
+    WEATHER_FOG,
     WEATHER_MIN_GRADE,
     apply_blackflow_weather_step,
     blackflow_weather_clear,
@@ -7438,16 +7439,19 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         """Send the keys of the lapsed floor's weather area as deleted, since an empty area only merges."""
         if "weather" not in current["module"]:
             return
-        area = current["module"]["weather"]["effectArea"].copy()
         lapsed = self.player_data.extra_save.save_obj[RUN_PROGRESS][BLACKFLOW_WEATHER]["floors"].get(
             str(current["player"]["trace"][-1]["zone"]),
         )
-        stale = [
-            node_id for node_id in (lapsed["area"] if lapsed and lapsed["state"] == "lapsed" else ())
-            if node_id not in area
-        ]
+        if lapsed and lapsed["state"] == "lapsed":
+            self.delete_blackflow_weather_area(current, lapsed["area"])
+
+    def delete_blackflow_weather_area(self, current, previous_area):
+        area = current["module"]["weather"]["effectArea"].copy()
+        stale = [node_id for node_id in previous_area if node_id not in area]
         if stale:
-            self.vehicle_replay_deleted = {"rlv2": {"current": {"module": {"weather": {"effectArea": stale}}}}}
+            if self.vehicle_replay_deleted is None:
+                self.vehicle_replay_deleted = {"rlv2": {"current": {"module": {}}}}
+            self.vehicle_replay_deleted["rlv2"]["current"]["module"]["weather"] = {"effectArea": stale}
 
     def refresh_site(self, current):
         if (employ := self.employ_refresh_site(current)) is not None:
@@ -7860,6 +7864,20 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             current = self.player_data["rlv2"]["current"]
             self.replay_delta["rlv2"]["current"]["player"]["pending"] = current["player"]["pending"].copy()
 
+    def replay_blackflow_visibility(self, current):
+        zone_key = str(current["player"]["cursor"]["zone"])
+        visibility = {
+            node_id: node["visibility"]
+            for node_id, node in current["map"]["zones"][zone_key]["nodes"] if "visibility" in node
+        }
+        if not visibility:
+            return
+        delta = self.replay_delta["rlv2"]["current"]
+        zones = delta.setdefault("map", {"zones": {}})["zones"]
+        nodes = zones.setdefault(zone_key, {"nodes": {}})["nodes"]
+        for node_id, value in visibility.items():
+            nodes.setdefault(node_id, {})["visibility"] = value
+
     def movement_response(self, *, deleted=None):
         if self.replay_delta:
             replay = self.replay_delta["rlv2"]["current"]
@@ -7872,13 +7890,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
                             inventory={key: item.copy() for key, item in scrap["inventory"]}, limit=scrap["limit"],
                         )
         if self.replay_delta and BLACKFLOW_FOG in self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}):
-            current = self.player_data["rlv2"]["current"]
-            zone_key = str(current["player"]["cursor"]["zone"])
-            nodes = self.replay_delta["rlv2"]["current"].setdefault("map", {"zones": {}})["zones"].setdefault(
-                zone_key, {"nodes": {}},
-            )["nodes"]
-            for node_id, node in current["map"]["zones"][zone_key]["nodes"]:
-                nodes.setdefault(node_id, {})["visibility"] = node["visibility"]
+            self.replay_blackflow_visibility(self.player_data["rlv2"]["current"])
         if self.replay_delta and self.response.get("battleId") == BATTLE_ID:
             current = self.player_data["rlv2"]["current"]
             delta = self.replay_delta["rlv2"]["current"]
@@ -8266,6 +8278,94 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         self.start_battle_pending(bound_stage_id=started["stageId"])
         state["encounter"] = started
 
+    def replay_blackflow_weather_battle(self):
+        if not self.player_data.is_opening:
+            return False
+        current = self.player_data["rlv2"]["current"]
+        game, player = current["game"], current["player"]
+        cursor = player["cursor"]
+        pending = player["pending"]
+        run = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        weather = run.get(BLACKFLOW_WEATHER, {})
+        if (
+            game["mode"] != "NORMAL" or game["predefined"] is not None
+            or run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2 or weather.get("version") != 2
+            or cursor["position"] is None or "weather" not in current["module"]
+            or player["state"] != "PENDING" or len(pending) != 1 or pending[0]["type"] != "BATTLE_REWARD"
+        ):
+            return False
+        reward = pending[0]["content"]["battleReward"]
+        if reward["state"] != 0 or any(group["done"] is not False for _, group in reward["rewards"]):
+            return False
+        scrap = blackflow_scrap_progress(self.player_data)
+        if not scrap or scrap.get("vehiclePool") != 2 or current_blackflow_scrap(self.player_data) is None:
+            return False
+        next_number = scrap.get("nextNumber")
+        if type(next_number) is not int or not 1 <= next_number <= BLACKFLOW_SCRAP_REPLAY_SLOT_LIMIT + 1:
+            return False
+
+        zone_index = cursor["zone"]
+        zone = current["map"]["zones"][str(zone_index)]
+        node = self.get_current_node()
+        node_id = node["index"]
+        state = weather["floors"].get(str(zone_index))
+        clears = weather.get("clears", ())
+        facts = run.get("facts", ())
+        reports = run.get("acceptedBattleReports", ())
+        if (
+            "stage" not in node or self.node_type_name(node) != "BATTLE_ELITE"
+            or state is None or state.get("state") != "cleared"
+            or (state.get("zoneId"), state.get("zoneIndex"), state.get("eye")) != (zone["id"], zone_index, node_id)
+            or not clears or not reports or len(facts) < 3
+        ):
+            return False
+        stage_id, report_id = node["stage"], reports[-1]
+        main_id, sub_id = state["mainId"], state["subId"]
+        if not report_id or clears[-1] != {
+            "zoneIndex": zone_index, "eye": node_id, "reportId": report_id, "mainId": main_id, "subId": sub_id,
+        }:
+            return False
+
+        # Only the direct weather relic grants can follow this clear.
+        end = len(facts)
+        limit = WEATHER_CLEAR_RELICS.get(blackflow_selected_band(current), 0)
+        gains = set()
+        while end > 3 and facts[end - 1].get("kind") == "item_gain":
+            gain = facts[end - 1]
+            item_id = gain.get("itemId")
+            if (
+                gain.get("source") != "weather_clear" or type(gain.get("count")) is not int or gain["count"] != 1
+                or not isinstance(item_id, str) or item_id in gains or len(gains) >= limit
+            ):
+                return False
+            gains.add(item_id)
+            end -= 1
+        entered, finished, cleared = facts[end - 3:end]
+        if (
+            entered.get("kind") != "node_enter" or entered.get("nodeType") != "BATTLE_ELITE"
+            or finished.get("kind") != "battle_finish" or finished.get("stageId") != stage_id
+            or finished.get("won") is not True or finished.get("reportId") != report_id
+            or cleared.get("kind") != "weather_clear" or (cleared.get("mainId"), cleared.get("subId")) != (main_id, sub_id)
+            or any((fact.get("zoneIndex"), fact.get("nodeId"), fact.get("floor"))
+                   != (zone_index, node_id, self.logical_floor(zone_index)) for fact in (entered, finished, cleared))
+        ):
+            return False
+        result = opening_roguelike_battle_result(self.player_data, self.request_json, stage_id)
+        if result is None or not result[0] or result[3] != report_id:
+            return False
+        if gains:
+            relics = current["inventory"]["relic"].copy()
+            if not gains.issubset(item["id"] for item in relics.values()):
+                return False
+
+        self.replay_player_pending(player, cursor["position"].copy())
+        self.replay_entry_grants(current)
+        if state.get("hidden"):
+            self.replay_blackflow_visibility(current)
+        self.replay_blackflow_scrap(self.replay_delta["rlv2"]["current"])
+        self.delete_blackflow_weather_area(current, state["area"])
+        return True
+
     def replay_blackflow_ordinary_battle(self):
         if not self.player_data.is_opening:
             return False
@@ -8595,7 +8695,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         state = self.blackflow_hunt_state()
         hunt = state.get("encounter") if state is not None else None
         if not hunt:
-            if self.replay_blackflow_resident_battle() or self.replay_blackflow_ordinary_battle():
+            if (
+                self.replay_blackflow_resident_battle() or self.replay_blackflow_ordinary_battle()
+                or self.replay_blackflow_weather_battle()
+            ):
                 return
             return super().rlv2_battleFinish()
 
@@ -8610,7 +8713,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
                     if hunt.get("version") == 2:
                         self.replay_blackflow_scrap(self.replay_delta["rlv2"]["current"])
                     return
-            if self.replay_blackflow_resident_battle() or self.replay_blackflow_ordinary_battle():
+            if (
+                self.replay_blackflow_resident_battle() or self.replay_blackflow_ordinary_battle()
+                or self.replay_blackflow_weather_battle()
+            ):
                 return
             return super().rlv2_battleFinish()
 
@@ -8912,6 +9018,61 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         self.move_to_shop()
         return True
 
+    def replay_blackflow_arrival(self):
+        """Answer a resent walk from the saved arrival and its optional fog reward."""
+        if not self.has_blackflow_route():
+            return False
+        current = self.player_data["rlv2"]["current"]
+        player = current["player"]
+        cursor = player["cursor"]
+        position = cursor["position"]
+        run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        facts = run.get("facts", ())
+        trace = player["trace"].copy()
+        route = self.request_json.get("route")
+        if (
+            position is None or position.copy() != self.request_json["to"] or player["state"] != "WAIT_MOVE"
+            or len(player["pending"]) or run.get("awaiting_battle") or len(trace) < 2 or not len(facts)
+            or not isinstance(route, list) or len(route) < 2
+        ):
+            return False
+        node = self.get_current_node()
+        entered = facts[-1]
+        if entered["kind"] == "item_gain" and entered.get("source") == "fog_clear":
+            zone_id = current["map"]["zones"][str(cursor["zone"])]["id"]
+            paid = run.get(BLACKFLOW_FOG, {}).get("rewards", {}).get(zone_id)
+            count = entered.get("count")
+            if (
+                len(facts) < 2 or entered.get("itemId") != "rogue_6_gold"
+                or type(count) is not int or count <= 0 or type(paid) is not int or paid != count
+                or entered.get("id") != len(facts) or facts[-2].get("id") != len(facts) - 1
+                or facts[-2].get("floor") != self.logical_floor(cursor["zone"])
+            ):
+                return False
+            if len(route) > 2:
+                grid_nodes = current["module"]["gridZone"]["zones"][zone_id]["nodes"]
+                # A completed walk marks every traversed empty cell before saving the arrival.
+                for intermediate in map(str, route[1:-1]):
+                    if intermediate not in grid_nodes or grid_nodes[intermediate]["state"] != 2:
+                        return False
+            entered = facts[-2]
+        origin = trace[-2]
+        if (
+            trace[-1] != {"zone": cursor["zone"], "position": position.copy()} or origin["zone"] != cursor["zone"]
+            # Only a route that starts at the cell the arrival came from proves it is the same request.
+            or [str(route[0]), str(route[-1])]
+            != [self.get_node_idx(origin["position"]["x"], origin["position"]["y"]), node["index"]]
+            or entered["kind"] != "node_enter" or entered["zoneIndex"] != cursor["zone"]
+            or entered["nodeId"] != node["index"]
+            # A board closed without a fact leaves the same state as an arrival that opened nothing.
+            or node["type"] in (self.get_node_type_int(self.theme_id, self.NodeType.SHOP), BLACKFLOW_SCRAP_SHOP, EMPLOY)
+        ):
+            return False
+        self.replay_player_pending(player, position.copy())
+        self.replay_entry_grants(current)
+        self.replay_delta["rlv2"]["current"]["player"]["trace"] = trace
+        return True
+
     def visit_blackflow_light(self, current, progress):
         cursor = current["player"]["cursor"]
         zone = current["map"]["zones"][str(cursor["zone"])]
@@ -8924,15 +9085,21 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         self.resident_movement_request = True
         return super().rlv2_moveAndBattleStart()
 
-    def rlv2_moveTo(self):
+    def rlv2_gridZone_moveTo(self):
+        if self.convert_gridZone_req():
+            self.rlv2_moveTo(grid_route=True)
+
+    def rlv2_moveTo(self, *, grid_route=False):
         self.resident_movement_request = True
         if self.enter_starting_shop():
             return
-        super().rlv2_moveTo()
-        if (
-            not self.has_blackflow_route() or self.replay_delta is not None
-            or self.response.get("result") == 1
-        ):
+        if not (grid_route and self.replay_blackflow_arrival()):
+            super().rlv2_moveTo()
+        if not self.has_blackflow_route() or self.response.get("result") == 1:
+            return
+        if self.replay_delta is not None:
+            if self.replay_delta:
+                self.replay_blackflow_weather_move()
             return
         node = self.get_current_node()
         if self.blackflow_nonempty_resident(node) or self.enter_employ_node():
@@ -8975,6 +9142,16 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
                 )
             current["player"]["state"] = "PENDING"
             current["player"]["pending"] = [pending]
+
+    def replay_blackflow_weather_move(self):
+        current = self.player_data["rlv2"]["current"]
+        player = current["player"]
+        zone_key = str(player["cursor"]["zone"])
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        weather = progress.get(BLACKFLOW_WEATHER, {}).get("floors", {}).get(zone_key, {})
+        if weather.get("state") == "active" and weather.get("mainId", "").startswith(WEATHER_FOG + "_"):
+            self.replay_blackflow_visibility(current)
+            self.replay_delta["rlv2"]["current"]["player"].setdefault("trace", player["trace"].copy())
 
     def blackflow_relic_grade(self, current):
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})

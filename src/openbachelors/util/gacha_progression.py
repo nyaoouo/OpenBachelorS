@@ -1,0 +1,166 @@
+import re
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date
+from functools import cache
+
+from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE
+from ..features.stage_cutoff.resolver import release_times, table_rows
+from .const_json_loader import const_json_loader
+from .gacha_professions import PROGRESSION, RATE_POINTS
+from .helper import get_char_num_id
+from .opening_guide import STAGE_STATES
+from .opening_retro import MAINLINE_RETRO_TYPE
+
+
+EPOCH_DAY = date(1970, 1, 1).toordinal()
+# Chapter release days from the notices cited in opening_stage_cutoff_stages provenance.
+EARLY_RELEASES = dict(zip(
+    (f"main_{i}" for i in range(14)),
+    ("2019-04-30",) * 5 + (
+        "2019-07-09", "2019-12-24", "2020-05-01", "2020-11-01", "2021-09-17",
+        "2022-04-14", "2022-10-11", "2023-04-06", "2023-10-08",
+    ),
+))
+STORY_ID = re.compile(r"(?:1stact|act\d+(?:side|mini|d\d+))")
+RERUN_DEBUTS = dict.fromkeys(("char_218_cuttle", "char_272_strong", "char_293_thorns"), "act11d7")
+
+
+@dataclass(frozen=True)
+class Chapter:
+    first_stages: tuple[str, ...]
+    release_day: int | None
+
+
+def _day(timestamp):
+    return (timestamp + 8 * 3600) // 86400 + EPOCH_DAY
+
+
+def _passed(stages, stage_id):
+    return stage_id is not None and stage_id in stages and stages[stage_id]["state"] >= STAGE_STATES["PASS"]
+
+
+@cache
+def chapters():
+    zones = table_rows(ZONE_TABLE, "zones")
+    additions = table_rows(ZONE_TABLE, "mainlineAdditionInfo")
+    activities = table_rows(ACTIVITY_TABLE, "basicInfo")
+    activity_zones = table_rows(ACTIVITY_TABLE, "zoneToActivity")
+    stages = table_rows(STAGE_TABLE, "stages")
+    order = const_json_loader[ZONE_TABLE]["mainlineZoneIdList"].copy()
+    result = []
+    for zone_id in order:
+        bound = zones[zone_id]["bindMainlineZoneId"] or zone_id
+        zone = additions[bound]
+        activity = activities.get(activity_zones.get(bound), {})
+        starts_at = activity.get("startTime")
+        if bound in EARLY_RELEASES:
+            day = date.fromisoformat(EARLY_RELEASES[bound]).toordinal()
+        else:
+            day = _day(starts_at) if starts_at is not None else None
+        first = stages[zone["startStageId"]]["code"]
+        if first.startswith("TR-"):
+            first = next(row["code"] for row in stages.values()
+                         if row["zoneId"] == bound and re.fullmatch(r"\d+-1", row["code"]))
+        stage_ids = tuple(stage_id for stage_id, row in stages.items()
+                          if row["zoneId"] == bound and row["code"] == first and row["stageType"] == "MAIN")
+        result.append(Chapter(stage_ids, day))
+    return tuple(result)
+
+
+@cache
+def activity_debuts():
+    acts = table_rows(ACTIVITY_TABLE, "basicInfo")
+    retro_ids = {
+        activity: retro_id
+        for retro_id, row in table_rows(RETRO_TABLE, "retroActList").items()
+        if row["customActType"] != MAINLINE_RETRO_TYPE
+        for activity in row["linkedActId"] or ()
+    }
+    by_day = defaultdict(list)
+    for activity, row in acts.items():
+        if row["isReplicate"]:
+            continue
+        if activity in retro_ids or (
+            row["hasStage"] and STORY_ID.fullmatch(activity) and row["type"] != "DEFAULT"
+            and (activity.endswith("side") or row["displayType"] in ("SIDESTORY", "BRANCHLINE", "MINISTORY"))
+        ):
+            by_day[_day(row["startTime"])].append((activity, retro_ids.get(activity)))
+    return dict(by_day), {char_id: retro_ids[act] for char_id, act in RERUN_DEBUTS.items() if act in retro_ids}
+
+
+@cache
+def first_activity_stages():
+    zones = table_rows(ZONE_TABLE, "zones")
+    zone_to_retro = table_rows(RETRO_TABLE, "zoneToRetro")
+    first_stages = {}
+    for stage_id, row in table_rows(RETRO_TABLE, "stageList").items():
+        zone = row["zoneId"]
+        if (
+            zone in zone_to_retro and zones[zone]["zoneIndex"] == 0 and row["stageType"] == "ACTIVITY"
+            and row["difficulty"] == "NORMAL" and not row["isStoryOnly"] and "-TR-" not in row["code"]
+        ):
+            first_stages.setdefault(zone_to_retro[zone], stage_id)
+    return first_stages
+
+
+def _mainline_gate(stages):
+    milestones = chapters()
+    if not milestones:
+        return False, None
+    latest = max((i for i, chapter in enumerate(milestones)
+                  if any(_passed(stages, stage_id) for stage_id in chapter.first_stages)), default=0)
+    if latest == len(milestones) - 1:
+        return True, None
+    current_day = milestones[latest].release_day
+    for chapter in milestones[latest + 1:]:
+        if chapter.release_day != current_day or chapter.release_day is None:
+            return False, chapter.release_day
+    return False, None
+
+
+def eligible_tiers(player):
+    stages = player["dungeon"]["stages"]
+    completed, cutoff = _mainline_gate(stages)
+    releases = release_times()
+    activities, reruns = activity_debuts()
+    first_stages = first_activity_stages()
+    result = [[] for _ in RATE_POINTS]
+    for rank, tier in enumerate(PROGRESSION.roster()):
+        for char_id in tier:
+            released = releases.get(char_id)
+            day = _day(released) if released is not None else None
+            events = activities.get(day, ())
+            if char_id in reruns:
+                if _passed(stages, first_stages.get(reruns[char_id])):
+                    result[rank].append(char_id)
+                continue
+            if len(events) == 1:
+                _, retro_id = events[0]
+                if retro_id is None or _passed(stages, first_stages.get(retro_id)):
+                    result[rank].append(char_id)
+            elif not events and (completed or (day is not None and cutoff is not None and day < cutoff)):
+                result[rank].append(char_id)
+    return result
+
+
+def priority_tiers(player, tiers):
+    chars, inventory = player["troop"]["chars"], player["inventory"]
+    definitions = const_json_loader[CHARACTER_TABLE]
+    unowned = [[] for _ in RATE_POINTS]
+    needs_potential = [[] for _ in RATE_POINTS]
+    for rank, tier in enumerate(tiers):
+        for char_id in tier:
+            inst = str(get_char_num_id(char_id))
+            if inst not in chars:
+                unowned[rank].append(char_id)
+                continue
+            row = definitions[char_id]
+            tokens = {row["potentialItemId"], row["classicPotentialItemId"]} - {None, ""}
+            held = sum(inventory[token] for token in tokens if token in inventory)
+            # Draws award tokens without applying them. Count the tokens towards completion during a ten-pull.
+            if chars[inst]["potentialRank"] + held < row["maxPotentialLevel"] and row["potentialItemId"]:
+                needs_potential[rank].append(char_id)
+    if any(unowned):
+        return unowned
+    return needs_potential if any(needs_potential) else tiers

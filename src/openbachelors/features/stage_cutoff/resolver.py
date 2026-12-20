@@ -153,6 +153,10 @@ def allowed(char_id, cutoff):
     return _permits(_current_data().releases, char_id, cutoff)
 
 
+def release_times():
+    return _current_data().releases
+
+
 def _table(path):
     if path not in const_json_loader:
         raise ResourcePatchError(f"缺少数据表 {path}")

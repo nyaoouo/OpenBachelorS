@@ -21,8 +21,8 @@ from .resource_inputs import AcquiredResource, AssetInput, Digest, InvalidResour
 from .resource_jobs import PreparedInputs, ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceJobs
 from .resource_patch import ResourcePatchError
 from .resource_patch_crisis import crisis_archive_inputs
-from .gacha_professions import POOLS as PROFESSION_POOLS
-from .resource_patch_gacha import gacha_inputs, supported_profession_pools
+from .gacha_professions import LOCAL_POOLS
+from .resource_patch_gacha import gacha_inputs, supported_local_pools
 from .resource_patch_rogue import BLACKFLOW_REPAIR, rogue_repair_input
 from .resource_publications import (
     RESOURCE_SETTING_KEYS, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict, json_bytes,
@@ -231,7 +231,7 @@ class OpeningResourceRuntime:
             return
         settings = await self._startup_settings(settings)
         if settings == active.settings:
-            await self._refresh_profession_choices(active, restored)
+            await self._refresh_local_pool_choices(active, restored)
             return
         try:
             candidate = await build_resource_candidate(
@@ -275,7 +275,7 @@ class OpeningResourceRuntime:
             if repair_changed:
                 raise
             self._keep_publication(error)
-            await self._refresh_profession_choices(active, restored)
+            await self._refresh_local_pool_choices(active, restored)
         else:
             self.generator_error = None
 
@@ -336,7 +336,7 @@ class OpeningResourceRuntime:
         except Exception as error:
             self._keep_publication(error)
             try:
-                await self._refresh_profession_choices(active, restored)
+                await self._refresh_local_pool_choices(active, restored)
             except Exception:
                 logger.exception("Could not refresh the pool choices after the background resource rebuild failed")
         finally:
@@ -363,22 +363,22 @@ class OpeningResourceRuntime:
         logger.warning("Keeping the verified publication while the resource generator update fails: %s", error, exc_info=error)
         self.generator_error = _failure_reason(error)
 
-    async def _refresh_profession_choices(self, active, restored):
+    async def _refresh_local_pool_choices(self, active, restored):
         allowed = active.settings["gachaPoolIds"]
-        if not any(pool.id not in allowed and pool.artwork.is_file() for pool in PROFESSION_POOLS.values()):
+        if not any(pool.id not in allowed and pool.artwork.is_file() for pool in LOCAL_POOLS.values()):
             return
         try:
             stock = await self.sources.load_stock(allow_network=False)
-            new_choices = [pool for pool in supported_profession_pools(stock.index) if pool not in allowed]
+            new_choices = [pool for pool in supported_local_pools(stock.index) if pool not in allowed]
             if new_choices:
                 # Adding closed choices changes the admin catalog without changing installed client resources.
                 settings = {**active.settings, "gachaPoolIds": [*allowed, *new_choices]}
                 startup_progress.report("publish")
                 await self.publications.activate(
-                    restored, settings, base_revision=active.revision, job_id=f"startup-profession-pools:{active.revision}",
+                    restored, settings, base_revision=active.revision, job_id=f"startup-local-pools:{active.revision}",
                 )
         except (ResourceUnavailable, InvalidResource, ResourceRevisionConflict, StockError, OSError) as error:
-            logger.warning("Keeping the published pool catalog while profession choices are unavailable: %s", error)
+            logger.warning("Keeping the published pool catalog while local pool choices are unavailable: %s", error)
 
     async def _startup_settings(self, settings, *, initial=False, stale=False, sources=None):
         startup_progress.report("settings")
@@ -447,10 +447,10 @@ class OpeningResourceRuntime:
         if rows:
             online = cross_base or (initial and sources.online_bootstrap)
             stock = stock or await sources.load_stock(allow_network=online)
-            custom_pools = supported_profession_pools(stock.index)
+            custom_pools = supported_local_pools(stock.index)
             for pool_id, mode, check in rows:
                 startup_progress.tick()
-                if pool_id in PROFESSION_POOLS and pool_id not in custom_pools:
+                if pool_id in LOCAL_POOLS and pool_id not in custom_pools:
                     logger.warning("%s 所需的卡面或角色表未通过当前资源检查。", pool_id)
                     pending[pool_id] = mode
                     continue
@@ -551,7 +551,7 @@ class OpeningResourceRuntime:
                         current.keys() | pending.keys(), category,
                     )
                     if category is None:
-                        selected -= PROFESSION_POOLS.keys()
+                        selected -= LOCAL_POOLS.keys()
                 elif pool_id not in allowed:
                     raise ResourceJobFailure("找不到可调整档期的卡池。", status_code=404, retryable=False)
                 else:

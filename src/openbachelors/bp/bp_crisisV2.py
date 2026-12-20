@@ -10,6 +10,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.helper import decode_battle_log
 from ..util.opening_crisis import (
+    CRISIS_LAST_SETTLEMENT,
     project_opening_crisis_catalog,
     refresh_opening_crisis,
 )
@@ -130,7 +131,18 @@ async def crisisV2_getSnapshot(player_data, request: Request):
 async def crisisV2_confirmMissions(player_data, request: Request):
     if not player_data.is_opening:
         raise HTTPException(status_code=404, detail="Not Found")
-    return claim_opening_crisis_missions(player_data, await request.json())
+    payload = await request.json()
+    claimed = False
+
+    def mark_claimed():
+        nonlocal claimed
+        claimed = True
+
+    return opening_action(
+        player_data, request, "crisis_missions", payload,
+        lambda: claim_opening_crisis_missions(player_data, payload, on_claim=mark_claimed),
+        record_if=lambda: claimed,
+    )
 
 
 @router.post("/crisisV2/battleStart")
@@ -294,14 +306,24 @@ async def crisisV2_battleFinish(player_data, request: Request):
     request_json = await request.json()
 
     if player_data.is_opening:
-        data = request_json.get("data") if isinstance(request_json, dict) else None
-        if not isinstance(data, str):
-            return opening_crisis_battle_error("missing_crisis_result")
-        try:
-            summary = decode_battle_log(player_data, data)
-        except ValueError:
-            return opening_crisis_battle_error("invalid_crisis_result")
-        return settle_opening_crisis_battle(player_data, summary, int(faketime()))
+        extra = player_data.extra_save.save_obj
+        settled = extra.get(CRISIS_LAST_SETTLEMENT)
+
+        def settle():
+            data = request_json.get("data") if isinstance(request_json, dict) else None
+            if not isinstance(data, str):
+                return opening_crisis_battle_error("missing_crisis_result")
+            try:
+                summary = decode_battle_log(player_data, data)
+            except ValueError:
+                return opening_crisis_battle_error("invalid_crisis_result")
+            return settle_opening_crisis_battle(player_data, summary, int(faketime()))
+
+        # A battleId replay leaves the last settlement untouched, so it must not evict the full receipt.
+        return opening_action(
+            player_data, request, "crisis_finish", request_json, settle,
+            record_if=lambda: extra.get(CRISIS_LAST_SETTLEMENT) is not settled,
+        )
 
     log_battle_log_if_necessary(player_data, request_json["data"])
 

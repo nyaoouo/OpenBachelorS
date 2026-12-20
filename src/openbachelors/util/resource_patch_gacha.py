@@ -19,20 +19,20 @@ class HistoryInput:
     local_alternative: AssetInput | None = None
 
 
-def supported_profession_pools(index):
+def supported_local_pools(index):
     try:
         index.by_logical(f"{gacha_professions.DONOR_ADDRESS}.ab")
     except stock_base.StockError:
         return ()
     return tuple(
-        pool.id for pool in gacha_professions.POOLS.values()
+        pool.id for pool in gacha_professions.LOCAL_POOLS.values()
         if all(path.is_file() for path in pool.artwork_layers.values()) and all(pool.roster()[3:])
     )
 
 
 def _selection(schedule, manifest, catalog):
     selected = gacha_schedule.managed_schedule(schedule)
-    selected = {pool: mode for pool, mode in selected.items() if pool not in gacha_professions.POOLS}
+    selected = {pool: mode for pool, mode in selected.items() if pool not in gacha_professions.LOCAL_POOLS}
     if not selected:
         return selected, {}, {}, {}
     pools = {row["gachaPoolId"]: row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]}
@@ -103,7 +103,7 @@ def gacha_inputs(schedule, manifest, index, *, catalog=None):
     """List current logical members and archived inputs for a prepared gacha patch."""
     selected, _, histories, shop = _selection(schedule, manifest, catalog)
     names = {index.locate("gacha")} if selected else set()
-    if any(schedule.get(pool_id) == "open" for pool_id in gacha_professions.POOLS):
+    if any(schedule.get(pool_id) == "open" for pool_id in gacha_professions.LOCAL_POOLS):
         names.update((index.locate("gacha"), index.by_logical(f"{gacha_professions.DONOR_ADDRESS}.ab")))
     if shop:
         names.add(index.locate("shop"))
@@ -262,10 +262,10 @@ def gacha_patch_and_inertia(schedule, manifest, index, read_member, read_history
     """Build the gacha patch and record the pools it extends through inertia."""
     selected, pools, histories, shop = _selection(schedule, manifest, catalog)
     custom = [
-        pool for pool in gacha_professions.POOLS.values() if schedule.get(pool.id) == "open"
+        pool for pool in gacha_professions.LOCAL_POOLS.values() if schedule.get(pool.id) == "open"
     ]
     inertia = _inertia_pool_ids(manifest) if include_inertia else set()
-    if not selected and not inertia and not (schedule.keys() & gacha_professions.POOLS.keys()):
+    if not selected and not inertia and not (schedule.keys() & gacha_professions.LOCAL_POOLS.keys()):
         return None, ()
     if inertia and not pools:
         pools = {

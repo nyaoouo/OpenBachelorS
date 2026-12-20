@@ -60,7 +60,7 @@ def table_pool_ids():
 
 
 def pool_category(pool_id):
-    if pool_id in gacha_professions.POOLS:
+    if pool_id in gacha_professions.LOCAL_POOLS:
         return "profession"
     table_pool_ids()
     rule = _table_pools[2].get(pool_id)
@@ -117,7 +117,7 @@ def is_schedulable(pool_id):
     """A current gacha pool whose banner is in the base or whose banner a history source can restore."""
     if active := active_resources():
         return pool_id in active.settings["gachaPoolIds"]
-    if pool_id in gacha_professions.POOLS:
+    if pool_id in gacha_professions.LOCAL_POOLS:
         return False
     if pool_id not in table_pool_ids():
         return False
@@ -273,7 +273,7 @@ def schedule_pools():
         if is_schedulable(row["gachaPoolId"])
     }
     pools.update(
-        (pool.id, pool.schedule_row()) for pool in gacha_professions.POOLS.values() if is_schedulable(pool.id)
+        (pool.id, pool.schedule_row()) for pool in gacha_professions.LOCAL_POOLS.values() if is_schedulable(pool.id)
     )
     return pools
 
@@ -381,6 +381,6 @@ def list_schedule_pools(schedule, overrides):
             "mode": mode,
             "originalStart": pool["openTime"],
             "originalEnd": pool["endTime"],
-            "profession": gacha_professions.POOLS[pool_id].label if pool_id in gacha_professions.POOLS else None,
+            "profession": gacha_professions.LOCAL_POOLS[pool_id].label if pool_id in gacha_professions.LOCAL_POOLS else None,
         })
     return rows
