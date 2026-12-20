@@ -30,6 +30,7 @@ from .opening_reclamation_v3_dispatch import (
 )
 from .opening_reclamation_v3_flax import flax_task_credit
 from .opening_reclamation_v3_reserves import reserve_operator, reserve_recruits
+from .opening_reclamation_v3_talent import talent_tech_runes
 from .opening_reclamation_v3_weather import expedition_forecast, next_expedition_weather, weather_tech_runes
 
 
@@ -274,6 +275,7 @@ def create_game(player, request, theme, summary, config, metadata):
     initial.extend(initial_tech_items(theme, config))
     unlocked_tech = set(theme["tech"]["unlock"].copy())
     runes.extend(weather_tech_runes(unlocked_tech, runes))
+    runes.extend(talent_tech_runes(unlocked_tech, runes))
     defend, supplies = expedition_garrison(player, theme, config, node)
     shop_discount, shop_stock, shop_rate, task_refresh = battle_shop_effect(unlocked_tech)
     theme["current"] = {

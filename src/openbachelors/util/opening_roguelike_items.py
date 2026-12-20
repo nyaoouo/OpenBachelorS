@@ -2,7 +2,7 @@ from random import sample
 
 from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
-from .opening_roguelike_blackflow import BLACKFLOW_RULES
+from .opening_roguelike_blackflow import BLACKFLOW_RULES, BLACKFLOW_SILVER_SEAL, BLACKFLOW_SILVER_SEAL_UNLOCKED
 from .opening_roguelike_challenge import opening_challenge_battle_gold
 from .opening_roguelike_meta import opening_roguelike_experience_gain
 from .opening_roguelike_recruit import opening_obtainable, opening_ticket_traits
@@ -163,7 +163,7 @@ def blackflow_small_gift_candidates(theme, inventory, unlock, *, excluded=()):
 
 def available_run_relics(
     theme, inventory, *, troop=None, grade=None, bank_cup_unlocked=False, ground_armor_unlocked=False,
-    band_relics_unlocked=(),
+    band_relics_unlocked=(), silver_seal_unlocked=False,
 ):
     excluded = {relic["id"] for _, relic in inventory["relic"]}
     blackflow = grade is not None and theme["gameConst"]["goldItemId"] == "rogue_6_gold"
@@ -171,6 +171,7 @@ def available_run_relics(
         _exclude_blackflow_variants(theme, grade, excluded)
     bank_relic = BLACKFLOW_BANK_CUP if blackflow and bank_cup_unlocked else None
     unlocked_armor = BLACKFLOW_GROUND_ARMOR if blackflow and ground_armor_unlocked else None
+    unlocked_silver = BLACKFLOW_SILVER_SEAL if blackflow and silver_seal_unlocked else None
     unlocked_band_relics = BLACKFLOW_BAND_RELICS.values() if blackflow else ()
     definitions = theme["relics"]
     return [
@@ -179,7 +180,7 @@ def available_run_relics(
         if item["type"] == "RELIC" and item["subType"] == "NONE"
         and (
             item["unlockCondDesc"] in ("", None)
-            or item_id in (bank_relic, unlocked_armor)
+            or item_id in (bank_relic, unlocked_armor, unlocked_silver)
             or (item_id in unlocked_band_relics and item_id in band_relics_unlocked)
         )
         and item_id not in excluded
@@ -363,6 +364,7 @@ def opening_battle_rewards(
     grade = None
     bank_cup_unlocked = ground_armor_unlocked = False
     band_relics_unlocked = ()
+    silver_seal_unlocked = False
     if player_data is not None and game["theme"] == "rogue_6" and game["mode"] == "NORMAL":
         from .opening_roguelike import RUN_PROGRESS
 
@@ -373,11 +375,13 @@ def opening_battle_rewards(
             bank_cup_unlocked = run.get(BLACKFLOW_BANK_CUP_UNLOCKED, False)
             ground_armor_unlocked = rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False)
             band_relics_unlocked = rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ())
+            silver_seal_unlocked = rules.get(BLACKFLOW_SILVER_SEAL_UNLOCKED, False)
     relics = ()
     if resident_rewards is None:
         relics = available_run_relics(
             theme, current["inventory"], troop=troop, grade=grade, bank_cup_unlocked=bank_cup_unlocked,
             ground_armor_unlocked=ground_armor_unlocked, band_relics_unlocked=band_relics_unlocked,
+            silver_seal_unlocked=silver_seal_unlocked,
         )
     if relics:
         choices = [

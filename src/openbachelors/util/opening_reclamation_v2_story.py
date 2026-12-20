@@ -1,5 +1,6 @@
 STORY_KEY = "opening_reclamation_v2_story"
 STORY_ORIGIN_KEY = "opening_reclamation_v2_story_origin"
+COOK_LINE_STAMP = "cookLine"
 
 _INTRO_NODE = "n918E"
 _INTRO_STAGE = "sandbox_1_33"

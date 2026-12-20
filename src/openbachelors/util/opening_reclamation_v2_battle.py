@@ -597,10 +597,13 @@ def _finish_variant_rift_raid(world, rift, dungeon, attempt, output, *, won, ret
         drops = output.get("entityDroppedThisLevel")
         cleared = isinstance(drops, dict) and random_rift_target_cleared(drops, won=won, retreat=retreat)
     else:
+        death_rows = output.get("uniEnemyDeathDetail")
         cleared = hunt_rift_target_result(
-            output.get("uniEnemyDeathDetail"), HUNT_RIFT_TARGET_UID,
+            death_rows, HUNT_RIFT_TARGET_UID,
             won=won, hunted=output.get("huntedUniEnemies"),
         )
+        if cleared and isinstance(death_rows, list) and death_rows and death_rows[0]["outcome"] == "defeated":
+            record_v2_achievement(world, "achieve_3_28")
     if cleared is None:
         return None
     if not cleared and won:
