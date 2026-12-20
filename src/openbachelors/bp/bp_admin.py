@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 from datetime import datetime, timezone
 from ipaddress import ip_address
 from pathlib import Path
@@ -18,7 +19,7 @@ from pydantic import (
 from .. import features
 from ..const.filepath import CHARACTER_TABLE
 from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admin_players, admin_shop_bundles
-from ..util import admin_operator_edit
+from ..util import admin_battle_report_labels, admin_operator_edit
 from ..util import battle_reports
 from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle
 from ..util import lan_admin, opening_assist, opening_explore_rules, opening_weekly_supply, runtime_assets, stock_base
@@ -29,7 +30,7 @@ from ..util.resource_jobs import ResourceJobFailure, ResourceSettingRequest
 from ..util.resource_publications import ResourcePublicationError, ResourceRevisionConflict
 from ..util.resource_runtime import require_resource_runtime, resource_overlay_items
 from ..util.const_json_loader import const_json_loader
-from ..util.gacha_professions import POOLS as PROFESSION_POOLS, special_operator_ids
+from ..util.gacha_professions import LOCAL_POOLS, special_operator_ids
 from ..util.gacha_schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
 from ..util.web_player import web_token_for_player
@@ -745,11 +746,10 @@ async def player_battle_reports(
     return {"reports": reports, "limit": battle_reports.report_limit(), "unreadable": unreadable}
 
 
-@router.get("/api/players/{player_id}/battle-reports/{report_id}")
-async def player_battle_report(player_id: str, report_id: int):
+async def _player_battle_report(player_id, report_id, *, raw=False):
     try:
         profile = admin_players.existing_player_path(player_id)
-        return await battle_reports.get_report(profile, report_id)
+        report = await battle_reports.get_report(profile, report_id, raw=raw)
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
     except battle_reports.ReportNotFound as error:
@@ -757,6 +757,30 @@ async def player_battle_report(player_id: str, report_id: int):
     except battle_reports.UnreadableReport as error:
         logger.warning("Could not read battle report %s for %s", report_id, profile)
         raise HTTPException(status_code=500, detail="读取战报失败。") from error
+    return profile, report
+
+
+@router.get("/api/players/{player_id}/battle-reports/{report_id}")
+async def player_battle_report(player_id: str, report_id: int):
+    profile, report = await _player_battle_report(player_id, report_id)
+    return await admin_battle_report_labels.enrich_report(profile, report)
+
+
+@router.get("/api/players/{player_id}/battle-reports/{report_id}/raw")
+async def raw_player_battle_report(player_id: str, report_id: str, download: bool = False):
+    if not report_id.isascii() or not report_id.isdecimal():
+        raise HTTPException(status_code=404, detail="找不到该战报。")
+    try:
+        report_number = int(report_id)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail="找不到该战报。") from error
+    _, encoded = await _player_battle_report(player_id, report_number, raw=True)
+    headers = {"X-Content-Type-Options": "nosniff"}
+    if download:
+        safe_save = re.sub(r"[^a-zA-Z0-9_.-]+", "_", player_id)
+        filename = f"battle-report-{safe_save}-{report_number:08d}.json"
+        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return Response(encoded, media_type="application/json; charset=utf-8", headers=headers)
 
 
 @router.get("/api/catalog")
@@ -826,7 +850,7 @@ async def overlays():
         table, prepared = gacha_schedule.table_pool_ids(), active.settings.get("gachaPoolIds", [])
 
         def pending_reason(pool_id):
-            if pool_id in PROFESSION_POOLS:
+            if pool_id in LOCAL_POOLS:
                 return "历史卡池资源待准备。"
             if pool_id not in table:
                 return "当前卡池表没有此卡池。"
@@ -1087,7 +1111,7 @@ async def save_all_pool_schedules(draft: BulkPoolScheduleDraft):
         candidates = gacha_schedule.schedule_pools() if draft.mode == "open" else active
         selected = gacha_schedule.editable_pool_ids(candidates, draft.category)
         if draft.category is None:
-            selected -= PROFESSION_POOLS.keys()
+            selected -= LOCAL_POOLS.keys()
         schedule = gacha_schedule.apply_schedule_selection(active, selected, draft.mode)
         if (
             schedule != active

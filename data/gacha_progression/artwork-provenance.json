@@ -1,0 +1,27 @@
+{
+  "generation": "Codex built-in imagegen",
+  "prompt": "Create one extremely polished ORIGINAL wide story-recruitment banner background for a dystopian science-fantasy strategy game, 2:1 crop (target finish 1184×608). It evokes following the world's historical campaign and filling in an operator archive. A strong composition: left third is very dark, clean navy negative space fading into the environment, reserved for a human-added Chinese title, and right two thirds show a striking large diagonal illuminated fold-out cartographic map and translucent archive sheets suspended above an industrial field archivist's table. Warm pale gold topographic routes and linked waypoints form a memorable branching shape over teal-blue terrain contours and soft amber spill. A few physically plausible dark metal dossier tabs at the right edge add depth. Distinct dark midground and luminous map, angular editorial-design composition. Wide framing, push highest contrast to upper-right and middle-right, keep bottom quarter particularly quiet and dark for game UI. Cinematic detailed background illustration with tactile materials, clean sharp graphic motif, fine halftone texture, no frame, no external branding, no portraits, no people, no logos, no text, no letters, no fake glyphs. Full-bleed edge-to-edge artwork. Avoid tiny clutter.",
+  "backgroundSourceSha256": "72cf1e0e4c245b2c20ae6ae392d298fec198a41199b680b345f5d13d533135df",
+  "title": "循迹寻访",
+  "titleFont": "Microsoft YaHei Bold",
+  "assets": [
+    {
+      "file": "banner.astc",
+      "dimensions": [
+        1184,
+        608
+      ],
+      "bytes": 462640,
+      "sha256": "dd228e9727c172945de6d004ab7e8ff3ea9df08e51a78453bf01f741548c809a"
+    },
+    {
+      "file": "title.astc",
+      "dimensions": [
+        720,
+        268
+      ],
+      "bytes": 124432,
+      "sha256": "c4d7294dc7277a744624e3e0f3cf6f78d93a2697f2e28460eb899f1c7f8455cf"
+    }
+  ]
+}

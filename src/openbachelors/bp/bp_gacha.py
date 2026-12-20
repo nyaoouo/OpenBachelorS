@@ -28,6 +28,7 @@ from ..util.helper import (
 )
 from ..util.faketime import faketime
 from ..util import gacha_professions as professions
+from ..util import gacha_progression as progression
 from ..util.gacha_schedule import RETIRED_POOLS, history_catalog, is_schedulable, schedule_supported
 from ..util.gacha_schedule import pool_is_live as opening_pool_is_live
 from ..util.gacha_supplements import pool_supplements, pool_up_supplements
@@ -636,7 +637,7 @@ def init_pool_id_gacha_type_dict():
         pool_id_gacha_type_dict[pool_id] = "newbee"
         pool_id_is_classic_dict[pool_id] = True
 
-    for pool_id in professions.POOLS:
+    for pool_id in professions.LOCAL_POOLS:
         pool_id_gacha_type_dict[pool_id] = "normal"
         pool_id_is_classic_dict[pool_id] = False
     return ConstJson(pool_id_gacha_type_dict), ConstJson(pool_id_is_classic_dict)
@@ -1712,7 +1713,7 @@ def _set_profession_display_count(player_data, pool_id, count):
 
 def sync_profession_pity(player_data):
     saved = player_data.extra_save.save_obj
-    for pool_id in professions.POOLS:
+    for pool_id in professions.LOCAL_POOLS:
         key = professions.pity_key(pool_id)
         if key in saved:
             _set_profession_display_count(player_data, pool_id, saved[key])
@@ -1789,6 +1790,48 @@ class ProfessionGachaManager(AdvancedGachaSimpleManager):
             detail["gachaObjList"].append({
                 "gachaObject": "TEXT", "type": 5, "imageType": 0, "param": "\n".join(low_tiers),
             })
+
+
+class ProgressionGachaManager(AdvancedGachaSimpleManager):
+    def __init__(self, player_data, request_json, response):
+        super().__init__(player_data, request_json, response, professions.PROGRESSION.id, "normal")
+        self.tiers = progression.eligible_tiers(player_data)
+
+    def get_basic_tier_6_pity_key(self):
+        return professions.pity_key(self.pool_id)
+
+    def set_basic_tier_6_pity(self, count):
+        super().set_basic_tier_6_pity(count)
+        _set_profession_display_count(self.player_data, self.pool_id, count)
+
+    def get_advanced_gacha_result(self):
+        candidates = progression.priority_tiers(self.player_data, self.tiers)
+        weights = [points if tier else 0 for points, tier in zip(professions.RATE_POINTS, candidates)]
+        ranks = tuple(CharRarityRank(i) for i in range(len(weights)))
+        base_six = weights[-1] / sum(weights)
+        if 0 < base_six < 1:
+            six = min(self.get_actual_tier_6_percent(base_six), 1)
+            lower_total = sum(weights[:-1])
+            weights = [points / lower_total * (1 - six) for points in weights[:-1]] + [six]
+        rank = random.choices(ranks, weights=weights)[0]
+        char_id = random.choice(candidates[rank])
+        self.post_gacha_operations(rank, char_id)
+        return char_id
+
+    def get_avail_char_info(self):
+        return ConstJson({})
+
+    def get_up_char_info(self):
+        return ConstJson({})
+
+    def gacha_getPoolDetail(self):
+        super().gacha_getPoolDetail()
+        self.response["detailInfo"]["gachaObjList"] = [
+            {"gachaObject": "TEXT", "type": 0, "imageType": 0, "param": professions.PROGRESSION.title},
+            {"gachaObject": "TEXT", "type": 5, "imageType": 0,
+             "param": "主线通关章节首关后，逐步解锁各版本干员。活动干员在通关对应常驻活动首关后加入；"
+                      "没有常驻活动的可直接寻访。\n优先获得未拥有的干员，其次是仍需信物提升潜能的干员。"},
+        ]
 
 
 class AdvancedGachaLinkageManager(AdvancedGachaSimpleManager):
@@ -2095,10 +2138,12 @@ class AdvancedGachaLinkageLoopManager(AdvancedGachaLinkageManager):
 
 def get_advanced_gacha_manager(player_data, request_json, response):
     pool_id = request_json["poolId"]
-    if pool_id in professions.POOLS:
+    if pool_id in professions.LOCAL_POOLS:
         if not player_data.is_opening:
             raise HTTPException(status_code=404, detail="gacha_pool_unavailable")
-        return ProfessionGachaManager(player_data, request_json, response, professions.POOLS[pool_id])
+        if pool_id == professions.PROGRESSION.id:
+            return ProgressionGachaManager(player_data, request_json, response)
+        return ProfessionGachaManager(player_data, request_json, response, professions.LOCAL_POOLS[pool_id])
     gacha_type = pool_id_gacha_type_dict[pool_id]
     if gacha_type == "double":
         return AdvancedGachaDoubleManager(
@@ -2367,8 +2412,8 @@ def opening_newbee_draw(player_data, request_json, draw_count):
 
 @lru_cache
 def get_opening_pool(pool_id):
-    if pool_id in professions.POOLS:
-        return professions.POOLS[pool_id].schedule_row()
+    if pool_id in professions.LOCAL_POOLS:
+        return professions.LOCAL_POOLS[pool_id].schedule_row()
     return next(
         (
             pool for _, pool in const_json_loader[GACHA_TABLE]["gachaPoolClient"]
@@ -2472,12 +2517,17 @@ def opening_advanced_draw(player_data, request_json, draw_count):
         return opening_gacha_error(5771, "gacha_tkt_state_error")
 
     override = (
-        get_pool_override(pool_id) if pool["gachaRuleType"] == ADMIN_POOL_RULE and pool_id not in professions.POOLS else None
+        get_pool_override(pool_id) if pool["gachaRuleType"] == ADMIN_POOL_RULE and pool_id not in professions.LOCAL_POOLS else None
     )
+    response = {"result": 0}
+    manager = None
+    if pool_id == professions.PROGRESSION.id:
+        manager = ProgressionGachaManager(player_data, request_json, response)
+        if not any(manager.tiers):
+            return opening_gacha_error(400, "gacha_pool_unavailable")
     for key, count in cost.items():
         opening_spend(player_data, key, count, now)
-    response = {"result": 0}
-    manager = get_advanced_gacha_manager(player_data, request_json, response)
+    manager = manager or get_advanced_gacha_manager(player_data, request_json, response)
     draw_char = (
         partial(roll_pool_override, override)
         if override is not None
@@ -2567,12 +2617,12 @@ async def gacha_getPoolDetail(player_data, request: Request):
         if pool_id not in pool_id_gacha_type_dict:
             return opening_gacha_error(400, "gacha_pool_unavailable")
         pool = get_opening_pool(pool_id)
-        if pool_id in professions.POOLS and not opening_pool_is_live(pool):
+        if pool_id in professions.LOCAL_POOLS and not opening_pool_is_live(pool):
             return opening_gacha_error(400, "gacha_pool_closed")
         if (
             pool is not None
             and pool["gachaRuleType"] == ADMIN_POOL_RULE
-            and pool_id not in professions.POOLS
+            and pool_id not in professions.LOCAL_POOLS
             and opening_pool_is_live(pool)
         ):
             override = get_pool_override(pool_id)

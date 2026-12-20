@@ -57,7 +57,8 @@ def _extend_table(source, pools):
         prefix.data.extend(bytes((-len(prefix.data) - vtable_size) % 8))
         row = prefix.table(52, *layout)
         prefix.link(vector + 4 * (i + 1), row)
-        pack_into("<iiqq", prefix.data, row + 8, pool.index, professions.GUARANTEE_COUNT, *OPEN_WINDOW)
+        guarantee = 0 if pool.id == professions.PROGRESSION.id else professions.GUARANTEE_COUNT
+        pack_into("<iiqq", prefix.data, row + 8, pool.index, guarantee, *OPEN_WINDOW)
         pack_into("<ii", prefix.data, row + 44, 1, DOUBLE_COUNTER_RULE)
         fields = ((4, pool.id), (32, pool.title), (36, f"本地{pool.label}寻访"), (40, "未出六星"))
         for offset, value in fields:
@@ -142,7 +143,7 @@ def _astc_pixels(artwork, width, height):
     return memoryview(artwork)[ASTC_HEADER_SIZE:]
 
 
-def _artwork_geometry(path):
+def _artwork_geometry(path, sprite_layers):
     try:
         raw = path.read_bytes()
     except FileNotFoundError:
@@ -151,8 +152,8 @@ def _artwork_geometry(path):
         layers = json.loads(raw.decode("utf-8"))
     except (ValueError, RecursionError) as error:
         raise stock.StockError("职业池的图层布局不是有效的 UTF-8 JSON。") from error
-    if not isinstance(layers, dict) or not {"char1", "char2"} <= layers.keys() <= {"char1", "char2", "up"}:
-        raise stock.StockError("职业池的图层布局必须是只含 char1、char2 和可选 up 的对象。")
+    if not isinstance(layers, dict) or not sprite_layers <= layers.keys() <= sprite_layers | {"up"}:
+        raise stock.StockError("自建卡池的图层布局与素材不符。")
     geometry = {}
     for name in ("char1", "char2", "up"):
         if name not in layers:
@@ -175,7 +176,10 @@ def _artwork_geometry(path):
 
 def _pool_artwork(pool):
     artwork = {name: path.read_bytes() for name, path in pool.artwork_layers.items()}
-    geometry = _artwork_geometry(pool.artwork_geometry)
+    sprite_layers = artwork.keys() - {"BK"}
+    geometry = _artwork_geometry(pool.artwork_geometry, sprite_layers)
+    if not sprite_layers and not geometry:
+        raise stock.StockError("独立标题卡面缺少标题布局。")
     if geometry and "up" in geometry:
         try:
             artwork["up"] = pool.title_artwork.read_bytes()
@@ -225,8 +229,25 @@ def _fit_sprite(record, base, layer):
             pack_into("<2f", record, base + at + stride * i, copysign(tw / 2 / ppu, x), copysign(th / 2 / ppu, y))
 
 
-def _place_portraits(cabinet, texture_ids, geometry=None):
-    layers = ("char1", "char2") + (("up",) if geometry and "up" in geometry else ())
+def _unify_controls_motion(cabinet, rects):
+    """Keep the detail button, draw buttons and prices on the same parallax layer."""
+    def motion_entry(name, bias):
+        path_id = stock.only([path_id for path_id, rect in rects.items() if rect[0] == name], name)
+        return pack("<iqfff", 0, path_id, 0.0, 0.0, bias)
+
+    detail = motion_entry("init_state", -400.0)
+    title = motion_entry("up_title", -800.0)
+    buttons = motion_entry("forward_part", -1600.0)
+    offset = stock.only([
+        cabinet.index(detail, start, start + size)
+        for _, start, size in _objects(cabinet, 114)
+        if all(cabinet.find(entry, start, start + size) >= 0 for entry in (detail, title, buttons))
+    ], "自建卡池的三层滑动控件")
+    pack_into("<f", cabinet, offset + 20, -1600.0)
+
+
+def _place_layers(cabinet, texture_ids, geometry=None):
+    layers = tuple(name for name in ("char1", "char2", "up") if name in texture_ids)
     sprite_names = {"BK", *layers}
     sprites = {
         _object_name(cabinet, start): (row, start, size)
@@ -281,7 +302,9 @@ def _place_portraits(cabinet, texture_ids, geometry=None):
 
     _, _, bg_end = stock.only([rect for rect in rects.values() if rect[0] == "back_image"], "职业池背景节点")
     x, y, width, height = unpack_from("<4f", cabinet, bg_end - 24)
-    for name in ("illust_2", "page_2") + (("up_title",) if "up" in layers else ()):
+    for name, layer in LAYER_NODES.items():
+        if layer not in layers:
+            continue
         _, _, end = stock.only([rect for rect in rects.values() if rect[0] == name], f"职业池立绘节点 {name}")
         px, py = origin(unpack_from("<q", cabinet, end - 48)[0])
         if not geometry:
@@ -289,13 +312,16 @@ def _place_portraits(cabinet, texture_ids, geometry=None):
             continue
         if unpack_from("<4f", cabinet, end - 40) != (0.5,) * 4 or unpack_from("<2f", cabinet, end - 8) != (0.5, 0.5):
             raise stock.StockError(f"职业池立绘节点 {name} 的锚点与模板不符。")
-        gx, gy, gw, gh, _ = geometry[LAYER_NODES[name]]
+        gx, gy, gw, gh, _ = geometry[layer]
         if not (gx < width and gx + gw > 0 and gy < height and gy + gh > 0):
             raise stock.StockError(f"职业池的图层 {LAYER_NODES[name]} 与卡面不相交。")
         cx = x - width / 2 + gx + gw / 2
         cy = y + height / 2 - gy - gh / 2
         pack_into("<4f", cabinet, end - 24, cx - px, cy - py, gw, gh)
 
+    if "char2" not in layers:
+        _unify_controls_motion(cabinet, rects)
+        return
     _, parent, _ = stock.only([rect for rect in rects.values() if rect[0] == "button_part"], "职业池立绘父节点")
     children = parent + 56
     first_file, first_id, second_file, second_id = unpack_from("<iqiq", cabinet, children)
@@ -307,7 +333,7 @@ def _place_portraits(cabinet, texture_ids, geometry=None):
 
 
 def _paint(member, artwork, pool, geometry=None):
-    if artwork.keys() != {"BK", "char1", "char2"} | ({"up"} if geometry and "up" in geometry else set()):
+    if artwork.keys() != pool.artwork_layers.keys() | ({"up"} if geometry and "up" in geometry else set()):
         raise stock.StockError("职业池的卡面图层与布局不符。")
     header, directory, data = gacha_bundle.read_bundle(member)
     directory = bytearray(directory)
@@ -354,7 +380,7 @@ def _paint(member, artwork, pool, geometry=None):
         stream.extend(pixels)
     if changed != {"BK", "char1", "char2", "name1", "name2", "name3", "name4", "name5", "up"}:
         raise stock.StockError("坚如磐石的卡面模板图层与预期不符。")
-    _place_portraits(cabinet, texture_ids, geometry)
+    _place_layers(cabinet, texture_ids, geometry)
     pack_into(">Q", directory, 12, len(cabinet))
     pack_into(">QQ", directory, stream_node, len(cabinet), len(stream))
     new_cab = b"CAB-" + sha256(cabinet + stream).hexdigest()[:32].encode()

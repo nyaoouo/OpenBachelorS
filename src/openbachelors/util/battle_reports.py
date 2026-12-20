@@ -514,7 +514,7 @@ def _read(path):
         raise UnreadableReport(path) from None
     if not isinstance(body, dict):
         raise UnreadableReport(path)
-    return body, len(encoded)
+    return body, encoded
 
 
 def _capture_start(battle, path, body, response, outcome):
@@ -708,11 +708,11 @@ def _summary(report_id, report, size):
 
 
 def _read_report(path):
-    report, size = _read(path)
+    report, encoded = _read(path)
     omitted = report.get("omitted")
     if type(report.get("schema")) is not int or report["schema"] != 1 or not isinstance(omitted, list):
         raise UnreadableReport(path)
-    return report, size
+    return report, encoded
 
 
 def _check_display_fields(path, report):
@@ -749,13 +749,13 @@ def _list(profile, route, stage, outcome, before, limit):
         if limit is not None and len(reports) >= limit:
             break
         try:
-            report, size = _read_report(path)
+            report, encoded = _read_report(path)
         except FileNotFoundError:
             continue
         except (OSError, UnreadableReport):
             unreadable += 1
             continue
-        row = _summary(report_id, report, size)
+        row = _summary(report_id, report, len(encoded))
         if route and row["route"] != route:
             continue
         if stage_query and not any(
@@ -793,7 +793,7 @@ async def list_recent_reports(*, route=None, stage=None, outcome=None, limit=20)
     return {"reports": rows[:limit], "unreadable": unreadable}
 
 
-def _get(profile, report_id):
+def _get(profile, report_id, *, raw=False):
     if not profile.is_file():
         raise FileNotFoundError(profile)
     directory = profile.parent / REPORT_DIR
@@ -801,11 +801,15 @@ def _get(profile, report_id):
         for found, path in _files(directory):
             if found == report_id:
                 try:
-                    report, size = _read_report(path)
+                    report, encoded = _read_report(path)
+                except FileNotFoundError as error:
+                    raise ReportNotFound(report_id) from error
                 except OSError as error:
                     raise UnreadableReport(path) from error
                 _check_display_fields(path, report)
-                result = dict(report, id=report_id, bytes=size)
+                if raw:
+                    return encoded
+                result = dict(report, id=report_id, bytes=len(encoded))
                 result.setdefault("stageCode", None)
                 result.setdefault("stageName", None)
                 result["battleResult"] = _display_battle_result(_text(report.get("stageId")), report.get("battleResult"))
@@ -813,9 +817,9 @@ def _get(profile, report_id):
     raise ReportNotFound(report_id)
 
 
-async def get_report(profile, report_id):
+async def get_report(profile, report_id, *, raw=False):
     async with get_opening_profile_lock(profile):
-        return await run_file_operation(_get, profile, report_id)
+        return await run_file_operation(_get, profile, report_id, raw=raw)
 
 
 def _stored_request_parts(route, request):

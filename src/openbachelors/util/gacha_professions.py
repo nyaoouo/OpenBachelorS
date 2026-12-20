@@ -11,6 +11,7 @@ GUARANTEE_COUNT = 10
 RATE_POINTS = (1, 1, 40, 48, 8, 2)
 COLLABORATION_TEAMS = {"rainbow", "laios", "mujica", "sees"}
 COLLABORATION_SERIES = ("MH",)
+PROGRESSION_COLLABORATIONS = {"char_4019_ncdeer", "char_4067_lolxh"}
 SPECIAL_OPERATOR_TABLE = RES_EXCEL_DIRPATH + "special_operator_table.json"
 NON_GACHA_OPERATORS = "data/non_gacha_channel_operators.json"
 
@@ -31,7 +32,7 @@ def non_gacha_operator_ids():
 class ProfessionPool:
     id: str
     title: str
-    profession: str
+    profession: str | None
     label: str
     index: int
     artwork: Path
@@ -46,6 +47,8 @@ class ProfessionPool:
 
     @property
     def artwork_layers(self):
+        if self.profession is None:
+            return {"BK": self.artwork}
         return {
             "BK": self.artwork,
             "char1": self.artwork.with_name("portrait-1.astc"),
@@ -69,9 +72,13 @@ class ProfessionPool:
     def roster(self):
         tiers = [[] for _ in RATE_POINTS]
         excluded = special_operator_ids() | non_gacha_operator_ids()
+        if self.profession is None:
+            excluded |= PROGRESSION_COLLABORATIONS
         for char_id, row in const_json_loader[CHARACTER_TABLE]:
             if (
-                char_id.startswith("char_") and row["profession"] == self.profession and not row["isNotObtainable"]
+                char_id.startswith("char_") and not row["isNotObtainable"]
+                and row["profession"] not in ("TOKEN", "TRAP")
+                and (self.profession is None or row["profession"] == self.profession)
                 and char_id not in excluded
                 and row["teamId"] not in COLLABORATION_TEAMS
                 and not (row["displayNumber"] or "").startswith(COLLABORATION_SERIES)
@@ -107,3 +114,8 @@ for index, (pool_id, title, profession, label, slug) in enumerate(_OTHER_POOLS):
     POOLS[pool_id] = ProfessionPool(
         pool_id, title, profession, label, 9998 - index, Path(f"data/gacha_professions/{slug}/banner.astc"),
     )
+
+PROGRESSION = ProfessionPool(
+    "PROGRS_POOL_A", "循迹寻访", None, "进度", 9991, Path("data/gacha_progression/banner.astc"),
+)
+LOCAL_POOLS = {**POOLS, PROGRESSION.id: PROGRESSION}

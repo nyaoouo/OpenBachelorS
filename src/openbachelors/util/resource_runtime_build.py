@@ -24,7 +24,7 @@ from .resource_patch_cosmetics import (
 )
 from .resource_patch_crisis import crisis_archive_inputs, crisis_member_names, crisis_patch
 from .resource_patch_fields import field_compilers
-from .resource_patch_gacha import HistoryInput, gacha_inputs, gacha_patch_and_inertia, inertia_member_name, supported_profession_pools
+from .resource_patch_gacha import HistoryInput, gacha_inputs, gacha_patch_and_inertia, inertia_member_name, supported_local_pools
 from .resource_patch_growth import PATCH_ID as GROWTH_PATCH, growth_cost_patch, growth_member_names
 from .resource_patch_history import (
     ACTIVITY_ASSET_MAP, ACTIVITY_ASSET_MAP_COMPILER, build_history_patch, history_patch_members, history_remote_inputs,
@@ -189,7 +189,7 @@ def _plan_build(sources, stock, settings, window):
     pool_ids = sorted(
         pool for pool in gacha_schedule.table_pool_ids() if pool.lower() in stock.manifest.banners or pool in catalog
     )
-    pool_ids.extend(supported_profession_pools(stock.index))
+    pool_ids.extend(supported_local_pools(stock.index))
     if unsupported := schedule.keys() - set(pool_ids):
         raise ResourceJobFailure("当前资源不支持卡池：" + ", ".join(sorted(unsupported)), status_code=409, retryable=False)
     gacha_names, histories = gacha_inputs(schedule, stock.manifest, stock.index, catalog=catalog)

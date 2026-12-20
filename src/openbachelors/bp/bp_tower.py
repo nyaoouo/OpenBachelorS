@@ -588,12 +588,11 @@ async def tower_recruit(player_data, request: Request):
     request_json = await request.json()
 
     if player_data.is_opening:
-        if isinstance(request_json, dict) and request_json.get("giveUp"):
-            return opening_action(
-                player_data, request, "tower_give_up", request_json,
-                lambda: recruit_opening_tower_operator(player_data, request_json),
-            )
-        return recruit_opening_tower_operator(player_data, request_json)
+        give_up = isinstance(request_json, dict) and request_json.get("giveUp")
+        return opening_action(
+            player_data, request, "tower_give_up" if give_up else "tower_recruit", request_json,
+            lambda: recruit_opening_tower_operator(player_data, request_json),
+        )
 
     if not request_json["giveUp"]:
         char_id = request_json["charId"]
@@ -661,6 +660,20 @@ def recruit_opening_tower_operator(player_data, request_json):
     return {}
 
 
+def _opening_tower_award(player_data, request, operation, payload, claim):
+    # A claimed reward can contain no items, so record the claim itself.
+    claimed = False
+
+    def mark_claimed():
+        nonlocal claimed
+        claimed = True
+
+    return opening_action(
+        player_data, request, operation, payload, lambda: {"items": claim(mark_claimed)},
+        record_if=lambda: claimed,
+    )
+
+
 @router.post("/tower/layerReward")
 @player_data_decorator
 async def tower_layerReward(player_data, request: Request):
@@ -672,8 +685,12 @@ async def tower_layerReward(player_data, request: Request):
     layers = data.get("layers")
     if not isinstance(layers, list) or any(type(layer) is not int for layer in layers):
         return {"items": []}
-    items = claim_opening_tower_layers(player_data, int(faketime()), data.get("tower"), layers)
-    return {"items": items}
+    return _opening_tower_award(
+        player_data, request, "tower_layer_reward", data,
+        lambda on_claim: claim_opening_tower_layers(
+            player_data, int(faketime()), data.get("tower"), layers, on_claim=on_claim,
+        ),
+    )
 
 
 @router.post("/tower/seasonMissonsAward")
@@ -687,8 +704,12 @@ async def tower_seasonMissonsAward(player_data, request: Request):
     mission_ids = data.get("missionIds")
     if not isinstance(mission_ids, list):
         return {"items": []}
-    items = claim_opening_tower_missions(player_data, int(faketime()), mission_ids)
-    return {"items": items}
+    return _opening_tower_award(
+        player_data, request, "tower_season_missions_award", data,
+        lambda on_claim: claim_opening_tower_missions(
+            player_data, int(faketime()), mission_ids, on_claim=on_claim,
+        ),
+    )
 
 
 @router.post("/tower/sweepGame")
