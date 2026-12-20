@@ -40,3 +40,8 @@ def get_player_mailbox(player_data):
     mail_json_obj["mailList"] = dst_mail_lst
 
     return mail_json_obj, pending_mail_set
+
+
+def refresh_mail_flag(player_data):
+    _, pending_mail_set = get_player_mailbox(player_data)
+    player_data["pushFlags"]["hasGifts"] = int(bool(pending_mail_set))

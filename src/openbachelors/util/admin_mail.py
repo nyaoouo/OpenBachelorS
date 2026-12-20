@@ -276,6 +276,14 @@ async def list_admin_mail(player_id):
         return [mail_summary(mail, names) for mail in reversed(mails)]
 
 
+def next_opening_mail_id(extra):
+    legacy_max = max((mail["mailId"] for _, mail in const_json_loader[MAIL_JSON]["mailList"]), default=0)
+    previous_id = max(
+        (mail["id"] for key in (ADMIN_MAIL_KEY, SYSTEM_MAIL_KEY) for mail in extra.get(key, [])), default=0,
+    )
+    return max(legacy_max, previous_id, extra.get(ADMIN_MAIL_LAST_ID_KEY, 0), FIRST_ADMIN_MAIL_ID - 1) + 1
+
+
 async def send_admin_mail(player_id, subject, content, attachments):
     path = existing_player_path(player_id)
     if not isinstance(subject, str) or not subject.strip():
@@ -287,14 +295,8 @@ async def send_admin_mail(player_id, subject, content, attachments):
         profile = await load_existing_player(path)
         extra = profile["extra"]
         mailbox = extra.setdefault(ADMIN_MAIL_KEY, [])
-        legacy_max = max(
-            (mail["mailId"] for _, mail in const_json_loader[MAIL_JSON]["mailList"]),
-            default=0,
-        )
-        previous_id = max((mail["id"] for mail in mailbox), default=0)
-        mail_id = max(legacy_max, previous_id, extra.get(ADMIN_MAIL_LAST_ID_KEY, 0), FIRST_ADMIN_MAIL_ID - 1) + 1
         mail = {
-            "id": mail_id,
+            "id": next_opening_mail_id(extra),
             "subject": subject.strip(),
             "content": content,
             "createdAt": int(faketime()),

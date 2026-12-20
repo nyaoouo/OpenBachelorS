@@ -142,6 +142,42 @@ def eligible_tiers(player):
     return result
 
 
+@cache
+def _unlock_stage_ids():
+    main = (stage for chapter in chapters() for stage in chapter.first_stages)
+    return frozenset(main).union(first_activity_stages().values())
+
+
+def snapshot_before_clear(player, timestamp, *stage_ids):
+    from .gacha_schedule import is_schedulable, pool_live_window
+
+    if not is_schedulable(PROGRESSION.id):
+        return None
+    stages = player["dungeon"]["stages"]
+    if not any(stage_id in _unlock_stage_ids() and not _passed(stages, stage_id) for stage_id in stage_ids):
+        return None
+    if pool_live_window(PROGRESSION.schedule_row(), timestamp) is None:
+        return None
+    return frozenset(char_id for tier in eligible_tiers(player) for char_id in tier)
+
+
+def notify_newly_eligible(player, before, timestamp):
+    if before is None:
+        return
+    from .opening_system_mail import append_opening_notice_mail
+
+    definitions = const_json_loader[CHARACTER_TABLE]
+    tiers = eligible_tiers(player)
+    lines = []
+    for rank in reversed(range(len(tiers))):
+        names = [definitions[char_id]["name"] for char_id in tiers[rank] if char_id not in before]
+        if names:
+            lines.append(f"{rank + 1}★ " + "、".join(names))
+    if lines:
+        body = "本次通关后，以下干员已加入「循迹寻访」。\n\n" + "\n".join(lines)
+        append_opening_notice_mail(player, f"{PROGRESSION.title}｜新干员已入池", body, timestamp)
+
+
 def priority_candidates(player, candidates):
     chars, inventory = player["troop"]["chars"], player["inventory"]
     definitions = const_json_loader[CHARACTER_TABLE]

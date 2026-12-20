@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from .. import features
 from ..const.filepath import GAMEDATA_CONST, RETRO_TABLE, STAGE_TABLE, TMPL_JSON, ZONE_TABLE
+from . import gacha_progression
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_full_open import full_open_today, settle_full_open
@@ -849,6 +850,14 @@ def settle_opening_battle(player_data, summary):
         battle_times = 1
     refresh_opening_ap(status, timestamp)
 
+    normal_stage, easy_stage = _opening_lower_difficulty_stages(stage_config)
+    if stage_config["difficulty"] == "SIX_STAR":
+        normal_stage = six_star_normal_stage(stage_config)
+    before = gacha_progression.snapshot_before_clear(
+        player_data, timestamp, stage_id,
+        normal_stage["stageId"] if normal_stage is not None else None,
+        easy_stage["stageId"] if easy_stage is not None else None,
+    )
     stage = player_data["dungeon"]["stages"][stage_id]
     first_pass = stage["completeTimes"] == 0
     first_complete = stage["state"] < COMPLETE and complete_state == COMPLETE
@@ -876,10 +885,8 @@ def settle_opening_battle(player_data, summary):
 
     six_star = None
     linked_stage_ids = []
-    normal_stage, easy_stage = _opening_lower_difficulty_stages(stage_config)
     if stage_config["difficulty"] == "SIX_STAR":
         # Any six-star clear syncs the plain stage's progress and first rewards, without its repeat drops.
-        normal_stage = six_star_normal_stage(stage_config)
         if complete_state == COMPLETE and "sixStarTags" in attempt:
             six_star = score_six_star_clear(player_data, stage_config, attempt["sixStarTags"])
             if six_star is not None:
@@ -929,6 +936,7 @@ def settle_opening_battle(player_data, summary):
     refresh_opening_story_review(player_data, timestamp, stage_id=stage_id)
     settle_full_open(player_data, stage_id, attempt["firstClear"], timestamp)
     repair_unlocked_patch_forms(player_data, timestamp)
+    gacha_progression.notify_newly_eligible(player_data, before, timestamp)
     return response
 
 
@@ -983,10 +991,11 @@ def finish_opening_story_stage(player_data, stage_id):
     response = {"result": 0, "rewards": [], "unlockStages": [], "alert": []}
     stage = player_data["dungeon"]["stages"][stage_id]
     if stage["state"] < COMPLETE:
+        timestamp = int(faketime())
+        before = gacha_progression.snapshot_before_clear(player_data, timestamp, stage_id)
         first_clear = stage["completeTimes"] == 0
         stage["state"] = COMPLETE
         stage["completeTimes"] += 1
-        timestamp = int(faketime())
         rewards = first_battle_rewards(stage_config, "COMPLETE")
         award_first_battle_rewards(
             player_data, rewards, response, timestamp, reward_key="rewards"
@@ -996,4 +1005,5 @@ def finish_opening_story_stage(player_data, stage_id):
             player_data, stage_id, first_clear=first_clear
         )
         refresh_opening_story_review(player_data, timestamp, stage_id=stage_id)
+        gacha_progression.notify_newly_eligible(player_data, before, timestamp)
     return response

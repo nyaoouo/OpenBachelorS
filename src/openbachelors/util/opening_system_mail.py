@@ -1,7 +1,7 @@
 import logging
 
 from ..const.filepath import DISPLAY_META_TABLE
-from .admin_mail import COSMETIC_CATALOGS, SYSTEM_MAIL_KEY, normalize_attachments
+from .admin_mail import COSMETIC_CATALOGS, SYSTEM_MAIL_KEY, next_opening_mail_id, normalize_attachments
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 
@@ -34,6 +34,20 @@ def build_system_mail(rule, timestamp):
         "from": row["senderId"],
         "collectionId": row["id"],
     }
+
+
+def append_opening_notice_mail(player_data, subject, content, timestamp):
+    extra = player_data.extra_save.save_obj
+    extra.setdefault(SYSTEM_MAIL_KEY, []).append({
+        "id": next_opening_mail_id(extra),
+        "subject": subject,
+        "content": content,
+        "createdAt": timestamp,
+        "receiveAt": -1,
+        "attachments": [],
+        "from": "char_002_amiya",
+    })
+    player_data["pushFlags"]["hasGifts"] = 1
 
 
 def deliver_opening_system_mail(player_data):

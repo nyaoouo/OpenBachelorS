@@ -1006,7 +1006,10 @@ def settle_rift(world, _request, *, final_battle=None):
         balance = coins if item_id in coins else theme["bag"]["material"]
         add_balance(balance, item_id, item["count"])
     if items and rift_id not in _VARIANT_MAPS:
-        info["fixFinish"] = [*finished, rift_id]
+        finished.append(rift_id)
+        info["fixFinish"] = finished
+        if _RIFT_STATES.keys() <= set(finished):
+            record_v2_achievement(world, "achieve_3_15")
 
     info["gameInfo"]["status"] = 1
     info["gameInfo"]["mainFail"] = not done
