@@ -375,19 +375,21 @@ def save_home_buildings(world, request):
     if ordinary_pen and (placements or world.extra.get(PEN_KEY)):
         theme["build"]["animal"] = stock
         save_livestock(world.extra, stage, occupants, rooms)
-        # Withdrawals return stock, so a net debit means the batch kept a new resident.
-        placed_items = {item for item, count in previous_stock.items() if stock.get(item, 0) < count}
-        if placed_items:
+        if any(stock.get(item, 0) < count for item, count in previous_stock.items()):
             record_v2_achievement(world, "achieve_2_4")
             traps = world.detail["itemTrapData"]
             corral_by_trap = {traps[corral]["trapId"]: corral for corral in (PEN, LARGE_PEN) if corral in traps}
             animal_corrals = {
                 item: corral_by_trap.get(row["targetFenceId"]) for item, row in _livestock(world.detail).items()
             }
+            # Withdrawals offset placements of other species that use the same corral type.
+            net_placed = Counter()
+            for item, corral in animal_corrals.items():
+                if corral is not None:
+                    net_placed[corral] += previous_stock.get(item, 0) - stock.get(item, 0)
             previous_population = _corral_populations(previous_corrals, previous_occupants, animal_corrals)
             population = _corral_populations(_usable_corrals(buildings), occupants, animal_corrals)
-            placed_corrals = {animal_corrals.get(item) for item in placed_items}
             for corral, threshold, achievement in CORRAL_ACHIEVEMENTS:
-                if corral in placed_corrals and previous_population[corral] < threshold <= population[corral]:
+                if net_placed[corral] > 0 and previous_population[corral] < threshold <= population[corral]:
                     record_v2_achievement(world, achievement)
     return {}

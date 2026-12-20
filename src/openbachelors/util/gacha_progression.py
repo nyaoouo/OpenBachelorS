@@ -131,36 +131,30 @@ def eligible_tiers(player):
             released = releases.get(char_id)
             day = _day(released) if released is not None else None
             events = activities.get(day, ())
-            if char_id in reruns:
-                if _passed(stages, first_stages.get(reruns[char_id])):
-                    result[rank].append(char_id)
+            if len(events) > 1 and char_id not in reruns:
                 continue
-            if len(events) == 1:
-                _, retro_id = events[0]
-                if retro_id is None or _passed(stages, first_stages.get(retro_id)):
+            retro_id = reruns.get(char_id, events[0][1] if events else None)
+            if retro_id is not None:
+                if _passed(stages, first_stages.get(retro_id)):
                     result[rank].append(char_id)
-            elif not events and (completed or (day is not None and cutoff is not None and day < cutoff)):
+            elif completed or (day is not None and cutoff is not None and day < cutoff):
                 result[rank].append(char_id)
     return result
 
 
-def priority_tiers(player, tiers):
+def priority_candidates(player, candidates):
     chars, inventory = player["troop"]["chars"], player["inventory"]
     definitions = const_json_loader[CHARACTER_TABLE]
-    unowned = [[] for _ in RATE_POINTS]
-    needs_potential = [[] for _ in RATE_POINTS]
-    for rank, tier in enumerate(tiers):
-        for char_id in tier:
-            inst = str(get_char_num_id(char_id))
-            if inst not in chars:
-                unowned[rank].append(char_id)
-                continue
-            row = definitions[char_id]
-            tokens = {row["potentialItemId"], row["classicPotentialItemId"]} - {None, ""}
-            held = sum(inventory[token] for token in tokens if token in inventory)
-            # Draws award tokens without applying them. Count the tokens towards completion during a ten-pull.
-            if chars[inst]["potentialRank"] + held < row["maxPotentialLevel"] and row["potentialItemId"]:
-                needs_potential[rank].append(char_id)
-    if any(unowned):
-        return unowned
-    return needs_potential if any(needs_potential) else tiers
+    unowned, needs_potential = [], []
+    for char_id in candidates:
+        inst = str(get_char_num_id(char_id))
+        if inst not in chars:
+            unowned.append(char_id)
+            continue
+        row = definitions[char_id]
+        tokens = {row["potentialItemId"], row["classicPotentialItemId"]} - {None, ""}
+        held = sum(inventory[token] for token in tokens if token in inventory)
+        # Draws award tokens without applying them. Count them towards completion during a ten-pull.
+        if chars[inst]["potentialRank"] + held < row["maxPotentialLevel"] and row["potentialItemId"]:
+            needs_potential.append(char_id)
+    return unowned or needs_potential or candidates

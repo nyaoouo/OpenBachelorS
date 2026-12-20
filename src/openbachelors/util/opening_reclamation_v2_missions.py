@@ -243,6 +243,9 @@ def advance_v2_missions(world, day, detail, *, challenge=False):
         if not challenge and row["endDay"] > day:
             continue
         node = row.get("nodeId")
+        # The stone station keeps its ordinary due date in the challenge copy.
+        if challenge and node == STONE_MISSION_NODE:
+            continue
         expedition = row.get("expeditionId")
         # The original wood expedition had no readiness marker in saved worlds.
         if node in TOWNS and (
