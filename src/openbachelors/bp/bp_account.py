@@ -18,7 +18,7 @@ from ..util.player_data import (
     serialize_opening_player_request,
 )
 from ..util import item_audit
-from ..util.mail_helper import get_player_mailbox
+from ..util.mail_helper import refresh_mail_flag
 from ..util.helper import get_username_by_token
 from ..util.faketime import faketime
 from ..util.opening_action_receipts import ACTION_RECEIPTS
@@ -158,8 +158,7 @@ async def account_syncData(request: Request):
     for stage_id in battle_replay_lst:
         player_data["dungeon"]["stages"][stage_id]["hasBattleReplay"] = 1
 
-    mail_json_obj, pending_mail_set = get_player_mailbox(player_data)
-    player_data["pushFlags"]["hasGifts"] = int(bool(pending_mail_set))
+    refresh_mail_flag(player_data)
 
     delta_response = player_data.build_delta_response()
     await player_data.save()
@@ -203,6 +202,7 @@ async def account_syncStatus(player_data, request: Request):
         refresh_full_open(player_data, timestamp)
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, timestamp)
+        refresh_mail_flag(player_data)
         modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0
         if type(modules) is int and modules >= 0 and modules & SYNC_MEDAL:
             refresh_opening_missions(player_data)
@@ -216,6 +216,8 @@ async def account_syncStatus(player_data, request: Request):
 @router.post("/account/syncPushMessage")
 @player_data_decorator
 async def account_syncPushMessage(player_data, request: Request):
-    request_json = await request.json()
-    response = {}
-    return response
+    await request.json()
+    if player_data.is_opening:
+        # Idle clients get the current flag even if another session already synced it.
+        refresh_mail_flag(player_data)
+    return {}
