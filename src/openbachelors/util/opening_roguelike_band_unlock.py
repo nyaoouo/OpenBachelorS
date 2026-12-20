@@ -3,6 +3,7 @@ from re import match
 from ..const.filepath import CHARACTER_TABLE, CONFIG_JSON, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .helper import get_char_num_id
+from .opening_roguelike_blackflow import BLACKFLOW_RULES, BLACKFLOW_SILVER_SEAL, BLACKFLOW_SILVER_SEAL_UNLOCKED
 from .opening_roguelike_progress import ORDINARY_MODES, opening_roguelike_init
 
 
@@ -42,6 +43,32 @@ RUN_CONDITIONS = (
     r"^通关结局1次$",
     r"^【内容拓展 · .】后，完成一次游戏结局$",
 )
+
+
+SILVER_SEAL_CONDITION = r"^在任意时刻拥有不小于(\d+)个可携带干员数$"
+
+
+def _silver_seal_desc(detail):
+    desc = detail["items"][BLACKFLOW_SILVER_SEAL]["unlockCondDesc"]
+    return desc if desc and match(SILVER_SEAL_CONDITION, desc) else None
+
+
+def silver_seal_recorded(extra, detail):
+    """Whether an earlier settled run recorded the silver seal's capacity condition."""
+    desc = _silver_seal_desc(detail)
+    stored = extra[BAND_PROGRESS]["rogue_6"] if BAND_PROGRESS in extra and "rogue_6" in extra[BAND_PROGRESS] else {}
+    return desc is not None and desc in stored.get("met", ())
+
+
+def _record_silver_seal(extra, detail, current, met):
+    from .opening_roguelike import RUN_PROGRESS
+
+    desc = _silver_seal_desc(detail)
+    run = extra.get(RUN_PROGRESS, {})
+    if desc is None or desc in met or BLACKFLOW_SILVER_SEAL_UNLOCKED not in run.get(BLACKFLOW_RULES, {}):
+        return
+    if current["player"]["property"]["capacity"] >= int(match(SILVER_SEAL_CONDITION, desc).group(1)):
+        met.append(desc)
 
 
 def is_run_condition(desc):
@@ -216,6 +243,8 @@ def settle_opening_roguelike_bands(player_data, theme_id, detail, brief, record,
             desc = _text(detail, band_id)
             if desc not in met and is_run_condition(desc) and band_run_condition(desc, brief, record):
                 met.append(desc)
+        if theme_id == "rogue_6":
+            _record_silver_seal(extra, detail, current, met)
         for key, value in band_run_totals(player_data, detail, current).items():
             counters[key] = counters.get(key, 0) + value
     refresh_opening_roguelike_bands(player_data, theme_id, detail)

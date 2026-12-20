@@ -5,6 +5,8 @@ from .opening_roguelike_blackflow_expedition import EXPEDITION_CHOICE
 
 BLACKFLOW_RULES = "blackflowRules"
 BLACKFLOW_FACT_VERSION = "factVersion"
+BLACKFLOW_SILVER_SEAL = "rogue_6_relic_legacy_133"
+BLACKFLOW_SILVER_SEAL_UNLOCKED = "silverSealUnlocked"
 BLACKFLOW_EXPEDITION = "blackflowExpedition"
 BLACKFLOW_SCOUT = "scene_ro6_scout_enter"
 BLACKFLOW_SCOUT_REST = "choice_ro6_scout_2"

@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter
 from fastapi import Request, Response
+from fastapi.responses import JSONResponse
 
 from ..const.json_const import true, false
 from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, CLIMB_TOWER_TABLE
@@ -549,6 +550,52 @@ def set_opening_tower_halftime(player_data, rounds):
     }
 
 
+def replay_opening_tower_subcard(player_data, request_json):
+    if request_json.keys() != {"subGodCardId"} or TOWER_BATTLE in player_data.extra_save.save_obj:
+        return {}
+    table = const_json_loader[CLIMB_TOWER_TABLE]
+    if not all(key in table for key in ("detailConst", "towers", "mainCards")):
+        return {}
+    tower = player_data["tower"].copy()
+    saved = tower["current"]
+    status, layers = saved["status"], saved.get("layer")
+    coord, tower_id, hard = status.get("coord"), status.get("tower"), status.get("isHard")
+    stage_sort = table["detailConst"].copy().get("subcardStageSort")
+    if (
+        type(coord) is not int or type(stage_sort) is not int or not isinstance(layers, list)
+        or not 0 <= coord < len(layers) or coord + 1 != stage_sort
+        or not isinstance(tower_id, str) or tower_id not in table["towers"] or type(hard) is not bool
+    ):
+        return {}
+    layer = layers[coord]
+    stages = table["towers"][tower_id].copy().get("hardLevels" if hard else "levels")
+    if (
+        not isinstance(stages, list) or coord >= len(stages) or not isinstance(layer, dict)
+        or layer.get("id") != stages[coord] or layer.get("pass") is not False
+        or type(layer.get("try")) is not int or layer["try"] != 0
+    ):
+        return {}
+
+    main_card_id = saved["godCard"].get("id")
+    subcard_id = request_json["subGodCardId"]
+    main_cards = table["mainCards"]
+    if not isinstance(main_card_id, str) or main_card_id not in main_cards:
+        return {}
+    subcards = main_cards[main_card_id].copy().get("subCardIds")
+    outer = tower.get("outer")
+    picked = outer.get("pickedGodCard") if isinstance(outer, dict) else None
+    previous = picked.get(main_card_id) if isinstance(picked, dict) else None
+    if (
+        not isinstance(subcards, list) or subcard_id not in subcards
+        or not isinstance(previous, list) or subcard_id not in previous
+    ):
+        return {}
+    return JSONResponse({"playerDataDelta": {"modified": {"tower": {
+        "current": {"status": {"state": status["state"]}, "godCard": {"subGodCardId": subcard_id}},
+        "outer": {"pickedGodCard": {main_card_id: previous}},
+    }}, "deleted": {}}})
+
+
 @router.post("/tower/chooseSubGodCard")
 @player_data_decorator
 async def tower_chooseSubGodCard(player_data, request: Request):
@@ -565,7 +612,7 @@ async def tower_chooseSubGodCard(player_data, request: Request):
             status["state"] == "STANDBY" and sub_god_card_id
             and god_card["subGodCardId"] == sub_god_card_id
         ):
-            return {}
+            return replay_opening_tower_subcard(player_data, request_json)
         if status["state"] != "SUB_GOD_CARD_RECRUIT":
             return tower_error("Tower is not ready to select a sub-card")
         main_cards = const_json_loader[CLIMB_TOWER_TABLE]["mainCards"]

@@ -153,11 +153,13 @@ from ..util.opening_roguelike_blackflow import (
     BLACKFLOW_BETA,
     BLACKFLOW_CHOICES,
     BLACKFLOW_DEFAULT_ENDING,
+    BLACKFLOW_DEFAULT_STAGE,
     BLACKFLOW_ALPHA,
     BLACKFLOW_EXPEDITION,
     BLACKFLOW_FACT_VERSION,
     BLACKFLOW_LIGHT,
     BLACKFLOW_RULES,
+    BLACKFLOW_SCENE,
     BLACKFLOW_SCENES,
     BLACKFLOW_SCOUT,
     BLACKFLOW_SCOUT_CHOICES,
@@ -217,6 +219,7 @@ from ..util.opening_roguelike_items import (
     BLACKFLOW_BANK_CUP,
     BLACKFLOW_BANK_CUP_UNLOCKED,
     BLACKFLOW_GROUND_ARMOR_UNLOCKED,
+    BLACKFLOW_SILVER_SEAL_UNLOCKED,
     BLACKFLOW_SMALL_GIFT,
     BLACKFLOW_SMALL_GIFT_DRAW_COUNT,
     BLACKFLOW_SMALL_GIFT_POOL,
@@ -236,7 +239,7 @@ from ..util.opening_roguelike_items import (
     run_relic_buffs,
     starting_roguelike_property,
 )
-from ..util.opening_roguelike_band_unlock import opening_roguelike_band_unlocked
+from ..util.opening_roguelike_band_unlock import opening_roguelike_band_unlocked, silver_seal_recorded
 from ..util.opening_roguelike_recruit import (
     char_form_professions,
     extra_temp_rarities,
@@ -717,6 +720,9 @@ class Rlv2BasicManager:
                 bank_rewards = outer["bank"]["reward"] if "bank" in outer else {}
                 if "bank_reward_4" in bank_rewards and bank_rewards["bank_reward_4"]:
                     progress[BLACKFLOW_BANK_CUP_UNLOCKED] = True
+                progress[BLACKFLOW_RULES][BLACKFLOW_SILVER_SEAL_UNLOCKED] = silver_seal_recorded(
+                    self.player_data.extra_save.save_obj, detail,
+                )
                 progress[BLACKFLOW_LIFE_GAME] = opening_blackflow_life_game_snapshot(
                     outer["buff"]["unlocked"], mode_grade,
                 )
@@ -1189,6 +1195,7 @@ class Rlv2BasicManager:
                 bank_cup_unlocked=progress.get(BLACKFLOW_BANK_CUP_UNLOCKED, False),
                 ground_armor_unlocked=rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False),
                 band_relics_unlocked=rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ()),
+                silver_seal_unlocked=rules.get(BLACKFLOW_SILVER_SEAL_UNLOCKED, False),
             )
             characters = const_json_loader[CHARACTER_TABLE]
             recruited = {char["charId"] for _, char in current["troop"]["chars"]}
@@ -9220,6 +9227,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             bank_cup_unlocked=progress.get(BLACKFLOW_BANK_CUP_UNLOCKED, False),
             ground_armor_unlocked=rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False),
             band_relics_unlocked=rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ()),
+            silver_seal_unlocked=rules.get(BLACKFLOW_SILVER_SEAL_UNLOCKED, False),
         )
 
     def blackflow_scrap_shop_action(self, current, event):
@@ -9908,6 +9916,162 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         ):
             return self.replay_blackflow_floor_arrival(current)
 
+    def blackflow_finale_battle_fact_index(self, facts, relic_ids):
+        end = len(facts)
+        claimed = set()
+        # Claiming either reward group can append one fact after the accepted boss win.
+        while end and facts[end - 1].get("kind") == "item_gain":
+            gain = facts[end - 1]
+            item_id, count = gain.get("itemId"), gain.get("count")
+            if gain.get("source") != "battle" or not isinstance(item_id, str) or type(count) is not int:
+                return
+            kind = "GOLD" if item_id == "rogue_6_gold" else "RELIC"
+            if kind in claimed:
+                return
+            if kind == "GOLD":
+                if count != 8:
+                    return
+            else:
+                theme = opening_roguelike_theme(self.theme_id)
+                items, relics = theme["items"], theme["relics"]
+                if (
+                    count != 1 or relic_ids.count(item_id) != 1 or item_id not in items or items[item_id]["type"] != "RELIC"
+                    or item_id not in relics or any(buff["key"] == "immediate_reward" for _, buff in relics[item_id]["buffs"])
+                ):
+                    return
+            claimed.add(kind)
+            end -= 1
+        if end:
+            return end - 1
+
+    def replay_blackflow_finale_reward(self, current, progress):
+        if self.request_json != {}:
+            return
+        game = current["game"].copy()
+        player = current["player"]
+        cursor = player["cursor"].copy()
+        if (
+            game.get("mode") != "NORMAL" or game.get("predefined", "") is not None
+            or progress.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2
+            or cursor.get("position") is None or "state" not in player or player["state"] != "PENDING"
+            or "toEnding" not in player
+        ):
+            return
+        marker = progress[BLACKFLOW_ENDINGS]
+        ending = player["toEnding"]
+        if marker is None and ending in (BLACKFLOW_DEFAULT_ENDING, BLACKFLOW_ALT_ENDING):
+            floor = BLACKFLOW_ENDING_FLOOR - 1
+            zone_id = "zone_5"
+            if ending == BLACKFLOW_DEFAULT_ENDING:
+                stage_id, fixed_node_id = BLACKFLOW_DEFAULT_STAGE, "400"
+            else:
+                stage_id, fixed_node_id = BLACKFLOW_ALT_STAGE, None
+        elif marker in (EXPEDITION_RELIC, sun_route.PACT_RELIC):
+            destination = BLACKFLOW_ENDING_DESTINATIONS[marker]
+            if ending != destination["endingId"]:
+                return
+            floor = BLACKFLOW_ENDING_FLOOR
+            zone_id, stage_id = destination["zoneId"], destination["stageId"]
+            fixed_node_id = "400" if marker == EXPEDITION_RELIC else "401"
+        else:
+            return
+        zone_index = self.get_zone_idx(floor - 1)
+        if cursor.get("zone") != zone_index:
+            return
+        pending = player["pending"].copy()
+        if len(pending) != 1 or pending[0].get("type") != "GAME_SETTLE":
+            return
+        content = pending[0].get("content")
+        if not isinstance(content, dict) or content.get("success") != 1:
+            return
+        result = content.get("result")
+        if not isinstance(result, dict):
+            return
+        brief, record = result.get("brief"), result.get("record")
+        if not isinstance(brief, dict) or not isinstance(record, dict):
+            return
+        start, end = game.get("start"), brief.get("endTs")
+        if (
+            brief.get("success") != 1 or brief.get("over") is not True
+            or (brief.get("ending"), brief.get("level"), brief.get("endZoneId")) != (ending, floor, zone_id)
+            or (brief.get("theme"), brief.get("mode"), brief.get("modeGrade"), brief.get("predefined", ""))
+            != (self.theme_id, game["mode"], game.get("modeGrade"), None)
+            or type(start) is not int or type(end) is not int or brief.get("startTs") != start or end < start
+            or record.get("cntZone") != floor or record.get("cntPassEnding") != 1
+        ):
+            return
+        zones = current["map"]["zones"]
+        zone_key = str(zone_index)
+        if zone_key not in zones:
+            return
+        zone = zones[zone_key]
+        position = cursor["position"]
+        node_id = self.get_node_idx(position["x"], position["y"])
+        if (
+            zone["id"] != zone_id or (fixed_node_id is not None and node_id != fixed_node_id)
+            or node_id not in zone["nodes"]
+        ):
+            return
+        node = zone["nodes"][node_id]
+        if self.node_stage(node) != stage_id:
+            return
+        relic_ids = [item["id"] for item in current["inventory"]["relic"].copy().values()]
+        if marker is None and BLACKFLOW_ENDING_DESTINATIONS.keys() & set(relic_ids):
+            return
+        if marker == sun_route.PACT_RELIC:
+            sun = progress.get(sun_route.BLACKFLOW_SUN, {})
+            if (
+                EXPEDITION_RELIC in relic_ids or not isinstance(sun, dict) or sun.get("phase") != "resolved"
+                or sun.get("pactClaimed") is not True or not isinstance(sun.get("reportId"), str)
+                or not sun["reportId"]
+            ):
+                return
+        recorded_relics = record.get("relicList")
+        end_property = brief.get("endProperty")
+        gold = player["property"]["gold"]
+        if (
+            (marker is not None and marker not in relic_ids)
+            or any(item_id.startswith("rogue_6_chimera_weaken_") for item_id in relic_ids)
+            or not isinstance(recorded_relics, list) or any(not isinstance(item_id, str) for item_id in recorded_relics)
+            or sorted(relic_ids) != sorted(recorded_relics)
+            or not isinstance(end_property, dict) or type(end_property.get("gold")) is not int
+            or end_property["gold"] != gold
+        ):
+            return
+        facts = progress.get("facts", ())
+        reports = progress.get("acceptedBattleReports", ())
+        if not reports or not reports[-1]:
+            return
+        finish_index = self.blackflow_finale_battle_fact_index(facts, relic_ids)
+        if finish_index is None:
+            return
+        finished = facts[finish_index]
+        location = floor, zone_index, node_id
+        if (
+            finished.get("kind") != "battle_finish" or finished.get("won") is not True
+            or finished.get("reportId") != reports[-1] or finished.get("stageId") != stage_id
+            or (finished.get("floor"), finished.get("zoneIndex"), finished.get("nodeId")) != location
+        ):
+            return
+        if ending == BLACKFLOW_ALT_ENDING:
+            # Both story choices belong to the converted node, even when it was unmarked.
+            if finish_index < 2:
+                return
+            choices = [
+                (fact.get("kind"), fact.get("sceneId"), fact.get("choiceId"))
+                for fact in facts[finish_index - 2:finish_index]
+                if (fact.get("floor"), fact.get("zoneIndex"), fact.get("nodeId")) == location
+            ]
+            if choices != [
+                ("choice_resolve", BLACKFLOW_SCENE, "choice_ro6_end2_1"),
+                ("choice_resolve", "scene_ro6_end2_2", BLACKFLOW_ALT_CHOICE),
+            ]:
+                return
+        self.replay_delta = {"rlv2": {"current": {"player": {
+            "state": player["state"], "pending": pending, "toEnding": player["toEnding"],
+        }}}}
+        return super().movement_response()
+
     def replay_blackflow_floor_arrival(self, current):
         player = current["player"]
         cursor = player["cursor"]
@@ -10041,6 +10205,98 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         }}
         return True
 
+    def replay_blackflow_stronghold_reward(self, current, progress):
+        if (
+            self.request_json != {} or progress.get(BLACKFLOW_FOG) is not None
+            or progress.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2
+        ):
+            return
+        facts = progress.get("facts", ())
+        reports = progress.get("acceptedBattleReports", ())
+        if not reports or not reports[-1] or len(facts) < 2:
+            return
+        end = len(facts)
+        gain = facts[-1]
+        if gain.get("kind") == "item_gain":
+            # The stronghold's single gold group may be claimed before closing its reward.
+            if (
+                end < 3 or gain.get("source") != "battle" or gain.get("itemId") != "rogue_6_gold"
+                or type(gain.get("count")) is not int or gain["count"] != 5
+            ):
+                return
+            end -= 1
+        victory, cleared = facts[end - 2:end]
+        report_id = reports[-1]
+        if (
+            victory.get("kind") != "battle_finish" or victory.get("won") is not True
+            or victory.get("reportId") != report_id
+            or cleared.get("kind") != RESIDENT_STRONGHOLD_CLEAR or cleared.get("reportId") != report_id
+        ):
+            return
+
+        player = current["player"]
+        if "state" not in player or player["state"] != "WAIT_MOVE" or "pending" not in player or player["pending"]:
+            return
+        if "cursor" not in player:
+            return
+        cursor = player["cursor"].copy()
+        position, zone_index = cursor.get("position"), cursor.get("zone")
+        if (
+            not isinstance(position, dict) or type(position.get("x")) is not int
+            or type(position.get("y")) is not int or type(zone_index) is not int
+        ):
+            return
+        node_id = self.get_node_idx(position["x"], position["y"])
+        location = zone_index, node_id
+        if (
+            (victory.get("zoneIndex"), victory.get("nodeId")) != location
+            or (cleared.get("zoneIndex"), cleared.get("nodeId")) != location
+            or victory.get("floor") != self.logical_floor(zone_index)
+        ):
+            return
+
+        zone_key = str(zone_index)
+        area = progress.get(BLACKFLOW_RESIDENTS, {}).get("zones", {}).get(zone_key, {})
+        resident = area.get(node_id)
+        if (
+            resident is None or resident.get("phase") != "removed" or resident.get("reportId") != report_id
+            or not resident.get("stageId") or resident["stageId"] != victory.get("stageId")
+        ):
+            return
+        if "map" not in current or "zones" not in current["map"]:
+            return
+        zones = current["map"]["zones"]
+        if zone_key not in zones:
+            return
+        zone = zones[zone_key]
+        if "id" not in zone or "nodes" not in zone or node_id not in zone["nodes"]:
+            return
+        node = zone["nodes"][node_id]
+        if "type" not in node or node["type"] != GRID_EMPTY or "stage" in node or "zone_end" in node:
+            return
+        zone_id = zone["id"]
+        if not isinstance(zone_id, str) or "module" not in current or "gridZone" not in current["module"]:
+            return
+        grid = current["module"]["gridZone"]
+        if "zones" not in grid or zone_id not in grid["zones"]:
+            return
+        grid_zone = grid["zones"][zone_id]
+        if "nodes" not in grid_zone or node_id not in grid_zone["nodes"]:
+            return
+        grid_node = grid_zone["nodes"][node_id].copy()
+        content = grid_node.get("content")
+        if grid_node.get("state") != 2 or not isinstance(content, dict) or "savage" in content:
+            return
+
+        self.replay_delta = {"rlv2": {"current": {
+            "player": {"state": player["state"], "pending": player["pending"].copy()},
+            "module": {"gridZone": {"zones": {zone_id: {"nodes": {node_id: {"state": grid_node["state"]}}}}}},
+        }}}
+        deleted = {"rlv2": {"current": {"module": {
+            "gridZone": {"zones": {zone_id: {"nodes": {node_id: {"content": ["savage"]}}}}},
+        }}}}
+        return super().movement_response(deleted=deleted)
+
     def rlv2_finishBattleReward(self):
         if not self.has_blackflow_route():
             return super().rlv2_finishBattleReward()
@@ -10082,6 +10338,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if BLACKFLOW_ENDINGS not in progress:
             return super().rlv2_finishBattleReward()
         if pending is None:
+            if (replay := self.replay_blackflow_stronghold_reward(current, progress)) is not None:
+                return replay
+            if (replay := self.replay_blackflow_finale_reward(current, progress)) is not None:
+                return replay
             return self.replay_blackflow_ending_floor(current, progress)
 
         player = current["player"]
@@ -10579,9 +10839,9 @@ async def rlv2_finishBattleReward(player_data, request: Request):
 
     rlv2_manager = get_rlv2_manager(player_data, request_json, response)
 
-    rlv2_manager.rlv2_finishBattleReward()
+    replay = rlv2_manager.rlv2_finishBattleReward()
 
-    return rlv2_manager.movement_response()
+    return replay if isinstance(replay, JSONResponse) else rlv2_manager.movement_response()
 
 
 @router.post("/rlv2/chooseBattleReward")

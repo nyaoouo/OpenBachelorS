@@ -959,6 +959,8 @@ def settle_rift(world, _request, *, final_battle=None):
             record_v2_achievement(world, "achieve_3_17")
     if done and rift_id == HUNT_RIFT_ID and state["difficultyLevel"] == 7:
         record_v2_achievement(world, "achieve_3_32")
+    if done and rift_id == HUNT_RIFT_ID and "capture" in state:
+        record_v2_achievement(world, "achieve_3_30")
     if done:
         from .opening_reclamation_medals import record_opening_reclamation_rift_clear
 

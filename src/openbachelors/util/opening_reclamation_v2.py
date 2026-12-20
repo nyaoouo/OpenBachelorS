@@ -24,7 +24,7 @@ from .opening_reclamation_v2_rift import (
     FIXED_RIFT2_REVISIT_STATE, RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, active_rift, discard_rift_ap,
     expire_rift_order_visit, legacy_rift_info, next_rift_day, team_level_from_tech,
 )
-from .opening_reclamation_v2_story import STORY_KEY, STORY_ORIGIN_KEY
+from .opening_reclamation_v2_story import COOK_LINE_STAMP, STORY_KEY, STORY_ORIGIN_KEY
 from .opening_reclamation_v2_story_progress import (
     STARTER_HUNT_NODE, advance_story, close_story_intro, offer_story_intro, resume_closed_story,
 )
@@ -471,6 +471,7 @@ class OpeningReclamationV2:
         opened_zone = _grant_starter(self.theme, self.detail, self.checkpoints)
         if opened_zone is not None:
             record_v2_zone_unlock(self, opened_zone)
+        self.checkpoints[COOK_LINE_STAMP] = True
         begin_v2_progress(self.player_data, self.theme)
         if V2_STARTER_STAMP in self.checkpoints:
             self.extra[STORY_ORIGIN_KEY] = "ready"

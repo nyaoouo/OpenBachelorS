@@ -1,6 +1,6 @@
-from . import stage_cutoff
+from . import agreement_focus, stage_cutoff
 from .base import Feature, check_features
 
 
-FEATURES: tuple[Feature, ...] = (stage_cutoff.FEATURE,)
+FEATURES: tuple[Feature, ...] = (agreement_focus.FEATURE, stage_cutoff.FEATURE)
 check_features(FEATURES)

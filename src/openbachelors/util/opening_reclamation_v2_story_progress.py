@@ -2,13 +2,15 @@ from .opening_reclamation_v2_economy import can_afford, debit, economy_error
 from .opening_reclamation_v2_progress import record_v2_decisions
 from .opening_reclamation_v2_raids import _append_raid
 from .opening_reclamation_v2_story import (
-    STORY_KEY, STORY_ORIGIN_KEY, finish_intro, intro_npc, story_raid_remaining,
+    COOK_LINE_STAMP, STORY_KEY, STORY_ORIGIN_KEY, finish_intro, intro_npc, story_raid_remaining,
 )
 from .opening_reclamation_v2_story_act1 import (
     MINER_EVENT, MINER_NODE, MINER_NPC, RESCUE_NPC, _STEPS as _ACT1_STEPS, act1_proposal, act1_view,
     add_miner_pins, miner_battle,
 )
-from .opening_reclamation_v2_story_act2 import _STEPS as _ACT2_STEPS, act2_proposal, act2_view
+from .opening_reclamation_v2_story_act2 import (
+    _STEPS as _ACT2_STEPS, act2_proposal, act2_view, add_cook_pins, cook_battle,
+)
 from .opening_reclamation_v2_story_act3 import _STEPS as _ACT3_STEPS, act3_proposal, act3_view
 
 
@@ -65,6 +67,7 @@ def _story_view(theme, state, origin):
         )
     else:
         view = act1_view(step, day=day, mode=mode, visible_nodes=visible, spawned_slots=state["raidIds"])
+    add_cook_pins(view, state, visible)
     add_miner_pins(view, state, visible, day)
     return view
 
@@ -325,6 +328,8 @@ def _apply_story_proposal(world, state, proposal, *, battle_id=None):
             runes = rune["global"].copy()
             if "sandbox_1_craft_15" not in runes and "sandbox_1_craft_15" in world.detail["runeDatas"]:
                 rune["global"] = [*runes, "sandbox_1_craft_15"]
+    if "cook" in proposal and COOK_LINE_STAMP in world.checkpoints:
+        state["cook"] = proposal["cook"]
     if "complete" in proposal:
         quest = world.theme["quest"]
         completed = quest["complete"].copy()
@@ -374,7 +379,7 @@ def finish_story_battle(world, attempt, *, won, retreat, entities, npc_output=No
             _open_starter_hunt(world)
     else:
         proposal = _story_proposal(world, state, action)
-    side = miner_battle(state.get("miner"), action, npc_output)
+    side = miner_battle(state.get("miner"), action, npc_output) or cook_battle(state.get("cook"), action)
     if proposal:
         _apply_story_proposal(world, state, proposal, battle_id=attempt["id"])
     if side:

@@ -12,6 +12,9 @@ _NPCS = {
     "act2_return": _RETURN,
 }
 
+_COOK = ("n918E", "npc_tpriest_cook_1", "BEFORE")
+_COOK_STAGE = "sandbox_1_33"
+
 _GATE_NODE = "n2AF0"
 _GATE_EVENT = "questevent_gate2"
 _NOTES_EVENT = "questevent_main2"
@@ -32,6 +35,23 @@ _BATTLES = {
 _CURSE_STEPS = {"act2_notes", "act2_tegmaus", "act2_chest"}
 _PILOT = ("act2_pilot", "pilot_group", ("nBEB8", "n2D12", "nD7CE", "n6368", "nB32E"))
 _STEPS = _BATTLES.keys() | _EVENTS.keys() | {_PILOT[0]}
+
+
+def add_cook_pins(view, state, visible_nodes):
+    # Only one story NPC per node can be bound, so the priest waits for the main story NPC to leave.
+    if state.get("cook") == "angry" and _COOK[0] in visible_nodes and not any(
+        row[0] == _COOK[0] for row in view.get("npc", ())
+    ):
+        view["npc"] = (*view.get("npc", ()), _COOK)
+
+
+def cook_battle(step, action):
+    if step != "angry" or not (action["won"] or action["retreat"]):
+        return None
+    if (action["nodeId"], action["stageId"], action["npcId"], action["phase"]) == (
+        _COOK[0], _COOK_STAGE, *_COOK[1:],
+    ):
+        return {"cook": "rice", "craft": ("sandbox_1_craft_10",)}
 
 
 def _active(step, completed):
@@ -84,7 +104,7 @@ def _battle_proposal(step, action, visible_nodes):
     if step == "act2_gate_clear" and won:
         return {"step": "act2_priest", "gate": (_GATE_NODE, "cleared")}
     if step == "act2_priest" and visited and _entity_defeated(action.get("entities"), ("enemy_7022_gatgod",)):
-        return {"step": "act2_notes", "craft": ("sandbox_1_craft_5",), "complete": ("mainline2a",)}
+        return {"step": "act2_notes", "craft": ("sandbox_1_craft_5",), "complete": ("mainline2a",), "cook": "angry"}
     if step == "act2_tegmaus" and visited:
         return {"step": "act2_chest"}
     if step == "act2_chest" and visited and _entity_defeated(
