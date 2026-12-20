@@ -281,6 +281,10 @@ def resident_battle_rewards(run, *, zone_index, node_id, stage_id):
     return _STRONGHOLDS.get(stage_id) or _ROAMING.get(stage_id)
 
 
+def is_roaming_resident(stage_id):
+    return stage_id in _ROAMING
+
+
 def accept_resident_battle(run, *, zone_index, node_id, stage_id, won, report_id):
     """Keep the current marker bound through reward completion."""
     if won is not True or not report_id or resident_battle_rewards(

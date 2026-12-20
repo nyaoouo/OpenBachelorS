@@ -434,6 +434,7 @@ from ..util.opening_roguelike_blackflow_residents import (
     blackflow_resident_replay_sources,
     finish_resident_reward,
     initialize_blackflow_residents,
+    is_roaming_resident,
     migrate_blackflow_residents,
     pending_resident_reward,
     resident_battle_rewards,
@@ -7356,7 +7357,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         tool = opening_roguelike_theme(self.theme_id)["items"][item_id]["type"] == "ACTIVE_TOOL"
         if (
             row["count"] != 0 or "_sold" not in row or row["_sold"] is not True
-            or not (tool or item_id in (BLACKFLOW_BANK_CUP, BLACKFLOW_TREASURE_RELIC, BLACKFLOW_BETA))
+            or not (tool or item_id in (BLACKFLOW_BANK_CUP, BLACKFLOW_TREASURE_RELIC, BLACKFLOW_BETA, BLACKFLOW_WHEEL))
         ):
             return None
 
@@ -7374,7 +7375,26 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         versioned = blackflow_fact_version(run) >= 1
         if versioned and purchase_batch(purchase) != 1:
             return None
-        if item_id == BLACKFLOW_BETA:
+        if item_id == BLACKFLOW_WHEEL:
+            price, cost = row["priceCount"], purchase.get("goldCost")
+            if (
+                not versioned or game["predefined"] is not None
+                or cursor["zone"] != self.get_zone_idx(0) or node["index"] != "200" or purchase.get("floor") != 1
+                or row["origCost"] != BLACKFLOW_WHEEL_PRICE or type(price) is not int or price < 0
+                or type(cost) is not int or cost != price
+                or sum(good["itemId"] == BLACKFLOW_WHEEL for _, good in shop["goods"]) != 1
+            ):
+                return None
+            scrap = current_blackflow_scrap(self.player_data)
+            next_number = run.get(BLACKFLOW_SCRAP, {}).get("nextNumber")
+            if scrap is None or type(next_number) is not int or next_number < 2:
+                return None
+            # The latest single wheel purchase allocates exactly one slot.
+            slot = f"s_{next_number - 1}"
+            wheel = scrap["inventory"].copy().get(slot, {})
+            uses = wheel.get("useCnt")
+            held = wheel.get("instId") == slot and wheel.get("id") == BLACKFLOW_WHEEL and type(uses) is int and uses == 1
+        elif item_id == BLACKFLOW_BETA:
             rules = run[BLACKFLOW_RULES]
             price = row["priceCount"]
             cost = purchase.get("goldCost")
@@ -8298,7 +8318,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if reward["state"] != 0 or any(group["done"] is not False for _, group in reward["rewards"]):
             return False
         scrap = blackflow_scrap_progress(self.player_data)
-        if not scrap or scrap.get("vehiclePool") != 2 or current_blackflow_scrap(self.player_data) is None:
+        if (
+            not scrap or scrap.get("vehiclePool") != 2
+            or (parts := current_blackflow_scrap(self.player_data)) is None
+        ):
             return False
         next_number = scrap.get("nextNumber")
         if type(next_number) is not int or not 1 <= next_number <= BLACKFLOW_SCRAP_REPLAY_SLOT_LIMIT + 1:
@@ -8341,6 +8364,33 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             gains.add(item_id)
             end -= 1
         entered, finished, cleared = facts[end - 3:end]
+        if entered.get("kind") == "scrap_move":
+            move = entered
+            landing = scrap.get("lastLanding")
+            trace = player["trace"].copy()
+            slot = move.get("instId")
+            # M01 itself is spent on landing. The receipt lists other consumed parts separately.
+            if (
+                end < 4 or not landing or move.get("itemId") != BLACKFLOW_WHEEL
+                or landing.get("directBattle") is not True or landing.get("implicit") is not False
+                or landing.get("consumed") != []
+                or not isinstance(slot, str) or not slot or slot in parts["inventory"]
+                or parts["activeVehicle"]["isWalk"] is not True
+                or (move.get("zoneIndex"), move.get("nodeId"), move.get("floor"))
+                != (zone_index, node_id, self.logical_floor(zone_index))
+                or (move.get("zone"), move.get("destinationId")) != (zone_index, node_id)
+                or any(landing.get(key) != move.get(key)
+                       for key in ("destinationId", "zone", "instId", "itemId", "originId", "step"))
+                or len(trace) < 2 or type(landing.get("traceLength")) is not int or landing["traceLength"] != len(trace)
+                or trace[-1] != {"zone": zone_index, "position": cursor["position"].copy()}
+            ):
+                return False
+            origin = trace[-2]
+            if origin["zone"] != zone_index or move.get("originId") != self.get_node_idx(
+                origin["position"]["x"], origin["position"]["y"],
+            ):
+                return False
+            entered = facts[end - 4]
         if (
             entered.get("kind") != "node_enter" or entered.get("nodeType") != "BATTLE_ELITE"
             or finished.get("kind") != "battle_finish" or finished.get("stageId") != stage_id
@@ -8586,19 +8636,22 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             or (last.get("zoneIndex"), last.get("nodeId")) != location
         ):
             return False
-        # Only the stronghold finish is verified with a post-battle employment change.
-        if finish_end != len(facts) and not clear:
-            return False
         battle_end = finish_end - int(clear)
         # Passive relic gains sit between the stronghold's battle_finish and its clear fact.
-        relics = {item["id"] for _, item in current["inventory"]["relic"]}
-        while clear and battle_end > 2 and facts[battle_end - 1].get("kind") == "item_gain":
-            gain = facts[battle_end - 1]
-            if gain.get("source") != "scrap" or gain.get("count") != 1 or gain.get("itemId") not in relics:
-                return False
-            battle_end -= 1
-        scrap_progress = blackflow_scrap_progress(self.player_data)
+        if clear and battle_end > 2 and facts[battle_end - 1].get("kind") == "item_gain":
+            relics = {item["id"] for item in current["inventory"]["relic"].copy().values()}
+            while battle_end > 2 and facts[battle_end - 1].get("kind") == "item_gain":
+                gain = facts[battle_end - 1]
+                if gain.get("source") != "scrap" or gain.get("count") != 1 or gain.get("itemId") not in relics:
+                    return False
+                battle_end -= 1
         landed = battle_end >= 3 and facts[battle_end - 2].get("kind") == "scrap_move"
+        # A floor IV roamer reached on foot leaves no stronghold-clear fact.
+        if not clear and finish_end != len(facts) and (
+            not won or landed or zone["id"] != "zone_4" or not is_roaming_resident(stage_id)
+        ):
+            return False
+        scrap_progress = blackflow_scrap_progress(self.player_data)
         if landed:
             move, last = facts[battle_end - 2], scrap_progress.get("lastLanding") if scrap_progress else None
             if (
@@ -9730,6 +9783,23 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if troop["hasExpeditionReturn"]:
             troop["expeditionReturn"] = null
             troop["hasExpeditionReturn"] = false
+            return
+        if (
+            troop["hasExpeditionReturn"] is not false or "expeditionReturn" not in troop
+            or troop["expeditionReturn"] is not null
+        ):
+            return
+        actor = route.get("charInstId")
+        if not isinstance(actor, str) or not actor:
+            return
+        run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        returns = [fact for fact in run.get("facts", ()) if fact.get("kind") == "expedition_return"]
+        if len(returns) != 1 or returns[0].get("charInstId") != actor:
+            return
+        self.replay_delta = {"rlv2": {"current": {"troop": {
+            "expeditionReturn": null, "hasExpeditionReturn": false,
+        }}}}
+        return super().movement_response()
 
     def blackflow_sun_battle_binding(self, current, stage_id):
         route = self.current_blackflow_sun()
@@ -10750,8 +10820,8 @@ async def rlv2_confirmExpeditonReturn(player_data, request: Request):
         return response
     if not isinstance(manager, (Rlv2Theme5BasicManager, Rlv2Theme6BasicManager)) or request_json != {}:
         return {"result": 1, "error": "Unavailable Integrated Strategies expedition"}
-    manager.rlv2_confirmExpeditonReturn()
-    return response
+    replay = manager.rlv2_confirmExpeditonReturn()
+    return response if replay is None else replay
 
 
 async def node_mission_action(player_data, request, name):

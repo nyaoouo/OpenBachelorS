@@ -3,9 +3,11 @@ import logging
 import re
 import zlib
 from datetime import datetime
+from pathlib import Path
 
 from fastapi import APIRouter
 from fastapi import Request
+from fastapi.responses import HTMLResponse
 
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON
@@ -17,6 +19,7 @@ from ..util.server_url import get_server_url
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+SERVICE_AGREEMENT_PAGE = Path(__file__).resolve().parents[1] / "web" / "service-agreement.html"
 MAX_EVENT_BODY = 4 * 1024 * 1024
 MAX_LOGGED_URL = 300
 WV_DETAIL_KEYS = ("type", "sys_err_code", "dur", "url")
@@ -25,6 +28,11 @@ SDK_FAILURE_KEYS = ("target", "error_code", "sys_error_code", "error_message")
 WARNING_EVENTS = ("wv_page_err", SDK_FAILURE_EVENT)
 TOKEN_PARAM = re.compile(r"([?&][^=&#]*token[^=&#]*=)[^&#]*", re.IGNORECASE)
 body_failures = 0
+
+
+@router.get("/protocol/service", response_class=HTMLResponse)
+async def service_agreement():
+    return HTMLResponse(SERVICE_AGREEMENT_PAGE.read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
 
 
 def _printable(value, limit):

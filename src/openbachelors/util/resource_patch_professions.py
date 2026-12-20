@@ -57,8 +57,7 @@ def _extend_table(source, pools):
         prefix.data.extend(bytes((-len(prefix.data) - vtable_size) % 8))
         row = prefix.table(52, *layout)
         prefix.link(vector + 4 * (i + 1), row)
-        guarantee = 0 if pool.id == professions.PROGRESSION.id else professions.GUARANTEE_COUNT
-        pack_into("<iiqq", prefix.data, row + 8, pool.index, guarantee, *OPEN_WINDOW)
+        pack_into("<iiqq", prefix.data, row + 8, pool.index, professions.GUARANTEE_COUNT, *OPEN_WINDOW)
         pack_into("<ii", prefix.data, row + 44, 1, DOUBLE_COUNTER_RULE)
         fields = ((4, pool.id), (32, pool.title), (36, f"本地{pool.label}寻访"), (40, "未出六星"))
         for offset, value in fields:

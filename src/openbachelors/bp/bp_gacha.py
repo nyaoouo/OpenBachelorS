@@ -1719,11 +1719,11 @@ def sync_profession_pity(player_data):
             _set_profession_display_count(player_data, pool_id, saved[key])
 
 
-class ProfessionGachaManager(AdvancedGachaSimpleManager):
-    def __init__(self, player_data, request_json, response, pool):
+class LocalGachaManager(AdvancedGachaSimpleManager):
+    def __init__(self, player_data, request_json, response, pool, tiers):
         super().__init__(player_data, request_json, response, pool.id, "normal")
         self.pool = pool
-        self.tiers = pool.roster()
+        self.tiers = tiers
         self.rates = [points / 100 for points in professions.rate_points(self.tiers)]
 
     def get_basic_tier_6_pity_key(self):
@@ -1762,6 +1762,11 @@ class ProfessionGachaManager(AdvancedGachaSimpleManager):
             rank = max(rank, self.get_char_rarity_rank())
         return rank, char_id
 
+
+class ProfessionGachaManager(LocalGachaManager):
+    def __init__(self, player_data, request_json, response, pool):
+        super().__init__(player_data, request_json, response, pool, pool.roster())
+
     def gacha_getPoolDetail(self):
         super().gacha_getPoolDetail()
         detail = self.response["detailInfo"]
@@ -1792,31 +1797,19 @@ class ProfessionGachaManager(AdvancedGachaSimpleManager):
             })
 
 
-class ProgressionGachaManager(AdvancedGachaSimpleManager):
+class ProgressionGachaManager(LocalGachaManager):
     def __init__(self, player_data, request_json, response):
-        super().__init__(player_data, request_json, response, professions.PROGRESSION.id, "normal")
-        self.tiers = progression.eligible_tiers(player_data)
+        super().__init__(player_data, request_json, response, professions.PROGRESSION,
+                         progression.eligible_tiers(player_data))
 
-    def get_basic_tier_6_pity_key(self):
-        return professions.pity_key(self.pool_id)
+    def pre_gacha_override(self):
+        # Older accounts may already have passed their tenth draw without an operator of 5★ or above.
+        if self.get_gacha_num() >= self.BASIC_TIER_5_PITY_THRESHOLD and not self.get_basic_tier_5_pity():
+            return max(CharRarityRank.TIER_5, self.get_char_rarity_rank()), None
+        return super().pre_gacha_override()
 
-    def set_basic_tier_6_pity(self, count):
-        super().set_basic_tier_6_pity(count)
-        _set_profession_display_count(self.player_data, self.pool_id, count)
-
-    def get_advanced_gacha_result(self):
-        candidates = progression.priority_tiers(self.player_data, self.tiers)
-        weights = [points if tier else 0 for points, tier in zip(professions.RATE_POINTS, candidates)]
-        ranks = tuple(CharRarityRank(i) for i in range(len(weights)))
-        base_six = weights[-1] / sum(weights)
-        if 0 < base_six < 1:
-            six = min(self.get_actual_tier_6_percent(base_six), 1)
-            lower_total = sum(weights[:-1])
-            weights = [points / lower_total * (1 - six) for points in weights[:-1]] + [six]
-        rank = random.choices(ranks, weights=weights)[0]
-        char_id = random.choice(candidates[rank])
-        self.post_gacha_operations(rank, char_id)
-        return char_id
+    def get_up_char_id_if_lucky(self, char_rarity_rank):
+        return random.choice(progression.priority_candidates(self.player_data, self.tiers[char_rarity_rank]))
 
     def get_avail_char_info(self):
         return ConstJson({})
@@ -1829,8 +1822,8 @@ class ProgressionGachaManager(AdvancedGachaSimpleManager):
         self.response["detailInfo"]["gachaObjList"] = [
             {"gachaObject": "TEXT", "type": 0, "imageType": 0, "param": professions.PROGRESSION.title},
             {"gachaObject": "TEXT", "type": 5, "imageType": 0,
-             "param": "主线通关章节首关后，逐步解锁各版本干员。活动干员在通关对应常驻活动首关后加入；"
-                      "没有常驻活动的可直接寻访。\n优先获得未拥有的干员，其次是仍需信物提升潜能的干员。"},
+             "param": "通关常驻活动首关可解锁对应干员，其余干员随主线版本解锁。"
+                      "\n星级概率与保底沿用职业寻访规则。同星级优先获得未拥有的干员，其次优先仍缺潜能信物的干员。"},
         ]
 
 
