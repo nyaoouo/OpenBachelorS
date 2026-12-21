@@ -37,7 +37,7 @@ from ..util.opening_full_open import refresh_full_open, repair_full_open
 from ..util.opening_guide import refresh_opening_guide_progress
 from ..util.opening_handbook import refresh_opening_handbook_medals
 from ..util.opening_medals import refresh_opening_medal_progress, set_opening_medal_progress
-from ..util.opening_mission import OPENING_COUNTERS, refresh_opening_missions
+from ..util.opening_mission import OPENING_COUNTERS, opening_mission_day, refresh_opening_missions
 from ..util.opening_profile_cosmetics import grant_opening_cosmetic
 from ..util.opening_quest import (
     refresh_player_opening_ap,
@@ -194,23 +194,28 @@ async def account_syncData(request: Request):
 async def account_syncStatus(player_data, request: Request):
     request_json = await request.json()
     timestamp = int(faketime())
+    status = player_data["status"]
     refresh_expired_ap_supplies(player_data, timestamp)
     if player_data.is_opening:
         refresh_player_opening_ap(player_data, timestamp)
-        sync_opening_max_ap(player_data["status"], timestamp)
+        sync_opening_max_ap(status, timestamp)
         refresh_opening_daily_checkin(player_data, timestamp)
         refresh_full_open(player_data, timestamp)
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, timestamp)
         refresh_mail_flag(player_data)
         modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0
-        if type(modules) is int and modules >= 0 and modules & SYNC_MEDAL:
+        sync_medals = type(modules) is int and modules >= 0 and bool(modules & SYNC_MEDAL)
+        crossed_day = opening_mission_day(status["lastRefreshTs"]) < opening_mission_day(timestamp)
+        if crossed_day or sync_medals:
             refresh_opening_missions(player_data)
+        if sync_medals:
             totals = player_data.extra_save.save_obj.get(OPENING_COUNTERS, {}).get("total", {})
             refresh_opening_medal_progress(player_data, timestamp, totals)
             refresh_saved_mode_medals(player_data, timestamp, include_progress=True)
-    response = {"result": {}}
-    return response
+    # The client checks lastRefreshTs again after applying the status delta.
+    status["lastRefreshTs"] = timestamp
+    return {"ts": timestamp, "result": {}}
 
 
 @router.post("/account/syncPushMessage")

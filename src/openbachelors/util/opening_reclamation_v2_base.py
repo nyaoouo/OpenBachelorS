@@ -16,7 +16,10 @@ WITHDRAW = 3
 REPAIR = 4
 REPAIR_ALL = 5
 PLACE_ANIMAL = 6
-HOME_TYPES = (1, 2, 14)
+OUTPOST = 2
+FORWARD_CAMP = 14
+FORWARD_CAMP_STAGE = "sandbox_1_32"
+HOME_TYPES = (1, OUTPOST, FORWARD_CAMP)
 PLANTER = "sandbox_1_building_1"
 WHEAT = "sandbox_1_wheat"
 DRY = 1
@@ -24,6 +27,7 @@ BASE_LEVEL_ACHIEVEMENTS = {3: "achieve_2_1", 6: "achieve_2_2", 7: "achieve_2_20"
 CORRAL_ACHIEVEMENTS = ((PEN, 10, "achieve_2_23"), (LARGE_PEN, 4, "achieve_2_24"))
 SPECTACLE = "SPECTACLE"
 PLANTER_GOAL = 8
+FACILITY_GOAL = 20
 
 
 def _base_buildings(world):
@@ -279,6 +283,34 @@ def record_planters(world, previous, buildings, spent):
         record_v2_achievement(world, "achieve_2_3")
 
 
+def is_forward_camp(node):
+    return node["type"] == FORWARD_CAMP and node["stageId"] == FORWARD_CAMP_STAGE
+
+
+def record_deployed_facilities(world, node, before, buildings, placed):
+    if not placed or world._require_main_world():
+        return
+    if node["type"] == OUTPOST:
+        achievement = "achieve_2_7"
+    elif is_forward_camp(node) and node["state"] >= 2:
+        base = world.theme["base"]
+        if "portableUnlock" not in base or not base["portableUnlock"]:
+            return
+        achievement = "achieve_2_6"
+    else:
+        return
+    catalog = world.detail["buildingItemData"]
+    previous = {pos for pos, item in before if item in catalog}
+    # Upgrading a facility changes its key without undoing its paid placement.
+    paid_positions = {pos for pos, _ in placed}
+    current = {
+        tuple(row["pos"])
+        for row in buildings if row["hpRatio"] > 0 and row["key"] in catalog
+    }
+    if len(previous) < FACILITY_GOAL <= len(current & (previous | paid_positions)):
+        record_v2_achievement(world, achievement)
+
+
 def save_home_buildings(world, request):
     theme = world.theme
     main = theme["main"]
@@ -286,7 +318,8 @@ def save_home_buildings(world, request):
     node_id = request.get("nodeId")
     if not isinstance(node_id, str) or node_id not in nodes:
         return economy_error("Unknown Reclamation building node")
-    node_type = nodes[node_id]["type"]
+    node = nodes[node_id]
+    node_type = node["type"]
     if node_type not in HOME_TYPES or (
         node_type != 1 and theme["base"]["baseLv"] < world.game_const["outpostConstructUnlockLevel"]
     ):
@@ -372,6 +405,7 @@ def save_home_buildings(world, request):
     kept = [row for row in buildings if row["hpRatio"] > 0 and (tuple(row["pos"]), row["key"]) in before | placed_here]
     record_spectacle(world, previous_spectacles, kept, deployed)
     record_planters(world, previous_planters, kept, deployed)
+    record_deployed_facilities(world, node, before, buildings, placed_here)
     if ordinary_pen and (placements or world.extra.get(PEN_KEY)):
         theme["build"]["animal"] = stock
         save_livestock(world.extra, stage, occupants, rooms)

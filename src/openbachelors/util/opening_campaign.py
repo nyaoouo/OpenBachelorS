@@ -144,6 +144,16 @@ def refresh_opening_campaign_fee(campaign, config):
         campaign["campaignTotalFee"] = fee_floor
 
 
+def _campaign_stage_unlocked(player_data, stages, stage_id):
+    return all(
+        has_cleared_opening_stage(
+            player_data, requirement["stageId"],
+            3 if requirement["completeState"] == "COMPLETE" else 2,
+        )
+        for _, requirement in stages[stage_id]["unlockCondition"]
+    )
+
+
 def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
     config = const_json_loader[CAMPAIGN_TABLE]
     campaign = player_data["campaignsV2"]
@@ -161,18 +171,12 @@ def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
     stages = const_json_loader[STAGE_TABLE]["stages"]
     permanent = [
         stage_id for stage_id in PERMANENT_CAMPAIGNS
-        if all(
-            has_cleared_opening_stage(
-                player_data, requirement["stageId"],
-                3 if requirement["completeState"] == "COMPLETE" else 2,
-            )
-            for _, requirement in stages[stage_id]["unlockCondition"]
-        )
+        if _campaign_stage_unlocked(player_data, stages, stage_id)
     ]
-    rotate = training = all_open = None
+    training = all_open = None
     rotation = config["campaignRotateStageOpenTimes"]
+    rotate = _campaign_event(config, "campaignRotateStageOpenTimes", timestamp, _repeat_rotation)
     if has_cleared_opening_stage(player_data, conditions["rotatePreposedStage"]):
-        rotate = _campaign_event(config, "campaignRotateStageOpenTimes", timestamp, _repeat_rotation)
         training = _campaign_event(
             config, "campaignTrainingStageOpenTimes", timestamp, _repeat_training, rotation=rotation,
         )
@@ -200,10 +204,13 @@ def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
 
     # The client needs both records to open a stage before its first battle.
     visible = [*permanent, *training_stages]
-    if rotate:
-        visible.append(rotate["stageId"])
     dungeon = player_data["dungeon"]["stages"]
     campaign_stages = config["campaigns"]
+    if rotate and rotate["stageId"] in campaign_stages and rotate["stageId"] in stages:
+        # The client shows the rotate card from the instance alone; the stage record waits for its own unlock.
+        ensure_opening_campaign_instance(campaign, rotate["stageId"], campaign_stages[rotate["stageId"]])
+        if _campaign_stage_unlocked(player_data, stages, rotate["stageId"]):
+            visible.append(rotate["stageId"])
     for stage_id in dict.fromkeys(visible):
         if stage_id not in campaign_stages or stage_id not in stages:
             continue
@@ -247,7 +254,7 @@ def opening_campaign_start(player_data, payload, timestamp):
     campaign = refresh_opening_campaign(player_data, timestamp)
     kind = opening_campaign_kind(campaign, stage_id)
     stages = const_json_loader[STAGE_TABLE]["stages"]
-    if not kind or stage_id not in stages:
+    if not kind or stage_id not in stages or stage_id not in player_data["dungeon"]["stages"]:
         return opening_campaign_error("Campaign stage is locked")
     status = refresh_player_opening_ap(player_data, timestamp)
     available_ap = status["ap"]
