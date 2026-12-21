@@ -195,6 +195,32 @@ def _rename_expedition_return_key(player_data, _timestamp):
     del report["charList"]
 
 
+def _rename_recycle_wire_keys(player_data, _timestamp):
+    # The client's JSON names for a recycle room's progress and speed are curPoint and speed.
+    if "building" not in player_data or "RECYCLE" not in player_data["building"]["rooms"]:
+        return
+    for _, room in player_data["building"]["rooms"]["RECYCLE"]:
+        for old, new in (("processedPoint", "curPoint"), ("totalSpeed", "speed")):
+            if old not in room:
+                continue
+            if new not in room:
+                room[new] = room[old]
+            del room[old]
+
+
+def _backfill_first_credit_gift(player_data, _timestamp):
+    # No earlier save was paid the first-claim credit gift.
+    if "social" not in player_data or "yesterdayReward" not in player_data["social"]:
+        return
+    reward = player_data["social"]["yesterdayReward"]
+    if not reward["canReceive"]:
+        # Amounts that could not be claimed before are the template's, not earned.
+        reward["assistAmount"] = 0
+        reward["comfortAmount"] = 0
+    reward["first"] = 1
+    reward["canReceive"] = 1
+
+
 def _with_integer_free_flags(char):
     """A copy of the recruit entry with bool isFree/isAddition as integers, or None when it has none."""
     keys = [key for key in ("isFree", "isAddition") if key in char and type(char[key]) is bool]
@@ -360,6 +386,8 @@ OPENING_PROFILE_MIGRATIONS = (
     _backfill_opening_activity_medal_awards,
     _merge_opening_alter_trust,
     _backfill_battle_reports,
+    _rename_recycle_wire_keys,
+    _backfill_first_credit_gift,
 )
 
 

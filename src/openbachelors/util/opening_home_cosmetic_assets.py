@@ -386,9 +386,10 @@ def _home_cosmetic_cover_items():
     else:
         reasons, state = {}, None
     items = [{"id": "home-cosmetic-covers", **state}] if state else []
+    local = [HOME_BUNDLE_PREFIX + row["id"] for row in home_bundle_definitions()]
     return items + [
         {"id": f"home-cosmetic-cover:{good_id}", "state": "off", "reason": reasons[good_id]}
-        for good_id in (HOME_BUNDLE_PREFIX + row["id"] for row in home_bundle_definitions()) if good_id in reasons
+        for good_id in [*(good for good in local if good in reasons), *sorted(set(reasons) - set(local))]
     ]
 
 

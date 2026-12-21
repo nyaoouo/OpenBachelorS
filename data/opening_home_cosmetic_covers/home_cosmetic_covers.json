@@ -179,5 +179,23 @@
       "list": "volcano_list",
       "detail": null
     }
+  },
+  "giftPackages": {
+    "Once_315": {
+      "list": "once_315_list",
+      "detail": "once_315_detail"
+    },
+    "Once_380": {
+      "list": "once_380_list",
+      "detail": "once_380_detail"
+    },
+    "Once_482": {
+      "list": "once_482_list",
+      "detail": "once_482_detail"
+    },
+    "Once_483": {
+      "list": "once_483_list",
+      "detail": "once_483_detail"
+    }
   }
 }

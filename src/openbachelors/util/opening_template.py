@@ -212,6 +212,7 @@ def build_opening_player_data_template(timestamp):
     template["tower"]["season"]["period"]["items"] = {}
     template["collectionReward"]["team"] = {}
     template["gallery"]["firstRewards"] = 0
+    template["social"]["yesterdayReward"] = {"canReceive": 1, "assistAmount": 0, "comfortAmount": 0, "first": 1}
     template["mission"]["pinnedSpecialOperator"] = None
     initialize_opening_missions(template, timestamp)
     for stage in template["trainingGround"]["stages"].values():

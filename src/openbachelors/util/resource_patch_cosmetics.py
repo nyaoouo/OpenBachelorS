@@ -43,6 +43,8 @@ COVER_BLOCKS = ((6, 6), (5, 5))
 NO_COVER_REASON = "该礼包没有本地封面。"
 DONOR_MISSING_REASON = "本机没有已验证的装扮封面底图。"
 KINDS = ("list", "detail")
+GIFT_SECTION = "giftPackages"
+GIFT_PREFIX = "GP_"
 ASTC_MAGIC = b"\x13\xab\xa1\x5c"
 
 
@@ -92,6 +94,7 @@ class CoverInputs:
     astc: dict[str, bytes] = field(default_factory=dict)
     notes: dict[str, str] = field(default_factory=dict)
     donor: bytes | None = None
+    gift_slots: dict[str, dict[str, str]] = field(default_factory=dict)
 
     @property
     def usable(self):
@@ -101,7 +104,9 @@ class CoverInputs:
         return replace(self, donor=member)
 
     def refused(self, reason: str):
-        return replace(self, reason=reason, slots={}, astc={}, notes={}, donor=None) if self.present else self
+        if not self.present:
+            return self
+        return replace(self, reason=reason, slots={}, astc={}, notes={}, donor=None, gift_slots={})
 
     @property
     def state(self):
@@ -143,7 +148,16 @@ def _manifest(document):
         raise ValueError("封面清单的槽位尺寸不符。")
     if not isinstance(covers, dict):
         raise ValueError("封面清单没有封面条目。")
-    return tuple(block), covers, _stems(covers)
+    gifts = document.get(GIFT_SECTION, {})
+    if not isinstance(gifts, dict) or not all(isinstance(key, str) and key and "/" not in key for key in gifts):
+        raise ValueError("封面清单的官方礼包条目无效。")
+    if len({key.lower() for key in gifts}) != len(gifts):
+        raise ValueError("封面清单的官方礼包标识重复。")
+    if any(key.lower().startswith("localhome_") for key in gifts):
+        raise ValueError("封面清单的官方礼包标识与本地封面冲突。")
+    if any(isinstance(entry, dict) and entry.get("detail") is None for entry in gifts.values()):
+        raise ValueError("官方礼包封面缺少详情图。")
+    return tuple(block), covers, gifts, _stems({**covers, **{"gift:" + key: entry for key, entry in gifts.items()}})
 
 
 def _astc_file(path, block, size):
@@ -171,7 +185,7 @@ def load_cover_store(directory: Path | None = None) -> CoverInputs:
     except OSError:
         return CoverInputs(present=True, reason="本地封面清单无法读取。")
     try:
-        block, covers, stems = _manifest(json.loads(raw))
+        block, covers, gifts, stems = _manifest(json.loads(raw))
     except (ValueError, TypeError) as error:
         return CoverInputs(present=True, reason=f"本地封面清单无效：{error}")
     definitions = {row["id"] for row in home_bundle_definitions()}
@@ -191,7 +205,16 @@ def load_cover_store(directory: Path | None = None) -> CoverInputs:
         slots[definition] = {kind: entry[kind] for kind in KINDS if entry[kind] is not None and files[entry[kind]] is not None}
         if problems := [f"{failed[entry[kind]]}（{entry[kind]}）" for kind in KINDS if entry[kind] and files[entry[kind]] is None]:
             notes[good] = "；".join(problems)
-    return CoverInputs(True, None, block, slots, {stem: data for stem, data in files.items() if data is not None}, notes)
+    gift_slots = {}
+    for gift_id, entry in sorted(gifts.items()):
+        if problems := [f"{failed[entry[kind]]}（{entry[kind]}）" for kind in KINDS if files[entry[kind]] is None]:
+            notes[GIFT_PREFIX + gift_id] = "；".join(problems)
+        else:
+            gift_slots[gift_id] = {kind: entry[kind] for kind in KINDS}
+    return CoverInputs(
+        True, None, block, slots, {stem: data for stem, data in files.items() if data is not None}, notes,
+        gift_slots=gift_slots,
+    )
 
 
 def cover_donor_member(transport: bytes) -> bytes:
@@ -222,14 +245,43 @@ def _cover_art(definitions, covers):
     }
 
 
-def _cover_operations(covers, offer, pictures):
+def _gift_pictures(index, original, covers, pictures):
+    """Point official packs' hub keys at their stems unless the base indexes that art; returns the filled keys."""
+    def official(key):
+        value = original.get(key)
+        return value if isinstance(value, str) and value.lower() in index.addresses else None
+
+    filled = []
+    for gift_id, slots in sorted(covers.gift_slots.items()):
+        stem = gift_id.lower()
+        for suffix, kind in (("_img", "list"), ("_back", "detail")):
+            key = stem + suffix
+            if pictures.get(key) != original.get(key):
+                stock.log_note(COVER_PATCH, f"官方礼包的封面键已被本地封面占用：{key}")
+                continue
+            if official(key):
+                stock.log_note(COVER_PATCH, f"官方礼包已有封面，保留官方图：{key}")
+                continue
+            spare = official(stem + "_back_1") if suffix == "_back" else None
+            replacement = spare or cover_names(slots[kind]).address
+            if key in original:
+                stock.log_note(COVER_PATCH, f"官方礼包的封面键未被索引，已改写为 {replacement}：{key}")
+            if spare:
+                stock.log_note(COVER_PATCH, f"官方礼包以 {stem}_back_1 代替 {key}：{spare}")
+                pictures[key] = spare
+                continue
+            pictures[key] = replacement
+            filled.append(key)
+    return filled
+
+
+def _cover_operations(covers, offer, pictures, gift_keys=()):
     by_address = {
-        cover_names(stem).address: (stem, kind) for slots in covers.slots.values() for kind, stem in slots.items()
+        cover_names(stem).address: (stem, kind)
+        for slots in (*covers.slots.values(), *covers.gift_slots.values()) for kind, stem in slots.items()
     }
-    used = {
-        by_address[address] for cover in offer.values()
-        for address in (pictures[cover.lower() + "_img"], pictures[cover.lower() + "_back"]) if address in by_address
-    }
+    keys = [cover.lower() + suffix for cover in offer.values() for suffix in ("_img", "_back")] + list(gift_keys)
+    used = {by_address[pictures[key]] for key in keys if pictures[key] in by_address}
     return tuple(
         operation for stem, kind in sorted(used, key=lambda item: item[::-1])
         for operation in cover_edits(covers.donor, stem, covers.astc[stem], covers.block, SLOT_SIZES[kind])
@@ -254,16 +306,17 @@ def cosmetic_patch(
         pictures = original.copy()
         art = _cover_art(definitions, inputs) if inputs.usable else None
         offer, reasons = cosmetics._project_pictures(definitions, indexed, pictures, art)
-        return pictures, offer, reasons
+        gift_keys = _gift_pictures(index, original, inputs, pictures) if inputs.usable else []
+        return pictures, offer, reasons, gift_keys
 
-    pictures, offer, reasons = project(covers)
+    pictures, offer, reasons, gift_keys = project(covers)
     operations = ()
     if covers.usable:
         try:
-            operations = _cover_operations(covers, offer, pictures)
+            operations = _cover_operations(covers, offer, pictures, gift_keys)
         except ResourcePatchError as error:
             covers = covers.refused(str(error))
-            pictures, offer, reasons = project(covers)
+            pictures, offer, reasons, gift_keys = project(covers)
     edits = tuple(
         FieldEdit(name, GIFT_HUB_COMPILER, (key,), original.get(key), value)
         for key, value in pictures.items() if original.get(key) != value
@@ -275,6 +328,10 @@ def cosmetic_patch(
         good: covers.notes[good] for good, cover in offer.items()
         if cover == "LocalHome_" + good.removeprefix(HOME_BUNDLE_PREFIX) and good in covers.notes
     }
+    notes.update({
+        good: note for good, note in covers.notes.items()
+        if good.startswith(GIFT_PREFIX) and not good.startswith(HOME_BUNDLE_PREFIX)
+    })
     return patches, offer, reasons, notes, covers.state
 
 
