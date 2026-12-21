@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from fastapi import Request
 
 from ..const.filepath import STORY_REVIEW_META_TABLE, STORY_REVIEW_TABLE
+from ..util import gacha_progression
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.opening_guide import refresh_opening_guide_progress
@@ -45,6 +46,7 @@ async def storyreview_unlockStoryByCoin(player_data, request: Request):
     item_id, cost = story["costItemId"], story["costItemCount"]
     if item_id not in inventory or inventory[item_id] < cost:
         return {"unlockTs": 0}
+    before = gacha_progression.snapshot_before_story_unlock(player_data, now, group_id)
     inventory[item_id] -= cost
     if unlocked is None:
         stories.append({"id": story_id, "uts": now, "rc": 0})
@@ -54,6 +56,7 @@ async def storyreview_unlockStoryByCoin(player_data, request: Request):
         groups[group_id] = {"rts": -1, "stories": [], "trailRewards": []}
     groups[group_id]["stories"] = stories
     refresh_opening_medals(player_data, now)
+    gacha_progression.notify_newly_eligible(player_data, before, now)
     return {"unlockTs": now}
 
 
