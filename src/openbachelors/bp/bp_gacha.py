@@ -1822,7 +1822,7 @@ class ProgressionGachaManager(LocalGachaManager):
         self.response["detailInfo"]["gachaObjList"] = [
             {"gachaObject": "TEXT", "type": 0, "imageType": 0, "param": professions.PROGRESSION.title},
             {"gachaObject": "TEXT", "type": 5, "imageType": 0,
-             "param": "通关常驻活动首关可解锁对应干员，其余干员随主线版本解锁。"
+             "param": "通关常驻活动首关或解锁微型故事集任意一篇，可解锁对应干员。其余干员随主线版本解锁。"
                       "\n星级概率与保底沿用职业寻访规则。同星级优先获得未拥有的干员，其次优先仍缺潜能信物的干员。"},
         ]
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from functools import cache
 
-from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE
+from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RETRO_TABLE, STAGE_TABLE, STORY_REVIEW_TABLE, ZONE_TABLE
 from ..features.stage_cutoff.resolver import release_times, table_rows
 from .const_json_loader import const_json_loader
 from .gacha_professions import PROGRESSION, RATE_POINTS
@@ -69,6 +69,20 @@ def chapters():
 
 
 @cache
+def mini_story_groups():
+    return frozenset(group_id for group_id, group in const_json_loader[STORY_REVIEW_TABLE]
+                     if group["entryType"] == "MINI_ACTIVITY" and group["actType"] == "MINI_STORY")
+
+
+def _review_groups(player):
+    return player["storyreview"]["groups"] if "storyreview" in player else {}
+
+
+def _story_unlocked(groups, group_id):
+    return group_id in groups and any(story["uts"] > 0 for story in groups[group_id]["stories"].copy())
+
+
+@cache
 def activity_debuts():
     acts = table_rows(ACTIVITY_TABLE, "basicInfo")
     retro_ids = {
@@ -81,7 +95,7 @@ def activity_debuts():
     for activity, row in acts.items():
         if row["isReplicate"]:
             continue
-        if activity in retro_ids or (
+        if activity in retro_ids or activity in mini_story_groups() or (
             row["hasStage"] and STORY_ID.fullmatch(activity) and row["type"] != "DEFAULT"
             and (activity.endswith("side") or row["displayType"] in ("SIDESTORY", "BRANCHLINE", "MINISTORY"))
         ):
@@ -125,6 +139,9 @@ def eligible_tiers(player):
     releases = release_times()
     activities, reruns = activity_debuts()
     first_stages = first_activity_stages()
+    mini_groups = mini_story_groups()
+    review = _review_groups(player)
+    unlocked_stories = {group_id for group_id in mini_groups if _story_unlocked(review, group_id)}
     result = [[] for _ in RATE_POINTS]
     for rank, tier in enumerate(PROGRESSION.roster()):
         for char_id in tier:
@@ -133,9 +150,13 @@ def eligible_tiers(player):
             events = activities.get(day, ())
             if len(events) > 1 and char_id not in reruns:
                 continue
-            retro_id = reruns.get(char_id, events[0][1] if events else None)
+            activity_id, activity_retro = events[0] if events else (None, None)
+            retro_id = reruns.get(char_id, activity_retro)
             if retro_id is not None:
                 if _passed(stages, first_stages.get(retro_id)):
+                    result[rank].append(char_id)
+            elif activity_id in mini_groups:
+                if activity_id in unlocked_stories:
                     result[rank].append(char_id)
             elif completed or (day is not None and cutoff is not None and day < cutoff):
                 result[rank].append(char_id)
@@ -148,17 +169,23 @@ def _unlock_stage_ids():
     return frozenset(main).union(first_activity_stages().values())
 
 
-def snapshot_before_clear(player, timestamp, *stage_ids):
+def _notice_snapshot(player, timestamp):
     from .gacha_schedule import is_schedulable, pool_live_window
 
-    if not is_schedulable(PROGRESSION.id):
-        return None
-    stages = player["dungeon"]["stages"]
-    if not any(stage_id in _unlock_stage_ids() and not _passed(stages, stage_id) for stage_id in stage_ids):
-        return None
-    if pool_live_window(PROGRESSION.schedule_row(), timestamp) is None:
+    if not is_schedulable(PROGRESSION.id) or pool_live_window(PROGRESSION.schedule_row(), timestamp) is None:
         return None
     return frozenset(char_id for tier in eligible_tiers(player) for char_id in tier)
+
+
+def snapshot_before_clear(player, timestamp, *stage_ids):
+    stages = player["dungeon"]["stages"]
+    if any(stage_id in _unlock_stage_ids() and not _passed(stages, stage_id) for stage_id in stage_ids):
+        return _notice_snapshot(player, timestamp)
+
+
+def snapshot_before_story_unlock(player, timestamp, group_id):
+    if group_id in mini_story_groups() and not _story_unlocked(_review_groups(player), group_id):
+        return _notice_snapshot(player, timestamp)
 
 
 def notify_newly_eligible(player, before, timestamp):
@@ -174,7 +201,7 @@ def notify_newly_eligible(player, before, timestamp):
         if names:
             lines.append(f"{rank + 1}★ " + "、".join(names))
     if lines:
-        body = "本次通关后，以下干员已加入「循迹寻访」。\n\n" + "\n".join(lines)
+        body = "以下干员现已加入「循迹寻访」。\n\n" + "\n".join(lines)
         append_opening_notice_mail(player, f"{PROGRESSION.title}｜新干员已入池", body, timestamp)
 
 
