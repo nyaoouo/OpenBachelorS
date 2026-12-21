@@ -679,7 +679,10 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
         from .operator_reward import award_opening_operator
 
         for _ in range(count):
-            items.append(award_opening_operator(player_data, item_id))
+            items.append({
+                "type": kind, "id": item_id, "count": 1,
+                "charGet": award_opening_operator(player_data, item_id),
+            })
         return
     if kind == "CHAR_SKIN":
         if grant_opening_skin(player_data, item_id):

@@ -28,6 +28,10 @@ def non_gacha_operator_ids():
     return frozenset(key for key, _ in const_json_loader[NON_GACHA_OPERATORS])
 
 
+def is_collaboration_operator(row):
+    return row["teamId"] in COLLABORATION_TEAMS or (row["displayNumber"] or "").startswith(COLLABORATION_SERIES)
+
+
 @dataclass(frozen=True)
 class ProfessionPool:
     id: str
@@ -69,7 +73,7 @@ class ProfessionPool:
             "openTime": 0, "endTime": 0, "limitParam": None,
         }
 
-    def roster(self):
+    def roster(self, *, allowed_collaborations=()):
         tiers = [[] for _ in RATE_POINTS]
         excluded = special_operator_ids() | non_gacha_operator_ids()
         if self.profession is None:
@@ -80,8 +84,7 @@ class ProfessionPool:
                 and row["profession"] not in ("TOKEN", "TRAP")
                 and (self.profession is None or row["profession"] == self.profession)
                 and char_id not in excluded
-                and row["teamId"] not in COLLABORATION_TEAMS
-                and not (row["displayNumber"] or "").startswith(COLLABORATION_SERIES)
+                and (char_id in allowed_collaborations or not is_collaboration_operator(row))
             ):
                 rank = int(row["rarity"].removeprefix("TIER_")) - 1
                 tiers[rank].append(char_id)
