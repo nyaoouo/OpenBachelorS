@@ -7,10 +7,12 @@ from functools import cache
 from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RETRO_TABLE, STAGE_TABLE, STORY_REVIEW_TABLE, ZONE_TABLE
 from ..features.stage_cutoff.resolver import release_times, table_rows
 from .const_json_loader import const_json_loader
-from .gacha_professions import PROGRESSION, RATE_POINTS
+from .gacha_professions import PROGRESSION, RATE_POINTS, is_collaboration_operator
 from .helper import get_char_num_id
 from .opening_guide import STAGE_STATES
+from .opening_local_reopen import local_reopen_ids
 from .opening_retro import MAINLINE_RETRO_TYPE
+from .opening_side_story_reopen import history_available, side_story_basic
 
 
 EPOCH_DAY = date(1970, 1, 1).toordinal()
@@ -24,6 +26,8 @@ EARLY_RELEASES = dict(zip(
 ))
 STORY_ID = re.compile(r"(?:1stact|act\d+(?:side|mini|d\d+))")
 RERUN_DEBUTS = dict.fromkeys(("char_218_cuttle", "char_272_strong", "char_293_thorns"), "act11d7")
+# The original Originium Dust row has a placeholder start date in the current activity table.
+LOCAL_COLLABORATION_RELEASE_DAYS = {"act17d0": date(2021, 3, 9).toordinal()}
 
 
 @dataclass(frozen=True)
@@ -103,19 +107,62 @@ def activity_debuts():
     return dict(by_day), {char_id: retro_ids[act] for char_id, act in RERUN_DEBUTS.items() if act in retro_ids}
 
 
-@cache
-def first_activity_stages():
+def _first_battle_stages(stages, zone_activities):
     zones = table_rows(ZONE_TABLE, "zones")
-    zone_to_retro = table_rows(RETRO_TABLE, "zoneToRetro")
     first_stages = {}
-    for stage_id, row in table_rows(RETRO_TABLE, "stageList").items():
+    for stage_id, row in stages.items():
         zone = row["zoneId"]
         if (
-            zone in zone_to_retro and zones[zone]["zoneIndex"] == 0 and row["stageType"] == "ACTIVITY"
+            zone in zone_activities and zones[zone]["zoneIndex"] == 0 and row["stageType"] == "ACTIVITY"
             and row["difficulty"] == "NORMAL" and not row["isStoryOnly"] and "-TR-" not in row["code"]
         ):
-            first_stages.setdefault(zone_to_retro[zone], stage_id)
+            first_stages.setdefault(zone_activities[zone], stage_id)
     return first_stages
+
+
+@cache
+def first_activity_stages():
+    return _first_battle_stages(table_rows(RETRO_TABLE, "stageList"), table_rows(RETRO_TABLE, "zoneToRetro"))
+
+
+@cache
+def first_local_activity_stages():
+    available = {
+        activity_id
+        for activity_id in local_reopen_ids()
+        if side_story_basic(activity_id) is not None and history_available(activity_id)
+    }
+    zone_activities = {
+        zone: activity for zone, activity in table_rows(ACTIVITY_TABLE, "zoneToActivity").items()
+        if activity in available
+    }
+    first_stages = _first_battle_stages(table_rows(STAGE_TABLE, "stages"), zone_activities)
+    reruns = set(local_reopen_ids(kind="rerun"))
+    # Rerun zones can have new activity IDs while their stage IDs retain the original event prefix.
+    return {
+        (stage_id.partition("_")[0] if activity in reruns else activity): stage_id
+        for activity, stage_id in first_stages.items()
+    }
+
+
+@cache
+def _local_collaboration_stages():
+    activities = table_rows(ACTIVITY_TABLE, "basicInfo")
+    stages_by_day = defaultdict(list)
+    for activity_id, stage_id in first_local_activity_stages().items():
+        day = LOCAL_COLLABORATION_RELEASE_DAYS.get(activity_id)
+        if day is None and activity_id in activities:
+            day = _day(activities[activity_id]["startTime"])
+        if day is not None:
+            stages_by_day[day].append(stage_id)
+    releases = release_times()
+    result = {}
+    for char_id, row in const_json_loader[CHARACTER_TABLE]:
+        if char_id in releases and is_collaboration_operator(row):
+            stages = stages_by_day.get(_day(releases[char_id]), ())
+            if len(stages) == 1:
+                result[char_id] = stages[0]
+    return result
 
 
 def _mainline_gate(stages):
@@ -139,12 +186,18 @@ def eligible_tiers(player):
     releases = release_times()
     activities, reruns = activity_debuts()
     first_stages = first_activity_stages()
+    first_local_stages = first_local_activity_stages()
+    collaboration_stages = _local_collaboration_stages()
     mini_groups = mini_story_groups()
     review = _review_groups(player)
     unlocked_stories = {group_id for group_id in mini_groups if _story_unlocked(review, group_id)}
     result = [[] for _ in RATE_POINTS]
-    for rank, tier in enumerate(PROGRESSION.roster()):
+    for rank, tier in enumerate(PROGRESSION.roster(allowed_collaborations=collaboration_stages)):
         for char_id in tier:
+            if char_id in collaboration_stages:
+                if _passed(stages, collaboration_stages[char_id]):
+                    result[rank].append(char_id)
+                continue
             released = releases.get(char_id)
             day = _day(released) if released is not None else None
             events = activities.get(day, ())
@@ -158,6 +211,9 @@ def eligible_tiers(player):
             elif activity_id in mini_groups:
                 if activity_id in unlocked_stories:
                     result[rank].append(char_id)
+            elif activity_id in first_local_stages:
+                if _passed(stages, first_local_stages[activity_id]):
+                    result[rank].append(char_id)
             elif completed or (day is not None and cutoff is not None and day < cutoff):
                 result[rank].append(char_id)
     return result
@@ -166,7 +222,7 @@ def eligible_tiers(player):
 @cache
 def _unlock_stage_ids():
     main = (stage for chapter in chapters() for stage in chapter.first_stages)
-    return frozenset(main).union(first_activity_stages().values())
+    return frozenset(main).union(first_activity_stages().values(), first_local_activity_stages().values())
 
 
 def _notice_snapshot(player, timestamp):

@@ -31,14 +31,6 @@ def _grant_record_reward(player_data, reward, items, timestamp):
                 stock[item_id] = {"ts": event["endTs"], "count": 0}
             stock[item_id]["count"] += reward["count"]
             items.append(reward.copy())
-    elif kind == "CHAR":
-        # The chapter route returns ItemGet entries, including the nested operator receipt.
-        operators = []
-        grant_mission_reward(player_data, reward, operators)
-        items.extend(
-            {"id": item_id, "type": kind, "count": 1, "charGet": operator}
-            for operator in operators
-        )
     else:
         grant_mission_reward(player_data, reward, items)
 
