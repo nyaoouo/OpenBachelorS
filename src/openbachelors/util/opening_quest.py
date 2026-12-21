@@ -62,6 +62,8 @@ WEEKLY_STAGE_UNLOCK = "main_00-10"
 CHIP_STAGE_UNLOCK = "main_01-10"
 # PRTS 博士等级: the official cap is playerApMap + 75 (+45 揭幕者们, +30 相变临界).
 AP_CAP_BONUS = 75
+# The client tables carry no counts for main-story first-clear items; local values so the base reaches Control Center Lv2.
+FIRST_CLEAR_COUNTS = {("main_00-11", "3131"): 10, ("main_01-01", "3131"): 5}
 
 
 def get_opening_stage(player_data, stage_id, timestamp=None, *, side_story_end=None):
@@ -687,7 +689,11 @@ def first_battle_rewards(stage, category):
             rewards = drop_info[reward_key].copy()
         else:
             rewards = [
-                {"type": reward["type"], "id": reward["id"], "count": 1}
+                {
+                    "type": reward["type"],
+                    "id": reward["id"],
+                    "count": FIRST_CLEAR_COUNTS.get((stage["stageId"], reward["id"]), 1),
+                }
                 for _, reward in drop_info["displayDetailRewards"] or ()
                 if reward["dropType"] == category
             ]

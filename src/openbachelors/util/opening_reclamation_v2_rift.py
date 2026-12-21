@@ -765,6 +765,25 @@ def _team_effects(world, team):
         return runes, 2 if team == "explorer" and level >= 4 else 0
 
 
+def _carry_forward_camp(world, dungeon, center):
+    from .opening_reclamation_v2_base import is_forward_camp
+
+    main = world.theme["main"]
+    main_graph = world.detail["mapData"][world._game()["mapId"]]
+    portable = main_graph["monthModeNodeId"]
+    main_nodes = main["map"]["node"]
+    rift_nodes = dungeon["map"]["node"]
+    if (
+        portable not in main_nodes or center not in rift_nodes
+        or not is_forward_camp(main_nodes[portable]) or not is_forward_camp(rift_nodes[center])
+        or "stage" not in main
+    ):
+        return
+    stages = main["stage"]["node"]
+    if portable in stages and "building" in stages[portable]:
+        dungeon["stage"]["node"][center]["building"] = stages[portable]["building"].copy()
+
+
 def create_rift(world, _request):
     if active_rift(world):
         return {}
@@ -846,6 +865,7 @@ def create_rift(world, _request):
             dungeon["map"]["node"][key]["state"] = 2
     if team_runes:
         state["teamRunes"] = team_runes
+    _carry_forward_camp(world, dungeon, graph["centerNodeId"])
     world.theme["rift"] = dungeon
     world.theme["status"]["isRift"] = True
     troop = world.theme["troop"]

@@ -32,7 +32,7 @@ from ..util.opening_reclamation import (
 from ..util.opening_reclamation_v2 import OpeningReclamationV2, V2_TEMPLATE
 from ..util.opening_reclamation_v2_base import save_home_buildings, upgrade_base
 from ..util.opening_reclamation_v2_battle import (
-    finish_reclamation_battle,
+    finish_reclamation_battle_action,
     set_reclamation_squad,
     start_reclamation_battle,
 )
@@ -619,7 +619,7 @@ def _opening_v2_action(player_data, request_json, action):
     timestamp = int(faketime())
     refresh_opening_reclamation(player_data, timestamp)
     response = action(OpeningReclamationV2(player_data, timestamp), request_json)
-    if "error" not in response:
+    if isinstance(response, dict) and "error" not in response:
         refresh_opening_reclamation_medals(player_data, timestamp, topic_id=topic_id)
     return response
 
@@ -721,7 +721,8 @@ async def sandboxPerm_sandboxV2_battleStart(player_data, request: Request):
 async def sandboxPerm_sandboxV2_battleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_battle_action(player_data, request_json, finish_reclamation_battle)
+        finish = partial(finish_reclamation_battle_action, request=request)
+        return _opening_v2_battle_action(player_data, request_json, finish)
     response = {}
 
     log_battle_log_if_necessary(player_data, request_json["data"])

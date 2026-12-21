@@ -84,13 +84,15 @@ def _record_v2_craft_units(world, category, count, achievements):
             record_v2_achievement(world, achievement)
 
 
-def record_v2_economy_activity(world, kind, item, count, *, seasoned=False):
+def record_v2_economy_activity(world, kind, item, count, *, recognized_recipe=False, seasoned=False):
     if world.theme["status"]["isChallenge"]:
         return
     if kind == "tactical":
         _record_v2_craft_units(world, "tactical", count, ((20, "achieve_2_11"), (60, "achieve_2_12")))
     elif world.detail["foodData"][item]["duration"] < 0:
         _record_v2_craft_units(world, "preservedFood", count, ((20, "achieve_2_29"),))
+    if recognized_recipe:
+        _record_v2_craft_units(world, "cookingActions", 1, ((30, "achieve_2_14"),))
     if seasoned:
         record_v2_achievement(world, "achieve_2_13")
     items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]

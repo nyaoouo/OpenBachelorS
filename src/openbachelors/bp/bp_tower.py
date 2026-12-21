@@ -1,4 +1,5 @@
 import random
+from copy import deepcopy
 from uuid import uuid4
 
 from fastapi import APIRouter
@@ -21,7 +22,9 @@ from ..util.opening_modes import has_opening_tower_pass
 from ..util.faketime import faketime
 from ..util.opening_tower import (
     TOWER_BATTLE,
+    TOWER_MATERIAL_TIERS,
     TOWER_RUN,
+    TOWER_SEASON_DISPATCH,
     TOWER_SETTLEMENT,
     accept_opening_tower_layer,
     apply_opening_tower_loadout,
@@ -449,6 +452,7 @@ async def tower_battleFinish(player_data, request: Request):
         return opening_action(
             player_data, request, "tower_finish", request_json,
             lambda: finish_opening_tower_layer(player_data, request_json.get("data")),
+            project_replay=lambda reply: project_opening_tower_finish_replay(player_data, reply),
         )
 
     coord = player_data["tower"]["current"]["status"]["coord"]
@@ -629,6 +633,77 @@ async def tower_chooseSubGodCard(player_data, request: Request):
     return {}
 
 
+def project_opening_tower_mission_replay(player_data, reply):
+    modified = reply.get("playerDataDelta", {}).get("modified", {})
+    season = modified.get("tower", {}).get("season", {})
+    missions = season.get("missions")
+    if not isinstance(missions, dict) or not missions:
+        return reply
+
+    current_missions = player_data["tower"]["season"].copy().get("missions")
+    if not isinstance(current_missions, dict):
+        return reply
+    expired = missions.keys() - current_missions.keys()
+    if not expired:
+        return reply
+
+    # Even an empty old task entry would recreate a mission deleted by the rollover.
+    reply = deepcopy(reply)
+    season = reply["playerDataDelta"]["modified"]["tower"]["season"]
+    for key in expired:
+        del season["missions"][key]
+    if not season["missions"]:
+        del season["missions"]
+    return reply
+
+
+def project_opening_tower_finish_replay(player_data, reply):
+    extra = player_data.extra_save.save_obj
+    run = extra.get(TOWER_RUN)
+    active_dispatch = extra.get(TOWER_SEASON_DISPATCH)
+    run_dispatch = opening_tower_run_dispatch(run) if isinstance(run, dict) else None
+    if (
+        not run_dispatch or not isinstance(active_dispatch, str) or not active_dispatch
+        or run_dispatch == active_dispatch or "tower" not in player_data or player_data["tower"] is None
+    ):
+        return reply
+
+    def mapping(parent, key):
+        value = parent.get(key)
+        return value if isinstance(value, dict) else {}
+
+    modified = mapping(mapping(reply, "playerDataDelta"), "modified")
+    layer = mapping(mapping(modified, "tower"), "current").get("layer")
+    saved_tower = player_data["tower"].copy()
+    current = mapping(saved_tower, "current")
+    season = mapping(saved_tower, "season")
+    tower_id = mapping(current, "status").get("tower")
+    if (
+        not season or not isinstance(tower_id, str) or not tower_id
+        or not isinstance(layer, list) or not layer or layer != current.get("layer")
+    ):
+        return reply
+
+    projected = project_opening_tower_mission_replay(player_data, reply)
+    if projected is reply:
+        return reply
+    tower_delta = projected["playerDataDelta"]["modified"]["tower"]
+    saved_balance = mapping(mapping(season, "period"), "items")
+    balance_delta = mapping(mapping(mapping(tower_delta, "season"), "period"), "items")
+    detail = const_json_loader[CLIMB_TOWER_TABLE]["detailConst"]
+    for _, tier in TOWER_MATERIAL_TIERS:
+        item_id = detail[tier + "ItemId"]
+        if type(balance_delta.get(item_id)) is int and type(saved_balance.get(item_id)) is int:
+            balance_delta[item_id] = saved_balance[item_id]
+
+    saved_record = mapping(mapping(mapping(saved_tower, "outer"), "towers"), tower_id)
+    record_delta = mapping(mapping(mapping(tower_delta, "outer"), "towers"), tower_id)
+    for key in ("canSweep", "canSweepHard"):
+        if type(record_delta.get(key)) is bool and type(saved_record.get(key)) is bool:
+            record_delta[key] = saved_record[key]
+    return projected
+
+
 @router.post("/tower/recruit")
 @player_data_decorator
 async def tower_recruit(player_data, request: Request):
@@ -639,6 +714,7 @@ async def tower_recruit(player_data, request: Request):
         return opening_action(
             player_data, request, "tower_give_up" if give_up else "tower_recruit", request_json,
             lambda: recruit_opening_tower_operator(player_data, request_json),
+            project_replay=None if give_up else lambda reply: project_opening_tower_mission_replay(player_data, reply),
         )
 
     if not request_json["giveUp"]:
@@ -707,7 +783,7 @@ def recruit_opening_tower_operator(player_data, request_json):
     return {}
 
 
-def _opening_tower_award(player_data, request, operation, payload, claim):
+def _opening_tower_award(player_data, request, operation, payload, claim, *, project_replay=None):
     # A claimed reward can contain no items, so record the claim itself.
     claimed = False
 
@@ -717,8 +793,38 @@ def _opening_tower_award(player_data, request, operation, payload, claim):
 
     return opening_action(
         player_data, request, operation, payload, lambda: {"items": claim(mark_claimed)},
-        record_if=lambda: claimed,
+        record_if=lambda: claimed, project_replay=project_replay,
     )
+
+
+def project_opening_tower_layer_reward_replay(player_data, reply):
+    projected = project_opening_tower_mission_replay(player_data, reply)
+    modified = projected.get("playerDataDelta", {}).get("modified", {})
+    inventory_delta = modified.get("inventory")
+    if not isinstance(inventory_delta, dict) or not inventory_delta or "inventory" not in player_data:
+        return projected
+
+    detail = const_json_loader[CLIMB_TOWER_TABLE]["detailConst"]
+    materials = {detail[tier + "ItemId"] for _, tier in TOWER_MATERIAL_TIERS}
+    inventory = player_data["inventory"]
+    balances = {}
+    for item in reply.get("items", ()):
+        item_id = item["id"]
+        if (
+            item["type"] != "MATERIAL" or item["count"] <= 0
+            or item_id not in materials or item_id not in inventory
+        ):
+            continue
+        previous, current = inventory_delta.get(item_id), inventory[item_id]
+        if type(previous) is int and type(current) is int and previous != current:
+            balances[item_id] = current
+
+    if balances:
+        # The receipt holds absolute counts. A later grant can already be visible on the client.
+        if projected is reply:
+            projected = deepcopy(reply)
+        projected["playerDataDelta"]["modified"]["inventory"].update(balances)
+    return projected
 
 
 @router.post("/tower/layerReward")
@@ -737,7 +843,37 @@ async def tower_layerReward(player_data, request: Request):
         lambda on_claim: claim_opening_tower_layers(
             player_data, int(faketime()), data.get("tower"), layers, on_claim=on_claim,
         ),
+        project_replay=lambda reply: project_opening_tower_layer_reward_replay(player_data, reply),
     )
+
+
+def project_opening_tower_season_award_replay(player_data, reply):
+    projected = project_opening_tower_mission_replay(player_data, reply)
+    modified = projected.get("playerDataDelta", {}).get("modified", {})
+    inventory_delta = modified.get("inventory")
+    item_id = "2004"
+    if (
+        not isinstance(inventory_delta, dict) or type(inventory_delta.get(item_id)) is not int
+        or "inventory" not in player_data
+        or not any(
+            item["id"] == item_id and item["type"] == "CARD_EXP" and item["count"] > 0
+            for item in reply.get("items", ())
+        )
+    ):
+        return projected
+
+    inventory = player_data["inventory"]
+    if inventory is None or item_id not in inventory:
+        return projected
+    current = inventory[item_id]
+    if type(current) is not int or current == inventory_delta[item_id]:
+        return projected
+
+    # The receipt's absolute balance may precede a later operator upgrade.
+    if projected is reply:
+        projected = deepcopy(reply)
+    projected["playerDataDelta"]["modified"]["inventory"][item_id] = current
+    return projected
 
 
 @router.post("/tower/seasonMissonsAward")
@@ -756,6 +892,7 @@ async def tower_seasonMissonsAward(player_data, request: Request):
         lambda on_claim: claim_opening_tower_missions(
             player_data, int(faketime()), mission_ids, on_claim=on_claim,
         ),
+        project_replay=lambda reply: project_opening_tower_season_award_replay(player_data, reply),
     )
 
 

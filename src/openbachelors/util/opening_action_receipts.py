@@ -8,7 +8,7 @@ from fastapi import Response
 ACTION_RECEIPTS = "opening_action_receipts"
 
 
-def opening_action(player_data, request, operation, payload, execute, *, record_if=None):
+def opening_action(player_data, request, operation, payload, execute, *, record_if=None, project_replay=None):
     """Replay only the last successful request of this kind since syncData."""
     seq = request.headers.get("seqnum")
     previous = player_data.extra_save.save_obj.get(ACTION_RECEIPTS, {}).get(operation)
@@ -17,7 +17,10 @@ def opening_action(player_data, request, operation, payload, execute, *, record_
         # Compare the exact JSON values without keeping any unrecognized fields.
         digest = sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         if previous and previous["seq"] == seq and previous["digest"] == digest:
-            return Response(content=orjson.dumps(previous["reply"]), media_type="application/json")
+            reply = previous["reply"]
+            if project_replay is not None:
+                reply = project_replay(reply)
+            return Response(content=orjson.dumps(reply), media_type="application/json")
 
     reply = execute()
     if (
