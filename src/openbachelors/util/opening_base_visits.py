@@ -15,6 +15,7 @@ CLUE_DATA = RES_EXCEL_DIRPATH + "clue_data.json"
 INFO_SHARE_BASE_END = "opening_info_share_base_end"
 PARTY_BONUS = 30
 PARTY_DAILY_LIMIT = 10
+FIRST_CREDIT_GIFT = 100
 
 
 def credit_rewards(amount):
@@ -336,11 +337,12 @@ def sync_opening_credit_day(player_data, timestamp):
     ) if "DORMITORY" in rooms and opening_building_available(player_data) else ()
     comfort = sum(amounts)
     assist = assist_credit_for_day(player_data, previous)
+    first = player_data["social"]["yesterdayReward"]["first"]
     player_data["social"]["yesterdayReward"] = {
-        "canReceive": bool(comfort or assist),
+        "canReceive": bool(comfort or assist or first),
         "assistAmount": assist,
         "comfortAmount": comfort,
-        "first": 0,
+        "first": first,
     }
 
 
@@ -349,7 +351,7 @@ def receive_opening_social_point(player_data, timestamp):
     yesterday = player_data["social"]["yesterdayReward"]
     if not yesterday["canReceive"]:
         return {"reward": []}
-    amount = yesterday["comfortAmount"] + yesterday["assistAmount"]
+    amount = yesterday["comfortAmount"] + yesterday["assistAmount"] + (FIRST_CREDIT_GIFT if yesterday["first"] else 0)
     for key in ("comfortAmount", "assistAmount", "first"):
         yesterday[key] = 0
     yesterday["canReceive"] = False

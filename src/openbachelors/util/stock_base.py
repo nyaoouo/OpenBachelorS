@@ -490,6 +490,14 @@ def log_off(item, reason):
         logger.warning("Opening overlay item %s is off: %s", item, reason)
 
 
+def log_note(item, message):
+    """Log each distinct note once per base."""
+    key = (base_version(), item, "note", message)
+    if key not in _reported:
+        _reported.add(key)
+        logger.warning("Opening overlay item %s: %s", item, message)
+
+
 def evaluate(schedule):
     """Check every item a configured schedule needs.
 

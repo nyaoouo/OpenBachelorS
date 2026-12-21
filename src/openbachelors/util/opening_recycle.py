@@ -72,7 +72,7 @@ def update_recycle_room(player_data, slot, room, timestamp, *, slot_id, previous
     last_update = room["lastUpdateTime"]
     timestamp = max(timestamp, last_update)
     products = room["productList"].copy()
-    processed = room["processedPoint"]
+    processed = room["curPoint"]
     extra = player_data.extra_save.save_obj
     boost_work = recycle_boost_work(extra, slot_id, room["boostRemainTime"])
     multiplier = base_multiplier(player_data)
@@ -83,7 +83,7 @@ def update_recycle_room(player_data, slot, room, timestamp, *, slot_id, previous
     stopped_at = last_update if room["state"] == 1 and len(products) >= capacity else None
     if room["state"] == 1 and len(products) < capacity and timestamp > last_update:
         previous_boost_speed = room["buff"]["boostSpeed"]
-        previous_speed = room["totalSpeed"] - previous_boost_speed
+        previous_speed = room["speed"] - previous_boost_speed
         boost_time = boost_work / previous_multiplier
         free = capacity - len(products)
         until_full = recycle_wait(
@@ -117,9 +117,9 @@ def update_recycle_room(player_data, slot, room, timestamp, *, slot_id, previous
         ),
         "productList": products,
         "capacity": capacity,
-        "processedPoint": processed,
+        "curPoint": processed,
         "boostRemainTime": save_recycle_boost_work(extra, slot_id, boost_work, multiplier),
-        "totalSpeed": speed + boost_speed,
+        "speed": speed + boost_speed,
         "poolId": pool["itemPoolId"],
         "display": {"base": round((speed - 1) * 100), "buff": round(boost_speed * 100)},
         "buff": {"speed": 0, "boostSpeed": boost_speed},

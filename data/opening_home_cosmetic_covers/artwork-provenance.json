@@ -7,7 +7,7 @@
   },
   "tool": {
     "path": ".obs-lan/local-gap-fixes/tools/home-cosmetic-covers/covers.py",
-    "sha256": "5e1954539248c7e9c293a3e6c2d05a4f69c624a96345ec5a1197d5bb026aa619",
+    "sha256": "1d0d43a13e4a0e236f248040f36dd56e7fbbfd2734de595f5783ffa107cfa95b",
     "addressTableSha256": "2e9a54d792ab3013b249a212264c2106d62a06f9f942fc17362b0df38636e159"
   },
   "encoder": {
@@ -18,11 +18,12 @@
       6
     ],
     "quality": 100,
-    "orientation": "rows bottom-up, as Unity stores a Texture2D"
+    "orientation": "rows bottom-up, as Unity stores a Texture2D",
+    "giftProfile": "LDR sRGB, RGBA with alpha kept (rows bottom-up); the stems marked official are re-encoded recovered official posters of packs the base lacks, resized to the slot only when native size differs"
   },
   "format": "ASTC header 13 AB A1 5C + block x y z + 24-bit width and height + depth 1, then the blocks",
   "minPsnrDb": 32.0,
-  "totalBytes": 5442768,
+  "totalBytes": 5981264,
   "stems": {
     "alloy_models_detail": {
       "kind": "detail",
@@ -5848,6 +5849,286 @@
       "astcSha256": "feadd306f9dae7c34012972fe042fa01f851f2e46ea9326694f84540c46a7b5a",
       "astcBytes": 57808
     },
+    "once_315_detail": {
+      "kind": "detail",
+      "bundle": "Once_315",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_315_back",
+          "resVersion": "25-07-31-10-43-49_0755eb",
+          "bundle": "spritepack/ui_gp_shop_dyn_6.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/25-07-31-10-43-49_0755eb/spritepack_ui_gp_shop_dyn_6.dat",
+          "transportMd5": "c45f9efaddf5ef803e48a0cbaf672ba5",
+          "transportSha256": "eb45e4c80c4c83e2b6d88a38c59bb048c53f9bf63f6d2041b708abfc096615b1",
+          "memberMd5": "9a5563b2be6a844be3b34257fcf46cbd",
+          "memberSha256": "7324e9040b995e88c0343b504430b23464f0c8fce7015ceb94bc974e91d7ff65",
+          "spritePng": "official-png/25-07-31-10-43-49_0755eb/arts__shop__gpimages__activity__once_315_back.png",
+          "spritePngSha256": "bef248b445108fd1ee9e827e84a91f87022de55c6882430df2bcffae497ab847",
+          "size": [
+            478,
+            360
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "resize": null
+      },
+      "psnrDb": 36.93,
+      "alphaPsnrDb": 61.25,
+      "astcSha256": "d0ad63ae5cd5682dabf6a42a3102e54c5703f81e01c5179545209583cb3ede7a",
+      "astcBytes": 76816
+    },
+    "once_315_list": {
+      "kind": "list",
+      "bundle": "Once_315",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_315_img",
+          "resVersion": "25-07-31-10-43-49_0755eb",
+          "bundle": "spritepack/ui_gp_shop_dyn_6.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/25-07-31-10-43-49_0755eb/spritepack_ui_gp_shop_dyn_6.dat",
+          "transportMd5": "c45f9efaddf5ef803e48a0cbaf672ba5",
+          "transportSha256": "eb45e4c80c4c83e2b6d88a38c59bb048c53f9bf63f6d2041b708abfc096615b1",
+          "memberMd5": "9a5563b2be6a844be3b34257fcf46cbd",
+          "memberSha256": "7324e9040b995e88c0343b504430b23464f0c8fce7015ceb94bc974e91d7ff65",
+          "spritePng": "official-png/25-07-31-10-43-49_0755eb/arts__shop__gpimages__activity__once_315_img.png",
+          "spritePngSha256": "5d39869a8e3f6b5d1e20ec642b19bfe6c88a74408a71aa3a451451e2c4419264",
+          "size": [
+            253,
+            500
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "resize": null
+      },
+      "psnrDb": 36.5,
+      "alphaPsnrDb": 50.96,
+      "astcSha256": "236aa96312cd2558d790c9931e5017dde68399428403c1e5736be0a5c7bcb163",
+      "astcBytes": 57808
+    },
+    "once_380_detail": {
+      "kind": "detail",
+      "bundle": "Once_380",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_380_back_1",
+          "resVersion": "25-12-22-05-35-11_084af9",
+          "bundle": "spritepack/ui_gp_shop_dyn_13.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/25-12-22-05-35-11_084af9/spritepack_ui_gp_shop_dyn_13.dat",
+          "transportMd5": "5c1859f20143f08f03655e0fc097e988",
+          "transportSha256": "6a9ad0d249383dc7d14c546665e6d0abcf5ebb872e3ddad4fdc98185382ed478",
+          "memberMd5": "99e888a765a0148273a19691c026cf09",
+          "memberSha256": "ca7b2ad2dc47e928ee160cbca9923198c98a70ea7645190a124dd4085adc6ed9",
+          "spritePng": "official-png/25-12-22-05-35-11_084af9/arts__shop__gpimages__activity__once_380_back_1.png",
+          "spritePngSha256": "5e05844b19d5da7ab20a4931ca9f8691ced493a33ee096d5e8d34dc193bee25a",
+          "size": [
+            478,
+            360
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "resize": null
+      },
+      "psnrDb": 38.05,
+      "alphaPsnrDb": 60.58,
+      "astcSha256": "ffed8af1106961867a0e476b4e92da75a7139cace802998532f68369c518660d",
+      "astcBytes": 76816
+    },
+    "once_380_list": {
+      "kind": "list",
+      "bundle": "Once_380",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_380_img",
+          "resVersion": "25-12-22-05-35-11_084af9",
+          "bundle": "spritepack/ui_gp_shop_dyn_13.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/25-12-22-05-35-11_084af9/spritepack_ui_gp_shop_dyn_13.dat",
+          "transportMd5": "5c1859f20143f08f03655e0fc097e988",
+          "transportSha256": "6a9ad0d249383dc7d14c546665e6d0abcf5ebb872e3ddad4fdc98185382ed478",
+          "memberMd5": "99e888a765a0148273a19691c026cf09",
+          "memberSha256": "ca7b2ad2dc47e928ee160cbca9923198c98a70ea7645190a124dd4085adc6ed9",
+          "spritePng": "official-png/25-12-22-05-35-11_084af9/arts__shop__gpimages__activity__once_380_img.png",
+          "spritePngSha256": "c56199ce007e285bf05ed9517e02683fd1d2375287d5ae7fa7ba906fb9751652",
+          "size": [
+            253,
+            500
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "resize": null
+      },
+      "psnrDb": 39.38,
+      "alphaPsnrDb": 53.47,
+      "astcSha256": "8473a166c9485d02b096f587a8af5981215b120599d24f5002030f1b746da6a7",
+      "astcBytes": 57808
+    },
+    "once_482_detail": {
+      "kind": "detail",
+      "bundle": "Once_482",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_482_back",
+          "resVersion": "26-09-03-04-06-00_ed95a2",
+          "bundle": "spritepack/ui_gp_shop_dyn_19.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-03-04-06-00_ed95a2/spritepack_ui_gp_shop_dyn_19.dat",
+          "transportMd5": "519711defc95eee4e0aefe198e6db883",
+          "transportSha256": "882128b81571c959fa90070f988619b3524ed6bd89d2fa35897c1dd1ce62a6a3",
+          "memberMd5": "2c5758886d024c1049db9dd83e14d103",
+          "memberSha256": "186363fc68a92df7fe7f26cbe0805232506dfb3a2564f297f72f34c5482cc587",
+          "spritePng": "official-png/26-09-03-04-06-00_ed95a2/arts__shop__gpimages__activity__once_482_back.png",
+          "spritePngSha256": "cf3ed94a1fce910910c4d369bcb9c18aa9adc3b185fc3e52eebdf539d5a558dd",
+          "size": [
+            717,
+            540
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "resize": {
+          "from": [
+            717,
+            540
+          ],
+          "to": [
+            478,
+            360
+          ],
+          "sx": 0.666667,
+          "sy": 0.666667,
+          "filter": "lanczos"
+        }
+      },
+      "psnrDb": 34.97,
+      "alphaPsnrDb": 53.8,
+      "astcSha256": "9b81f6395e8205719392cad58ecd9d24a52c18cb559a102b95d391f18dc3bf56",
+      "astcBytes": 76816
+    },
+    "once_482_list": {
+      "kind": "list",
+      "bundle": "Once_482",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_482_img",
+          "resVersion": "26-09-03-04-06-00_ed95a2",
+          "bundle": "spritepack/ui_gp_shop_dyn_19.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-03-04-06-00_ed95a2/spritepack_ui_gp_shop_dyn_19.dat",
+          "transportMd5": "519711defc95eee4e0aefe198e6db883",
+          "transportSha256": "882128b81571c959fa90070f988619b3524ed6bd89d2fa35897c1dd1ce62a6a3",
+          "memberMd5": "2c5758886d024c1049db9dd83e14d103",
+          "memberSha256": "186363fc68a92df7fe7f26cbe0805232506dfb3a2564f297f72f34c5482cc587",
+          "spritePng": "official-png/26-09-03-04-06-00_ed95a2/arts__shop__gpimages__activity__once_482_img.png",
+          "spritePngSha256": "6cedf635ffb04f1d76d0062d96b764c878ccfffdefc2fa367c214ad8767181c2",
+          "size": [
+            380,
+            750
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "resize": {
+          "from": [
+            380,
+            750
+          ],
+          "to": [
+            253,
+            500
+          ],
+          "sx": 0.665789,
+          "sy": 0.666667,
+          "filter": "lanczos"
+        }
+      },
+      "psnrDb": 33.67,
+      "alphaPsnrDb": 43.16,
+      "astcSha256": "8e2ccc92765cd86ffbb7a30740787971e4c0001555c0950b38b931b9a0fe6a76",
+      "astcBytes": 57808
+    },
+    "once_483_detail": {
+      "kind": "detail",
+      "bundle": "Once_483",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_483_back_1",
+          "resVersion": "26-09-03-04-06-00_ed95a2",
+          "bundle": "spritepack/ui_gp_shop_dyn_19.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-03-04-06-00_ed95a2/spritepack_ui_gp_shop_dyn_19.dat",
+          "transportMd5": "519711defc95eee4e0aefe198e6db883",
+          "transportSha256": "882128b81571c959fa90070f988619b3524ed6bd89d2fa35897c1dd1ce62a6a3",
+          "memberMd5": "2c5758886d024c1049db9dd83e14d103",
+          "memberSha256": "186363fc68a92df7fe7f26cbe0805232506dfb3a2564f297f72f34c5482cc587",
+          "spritePng": "official-png/26-09-03-04-06-00_ed95a2/arts__shop__gpimages__activity__once_483_back_1.png",
+          "spritePngSha256": "7a0646f333b7ae2abc4c133df76e02e1c8fcb48b1ba26db465671594912aaf50",
+          "size": [
+            478,
+            360
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "resize": null
+      },
+      "psnrDb": 35.67,
+      "alphaPsnrDb": 59.03,
+      "astcSha256": "d36fd3739367c94543f9311f0c6713e8125cf603d6e513b5ad944ef00c836bf9",
+      "astcBytes": 76816
+    },
+    "once_483_list": {
+      "kind": "list",
+      "bundle": "Once_483",
+      "official": true,
+      "alpha": true,
+      "sources": [
+        {
+          "address": "arts/shop/gpimages/activity/once_483_img",
+          "resVersion": "26-09-03-04-06-00_ed95a2",
+          "bundle": "spritepack/ui_gp_shop_dyn_20.ab",
+          "bundleUrl": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-03-04-06-00_ed95a2/spritepack_ui_gp_shop_dyn_20.dat",
+          "transportMd5": "62a7d6320bde58ed4c34873677c80844",
+          "transportSha256": "281068f26e749ceb2f7a7b9ff25de87f3c8911822d330106eb960b11aa9e6602",
+          "memberMd5": "cdc3b1a19d29c540c25f7ffa135cf69d",
+          "memberSha256": "d47ab0a822726f27ab661708285591869f9e1f2b86e1cef04afe38b9bc9a2da3",
+          "spritePng": "official-png/26-09-03-04-06-00_ed95a2/arts__shop__gpimages__activity__once_483_img.png",
+          "spritePngSha256": "4274b6389506955db9ce1cfff51dddcb2b0d773c8cc2220641dcf2fb5995cb81",
+          "size": [
+            253,
+            500
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "resize": null
+      },
+      "psnrDb": 37.23,
+      "alphaPsnrDb": 52.75,
+      "astcSha256": "79994adefdd39cd14b00f4aa7d0f4126cf7f6e65cbdc1359bb4459168af9c18e",
+      "astcBytes": 57808
+    },
     "p3r_detail": {
       "kind": "detail",
       "bundle": "p3r",
@@ -8990,5 +9271,7 @@
       "astcSha256": "11afdaf96fa82bfcb346383c60c567e6ea48fb22fa21f069ba44d8fb657c0dfd",
       "astcBytes": 57808
     }
-  }
+  },
+  "giftRuling": "user rulings 2026-12-21: 1a 2b 3a 4a, then 1a 2a (plans/PLAN-reception-pack-covers.md)",
+  "giftRoot": ".obs-lan/local-gap-fixes/reception-pack-covers"
 }
