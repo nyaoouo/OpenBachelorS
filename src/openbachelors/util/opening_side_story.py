@@ -7,6 +7,7 @@ from ..const.filepath import (
     BUILDING_DATA,
     OPENING_STAGE_DROP_CALIBRATION,
     RES_EXCEL_DIRPATH,
+    RETRO_TABLE,
     STAGE_TABLE,
     STORY_REVIEW_TABLE,
     ZONE_TABLE,
@@ -34,6 +35,7 @@ _S_CODE = re.compile(r"-S-\d+(-[AB])?$")
 _ZERO_AP_CODE = re.compile(r"-(MO|P|SP)-(\d+)$")
 ENTRY_REQUIREMENT = "main_01-10"
 REWARDS_CONFIG = "data/opening_side_story_rewards.json"
+RETRO_STAGE_FIRST_COMPLETES = "opening_retro_stage_first_completes"
 REPLICATE_TABLE = RES_EXCEL_DIRPATH + "replicate_table.json"
 MOON_ACTIVITY_ID = "act54side"
 MOON_NORMAL_ZONE = "act54side_zone1"
@@ -90,9 +92,22 @@ def side_story_stage_activity(stage_id, timestamp=None, *, battle_end=None):
 
 
 def side_story_battle_activity(attempt):
+    if "openedRetro" in attempt:
+        return None
     return side_story_stage_activity(
         attempt.get("stageId"), attempt.get("stageConfigTs"), battle_end=attempt.get("sideStoryBattleEnd"),
     )
+
+
+CURRENT_ACTIVITY = object()
+USE_ACTIVE_REOPEN = object()
+
+
+def battle_reward_activity(attempt):
+    """Activity an attempt's tokens belong to: None for a permanent run, CURRENT_ACTIVITY without a saved source."""
+    if "openedRetro" in attempt:
+        return None
+    return side_story_battle_activity(attempt) if "sideStoryBattleEnd" in attempt else CURRENT_ACTIVITY
 
 
 def is_side_story_stage(stage_id, timestamp=None):
@@ -133,9 +148,9 @@ def _within(timestamp, start, end):
     return (start < 0 or start <= timestamp) and (end < 0 or timestamp <= end)
 
 
-def side_story_reward_window(activity_id=ACTIVITY_ID):
+def side_story_reward_window(activity_id=ACTIVITY_ID, *, reopen=USE_ACTIVE_REOPEN):
     basic = side_story_basic(activity_id)
-    window = active_reopen()
+    window = active_reopen() if reopen is USE_ACTIVE_REOPEN else reopen
     if basic is not None and activity_id == (window.activity_id if window else ACTIVITY_ID):
         return basic["startTime"], window.reward_end if window else basic["rewardEndTime"]
     if (rerun := rerun_basic(activity_id)) is not None:
@@ -176,8 +191,9 @@ def side_story_local_rewards(activity_id=ACTIVITY_ID):
             return config[activity_id]
 
 
-def is_side_story_token(stage, item):
-    activity_id = side_story_stage_activity(stage["stageId"])
+def is_side_story_token(stage, item, activity_id=CURRENT_ACTIVITY):
+    if activity_id is CURRENT_ACTIVITY:
+        activity_id = side_story_stage_activity(stage["stageId"])
     return (
         item["type"] == "ACTIVITY_ITEM"
         and activity_id is not None
@@ -272,8 +288,12 @@ def first_clear_token_count(stage):
     return listed[stage["stageId"]]["count"] if stage["stageId"] in listed else rule_token_count(stage)
 
 
-def side_story_battle_token(stage, drop_type):
-    if not is_side_story_stage(stage["stageId"]) or not stage["stageDropInfo"]:
+def side_story_battle_token(stage, drop_type, activity_id=CURRENT_ACTIVITY):
+    if stage["zoneId"] in const_json_loader[RETRO_TABLE]["zoneToRetro"]:
+        return None
+    if activity_id is CURRENT_ACTIVITY:
+        activity_id = side_story_stage_activity(stage["stageId"])
+    if activity_id is None or not stage["stageDropInfo"]:
         return None
     count = (
         first_clear_token_count(stage) if drop_type == "COMPLETE"
@@ -282,7 +302,7 @@ def side_story_battle_token(stage, drop_type):
     if count <= 0:
         return None
     for _, drop in stage["stageDropInfo"]["displayDetailRewards"] or ():
-        if drop["dropType"] == drop_type and is_side_story_token(stage, drop):
+        if drop["dropType"] == drop_type and is_side_story_token(stage, drop, activity_id):
             return {"type": drop["type"], "id": drop["id"], "count": count}
 
 
@@ -404,10 +424,14 @@ def collect_moon_cards(player_data, battle_times):
         cards[card_id] = MOON_CARD_COLLECTED
 
 
-def grant_side_story_token(player_data, item_id, count):
-    if count <= 0:
+def grant_side_story_token(player_data, item_id, count, activity_id=CURRENT_ACTIVITY):
+    if count <= 0 or activity_id is None:
         return False
-    for activity_id in (*ACTIVITY_TYPES, active_side_story_id(), *live_reruns(int(faketime()))):
+    candidates = (
+        (*ACTIVITY_TYPES, active_side_story_id(), *live_reruns(int(faketime())))
+        if activity_id is CURRENT_ACTIVITY else (activity_id,)
+    )
+    for activity_id in candidates:
         if item_id == side_story_token_id(activity_id) and (shop_id := side_story_shop_id(activity_id)):
             wallet = side_story_wallet(player_data, shop_id)
             wallet["coin"] += count

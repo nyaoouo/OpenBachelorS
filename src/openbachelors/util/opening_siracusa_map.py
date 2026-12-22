@@ -12,6 +12,7 @@ from .opening_quest import COMPLETE, PASSED, _new_opening_stage_record, has_clea
 from .stock_base import log_off
 
 
+GROUP_ID = "permanent_sidestory_17_Il_Siracusano"
 CONTENT_KEY = "opening_content"
 FEATURE_KEY = "siracusa_map"
 CARD_NEW, CARD_DOING, CARD_COMPLETED = 1, 2, 3
@@ -60,7 +61,7 @@ GUARD_RULES = {
 
 
 @cache
-def _tables():
+def siracusa_map_tables():
     data = const_json_loader[ACTIVITY_TABLE]["siracusaData"].copy()
     points = data["pointDataMap"]
     tasks_by_lower = {task_id.lower(): task_id for task_id in data["taskInfoMap"]}
@@ -133,7 +134,7 @@ def _is_int(value) -> bool:
 
 
 def _fresh_state():
-    tables = _tables()
+    tables = siracusa_map_tables()
     return {
         "select": None,
         "card": {},
@@ -182,14 +183,14 @@ class _Map:
         self.changed = True
 
     def task_record(self, task_id):
-        info = _tables()["tasks"][task_id]
+        info = siracusa_map_tables()["tasks"][task_id]
         node = self.view["card"]
         for key in (info["card"], "taskRing", info["ring"], "task", task_id):
             node = node.get(key) if isinstance(node, dict) else None
         return node if isinstance(node, dict) else None
 
     def task_path(self, task_id):
-        info = _tables()["tasks"][task_id]
+        info = siracusa_map_tables()["tasks"][task_id]
         return ("card", info["card"], "taskRing", info["ring"])
 
     def cleared(self, stage_id):
@@ -207,21 +208,21 @@ class _Map:
             self.changed = True
 
     def on_task_doing(self, task_id):
-        info = _tables()["tasks"][task_id]
+        info = siracusa_map_tables()["tasks"][task_id]
         # 〔本地近似〕 a TASK_UNLOCK area opens when a task located in it first turns DOING.
-        if _tables()["areas"][info["area"]][0] == "TASK_UNLOCK":
+        if siracusa_map_tables()["areas"][info["area"]][0] == "TASK_UNLOCK":
             self.open_area(info["area"])
         if info["stage"]:
             self.ensure_stage_record(info["stage"])
 
     def open_task(self, task_id):
-        self.put((*self.task_path(task_id), "task", task_id), _doing_task(_tables()["tasks"][task_id]))
+        self.put((*self.task_path(task_id), "task", task_id), _doing_task(siracusa_map_tables()["tasks"][task_id]))
         self.on_task_doing(task_id)
 
     def open_ring(self, card_id, ring_id):
-        ring = _tables()["rings"][ring_id]
+        ring = siracusa_map_tables()["rings"][ring_id]
         first = ring["tasks"][:1] if ring["logic"] == "LINEAR" else ring["tasks"]
-        tasks = {task_id: _doing_task(_tables()["tasks"][task_id]) for task_id in first}
+        tasks = {task_id: _doing_task(siracusa_map_tables()["tasks"][task_id]) for task_id in first}
         self.put(("card", card_id, "taskRing", ring_id), {"task": tasks, "state": RING_DOING})
         for task_id in first:
             self.on_task_doing(task_id)
@@ -230,11 +231,11 @@ class _Map:
         if card_id in self.view["card"]:
             return
         self.put(("card", card_id), {"item": {}, "taskRing": {}, "state": CARD_NEW})
-        self.open_ring(card_id, _tables()["cards"][card_id][0])
+        self.open_ring(card_id, siracusa_map_tables()["cards"][card_id][0])
         self.pushes.append(_push(CARD_STATE_PUSH, {"cardId": card_id, "state": CARD_NEW}))
 
     def derive(self):
-        tables = _tables()
+        tables = siracusa_map_tables()
         for card_id, stage_id in tables["gains"].items():
             if card_id not in self.view["card"] and self.cleared(stage_id):
                 self.gain_card(card_id)
@@ -243,8 +244,8 @@ class _Map:
                 self.open_area(area_id)
 
     def complete_task(self, task_id):
-        info = _tables()["tasks"][task_id]
-        ring = _tables()["rings"][info["ring"]]
+        info = siracusa_map_tables()["tasks"][task_id]
+        ring = siracusa_map_tables()["rings"][info["ring"]]
         path = self.task_path(task_id)
         self._finish_task(task_id)
         if task_id in TASK_CARD_GAINS:
@@ -275,7 +276,7 @@ class _Map:
         record = self.task_record(task_id)
         path = (*self.task_path(task_id), "task", task_id)
         self.put((*path, "state"), TASK_COMPLETED)
-        if _tables()["tasks"][task_id]["type"] == "BATTLE":
+        if siracusa_map_tables()["tasks"][task_id]["type"] == "BATTLE":
             progress = record.get("progress")
             if isinstance(progress, dict) and _is_int(progress.get("target")):
                 self.put((*path, "progress", "value"), progress["target"])
@@ -335,7 +336,7 @@ def _refill_likes(siracusa, store, timestamp) -> bool:
         return False
     opera = siracusa.view["opera"]
     if _is_int(last) and day > last and _is_int(opera.get("total")) and opera["total"] < LIKE_CAP:
-        gain = _tables()["daily_likes"] * (day - last)
+        gain = siracusa_map_tables()["daily_likes"] * (day - last)
         siracusa.put(("opera", "total"), min(LIKE_CAP, opera["total"] + gain))
     store["like_day"] = day
     return True
@@ -352,7 +353,7 @@ def sync_siracusa_map(player_data, timestamp: int) -> bool:
         return changed
     changed = _refill_likes(siracusa, _store(player_data), timestamp) or changed
     siracusa.derive()
-    for task_id, info in _tables()["tasks"].items():
+    for task_id, info in siracusa_map_tables()["tasks"].items():
         record = siracusa.task_record(task_id) if info["stage"] else None
         if record is not None and record.get("state") == TASK_DOING:
             siracusa.ensure_stage_record(info["stage"])
@@ -407,7 +408,7 @@ def _guard_met(task_id, complete_state, summary) -> bool:
 
 def record_siracusa_map_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:
     stage_id = attempt["stageId"]
-    tables = _tables()
+    tables = siracusa_map_tables()
     task_id = tables["stage_task"].get(stage_id)
     if attempt["practice"] or (task_id is None and stage_id not in tables["watched"]):
         return
@@ -428,14 +429,14 @@ def record_siracusa_map_battle(player_data, attempt: dict, summary: dict, respon
 
 
 def record_siracusa_map_story(player_data, stage_id: str, response: dict, timestamp: int) -> None:
-    siracusa = _open_map(player_data) if stage_id in _tables()["watched"] else None
+    siracusa = _open_map(player_data) if stage_id in siracusa_map_tables()["watched"] else None
     if siracusa is not None:
         siracusa.derive()
         siracusa.flush(response)
 
 
 def siracusa_map_stage_allowed(player_data, stage_id: str) -> bool | None:
-    task_id = _tables()["stage_task"].get(stage_id)
+    task_id = siracusa_map_tables()["stage_task"].get(stage_id)
     if task_id is None:
         return None
     siracusa = _open_map(player_data)
@@ -444,7 +445,7 @@ def siracusa_map_stage_allowed(player_data, stage_id: str) -> bool | None:
 
 
 def siracusa_map_furniture_rewards(timestamp: int) -> Iterable[dict]:
-    for ring in _tables()["rings"].values():
+    for ring in siracusa_map_tables()["rings"].values():
         if ring["item"]["type"] == "FURN":
             yield {"type": "FURN", "id": ring["item"]["id"], "count": ring["item"]["count"]}
 
@@ -457,7 +458,7 @@ def _require_map(player_data):
 
 
 def _require_doing_avg(siracusa, task_id, replay=False):
-    info = _tables()["tasks"].get(task_id) if isinstance(task_id, str) else None
+    info = siracusa_map_tables()["tasks"].get(task_id) if isinstance(task_id, str) else None
     record = siracusa.task_record(task_id) if info is not None else None
     states = (TASK_DOING, TASK_COMPLETED) if replay else (TASK_DOING,)
     if info is None or info["type"] != "AVG" or record is None or record.get("state") not in states:
@@ -474,7 +475,7 @@ def _response(siracusa, **fields):
 def avg_item_card_gain(player_data, task_id, item_card_id) -> dict:
     siracusa = _require_map(player_data)
     info, record = _require_doing_avg(siracusa, task_id, replay=True)
-    if not isinstance(item_card_id, str) or _tables()["item_cards"].get(item_card_id) != task_id:
+    if not isinstance(item_card_id, str) or siracusa_map_tables()["item_cards"].get(item_card_id) != task_id:
         raise ValueError("Invalid item card")
     items = siracusa.view["card"][info["card"]].get("item")
     if record.get("state") == TASK_COMPLETED:
@@ -488,7 +489,7 @@ def avg_item_card_gain(player_data, task_id, item_card_id) -> dict:
 def avg_option_select(player_data, task_id, option_id) -> dict:
     siracusa = _require_map(player_data)
     info, record = _require_doing_avg(siracusa, task_id, replay=True)
-    option = _tables()["options"].get(option_id) if isinstance(option_id, str) else None
+    option = siracusa_map_tables()["options"].get(option_id) if isinstance(option_id, str) else None
     if option is None or option["task"] != task_id or option["leave"]:
         raise ValueError("Invalid option")
     chosen = record.get("option")
@@ -513,7 +514,7 @@ def avg_task_finish(player_data, task_id) -> dict:
 def opera_comment_like(player_data, opera_id, comment_id) -> dict:
     siracusa = _require_map(player_data)
     opera = siracusa.view["opera"]
-    comment = _tables()["comments"].get(comment_id) if isinstance(comment_id, str) else None
+    comment = siracusa_map_tables()["comments"].get(comment_id) if isinstance(comment_id, str) else None
     likes, total = opera.get("like"), opera.get("total")
     if (
         comment is None or comment[0] != opera_id or not isinstance(likes, dict) or not _is_int(total)
@@ -529,7 +530,7 @@ def claim_task_ring(player_data, ring_id) -> dict:
     from ..bp.bp_retro import grant_retro_reward
 
     siracusa = _require_map(player_data)
-    ring = _tables()["rings"].get(ring_id) if isinstance(ring_id, str) else None
+    ring = siracusa_map_tables()["rings"].get(ring_id) if isinstance(ring_id, str) else None
     card = siracusa.view["card"].get(ring["card"]) if ring is not None else None
     held = card.get("taskRing", {}).get(ring_id) if isinstance(card, dict) else None
     if not isinstance(held, dict) or held.get("state") != RING_TAKE_REWARD:
@@ -538,7 +539,7 @@ def claim_task_ring(player_data, ring_id) -> dict:
     siracusa.put(("card", card_id, "taskRing", ring_id, "state"), RING_COMPLETED)
     items = []
     grant_retro_reward(player_data, ring["item"], items, int(faketime()))
-    rings = _tables()["cards"][card_id]
+    rings = siracusa_map_tables()["cards"][card_id]
     index = rings.index(ring_id)
     # 〔本地近似〕 the next ring opens when the previous ring's reward is claimed.
     if index + 1 < len(rings):

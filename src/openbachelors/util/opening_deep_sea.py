@@ -94,7 +94,7 @@ def _rule_stages(rule):
 
 
 @cache
-def _tables():
+def deep_sea_tables():
     group = const_json_loader[RETRO_TABLE]["customData"]["TYPE_ACT17SIDE"][GROUP_ID]
     place_rows = group["placeDataMap"].copy()
     places = {place_id: row["lockEventId"] for place_id, row in place_rows.items()}
@@ -211,7 +211,7 @@ def _store(player_data):
 
 def _starting_options(choice_id, triggered):
     """Option states of a choice by the nodes `triggered` reports: a gated option is LOCKED until its nodes are."""
-    choice = _tables()["choices"][choice_id]
+    choice = deep_sea_tables()["choices"][choice_id]
     return [
         CHOICE_LOCKED if index in choice["gates"] and not all(triggered(node_id) for node_id in choice["gates"][index])
         else CHOICE_UNLOCK
@@ -262,11 +262,11 @@ class _Map:
     def done(self, node_id):
         if self.status("nodes", node_id) != NODE_TRIGGERED:
             return False
-        stage_id = _tables()["battles"].get(node_id)
+        stage_id = deep_sea_tables()["battles"].get(node_id)
         return stage_id is None or self.cleared(stage_id)
 
     def _leads_to(self, choice_id, node_id):
-        graph = _tables()["graph"]
+        graph = deep_sea_tables()["graph"]
         event_id = graph["branch_event"].get(node_id)
         return any(
             option.rsplit("_", 1)[0] == event_id and self.view["events"].get(option) == EVENT_READ
@@ -275,7 +275,7 @@ class _Map:
 
     def resolved(self, node_id):
         """The client's own completion test of a node (`_IsNodeComplete`)."""
-        choice = _tables()["choices"].get(node_id)
+        choice = deep_sea_tables()["choices"].get(node_id)
         if choice is None:
             return self.done(node_id)
         held = self.view["choices"].get(node_id)
@@ -288,9 +288,9 @@ class _Map:
 
     def _unpicked(self, node_id):
         """A locked branch node whose choice is resolved without leading to it."""
-        graph = _tables()["graph"]
+        graph = deep_sea_tables()["graph"]
         return self.status("nodes", node_id) == 0 and any(
-            pred in _tables()["choices"] and len(graph["succs"].get(pred, ())) > 1 and self.resolved(pred)
+            pred in deep_sea_tables()["choices"] and len(graph["succs"].get(pred, ())) > 1 and self.resolved(pred)
             and not self._leads_to(pred, node_id)
             for pred in graph["preds"].get(node_id, ())
         )
@@ -302,7 +302,7 @@ class _Map:
     def _ready(self, graph, node_id):
         if not self._turn_reached(graph, node_id):
             return False
-        nodes = _tables()["nodes"]
+        nodes = deep_sea_tables()["nodes"]
         for pred in graph["preds"].get(node_id, ()):
             if not (self.done(pred) and self.resolved(pred)):
                 continue
@@ -315,7 +315,7 @@ class _Map:
         return fallback is not None and self.done(fallback) and self.resolved(fallback)
 
     def _unlock(self, node_id):
-        tables = _tables()
+        tables = deep_sea_tables()
         self.put(("nodes", node_id), NODE_UNLOCK)
         for place_id in [tables["nodes"][node_id]["place"], *tables["graph"]["hints"].get(node_id, ())]:
             if not self.status("places", place_id):
@@ -327,7 +327,7 @@ class _Map:
             self.trigger(node_id)
 
     def trigger(self, node_id):
-        tables = _tables()
+        tables = deep_sea_tables()
         self.put(("nodes", node_id), NODE_TRIGGERED)
         if node_id in tables["events"]:
             self.put(("events", tables["events"][node_id]), EVENT_READ)
@@ -339,18 +339,18 @@ class _Map:
             self.pushes.append(_push(LANDMARK_PUSH, {"landmarkId": tables["landmarks"][node_id]}))
 
     def _trigger_read_stories(self):
-        for node_id, story_key in _tables()["stories"].items():
+        for node_id, story_key in deep_sea_tables()["stories"].items():
             if self.status("nodes", node_id) == NODE_UNLOCK and self.status("stories", story_key) == STORY_READ:
                 self.trigger(node_id)
 
     def _trigger_treasures(self):
-        for node_id, node in _tables()["nodes"].items():
+        for node_id, node in deep_sea_tables()["nodes"].items():
             if node["type"] == "TREASURE" and self.status("nodes", node_id) == NODE_UNLOCK:
                 self.trigger(node_id)
 
     def reopen(self):
         """Raise LOCKED options whose nodes are TRIGGERED to UNLOCK; every other state stays."""
-        for node_id, choice in _tables()["choices"].items():
+        for node_id, choice in deep_sea_tables()["choices"].items():
             held = self.view["choices"].get(node_id)
             if not choice["gates"] or not isinstance(held, list) or len(held) != len(choice["options"]):
                 continue
@@ -365,7 +365,7 @@ class _Map:
 
     def advance(self):
         """Trigger read story and treasure nodes, then unlock what the finished ones lead to, until nothing opens."""
-        graph = _tables()["graph"]
+        graph = deep_sea_tables()["graph"]
         self._trigger_read_stories()
         self._trigger_treasures()
         self.reopen()
@@ -378,13 +378,13 @@ class _Map:
                         if not self.status("nodes", node_id):
                             self._unlock(node_id)
                             moved = True
-            for node_id in _tables()["nodes"]:
+            for node_id in deep_sea_tables()["nodes"]:
                 if not self.status("nodes", node_id) and self._ready(graph, node_id):
                     self._unlock(node_id)
                     moved = True
 
     def _mission_value(self, mission_id):
-        rule = _tables()["rules"][mission_id]
+        rule = deep_sea_tables()["rules"][mission_id]
         store = _store(self.player_data)
         if rule[0] == "stage":
             return 1, int(any(self.cleared(stage_id, rule[2]) for stage_id in rule[1]))
@@ -400,7 +400,7 @@ class _Map:
         if "ACTIVITY" not in missions:
             missions["ACTIVITY"] = {}
         held = missions["ACTIVITY"].copy()
-        for treasure in _tables()["treasures"].values():
+        for treasure in deep_sea_tables()["treasures"].values():
             mission_id = treasure["mission"]
             want = mission_progress(2, *self._mission_value(mission_id))
             if held.get(mission_id) != want:
@@ -468,7 +468,7 @@ def repair_deep_sea_template_state(player_data, timestamp) -> bool:
     if deep is not None and _graduated(player_data):
         store["kept"] = True
         del deep.overlay["treasures"]
-        deep.put(("treasures",), {treasure_id: TREASURE_GOT for treasure_id in _tables()["treasures"]})
+        deep.put(("treasures",), {treasure_id: TREASURE_GOT for treasure_id in deep_sea_tables()["treasures"]})
     elif deep is not None and _template_complete(deep.view):
         del player_data["deepSea"]
         player_data["deepSea"] = _fresh_state()
@@ -564,7 +564,7 @@ def _stage_rule_met(rule, attempt, summary, tech_trees) -> bool:
 
 
 def record_deep_sea_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:
-    stage_id, tables = attempt["stageId"], _tables()
+    stage_id, tables = attempt["stageId"], deep_sea_tables()
     if attempt["practice"] or attempt["completeState"] < PASSED or stage_id not in tables["watched"]:
         return
     repair_deep_sea_template_state(player_data, timestamp)
@@ -598,7 +598,7 @@ def deep_sea_stage_allowed(player_data, stage_id: str) -> bool | None:
 
 
 def deep_sea_furniture_rewards(timestamp: int) -> Iterable[dict]:
-    for treasure in _tables()["treasures"].values():
+    for treasure in deep_sea_tables()["treasures"].values():
         for reward in treasure["rewards"]:
             if reward["type"] == "FURN":
                 yield {"type": "FURN", "id": reward["id"], "count": reward["count"]}
@@ -613,7 +613,7 @@ def _require_map(player_data):
 
 
 def _require_node(deep, place_id, node_id, kinds=None, state=None):
-    node = _tables()["nodes"].get(node_id) if isinstance(node_id, str) else None
+    node = deep_sea_tables()["nodes"].get(node_id) if isinstance(node_id, str) else None
     if node is None or node["place"] != place_id or (kinds is not None and node["type"] not in kinds):
         raise ValueError("Invalid node")
     if deep.status("places", place_id) != PLACE_DISCOVERED:
@@ -649,7 +649,7 @@ def activate_node(player_data, place_id, node_id) -> dict:
 def read_event(player_data, place_id, node_id, event_id) -> dict:
     deep = _require_map(player_data)
     _require_node(deep, place_id, node_id, END_EVENT_TYPES)
-    if event_id != _tables()["end_events"].get(node_id) or deep.status("events", event_id) == EVENT_READ:
+    if event_id != deep_sea_tables()["end_events"].get(node_id) or deep.status("events", event_id) == EVENT_READ:
         raise ValueError("Invalid event")
     deep.put(("events", event_id), EVENT_READ)
     return _response(deep)
@@ -658,7 +658,7 @@ def read_event(player_data, place_id, node_id, event_id) -> dict:
 def select_choice(player_data, place_id, node_id, choice_idx) -> dict:
     deep = _require_map(player_data)
     _require_node(deep, place_id, node_id, ("CHOICE",))
-    choice = _tables()["choices"][node_id]
+    choice = deep_sea_tables()["choices"][node_id]
     held = deep.view["choices"].get(node_id)
     if (
         not _is_int(choice_idx) or not 0 <= choice_idx < len(choice["options"]) or not isinstance(held, list)
@@ -676,7 +676,7 @@ def select_choice(player_data, place_id, node_id, choice_idx) -> dict:
 def read_story(player_data, place_id, node_id, story_key) -> dict:
     deep = _require_map(player_data)
     _require_node(deep, place_id, node_id, ("STORY",))
-    if story_key != _tables()["stories"].get(node_id) or deep.status("stories", story_key) == STORY_READ:
+    if story_key != deep_sea_tables()["stories"].get(node_id) or deep.status("stories", story_key) == STORY_READ:
         raise ValueError("Invalid story")
     deep.put(("stories", story_key), STORY_READ)
     if deep.status("nodes", node_id) == NODE_UNLOCK:
@@ -688,7 +688,7 @@ def unlock_tech(player_data, place_id, node_id, tech_id) -> dict:
     deep = _require_map(player_data)
     _require_node(deep, place_id, node_id, ("TECH",))
     held = deep.view["techTrees"].get(tech_id)
-    if tech_id != _tables()["techs"].get(node_id) or (held is not None and not (
+    if tech_id != deep_sea_tables()["techs"].get(node_id) or (held is not None and not (
         isinstance(held, dict) and held.get("state") == 0
     )):
         raise ValueError("Invalid tech tree")
@@ -701,7 +701,7 @@ def activate_tech(player_data, tech_id) -> dict:
     held = deep.view["techTrees"].get(tech_id) if isinstance(tech_id, str) else None
     if not isinstance(held, dict) or held.get("state") != TECH_UNLOCK:
         raise ValueError("Tech tree is not unlocked")
-    deep.put(("techTrees", tech_id), {"state": TECH_ACTIVED, "branch": _tables()["tech_defaults"][tech_id]})
+    deep.put(("techTrees", tech_id), {"state": TECH_ACTIVED, "branch": deep_sea_tables()["tech_defaults"][tech_id]})
     return _response(deep)
 
 
@@ -716,7 +716,7 @@ def change_deep_sea_branches(player_data, branches) -> dict:
         held = deep.view["techTrees"].get(tech_id) if isinstance(tech_id, str) else None
         if (
             not isinstance(held, dict) or held.get("state") != TECH_ACTIVED or not isinstance(branch_id, str)
-            or (branch_id and _tables()["branch_tech"].get(branch_id) != tech_id)
+            or (branch_id and deep_sea_tables()["branch_tech"].get(branch_id) != tech_id)
         ):
             raise ValueError("Invalid branch")
         wanted[tech_id] = branch_id
@@ -739,7 +739,7 @@ def _grant_treasure_reward(player_data, treasure_id, reward, items, timestamp):
 
 def open_treasure(player_data, place_id, node_id, treasure_id) -> dict:
     deep = _require_map(player_data)
-    treasure = _tables()["treasures"].get(treasure_id) if isinstance(treasure_id, str) else None
+    treasure = deep_sea_tables()["treasures"].get(treasure_id) if isinstance(treasure_id, str) else None
     _require_node(deep, place_id, node_id, ("TREASURE",))
     deep.refresh_missions()
     if (

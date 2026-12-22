@@ -21,6 +21,7 @@ from .opening_profile_cosmetics import (
     grant_opening_cosmetic,
 )
 from .opening_side_story import (
+    CURRENT_ACTIVITY,
     activity_token_ids,
     first_clear_tokens,
     grant_side_story_token,
@@ -57,10 +58,10 @@ STATUS_REWARD_FIELDS = {
 }
 
 
-def grant_battle_item(player_data, item, enforce_furniture_cap=True):
+def grant_battle_item(player_data, item, enforce_furniture_cap=True, activity_id=CURRENT_ACTIVITY):
     item_type, item_id, count = item["type"], item["id"], item["count"]
     if item_type == "ACTIVITY_ITEM":
-        return grant_side_story_token(player_data, item_id, count)
+        return grant_side_story_token(player_data, item_id, count, activity_id)
     if item_type in COSMETIC_TYPES:
         return count > 0 and grant_opening_cosmetic(
             player_data, item_type, item_id, int(faketime()), source="battle"
@@ -467,25 +468,25 @@ def expected_drop_count(stage_key, drop, *, calibration):
     return band_drop_chance(drop) if entry is None else expected_calibration_entry(entry)
 
 
-def display_drops(stage, drops):
+def display_drops(stage, drops, activity_id=CURRENT_ACTIVITY):
     weekly = const_json_loader[ZONE_TABLE]["weeklyAdditionInfo"]
     zone_id = stage["zoneId"]
     is_chip_stage = zone_id in weekly and weekly[zone_id]["type"] == "EVOLVE"
     for _, drop in drops["displayDetailRewards"] or ():
         drop_type, item_type = drop["dropType"], drop["type"]
-        if drop_type not in DROP_CHANNELS or is_side_story_token(stage, drop):
+        if drop_type not in DROP_CHANNELS or is_side_story_token(stage, drop, activity_id):
             continue
         if item_type == "GOLD" and stage["goldGain"]:
             continue
         yield drop, is_chip_stage and drop_type == "NORMAL" and drop["occPercent"] == "USUAL"
 
 
-def matching_item_entries(stage, drops, stage_key, calibration):
+def matching_item_entries(stage, drops, stage_key, calibration, activity_id=CURRENT_ACTIVITY):
     item_entries = {key[5:]: entry for key, entry in calibration.items() if key.startswith("ITEM/")}
     if not item_entries:
         return {}
     item_drops = {}
-    for drop, is_chip_drop in display_drops(stage, drops):
+    for drop, is_chip_drop in display_drops(stage, drops, activity_id):
         item_id = drop["id"]
         if not is_chip_drop and item_id in item_entries:
             item_drops.setdefault(item_id, []).append(drop)
@@ -536,33 +537,33 @@ def draw_item_calibration(item_id, entry, rng, multiplier):
             yield DROP_CHANNELS[channel], {"id": item_id, "type": entry["type"], "count": scaled}
 
 
-def repeatable_battle_drops(stage, completed, rng, multiplier=1, battle_times=1):
+def repeatable_battle_drops(stage, completed, rng, multiplier=1, battle_times=1, activity_id=CURRENT_ACTIVITY):
     stage_key = drop_calibration_stage_key(stage)
     calibration = stage_calibration(stage_key)
     if battle_times == 1:
-        yield from single_battle_drops(stage, completed, rng, multiplier, stage_key, calibration)
+        yield from single_battle_drops(stage, completed, rng, multiplier, stage_key, calibration, activity_id)
         return
 
     combined = {}
     for _ in range(battle_times):
-        for key, item in single_battle_drops(stage, completed, rng, multiplier, stage_key, calibration):
+        for key, item in single_battle_drops(stage, completed, rng, multiplier, stage_key, calibration, activity_id):
             entry = (key, item["type"], item["id"])
             combined[entry] = combined.get(entry, 0) + item["count"]
     for (key, kind, item_id), count in combined.items():
         yield key, {"id": item_id, "type": kind, "count": count}
 
 
-def single_battle_drops(stage, completed, rng, multiplier, stage_key, calibration):
+def single_battle_drops(stage, completed, rng, multiplier, stage_key, calibration, activity_id=CURRENT_ACTIVITY):
     drops = stage["stageDropInfo"]
     if not drops:
         return
-    token = side_story_battle_token(stage, "NORMAL")
+    token = side_story_battle_token(stage, "NORMAL", activity_id)
     if token and (count := scaled_drop_count(token["count"], multiplier, rng)):
         yield "rewards", {**token, "count": count}
     reward_key = "completeRewards" if completed else "passRewards"
     if drops[reward_key] is not None:
         for item in drops[reward_key].copy():
-            if is_side_story_token(stage, item):
+            if is_side_story_token(stage, item, activity_id):
                 continue
             if multiplier == 1 or item["type"] in COSMETIC_TYPES:
                 yield "rewards", item
@@ -570,11 +571,11 @@ def single_battle_drops(stage, completed, rng, multiplier, stage_key, calibratio
                 yield "rewards", {**item, "count": count}
         return
 
-    item_entries = matching_item_entries(stage, drops, stage_key, calibration)
+    item_entries = matching_item_entries(stage, drops, stage_key, calibration, activity_id)
     drawn_items = set()
     chip_drops = []
     deferred_cosmetics = []
-    for drop, is_chip_drop in display_drops(stage, drops):
+    for drop, is_chip_drop in display_drops(stage, drops, activity_id):
         drop_type, item_id, item_type = drop["dropType"], drop["id"], drop["type"]
         if is_chip_drop:
             if item_type in COSMETIC_TYPES:

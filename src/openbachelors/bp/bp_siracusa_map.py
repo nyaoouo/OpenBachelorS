@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
+from ..features import notify_retro_progress
+from ..util.faketime import faketime
 from ..util.opening_siracusa_map import (
+    GROUP_ID,
     avg_item_card_gain,
     avg_option_select,
     avg_task_finish,
@@ -53,9 +56,11 @@ async def siracusaMap_avgOptionSelect(player_data, request: Request):
 async def siracusaMap_avgTaskFinish(player_data, request: Request):
     payload = await _payload(request)
     try:
-        return avg_task_finish(player_data, payload.get("taskId"))
+        response = avg_task_finish(player_data, payload.get("taskId"))
     except ValueError as error:
         raise _refused(error)
+    notify_retro_progress(player_data, GROUP_ID, int(faketime()))
+    return response
 
 
 @router.post("/siracusaMap/operaCommentLike")
@@ -63,9 +68,11 @@ async def siracusaMap_avgTaskFinish(player_data, request: Request):
 async def siracusaMap_operaCommentLike(player_data, request: Request):
     payload = await _payload(request)
     try:
-        return opera_comment_like(player_data, payload.get("operaId"), payload.get("commentId"))
+        response = opera_comment_like(player_data, payload.get("operaId"), payload.get("commentId"))
     except ValueError as error:
         raise _refused(error)
+    notify_retro_progress(player_data, GROUP_ID, int(faketime()))
+    return response
 
 
 @router.post("/siracusaMap/taskRingGainReward")
@@ -73,6 +80,8 @@ async def siracusaMap_operaCommentLike(player_data, request: Request):
 async def siracusaMap_taskRingGainReward(player_data, request: Request):
     payload = await _payload(request)
     try:
-        return claim_task_ring(player_data, payload.get("taskRingId"))
+        response = claim_task_ring(player_data, payload.get("taskRingId"))
     except ValueError as error:
         raise _refused(error)
+    notify_retro_progress(player_data, GROUP_ID, int(faketime()))
+    return response

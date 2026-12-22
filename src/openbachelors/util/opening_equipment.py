@@ -8,7 +8,7 @@ from .const_json_loader import const_json_loader
 from .helper import encode_stage_id
 from .opening_growth import spend_upgrade_cost
 from .opening_growth_cost import active_growth_cost
-from .opening_side_story import side_story_local_rewards, side_story_stage_activity, side_story_stage_is_open
+from .opening_side_story import side_story_battle_activity, side_story_local_rewards, side_story_stage_is_open
 from .opening_trust import FAVOR_TABLE as FAVOR_TABLE
 from .opening_trust import add_opening_trust, load_opening_trust_multiplier
 
@@ -243,7 +243,7 @@ def award_opening_battle_trust(player_data, attempt, summary):
 
     stage_id = attempt["stageId"]
     boost = ()
-    if activity_id := side_story_stage_activity(stage_id):
+    if activity_id := side_story_battle_activity(attempt):
         stages = const_json_loader[STAGE_TABLE]["stages"]
         if stage_id in stages and side_story_stage_is_open(
             stages[stage_id], attempt["stageConfigTs"], battle_end=attempt.get("sideStoryBattleEnd"),

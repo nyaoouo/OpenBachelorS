@@ -36,6 +36,7 @@ from .resource_patch_rogue_month import rogue_month_member_name, rogue_month_pat
 from .resource_patch_shop_portraits import (
     PATCH_ID as SHOP_PORTRAIT_PATCH, PORTRAIT_COMPILER, hub_name as shop_portrait_hub_name, shop_portrait_patch,
 )
+from .resource_patch_tables import table_compilers
 from .resource_patch_weekly import weekly_patch
 from .resource_publications import BUILT_IN_EFFECTIVE_KEYS, json_bytes
 from .resource_runtime_state import record_warning
@@ -133,13 +134,17 @@ def _requested_settings(settings):
         raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
 
     for feature in features.FEATURES:
-        if feature.setting is not None:
-            try:
-                copied[feature.setting.key] = feature.setting.normalize(
-                    copied.setdefault(feature.setting.key, feature.setting.default),
-                )
-            except ValueError as error:
-                raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
+        setting = feature.setting
+        if setting is None:
+            continue
+        try:
+            copied[setting.key] = setting.normalize(copied.setdefault(setting.key, setting.default))
+        except ValueError as error:
+            raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
+        # Effective feature metadata describes the new candidate, not the active input publication.
+        for key in tuple(copied):
+            if key != setting.key and key.startswith(setting.key):
+                del copied[key]
 
     activity = copied.setdefault("sideStoryReopen", None)
     if activity is None:
@@ -535,10 +540,6 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  growthCostReason=growth_reason)
     _check_built_in_effective(added)
     effective = dict(settings, **added)
-    for feature in features.FEATURES:
-        if feature.setting is not None and not settings[feature.setting.key]:
-            for key in [k for k in effective if k != feature.setting.key and k.startswith(feature.setting.key)]:
-                del effective[key]
     feature_compilers = {}
     for feature, built in feature_builds:
         reported = dict(built.effective)
@@ -577,7 +578,7 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
     fingerprint = None if degraded else await run_file_operation(resource_generator_fingerprint.generator_fingerprint)
     effective["generatorFingerprint"] = fingerprint
     compilers = {
-        **field_compilers(), **hub_compilers(), **cosmetic_compilers(),
+        **field_compilers(), **hub_compilers(), **cosmetic_compilers(), **table_compilers(),
         ACTIVITY_ASSET_MAP: ACTIVITY_ASSET_MAP_COMPILER, SHOP_PORTRAIT_PATCH: PORTRAIT_COMPILER,
     }
     if clash := compilers.keys() & feature_compilers.keys():

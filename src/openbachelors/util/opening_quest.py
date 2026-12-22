@@ -11,7 +11,7 @@ from .opening_full_open import full_open_today, settle_full_open
 from .opening_hand_table import fixed_gold_row_present, hand_section
 from .operator_reward import award_opening_operator
 from .opening_char_forms import repair_unlocked_patch_forms
-from .opening_content_progress import opening_content_stage_allowed
+from .opening_content_progress import opening_content_stage_allowed, record_opening_content_story
 from .opening_drops import (
     grant_battle_item,
     load_stage_drop_multiplier,
@@ -28,7 +28,10 @@ from .opening_retro import (
     unlock_mainline_retro_blocks,
 )
 from .opening_side_story import (
+    CURRENT_ACTIVITY,
     MOON_NORMAL_ZONE,
+    RETRO_STAGE_FIRST_COMPLETES,
+    battle_reward_activity,
     collect_moon_cards,
     current_side_story_battle_end,
     is_side_story_stage,
@@ -36,6 +39,7 @@ from .opening_side_story import (
     refresh_side_story_entry,
     side_story_battle_token,
     side_story_can_enter,
+    side_story_rewards_open,
     side_story_stage_activity,
     side_story_stage_is_open,
 )
@@ -45,7 +49,7 @@ from .opening_six_star import (
     score_six_star_clear,
     six_star_normal_stage,
 )
-from .opening_special_story import special_story_stage_allowed
+from .opening_special_story import record_special_story_story, special_story_stage_allowed
 from .opening_story_review import refresh_opening_story_review
 from .opening_weekly_supply import zone_is_open
 from .stock_base import log_off
@@ -66,29 +70,44 @@ AP_CAP_BONUS = 75
 FIRST_CLEAR_COUNTS = {("main_00-11", "3131"): 10, ("main_01-01", "3131"): 5}
 
 
-def get_opening_stage(player_data, stage_id, timestamp=None, *, side_story_end=None):
+def _opening_side_story_activity(stage_id, timestamp):
+    activity_id = side_story_stage_activity(stage_id, timestamp)
+    if activity_id is not None and stage_id in const_json_loader[RETRO_TABLE]["stageList"]:
+        if not side_story_rewards_open(timestamp, activity_id):
+            return None
+    return activity_id
+
+
+def _opening_stage_source(player_data, stage_id, timestamp, *, side_story_end=None):
     stages = player_data["dungeon"]["stages"]
     stage_table = const_json_loader[STAGE_TABLE]
     configs = stage_table["stages"]
     if stage_id not in stages or stage_id not in configs or not hunting_stage_allowed(player_data, stage_id):
-        return None
+        return None, None
     config = configs[stage_id]
-    if side_story_end is not None or is_side_story_stage(stage_id):
-        now = int(faketime()) if timestamp is None else timestamp
-        if side_story_can_enter(player_data) and side_story_stage_is_open(config, now, battle_end=side_story_end):
-            return config
-        return None
-    if config["stageType"] != "ACTIVITY" or stage_id not in const_json_loader[RETRO_TABLE]["stageList"]:
-        return config
+    retro_table = const_json_loader[RETRO_TABLE]
+    in_retro = stage_id in retro_table["stageList"]
+    if side_story_end is not None or _opening_side_story_activity(stage_id, timestamp) is not None:
+        if side_story_can_enter(player_data) and side_story_stage_is_open(config, timestamp, battle_end=side_story_end):
+            return config, None
+        return None, None
+    if config["stageType"] != "ACTIVITY" or not in_retro:
+        return config, None
 
-    now = int(faketime()) if timestamp is None else timestamp
     windows = stage_table["stageValidInfo"]
     if stage_id in windows:
         window = windows[stage_id]
         start, end = window["startTs"], window["endTs"]
-        if (start < 0 or start <= now) and (end < 0 or now <= end):
-            return config
-    return opened_retro_stage(player_data, stage_id, now)
+        if (start < 0 or start <= timestamp) and (end < 0 or timestamp <= end):
+            return config, None
+    stage = opened_retro_stage(player_data, stage_id, timestamp)
+    return (stage, retro_table["zoneToRetro"][stage["zoneId"]]) if stage is not None else (None, None)
+
+
+def get_opening_stage(player_data, stage_id, timestamp=None, *, side_story_end=None):
+    now = int(faketime()) if timestamp is None else timestamp
+    stage, _ = _opening_stage_source(player_data, stage_id, now, side_story_end=side_story_end)
+    return stage
 
 
 def has_cleared_opening_stage(player_data, stage_id, min_state=PASSED):
@@ -236,7 +255,7 @@ def unlock_opening_stages(
     for stage_id, config in stage_table["stages"]:
         if stage_id in stages:
             continue
-        side_story = is_side_story_stage(stage_id)
+        side_story = _opening_side_story_activity(stage_id, now) is not None
         if side_story and (not side_story_can_enter(player_data) or not side_story_stage_is_open(config, now)):
             continue
         if stage_id in retro_stages and not side_story:
@@ -486,9 +505,12 @@ def start_opening_battle(player_data, request_json):
         return battle_error("A newer battle has already started")
 
     timestamp = int(faketime())
-    activity_id = side_story_stage_activity(stage_id) if isinstance(stage_id, str) else None
-    side_story_end = current_side_story_battle_end(activity_id) if activity_id else None
-    stage = get_opening_stage(player_data, stage_id, timestamp, side_story_end=side_story_end)
+    activity_id = _opening_side_story_activity(stage_id, timestamp) if isinstance(stage_id, str) else None
+    side_story_end = (
+        current_side_story_battle_end(activity_id)
+        if activity_id is not None and side_story_rewards_open(timestamp, activity_id) else None
+    )
+    stage, retro_id = _opening_stage_source(player_data, stage_id, timestamp, side_story_end=side_story_end)
     if stage is None or stage["isStoryOnly"]:
         return battle_error("Stage is unavailable for battle")
     stage_record = player_data["dungeon"]["stages"][stage_id]
@@ -581,6 +603,8 @@ def start_opening_battle(player_data, request_json):
     if side_story_end is not None:
         # Preserve the authorized battle window when its administrator changes it during a run.
         attempt["sideStoryBattleEnd"] = side_story_end
+    if retro_id is not None and not practice:
+        attempt["openedRetro"] = {"retroId": retro_id, "levelId": stage["levelId"]}
     extra[BATTLE_ATTEMPT_KEY] = attempt
     extra["cur_stage_id"] = stage_id
     return start_response(attempt)
@@ -646,7 +670,7 @@ def fixed_stage_gold(stage, gold_per_battle):
 
 
 def award_battle_rewards(
-    player_data, stage, complete_state, response, timestamp, battle_times
+    player_data, stage, complete_state, response, timestamp, battle_times, activity_id=CURRENT_ACTIVITY
 ):
     scale = 1.2 if complete_state == COMPLETE else 1
     response["expScale"] = response["goldScale"] = scale * battle_times
@@ -665,7 +689,7 @@ def award_battle_rewards(
         status["gold"] += gold
         response["rewards"].append({"type": "GOLD", "id": "4001", "count": gold})
     for response_key, item in repeatable_battle_drops(
-        stage, complete_state == COMPLETE, random, multiplier, battle_times
+        stage, complete_state == COMPLETE, random, multiplier, battle_times, activity_id
     ):
         # The calibrated total already includes the normal display reward.
         if (
@@ -673,12 +697,12 @@ def award_battle_rewards(
             and item["type"] == "GOLD" and item["id"] == "4001"
         ):
             continue
-        if grant_battle_item(player_data, item):
+        if grant_battle_item(player_data, item, activity_id=activity_id):
             key = "furnitureRewards" if item["type"] == "FURN" else response_key
             response[key].append({**item, "count": 1} if item["type"] in COSMETIC_TYPES else item)
 
 
-def first_battle_rewards(stage, category):
+def first_battle_rewards(stage, category, activity_id=CURRENT_ACTIVITY):
     drop_info = stage["stageDropInfo"]
     rewards = []
     if drop_info:
@@ -697,23 +721,23 @@ def first_battle_rewards(stage, category):
                 for _, reward in drop_info["displayDetailRewards"] or ()
                 if reward["dropType"] == category
             ]
-    rewards = [reward for reward in rewards if not is_side_story_token(stage, reward)]
+    rewards = [reward for reward in rewards if not is_side_story_token(stage, reward, activity_id)]
     if category == "COMPLETE" and not rewards and stage["diamondOnceDrop"]:
         rewards = [{"type": "DIAMOND", "id": "4002", "count": stage["diamondOnceDrop"]}]
-    if category == "COMPLETE" and (token := side_story_battle_token(stage, "COMPLETE")):
+    if category == "COMPLETE" and (token := side_story_battle_token(stage, "COMPLETE", activity_id)):
         rewards.append(token)
     return rewards
 
 
 def award_first_battle_rewards(
-    player_data, rewards, response, timestamp, reward_key="firstRewards"
+    player_data, rewards, response, timestamp, reward_key="firstRewards", activity_id=CURRENT_ACTIVITY
 ):
     for reward in rewards:
         if reward["type"] == "CHAR":
             response["charGet"] = award_opening_operator(
                 player_data, reward["id"], timestamp
             )
-        elif grant_battle_item(player_data, reward):
+        elif grant_battle_item(player_data, reward, activity_id=activity_id):
             response[reward_key].append(
                 {**reward, "count": 1} if reward["type"] in COSMETIC_TYPES else reward
             )
@@ -808,9 +832,12 @@ def settle_opening_battle(player_data, summary):
     complete_state = summary["completeState"]
     stage_id = attempt["stageId"]
     if complete_state != FAILED and not attempt["practice"]:
-        stage_config = get_opening_stage(
-            player_data, stage_id, attempt.get("stageConfigTs"), side_story_end=attempt.get("sideStoryBattleEnd"),
-        )
+        if "openedRetro" in attempt:
+            stage_config = const_json_loader[RETRO_TABLE]["stageList"][stage_id]
+        else:
+            stage_config = get_opening_stage(
+                player_data, stage_id, attempt.get("stageConfigTs"), side_story_end=attempt.get("sideStoryBattleEnd"),
+            )
         if stage_config is None:
             return battle_error("Stage is unavailable for battle")
     response = finish_response()
@@ -867,6 +894,10 @@ def settle_opening_battle(player_data, summary):
     stage = player_data["dungeon"]["stages"][stage_id]
     first_pass = stage["completeTimes"] == 0
     first_complete = stage["state"] < COMPLETE and complete_state == COMPLETE
+    reward_activity = battle_reward_activity(attempt)
+    if first_complete and "openedRetro" in attempt:
+        # Legacy activity backfill otherwise attributes the shared stage record to a later replay.
+        player_data.extra_save.save_obj.setdefault(RETRO_STAGE_FIRST_COMPLETES, {})[stage_id] = timestamp
     stage["state"] = max(stage["state"], complete_state)
     stage["completeTimes"] += battle_times
     attempt.update(
@@ -878,14 +909,14 @@ def settle_opening_battle(player_data, summary):
     )
     if "sixStarTags" not in attempt:
         award_battle_rewards(
-            player_data, stage_config, complete_state, response, timestamp, battle_times
+            player_data, stage_config, complete_state, response, timestamp, battle_times, reward_activity
         )
     if first_pass:
-        rewards = first_battle_rewards(stage_config, "ONCE")
-        award_first_battle_rewards(player_data, rewards, response, timestamp)
+        rewards = first_battle_rewards(stage_config, "ONCE", reward_activity)
+        award_first_battle_rewards(player_data, rewards, response, timestamp, activity_id=reward_activity)
     if first_complete:
-        rewards = first_battle_rewards(stage_config, "COMPLETE")
-        award_first_battle_rewards(player_data, rewards, response, timestamp)
+        rewards = first_battle_rewards(stage_config, "COMPLETE", reward_activity)
+        award_first_battle_rewards(player_data, rewards, response, timestamp, activity_id=reward_activity)
     if stage_config["zoneId"] == MOON_NORMAL_ZONE and stage_config["apCost"] > 0:
         collect_moon_cards(player_data, battle_times)
 
@@ -925,7 +956,7 @@ def settle_opening_battle(player_data, summary):
             first_pass = linked_first_pass
         if paid_for_stage:
             award_battle_rewards(
-                player_data, linked_stage, complete_state, linked_rewards, timestamp, 1
+                player_data, linked_stage, complete_state, linked_rewards, timestamp, 1, reward_activity
             )
         response["pryResult"].append(linked_rewards)
     response["unlockStages"] = unlock_opening_stages(
@@ -990,14 +1021,14 @@ def repair_story_stage_extras(player_data, timestamp):
 
 
 def finish_opening_story_stage(player_data, stage_id):
-    stage_config = get_opening_stage(player_data, stage_id)
+    timestamp = int(faketime())
+    stage_config, retro_id = _opening_stage_source(player_data, stage_id, timestamp)
     if stage_config is None or not stage_config["isStoryOnly"]:
         return battle_error("Story stage is unavailable")
 
     response = {"result": 0, "rewards": [], "unlockStages": [], "alert": []}
     stage = player_data["dungeon"]["stages"][stage_id]
     if stage["state"] < COMPLETE:
-        timestamp = int(faketime())
         before = gacha_progression.snapshot_before_clear(player_data, timestamp, stage_id)
         first_clear = stage["completeTimes"] == 0
         stage["state"] = COMPLETE
@@ -1012,4 +1043,11 @@ def finish_opening_story_stage(player_data, stage_id):
         )
         refresh_opening_story_review(player_data, timestamp, stage_id=stage_id)
         gacha_progression.notify_newly_eligible(player_data, before, timestamp)
+    record_opening_content_story(player_data, stage_id, response)
+    record_special_story_story(player_data, stage_id, response)
+    if retro_id is not None:
+        for feature in features.FEATURES:
+            if feature.retro_story_finished is not None:
+                feature.retro_story_finished(player_data, retro_id, stage_id, timestamp)
+        features.notify_retro_progress(player_data, retro_id, timestamp)
     return response

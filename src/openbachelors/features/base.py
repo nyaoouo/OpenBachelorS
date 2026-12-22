@@ -47,6 +47,14 @@ class Feature:
     overlay_items: Callable[[], list[dict]] | None = None
     admin_view: Callable[[Mapping, Mapping | None], dict] | None = None
     client_script: Callable[[], bytes | None] | None = None
+    battle_settled: Callable[[object, dict, dict, int], None] | None = None
+    retro_reward_claimed: Callable[[object, str, str, int], None] | None = None
+    retro_synced: Callable[[object, int, bool], None] | None = None
+    retro_reward_requested: Callable[[object, str, str, int], list[dict] | None] | None = None
+    retro_progressed: Callable[[object, str, int], None] | None = None
+    resource_refresh_due: Callable[[Mapping[str, object], int], bool] | None = None
+    battle_started: Callable[[object, dict, dict], None] | None = None
+    retro_story_finished: Callable[[object, str, str, int], None] | None = None
 
 
 def check_distinct(label: str, names: Iterable[str], reserved: Iterable[str] = ()) -> None:

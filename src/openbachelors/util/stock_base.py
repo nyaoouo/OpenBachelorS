@@ -32,12 +32,14 @@ ASSET_PATTERNS = {
     "uniequip": r"gamedata/excel/uniequip_table[0-9a-f]{6}",
     "gamedata_const": r"gamedata/excel/gamedata_const[0-9a-f]{6}",
     "retro": r"gamedata/excel/retro_table[0-9a-f]{6}",
+    "medal": r"gamedata/excel/medal_table[0-9a-f]{6}",
+    "item": r"gamedata/excel/item_table[0-9a-f]{6}",
 }
 ASSET_LABELS = {
     "activity": "活动表", "zone": "区域表", "gacha": "卡池数据", "shop": "契约交换所数据",
     "stage": "关卡表", "crisis": "危机合约数据", "hub": "终端入口索引",
     "roguelike": "集成战略主题表", "character": "角色表", "char_patch": "角色形态表", "uniequip": "模组表",
-    "gamedata_const": "游戏常量表", "retro": "回顾表",
+    "gamedata_const": "游戏常量表", "retro": "回顾表", "medal": "蚀刻章表", "item": "道具表",
 }
 # Role of each shared banner dependency by its internal CAB; the bundle name is derived from the index.
 SHARED_BANNER_CABS = {
