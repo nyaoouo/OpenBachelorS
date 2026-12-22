@@ -136,6 +136,13 @@ def _references(report, deployments, stats, journal):
             key = _dict(row, "Key")
             _add_id(refs.operators, key.get("charId"))
             _add_id(refs.skills, key.get("skillId"))
+    for key in _object(stats.get("extraBattleInfo")):
+        event, _, unit_id = key.partition(",")
+        if event == "KILL_COUNT":
+            _add_id(refs.operators, unit_id)
+    unit_ids = stats.get("idList")
+    for unit_id in unit_ids if isinstance(unit_ids, list) else ():
+        _add_id(refs.operators, unit_id)
     refs.enemies.update(_object(stats.get("enemyList")))
     for row in _rows(stats.get("enemyStats")):
         _add_id(refs.enemies, _dict(row, "Key").get("enemyId"))
