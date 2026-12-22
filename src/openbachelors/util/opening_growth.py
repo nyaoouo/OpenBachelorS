@@ -41,6 +41,11 @@ def meets_phase_level(char, condition):
     return (char["evolvePhase"], char["level"]) >= (required_phase, condition["level"])
 
 
+def builtin_skin(skin_map, phase):
+    """The default outfit at an elite phase; most operators list only phases 0 and 2."""
+    return skin_map[str(max(int(key) for key, _ in skin_map if int(key) <= phase))]
+
+
 def update_operator_skills_and_skin(char, old_phase=None, *, module_missions=None):
     from .opening_equipment import initialize_opening_equipment
 
@@ -73,14 +78,8 @@ def update_operator_skills_and_skin(char, old_phase=None, *, module_missions=Non
 
         if old_phase is not None and char_id in skins:
             skin_map = skins[char_id]
-            old_phase_id = str(old_phase)
-            phase_id = str(char["evolvePhase"])
-            if (
-                old_phase_id in skin_map
-                and phase_id in skin_map
-                and node[skin_field] == skin_map[old_phase_id]
-            ):
-                node[skin_field] = skin_map[phase_id]
+            if node[skin_field] == builtin_skin(skin_map, old_phase):
+                node[skin_field] = builtin_skin(skin_map, char["evolvePhase"])
 
     if old_phase is not None:
         initialize_opening_equipment(char, missions=module_missions)

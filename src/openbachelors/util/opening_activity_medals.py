@@ -12,6 +12,7 @@ from .opening_side_story import (
     ACTIVITY_ID,
     RETRO_STAGE_FIRST_COMPLETES,
     active_side_story_id,
+    live_side_stories,
     side_story_battle_activity,
     side_story_stage_activity,
     side_story_reward_window,
@@ -19,12 +20,17 @@ from .opening_side_story import (
     side_story_stage_is_open,
     side_story_token_id,
 )
-from .opening_side_story_reopen import ACTIVITY_TYPES, live_reruns, rerun_basic, side_story_basic
+from .opening_side_story_reopen import json_field, live_reruns, rerun_basic, side_story_basic
 from .stock_base import log_off
 
 
 PROGRESS_KEY = "opening_side_story_medal_progress"
-HISTORICAL_MEDAL_ACTIVITIES = set(local_reopen_ids(medals="hidden"))
+# Events with hidden medals only: a record says so itself, for the rest the table does.
+HISTORICAL_MEDAL_ACTIVITIES = set(local_reopen_ids(medals="hidden")) | {
+    activity_id for activity_id, row in const_json_loader[ACTIVITY_TABLE]["basicInfo"]
+    if activity_id not in local_reopen_ids()
+    and not json_field(row, "medalGroupId") and json_field(row, "ungroupedMedalIds")
+}
 OWNED_TEMPLATES = {"GotCharsBeforeTime", "ActivityCoinCost", "PassStageSome", "MissionCompleteSome"}
 BATTLE_TEMPLATES = {
     "PassStageSome", "TotalSimpleTokenCount", "PassStageWithSimpleTokenCountMore", "PassStageWithSimpleTokenCountLess",
@@ -37,22 +43,18 @@ def _activity_basic(activity_id):
 
 
 def medal_activity_basic(activity_id):
-    """act56side or a rerun; reopened historical stories keep their own medal paths."""
+    """The event's row when its medals are the table's group; hidden medals have their own path."""
     if activity_id in HISTORICAL_MEDAL_ACTIVITIES:
         return None
-    return _activity_basic(activity_id) if activity_id == ACTIVITY_ID or activity_id not in ACTIVITY_TYPES else None
+    return _activity_basic(activity_id)
 
 
 def medal_activities(timestamp):
     if type(timestamp) is not int:
-        return (ACTIVITY_ID,)
-    activities = (ACTIVITY_ID, *live_reruns(timestamp))
+        return ()
+    activities = live_reruns(timestamp)
     configured = active_side_story_id()
-    record = local_reopen_record(configured)
-    if (
-        record is not None and record.kind == "rerun" and configured not in activities
-        and side_story_rewards_open(timestamp, configured)
-    ):
+    if configured is not None and configured not in activities and side_story_rewards_open(timestamp, configured):
         return (*activities, configured)
     return activities
 
@@ -76,15 +78,13 @@ def _track_earliest(progress, key, entry_id, timestamp):
     entries[entry_id] = min(timestamp, entries.get(entry_id, timestamp))
 
 
-def record_opening_side_story_medal_claim(player_data, mission_id, timestamp, *, activity_id=None):
-    activity_id = ACTIVITY_ID if activity_id is None else activity_id
+def record_opening_side_story_medal_claim(player_data, mission_id, timestamp, *, activity_id):
     activity = medal_activity_basic(activity_id)
     if activity is not None and _in_reward_window(side_story_reward_window(activity_id), timestamp):
         _track_earliest(_progress(player_data, activity, create=True), "claims", mission_id, timestamp)
 
 
-def record_opening_side_story_medal_spend(player_data, amount, timestamp, *, activity_id=None):
-    activity_id = ACTIVITY_ID if activity_id is None else activity_id
+def record_opening_side_story_medal_spend(player_data, amount, timestamp, *, activity_id):
     activity = medal_activity_basic(activity_id)
     if amount > 0 and activity is not None and _in_reward_window(side_story_reward_window(activity_id), timestamp):
         progress = _progress(player_data, activity, create=True)
@@ -123,32 +123,43 @@ def side_story_medal_battle_in_window(attempt, timestamp):
     return activity is not None and _battle_reward_window(activity, attempt, timestamp) is not None
 
 
+def _track_two_star_clear(player_data, activity, stage_id, timestamp):
+    """Keep a clear short of three stars where one of the activity's stage rows accepts it."""
+    if any(
+        rule["template"] == "PassStageSome" and rule["unlockParam"][0] == "2"
+        and stage_id in rule["unlockParam"][1].split(";")
+        for rule in _side_story_rules(activity)
+    ):
+        _track_earliest(_progress(player_data, activity, create=True), "passed", stage_id, timestamp)
+
+
 def record_opening_side_story_medal_clear(player_data, attempt, timestamp):
     activity_id = side_story_battle_activity(attempt)
     activity = _activity_basic(activity_id)
-    if activity is None or attempt["completeState"] != 3:
-        return None
+    if activity is None or attempt["completeState"] < 2:
+        return
     window = _battle_reward_window(activity, attempt, timestamp)
     if window is None:
-        return None
-    if activity_id not in HISTORICAL_MEDAL_ACTIVITIES and (activity_id == ACTIVITY_ID or activity_id not in ACTIVITY_TYPES):
+        return
+    if attempt["completeState"] == 2:
+        _track_two_star_clear(player_data, activity, attempt["stageId"], timestamp)
+        return
+    if activity_id not in HISTORICAL_MEDAL_ACTIVITIES:
         progress = _progress(player_data, activity, create=True)
         _track_earliest(progress, "threeStar", attempt["stageId"], timestamp)
-        # The caller applies a returned window to act56side's medals, so a rerun must hand back None.
-        return window if activity_id == ACTIVITY_ID else None
+        return
     rule = _historical_medal_rule(activity_id, "02", "PassStageSome")
     if rule is None:
-        return None
+        return
     params = rule["unlockParam"].copy()
     minimum, stages = params[:2]
     if minimum != "3" or attempt["stageId"] not in stages.split(";"):
-        return None
+        return
     progress = _progress(player_data, activity, create=True)
     _track_earliest(progress, "threeStar", attempt["stageId"], timestamp)
     achieved_at = achievement_time(player_data, "PassStageSome", params, progress, activity, window)
     if achieved_at is not None and achieved_at <= timestamp:
         _award_side_story_medal(player_data, rule, achieved_at, activity, window)
-    return None
 
 
 def _historical_medal_rule(activity_id, suffix, template):
@@ -163,14 +174,18 @@ def _historical_medal_rule(activity_id, suffix, template):
 
 
 def refresh_historical_side_story_operator_medal(player_data, timestamp, *, gained_char_id=None):
-    activity_id = active_side_story_id()
+    for activity_id in live_side_stories(timestamp):
+        _refresh_operator_medal(player_data, activity_id, timestamp, gained_char_id)
+
+
+def _refresh_operator_medal(player_data, activity_id, timestamp, gained_char_id):
     rule = _historical_medal_rule(activity_id, "01", "GotCharsBeforeTime")
     if rule is None or has_earned_medal(player_data["medal"]["medals"], rule["medalId"]):
         return
     window = side_story_reward_window(activity_id)
     if not _in_reward_window(window, timestamp):
         return
-    activity = side_story_basic(activity_id)
+    activity = _activity_basic(activity_id)
     operators, cutoff = rule["unlockParam"].copy()
     required = set(operators.split(";"))
     # Some tables encode the exclusive deadline as the second after the reward window.
@@ -217,8 +232,8 @@ def _completion_time(ids, target, evidence):
 
 
 def _rerun_gift_claim_time(progress, activity, char_id):
-    """Earliest recorded claim of the rerun's own mission that gifts char_id; None for act56side."""
-    if activity["id"] == ACTIVITY_ID:
+    """Earliest recorded claim of the rerun's own mission that gifts char_id; None for an original."""
+    if not _is_rerun(activity):
         return None
     claims = progress.get("claims", {})
     times = [
@@ -229,12 +244,29 @@ def _rerun_gift_claim_time(progress, activity, char_id):
     return min(times, default=None)
 
 
+def _is_rerun(activity):
+    return json_field(activity, "isReplicate") is True
+
+
+def names_activity(activity_id, activity):
+    """Whether a rule's activity id means this activity: its own, or another of its medal group."""
+    basic = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
+    return activity_id in basic and basic[activity_id]["medalGroupId"] == activity["medalGroupId"]
+
+
+def _cleared_stages(progress, minimum):
+    """stage id -> time of the recorded clears that reach a stage row's minimum of "2" or "3" stars."""
+    three_star = progress.get("threeStar", {})
+    return three_star if minimum == "3" else {**progress.get("passed", {}), **three_star}
+
+
 def achievement_time(player_data, template, params, progress, activity, reward_window, *, backfill_at=None):
     if template == "GotCharsBeforeTime":
         char_id, cutoff = params
         deadline = int(cutoff)
-        if reward_window is not None and deadline == activity["rewardEndTime"]:
-            deadline = reward_window[1]
+        if reward_window is not None:
+            # A reopened window carries the cutoff with it.
+            deadline = reward_window[1] - max(0, activity["rewardEndTime"] - deadline)
         for _, char in player_data["troop"]["chars"]:
             if char["charId"] == char_id:
                 gained_at = char["gainTime"] if "gainTime" in char else None
@@ -250,7 +282,7 @@ def achievement_time(player_data, template, params, progress, activity, reward_w
     if template == "ActivityCoinCost":
         act_id, token_id, target = params
         spend = progress.get("spend")
-        matches = act_id == activity["id"] and token_id == side_story_token_id(act_id)
+        matches = names_activity(act_id, activity) and token_id == side_story_token_id(activity["id"])
         if matches and spend and spend["count"] >= int(target):
             return spend["ts"]
         return None
@@ -260,9 +292,9 @@ def achievement_time(player_data, template, params, progress, activity, reward_w
         return _completion_time(mission_ids, int(target), progress.get("claims", {}))
 
     minimum, stage_ids = params[:2]
-    if minimum == "3":
+    if minimum in ("2", "3"):
         target = int(params[2]) if len(params) > 2 else len(set(stage_ids.split(";")))
-        return _completion_time(stage_ids, target, progress.get("threeStar", {}))
+        return _completion_time(stage_ids, target, _cleared_stages(progress, minimum))
 
 
 def _side_story_medal_reopened(rule, timestamp, activity):
@@ -298,8 +330,7 @@ def _award_side_story_medal(player_data, rule, timestamp, activity, reward_windo
     return award_opening_medal(player_data, rule, timestamp, allow_outside_window=reopened)
 
 
-def award_opening_side_story_medal(player_data, rule, timestamp, *, attempt=None, activity_id=None):
-    activity_id = ACTIVITY_ID if activity_id is None else activity_id
+def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id, attempt=None):
     activity = medal_activity_basic(activity_id)
     if activity is None:
         return False
@@ -309,10 +340,8 @@ def award_opening_side_story_medal(player_data, rule, timestamp, *, attempt=None
 
     if attempt is None:
         reward_window = side_story_reward_window(activity_id)
-    elif rule["template"] in BATTLE_TEMPLATES:
-        reward_window = _battle_reward_window(activity, attempt, timestamp)
     else:
-        return False
+        reward_window = _battle_reward_window(activity, attempt, timestamp)
 
     awarded = _award_side_story_medal(player_data, rule, timestamp, activity, reward_window)
     if awarded and attempt is not None:
@@ -323,9 +352,16 @@ def award_opening_side_story_medal(player_data, rule, timestamp, *, attempt=None
 
 
 def _report_unsupported_medals(activity, rules):
-    supported = OWNED_TEMPLATES | BATTLE_TEMPLATES
+    from ..features.permanent_side_story_medals.events import supported_event_medals
+    from .opening_activity_battle_medals import TOTAL_TOKEN_TEMPLATE, is_activity_total
+
+    supported = OWNED_TEMPLATES | BATTLE_TEMPLATES - {TOTAL_TOKEN_TEMPLATE}
+    shared = supported_event_medals(activity)
     if (not rules and activity["medalGroupId"]) or any(
-        not (rule["template"] in supported or (rule["template"] is None and rule["preMedalIdList"]))
+        not (
+            rule["template"] in supported or is_activity_total(rule) or rule["medalId"] in shared
+            or (rule["template"] is None and rule["preMedalIdList"])
+        )
         for rule in rules
     ):
         log_off(f"activity-medal:{activity['id']}", "当前活动奖章含不支持的条件。")
@@ -339,56 +375,51 @@ def _backfill_rerun_progress(player_data, activity, timestamp):
     _progress(player_data, activity, create=True)["backfilled"] = timestamp
 
 
-def _refresh_activity_medals(player_data, activity, timestamp, battle_reward_window):
+def _refresh_activity_medals(player_data, activity, timestamp):
     activity_id = activity["id"]
     side_story_rules = _side_story_rules(activity)
-    if activity_id != ACTIVITY_ID:
-        _report_unsupported_medals(activity, side_story_rules)
+    _report_unsupported_medals(activity, side_story_rules)
+    if _is_rerun(activity):
         _backfill_rerun_progress(player_data, activity, timestamp)
     progress = _progress(player_data, activity)
     reward_window = side_story_reward_window(activity_id)
     rules = [rule for rule in side_story_rules if rule["template"] in OWNED_TEMPLATES]
     aggregates = [rule for rule in side_story_rules if rule["template"] is None and rule["preMedalIdList"]]
     medals = player_data["medal"]["medals"]
-    aggregate_window = reward_window
     for rule in rules:
         if has_earned_medal(medals, rule["medalId"]) or (
             medal_expiration_type(rule, timestamp) == "PERM"
             and not rerun_rule_reopened(rule, timestamp, activity, reward_window)
         ):
             continue
-        template = rule["template"]
-        window = battle_reward_window if template == "PassStageSome" and battle_reward_window else reward_window
         achieved_at = achievement_time(
-            player_data, template, rule["unlockParam"].copy(), progress, activity, window,
+            player_data, rule["template"], rule["unlockParam"].copy(), progress, activity, reward_window,
         )
         if achieved_at is not None and achieved_at <= timestamp:
-            awarded = _award_side_story_medal(player_data, rule, achieved_at, activity, window)
-            if awarded and template == "PassStageSome" and _in_reward_window(battle_reward_window, achieved_at):
-                aggregate_window = window
+            _award_side_story_medal(player_data, rule, achieved_at, activity, reward_window)
     for rule in aggregates:
-        _award_side_story_medal(player_data, rule, timestamp, activity, aggregate_window)
+        _award_side_story_medal(player_data, rule, timestamp, activity, reward_window)
     return {rule["medalId"] for rule in (*rules, *aggregates)}
 
 
-def refresh_opening_activity_medals(player_data, timestamp, *, battle_reward_window=None):
+def refresh_opening_activity_medals(player_data, timestamp):
     refresh_historical_side_story_operator_medal(player_data, timestamp)
     excluded = set()
     for activity_id in medal_activities(timestamp):
         activity = medal_activity_basic(activity_id)
         if activity is not None:
-            excluded |= _refresh_activity_medals(
-                player_data, activity, timestamp, battle_reward_window if activity_id == ACTIVITY_ID else None,
-            )
+            excluded |= _refresh_activity_medals(player_data, activity, timestamp)
     return excluded
 
 
 def _publish_activity_progress(player_data, activity, timestamp):
+    from ..features.permanent_side_story_medals.events import publish_event_progress
+
     activity_id = activity["id"]
     reward_window = side_story_reward_window(activity_id)
     if not _in_reward_window(reward_window, timestamp):
         return
-    if activity_id != ACTIVITY_ID:
+    if _is_rerun(activity):
         _backfill_rerun_progress(player_data, activity, timestamp)
     progress = _progress(player_data, activity)
     for rule in _side_story_rules(activity):
@@ -401,20 +432,21 @@ def _publish_activity_progress(player_data, activity, timestamp):
         params = rule["unlockParam"].copy()
         if template == "ActivityCoinCost":
             act_id, token, target = params
-            if act_id != activity_id or token != side_story_token_id(activity_id):
+            if not names_activity(act_id, activity) or token != side_story_token_id(activity_id):
                 continue
             current = progress.get("spend", {}).get("count", 0)
         elif template == "MissionCompleteSome":
             missions, target = params
             current = len(set(missions.split(";")) & progress.get("claims", {}).keys())
-        elif template == "PassStageSome" and params[0] == "3":
+        elif template == "PassStageSome" and params[0] in ("2", "3"):
             stages = set(params[1].split(";"))
             target = params[2] if len(params) > 2 else len(stages)
-            current = len(stages & progress.get("threeStar", {}).keys())
+            current = len(stages & _cleared_stages(progress, params[0]).keys())
         else:
             continue
         set_opening_medal_progress(player_data, rule["medalId"], current, int(target))
     _publish_token_total_progress(player_data, activity, timestamp)
+    publish_event_progress(player_data, activity, timestamp)
 
 
 def _publish_token_total_progress(player_data, activity, timestamp):
@@ -426,8 +458,7 @@ def _publish_token_total_progress(player_data, activity, timestamp):
     totals = totals.get(str(activity["startTime"]), {})
     for rule in battle_medal_rules(activity, {TOTAL_TOKEN_TEMPLATE}):
         params = rule["unlockParam"].copy()
-        # A fourth parameter restricts the counted stages, which the stored total does not.
-        if len(params) == 3 and params[0] == activity["id"]:
+        if names_activity(params[0], activity):
             publish_counter_progress(player_data, activity, rule, timestamp, totals.get(params[1], 0), int(params[2]))
 
 
@@ -482,7 +513,7 @@ def _retain_migrated_progress(player_data, activity, timestamp, legacy):
 
 def backfill_opening_activity_medals(player_data, timestamp):
     """Recover known act56side conditions once during the opening profile upgrade."""
-    activity = side_story_basic()
+    activity = side_story_basic(ACTIVITY_ID)
     if activity is None:
         return
 

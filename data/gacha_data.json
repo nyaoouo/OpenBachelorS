@@ -33,7 +33,22 @@
                 "char_450_necras",
                 "char_4179_monstr",
                 "char_4193_lemuen",
-                "char_4152_morphs"
+                "char_4152_morphs",
+                "char_1042_phatm2",
+                "char_1043_leizi2",
+                "char_4202_haruka",
+                "char_4204_mantra",
+                "char_1046_sbell2",
+                "char_4212_nasti",
+                "char_4056_titi",
+                "char_1050_chen3",
+                "char_4037_demetr",
+                "char_1051_headb2",
+                "char_4228_closur",
+                "char_4229_aphris",
+                "char_4235_thumpy",
+                "char_4231_clemnt",
+                "char_4244_tocka"
             ],
             "total_percent": 0.02
         },
@@ -70,7 +85,22 @@
                 "char_4171_wulfen",
                 "char_4178_alanna",
                 "char_4187_graceb",
-                "char_4240_roland"
+                "char_4240_roland",
+                "char_4191_tippi",
+                "char_4196_reckpr",
+                "char_4203_kichi",
+                "char_4207_branch",
+                "char_4211_snhunt",
+                "char_4214_cairn",
+                "char_1022_flwr2",
+                "char_4222_taraxa",
+                "char_4031_liesel",
+                "char_4224_turdus",
+                "char_4225_tanya",
+                "char_4234_pedro",
+                "char_4237_jcinta",
+                "char_393_toledo",
+                "char_4245_alga"
             ],
             "total_percent": 0.08
         },
@@ -122,7 +152,8 @@
                 "char_491_humus",
                 "char_4107_vrdant",
                 "char_4130_luton",
-                "char_445_wscoot"
+                "char_445_wscoot",
+                "char_4208_wintim"
             ],
             "total_percent": 0.5
         },
@@ -321,7 +352,8 @@
                 "char_4041_chnut",
                 "char_4062_totter",
                 "char_491_humus",
-                "char_4107_vrdant"
+                "char_4107_vrdant",
+                "char_4130_luton"
             ],
             "total_percent": 0.5
         },

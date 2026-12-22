@@ -16,6 +16,7 @@ from .const_json_loader import ConstJson, const_json_loader
 from .faketime import faketime
 from .opening_guide import STAGE_STATES
 from .opening_hand_table import hand_section
+from .opening_local_reopen import local_reopen_record
 from .opening_side_story_reopen import (
     ACTIVITY_ID,
     ACTIVITY_TYPE,
@@ -26,6 +27,7 @@ from .opening_side_story_reopen import (
     live_reruns,
     rerun_basic,
     side_story_basic,
+    unsupported_events,
 )
 from .stock_base import log_off
 
@@ -53,7 +55,7 @@ _rerun_zone_cache = (None, {})
 
 
 def _rerun_zones():
-    """zone id -> (rerun id, rewardEndTime) for the current activity table, rebuilt when the table object changes."""
+    """zone id -> (table SideStory id, rewardEndTime) for the current table, rebuilt when the table object changes."""
     global _rerun_zone_cache
     activity = const_json_loader[ACTIVITY_TABLE]
     if "zoneToActivity" not in activity:
@@ -74,19 +76,20 @@ def side_story_stage_activity(stage_id, timestamp=None, *, battle_end=None):
     if not isinstance(stage_id, str):
         return None
     activity_id, separator, _ = stage_id.partition("_")
-    if separator and activity_id in ACTIVITY_TYPES:
-        return activity_id
     stages = const_json_loader[STAGE_TABLE]["stages"]
-    if stage_id not in stages:
-        return None
+    zone_id = stages[stage_id]["zoneId"] if stage_id in stages else None
     zones = _rerun_zones()
-    zone_id = stages[stage_id]["zoneId"]
-    if zone_id not in zones:
+    # A kept record owns its stages by their prefix until another table SideStory owns their zone.
+    if separator and activity_id in ACTIVITY_TYPES and zones.get(zone_id, (activity_id,))[0] == activity_id:
+        return activity_id
+    if zone_id is None or zone_id not in zones:
         return None
     rerun_id, reward_end = zones[zone_id]
     now = int(faketime()) if timestamp is None else timestamp
     if now <= reward_end or (battle_end is not None and now <= battle_end):
         return rerun_id
+    if local_reopen_record(rerun_id) is None:
+        return None
     window = active_reopen()
     return rerun_id if window is not None and window.activity_id == rerun_id and now <= window.reward_end else None
 
@@ -115,13 +118,16 @@ def is_side_story_stage(stage_id, timestamp=None):
 
 
 def active_side_story_id():
+    """The activity the administrator reopened, else None."""
     window = active_reopen()
-    return window.activity_id if window else ACTIVITY_ID
+    return window.activity_id if window else None
 
 
 def live_side_stories(timestamp):
+    """The reopened activity, if any, then every table SideStory inside its own window."""
     configured = active_side_story_id()
-    return (configured, *(activity_id for activity_id in live_reruns(timestamp) if activity_id != configured))
+    live = tuple(activity_id for activity_id in live_reruns(timestamp) if activity_id != configured)
+    return live if configured is None else (configured, *live)
 
 
 def side_story_activity_type(activity_id):
@@ -151,8 +157,8 @@ def _within(timestamp, start, end):
 def side_story_reward_window(activity_id=ACTIVITY_ID, *, reopen=USE_ACTIVE_REOPEN):
     basic = side_story_basic(activity_id)
     window = active_reopen() if reopen is USE_ACTIVE_REOPEN else reopen
-    if basic is not None and activity_id == (window.activity_id if window else ACTIVITY_ID):
-        return basic["startTime"], window.reward_end if window else basic["rewardEndTime"]
+    if basic is not None and window is not None and activity_id == window.activity_id:
+        return basic["startTime"], window.reward_end
     if (rerun := rerun_basic(activity_id)) is not None:
         return rerun["startTime"], rerun["rewardEndTime"]
 
@@ -165,6 +171,15 @@ def side_story_rewards_open(timestamp, activity_id=ACTIVITY_ID):
 def side_story_shop_id(activity_id=ACTIVITY_ID):
     basic = _activity_basic(activity_id)
     return basic["templateShopId"] if basic is not None else None
+
+
+def is_side_story_shop(shop_id):
+    """True for the exchange shop of any table or recorded SideStory, live or not."""
+    return isinstance(shop_id, str) and any(
+        side_story_shop_id(activity_id) == shop_id
+        for activity_id, row in const_json_loader[ACTIVITY_TABLE]["basicInfo"]
+        if json_field(row, "templateShopId") == shop_id
+    )
 
 
 def side_story_token_id(activity_id=ACTIVITY_ID):
@@ -428,7 +443,7 @@ def grant_side_story_token(player_data, item_id, count, activity_id=CURRENT_ACTI
     if count <= 0 or activity_id is None:
         return False
     candidates = (
-        (*ACTIVITY_TYPES, active_side_story_id(), *live_reruns(int(faketime())))
+        (*ACTIVITY_TYPES, *live_side_stories(int(faketime())))
         if activity_id is CURRENT_ACTIVITY else (activity_id,)
     )
     for activity_id in candidates:
@@ -464,11 +479,11 @@ def _stage_windows(stage, activity_id):
             return windows
 
 
-def current_side_story_battle_end(activity_id=ACTIVITY_ID):
+def current_side_story_battle_end(activity_id):
     basic = side_story_basic(activity_id)
     window = active_reopen()
-    if basic is not None and activity_id == (window.activity_id if window else ACTIVITY_ID):
-        return window.battle_end if window else basic["endTime"]
+    if basic is not None and window is not None and activity_id == window.activity_id:
+        return window.battle_end
     if (rerun := rerun_basic(activity_id)) is not None:
         return rerun["endTime"]
 
@@ -495,9 +510,10 @@ def refresh_side_story_entry(player_data, timestamp):
 
     if not side_story_can_enter(player_data):
         return
-    _refresh_side_story_archive(player_data, timestamp)
+    for live_id in live_side_stories(timestamp):
+        _refresh_side_story_archive(player_data, timestamp, live_id)
     activity_id = active_side_story_id()
-    if side_story_rewards_open(timestamp, activity_id):
+    if activity_id is not None and side_story_rewards_open(timestamp, activity_id):
         shop_id = side_story_shop_id(activity_id)
         coin = side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0
         state = sync_side_story_coin(player_data, coin, activity_id)
@@ -519,18 +535,18 @@ def refresh_side_story_entry(player_data, timestamp):
         sync_side_story_coin(player_data, side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0, rerun_id)
 
 
-def _refresh_side_story_archive(player_data, timestamp):
+def _refresh_side_story_archive(player_data, timestamp, activity_id):
     review = const_json_loader[STORY_REVIEW_TABLE]
-    if ACTIVITY_ID not in review:
+    if activity_id not in review:
         return
-    group = review[ACTIVITY_ID]
+    group = review[activity_id]
     starts = group["startShowTime"]
     if not _within(timestamp, starts, group["endShowTime"]):
         return
     groups = player_data["storyreview"]["groups"]
-    if ACTIVITY_ID not in groups:
-        groups[ACTIVITY_ID] = {"rts": -1, "stories": [], "trailRewards": []}
-    player_group = groups[ACTIVITY_ID]
+    if activity_id not in groups:
+        groups[activity_id] = {"rts": -1, "stories": [], "trailRewards": []}
+    player_group = groups[activity_id]
     stories = player_group["stories"].copy()
     by_id = {story["id"]: story for story in stories}
     flags = player_data["status"]["flags"]
@@ -553,33 +569,45 @@ def _refresh_side_story_archive(player_data, timestamp):
 
 
 def side_story_missing_stages():
-    if side_story_basic() is None:
-        return []
     activities = const_json_loader[ACTIVITY_TABLE]
     stages = const_json_loader[STAGE_TABLE]["stages"]
-    stage_ids = {stage_id for stage_id, _ in stages if side_story_stage_activity(stage_id) == ACTIVITY_ID}
-    stage_ids.update(
-        stage_id
-        for _, mission in activities["missionData"]
-        if mission["missionGroup"] == ACTIVITY_ID and mission["template"] in {"CompleteAnyStage", "CompleteStageAct"}
-        for stage_id in mission["param"][1].split("^")
-    )
     items = []
-    for stage_id in sorted(stage_ids):
-        if stage_id not in stages:
-            reason = "当前 stage_table 没有此活动关卡。"
-        elif _stage_windows(stages[stage_id], ACTIVITY_ID) is None:
-            reason = "当前活动关卡缺少所属区域或开放时间。"
-        else:
-            continue
-        item_id = f"activity-stage:{stage_id}"
-        log_off(item_id, reason)
-        items.append({"id": item_id, "state": "off", "reason": reason})
+    for activity_id in live_side_stories(int(faketime())):
+        stage_ids = {stage_id for stage_id, _ in stages if side_story_stage_activity(stage_id) == activity_id}
+        for _, mission in activities["missionData"]:
+            param = json_field(mission, "param")
+            if (
+                mission["missionGroup"] == activity_id and mission["template"] in {"CompleteAnyStage", "CompleteStageAct"}
+                and param is not None and len(param) > 1 and isinstance(param[1], str)
+            ):
+                stage_ids.update(param[1].split("^"))
+        for stage_id in sorted(stage_ids):
+            if stage_id not in stages:
+                reason = "当前 stage_table 没有此活动关卡。"
+            elif _stage_windows(stages[stage_id], activity_id) is None:
+                reason = "当前活动关卡缺少所属区域或开放时间。"
+            else:
+                continue
+            item_id = f"activity-stage:{stage_id}"
+            log_off(item_id, reason)
+            items.append({"id": item_id, "state": "off", "reason": reason})
     return items
 
 
+def unsupported_event_items():
+    rows = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
+    return [
+        {
+            "id": f"activity-unsupported:{activity_id}", "state": "off",
+            "reason": f"当前活动「{rows[activity_id]['name']}」（{rows[activity_id]['type']}）的关卡缺少本地代码或表数据，保持关闭。",
+        }
+        for activity_id in unsupported_events(int(faketime()))
+    ]
+
+
 def replicate_rows(activity_id):
-    if rerun_basic(activity_id) is None or not side_story_rewards_open(int(faketime()), activity_id):
+    basic = rerun_basic(activity_id)
+    if json_field(basic, "isReplicate") is not True or not side_story_rewards_open(int(faketime()), activity_id):
         return {}
     off_id, off_reason = f"activity-rep-coin:{activity_id}", "当前活动缺少情报凭证转换数据。"
     table = const_json_loader[REPLICATE_TABLE] if REPLICATE_TABLE in const_json_loader else {}

@@ -2444,6 +2444,73 @@
             },
             "tab": ["Tab_permPackage_24"],
             "storeId": 5581
+        },
+        {
+            "goodId": "GP_Once_526",
+            "giftPackageId": "Once_526",
+            "priority": 47,
+            "displayName": "新年寻访组合包·中坚",
+            "currencyUnit": "CASH",
+            "currencyAvailableList": ["CASH"],
+            "price": 68,
+            "originPrice": 68,
+            "discount": 0,
+            "availCount": 2,
+            "startDateTime": 1798056000,
+            "endDateTime": 1799265599,
+            "items": [
+                {"id": "classic_gacha_10", "count": 1, "type": "CLASSIC_TKT_GACHA_10"}
+            ],
+            "specialItemInfos": {},
+            "tab": ["Tab_limitTime_84"],
+            "storeId": 1000526
+        },
+        {
+            "goodId": "GP_Once_527",
+            "giftPackageId": "Once_527",
+            "priority": 48,
+            "displayName": "罗德岛新年组合包",
+            "currencyUnit": "CASH",
+            "currencyAvailableList": ["CASH"],
+            "price": 198,
+            "originPrice": 198,
+            "discount": 0,
+            "availCount": 1,
+            "startDateTime": 1798732800,
+            "endDateTime": 1799956799,
+            "items": [
+                {"id": "4002", "count": 51, "type": "DIAMOND"},
+                {"id": "7004", "count": 1, "type": "TKT_GACHA_10"},
+                {"id": "4003", "count": 2100, "type": "DIAMOND_SHD"},
+                {"id": "mod_unlock_token", "count": 4, "type": "MATERIAL"}
+            ],
+            "specialItemInfos": {},
+            "tab": ["Tab_limitTime_84"],
+            "storeId": 1000527
+        },
+        {
+            "goodId": "GP_Once_528",
+            "giftPackageId": "Once_528",
+            "priority": 49,
+            "displayName": "高级特训组合包",
+            "currencyUnit": "CASH",
+            "currencyAvailableList": ["CASH"],
+            "price": 168,
+            "originPrice": 168,
+            "discount": 0,
+            "availCount": 1,
+            "startDateTime": 1798732800,
+            "endDateTime": 1801166399,
+            "items": [
+                {"id": "voucher_elite_II_5", "count": 2, "type": "VOUCHER_ELITE_II_5"},
+                {"id": "voucher_elite_II_6", "count": 1, "type": "VOUCHER_ELITE_II_6"}
+            ],
+            "specialItemInfos": {
+                "voucher_elite_II_5": {"showPreview": true, "specialDesc": "可以选择一位已聘用的5★干员直接晋升至精英阶段2，等级1", "specialBtnText": "范围预览"},
+                "voucher_elite_II_6": {"showPreview": true, "specialDesc": "可以选择一位已聘用的6★干员直接晋升至精英阶段2，等级1", "specialBtnText": "范围预览"}
+            },
+            "tab": ["Tab_limitTime_84"],
+            "storeId": 1000528
         }
     ],
     "condtionTriggerGroup": [
@@ -2464,6 +2531,51 @@
             "specialItemInfos": {},
             "tab": [],
             "storeId": 1100006
+        }
+    ],
+    "chooseGroup": [
+        {
+            "goodId": "GP_NpOne_8",
+            "giftPackageId": "NpOne_8",
+            "displayName": "新年寻访组合包",
+            "priority": 50,
+            "availCount": 2,
+            "currencyUnit": "CASH",
+            "currencyAvailableList": ["CASH"],
+            "price": 168,
+            "originPrice": 168,
+            "discount": 0,
+            "startDateTime": 1798732800,
+            "endDateTime": 1799956799,
+            "items": [],
+            "specialItemInfos": {},
+            "tab": ["Tab_limitTime_84"],
+            "options": [
+                {
+                    "goodId": "GP_NpOne_8_NpOne_8_v1",
+                    "OptionId": "GP_NpOne_8_NpOne_8_v1",
+                    "orderNum": 1,
+                    "item": {"id": "2027recruitment10_1", "count": 1, "type": "VOUCHER_CGACHA"},
+                    "storeId": 1200081
+                },
+                {
+                    "goodId": "GP_NpOne_8_NpOne_8_v2",
+                    "OptionId": "GP_NpOne_8_NpOne_8_v2",
+                    "orderNum": 2,
+                    "item": {"id": "2027recruitment10_2", "count": 1, "type": "VOUCHER_CGACHA"},
+                    "storeId": 1200082
+                },
+                {
+                    "goodId": "GP_NpOne_8_NpOne_8_v3",
+                    "OptionId": "GP_NpOne_8_NpOne_8_v3",
+                    "orderNum": 3,
+                    "item": {"id": "2027recruitment10_3", "count": 1, "type": "VOUCHER_CGACHA"},
+                    "storeId": 1200083
+                }
+            ],
+            "desc": "",
+            "itemDisplayDesc": "",
+            "itemDisplayNum": 0
         }
     ],
     "conditionChooseGroup": [
@@ -2513,6 +2625,7 @@
         }
     ],
     "chooseRules": {
+        "GP_NpOne_8": {"voucherEnd": 1802980799, "voucherNames": ["α类新年寻访凭证", "β类新年寻访凭证", "γ类新年寻访凭证"]},
         "GP_NpOne_nc_7": {"registerStart": 1777608000, "registerEnd": 1798747199, "saleDays": 14, "voucherDays": 30}
     }
 }

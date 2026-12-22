@@ -13,7 +13,7 @@ from . import opening_side_story_assets as side, startup_progress, stock_base
 from .helper import get_asset_filename
 from .opening_local_reopen import local_reopen_record
 from .opening_side_story_history import _activity_asset_map
-from .opening_side_story_reopen import ACTIVITY_ID, ReopenWindow, build_reopen_window
+from .opening_side_story_reopen import build_reopen_window
 from .resource_inputs import member_names
 from .resource_patch import (
     AddBundle, AddressEdit, BundleArchive, BundleCompiler, BundleIndexEdit, BundleMetadata, FieldEdit, Patch,
@@ -45,11 +45,6 @@ def _base_record(activity_id):
 def _delta_record(activity_id):
     record = local_reopen_record(activity_id)
     return record is not None and record.resources == "delta"
-
-
-def needs_entry_check(activity_id):
-    """A base-served record other than the default must find its key in the current homeentry hub."""
-    return activity_id != ACTIVITY_ID and _base_record(activity_id)
 
 
 def hub_has_entry(hub_bundle, activity_id):
@@ -241,7 +236,7 @@ def _load_delta(activity_id, root, remote_files=None):
 
 def _shared_bundles(index, delta, activity_id):
     names = {kind: index.locate(kind) for kind in WINDOW_TABLES}
-    if needs_entry_check(activity_id):
+    if _base_record(activity_id):
         names["hub"] = index.locate("hub")
     if delta is not None:
         names.update(
@@ -305,22 +300,19 @@ def _added_components(original, added):
     return components
 
 
-def _window_changes(kind, data, plan, window, hidden):
+def _window_changes(kind, data, plan, window):
     changes = side._window_updates(kind, data, plan, window)
-    if hidden is not None:
-        close_window = ReopenWindow(hidden.start, hidden.start, hidden.activity_id)
-        changes.extend(side._window_updates(kind, data, hidden, close_window))
     offsets = sorted(offset for offset, _ in changes)
     if any(right - left < 8 for left, right in zip(offsets, offsets[1:])):
         raise ResourcePatchError(f"Overlapping field edits in {kind} for activity {plan.activity_id}")
     return changes
 
 
-def _window_edits(kind, name, raw, plan, window, hidden):
+def _window_edits(kind, name, raw, plan, window):
     _, _, data = gacha_bundle.read_bundle(raw)
     return [
         FieldEdit(name, "flatbuffer-i64", (offset,), unpack_from("<q", data, offset)[0], timestamp)
-        for offset, timestamp in _window_changes(kind, data, plan, window, hidden)
+        for offset, timestamp in _window_changes(kind, data, plan, window)
     ]
 
 
@@ -569,13 +561,12 @@ def build_history_patch(
     names = _shared_bundles(index, delta, activity)
     members = {name: _read_member(name, entries[name], read_member) for name in names.values()}
     plan = side._windows(activity)
-    hidden = side._windows() if activity != ACTIVITY_ID else None
     operations, inputs = [], ()
     try:
-        if needs_entry_check(activity) and not hub_has_entry(members[names["hub"]], activity):
+        if _base_record(activity) and not hub_has_entry(members[names["hub"]], activity):
             raise ResourcePatchError(ENTRY_MISSING.format(activity))
         for kind in WINDOW_TABLES:
-            operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window, hidden))
+            operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window))
             startup_progress.tick()
         if delta is not None:
             added, inputs = _delta_operations(delta, entries, raw_index, names, members, read_member, member_edits)

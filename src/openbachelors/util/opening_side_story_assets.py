@@ -12,11 +12,10 @@ from . import gacha_bundle, gacha_schedule, opening_crisis_assets, opening_crisi
 from .const_json_loader import const_json_loader
 from .helper import get_asset_filename
 from .opening_local_reopen import local_reopen_record
-from .opening_side_story_reopen import ACTIVITY_ID, ReopenWindow, side_story_basic
+from .opening_side_story_reopen import ACTIVITY_ID, side_story_basic
 from .opening_side_story_history import HistoricalAssets
 
 
-ITEM_ID = f"activity-reopen:{ACTIVITY_ID}"
 _MARKER = "side-story.json"
 _publication_lock = Lock()
 _published = None
@@ -40,7 +39,7 @@ class _Windows:
     stages: dict[str, tuple[int, int]]
 
 
-def _windows(activity_id=ACTIVITY_ID):
+def _windows(activity_id):
     activity = const_json_loader[ACTIVITY_TABLE]
     basic = side_story_basic(activity_id)
     if basic is None:
@@ -180,12 +179,10 @@ def _activity_updates(data, plan, window):
     return changes
 
 
-def _rewrite(kind, name, bundle, plan, window, hidden=None):
+def _rewrite(kind, name, bundle, plan, window):
     header, directory, data = gacha_bundle.read_bundle(bundle)
     try:
         changes = _window_updates(kind, data, plan, window)
-        if hidden is not None:
-            changes.extend(_window_updates(kind, data, hidden, ReopenWindow(hidden.start, hidden.start)))
     except stock.StockError:
         raise
     except (*stock.PARSE_ERRORS, TypeError) as error:
@@ -273,7 +270,6 @@ def _write_publication(parent_version, window, roots, plan):
 
     plan_data = asdict(plan)
     history = None
-    hidden = None
     identity_data = [
         "side-story-reopen-v1", manifest, plan_data, window.battle_end, window.reward_end,
         [sha256(bundle).hexdigest() for _, _, _, bundle in selected],
@@ -283,14 +279,11 @@ def _write_publication(parent_version, window, roots, plan):
         # Keep resource versions for existing Stars reopen settings stable.
         del plan_data["activity_id"]
     if record is not None and record.resources == "base":
-        if plan.activity_id != ACTIVITY_ID:
-            from .resource_patch_history import ENTRY_MISSING, hub_has_entry
+        from .resource_patch_history import ENTRY_MISSING, hub_has_entry
 
-            hub_bundle = parent_asset(stock.stock_index().locate("hub"), standalone=True)[2]
-            if not hub_has_entry(hub_bundle, plan.activity_id):
-                raise stock.StockError(ENTRY_MISSING.format(plan.activity_id))
-            hidden = _windows() if side_story_basic() is not None else None
-            identity_data.append(asdict(hidden) if hidden is not None else None)
+        hub_bundle = parent_asset(stock.stock_index().locate("hub"), standalone=True)[2]
+        if not hub_has_entry(hub_bundle, plan.activity_id):
+            raise stock.StockError(ENTRY_MISSING.format(plan.activity_id))
     else:
         history = HistoricalAssets(plan.activity_id)
         parent_index = parent_asset(entries.index_name)[2]
@@ -308,10 +301,8 @@ def _write_publication(parent_version, window, roots, plan):
         route_name = stock.stock_index().by_logical("config/common.ab")
         route_entry, route_filename, route_bundle = parent_asset(route_name, standalone=True)
         route_archive = history.restore_activity_routes(route_name, route_bundle)
-        hidden = _windows() if side_story_basic() is not None else None
         identity_data.extend((
             history.digests, sha256(history_index).hexdigest(), sha256(hub_archive).hexdigest(),
-            asdict(hidden) if hidden is not None else None,
             sha256(history.scripts[1]).hexdigest() if history.scripts else None,
             sha256(theme_archive).hexdigest(),
             sha256(route_archive).hexdigest(),
@@ -329,7 +320,7 @@ def _write_publication(parent_version, window, roots, plan):
         return version
 
     replacements = [
-        (entry, filename, _rewrite(kind, entry["name"], bundle, plan, window, hidden))
+        (entry, filename, _rewrite(kind, entry["name"], bundle, plan, window))
         for kind, entry, filename, bundle in selected
     ]
     paths = dict(inherited)
@@ -397,7 +388,7 @@ def report_reopen_problem(window, reason):
     global _unavailable
     if reason:
         _unavailable = stock.base_version(), window, reason
-        stock.log_off(ITEM_ID, reason)
+        stock.log_off(f"activity-reopen:{window.activity_id}", reason)
     elif reopen_publication_problem(window):
         _unavailable = None
 

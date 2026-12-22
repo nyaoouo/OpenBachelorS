@@ -1,30 +1,6 @@
 {
   "act56side": {
-    "favorOperators": ["char_4152_morphs", "char_4240_roland", "char_4241_renatu"],
-    "potentialOperator": "char_4241_renatu",
-    "potentialPrices": [250, 300, 350, 400, 450],
-    "skin": {"id": "char_452_bstalk@snow#4", "price": 500},
-    "furnitureTheme": "furni_set_mfsRoom",
-    "furniturePrice": 55,
-    "goods": [
-      {"id": "7003", "price": 150, "limit": 3, "count": 1},
-      {"id": "mod_unlock_token", "price": 75, "limit": 3, "count": 1},
-      {"id": "30155", "price": 100, "limit": 5, "count": 1},
-      {"id": "31024", "price": 35, "limit": 10, "count": 1},
-      {"id": "31054", "price": 35, "limit": 10, "count": 1},
-      {"id": "31084", "price": 45, "limit": 10, "count": 1},
-      {"id": "31104", "price": 35, "limit": 10, "count": 1},
-      {"id": "mod_update_token_2", "price": 15, "limit": 10, "count": 1},
-      {"id": "mod_update_token_1", "price": 5, "limit": 60, "count": 1},
-      {"id": "30013", "price": 7, "limit": 15, "count": 1},
-      {"id": "30043", "price": 10, "limit": 15, "count": 1},
-      {"id": "31043", "price": 12, "limit": 15, "count": 1},
-      {"id": "31073", "price": 12, "limit": 15, "count": 1},
-      {"id": "4001", "price": 7, "limit": 120, "count": 5000},
-      {"id": "2004", "price": 5, "limit": 30, "count": 2},
-      {"id": "2003", "price": 3, "limit": 50, "count": 2},
-      {"id": "2002", "price": 1, "limit": 150, "count": 2}
-    ]
+    "favorOperators": ["char_4152_morphs", "char_4240_roland", "char_4241_renatu"]
   },
   "act47sre": {
     "favorOperators": ["char_4212_nasti", "char_4214_cairn", "char_4213_skybx"]

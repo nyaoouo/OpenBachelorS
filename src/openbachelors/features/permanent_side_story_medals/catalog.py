@@ -16,6 +16,7 @@ class MedalSuite:
     activity_ids: frozenset[str]
     stage_ids: frozenset[str]
     medals: tuple[ConstJson, ...]
+    totals_key: str
 
 
 def build_catalog(medal_table, retro_table, activity_table):
@@ -60,6 +61,7 @@ def build_catalog(medal_table, retro_table, activity_table):
                 group_medals.append(medals[advanced])
         candidates[retro_id].append(MedalSuite(
             group_id, retro_id, frozenset(activity_ids), frozenset(retro_stages[retro_id]), tuple(group_medals),
+            retro_id,
         ))
 
     # An ambiguous activity-to-chronicle mapping must never grant either suite's medals.

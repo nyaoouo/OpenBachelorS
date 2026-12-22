@@ -1,7 +1,6 @@
 from ....util.opening_activity_battle_medals import AT_MOST_TOKEN_TEMPLATE
 from ....util.opening_equipment import opening_battle_stats
-from ....util.opening_retro import opened_retro_level_id
-from ._levels import level_unchanged
+from ._levels import attempt_level_id, level_unchanged
 from ._log import warn_once
 
 
@@ -111,7 +110,7 @@ def qualify(player_data, suite, rules, attempt, summary, timestamp):
         stars, stage_id, level_id, token, units, bound = condition
         if attempt["stageId"] != stage_id or attempt["completeState"] < stars:
             continue
-        if opened_retro_level_id(attempt) == level_id and _count(counters, token, units) <= bound:
+        if attempt_level_id(attempt) == level_id and _count(counters, token, units) <= bound:
             qualifying.add(rule["medalId"])
     return qualifying
 

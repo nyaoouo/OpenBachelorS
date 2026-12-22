@@ -6,7 +6,7 @@ from .const_json_loader import ConstJson, const_json_loader
 from .stock_base import log_off
 
 
-ACTIVITY_ID = "act56side"
+ACTIVITY_ID = "act56side"  # what a saved setting without an activityId means; never moves
 RERUN_TYPE = "TYPE_ACT9D0"
 HUNTING_ACTIVITY_TYPE = "TYPE_ACT24SIDE"
 LOCAL_REOPEN_PATH = "data/opening_local_reopen.json"
@@ -49,9 +49,7 @@ def _record(activity_id, raw):
         return None
     if not isinstance(type_, str) or not type_ or (kind == "rerun" and type_ not in (RERUN_TYPE, HUNTING_ACTIVITY_TYPE)):
         return None
-    if medals == "table" and not (kind == "rerun" or activity_id == ACTIVITY_ID):
-        return None
-    if medals == "hidden" and (activity_id == ACTIVITY_ID or (kind == "rerun" and type_ != HUNTING_ACTIVITY_TYPE)):
+    if medals == "hidden" and kind == "rerun" and type_ != HUNTING_ACTIVITY_TYPE:
         return None
     replicate = _is_replicate(activity_id)
     if replicate is not None and replicate != (kind == "rerun"):
@@ -80,9 +78,6 @@ def _read_registry():
             records[activity_id] = record
         else:
             dropped.append(activity_id)
-    default = records.get(ACTIVITY_ID)
-    if default is None or (default.kind, default.resources, default.medals) != ("story", "base", "table"):
-        raise RuntimeError(f"{LOCAL_REOPEN_PATH} needs a valid {ACTIVITY_ID} record")
     return records, tuple(dropped)
 
 

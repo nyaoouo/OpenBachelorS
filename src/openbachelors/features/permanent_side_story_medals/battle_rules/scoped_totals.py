@@ -112,7 +112,7 @@ def _conditions(suite, rules):
 
 
 def _stored(player_data, suite):
-    return player_data.extra_save.save_obj.get(NAMESPACE, {}).get("scopedTotals", {}).get(suite.retro_id, {})
+    return player_data.extra_save.save_obj.get(NAMESPACE, {}).get("scopedTotals", {}).get(suite.totals_key, {})
 
 
 def _reported(condition, stats, kills):
@@ -149,7 +149,7 @@ def qualify(player_data, suite, rules, attempt, summary, timestamp):
     added = {key: count for key, condition in counting.items() if (count := _reported(condition, stats, kills))}
     if added:
         saved = player_data.extra_save.save_obj.setdefault(NAMESPACE, {}).setdefault("scopedTotals", {})
-        totals = saved.setdefault(suite.retro_id, {})
+        totals = saved.setdefault(suite.totals_key, {})
         for key, count in added.items():
             totals[key] = totals.get(key, 0) + count
     return {condition.medal_id for condition in conditions if totals.get(condition.key, 0) >= condition.target}

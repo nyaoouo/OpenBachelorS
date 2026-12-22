@@ -13,6 +13,7 @@ from .opening_home_cosmetic_bundles import (
     home_bundle_tabs,
     missing_home_bundle_items,
 )
+from .opening_item_use import NEWCOMER_VOUCHER_DATA
 from .opening_mission import (
     CONSUMABLE_REWARDS,
     DAY_SECONDS,
@@ -96,10 +97,44 @@ def _cond_trig_offer(player_data, timestamp):
 @cache
 def choose_options():
     """{option goodId: (pack row, option)} of the choose packs."""
+    catalog = bundle_catalog()
     return {
         option["goodId"]: (row, option)
-        for row in bundle_catalog()["conditionChooseGroup"] for option in row["options"]
+        for row in (*catalog["chooseGroup"], *catalog["conditionChooseGroup"]) for option in row["options"]
     }
+
+
+def choose_pack_issue(row):
+    """Why the current tables cannot serve a dated choose pack, else None."""
+    relations = const_json_loader[SHOP_CLIENT_TABLE]["chooseShopRelations"]
+    listed = next((relation["optionList"].copy() for _, relation in relations if relation["goodId"] == row["goodId"]), None)
+    if listed is None:
+        return "Missing current choose pack options"
+    if listed != [option["goodId"] for option in row["options"]]:
+        return "Choose pack options differ from the current table"
+    items = const_json_loader[ITEM_TABLE]["items"]
+    rosters = const_json_loader[NEWCOMER_VOUCHER_DATA]["sixStarGroups"]
+    names = bundle_catalog()["chooseRules"][row["goodId"]]["voucherNames"]
+    for option, name in zip(row["options"], names, strict=True):
+        item = option["item"]
+        if item["id"] not in items or items[item["id"]]["itemType"] != item["type"] or item["id"] not in rosters:
+            return "Missing current choose pack voucher"
+        # A voucher under another name would draw another option's roster.
+        if items[item["id"]]["name"] != name:
+            return "Choose pack voucher names differ from the current table"
+    return None
+
+
+def _dated_choose_packs(timestamp):
+    """The choose packs every profile can buy inside their sale window."""
+    packs = []
+    for row in bundle_catalog()["chooseGroup"]:
+        if row["startDateTime"] <= timestamp <= row["endDateTime"]:
+            if issue := choose_pack_issue(row):
+                stock_base.log_off(f"shop-bundle:{row['goodId']}", issue)
+            else:
+                packs.append(row)
+    return packs
 
 
 def _choose_offers(player_data, timestamp):
@@ -116,9 +151,9 @@ def _choose_offers(player_data, timestamp):
     return offers
 
 
-def _choose_bought(gp, row):
+def _choose_bought(gp, row, group="conditionChoose"):
     ids = {row["goodId"], *(option["goodId"] for option in row["options"])}
-    info = gp["conditionChoose"]["info"].copy() if "conditionChoose" in gp else []
+    info = gp[group]["info"].copy() if group in gp else []
     return sum(entry["count"] for entry in info if entry["id"] in ids)
 
 
@@ -157,36 +192,46 @@ def repair_newbie_choose_packs(player_data, timestamp):
     return changed
 
 
-def _buy_newbie_choose_option(player_data, good_id, currency, timestamp):
+def _buy_choose_option(player_data, good_id, currency, timestamp):
     row, option = choose_options()[good_id]
     if currency != row["currencyUnit"]:
         raise ValueError("未找到该礼包的购买方式。")
-    if not any(offer is row for offer, _ in _choose_offers(player_data, timestamp)):
-        raise ValueError("该礼包不在当前账号的购买条件内。")
-    repair_newbie_choose_packs(player_data, timestamp)
-    gp = player_data["shop"]["GP"]
-    if _choose_bought(gp, row) >= row["availCount"]:
+    dated = "type" not in row
+    group = "choose" if dated else "conditionChoose"
+    if dated:
+        if not any(pack is row for pack in _dated_choose_packs(timestamp)):
+            raise ValueError("该礼包不在售卖期。")
+        gp = _ensure_gp(player_data["shop"])
+        if group not in gp:
+            gp[group] = {"info": [], "valid": []}
+    else:
+        if not any(offer is row for offer, _ in _choose_offers(player_data, timestamp)):
+            raise ValueError("该礼包不在当前账号的购买条件内。")
+        repair_newbie_choose_packs(player_data, timestamp)
+        gp = player_data["shop"]["GP"]
+    if _choose_bought(gp, row, group) >= row["availCount"]:
         raise ValueError("该礼包已达到限购次数。")
 
     # The client sums the bought counts over the option goodIds, so a purchase is recorded under the option.
-    info = gp["conditionChoose"]["info"].copy()
+    info = gp[group]["info"].copy()
     purchase = next((entry for entry in info if entry["id"] == good_id), None)
     if purchase is None:
         info.append({"id": good_id, "count": 1})
     else:
         purchase["count"] += 1
-    gp["conditionChoose"] = {"info": info, "valid": gp["conditionChoose"]["valid"].copy()}
+    gp[group] = {"info": info, "valid": gp[group]["valid"].copy()}
 
     item = option["item"].copy()
     rule = bundle_catalog()["chooseRules"][row["goodId"]]
-    grant_mission_consumable(player_data, item["id"], item["count"], timestamp + rule["voucherDays"] * DAY_SECONDS)
+    expiration = rule["voucherEnd"] if dated else timestamp + rule["voucherDays"] * DAY_SECONDS
+    grant_mission_consumable(player_data, item["id"], item["count"], expiration)
     record_opening_mission_progress(player_data, "BuyShopItem", 1)
-    return "conditionChoose", [item]
+    return group, [item]
 
 
-def _choose_client_row(row, stop_sale):
+def _choose_client_row(row, end):
     options = [{key: value for key, value in option.items() if key != "storeId"} for option in row["options"]]
-    return {**row.copy(), "options": options, "endDateTime": stop_sale}
+    return {**row.copy(), "options": options, "endDateTime": end}
 
 
 def level_pack_heads(shop):
@@ -365,7 +410,7 @@ def opening_bundle_catalog(timestamp, player_data=None):
             [_normalize_permanent_bundle_tab(good, timestamp) for good in _available_home_bundles(player_data)]
             if player_data is not None else []
         ),
-        "chooseGroup": [],
+        "chooseGroup": [_choose_client_row(row, row["endDateTime"]) for row in _dated_choose_packs(timestamp)],
         "conditionChooseGroup": [
             _choose_client_row(row, stop_sale) for row, stop_sale in _choose_offers(player_data, timestamp)
         ] if player_data is not None else [],
@@ -457,8 +502,10 @@ def opening_bundle_purchase_state(player_data, wanted, timestamp):
     if offer and not offer[1] and offer[0]["goodId"] in wanted:
         remaining[offer[0]["goodId"]] = 1
     repair_newbie_choose_packs(player_data, timestamp)
-    for row, _ in _choose_offers(player_data, timestamp):
-        if _choose_bought(shop, row) < row["availCount"]:
+    choose_packs = [(row, "conditionChoose") for row, _ in _choose_offers(player_data, timestamp)]
+    choose_packs += [(row, "choose") for row in _dated_choose_packs(timestamp)]
+    for row, group in choose_packs:
+        if _choose_bought(shop, row, group) < row["availCount"]:
             # The tile subtracts the bought count itself (economy-v.md Q5), so the value is the limit, not the remainder.
             remaining.update({
                 good_id: row["availCount"] for good_id in (row["goodId"], *(o["goodId"] for o in row["options"]))
@@ -507,7 +554,7 @@ def grant_furniture_reward(player_data, reward, timestamp):
 def buy_opening_bundle(player_data, good_id, currency, timestamp):
     is_home_bundle = isinstance(good_id, str) and good_id.startswith(HOME_BUNDLE_PREFIX)
     if isinstance(good_id, str) and good_id in choose_options():
-        return _buy_newbie_choose_option(player_data, good_id, currency, timestamp)
+        return _buy_choose_option(player_data, good_id, currency, timestamp)
     if is_home_bundle:
         good = home_bundle_goods().get(good_id)
         entry = ("oneTime", good) if good is not None else None

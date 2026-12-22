@@ -31,7 +31,6 @@ from .opening_profile_cosmetics import (
     grant_opening_cosmetic,
 )
 from .opening_side_story import (
-    ACTIVITY_ID,
     grant_side_story_token,
     is_side_story_stage,
     live_side_stories,
@@ -50,6 +49,10 @@ MISSION_TABLE = RES_EXCEL_DIRPATH + "mission_table.json"
 ITEM_TABLE = RES_EXCEL_DIRPATH + "item_table.json"
 DAY_SECONDS = 86400
 MISSION_PERIODS = ("DAILY", "WEEKLY")
+STAGE_MISSION_TEMPLATES = {"CompleteAnyStage", "CompleteStageAct"}
+UNREADABLE_MISSION = (AttributeError, IndexError, KeyError, TypeError, ValueError)
+MISSION_TEMPLATE_REASON = "当前活动任务含不支持的条件。"
+MISSION_PARAMS_REASON = "当前活动任务参数无法读取。"
 RECEIVE_CREDIT_AMOUNT = "ReceiveSocialPointAmount"
 CREDIT_SHOP_PURCHASE = "BuyShopItem:SOCIAL"
 OPENING_COUNTERS = "opening_mission_progress"
@@ -355,7 +358,7 @@ def mainline_outfit_mission_groups():
             yield group_id, rules
 
 
-def side_story_mission_rules(timestamp, activity_id=ACTIVITY_ID):
+def side_story_mission_rules(timestamp, activity_id):
     window = side_story_reward_window(activity_id)
     if window is None or not window[0] <= timestamp <= window[1]:
         return {}
@@ -367,8 +370,39 @@ def side_story_mission_rules(timestamp, activity_id=ACTIVITY_ID):
     return {mission_id: rules[mission_id] for _, mission_id in group["missionIds"] if mission_id in rules}
 
 
-def active_side_story_missions(player_data, timestamp, activity_id=ACTIVITY_ID):
+def active_side_story_missions(player_data, timestamp, activity_id):
     return side_story_mission_rules(timestamp, activity_id) if side_story_can_enter(player_data) else {}
+
+
+def _stage_mission_params(rule):
+    """(stage ids, threshold, minimum stage state) of a stage-clear mission."""
+    current_stages = const_json_loader[STAGE_TABLE]["stages"]
+    params = rule["param"]
+    stage_ids = [stage_id for stage_id in params[1].split("^") if stage_id in current_stages]
+    min_state = int(params[3]) if rule["template"] == "CompleteStageAct" and len(params) > 3 else 0
+    return stage_ids, int(params[2]), min_state
+
+
+def side_story_mission_items():
+    """Overview rows for the live SideStory missions that the refresh skips."""
+    from .opening_hunting import HUNTING_ACTIVITIES
+
+    timestamp = int(faketime())
+    items = []
+    for activity_id in live_side_stories(timestamp):
+        for mission_id, rule in side_story_mission_rules(timestamp, activity_id).items():
+            if rule["template"] in STAGE_MISSION_TEMPLATES:
+                try:
+                    _stage_mission_params(rule)
+                    continue
+                except UNREADABLE_MISSION:
+                    reason = MISSION_PARAMS_REASON
+            elif activity_id in HUNTING_ACTIVITIES:
+                continue
+            else:
+                reason = MISSION_TEMPLATE_REASON
+            items.append({"id": f"activity-mission:{mission_id}", "state": "off", "reason": reason})
+    return items
 
 
 def update_side_story_missions(player_data, missions, timestamp, stages, counters):
@@ -380,26 +414,31 @@ def update_side_story_missions(player_data, missions, timestamp, stages, counter
     if not rules:
         return
     activity = missions.setdefault("ACTIVITY", {})
-    current_stages = const_json_loader[STAGE_TABLE]["stages"]
     for mission_id, rule in rules.items():
         if activity.get(mission_id, {}).get("state") == 3:
             continue
         template = rule["template"]
         owner = rule["missionGroup"]
-        if owner in HUNTING_ACTIVITIES and template not in {"CompleteAnyStage", "CompleteStageAct"}:
-            progress = hunting_mission_progress(player_data, rule, owner, stages)
-            if progress is not None:
-                activity[mission_id] = mission_progress(2, *progress)
+        # One unreadable row must not stop the mission refresh of the whole save.
+        try:
+            if template not in STAGE_MISSION_TEMPLATES:
+                progress = (
+                    hunting_mission_progress(player_data, rule, owner, stages) if owner in HUNTING_ACTIVITIES else None
+                )
+                if progress is None:
+                    log_off(f"activity-mission:{mission_id}", MISSION_TEMPLATE_REASON)
+                else:
+                    activity[mission_id] = mission_progress(2, *progress)
+                continue
+            stage_ids, threshold, min_state = _stage_mission_params(rule)
+        except UNREADABLE_MISSION:
+            log_off(f"activity-mission:{mission_id}", MISSION_PARAMS_REASON)
             continue
-        params = rule["param"]
-        stage_ids = [stage_id for stage_id in params[1].split("^") if stage_id in current_stages]
-        threshold = int(params[2])
-        if rule["template"] == "CompleteAnyStage":
+        if template == "CompleteAnyStage":
             achieved = any(stages.get(stage_id, {}).get("state", 0) >= threshold for stage_id in stage_ids)
             activity[mission_id] = mission_progress(2, 1, int(achieved))
-        elif rule["template"] == "CompleteStageAct":
+        else:
             # Older profiles recorded bonus clears separately from completeTimes.
-            min_state = int(params[3]) if len(params) > 3 else 0
             count = sum(
                 stages.get(stage_id, {}).get("completeTimes", 0) + counters.get(f"SideStoryAutoDeploy:{stage_id}", 0)
                 for stage_id in stage_ids
@@ -540,14 +579,14 @@ def apply_mission_changes(node, previous, current):
                 node[key] = value
 
 
-def refresh_opening_mission_medals(player_data, timestamp, counters=None, *, battle_reward_window=None):
+def refresh_opening_mission_medals(player_data, timestamp, counters=None):
     from .opening_medals import refresh_opening_medals
 
-    excluded = refresh_opening_activity_medals(player_data, timestamp, battle_reward_window=battle_reward_window)
+    excluded = refresh_opening_activity_medals(player_data, timestamp)
     refresh_opening_medals(player_data, timestamp, counters, excluded_medal_ids=excluded)
 
 
-def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True, battle_reward_window=None):
+def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
     from .opening_modes import refresh_opening_modes
 
     timestamp = int(faketime())
@@ -571,9 +610,7 @@ def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True, 
     if mission != previous:
         apply_mission_changes(player_data["mission"], previous, mission)
     if evaluate_medals:
-        refresh_opening_mission_medals(
-            player_data, timestamp, counters.get("total"), battle_reward_window=battle_reward_window,
-        )
+        refresh_opening_mission_medals(player_data, timestamp, counters.get("total"))
 
 
 def record_opening_mission_progress(player_data, event, amount=1):
@@ -592,17 +629,16 @@ def record_opening_battle_missions(player_data, attempt):
         "CompleteStageAnyType:2": battle_times,
         "EnemyKillInAnyStage": attempt["killCnt"],
     }
-    battle_reward_window = None
     if state == 3:
         events["CompleteStageAnyType:3"] = battle_times
-        if attempt.get("sideStoryBattleEnd") is not None or is_side_story_stage(attempt["stageId"]):
-            battle_reward_window = record_opening_side_story_medal_clear(player_data, attempt, int(faketime()))
+    if attempt.get("sideStoryBattleEnd") is not None or is_side_story_stage(attempt["stageId"]):
+        record_opening_side_story_medal_clear(player_data, attempt, int(faketime()))
     stage = const_json_loader[STAGE_TABLE]["stages"][attempt["stageId"]]
     if stage["bossMark"] and attempt["killCnt"]:
         events["StageWithEnemyKill"] = battle_times
     if attempt["usedAssist"]:
         events["StageWithAssistChar"] = battle_times
-    refresh_opening_missions(player_data, events, battle_reward_window=battle_reward_window)
+    refresh_opening_missions(player_data, events)
 
 
 def grant_mission_consumable(player_data, item_id, count, expiration):

@@ -3,7 +3,9 @@ from fractions import Fraction
 from math import ceil
 from typing import Literal
 
-from ..bp.bp_gacha import AdvancedGachaSimpleManager, pool_id_gacha_type_dict, pool_id_is_classic_dict
+from ..bp.bp_gacha import (
+    AdvancedGachaSimpleManager, attain_pity_key, pool_id_gacha_type_dict, pool_id_is_classic_dict,
+)
 from ..const.filepath import CHARACTER_TABLE, GACHA_DATA, GACHA_TABLE
 from . import gacha_professions as professions
 from .admin_gacha import load_pool_overrides
@@ -13,7 +15,7 @@ from .opening_draw_history import DRAW_HISTORY_KEY, DRAW_HISTORY_LIMIT
 from .opening_save import get_opening_profile_lock
 
 
-PityKind = Literal["standard", "classic", "limited", "linkage", "profession", "newbee", "custom", "unknown"]
+PityKind = Literal["standard", "classic", "limited", "linkage", "attain", "profession", "newbee", "custom", "unknown"]
 NEWBEE_POOL_NAME = "新人特惠寻访"
 PITY_RARITY = "TIER_6"
 
@@ -32,6 +34,8 @@ def pity_group(pool_id: str, *, customized: Collection[str]) -> tuple[str, PityK
         return "limited:" + pool_id, "limited"
     if gacha_type == "linkage":
         return "linkage:" + pool_id, "linkage"
+    if gacha_type == "attain":
+        return "attain:" + pool_id, "attain"
     if pool_id_is_classic_dict[pool_id]:
         return "classic", "classic"
     return "standard", "standard"
@@ -47,6 +51,8 @@ def pity_key(group_id: str, kind: PityKind) -> str | None:
         return "advanced_gacha_limit_pity_" + pool
     if kind == "linkage":
         return "advanced_gacha_linkage_basic_tier_6_pity_" + pool
+    if kind == "attain":
+        return attain_pity_key(pool)
     if kind == "profession":
         return professions.pity_key(pool)
     return None
