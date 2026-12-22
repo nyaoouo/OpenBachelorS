@@ -1,12 +1,13 @@
 from fastapi import APIRouter
 from fastapi import Request
 
-from ..const.filepath import STORY_REVIEW_META_TABLE, STORY_REVIEW_TABLE
+from ..const.filepath import STORY_REVIEW_META_TABLE, STORY_REVIEW_TABLE, STORY_TABLE
 from ..util import gacha_progression
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.opening_guide import refresh_opening_guide_progress
 from ..util.opening_medals import refresh_opening_medals
+from ..util.opening_mission import grant_mission_reward
 from ..util.opening_story_review import (
     refresh_opening_story_review, refresh_story_review_group, story_group_visible,
 )
@@ -150,10 +151,16 @@ async def story_finishStory(player_data, request: Request):
 
     story_id = request_json["storyId"]
 
-    player_data["status"]["flags"][story_id] = 1
+    flags = player_data["status"]["flags"]
+    first = story_id not in flags or not flags[story_id]
+    flags[story_id] = 1
+    items = []
     if player_data.is_opening:
+        stories = const_json_loader[STORY_TABLE]
+        if first and story_id in stories:
+            for _, reward in stories[story_id]["completedRewards"] or ():
+                grant_mission_reward(player_data, reward, items)
         refresh_opening_guide_progress(player_data)
         refresh_opening_story_review(player_data, int(faketime()))
 
-    response = {"items": []}
-    return response
+    return {"items": items}

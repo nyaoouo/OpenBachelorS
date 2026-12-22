@@ -1,6 +1,5 @@
 from ....util.opening_equipment import battle_counter, opening_battle_stats
-from ....util.opening_retro import opened_retro_level_id
-from ._levels import level_unchanged
+from ._levels import attempt_level_id, level_unchanged
 from ._log import warn_once
 
 
@@ -125,7 +124,7 @@ def qualify(player_data, suite, rules, attempt, summary, timestamp):
         stars, stage_id, level_id, device, at_most, bound = condition
         if attempt["stageId"] != stage_id or attempt["completeState"] < stars:
             continue
-        if level_id and opened_retro_level_id(attempt) != level_id:
+        if level_id and attempt_level_id(attempt) != level_id:
             continue
         section, kind = ("charStats", list) if template == LESS_DEPLOY_TEMPLATE else ("extraBattleInfo", dict)
         if not isinstance(stats.get(section), kind):

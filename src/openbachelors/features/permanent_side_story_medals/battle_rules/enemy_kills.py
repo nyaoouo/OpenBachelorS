@@ -1,8 +1,7 @@
 from collections import Counter
 
 from ....util.opening_equipment import opening_battle_stats
-from ....util.opening_retro import opened_retro_level_id
-from ._levels import level_unchanged
+from ._levels import attempt_level_id, level_unchanged
 from ._log import warn_once
 
 
@@ -107,7 +106,7 @@ def _met(condition, attempt, counters, unreadable, info):
         warn_once(f"enemyStats rows of {sorted(broken)} are unreadable; at-most rules withhold")
         return False
     level_id, _ = CARRIERS[stage_id]
-    if opened_retro_level_id(attempt) != level_id:
+    if attempt_level_id(attempt) != level_id:
         return False
     # The kill rows are absent at zero, so only a report that met a listed enemy can prove the count.
     if not kill_total(counters, enemies, "ENCOUNTER"):

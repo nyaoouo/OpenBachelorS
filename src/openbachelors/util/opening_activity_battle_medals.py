@@ -7,6 +7,7 @@ from .opening_activity_medals import (
     medal_activities,
     award_opening_side_story_medal,
     medal_activity_basic,
+    names_activity,
     rerun_rule_reopened,
     side_story_medal_battle_in_window,
 )
@@ -26,6 +27,11 @@ STAGE_TEMPLATE = "PassStageSome"
 BATTLE_TOKEN_TEMPLATES = {TOTAL_TOKEN_TEMPLATE, AT_LEAST_TOKEN_TEMPLATE, AT_MOST_TOKEN_TEMPLATE}
 
 
+def is_activity_total(rule):
+    """Whether the activity's own totals count this rule; excluded stages (a fourth parameter) need battle_rules."""
+    return rule["template"] == TOTAL_TOKEN_TEMPLATE and len(rule["unlockParam"].copy()) == 3
+
+
 def battle_medal_rules(activity, templates=BATTLE_TOKEN_TEMPLATES):
     table = const_json_loader[MEDAL_TABLE]
     groups = table["medalTypeData"]["activityMedal"]["groupData"]
@@ -38,6 +44,7 @@ def battle_medal_rules(activity, templates=BATTLE_TOKEN_TEMPLATES):
         rule for _, rule in table["medalList"]
         if rule["template"] in templates
         and (rule["medalId"] in base_ids or rule["originMedal"] in base_ids)
+        and (rule["template"] != TOTAL_TOKEN_TEMPLATE or is_activity_total(rule))
     ]
     # Coating requires the base medal, including when both unlock in the same battle.
     return sorted(rules, key=lambda rule: bool(rule["originMedal"]))
@@ -57,7 +64,7 @@ def simple_token_count(counters, token, *, missing=None):
 def _record_token_totals(player_data, activity, rules, counters):
     tokens = {
         rule["unlockParam"][1] for rule in rules
-        if rule["template"] == TOTAL_TOKEN_TEMPLATE and rule["unlockParam"][0] == activity["id"]
+        if rule["template"] == TOTAL_TOKEN_TEMPLATE and names_activity(rule["unlockParam"][0], activity)
     }
     reported = {
         token: count for token in tokens if (count := simple_token_count(counters, token))
@@ -118,6 +125,8 @@ def _award_stage_medals(player_data, activity, attempt, timestamp):
 
 
 def record_opening_activity_battle_medals(player_data, attempt, summary):
+    from ..features.permanent_side_story_medals.events import event_suite
+
     activity_id = side_story_battle_activity(attempt)
     if activity_id is None or attempt["practice"] or attempt["completeState"] < STAGE_STATES["PASS"]:
         return
@@ -128,17 +137,17 @@ def record_opening_activity_battle_medals(player_data, attempt, summary):
     activity = medal_activity_basic(activity_id)
     if activity is None:
         return
-    if attempt["completeState"] == STAGE_STATES["COMPLETE"]:
-        _award_stage_medals(player_data, activity, attempt, timestamp)
+    _award_stage_medals(player_data, activity, attempt, timestamp)
     counters = opening_battle_stats(summary).get("extraBattleInfo")
     if not isinstance(counters, dict):
         return
-    rules = battle_medal_rules(activity)
+    # The permanent version's rules cover the same-battle counts of an activity that has one.
+    rules = battle_medal_rules(activity, {TOTAL_TOKEN_TEMPLATE} if event_suite(activity) else BATTLE_TOKEN_TEMPLATES)
     totals = _record_token_totals(player_data, activity, rules, counters)
     for rule in rules:
         if rule["template"] == TOTAL_TOKEN_TEMPLATE:
             rule_activity, token, target = rule["unlockParam"].copy()
-            if rule_activity != activity_id or token not in totals:
+            if not names_activity(rule_activity, activity) or token not in totals:
                 continue
             count, target = totals[token], int(target)
             if count < target:

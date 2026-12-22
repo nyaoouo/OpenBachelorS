@@ -35,11 +35,6 @@ TOKEN_BATCH_05 = (
 TOKEN_LIMIT = 4
 # Contract and token counts last for the stock; every other ES row resets monthly
 KEPT_ES_GOOD_PREFIXES = ("ES_char_", "ES_token_")
-SIDE_STORY_REOPEN_CAROUSELS = {
-    ("FURNSHOP", "mfsRoom_2026"),
-    ("GIFTPACKAGE", "GP_Once_524"),
-    ("GIFTPACKAGE", "GP_Once_525"),
-}
 
 
 def shop_carousel_window(command, good_id, timestamp=None):
@@ -52,8 +47,7 @@ def shop_carousel_window(command, good_id, timestamp=None):
             start, end = item["startTime"], item["endTime"]
             if type(start) is not int or type(end) is not int or not 0 <= start <= end:
                 continue
-            if (command, good_id) in SIDE_STORY_REOPEN_CAROUSELS:
-                end = reopened_battle_end(end)
+            end = reopened_battle_end(start, end)
             if timestamp is None or start <= timestamp <= end:
                 return start, end
     return None

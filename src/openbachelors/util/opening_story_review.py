@@ -1,6 +1,6 @@
 from ..const.filepath import STORY_REVIEW_TABLE
 from .const_json_loader import const_json_loader
-from .opening_side_story import ACTIVITY_ID, side_story_can_enter
+from .opening_side_story import live_side_stories, side_story_activity_type, side_story_can_enter
 
 
 REVIEW_STAGE_STATES = {"UNLOCKED": 0, "PLAYED": 1, "PASS": 2, "COMPLETE": 3}
@@ -25,7 +25,11 @@ def story_stage_requirements_met(stages, story):
 def refresh_story_review_group(player_data, group_id, group, timestamp):
     if not story_group_visible(group, timestamp):
         return
-    if group_id == ACTIVITY_ID and not side_story_can_enter(player_data):
+    # A live SideStory's archive waits for its entry stage. The cheap checks run first.
+    if (
+        not side_story_can_enter(player_data) and side_story_activity_type(group_id) is not None
+        and group_id in live_side_stories(timestamp)
+    ):
         return
 
     groups = player_data["storyreview"]["groups"]

@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 
-from ..const.filepath import ACTIVITY_TABLE
+from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from . import runtime_assets
 from .const_json_loader import ConstJson, const_json_loader
 from .gacha_schedule import base_version, write_atomic
@@ -18,6 +18,7 @@ from .stock_base import log_off
 
 
 ACTIVITY_TYPE = "TYPE_ACT9D0"
+MAINLINE_TYPE = "TYPE_MAINSS"  # chapters run through the main-story code
 DEFAULT_BATTLE_END = 4_102_415_999  # 2099-12-31 23:59:59 UTC+8
 ACTIVITY_TYPES = {activity_id: local_reopen_record(activity_id).type for activity_id in local_reopen_ids(kind="story")}
 SETTINGS_PATH = Path("admin_data/side_story_reopen.json")
@@ -34,7 +35,7 @@ class ReopenWindow:
     activity_id: str = ACTIVITY_ID
 
 
-def side_story_basic(activity_id=ACTIVITY_ID):
+def side_story_basic(activity_id):
     record = local_reopen_record(activity_id)
     if record is None:
         return None
@@ -52,7 +53,8 @@ def json_field(node, key):
 
 
 def rerun_basic(activity_id):
-    if type(activity_id) is not str or activity_id in ACTIVITY_TYPES:
+    """The basicInfo row of a SideStory the activity table alone can run, original or rerun, else None."""
+    if type(activity_id) is not str:
         return None
     table = const_json_loader[ACTIVITY_TABLE]
     row = json_field(table["basicInfo"], activity_id)
@@ -60,8 +62,8 @@ def rerun_basic(activity_id):
     activity_type = record.type if record is not None and record.kind == "rerun" else RERUN_TYPE
     if (
         json_field(row, "type") != activity_type
-        or json_field(row, "isReplicate") is not True
         or json_field(row, "hasStage") is not True
+        or activity_id not in _stage_owners()
     ):
         return None
     start, end, reward_end = (json_field(row, key) for key in ("startTime", "endTime", "rewardEndTime"))
@@ -74,7 +76,34 @@ def rerun_basic(activity_id):
     return row if isinstance(token, str) and token else None
 
 
+_owner_cache = (None, None, frozenset())
+
+
+def _stage_owners():
+    """Activities that own a stage; an original whose rerun took its stages is not among them."""
+    global _owner_cache
+    activity, stage_table = const_json_loader[ACTIVITY_TABLE], const_json_loader[STAGE_TABLE]
+    if "zoneToActivity" not in activity:
+        return frozenset()
+    if _owner_cache[0] is not activity.json_obj or _owner_cache[1] is not stage_table.json_obj:
+        zones = dict(activity["zoneToActivity"])
+        owners = frozenset(zones[row["zoneId"]] for _, row in stage_table["stages"] if row["zoneId"] in zones)
+        _owner_cache = (activity.json_obj, stage_table.json_obj, owners)
+    return _owner_cache[2]
+
+
+def unsupported_events(timestamp):
+    """Live table activities with stages that an opening save cannot play, for the overview."""
+    return tuple(sorted(
+        activity_id for activity_id, row in const_json_loader[ACTIVITY_TABLE]["basicInfo"]
+        if json_field(row, "hasStage") is True and row["startTime"] <= timestamp <= row["rewardEndTime"]
+        and row["type"] != MAINLINE_TYPE and rerun_basic(activity_id) is None
+        and local_reopen_record(activity_id) is None
+    ))
+
+
 def live_reruns(timestamp):
+    """Table SideStories inside their own window, originals and reruns."""
     if type(timestamp) is not int:
         raise ValueError("The side-story timestamp must be an integer")
     return tuple(sorted(
@@ -273,15 +302,11 @@ def record_reopen_publication(window, res_version):
                 _save_publication(window, res_version)
 
 
-def reopened_battle_end(original_end):
-    basic = side_story_basic()
-    if basic is not None and original_end == basic["endTime"] and (window := active_reopen()) is not None and window.activity_id == ACTIVITY_ID:
-        return window.battle_end
-    return original_end
-
-
-def reopened_reward_end(original_end):
-    basic = side_story_basic()
-    if basic is not None and original_end == basic["rewardEndTime"] and (window := active_reopen()) is not None and window.activity_id == ACTIVITY_ID:
-        return window.reward_end
-    return original_end
+def reopened_battle_end(start, end):
+    """The reopened battle end for a sale that runs over the reopened activity's own table window, else `end`."""
+    # The publication check stats every published file, so it runs only for a matching row.
+    if (window := configured_reopen()) is not None:
+        basic = side_story_basic(window.activity_id)
+        if basic is not None and (start, end) == (basic["startTime"], basic["endTime"]) and active_reopen() == window:
+            return window.battle_end
+    return end

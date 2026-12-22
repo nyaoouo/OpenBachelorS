@@ -1,15 +1,14 @@
-from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, CHARACTER_TABLE, SKIN_TABLE
+from ..const.filepath import BUILDING_DATA, SKIN_TABLE
 from .const_json_loader import const_json_loader
 from .opening_activity_medals import record_opening_side_story_medal_spend
 from .opening_building import opening_furniture_room
 from .opening_mission import ITEM_TABLE, grant_mission_reward, refresh_opening_mission_medals
 from .opening_shop import opening_good_remaining
 from .opening_side_story import (
-    ACTIVITY_ID,
+    live_side_stories,
     replicate_reward,
     replicate_rows,
     side_story_can_enter,
-    side_story_local_rewards,
     side_story_reward_window,
     side_story_rewards_open,
     side_story_shop_id,
@@ -23,21 +22,28 @@ from .stock_base import log_off
 
 HISTORICAL_SHOPS = "data/opening_historical_side_story_shops.json"
 EXTERNAL_RECEIPTS = "opening_side_story_external_receipts"
+MISSING_SHELF = "当前活动商店缺少兑换数据。"
 
 
-def historical_side_story_shop_issues():
+def historical_side_story_shop_issues(timestamp):
     items = const_json_loader[ITEM_TABLE]["items"]
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
-    return {
+    skins = const_json_loader[SKIN_TABLE]["charSkins"]
+    shelves = const_json_loader[HISTORICAL_SHOPS]
+    issues = {
         f"activity-shop:shop_{activity_id}:{row['id']}": "Missing current activity shop item definition"
-        for activity_id, shop in const_json_loader[HISTORICAL_SHOPS]
+        for activity_id, shop in shelves
         for _, group in shop["groups"]
         for _, row in group
-        if row["id"] not in items and row["id"] not in furniture
+        if row["id"] not in items and row["id"] not in furniture and row["id"] not in skins
     }
+    for activity_id in live_side_stories(timestamp):
+        if activity_id not in shelves and (shop_id := side_story_shop_id(activity_id)):
+            issues[f"activity-shop:{shop_id}"] = MISSING_SHELF
+    return issues
 
 
-def _market_open(player_data, timestamp, activity_id=ACTIVITY_ID):
+def _market_open(player_data, timestamp, activity_id):
     return (
         side_story_can_enter(player_data)
         and side_story_rewards_open(timestamp, activity_id)
@@ -46,75 +52,10 @@ def _market_open(player_data, timestamp, activity_id=ACTIVITY_ID):
 
 
 def _market_unavailable(player_data, timestamp, activity_id):
-    if activity_id != ACTIVITY_ID and activity_id not in const_json_loader[HISTORICAL_SHOPS]:
-        log_off(f"activity-shop:{side_story_shop_id(activity_id)}", "当前活动商店缺少兑换数据。")
+    if activity_id not in const_json_loader[HISTORICAL_SHOPS]:
+        log_off(f"activity-shop:{side_story_shop_id(activity_id)}", MISSING_SHELF)
         return True
     return not _market_open(player_data, timestamp, activity_id)
-
-
-def _side_story_goods():
-    config = side_story_local_rewards()
-    shop_id = side_story_shop_id()
-    if config is None or not shop_id:
-        return
-    item_table = const_json_loader[ITEM_TABLE]["items"]
-    values = []
-    operator_id = config["potentialOperator"]
-    characters = const_json_loader[CHARACTER_TABLE]
-    if operator_id in characters:
-        character = characters[operator_id]
-        potential_id = character["potentialItemId"]
-        if potential_id in item_table:
-            name = item_table[potential_id]["name"]
-            values.extend(
-                (f"potential_{index + 1}", name, potential_id, "MATERIAL", price, 1, 1)
-                for index, price in config["potentialPrices"]
-                if index < character["maxPotentialLevel"]
-            )
-        else:
-            log_off(f"activity-shop:{operator_id}", "当前物品表缺少活动干员信物。")
-    else:
-        log_off(f"activity-shop:{operator_id}", "当前干员表缺少活动干员。")
-
-    skin = config["skin"]
-    skins = const_json_loader[SKIN_TABLE]["charSkins"]
-    skin_id = skin["id"]
-    if skin_id in skins:
-        name = skins[skin_id]["displaySkin"]["skinName"]
-        values.append((skin_id, name, skin_id, "CHAR_SKIN", skin["price"], 1, 1))
-    else:
-        log_off(f"activity-shop:{skin['id']}", "当前时装表缺少活动兑换时装。")
-
-    furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
-    mission_furniture = {
-        reward["id"]
-        for _, mission in const_json_loader[ACTIVITY_TABLE]["missionData"]
-        if mission["missionGroup"] == ACTIVITY_ID
-        for _, reward in mission["rewards"]
-        if reward["type"] == "FURN"
-    }
-    values.extend(
-        (item_id, row["name"], item_id, "FURN", config["furniturePrice"], 1, 1)
-        for item_id, row in furniture
-        if row["themeId"] == config["furnitureTheme"] and row["obtainApproach"] == "活动获得"
-        and item_id not in mission_furniture
-    )
-
-    for _, good in config["goods"]:
-        item_id = good["id"]
-        if item_id not in item_table:
-            log_off(f"activity-shop:{item_id}", "当前物品表缺少活动兑换物品。")
-            continue
-        item = item_table[item_id]
-        values.append((item_id, item["name"], item_id, item["itemType"], good["price"], good["limit"], good["count"]))
-
-    for sort_id, (key, name, item_id, kind, price, limit, item_count) in enumerate(values, start=1):
-        yield {
-            "goodId": f"{shop_id}_{key}", "displayName": name, "sortId": sort_id,
-            "price": price, "availCount": limit,
-            "item": {"id": item_id, "type": kind, "count": item_count},
-            "goodType": "NORMAL", "progressGoodId": None,
-        }
 
 
 def _owns_exclusive_item(player_data, item):
@@ -153,28 +94,39 @@ def _shop_group(shop_id, tier, goods, progress_goods=None):
     }
 
 
-def _stars_group(player_data, shop_id, shop, timestamp):
+def _bought_count(shop, good_id):
+    return next((row["count"] for row in shop["info"].copy() if row["id"] == good_id), 0)
+
+
+def _sync_external_receipt(player_data, shop, good, timestamp):
+    """Record an outfit owned from elsewhere as bought, and drop the record once the item is gone."""
+    good_id, item = good["goodId"], good["item"]
     extra = player_data.extra_save.save_obj
     external_receipts = extra.get(EXTERNAL_RECEIPTS, {})
-    goods = {}
-    for good in _side_story_goods():
-        good_id = good["goodId"]
-        owned = _owns_exclusive_item(player_data, good["item"])
-        # The client reads sold-out status from purchase history.
-        if owned and opening_good_remaining(shop, good) == good["availCount"]:
-            _record_normal_purchase(shop, good_id, good["availCount"], timestamp)
-            external_receipts[good_id] = True
-            extra[EXTERNAL_RECEIPTS] = external_receipts
-        elif not owned and good_id in external_receipts:
-            shop["info"] = [row for row in shop["info"].copy() if row["id"] != good_id]
-            del external_receipts[good_id]
-        goods[good_id] = good
-    return _shop_group(shop_id, 1, goods)
+    owned = _owns_exclusive_item(player_data, item)
+    # The client reads sold-out status from purchase history.
+    if owned and item["type"] == "CHAR_SKIN" and opening_good_remaining(shop, good) == good["availCount"]:
+        _record_normal_purchase(shop, good_id, good["availCount"], timestamp)
+        external_receipts[good_id] = True
+        extra[EXTERNAL_RECEIPTS] = external_receipts
+    elif not owned and good_id in external_receipts:
+        shop["info"] = [row for row in shop["info"].copy() if row["id"] != good_id]
+        del external_receipts[good_id]
 
 
-def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_id):
+def _adopt_token_goods(shop, shop_id, progress_id, step_count):
+    """Count tokens saved as separate `<shop>_potential_<n>` goods as price steps already taken."""
+    prefix = f"{shop_id}_potential_"
+    bought = min(step_count, sum(row["count"] for row in shop["info"].copy() if row["id"].startswith(prefix)))
+    order, count = _progress_state(shop, progress_id)
+    if bought > order - 1 + count:
+        _set_progress(shop, progress_id, bought, step_count)
+
+
+def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_id, timestamp):
     items = const_json_loader[ITEM_TABLE]["items"]
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
+    skins = const_json_loader[SKIN_TABLE]["charSkins"]
     goods, progress_goods = {}, {}
     replicas = replicate_rows(activity_id)
     for index, row in rows:
@@ -184,6 +136,8 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
             name, kind = entry["name"], entry["itemType"]
         elif item_id in furniture:
             name, kind = furniture[item_id]["name"], "FURN"
+        elif item_id in skins:
+            name, kind = skins[item_id]["displaySkin"]["skinName"], "CHAR_SKIN"
         else:
             log_off(f"activity-shop:{shop_id}:{item_id}", "当前客户端数据缺少活动兑换物品。")
             continue
@@ -198,12 +152,17 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
                 for order, price in prices
             ]
             good.update(goodType="PROGRESS", progressGoodId=progress_id, price=prices[0], availCount=1)
+            _adopt_token_goods(shop, shop_id, progress_id, len(prices))
         else:
             limit = row["limit"]
             if limit < 0:
                 good_id += "_unlimited"
+            else:
+                # A limit lowered below the purchases reads as exactly sold out.
+                limit = max(limit, _bought_count(shop, good_id))
             good.update(goodType="NORMAL", progressGoodId=None, price=row["price"], availCount=limit)
         good = {**good, "goodId": good_id}
+        _sync_external_receipt(player_data, shop, good, timestamp)
         room = _furniture_room(player_data, item)
         if listing and room is not None and good["availCount"] >= 0 and item_id not in replicas:
             remaining = opening_good_remaining(shop, good)
@@ -217,20 +176,15 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
 
 
 def _market_groups(player_data, activity_id, shop_id, shop, timestamp, listing=True):
-    if activity_id == ACTIVITY_ID:
-        groups = [_stars_group(player_data, shop_id, shop, timestamp)]
-        name = "星光集市"
-    else:
-        config = const_json_loader[HISTORICAL_SHOPS][activity_id]
-        groups = [
-            _historical_group(player_data, shop, shop_id, index + 1, rows, listing, activity_id)
-            for index, rows in config["groups"]
-        ]
-        name = config["name"]
-    return name, {group["shopGroupId"]: group for group in groups}
+    config = const_json_loader[HISTORICAL_SHOPS][activity_id]
+    groups = [
+        _historical_group(player_data, shop, shop_id, index + 1, rows, listing, activity_id, timestamp)
+        for index, rows in config["groups"]
+    ]
+    return config["name"], {group["shopGroupId"]: group for group in groups}
 
 
-def side_story_market_listing(player_data, timestamp, activity_id=ACTIVITY_ID):
+def side_story_market_listing(player_data, timestamp, activity_id):
     if _market_unavailable(player_data, timestamp, activity_id):
         return {"result": 1, "error": "Activity rewards are unavailable"}
     shop_id = side_story_shop_id(activity_id)
@@ -257,6 +211,14 @@ def _progress_state(shop, progress_id):
     return 1, 0
 
 
+def _set_progress(shop, progress_id, bought, step_count):
+    if "progressInfo" not in shop or shop["progressInfo"] is None:
+        shop["progressInfo"] = {}
+    # The client resolves the item by order even after the last copy sells out.
+    state = {"order": bought + 1, "count": 0} if bought < step_count else {"order": step_count, "count": 1}
+    shop["progressInfo"][progress_id] = state
+
+
 def _record_normal_purchase(shop, good_id, count, timestamp):
     history = shop["info"].copy()
     for row in history:
@@ -268,7 +230,7 @@ def _record_normal_purchase(shop, good_id, count, timestamp):
     shop["info"] = history
 
 
-def buy_side_story_good(player_data, good_id, count, timestamp, activity_id=ACTIVITY_ID):
+def buy_side_story_good(player_data, good_id, count, timestamp, activity_id):
     if _market_unavailable(player_data, timestamp, activity_id):
         return {"result": 1, "error": "Activity rewards are unavailable"}
     if type(count) is not int or count <= 0:
@@ -297,11 +259,8 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id=ACTI
     else:
         remaining = opening_good_remaining(shop, good)
         if (remaining >= 0 and count > remaining) or (
-            _owns_exclusive_item(player_data, good["item"]) if activity_id == ACTIVITY_ID
-            else (
-                _furniture_cap_reached(player_data, good["item"], count)
-                and _conversion(player_data, activity_id, good["item"], count) is None
-            )
+            _furniture_cap_reached(player_data, good["item"], count)
+            and _conversion(player_data, activity_id, good["item"], count) is None
         ):
             return {"result": 1, "error": "Good sold out"}
         purchase = good
@@ -320,11 +279,7 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id=ACTI
     shop["coin"] -= price
     shop["coinUsed"] = (shop["coinUsed"] or 0) + price
     if progress_id:
-        if "progressInfo" not in shop or shop["progressInfo"] is None:
-            shop["progressInfo"] = {}
-        # The client resolves the item by order even after the last copy sells out.
-        state = {"order": order + 1, "count": 0} if order < len(steps) else {"order": order, "count": 1}
-        shop["progressInfo"][progress_id] = state
+        _set_progress(shop, progress_id, order, len(steps))
     else:
         _record_normal_purchase(shop, good_id, count, timestamp)
     sync_side_story_coin(player_data, shop["coin"], activity_id)

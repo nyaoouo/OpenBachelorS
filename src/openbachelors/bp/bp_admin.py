@@ -41,10 +41,11 @@ from ..util.opening_drop_refresh import (
     DropRefreshError, can_refresh_drops, drop_refresh_status, refresh_drop_snapshot,
 )
 from ..util.opening_drops import STAGE_DROPS_PATH, load_stage_drop_multiplier
+from ..util.opening_mission import side_story_mission_items
 from ..util.opening_recruitment import RECRUIT_SETTINGS_PATH, load_guaranteed_senior_tags
 from ..util.opening_shop_diagnostics import shop_overlay_items
 from ..util.opening_shop_order import SHOP_ORDER_SETTINGS_PATH, load_newest_first
-from ..util.opening_side_story import side_story_missing_stages
+from ..util.opening_side_story import side_story_missing_stages, unsupported_event_items
 from ..util.opening_side_story_reopen import (
     ACTIVITY_ID, DEFAULT_BATTLE_END, apply_reopen_setting, build_reopen_window, reopen_settings,
 )
@@ -861,8 +862,8 @@ async def overlays():
         items.extend({"id": f"gacha-pool:{pool_id}", "state": "off", "reason": pending_reason(pool_id)}
                      for pool_id in sorted(active.settings.get("gachaPending", {})))
     local_items = await asyncio.to_thread(
-        lambda: side_story_missing_stages() + shop_overlay_items() + drop_calibration_overlay_items()
-        + opening_recruit_tag_overlay_items() + base_skill_overlay_items()
+        lambda: side_story_missing_stages() + unsupported_event_items() + side_story_mission_items()
+        + shop_overlay_items() + drop_calibration_overlay_items() + opening_recruit_tag_overlay_items() + base_skill_overlay_items()
     )
     for item in local_items:
         stock_base.log_off(item["id"], item["reason"])

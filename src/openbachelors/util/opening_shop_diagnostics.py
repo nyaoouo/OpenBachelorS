@@ -4,7 +4,7 @@ from .faketime import faketime
 from .opening_furniture_shop import FURNITURE_SHOP, carousel_furniture_catalog, opening_furniture_catalog
 from .opening_high_voucher_shop import SELECTION_RULE, STANDARD_CONTRACTS, high_voucher_issues, kernel_contracts
 from .opening_shop import SHOP_CLIENT_TABLE
-from .opening_shop_bundles import bundle_catalog, bundle_goods, carousel_bundle_issue
+from .opening_shop_bundles import bundle_catalog, bundle_goods, carousel_bundle_issue, choose_pack_issue
 from .opening_side_story_shop import historical_side_story_shop_issues
 from .opening_voucher_shop import (
     CLASSIC_RULES, VOUCHER_SKIN_IDS, voucher_pool_window, voucher_skin_content_present, voucher_skin_item,
@@ -13,15 +13,18 @@ from .opening_voucher_shop import (
 
 
 UNREVIEWED_BUNDLE_IDS = (
-    "GP_Once_526", "GP_Once_527", "GP_Once_528", "GP_NpOne_8",
+    "GP_Once_526", "GP_Once_527", "GP_Once_528",
     *(f"GP_gM_{month}_M_{suffix}" for month in range(98, 110) for suffix in (1, 2, 4, 5, 6)),
 )
 
 
 def shop_overlay_items():
-    issues = historical_side_story_shop_issues()
+    issues = historical_side_story_shop_issues(int(faketime()))
     for good in bundle_catalog()["oneTimeGP"]:
         if good.get("carouselWindow") and (reason := carousel_bundle_issue(good)):
+            issues[f"shop-bundle:{good['goodId']}"] = reason
+    for good in bundle_catalog()["chooseGroup"]:
+        if int(faketime()) <= good["endDateTime"] and (reason := choose_pack_issue(good)):
             issues[f"shop-bundle:{good['goodId']}"] = reason
     definitions = const_json_loader[SHOP_CLIENT_TABLE]["shopGPDataDict"]
     configured = bundle_goods()

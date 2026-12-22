@@ -7,7 +7,7 @@ from ..util.opening_reclamation_shop import (
     opening_reclamation_shop_catalog,
     reclamation_shop_topic,
 )
-from ..util.opening_side_story import ACTIVITY_ID, active_side_story_id, live_side_stories, side_story_shop_id
+from ..util.opening_side_story import is_side_story_shop, live_side_stories, side_story_shop_id
 from ..util.opening_side_story_shop import buy_side_story_good, side_story_market_listing
 from ..util.player_data import player_data_decorator
 
@@ -24,6 +24,8 @@ async def templateShop_getGoodList(player_data, request: Request):
         for activity_id in live_side_stories(timestamp):
             if shop_id == side_story_shop_id(activity_id):
                 return side_story_market_listing(player_data, timestamp, activity_id)
+        if is_side_story_shop(shop_id):
+            return {"result": 1, "error": "Activity rewards are unavailable"}
     if player_data.is_opening and reclamation_shop_topic(shop_id):
         if not opening_reclamation_available(player_data):
             return {"result": 1, "error": "Reclamation Algorithm is locked"}
@@ -51,7 +53,7 @@ async def templateShop_buyGood(player_data, request: Request):
                 return buy_side_story_good(
                     player_data, request_json.get("goodId"), request_json.get("count"), timestamp, activity_id
                 )
-    if active_side_story_id() != ACTIVITY_ID and shop_id == side_story_shop_id():
+    if is_side_story_shop(shop_id):
         return {"result": 1, "error": "Activity rewards are unavailable"}
     if not reclamation_shop_topic(shop_id):
         return Response(status_code=404)

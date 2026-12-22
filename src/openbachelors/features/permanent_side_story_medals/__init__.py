@@ -76,9 +76,13 @@ def _battle_settled(player_data, attempt, summary, timestamp):
     from ...util.opening_guide import STAGE_STATES
     from .availability import available_suite
     from .battle_rules import qualifying_medals
+    from .events import record_event_battle
     from .progress import award_stage_medals, award_suite_medals
 
-    if "openedRetro" not in attempt or attempt["completeState"] < STAGE_STATES["PASS"]:
+    if attempt["completeState"] < STAGE_STATES["PASS"]:
+        return
+    if "openedRetro" not in attempt:
+        record_event_battle(player_data, attempt, summary, timestamp)
         return
     suite = available_suite(attempt["openedRetro"]["retroId"], timestamp)
     if suite is not None:

@@ -367,6 +367,8 @@ def start_opening_specialization(player_data, skill_index, timestamp):
     condition = costs[level]
     if not meets_phase_level(char, condition["unlockCond"]):
         return building_error("Operator has not reached the required level")
+    if condition["levelUpCost"] is None:
+        return building_error("Specialization cost is unavailable")
     required = active_growth_cost().materials(condition["levelUpCost"].copy())
     if not spend_upgrade_cost(player_data, required):
         return building_error("Not enough training materials")
