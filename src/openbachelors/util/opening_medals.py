@@ -173,6 +173,16 @@ def set_opening_medal_progress(player_data, medal_id, current, target):
         medals[medal_id]["val"] = values
 
 
+def show_opening_medal_zero(player_data, medal_id, target):
+    """Replace another channel's display value with 0/target on an unearned medal; no row is created."""
+    medals = player_data["medal"]["medals"]
+    values = [[0, target]]
+    if medal_id in medals and not has_earned_medal(medals, medal_id) and (
+        "val" not in medals[medal_id] or medals[medal_id]["val"].copy() != values
+    ):
+        medals[medal_id]["val"] = values
+
+
 def refresh_opening_medal_progress(player_data, timestamp, counters, chars=None):
     medals = player_data["medal"]["medals"]
     for _, rule in const_json_loader[MEDAL_TABLE]["medalList"]:

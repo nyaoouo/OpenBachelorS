@@ -1,18 +1,23 @@
+import logging
 from collections.abc import Mapping
-from typing import Literal
 
 from ...util import gacha_bundle
 from ...util.resource_patch import FieldEdit, ResourcePatchError
 from ...util.resource_patch_fields import SIGN_HEADER_SIZE, text_assets
+from ...util.resource_patch_tables import TABLE_MODEL_COMPILER, read_model
 from ...util.stock_base import PARSE_ERRORS, field, string, target, uint, vector_slots
+from ...util.table_data import TableDataError
 
-LIST_SLOTS = {"stage": 0, "retro": 5}
+logger = logging.getLogger(__name__)
+
+LIST_SLOT = 0
 KEY_SLOT = 0
 VALUE_SLOT = 1
 DESCRIPTION_SLOT = 10
 NO_ROW = "关卡表无此行"
 EMPTY = "描述为空"
 MISMATCH = "描述与服务端表不一致"
+UNREADABLE = "关卡表格式不支持"
 
 
 def _description(data, position, start, end):
@@ -32,7 +37,7 @@ def _rows(data, root, slot):
 
 
 def description_edits(
-    kind: Literal["stage", "retro"], bundle: str, member: bytes, texts: Mapping[str, tuple[str, str]],
+    bundle: str, member: bytes, texts: Mapping[str, tuple[str, str]],
 ) -> tuple[list[FieldEdit], dict[str, str]]:
     try:
         _, _, data = gacha_bundle.read_bundle(member)
@@ -44,7 +49,7 @@ def description_edits(
     start, end = assets[0].body + SIGN_HEADER_SIZE, assets[0].end
     try:
         root = start + uint(data, start)
-        rows = _rows(data, root, LIST_SLOTS[kind])
+        rows = _rows(data, root, LIST_SLOT)
     except PARSE_ERRORS as error:
         raise ResourcePatchError(f"Cannot walk the stage list of {bundle}") from error
     found = {}
@@ -70,4 +75,25 @@ def description_edits(
             problems[stage_id] = MISMATCH
         else:
             edits.append(FieldEdit(bundle, "flatbuffer-i64", (position, "utf8"), current, new))
+    return edits, problems
+
+
+def retro_description_edits(
+    bundle: str, member: bytes, texts: Mapping[str, tuple[str, str]],
+) -> tuple[list[FieldEdit], dict[str, str]]:
+    try:
+        rows = read_model(member, "retro")["stageList"]
+    except TableDataError as error:
+        logger.error("Stage operator cutoff cannot read the retro table", exc_info=error)
+        return [], dict.fromkeys(texts, UNREADABLE)
+    edits, problems = [], {}
+    for stage_id, (current, new) in sorted(texts.items()):
+        row = rows.get(stage_id)
+        if row is None:
+            problems[stage_id] = NO_ROW
+        elif row["description"] != current:
+            problems[stage_id] = MISMATCH
+        else:
+            key = ("retro", "stageList", stage_id, "description")
+            edits.append(FieldEdit(bundle, TABLE_MODEL_COMPILER, key, current, new))
     return edits, problems

@@ -10,6 +10,7 @@ from .opening_mission import ITEM_TABLE, opening_mission_day
 RETRO_UNLOCK_STAGE = "main_01-10"
 RETRO_COIN_WEEK = "opening_retro_coin_week"
 MAINLINE_RETRO_TYPE = "TYPE_MAINSS"
+CHALLENGE_DIFFICULTIES = ("FOUR_STAR", "SIX_STAR")
 
 
 def opening_retro_activity(retro_id):
@@ -215,16 +216,26 @@ def opened_retro_stage(player_data, stage_id, timestamp):
             return stage
 
 
-def opening_retro_stars(player_data, trail):
+def opening_retro_stage_stars(player_data, stage_ids):
     records = player_data["dungeon"]["stages"]
     stages = const_json_loader[RETRO_TABLE]["stageList"]
     stars = 0
-    for stage_id in {stage_id for _, stage_id in trail["stageList"]}:
+    for stage_id in stage_ids:
         if stage_id not in records:
             continue
         state = records[stage_id]["state"]
         if state < STAGE_STATES["PASS"]:
             continue
         difficulty = stages[stage_id]["difficulty"]
-        stars += 1 if difficulty in ("FOUR_STAR", "SIX_STAR") else min(state, STAGE_STATES["COMPLETE"])
+        stars += 1 if difficulty in CHALLENGE_DIFFICULTIES else min(state, STAGE_STATES["COMPLETE"])
     return stars
+
+
+def opening_retro_stars(player_data, trail):
+    return opening_retro_stage_stars(player_data, {stage_id for _, stage_id in trail["stageList"]})
+
+
+def opened_retro_level_id(attempt):
+    """Level an opened-retro attempt started on; attempts saved earlier carry the whole stage row instead."""
+    opened = attempt["openedRetro"]
+    return opened["levelId"] if "levelId" in opened else opened["stage"]["levelId"]

@@ -2,7 +2,7 @@ from collections import Counter
 
 from ..const.filepath import CHAR_PATCH_TABLE
 from .const_json_loader import const_json_loader
-from .opening_activity_battle_medals import _simple_token_count
+from .opening_activity_battle_medals import simple_token_count
 from .opening_equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, opening_battle_stats
 
 
@@ -105,7 +105,7 @@ def opening_crisis_comment_ids(rules, score, members, assist, summary):
             met = deployments is not None and deployments < int(params[0])
         elif condition in ("PassWithEventLess", "PassWithEventMore") and isinstance(events, dict):
             token, threshold = params
-            count = _simple_token_count(events, token)
+            count = simple_token_count(events, token)
             if count is None:
                 continue
             met = count <= int(threshold) if condition == "PassWithEventLess" else count >= int(threshold)

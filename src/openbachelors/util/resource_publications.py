@@ -550,16 +550,18 @@ class ResourcePublications:
             return None
         return frozen
 
-    async def activate(self, frozen, settings, *, base_revision, job_id, draft_revision=None):
+    async def activate(self, frozen, settings, *, base_revision, job_id, draft_revision=None, still_current=None):
         if not isinstance(settings, dict) or not isinstance(job_id, str) or not job_id:
             raise ResourcePublicationError("Resource activation needs settings and a task ID")
         if type(base_revision) is not int or base_revision < 0:
             raise ResourceRevisionConflict("Invalid base resource settings revision")
         settings = json.loads(json_bytes(settings))
         async with acquisition_lock(self.state / "activation.lock"):
-            return await run_file_operation(self._activate, frozen, settings, base_revision, job_id, draft_revision)
+            return await run_file_operation(
+                self._activate, frozen, settings, base_revision, job_id, draft_revision, still_current,
+            )
 
-    def _activate(self, frozen, settings, base_revision, job_id, draft_revision=None):
+    def _activate(self, frozen, settings, base_revision, job_id, draft_revision=None, still_current=None):
         approved = self._frozen(self.generated, frozen.version)
         if approved is None or (approved.digest, approved.descriptor) != (frozen.digest, frozen.descriptor):
             raise ResourcePublicationError(f"Resource version is not prepared in this generation: {frozen.version}")
@@ -601,6 +603,8 @@ class ResourcePublications:
         result = ActiveResources(
             revision + 1, frozen.version, frozen.digest, frozen.descriptor, settings, job_id, active.version if active else None,
         )
+        if still_current is not None and not still_current(settings):
+            raise ResourceRevisionConflict("Resource window changed while preparing activation")
         write_atomic(self.active_path, json_bytes(asdict(result)))
         return result
 

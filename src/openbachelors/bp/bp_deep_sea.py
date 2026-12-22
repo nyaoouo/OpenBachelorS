@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
+from ..features import notify_retro_progress
+from ..util.faketime import faketime
 from ..util.opening_deep_sea import (
+    GROUP_ID,
     activate_node,
     activate_tech,
     discover_place,
@@ -86,9 +89,11 @@ async def deepSea_story(player_data, request: Request):
 async def deepSea_techTreeActive(player_data, request: Request):
     payload = await _payload(request)
     try:
-        return activate_tech(player_data, payload.get("techTreeId"))
+        response = activate_tech(player_data, payload.get("techTreeId"))
     except ValueError as error:
         raise _refused(error)
+    notify_retro_progress(player_data, GROUP_ID, int(faketime()))
+    return response
 
 
 @router.post("/deepSea/techTreeUnlock")

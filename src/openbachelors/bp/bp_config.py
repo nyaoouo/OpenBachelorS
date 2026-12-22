@@ -127,6 +127,7 @@ async def config_prod_official_Android_version(request: Request):
         if (runtime := resource_runtime()) is not None:
             await runtime.activate_pending()
             active = await asyncio.to_thread(runtime.publications.current) or active
+            active = await runtime.refresh_timed_resources(active) or active
         version["resVersion"] = active.version
         return version
     version = await prepare_android_assets()

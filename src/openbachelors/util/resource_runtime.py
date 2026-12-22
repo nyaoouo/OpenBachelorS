@@ -15,6 +15,7 @@ from . import (
     gacha_schedule, opening_crisis_assets, opening_side_story_reopen, opening_weekly_supply, resource_generator_fingerprint,
     runtime_assets, startup_progress,
 )
+from .faketime import faketime
 from .opening_growth_cost import growth_setting_value, parse_growth_setting
 from .opening_state_epoch import OPENING_STATE_EPOCH
 from .resource_inputs import AcquiredResource, AssetInput, Digest, InvalidResource, ResourceProgress, ResourceUnavailable, run_file_operation
@@ -37,6 +38,7 @@ from .stock_base import StockError, log_off
 STATE_ROOT = Path("admin_data")
 STARTUP_NETWORK_BUDGET_S = 20.0
 STARTUP_REBUILD_WINDOW_S = 40.0
+TIMED_REFRESH_RETRY_S = 30.0
 GENERATOR_ROW = "resource-publication:generator"
 PROJECT_ERRORS = (ResourceUnavailable, InvalidResource, ResourcePublicationError, ResourcePatchError, ResourceJobFailure, StockError)
 logger = logging.getLogger(__name__)
@@ -153,6 +155,12 @@ def _failure_reason(error):
     return f"资源重建失败（{name}），详见日志。"
 
 
+def _resource_refresh_due(settings):
+    timestamp = int(faketime())
+    return any(feature.resource_refresh_due is not None and feature.resource_refresh_due(settings, timestamp)
+               for feature in features.FEATURES)
+
+
 @dataclass(frozen=True)
 class _Activation:
     frozen: object
@@ -180,6 +188,8 @@ class OpeningResourceRuntime:
         self.startup_phases = None
         self.handoff_task = None
         self.pending_activation = None
+        self.timed_refresh_task = None
+        self.timed_refresh_retry = (-1, 0.0)
         self._activation_lock = asyncio.Lock()
 
     async def start(self):
@@ -359,6 +369,41 @@ class OpeningResourceRuntime:
             self.generator_error = None
             return active
 
+    async def refresh_timed_resources(self, active):
+        if not self.ready or not _resource_refresh_due(active.settings):
+            return None
+        if self.handoff_task is not None and not self.handoff_task.done():
+            return None
+        task = self.timed_refresh_task
+        if task is None or task.done():
+            retry_revision, retry_after = self.timed_refresh_retry
+            now = time.monotonic()
+            if retry_revision == active.revision and now < retry_after:
+                return None
+            self.timed_refresh_retry = (active.revision, now + TIMED_REFRESH_RETRY_S)
+            self.timed_refresh_task = task = asyncio.create_task(self._refresh_timed_resources(active))
+        done, _ = await asyncio.wait((task,), timeout=STARTUP_REBUILD_WINDOW_S)
+        if task in done and not task.cancelled():
+            task.result()
+        return await run_file_operation(self.publications.current)
+
+    async def _refresh_timed_resources(self, active):
+        try:
+            with resource_view(None, None):
+                candidate = await build_resource_candidate(self.publications, self.sources, active.settings)
+            if _resource_refresh_due(candidate.settings):
+                logger.info("A resource window changed during candidate preparation, retrying on a later version check")
+                return None
+            await self.publications.activate(
+                candidate.frozen, candidate.settings, base_revision=active.revision,
+                job_id=f"timed-resource-refresh:{active.revision}",
+                still_current=lambda settings: not _resource_refresh_due(settings),
+            )
+        except ResourceRevisionConflict as error:
+            logger.info("Dropping a timed resource refresh that is no longer current: %s", error)
+        except Exception:
+            logger.exception("Keeping the current publication after a timed resource refresh failed")
+
     def _keep_publication(self, error):
         logger.warning("Keeping the verified publication while the resource generator update fails: %s", error, exc_info=error)
         self.generator_error = _failure_reason(error)
@@ -477,10 +522,10 @@ class OpeningResourceRuntime:
 
     async def close(self):
         self.ready = False
-        task = self.handoff_task
-        if task is not None and not task.done():
+        tasks = [task for task in (self.handoff_task, self.timed_refresh_task) if task is not None and not task.done()]
+        for task in tasks:
             task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
+        await asyncio.gather(*tasks, return_exceptions=True)
         self.pending_activation = None
         await self.jobs.close()
 

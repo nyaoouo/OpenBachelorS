@@ -7,6 +7,7 @@ from fastapi import Response
 import aiofiles
 import orjson
 
+from .. import features
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, TMP_DIRPATH
 from ..util.const_json_loader import const_json_loader
@@ -83,6 +84,9 @@ def refresh_saved_mode_medals(player_data, timestamp, *, include_progress=False)
         player_data, timestamp, progress_writer=set_opening_medal_progress if include_progress else None,
     )
     refresh_opening_roguelike_medals(player_data, timestamp)
+    for feature in features.FEATURES:
+        if feature.retro_synced is not None:
+            feature.retro_synced(player_data, timestamp, include_progress)
     if include_progress:
         refresh_opening_activity_medal_progress(player_data, timestamp)
 

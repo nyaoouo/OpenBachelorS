@@ -11,7 +11,7 @@ from ...util.resource_runtime_state import active_resources, resource_runtime
 from ...util.runtime_assets import SIDE_STORY_RESOURCES
 from ..base import BuildInputs, Feature, FeatureBuild, SettingSpec
 from . import level_runes, resolver
-from .descriptions import description_edits
+from .descriptions import description_edits, retro_description_edits
 
 KEY = "stageOperatorCutoff"
 SCOPE = PATCH_ID = "stage-operator-cutoff"
@@ -124,7 +124,8 @@ def _description_edits(plan, restricted, inputs, read_member):
                 current = row.get("description") or ""
                 line = resolver.description_line(plan.levels[plan.stages[stage_id].level_key])
                 texts[stage_id] = (current, f"{current}\n{line}" if current else line)
-        found, problems = description_edits(kind, name, read_member(name), texts)
+        editor = retro_description_edits if kind == "retro" else description_edits
+        found, problems = editor(name, read_member(name), texts)
         edits.extend(found)
         for stage_id, reason in problems.items():
             bad.setdefault(stage_id, reason)

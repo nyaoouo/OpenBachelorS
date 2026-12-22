@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 
+from .. import features
 from ..const.filepath import CHARACTER_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
@@ -58,9 +59,11 @@ def grant_retro_reward(player_data, item, items, timestamp):
 @player_data_decorator
 async def retro_unlockRetroBlock(player_data, request: Request):
     retro_id = (await request.json())["retroId"]
-    if not unlock_opening_retro(player_data, retro_id, int(faketime())):
+    now = int(faketime())
+    if not unlock_opening_retro(player_data, retro_id, now):
         return {"result": 1}
     unlock_opening_stages(player_data)
+    features.notify_retro_progress(player_data, retro_id, now)
     return {"result": 0}
 
 
@@ -72,14 +75,20 @@ async def retro_getRetroTrailReward(player_data, request: Request):
     trail = opening_retro_trail(retro_id)
     items = []
     now = int(faketime())
-    if trail is None or now < trail["trailStartTime"]:
-        return {"items": items}
+    reward_rows = trail["trailRewardList"] if trail is not None else ()
     reward = next(
-        (row for _, row in trail["trailRewardList"] if row["trailRewardId"] == reward_id),
+        (row for _, row in reward_rows if row["trailRewardId"] == reward_id),
         None,
     )
+    if reward is None:
+        for feature in features.FEATURES:
+            if feature.retro_reward_requested is not None:
+                result = feature.retro_reward_requested(player_data, retro_id, reward_id, now)
+                if result is not None:
+                    return {"items": result}
+        return {"items": items}
     if (
-        reward is None or not opening_retro_reward_supported(retro_id, reward)
+        now < trail["trailStartTime"] or not opening_retro_reward_supported(retro_id, reward)
         or not opening_retro_opened(player_data, retro_id)
         or opening_retro_stars(player_data, trail) < reward["starCount"]
     ):
@@ -91,4 +100,7 @@ async def retro_getRetroTrailReward(player_data, request: Request):
     if reward_id not in claimed or not claimed[reward_id]:
         grant_retro_reward(player_data, reward["rewardItem"], items, now)
         claimed[reward_id] = 1
+    for feature in features.FEATURES:
+        if feature.retro_reward_claimed is not None:
+            feature.retro_reward_claimed(player_data, retro_id, reward_id, now)
     return {"items": items}

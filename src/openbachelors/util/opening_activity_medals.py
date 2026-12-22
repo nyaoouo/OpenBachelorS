@@ -10,6 +10,7 @@ from .opening_medals import (
 )
 from .opening_side_story import (
     ACTIVITY_ID,
+    RETRO_STAGE_FIRST_COMPLETES,
     active_side_story_id,
     side_story_battle_activity,
     side_story_stage_activity,
@@ -42,7 +43,7 @@ def medal_activity_basic(activity_id):
     return _activity_basic(activity_id) if activity_id == ACTIVITY_ID or activity_id not in ACTIVITY_TYPES else None
 
 
-def _medal_activities(timestamp):
+def medal_activities(timestamp):
     if type(timestamp) is not int:
         return (ACTIVITY_ID,)
     activities = (ACTIVITY_ID, *live_reruns(timestamp))
@@ -144,7 +145,7 @@ def record_opening_side_story_medal_clear(player_data, attempt, timestamp):
         return None
     progress = _progress(player_data, activity, create=True)
     _track_earliest(progress, "threeStar", attempt["stageId"], timestamp)
-    achieved_at = _achievement_time(player_data, "PassStageSome", params, progress, activity, window)
+    achieved_at = achievement_time(player_data, "PassStageSome", params, progress, activity, window)
     if achieved_at is not None and achieved_at <= timestamp:
         _award_side_story_medal(player_data, rule, achieved_at, activity, window)
     return None
@@ -228,7 +229,7 @@ def _rerun_gift_claim_time(progress, activity, char_id):
     return min(times, default=None)
 
 
-def _achievement_time(player_data, template, params, progress, activity, reward_window, *, backfill_at=None):
+def achievement_time(player_data, template, params, progress, activity, reward_window, *, backfill_at=None):
     if template == "GotCharsBeforeTime":
         char_id, cutoff = params
         deadline = int(cutoff)
@@ -358,7 +359,7 @@ def _refresh_activity_medals(player_data, activity, timestamp, battle_reward_win
             continue
         template = rule["template"]
         window = battle_reward_window if template == "PassStageSome" and battle_reward_window else reward_window
-        achieved_at = _achievement_time(
+        achieved_at = achievement_time(
             player_data, template, rule["unlockParam"].copy(), progress, activity, window,
         )
         if achieved_at is not None and achieved_at <= timestamp:
@@ -373,7 +374,7 @@ def _refresh_activity_medals(player_data, activity, timestamp, battle_reward_win
 def refresh_opening_activity_medals(player_data, timestamp, *, battle_reward_window=None):
     refresh_historical_side_story_operator_medal(player_data, timestamp)
     excluded = set()
-    for activity_id in _medal_activities(timestamp):
+    for activity_id in medal_activities(timestamp):
         activity = medal_activity_basic(activity_id)
         if activity is not None:
             excluded |= _refresh_activity_medals(
@@ -413,10 +414,25 @@ def _publish_activity_progress(player_data, activity, timestamp):
         else:
             continue
         set_opening_medal_progress(player_data, rule["medalId"], current, int(target))
+    _publish_token_total_progress(player_data, activity, timestamp)
+
+
+def _publish_token_total_progress(player_data, activity, timestamp):
+    from .opening_activity_battle_medals import (
+        BATTLE_TOKEN_PROGRESS, TOTAL_TOKEN_TEMPLATE, battle_medal_rules, publish_counter_progress,
+    )
+
+    totals = player_data.extra_save.save_obj.get(BATTLE_TOKEN_PROGRESS, {}).get(activity["id"], {})
+    totals = totals.get(str(activity["startTime"]), {})
+    for rule in battle_medal_rules(activity, {TOTAL_TOKEN_TEMPLATE}):
+        params = rule["unlockParam"].copy()
+        # A fourth parameter restricts the counted stages, which the stored total does not.
+        if len(params) == 3 and params[0] == activity["id"]:
+            publish_counter_progress(player_data, activity, rule, timestamp, totals.get(params[1], 0), int(params[2]))
 
 
 def refresh_opening_activity_medal_progress(player_data, timestamp):
-    for activity_id in _medal_activities(timestamp):
+    for activity_id in medal_activities(timestamp):
         activity = medal_activity_basic(activity_id)
         if activity is not None:
             _publish_activity_progress(player_data, activity, timestamp)
@@ -431,10 +447,12 @@ def _legacy_progress(player_data, activity, timestamp):
             progress["spend"] = {"count": wallet["coinUsed"], "ts": timestamp}
 
     stages = const_json_loader[STAGE_TABLE]["stages"]
+    retro_first_completes = player_data.extra_save.save_obj.get(RETRO_STAGE_FIRST_COMPLETES, {})
     progress["threeStar"] = {
         stage_id: timestamp
         for stage_id, row in player_data["dungeon"]["stages"]
-        if side_story_stage_activity(stage_id) == activity["id"] and stage_id in stages and row["state"] >= 3
+        if stage_id not in retro_first_completes and stage_id in stages and row["state"] >= 3
+        and side_story_stage_activity(stage_id) == activity["id"]
     }
 
     missions = player_data["mission"]["missions"]
@@ -476,7 +494,7 @@ def backfill_opening_activity_medals(player_data, timestamp):
     for rule in rules:
         template = rule["template"]
         if template in OWNED_TEMPLATES:
-            achieved_at = _achievement_time(
+            achieved_at = achievement_time(
                 player_data, template, rule["unlockParam"].copy(), legacy, activity, None, backfill_at=timestamp,
             )
             if achieved_at is not None:
