@@ -1,7 +1,6 @@
 import logging
 from random import Random
 
-from .opening_mission import copy_mission_state
 from .opening_roguelike import (
     NORMAL_ENDING_TIMES,
     RUN_PROGRESS,
@@ -1565,15 +1564,11 @@ class YanOpeningRoute(YanNodeHooks):
     def yan_sync_redraw_cost(self, current):
         sync_yan_redraw_cost(current, self.yan_redraw_done(current["player"]["cursor"]["zone"]))
 
-    def rlv2_redrawYanCopper(self, seq=None):
+    def rlv2_redrawYanCopper(self):
         current = self.player_data["rlv2"]["current"]
         if self.procedural_seed() is None or "copper" not in current["module"]:
             return self.yan_denied_copper()
         zone = current["player"]["cursor"]["zone"]
-        stash = self.yan_stash_state()
-        last = stash.get("redraw")
-        if seq is not None and last is not None and last["seq"] == seq and last["zone"] == zone:
-            return self.yan_replay_redraw(current, last)
         frozen = self.request_json.get("freezeIndexes")
         frozen = [] if frozen is None else frozen
         done = self.yan_redraw_done(zone)
@@ -1594,7 +1589,7 @@ class YanOpeningRoute(YanNodeHooks):
             self.yan_record_item("item_spend", "rogue_5_gold", gold_price, "yan_copper_redraw")
         rng_key = f"{self.procedural_seed()}:yan-redraw:{zone}:{done}"
         gained, keys, divine = redraw_yan_copper(current, rng_key, frozen)
-        stash["redraw"] = {"zone": zone, "done": done + 1, "seq": seq, "copper": keys, "divineEventId": divine}
+        self.yan_stash_state()["redraw"] = {"zone": zone, "done": done + 1}
         self.yan_sync_redraw_cost(current)
         for reward in gained:
             self.yan_record_item("item_gain", reward["id"], reward["count"], "yan_copper_redraw")
@@ -1611,14 +1606,6 @@ class YanOpeningRoute(YanNodeHooks):
         if frozen and (not copper["redrawFreeze"] or len(frozen) > copper["redrawFreezeCnt"]):
             return False
         return all(event["type"] not in YAN_COPPER_SCREENS for _, event in current["player"]["pending"])
-
-    def yan_replay_redraw(self, current, last):
-        self.response.update(copper=last["copper"].copy(), divineEventId=last["divineEventId"])
-        self.replay_delta = {"rlv2": {"current": {
-            "module": {"copper": copy_mission_state(current["module"]["copper"])},
-            "inventory": {"consumable": copy_mission_state(current["inventory"]["consumable"])},
-            "player": {"property": copy_mission_state(current["player"]["property"])},
-        }}}
 
     def yan_denied_copper(self):
         self.response.update(result=1, error="Unavailable Yan copper action")

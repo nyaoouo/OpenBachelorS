@@ -105,10 +105,9 @@ def change_defend(player, request, theme, summary, config, metadata):
 
     # Only account IDs occupy garrison posts. A reserve's local slot can share an ID.
     run = metadata.get("run", {})
-    if run.get("expandedRest"):
-        assigned = set(run.get("recruited", ())) | set(_dispatched_ids(run))
-        if any(str(instance) in assigned for instance in chars):
-            raise ReclamationExpeditionError("Operator is already on an expedition")
+    assigned = set(run.get("recruited", ())) | set(_dispatched_ids(run))
+    if any(str(instance) in assigned for instance in chars):
+        raise ReclamationExpeditionError("Operator is already on an expedition")
 
     zones = theme["map"]["zone"]
     selected = set(chars)

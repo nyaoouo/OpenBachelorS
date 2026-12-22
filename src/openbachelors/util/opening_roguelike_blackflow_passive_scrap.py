@@ -31,10 +31,10 @@ def _attack_speed(value):
     ]}
 
 
-def passive_landing(scrap, *, layout_version, landing, target_type):
+def passive_landing(scrap, *, landing, target_type):
     """Quote one accepted vehicle move, before the caller spends the equipped part."""
     effects = _effects()
-    if layout_version != 2 or not scrap or not isinstance(landing, dict):
+    if not scrap or not isinstance(landing, dict):
         return effects
     table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
     catalogue = table["modules"]["rogue_6"]["scrap"]
@@ -76,10 +76,10 @@ def passive_landing(scrap, *, layout_version, landing, target_type):
     return effects
 
 
-def passive_sale(scrap, *, layout_version, quote):
+def passive_sale(scrap, *, quote):
     """Check each adjusted goods price before sale, excluding the transaction bonus."""
     effects = _effects()
-    if layout_version != 2 or not scrap or not quote:
+    if not scrap or not quote:
         return effects
     catalogue = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["scrap"]
     inventory = scrap["inventory"].copy()

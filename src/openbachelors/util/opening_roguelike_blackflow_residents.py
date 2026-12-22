@@ -13,16 +13,12 @@ _STRONGHOLDS = {"ro6_t_10": (25, 5), "ro6_t_11": (30, 5)}
 _ROAMING = {"ro6_t_8": (15, 3), "ro6_t_9": (18, 5)}
 
 
-def initialize_blackflow_residents(run, game, *, entry_version=None, floor_four_version=None):
+def initialize_blackflow_residents(run, game):
     if (
         game["theme"] == "rogue_6" and game["mode"] == "NORMAL"
         and not game.get("predefined") and game["modeGrade"] >= RESIDENT_MIN_GRADE
     ):
-        residents = run.setdefault(BLACKFLOW_RESIDENTS, {"zones": {}})
-        if entry_version is not None:
-            residents["entryVersion"] = entry_version
-        if floor_four_version is not None:
-            residents["floorFourVersion"] = floor_four_version
+        run.setdefault(BLACKFLOW_RESIDENTS, {"zones": {}})
 
 
 def _distances(adjacency, start, blocked=()):
@@ -63,12 +59,11 @@ def _resident_route(adjacency, entry, exits, target, blocked, step_budget):
 
 
 def seed_blackflow_residents(
-    run, *, zone_index, floor, special_floor, recollection_entry, seed, adjacency, entry, exits, empty_nodes,
-    protected_nodes, step_budget, stages,
+    run, *, zone_index, seed, adjacency, entry, exits, empty_nodes, protected_nodes, step_budget, stages,
 ):
     """Return markers for a new area; the caller projects them to the client grid."""
     residents = run.get(BLACKFLOW_RESIDENTS)
-    if residents is None or (floor not in (2, 4, 5) and not (floor == 3 and special_floor)):
+    if residents is None:
         return {}
     zones = residents["zones"]
     zone_key = str(zone_index)
@@ -97,11 +92,10 @@ def seed_blackflow_residents(
     if not stronghold_stages:
         return {}
     roaming_stages = tuple(stage for stage in _ROAMING if stage in stages)
-    limit = rng.randrange(4) if recollection_entry else 3
     nearby = _distances(adjacency, stronghold)
     placed = {stronghold: _new_resident(rng.choice(stronghold_stages))}
     for node in choices if roaming_stages else ():
-        if len(placed) > limit:
+        if len(placed) > 3:
             break
         if node != stronghold and nearby.get(node, 6) <= 5:
             if _safe_placement(adjacency, entry, exits, reserved, {*placed, node}, step_budget):
@@ -128,9 +122,9 @@ def seed_blackflow_resident_entry(
     run, *, zone_index, seed, adjacency, entry, exits, empty_nodes, repeatable_nodes, step_budget, step_gains, stages,
 ):
     """Place a floor-II encounter only if either resident battle leads to a legal exit."""
-    residents = run.get(BLACKFLOW_RESIDENTS, {})
+    residents = run.get(BLACKFLOW_RESIDENTS)
     zone_key = str(zone_index)
-    if residents.get("entryVersion") != 1 or zone_key in residents["zones"]:
+    if residents is None or zone_key in residents["zones"]:
         return {}
 
     holds = tuple(stage for stage in _STRONGHOLDS if stage in stages)
@@ -200,9 +194,9 @@ def _floor_four_placement(adjacency, entry, exits, choices, landing_nodes, step_
 def seed_blackflow_resident_floor_four(
     run, *, zone_index, seed, adjacency, entry, exits, empty_nodes, landing_nodes, step_budget, step_gains, stages,
 ):
-    residents = run.get(BLACKFLOW_RESIDENTS, {})
+    residents = run.get(BLACKFLOW_RESIDENTS)
     zone_key = str(zone_index)
-    if residents.get("floorFourVersion") != 1 or zone_key in residents["zones"]:
+    if residents is None or zone_key in residents["zones"]:
         return {}
 
     holds = tuple(stage for stage in _STRONGHOLDS if stage in stages)
@@ -226,8 +220,7 @@ def seed_blackflow_resident_floor_four(
 def migrate_blackflow_residents(
     run, *, zone_index, seed, move_number, adjacency, eligible, grid_nodes, traversed,
 ):
-    residents = run.get(BLACKFLOW_RESIDENTS, {})
-    if residents.get("floorFourVersion") != 1 or residents.get("floorFourZone") != str(zone_index):
+    if run.get(BLACKFLOW_RESIDENTS, {}).get("floorFourZone") != str(zone_index):
         return
 
     area = _area(run, zone_index)
@@ -252,20 +245,6 @@ def migrate_blackflow_residents(
         available.remove(target)
 
 
-def blackflow_resident_replay_sources(run, *, zone_index, adjacency, eligible, grid_nodes):
-    roaming = {
-        node for node, resident in _area(run, zone_index).items()
-        if resident["phase"] == "active" and resident["stageId"] in _ROAMING
-        and "savage" in grid_nodes[node]["content"]
-        and grid_nodes[node]["content"]["savage"]["stageId"] == resident["stageId"]
-    }
-    # A lost response can leave the old marker on a predecessor of a roaming resident.
-    return {
-        node for node in eligible
-        if "savage" not in grid_nodes[node]["content"] and roaming.intersection(adjacency.get(node, ()))
-    }
-
-
 def _new_resident(stage_id):
     return {"stageId": stage_id, "phase": "active"}
 
@@ -279,10 +258,6 @@ def resident_battle_rewards(run, *, zone_index, node_id, stage_id):
     if resident is None or resident["phase"] != "active" or resident["stageId"] != stage_id:
         return None
     return _STRONGHOLDS.get(stage_id) or _ROAMING.get(stage_id)
-
-
-def is_roaming_resident(stage_id):
-    return stage_id in _ROAMING
 
 
 def accept_resident_battle(run, *, zone_index, node_id, stage_id, won, report_id):

@@ -1,7 +1,6 @@
 from .const_json_loader import ConstJsonLike
 from .opening_roguelike_blackflow_scrap import (
     BLACKFLOW_SUPPORTED_SCRAPS,
-    remaining_scrap_uses,
     scrap_catalogue,
     walk_blackflow_vehicle,
     vehicle_step_cost,
@@ -19,7 +18,7 @@ def _active_vehicle(scrap):
     if not isinstance(inst_id, str) or inst_id not in inventory:
         return None
     item = inventory[inst_id]
-    if item["id"] in BLACKFLOW_SUPPORTED_SCRAPS and remaining_scrap_uses(item) > 0:
+    if item["id"] in BLACKFLOW_SUPPORTED_SCRAPS and item["useCnt"] > 0:
         return inst_id, item
 
 
@@ -63,7 +62,7 @@ def blackflow_vehicle_spend(scrap, landing):
     if type(landing.get("step")) is not int or landing["step"] != step:
         return None
 
-    remaining = remaining_scrap_uses(item) - 1
+    remaining = item["useCnt"] - 1
     if remaining > 0:
         item["useCnt"] = remaining
         return {}

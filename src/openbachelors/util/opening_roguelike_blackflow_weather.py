@@ -16,7 +16,6 @@ from .opening_roguelike_map import GRID_EMPTY
 
 
 BLACKFLOW_WEATHER = "blackflowWeather"
-BLACKFLOW_NEW_LAND_VERSION = "beautifulNewLandVersion"
 WEATHER_MIN_GRADE = 2
 WEATHER_STORAGE = "rogue_6_weather_5"
 WEATHER_FERTILE = "rogue_6_weather_8"
@@ -69,17 +68,17 @@ def blackflow_weather_roll(map_seed, floor, grade):
     return random.Random(f"{map_seed}:{floor}:weather").random() * 100 < blackflow_weather_chance(grade, floor)
 
 
-def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, beautiful_new_land):
+def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes):
     if grade < WEATHER_MIN_GRADE:
         return None
     catalogue = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["weather"]
     # The red moss event is the sole source of fertile weather. The syrinx's
     # weather_prob_up_once has prob=1 after a successful pursuit departure.
     fertile = force_id == WEATHER_FERTILE
-    forced_new_land = beautiful_new_land and force_id == WEATHER_NEW_LAND
+    forced_new_land = has_eyes and force_id == WEATHER_NEW_LAND
     guaranteed = hunted and band == "rogue_6_band_25"
     natural = (
-        not (fertile or forced_new_land) and (beautiful_new_land or not guaranteed)
+        not (fertile or forced_new_land) and (has_eyes or not guaranteed)
         and blackflow_weather_roll(map_seed, floor, grade)
     )
     if not (fertile or forced_new_land or guaranteed or natural):
@@ -102,7 +101,7 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, beautiful
     # The official rate is unknown. Use a separate local 1-in-1000 roll
     # so selecting this family cannot change the existing policy draw.
     if (
-        beautiful_new_land and natural and new_land in catalogue["mainWeatherData"]
+        has_eyes and natural and new_land in catalogue["mainWeatherData"]
         and random.Random(f"{map_seed}:{floor}:weather:beautiful-new-land").randrange(1000) == 0
     ):
         main_id = new_land
@@ -116,36 +115,24 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, beautiful
 
 
 def blackflow_weather_plan(
-    zone, *, grade, floor, map_seed, elite_type, weather=None, band=None, hunted=False, force_id=None,
-    beautiful_new_land=False,
+    zone, *, grade, floor, map_seed, elite_type, band=None, hunted=False, force_id=None,
 ):
     nodes = zone["nodes"]
     eyes = [key for key, node in nodes.items() if node["type"] == elite_type and "zone_end" not in node]
-    expanded = weather is not None and weather.get("version") == 2
-    if expanded:
-        choice = _weather_choice(
-            grade, floor, map_seed, band, hunted, force_id,
-            beautiful_new_land=beautiful_new_land and bool(eyes),
-        )
-        if choice is None:
-            return None
-        main_id, sub_id = choice
-    else:
-        if not blackflow_weather_roll(map_seed, floor, grade):
-            return None
-        main_id, sub_id = f"{WEATHER_STORAGE}_{blackflow_weather_tier(grade)}", ""
+    choice = _weather_choice(grade, floor, map_seed, band, hunted, force_id, has_eyes=bool(eyes))
+    if choice is None:
+        return None
+    main_id, sub_id = choice
     family = main_id.rsplit("_", 1)[0]
     if family == WEATHER_FERTILE:
         eyes = [
             key for key, node in nodes.items()
             if (node.get("stage") or "").startswith("ro6_n_") and "zone_end" not in node
         ]
-    if not eyes or (not expanded and len(eyes) != 1):
+    if not eyes:
         return None
     eye = random.Random(f"{map_seed}:{floor}:weather:eye").choice(sorted(eyes))
-    area = blackflow_weather_area(nodes, eye, grade)
-    if expanded:
-        area = [key for key in area if "zone_end" not in nodes[key]]
+    area = [key for key in blackflow_weather_area(nodes, eye, grade) if "zone_end" not in nodes[key]]
     state = {
         "zoneIndex": zone["index"], "zoneId": zone["id"], "mainId": main_id, "subId": sub_id,
         "eye": eye, "area": area, "state": "active",
@@ -199,7 +186,7 @@ def restore_blackflow_weather_visibility(current, state):
 
 def apply_blackflow_weather_step(current, weather, path):
     """Apply an accepted path without its origin, or the landing alone for a vehicle."""
-    if not weather or weather.get("version") != 2 or not path:
+    if not weather or not path:
         return 0
     player = current["player"]
     zone_key = str(player["cursor"]["zone"])
@@ -281,14 +268,7 @@ def blackflow_weather_relics(candidate_ids, count, map_seed, zone_index):
     return rng.sample(pool, min(count, len(pool)))
 
 
-def warehouse_shop_effect(area, *, floor, zone_index, zone_id, node_id):
-    location = {"floor": floor, "zoneIndex": zone_index, "zoneId": zone_id, "nodeId": node_id}
-    if area is not None and all(key in area and area[key] == value for key, value in location.items()):
-        return {"removedSlots": 1, "salePercent": 90}
-    return None
-
-
-def warehouse_shop_stock(goods, ordinary_relic_ids, ordinary_ticket_ids, removed=1):
+def warehouse_shop_stock(goods, ordinary_relic_ids, ordinary_ticket_ids, removed):
     stock = [good.copy() for good in goods]
     for _ in range(removed):
         for removable_ids in (ordinary_relic_ids, ordinary_ticket_ids):

@@ -6,9 +6,10 @@ from .opening_mission import apply_mission_changes, copy_mission_state
 from .opening_reclamation import _fill_missing
 from .opening_reclamation_v2_base import advance_v2_base
 from .opening_reclamation_v2_base_animal import PEN_KEY
+from .opening_reclamation_v2_guides import GAME_START_GUIDE, offer_v2_guide
 from .opening_reclamation_v2_missions import (
-    STONE_MISSION_READY_DAY, SUPPLY_GROUPS_PAID, TOWN_MISSION_DAYS, advance_supply_week,
-    advance_v2_missions, refresh_v2_missions,
+    EXPEDITION_YIELDS, STONE_MISSION_READY_DAY, SUPPLY_GROUPS_PAID, TOWN_MISSION_DAYS,
+    advance_supply_week, advance_v2_missions, refresh_v2_missions,
 )
 from .opening_reclamation_v2_progress import (
     ASSESSMENT_KEY,
@@ -48,7 +49,10 @@ WORLD_FIELDS = (
 WORLD_EXTRA_FIELDS = (
     *RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE, RACE_CATCHES, RACE_CLAIMS, STORY_KEY,
     STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, PEN_KEY, SUPPLY_GROUPS_PAID,
+    EXPEDITION_YIELDS,
 )
+ACTIVE = 1
+SETTLE_DATE = 2
 SEASON_TYPES = {"NONE": 0, "DRY": 1, "RAINY": 2}
 V2_CHALLENGE_MODE = 0
 STANDARD_RUNES = ("normal_mode_buff1", "normal_mode_buff3")
@@ -153,6 +157,19 @@ def _project_v2_assessment_raids(topic, deleted):
             keys.extend(kind for kind in omitted if kind not in keys)
 
 
+def _project_v2_squads(topic, profile):
+    mission = topic.get("mission")
+    rows = mission.get("squad") if isinstance(mission, dict) else None
+    if not isinstance(rows, list):
+        return
+    for row in rows:
+        # Expedition/Squad uses these JSON names, and "day" counts the days left.
+        row["id"], row["char"] = row["expeditionId"], row["charList"]
+        if "day" not in row:
+            world = topic if profile is None else _v2_client_topic(profile.copy())
+            row["day"] = max(0, row["endDay"] - world["main"]["game"]["day"])
+
+
 def project_v2_for_client(response_data, *, profile=None, deleted=None):
     topic = _v2_client_topic(response_data)
     if topic is None:
@@ -168,6 +185,7 @@ def project_v2_for_client(response_data, *, profile=None, deleted=None):
         basic = table["detail"][V2_TEMPLATE][V2_TOPIC]["basicConst"]
         cook["drink"] *= basic["drinkCostOnce"]
 
+    _project_v2_squads(topic, profile)
     daily = topic
     for key in ("main", "report", "daily"):
         daily = daily.get(key)
@@ -286,7 +304,7 @@ def recover_v2_starter(theme, detail, extra):
     if (
         not daily or archive["daily"] is None or archive["daily"]["day"] != 1
         or "loadTimes" not in archive or archive["loadTimes"] or len(archive["save"])
-        or status["state"] != 1 or status["isChallenge"]
+        or status["state"] != ACTIVE or status["isChallenge"]
         or ("isRift" in status and status["isRift"])
     ):
         return
@@ -450,7 +468,7 @@ class OpeningReclamationV2:
         basic = self.detail["basicConst"]
         mode = self.theme["status"]["mode"]
         self.theme["status"] = {
-            "state": 1, "ts": self.timestamp, "mode": mode, "exploreMode": True,
+            "state": ACTIVE, "ts": self.timestamp, "mode": mode, "exploreMode": True,
             "isRift": False, "isGuide": False, "isChallenge": False,
         }
         self.theme["main"] = _start_main(self.detail)
@@ -483,6 +501,7 @@ class OpeningReclamationV2:
         daily["main"]["map"]["node"][STARTER_HUNT_NODE]["state"] = 2
         self._save_daily(daily)
         offer_story_intro(self)
+        offer_v2_guide(self, GAME_START_GUIDE)
         return {}
 
     def guide_load(self, request):
@@ -527,6 +546,7 @@ class OpeningReclamationV2:
         )
         world.setdefault("troop", {})["usedChar"] = []
         world["status"]["isGuide"] = False
+        world["status"]["state"] = ACTIVE
         if ordinary:
             interval = self.game_const["daysBetweenAssessment"]
             if day % interval == 0:
@@ -541,39 +561,39 @@ class OpeningReclamationV2:
         return world
 
     def settle_day(self, _request):
-        error = self._require_day_transition()
-        if error:
-            return error
-        game = self._game()
-        day = game["day"]
-        if day % self.game_const["daysBetweenAssessment"] or game["ap"] != 0:
-            return {"result": 1, "error": "Reclamation Algorithm assessment is not ready"}
-        if self.checkpoints.get("assessment_day") == day:
-            return {}
+        """Close the settlement page, which the client opens after an assessment day has ended."""
+        status = self.theme["status"]
+        if status["state"] == SETTLE_DATE:
+            status["state"] = ACTIVE
+        return {}
 
+    def _assess(self, day):
+        if self.checkpoints.get("assessment_day") == day:
+            return
         _fill_missing(self.theme["main"], {"report": {}})
         report = self.theme["main"]["report"]
         previous = {"settle": copy_mission_state(report["settle"])} if "settle" in report else {}
         apply_mission_changes(report, previous, {"settle": record_v2_assessment(self, day)})
+        self.checkpoints["assessment_day"] = day
+
+    def _save_assessment(self, day, world):
         limit = self.game_const["maxSaveCnt"]
         prior = self.archive["save"].copy() if "save" in self.archive else []
         kept = [save for save in prior if save["day"] != day][:limit - 1]
         occupied = {save["slot"] for save in kept}
         slot = next(index for index in range(limit) if index not in occupied)
-        world = self._next_world()
         metadata = _snapshot_metadata(world, self.timestamp, slot)
         metadata["day"] = day
         self.archive["save"] = [metadata, *kept]
+        self.archive["daily"] = None
         known = self.checkpoints.get("assessments", {})
         self.checkpoints["assessments"] = {
             str(save["day"]): known[str(save["day"])]
             for save in kept if str(save["day"]) in known
         }
         self.checkpoints["assessments"][str(day)] = world
-        self.checkpoints["assessment_day"] = day
+        self.checkpoints.pop("daily", None)
         self.extra[ASSESSMENT_KEY] = self.checkpoints
-        self._record_ordinary_survival(day)
-        return {}
 
     def _record_ordinary_survival(self, day):
         if type(day) is not int:
@@ -595,21 +615,20 @@ class OpeningReclamationV2:
         if active_challenge(self):
             return challenge_next_day(self)
         is_assessment = day % self.game_const["daysBetweenAssessment"] == 0
-        if is_assessment and self.checkpoints.get("assessment_day") != day:
-            return {"result": 1, "error": "Reclamation Algorithm assessment is pending"}
+        if is_assessment:
+            self._assess(day)
         close_story_intro(self)
         world = self._next_world()
         self._restore_world(world)
         self.summary["day"] = day + 1
         self.extra.pop("cur_node_id", None)
-        assessment = self.checkpoints.get("assessments", {}).get(str(day))
-        if is_assessment and assessment == world:
-            self.archive["daily"] = None
-            self.checkpoints.pop("daily", None)
+        if is_assessment:
+            # The client shows the settlement and sends settleDay only in this state, already on the new day.
+            self.theme["status"]["state"] = SETTLE_DATE
+            self._save_assessment(day, world)
         else:
             self._save_daily(world)
-        if not is_assessment:
-            self._record_ordinary_survival(day)
+        self._record_ordinary_survival(day)
         return {}
 
     def load(self, request):

@@ -1,11 +1,11 @@
 import logging
-import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
+from functools import cached_property
 from math import isfinite
 from types import MappingProxyType
 
-from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, GAMEDATA_CONST
+from ..const.filepath import BUILDING_DATA, CHAR_PATCH_TABLE, CHARACTER_TABLE, GAMEDATA_CONST
 from .const_json_loader import const_json_loader
 from .opening_guide import opening_items
 
@@ -14,6 +14,9 @@ logger = logging.getLogger(__name__)
 
 BASE_ASSIGNMENTS = "opening_base_assignments"
 GROUP_TERM_HEADER = "包含以下"
+FORMULA_TYPES = {"作战记录": "F_EXP", "贵金属": "F_GOLD", "源石": "F_DIAMOND"}  # class names in the descriptions
+# A morale term of x per hour as printed ("心情每小时消耗-0.1") is -100·x ap/s (+ == less drain).
+AP_PER_MORALE = 100
 
 
 class UnparsedBuff(ValueError):
@@ -34,6 +37,16 @@ class Staff:
 
 
 @dataclass(frozen=True)
+class TrainingPlan:
+    slot_id: str
+    trainee: str
+    char_id: str
+    profession: str
+    branch: str
+    level: int  # the mastery being trained, 1-3
+
+
+@dataclass(frozen=True)
 class BaseSkillContext:
     timestamp: int
     staff: tuple[Staff, ...]
@@ -42,6 +55,14 @@ class BaseSkillContext:
     running: Mapping[str, bool]
     stock: Mapping[str, int]
     counters: Mapping[str, float]
+    plan: TrainingPlan | None
+    exchange: bool
+    board: frozenset[str]
+    locks: Mapping[str, str]  # DORMITORY slot -> the operator its "single" recovery stays on
+
+    @cached_property
+    def remote(self):
+        return remote_parts(self)
 
 
 @dataclass(frozen=True)
@@ -51,6 +72,11 @@ class Contribution:
     room_morale: float = 0.0
     morale: tuple[tuple[str, float], ...] = ()
     orders: tuple[str, ...] = ()
+    pooled: bool = False  # 同种效果取最高: of these, a room takes only the largest speed
+    peaks: tuple[tuple[str, str, float], ...] = ()  # (inst_id, kind, ap/s): per operator and kind the largest applies
+    single: tuple[str, float] | None = None  # (target inst_id, ap/s): per slot the largest applies
+    alone: tuple[tuple[str, float], ...] = ()  # (inst_id, ap/s): replaces every other skill term of that operator
+    clues: tuple[tuple[str, float], ...] = ()  # (kind, amount), MEETING only
 
 
 Part = tuple[Staff, str, Contribution]
@@ -77,16 +103,27 @@ class ResourceFamily:
 
 
 @dataclass(frozen=True)
+class RemoteFamily:
+    parse: Parse
+    apply: Callable[[BaseSkillContext, Staff, str, object], tuple[tuple[str, Contribution], ...]]  # by slot id
+
+
+@dataclass(frozen=True)
 class RoomResult:
     speed: float
     limit: int
     room_morale: float
     orders: tuple[str, ...]
     parts: tuple[tuple[str, str, Contribution], ...]
+    single: tuple[str, float] | None = None
+    clues: tuple[tuple[str, float], ...] = ()
 
 
 ZERO_RESULT = RoomResult(0.0, 0, 0.0, (), ())
-MORALE_ROOMS = ("TRADING", "MANUFACTURE")
+DISPLAY_ROOMS = ("TRADING", "MANUFACTURE", "RECYCLE")  # the rooms morale_display serves
+# Room records the context reads; reading any other one would add empty entries to the profile delta.
+RECORD_ROOMS = ("TRADING", "MANUFACTURE", "HIRE", "MEETING", "RECYCLE", "DORMITORY")
+PARSED_REGISTRIES = ("FAMILIES", "POST_FAMILIES", "RESOURCE_FAMILIES", "REMOTE_FAMILIES", "CRAFT_FAMILIES")
 _PARSED = {}
 _LOGGED = set()
 _CACHES = {}
@@ -117,6 +154,26 @@ def _cached(name, source, build):
     return held[1]
 
 
+def _registry(room_type, kind):
+    """One registry of a room type, merged over its modules in MODULES order."""
+    merged = {}
+    for module in MODULES.get(room_type, ()):
+        merged.update(getattr(module, kind, {}))
+    return merged
+
+
+def _each(entry):
+    return entry if isinstance(entry, tuple) else (entry,)
+
+
+def _check_registries():
+    for room_type, modules in MODULES.items():
+        for kind in (*PARSED_REGISTRIES, "PARTS_OFF"):
+            families = [family for module in modules for family in getattr(module, kind, {})]
+            if len(families) != len(set(families)):
+                raise ValueError(f"A base skill family is registered twice in {kind} of {room_type}")
+
+
 def _params(entry, buff_id, buff):
     key = (entry.parse, buff_id, buff.get("description", ""))
     if key not in _PARSED:
@@ -133,11 +190,14 @@ def _check_number(buff_id, value):
 
 
 def _check_contribution(buff_id, contribution):
-    _check_number(buff_id, contribution.speed)
-    _check_number(buff_id, contribution.limit)
-    _check_number(buff_id, contribution.room_morale)
-    for _, delta in contribution.morale:
-        _check_number(buff_id, delta)
+    single = (contribution.single,) if contribution.single is not None else ()
+    values = (
+        contribution.speed, contribution.limit, contribution.room_morale,
+        *(value for _, value in (*contribution.morale, *contribution.alone, *contribution.clues, *single)),
+        *(value for _, _, value in contribution.peaks),
+    )
+    for value in values:
+        _check_number(buff_id, value)
 
 
 def _stored_room(rooms, room_type, slot_id):
@@ -165,8 +225,47 @@ def _seats(building):
     return seats
 
 
-def base_skill_context(player_data, timestamp):
+def _running_plan(player_data, rooms):
+    """The stored specialization of a built training room, finished but unsettled ones included."""
+    from .opening_facilities import TRAINING
+
+    extra = player_data.extra_save.save_obj
+    for slot_id, training in extra.get(TRAINING, {}).items():
+        if slot_id not in rooms or rooms[slot_id][0] != "TRAINING":
+            continue
+        char = player_data["troop"]["chars"][str(training["trainee"])]
+        form = training["form"]
+        node = char["tmpl"][form] if form else char
+        definitions = const_json_loader[CHARACTER_TABLE]
+        definition_id = form or char["charId"]
+        if definition_id not in definitions:
+            definitions = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
+        definition = definitions[definition_id]
+        return TrainingPlan(
+            slot_id=slot_id,
+            trainee=str(training["trainee"]),
+            char_id=char["charId"],
+            profession=definition["profession"],
+            branch=definition["subProfessionId"],
+            level=node["skills"].copy()[training["skillIndex"]]["specializeLevel"] + 1,
+        )
+    return None
+
+
+def _held_buffs(char, room_type):
+    """The buff ids an operator holds in a room type, remembered per promotion and level."""
     from .opening_production import active_production_skills
+
+    known = _cached("held_buffs", _table(BUILDING_DATA), lambda table: {})
+    key = char["charId"], char["evolvePhase"], char["level"], room_type
+    if key not in known:
+        skills = active_production_skills(const_json_loader[BUILDING_DATA], char, room_type)
+        known[key] = tuple(buff_id for buff_id, _ in skills)
+    return known[key]
+
+
+def base_skill_context(player_data, timestamp, *, plan=None):
+    from .opening_base_visits import active_info_share
 
     building = player_data["building"]
     troop_chars = player_data["troop"]["chars"]
@@ -184,20 +283,29 @@ def base_skill_context(player_data, timestamp):
     formula = {}
     running = {}
     stock = {}
+    board = set()
+    locks = {}
     for slot_id, slot in opening_items(building["roomSlots"]):
         if "state" not in slot or slot["state"] != 2 or "roomId" not in slot:
             continue
         room_type = slot["roomId"]
         rooms[slot_id] = room_type, slot["level"]
-        if room_type in MORALE_ROOMS:
-            record = _stored_room(stored_rooms, room_type, slot_id)
-            running[slot_id] = record is not None and "state" in record and record["state"] == 1
-            if room_type == "TRADING":
-                stock[slot_id] = len(record["stock"]) if record is not None and "stock" in record else 0
-            else:
-                formula_id = record["formulaId"] if record is not None and "formulaId" in record else None
-                known = formula_id and formula_id in formulas
-                formula[slot_id] = formulas[formula_id]["formulaType"] if known else None
+        record = _stored_room(stored_rooms, room_type, slot_id) if room_type in RECORD_ROOMS else None
+        has_state = record is not None and "state" in record
+        if room_type in ("TRADING", "MANUFACTURE") or has_state:
+            running[slot_id] = has_state and record["state"] == 1
+        if room_type == "TRADING":
+            stock[slot_id] = len(record["stock"]) if record is not None and "stock" in record else 0
+        elif room_type == "MANUFACTURE":
+            formula_id = record["formulaId"] if record is not None and "formulaId" in record else None
+            known = formula_id and formula_id in formulas
+            formula[slot_id] = formulas[formula_id]["formulaType"] if known else None
+        elif room_type == "MEETING" and record is not None:
+            board.update(record["board"].copy())
+        elif room_type == "DORMITORY" and record is not None:
+            target = record["buff"].copy()["apCost"]["single"]["target"]
+            if target is not None:
+                locks[slot_id] = str(target)
         if "charInstIds" not in slot:
             continue
         for index, raw in enumerate(slot["charInstIds"].copy()):
@@ -215,10 +323,18 @@ def base_skill_context(player_data, timestamp):
                 room_type=room_type,
                 index=index,
                 ap=ap,
-                working=ap > threshold and (room_type != "TRAINING" or index == 0),
+                # A dormitory lifts an operator over the threshold within a second, long before the next sync.
+                working=(ap > threshold or room_type == "DORMITORY") and (room_type != "TRAINING" or index == 0),
                 assigned_at=assignment[2] if seated else timestamp,
-                buff_ids=tuple(buff_id for buff_id, _ in active_production_skills(config, troop_char, room_type)),
+                buff_ids=_held_buffs(troop_char, room_type),
             ))
+    if plan is None:
+        plan = _running_plan(player_data, rooms)
+    elif plan.slot_id not in rooms or rooms[plan.slot_id][0] != "TRAINING":
+        raise ValueError(f"No training room at {plan.slot_id}")
+    for slot_id, (room_type, _) in rooms.items():
+        if room_type == "TRAINING":
+            running[slot_id] = plan is not None and plan.slot_id == slot_id
     context = BaseSkillContext(
         timestamp=timestamp,
         staff=tuple(staff),
@@ -227,41 +343,98 @@ def base_skill_context(player_data, timestamp):
         running=MappingProxyType(running),
         stock=MappingProxyType(stock),
         counters=MappingProxyType({}),
+        plan=plan,
+        exchange=active_info_share(player_data, timestamp)[0] > 0,
+        board=frozenset(board),
+        locks=MappingProxyType(locks),
     )
     return replace(context, counters=MappingProxyType(_resource_counters(context)))
 
 
 def _resource_counters(context):
     buffs = _table(BUILDING_DATA, "buffs")
+    registries = {room_type: _registry(room_type, "RESOURCE_FAMILIES") for room_type in MODULES}
     phases = sorted({
-        family.phase for module in ROOM_MODULES.values() for family in module.RESOURCE_FAMILIES.values()
+        family.phase for registry in registries.values() for entry in registry.values() for family in _each(entry)
     })
     totals = {}
     for phase in phases:
         seen = replace(context, counters=MappingProxyType(dict(totals)))
         gained = {}
         for staff in context.staff:
-            module = ROOM_MODULES.get(staff.room_type)
-            if module is None or not staff.working:
+            registry = registries.get(staff.room_type)
+            if registry is None or not staff.working:
                 continue
             for buff_id in staff.buff_ids:
-                entry = module.RESOURCE_FAMILIES.get(family_of(buff_id))
-                if entry is None or entry.phase != phase:
+                found = registry.get(family_of(buff_id))
+                if found is None:
                     continue
-                params, error = _params(entry, buff_id, buffs[buff_id])
-                if error is not None:
-                    continue
-                try:
-                    produced = entry.produce(seen, staff, buff_id, params)
-                except UnparsedBuff as error:
-                    _log_once(("produce", buff_id), "Base skill %s cannot be read: %s", buff_id, error)
-                    continue
-                for term_id, amount in produced:
-                    _check_number(buff_id, amount)
-                    gained[term_id] = gained.get(term_id, 0) + amount
+                for entry in _each(found):
+                    if entry.phase != phase:
+                        continue
+                    params, error = _params(entry, buff_id, buffs[buff_id])
+                    if error is not None:
+                        continue
+                    try:
+                        produced = entry.produce(seen, staff, buff_id, params)
+                    except UnparsedBuff as error:
+                        _log_once(("produce", buff_id), "Base skill %s cannot be read: %s", buff_id, error)
+                        continue
+                    for term_id, amount in produced:
+                        _check_number(buff_id, amount)
+                        gained[term_id] = gained.get(term_id, 0) + amount
         for term_id, amount in gained.items():
             totals[term_id] = totals.get(term_id, 0) + amount
     return {term_id: amount for term_id, amount in totals.items() if amount != 0}
+
+
+def facility_count(ctx, room_type):
+    """Built rooms of a type, plus the virtual ones the counters add."""
+    built = sum(kind == room_type for kind, _ in ctx.rooms.values())
+    return built + int(ctx.counters.get(f"rooms:{room_type}", 0))
+
+
+def extra_recruit_slots(ctx):
+    """The recruit slots the office level adds; 0 without a built office."""
+    return max(0, max((level for kind, level in ctx.rooms.values() if kind == "HIRE"), default=0) - 1)
+
+
+def remote_parts(ctx):
+    """(slot_id, owner, buff_id, contribution) of the working staff whose skills act on other rooms."""
+    buffs = _table(BUILDING_DATA, "buffs")
+    registries = {room_type: _registry(room_type, "REMOTE_FAMILIES") for room_type in MODULES}
+    parts = []
+    for staff in ctx.staff:
+        registry = registries.get(staff.room_type)
+        if not registry or not staff.working:
+            continue
+        for buff_id in staff.buff_ids:
+            entry = registry.get(family_of(buff_id))
+            if entry is None:
+                continue
+            params, error = _params(entry, buff_id, buffs[buff_id])
+            if error is not None:
+                continue
+            try:
+                given = entry.apply(ctx, staff, buff_id, params)
+            except UnparsedBuff as error:
+                _log_once(("apply", buff_id), "Base skill %s cannot be read: %s", buff_id, error)
+                continue
+            for slot_id, contribution in given:
+                _check_contribution(buff_id, contribution)
+                if slot_id in ctx.rooms:
+                    parts.append((slot_id, staff, buff_id, contribution))
+    return parts
+
+
+def outside_parts(ctx, slot_id):
+    """The remote parts one slot receives; of the 同种效果取最高 speeds only the largest stays."""
+    parts = [(staff, buff_id, part) for target, staff, buff_id, part in ctx.remote if target == slot_id]
+    top = max((part for _, _, part in parts if part.pooled), key=lambda part: part.speed, default=None)
+    return tuple(
+        (staff, buff_id, replace(part, speed=0.0) if part.pooled and part is not top else part)
+        for staff, buff_id, part in parts
+    )
 
 
 def room_result(ctx, slot_id, *, stock=None):
@@ -270,10 +443,10 @@ def room_result(ctx, slot_id, *, stock=None):
     if slot_id not in ctx.rooms:
         return ZERO_RESULT
     room_type = ctx.rooms[slot_id][0]
-    module = ROOM_MODULES.get(room_type)
-    holders = [staff for staff in ctx.staff if staff.slot_id == slot_id and staff.working]
-    if module is None or not holders:
+    if room_type not in MODULES:
         return ZERO_RESULT
+    families = _registry(room_type, "FAMILIES")
+    holders = [staff for staff in ctx.staff if staff.slot_id == slot_id and staff.working]
     if stock is not None and room_type == "TRADING":
         ctx = replace(ctx, stock=MappingProxyType({**ctx.stock, slot_id: stock}))
     buffs = _table(BUILDING_DATA, "buffs")
@@ -281,7 +454,7 @@ def room_result(ctx, slot_id, *, stock=None):
     parts = []
     for staff in holders:
         for buff_id in staff.buff_ids:
-            entry = module.FAMILIES.get(family_of(buff_id))
+            entry = families.get(family_of(buff_id))
             if entry is None:
                 continue
             params, error = _params(entry, buff_id, buffs[buff_id])
@@ -296,7 +469,7 @@ def room_result(ctx, slot_id, *, stock=None):
             parts.append((staff, buff_id, contribution))
     parts = tuple(parts)
 
-    for family_id, entry in module.POST_FAMILIES.items():
+    for family_id, entry in _registry(room_type, "POST_FAMILIES").items():
         for staff in holders:
             for buff_id in staff.buff_ids:
                 if family_of(buff_id) != family_id:
@@ -313,6 +486,8 @@ def room_result(ctx, slot_id, *, stock=None):
                     _check_contribution(buff_id, contribution)
                 parts = changed
 
+    # After the post handlers: they read and zero only the operators of this room.
+    parts += outside_parts(ctx, slot_id)
     contributions = [contribution for _, _, contribution in parts]
     return RoomResult(
         speed=round(sum(contribution.speed for contribution in contributions), 6) + 0.0,
@@ -321,30 +496,72 @@ def room_result(ctx, slot_id, *, stock=None):
         orders=tuple(order for contribution in contributions for order in contribution.orders)
         if room_type == "TRADING" else (),
         parts=tuple((staff.inst_id, buff_id, contribution) for staff, buff_id, contribution in parts),
+        single=_single(ctx, parts),
+        clues=_clues(room_type, parts),
     )
 
 
+def _single(ctx, parts):
+    """The largest "single" term aimed at a seated operator; ties go to the lower seat of the owner."""
+    seated = {staff.inst_id for staff in ctx.staff}
+    offers = [
+        (part.single[1], -owner.index, part.single)
+        for owner, _, part in parts if part.single is not None and part.single[0] in seated
+    ]
+    return max(offers, key=lambda offer: offer[:2])[2] if offers else None
+
+
+def _clues(room_type, parts):
+    tokens = tuple((buff_id, token) for _, buff_id, part in parts for token in part.clues)
+    if not tokens:
+        return ()
+    from .opening_reception import CLUE_TYPES
+
+    known = set()
+    if room_type == "MEETING":
+        typed = (f"{kind}:{clue_type}" for kind in ("team", "flag", "must") for clue_type in CLUE_TYPES)
+        known = {"missing", "owned", "boost", *typed}
+    for buff_id, (kind, _) in tokens:
+        if kind not in known:
+            _log_once(("clue", buff_id, kind), "Base skill %s gives an unusable clue token %s", buff_id, kind)
+    return tuple(token for _, token in tokens if token[0] in known)
+
+
 def morale_deltas(ctx):
-    kept = {staff.inst_id for staff in ctx.staff if staff.room_type in ROOM_MODULES}
-    deltas = {}
+    totals = {}
+    peaks = {}
+    alone = {}
+
+    def add(inst_id, delta):
+        totals[inst_id] = totals.get(inst_id, 0) + delta
+
     for slot_id, (room_type, _) in ctx.rooms.items():
-        if room_type not in ROOM_MODULES:
+        if room_type not in MODULES:
             continue
         result = room_result(ctx, slot_id)
         if result.room_morale:
             for staff in ctx.staff:
                 if staff.slot_id == slot_id:
-                    deltas[staff.inst_id] = deltas.get(staff.inst_id, 0) + result.room_morale
+                    add(staff.inst_id, result.room_morale)
+        if result.single is not None:
+            add(*result.single)
         for _, _, contribution in result.parts:
             for inst_id, delta in contribution.morale:
-                if inst_id in kept:
-                    deltas[inst_id] = deltas.get(inst_id, 0) + delta
-    rounded = {inst_id: round(delta, 6) for inst_id, delta in deltas.items()}
+                add(inst_id, delta)
+            for inst_id, kind, delta in contribution.peaks:
+                peaks[inst_id, kind] = max(delta, peaks.get((inst_id, kind), delta))
+            for inst_id, delta in contribution.alone:
+                alone[inst_id] = max(delta, alone.get(inst_id, delta))
+    for (inst_id, _), delta in peaks.items():
+        add(inst_id, delta)
+    totals.update(alone)
+    seated = {staff.inst_id for staff in ctx.staff if staff.room_type in MODULES}
+    rounded = {inst_id: round(delta, 6) for inst_id, delta in totals.items() if inst_id in seated}
     return {inst_id: delta for inst_id, delta in rounded.items() if delta}
 
 
 def morale_display(ctx, slot_id, *, running, multiplier):
-    if slot_id not in ctx.rooms or ctx.rooms[slot_id][0] not in MORALE_ROOMS or not isfinite(multiplier):
+    if slot_id not in ctx.rooms or ctx.rooms[slot_id][0] not in DISPLAY_ROOMS or not isfinite(multiplier):
         raise ValueError(f"No morale display for {slot_id}")
     room_type, level = ctx.rooms[slot_id]
     config = const_json_loader[BUILDING_DATA]
@@ -352,12 +569,21 @@ def morale_display(ctx, slot_id, *, running, multiplier):
     if not running:
         return {"base": -cost, "buff": 0}
     awake = sum(staff.working for staff in ctx.staff if staff.slot_id == slot_id)
-    by_num = config["tradingManpowerCostByNum" if room_type == "TRADING" else "manufactManpowerCostByNum"]
-    team = by_num[min(awake, len(by_num) - 1)]
+    team = 0
+    if room_type != "RECYCLE":
+        by_num = config["tradingManpowerCostByNum" if room_type == "TRADING" else "manufactManpowerCostByNum"]
+        team = by_num[min(awake, len(by_num) - 1)]
     control = sum(staff.working for staff in ctx.staff if staff.slot_id == config["controlSlotId"])
     discount = control * config["controlData"]["basicCostBuff"]
     base = -(cost + team)
-    room_wide = room_result(ctx, slot_id).room_morale
+    result = room_result(ctx, slot_id)
+    seated = {staff.inst_id for staff in ctx.staff if staff.slot_id == slot_id}
+    # The "others" term is per operator, but the same for everyone it reaches in a room.
+    others = max((
+        delta for _, _, part in result.parts for inst_id, kind, delta in part.peaks
+        if kind == "others" and inst_id in seated
+    ), default=0)
+    room_wide = result.room_morale + others
     return {"base": base, "buff": round(multiplier * (-(cost + discount + team) + room_wide)) - base}
 
 
@@ -419,36 +645,51 @@ def chars_named(name):
 
 
 def base_skill_overlay_items():
-    from .opening_facilities import DIRECT_TRAINING_SKILLS
-    from .opening_production import DIRECT_POWER_SPEED
-    from .opening_workshop import DIRECT_BYPRODUCT_SKILLS
-
     buffs = _table(BUILDING_DATA, "buffs")
     room_names = {room_type: room["name"] for room_type, room in _table(BUILDING_DATA, "rooms").items()}
-    module_names = [room_names[room_type] for room_type in ROOM_MODULES if room_type in room_names]
-    direct = DIRECT_BYPRODUCT_SKILLS | DIRECT_TRAINING_SKILLS
     reasons = {}
     for buff_id, buff in buffs.items():
         room_type = buff["roomType"]
         family = family_of(buff_id)
         label = f"{room_names.get(room_type, room_type)}技能「{buff['buffName']}」"
-        module = ROOM_MODULES.get(room_type)
-        if module is not None:
-            entries = [
-                entry for registry in (module.FAMILIES, module.POST_FAMILIES, module.RESOURCE_FAMILIES)
-                if (entry := registry.get(family)) is not None
-            ]
-            if not entries:
-                reasons.setdefault(family, f"{label}尚未实现。")
-            elif any(_params(entry, buff_id, buff)[1] is not None for entry in entries):
-                reasons.setdefault(family, f"{label}的描述无法解析，已停用。")
-        elif family not in direct and not DIRECT_POWER_SPEED.fullmatch(buff_id):
-            affected = [name for name in module_names if name in buff.get("description", "")]
-            if affected:
-                reasons.setdefault(family, f"{label}对{'、'.join(affected)}的效果尚未实现。")
+        entries = [
+            entry for kind in PARSED_REGISTRIES if (found := _registry(room_type, kind).get(family)) is not None
+            for entry in _each(found)
+        ]
+        parts_off = _registry(room_type, "PARTS_OFF")
+        if not entries:
+            reasons.setdefault(family, f"{label}尚未实现。")
+        elif any(_params(entry, buff_id, buff)[1] is not None for entry in entries):
+            reasons[family] = f"{label}的描述无法解析，已停用。"
+        elif family in parts_off:
+            reasons.setdefault(family, f"{label}{parts_off[family]}的效果尚未实现。")
     return [{"id": f"base-skill:{family}", "state": "off", "reason": reasons[family]} for family in sorted(reasons)]
 
 
-from . import opening_base_skills_manufacture, opening_base_skills_trading  # noqa: E402
+from . import (  # noqa: E402
+    opening_base_skills_control,
+    opening_base_skills_dormitory,
+    opening_base_skills_hire,
+    opening_base_skills_manufacture,
+    opening_base_skills_meeting,
+    opening_base_skills_power,
+    opening_base_skills_recycle,
+    opening_base_skills_remote,
+    opening_base_skills_trading,
+    opening_base_skills_training,
+    opening_base_skills_workshop,
+)
 
-ROOM_MODULES = {"TRADING": opening_base_skills_trading, "MANUFACTURE": opening_base_skills_manufacture}
+MODULES = {
+    "CONTROL": (opening_base_skills_control, opening_base_skills_remote),
+    "POWER": (opening_base_skills_power, opening_base_skills_remote),
+    "MANUFACTURE": (opening_base_skills_manufacture,),
+    "TRADING": (opening_base_skills_trading,),
+    "DORMITORY": (opening_base_skills_dormitory,),
+    "MEETING": (opening_base_skills_meeting,),
+    "HIRE": (opening_base_skills_hire,),
+    "WORKSHOP": (opening_base_skills_workshop,),
+    "TRAINING": (opening_base_skills_training,),
+    "RECYCLE": (opening_base_skills_recycle,),
+}
+_check_registries()

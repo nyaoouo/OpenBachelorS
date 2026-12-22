@@ -63,6 +63,8 @@ async def campaignV2_battleFinish(player_data, request: Request):
             decoded = decode_battle_log(player_data, request_json["data"])
         except ValueError:
             return JSONResponse(opening_campaign_error("Invalid campaign battle result"))
+        if isinstance(decoded, dict) and "battleData" not in decoded and "battleData" in request_json:
+            decoded["battleData"] = request_json["battleData"]
         response = settle_opening_campaign(player_data, decoded, int(faketime()))
         if response["result"]:
             return JSONResponse(response)

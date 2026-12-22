@@ -1,8 +1,6 @@
 import random
-from copy import deepcopy
 
 from .opening_roguelike import opening_roguelike_pending, opening_roguelike_theme
-from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_blackflow_passive_scrap import PASSIVE_SCRAPS
 from .opening_roguelike_blackflow_scrap import (
     BLACKFLOW_SCRAP, BLACKFLOW_SUPPORTED_SCRAPS, add_blackflow_scrap, scrap_catalogue,
@@ -68,13 +66,9 @@ def blackflow_shop_prices():
     return {key: _SHOP_PRICES[kind][number] for key, kind, number in _supported_scraps(_SHOP_PRICES)}
 
 
-def _expanded(run):
-    return run.get(BLACKFLOW_RULES, {}).get("layoutVersion") == 2
-
-
 def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distance=0, frostcrystal_defeat=False):
     """Apply one accepted action. A shop visit already includes the non-battle node effect."""
-    if not _expanded(run) or BLACKFLOW_SCRAP not in run or type(count) is not int or count <= 0:
+    if BLACKFLOW_SCRAP not in run or type(count) is not int or count <= 0:
         return
     if current["game"]["theme"] != "rogue_6" or "scrap" not in current["module"]:
         return
@@ -141,7 +135,7 @@ def _legacy_gifts():
 
 
 def consume_blackflow_legacy(current, run, record):
-    if not _expanded(run) or not _normal(current) or run.get("legacyHarvested"):
+    if not _normal(current) or run.get("legacyHarvested"):
         return []
     run["legacyHarvested"] = True
     if "legacy" not in record or not record["legacy"]:
@@ -157,8 +151,8 @@ def consume_blackflow_legacy(current, run, record):
     return used
 
 
-def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, seq=None, record=None):
-    if not _expanded(run) or not secret_shop or type(count) is not int or count < 1:
+def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, record=None):
+    if not secret_shop or type(count) is not int or count < 1:
         return
     player = current["player"]
     cursor = player["cursor"]
@@ -176,15 +170,6 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, seq=N
     ):
         return
     progress = run[BLACKFLOW_SCRAP]
-    request = {"zone": zone, "node": node_id, "count": count}
-    # Only a transport sequence identifies a retry. Consecutive equal-size batches are distinct.
-    replay_key = str(seq) if seq not in (None, "") else None
-    saved = progress.get("seedReceipts", {}).get(replay_key)
-    if saved is not None:
-        if saved["request"] == request:
-            return {**deepcopy(saved["result"]), "replayed": True}
-        return
-
     scrap = current["module"]["scrap"]
     inventory = scrap["inventory"]
     seeds = [slot for slot, item in inventory if item["id"] == _SEED and item["instId"] == slot]
@@ -216,7 +201,4 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, seq=N
         if "rogue_6_outbuff_61" in run.get("blackflowLifeGame", ()):
             apply_run_resource(player["property"], "GOLD", 2 * len(response["legacy"]))
     progress["identified"] = progress.get("identified", 0) + count
-    result = {"response": response, "spent": spent, "replayed": False}
-    if replay_key is not None:
-        progress.setdefault("seedReceipts", {})[replay_key] = {"request": request, "result": deepcopy(result)}
-    return result
+    return {"response": response, "spent": spent}

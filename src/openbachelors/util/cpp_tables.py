@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 CONTAINER_NAME = "arknights-kengxxiao-zh_CN"
 SCHEMA = 9
-PROJECTOR_REVISION = "cpp-data-worker@c705d56:arknights-kengxxiao:1"
+PROJECTOR_REVISION = "cpp-data-worker@c705d56:arknights-kengxxiao:2"
 CONTAINER_TYPE = "@orz/cpp/data-container"
 CONTAINER_VERSION = 1
 DATA_VERSION_PATH = Path(RES_EXCEL_DIRPATH + "data_version.txt")
@@ -44,6 +44,9 @@ TABLES = {
     "gacha": "gacha_table",
 }
 
+# Read for exGameConst, which holds the maps Closure++ otherwise has built in.
+GAME_CONST_TABLE = "gamedata_const"
+
 
 class CppDataUnavailable(Exception):
     def __init__(self, code: Literal["unsupported_region", "missing_source"]) -> None:
@@ -56,7 +59,7 @@ def _source_path(table: str) -> Path:
 
 
 def _sources() -> list[Path]:
-    return [_source_path(table) for table in TABLES.values()] + [DATA_VERSION_PATH]
+    return [_source_path(table) for table in (*TABLES.values(), GAME_CONST_TABLE)] + [DATA_VERSION_PATH]
 
 
 def container_version(name: str, schema: int, revision: str, sources: list[Path]) -> dict:
@@ -339,6 +342,7 @@ _stage = _object(
 )
 
 _string_array = _array(_string)
+_number_rows = _array(_array(_number))
 
 _ARKNIGHTS_KENGXXIAO = _object(
     {
@@ -608,7 +612,15 @@ _ARKNIGHTS_KENGXXIAO = _object(
                 "pool": _array(_object({"charId": _string, "tags": _array(_number)})),
             }
         ),
-    }
+        "exGameConst": _object(
+            {
+                "characterExpMap": _number_rows,
+                "characterUpgradeCostMap": _number_rows,
+                "evolveGoldCost": _number_rows,
+            }
+        ),
+    },
+    optional=("exGameConst",),
 )
 
 
@@ -886,6 +898,10 @@ def _scale_growth(data: dict, cost: GrowthCost) -> None:
     for equip in data["exUniEquips"]["equipDict"].values():
         for rows in (equip["itemCost"] or {}).values():
             _scale_rows(rows, cost)
+    # Scaled one level at a time, as opening_growth charges them, so the planner's sums are exact.
+    for rows in data["exGameConst"].values():
+        for row in rows:
+            row[:] = [cost.scale(value) for value in row]
 
 
 def _project(cost: GrowthCost) -> dict:
@@ -895,6 +911,8 @@ def _project(cost: GrowthCost) -> dict:
     raw["exShop"] = _slim_shop(raw["exShop"])
     raw["exSpecialOperators"] = _slim_special_operators(raw["exSpecialOperators"], char_master)
     raw["exRecruit"] = _slim_recruit(gacha, raw["exCharacters"])
+    if cost.key != "1":
+        raw["exGameConst"] = _table(GAME_CONST_TABLE)
     data = _unwrap(_ARKNIGHTS_KENGXXIAO, raw)
     if cost.key != "1":
         _scale_growth(data, cost)

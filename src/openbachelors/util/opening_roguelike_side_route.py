@@ -52,18 +52,6 @@ def add_side_route(zone, node_index, x, y_a, y_b, *, key=False):
     return True
 
 
-def side_route_nodes(zone):
-    """Ids of the nodes either end of a same-column edge, in node order."""
-    nodes = zone["nodes"].copy()
-    by_pos = {(node["pos"]["x"], node["pos"]["y"]): key for key, node in nodes.items()}
-    ends = set()
-    for key, node in nodes.items():
-        for line in node["next"]:
-            if line["x"] == node["pos"]["x"] and line["y"] > node["pos"]["y"] and (line["x"], line["y"]) in by_pos:
-                ends.update((key, by_pos[(line["x"], line["y"])]))
-    return [key for key in nodes if key in ends]
-
-
 def route_cost_delta(game, theme_id):
     """Extra items every key edge costs on this run (the client's map.verticalCostDelta)."""
     if theme_id == "rogue_4" and game["mode"] == "NORMAL" and game["modeGrade"] >= SARKAZ_VERTICAL_GRADE:

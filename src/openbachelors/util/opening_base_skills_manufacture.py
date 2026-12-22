@@ -6,12 +6,12 @@ from typing import NamedTuple
 from ..const.filepath import BUILDING_DATA, GAMEDATA_CONST
 from .const_json_loader import const_json_loader
 from .opening_base_skills import (
-    Contribution, Family, PostFamily, ResourceFamily, UnparsedBuff, chars_named, term_members, term_names,
+    FORMULA_TYPES, Contribution, Family, PostFamily, ResourceFamily, UnparsedBuff, chars_named, facility_count,
+    term_members, term_names,
 )
 
 
 MORALE_UNIT = 100  # ap/s per morale/h, the unit of workforce_rates
-FORMULA_TYPES = {"作战记录": "F_EXP", "贵金属": "F_GOLD", "源石": "F_DIAMOND"}  # class names in the descriptions
 # 〔本地近似〕 zeroing exempt set: the "根据设施数量提供加成" families (PRTS INFO note on 流程优化, 17-1 finding 10)
 # manu_prod_spd_bd is exempt only for the 工程机器人 buffs (机械辅助): SBX L410-L414 groups them with the facility-level skills.
 ZERO_EXEMPT = frozenset({
@@ -120,8 +120,12 @@ def _slot_staff(ctx, slot_id):
     return [staff for staff in ctx.staff if staff.slot_id == slot_id]
 
 
-def _in_base(ctx, members):
-    return sum(staff.char_id in members for staff in ctx.staff if staff.room_type != "PRIVATE")
+def _in_base(ctx, members, *, rested=False):
+    threshold = const_json_loader[BUILDING_DATA]["tiredApThreshold"]
+    return sum(
+        staff.char_id in members and (not rested or staff.ap > threshold)
+        for staff in ctx.staff if staff.room_type != "PRIVATE"
+    )
 
 
 def _rooms(ctx, room_type):
@@ -269,8 +273,9 @@ def parse_cost_bd(buff_id, buff):
 
 
 def apply_cost_bd(ctx, owner, buff_id, rule):
-    # 〔本地近似〕 manu_formula_spd&cost_bd: the owner and tired members count; the morale term is -0.15 x n
-    count = min(rule.cap, _in_base(ctx, term_members(rule.term)))
+    # PRTS 后勤技能的特殊联动 revid 439623: 挑大梁 and 造价高昂 do not count tired operators.
+    # 〔本地近似〕 manu_formula_spd&cost_bd: the owner counts; the morale term is -0.15 x n
+    count = min(rule.cap, _in_base(ctx, term_members(rule.term), rested=True))
     return _contribution(owner, rule.speed * count if _on(ctx, owner, rule.gate) else 0.0, morale=rule.morale * count)
 
 
@@ -460,7 +465,7 @@ def parse_power(buff_id, buff):
 
 def apply_power(ctx, slot_id, owner, buff_id, per_station, parts):
     # 〔本地近似〕 manu_prod_spd&power: every built power station counts, staffed or not
-    gained = _contribution(owner, per_station * len(_rooms(ctx, "POWER")))
+    gained = _contribution(owner, per_station * facility_count(ctx, "POWER"))
     return zero_others(parts, owner) + ((owner, buff_id, gained),)
 
 
@@ -501,6 +506,12 @@ def produce_perception(ctx, owner, buff_id, perception):
     return produce(ctx, owner, buff_id, perception)
 
 
+def convert_perception(ctx, owner, buff_id, perception):
+    from .opening_base_skills_trading import convert_perception as convert
+
+    return convert(ctx, owner, buff_id, perception)
+
+
 def parse_bd_to_bd(buff_id, buff):
     found = _search(
         buff_id, rf"每{_UP_DOWN}(\d+)</>点<\$(cc\.[\w.]+)>.*?转化为{_UP_DOWN}(\d+)</>点<\$(cc\.[\w.]+)>",
@@ -531,7 +542,7 @@ def parse_counted(buff_id, buff):
 
 
 def apply_counted(ctx, owner, buff_id, counted):
-    # 〔本地近似〕 each counter point steps by floor; a counter without producers reads 0 until stage 18.
+    # 〔本地近似〕 each counter point steps by floor.
     steps = floor(ctx.counters.get(counted.term, 0) / counted.unit)
     return _contribution(
         owner, counted.speed + counted.per_speed * steps, counted.limit + counted.per_limit * steps,
@@ -602,6 +613,9 @@ POST_FAMILIES: dict[str, PostFamily] = {  # K14: the order is the evaluation ord
 }
 RESOURCE_FAMILIES: dict[str, ResourceFamily] = {
     "manu_constrLv": ResourceFamily(0, parse_constr, produce_constr),
-    "manu_prod_spd_bd_n1": ResourceFamily(1, parse_perception, produce_perception),
+    "manu_prod_spd_bd_n1": (
+        ResourceFamily(0, parse_perception, produce_perception),
+        ResourceFamily(2, parse_perception, convert_perception),
+    ),
     "manu_bd_to_bd": ResourceFamily(1, parse_bd_to_bd, produce_bd_to_bd),
 }

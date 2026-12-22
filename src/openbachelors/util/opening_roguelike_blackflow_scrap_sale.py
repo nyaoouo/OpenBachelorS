@@ -4,7 +4,6 @@ from .opening_roguelike_blackflow_scrap import (
     BLACKFLOW_SUPPORTED_SCRAPS,
     BLACKFLOW_TRAVEL_FLUFF,
     BLACKFLOW_WHEEL,
-    remaining_scrap_uses,
     scrap_catalogue,
 )
 
@@ -20,7 +19,7 @@ def blackflow_scrap_sale_price(item, *, expanded=False):
         return item["value"]
     if item_id == BLACKFLOW_WHEEL or (expanded and item_id in BLACKFLOW_SUPPORTED_SCRAPS):
         move = scrap_catalogue()["moveScrapData"][item_id]
-        if remaining_scrap_uses(item) > 0:
+        if item["useCnt"] > 0:
             return move["sellPrice"]
 
 

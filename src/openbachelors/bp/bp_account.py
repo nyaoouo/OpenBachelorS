@@ -22,7 +22,6 @@ from ..util import item_audit
 from ..util.mail_helper import refresh_mail_flag
 from ..util.helper import get_username_by_token
 from ..util.faketime import faketime
-from ..util.opening_action_receipts import ACTION_RECEIPTS
 from ..util.opening_activity_medals import refresh_opening_activity_medal_progress
 from ..util.opening_ap import refresh_expired_ap_supplies
 from ..util.opening_building_medals import refresh_opening_building_medals
@@ -51,6 +50,7 @@ from ..util.opening_recharge import refresh_opening_cash_progress
 from ..util.opening_recal_rune import refresh_opening_recal_rune
 from ..util.opening_reclamation_medals import refresh_opening_reclamation_medals
 from ..util.opening_reclamation_v2 import project_v2_for_client
+from ..util.opening_reclamation_v3 import restore_old_expedition
 from ..util.opening_reclamation_v3_dispatch import project_v3_rest_for_client
 from ..util.opening_retro import refresh_opening_retro_coins
 from ..util.opening_roguelike_medals import refresh_opening_roguelike_medals
@@ -62,8 +62,7 @@ from ..util.opening_voucher_shop import refresh_contract_wallet
 from ..util.log_helper import IS_DEBUG
 from .bp_gacha import initialize_open_linkage_pity, sync_profession_pity
 from .bp_rlv2 import (
-    clear_opening_replay_seqs,
-    refresh_opening_blackflow_trade_shop,
+    mark_saved_refreshable_shop,
     restore_opening_sarkaz_fragment,
     restore_opening_yan_pending,
 )
@@ -151,11 +150,11 @@ async def account_syncData(request: Request):
         initialize_open_linkage_pity(player_data)
         sync_profession_pity(player_data)
         refresh_opening_recruit_quotes(player_data)
-        refresh_opening_blackflow_trade_shop(player_data)
+        mark_saved_refreshable_shop(player_data)
         restore_opening_sarkaz_fragment(player_data)
         restore_opening_yan_pending(player_data)
-        clear_opening_replay_seqs(player_data)
-        player_data.extra_save.save_obj.pop(ACTION_RECEIPTS, None)
+        restore_old_expedition(player_data)
+        player_data.extra_save.save_obj.pop("opening_action_receipts", None)
     player_data["status"]["lastRefreshTs"] = t
 
     battle_replay_lst = await player_data.battle_replay_manager.get_battle_replay_lst()

@@ -17,12 +17,13 @@ GRID_EMPTY = 268435456
 EXTRA_SCENE_ROW = 3
 
 
-def stage_choices(theme, *, blackflow_v2=False):
+def stage_choices(theme):
+    blackflow = theme == "rogue_6"
     floors = const_json_loader[RLV2_DATA]["stage_floor"]
     battles, middle, endings = {}, [], {}
     stages = opening_roguelike_theme(theme)["stages"]
     for stage_id, stage in stages:
-        if blackflow_v2 and not stage["levelId"]:
+        if blackflow and not stage["levelId"]:
             continue
         if re.fullmatch(r"ro\d+_b_\d+", stage_id) and stage["isBoss"]:
             ending = opening_roguelike_boss_ending(theme, stage_id, None)
@@ -33,9 +34,9 @@ def stage_choices(theme, *, blackflow_v2=False):
         # Blackflow's same-name DLC1 stages carry the island explorer, not an extra ordinary roll.
         if match := re.fullmatch(r"ro\d+_([ne])_(\d+)_\d+", stage_id):
             kind, floor = match.groups()
-            if blackflow_v2 and (stage["isBoss"] or bool(stage["isElite"]) != (kind == "e")):
+            if blackflow and (stage["isBoss"] or bool(stage["isElite"]) != (kind == "e")):
                 continue
-            if blackflow_v2 and kind == "e":
+            if blackflow and kind == "e":
                 normal = stage["linkedStageId"]
                 if (
                     normal != stage_id.replace("_e_", "_n_") or normal not in stages
@@ -87,10 +88,8 @@ def _blackflow_paths(add, rng, floor, battles, middle):
 
 def build_opening_floor(
     theme, index, floor, seed, node_index, types, *, finale=None, doll_scene=False, route=None,
-    blackflow_v2=False,
 ):
-    blackflow_v2 = blackflow_v2 and theme == "rogue_6"
-    battles, middle, endings = stage_choices(theme, blackflow_v2=blackflow_v2)
+    battles, middle, endings = stage_choices(theme)
     rng = random.Random(f"{seed}:{floor}")
     nodes = {}
     node_types = {**types, "empty": GRID_EMPTY, "incident": INCIDENT}
@@ -105,7 +104,7 @@ def build_opening_floor(
         nodes[key] = entry
         return entry
 
-    if blackflow_v2 and 1 <= floor <= 5:
+    if theme == "rogue_6" and floor <= 5:
         _blackflow_paths(add, rng, floor, battles, middle)
         return {"id": f"zone_{floor}", "index": index, "nodes": nodes, "variation": []}
 

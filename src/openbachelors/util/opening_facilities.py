@@ -1,10 +1,12 @@
-from math import ceil
+from math import ceil, inf
 
 from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, CHAR_PATCH_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_base_decor import refresh_opening_room_comfort
 from .opening_base_efficiency import load_base_efficiency, load_one_second_training
+from .opening_base_skills import TrainingPlan, base_skill_context, room_result
+from .opening_base_skills_training import ACCUMULATION, MENTAL_TRAINING, held_skill
 from .opening_base_trust import sync_opening_trust
 from .opening_building import (
     advance_opening_factory,
@@ -25,17 +27,13 @@ from .opening_hire import sync_opening_hire
 from .opening_recycle import update_recycle_room
 from .opening_reception import sync_opening_meeting
 from .opening_trading import update_trading_room
-from .opening_workshop import roll_opening_workshop_byproducts
+from .opening_workshop import refresh_opening_workshop, run_opening_workshop_crafts, workshop_gold_cost
 
 
 ROOM_UPGRADES = "opening_room_upgrades"
 ROOM_UPGRADE_TIMERS = "opening_room_upgrade_timers"
 TRAINING = "opening_training"
 FUNCTIONAL_CATEGORIES = {"OUTPUT", "FUNCTION", "CUSTOM"}
-DIRECT_TRAINING_SKILLS = {
-    "train_spd", "train_spd&profession", "train_spd&profession2", "train_spd&profession3",
-    "train_spd_doubleProf", "train_spd_doubleProf2", "train_spd_doubleProf3",
-}
 
 
 def sync_opening_facility_timers(player_data, timestamp, efficiency):
@@ -95,7 +93,7 @@ def sync_specialization_timer(player_data, slot_id, training, timestamp, efficie
     started_at, initial_points, base_speed = training.setdefault("clock", (
         room["lastUpdateTime"], trainee["processPoint"], trainee["speed"],
     ))
-    deadline = efficiency.finish_at(started_at, initial_points / base_speed)
+    deadline = _finish_at(efficiency, started_at, initial_points, base_speed)
     reference = min(timestamp, deadline)
     effective_speed = base_speed * efficiency.multiplier_at(reference)
     if deadline != training["completeTs"]:
@@ -112,6 +110,147 @@ def sync_specialization_timer(player_data, slot_id, training, timestamp, efficie
     room["lastUpdateTime"] = reference
     trainee["processPoint"] = ceil(max(0, round(remaining, 6)))
     trainee["speed"] = effective_speed
+
+
+def _finish_at(efficiency, started_at, points, speed):
+    return efficiency.finish_at(started_at, round(points / speed, 6))  # no float noise in the ceiling
+
+
+def training_seats_locked(player_data, room_id, seats):
+    """Whether these seats would move the trainee of a running specialization; the assistant stays free."""
+    wanted = [str(inst_id) for inst_id in seats]
+    chars = player_data["building"]["chars"]
+    for slot_id, training in player_data.extra_save.save_obj.get(TRAINING, {}).items():
+        trainee = str(training["trainee"])
+        if room_id == slot_id:
+            if wanted[1:2] != [trainee]:
+                return True
+        elif trainee in wanted and chars[trainee]["roomSlotId"] == slot_id:
+            return True
+    return False
+
+
+def sync_training_speed(player_data, timestamp):
+    """Re-times the running specialization at the current bonus; the work already done keeps its speed."""
+    pending = player_data.extra_save.save_obj.get(TRAINING, {})
+    for slot_id, training in pending.items():
+        rooms = player_data["building"]["rooms"]
+        if training.get("oneSecond") or "TRAINING" not in rooms or slot_id not in rooms["TRAINING"]:
+            continue
+        room = rooms["TRAINING"][slot_id]
+        if timestamp < room["lastUpdateTime"]:
+            continue
+        efficiency = load_base_efficiency().effective_through(timestamp)
+        # Saves without a clock were never re-timed: the room still holds the start.
+        stored = room.copy()
+        started_at, points, speed = training.get("clock") or (
+            stored["lastUpdateTime"], stored["trainee"]["processPoint"], stored["trainee"]["speed"],
+        )
+        deadline = _finish_at(efficiency, started_at, points, speed)
+        if training["completeTs"] <= timestamp:
+            deadline = min(deadline, training["completeTs"])  # a restored profile may lack its rate history
+        context = base_skill_context(player_data, timestamp)
+        _track_assistant(player_data, context, slot_id, training, timestamp, deadline, efficiency)
+        if deadline <= timestamp:
+            continue  # finished at the stored speed
+        new_speed, bonus = _training_speed(context, slot_id)
+        if abs(new_speed - speed) > 1e-9:
+            remaining = round(points - efficiency.work_between(started_at, timestamp) * speed, 6)
+            training["clock"] = (timestamp, remaining, new_speed)
+            sync_specialization_timer(player_data, slot_id, training, timestamp, efficiency)
+            refresh_opening_training_event(player_data, timestamp)
+        _write_room_buff(room, "speed", bonus)
+
+
+def _training_speed(context, slot_id):
+    """The training speed and the part of it that skills give."""
+    assisted = any(staff.slot_id == slot_id and staff.index == 0 and staff.working for staff in context.staff)
+    bonus = room_result(context, slot_id).speed
+    if not assisted and not bonus:
+        return 1, 0
+    base = const_json_loader[BUILDING_DATA]["trainingData"]["basicSpeedBuff"] if assisted else 0
+    return round(1 + base + bonus, 4), bonus
+
+
+def _tired_from(char):
+    """When an operator runs out of morale at the stored rate."""
+    threshold = const_json_loader[BUILDING_DATA]["tiredApThreshold"]
+    if char["ap"] <= threshold:
+        return char["lastApAddTime"]
+    if char["changeScale"] >= 0:
+        return inf
+    return char["lastApAddTime"] + ceil((char["ap"] - threshold) / -char["changeScale"])
+
+
+def _room_buff(room):
+    # A copy: reading a nested room object directly would add empty entries to the profile delta.
+    return room.copy()["buff"]
+
+
+def _write_room_buff(room, key, value):
+    if _room_buff(room).get(key) != value:
+        room["buff"][key] = value
+
+
+def _write_accumulation(room, **changes):
+    """Updates the client's 武道 counter."""
+    stored = _room_buff(room).get("reduceTimeBd") or {
+        "fulltime": False, "activated": False, "cnt": 0, "reset": False,
+    }
+    _write_room_buff(room, "reduceTimeBd", {**stored, **changes})
+
+
+def _accumulated(room):
+    return _room_buff(room).get("reduceTimeBd", {}).get("cnt", 0)
+
+
+def _earned_reduction(room):
+    """The stored 精神锻炼 effect, else None."""
+    reduce = _room_buff(room).get("reduce")
+    return reduce if reduce and reduce["target"] is not None else None
+
+
+def _track_assistant(player_data, context, slot_id, training, timestamp, deadline, efficiency):
+    """Counts the assistant's unbroken time for 精神锻炼 and ends a full 武道 assist when she changes or tires."""
+    record = training.get("assist")
+    if record and record.get("over"):
+        return
+    room = player_data["building"]["rooms"]["TRAINING"][slot_id]
+    finished = deadline <= timestamp
+    seated = next((staff for staff in context.staff if staff.slot_id == slot_id and staff.index == 0), None)
+    current = seated if seated is not None and seated.working else None
+    if record:
+        chars = player_data["building"]["chars"]
+        trainer = record["trainer"]
+        tired = _tired_from(chars[trainer]) if trainer in chars else record["since"]
+        end = min(timestamp, deadline, tired)
+        # 〔本地近似〕 the hours are base time, within one plan.
+        if (
+            record["reduce"] and seated is not None and seated.inst_id == trainer
+            and efficiency.work_between(record["since"], end) >= record["reduce"][0]
+        ):
+            seconds, left = record["reduce"]
+            _write_room_buff(room, "reduce", {"target": int(training["trainee"]), "progress": seconds, "cut": left})
+        broken = tired < min(timestamp, deadline) or (
+            not finished and (current is None or current.inst_id != trainer)
+        )
+        if broken and record["points"]:
+            record["points"] = 0
+            _write_accumulation(room, fulltime=False)
+        if finished:
+            record["over"] = True
+            return
+        if not broken:
+            return
+    if finished:
+        return
+    reduce = held_skill(current.buff_ids, MENTAL_TRAINING) if current else None
+    if reduce or (current and held_skill(current.buff_ids, ACCUMULATION)):
+        training["assist"] = {
+            "trainer": current.inst_id, "since": timestamp, "reduce": list(reduce) if reduce else None, "points": 0,
+        }
+    else:
+        training.pop("assist", None)
 
 
 def start_opening_room_upgrade(player_data, slot_id, target_level, timestamp):
@@ -262,16 +401,13 @@ def synthesize_opening_workshop(player_data, slot_id, formula_id, times):
     costs = {}
     for _, item in formula["costs"]:
         costs[item["id"]] = costs.get(item["id"], 0) + item["count"] * times
-    worker_id = next((str(i) for i in slot["charInstIds"].copy() if i != -1), None)
-    worker = player_data["building"]["chars"][worker_id] if worker_id is not None else None
-    morale_cost = formula["apCost"] * times
-    if worker is not None and worker["ap"] < morale_cost:
-        return building_error("Not enough operator morale")
-    if not spend_upgrade_cost(player_data, costs, formula["goldCost"] * times):
+    timestamp = int(faketime())
+    state = refresh_opening_workshop(player_data, slot_id, timestamp)
+    if not spend_upgrade_cost(player_data, costs, workshop_gold_cost(state.buff, formula) * times):
         return building_error("Not enough synthesis materials or gold")
-    additional = roll_opening_workshop_byproducts(player_data, worker_id, formula, times)
-    if worker is not None:
-        worker["ap"] -= morale_cost
+    additional, recovered = run_opening_workshop_crafts(player_data, state, formula_id, formula, times)
+    # The spent morale can leave the worker tired, which ends her skills.
+    refresh_opening_workshop(player_data, slot_id, timestamp)
     inventory = player_data["inventory"]
     item_id = formula["itemId"]
     produced = formula["count"] * times
@@ -284,7 +420,7 @@ def synthesize_opening_workshop(player_data, slot_id, formula_id, times):
     return {
         "results": {"type": "MATERIAL", "id": item_id, "count": produced},
         "additional": additional,
-        "recoverCost": 0,
+        "recoverCost": recovered,
     }
 
 
@@ -298,10 +434,27 @@ def active_skill_definition(char):
 
 
 def prepare_opening_training(player_data, slot_id, staffing):
+    """Writes new training room seats; a running specialization keeps its trainee and timing."""
     room = player_data["building"]["rooms"]["TRAINING"][slot_id]
     trainer, trainee = (staffing + [-1, -1])[:2]
+    pending = slot_id in player_data.extra_save.save_obj.get(TRAINING, {})
+    reduce = _earned_reduction(room)
+    if reduce and (
+        str(trainee) != str(reduce["target"]) or str(trainer) != str(room.copy()["trainer"]["charInstId"])
+    ):
+        room["buff"]["reduce"] = {"target": None, "progress": 0, "cut": 1}  # either one left the room
+    held = False
+    if str(trainer) in player_data["troop"]["chars"]:
+        skills = active_production_skills(
+            const_json_loader[BUILDING_DATA], player_data["troop"]["chars"][str(trainer)], "TRAINING"
+        )
+        held = held_skill([skill_id for skill_id, _ in skills], ACCUMULATION) is not None
+    if held or _room_buff(room).get("reduceTimeBd", {}).get("activated"):
+        _write_accumulation(room, activated=held)
     room["trainer"]["charInstId"] = trainer
-    room["trainer"]["state"] = 3 if trainer != -1 else 0
+    room["trainer"]["state"] = (1 if pending else 3) if trainer != -1 else 0
+    if pending:
+        return
     room["trainee"]["charInstId"] = trainee
     room["trainee"]["state"] = 3 if trainee != -1 else 0
     room["trainee"]["targetSkill"] = -1
@@ -309,26 +462,6 @@ def prepare_opening_training(player_data, slot_id, staffing):
     room["trainee"]["speed"] = 1
     room["completeWorkTime"] = -1
     room["buff"]["speed"] = 0
-
-
-def specialization_speed(player_data, staffing, profession):
-    config = const_json_loader[BUILDING_DATA]
-    trainer = str(staffing[0]) if staffing else "-1"
-    staff = player_data["building"]["chars"]
-    if trainer not in staff or staff[trainer]["ap"] <= config["tiredApThreshold"]:
-        return 1, 0
-    owned = player_data["troop"]["chars"]
-    bonus = 0
-    for skill_id, _ in active_production_skills(config, owned[trainer], "TRAINING"):
-        buff = config["buffs"][skill_id]
-        if (
-            skill_id.split("[", 1)[0] in DIRECT_TRAINING_SKILLS
-            and profession in buff["targets"].copy()
-        ):
-            bonus += buff["efficiency"]
-    bonus /= 100
-    base = config["trainingData"]["basicSpeedBuff"]
-    return round(1 + base + bonus, 4), bonus
 
 
 def start_opening_specialization(player_data, skill_index, timestamp):
@@ -373,11 +506,43 @@ def start_opening_specialization(player_data, skill_index, timestamp):
     if not spend_upgrade_cost(player_data, required):
         return building_error("Not enough training materials")
     prepare_opening_training(player_data, slot_id, staffing)
-    speed, bonus = specialization_speed(player_data, staffing, definition["profession"])
+    plan = TrainingPlan(
+        slot_id=slot_id,
+        trainee=str(trainee_id),
+        char_id=char["charId"],
+        profession=definition["profession"],
+        branch=definition["subProfessionId"],
+        level=level + 1,
+    )
+    context = base_skill_context(player_data, timestamp, plan=plan)
+    speed, bonus = _training_speed(context, slot_id)
     points = condition["lvlUpTime"]
+    assistant = next(
+        (staff for staff in context.staff if staff.slot_id == slot_id and staff.index == 0 and staff.working), None
+    )
+    buff_ids = assistant.buff_ids if assistant else ()
+    mental = held_skill(buff_ids, MENTAL_TRAINING)
+    accumulation = held_skill(buff_ids, ACCUMULATION)
+    instant = (
+        accumulation is not None
+        and plan.profession in accumulation.professions
+        and plan.level == accumulation.level
+        and _accumulated(room) >= const_json_loader[BUILDING_DATA]["trainingBonusMax"]
+    )
+    reduce = _earned_reduction(room)
+    if instant:
+        points = 0
+        _write_accumulation(room, fulltime=False, cnt=0)
+    # 〔本地近似〕 a tired assistant applies nothing and the earned effect waits for a later plan.
+    elif mental and reduce and str(reduce["target"]) == plan.trainee:
+        points = round(points * reduce["cut"])
+        room["buff"]["reduce"] = {"target": None, "progress": 0, "cut": 1}
     one_second = load_one_second_training()
     efficiency = load_base_efficiency().effective_through(timestamp)
-    end = timestamp + 1 if one_second else efficiency.finish_at(timestamp, points / speed)
+    if instant:
+        end = timestamp
+    else:
+        end = timestamp + 1 if one_second else _finish_at(efficiency, timestamp, points, speed)
     skill["completeUpgradeTime"] = end
     node["skills"] = skills
     training = {
@@ -390,6 +555,14 @@ def start_opening_specialization(player_data, skill_index, timestamp):
         training["oneSecond"] = True
     elif efficiency.changes:
         training["clock"] = (timestamp, points, speed)
+    if not instant and (mental or accumulation):
+        gained = accumulation.points[level] if accumulation else 0
+        training["assist"] = {
+            "trainer": assistant.inst_id, "since": timestamp, "reduce": list(mental) if mental else None,
+            "points": gained,
+        }
+        if accumulation:
+            _write_accumulation(room, fulltime=True)
     ongoing[slot_id] = training
     player_data.extra_save.save_obj[TRAINING] = ongoing
     room["state"] = 1
@@ -399,11 +572,11 @@ def start_opening_specialization(player_data, skill_index, timestamp):
     if room["trainer"]["charInstId"] != -1:
         room["trainer"]["state"] = 1
     trainee = room["trainee"]
-    trainee["state"] = 1
+    trainee["state"] = 2 if instant else 1
     trainee["targetSkill"] = skill_index
     trainee["processPoint"] = points
     multiplier = efficiency.multiplier_at(timestamp)
-    trainee["speed"] = points if one_second else speed * multiplier
+    trainee["speed"] = points if one_second and not instant else speed * multiplier
     refresh_opening_training_event(player_data, timestamp)
     return {"result": 0}
 
@@ -423,6 +596,10 @@ def finish_opening_specialization(player_data, timestamp):
     skill["completeUpgradeTime"] = -1
     node["skills"] = skills
     room = player_data["building"]["rooms"]["TRAINING"][slot_id]
+    record = training.get("assist")
+    if record and record["points"]:
+        cap = const_json_loader[BUILDING_DATA]["trainingBonusMax"]
+        _write_accumulation(room, fulltime=False, cnt=min(cap, _accumulated(room) + record["points"]))
     room["state"] = 0
     room["lastUpdateTime"] = timestamp
     room["completeWorkTime"] = -1

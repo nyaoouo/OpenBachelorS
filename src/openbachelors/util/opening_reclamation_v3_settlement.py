@@ -222,10 +222,9 @@ def settle_game(player, request, theme, summary, config, metadata):
         theme["map"]["node"][node_id]["state"] = 2
         project_world(theme, config)
     record_expedition(theme, config, metadata, current, battle, stage)
-    if run.get("expandedRest"):
-        project_base_progress(theme, config)
-        project_achievements(theme, config)
-        record_expedition_achievements(theme, config, metadata, current, stage, battle, score)
+    project_base_progress(theme, config)
+    project_achievements(theme, config)
+    record_expedition_achievements(theme, config, metadata, current, stage, battle, score)
     reply = {
         "score": score, "reward": {"first": first, "score": earned, "extra": extra, "shopCoinMax": remaining == 0},
         "detail": detail,

@@ -1,6 +1,6 @@
 from enum import Enum
 import random
-from functools import cmp_to_key, partial
+from functools import cmp_to_key
 from copy import deepcopy
 import logging
 
@@ -32,7 +32,7 @@ from ..util.opening_reclamation import (
 from ..util.opening_reclamation_v2 import OpeningReclamationV2, V2_TEMPLATE
 from ..util.opening_reclamation_v2_base import save_home_buildings, upgrade_base
 from ..util.opening_reclamation_v2_battle import (
-    finish_reclamation_battle_action,
+    finish_reclamation_battle,
     set_reclamation_squad,
     start_reclamation_battle,
 )
@@ -721,8 +721,7 @@ async def sandboxPerm_sandboxV2_battleStart(player_data, request: Request):
 async def sandboxPerm_sandboxV2_battleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        finish = partial(finish_reclamation_battle_action, request=request)
-        return _opening_v2_battle_action(player_data, request_json, finish)
+        return _opening_v2_battle_action(player_data, request_json, finish_reclamation_battle)
     response = {}
 
     log_battle_log_if_necessary(player_data, request_json["data"])
@@ -1920,9 +1919,7 @@ async def sandboxPerm_sandboxV3_eventChoice(player_data, request: Request):
 async def sandboxPerm_sandboxV3_getDailyRecruitList(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_v3.handle_opening_expedition(
-            player_data, request_json, partial(opening_v3.get_daily_recruits, http_request=request)
-        )
+        return opening_v3.handle_opening_expedition(player_data, request_json, opening_v3.get_daily_recruits)
     response = {}
 
     topic_id = request_json["topicId"]

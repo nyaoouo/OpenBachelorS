@@ -12,6 +12,7 @@ from .opening_roguelike_shop_event import is_shop_event, shop_content
 RUN_TALENTS = "opening_roguelike_talents"
 BLACKFLOW_LIFE_GAME = "blackflowLifeGame"
 BLACKFLOW_WINGS = "rogue_6_outbuff_37"
+BLACKFLOW_BEAK = "rogue_6_outbuff_33"
 BLACKFLOW_EYE = "rogue_6_outbuff_9"
 BLACKFLOW_FOREHEAD = "rogue_6_outbuff_11"
 BLACKFLOW_SPINE = "rogue_6_outbuff_10"
@@ -341,14 +342,10 @@ def has_opening_blackflow_life_game_node(progress, node_id):
 
 
 def blackflow_extra_shop_slots(run):
-    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
-        return 0
     return 2 if has_opening_blackflow_life_game_node(run, "rogue_6_difficulty_2") else 0
 
 
 def blackflow_starting_seeds(run):
-    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
-        return 0
     return sum(
         has_opening_blackflow_life_game_node(run, node)
         for node in ("rogue_6_outbuff_25", "rogue_6_outbuff_35")
@@ -356,9 +353,9 @@ def blackflow_starting_seeds(run):
 
 
 def apply_blackflow_zone_change(current, run, previous_zone, *, via_exit):
-    rules = run.get(BLACKFLOW_RULES, {})
-    if rules.get("layoutVersion") != 2 or current["game"]["mode"] != "NORMAL":
+    if BLACKFLOW_RULES not in run or current["game"]["mode"] != "NORMAL":
         return
+    rules = run[BLACKFLOW_RULES]
     player = current["player"]
     destination = player["cursor"]["zone"]
     if destination == previous_zone or destination in rules.get("enteredZones", ()):
@@ -375,7 +372,7 @@ def apply_blackflow_zone_change(current, run, previous_zone, *, via_exit):
 
 
 def apply_blackflow_squad_battle_reward(current, run, earn):
-    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
+    if BLACKFLOW_RULES not in run:
         return
     theme = _theme_config("rogue_6")
     prop = current["player"]["property"]
@@ -468,7 +465,7 @@ def _blackflow_ending_deposit(extra, progress, ending):
     from .opening_roguelike import RUN_PROGRESS
 
     run = extra.get(RUN_PROGRESS, {})
-    if run.get(BLACKFLOW_RULES, {}).get("layoutVersion") != 2:
+    if BLACKFLOW_RULES not in run:
         return
     theme = _theme_config("rogue_6")
     if ending not in theme["endings"]:
