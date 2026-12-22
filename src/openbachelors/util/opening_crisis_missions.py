@@ -123,7 +123,7 @@ def _mission_requests(map_data, requested):
     return missions
 
 
-def claim_opening_crisis_missions(player_data, request, *, on_claim=None):
+def claim_opening_crisis_missions(player_data, request):
     if not isinstance(request, dict):
         return {"result": 1, "error": "invalid_crisis_missions"}
     catalog = refresh_opening_crisis(player_data)
@@ -140,7 +140,6 @@ def claim_opening_crisis_missions(player_data, request, *, on_claim=None):
 
     progress = opening_crisis_map_progress(player_data, catalog, map_id)
     items = []
-    claimed = False
     for kind, mission_id in missions:
         table, bucket_name = MISSION_FIELDS[kind]
         bucket = progress[bucket_name]
@@ -165,8 +164,4 @@ def claim_opening_crisis_missions(player_data, request, *, on_claim=None):
                 for _, reward in definition["slotPackRewards"]:
                     grant_opening_crisis_reward(player_data, reward, items)
             bucket[mission_id] = CLAIMED
-        claimed = True
-    # An already-owned treasure can become claimed without granting an item.
-    if claimed and on_claim is not None:
-        on_claim()
     return {"rewards": items}

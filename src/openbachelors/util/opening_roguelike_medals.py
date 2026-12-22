@@ -159,7 +159,7 @@ def record_opening_roguelike_medal_run(player_data, theme, progress, brief, reco
     facts = run.get("facts", ())
     blackflow = (
         theme_id == "rogue_6" and mode == "NORMAL" and not preset
-        and run.get(BLACKFLOW_RULES, {}).get("layoutVersion") == 2
+        and BLACKFLOW_RULES in run
     )
     _record_collected_relics(
         theme, progress, record, facts, grouped=blackflow, accepted_reports=run.get("acceptedBattleReports", ()),

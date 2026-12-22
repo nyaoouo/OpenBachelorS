@@ -6,7 +6,7 @@ from .opening_base_efficiency import base_multiplier
 from .opening_building_medals import record_opening_manufacture_medals, refresh_opening_building_medals
 from .opening_guide import is_opening_feature_unlocked
 from .opening_mission import ITEM_TABLE, grant_mission_reward, refresh_opening_missions
-from .opening_production import factory_morale_display, factory_staff_bonus, power_staff_bonus
+from .opening_production import factory_morale_display, factory_staff_bonus, power_skill_speeds, power_staff_bonus
 from .opening_quest import has_cleared_opening_stage, refresh_player_opening_ap
 from .opening_workforce import MAX_MORALE
 
@@ -62,16 +62,46 @@ def refresh_building_labor(labor, timestamp):
     labor["processPoint"] = 0 if value == labor["maxValue"] else remainder
 
 
+def sync_opening_control(player_data, context):
+    """Writes the morale rates the control center panel shows."""
+    from .opening_base_skills import room_result
+
+    config = const_json_loader[BUILDING_DATA]
+    slot_id = config["controlSlotId"]
+    rooms = player_data["building"]["rooms"]
+    if "CONTROL" not in rooms or slot_id not in rooms["CONTROL"]:
+        return
+    room = rooms["CONTROL"][slot_id]
+    # During an upgrade the context has neither the room nor its staff, so nothing but the base rate stays.
+    working = sum(staff.working for staff in context.staff if staff.slot_id == slot_id)
+    discount = working * config["controlData"]["basicCostBuff"]
+    saved = room.copy()  # reading through the record would add empty entries to the delta
+    if saved["buff"]["global"]["apCost"] != discount:
+        room["buff"]["global"]["apCost"] = discount
+    cost = config["rooms"]["CONTROL"]["phases"][player_data["building"]["roomSlots"][slot_id]["level"] - 1]["manpowerCost"]
+    # 〔本地近似〕 CONTROL.apCost is the room-wide rate, the sum the morale panels of other rooms show.
+    rate = room_result(context, slot_id).room_morale - max(0, cost + discount)
+    rate = round(rate * base_multiplier(player_data))
+    if saved["apCost"] != rate:
+        room["apCost"] = rate
+
+
 def sync_opening_power(player_data, timestamp):
+    """Syncs the drones, and the control center's morale panel with the same base reading."""
+    from .opening_base_skills import base_skill_context
+
     building = player_data["building"]
     labor = building["status"]["labor"]
     refresh_building_labor(labor, timestamp)
+    context = base_skill_context(player_data, timestamp)
+    sync_opening_control(player_data, context)
     rooms = building["rooms"]
     total = 0
     if "POWER" in rooms:
         slots = building["roomSlots"]
+        skill_speeds = power_skill_speeds(context, labor["maxValue"])
         for slot_id, room in rooms["POWER"]:
-            speed = power_staff_bonus(player_data, slots[slot_id])
+            speed = round(power_staff_bonus(player_data, slots[slot_id]) + skill_speeds.get(slot_id, 0), 4)
             if room["buff"]["laborSpeed"] != speed:
                 room["buff"]["laborSpeed"] = speed
             total += speed

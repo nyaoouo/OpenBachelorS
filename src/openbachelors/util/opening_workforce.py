@@ -9,7 +9,6 @@ ACTIVE_MORALE_CHARS = "opening_workforce_active_chars"
 FRACTIONAL_MORALE = "opening_workforce_fractional_morale"
 MAX_MORALE = 24 * 360000
 PRODUCTIVE_ROOMS = {"MANUFACTURE", "TRADING", "HIRE", "RECYCLE", "MEETING", "TRAINING"}
-SKILL_MORALE_ROOMS = {"MANUFACTURE", "TRADING"}
 TEAM_DISCOUNTS = {
     "MANUFACTURE": "manufactManpowerCostByNum",
     "TRADING": "tradingManpowerCostByNum",
@@ -59,13 +58,13 @@ def workforce_rates(building, timestamp, morale=None):
                 awake = sum(chars[char_id]["ap"] > threshold for char_id in staff)
                 team_discount = config[TEAM_DISCOUNTS[room_type]][awake]
             rate = -max(0, base_cost + global_discount + team_discount)
-            if morale is not None and room_type in SKILL_MORALE_ROOMS:
-                rates.update((char_id, rate + morale.get(char_id, 0)) for char_id in staff)
-                continue
             if room_type == "TRAINING":
                 trainer = slot["charInstIds"][0]
                 staff = [str(trainer)] if trainer != -1 else []
-        rates.update(dict.fromkeys(staff, rate))
+        if morale is None:
+            rates.update(dict.fromkeys(staff, rate))
+        else:
+            rates.update((char_id, rate + morale.get(char_id, 0)) for char_id in staff)
     return rates
 
 

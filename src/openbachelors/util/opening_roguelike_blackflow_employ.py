@@ -2,7 +2,6 @@ from random import Random
 
 from ..const.filepath import CHARACTER_TABLE
 from .const_json_loader import const_json_loader
-from .opening_mission import copy_mission_state
 from .opening_roguelike import RUN_PROGRESS, opening_roguelike_pending, opening_roguelike_theme
 from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_blackflow_refresh import BLACKFLOW_REFRESH, BLACKFLOW_REFRESH_RULE
@@ -41,8 +40,6 @@ ZONE_GRANT_KEY = "zone_into_reward"
 ZONE_GRANT_POOL = "employ_6star"
 ZONE_GRANT_RARITY = "TIER_6"
 ZONE_GRANTS = "employGrants"
-# Facts that follow `floor_enter` when a zone is entered: (kind, source).
-ZONE_ENTRY_PAYOUTS = {("employ_hire", ZONE_GRANT_KEY), ("item_gain", "fog_clear")}
 
 
 def employ_pools(theme, characters):
@@ -126,7 +123,7 @@ def employable_ids(theme):
 
 
 def _employ_slots(weather, zone_index, node):
-    if not weather or weather.get("version") != 2:
+    if not weather:
         return EMPLOY_OFFERS
     # An opened shelf keeps its original limit through refreshes, even after the eye is cleared.
     key = f"{zone_index}:{node['index']}"
@@ -348,25 +345,6 @@ class EmployRoute(NodeHost):
             self.record_node_fact("employ_hire", charId=char_id, charInstId=inst_id, source=ZONE_GRANT_KEY)
         progress[ZONE_GRANTS][zone_key] = insts
 
-    @staticmethod
-    def arrival_index(facts):
-        """Index of the latest fact that is not a payout of entering a zone."""
-        for index in range(len(facts) - 1, -1, -1):
-            fact = facts[index]
-            if "source" not in fact or (fact["kind"], fact["source"]) not in ZONE_ENTRY_PAYOUTS:
-                return index
-        return 0
-
-    def replay_zone_employed(self, current, delta):
-        """Add the operators granted on entering the current zone to a replayed arrival."""
-        troop = current["troop"]["chars"]
-        insts = self.player_data.extra_save.save_obj[RUN_PROGRESS].get(ZONE_GRANTS, {}).get(
-            str(current["player"]["cursor"]["zone"]), (),
-        )
-        chars = {inst_id: copy_mission_state(troop[inst_id]) for inst_id in insts if inst_id in troop}
-        if chars:
-            delta["troop"] = {"chars": chars}
-
     def hire_employed(self, current):
         player = current["player"]
         pending = player["pending"].copy()
@@ -377,12 +355,6 @@ class EmployRoute(NodeHost):
             if good["index"] in selected and good["count"] > 0 and not good.get("_sold")
         ]
         if not goods:
-            rows = {good["index"]: good for good in shop["goods"]}
-            if selected and selected <= rows.keys() and all(rows[index].get("_sold") for index in selected):
-                self.replay_delta = {"rlv2": {"current": {
-                    "player": {"pending": pending, "property": copy_mission_state(player["property"])},
-                    "troop": {"chars": copy_mission_state(current["troop"]["chars"])},
-                }}}
             return
         owned = {char["charId"] for _, char in current["troop"]["chars"]}
         if len(self.shop_bought_items(current)) + len(goods) > EMPLOY_HIRE_LIMIT or any(
@@ -414,7 +386,6 @@ class EmployRoute(NodeHost):
         squad = {str(entry["charInstId"]) for entry in journal["squad"] if "charInstId" in entry}
         for inst_id in sorted(squad):
             if inst_id in troop and troop[inst_id]["type"] == EMPLOY_CHAR_TYPE:
-                self.record_node_fact("employ_leave", charId=troop[inst_id]["charId"], charInstId=inst_id)
                 del troop[inst_id]
 
     def rlv2_battleFinish(self):

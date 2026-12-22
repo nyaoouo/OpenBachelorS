@@ -8,8 +8,7 @@ def eat_food(player, request, theme, summary, config, metadata):
     current = _current(theme)
     _preparing(theme, daily=current["game"]["day"] > 1)
     run = metadata["run"]
-    if run.get("expandedRest"):
-        _require_no_pending_dispatch(run)
+    _require_no_pending_dispatch(run)
     constants = config["gameConst"]
     if current["nodeId"] in constants["hideCookEntryNodeIds"].copy():
         raise ReclamationExpeditionError("Cooking is not available in this expedition")
@@ -46,6 +45,5 @@ def eat_food(player, request, theme, summary, config, metadata):
         debit(material, item_id, count)
     current["bag"]["material"] = material
     meals[char_key] = {"id": cookbook, "sub": spices}
-    if run.get("expandedRest"):
-        run["meals"] = run.get("meals", 0) + 1
+    run["meals"] = run.get("meals", 0) + 1
     return {}

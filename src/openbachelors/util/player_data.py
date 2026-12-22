@@ -54,7 +54,6 @@ from ..const.filepath import (
     CHAR_META_TABLE,
 )
 from .const_json_loader import const_json_loader, ConstJson, ConstJsonLike, SavableThing
-from .opening_action_receipts import store_opening_action
 from .opening_building_medals import opening_furniture_stock_increases, refresh_opening_furniture_acquisition_medals
 from .opening_medal_progress import (
     opening_medal_progress_changed,
@@ -81,6 +80,7 @@ from .opening_cosmetic_progress import (
     opening_cosmetic_progress_changed,
     refresh_opening_cosmetic_progress,
 )
+from .opening_last_reply import answer_once
 from .opening_migrations import apply_opening_migrations
 from .opening_save import (
     get_opening_profile_lock,
@@ -1555,7 +1555,7 @@ def serialize_opening_player_request(func):
         )
         path = get_opening_profile_path(OPENING_SAV_DIRPATH, username)
         async with get_opening_profile_lock(path):
-            return await func(*args, **kwargs)
+            return await answer_once(path, kwargs.get("request"), lambda: func(*args, **kwargs))
 
     return wrapper
 
@@ -1628,9 +1628,6 @@ def player_data_decorator(func):
             )
             project_v3_rest_for_client(delta_response["modified"], profile=player_data)
         json_response["playerDataDelta"] = delta_response
-        if player_data.is_opening and request is not None:
-            # Publish the receipt and gameplay changes together, including the original UI delta.
-            store_opening_action(player_data, request, json_response)
         await player_data.save()
         await item_audit.finish(audit, player_data)
 

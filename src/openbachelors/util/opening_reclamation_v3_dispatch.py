@@ -7,18 +7,18 @@ EXPEDITION_KEY = "opening_reclamation_v3"
 _RA4 = "sandbox_2_node_04"
 _RA5 = "sandbox_2_node_05"
 _SCENES = {
-    _RA4: ("scene_afterparty_1_enter", 2, 20, 30),
-    _RA5: ("scene_tree_insect_1_enter", 2, 10, 30),
-    "sandbox_2_node_06": ("scene_treasure_bird_1_enter", 2, 10, 30),
-    "sandbox_2_node_25": ("scene_lofty_character_1_enter", 2, 10, 30),
-    "sandbox_2_node_20": ("scene_wander_tamer_2_enter", 3, 20, 55),
-    "sandbox_2_node_12": ("scene_war_anxiety_1_enter", 2, 10, 30),
-    "sandbox_2_node_28": ("scene_no_where_2_enter", 3, 30, 50),
-    "sandbox_2_node_19": ("scene_wanted_research_2_enter", 3, 30, 80),
-    "sandbox_2_node_16": ("scene_young_teacher_1_enter", 2, 10, 50),
-    "sandbox_2_node_09": ("scene_weird_prank_2_enter", 3, 30, 50),
-    "sandbox_2_node_14": ("scene_unfair_distribution_2_enter", 3, 60, 100),
-    "sandbox_2_node_07": ("scene_liasion_sos_1_enter", 2, 10, 20),
+    _RA4: ("scene_afterparty_1_enter", 2),
+    _RA5: ("scene_tree_insect_1_enter", 2),
+    "sandbox_2_node_06": ("scene_treasure_bird_1_enter", 2),
+    "sandbox_2_node_25": ("scene_lofty_character_1_enter", 2),
+    "sandbox_2_node_20": ("scene_wander_tamer_2_enter", 3),
+    "sandbox_2_node_12": ("scene_war_anxiety_1_enter", 2),
+    "sandbox_2_node_28": ("scene_no_where_2_enter", 3),
+    "sandbox_2_node_19": ("scene_wanted_research_2_enter", 3),
+    "sandbox_2_node_16": ("scene_young_teacher_1_enter", 2),
+    "sandbox_2_node_09": ("scene_weird_prank_2_enter", 3),
+    "sandbox_2_node_14": ("scene_unfair_distribution_2_enter", 3),
+    "sandbox_2_node_07": ("scene_liasion_sos_1_enter", 2),
 }
 _RESOURCE_POOL = "expedition_resource_pool"
 _NORMAL_FOOD_POOL = "expedition_normal_food_pool"
@@ -77,27 +77,17 @@ _LOCAL_REWARDS = {
 }
 
 
-def dispatch_day(node_id, day, power, previous, *, stage=None):
-    if (
-        previous is None or previous.get("day") != day - 1
-        or previous.get("terminal") is not False or previous.get("success") is not False
-    ):
-        return False
-    if stage is not None:
-        return (
-            2 <= day <= stage["maxDay"]
-            and stage["dayTargetValues"][day - 2] <= power < stage["targetPowerValue"]
-        )
-    if node_id not in _SCENES:
-        return False
-    _, rest_day, minimum_power, target_power = _SCENES[node_id]
-    return day == rest_day and minimum_power <= power < target_power
+def dispatch_day(day, power, previous, *, stage):
+    return (
+        previous is not None and previous.get("day") == day - 1
+        and previous.get("terminal") is False and previous.get("success") is False
+        and 2 <= day <= stage["maxDay"]
+        and stage["dayTargetValues"][day - 2] <= power < stage["targetPowerValue"]
+    )
 
 
 def _dispatched_ids(run):
-    if "dispatchedIds" in run:
-        return run["dispatchedIds"]
-    return run.get("dispatch", {}).get("charInstIds", ())
+    return run.get("dispatchedIds", ())
 
 
 def dispatch_candidates(owned, characters, *, hired_char_ids, garrison_ids, dispatched_ids):
@@ -146,19 +136,16 @@ def _matches(candidate, requirement):
     )
 
 
-def dispatch_event(config, candidates, *, node_id=_RA4, day=None):
+def dispatch_event(config, candidates, *, node_id, day):
     scenes = config["eventSceneData"]
-    fixed = node_id in _SCENES and (day is None or day == _SCENES[node_id][1])
+    fixed = node_id in _SCENES and day == _SCENES[node_id][1]
     if fixed:
         scene_id = _SCENES[node_id][0]
-    elif day is None:
-        return None
     else:
         # No scene weights or stage bindings in the table. Other days sample the remaining variants.
         scheduled = {row[0] for row in _SCENES.values()}
         scene_id = random.choice([key for key, _ in scenes if key not in scheduled])
     choices = []
-    feasible = False
     for choice_id in scenes[scene_id]["choiceIdList"].copy():
         requirement = _requirement(config, choice_id)
         items = [] if requirement is None else _dispatch_reward(config, choice_id, fixed)
@@ -166,17 +153,13 @@ def dispatch_event(config, candidates, *, node_id=_RA4, day=None):
             bool(items) and sum(_matches(candidate, requirement) for candidate in candidates.values())
             >= requirement["charCount"]
         )
-        if requirement is not None and available:
-            feasible = True
         choices.append({
             "choiceId": choice_id,
             "available": available,
             "expeditionModel": requirement,
             "rewardItemList": items,
         })
-    if feasible or day is not None:
-        return {"sceneId": scene_id, "choices": choices}
-    return None
+    return {"sceneId": scene_id, "choices": choices}
 
 
 def _v3_current(data):
@@ -188,10 +171,8 @@ def _v3_current(data):
 
 
 def _project_v3_removed_crew(current, profile, run):
-    if "dispatchedIds" not in run and not isinstance(run.get("dispatch", {}), dict):
-        return
     assigned = _dispatched_ids(run)
-    if not isinstance(assigned, (list, tuple)) or not assigned:
+    if not assigned:
         return
 
     owned = profile["troop"]["chars"]
@@ -206,39 +187,6 @@ def _project_v3_removed_crew(current, profile, run):
         previous = stored.copy() if isinstance(stored, (list, ConstJsonLike)) else []
         # The daily roster consumes character IDs, while the run tracks owned instances.
         current.setdefault("troop", {})["removeChar"] = list(dict.fromkeys([*previous, *removed]))
-
-
-def _legacy_day_report(profile, run, last):
-    from .opening_reclamation_v3 import DAY_RESULT
-
-    if run.get("expandedRest") or run.get("localWeather") or not isinstance(last, dict):
-        return None
-    if last.get("terminal") is not False or last.get("success") is not False:
-        return None
-    # Traversing a live overlay can create empty pending deltas after the response flush.
-    saved = _v3_current(profile.copy())
-    if saved is None or saved["state"] != DAY_RESULT or saved["save"] is None:
-        return None
-    game = saved["game"]
-    day = game["day"]
-    snapshot = saved["save"]
-    if day != last.get("day") or ("day" in snapshot and snapshot["day"] != day):
-        return None
-    # Mirror the legacy aesthetics payment in next_day; band bonuses remain separate.
-    income = 0
-    if (
-        day == 1 and not run.get("legacy") and saved["nodeId"] == "sandbox_2_node_23"
-        and game["difficultyId"] == "difficulty_0"
-    ):
-        income = int(game["aesth"])
-    # Older results may lack the gain because only the current power was retained.
-    return {
-        "gainPower": int(game["power"]) if day == 1 else last.get("gainPower", 0),
-        "pros": int(game["pros"]),
-        "aesth": int(game["aesth"]),
-        "aesthCoin": income,
-        "weather": game["weather"],
-    }
 
 
 def _project_v3_rest_shop_slots(current):
@@ -270,9 +218,6 @@ def project_v3_rest_for_client(response_data, *, profile=None):
             current["state"] = 6
         elif isinstance(current.get("dailyReport"), dict):
             current["state"] = 3
-        elif run is not None and (report := _legacy_day_report(profile, run, last)) is not None:
-            current["dailyReport"] = report
-            current["state"] = 3
     event = current.get("event")
     if event is None and current.get("state") == 1:
         game = current.get("game")
@@ -298,13 +243,9 @@ def project_v3_rest_for_client(response_data, *, profile=None):
     })
 
 
-def dispatch_choice(config, candidates, choice_id, char_list, *, node_id=_RA4, scene_id=None):
+def dispatch_choice(config, candidates, choice_id, char_list, *, scene_id):
     if not isinstance(choice_id, str) or not isinstance(char_list, list):
         return None
-    if scene_id is None:
-        if node_id not in _SCENES:
-            return None
-        scene_id = _SCENES[node_id][0]
     scenes = config["eventSceneData"]
     if scene_id not in scenes or choice_id not in scenes[scene_id]["choiceIdList"].copy():
         return None

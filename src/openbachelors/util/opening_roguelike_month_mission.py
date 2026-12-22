@@ -3,7 +3,6 @@ from random import choices
 
 from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
-from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_blackflow_residents import BLACKFLOW_RESIDENTS, RESIDENT_MIN_GRADE, RESIDENT_STRONGHOLD_CLEAR
 from .opening_roguelike_meta import sync_opening_roguelike_talent_points
 from .opening_roguelike_month_team import MONTH_TEAM, delivered_month, start_opening_month_team
@@ -19,7 +18,6 @@ _BLACKFLOW_INCIDENT_TASK = "rogue_6_task_15"
 _BLACKFLOW_BOSS_KILL_TASK = "rogue_6_task_20"
 _BLACKFLOW_RESIDENT_TASK = "rogue_6_task_21"
 _BLACKFLOW_ACTIVE_TOOL_TASK = "rogue_6_task_17"
-BLACKFLOW_ACTIVE_TOOL_SHELF = "activeToolShelf"
 SLOT_TYPES = ("A", "B", "C", "C")
 EMPTY_BOARD = {"updateId": "", "refresh": 0, "list": []}
 FACT_AMOUNTS = {
@@ -260,10 +258,7 @@ def start_opening_roguelike_month_missions(player_data, game, run_progress):
             and (slot["mission"]["id"] != _YAN_CANDLE_TASK or candle_task)
             and (slot["mission"]["id"] != _BLACKFLOW_INCIDENT_TASK or game["modeGrade"] >= 2)
             and (slot["mission"]["id"] != _BLACKFLOW_RESIDENT_TASK or BLACKFLOW_RESIDENTS in run_progress)
-            and (
-                slot["mission"]["id"] != _BLACKFLOW_ACTIVE_TOOL_TASK
-                or run_progress.get(BLACKFLOW_RULES, {}).get(BLACKFLOW_ACTIVE_TOOL_SHELF)
-            )
+            and (slot["mission"]["id"] != _BLACKFLOW_ACTIVE_TOOL_TASK or game["mode"] == "NORMAL")
         },
     }
     if theme_id == "rogue_6" and any(slot["mission"]["tmpl"] == "AccelerateLevel" for slot in board["list"]):

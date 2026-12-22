@@ -1,14 +1,9 @@
-import re
 from dataclasses import replace
 from types import MappingProxyType
 
 from ..const.filepath import BUILDING_DATA
 from .const_json_loader import const_json_loader
 from .opening_guide import opening_items
-
-
-DIRECT_POWER_SPEED = re.compile(r"power_rec_spd\[\d+\]")
-PERCENT_BONUS = re.compile(r"<@cc\.vup>\+(\d+)%</>")
 
 
 def focused_production_staff(player_data, slot):
@@ -41,14 +36,20 @@ def active_production_skills(config, char, room_type):
 
 
 def power_staff_bonus(player_data, slot):
-    config = const_json_loader[BUILDING_DATA]
     staff = focused_production_staff(player_data, slot)
-    speed = len(staff) * config["powerData"]["basicSpeedBuff"]
-    for char in staff:
-        for skill, description in active_production_skills(config, char, "POWER"):
-            if DIRECT_POWER_SPEED.fullmatch(skill):
-                speed += int(PERCENT_BONUS.search(description)[1]) / 100
-    return round(speed, 4)
+    return round(len(staff) * const_json_loader[BUILDING_DATA]["powerData"]["basicSpeedBuff"], 4)
+
+
+def power_skill_speeds(context, drone_cap):
+    """Drone recovery the engine's skills add, by power slot id."""
+    from .opening_base_skills import room_result
+    from .opening_base_skills_power import DRONE_CAP
+
+    context = replace(context, counters=MappingProxyType({**context.counters, DRONE_CAP: drone_cap}))
+    return {
+        slot_id: room_result(context, slot_id).speed
+        for slot_id, (room_type, _) in context.rooms.items() if room_type == "POWER"
+    }
 
 
 def factory_skill_context(player_data, slot, formula_type, timestamp):

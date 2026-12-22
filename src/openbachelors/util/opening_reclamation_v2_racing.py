@@ -264,7 +264,7 @@ def _remember_legacy_tokens(world, tokens):
 
 
 def _award_race_prizes(world, node_id, place, *, practice, valid_finish):
-    from .opening_reclamation_v2_economy import add_balance, add_food_stack
+    from .opening_reclamation_v2_economy import add_balance, add_food
 
     claimed = world.extra.get(RACE_CLAIMS, {}).get(node_id, ())
     bundle, claim = select_race_rewards(place, practice=practice, valid_finish=valid_finish, claimed_places=claimed)
@@ -281,7 +281,7 @@ def _award_race_prizes(world, node_id, place, *, practice, valid_finish):
         elif kind == "COIN":
             add_balance(theme["bank"]["coin"], item_id, count)
         elif kind == "FOOD":
-            add_food_stack(theme["cook"]["food"], item_id, [], count)
+            add_food(theme["cook"], item_id, count)
         else:
             add_balance(theme["bag"]["material"], item_id, count)
         rewards.append({"id": item_id, "count": count, "type": kind})

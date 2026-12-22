@@ -13,8 +13,7 @@ from .opening_roguelike_blackflow_vision import blackflow_fog_visibility
 from .opening_roguelike_items import apply_run_resource
 from .opening_roguelike_meta import has_opening_blackflow_life_game_node
 from .opening_roguelike_map import GRID_EMPTY
-from .opening_roguelike_nodes import NODE_HOSTS, NODE_KINDS, node_scene, place_node
-from .opening_roguelike_route import MAX_ROWS
+from .opening_roguelike_nodes import NODE_HOSTS, NODE_KINDS, node_scene
 
 
 REST = "scene_ro6_rest_"
@@ -35,61 +34,23 @@ LEAVE = "choice_leave"
 PAY_RELIC = "choice_ro6_sacrifice1_1"
 FIRST_RELIC_OFFERS = {f"choice_ro6_sacrifice1_{number}" for number in (2, 3, 4)}
 PAY_RELIC_AGAIN = "choice_ro6_sacrifice1_6"
-SECOND_RELIC_OFFERS = {f"choice_ro6_sacrifice1_{number}" for number in (7, 8, 9)}
 STOP_RELIC_EXCHANGE = "choice_ro6_sacrifice1_10"
 BLACKFLOW_PALM = "rogue_6_outbuff_32"
-BLACKFLOW_SACRIFICE_CONTINUATION = "sacrificeContinuation"
 REFRESH = "choice_ro6_wish_3"
 SPECIAL_WALK_INCIDENTS = {"scene_ro6_bomb1_enter", "scene_ro6_normal1_enter", "scene_ro6_normal3_enter"}
 SANDBOX_SCENES = {BLACKFLOW_SCENE, "scene_ro6_end1_enter"}
 
 
 class BlackflowEventMixin:
-    _sacrifice_reserved_relic_slots = ()
-
-    def get_next_relic_id(self):
-        if not self._sacrifice_reserved_relic_slots:
-            return super().get_next_relic_id()
-        relics = self.player_data["rlv2"]["current"]["inventory"]["relic"]
-        number = 0
-        while f"r_{number}" in relics or f"r_{number}" in self._sacrifice_reserved_relic_slots:
-            number += 1
-        return f"r_{number}"
-
-    def blackflow_events_enabled(self):
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        rules = progress.get(BLACKFLOW_RULES, {})
-        return rules.get("layoutVersion") == 2 and rules.get("eventNodes") == 1
+    def ordinary_blackflow_run(self):
+        return self.has_blackflow_route() and self.player_data["rlv2"]["current"]["game"]["mode"] == "NORMAL"
 
     def place_blackflow_event_nodes(self, zone, floor):
         entry = {2: REST + "enter", 3: WISH + "enter", 4: SACRIFICE + "enter", 5: REST + "enter"}.get(floor)
-        if entry is None or not self.blackflow_events_enabled() or zone["id"] != f"zone_{floor}":
+        if entry is None or not self.ordinary_blackflow_run() or zone["id"] != f"zone_{floor}":
             return
-        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        foot_version = progress[BLACKFLOW_RULES].get("eventFootVersion")
-        if foot_version in (3, 4):
-            self.place_blackflow_optional_walk(zone, entry, progress)
-            if foot_version == 4:
-                self.place_blackflow_special_walk(zone, floor)
-            return
-        if foot_version in (1, 2):
-            self.place_blackflow_foot_event(zone["nodes"], entry)
-            return
-        nodes = zone["nodes"]
-        for column in (2, 3, 1):
-            parent = nodes.get(self.get_node_idx(column - 1, 0))
-            sibling = nodes.get(self.get_node_idx(column, 0))
-            if parent is None or sibling is None or sibling["pos"] not in parent["next"]:
-                continue
-            if "realContent" in sibling or "zone_end" in sibling:
-                continue
-            for row in range(1, MAX_ROWS):
-                node = place_node(zone, self.get_node_idx, column, row, NODE_KINDS[ENTRIES[entry]], entry,
-                                  parent, sibling)
-                if node is not None:
-                    if "visibility" in sibling:
-                        node["visibility"] = sibling["visibility"]
-                    return
+        self.place_blackflow_optional_walk(zone, entry, self.player_data.extra_save.save_obj[RUN_PROGRESS])
+        self.place_blackflow_special_walk(zone, floor)
 
     def place_blackflow_optional_walk(self, zone, entry, progress):
         nodes = zone["nodes"]
@@ -271,32 +232,8 @@ class BlackflowEventMixin:
             node["next"].append(nodes[self.get_node_idx(3, 0)]["pos"])
         nodes[target] = {**node, "index": target, "pos": position}
 
-    def place_blackflow_foot_event(self, nodes, entry):
-        shop = nodes[self.get_node_idx(2, 0)]
-        passage = nodes[self.get_node_idx(3, 0)]
-        end = nodes[self.get_node_idx(4, 0)]
-        event_key = self.get_node_idx(2, -1)
-        approach_key = self.get_node_idx(3, -1)
-        event_pos = {"x": 2, "y": -1}
-        approach_pos = {"x": 3, "y": -1}
-        event = {
-            "index": event_key, "pos": event_pos, "next": [shop["pos"], approach_pos],
-            "type": NODE_KINDS[ENTRIES[entry]], "realContent": {"scene": entry},
-        }
-        approach = {
-            "index": approach_key, "pos": approach_pos, "type": GRID_EMPTY,
-            # The older graph also exposes the return edge from the passage to this cell.
-            "next": [passage["pos"], end["pos"]],
-        }
-        if "visibility" in passage:
-            event["visibility"] = blackflow_fog_visibility(event, GRID_EMPTY)
-            approach["visibility"] = blackflow_fog_visibility(approach, GRID_EMPTY)
-        nodes[event_key] = event
-        nodes[approach_key] = approach
-        shop["next"].append(event_pos)
-
     def blackflow_event_entry(self, node):
-        if not self.blackflow_events_enabled() or "realContent" not in node or "scene" not in node["realContent"]:
+        if not self.ordinary_blackflow_run() or "realContent" not in node or "scene" not in node["realContent"]:
             return None
         scene = node["realContent"]["scene"]
         if scene in ENTRIES and node["type"] == NODE_KINDS[ENTRIES[scene]]:
@@ -311,16 +248,9 @@ class BlackflowEventMixin:
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         return key, progress.setdefault("blackflowEventNodes", {}).setdefault(key, {})
 
-    def blackflow_event_seed_key(self, key):
-        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        if progress[BLACKFLOW_RULES].get("eventFootVersion") in (3, 4):
-            return f"{key.split(':', 1)[0]}:199"
-        return key
-
     def blackflow_wish_offers(self, current, key, refreshed):
         pool = sorted(self.blackflow_relic_candidates(current))
-        seed_key = self.blackflow_event_seed_key(key)
-        rng = Random(f"{self.procedural_seed()}:{seed_key}:wish:{refreshed}")
+        rng = Random(f"{self.procedural_seed()}:{key.split(':', 1)[0]}:199:wish:{refreshed}")
         normal = [item for item, rarity in pool if rarity == "NORMAL"]
         high = [item for item, rarity in pool if rarity in RARITIES[1:]]
         if refreshed:
@@ -354,8 +284,7 @@ class BlackflowEventMixin:
         if scene == WISH + "enter":
             self.show_blackflow_wish(current, key, record, False)
         elif scene == REST + "enter":
-            seed_key = self.blackflow_event_seed_key(key)
-            rng = Random(f"{self.procedural_seed()}:{seed_key}:rest")
+            rng = Random(f"{self.procedural_seed()}:{key.split(':', 1)[0]}:199:rest")
             numbers = sorted(rng.sample(list(REST_REWARDS), 3))
             rewards = {f"choice_ro6_rest_{number}": [REST_REWARDS[number]] for number in numbers}
             record["rewards"] = rewards
@@ -366,10 +295,7 @@ class BlackflowEventMixin:
 
     def blackflow_sacrifice_has_palm(self):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        return (
-            progress[BLACKFLOW_RULES].get(BLACKFLOW_SACRIFICE_CONTINUATION) == 1
-            and has_opening_blackflow_life_game_node(progress, BLACKFLOW_PALM)
-        )
+        return has_opening_blackflow_life_game_node(progress, BLACKFLOW_PALM)
 
     def show_blackflow_relic_continuation(self, current):
         self.show_blackflow_event(current, SACRIFICE + "1", (PAY_RELIC_AGAIN, STOP_RELIC_EXCHANGE))
@@ -395,7 +321,7 @@ class BlackflowEventMixin:
 
     def select_blackflow_event(self, current, pending, choice_id):
         player = current["player"]
-        if not self.blackflow_events_enabled() or player["cursor"]["position"] is None:
+        if not self.ordinary_blackflow_run() or player["cursor"]["position"] is None:
             return False
         node = self.get_current_node()
         entry = self.blackflow_event_entry(node)
@@ -405,24 +331,7 @@ class BlackflowEventMixin:
         if not isinstance(choice_id, str):
             self.refuse_blackflow_event()
             return True
-        receipt = record.get("receipt")
-        if receipt and receipt["choice"] == choice_id and any(
-            event["type"] == "SCENE" and event["content"]["scene"]["id"] == receipt["next"]
-            for event in player["pending"].copy()
-        ):
-            self.response["items"] = receipt["items"]
-            self.replay_player_pending(player, player["cursor"]["position"].copy())
-            self.replay_entry_grants(current)
-            return True
         if pending is None:
-            sacrifice = opening_roguelike_pending(current, "SACRIFICE")
-            if (
-                choice_id == PAY_RELIC_AGAIN and sacrifice is not None
-                and sacrifice["content"]["sacrifice"]["_choiceId"] == choice_id
-            ):
-                self.response["items"] = []
-                self.replay_player_pending(player, player["cursor"]["position"].copy())
-                return True
             self.refuse_blackflow_event()
             return True
         scene = pending["content"]["scene"]
@@ -455,21 +364,13 @@ class BlackflowEventMixin:
             return True
         else:
             continue_relic_exchange = choice_id in FIRST_RELIC_OFFERS and self.blackflow_sacrifice_has_palm()
-            if continue_relic_exchange or choice_id in SECOND_RELIC_OFFERS:
-                # A delayed confirmation identifies only its slot, even after a reward has arrived.
-                self._sacrifice_reserved_relic_slots = (record["gaveSlot"], record.get("gaveSecondSlot"))
-            try:
-                for item, count in record.get("rewards", {}).get(choice_id, ()):
-                    self.response["items"].append(self.grant_blackflow_event_reward(current, item, count))
-            finally:
-                self._sacrifice_reserved_relic_slots = ()
+            for item, count in record.get("rewards", {}).get(choice_id, ()):
+                self.response["items"].append(self.grant_blackflow_event_reward(current, item, count))
             if continue_relic_exchange:
                 self.show_blackflow_relic_continuation(current)
             else:
                 target = opening_roguelike_theme(self.theme_id)["choices"][choice_id]["nextSceneId"]
                 self.show_blackflow_event(current, target)
-        next_scene = opening_roguelike_pending(current, "SCENE")["content"]["scene"]["id"]
-        record["receipt"] = {"choice": choice_id, "next": next_scene, "items": self.response["items"]}
         self.record_node_fact("choice_resolve", sceneId=scene["id"], choiceId=choice_id, **fact)
         return True
 
@@ -483,15 +384,6 @@ class BlackflowEventMixin:
             return self.refuse_blackflow_event()
         key, record = self.blackflow_event_record(current, node)
         if pending is None:
-            scene = opening_roguelike_pending(current, "SCENE")
-            offer_slot = record.get("gaveSecondSlot", record.get("gaveSlot"))
-            if (
-                scene is not None and isinstance(choice, str) and choice == offer_slot
-                and scene["content"]["scene"]["id"] == record.get("offerScene")
-            ):
-                self.replay_player_pending(player, player["cursor"]["position"].copy())
-                deleted = {"rlv2": {"current": {"inventory": {"relic": [choice]}}}}
-                return self.movement_response(deleted=deleted)
             return self.refuse_blackflow_event()
         second = pending["content"]["sacrifice"]["_choiceId"] == PAY_RELIC_AGAIN
         if self.request_json.get("leave") or choice in (None, ""):
@@ -501,7 +393,7 @@ class BlackflowEventMixin:
                 self.enter_blackflow_event(current, node)
             return None
         relics = current["inventory"]["relic"]
-        if not isinstance(choice, str) or choice not in relics or (second and choice == record.get("gaveSlot")):
+        if not isinstance(choice, str) or choice not in relics:
             return self.refuse_blackflow_event()
         item = relics[choice]["id"]
         source = opening_roguelike_theme(self.theme_id)["items"][item]
@@ -518,8 +410,7 @@ class BlackflowEventMixin:
         rewards = {offer: [[rng.choice(candidates), 1]]}
         target = SACRIFICE + str(tier + (6 if second else 2))
         del relics[choice]
-        record.update(rewards=rewards, offerScene=target)
-        record["gaveSecondSlot" if second else "gaveSlot"] = choice
+        record["rewards"] = rewards
         self.record_node_fact("sacrifice", itemId=item, tier=rarity)
         self.show_blackflow_event(current, target, [offer], rewards)
         return None

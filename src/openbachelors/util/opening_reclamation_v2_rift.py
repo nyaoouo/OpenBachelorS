@@ -53,6 +53,7 @@ from .opening_reclamation_v2_fixed_rift5 import (
 from .opening_reclamation_v2_hunt_rift import (
     HUNT_RIFT_FIRST_GIFT,
     HUNT_RIFT_ID,
+    HUNT_RIFT_MAP_ID,
     HUNT_RIFT_TARGET_GROUP,
     HUNT_RIFT_TARGET_ENEMY,
     HUNT_RIFT_TARGET_STAGE,
@@ -106,7 +107,8 @@ _VARIANT_MAPS = {
 _VARIANT_RESERVATIONS = {RANDOM_RIFT_ID: random_rift_reservation, HUNT_RIFT_ID: hunt_rift_reservation}
 _VARIANT_RUNES = {RANDOM_RIFT_ID: random_rift_runes, HUNT_RIFT_ID: hunt_rift_runes}
 _VARIANT_AWARDS = {RANDOM_RIFT_ID: random_rift_award, HUNT_RIFT_ID: hunt_rift_award}
-_SUB_TARGETS = {RANDOM_RIFT_ID: ("sandbox_1_subquest_03", 50), HUNT_RIFT_ID: ("sandbox_1_subquest_05", 4)}
+_REVEAL_TARGET = "sandbox_1_subquest_05"
+_SUB_TARGETS = {"sandbox_1_subquest_03": 50, _REVEAL_TARGET: 4, "sandbox_1_subquest_07": 30}
 _PREVIOUS_RIFTS = {
     FIXED_RIFT2_ID: FIXED_RIFT_ID,
     FIXED_RIFT3_ID: FIXED_RIFT2_ID,
@@ -305,13 +307,13 @@ def _unlock_variant_rifts(info, state):
 
 
 def _give_first_hunt_supplies(world, state):
-    from .opening_reclamation_v2_economy import add_balance, add_food_stack
+    from .opening_reclamation_v2_economy import add_balance, add_food
 
     cook = world.theme["cook"]
     tactical = world.theme["build"]["tactical"]
     for item, count in HUNT_RIFT_FIRST_GIFT:
         if item == "sandbox_1_food_52":
-            add_food_stack(cook["food"], item, [], count)
+            add_food(cook, item, count)
         elif item == "sandbox_1_stamina":
             cook["drink"] += count
         else:
@@ -396,6 +398,14 @@ def _choose_fixed_revisit(world, request):
     return dict(reply)
 
 
+def _rift_sub_targets(rift_id, map_id):
+    if rift_id == RANDOM_RIFT_ID:
+        return ("sandbox_1_subquest_03",)
+    if map_id == HUNT_RIFT_MAP_ID:
+        return (_REVEAL_TARGET, "sandbox_1_subquest_07")
+    return (_REVEAL_TARGET,)
+
+
 def choose_rift_order(world, request):
     event_id = request.get("eventId")
     if event_id == _REVISIT_ORDER:
@@ -432,7 +442,7 @@ def choose_rift_order(world, request):
             return special_error("Close the previous Reclamation rift report first")
 
         map_id = choose_variant_map(world.detail["mapData"], hunt=rift_id == HUNT_RIFT_ID)
-        sub_target, _ = _SUB_TARGETS[rift_id]
+        sub_target = random.choice(_rift_sub_targets(rift_id, map_id))
         if map_id is None or sub_target not in world.detail["riftSubTargetData"]:
             return special_error("Reclamation rift map or objective is unavailable")
         fields = _VARIANT_RESERVATIONS[rift_id]()
@@ -497,7 +507,7 @@ def update_rift_objectives(world, rift, dungeon, output, *, won, retreat, kills=
         reveal_v2_neighbors(dungeon["map"], attempt["node"])
     info = world.theme["riftInfo"]["gameInfo"]
     current, total = info["subProgress"].copy()
-    if rift["rift"] == HUNT_RIFT_ID:
+    if rift["subTarget"] == _REVEAL_TARGET:
         current = _visible_nodes(dungeon) - rift["initialVisible"]
     elif type(kills) is int and kills > 0:
         current += kills
@@ -825,14 +835,14 @@ def create_rift(world, _request):
         if level is None or not _local_variant_booking(world, reservation):
             return special_error("Reclamation rift pressure or reservation is unavailable")
         target = reservation["mainTarget"]
-        sub_target, sub_total = _SUB_TARGETS[rift_id]
+        sub_target = reservation["subTarget"]
         hunt = rift_id == HUNT_RIFT_ID
         layout = variant_layout(map_id, graph, hunt=hunt)
         if (
             not layout or target not in world.detail["riftMainTargetData"]
             or target != _VARIANT_RESERVATIONS[rift_id]()["mainTarget"]
-            or reservation["subTarget"] not in ("", sub_target)
-            or (reservation["subTarget"] and sub_target not in world.detail["riftSubTargetData"])
+            or sub_target not in ("", *_rift_sub_targets(rift_id, map_id))
+            or (sub_target and sub_target not in world.detail["riftSubTargetData"])
         ):
             return special_error("Reclamation rift map or objective is unavailable")
         max_days = world.detail["riftMainTargetData"][target]["targetDayCount"] - int(hunt and level == 7)
@@ -845,7 +855,7 @@ def create_rift(world, _request):
         if any(row["stageId"] not in world.detail["stageData"] for row in dungeon["map"]["node"].values()):
             return special_error("Reclamation rift stage is unavailable")
         state.update(difficultyLevel=level, targetNode=layout[2])
-        if reservation["subTarget"]:
+        if sub_target:
             state["subTarget"] = sub_target
     elif rift_id == FIXED_RIFT2_ID:
         dungeon = build_fixed_rift2_dungeon(distances, _raid_counts(world, "NORMAL", FIXED_RIFT2_RAID_GROUP))
@@ -878,7 +888,7 @@ def create_rift(world, _request):
     if rift_id in _VARIANT_MAPS:
         if "subTarget" in state:
             state["initialVisible"] = _visible_nodes(world.theme["rift"])
-            info["gameInfo"]["subProgress"] = [0, sub_total]
+            info["gameInfo"]["subProgress"] = [0, _SUB_TARGETS[state["subTarget"]]]
         info["gameInfo"]["pin"] = {
             "nodeId": state["targetNode"], "badge": _RIFT_BADGE,
             "src": {"type": _RIFT_MAIN_SOURCE, "id": reservation["mainTarget"]},
@@ -939,7 +949,7 @@ def next_rift_day(world):
     elif map_id == FIXED_RIFT3_MAP_ID:
         _advance_fixed_rift3_thief(world, rift)
     game["day"] = day + 1
-    game["maxDay"] = day
+    game["maxDay"] = max_days
     game["ap"] = game["maxAp"]
     rift["map"]["season"]["remain"] = max_days - day
     used = []
@@ -951,7 +961,7 @@ def next_rift_day(world):
 
 
 def settle_rift(world, _request, *, final_battle=None):
-    from .opening_reclamation_v2_economy import add_balance, add_food_stack
+    from .opening_reclamation_v2_economy import add_balance, add_food
 
     state = active_rift(world)
     variants = world.extra.get(VARIANT_RIFT_STATE, {})
@@ -1020,7 +1030,7 @@ def settle_rift(world, _request, *, final_battle=None):
     for item in (*items, *bonus):
         item_id = item["id"]
         if item_id in world.detail["foodData"]:
-            add_food_stack(theme["cook"]["food"], item_id, [], item["count"])
+            add_food(theme["cook"], item_id, item["count"])
             continue
         coins = theme["bank"]["coin"]
         balance = coins if item_id in coins else theme["bag"]["material"]

@@ -18,6 +18,7 @@ from ..util.opening_base_visits import (
     sync_opening_credit_day,
 )
 from ..util.opening_diy_presets import find_diy_thumbnail, store_diy_thumbnail
+from ..util.opening_dormitory import settle_new_seats, sync_dormitories
 from ..util.opening_base_trust import (
     claim_opening_trust,
     sync_opening_trust,
@@ -48,13 +49,14 @@ from ..util.opening_building import (
 )
 from ..util.player_data import is_opening_mode, player_data_decorator
 from ..util.opening_facilities import (
-    TRAINING,
     finish_opening_room_upgrade,
     finish_opening_specialization,
     prepare_opening_training,
     start_opening_room_upgrade,
     start_opening_specialization,
+    sync_training_speed,
     synthesize_opening_workshop,
+    training_seats_locked,
 )
 from ..util.opening_clue_transfer import get_opening_clue_box
 from ..util.opening_reception import (
@@ -86,7 +88,7 @@ from ..util.opening_social import (
     view_opening_friend_message_board,
     visit_opening_friend_base,
 )
-from ..util.opening_workshop import decompose_opening_furniture
+from ..util.opening_workshop import decompose_opening_furniture, sync_opening_workshop
 
 router = APIRouter()
 
@@ -104,7 +106,14 @@ def refresh_skill_rooms(player_data, timestamp):
         return
     # Factories first: trading skills read the stations' stored running and formula.
     sync_opening_factories(player_data, timestamp)
+    sync_opening_hire(player_data, timestamp)
+    sync_opening_meeting(player_data, timestamp)
     sync_trading_rooms(player_data, timestamp)
+    sync_recycle_rooms(player_data, timestamp)
+    sync_training_speed(player_data, timestamp)
+    sync_dormitories(player_data, timestamp)
+    sync_opening_power(player_data, timestamp)
+    sync_opening_workshop(player_data, timestamp)
 
 
 def run_workforce_building_action(player_data, action, *args, **kwargs):
@@ -497,19 +506,11 @@ async def building_assignChar(player_data, request: Request):
 
 def assign_building_room_staff(player_data, room_id, char_num_id_lst, *, timestamp=None):
     if player_data.is_opening:
-        pending_training = player_data.extra_save.save_obj.get(TRAINING, {})
-        moving = set(char_num_id_lst) - {-1}
-        if room_id in pending_training or any(
-            player_data["building"]["chars"][str(inst_id)]["roomSlotId"] in pending_training
-            for inst_id in moving
-        ):
+        if training_seats_locked(player_data, room_id, char_num_id_lst):
             return building_error("Complete the current training first")
         if timestamp is None:
             timestamp = int(faketime())
             sync_opening_base_clock(player_data, timestamp)
-        chars = player_data["building"]["chars"]
-        affected_rooms = {room_id}
-        affected_rooms.update(chars[str(char_id)]["roomSlotId"] for char_id in moving)
         sync_opening_trust(player_data, timestamp)
 
     old_char_num_id_lst = player_data["building"]["roomSlots"][room_id][
@@ -548,11 +549,11 @@ def assign_building_room_staff(player_data, room_id, char_num_id_lst, *, timesta
     if player_data.is_opening:
         if player_data["building"]["roomSlots"][room_id]["roomId"] == "TRAINING":
             prepare_opening_training(player_data, room_id, char_num_id_lst)
+        newcomers = tuple(
+            str(inst_id) for inst_id in char_num_id_lst if inst_id != -1 and inst_id not in old_char_num_id_lst
+        )
+        settle_new_seats(player_data, room_id, newcomers, timestamp)
         refresh_skill_rooms(player_data, timestamp)
-        sync_opening_power(player_data, timestamp)
-        sync_opening_hire(player_data, timestamp, affected_rooms)
-        sync_opening_meeting(player_data, timestamp, affected_rooms)
-        sync_recycle_rooms(player_data, timestamp, affected_rooms)
         sync_workforce(player_data, timestamp)
 
     response = {}

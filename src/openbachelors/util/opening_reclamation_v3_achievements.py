@@ -102,14 +102,15 @@ def project_achievements(theme, config, *, energy=None, cleared=None, support=No
 
 def record_expedition_achievements(theme, config, metadata, current, stage, battle, score):
     run = metadata["run"]
-    if not run.get("expandedRest") or battle.get("giveUp"):
+    if battle.get("giveUp"):
         return
+    bag = current["bag"]
     counts = {
         "elite": score["enemy"].get("ELITE", {}).get("count", 0),
         "boss": score["enemy"].get("BOSS", {}).get("count", 0),
         "recruits": len(run.get("recruited", ())),
-        "relics": len(current["bag"]["relic"]) - run["startingRelics"],
-        "recipes": len(current["bag"]["recipe"]) - run["startingRecipes"],
+        "relics": len(bag["relic"]) - run.get("startingRelics", len(bag["relic"])),
+        "recipes": len(bag["recipe"]) - run.get("startingRecipes", len(bag["recipe"])),
         "power": score["power"],
         "aesthetics": int(current["game"]["aesth"]),
         "prosperity": int(current["game"]["pros"]),

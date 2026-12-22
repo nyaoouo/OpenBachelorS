@@ -117,7 +117,7 @@ def _recipe_food(table, main):
 def add_food_stack(foods, item, sub, count):
     sub = sorted(sub)
     inst_id = next(
-        (key for key, record in foods if record["id"] == item and sorted(record["sub"].copy()) == sub),
+        (key for key, record in foods.copy().items() if record["id"] == item and sorted(record["sub"]) == sub),
         None,
     )
     if inst_id is None:
@@ -130,6 +130,13 @@ def add_food_stack(foods, item, sub, count):
     food = {"id": item, "sub": sub, "count": count}
     foods[inst_id] = food
     return inst_id, food
+
+
+def add_food(cook, item, count):
+    """Store food gained outside cooking, which also reveals its recipes."""
+    add_food_stack(cook["food"], item, [], count)
+    if item not in cook["book"]:
+        cook["book"][item] = 0
 
 
 def cook_food(world, request):
@@ -159,10 +166,10 @@ def cook_food(world, request):
     inst_id, food = add_food_stack(cook["food"], item, sub, count)
     if new_book:
         book[item] = 0
-        if recipe and not world.theme["status"]["isChallenge"]:
-            recipe_count = sum(food_id in book and bool(food["recipes"]) for food_id, food in world.detail["foodData"])
-            if recipe_count == 43:
-                record_v2_achievement(world, "achieve_2_15")
+    if recipe and not world.theme["status"]["isChallenge"]:
+        recipe_count = sum(food_id in book and bool(food["recipes"]) for food_id, food in world.detail["foodData"])
+        if recipe_count >= 43:
+            record_v2_achievement(world, "achieve_2_15")
     record_v2_economy_activity(world, "food", item, count, recognized_recipe=bool(recipe), seasoned=bool(recipe and sub))
     return {"instId": inst_id, "food": food, "newBook": new_book}
 
@@ -275,7 +282,7 @@ def alchemy(world, request):
     return {"item": item_result(recipe["itemId"], amount)}
 
 
-def _material_destination(theme, item):
+def material_destination(theme, item):
     items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
     if item not in items or not item.startswith("sandbox_1_"):
         return
@@ -300,7 +307,7 @@ def buy_shop_good(world, request):
     if slot["goodId"] not in goods or not _valid_count(count, slot["stock"]):
         return economy_error("Not enough Reclamation shop stock")
     row = goods[slot["goodId"]]
-    destination = _material_destination(theme, row["itemId"])
+    destination = material_destination(theme, row["itemId"])
     racing_token = row["itemId"] == world.detail["racingData"]["constData"]["slugItemId"]
     if destination is None and not racing_token:
         return economy_error("Unsupported Reclamation shop item")

@@ -1,4 +1,4 @@
-from math import cos, radians, sin
+from .opening_reclamation_v2_rift_map import build_rift_dungeon, rift_raid
 
 
 FIXED_RIFT_ID = "fixed_dungeon_1"
@@ -10,7 +10,6 @@ FIXED_RIFT_RAID_ID = "er_1"
 FIXED_RIFT_RAID_GROUP = "turtle_god"
 MAX_DAYS = 3
 
-_ZONE = "z_rift"
 _NODES = (
     ("n4542", 32, 14, 0, 0),
     ("n6863", 23, 7, 90, 1),
@@ -34,53 +33,10 @@ _EDGES = (
 
 
 def build_fixed_rift_dungeon(min_distances):
-    adjacency = {node_id: [] for node_id, *_ in _NODES}
-    for source, target in _EDGES:
-        adjacency[source].append(target)
-        adjacency[target].append(source)
-
-    nodes = {}
-    stages = {}
-    for node_id, stage_number, kind, angle, depth in _NODES:
-        stage_id = f"sandbox_1_{stage_number:02d}"
-        radius = min_distances[node_id]
-        bearing = radians(angle)
-        # The fixed angles project the shipped minimum distances onto the local map.
-        position = [round(radius * cos(bearing), 3), round(radius * sin(bearing), 3)]
-        nodes[node_id] = {
-            "zone": _ZONE,
-            "type": kind,
-            "state": 2 if depth <= 1 else 1,
-            "relate": {"pos": position, "adj": adjacency[node_id], "depth": depth},
-            "stageId": stage_id,
-            "weatherLv": 0,
-        }
-        stages[node_id] = {
-            "id": stage_id, "state": 0, "view": "", "building": [], "action": [],
-        }
-
-    return {
-        "game": {"mapId": FIXED_RIFT_MAP_ID, "day": 1, "maxDay": 0, "ap": 2, "maxAp": 2},
-        "map": {
-            "season": {"type": 0, "remain": MAX_DAYS, "total": MAX_DAYS},
-            "zone": {_ZONE: {"state": 1, "weather": 0}},
-            "node": nodes,
-        },
-        "stage": {"node": stages},
-        "enemy": {
-            "enemyRush": {
-                FIXED_RIFT_RAID_ID: {
-                    "enemyRushType": 0, "groupKey": FIXED_RIFT_RAID_GROUP, "state": 0, "day": 1,
-                    "path": [FIXED_RIFT_TARGET_NODE], "enemy": [[1, 1]], "badge": 0,
-                    "src": {"type": 0, "id": FIXED_RIFT_ID},
-                },
-            },
-            "rareAnimal": {},
-        },
-        "npc": {"node": {}, "favor": {}},
-        "report": {"settle": None, "daily": None},
-        "event": {"node": {}, "effect": []},
-    }
+    raid = rift_raid(FIXED_RIFT_ID, FIXED_RIFT_RAID_GROUP, [FIXED_RIFT_TARGET_NODE], (1,))
+    return build_rift_dungeon(
+        FIXED_RIFT_MAP_ID, _NODES, _EDGES, min_distances, max_days=MAX_DAYS, raids={FIXED_RIFT_RAID_ID: raid},
+    )
 
 
 def fixed_rift_has_target_witness(drop_counts, *, won, retreat):

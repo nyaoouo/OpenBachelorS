@@ -1,15 +1,12 @@
 import random
-from copy import deepcopy
 from uuid import uuid4
 
 from fastapi import APIRouter
 from fastapi import Request, Response
-from fastapi.responses import JSONResponse
 
 from ..const.json_const import true, false
-from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, CLIMB_TOWER_TABLE
+from ..const.filepath import CHARACTER_TABLE, CLIMB_TOWER_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..util.opening_action_receipts import opening_action
 from ..util.player_data import player_data_decorator, char_id_lst, player_data_template
 from ..util.helper import (
     decode_battle_log,
@@ -17,14 +14,12 @@ from ..util.helper import (
     convert_char_obj_to_tower_char_obj,
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
-from ..util.opening_char_forms import has_unlocked_form
+from ..util.opening_char_forms import current_profession
 from ..util.opening_modes import has_opening_tower_pass
 from ..util.faketime import faketime
 from ..util.opening_tower import (
     TOWER_BATTLE,
-    TOWER_MATERIAL_TIERS,
     TOWER_RUN,
-    TOWER_SEASON_DISPATCH,
     TOWER_SETTLEMENT,
     accept_opening_tower_layer,
     apply_opening_tower_loadout,
@@ -367,23 +362,13 @@ def get_candidate_obj(player_data):
     if player_data.is_opening:
         choices = const_json_loader[CLIMB_TOWER_TABLE]["detailConst"]["charRecruitChoiceCount"]
         characters = const_json_loader[CHARACTER_TABLE]
-        form_table = const_json_loader[CHAR_PATCH_TABLE]
         own = player_data["troop"]["chars"]
         candidate_char_id_lst = []
         professions = set()
         for char_id in random.sample(sorted(src_char_id_set), len(src_char_id_set)):
             if len(candidate_char_id_lst) >= choices:
                 break
-            profession = characters[char_id]["profession"]
-            if char_id in form_table["infos"]:
-                card = own[str(get_char_num_id(char_id))]
-                form = card["currentTmpl"] if "currentTmpl" in card else None
-                if (
-                    has_unlocked_form(card, form)
-                    and form in form_table["infos"][char_id]["tmplIds"].copy()
-                    and form in form_table["patchChars"]
-                ):
-                    profession = form_table["patchChars"][form]["profession"]
+            profession = current_profession(own[str(get_char_num_id(char_id))])
             if profession in professions:
                 continue
             professions.add(profession)
@@ -449,11 +434,7 @@ def _tower_reserve_card(char_id):
 async def tower_battleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_action(
-            player_data, request, "tower_finish", request_json,
-            lambda: finish_opening_tower_layer(player_data, request_json.get("data")),
-            project_replay=lambda reply: project_opening_tower_finish_replay(player_data, reply),
-        )
+        return finish_opening_tower_layer(player_data, request_json.get("data"))
 
     coord = player_data["tower"]["current"]["status"]["coord"]
     log_battle_log_if_necessary(player_data, request_json["data"])
@@ -554,52 +535,6 @@ def set_opening_tower_halftime(player_data, rounds):
     }
 
 
-def replay_opening_tower_subcard(player_data, request_json):
-    if request_json.keys() != {"subGodCardId"} or TOWER_BATTLE in player_data.extra_save.save_obj:
-        return {}
-    table = const_json_loader[CLIMB_TOWER_TABLE]
-    if not all(key in table for key in ("detailConst", "towers", "mainCards")):
-        return {}
-    tower = player_data["tower"].copy()
-    saved = tower["current"]
-    status, layers = saved["status"], saved.get("layer")
-    coord, tower_id, hard = status.get("coord"), status.get("tower"), status.get("isHard")
-    stage_sort = table["detailConst"].copy().get("subcardStageSort")
-    if (
-        type(coord) is not int or type(stage_sort) is not int or not isinstance(layers, list)
-        or not 0 <= coord < len(layers) or coord + 1 != stage_sort
-        or not isinstance(tower_id, str) or tower_id not in table["towers"] or type(hard) is not bool
-    ):
-        return {}
-    layer = layers[coord]
-    stages = table["towers"][tower_id].copy().get("hardLevels" if hard else "levels")
-    if (
-        not isinstance(stages, list) or coord >= len(stages) or not isinstance(layer, dict)
-        or layer.get("id") != stages[coord] or layer.get("pass") is not False
-        or type(layer.get("try")) is not int or layer["try"] != 0
-    ):
-        return {}
-
-    main_card_id = saved["godCard"].get("id")
-    subcard_id = request_json["subGodCardId"]
-    main_cards = table["mainCards"]
-    if not isinstance(main_card_id, str) or main_card_id not in main_cards:
-        return {}
-    subcards = main_cards[main_card_id].copy().get("subCardIds")
-    outer = tower.get("outer")
-    picked = outer.get("pickedGodCard") if isinstance(outer, dict) else None
-    previous = picked.get(main_card_id) if isinstance(picked, dict) else None
-    if (
-        not isinstance(subcards, list) or subcard_id not in subcards
-        or not isinstance(previous, list) or subcard_id not in previous
-    ):
-        return {}
-    return JSONResponse({"playerDataDelta": {"modified": {"tower": {
-        "current": {"status": {"state": status["state"]}, "godCard": {"subGodCardId": subcard_id}},
-        "outer": {"pickedGodCard": {main_card_id: previous}},
-    }}, "deleted": {}}})
-
-
 @router.post("/tower/chooseSubGodCard")
 @player_data_decorator
 async def tower_chooseSubGodCard(player_data, request: Request):
@@ -612,11 +547,6 @@ async def tower_chooseSubGodCard(player_data, request: Request):
     status = current["status"]
     god_card = current["godCard"]
     if player_data.is_opening:
-        if (
-            status["state"] == "STANDBY" and sub_god_card_id
-            and god_card["subGodCardId"] == sub_god_card_id
-        ):
-            return replay_opening_tower_subcard(player_data, request_json)
         if status["state"] != "SUB_GOD_CARD_RECRUIT":
             return tower_error("Tower is not ready to select a sub-card")
         main_cards = const_json_loader[CLIMB_TOWER_TABLE]["mainCards"]
@@ -633,89 +563,13 @@ async def tower_chooseSubGodCard(player_data, request: Request):
     return {}
 
 
-def project_opening_tower_mission_replay(player_data, reply):
-    modified = reply.get("playerDataDelta", {}).get("modified", {})
-    season = modified.get("tower", {}).get("season", {})
-    missions = season.get("missions")
-    if not isinstance(missions, dict) or not missions:
-        return reply
-
-    current_missions = player_data["tower"]["season"].copy().get("missions")
-    if not isinstance(current_missions, dict):
-        return reply
-    expired = missions.keys() - current_missions.keys()
-    if not expired:
-        return reply
-
-    # Even an empty old task entry would recreate a mission deleted by the rollover.
-    reply = deepcopy(reply)
-    season = reply["playerDataDelta"]["modified"]["tower"]["season"]
-    for key in expired:
-        del season["missions"][key]
-    if not season["missions"]:
-        del season["missions"]
-    return reply
-
-
-def project_opening_tower_finish_replay(player_data, reply):
-    extra = player_data.extra_save.save_obj
-    run = extra.get(TOWER_RUN)
-    active_dispatch = extra.get(TOWER_SEASON_DISPATCH)
-    run_dispatch = opening_tower_run_dispatch(run) if isinstance(run, dict) else None
-    if (
-        not run_dispatch or not isinstance(active_dispatch, str) or not active_dispatch
-        or run_dispatch == active_dispatch or "tower" not in player_data or player_data["tower"] is None
-    ):
-        return reply
-
-    def mapping(parent, key):
-        value = parent.get(key)
-        return value if isinstance(value, dict) else {}
-
-    modified = mapping(mapping(reply, "playerDataDelta"), "modified")
-    layer = mapping(mapping(modified, "tower"), "current").get("layer")
-    saved_tower = player_data["tower"].copy()
-    current = mapping(saved_tower, "current")
-    season = mapping(saved_tower, "season")
-    tower_id = mapping(current, "status").get("tower")
-    if (
-        not season or not isinstance(tower_id, str) or not tower_id
-        or not isinstance(layer, list) or not layer or layer != current.get("layer")
-    ):
-        return reply
-
-    projected = project_opening_tower_mission_replay(player_data, reply)
-    if projected is reply:
-        return reply
-    tower_delta = projected["playerDataDelta"]["modified"]["tower"]
-    saved_balance = mapping(mapping(season, "period"), "items")
-    balance_delta = mapping(mapping(mapping(tower_delta, "season"), "period"), "items")
-    detail = const_json_loader[CLIMB_TOWER_TABLE]["detailConst"]
-    for _, tier in TOWER_MATERIAL_TIERS:
-        item_id = detail[tier + "ItemId"]
-        if type(balance_delta.get(item_id)) is int and type(saved_balance.get(item_id)) is int:
-            balance_delta[item_id] = saved_balance[item_id]
-
-    saved_record = mapping(mapping(mapping(saved_tower, "outer"), "towers"), tower_id)
-    record_delta = mapping(mapping(mapping(tower_delta, "outer"), "towers"), tower_id)
-    for key in ("canSweep", "canSweepHard"):
-        if type(record_delta.get(key)) is bool and type(saved_record.get(key)) is bool:
-            record_delta[key] = saved_record[key]
-    return projected
-
-
 @router.post("/tower/recruit")
 @player_data_decorator
 async def tower_recruit(player_data, request: Request):
     request_json = await request.json()
 
     if player_data.is_opening:
-        give_up = isinstance(request_json, dict) and request_json.get("giveUp")
-        return opening_action(
-            player_data, request, "tower_give_up" if give_up else "tower_recruit", request_json,
-            lambda: recruit_opening_tower_operator(player_data, request_json),
-            project_replay=None if give_up else lambda reply: project_opening_tower_mission_replay(player_data, reply),
-        )
+        return recruit_opening_tower_operator(player_data, request_json)
 
     if not request_json["giveUp"]:
         char_id = request_json["charId"]
@@ -777,54 +631,10 @@ def recruit_opening_tower_operator(player_data, request_json):
                 break
         else:
             return tower_error("Tower recruit candidate is unavailable")
-        record_opening_tower_recruit(player_data, int(faketime()), char_id)
+        record_opening_tower_recruit(player_data, int(faketime()), card)
 
     set_opening_tower_halftime(player_data, halftime["count"])
     return {}
-
-
-def _opening_tower_award(player_data, request, operation, payload, claim, *, project_replay=None):
-    # A claimed reward can contain no items, so record the claim itself.
-    claimed = False
-
-    def mark_claimed():
-        nonlocal claimed
-        claimed = True
-
-    return opening_action(
-        player_data, request, operation, payload, lambda: {"items": claim(mark_claimed)},
-        record_if=lambda: claimed, project_replay=project_replay,
-    )
-
-
-def project_opening_tower_layer_reward_replay(player_data, reply):
-    projected = project_opening_tower_mission_replay(player_data, reply)
-    modified = projected.get("playerDataDelta", {}).get("modified", {})
-    inventory_delta = modified.get("inventory")
-    if not isinstance(inventory_delta, dict) or not inventory_delta or "inventory" not in player_data:
-        return projected
-
-    detail = const_json_loader[CLIMB_TOWER_TABLE]["detailConst"]
-    materials = {detail[tier + "ItemId"] for _, tier in TOWER_MATERIAL_TIERS}
-    inventory = player_data["inventory"]
-    balances = {}
-    for item in reply.get("items", ()):
-        item_id = item["id"]
-        if (
-            item["type"] != "MATERIAL" or item["count"] <= 0
-            or item_id not in materials or item_id not in inventory
-        ):
-            continue
-        previous, current = inventory_delta.get(item_id), inventory[item_id]
-        if type(previous) is int and type(current) is int and previous != current:
-            balances[item_id] = current
-
-    if balances:
-        # The receipt holds absolute counts. A later grant can already be visible on the client.
-        if projected is reply:
-            projected = deepcopy(reply)
-        projected["playerDataDelta"]["modified"]["inventory"].update(balances)
-    return projected
 
 
 @router.post("/tower/layerReward")
@@ -838,42 +648,7 @@ async def tower_layerReward(player_data, request: Request):
     layers = data.get("layers")
     if not isinstance(layers, list) or any(type(layer) is not int for layer in layers):
         return {"items": []}
-    return _opening_tower_award(
-        player_data, request, "tower_layer_reward", data,
-        lambda on_claim: claim_opening_tower_layers(
-            player_data, int(faketime()), data.get("tower"), layers, on_claim=on_claim,
-        ),
-        project_replay=lambda reply: project_opening_tower_layer_reward_replay(player_data, reply),
-    )
-
-
-def project_opening_tower_season_award_replay(player_data, reply):
-    projected = project_opening_tower_mission_replay(player_data, reply)
-    modified = projected.get("playerDataDelta", {}).get("modified", {})
-    inventory_delta = modified.get("inventory")
-    item_id = "2004"
-    if (
-        not isinstance(inventory_delta, dict) or type(inventory_delta.get(item_id)) is not int
-        or "inventory" not in player_data
-        or not any(
-            item["id"] == item_id and item["type"] == "CARD_EXP" and item["count"] > 0
-            for item in reply.get("items", ())
-        )
-    ):
-        return projected
-
-    inventory = player_data["inventory"]
-    if inventory is None or item_id not in inventory:
-        return projected
-    current = inventory[item_id]
-    if type(current) is not int or current == inventory_delta[item_id]:
-        return projected
-
-    # The receipt's absolute balance may precede a later operator upgrade.
-    if projected is reply:
-        projected = deepcopy(reply)
-    projected["playerDataDelta"]["modified"]["inventory"][item_id] = current
-    return projected
+    return {"items": claim_opening_tower_layers(player_data, int(faketime()), data.get("tower"), layers)}
 
 
 @router.post("/tower/seasonMissonsAward")
@@ -887,13 +662,7 @@ async def tower_seasonMissonsAward(player_data, request: Request):
     mission_ids = data.get("missionIds")
     if not isinstance(mission_ids, list):
         return {"items": []}
-    return _opening_tower_award(
-        player_data, request, "tower_season_missions_award", data,
-        lambda on_claim: claim_opening_tower_missions(
-            player_data, int(faketime()), mission_ids, on_claim=on_claim,
-        ),
-        project_replay=lambda reply: project_opening_tower_season_award_replay(player_data, reply),
-    )
+    return {"items": claim_opening_tower_missions(player_data, int(faketime()), mission_ids)}
 
 
 @router.post("/tower/sweepGame")
@@ -903,8 +672,4 @@ async def tower_sweepGame(player_data, request: Request):
         return Response(status_code=404)
     if not has_opening_tower_pass(player_data):
         return tower_error("Stationary Security Service is locked")
-    payload = await request.json()
-    return opening_action(
-        player_data, request, "tower_sweep", payload,
-        lambda: sweep_opening_tower(player_data, payload, int(faketime())),
-    )
+    return sweep_opening_tower(player_data, await request.json(), int(faketime()))

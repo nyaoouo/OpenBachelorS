@@ -4,7 +4,6 @@ from .opening_roguelike_blackflow_expedition import EXPEDITION_CHOICE
 
 
 BLACKFLOW_RULES = "blackflowRules"
-BLACKFLOW_FACT_VERSION = "factVersion"
 BLACKFLOW_SILVER_SEAL = "rogue_6_relic_legacy_133"
 BLACKFLOW_SILVER_SEAL_UNLOCKED = "silverSealUnlocked"
 BLACKFLOW_EXPEDITION = "blackflowExpedition"
@@ -59,16 +58,6 @@ BLACKFLOW_SCENES = {
     **BLACKFLOW_SCOUT_CHOICES,
 }
 BLACKFLOW_CHOICES = {choice for choices in BLACKFLOW_SCENES.values() for choice in choices}
-
-
-def blackflow_fact_version(progress):
-    version = progress.get(BLACKFLOW_RULES, {}).get(BLACKFLOW_FACT_VERSION)
-    return version if type(version) is int else 0
-
-
-def purchase_batch(fact):
-    batch = fact.get("batch")
-    return batch if type(batch) is int else None
 
 
 def blackflow_route_unlocked(record):
@@ -171,36 +160,14 @@ def _place_sandboxes(zone, node_index, seed, *, marked):
         mark_blackflow_truth(zone)
 
 
-def prepare_blackflow_floor(zone, floor, has_beta, node_index, *, rules=None, seed=0, has_alpha=False):
-    if rules and rules.get("layoutVersion") == 2:
-        if not rules.get("betaUnlocked"):
-            return
-        if floor == 5 and (has_alpha or has_beta):
-            _place_sandboxes(zone, node_index, seed, marked=has_alpha and has_beta)
-        elif not has_alpha and floor == random.Random(f"{seed}:informant").choice((2, 3, 4)):
-            informant = _place_incident(zone["nodes"], node_index, 3, "scene_ro6_bomb1_enter")
-            informant["attach"] = ["rogue_6_bubble_02"]
+def prepare_blackflow_floor(zone, floor, has_beta, node_index, *, rules, seed=0, has_alpha=False):
+    if not rules.get("betaUnlocked"):
         return
-    if floor != 5:
-        return
-    nodes = zone["nodes"]
-    passage = nodes[node_index(3, 0)]
-    boss = next(node for node in nodes.values() if node.get("stage") == BLACKFLOW_DEFAULT_STAGE)
-    for position in passage["next"]:
-        index = node_index(position["x"], position["y"])
-        if index != boss["index"]:
-            del nodes[index]
-    passage["next"] = [boss["pos"]]
-    if not has_beta:
-        return
-
-    position = {"x": 4, "y": 1}
-    index = node_index(position["x"], position["y"])
-    nodes[index] = {
-        "index": index, "pos": position, "next": [boss["pos"]], "type": BLACKFLOW_STORY,
-        "realContent": {"scene": BLACKFLOW_SCENE},
-    }
-    passage["next"].append(position)
+    if floor == 5 and (has_alpha or has_beta):
+        _place_sandboxes(zone, node_index, seed, marked=has_alpha and has_beta)
+    elif not has_alpha and floor == random.Random(f"{seed}:informant").choice((2, 3, 4)):
+        informant = _place_incident(zone["nodes"], node_index, 3, "scene_ro6_bomb1_enter")
+        informant["attach"] = ["rogue_6_bubble_02"]
 
 
 def add_blackflow_sun_exit(zone):

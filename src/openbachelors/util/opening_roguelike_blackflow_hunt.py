@@ -2,10 +2,6 @@ import random
 
 
 _LOCATION_KEYS = ("floor", "zoneIndex", "zoneId", "originNodeId")
-_HUNT_STAGES = {
-    (1, 1000, "zone_1"): "ro6_c_1_c",
-    (2, 1001, "zone_2"): "ro6_c_2",
-}
 _HUNT_POOLS = {
     1: ("ro6_c_1", "ro6_c_1_b", "ro6_c_1_c"),
     2: ("ro6_c_2", "ro6_c_3", "ro6_c_4", "ro6_c_8"),
@@ -69,28 +65,17 @@ def _pursuit(location, grid, zone, stages, seed):
             or not stages[stage_id]["isBoss"] or stages[stage_id]["specialNodeId"] != stages[boss]["specialNodeId"]
         ):
             return None
-    return {**location, "version": 2, "stageId": stage_id, "bossStageId": boss, "phase": "offered"}
+    return {**location, "stageId": stage_id, "bossStageId": boss, "phase": "offered"}
 
 
-def blackflow_hunt_offer(
-    hunt, *, location, grid, eligible, idle, version=1, zone=None, stages=None, seed=None, empty_step=False,
-):
-    if not eligible or not idle or not location or not location["originNodeId"] or grid["needConfirmStepZero"]:
+def blackflow_hunt_offer(hunt, *, location, grid, zone, stages, seed, empty_step=False):
+    if not location["originNodeId"] or grid["needConfirmStepZero"]:
         return None
-    floor = location["floor"]
-    if hunt and (hunt["phase"] != "escaped" or hunt["floor"] >= floor):
+    if hunt and (hunt["phase"] != "escaped" or hunt["floor"] >= location["floor"]):
         return None
-    if version == 2:
-        if grid["stepRemain"] < 0 or (grid["stepRemain"] > 0 and not empty_step):
-            return None
-        return _pursuit(location, grid, zone, stages, seed)
-
-    if version != 1 or grid["stepRemain"] != 0 or empty_step:
+    if grid["stepRemain"] < 0 or (grid["stepRemain"] > 0 and not empty_step):
         return None
-    stage_id = _HUNT_STAGES.get((floor, location["zoneIndex"], location["zoneId"]))
-    if stage_id is None:
-        return None
-    return {**location, "stageId": stage_id, "phase": "offered"}
+    return _pursuit(location, grid, zone, stages, seed)
 
 
 def blackflow_hunt_start(hunt, *, location, stage_id=None):

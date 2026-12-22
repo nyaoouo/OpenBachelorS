@@ -1,12 +1,12 @@
-from math import cos, radians, sin
 import random
+
+from .opening_reclamation_v2_rift_map import build_rift_dungeon, rift_raid
 
 
 VARIANT_TARGET_NODE = "nF98B"
 VARIANT_TARGET_RAID_ID = "er_1"
 
 _CENTER_NODE = "nBCF5"
-_ZONE = "z_rift"
 _NODES = (
     (_CENTER_NODE, 32, 14, 0, 0),
     ("nC336", 9, 6, -15, 1),
@@ -105,63 +105,24 @@ def build_variant_rift_dungeon(
     min_distances, *, map_id, rift_id, target_stage_id, target_node_type, max_days,
     raid_group_key, raid_counts, layout, bounds, resource_stages=(),
 ):
-    rows, edges, target_node = layout
-    center = rows[0][0]
-    adjacency = {node_id: [] for node_id, *_ in rows}
-    for source, target in edges:
-        adjacency[source].append(target)
-        adjacency[target].append(source)
-
-    nodes = {}
-    stages = {}
+    layout_rows, edges, target_node = layout
     resources = iter(resource_stages)
     radius_limit = min(bounds["x"], bounds["y"])
     farthest = max(min_distances.values())
-    last_ring = max(row[4] for row in rows)
-    for node_id, stage_number, kind, angle, depth in rows:
+    last_ring = max(row[4] for row in layout_rows)
+    rows = []
+    radii = {}
+    for node_id, stage, kind, angle, depth in layout_rows:
         if node_id == target_node:
-            stage_id = target_stage_id
-            kind = target_node_type
-        else:
-            if kind == 5:
-                stage_number = next(resources, stage_number)
-            stage_id = f"sandbox_1_{stage_number:02d}"
-        radius = min_distances[node_id] * 0.9
-        if rows is not _NODES:
+            stage, kind = target_stage_id, target_node_type
+        elif kind == 5:
+            stage = next(resources, stage)
+        rows.append((node_id, stage, kind, angle, depth))
+        radii[node_id] = min_distances[node_id] * 0.9
+        if layout_rows is not _NODES:
             # Blend radius and ring depth so long maps do not compress the nodes nearest camp.
-            radius = radius_limit * (min_distances[node_id] / farthest + depth / last_ring) / 2
-        bearing = radians(angle)
-        position = [round(radius * cos(bearing), 3), round(radius * sin(bearing), 3)]
-        nodes[node_id] = {
-            "zone": _ZONE,
-            "type": kind,
-            "state": 2 if depth <= 1 else 1,
-            "relate": {"pos": position, "adj": adjacency[node_id], "depth": depth},
-            "stageId": stage_id,
-            "weatherLv": 0,
-        }
-        stages[node_id] = {
-            "id": stage_id, "state": 0, "view": "", "building": [], "action": [],
-        }
-
-    stages[center]["port"] = [
-        {"key": "trap_447_xbmcv", "pos": [7, 11], "hpRatio": 10000, "isDead": 0},
-    ]
-    raid = {
-        "enemyRushType": 0, "groupKey": raid_group_key, "state": 0, "day": 1,
-        "path": [target_node], "enemy": [[count, count] for count in raid_counts],
-        "badge": 0, "src": {"type": 0, "id": rift_id},
-    }
-    return {
-        "game": {"mapId": map_id, "day": 1, "maxDay": 0, "ap": 2, "maxAp": 2},
-        "map": {
-            "season": {"type": 0, "remain": max_days, "total": max_days},
-            "zone": {_ZONE: {"state": 1, "weather": 0}},
-            "node": nodes,
-        },
-        "stage": {"node": stages},
-        "enemy": {"enemyRush": {VARIANT_TARGET_RAID_ID: raid}, "rareAnimal": {}},
-        "npc": {"node": {}, "favor": {}},
-        "report": {"settle": None, "daily": None},
-        "event": {"node": {}, "effect": []},
-    }
+            radii[node_id] = radius_limit * (min_distances[node_id] / farthest + depth / last_ring) / 2
+    raid = rift_raid(rift_id, raid_group_key, [target_node], raid_counts)
+    return build_rift_dungeon(
+        map_id, rows, edges, radii, max_days=max_days, raids={VARIANT_TARGET_RAID_ID: raid}, port_node=rows[0][0],
+    )

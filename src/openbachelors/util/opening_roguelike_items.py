@@ -369,8 +369,7 @@ def opening_battle_rewards(
         from .opening_roguelike import RUN_PROGRESS
 
         run = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        rules = run.get(BLACKFLOW_RULES, {})
-        if rules.get("layoutVersion") == 2:
+        if (rules := run.get(BLACKFLOW_RULES)) is not None:
             grade = game["modeGrade"]
             bank_cup_unlocked = run.get(BLACKFLOW_BANK_CUP_UNLOCKED, False)
             ground_armor_unlocked = rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False)

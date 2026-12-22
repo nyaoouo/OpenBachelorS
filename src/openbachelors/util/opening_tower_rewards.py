@@ -1,5 +1,6 @@
 from ..const.filepath import CHARACTER_TABLE, CLIMB_TOWER_TABLE
 from .const_json_loader import const_json_loader
+from .opening_char_forms import current_profession
 from .opening_mission import grant_mission_reward
 from .opening_tower import TOWER_RUN, opening_tower_run_dispatch
 from .opening_tower_records import tower_record
@@ -97,19 +98,19 @@ def record_opening_tower_dispatch_progress(
         counted_missions.append(mission_id)
 
 
-def record_opening_tower_recruit(player_data, timestamp, char_id):
+def record_opening_tower_recruit(player_data, timestamp, card):
     table = const_json_loader[CLIMB_TOWER_TABLE]
     info = refresh_opening_tower_season(player_data, timestamp)
     run = player_data.extra_save.save_obj.get(TOWER_RUN)
     status = player_data["tower"]["current"]["status"]
-    characters = const_json_loader[CHARACTER_TABLE]
     if (
         run is None or opening_tower_run_dispatch(run) != info["dispatchId"]
-        or status["tower"] not in info["towers"].copy() or char_id not in characters
+        or status["tower"] not in info["towers"].copy()
+        or card["charId"] not in const_json_loader[CHARACTER_TABLE]
     ):
         return
 
-    profession = characters[char_id]["profession"]
+    profession = current_profession(card)
     missions = player_data["tower"]["season"]["missions"]
     for _, mission_id in table["missionGroup"][info["id"]]["missionIds"]:
         rule = table["missionData"][mission_id]
@@ -123,7 +124,7 @@ def record_opening_tower_recruit(player_data, timestamp, char_id):
             state["value"] += 1
 
 
-def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers, *, on_claim=None):
+def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers):
     table = const_json_loader[CLIMB_TOWER_TABLE]
     info = refresh_opening_tower_season(player_data, timestamp)
     if tower_id not in info["towers"].copy():
@@ -155,18 +156,15 @@ def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers, 
         record = ledger["dispatches"].setdefault(dispatch_id, {}).setdefault(tower_id, {})
         record["claimed"] = claimed
         tower_record(player_data, tower_id)["reward"] = claimed
-        if on_claim is not None:
-            on_claim()
     return items
 
 
-def claim_opening_tower_missions(player_data, timestamp, mission_ids, *, on_claim=None):
+def claim_opening_tower_missions(player_data, timestamp, mission_ids):
     table = const_json_loader[CLIMB_TOWER_TABLE]
     info = refresh_opening_tower_season(player_data, timestamp)
     group = table["missionGroup"][info["id"]]
     missions = player_data["tower"]["season"]["missions"]
     items = []
-    claimed = False
     for _, mission_id in group["missionIds"]:
         if mission_id not in mission_ids:
             continue
@@ -177,7 +175,4 @@ def claim_opening_tower_missions(player_data, timestamp, mission_ids, *, on_clai
         for _, reward in rule["rewards"]:
             grant_mission_reward(player_data, reward, items)
         entry["hasRecv"] = True
-        claimed = True
-    if claimed and on_claim is not None:
-        on_claim()
     return items

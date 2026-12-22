@@ -1,4 +1,4 @@
-from math import cos, radians, sin
+from .opening_reclamation_v2_rift_map import build_rift_dungeon, rift_raid
 
 
 FIXED_RIFT3_ID = "fixed_dungeon_3"
@@ -6,12 +6,10 @@ FIXED_RIFT3_MAP_ID = "sandbox_1_rift_fixed_3"
 FIXED_RIFT3_ORDER_NODE = "n2D0A"
 FIXED_RIFT3_ORDER_STAGE = "sandbox_1_53"
 FIXED_RIFT3_CENTER_NODE = "nEBAE"
-FIXED_RIFT3_CENTER_STAGE = "sandbox_1_32"
 FIXED_RIFT3_RAID_ID = "er_1"
 FIXED_RIFT3_RAID_GROUP = "thief_group1"
 MAX_DAYS = 5
 
-_ZONE = "z_rift"
 _NODES = (
     ("nEBAE", 32, 14, 0, 0),
     ("nD759", 75, 3, 125, 2),
@@ -52,50 +50,11 @@ _EDGES = (
 
 
 def build_fixed_rift3_dungeon(min_distances, raid_counts):
-    adjacency = {node_id: [] for node_id, *_ in _NODES}
-    for source, target in _EDGES:
-        adjacency[source].append(target)
-        adjacency[target].append(source)
-
-    nodes = {}
-    stages = {}
-    for node_id, stage_number, kind, angle, depth in _NODES:
-        stage_id = f"sandbox_1_{stage_number:02d}"
-        radius, bearing = min_distances[node_id], radians(angle)
-        position = [round(radius * cos(bearing), 3), round(radius * sin(bearing), 3)]
-        nodes[node_id] = {
-            "zone": _ZONE,
-            "type": kind,
-            "state": 2 if depth <= 1 else 1,
-            "relate": {"pos": position, "adj": adjacency[node_id], "depth": depth},
-            "stageId": stage_id,
-            "weatherLv": 0,
-        }
-        stages[node_id] = {
-            "id": stage_id, "state": 0, "view": "", "building": [], "action": [],
-        }
-
-    stages[FIXED_RIFT3_CENTER_NODE]["port"] = [
-        {"key": "trap_447_xbmcv", "pos": [7, 11], "hpRatio": 10000, "isDead": 0},
-    ]
-    raid = {
-        "enemyRushType": 5, "groupKey": FIXED_RIFT3_RAID_GROUP, "state": 0, "day": 1,
-        "path": ["n53E2", "n9D9A", "nF860"], "enemy": [[count, count] for count in raid_counts],
-        "badge": 0, "src": {"type": 0, "id": FIXED_RIFT3_ID},
-    }
-    return {
-        "game": {"mapId": FIXED_RIFT3_MAP_ID, "day": 1, "maxDay": 0, "ap": 2, "maxAp": 2},
-        "map": {
-            "season": {"type": 0, "remain": MAX_DAYS, "total": MAX_DAYS},
-            "zone": {_ZONE: {"state": 1, "weather": 0}},
-            "node": nodes,
-        },
-        "stage": {"node": stages},
-        "enemy": {"enemyRush": {FIXED_RIFT3_RAID_ID: raid}, "rareAnimal": {}},
-        "npc": {"node": {}, "favor": {}},
-        "report": {"settle": None, "daily": None},
-        "event": {"node": {}, "effect": []},
-    }
+    raid = rift_raid(FIXED_RIFT3_ID, FIXED_RIFT3_RAID_GROUP, ["n53E2", "n9D9A", "nF860"], raid_counts, kind=5)
+    return build_rift_dungeon(
+        FIXED_RIFT3_MAP_ID, _NODES, _EDGES, min_distances, max_days=MAX_DAYS,
+        raids={FIXED_RIFT3_RAID_ID: raid}, port_node=FIXED_RIFT3_CENTER_NODE,
+    )
 
 
 def fixed_rift3_raid_report(rows):

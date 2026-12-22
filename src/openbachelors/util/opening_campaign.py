@@ -4,7 +4,7 @@ from uuid import uuid4
 from ..const.filepath import CAMPAIGN_TABLE, GAMEDATA_CONST, MEDAL_TABLE, STAGE_TABLE
 from .const_json_loader import const_json_loader
 from .opening_drops import load_stage_drop_multiplier, scaled_drop_count
-from .opening_equipment import add_opening_squad_trust, remember_opening_battle_squad
+from .opening_equipment import add_opening_squad_trust, record_opening_module_battle, remember_opening_battle_squad
 from .opening_medals import award_opening_medal
 from .opening_quest import add_battle_exp, has_cleared_opening_stage, refresh_player_opening_ap
 from .opening_sweep import campaign_week_start
@@ -278,7 +278,9 @@ def opening_campaign_start(player_data, payload, timestamp):
         "usedAssist": payload.get("assistFriend") is not None,
         "settled": False,
     }
-    remember_opening_battle_squad(player_data, attempt, payload.get("squad"), payload.get("squadId"))
+    remember_opening_battle_squad(
+        player_data, attempt, payload.get("squad"), payload.get("squadId"), payload.get("assistFriend"),
+    )
     extra[CAMPAIGN_ATTEMPT] = attempt
     return {"result": 0, "battleId": battle_id}
 
@@ -394,6 +396,8 @@ def settle_opening_campaign(player_data, battle_data, timestamp):
     squad = prior.get("moduleSquad")
     if net_cost and squad:
         add_opening_squad_trust(player_data["troop"], squad, net_cost)
+    prior.update(practice=False, completeState=battle_data["completeState"], settledBattleTimes=1)
+    record_opening_module_battle(player_data, prior, battle_data)
     add_battle_exp(status, tier["expGain"], timestamp)
     multiplier = load_stage_drop_multiplier()
     rewards = []

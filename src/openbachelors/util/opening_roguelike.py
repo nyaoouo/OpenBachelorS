@@ -123,21 +123,6 @@ def opening_duel_observation(report, expected_seed):
     return {"selection": selection, "targets": targets}
 
 
-def opening_blackflow_sun_observation(metadata, expected_seed):
-    observation = metadata.get("openingBlackflowSun")
-    if not isinstance(observation, dict):
-        return None
-    seed, actor, alive = observation.get("battleSeed"), observation.get("actorId"), observation.get("alive")
-    if (
-        type(seed) is not int or seed != expected_seed or not isinstance(actor, str) or type(alive) is not bool
-        or "skillId" not in observation or (
-            observation["skillId"] is not None and not isinstance(observation["skillId"], str)
-        )
-    ):
-        return None
-    return {"actorId": actor, "alive": alive, "skillId": observation["skillId"]}
-
-
 def opening_shadow_observation(report, expected_seed):
     witness = report["journal"]["shadowWitness"]
     if not isinstance(witness, dict):
@@ -178,11 +163,6 @@ def opening_roguelike_battle_result(
         elif sun_seed is not None and "battleLog" in payload and metadata.get("stageId") == stage_id:
             if "data" in payload:
                 observation = blackflow_sun_observation(player_data, payload, stage_id, metadata, sun_seed)
-            else:
-                # Archived runs used an observation absent from native reports.
-                progress = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-                if progress.get("blackflowRules", {}).get("layoutVersion") != 2:
-                    observation = opening_blackflow_sun_observation(metadata, sun_seed)
         elif shadow_seed is not None and "battleLog" in payload and "shadowWitness" in report["journal"]:
             if metadata.get("stageId") != stage_id:
                 return None

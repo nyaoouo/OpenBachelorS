@@ -1,6 +1,5 @@
 import random
 
-from fastapi.responses import JSONResponse
 
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
@@ -23,7 +22,6 @@ BLACKFLOW_STARTING_SCRAP = {
 BLACKFLOW_TRAVEL_FLUFF = "rogue_6_scrap_G_16"
 BLACKFLOW_SUPPORTED_SCRAPS = frozenset(f"rogue_6_scrap_M_{number:02d}" for number in range(1, 17))
 LOCAL_VEHICLES = {"rogue_6_scrap_M_04", "rogue_6_scrap_M_07"}
-BLACKFLOW_INFORMANT_POOL = "informantPool"
 # Local approximation: observed informant draw counts (lubiao blackstream archive, n=5676), not official weights.
 BLACKFLOW_INFORMANT_WEIGHTS = (
     ("rogue_6_scrap_M_04", 1363),
@@ -84,20 +82,6 @@ def scrap_use_count(item_id):
     return moves[item_id]["count"] if item_id in moves else 0
 
 
-def remaining_scrap_uses(item):
-    """`useCnt` is the remaining uses. Old saves kept 0 for an unused scrap, and a spent one is deleted, so 0 reads as full."""
-    return item["useCnt"] if item["useCnt"] > 0 else scrap_use_count(item["id"])
-
-
-def migrate_blackflow_use_counts(player_data):
-    scrap = current_blackflow_scrap(player_data)
-    if scrap is None:
-        return
-    for _, item in scrap["inventory"]:
-        if item["useCnt"] <= 0 and scrap_use_count(item["id"]):
-            item["useCnt"] = scrap_use_count(item["id"])
-
-
 def blackflow_selected_band(current):
     relics = current["inventory"]["relic"]
     # The monthly team awards its fixed collectible before the selected squad.
@@ -112,7 +96,7 @@ def blackflow_scrap_capacity(band, *, grade=0):
 
 
 def new_blackflow_scrap(player_data, band=None, *, grade=0):
-    progress = {"nextNumber": 1, "discarded": [], "vehiclePool": 2}
+    progress = {"nextNumber": 1}
     if band in PIONEER_BANDS:
         progress["zoneGrants"] = {}
     player_data.extra_save.save_obj[RUN_PROGRESS][BLACKFLOW_SCRAP] = progress
@@ -124,10 +108,6 @@ def new_blackflow_scrap(player_data, band=None, *, grade=0):
 
 def blackflow_scrap_progress(player_data):
     return player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_SCRAP)
-
-
-def add_blackflow_wheel(scrap, progress):
-    return add_blackflow_scrap(scrap, progress, BLACKFLOW_WHEEL)
 
 
 def can_add_blackflow_scraps(scrap, item_ids):
@@ -150,7 +130,7 @@ def add_blackflow_scrap(scrap, progress, item_id):
     for _, entry in inventory:
         if entry["id"] == BLACKFLOW_MOSS:
             entry["value"] += 1
-        elif entry["id"] == "rogue_6_scrap_G_09" and progress.get("vehiclePool") == 2:
+        elif entry["id"] == "rogue_6_scrap_G_09":
             entry["value"] += 4
     number = progress["nextNumber"]
     while f"s_{number}" in inventory:
@@ -161,10 +141,9 @@ def add_blackflow_scrap(scrap, progress, item_id):
         "instId": inst_id, "id": item_id, "value": definition["sellPrice"],
         "useCnt": scrap_use_count(item_id), "ts": int(faketime()),
     }
-    if progress.get("vehiclePool") == 2:
-        acquired = progress.setdefault("acquired", [])
-        if item_id not in acquired:
-            acquired.append(item_id)
+    acquired = progress.setdefault("acquired", [])
+    if item_id not in acquired:
+        acquired.append(item_id)
     for byproduct in _SCRAP_BYPRODUCTS.get(item_id, ()):
         add_blackflow_scrap(scrap, progress, byproduct)
     return inst_id
@@ -175,7 +154,7 @@ def vehicle_step_cost(item, origin, destination, target_type):
         return None
     catalogue = scrap_catalogue()
     move = catalogue["moveScrapData"][item["id"]]
-    if remaining_scrap_uses(item) <= 0:
+    if item["useCnt"] <= 0:
         return None
     kinds = move["node"].copy()
     battle = target_type in ("BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS", "BATTLE_SAVAGE")
@@ -218,22 +197,6 @@ def current_blackflow_scrap(player_data):
         return current["module"]["scrap"]
 
 
-def scrap_replay(vehicle, discarded=None, *, pending=None):
-    active = vehicle.copy()
-    modified = {"module": {"scrap": {"activeVehicle": active}}}
-    if pending is not None:
-        modified["player"] = {"pending": pending}
-    removed = {}
-    if "instId" not in active:
-        removed["activeVehicle"] = ["instId"]
-    if discarded is not None:
-        removed["inventory"] = [discarded]
-    return JSONResponse({"playerDataDelta": {
-        "modified": {"rlv2": {"current": modified}},
-        "deleted": {"rlv2": {"current": {"module": {"scrap": removed}}}} if removed else {},
-    }})
-
-
 def walk_blackflow_vehicle(vehicle):
     vehicle["isWalk"] = True
     if "instId" in vehicle:
@@ -248,7 +211,7 @@ def change_blackflow_vehicle(player_data, payload):
     vehicle = scrap["activeVehicle"]
     if walk:
         if vehicle["isWalk"] and "instId" not in vehicle:
-            return scrap_replay(vehicle)
+            return {}
         walk_blackflow_vehicle(vehicle)
         return {}
 
@@ -259,10 +222,10 @@ def change_blackflow_vehicle(player_data, payload):
     item = inventory[inst_id]
     moves = scrap_catalogue()["moveScrapData"]
     item_id = item["id"]
-    if item_id not in moves or remaining_scrap_uses(item) <= 0:
+    if item_id not in moves or item["useCnt"] <= 0:
         return {"result": 1, "error": "Unavailable Blackflow vehicle"}
     if not vehicle["isWalk"] and "instId" in vehicle and vehicle["instId"] == inst_id:
-        return scrap_replay(vehicle)
+        return {}
     vehicle["isWalk"] = False
     vehicle["instId"] = inst_id
     return {}
@@ -273,17 +236,12 @@ def discard_blackflow_scrap(player_data, payload, refresh_recycle_goods=None):
     inst_id = payload.get("instId")
     if scrap is None or not isinstance(inst_id, str):
         return {"result": 1, "error": "Unavailable Blackflow scrap"}
-    progress = blackflow_scrap_progress(player_data)
     current = player_data["rlv2"]["current"]
     inventory = scrap["inventory"]
     vehicle = scrap["activeVehicle"]
     if inst_id not in inventory:
-        if inst_id in progress["discarded"]:
-            pending = refresh_recycle_goods(current, scrap) if refresh_recycle_goods is not None else None
-            return scrap_replay(vehicle, inst_id, pending=pending)
         return {"result": 1, "error": "Unavailable Blackflow scrap"}
     del inventory[inst_id]
-    progress["discarded"].append(inst_id)
     if "instId" in vehicle and vehicle["instId"] == inst_id:
         walk_blackflow_vehicle(vehicle)
     if refresh_recycle_goods is not None:

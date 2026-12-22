@@ -1,6 +1,5 @@
-from math import cos, radians, sin
-
 from .helper import client_bool
+from .opening_reclamation_v2_rift_map import build_rift_dungeon, rift_raid
 
 
 FIXED_RIFT2_ID = "fixed_dungeon_2"
@@ -12,7 +11,6 @@ FIXED_RIFT2_CENTER_STAGE = "sandbox_1_32"
 FIXED_RIFT2_RAID_GROUP = "normal_group1"
 MAX_DAYS = 6
 
-_ZONE = "z_rift"
 _PORT = "trap_447_xbmcv"
 _PORT_POSITION = (7, 11)
 _NODES = (
@@ -46,57 +44,19 @@ _EDGES = (
 
 
 def build_fixed_rift2_dungeon(min_distances, raid_counts):
-    adjacency = {node_id: [] for node_id, *_ in _NODES}
-    for source, target in _EDGES:
-        adjacency[source].append(target)
-        adjacency[target].append(source)
-
-    nodes = {}
-    stages = {}
-    for node_id, stage_number, kind, angle, depth in _NODES:
-        stage_id = f"sandbox_1_{stage_number:02d}"
-        radius = min_distances[node_id]
-        bearing = radians(angle)
-        position = [round(radius * cos(bearing), 3), round(radius * sin(bearing), 3)]
-        nodes[node_id] = {
-            "zone": _ZONE,
-            "type": kind,
-            "state": 2 if depth <= 1 else 1,
-            "relate": {"pos": position, "adj": adjacency[node_id], "depth": depth},
-            "stageId": stage_id,
-            "weatherLv": 0,
-        }
-        stages[node_id] = {
-            "id": stage_id, "state": 0, "view": "", "building": [], "action": [],
-        }
-
-    stages[FIXED_RIFT2_CENTER_NODE]["port"] = [
-        {"key": _PORT, "pos": list(_PORT_POSITION), "hpRatio": 10000, "isDead": 0},
-    ]
-    return {
-        "game": {"mapId": FIXED_RIFT2_MAP_ID, "day": 1, "maxDay": 0, "ap": 2, "maxAp": 2},
-        "map": {
-            "season": {"type": 0, "remain": MAX_DAYS, "total": MAX_DAYS},
-            "zone": {_ZONE: {"state": 1, "weather": 0}},
-            "node": nodes,
-        },
-        "stage": {"node": stages},
-        "enemy": {"enemyRush": fixed_rift2_wave(1, raid_counts), "rareAnimal": {}},
-        "npc": {"node": {}, "favor": {}},
-        "report": {"settle": None, "daily": None},
-        "event": {"node": {}, "effect": []},
-    }
+    return build_rift_dungeon(
+        FIXED_RIFT2_MAP_ID, _NODES, _EDGES, min_distances, max_days=MAX_DAYS,
+        raids=fixed_rift2_wave(1, raid_counts), port_node=FIXED_RIFT2_CENTER_NODE,
+    )
 
 
 def fixed_rift2_wave(day, raid_counts):
     if type(day) is not int or not 1 <= day < MAX_DAYS:
         return {}
     return {
-        f"er_{day}": {
-            "enemyRushType": 0, "groupKey": FIXED_RIFT2_RAID_GROUP, "state": 0, "day": day,
-            "path": [FIXED_RIFT2_CENTER_NODE], "enemy": [[count, count] for count in raid_counts],
-            "badge": 0, "src": {"type": 0, "id": FIXED_RIFT2_ID},
-        },
+        f"er_{day}": rift_raid(
+            FIXED_RIFT2_ID, FIXED_RIFT2_RAID_GROUP, [FIXED_RIFT2_CENTER_NODE], raid_counts, day=day,
+        ),
     }
 
 

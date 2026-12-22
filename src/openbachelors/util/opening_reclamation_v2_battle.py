@@ -1,19 +1,14 @@
 from collections import Counter
 from uuid import uuid4
 
-import orjson
-from fastapi import Response
-
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .helper import decode_battle_log
-from .opening_action_receipts import ACTION_RECEIPTS, opening_action
 from .opening_quest import COMPLETE, FAILED, PASSED
 from .opening_reclamation_v2 import (
     ASSESSMENT_KEY,
     BATTLE_ATTEMPT_KEY,
     V2_GUIDE_NODE,
-    V2_TEMPLATE,
     V2_TOPIC,
     active_reclamation_battle,
 )
@@ -69,6 +64,7 @@ from .opening_reclamation_v2_fixed_rift5 import (
     FIXED_RIFT5_TARGET_STAGE,
     fixed_rift5_boss_outcome,
 )
+from .opening_reclamation_v2_guides import GAME_START_GUIDE, complete_v2_guide
 from .opening_reclamation_v2_hunt_rift import (
     HUNT_RIFT_ID, HUNT_RIFT_TARGET_GROUP, HUNT_RIFT_TARGET_STAGE, HUNT_RIFT_TARGET_UID,
     hunt_rift_target_result,
@@ -93,7 +89,6 @@ MARKET = 13
 RACER_CAPTURE = 16
 UNLOCKED = 2
 COMPLETED = 2
-_CAPTURE_RECEIPT = "ra_v2_capture_finish"
 _RIFT_RUNES = {
     FIXED_RIFT2_MAP_ID: "sandbox_1_dungeon_specialbuff_01",
     FIXED_RIFT3_MAP_ID: "sandbox_1_dungeon_specialbuff_02",
@@ -297,6 +292,9 @@ def start_reclamation_battle(world, manager):
         game["ap"] -= ap_cost
         cook["drink"] -= drink_cost
         troop["usedChar"] = [*troop["usedChar"].copy(), *operators]
+    if ordinary and node_id == V2_GUIDE_NODE:
+        # This guide sends no finishStory request. Its last step starts this visit.
+        complete_v2_guide(world, GAME_START_GUIDE)
     attempt = {
         "id": battle_id, "topic": V2_TOPIC, "node": node_id, "squad": index,
         "day": game["day"], "raidIds": raid_ids, "visit": visit, "spent": ap_cost, "operators": operators,
@@ -706,82 +704,6 @@ def _finish_rift_battle(world, rift, dungeon, attempt, output, *, won, retreat, 
 
 def _attempt_cages(attempt):
     return attempt.get("cages", [CAGES[0]] if attempt.get("mothCage") else [])
-
-
-def _capture_receipt_delta(world, attempt, modified):
-    finish = attempt.get("finish", {})
-    if finish.get("success") is not True:
-        return
-    topic = modified.get("sandboxPerm", {}).get("template", {}).get(V2_TEMPLATE, {}).get(V2_TOPIC, {})
-    build = topic.get("build", {})
-    cage_costs = {row["id"]: row["count"] for row in finish["costItems"] if row["id"] in CAGES}
-    animal_changes = build.get("animal", {})
-    animal_rewards = {row["id"]: row["count"] for row in finish["rewards"] if row["id"] in animal_changes}
-    if not cage_costs or sum(cage_costs.values()) != sum(animal_rewards.values()):
-        return
-    replay_build = {}
-    stock = world.theme["build"]
-    for bucket, items in (("tactical", cage_costs), ("animal", animal_rewards)):
-        values = {item: build.get(bucket, {}).get(item) for item in items}
-        current = stock[bucket] if bucket in stock else {}
-        if any(type(value) is not int or item not in current or value != current[item] for item, value in values.items()):
-            return
-        replay_build[bucket] = values
-
-    replay_topic = {"build": replay_build}
-    node = attempt["node"]
-    stage = topic.get("main", {}).get("stage", {}).get("node", {}).get(node, {})
-    if "state" in stage:
-        value = stage["state"]
-        stages = world.theme["main"]["stage"]["node"]
-        if type(value) is not int or node not in stages or "state" not in stages[node] or value != stages[node]["state"]:
-            return
-        replay_topic["main"] = {"stage": {"node": {node: {"state": value}}}}
-    return {"modified": {"sandboxPerm": {"template": {V2_TEMPLATE: {V2_TOPIC: replay_topic}}}}, "deleted": {}}
-
-
-def finish_reclamation_battle_action(world, manager, *, request):
-    def finish():
-        return finish_reclamation_battle(world, manager)
-
-    attempt = world.extra.get(BATTLE_ATTEMPT_KEY)
-    if (
-        not request.headers.get("seqnum") or not attempt or not _attempt_cages(attempt)
-        or attempt.get("riftId") or attempt.get("raidIds") or attempt.get("visit")
-        or world._require_main_world() or active_side_battle(world.extra)
-    ):
-        return finish()
-    game = world.theme["main"]["game"]
-    nodes = world.theme["main"]["map"]["node"]
-    node = attempt.get("node")
-    if (
-        attempt.get("topic") != manager.request_json.get("topicId") or attempt.get("day") != game["day"]
-        or attempt.get("mapId") != game["mapId"] or node not in nodes
-        or attempt.get("stageId") != nodes[node]["stageId"]
-    ):
-        return finish()
-
-    identity = [attempt[key] for key in ("id", "topic", "day", "mapId", "node", "stageId")]
-    payload = {"attempt": identity, "request": manager.request_json}
-    player_data = manager.player_data
-    if "finish" not in attempt:
-        def captured():
-            modified = player_data.sav_pending_delta_json.modified_dict
-            return _capture_receipt_delta(world, attempt, modified) is not None
-
-        return opening_action(player_data, request, _CAPTURE_RECEIPT, payload, finish, record_if=captured)
-
-    previous = world.extra.get(ACTION_RECEIPTS, {}).get(_CAPTURE_RECEIPT, {})
-    modified = previous.get("reply", {}).get("playerDataDelta", {}).get("modified", {})
-    delta = _capture_receipt_delta(world, attempt, modified)
-    if delta is None:
-        return finish()
-    reply = opening_action(player_data, request, _CAPTURE_RECEIPT, payload, finish, record_if=lambda: False)
-    if not isinstance(reply, Response):
-        return reply
-    # Other parts of the original reply may describe changes that have since moved on.
-    body = {**attempt["finish"], "playerDataDelta": delta}
-    return Response(content=orjson.dumps(body), media_type="application/json")
 
 
 def finish_reclamation_battle(world, manager):

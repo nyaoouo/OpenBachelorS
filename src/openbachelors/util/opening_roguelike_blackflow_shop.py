@@ -2,7 +2,6 @@ from copy import deepcopy
 from random import Random
 
 from .opening_roguelike import opening_roguelike_pending
-from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_blackflow_seeds import blackflow_shop_prices, identify_blackflow_seeds
 from .opening_roguelike_shop_event import is_shop_event, shop_content
 
@@ -36,9 +35,7 @@ def blackflow_scrap_shop_event(run, *, zone, node_id, removed_slots=0, generatio
         goods = deepcopy(stored.copy())
     else:
         slots = len(stored) if stored is not None else max(0, _DEFAULT_SLOTS - removed_slots)
-        foot_version = run.get(BLACKFLOW_RULES, {}).get("eventFootVersion")
-        seed_shop = _shop_id(zone, "303") if foot_version in (3, 4) else shop_id
-        goods = _generate_goods(run["map_seed"], shop_id=seed_shop, size=slots, generation=generation)
+        goods = _generate_goods(run["map_seed"], shop_id=_shop_id(zone, "303"), size=slots, generation=generation)
     shop = {
         "id": shop_id, "goods": goods, "_done": False,
         "bank": {"open": False, "canPut": False, "canWithdraw": False, "withdraw": 0, "cost": 1},
@@ -52,11 +49,11 @@ def save_blackflow_scrap_shop(run, event, *, zone, node_id):
         run.setdefault(_BLACKFLOW_SCRAP_SHELVES, {})[shop_id] = deepcopy(shop["goods"].copy())
 
 
-def identify_at_blackflow_scrap_shop(current, run, count, *, node_id, seq=None, record=None):
+def identify_at_blackflow_scrap_shop(current, run, count, *, node_id, record=None):
     player = current["player"]
     pending = opening_roguelike_pending(current, "SHOP")
     if pending is None or player["state"] != "PENDING":
         return
     if shop_content(pending)["id"] != _shop_id(player["cursor"]["zone"], node_id):
         return
-    return identify_blackflow_seeds(current, run, count, node_id=node_id, secret_shop=True, seq=seq, record=record)
+    return identify_blackflow_seeds(current, run, count, node_id=node_id, secret_shop=True, record=record)

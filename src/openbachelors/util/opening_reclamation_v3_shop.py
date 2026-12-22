@@ -18,23 +18,17 @@ _BUNDLE_SHOP = "shop_rest_random_04"
 _TOOLKIT = "sandbox_2_guarantee_1"
 _RANDOM_RELIC = "sandbox_2_randrelic_1"
 _BUNDLE_ITEMS = (_TOOLKIT, _RANDOM_RELIC)
-_OLD_RANDOM_RELICS = {"sandbox_2_relic_2", "sandbox_2_relic_7"}
 
 
-def _bundle_items(shop_id, run):
-    if run.get("legacy"):
-        return ()
-    if shop_id == _BUNDLE_SHOP:
-        return _BUNDLE_ITEMS
-    # Earlier saves omitted the money bag from the other shelves.
-    return (_TOOLKIT,) if run.get("expandedRest") else ()
+def _bundle_items(shop_id):
+    return _BUNDLE_ITEMS if shop_id == _BUNDLE_SHOP else (_TOOLKIT,)
 
 
-def _rest_slots(config, shop_id, bag, run):
+def _rest_slots(config, shop_id, bag):
     slots = []
     pools = config["shopGoodPoolData"]
     goods = config["shopGoodData"]
-    bundles = _bundle_items(shop_id, run)
+    bundles = _bundle_items(shop_id)
     supported = {
         good_id: good["itemId"] for good_id, good in goods
         if good["stock"] != 0 and (good["itemId"] in bundles or bag_item_group(good["itemId"]) is not None)
@@ -77,19 +71,18 @@ def _refresh_recruit_offer(config, current, purchases):
     current["shop"]["recruit"] = {"show": visible, "price": price if visible else 0}
 
 
-def _has_rest_shop(config, current, run):
-    return bool(current["shop"]["shopId"]) and (
-        not run.get("expandedRest") or current["nodeId"] not in config["gameConst"]["hideShopEntryNodeIds"].copy()
-    )
+def _has_rest_shop(config, current):
+    hidden = config["gameConst"]["hideShopEntryNodeIds"].copy()
+    return bool(current["shop"]["shopId"]) and current["nodeId"] not in hidden
 
 
 def open_rest_shop(config, current, run):
     shop = current["shop"]
     day = current["game"]["day"]
-    if not _has_rest_shop(config, current, run) or run.get("restShopDay") == day:
+    if not _has_rest_shop(config, current) or run.get("restShopDay") == day:
         return
     run["restShopDay"] = day
-    shop["slots"] = _rest_slots(config, shop["shopId"], current["bag"], run)
+    shop["slots"] = _rest_slots(config, shop["shopId"], current["bag"])
     shop["refreshPrice"] = config["gameConst"]["refreshPrice"]
     run["restRecruitPurchases"] = 0
     _refresh_recruit_offer(config, current, 0)
@@ -100,9 +93,8 @@ def _rest_shop(theme, config, metadata):
     daily = current["game"]["day"] > 1
     _preparing(theme, daily=daily)
     run = metadata["run"]
-    if run.get("expandedRest"):
-        _require_no_pending_dispatch(run)
-    if not _has_rest_shop(config, current, run):
+    _require_no_pending_dispatch(run)
+    if not _has_rest_shop(config, current):
         raise ReclamationExpeditionError("No shop on this expedition")
     return current, run
 
@@ -128,14 +120,13 @@ def _has_relic_effect(config, item_id):
     return relic_id in config["relicData"] and bool(config["relicData"][relic_id]["parts"])
 
 
-def _bundle_reward(config, item_id, held_relics, rng, *, expanded=True):
+def _bundle_reward(config, item_id, held_relics, rng):
     if item_id == _RANDOM_RELIC:
         pool_id = config["randomItemData"][item_id]["poolId"]
         pool = config["itemRandomPoolData"][pool_id]
         candidates = [
             row for _, row in pool["normalItemList"]
             if row["weight"] > 0 and row["count"] == 1 and row["itemId"] not in held_relics
-            and (expanded or row["itemId"] in _OLD_RANDOM_RELICS)
             and _has_relic_effect(config, row["itemId"])
         ]
         if candidates:
@@ -154,7 +145,7 @@ def _bundle_reward(config, item_id, held_relics, rng, *, expanded=True):
 
 
 def _record_shop_spending(config, run, currency, amount):
-    if run.get("expandedRest") and currency == config["gameConst"]["dayPassRecruitRefreshItemId"]:
+    if currency == config["gameConst"]["dayPassRecruitRefreshItemId"]:
         run["goldSpent"] = run.get("goldSpent", 0) + amount
 
 
@@ -175,10 +166,8 @@ def shop_buy(player, request, theme, summary, config, metadata):
     amount = slot["price"] * count
     debit(bag["coin"], currency, amount)
     item_id = item["itemId"]
-    if item_id in _bundle_items(shop["shopId"], run):
-        reward = _bundle_reward(
-            config, item_id, bag["relic"], random, expanded=run.get("expandedRest", False),
-        )
+    if item_id in _bundle_items(shop["shopId"]):
+        reward = _bundle_reward(config, item_id, bag["relic"], random)
     else:
         reward = {"id": item_id, "count": item["count"] * count}
     _add_to_bag(bag, reward["id"], reward["count"])
@@ -231,7 +220,7 @@ def shop_refresh(player, request, theme, summary, config, metadata):
     shop = current["shop"]
     constants = config["gameConst"]
     price = shop["refreshPrice"]
-    slots = _rest_slots(config, shop["shopId"], current["bag"], run)
+    slots = _rest_slots(config, shop["shopId"], current["bag"])
     coins = current["bag"]["coin"]
     currency = coin_item(config, constants["refreshCoinType"])
     debit(coins, currency, price)

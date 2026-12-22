@@ -6,6 +6,7 @@ from math import floor
 from ..const.filepath import BUILDING_DATA, GAMEDATA_CONST
 from .const_json_loader import const_json_loader
 from .opening_base_skills import (
+    AP_PER_MORALE,
     Contribution,
     Family,
     PostFamily,
@@ -13,6 +14,7 @@ from .opening_base_skills import (
     UnparsedBuff,
     chars_named,
     family_of,
+    outside_parts,
     term_members,
     term_names,
 )
@@ -23,8 +25,6 @@ NESTED_TERM = re.compile(r"(<@cc\.\w+>)(<\$[\w.]+>)")
 NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?%?")
 # PRTS 后勤技能的特殊联动 revid 439623: 可露希尔's order efficiency is not recognised by 孑 and 雪雉.
 UNRECOGNISED = frozenset({"trade_ord_closure"})
-# A morale term of x per hour as printed ("心情每小时消耗-0.1") is -100·x ap/s (+ == less drain).
-AP_PER_MORALE = 100
 
 TERM = re.compile(r"<\$(cc\.[\w.]+)>")
 FLOW = "cc.t.flow_gold"
@@ -371,7 +371,8 @@ def _parse_limit_diff(buff_id, buff):
 def _apply_limit_diff(ctx, slot_id, owner, buff_id, per_order, parts):
     level = ctx.rooms[slot_id][1]
     phase = _table(BUILDING_DATA, "tradingData")["phases"][level - 1]
-    limit = max(1, phase["orderLimit"] + sum(part.limit for _, _, part in parts))
+    received = (*parts, *outside_parts(ctx, slot_id))  # the post's limit includes what the control center adds
+    limit = max(1, phase["orderLimit"] + sum(part.limit for _, _, part in received))
     return _appended(parts, owner, buff_id, Contribution(speed=per_order * max(0, limit - ctx.stock[slot_id])))
 
 
@@ -524,8 +525,12 @@ def _parse_line_durin(buff_id, buff):
 
 def _produce_line_durin(ctx, owner, buff_id, params):
     per, most, gain, members = params
-    # 〔本地近似〕 鸿雪's 杜林族 count takes every non-PRIVATE slot, tired operators included.
-    count = sum(staff.char_id in members for staff in ctx.staff if staff.room_type != "PRIVATE")
+    threshold = const_json_loader[BUILDING_DATA]["tiredApThreshold"]
+    # PRTS 后勤技能的特殊联动 revid 439623: 际崖居民 does not count a tired 杜林族.
+    # 〔本地近似〕 every non-PRIVATE slot counts.
+    count = sum(
+        staff.char_id in members and staff.ap > threshold for staff in ctx.staff if staff.room_type != "PRIVATE"
+    )
     return ((FLOW, gain * floor(min(most, count) / per)),)
 
 
@@ -538,23 +543,13 @@ def parse_perception(buff_id, buff):
 
 
 def produce_perception(ctx, owner, buff_id, perception):
-    """Adds the owner's 感知信息 and converts the whole of it, whoever else produces it (PRTS MID L7)."""
-    # 〔本地近似〕 only dormitory occupants feed 感知信息 in batch 1; the converters see each other's share.
-    buffs = const_json_loader[BUILDING_DATA]["buffs"]
+    return ((perception.source, floor(_dorm_staff(ctx) / perception.per) * perception.gain),)
+
+
+def convert_perception(ctx, owner, buff_id, perception):
+    """Converts the whole of the source counter, whoever produced it (PRTS MID L7)."""
     total = ctx.counters.get(perception.source, 0)
-    for staff in ctx.staff:
-        if not staff.working:
-            continue
-        for held in staff.buff_ids:
-            if family_of(held) in PERCEIVERS:
-                try:
-                    other = parse_perception(held, buffs[held])
-                except UnparsedBuff:
-                    continue
-                if other.source == perception.source:
-                    total += floor(_dorm_staff(ctx) / other.per) * other.gain
-    own = floor(_dorm_staff(ctx) / perception.per) * perception.gain
-    return ((perception.source, own), (perception.target, perception.ratio * floor(total / perception.unit)))
+    return ((perception.target, perception.ratio * floor(total / perception.unit)),)
 
 
 def _parse_smoke(buff_id, buff):
@@ -594,7 +589,6 @@ def _parse_pet(buff_id, buff):
 
 
 def _apply_pet(ctx, owner, buff_id, counted):
-    # 〔本地近似〕 the counter term reads 0 until its producers exist (梦境, 木天蓼).
     extra = counted.rate * ctx.counters.get(counted.term, 0) if counted.term else 0.0
     return Contribution(speed=counted.speed + extra, limit=counted.limit)
 
@@ -642,11 +636,12 @@ POST_FAMILIES: dict[str, PostFamily] = {
     "trade_ord_limit_diff": PostFamily(_parse_limit_diff, _apply_limit_diff),
     "trade_ord_vodfox": PostFamily(_parse_vodfox, _apply_vodfox),
 }
-PERCEIVERS = frozenset({"trade_ord_spd_bd_n1", "manu_prod_spd_bd_n1"})
-# 黑键 and 迷迭香 sit in phase 1 with their conversions: one family has one phase, and each converts the other's share.
 RESOURCE_FAMILIES: dict[str, ResourceFamily] = {
     "trade_ord_spd_bd_n2": ResourceFamily(0, _parse_smoke, _produce_smoke),
     "trade_ord_line_durin": ResourceFamily(0, _parse_line_durin, _produce_line_durin),
-    "trade_ord_spd_bd_n1": ResourceFamily(1, parse_perception, produce_perception),
+    "trade_ord_spd_bd_n1": (
+        ResourceFamily(0, parse_perception, produce_perception),
+        ResourceFamily(2, parse_perception, convert_perception),
+    ),
     "trade_ord_line_gold": ResourceFamily(1, _parse_line_gold, _produce_line_gold),
 }

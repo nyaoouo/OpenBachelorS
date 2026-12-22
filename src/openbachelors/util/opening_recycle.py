@@ -5,6 +5,7 @@ from math import ceil
 from ..const.filepath import BUILDING_DATA
 from .const_json_loader import const_json_loader
 from .opening_base_efficiency import base_multiplier
+from .opening_base_skills import base_skill_context, morale_display, room_result
 from .opening_building import building_error, inventory_count, opening_building_available
 from .opening_building_medals import record_opening_recycle_medals
 from .opening_drops import grant_battle_item
@@ -103,10 +104,11 @@ def update_recycle_room(player_data, slot, room, timestamp, *, slot_id, previous
     running = active and len(products) < capacity
     chars = player_data["building"]["chars"]
     staff_bonus = config["recycleData"]["basicSpeedBuff"] * sum(
-        str(char_id) in chars and chars[str(char_id)]["ap"] > 0
+        str(char_id) in chars and chars[str(char_id)]["ap"] > config["tiredApThreshold"]
         for _, char_id in slot["charInstIds"] if char_id != -1
     )
-    speed = (phase["recycleSpeed"] + staff_bonus) * multiplier
+    ctx = base_skill_context(player_data, timestamp)
+    speed = round(phase["recycleSpeed"] + staff_bonus + room_result(ctx, slot_id).speed, 6) * multiplier
     boost_speed = constants["recycleBoostSpeed"] * multiplier if boost_work > 0 else 0
     changes = {
         "state": int(running),
@@ -121,9 +123,10 @@ def update_recycle_room(player_data, slot, room, timestamp, *, slot_id, previous
         "boostRemainTime": save_recycle_boost_work(extra, slot_id, boost_work, multiplier),
         "speed": speed + boost_speed,
         "poolId": pool["itemPoolId"],
-        "display": {"base": round((speed - 1) * 100), "buff": round(boost_speed * 100)},
         "buff": {"speed": 0, "boostSpeed": boost_speed},
     }
+    if active:
+        changes["display"] = morale_display(ctx, slot_id, running=running, multiplier=multiplier)
     for key, value in changes.items():
         old = room[key]
         if (old.copy() if isinstance(value, (dict, list)) else old) != value:

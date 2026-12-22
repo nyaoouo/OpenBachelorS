@@ -1,4 +1,4 @@
-from ..const.filepath import CHAR_PATCH_TABLE, SKIN_TABLE
+from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, SKIN_TABLE
 from .const_json_loader import ConstJsonLike, const_json_loader
 from .opening_equipment import initialize_opening_equipment
 from .opening_growth import meets_phase_level
@@ -22,6 +22,19 @@ def has_unlocked_form(char, template_id):
     """Whether template_id is a form the operator already holds in tmpl."""
     templates = form_map(char)
     return templates is not None and isinstance(template_id, str) and template_id in templates
+
+
+def current_profession(char):
+    """The profession of the form the operator is in."""
+    char_id = char["charId"]
+    form_table = const_json_loader[CHAR_PATCH_TABLE]
+    form = char["currentTmpl"] if "currentTmpl" in char else None
+    if (
+        char_id in form_table["infos"] and has_unlocked_form(char, form)
+        and form in form_table["infos"][char_id]["tmplIds"].copy() and form in form_table["patchChars"]
+    ):
+        return form_table["patchChars"][form]["profession"]
+    return const_json_loader[CHARACTER_TABLE][char_id]["profession"]
 
 
 def form_skin_id(char_id, form_id):

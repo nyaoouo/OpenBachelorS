@@ -1,4 +1,4 @@
-from math import cos, radians, sin
+from .opening_reclamation_v2_rift_map import build_rift_dungeon
 
 
 FIXED_RIFT5_ID = "fixed_dungeon_5"
@@ -6,63 +6,30 @@ FIXED_RIFT5_MAP_ID = "sandbox_1_rift_fixed_5"
 FIXED_RIFT5_ORDER_NODE = "n7A2B"
 FIXED_RIFT5_ORDER_STAGE = "sandbox_1_04"
 FIXED_RIFT5_CENTER_NODE = "nEBAE"
-FIXED_RIFT5_CENTER_STAGE = "sandbox_1_32"
 FIXED_RIFT5_TARGET_NODE = "n0253"
 FIXED_RIFT5_TARGET_STAGE = "sandbox_1_19"
 FIXED_RIFT5_BOSS_ID = "enemy_7024_clking"
 FIXED_RIFT5_BOSS_UID = 1
 MAX_DAYS = 8
 
-_ZONE = "z_rift"
 _NODES = (
-    ("nEBAE", 32, 14, 0),
-    ("nD759", 75, 3, -30),
-    ("nA136", 17, 3, 70),
-    ("n0253", 19, 7, 20),
+    ("nEBAE", 32, 14, 0, 0),
+    ("nD759", 75, 3, -30, 1),
+    ("nA136", 17, 3, 70, 1),
+    ("n0253", 19, 7, 20, 1),
+)
+_EDGES = (
+    ("nEBAE", "nD759"),
+    ("nEBAE", "nA136"),
+    ("nEBAE", "n0253"),
 )
 
 
 def build_fixed_rift5_dungeon(min_distances):
-    nodes = {}
-    stages = {}
-    outer_nodes = [node_id for node_id, *_ in _NODES[1:]]
-    for node_id, stage_number, kind, angle in _NODES:
-        stage_id = f"sandbox_1_{stage_number:02d}"
-        radius, bearing = min_distances[node_id], radians(angle)
-        position = [round(radius * cos(bearing), 3), round(radius * sin(bearing), 3)]
-        is_center = node_id == FIXED_RIFT5_CENTER_NODE
-        nodes[node_id] = {
-            "zone": _ZONE,
-            "type": kind,
-            "state": 2,
-            "relate": {
-                "pos": position,
-                "adj": outer_nodes if is_center else [FIXED_RIFT5_CENTER_NODE],
-                "depth": 0 if is_center else 1,
-            },
-            "stageId": stage_id,
-            "weatherLv": 0,
-        }
-        stages[node_id] = {
-            "id": stage_id, "state": 0, "view": "", "building": [], "action": [],
-        }
-
-    stages[FIXED_RIFT5_CENTER_NODE]["port"] = [
-        {"key": "trap_447_xbmcv", "pos": [7, 11], "hpRatio": 10000, "isDead": 0},
-    ]
-    return {
-        "game": {"mapId": FIXED_RIFT5_MAP_ID, "day": 1, "maxDay": 0, "ap": 2, "maxAp": 2},
-        "map": {
-            "season": {"type": 0, "remain": MAX_DAYS, "total": MAX_DAYS},
-            "zone": {_ZONE: {"state": 1, "weather": 0}},
-            "node": nodes,
-        },
-        "stage": {"node": stages},
-        "enemy": {"enemyRush": {}, "rareAnimal": {}},
-        "npc": {"node": {}, "favor": {}},
-        "report": {"settle": None, "daily": None},
-        "event": {"node": {}, "effect": []},
-    }
+    return build_rift_dungeon(
+        FIXED_RIFT5_MAP_ID, _NODES, _EDGES, min_distances, max_days=MAX_DAYS, raids={},
+        port_node=FIXED_RIFT5_CENTER_NODE,
+    )
 
 
 def fixed_rift5_boss_outcome(rows, expected_uid, *, hunted=None):
