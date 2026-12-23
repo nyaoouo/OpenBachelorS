@@ -55,9 +55,14 @@ def opening_month_team_init(theme, team_id, grade):
 
 
 def opening_month_team_relic(theme_id, team_id):
+    """The starting relic of a squad; None while its name is not known, for the tables do not hold it."""
     suffixes = MONTH_TEAM_RELICS.get(theme_id, ())
     index = int(team_id.rsplit("_", 1)[-1]) - 1
-    return f"{theme_id}_relic_{suffixes[index]}" if 0 <= index < len(suffixes) else None
+    relic = f"{theme_id}_relic_{suffixes[index]}" if 0 <= index < len(suffixes) else None
+    if relic in const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"][theme_id]["relics"]:
+        return relic
+    log_off(f"month-team-relic:{theme_id}:{team_id}", "本期月度小队的初始收藏品未知，开局不发放。")
+    return None
 
 
 def _month_team_active(topic, team, timestamp):
@@ -177,12 +182,10 @@ def opening_month_team_pending(theme_id, team, init, band_choices):
         }
         for _, member in team["teamChars"]
     ]
-    steps = [
-        ("GAME_INIT_TEAM", "initTeam", {"chars": characters, "team": team["id"]}),
-        ("GAME_INIT_MODE_RELIC", "initModeRelic",
-         {"items": [opening_month_team_relic(theme_id, team["id"])]}),
-        ("GAME_INIT_RELIC", "initRelic", {"items": band_choices}),
-    ]
+    steps = [("GAME_INIT_TEAM", "initTeam", {"chars": characters, "team": team["id"]})]
+    if relic := opening_month_team_relic(theme_id, team["id"]):
+        steps.append(("GAME_INIT_MODE_RELIC", "initModeRelic", {"items": [relic]}))
+    steps.append(("GAME_INIT_RELIC", "initRelic", {"items": band_choices}))
     if init["initialRecruitGroup"] is not None and len(init["initialRecruitGroup"]):
         steps.append(("GAME_INIT_RECRUIT", "initRecruit", {
             "tickets": [], "showChar": [], "team": team["id"],

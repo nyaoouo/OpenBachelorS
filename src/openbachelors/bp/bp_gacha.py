@@ -649,6 +649,26 @@ pool_id_gacha_type_dict, pool_id_is_classic_dict = init_pool_id_gacha_type_dict(
 LOW_RARITY_SUPPLEMENT_RATE = 0.01
 
 
+@lru_cache(maxsize=1)
+def permanent_rosters():
+    """Return the standard and Kernel rosters; a Kernel token in the character table marks a Kernel operator."""
+    gacha_data = const_json_loader[GACHA_DATA]
+    kernel = {}
+    for char_id, character in const_json_loader[CHARACTER_TABLE]:
+        if character["classicPotentialItemId"]:
+            kernel.setdefault(character["rarity"], []).append(char_id)
+    standard = gacha_data["normal_avail_char_info"].copy()
+    for tier in ("TIER_6", "TIER_5"):
+        # Kernel operators of 3 and 4 stars stay in the standard pools.
+        standard[tier]["char_id_lst"] = [
+            char_id for char_id in standard[tier]["char_id_lst"] if char_id not in kernel[tier]
+        ]
+    classic = {
+        tier: {"char_id_lst": kernel[tier], **rate} for tier, rate in gacha_data["classic_avail_char_info"].copy().items()
+    }
+    return ConstJson(standard), ConstJson(classic)
+
+
 class CharRarityRank(IntEnum):
     TIER_6 = 5
     TIER_5 = 4
@@ -803,12 +823,8 @@ class AdvancedGachaSimpleManager(AdvancedGachaBasicManager):
         )
 
     def get_basic_avail_char_info(self):
-        gacha_data = const_json_loader[GACHA_DATA]
-
-        if self.is_classic:
-            return gacha_data["classic_avail_char_info"]
-        else:
-            return gacha_data["normal_avail_char_info"]
+        standard, classic = permanent_rosters()
+        return classic if self.is_classic else standard
 
     def get_opening_avail_char_info(self, supplement_ids):
         if not supplement_ids:

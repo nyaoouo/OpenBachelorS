@@ -78,6 +78,42 @@ BLACKFLOW_BAND_RELICS = {
 }
 
 
+BLACKFLOW_UNLOCKED_RELICS = "unlockedRelics"
+# unlockCondDesc of the locked relics whose condition the server records; PRTS shows the ones printed as ？？？.
+BLACKFLOW_UNLOCKS = {
+    ("ending", "ro6_ending_1"): ("fight_23",),
+    ("ending", "ro6_ending_2"): ("legacy_11", "cargo_5", "cargo_6"),
+    ("ending", "ro6_ending_3"): ("fight_10",),
+    ("clears", 1): ("fight_3", "fight_4", "fight_5", "fight_6"),
+    ("clears", 2): ("fight_12",),
+    ("clears", 3): ("legacy_93",),
+    ("clears", 4): ("fight_16", "fight_17"),
+    ("clears", 5): ("legacy_104", "fight_20"),
+    ("clears", 6): ("legacy_82", "legacy_90"),
+    ("clears", 7): ("legacy_119", "legacy_120", "legacy_121"),
+    ("clears", 8): ("legacy_52",),
+    ("clears", 9): ("legacy_137", "legacy_138", "legacy_139", "legacy_140"),
+    ("clears", 10): ("artifact_1", "artifact_6"),
+    ("wins", 20): ("legacy_125",),
+    ("wins", 40): ("legacy_126",),
+    ("wins", 60): ("legacy_127",),
+    # Two wins over one general, in any version of his battle: 汉科, 德莱昂, 埃尔伯特.
+    ("boss", "ro6_b_1"): ("fight_9",),
+    ("boss", "ro6_b_2"): ("legacy_97",),
+    ("boss", "ro6_b_3"): ("legacy_4",),
+    ("zone", "zone_1"): ("legacy_110",),
+}
+# Relics which only an ordinary Blackflow run serves, the artifacts which drop at random among them.
+BLACKFLOW_ROUTE_RELICS = frozenset(
+    f"rogue_6_relic_{suffix}"
+    for suffix in (
+        "cargo_1", "cargo_2", "cargo_4", "cargo_5", "cargo_6", "cargo_7", "cargo_8", "cargo_9", "cargo_15",
+        "cargo_16", "cargo_18", "cargo_21", "assign_15", "fight_20", "artifact_1", "artifact_3", "artifact_6",
+        "artifact_7",
+    )
+)
+
+
 BLACKFLOW_SMALL_GIFT = "rogue_6_relic_legacy_50"
 BLACKFLOW_SMALL_GIFT_PRICE = 12
 BLACKFLOW_SMALL_GIFT_DRAW_COUNT = 3
@@ -193,6 +229,41 @@ def blackflow_band_relics_eligible(theme, record):
             if _blackflow_band_completed_ending(theme, record, band)]
 
 
+def blackflow_unlocked_relics(theme, record, zones):
+    """Locked relics whose condition the account's Blackflow history meets; `zones` are the floors passed."""
+    normal = record.get("endingCnt", {}).get("NORMAL", {})
+    endings = {ending: normal[ending] for ending, _ in theme["endings"] if ending in normal and normal[ending] > 0}
+    stages = record.get("stageCnt", {})
+    clears, wins = sum(endings.values()), sum(stages.values())
+    met = {
+        "ending": endings.__contains__,
+        "clears": lambda count: clears >= count,
+        "wins": lambda count: wins >= count,
+        "boss": lambda boss: sum(n for stage, n in stages.items() if f"{stage}_".startswith(f"{boss}_")) >= 2,
+        "zone": lambda zone: clears > 0 or zone in zones,
+    }
+    return sorted(
+        f"rogue_6_relic_{suffix}"
+        for (kind, value), suffixes in BLACKFLOW_UNLOCKS.items() if met[kind](value)
+        for suffix in suffixes
+    )
+
+
+def blackflow_pool_options(run):
+    """The arguments of available_run_relics which the progress of a Blackflow run carries."""
+    if (rules := run.get(BLACKFLOW_RULES)) is None:
+        return {}
+    return {
+        "bank_cup_unlocked": run.get(BLACKFLOW_BANK_CUP_UNLOCKED, False),
+        "ground_armor_unlocked": rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False),
+        "band_relics_unlocked": rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ()),
+        "silver_seal_unlocked": rules.get(BLACKFLOW_SILVER_SEAL_UNLOCKED, False),
+        "unlocked": rules.get(BLACKFLOW_UNLOCKED_RELICS, ()),
+        # Only new ordinary runs record their unlocks, so older runs keep their pool.
+        "route_relics": BLACKFLOW_UNLOCKED_RELICS in rules,
+    }
+
+
 def blackflow_small_gift_unlock(theme, record):
     if not _blackflow_band_completed_ending(theme, record, "rogue_6_band_21"):
         return None
@@ -220,7 +291,7 @@ def blackflow_small_gift_candidates(theme, inventory, unlock, *, excluded=()):
 
 def available_run_relics(
     theme, inventory, *, troop=None, grade=None, bank_cup_unlocked=False, ground_armor_unlocked=False,
-    band_relics_unlocked=(), silver_seal_unlocked=False, first_floor_shop=False,
+    band_relics_unlocked=(), silver_seal_unlocked=False, first_floor_shop=False, unlocked=(), route_relics=False,
 ):
     excluded = {relic["id"] for _, relic in inventory["relic"]}
     excluded |= _event_relics(theme["gameConst"]["goldItemId"].removesuffix("_gold"))
@@ -231,6 +302,8 @@ def available_run_relics(
     unlocked_armor = BLACKFLOW_GROUND_ARMOR if blackflow and ground_armor_unlocked else None
     unlocked_silver = BLACKFLOW_SILVER_SEAL if blackflow and silver_seal_unlocked else None
     unlocked_band_relics = BLACKFLOW_BAND_RELICS.values() if blackflow else ()
+    unlocked = unlocked if blackflow else ()
+    served = BLACKFLOW_ROUTE_RELICS if blackflow and route_relics else ()
     definitions = theme["relics"]
     return [
         (item_id, item["rarity"])
@@ -238,14 +311,17 @@ def available_run_relics(
         if item["type"] == "RELIC" and item["subType"] == "NONE"
         and (
             item["unlockCondDesc"] in ("", None)
-            or item_id in (bank_relic, unlocked_armor, unlocked_silver)
+            or item_id in (bank_relic, unlocked_armor, unlocked_silver) or item_id in unlocked
             or (item_id in unlocked_band_relics and item_id in band_relics_unlocked)
         )
-        and "_relic_" in item_id and not SPECIAL_RELIC.search(item_id)
+        and "_relic_" in item_id and (item_id in served or not SPECIAL_RELIC.search(item_id))
         and (first_floor_shop or not FIRST_FLOOR_RELIC.match(item_id))
         and item_id not in excluded
         and item_id in definitions and len(definitions[item_id]["buffs"])
-        and all(_supported_relic_effect(theme, buff, troop) for _, buff in definitions[item_id]["buffs"])
+        and (
+            item_id in served
+            or all(_supported_relic_effect(theme, buff, troop) for _, buff in definitions[item_id]["buffs"])
+        )
     ]
 
 
@@ -364,9 +440,11 @@ def _bag_carries_life(theme, current):
 
 
 def life_after_battle(theme, current, battle, remaining):
-    """Run life after a battle. Temporary life is spent first, so it never raises the run's life."""
+    """Life and shield after a battle, whose reported life is the sum of both. Temporary life is spent first."""
+    prop = current["player"]["property"]
+    life, shield = prop["hp"]["current"], prop["shield"]
     if remaining is None:
-        return remaining
+        return remaining, shield
     relics = theme["relics"]
     carries = (
         current["buff"]["tmpHP"] > 0
@@ -378,7 +456,10 @@ def life_after_battle(theme, current, battle, remaining):
         )
         or _bag_carries_life(theme, current)
     )
-    return min(remaining, current["player"]["property"]["hp"]["current"]) if carries else remaining
+    if carries:
+        remaining = min(remaining, life + shield)
+    shield = min(shield, max(0, remaining - life))
+    return remaining - shield, shield
 
 
 def opening_battle_rewards(
@@ -442,25 +523,14 @@ def opening_battle_rewards(
     groups = [{"index": 0, "items": [gold], "done": False}]
     troop = current["troop"] if "troop" in current else None
     grade = game["modeGrade"]
-    bank_cup_unlocked = ground_armor_unlocked = False
-    band_relics_unlocked = ()
-    silver_seal_unlocked = False
+    options = {}
     if player_data is not None and game["theme"] == "rogue_6" and game["mode"] == "NORMAL":
         from .opening_roguelike import RUN_PROGRESS
 
-        run = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        if (rules := run.get(BLACKFLOW_RULES)) is not None:
-            bank_cup_unlocked = run.get(BLACKFLOW_BANK_CUP_UNLOCKED, False)
-            ground_armor_unlocked = rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False)
-            band_relics_unlocked = rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ())
-            silver_seal_unlocked = rules.get(BLACKFLOW_SILVER_SEAL_UNLOCKED, False)
+        options = blackflow_pool_options(player_data.extra_save.save_obj.get(RUN_PROGRESS, {}))
     relics = ()
     if resident_rewards is None:
-        relics = available_run_relics(
-            theme, inventory, troop=troop, grade=grade, bank_cup_unlocked=bank_cup_unlocked,
-            ground_armor_unlocked=ground_armor_unlocked, band_relics_unlocked=band_relics_unlocked,
-            silver_seal_unlocked=silver_seal_unlocked,
-        )
+        relics = available_run_relics(theme, inventory, troop=troop, grade=grade, **options)
     if relics:
         offered = 2 + sum(
             int(fields["count"]["value"]) for fields in relic_fields(theme, inventory, "battle_extra_relic")

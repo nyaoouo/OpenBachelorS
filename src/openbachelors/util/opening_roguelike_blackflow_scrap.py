@@ -5,6 +5,8 @@ from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_roguelike import RUN_PROGRESS
+from .opening_roguelike_blackflow_passive_scrap import PASSIVE_SCRAPS
+from .run_random import weighted_sample
 
 
 BLACKFLOW_SCRAP = "blackflowScrap"
@@ -22,21 +24,79 @@ BLACKFLOW_STARTING_SCRAP = {
 BLACKFLOW_TRAVEL_FLUFF = "rogue_6_scrap_G_16"
 BLACKFLOW_SUPPORTED_SCRAPS = frozenset(f"rogue_6_scrap_M_{number:02d}" for number in range(1, 17))
 LOCAL_VEHICLES = {"rogue_6_scrap_M_04", "rogue_6_scrap_M_07"}
-# Local approximation: observed informant draw counts (lubiao blackstream archive, n=5676), not official weights.
-BLACKFLOW_INFORMANT_WEIGHTS = (
-    ("rogue_6_scrap_M_04", 1363),
-    ("rogue_6_scrap_M_08", 1403),
-    ("rogue_6_scrap_M_09", 1384),
-    ("rogue_6_scrap_M_10", 1338),
-    ("rogue_6_scrap_M_11", 163),
-    ("rogue_6_scrap_M_12", 25),
-)
-# Kinds of parts which events and battles draw from. Parts that are never random or come from better sources
-# stay out: https://prts.wiki/w/拟造物质编目
+
+
+def scrap_weights(**counts):
+    return {f"rogue_6_scrap_{part}": count for part, count in counts.items()}
+
+
+# observed counts, lubiao.wiki, not official weights: the set without the add-on. first_step is 先行一步,
+# MOVE to GOODS are the kinds of 货从口出. pool_scrap_18 was seen with the add-on only.
+BLACKFLOW_BASE_WEIGHTS = {
+    "pool_scrap_3": scrap_weights(
+        M_01=743, M_02=733, M_03=812, M_04=198, M_05=374, M_06=181, M_07=185, M_08=83, M_09=89, M_10=89, M_11=14,
+    ),
+    "pool_scrap_6": scrap_weights(
+        M_01=132, M_02=122, M_03=139, M_04=24, M_05=39, M_06=33, M_07=52, M_08=23, M_09=39, M_10=54, M_11=5, M_12=6,
+        P_01=105, P_02=100, P_03=105, P_04=20, P_05=26, P_06=24,
+    ),
+    "pool_scrap_7": scrap_weights(G_09=596, G_10=701, G_11=306),
+    "pool_scrap_8": scrap_weights(M_01=648, M_02=590, M_03=659, M_04=163, M_05=137, M_06=142, M_07=142),
+    "pool_scrap_9": scrap_weights(G_02=556, G_03=281, G_04=273, G_05=601, G_06=306, G_07=566),
+    "pool_scrap_18": scrap_weights(M_08=931, M_09=924, M_10=923, M_11=237, M_12=50, M_13=456, M_14=253, M_16=217),
+    "first_step": scrap_weights(
+        M_01=722, M_02=690, M_03=723, M_04=175, M_05=374, M_06=178, M_07=189, M_08=95, M_09=78, M_10=85, M_11=14,
+    ),
+    "battle": scrap_weights(
+        G_01=802, G_02=41, G_03=22, G_04=21, G_05=85, G_06=50, G_07=42, G_08=677, M_01=482, M_02=478, M_03=299,
+        M_04=38, M_05=27, M_06=26, M_07=118, M_08=48, M_09=82, M_10=79, M_11=4, P_01=664, P_02=636, P_03=668,
+        P_04=143, P_05=124, P_06=142,
+    ),
+    "battle_elite": scrap_weights(
+        G_01=799, G_08=614, M_01=444, M_02=424, M_03=282, M_04=60, M_07=89, M_08=56, M_09=117, M_10=118, M_11=2,
+        P_01=671, P_02=673, P_03=698, P_04=216, P_05=198, P_06=195,
+    ),
+    "informant": scrap_weights(M_04=1363, M_08=1403, M_09=1384, M_10=1338, M_11=163, M_12=25),
+    "MOVE": scrap_weights(M_03=128, M_05=56, M_06=51, M_09=15, M_10=11, M_11=5),
+    "PASSIVE": scrap_weights(P_01=75, P_02=64, P_03=77, P_04=14, P_05=9, P_06=7),
+    "GOODS": scrap_weights(G_02=50, G_03=50, G_04=21, G_05=41, G_06=43, G_07=20, G_09=12, G_10=13),
+}
+
+
+def _with_addon(draw, **counts):
+    return {**BLACKFLOW_BASE_WEIGHTS[draw], **scrap_weights(**counts)}
+
+
+# observed counts, lubiao.wiki, not official weights: the set with the add-on. Where it samples under 1000 draws, its
+# add-on parts are scaled onto the older counts; ordinary battles, which it lacks, take those of emergency battles.
+BLACKFLOW_ADDON_WEIGHTS = {
+    "pool_scrap_3": scrap_weights(
+        M_01=252, M_02=265, M_03=260, M_04=61, M_05=126, M_06=59, M_07=65, M_08=28, M_09=29, M_10=29, M_11=10,
+        M_13=80, M_14=40, M_15=123,
+    ),
+    "pool_scrap_6": scrap_weights(
+        M_01=143, M_02=191, M_03=154, M_04=22, M_05=43, M_06=40, M_07=47, M_08=22, M_09=55, M_10=36, M_11=2, M_12=7,
+        M_13=30, M_14=9, M_15=89, M_16=7, P_01=127, P_02=103, P_03=95, P_04=31, P_05=21, P_06=28, P_07=21, P_08=21,
+        P_09=83,
+    ),
+    "pool_scrap_7": _with_addon("pool_scrap_7", G_16=344, G_18=200),
+    "pool_scrap_8": _with_addon("pool_scrap_8", M_15=187),
+    "pool_scrap_9": _with_addon("pool_scrap_9", G_13=285, G_15=214),
+    "pool_scrap_18": BLACKFLOW_BASE_WEIGHTS["pool_scrap_18"],
+    "first_step": _with_addon("first_step", M_13=172, M_14=80, M_15=332),
+    "battle": _with_addon("battle", G_13=417, M_13=15, M_15=618, P_09=201),
+    "battle_elite": _with_addon(
+        "battle_elite", G_13=407, M_13=15, M_14=30, M_15=603, M_16=15, P_07=30, P_08=15, P_09=196,
+    ),
+    "informant": _with_addon("informant", M_13=711, M_14=155, M_16=207),
+    "MOVE": _with_addon("MOVE", M_14=28, M_15=28),
+    "PASSIVE": _with_addon("PASSIVE", P_09=27),
+    "GOODS": _with_addon("GOODS", G_13=23, G_14=23, G_15=11, G_16=23, G_19=45),
+}
+# A part of the add-on; a run which has it draws by the second set.
+_ADDON_PART = "rogue_6_scrap_M_13"
+# Kinds of parts which events draw from.
 PART_KINDS = ("MOVE", "PASSIVE", "GOODS")
-_UNPAID_PARTS = {f"rogue_6_scrap_{part}" for part in (
-    "M_08", "M_11", "M_12", "P_04", "P_05", "P_06", "P_08", "G_08", "G_09", "G_10", "G_11", "G_12", "G_16", "G_18",
-)}
 # Local chance: the wiki only says that a battle drops a part with a high probability.
 BATTLE_PART_PERCENT = 80
 PIONEER_ZONE_POOL = "pool_scrap_6"
@@ -52,38 +112,6 @@ def scrap_catalogue():
     return const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["scrap"]
 
 
-def pioneer_pool_candidates(pool_id):
-    """Pool membership by type and rarity; V079 defines no pool tables."""
-    catalogue = scrap_catalogue()
-    kinds = {"pool_scrap_3": ("MOVE",), "pool_scrap_6": ("MOVE", "PASSIVE"), "pool_scrap_18": ("MOVE",)}[pool_id]
-    items = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"]["rogue_6"]["items"]
-    return sorted(
-        item_id for item_id, kind in catalogue["scrapItemToType"]
-        if kind in kinds and (pool_id != "pool_scrap_18" or items[item_id]["rarity"] == "RARE")
-    )
-
-
-def pioneer_scrap_draw(pool_id, seed, supported=None):
-    """Draw from the supported part of the pool; the wheel when none is supported."""
-    supported = BLACKFLOW_SUPPORTED_SCRAPS if supported is None else supported
-    candidates = [item_id for item_id in pioneer_pool_candidates(pool_id) if item_id in supported]
-    return random.Random(seed).choice(candidates) if candidates else BLACKFLOW_WHEEL
-
-
-def informant_scrap_pick(roll):
-    """The informant scrap whose weight interval holds `roll`, in [0, total weight)."""
-    for item_id, weight in BLACKFLOW_INFORMANT_WEIGHTS:
-        if roll < weight:
-            return item_id
-        roll -= weight
-    raise ValueError("Informant roll out of range")
-
-
-def informant_scrap_draw(seed):
-    total = sum(weight for _, weight in BLACKFLOW_INFORMANT_WEIGHTS)
-    return informant_scrap_pick(random.Random(seed).randrange(total))
-
-
 def scrap_enrolled(item_id, start):
     """Whether a part is in the game for a run that began at `start`."""
     details = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"]["rogue_6"]
@@ -91,19 +119,31 @@ def scrap_enrolled(item_id, start):
     return not enroll or details["enrolls"][enroll]["enrollTime"] <= start
 
 
-def part_pool(kind, start):
-    """The sorted parts of one kind which events and battles draw from."""
-    return sorted(
-        item_id for item_id, item_kind in scrap_catalogue()["scrapItemToType"]
-        if item_kind == kind and item_id not in _UNPAID_PARTS and scrap_enrolled(item_id, start)
-    )
+def blackflow_weights(draw, start=None):
+    """{part: count} of one draw for a run which began at `start`; without it, with the add-on."""
+    if start is None or scrap_enrolled(_ADDON_PART, start):
+        return BLACKFLOW_ADDON_WEIGHTS[draw]
+    return {part: count for part, count in BLACKFLOW_BASE_WEIGHTS[draw].items() if scrap_enrolled(part, start)}
 
 
-def battle_part_draw(seed, start, *, certain):
+def pioneer_scrap_draw(pool_id, seed, supported=None, *, start=None):
+    """Draw from the supported part of the pool by its observed counts; the wheel when none is supported."""
+    if supported is None:
+        goods = {key for key, _ in scrap_catalogue()["goodsScrapData"]}
+        supported = BLACKFLOW_SUPPORTED_SCRAPS | PASSIVE_SCRAPS | goods
+    weights = {key: count for key, count in blackflow_weights(pool_id, start).items() if key in supported}
+    return weighted_sample(random.Random(seed), weights)[0] if weights else BLACKFLOW_WHEEL
+
+
+def informant_scrap_draw(seed, start=None):
+    return weighted_sample(random.Random(seed), blackflow_weights("informant", start))[0]
+
+
+def battle_part_draw(seed, start, *, certain, elite=False):
     """The part an ordinary, elite or event battle drops, or None."""
     rng = random.Random(seed)
     if certain or rng.randrange(100) < BATTLE_PART_PERCENT:
-        return rng.choice(part_pool(rng.choice(PART_KINDS), start))
+        return weighted_sample(rng, blackflow_weights("battle_elite" if elite else "battle", start))[0]
 
 
 def scrap_use_count(item_id):

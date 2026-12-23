@@ -4,7 +4,6 @@ import re
 from ..const.filepath import RLV2_DATA
 from .const_json_loader import const_json_loader
 from .opening_roguelike import opening_roguelike_boss_ending, opening_roguelike_theme
-from .opening_roguelike_blackflow import BLACKFLOW_DEFAULT_STAGE
 from .opening_roguelike_scene import (
     DOLL_SCENE,
     INCIDENT,
@@ -51,48 +50,13 @@ def available_stages(battles, floor, kind):
     return next(battles[level, kind] for level in range(floor, 0, -1) if (level, kind) in battles)
 
 
-def _blackflow_paths(add, rng, floor, battles, middle):
-    # The central shop, passage and exits are anchors for vehicles, hunts and the ending scenes.
-    entry = add(0, 0, "shop")
-    lane = rng.choice((1, 2))
-    regular = rng.sample(battles[floor, "n"], 2)
-    near = add(1, 0, "battle", stage=regular[0])
-    far = add(1, lane, "battle", stage=regular[1])
-    shop = add(2, 0, "shop")
-    elite = add(2, lane, "elite", stage=rng.choice(battles[floor, "e"]))
-    passage = add(3, 0, "empty")
-    entry["next"] = [near["pos"], far["pos"]]
-    near["next"] = [shop["pos"]]
-    far["next"] = [elite["pos"]]
-    if rng.getrandbits(1):
-        near["next"].append(elite["pos"])
-    if rng.getrandbits(1):
-        far["next"].append(shop["pos"])
-    shop["next"] = [passage["pos"]]
-    elite["next"] = [passage["pos"]]
-    if floor == 3:
-        end = add(4, 0, "boss", stage=rng.choice(middle))
-        end["next"] = [add(5, 0, "shop", end=True)["pos"]]
-    elif floor == 5:
-        end = add(4, 0, "boss", stage=BLACKFLOW_DEFAULT_STAGE)
-    else:
-        end = add(4, 0, "shop", end=True)
-    passage["next"] = [end["pos"]]
-    if floor >= 2:
-        # Optional detour fits the budget even after a hunt or a scout visit.
-        choices = [stage for stage in battles[floor, "n"] if stage not in regular]
-        detour = add(3, lane, "battle", stage=rng.choice(choices))
-        rng.choice((shop, elite))["next"].append(detour["pos"])
-        detour["next"] = [end["pos"]]
-
-
 def build_opening_floor(
     theme, index, floor, seed, node_index, types, *, finale=None, doll_scene=False, route=None,
 ):
     battles, middle, endings = stage_choices(theme)
     rng = random.Random(f"{seed}:{floor}")
     nodes = {}
-    node_types = {**types, "empty": GRID_EMPTY, "incident": INCIDENT}
+    node_types = {**types, "incident": INCIDENT}
 
     def add(x, y, kind, *, stage=None, end=False):
         key = node_index(x, y)
@@ -103,10 +67,6 @@ def build_opening_floor(
             entry["zone_end"] = True
         nodes[key] = entry
         return entry
-
-    if theme == "rogue_6" and floor <= 5:
-        _blackflow_paths(add, rng, floor, battles, middle)
-        return {"id": f"zone_{floor}", "index": index, "nodes": nodes, "variation": []}
 
     entry = add(0, 0, "shop")
     second_lane = rng.choice((1, 2))
@@ -119,7 +79,7 @@ def build_opening_floor(
     if rng.getrandbits(1):
         second.reverse()
 
-    end_column = 4 if theme == "rogue_6" else 3
+    end_column = 3
     last = []
     if floor == 3 and middle:
         boss = add(end_column, 0, "boss", stage=rng.choice(middle))
@@ -172,11 +132,6 @@ def build_opening_floor(
         side["realContent"] = {"scene": route["extra_scene"]}
         side["next"] = [last[0]["pos"], last[-1]["pos"]]
 
-    if theme == "rogue_6":
-        passage = add(3, 0, "empty")
-        passage["next"] = [node["pos"] for node in last]
-        last = [passage]
-
     entry["next"] = [node["pos"] for node in first]
     for source, target in zip(first, second):
         source["next"] = [target["pos"]] if side is None else [target["pos"], side["pos"]]
@@ -184,5 +139,8 @@ def build_opening_floor(
     return {"id": f"zone_{floor}", "index": index, "nodes": nodes, "variation": []}
 
 
-def opening_grid_floor(node_ids):
-    return {"nodes": {node_id: {"content": {}, "state": 0, "show": True} for node_id in node_ids}}
+def opening_grid_floor(node_ids, start=None):
+    """Grid states of a new floor; the start cell of a layout counts as finished."""
+    return {"nodes": {
+        node_id: {"content": {}, "state": 2 if node_id == start else 0, "show": True} for node_id in node_ids
+    }}

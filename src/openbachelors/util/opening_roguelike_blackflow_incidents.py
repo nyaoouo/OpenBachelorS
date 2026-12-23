@@ -1,6 +1,8 @@
 """The ordinary 不期而遇 of 黑流树海: their floors, scenes, trades and battles."""
 from random import Random
 
+from .run_random import weighted_sample
+
 
 BLACKFLOW_INCIDENTS = "blackflowIncidents"
 # Floors and repeats from https://prts.wiki/w/沉沦者的黑流树海/事件一览
@@ -10,6 +12,19 @@ INCIDENT_FLOORS = {
     "bat1": (1, 2), "bat2": (2, 3), "bat3": (3, 4), "bat4": (4, 5, 6), "bat5": (3, 4, 5), "normal2": (3, 4, 5),
 }
 _REPEATABLE = {"res2", "res3", "res5"}
+# observed counts, lubiao.wiki, not official weights (per mille of 敲动杠杆); 0 was never seen on that floor
+INCIDENT_WEIGHTS = {
+    1: {"res1": 1480, "res2": 720, "res5": 1000, "bat1": 2420},
+    2: {"res1": 451, "res2": 113, "res3": 0, "res4": 426, "res5": 1000, "relic1": 401, "hire1": 790,
+        "bat1": 400, "bat2": 953},
+    3: {"res3": 1081, "res4": 1144, "res5": 1000, "relic1": 614, "relic2": 347, "hire1": 1162,
+        "bat2": 519, "bat3": 1049, "bat5": 464, "normal2": 0},
+    4: {"res3": 282, "res4": 1014, "res5": 1000, "relic1": 568, "relic2": 476, "hire1": 555,
+        "bat3": 441, "bat4": 800, "bat5": 1448, "normal2": 1853},
+    5: {"res3": 120, "res4": 896, "res5": 1000, "relic1": 0, "relic2": 268, "hire1": 0,
+        "bat4": 973, "bat5": 827, "normal2": 858},
+    6: {"res3": 1364, "res5": 1000, "relic2": 434, "bat4": 558},
+}
 # Family: choices of each scene; the scenes in _RESULTS only lead back to the map.
 _CHOICES = {
     "res1": {"enter": (1, 2)},
@@ -115,17 +130,11 @@ def incident_family(scene):
 
 def draw_incidents(floor, count, seen, seed):
     """The entry scenes of a new floor; a visited family stays out, or comes back at half weight."""
-    rng = Random(seed)
-    drawn = []
-    while len(drawn) < count:
-        pool = [
-            family for family, floors in INCIDENT_FLOORS.items()
-            if floor in floors and family not in drawn and (family not in seen or family in _REPEATABLE)
-        ]
-        if not pool:
-            break
-        drawn += rng.choices(pool, [1 if family in seen else 2 for family in pool])
-    return [f"scene_ro6_{family}_enter" for family in drawn]
+    weights = {
+        family: weight * (1 if family in seen else 2)
+        for family, weight in INCIDENT_WEIGHTS[floor].items() if family not in seen or family in _REPEATABLE
+    }
+    return [f"scene_ro6_{family}_enter" for family in weighted_sample(Random(seed), weights, count)]
 
 
 def incident_price(choice, prop):

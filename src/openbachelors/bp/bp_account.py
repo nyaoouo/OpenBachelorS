@@ -64,6 +64,7 @@ from ..util.log_helper import IS_DEBUG
 from .bp_gacha import initialize_open_linkage_pity, sync_profession_pity
 from .bp_rlv2 import (
     mark_saved_refreshable_shop,
+    reopen_interrupted_blackflow_battle,
     restore_opening_sarkaz_fragment,
     restore_opening_yan_pending,
 )
@@ -152,6 +153,7 @@ async def account_syncData(request: Request):
         sync_profession_pity(player_data)
         refresh_opening_recruit_quotes(player_data)
         mark_saved_refreshable_shop(player_data)
+        reopen_interrupted_blackflow_battle(player_data)
         restore_opening_sarkaz_fragment(player_data)
         restore_opening_yan_pending(player_data)
         restore_old_expedition(player_data)

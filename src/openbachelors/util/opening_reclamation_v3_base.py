@@ -16,6 +16,7 @@ from .opening_reclamation_v3_story import record_home_talk, resident_ids
 SECONDS_PER_HOUR = 3600
 DEBRIS_SCORE_ID = "trap_594_xb2ostn"
 CLEARED_KEY = "opening_reclamation_v3_cleared"
+CLEARED_VERSION = 2
 _CROP_RUNES = {
     "sandbox_v3_base_fmr": ("sandbox_2_building_base_agriculture_1", "sandbox_2_building_base_agriculture_2"),
     "sandbox_v3_base_fmf": ("sandbox_2_building_base_agriculture_3", "sandbox_2_building_base_agriculture_4"),
@@ -57,8 +58,12 @@ def _require_base(theme, config):
         raise ReclamationExpeditionError("Upgrade the base before using these facilities")
 
 
+def _graduated_base(topic_id):
+    return const_json_loader[SANDBOX_TMPL_JSON]["template"]["SANDBOX_V3"][topic_id]["base"]
+
+
 def _all_debris(topic_id):
-    return const_json_loader[SANDBOX_TMPL_JSON]["template"]["SANDBOX_V3"][topic_id]["base"]["debris"].copy()
+    return _graduated_base(topic_id)["debris"].copy()
 
 
 def repair_debris(theme, extra, topic_id):
@@ -66,11 +71,15 @@ def repair_debris(theme, extra, topic_id):
     base = theme["base"]
     if "debris" not in base:
         base["debris"] = []
-    elif not extra.get(CLEARED_KEY):
+    elif CLEARED_KEY not in extra:
         # Older versions stored the tiles that are left, none once all were cleared.
         left = base["debris"].copy()
         base["debris"] = [pos for pos in _all_debris(topic_id) if pos not in left]
-    extra[CLEARED_KEY] = True
+    if extra.get(CLEARED_KEY) != CLEARED_VERSION:
+        if not len(base["debris"]) and base["level"] == _graduated_base(topic_id)["level"]:
+            # Older versions read the cleared base of a graduated account as untouched.
+            base["debris"] = _all_debris(topic_id)
+        extra[CLEARED_KEY] = CLEARED_VERSION
 
 
 def _item_definition(config, item_id):

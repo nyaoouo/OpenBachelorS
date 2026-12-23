@@ -1,11 +1,14 @@
 from collections import deque
-from itertools import combinations
 from random import Random
+
+from .opening_roguelike_blackflow_map import BLACKFLOW_LAYOUTS
 
 
 BLACKFLOW_RESIDENTS = "blackflowResidents"
 RESIDENT_STRONGHOLD_CLEAR = "resident_stronghold_clear"
 RESIDENT_MIN_GRADE = 4
+# LOCAL, for 据点 on 25, 70 and 80 % of floors II, IV and V: a quarter of floors II have no cell far enough.
+RESIDENT_CHANCES = {2: 0.34, 4: 0.7, 5: 0.8}
 
 # Base experience and Originium Ingots from the Blackflow special-battle table.
 # https://prts.wiki/w/沉沦者的黑流树海
@@ -33,197 +36,61 @@ def _distances(adjacency, start, blocked=()):
     return distances
 
 
-def _safe_placement(adjacency, entry, exits, reserved, placement, step_budget):
-    walk = _distances(adjacency, entry, placement)
-    if any(walk.get(node) != steps for node, steps in reserved.items()):
-        return False
-    return all(
-        _resident_route(adjacency, entry, exits, target, placement - {target}, step_budget)
-        for target in placement
-    )
+def _near_stages(links, cell, area, leaving=None):
+    """Stages of the residents that share a neighbour with a cell."""
+    return {
+        area[other]["stageId"] for middle in links[cell] for other in links[middle]
+        if other not in (cell, leaving) and other in area and area[other]["phase"] != "removed"
+    }
 
 
-def _resident_route(adjacency, entry, exits, target, blocked, step_budget):
-    queue = deque([(entry, (entry,))])
-    while queue:
-        node, trace = queue.popleft()
-        if node in exits:
-            if target in trace:
-                return True
-        elif len(trace) <= step_budget:
-            queue.extend(
-                (step, (*trace, step)) for step in adjacency.get(node, ())
-                if step not in trace and step not in blocked
-            )
-    return False
+def draw_blackflow_residents(run, *, floor, zone_index, seed, links, start, exits, empty_nodes, roaming_nodes):
+    """Draw the 据点 and 流窜居民 of a floor built from a layout; returns the grid markers by node id.
 
-
-def seed_blackflow_residents(
-    run, *, zone_index, seed, adjacency, entry, exits, empty_nodes, protected_nodes, step_budget, stages,
-):
-    """Return markers for a new area; the caller projects them to the client grid."""
+    links is grid_links of the floor. empty_nodes may hold the 据点, roaming_nodes a roamer.
+    """
     residents = run.get(BLACKFLOW_RESIDENTS)
-    if residents is None:
-        return {}
-    zones = residents["zones"]
-    zone_key = str(zone_index)
-    if zone_key in zones:
-        return {}
-    zones[zone_key] = {}
-    independent_zones = {residents.get("entryZone"), residents.get("floorFourZone")}
-    if any(area for key, area in zones.items() if key not in independent_zones):
-        return {}
-
-    walk = _distances(adjacency, entry)
-    exits = set(exits).intersection(walk)
-    if not exits:
-        return {}
-    reserved = {node: walk[node] for node in exits.union(protected_nodes) if node in walk}
-    choices = sorted(set(empty_nodes).intersection(walk) - {entry, *reserved})
     rng = Random(f"{seed}:{zone_index}:residents")
-    rng.shuffle(choices)
-    stronghold = next(
-        (node for node in choices if _safe_placement(adjacency, entry, exits, reserved, {node}, step_budget)), None,
-    )
-    if stronghold is None:
+    if residents is None or floor not in RESIDENT_CHANCES or rng.random() >= RESIDENT_CHANCES[floor]:
         return {}
-
-    stronghold_stages = tuple(stage for stage in _STRONGHOLDS if stage in stages)
-    if not stronghold_stages:
+    distances = _distances(links, start)
+    # Nothing can be walked past an exit.
+    on_foot = _distances(links, start, exits)
+    holds = sorted(cell for cell in empty_nodes if cell in on_foot and distances[cell] >= 4)
+    if not holds:
         return {}
-    roaming_stages = tuple(stage for stage in _ROAMING if stage in stages)
-    nearby = _distances(adjacency, stronghold)
-    placed = {stronghold: _new_resident(rng.choice(stronghold_stages))}
-    for node in choices if roaming_stages else ():
-        if len(placed) > 3:
+    hold = rng.choice(holds)
+    placed = {hold: _new_resident(rng.choice(tuple(_STRONGHOLDS)))}
+    nearby = _distances(links, hold)
+    choices = sorted(cell for cell in roaming_nodes if cell in on_foot and cell != hold and nearby[cell] <= 5)
+    count = rng.randrange(4)
+    for cell in rng.sample(choices, len(choices)):
+        if len(placed) > count:
             break
-        if node != stronghold and nearby.get(node, 6) <= 5:
-            if _safe_placement(adjacency, entry, exits, reserved, {*placed, node}, step_budget):
-                placed[node] = _new_resident(rng.choice(roaming_stages))
-    zones[zone_key] = placed
-    return {node: {"stageId": resident["stageId"]} for node, resident in placed.items()}
+        # A battle request without a route finds its target by the stage.
+        stages = [stage for stage in _ROAMING if stage not in _near_stages(links, cell, placed)]
+        if stages and not set(links[start]) <= {*placed, cell}:
+            placed[cell] = _new_resident(rng.choice(stages))
+    residents["zones"][str(zone_index)] = placed
+    return {cell: {"stageId": resident["stageId"]} for cell, resident in placed.items()}
 
 
-def _entry_routes(adjacency, entry, exits, step_budget, step_gains):
-    queue = deque([((entry,), step_budget)])
-    while queue:
-        path, steps = queue.popleft()
-        node = path[-1]
-        if node in exits:
-            yield path
-        elif steps > 0:
-            queue.extend(
-                ((*path, target), steps - 1 + step_gains.get(target, 0))
-                for target in adjacency.get(node, ()) if target not in path
-            )
-
-
-def seed_blackflow_resident_entry(
-    run, *, zone_index, seed, adjacency, entry, exits, empty_nodes, repeatable_nodes, step_budget, step_gains, stages,
-):
-    """Place a floor-II encounter only if either resident battle leads to a legal exit."""
+def blackflow_residents_roam(run, zone_index):
+    """Whether roamers move: on every floor built from a layout, and on floor IV of the older floors."""
     residents = run.get(BLACKFLOW_RESIDENTS)
-    zone_key = str(zone_index)
-    if residents is None or zone_key in residents["zones"]:
-        return {}
-
-    holds = tuple(stage for stage in _STRONGHOLDS if stage in stages)
-    roamers = tuple(stage for stage in _ROAMING if stage in stages)
-    if not holds or not roamers:
-        return {}
-    choices = sorted(set(empty_nodes) - {entry, *exits})
-    paths = tuple(_entry_routes(adjacency, entry, exits, step_budget, step_gains))
-    rng = Random(f"{seed}:{zone_index}:residents")
-    rng.shuffle(choices)
-
-    best_hold, best_roamers = None, []
-    for hold in choices:
-        before_hold = [path[:path.index(hold)] if hold in path else path for path in paths]
-        reachable = {node for path in before_hold for node in path}
-        nearby = _distances(adjacency, hold)
-        blocked = {*exits, *repeatable_nodes, hold}
-        # Until nonempty occupation is wired, only place roamers with no legal next cell.
-        roaming = [
-            node for node in choices
-            if node in reachable and nearby.get(node, 6) <= 5
-            and all(target in blocked for target in adjacency.get(node, ()))
-        ]
-        for path, prefix in zip(paths, before_hold):
-            if hold not in path:
-                continue
-            candidates = [node for node in roaming if node not in prefix][:3]
-            if len(candidates) > len(best_roamers):
-                best_hold, best_roamers = hold, candidates
-    if best_hold is None:
-        return {}
-
-    placed = {best_hold: _new_resident(rng.choice(holds))}
-    placed.update({node: _new_resident(rng.choice(roamers)) for node in best_roamers})
-    residents["zones"][zone_key] = placed
-    residents["entryZone"] = zone_key
-    return {node: {"stageId": resident["stageId"]} for node, resident in placed.items()}
-
-
-def _floor_four_placement(adjacency, entry, exits, choices, landing_nodes, step_budget, step_gains):
-    # Check the bypass for every cell the roamers could occupy as the player moves.
-    paths = tuple(_entry_routes(adjacency, entry, exits, step_budget, step_gains))
-    excluded = set(adjacency) - landing_nodes
-    layouts = []
-    for hold in choices:
-        hold_paths = [path[:path.index(hold)] for path in paths if hold in path]
-        if not hold_paths:
-            continue
-        bypass = {node for path in paths if hold not in path for node in path}
-        nearby = _distances(adjacency, hold)
-        ranges = {
-            node: _distances(adjacency, node, excluded | {hold}).keys()
-            for node in choices if node != hold and nearby.get(node, 6) <= 5
-        }
-        roamers = [node for node, reach in ranges.items() if reach <= bypass]
-        for count in range(1, min(3, len(roamers)) + 1):
-            for group in combinations(roamers, count):
-                reachable = set().union(*(ranges[node] for node in group))
-                if not any(reachable.isdisjoint(path) for path in hold_paths):
-                    continue
-                occupied = {hold, *group}
-                if any(landing_nodes.intersection(adjacency.get(node, ())) - occupied for node in group):
-                    layouts.append((hold, group))
-    return max(layouts, key=lambda layout: len(layout[1]), default=(None, ()))
-
-
-def seed_blackflow_resident_floor_four(
-    run, *, zone_index, seed, adjacency, entry, exits, empty_nodes, landing_nodes, step_budget, step_gains, stages,
-):
-    residents = run.get(BLACKFLOW_RESIDENTS)
-    zone_key = str(zone_index)
-    if residents is None or zone_key in residents["zones"]:
-        return {}
-
-    holds = tuple(stage for stage in _STRONGHOLDS if stage in stages)
-    roamers = tuple(stage for stage in _ROAMING if stage in stages)
-    if not holds or not roamers:
-        return {}
-    choices = sorted(set(empty_nodes) - {entry, *exits})
-    rng = Random(f"{seed}:{zone_index}:residents")
-    rng.shuffle(choices)
-    hold, roaming = _floor_four_placement(adjacency, entry, exits, choices, landing_nodes, step_budget, step_gains)
-    if hold is None:
-        return {}
-
-    placed = {hold: _new_resident(rng.choice(holds))}
-    placed.update({node: _new_resident(rng.choice(roamers)) for node in roaming})
-    residents["zones"][zone_key] = placed
-    residents["floorFourZone"] = zone_key
-    return {node: {"stageId": resident["stageId"]} for node, resident in placed.items()}
+    return residents is not None and (
+        str(zone_index) in run.get(BLACKFLOW_LAYOUTS, {}) or residents.get("floorFourZone") == str(zone_index)
+    )
 
 
 def migrate_blackflow_residents(
     run, *, zone_index, seed, move_number, adjacency, eligible, grid_nodes, traversed,
 ):
-    if run.get(BLACKFLOW_RESIDENTS, {}).get("floorFourZone") != str(zone_index):
+    if not blackflow_residents_roam(run, zone_index):
         return
 
     area = _area(run, zone_index)
+    built = str(zone_index) in run.get(BLACKFLOW_LAYOUTS, {})
     available = {
         node for node in sorted(eligible - area.keys() - traversed)
         if grid_nodes[node]["show"] and grid_nodes[node]["state"] == 0 and "savage" not in grid_nodes[node]["content"]
@@ -236,6 +103,11 @@ def migrate_blackflow_residents(
         if "savage" not in content or content["savage"]["stageId"] != resident["stageId"]:
             continue
         choices = sorted(available.intersection(adjacency.get(origin, ())))
+        if built:
+            choices = [
+                cell for cell in choices
+                if resident["stageId"] not in _near_stages(adjacency, cell, area, leaving=origin)
+            ]
         if not choices:
             continue
         target = Random(f"{seed}:{zone_index}:{move_number}:{origin}:resident").choice(choices)
@@ -277,6 +149,12 @@ def accept_resident_battle(run, *, zone_index, node_id, stage_id, won, report_id
                 remove[other_id] = resident["stageId"]
         fact = {"kind": RESIDENT_STRONGHOLD_CLEAR, "zoneIndex": zone_index, "nodeId": node_id, "reportId": report_id}
     return {"remove": remove, "fact": fact}
+
+
+def concede_resident_battle(run, *, zone_index, node_id, stage_id):
+    """A resident who beat a run which goes on leaves too; finish_resident_reward then closes his cell."""
+    if resident_battle_rewards(run, zone_index=zone_index, node_id=node_id, stage_id=stage_id) is not None:
+        _area(run, zone_index)[node_id]["phase"] = "reward_pending"
 
 
 def pending_resident_reward(run, *, zone_index, node_id, stage_id):

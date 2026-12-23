@@ -90,5 +90,20 @@ def shuffle(rows):
     _draws().shuffle(rows)
 
 
+def weighted_sample(rng, weights, count=1):
+    """Up to `count` different keys of {key: whole weight}, each drawn in proportion to its weight."""
+    pool = {key: weight for key, weight in weights.items() if weight > 0}
+    picked = []
+    while pool and len(picked) < count:
+        roll = rng.randrange(sum(pool.values()))
+        for key, weight in pool.items():
+            if roll < weight:
+                break
+            roll -= weight
+        picked.append(key)
+        del pool[key]
+    return picked
+
+
 def uuid4():
     return UUID(int=_draws().getrandbits(128), version=4)
