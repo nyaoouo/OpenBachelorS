@@ -40,6 +40,7 @@ from .opening_reclamation_v3_reserves import (
     shared_roster,
     temporary_offer,
 )
+from .opening_reclamation_v3_story import project_progress, record_battle_talk, story_messages, story_snapshot
 from .opening_reclamation_v3_talent import talent_tech_runes
 from .opening_reclamation_v3_weather import expedition_forecast, weather_tech_runes
 from .run_random import bind_mode, restart_mode, uuid4
@@ -90,20 +91,26 @@ def handle_opening_expedition(player, request, action):
         restart_mode(player, topic_id)
     game = None if current is None else current["game"]
     bind_mode(player, topic_id, "base" if game is None else f"{game['idx']}:{game['day']}")
+    before = story_snapshot(theme, config)
     try:
         response = action(player, request, theme, summary, config, metadata)
     except ReclamationExpeditionError as error:
         return {"result": 1, "error": str(error)}
     if not isinstance(response, dict):
         return response
-    from .opening_reclamation_v3_base import project_upgrade_conditions
-
-    project_upgrade_conditions(theme, config, topic_id)
     extra[EXPEDITION_KEY] = metadata
-    if "error" not in response:
-        refresh_opening_reclamation_medals(player, timestamp, topic_id=topic_id)
+    if "error" in response:
+        from .opening_reclamation_v3_base import project_upgrade_conditions
+
+        project_upgrade_conditions(theme, config, topic_id)
+        return response.copy()
+    project_progress(theme, config, topic_id, metadata, player["status"]["flags"])
+    refresh_opening_reclamation_medals(player, timestamp, topic_id=topic_id)
     # The decorator adds request-specific messages. Do not write them into cached replies.
-    return response.copy()
+    reply = response.copy()
+    if messages := story_messages(before, theme, config, topic_id):
+        reply["pushMessage"] = [*reply.get("pushMessage", ()), *messages]
+    return reply
 
 
 def _current(theme):
@@ -758,6 +765,7 @@ def battle_finish(player, request, theme, summary, config, metadata):
             if type(count) is int and count > 0:
                 totals[item_id] = totals.get(item_id, 0) + count
         run["processedGoods"] = totals
+    record_battle_talk(run, payload)
     run.pop("battle", None)
     return {}
 

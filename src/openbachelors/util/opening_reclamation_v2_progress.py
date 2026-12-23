@@ -61,12 +61,15 @@ def begin_v2_progress(player_data, theme):
 
 
 def credit_v2_prosperity(world, amount):
+    from .opening_reclamation_shop import reclamation_wallet
+
     balance = v2_prosperity_balance(world.player_data, world.theme)
     ledger = world.extra.setdefault(PROGRESS_KEY, {"earned": balance})
     actual = min(amount, max(0, PROSPERITY_CAP - ledger["earned"]))
     if actual:
         world.player_data["inventory"][PROSPERITY_ITEM] = balance + actual
         ledger["earned"] += actual
+        reclamation_wallet(world.player_data, "sandbox_1")
     return actual
 
 

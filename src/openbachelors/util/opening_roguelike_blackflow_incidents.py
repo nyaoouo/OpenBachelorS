@@ -1,0 +1,173 @@
+"""The ordinary 不期而遇 of 黑流树海: their floors, scenes, trades and battles."""
+from random import Random
+
+
+BLACKFLOW_INCIDENTS = "blackflowIncidents"
+# Floors and repeats from https://prts.wiki/w/沉沦者的黑流树海/事件一览
+INCIDENT_FLOORS = {
+    "res1": (1, 2), "res2": (1, 2), "res3": (2, 3, 4, 5, 6), "res4": (2, 3, 4, 5), "res5": (1, 2, 3, 4, 5, 6),
+    "relic1": (2, 3, 4, 5), "relic2": (3, 4, 5, 6), "hire1": (2, 3, 4, 5),
+    "bat1": (1, 2), "bat2": (2, 3), "bat3": (3, 4), "bat4": (4, 5, 6), "bat5": (3, 4, 5), "normal2": (3, 4, 5),
+}
+_REPEATABLE = {"res2", "res3", "res5"}
+# Family: choices of each scene; the scenes in _RESULTS only lead back to the map.
+_CHOICES = {
+    "res1": {"enter": (1, 2)},
+    "res2": {"enter": (1, 2, 3)},
+    "res3": {"enter": (1, 2, 3, 4)},
+    "res4": {"enter": (1, 2, 3)},
+    "res5": {"enter": (1, 2, 3)},
+    "relic1": {"enter": (1, 2, 3, 4)},
+    "relic2": {"enter": (1, 2, 3)},
+    "hire1": {"enter": (1, 4, 5, 6, 2, 3)},
+    "bat1": {"enter": (1, 2), 1: (3,)},
+    "bat2": {"enter": (1, 2), 1: (3,)},
+    "bat3": {"enter": (1, 2, 4), 1: (3,), 2: (5,)},
+    "bat4": {"enter": (1, 2, 4), 1: (3,), 2: (5,)},
+    "bat5": {"enter": (1, 2), 1: (3, 4, 6), 5: (7, 4, 6), 6: (8, 4, 6), 3: (5,), 7: (9,), 8: (10,)},
+    "normal2": {"enter": (1, 2, 3, 4, 5, 6)},
+}
+_RESULTS = {
+    "res1": (1, 2), "res2": (1, 2, 3), "res3": (1, 2, 3, 4), "res4": (1, 2, 3), "res5": (1, 2, 3),
+    "relic1": (1, 2, 3, 4), "relic2": (1, 2, 3), "hire1": (1, 2, 3),
+    "bat1": (2,), "bat2": (2,), "bat3": (3,), "bat4": (3,), "bat5": (2, 4, 9), "normal2": (1, 2),
+}
+INCIDENT_SCENES = {
+    f"scene_ro6_{family}_{scene}": tuple(f"choice_ro6_{family}_{number}" for number in numbers)
+    for family, scenes in _CHOICES.items() for scene, numbers in scenes.items()
+} | {
+    f"scene_ro6_{family}_{scene}": ("choice_leave",) for family, scenes in _RESULTS.items() for scene in scenes
+}
+_ENTRIES = {f"scene_ro6_{family}_enter": family for family in INCIDENT_FLOORS}
+
+GOLD, LIFE = "rogue_6_gold", "rogue_6_hp"
+CAGE = "rogue_6_scrap_G_12"
+HOUND_MARK = "rogue_6_relic_cargo_12"
+HOUND_STAGES = ("ro6_t_13", "ro6_t_14", "ro6_t_15", "ro6_t_16")
+HALF = "half"
+ANY_RELIC, PRECIOUS_RELIC = "RELIC", "SUPER_RARE"
+_HOPE, _MAX_LIFE, _STEPS = "rogue_6_population", "rogue_6_hpmax", "rogue_6_ap"
+_TICKET = "rogue_6_recruit_ticket_"
+# Choice: (price, goods). Both are pairs of an item, or a pool, and its count.
+INCIDENT_TRADES = {f"choice_ro6_{choice}": trade for choice, trade in {
+    "res1_1": (None, [(_HOPE, 3)]),
+    "res1_2": (None, [(GOLD, 10)]),
+    "res2_1": (None, [(_MAX_LIFE, 3)]),
+    "res2_2": (None, [("rogue_6_shield", 5)]),
+    **{f"res3_{number}": ((GOLD, 4), [(pool, 1)]) for number, pool in enumerate(("MOVE", "PASSIVE", "GOODS"), 1)},
+    "res4_1": (None, [(_STEPS, 2)]),
+    "res4_2": ((LIFE, HALF), [(_STEPS, 5)]),
+    "res5_1": ((GOLD, 4), [(ANY_RELIC, 1)]),
+    "res5_2": ((GOLD, 10), [(ANY_RELIC, 3)]),
+    "relic1_1": (None, [("rogue_6_relic_fight_11", 1)]),
+    "relic1_2": (None, [("rogue_6_relic_legacy_142", 1)]),
+    "relic1_3": (None, [("rogue_6_relic_legacy_141", 1)]),
+    "relic1_4": (None, [(_MAX_LIFE, 2)]),
+    "relic2_1": (None, [("rogue_6_relic_fight_18", 1)]),
+    "relic2_2": (None, [("rogue_6_relic_fight_19", 1)]),
+    **{
+        f"hire1_{number}": (None, [(_HOPE, 2), (f"{_TICKET}5star_double_{pair}_vip", 1)])
+        for pair, number in enumerate((1, 4, 5, 6), 1)
+    },
+    "hire1_2": (None, [(_TICKET + "temp_6", 1)]),
+    "bat4_4": ((GOLD, HALF), []),
+    **dict.fromkeys(("bat5_3", "bat5_7", "bat5_8"), ((GOLD, 1), [])),
+    "bat5_10": (None, [(PRECIOUS_RELIC, 1)]),
+    "normal2_1": (None, [(HOUND_MARK, 1)]),
+    "normal2_3": ((LIFE, 3), []),
+    "normal2_4": ((LIFE, 2), []),
+    "normal2_5": ((LIFE, 1), []),
+}.items()}
+_HIRE_PAIRS = tuple(f"choice_ro6_hire1_{number}" for number in (1, 4, 5, 6))
+# The four choices share one text: 3 life, but at least 1 stays.
+_FLIGHTS = {4: "choice_ro6_normal2_3", 3: "choice_ro6_normal2_4", 2: "choice_ro6_normal2_5", 1: "choice_ro6_normal2_6"}
+_CAGE_CHOICE, _TYRE_CHOICE, _TYRE_GOLD = "choice_ro6_normal2_1", "choice_ro6_bat4_2", 50
+LAST_COIN, _LAKE_BATTLE, _LAKE_GIFT = "choice_ro6_bat5_8", "scene_ro6_bat5_7", "scene_ro6_bat5_8"
+
+INCIDENT_BATTLES = {
+    "choice_ro6_bat1_3": ("ro6_t_1",),
+    "choice_ro6_bat2_3": ("ro6_t_2",),
+    "choice_ro6_bat3_3": ("ro6_t_3",),
+    "choice_ro6_bat3_5": ("ro6_e_t_3",),
+    "choice_ro6_bat4_3": ("ro6_t_4",),
+    "choice_ro6_bat4_5": ("ro6_e_t_4",),
+    "choice_ro6_bat5_5": ("ro6_t_5",),
+    "choice_ro6_bat5_9": ("ro6_e_t_5",),
+    "choice_ro6_normal2_2": HOUND_STAGES,
+}
+# Base experience and Originium Ingots from https://prts.wiki/w/沉沦者的黑流树海, then the relics of the stage.
+_BATTLE_PAY = {
+    "ro6_t_1": (10, (2, 3), 1, ANY_RELIC),
+    "ro6_t_2": (12, (2,), 3, ANY_RELIC),
+    "ro6_t_3": (13, (2,), 1, ANY_RELIC),
+    "ro6_e_t_3": (24, (3,), 3, ANY_RELIC),
+    "ro6_t_4": (25, (3,), 3, ANY_RELIC),
+    "ro6_e_t_4": (36, (3,), 5, ANY_RELIC),
+    "ro6_t_5": (25, (4,), 1, ANY_RELIC),
+    "ro6_e_t_5": (36, (8,), 1, PRECIOUS_RELIC),
+    **dict.fromkeys(HOUND_STAGES, (30, (3,), 0, ANY_RELIC)),
+}
+
+
+def incident_family(scene):
+    return _ENTRIES.get(scene)
+
+
+def draw_incidents(floor, count, seen, seed):
+    """The entry scenes of a new floor; a visited family stays out, or comes back at half weight."""
+    rng = Random(seed)
+    drawn = []
+    while len(drawn) < count:
+        pool = [
+            family for family, floors in INCIDENT_FLOORS.items()
+            if floor in floors and family not in drawn and (family not in seen or family in _REPEATABLE)
+        ]
+        if not pool:
+            break
+        drawn += rng.choices(pool, [1 if family in seen else 2 for family in pool])
+    return [f"scene_ro6_{family}_enter" for family in drawn]
+
+
+def incident_price(choice, prop):
+    """(item, count) of a choice for the current property; None when it is free."""
+    price, _ = INCIDENT_TRADES.get(choice, (None, None))
+    if price is None:
+        return None
+    item, count = price
+    if count == HALF:
+        count = (prop["gold"] if item == GOLD else prop["hp"]["current"]) // 2
+    return item, count
+
+
+def hidden_incident_choices(scene, seed, *, prop, held_parts):
+    """Choices of a scene which the client does not get at all."""
+    if scene == "scene_ro6_hire1_enter":
+        offered = Random(f"{seed}:hire1").choice(_HIRE_PAIRS)
+        yield from (choice for choice in _HIRE_PAIRS if choice != offered)
+    elif scene == "scene_ro6_bat4_enter" and prop["gold"] <= _TYRE_GOLD:
+        yield _TYRE_CHOICE
+    elif scene == "scene_ro6_normal2_enter":
+        if CAGE not in held_parts:
+            yield _CAGE_CHOICE
+        shown = _FLIGHTS[min(4, prop["hp"]["current"])]
+        yield from (choice for choice in _FLIGHTS.values() if choice != shown)
+
+
+def lake_answer(seed, *, precious):
+    """The scene after the last coin: a battle or, while one is left, a precious relic."""
+    return Random(f"{seed}:lake").choice((_LAKE_BATTLE, _LAKE_GIFT)) if precious else _LAKE_BATTLE
+
+
+def incident_battle_pay(stage, seed):
+    """(experience, ingots) of an event battle; None for any other battle."""
+    if stage in _BATTLE_PAY:
+        experience, gold, _, _ = _BATTLE_PAY[stage]
+        return experience, Random(f"{seed}:gold").choice(gold)
+
+
+def incident_battle_relics(stage, seed, relics):
+    """The relic groups of an event battle, each with two different relics to pick from."""
+    _, _, count, pool = _BATTLE_PAY[stage]
+    candidates = [item for item, rarity in relics if pool == ANY_RELIC or rarity == pool]
+    picked = Random(f"{seed}:relics").sample(candidates, min(2 * count, len(candidates)))
+    return [picked[place::count] for place in range(min(count, len(picked)))]

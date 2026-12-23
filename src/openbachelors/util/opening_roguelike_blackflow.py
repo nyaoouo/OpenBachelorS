@@ -1,6 +1,7 @@
 import random
 
 from .opening_roguelike_blackflow_expedition import EXPEDITION_CHOICE
+from .opening_roguelike_blackflow_incidents import INCIDENT_SCENES, INCIDENT_TRADES, LIFE, incident_price
 from .opening_roguelike_blackflow_quiet_corner import QUIET_REWARDS, QUIET_SCENES
 from .opening_roguelike_blackflow_sun import (
     BLUEPRINT_CHOICE, BLUEPRINT_RELIC, BUTTON_SCENE, ISLAND_BUTTON, ISLAND_RING, RESCUE_CHOICE, RESCUE_RELIC, SUN_SCENES,
@@ -68,6 +69,7 @@ BLACKFLOW_SCENES = {
     **TUNING_SCENES,
     **SUN_SCENES,
     **QUIET_SCENES,
+    **INCIDENT_SCENES,
 }
 BLACKFLOW_CHOICES = {choice for choices in BLACKFLOW_SCENES.values() for choice in choices}
 
@@ -224,8 +226,8 @@ def client_choice_preview(pending):
     return pending
 
 
-def blackflow_choice_pending(scene_id, *, marked=False, disabled=()):
-    choices = BLACKFLOW_SCENES[scene_id]
+def blackflow_choice_pending(scene_id, *, marked=False, disabled=(), hidden=(), prop=None):
+    choices = [choice for choice in BLACKFLOW_SCENES[scene_id] if choice not in hidden]
     additional = {choice: {"costs": [], "rewards": []} for choice in choices}
     locked = set(disabled)
     if scene_id == "scene_ro6_normal1_enter":
@@ -252,6 +254,15 @@ def blackflow_choice_pending(scene_id, *, marked=False, disabled=()):
     for choice, (item, count) in QUIET_REWARDS.items():
         if choice in additional:
             additional[choice]["rewards"] = [{"id": item, "count": count}]
+    for choice in INCIDENT_TRADES.keys() & additional.keys():
+        price, goods = incident_price(choice, prop), INCIDENT_TRADES[choice][1]
+        if price is not None and price[1]:
+            item, count = price
+            additional[choice]["costs"] = [{"id": item, "type": "HP" if item == LIFE else "GOLD", "count": count}]
+        # The pools have no item id of their own.
+        additional[choice]["rewards"] = [
+            {"id": item, "count": count} for item, count in goods if item.startswith("rogue_6_")
+        ]
     if BLACKFLOW_SCOUT_REST in additional:
         additional[BLACKFLOW_SCOUT_REST]["rewards"] = [{"id": "rogue_6_population", "count": 2}]
     return client_choice_preview({

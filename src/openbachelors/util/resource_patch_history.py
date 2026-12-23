@@ -29,6 +29,11 @@ WINDOW_TABLES = ("activity", "zone", "stage")
 THEME_HUB_ADDRESS = "dyn/arts/ui/stage/hometheme/theme_hub.asset"
 ACTIVITY_ASSET_MAP = "activity-asset-map"
 COLLISION_ITEM = "resource-publication:history-delta"
+# Anonymous stock bundles the stored routes name, and the StockIndex method that finds each on the current base.
+ANONYMOUS_DEPENDENCIES = {
+    "anon/c43f29ece5d302ba5b24e1f1aee81907.bin": "scripts_name",
+    "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin": "common_name",
+}
 DIRECTORY = re.compile(r"[A-Za-z0-9._-]+")
 DELTA_KEYS = {"format", "activity", "bundles", "addresses", "hubs", "monoScripts", "assetMap"}
 BUNDLE_KEYS = {"name", "file", "memberSha256", "metadata", "route"}
@@ -455,7 +460,19 @@ def _edited_bundle(row, destination, raw, member_edits):
     return AddBundle(destination, member, BundleMetadata(**metadata))
 
 
-def _delta_operations(delta, entries, raw_index, names, members, read_member, member_edits=()):
+def _renamed_dependencies(rows, addresses, index):
+    """Current names of the stock bundles the stored rows name but a later base has repacked under a new hash."""
+    stored = {dep for row in rows for dep in (*row["route"]["direct"], *row["route"]["closure"])}
+    stored.update(row["bundle"] for row in addresses)
+    missing = stored - set(index.names) - {row["name"] for row in rows}
+    siblings = _stock_siblings([{"name": name} for name in missing], index.names)
+    renamed = {name: found[0] for name, found in siblings.items() if len(found) == 1}
+    for name in missing & ANONYMOUS_DEPENDENCIES.keys():
+        renamed[name] = getattr(index, ANONYMOUS_DEPENDENCIES[name])()
+    return renamed
+
+
+def _delta_operations(delta, entries, raw_index, stock, names, members, read_member, member_edits=()):
     """The stored additions as operations on the current base, and the receipt digests they read."""
     activity, data = delta.activity, delta.data
     try:
@@ -471,7 +488,7 @@ def _delta_operations(delta, entries, raw_index, names, members, read_member, me
             _collision(activity, name)
     # The client treats a stock bundle and its unsuffixed historical name as the same download.
     siblings = _stock_siblings(rows.values(), index.bundles)
-    packages, destinations = {}, {}
+    packages, destinations = {}, _renamed_dependencies(data["bundles"], data["addresses"], stock)
     for name, row in rows.items():
         destinations[name] = name
         if name in siblings:
@@ -569,7 +586,9 @@ def build_history_patch(
             operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window))
             startup_progress.tick()
         if delta is not None:
-            added, inputs = _delta_operations(delta, entries, raw_index, names, members, read_member, member_edits)
+            added, inputs = _delta_operations(
+                delta, entries, raw_index, index, names, members, read_member, member_edits,
+            )
             operations.extend(added)
     except ResourcePatchError:
         raise

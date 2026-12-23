@@ -1,6 +1,6 @@
 from ..const.filepath import MAIL_JSON
 from ..util.const_json_loader import const_json_loader
-from .admin_mail import list_player_admin_mail
+from .admin_mail import expire_player_mail, list_player_admin_mail
 from .opening_system_mail import deliver_opening_system_mail
 
 
@@ -9,10 +9,11 @@ BIRTHDAY_COLLECTION_PREFIX = "mail_birth_"
 
 
 def get_player_mailbox(player_data):
+    deliver_opening_system_mail(player_data)
+    # After delivery, so that a system mail is recorded as delivered before it can be removed.
+    expire_player_mail(player_data)
     received_mail_set = set(player_data.extra_save.save_obj["received_mail_lst"])
     removed_mail_set = set(player_data.extra_save.save_obj["removed_mail_lst"])
-
-    deliver_opening_system_mail(player_data)
     mail_json_obj = const_json_loader[MAIL_JSON].copy()
     if player_data.is_opening:
         mail_json_obj["mailList"] = [

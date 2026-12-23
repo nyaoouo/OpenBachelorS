@@ -10,11 +10,12 @@ from .opening_reclamation_v3 import ReclamationExpeditionError
 from .opening_reclamation_v3_achievements import project_achievements, record_base_activity
 from .opening_reclamation_v3_progress import project_bands, project_base_progress, project_difficulties
 from .opening_reclamation_v3_settlement import node_cleared, project_world, value_of
+from .opening_reclamation_v3_story import record_home_talk, resident_ids
 
 
 SECONDS_PER_HOUR = 3600
 DEBRIS_SCORE_ID = "trap_594_xb2ostn"
-_CLEARED_KEY = "opening_reclamation_v3_cleared"
+CLEARED_KEY = "opening_reclamation_v3_cleared"
 _CROP_RUNES = {
     "sandbox_v3_base_fmr": ("sandbox_2_building_base_agriculture_1", "sandbox_2_building_base_agriculture_2"),
     "sandbox_v3_base_fmf": ("sandbox_2_building_base_agriculture_3", "sandbox_2_building_base_agriculture_4"),
@@ -65,11 +66,11 @@ def repair_debris(theme, extra, topic_id):
     base = theme["base"]
     if "debris" not in base:
         base["debris"] = []
-    elif not extra.get(_CLEARED_KEY):
+    elif not extra.get(CLEARED_KEY):
         # Older versions stored the tiles that are left, none once all were cleared.
         left = base["debris"].copy()
         base["debris"] = [pos for pos in _all_debris(topic_id) if pos not in left]
-    extra[_CLEARED_KEY] = True
+    extra[CLEARED_KEY] = True
 
 
 def _item_definition(config, item_id):
@@ -181,9 +182,11 @@ def _base_score(theme, config, metadata):
     definitions = {item_id: _item_definition(config, item_id) for item_id in counts}
     neighbors = report["neighbors"] if "neighbors" in report else _neighbor_scores(config, buildings)
     values = config["buildScoreData"]
+    residents = [npc_id for group in resident_ids(theme, config) for npc_id in group]
     wonders = base["wonder"].copy() if "wonder" in base else ()
     groups = {
         "WONDER": sum(values[wonder]["buildScore"] for wonder in wonders if wonder in values),
+        "NPC_RECRUIT": sum(values[npc_id]["buildScore"] for npc_id in residents if npc_id in values),
         "DEBRIS_CLEAN": len(base["debris"].copy()) * values[DEBRIS_SCORE_ID]["buildScore"] if "debris" in base else 0,
         "TRAP_BUILD": sum(definitions[key]["buildScore"] * n for key, n in counts.items() if definitions[key]),
         "TRAP_RULE": sum(neighbors.values()),
@@ -514,6 +517,12 @@ def home_save(player, request, theme, summary, config, metadata):
     coins, traps = inventory["coin"].copy(), inventory["trap"].copy()
     repair_debris(theme, player.extra_save.save_obj, request["topicId"])
     debris, cleared = _all_debris(request["topicId"]), base["debris"].copy()
+    # The client hides a debris unit of 3x3 tiles while a building stands in it, and lets the player build there.
+    built = [row["pos"] for rows in buildings.values() for row in rows]
+    debris = [
+        [y, x] for y, x in debris
+        if [y, x] in cleared or not any(abs(y - row) <= 1 and abs(x - column) <= 1 for row, column in built)
+    ]
     # The list of the pens settles the animals, whether or not they come as operations too.
     operations = [
         op for op in operations if not (isinstance(op, dict) and str(op.get("itemId")) in config["buildAnimalData"])
@@ -540,6 +549,7 @@ def home_save(player, request, theme, summary, config, metadata):
         theme, config, metadata, placements=sum(op["type"] == 1 for op in operations), spent=spent,
     )
     project_achievements(theme, config, energy=base_energy(config, buildings), cleared=len(cleared))
+    record_home_talk(theme, config, request["topicId"], metadata)
     return {}
 
 

@@ -46,7 +46,8 @@
     "DOUBLE_79_0_2": ["char_4098_vvana", "char_4109_baslin"],
     "DOUBLE_79_0_5": ["char_4138_narant", "char_4155_talr"],
     "DOUBLE_80_0_2": ["char_4082_qiubai", "char_4081_warmy"],
-    "DOUBLE_80_0_4": ["char_1019_siege2", "char_493_firwhl"]
+    "DOUBLE_80_0_4": ["char_1019_siege2", "char_493_firwhl"],
+    "DOUBLE_80_0_5": ["char_4088_hodrer", "char_4164_tecno"]
   },
   "localShelf": [
     ["mod_unlock_token", 20],

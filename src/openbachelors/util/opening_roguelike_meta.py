@@ -440,12 +440,6 @@ def opening_roguelike_experience_gain(player_data, experience):
     bonus = values.get("display_exp", 0) / 100
     current = player_data["rlv2"]["current"]
     theme = current["game"]["theme"]
-    if theme in ("rogue_1", "rogue_2"):
-        bonus += sum(
-            fields["up"]["value"]
-            for fields in squad_buff_fields(_theme_config(theme), current, "up_reward")
-            if fields["id"]["valueStr"] == f"{theme}_exp" and fields["mask"]["valueStr"] == "battle"
-        )
     return raised_battle_earning(
         _theme_config(theme), current["inventory"], f"{theme}_exp", experience, bonus=bonus,
     )

@@ -1,9 +1,17 @@
 import logging
 
 from ..const.filepath import DISPLAY_META_TABLE
-from .admin_mail import COSMETIC_CATALOGS, SYSTEM_MAIL_KEY, next_opening_mail_id, normalize_attachments
+from .admin_mail import (
+    COSMETIC_CATALOGS,
+    MAIL_LIFETIME_DAYS,
+    SYSTEM_MAIL_DELIVERED_KEY,
+    SYSTEM_MAIL_KEY,
+    next_opening_mail_id,
+    normalize_attachments,
+)
 from .const_json_loader import const_json_loader
 from .faketime import faketime
+from .opening_mission import DAY_SECONDS
 
 
 logger = logging.getLogger(__name__)
@@ -29,6 +37,7 @@ def build_system_mail(rule, timestamp):
         "subject": row["title"],
         "content": row["content"],
         "createdAt": timestamp,
+        "expireAt": timestamp + MAIL_LIFETIME_DAYS * DAY_SECONDS,
         "receiveAt": -1,
         "attachments": normalize_attachments(rewards),
         "from": row["senderId"],
@@ -43,6 +52,7 @@ def append_opening_notice_mail(player_data, subject, content, timestamp):
         "subject": subject,
         "content": content,
         "createdAt": timestamp,
+        "expireAt": timestamp + MAIL_LIFETIME_DAYS * DAY_SECONDS,
         "receiveAt": -1,
         "attachments": [],
         "from": "char_002_amiya",
@@ -53,14 +63,20 @@ def append_opening_notice_mail(player_data, subject, content, timestamp):
 def deliver_opening_system_mail(player_data):
     if not player_data.is_opening:
         return
-    mailbox = player_data.extra_save.save_obj.setdefault(SYSTEM_MAIL_KEY, [])
-    delivered = {mail["id"] for mail in mailbox}
+    extra = player_data.extra_save.save_obj
+    mailbox = extra.setdefault(SYSTEM_MAIL_KEY, [])
+    # The record outlives the mail, which expiry removes.
+    delivered = extra.setdefault(SYSTEM_MAIL_DELIVERED_KEY, [])
+    stored = {mail["id"] for mail in mailbox}
     for rule in SYSTEM_MAIL_RULES:
         if rule["mail_id"] in delivered:
             continue
-        try:
-            mailbox.append(build_system_mail(rule, int(faketime())))
-        except (KeyError, ValueError) as error:
-            if rule["mail_id"] not in _reported_rules:
-                _reported_rules.add(rule["mail_id"])
-                logger.warning("Could not deliver system mail %s: %r", rule["archive_id"], error)
+        if rule["mail_id"] not in stored:
+            try:
+                mailbox.append(build_system_mail(rule, int(faketime())))
+            except (KeyError, ValueError) as error:
+                if rule["mail_id"] not in _reported_rules:
+                    _reported_rules.add(rule["mail_id"])
+                    logger.warning("Could not deliver system mail %s: %r", rule["archive_id"], error)
+                continue
+        delivered.append(rule["mail_id"])

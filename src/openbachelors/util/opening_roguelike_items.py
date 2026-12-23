@@ -383,7 +383,7 @@ def life_after_battle(theme, current, battle, remaining):
 
 def opening_battle_rewards(
     player_data, theme, current, battle_type, *, levels=None, experience=None, lotus_petal=False, stage_id=None,
-    resident_rewards=None,
+    resident_rewards=None, drops=(),
 ):
     amount, default_experience = {
         "cntBattleNormal": (4, 8),
@@ -470,5 +470,8 @@ def opening_battle_rewards(
             for sub, (item_id, _) in enumerate(sample(relics, min(offered, len(relics))))
         ]
         groups.append({"index": 1, "items": choices, "done": False})
+    for offered in drops:
+        items = [{"sub": sub, "id": item_id, "count": 1} for sub, item_id in enumerate(offered)]
+        groups.append({"index": len(groups), "items": items, "done": False})
     earn.update(damage=0, hp=0, shield=0, exp=experience)
     return {"earn": earn, "rewards": groups, "show": "1", "state": 0, "isPerfect": 1}

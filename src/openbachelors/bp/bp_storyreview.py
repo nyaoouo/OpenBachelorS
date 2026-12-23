@@ -9,6 +9,7 @@ from ..util.opening_guide import refresh_opening_guide_progress
 from ..util.opening_medals import refresh_opening_medals
 from ..util.opening_mission import grant_mission_reward
 from ..util.opening_reclamation_v2_guides import finish_reclamation_tip
+from ..util.opening_reclamation_v3_story import finish_reclamation_story
 from ..util.opening_story_review import (
     refresh_opening_story_review, refresh_story_review_group, story_group_visible,
 )
@@ -156,13 +157,15 @@ async def story_finishStory(player_data, request: Request):
     first = story_id not in flags or not flags[story_id]
     flags[story_id] = 1
     items = []
+    messages = []
     if player_data.is_opening:
         stories = const_json_loader[STORY_TABLE]
         if first and story_id in stories:
             for _, reward in stories[story_id]["completedRewards"] or ():
                 grant_mission_reward(player_data, reward, items)
         finish_reclamation_tip(player_data, story_id)
+        messages = finish_reclamation_story(player_data, story_id)
         refresh_opening_guide_progress(player_data)
         refresh_opening_story_review(player_data, int(faketime()))
 
-    return {"items": items}
+    return {"items": items, **({"pushMessage": messages} if messages else {})}
