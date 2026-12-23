@@ -10,6 +10,8 @@ SHOP_BATTLE_LATE_FLOOR = 4
 SHOP_BATTLE_REWARDS = {"ro6_t_6": (10, 4), "ro6_t_7": (15, 5)}
 STOLEN_GOLD = 99
 DESERTED_SHOP = "blackflow_deserted"
+# Shelves a merchant took along after a survived robbery, as "zone:node".
+BLACKFLOW_EMPTIED_SHOPS = "blackflowEmptiedShops"
 
 
 def shop_battle_stage(floor):
@@ -18,6 +20,23 @@ def shop_battle_stage(floor):
 
 def merchant_gone(run):
     return run.get(BLACKFLOW_SHOP_BATTLE, {}).get("phase") in ("won", "over")
+
+
+def surrender_shop_battle(run, *, zone_index, node_id):
+    """Note the lost robbery on this node of a run which goes on."""
+    battle = run.get(BLACKFLOW_SHOP_BATTLE)
+    if battle and battle["phase"] == "offered" and (battle["zoneIndex"], battle["nodeId"]) == (zone_index, node_id):
+        battle.update(phase="surrendered", goods=[])
+
+
+def close_surrendered_shop(run):
+    """True once after a survived robbery: the merchant takes every safe, so the shelf stays empty (PRTS)."""
+    battle = run.get(BLACKFLOW_SHOP_BATTLE)
+    if not battle or battle["phase"] != "surrendered":
+        return False
+    battle["phase"] = "escaped"
+    run.setdefault(BLACKFLOW_EMPTIED_SHOPS, []).append(f"{battle['zoneIndex']}:{battle['nodeId']}")
+    return True
 
 
 def unsold_goods(shop):

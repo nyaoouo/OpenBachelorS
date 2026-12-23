@@ -1,6 +1,9 @@
 import random
 
+from .opening_roguelike import RUN_PROGRESS
 
+
+BLACKFLOW_HUNT = "blackflowHunt"
 _LOCATION_KEYS = ("floor", "zoneIndex", "zoneId", "originNodeId")
 _HUNT_POOLS = {
     1: ("ro6_c_1", "ro6_c_1_b", "ro6_c_1_c"),
@@ -77,6 +80,20 @@ def blackflow_hunt_offer(hunt, *, location, grid, zone, stages, seed, empty_step
     if grid["stepRemain"] < 0 or (grid["stepRemain"] > 0 and not empty_step):
         return None
     return _pursuit(location, grid, zone, stages, seed)
+
+
+def repair_blackflow_hunt(player_data):
+    """Older versions offered a pursuit without its stage on the node, and the client could not open it."""
+    hunt = player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_HUNT, {}).get("encounter")
+    current = player_data["rlv2"]["current"]
+    if not hunt or hunt["phase"] != "offered" or current["game"] is None or current["map"] is None:
+        return
+    zones, zone_key, node_id = current["map"]["zones"], str(hunt["zoneIndex"]), hunt["originNodeId"]
+    if zone_key not in zones or node_id not in zones[zone_key]["nodes"]:
+        return
+    node = zones[zone_key]["nodes"][node_id]
+    if "stage" not in node or node["stage"] != hunt["stageId"]:
+        node["stage"] = hunt["stageId"]
 
 
 def blackflow_hunt_start(hunt, *, location, stage_id=None):

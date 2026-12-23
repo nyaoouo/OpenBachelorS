@@ -40,12 +40,14 @@ from ..util.opening_roguelike import (
     settle_opening_roguelike,
 )
 from ..util.opening_roguelike_blackflow_hunt import (
+    BLACKFLOW_HUNT,
     blackflow_hunt_after_battle,
     blackflow_hunt_after_reward,
     blackflow_hunt_offer,
     blackflow_hunt_start,
 )
-from ..util.opening_roguelike_blackflow_events import BlackflowEventMixin
+from ..util.opening_roguelike_blackflow_events import INFORMANT_MET, INFORMANT_SCENE, BlackflowEventMixin
+from ..util.opening_roguelike_blackflow_relics import BlackflowRelicMixin
 from ..util.opening_roguelike_blackflow_treasure import (
     BLACKFLOW_TREASURE, BLACKFLOW_TREASURE_MARK, BLACKFLOW_TREASURE_PRICE, BLACKFLOW_TREASURE_RELIC,
     blackflow_treasure_enabled, place_blackflow_treasure,
@@ -57,7 +59,7 @@ from ..util.opening_roguelike_blackflow_passive_scrap import (
     passive_battle_reward, passive_landing, passive_sale,
 )
 from ..util.opening_roguelike_blackflow_seeds import (
-    BLACKFLOW_SCRAP_SHOP, apply_blackflow_goods, consume_blackflow_legacy, place_blackflow_scrap_shop,
+    BLACKFLOW_SCRAP_SHOP, apply_blackflow_goods, consume_blackflow_legacy,
 )
 from ..util.opening_roguelike_blackflow_shop import (
     blackflow_scrap_shop_event, identify_at_blackflow_scrap_shop, save_blackflow_scrap_shop,
@@ -83,7 +85,6 @@ from ..util.opening_roguelike_blackflow_scrap import (
     can_add_blackflow_scraps,
     change_blackflow_vehicle,
     current_blackflow_scrap,
-    discard_blackflow_scrap,
     expire_zone_vehicles,
     informant_scrap_draw,
     new_blackflow_scrap,
@@ -113,19 +114,22 @@ from ..util.opening_roguelike_blackflow_tuning import (
     VILLAGE_CHOICE, VILLAGE_SCENE,
 )
 from ..util.opening_roguelike_blackflow_shop_battle import (
+    BLACKFLOW_EMPTIED_SHOPS,
     BLACKFLOW_SHOP_BATTLE,
     SHOP_BATTLE_BANK_REWARD,
     SHOP_BATTLE_REWARDS,
     STOLEN_GOLD,
+    close_surrendered_shop,
     desert_shop,
     free_goods,
     free_shop_event,
     is_deserted_shop,
     merchant_gone,
     shop_battle_stage,
+    surrender_shop_battle,
     unsold_goods,
 )
-from ..util.opening_roguelike_medals import opening_roguelike_medal_squad
+from ..util.opening_roguelike_medals import ROGUELIKE_MEDAL_RECORD, opening_roguelike_medal_squad
 from ..util.opening_roguelike_shop_event import as_battle_shop, is_shop_event, shop_content
 from ..util.opening_roguelike_shop_refresh import shop_refresh_fields, shop_refresh_goods, shop_refresh_quote
 from ..util.opening_roguelike_blackflow_vehicle import (
@@ -163,7 +167,6 @@ from ..util.opening_roguelike_blackflow_weather import (
 )
 from ..util.opening_roguelike_blackflow_expedition import (
     EXPEDITION_CHOICE,
-    EXPEDITION_FLOORS,
     EXPEDITION_RELIC,
     blackflow_expedition_depart,
     blackflow_expedition_pending,
@@ -195,10 +198,7 @@ from ..util.opening_roguelike_blackflow import (
     SUN_BUTTON_SCENES,
     SUN_FINAL_SCENES,
     SUN_PRAYER_CHOICES,
-    add_blackflow_scout,
-    add_blackflow_extras,
     add_blackflow_sun_exit,
-    add_blackflow_sun_island,
     blackflow_choice_pending,
     blackflow_light_nodes,
     client_choice_preview,
@@ -206,7 +206,6 @@ from ..util.opening_roguelike_blackflow import (
     blackflow_truth_marked,
     has_blackflow_beta,
     mark_blackflow_truth,
-    prepare_blackflow_floor,
 )
 from ..util.opening_roguelike_challenge import (
     BATTLE_NODES,
@@ -242,6 +241,7 @@ from ..util.opening_roguelike_items import (
     BLACKFLOW_BANK_CUP_UNLOCKED,
     BLACKFLOW_GROUND_ARMOR_UNLOCKED,
     BLACKFLOW_SILVER_SEAL_UNLOCKED,
+    BLACKFLOW_UNLOCKED_RELICS,
     BLACKFLOW_SMALL_GIFT,
     BLACKFLOW_SMALL_GIFT_DRAW_COUNT,
     BLACKFLOW_SMALL_GIFT_PRICE,
@@ -252,6 +252,8 @@ from ..util.opening_roguelike_items import (
     available_run_relics,
     blackflow_band_relics_eligible,
     blackflow_ground_armor_eligible,
+    blackflow_pool_options,
+    blackflow_unlocked_relics,
     blackflow_small_gift_candidates,
     blackflow_small_gift_unlock,
     gold_relic,
@@ -317,7 +319,6 @@ from ..util.opening_roguelike_blackflow_endings import (
     BLACKFLOW_ENDING_FLOOR,
     BLACKFLOW_ENDING_STEPS,
     blackflow_ending_destination,
-    blackflow_ending_floor,
     select_blackflow_ending_marker,
 )
 from ..util.opening_mission import copy_mission_state
@@ -370,6 +371,9 @@ from ..util.opening_roguelike_mizuki_battle import (
 from ..util.opening_roguelike_phantom_mizuki_squads import squad_buff_fields
 from ..util.opening_roguelike_mizuki_mission import MissionRoute, install_mission_refresh
 from ..util.opening_roguelike_blackflow_employ import EMPLOY, EmployRoute
+from ..util.opening_roguelike_blackflow_map import (
+    BLACKFLOW_LAYOUTS, grid_links, on_blackflow_island, zone_start,
+)
 from ..util.opening_roguelike_held_relics import (
     add_relic_layers, count_battle_layers, discount_goods, node_rewards, sync_relic_layers, won_battle_rewards,
 )
@@ -405,7 +409,6 @@ from ..util.opening_roguelike_month_team import (
     opening_month_team_pending,
     opening_month_team_promotion_slot,
     opening_month_team_promotions,
-    opening_month_team_relic,
     opening_month_team_tickets,
     record_opening_month_team_battle,
 )
@@ -457,14 +460,14 @@ from ..util.opening_roguelike_meta import (
 from ..util.opening_roguelike_blackflow_residents import (
     BLACKFLOW_RESIDENTS,
     accept_resident_battle,
+    blackflow_residents_roam,
+    concede_resident_battle,
+    draw_blackflow_residents,
     finish_resident_reward,
     initialize_blackflow_residents,
     migrate_blackflow_residents,
     pending_resident_reward,
     resident_battle_rewards,
-    seed_blackflow_resident_entry,
-    seed_blackflow_resident_floor_four,
-    seed_blackflow_residents,
 )
 from ..util.opening_roguelike_month_mission import (
     start_opening_roguelike_month_missions,
@@ -491,12 +494,11 @@ from ..util.helper import (
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.assist_ext import build_assist_char_obj, profession_assist_lst_dict, profession_lst
-from ..util.run_random import bind_run, choice, new_run_seed, randint, random, sample
+from ..util.run_random import bind_run, choice, new_run_seed, randint, random, sample, weighted_sample
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 BATTLE_ID = "00000000-0000-0000-0000-000000000000"
-BLACKFLOW_HUNT = "blackflowHunt"
 BLACKFLOW_RANDOM_RECRUIT_GROUP = "recruit_group_random"
 BLACKFLOW_RANDOM_RECRUIT_POOLS = (
     ("pioneer", "warrior", "tank", "special"),
@@ -737,6 +739,10 @@ class Rlv2BasicManager:
                 bank_rewards = outer["bank"]["reward"] if "bank" in outer else {}
                 if "bank_reward_4" in bank_rewards and bank_rewards["bank_reward_4"]:
                     progress[BLACKFLOW_BANK_CUP_UNLOCKED] = True
+                medals = self.player_data.extra_save.save_obj.get(ROGUELIKE_MEDAL_RECORD, {}).get(self.theme_id, {})
+                progress[BLACKFLOW_RULES][BLACKFLOW_UNLOCKED_RELICS] = blackflow_unlocked_relics(
+                    detail, history, medals.get("zones", {}),
+                )
                 progress[BLACKFLOW_RULES][BLACKFLOW_SILVER_SEAL_UNLOCKED] = silver_seal_recorded(
                     self.player_data.extra_save.save_obj, detail,
                 )
@@ -1096,11 +1102,7 @@ class Rlv2BasicManager:
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         finale = self.phantom_finale(current) if PHANTOM_FINALE in progress else None
         floor_route = theme_floor_route(current, progress, floor, finale)
-        zone = build_opening_floor(
-            self.theme_id, index, floor, seed, self.get_node_idx, types,
-            finale=finale, doll_scene=progress.get(PHANTOM_FINALE, False),
-            route=floor_route,
-        )
+        zone = self.build_floor(index, floor, seed, types, finale=finale, route=floor_route)
         if floor_route and "zoneId" in floor_route:
             zone["id"] = floor_route["zoneId"]
         if route := self.active_theme_route():
@@ -1117,7 +1119,7 @@ class Rlv2BasicManager:
         current["map"]["zones"][str(index)] = zone
         if self.theme_id == "rogue_6" and "gridZone" in current["module"]:
             grid = current["module"]["gridZone"]
-            grid["zones"][zone["id"]] = opening_grid_floor(zone["nodes"])
+            grid["zones"][zone["id"]] = opening_grid_floor(zone["nodes"], self.layout_start(index))
             if BLACKFLOW_RESIDENTS in progress:
                 self.place_blackflow_residents(zone, floor, seed, progress, grid["zones"][zone["id"]]["nodes"])
             if BLACKFLOW_RULES in progress:
@@ -1126,6 +1128,20 @@ class Rlv2BasicManager:
                 else:
                     grid["stepRemain"] = BLACKFLOW_STEPS[floor]
                 grid["needConfirmStepZero"] = false
+
+    def build_floor(self, index, floor, seed, types, *, finale, route):
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        return build_opening_floor(
+            self.theme_id, index, floor, seed, self.get_node_idx, types,
+            finale=finale, doll_scene=progress.get(PHANTOM_FINALE, False), route=route,
+        )
+
+    def layout_start(self, zone_index):
+        """Node id of the start cell of a floor built from a layout; None for any other floor."""
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        if str(zone_index) in progress.get(BLACKFLOW_LAYOUTS, {}):
+            start = zone_start(progress, zone_index)
+            return self.get_node_idx(start["x"], start["y"])
 
     def prepare_procedural_floor(self, zone, floor, types):
         return zone
@@ -1203,15 +1219,11 @@ class Rlv2BasicManager:
             current = self.player_data["rlv2"]["current"]
             theme = opening_roguelike_theme(self.theme_id)
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-            rules = progress.get(BLACKFLOW_RULES, {})
             relics = available_run_relics(
                 theme, current["inventory"], troop=current["troop"],
                 grade=current["game"]["modeGrade"],
                 first_floor_shop=self.logical_floor(current["player"]["cursor"]["zone"]) == 1,
-                bank_cup_unlocked=progress.get(BLACKFLOW_BANK_CUP_UNLOCKED, False),
-                ground_armor_unlocked=rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False),
-                band_relics_unlocked=rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ()),
-                silver_seal_unlocked=rules.get(BLACKFLOW_SILVER_SEAL_UNLOCKED, False),
+                **blackflow_pool_options(progress),
             )
             relics = [row for row in relics if not gold_relic(theme, row[0])]
             characters = const_json_loader[CHARACTER_TABLE]
@@ -1255,6 +1267,7 @@ class Rlv2BasicManager:
                 self.theme_id == "rogue_6" and blackflow_treasure_enabled(current, progress)
                 and self.node_type_name(self.get_current_node()) == "SHOP"
                 and not has_route_relic(current, BLACKFLOW_TREASURE_RELIC)
+                and all(item_id != BLACKFLOW_TREASURE_RELIC for item_id, _ in relics)
             ):
                 relics.append((BLACKFLOW_TREASURE_RELIC, "RARE"))
             if len(self.small_gift_shop_candidates(current, theme)) >= BLACKFLOW_SMALL_GIFT_DRAW_COUNT:
@@ -1284,24 +1297,30 @@ class Rlv2BasicManager:
                 ):
                     offers.append((BLACKFLOW_BETA, 1))
                 cursor = current["player"]["cursor"]["position"]
+                # A floor built before the layouts sells the part at its central shop only.
+                record = progress.get(BLACKFLOW_LAYOUTS, {}).get(str(current["player"]["cursor"]["zone"]))
+                layout = record is not None
                 spare_wheel = (
                     floor in sun_route.ISLAND_FLOORS and sun_route.BLACKFLOW_SUN in progress
                     and has_route_relic(current, sun_route.PRAYER_RELIC)
                     and not has_route_relic(current, sun_route.PACT_RELIC)
+                    and (not layout or record["island"] is not None)
                 )
                 if (
                     blackflow_scrap_progress(self.player_data) is not None and (floor == 1 or spare_wheel)
-                    and cursor is not None and cursor.copy() == {"x": 2, "y": 0}
+                    and cursor is not None
+                    and ("zone_end" not in self.get_current_node() if layout else cursor.copy() == {"x": 2, "y": 0})
                 ):
                     part, price = (
                         (sun_route.ISLAND_VEHICLE, sun_route.ISLAND_VEHICLE_PRICE) if spare_wheel
                         else (BLACKFLOW_WHEEL, BLACKFLOW_WHEEL_PRICE)
                     )
                     offers.append((part, price))
-                    node_id = self.get_node_idx(cursor["x"], cursor["y"])
+                    # One part for each floor, whichever 诡意行商 sold it.
+                    nodes = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"]
                     wheel_sold = any(
-                        fact["kind"] == "shop_purchase" and fact["itemId"] == part
-                        and fact["floor"] == floor and fact["nodeId"] == node_id
+                        fact["kind"] == "shop_purchase" and fact["itemId"] == part and fact["floor"] == floor
+                        and nodes[fact["nodeId"]]["type"] != BLACKFLOW_SCRAP_SHOP
                         for fact in progress.get("facts", ())
                     )
             goods = [
@@ -1506,6 +1525,9 @@ class Rlv2BasicManager:
         if need > 0:
             spend_route_item(self.theme_id, current, item_id, need)
 
+    def entered_node_type(self):
+        return self.node_type_name(self.get_current_node())
+
     def move_cursor(self, position):
         current = self.player_data["rlv2"]["current"]
         player = current["player"]
@@ -1532,7 +1554,7 @@ class Rlv2BasicManager:
                         grid_nodes[node_id]["state"] = 2
         cursor["position"] = position
         if self.player_data.is_opening and moved:
-            node_type = self.node_type_name(self.get_current_node())
+            node_type = self.entered_node_type()
             self.record_node_fact("node_enter", nodeType=node_type)
             theme = opening_roguelike_theme(self.theme_id)
             # rogue_4 pays the node rewards of relics together with those of its squads.
@@ -2932,9 +2954,10 @@ class Rlv2BasicManager:
                 self.response.update(result=1, error="Invalid Integrated Strategies battle result")
                 return
             won, killed, remaining_hp, report_id, _ = result
-            remaining_hp = life_after_battle(
+            remaining_hp, shield = life_after_battle(
                 opening_roguelike_theme(self.theme_id), current, pending["content"]["battle"], remaining_hp,
             )
+            shield_lost = current["player"]["property"]["shield"] - shield
             progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
             reports = progress.setdefault("acceptedBattleReports", [])
             if report_id in reports:
@@ -2990,12 +3013,19 @@ class Rlv2BasicManager:
             damage = max(0, hp["current"] - remaining_hp) if remaining_hp is not None else 0
             if remaining_hp is not None:
                 hp["current"] = min(remaining_hp, hp["max"])
+            if shield_lost:
+                current["player"]["property"]["shield"] = shield
             if damage:
                 self.count_life_loss(current)
             guard = preset == SAMI_GUARD
             retreat_can_continue = preset in (SAMI_GUARD, SAMI_MERCHANT, SAMI_TRAVELER) and not stage["isBoss"]
             if not won and not retreat_can_continue:
-                queue_opening_roguelike_settlement(self.player_data)
+                if not self.survive_defeat(current, stage):
+                    queue_opening_roguelike_settlement(self.player_data)
+                    return
+                reward["earn"].update(damage=damage, hp=hp["current"] - life_before, shield=-shield_lost)
+                reward["isPerfect"] = 0
+                self.queue_battle_reward(reward)
                 return
             if won:
                 cleared = progress.setdefault("clearedStages", {})
@@ -3051,6 +3081,7 @@ class Rlv2BasicManager:
                 })
             reward["earn"]["damage"] = damage
             reward["earn"]["hp"] += life_change
+            reward["earn"]["shield"] -= shield_lost
             if won:
                 self.pay_relic_battle(current, reward["earn"], perfect=perfect)
                 if self.theme_id == "rogue_6":
@@ -3078,6 +3109,10 @@ class Rlv2BasicManager:
 
     def accept_opening_battle_reward(self, current, reward):
         return True
+
+    def survive_defeat(self, current, stage):
+        """Whether the run goes on after a lost battle which would end it."""
+        return False
 
     def rlv2_chooseBattleReward(self):
         current = self.player_data["rlv2"]["current"]
@@ -3325,7 +3360,7 @@ class Rlv2BasicManager:
             if moving and route[0] != origin:
                 route.insert(0, origin)
             for before, after in zip(route, route[1:]):
-                if nodes[after]["pos"].copy() not in nodes[before]["next"].copy():
+                if not self.grid_step(nodes, before, after):
                     return self.movement_error()
             if moving:
                 grid = current["module"]
@@ -3333,7 +3368,7 @@ class Rlv2BasicManager:
                 for intermediate in route[1:-1]:
                     node = nodes[intermediate]
                     if (node["type"] != GRID_EMPTY or self.node_requires_battle(node)) and (
-                        intermediate not in grid_nodes or grid_nodes[intermediate]["state"] != 2
+                        intermediate not in grid_nodes or grid_nodes[intermediate]["state"] not in (1, 2)
                     ):
                         return self.movement_error()
                 self.grid_path = route[1:]
@@ -3343,6 +3378,10 @@ class Rlv2BasicManager:
         if battle and not self.request_json.get("stageId") and (stage_id := self.node_stage(destination)) is not None:
             self.request_json["stageId"] = stage_id
         return True
+
+    def grid_step(self, nodes, before, after):
+        """Whether one step of a grid walk may go from `before` to `after`."""
+        return nodes[after]["pos"].copy() in nodes[before]["next"].copy()
 
     def rlv2_gridZone_moveAndBattleStart(self):
         if self.convert_gridZone_req(battle=True):
@@ -4633,15 +4672,18 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         )
         if plan is None:
             return None, None
-        life = life_after_battle(
+        life, shield = life_after_battle(
             opening_roguelike_theme(self.theme_id), current, pending["content"]["battle"], decoded[2],
         )
-        return decoded, {**plan, "remainingLife": life}
+        return decoded, {**plan, "remainingLife": life, "shield": shield}
 
     def apply_special_opening_battle(self, plan, reward):
         self.current_sami_endings()["eternity"] = plan["route"]
         current = self.player_data["rlv2"]["current"]
-        hp = current["player"]["property"]["hp"]
+        prop = current["player"]["property"]
+        hp = prop["hp"]
+        shield_lost = prop["shield"] - plan["shield"]
+        prop["shield"] = plan["shield"]
         remaining_life = plan["remainingLife"]
         damage = max(0, hp["current"] - remaining_life) if remaining_life is not None else 0
         if remaining_life is not None:
@@ -4653,6 +4695,7 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         reward["rewards"] = [{"index": 0, "done": False, "items": [{"sub": 0, "id": item_id, "count": 1}]}]
         reward["earn"]["damage"] = damage
         reward["earn"]["hp"] -= damage
+        reward["earn"]["shield"] -= shield_lost
         reward["isPerfect"] = int(damage == 0)
         self.queue_battle_reward(reward)
 
@@ -6721,7 +6764,7 @@ class Rlv2Theme5BasicManager(YanOpeningRoute, NodeSceneRoute, Rlv2BasicManager):
         return stage_buff_lst
 
 
-class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager):
+class Rlv2Theme6BasicManager(BlackflowRelicMixin, BlackflowEventMixin, EmployRoute, Rlv2BasicManager):
     def __init__(self, player_data, theme_id, request_json, response):
         super().__init__(player_data, theme_id, request_json, response)
         self.vehicle_landing = None
@@ -6873,62 +6916,45 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
 
         for _, zone_obj in map_obj:
             grid_zone_obj["zones"][zone_obj["id"]] = opening_grid_floor(
-                node_id for node_id, _ in zone_obj["nodes"]
+                (node_id for node_id, _ in zone_obj["nodes"]), self.layout_start(zone_obj["index"]),
             )
 
         self.player_data["rlv2"]["current"]["module"]["gridZone"] = grid_zone_obj
 
-        self.player_data["rlv2"]["current"]["player"]["cursor"]["position"] = {
-            "x": 0,
-            "y": 0,
-        }
+        cursor = current["player"]["cursor"]
+        cursor["position"] = zone_start(
+            self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}), cursor["zone"],
+        )
         self.sync_blackflow_weather(current)
         self.reveal_blackflow_vision(current)
         self.grant_zone_employed(current)
+
+    def build_floor(self, index, floor, seed, types, *, finale, route):
+        if floor < BLACKFLOW_ENDING_FLOOR:
+            return self.build_blackflow_layout(index, floor, seed, types)
+        if self.has_blackflow_route() and (destination := blackflow_ending_destination(
+            self.player_data.extra_save.save_obj[RUN_PROGRESS],
+            [item["id"] for _, item in self.player_data["rlv2"]["current"]["inventory"]["relic"]],
+        )):
+            return self.build_blackflow_layout(index, floor, seed, types, destination=destination)
+        return super().build_floor(index, floor, seed, types, finale=finale, route=route)
 
     def prepare_procedural_floor(self, zone, floor, types):
         if self.has_blackflow_route():
             current = self.player_data["rlv2"]["current"]
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-            rules = progress[BLACKFLOW_RULES]
             if floor == 1 and current["game"]["mode"] == "NORMAL" and not current["game"]["predefined"]:
                 progress[BLACKFLOW_ENDINGS] = None
-            if floor == BLACKFLOW_ENDING_FLOOR and (destination := blackflow_ending_destination(
-                progress, [item["id"] for _, item in current["inventory"]["relic"]],
-            )):
-                return blackflow_ending_floor(
-                    zone["index"], destination, self.get_node_idx,
-                    empty_type=GRID_EMPTY, seed=self.procedural_seed(), types=types,
-                )
-            prepare_blackflow_floor(
-                zone, floor, has_blackflow_beta(current["inventory"]), self.get_node_idx,
-                rules=rules, seed=self.procedural_seed(), has_alpha=has_route_relic(current, BLACKFLOW_ALPHA),
-            )
-            if current["game"]["mode"] == "NORMAL":
-                place_blackflow_scrap_shop(zone, floor, self.get_node_idx)
-                add_blackflow_extras(
-                    zone, floor, self.get_node_idx, seed=self.procedural_seed(),
-                    house_seen=rules.get("houseSeen", False), weather=BLACKFLOW_WEATHER in progress, light=True,
-                )
+            # Both ending maps start fully visible.
+            if floor == BLACKFLOW_ENDING_FLOOR and blackflow_ending_destination(progress):
+                return zone
+            if has_route_relic(current, BLACKFLOW_ALPHA) and has_blackflow_beta(current["inventory"]):
+                mark_blackflow_truth(zone)
             sun = progress.get(sun_route.BLACKFLOW_SUN)
             if floor in (1, 2) and sun and sun["phase"] == "offered":
                 add_blackflow_sun_exit(zone)
             if sun:
                 sun_route.reopen_blackflow_sun(sun, [item["id"] for _, item in current["inventory"]["relic"]])
-                boss = zone["nodes"].get(self.get_node_idx(4, 0), {})
-                plan = sun_route.blackflow_sun_floor(
-                    sun, floor=floor, middle_stage_id=boss.get("stage"), seed=self.procedural_seed(),
-                    stages=[stage_id for stage_id, _ in opening_roguelike_theme(self.theme_id)["stages"]],
-                    relic_ids=(item["id"] for _, item in current["inventory"]["relic"]),
-                )
-                if plan is not None:
-                    add_blackflow_sun_island(zone, plan, self.get_node_idx, types["battle"], GRID_EMPTY)
-            if (
-                floor in EXPEDITION_FLOORS
-                and progress.get(BLACKFLOW_EXPEDITION, {}).get("phase") == "offered"
-                and not self.has_sun_prayer(current)
-            ):
-                add_blackflow_scout(zone, self.get_node_idx)
         return self.hide_blackflow_floor(zone)
 
     def place_floor_nodes(self, zone, floor):
@@ -6937,8 +6963,6 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             return
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         current = self.player_data["rlv2"]["current"]
-        self.place_blackflow_event_nodes(zone, floor)
-        self.place_blackflow_incidents(zone, floor)
         self.reveal_blackflow_light(zone, current, progress, visited=False)
         if floor == 5:
             for node in zone["nodes"].values():
@@ -6954,7 +6978,8 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             zone, grade=current["game"]["modeGrade"], floor=floor, map_seed=self.procedural_seed(),
             elite_type=self.get_node_type_int(self.theme_id, self.NodeType.ELITE_BATTLE),
             band=blackflow_selected_band(current), hunted=escaped,
-            force_id=weather.pop("nextWeather", None),
+            force_id=weather.pop("nextWeather", None), start=zone_start(progress, zone["index"]),
+            island=lambda position: on_blackflow_island(progress, zone["index"], position),
         )
         if "laterWeather" in weather:
             weather["nextWeather"] = weather.pop("laterWeather")
@@ -6973,7 +6998,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             split=has_opening_blackflow_life_game_node(progress, "rogue_6_difficulty_1"),
         ):
             node = zone["nodes"][key]
-            if sun_route.on_island(node["pos"]):
+            if on_blackflow_island(progress, zone["index"], node["pos"]):
                 continue
             if "visibility" in node and node["visibility"]:
                 node["visibility"] = 0
@@ -6989,9 +7014,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
     def blackflow_fog_view(self, current):
         zone = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]
         grid_nodes = current["module"]["gridZone"]["zones"][zone["id"]]["nodes"]
+        links = grid_links(zone["nodes"])
         return zone, {
             node_id: {
-                "next": [self.get_node_idx(pos["x"], pos["y"]) for pos in node["next"].copy()],
+                "next": links[node_id],
                 "open": node["type"] == GRID_EMPTY or grid_nodes[node_id]["state"] == 2,
                 "visibility": node["visibility"] if "visibility" in node else 0,
             }
@@ -6999,6 +7025,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         }
 
     def reveal_blackflow_vision(self, current, *, landing=False):
+        self.reveal_blackflow_merchants(current)
         fog = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_FOG)
         player = current["player"]
         cursor = player["cursor"]
@@ -7044,7 +7071,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
     def grant_pioneer_start(self, current, band, scrap, progress):
         seed = self.procedural_seed()
         for pool_id in PIONEER_START_POOLS.get(band, ()):
-            item_id = pioneer_scrap_draw(pool_id, f"{seed}:start:{pool_id}:pioneer")
+            item_id = pioneer_scrap_draw(pool_id, f"{seed}:start:{pool_id}:pioneer", start=current["game"]["start"])
             add_blackflow_scrap(scrap, progress, item_id)
         for item_id in PIONEER_START_ITEMS.get(band, ()):
             add_blackflow_scrap(scrap, progress, item_id)
@@ -7061,7 +7088,9 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         zone_key = str(current["player"]["cursor"]["zone"])
         if zone_key in progress["zoneGrants"]:
             return
-        item_id = pioneer_scrap_draw(PIONEER_ZONE_POOL, f"{self.procedural_seed()}:{zone_key}:pioneer")
+        item_id = pioneer_scrap_draw(
+            PIONEER_ZONE_POOL, f"{self.procedural_seed()}:{zone_key}:pioneer", start=current["game"]["start"],
+        )
         progress["zoneGrants"][zone_key] = add_blackflow_scrap(scrap, progress, item_id)
 
     def sync_blackflow_weather(self, current):
@@ -7249,6 +7278,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         event = blackflow_scrap_shop_event(
             run, zone=current["player"]["cursor"]["zone"], node_id=self.get_current_node()["index"],
             generation=self.refresh_state(self.refresh_site(current))["done"], bought=self.shop_bought_items(current),
+            start=current["game"]["start"],
         )
         goods = shop_content(event)["goods"]
         discount_goods(opening_roguelike_theme(self.theme_id), current["inventory"], goods)
@@ -7276,7 +7306,14 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         return goods
 
     def blackflow_merchant_gone(self):
-        return merchant_gone(self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}))
+        """Whether the shelf under the cursor has no merchant: he is gone, or he took this one along."""
+        run = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        if merchant_gone(run):
+            return True
+        if BLACKFLOW_EMPTIED_SHOPS not in run:
+            return False
+        zone = self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"]
+        return f"{zone}:{self.get_current_node()['index']}" in run[BLACKFLOW_EMPTIED_SHOPS]
 
     def mark_refreshable_shop(self, current):
         gone = self.blackflow_merchant_gone()
@@ -7318,18 +7355,56 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
     def offer_node_battle(self, current, stage_id):
         """Open the battle page on the current node, whose type stays."""
         self.get_current_node()["stage"] = stage_id
+        self.offer_battle(current, stage_id)
+
+    def offer_battle(self, current, stage_id):
+        current["player"]["state"] = "PENDING"
         current["player"]["pending"] = [{"index": "e_4", "type": "BATTLE", "content": {
             "battle": {"state": 0, "stageId": stage_id},
         }}]
+
+    def offer_awaited_battle(self, current):
+        """Offer the battle waiting on the own cell when no points are left; the client enters no cell without them."""
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        if (
+            not progress.get("awaiting_battle") or current["player"]["state"] != "WAIT_MOVE"
+            or current["module"]["gridZone"]["stepRemain"] or self.blackflow_hunt_location(current) is None
+        ):
+            return
+        stage_id = self.node_stage(self.get_current_node())
+        if stage_id is not None:
+            del progress["awaiting_battle"]
+            self.offer_battle(current, stage_id)
 
     def offered_node_battle(self, current):
         event = opening_roguelike_pending(current, "BATTLE")
         battle = event["content"]["battle"] if event is not None else {}
         if "stageId" not in battle or battle["state"] != 0:
             return None
-        # A pursuit is offered in the same form, but its stage never belongs to the node.
-        node = self.get_current_node()
-        return battle["stageId"] if "stage" in node and node["stage"] == battle["stageId"] else None
+        return battle["stageId"] if self.node_stage(self.get_current_node()) == battle["stageId"] else None
+
+    def reopen_interrupted_battle(self):
+        """Offer a battle again that was left with no points; the client enters no cell without them."""
+        if not self.has_blackflow_route():
+            return
+        current = self.player_data["rlv2"]["current"]
+        self.offer_awaited_battle(current)
+        event = opening_roguelike_pending(current, "BATTLE")
+        if (
+            event is None or event["content"]["battle"]["state"] != 1
+            or current["module"]["gridZone"]["stepRemain"]
+        ):
+            return
+        battle = event["content"]["battle"]
+        stage_id = battle["stageId"] if "stageId" in battle else self.node_stage(self.get_current_node())
+        if stage_id is None:
+            return
+        state = self.blackflow_hunt_state()
+        hunt = state.get("encounter") if state is not None else None
+        if hunt and hunt["phase"] == "active":
+            state["encounter"] = {**hunt, "phase": "offered"}
+            self.get_current_node()["stage"] = stage_id
+        self.offer_battle(current, stage_id)
 
     def start_node_battle(self, current, stage_id):
         node = self.get_current_node()
@@ -7342,6 +7417,15 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             return self.movement_error()
         self.request_json["stageId"] = stage_id
         self.start_battle_pending(bound_stage_id=stage_id)
+
+    def survive_defeat(self, current, stage):
+        if not super().survive_defeat(current, stage):
+            return False
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        node = self.get_current_node()
+        concede_resident_battle(progress, **self.blackflow_resident_location(current, self.node_stage(node)))
+        surrender_shop_battle(progress, zone_index=current["player"]["cursor"]["zone"], node_id=node["index"])
+        return True
 
     def loot_merchant(self, current, stage_id):
         battle = self.player_data.extra_save.save_obj[RUN_PROGRESS].get(BLACKFLOW_SHOP_BATTLE)
@@ -7374,7 +7458,13 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         self.leave_node()
         return True
 
+    def entered_node_type(self):
+        # The client shows a finished cell as an empty one.
+        return "EMPTY" if self.blackflow_node_completed(self.get_current_node()) else super().entered_node_type()
+
     def move_to_shop(self):
+        if self.blackflow_node_completed(self.get_current_node()):
+            return
         super().move_to_shop()
         scrap = current_blackflow_scrap(self.player_data)
         if scrap is None:
@@ -7410,8 +7500,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             return False
         if blackflow_selected_band(current) in BLACKFLOW_TRADE_CAPACITY:
             return True
+        # Floors built before the layouts keep their free shop on the start cell.
+        start_shop = self.layout_start(cursor["zone"]) is None and cursor["position"].copy() == {"x": 0, "y": 0}
         return not (
-            "zone_end" in node or cursor["position"].copy() != {"x": 2, "y": 0}
+            "zone_end" in node or start_shop
             or (
                 cursor["zone"] != self.get_zone_idx(0)
                 and not self.blackflow_weather_sale_allowed(current, self.blackflow_shop_effect(current))
@@ -7523,12 +7615,15 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             return [origin_id]
         if current["player"]["state"] != "WAIT_MOVE":
             return []
-        adjacent = origin["next"].copy()
+        # Finished cells behind the player may show the same stage.
         matches = [
-            key for key, node in nodes
-            if self.node_stage(node) == stage_id and node["pos"].copy() in adjacent
+            key for key in grid_links(nodes)[origin_id]
+            if self.node_stage(nodes[key]) == stage_id and self.node_requires_battle(nodes[key])
         ]
         return matches if len(matches) == 1 else []
+
+    def grid_step(self, nodes, before, after):
+        return after in grid_links(nodes)[before]
 
     def convert_gridZone_req(self, *, battle=False):
         scrap = current_blackflow_scrap(self.player_data) if self.has_blackflow_route() else None
@@ -7614,7 +7709,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if cursor is None or cursor.copy() == position:
             return 0
         if self.vehicle_landing is not None:
-            return self.vehicle_landing["step"]
+            return 0 if self.blackflow_free_landing(current) else self.vehicle_landing["step"]
         # A cleared midpoint boss cannot trigger another pursuit. Its exit must remain reachable.
         if current["module"]["gridZone"]["stepRemain"] == 0 and len(self.grid_path) == 1:
             index = current["player"]["cursor"]["zone"]
@@ -7670,7 +7765,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             distance = len(path) if origin is None else sum(abs(position[axis] - origin[axis]) for axis in ("x", "y"))
             apply_blackflow_goods(current, progress, "move", distance=distance)
             node = self.get_current_node()
-            target = self.node_type_name(node)
+            target = self.entered_node_type()
             if target in ("SHOP", "SCRAP_SHOP"):
                 apply_blackflow_goods(current, progress, "shop")
             elif (
@@ -7710,10 +7805,11 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         effects = passive_landing(
             scrap, landing=landing, target_type=self.blackflow_vehicle_target_type(self.get_current_node()),
         )
-        if blackflow_vehicle_spend(
-            scrap, landing, breaks=has_route_relic(current, sun_route.PACT_RELIC),
-        ) is None:
+        spent = blackflow_vehicle_spend(scrap, landing, breaks=has_route_relic(current, sun_route.PACT_RELIC))
+        if spent is None:
             raise RuntimeError("Accepted Blackflow landing lost its vehicle")
+        if spent:
+            self.replace_broken_vehicle(current, landing["instId"])
         player = current["player"]
         item_id = landing["itemId"]
         if item_id == QUIET_VEHICLE:
@@ -7764,7 +7860,8 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         for _ in range(effects["vehicles"]):
             progress = run[BLACKFLOW_SCRAP]
             seed = f"{run['map_seed']}:{progress['nextNumber']}:passive"
-            add_blackflow_scrap(scrap, progress, pioneer_scrap_draw("pool_scrap_3", seed))
+            item_id = pioneer_scrap_draw("pool_scrap_3", seed, start=current["game"]["start"])
+            add_blackflow_scrap(scrap, progress, item_id)
         self.grant_blackflow_relics(current, run, effects["rareRelics"], rare=True)
         self.grant_blackflow_relics(current, run, effects["relics"])
 
@@ -7837,6 +7934,8 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if hunt is not None:
             grid["stepRemain"] = 0
             state["encounter"] = hunt
+            # The client reads the stage from the node under the player, not from the pending event.
+            zone["nodes"][hunt["originNodeId"]]["stage"] = hunt["stageId"]
             player["state"] = "PENDING"
             player["pending"] = [{"index": "e_4", "type": "BATTLE", "content": {
                 "battle": {"state": 0, "stageId": hunt["stageId"]},
@@ -7858,14 +7957,13 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
 
     def rlv2_gridZone_moveAndBattleStart(self):
         current = self.player_data["rlv2"]["current"]
-        if (stage_id := self.offered_node_battle(current)) is not None:
-            return self.start_node_battle(current, stage_id)
         state = self.blackflow_hunt_state()
         hunt = state.get("encounter") if state is not None else None
         if not hunt or hunt["phase"] not in ("offered", "active"):
+            if (stage_id := self.offered_node_battle(current)) is not None:
+                return self.start_node_battle(current, stage_id)
             return super().rlv2_gridZone_moveAndBattleStart()
 
-        current = self.player_data["rlv2"]["current"]
         pending = opening_roguelike_pending(current, "BATTLE")
         route = self.request_json.get("route")
         stage = self.request_json.get("stageId")
@@ -7909,10 +8007,12 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if result is None:
             return self.unavailable_theme_action()
         won, kills, remaining_hp, report_id, _ = result
-        remaining_hp = life_after_battle(opening_roguelike_theme(self.theme_id), current, battle, remaining_hp)
-        perfect = won and remaining_hp is not None and (
-            remaining_hp >= current["player"]["property"]["hp"]["current"]
+        prop = current["player"]["property"]
+        remaining_hp, shield = life_after_battle(
+            opening_roguelike_theme(self.theme_id), current, battle, remaining_hp,
         )
+        shield_lost = prop["shield"] - shield
+        perfect = won and remaining_hp is not None and remaining_hp >= prop["hp"]["current"]
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         plan = blackflow_hunt_after_battle(hunt, result={
             **location, "stageId": battle["stageId"], "won": won, "reportId": report_id,
@@ -7923,11 +8023,13 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         progress.setdefault("acceptedBattleReports", []).append(report_id)
         self.release_employed(battle_journal(self.request_json))
         state["encounter"] = plan["hunt"]
-        hp = current["player"]["property"]["hp"]
+        hp = prop["hp"]
         damage = 0
         if remaining_hp is not None:
             damage = max(0, hp["current"] - remaining_hp)
             hp["current"] = min(remaining_hp, hp["max"])
+        if shield_lost:
+            prop["shield"] = shield
         battle_type = "cntBattleBoss" if hunt.get("bossStageId") else "cntBattleNormal"
         self.count_relic_battle(current, battle_type, won=won, perfect=perfect)
         if won:
@@ -7935,7 +8037,8 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             cleared[hunt["stageId"]] = cleared.get(hunt["stageId"], 0) + 1
         record_opening_roguelike_visit(self.player_data, battle_type, kills, arrived=False)
         facts = blackflow_battle_facts(
-            self.player_data, self.request_json, hunt["stageId"], won=won, damage=damage, remaining_hp=remaining_hp,
+            self.player_data, self.request_json, hunt["stageId"], won=won, damage=damage,
+            remaining_hp=remaining_hp,
         )
         apply_blackflow_goods(
             current, progress, "battle", perfect=facts.get("perfect"),
@@ -7953,11 +8056,12 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         if not won:
             queue_opening_roguelike_settlement(self.player_data)
             return
+        self.count_blackflow_stage(current, hunt["stageId"], pursuit=True)
         known = self.recruit_slots()
         if plan["ticketId"] is not None:
             self.add_run_ticket(plan["ticketId"], "battle")
             reward = {
-                "earn": {"damage": damage, "hp": -damage, "shield": 0, "exp": 0,
+                "earn": {"damage": damage, "hp": -damage, "shield": -shield_lost, "exp": 0,
                          "populationMax": 0, "squadCapacity": 0, "maxHpUp": 0},
                 "rewards": [], "show": "1", "state": 0, "isPerfect": int(damage == 0),
             }
@@ -7968,6 +8072,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             )
             reward["earn"]["damage"] = damage
             reward["earn"]["hp"] -= damage
+            reward["earn"]["shield"] -= shield_lost
             reward["isPerfect"] = int(damage == 0)
         apply_blackflow_squad_battle_reward(current, progress, reward["earn"])
         self.queue_battle_reward(reward)
@@ -8021,84 +8126,59 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
     def node_requires_battle(self, node):
         return super().node_requires_battle(node) and not self.blackflow_node_completed(node)
 
-    def blackflow_resident_adjacency(self, nodes, *, allow_keys=False):
+    def blackflow_resident_adjacency(self, progress, zone_index, nodes):
+        # Floors from before the layouts keep their one-way lines.
+        if str(zone_index) in progress.get(BLACKFLOW_LAYOUTS, {}):
+            return grid_links(nodes)
         return {
             key: [
                 self.get_node_idx(pos["x"], pos["y"]) for pos in node["next"]
-                if pos.get("hidden") != "HIDE" and (allow_keys or not pos.get("key"))
+                if pos.get("hidden") != "HIDE" and not pos.get("key")
                 and self.get_node_idx(pos["x"], pos["y"]) in nodes
                 and sum(abs(pos[axis] - node["pos"][axis]) for axis in ("x", "y")) == 1
             ]
             for key, node in nodes.items()
         }
 
-    def blackflow_resident_landing_nodes(self, nodes):
+    def blackflow_resident_landing_nodes(self, progress, zone_index, nodes):
+        start = zone_start(progress, zone_index)
         return {
             key for key, node in nodes.items()
-            if key != "0" and not node.get("zone_end") and not node.get("stage")
-            and node["type"] in (GRID_EMPTY, EMPLOY, BLACKFLOW_LIGHT) and not sun_route.on_island(node["pos"])
+            if node["pos"] != start and not node.get("zone_end") and not node.get("stage")
+            and node["type"] in (GRID_EMPTY, EMPLOY, BLACKFLOW_LIGHT)
+            and not on_blackflow_island(progress, zone_index, node["pos"])
         }
 
     def advance_blackflow_residents(self, current, progress, path):
         player = current["player"]
         zone_index = str(player["cursor"]["zone"])
-        if progress.get(BLACKFLOW_RESIDENTS, {}).get("floorFourZone") != zone_index:
+        if not blackflow_residents_roam(progress, zone_index):
             return
         zone = current["map"]["zones"][zone_index]
         nodes = zone["nodes"].copy()
         grid_nodes = current["module"]["gridZone"]["zones"][zone["id"]]["nodes"]
         migrate_blackflow_residents(
             progress, zone_index=zone_index, seed=self.procedural_seed(), move_number=len(player["trace"]),
-            adjacency=self.blackflow_resident_adjacency(nodes),
-            eligible=self.blackflow_resident_landing_nodes(nodes), grid_nodes=grid_nodes, traversed=set(path),
+            adjacency=self.blackflow_resident_adjacency(progress, zone_index, nodes),
+            eligible=self.blackflow_resident_landing_nodes(progress, zone_index, nodes),
+            grid_nodes=grid_nodes, traversed=set(path),
         )
 
     def place_blackflow_residents(self, zone, floor, seed, progress, grid_nodes):
-        nodes = self.blackflow_resident_nodes(zone)
-        entry_floor = floor == 2 and zone["id"] == "zone_2"
-        fourth_floor = floor == 4 and zone["id"] == "zone_4"
-        if not (entry_floor or fourth_floor):
-            # V's empty northern branch is visible before the player chooses it and has a forward exit.
-            candidate = nodes.get("299")
-            if (
-                floor != 5 or zone["id"] != "zone_5" or candidate is None or candidate["type"] != GRID_EMPTY
-                or candidate.get("stage") or candidate.get("visibility") or not grid_nodes["299"]["show"]
-            ):
-                return
-        adjacency = self.blackflow_resident_adjacency(nodes, allow_keys=not (entry_floor or fourth_floor))
-        theme = opening_roguelike_theme(self.theme_id)
-        stages = {stage_id for stage_id, stage in theme["stages"] if stage["levelId"]}
-        if entry_floor or fourth_floor:
-            placement = dict(
-                zone_index=zone["index"], seed=seed, adjacency=adjacency, entry="0",
-                exits={key for key, node in nodes.items() if node.get("zone_end")},
-                empty_nodes={
-                    key for key, node in nodes.items()
-                    if node["type"] == GRID_EMPTY and not node.get("stage") and not node.get("realContent")
-                    and not sun_route.on_island(node["pos"])
-                    and grid_nodes[key]["show"] and grid_nodes[key]["state"] == 0 and not len(grid_nodes[key]["content"])
-                },
-                step_budget=BLACKFLOW_STEPS[floor],
-                step_gains={key: 1 for key, node in nodes.items() if node["type"] == BLACKFLOW_LIGHT},
-                stages=stages,
-            )
-            if entry_floor:
-                markers = seed_blackflow_resident_entry(
-                    progress,
-                    repeatable_nodes={
-                        key for key, node in nodes.items() if self.node_type_name(node) in ("SHOP", "SCRAP_SHOP")
-                    },
-                    **placement,
-                )
-            else:
-                markers = seed_blackflow_resident_floor_four(
-                    progress, landing_nodes=self.blackflow_resident_landing_nodes(nodes), **placement,
-                )
-        else:
-            markers = seed_blackflow_residents(
-                progress, zone_index=zone["index"], seed=seed, adjacency=adjacency, entry="0",
-                exits=("400",), empty_nodes=("299",), protected_nodes=set(nodes) - {"299"}, step_budget=BLACKFLOW_STEPS[floor], stages=stages,
-            )
+        """Draw the residents of a floor built from a layout and mark their grid cells."""
+        nodes = zone["nodes"]
+        start = zone_start(progress, zone["index"])
+        cells = self.blackflow_resident_landing_nodes(progress, zone["index"], nodes)
+        boss = self.get_node_type_int(self.theme_id, self.NodeType.BOSS_BATTLE)
+        markers = draw_blackflow_residents(
+            progress, floor=floor, zone_index=zone["index"], seed=seed, links=grid_links(nodes),
+            start=self.get_node_idx(start["x"], start["y"]),
+            exits={
+                key for key, node in nodes.items()
+                if node.get("zone_end") or node["type"] == boss
+            },
+            empty_nodes={key for key in cells if nodes[key]["type"] == GRID_EMPTY}, roaming_nodes=cells,
+        )
         for node_id, marker in markers.items():
             grid_nodes[node_id]["content"]["savage"] = marker
 
@@ -8228,7 +8308,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             effect = self.blackflow_shop_effect(current)
             event = blackflow_scrap_shop_event(
                 progress, zone=zone["index"], node_id=node["index"],
-                removed_slots=effect["removedSlots"] if effect else 0,
+                removed_slots=effect["removedSlots"] if effect else 0, start=current["game"]["start"],
             )
             discount_goods(opening_roguelike_theme(self.theme_id), current["inventory"], shop_content(event)["goods"])
             save_blackflow_scrap_shop(progress, event, zone=zone["index"], node_id=node["index"])
@@ -8247,6 +8327,8 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
                 not self.current_blackflow_expedition() or self.has_sun_prayer(current)
             ):
                 return
+            if scene == INFORMANT_SCENE:
+                progress[BLACKFLOW_RULES][INFORMANT_MET] = True
             pending = self.blackflow_sun_scene(current, scene)
             if pending is None:
                 if scene not in BLACKFLOW_SCENES:
@@ -8263,18 +8345,16 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         return current["game"]["modeGrade"] if self.ordinary_blackflow_run() else None
 
     def blackflow_relic_candidates(self, current):
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        rules = progress.get(BLACKFLOW_RULES, {})
         return available_run_relics(
             opening_roguelike_theme(self.theme_id), current["inventory"], grade=current["game"]["modeGrade"],
-            bank_cup_unlocked=progress.get(BLACKFLOW_BANK_CUP_UNLOCKED, False),
-            ground_armor_unlocked=rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False),
-            band_relics_unlocked=rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ()),
-            silver_seal_unlocked=rules.get(BLACKFLOW_SILVER_SEAL_UNLOCKED, False),
+            **blackflow_pool_options(self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})),
         )
 
     def blackflow_precious_relics(self, current):
         return [item_id for item_id, rarity in self.blackflow_relic_candidates(current) if rarity == "SUPER_RARE"]
+
+    def blackflow_chart_relics(self, current):
+        return sun_route.chart_relic_weights(self.blackflow_relic_candidates(current))
 
     def blackflow_scrap_shop_action(self, current, event):
         node = self.get_current_node()
@@ -8318,7 +8398,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
                 yield choice
         if scene == "scene_ro6_end2_2" and not has_route_relic(current, sun_route.PACT_RELIC):
             yield BLACKFLOW_HARD_OFFER
-        if scene == sun_route.CHART_SCENE and not self.blackflow_precious_relics(current):
+        if scene == sun_route.CHART_SCENE and not self.blackflow_chart_relics(current):
             yield sun_route.CHART_RELIC_CHOICE
         if scene == "scene_ro6_bomb1_enter" and full:
             yield "choice_ro6_bomb1_2"
@@ -8363,7 +8443,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         elif choice == "choice_ro6_revive_3":
             progress[sun_route.BLACKFLOW_SUN]["rescueDeclined"] = True
         elif choice == sun_route.CHART_RELIC_CHOICE:
-            relic_id = rng.choice(self.blackflow_precious_relics(current))
+            relic_id = weighted_sample(rng, self.blackflow_chart_relics(current))[0]
         elif choice == sun_route.BLUEPRINT_CHOICE:
             relic_id = sun_route.BLUEPRINT_RELIC
         elif choice == VILLAGE_CHOICE:
@@ -8379,10 +8459,10 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         elif choice in QUIET_REWARDS:
             self.response["items"] = [self.grant_blackflow_event_reward(current, *QUIET_REWARDS[choice])]
         elif choice == "choice_ro6_bomb1_2":
-            scrap_id = informant_scrap_draw(rng.getrandbits(64))
+            scrap_id = informant_scrap_draw(rng.getrandbits(64), current["game"]["start"])
         elif choice in QUIET_PART_CHOICES:
             # The run leaves this floor next, so the part must outlast it.
-            while (scrap_id := informant_scrap_draw(rng.getrandbits(64))) in LOCAL_VEHICLES:
+            while (scrap_id := informant_scrap_draw(rng.getrandbits(64), current["game"]["start"])) in LOCAL_VEHICLES:
                 pass
         elif choice == "choice_ro6_end1_1":
             if blackflow_truth_marked(zone) or mark_blackflow_truth(zone) is None:
@@ -8502,6 +8582,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             player["state"] = "WAIT_MOVE"
             player["pending"] = []
             progress["awaiting_battle"] = True
+            self.offer_awaited_battle(current)
         elif plan.get("leaveNode"):
             self.finish_opening_scene()
 
@@ -8578,11 +8659,14 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             node = self.get_current_node()
             node["stage"] = BLACKFLOW_ALT_STAGE if choice_id == BLACKFLOW_ALT_CHOICE else BLACKFLOW_HARD_STAGE
             node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.BOSS_BATTLE)
-            node["next"] = []
+            # The small map drew a line from this cell to the boss; a layout keeps the lines the client drew.
+            if self.layout_start(player["cursor"]["zone"]) is None:
+                node["next"] = []
             del node["realContent"]
             player["toEnding"] = BLACKFLOW_ALT_ENDING
             player["chgEnding"] = true
             self.player_data.extra_save.save_obj[RUN_PROGRESS]["awaiting_battle"] = True
+            self.offer_awaited_battle(current)
         elif scene_id == QUIET_END:
             self.leave_quiet_corner()
         else:
@@ -8609,7 +8693,6 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             ):
                 node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.SHOP)
                 del node["realContent"]
-                return
 
     def rlv2_expeditionChoice(self):
         route = self.current_blackflow_expedition()
@@ -8669,7 +8752,9 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         scrap = current_blackflow_scrap(self.player_data)
         if scrap is not None and has_opening_blackflow_life_game_node(run, BLACKFLOW_BEAK):
             progress = blackflow_scrap_progress(self.player_data)
-            scrap_id = pioneer_scrap_draw("pool_scrap_3", f"{run['map_seed']}:{progress['nextNumber']}:beak")
+            scrap_id = pioneer_scrap_draw(
+                "first_step", f"{run['map_seed']}:{progress['nextNumber']}:beak", start=current["game"]["start"],
+            )
             scrap_slot = add_blackflow_scrap(scrap, progress, scrap_id)
             if scrap_slot is not None:
                 rewards.append({"id": scrap_id, "count": 1, "instId": scrap_slot})
@@ -8729,6 +8814,9 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
 
     def accepted_battle_route_reward(self, current, stage_id, result, reward):
         self.clear_blackflow_weather(current, stage_id, result, reward)
+        if result[0]:
+            self.count_blackflow_stage(current, stage_id)
+            self.add_notebook_relic(current, reward)
         self.loot_merchant(current, stage_id)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         if BLACKFLOW_RESIDENTS in progress:
@@ -8770,7 +8858,9 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         event = incident_battle_pay(stage_id, seed) is not None
         drops = incident_battle_relics(stage_id, seed, self.blackflow_relic_candidates(current)) if event else []
         if event or stage_id == AUTOPSY_STAGE or stage_id.startswith(("ro6_n_", "ro6_e_")):
-            part = battle_part_draw(f"{seed}:part", current["game"]["start"], certain=event)
+            part = battle_part_draw(
+                f"{seed}:part", current["game"]["start"], certain=event, elite=stage_id.startswith("ro6_e_"),
+            )
             if part is not None:
                 drops.append([part])
         return drops
@@ -8898,15 +8988,19 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
             return self.finish_blackflow_hunt_reward(current, state, hunt)
         if (battle := progress.get(BLACKFLOW_SHOP_BATTLE)) and battle["phase"] == "won":
             return self.finish_merchant_battle(current, battle)
+        if close_surrendered_shop(progress):
+            # The reward page needed the stage until now; without it the shop offers no battle again.
+            del self.get_current_node()["stage"]
+            current["player"]["state"] = "WAIT_MOVE"
+            current["player"]["pending"] = []
+            return self.leave_node()
         if BLACKFLOW_RESIDENTS in progress:
             node = self.get_current_node()
             location = self.blackflow_resident_location(current, self.node_stage(node))
             if pending_resident_reward(progress, **location):
                 occupied_nonempty = self.blackflow_nonempty_resident(node)
                 result = super().rlv2_finishBattleReward()
-                if current["player"]["state"] == "WAIT_MOVE" or (
-                    occupied_nonempty and opening_roguelike_pending(current, "BATTLE_REWARD") is None
-                ):
+                if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
                     finish_resident_reward(progress, **location)
                     self.remove_blackflow_resident_marker(current, **location)
                     if occupied_nonempty:
@@ -8952,7 +9046,7 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         super().leave_node(advance_floor=advance_floor)
 
         if cursor["position"] is None:
-            cursor["position"] = {"x": 0, "y": 0}
+            cursor["position"] = zone_start(progress, cursor["zone"])
         if cursor["zone"] != previous_zone:
             floor = cursor["zone"] - self.get_zone_idx(0) + 1
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
@@ -8982,7 +9076,8 @@ class Rlv2Theme6BasicManager(BlackflowEventMixin, EmployRoute, Rlv2BasicManager)
         node_types = next(row["valueStr"] for _, row in attachment["blackboard"] if row["key"] == "node")
         treasure = place_blackflow_treasure(
             zone["nodes"].copy(), seed=f"{self.procedural_seed()}:{zone_key}", node_type=self.node_type_name,
-            allowed_types=set(node_types.split(",")), steps=grid["stepRemain"], arrival_steps=arrival_steps,
+            allowed_types=set(node_types.split(",")), start=zone_start(progress, zone_key),
+            steps=grid["stepRemain"], arrival_steps=arrival_steps, began=current["game"]["start"],
         )
         if treasure is not None:
             zone["nodes"][treasure["nodeId"]]["attach"] = [BLACKFLOW_TREASURE_MARK]
@@ -9067,6 +9162,12 @@ def mark_saved_refreshable_shop(player_data):
         manager.mark_refreshable_shop(current)
 
 
+def reopen_interrupted_blackflow_battle(player_data):
+    if missing_opening_roguelike_run(player_data) or player_data["rlv2"]["current"]["game"]["theme"] != "rogue_6":
+        return
+    Rlv2Theme6BasicManager(player_data, "rogue_6", {}, {}).reopen_interrupted_battle()
+
+
 def restore_opening_sarkaz_fragment(player_data):
     if missing_opening_roguelike_run(player_data) or player_data["rlv2"]["current"]["game"]["theme"] != "rogue_4":
         return
@@ -9147,8 +9248,6 @@ async def rlv2_createGame(player_data, request: Request):
         if mode == MONTH_TEAM:
             if predefined_id not in progress["monthTeam"]["valid"].copy():
                 return {"result": 1, "error": "Integrated Strategies monthly team is not open"}
-            if opening_month_team_relic(theme_id, predefined_id) not in theme["relics"]:
-                return {"result": 1, "error": "Integrated Strategies monthly team preset is unverified"}
         begin_opening_roguelike_progress(player_data)
     player_data["rlv2"]["current"]["game"] = {"theme": theme_id}
 
@@ -9352,7 +9451,7 @@ async def rlv2_changeScrapVehicle(player_data, request: Request):
 async def rlv2_loseScrap(player_data, request: Request):
     payload = await request.json()
     manager = Rlv2Theme6BasicManager(player_data, "rogue_6", payload, {})
-    return discard_blackflow_scrap(player_data, payload, manager.refresh_trade_recycle_goods)
+    return manager.discard_scrap(payload)
 
 
 @router.post("/rlv2/moveAndBattleStart")

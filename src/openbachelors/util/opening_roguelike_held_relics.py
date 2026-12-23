@@ -15,7 +15,9 @@ COUNTED_LAYERS = {
     "layer_after_battle_data", "layer_after_battle_node", "layer_after_perfect_battle", "layer_inspiration",
     "layer_item_cost",
 }
-OWNED_LAYERS = {"layer_copper_owned", "layer_relic_owned"}
+# Layers which only the Blackflow route counts; rogue_1 has a layer_node_in of its own.
+BLACKFLOW_LAYERS = {"layer_node_in", "layer_pass_stage", "layer_zone_end_battle"}
+OWNED_LAYERS = {"layer_copper_owned", "layer_relic_owned", "layer_scrap_owned"}
 
 
 def _held_buffs(theme, inventory, types=("RELIC",)):
@@ -43,7 +45,31 @@ def raised_battle_earning(theme, inventory, item_id, amount, *, bonus=0):
         if fields["id"]["valueStr"] == item_id and fields["mask"]["valueStr"] == "battle"
         and not any(key.startswith("portal_only") for key in fields)
     )
+    if item_id.endswith("_gold"):
+        bonus += sum(
+            layer * fields["ratio"]["value"]
+            for layer, fields in relic_layers(theme, inventory, "battle_extra_gold_per_layer")
+        )
     return int(amount * (1 + bonus) + 0.5)
+
+
+def relic_layers(theme, inventory, key):
+    """(layer, parameters) of every held relic with a buff of this key."""
+    for slot, buff_key, fields in _held_buffs(theme, inventory):
+        if buff_key == key:
+            held = inventory["relic"][slot]
+            yield held["layer"] if "layer" in held else 0, fields
+
+
+def due_layer_rewards(theme, inventory, trig):
+    """(relic id, reward id) of the held relics whose layer has reached what gives another relic."""
+    for slot, key, fields in _held_buffs(theme, inventory):
+        held = inventory["relic"][slot]
+        if (
+            key == "relic_layer_reward" and fields["trig"]["valueStr"] == trig
+            and "layer" in held and held["layer"] >= fields["target"]["value"]
+        ):
+            yield held["id"], fields["id"]["valueStr"]
 
 
 def level_rewards(theme, inventory, level_before, level):
@@ -108,6 +134,8 @@ def won_battle_rewards(theme, inventory, *, perfect, squad=True):
 
 
 def _owned_layer(theme, current, key, fields):
+    if key == "layer_scrap_owned":
+        return len(current["module"]["scrap"]["inventory"]) if "scrap" in current["module"] else 0
     if key == "layer_relic_owned":
         kinds = fields["sub_type"]["valueStr"].split(",")
         items = theme["items"]
@@ -122,31 +150,46 @@ def _owned_layer(theme, current, key, fields):
     return sum(coins[coin["id"]]["luckyLevel"] == level for _, coin in current["module"]["copper"]["bag"])
 
 
-def _add_layer(current, slot, fields, gain):
+def _set_layer(current, slot, fields, layer):
     """The client multiplies the layered buffs of a relic by the `layer` of its row."""
     held = current["inventory"]["relic"][slot]
-    layer = held["layer"] if "layer" in held else int(fields["init"]["value"]) if "init" in fields else 0
-    layer = min(int(fields["max"]["value"]), layer + gain)
+    layer = min(int(fields["max"]["value"]), layer)
     if "layer" not in held or held["layer"] != layer:
         held["layer"] = layer
+
+
+def _add_layer(current, slot, fields, gain):
+    held = current["inventory"]["relic"][slot]
+    layer = held["layer"] if "layer" in held else int(fields["init"]["value"]) if "init" in fields else 0
+    _set_layer(current, slot, fields, layer + gain)
+
+
+def set_relic_layers(theme, current, key, count):
+    """Set the layer of the held relics with this key to count(parameters)."""
+    for slot, buff_key, fields in list(_held_buffs(theme, current["inventory"])):
+        if buff_key == key:
+            _set_layer(current, slot, fields, count(fields))
 
 
 def sync_relic_layers(theme, current):
     """Start the layer of new counting relics and recount the layers that follow what the run owns."""
     for slot, key, fields in list(_held_buffs(theme, current["inventory"])):
         if key in OWNED_LAYERS:
-            layer = min(int(fields["max"]["value"]), _owned_layer(theme, current, key, fields))
-            held = current["inventory"]["relic"][slot]
-            if "layer" not in held or held["layer"] != layer:
-                held["layer"] = layer
-        elif key in COUNTED_LAYERS:
+            _set_layer(current, slot, fields, _owned_layer(theme, current, key, fields))
+        elif key in COUNTED_LAYERS or key in BLACKFLOW_LAYERS and theme["gameConst"]["goldItemId"] == "rogue_6_gold":
             _add_layer(current, slot, fields, 0)
 
 
-def add_relic_layers(theme, current, key, *, item_id=None):
-    """Count one event for the held relics that watch it; `item_id` is the item lost for layer_item_cost."""
+def add_relic_layers(theme, current, key, *, item_id=None, stage_id=None):
+    """Count one event for the held relics that watch it.
+
+    `item_id` is the item lost for layer_item_cost, `stage_id` the stage won for layer_pass_stage.
+    """
     for slot, buff_key, fields in list(_held_buffs(theme, current["inventory"])):
-        if buff_key == key and (item_id is None or fields["id"]["valueStr"] == item_id):
+        if (
+            buff_key == key and (item_id is None or fields["id"]["valueStr"] == item_id)
+            and (stage_id is None or stage_id in fields["stage_ids"]["valueStr"].split(","))
+        ):
             _add_layer(current, slot, fields, 1)
 
 

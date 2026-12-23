@@ -1,5 +1,6 @@
 import re
-from random import Random
+
+from .opening_roguelike_blackflow_expedition import EXPEDITION_RELIC
 
 
 BLACKFLOW_SUN = "blackflowSun"
@@ -8,11 +9,7 @@ PACT_RELIC = "rogue_6_relic_final_8"
 PRAYER_COST = 10
 
 ISLAND_FLOORS = (3, 4, 5)
-# The cells of an island form a ring. The page tells only the least number of nodes.
-# The client cannot scroll below y 0, so the ring lies above the main map.
-ISLAND_RING = ((2, 4), (3, 4), (4, 4), (4, 5), (3, 5), (2, 5))
-ISLAND_BATTLES, ISLAND_BUTTON = ((2, 4), (3, 5)), (3, 4)
-# Sold on the way: a wheel would not reach the island from every road, this part goes along a whole column.
+# Sold on the way: nothing walks to the island, this part goes there and back along a whole row.
 ISLAND_VEHICLE, ISLAND_VEHICLE_PRICE = "rogue_6_scrap_M_14", 4
 ASH_PIT_STAGE = "ro6_s_1"
 BUTTON_SCENE = "scene_ro6_end4_enter"
@@ -33,6 +30,14 @@ SUN_SCENES = {
     "scene_ro6_end5_1": ("choice_ro6_end5_2",),
     "scene_ro6_end5_2": ("choice_ro6_end5_4",),
     "scene_ro6_end5_3": ("choice_leave",),
+}
+# observed counts, lubiao.wiki, not official weights: the relics of 制图桌
+CHART_RELIC_WEIGHTS = {
+    f"rogue_6_relic_{suffix}": count for suffix, count in (
+        ("artifact_6", 2), ("artifact_7", 10), ("cargo_19", 8), ("cargo_21", 10), ("cargo_5", 4), ("cargo_6", 3),
+        ("fight_23", 6), ("legacy_17", 8), ("legacy_20", 6), ("legacy_35", 8), ("legacy_4", 6), ("legacy_44", 6),
+        ("legacy_57", 4), ("legacy_60", 7), ("legacy_83", 13), ("legacy_88", 7),
+    )
 }
 _ISLAND_EXPLORERS = ((ISLAND_EXPLORER, None), ("trap_348_shadvr2", None))
 _PIT_EXPLORERS = ((ASH_PIT_EXPLORER, EXCAVATION_SKILL), ("trap_349_shadvt2", "sktok_shadvt2"))
@@ -64,13 +69,21 @@ def blackflow_sun_route(game, ending_times, *, enroll_time):
     return None
 
 
+def chart_relic_weights(relics):
+    """{relic id: weight} which 制图桌 can give of the (id, rarity) a run may offer."""
+    listed = {item_id: CHART_RELIC_WEIGHTS[item_id] for item_id, _ in relics if item_id in CHART_RELIC_WEIGHTS}
+    # Without any of them, any precious relic; the choice must not turn empty.
+    return listed or {item_id: 1 for item_id, rarity in relics if rarity == "SUPER_RARE"}
+
+
 def on_island(position):
-    """Older saves hold islands at y -2 and -3."""
-    return not -2 < position["y"] < min(y for _, y in ISLAND_RING)
+    """Whether a cell of a floor without a layout record is on its island."""
+    # Such saves hold islands at y -2 and -3, or at y 4 and 5.
+    return not -2 < position["y"] < 4
 
 
 def is_island_battle(stage_id):
-    return re.fullmatch(r"ro6_n_\d_\d+_dlc1", stage_id) is not None
+    return re.fullmatch(r"ro6_[ne]_\d_\d+_dlc1", stage_id) is not None
 
 
 def sun_explorers(stage_id):
@@ -97,16 +110,23 @@ def sun_hidden_groups(route, relic_ids):
     return (*((_FIRST_DEATH,) if dead or rescued else ()), *((_SECOND_DEATH,) if dead and rescued else ()))
 
 
-def blackflow_sun_floor(route, *, floor, relic_ids, middle_stage_id, stages, seed):
-    if floor not in ISLAND_FLOORS or not route or route["phase"] != "prayer" or not _has_open_prayer(set(relic_ids)):
+def blackflow_sun_floor(route, *, floor, relic_ids, middle_stage_id, stages):
+    """The button and the battle pools of the island on a new floor, or None."""
+    held = set(relic_ids)
+    if route:
+        reopen_blackflow_sun(route, held)
+    if (
+        floor not in ISLAND_FLOORS or not route or route["phase"] != "prayer" or not _has_open_prayer(held)
+        or EXPEDITION_RELIC in held
+    ):
         return None
     # The islands use the battles of the next floor; floor VI has none of its own.
-    pool = [stage for stage in stages if stage.startswith(f"ro6_n_{min(floor + 1, 5)}_") and is_island_battle(stage)]
-    battles = Random(f"{seed}:{floor}:island").sample(sorted(pool), len(ISLAND_BATTLES))
-    return {
-        "battles": dict(zip(ISLAND_BATTLES, battles)),
-        "bossStageId": _MIDDLE_BOSSES.get(middle_stage_id) if floor == 3 else None,
+    level = min(floor + 1, 5)
+    pools = {
+        kind: sorted(key for key in stages if key.startswith(f"ro6_{kind}_{level}_") and is_island_battle(key))
+        for kind in ("n", "e")
     }
+    return {"scene": BUTTON_SCENE, "stages": pools, "bossStageId": _MIDDLE_BOSSES.get(middle_stage_id)}
 
 
 def blackflow_sun_incidents(route, *, floor, relic_ids):

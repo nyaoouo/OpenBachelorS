@@ -159,21 +159,6 @@ def employ_refresh_discount(theme, current):
     )
 
 
-def place_employ(zone, floor, node_index):
-    """Add the node in a free second-column row, reachable from the first battle and leading where the shop leads."""
-    nodes = zone["nodes"]
-    parent, sibling = nodes.get(node_index(1, 0)), nodes.get(node_index(2, 0))
-    row = next((y for y in (1, 2, 3) if node_index(2, y) not in nodes), None)
-    if zone["id"] != f"zone_{floor}" or parent is None or sibling is None or not sibling["next"] or row is None:
-        return None
-    key = node_index(2, row)
-    nodes[key] = {
-        "index": key, "pos": {"x": 2, "y": row}, "next": [dict(pos) for pos in sibling["next"]], "type": EMPLOY,
-    }
-    parent["next"] = [*parent["next"], {"x": 2, "y": row}]
-    return nodes[key]
-
-
 class EmployNodes:
     """EMPLOY content for the node host: the contact-list node of Blackflow floors II-V.
 
@@ -198,12 +183,12 @@ class EmployNodes:
     def place(self, route, zone, floor):
         if not self.available(route) or floor not in EMPLOY_FLOORS:
             return []
-        node = place_employ(zone, floor, route.get_node_idx)
-        if node is None:
-            return []
+        # The floor already has its cells; they become host nodes here.
+        nodes = [node for node in zone["nodes"].values() if node["type"] == EMPLOY]
         if BLACKFLOW_FOG in route.player_data.extra_save.save_obj[RUN_PROGRESS]:
-            node["visibility"] = VISIBLE
-        return [node["index"]]
+            for node in nodes:
+                node["visibility"] = VISIBLE
+        return [node["index"] for node in nodes]
 
     def scene(self, route, scene_id, record):
         return None

@@ -10,7 +10,6 @@ from .opening_roguelike_blackflow_scrap import (
     pioneer_scrap_draw,
     scrap_catalogue,
 )
-from .opening_roguelike_blackflow_sun import on_island
 from .opening_roguelike_blackflow_vision import FOG_BAND, VISIBLE, blackflow_fog_visibility
 from .opening_roguelike_items import apply_run_resource
 from .opening_roguelike_map import GRID_EMPTY
@@ -19,6 +18,9 @@ from .opening_roguelike_map import GRID_EMPTY
 BLACKFLOW_WEATHER = "blackflowWeather"
 WEATHER_MIN_GRADE = 2
 WEATHER_HOUNDS = "rogue_6_weather_1"
+WEATHER_STORM = "rogue_6_weather_2"
+WEATHER_COLD = "rogue_6_weather_3"
+WEATHER_CAPSULE = "rogue_6_weather_4"
 WEATHER_STORAGE = "rogue_6_weather_5"
 WEATHER_FRAGILE = "rogue_6_weather_6"
 WEATHER_STILL = "rogue_6_weather_7"
@@ -43,6 +45,10 @@ WEATHER_STORAGE_TIERS = {"a": (1, 90), "b": (2, 70), "c": (3, 50)}
 # Battle values of the tiers a, b and c.
 WEATHER_ENEMY_RATES = {"a": 1.1, "b": 1.2, "c": 1.3}
 WEATHER_HOUND_GROUPS = {"a": ("shsdgo",), "b": ("shsdgo",), "c": ("shsdgo", "shsdgo2")}
+WEATHER_STORM_ATTACK = {"a": -0.2, "b": -0.35, "c": -0.5}
+# Seconds of the freeze on deployment and between two waves of cold.
+WEATHER_COLD_TIMES = {"a": (5, 60), "b": (10, 45), "c": (15, 30)}
+WEATHER_PHYSICAL_DAMAGE = {"a": 1.25, "b": 1.4, "c": 1.7}
 WEATHER_DEPLOY_LOSS = {"a": 0.3, "b": 0.5, "c": 0.7}
 WEATHER_COST_RECOVERY = {"a": 0.8, "b": 0.75, "c": 0.6}
 WEATHER_FERTILE_RATES = {"a": (0.1, 0.1), "b": (0.15, 0.2), "c": (0.2, 0.3)}
@@ -95,16 +101,16 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes)
     if not (fertile or forced_new_land or guaranteed or natural):
         return None
     rng = random.Random(f"{map_seed}:{floor}:weather:effects")
-    families = (WEATHER_HOUNDS, WEATHER_STORAGE, WEATHER_FRAGILE, WEATHER_STILL, WEATHER_FOG)
+    families = (
+        WEATHER_HOUNDS, WEATHER_STORM, WEATHER_COLD, WEATHER_CAPSULE, WEATHER_STORAGE, WEATHER_FRAGILE, WEATHER_STILL,
+        WEATHER_FOG,
+    )
     if fertile:
         families = (WEATHER_FERTILE,)
     elif forced_new_land:
         families = (WEATHER_NEW_LAND,)
     elif floor == 1:
         families = families[1:]
-    elif floor == 6:
-        # Neither ending layout has a merchant.
-        families = tuple(family for family in families if family != WEATHER_STORAGE)
     tier = blackflow_weather_tier(grade)
     mains = [f"{family}_{tier}" for family in families if f"{family}_{tier}" in catalogue["mainWeatherData"]]
     if not mains:
@@ -128,10 +134,13 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes)
 
 
 def blackflow_weather_plan(
-    zone, *, grade, floor, map_seed, elite_type, band=None, hunted=False, force_id=None,
+    zone, *, grade, floor, map_seed, elite_type, start, island, band=None, hunted=False, force_id=None,
 ):
     nodes = zone["nodes"]
-    eyes = [key for key, node in nodes.items() if node["type"] == elite_type and "zone_end" not in node]
+    eyes = [
+        key for key, node in nodes.items()
+        if node["type"] == elite_type and "zone_end" not in node and not island(node["pos"])
+    ]
     choice = _weather_choice(grade, floor, map_seed, band, hunted, force_id, has_eyes=bool(eyes))
     if choice is None:
         return None
@@ -140,14 +149,14 @@ def blackflow_weather_plan(
     if family == WEATHER_FERTILE:
         eyes = [
             key for key, node in nodes.items()
-            if (node.get("stage") or "").startswith("ro6_n_") and "zone_end" not in node and not on_island(node["pos"])
+            if (node.get("stage") or "").startswith("ro6_n_") and "zone_end" not in node and not island(node["pos"])
         ]
     if not eyes:
         return None
     eye = random.Random(f"{map_seed}:{floor}:weather:eye").choice(sorted(eyes))
     area = [
         key for key in blackflow_weather_area(nodes, eye, grade)
-        if "zone_end" not in nodes[key] and not on_island(nodes[key]["pos"])
+        if "zone_end" not in nodes[key] and not island(nodes[key]["pos"])
     ]
     state = {
         "zoneIndex": zone["index"], "zoneId": zone["id"], "mainId": main_id, "subId": sub_id,
@@ -161,7 +170,7 @@ def blackflow_weather_plan(
         for key in area:
             node = nodes[key]
             visibility = blackflow_fog_visibility(node, GRID_EMPTY)
-            if visibility and not node.get("visibility") and node["pos"] != {"x": 0, "y": 0}:
+            if visibility and not node.get("visibility") and node["pos"] != start:
                 node["visibility"] = visibility
                 hidden.append(key)
         state["hidden"] = hidden
@@ -246,7 +255,10 @@ def blackflow_weather_victory(*, player_data, state, node, result, map_seed):
     if scrap is None or player_data["rlv2"]["current"]["player"]["cursor"]["zone"] != state["zoneIndex"]:
         return None
     # No dedicated pool is listed. Reuse the supported random parts and remember a full box as well.
-    item_id = pioneer_scrap_draw(PIONEER_ZONE_POOL, f"{map_seed}:{state['zoneIndex']}:{result[3]}:weather")
+    item_id = pioneer_scrap_draw(
+        PIONEER_ZONE_POOL, f"{map_seed}:{state['zoneIndex']}:{result[3]}:weather",
+        start=player_data["rlv2"]["current"]["game"]["start"],
+    )
     instance = add_blackflow_scrap(scrap, blackflow_scrap_progress(player_data), item_id)
     state.setdefault("wins", {})[result[3]] = instance
     return instance
@@ -285,6 +297,32 @@ def blackflow_weather_buffs(state, *, zone_index, node_id, duel):
             _weather_buff("global_buff_normal", ("key", "enemy_atk_down"), ("atk", rate)),
             _weather_buff("global_buff_normal", ("key", "enemy_max_hp_down"), ("max_hp", rate)),
         ]
+    if family == WEATHER_STORM:
+        return [
+            _weather_buff(
+                "misc_add_env_system", ("key", "env_047_rogue6_storm"), ("atk", WEATHER_STORM_ATTACK[tier]),
+                ("level", 1),
+            ),
+            _weather_buff("global_buff_normal", ("key", "enemy_move_speed_down"), ("move_speed", -0.15)),
+        ]
+    if family == WEATHER_COLD:
+        freeze, interval = WEATHER_COLD_TIMES[tier]
+        return [
+            _weather_buff(
+                "global_buff_normal", ("key", "rogue_6_weather_3"), ("interval", interval), ("cold_duration", 15),
+            ),
+            _weather_buff(
+                "char_ability_new", ("key", "rogue_6_frozen[limited][once]"), ("freeze", freeze),
+                ("selector.profession", WEATHER_ALLIES),
+            ),
+        ]
+    if family == WEATHER_CAPSULE:
+        return [_weather_buff(
+            "global_buff_normal", ("key", "damage_scale[in][phy]"), ("damage_scale", WEATHER_PHYSICAL_DAMAGE[tier]),
+        )]
+    if family == WEATHER_NEW_LAND:
+        # Turns our units into black shapes. The name of the client's prefab is spelled like this.
+        return [_weather_buff("char_ability_new", ("key", "rogue_3_SetSpineColorBalck"))]
     if family == WEATHER_FRAGILE:
         return [_weather_buff(
             "global_buff_normal", ("key", "rogue_6_char_loss_hp"), ("hp_ratio", WEATHER_DEPLOY_LOSS[tier]),

@@ -1,4 +1,4 @@
-"""Release times, standard and Kernel rosters, and pool rate-ups."""
+"""Release times, the standard roster, and pool rate-ups."""
 
 import re
 from datetime import datetime
@@ -9,7 +9,8 @@ from .context import GACHA, RELEASES, SUPPLEMENTS
 from .sources import CN_TIME
 
 
-ROSTERS = (("normal_avail_char_info", "标准寻访"), ("classic_avail_char_info", "中坚寻访"))
+ROSTER = "normal_avail_char_info"
+STANDARD, KERNEL = "标准寻访", "中坚寻访"
 _STANDARD_PAGE = "卡池一览/常驻标准寻访/{year}"
 _LIMITED_PAGE = "卡池一览/限时寻访"
 _OVERVIEW_PAGE = "卡池一览"
@@ -88,6 +89,7 @@ def _record_release(ctx, char_id, url, fetched):
 
 
 def rosters(ctx):
+    """Bring the stored standard roster up to PRTS; the server reads the Kernel one from the character table."""
     rows, url, fetched = ctx.obtain_rows()
     methods = {}
     for row in rows:
@@ -96,58 +98,56 @@ def rosters(ctx):
     characters = ctx.characters()
     document = ctx.document(GACHA)
     data = document.data
-    listed = {
-        key: {char_id for char_id, words in methods.items() if method in words and char_id in characters}
-        for key, method in ROSTERS
-    }
-    for key, method in ROSTERS:
-        ours = sum(len(tier["char_id_lst"]) for tier in data[key].values())
-        if len(listed[key]) < ours * 0.8:
-            ctx.problem(f"rosters: PRTS lists only {len(listed[key])} operators for {method} against our {ours}; "
-                        "the cargo values look wrong, nothing is written")
-            return
+    listed = {char_id for char_id, words in methods.items() if STANDARD in words and char_id in characters}
+    ours = sum(len(tier["char_id_lst"]) for tier in data[ROSTER].values())
+    if len(listed) < ours * 0.8:
+        ctx.problem(f"rosters: PRTS lists only {len(listed)} operators for {STANDARD} against our {ours}; "
+                    "the cargo values look wrong, nothing is written")
+        return
     pending = sorted(char_id for char_id, words in methods.items()
-                     if char_id not in characters and words & {method for _, method in ROSTERS})
+                     if char_id not in characters and words & {STANDARD, KERNEL})
     if pending:
         ctx.say(f"rosters: not in the local character table yet, skipped: {', '.join(pending)}")
+    kernel = {char_id for char_id, row in characters.items() if row["classicPotentialItemId"]}
+    for char_id, words in sorted(methods.items()):
+        if char_id in characters and (KERNEL in words) != (char_id in kernel):
+            ctx.say(f"rosters: {ctx.name_of(char_id)} ({char_id}): PRTS and the Kernel token in the character table "
+                    "disagree about the Kernel roster; the server follows the token")
 
     joined, changes = set(), 0
-    for key, method in ROSTERS:
-        other = next(name for name, _ in ROSTERS if name != key)
-        for tier_name, tier in data[key].items():
-            ours = tier["char_id_lst"]
-            wanted = {char_id for char_id in listed[key] if characters[char_id]["rarity"] == tier_name}
-            for index, char_id in reversed(list(enumerate(ours))):
-                if char_id in wanted:
-                    continue
-                if char_id not in listed[other]:
-                    ctx.problem(f"rosters: {ctx.name_of(char_id)} ({char_id}) is in {key} but PRTS lists it for "
-                                f"neither roster ({sorted(methods.get(char_id, ()))}); kept")
-                    continue
-                path = f"/{key}/{tier_name}/char_id_lst"
-                document.delete([key, tier_name, "char_id_lst"], index)
-                ctx.shift_provenance(GACHA, path, index)
-                ctx.record(GACHA, path, "推断",
-                           f"{ctx.name_of(char_id)} {char_id} left this roster: PRTS cargo char_obtain.obtainMethod "
-                           f"no longer lists {method} ({url})", fetched)
-                ctx.say(f"rosters: {ctx.name_of(char_id)} leaves {key}")
-                changes += 1
-            new = sorted(wanted - set(ours))
-            start = len(document.data[key][tier_name]["char_id_lst"])
-            document.append([key, tier_name, "char_id_lst"], new)
-            for index, char_id in enumerate(new, start):
-                ctx.record(GACHA, f"/{key}/{tier_name}/char_id_lst/{index}", "推断",
-                           f"{ctx.name_of(char_id)} {char_id}: PRTS cargo char_obtain.obtainMethod lists {method} "
-                           f"({url})", fetched)
-                ctx.say(f"rosters: {ctx.name_of(char_id)} joins {key}")
-                joined.add(char_id)
-            changes += len(new)
-        tiers = set(data[key])
-        for char_id in listed[key]:
-            if characters[char_id]["rarity"] not in tiers:
-                ctx.problem(f"rosters: {ctx.name_of(char_id)} has a rarity {key} has no list for")
+    for tier_name, tier in data[ROSTER].items():
+        ours = tier["char_id_lst"]
+        wanted = {char_id for char_id in listed if characters[char_id]["rarity"] == tier_name}
+        for index, char_id in reversed(list(enumerate(ours))):
+            if char_id in wanted:
+                continue
+            if char_id not in kernel and KERNEL not in methods.get(char_id, ()):
+                ctx.problem(f"rosters: {ctx.name_of(char_id)} ({char_id}) is in {ROSTER} but PRTS lists it for "
+                            f"neither roster ({sorted(methods.get(char_id, ()))}); kept")
+                continue
+            path = f"/{ROSTER}/{tier_name}/char_id_lst"
+            document.delete([ROSTER, tier_name, "char_id_lst"], index)
+            ctx.shift_provenance(GACHA, path, index)
+            ctx.record(GACHA, path, "推断",
+                       f"{ctx.name_of(char_id)} {char_id} left this roster: PRTS cargo char_obtain.obtainMethod "
+                       f"no longer lists {STANDARD} ({url})", fetched)
+            ctx.say(f"rosters: {ctx.name_of(char_id)} leaves {ROSTER}")
+            changes += 1
+        new = sorted(wanted - set(ours))
+        start = len(document.data[ROSTER][tier_name]["char_id_lst"])
+        document.append([ROSTER, tier_name, "char_id_lst"], new)
+        for index, char_id in enumerate(new, start):
+            ctx.record(GACHA, f"/{ROSTER}/{tier_name}/char_id_lst/{index}", "推断",
+                       f"{ctx.name_of(char_id)} {char_id}: PRTS cargo char_obtain.obtainMethod lists {STANDARD} "
+                       f"({url})", fetched)
+            ctx.say(f"rosters: {ctx.name_of(char_id)} joins {ROSTER}")
+            joined.add(char_id)
+        changes += len(new)
+    for char_id in listed:
+        if characters[char_id]["rarity"] not in data[ROSTER]:
+            ctx.problem(f"rosters: {ctx.name_of(char_id)} has a rarity {ROSTER} has no list for")
     ctx.say(f"rosters: {changes} change(s)")
-    _drop_supplements(ctx, joined, url, fetched)
+    _drop_supplements(ctx, joined | kernel, url, fetched)
 
 
 def _drop_supplements(ctx, joined, url, fetched):

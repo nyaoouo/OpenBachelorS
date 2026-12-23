@@ -47,7 +47,7 @@ def _parser():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("releases", parents=[replacing], help="operator release times")
-    commands.add_parser("rosters", parents=[writing], help="standard and Kernel rosters")
+    commands.add_parser("rosters", parents=[writing], help="standard roster")
     rate_ups = commands.add_parser("rate-ups", parents=[writing], help="pool rate-ups")
     rate_ups.add_argument("pools", nargs="*", help="pool ids (default: every pool not ended yet)")
     for name, text in (("event-shop", "event shop shelf"), ("trust-boost", "event trust boost operators")):

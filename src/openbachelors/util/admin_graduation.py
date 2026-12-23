@@ -7,7 +7,7 @@ from .extra_save import BasicExtraSave
 from .opening_draw_history import DRAW_HISTORY_KEY
 from .opening_monthly_subscription import MONTHLY_CARD_CLAIM_DAY
 from .opening_recharge import ORDERS_KEY
-from .opening_reclamation_v3_base import CLEARED_KEY
+from .opening_reclamation_v3_base import CLEARED_KEY, CLEARED_VERSION
 from .opening_save import backup_opening_profile, get_opening_profile_lock, write_opening_profile
 from .opening_shop_bundles import BUNDLE_MONTH
 from .player_data import (
@@ -113,7 +113,7 @@ def graduated_extra(previous):
         if key in previous:
             extra[key] = previous[key]
     # The base of the graduation template is cleared.
-    extra[CLEARED_KEY] = True
+    extra[CLEARED_KEY] = CLEARED_VERSION
     return extra
 
 

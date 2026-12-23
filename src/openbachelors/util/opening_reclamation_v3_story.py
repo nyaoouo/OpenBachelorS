@@ -162,6 +162,10 @@ def _project_quests(theme, config, topic_id, metadata, flags):
             quest_id = quest["questId"]
             if quest_id in done:
                 continue
+            if quest["questLine"] in done:
+                # A graduated account starts with the lines alone.
+                done.add(quest_id)
+                continue
             upgrade = _upgrade_target(quest)
             if (
                 not upgrade and quest["sortId"] < reached and (catch_up or not _at_base(config, quest))

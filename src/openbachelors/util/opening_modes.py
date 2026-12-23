@@ -11,6 +11,7 @@ from .opening_crisis import refresh_opening_crisis
 from .opening_quest import has_cleared_opening_stage
 from .opening_reclamation import refresh_opening_reclamation
 from .opening_roguelike_band_unlock import refresh_opening_roguelike_bands
+from .opening_roguelike_blackflow_hunt import repair_blackflow_hunt
 from .opening_roguelike_meta import (
     initialize_opening_roguelike_meta,
     refresh_opening_roguelike_shop_bank,
@@ -78,12 +79,12 @@ def initialize_opening_roguelike(player_data):
 
 
 def refresh_opening_modes(player_data, timestamp):
-    from .opening_reclamation_shop import SHOP_CATALOG, reclamation_wallet
+    from .opening_reclamation_shop import SHOP_CATALOG, reclamation_shop_topic, reclamation_wallet
 
     refresh_opening_campaign(player_data, timestamp)
     refresh_opening_crisis(player_data)
     refresh_opening_reclamation(player_data, timestamp)
-    for shop_id in SHOP_CATALOG:
+    for shop_id in filter(reclamation_shop_topic, SHOP_CATALOG):
         reclamation_wallet(player_data, shop_id)
     tower = player_data["tower"]["outer"]
     unlocked = int(has_opening_tower_pass(player_data))
@@ -95,6 +96,7 @@ def refresh_opening_modes(player_data, timestamp):
         refresh_opening_tower_sweep_flags(player_data, timestamp)
     if opening_roguelike_available(player_data):
         initialize_opening_roguelike(player_data)
+        repair_blackflow_hunt(player_data)
         for theme, progress in player_data["rlv2"]["outer"]:
             refresh_opening_roguelike_month_board(progress, theme, timestamp, player_data.extra_save.save_obj)
         if "rogue_1" in player_data["rlv2"]["outer"]:
