@@ -47,7 +47,7 @@ def opening_roguelike_medal_squad(current, payload):
         return []
     chars = current["troop"]["chars"]
     inst_ids = {str(slot["charInstId"]) for slot in squad if isinstance(slot, dict) and "charInstId" in slot}
-    return sorted({chars[inst_id]["charId"] for inst_id in inst_ids if inst_id in chars})
+    return sorted({chars[inst_id]["charId"] for inst_id in sorted(inst_ids) if inst_id in chars})
 
 
 def _record_collected_relics(theme, progress, record, facts, *, grouped=False, accepted_reports=()):

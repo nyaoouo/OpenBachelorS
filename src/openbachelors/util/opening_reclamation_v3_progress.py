@@ -28,8 +28,20 @@ CHAPTER_LOGS = {
     "wonder_3": "story_3",
     "wonder_4": "story_4",
 }
+_WOOD_TRAPS = ("trap_515_xb2wdo", "trap_516_xb2wod")
+_FARMER_FOODS = (
+    "sandbox_2_crab", "sandbox_2_wheat", "sandbox_2_venison", "sandbox_2_beef", "sandbox_2_poultry",
+)
+_FARMER_CROPS = ("sandbox_2_wheat", "sandbox_2_flax")
+# The table gives neither the share of the returned material nor the added discount rate.
+_TAILOR_RETURN = ("sandbox_2_recipe_producer_5", 50)
+_MERCHANT_DISCOUNT_RATE = 20
 NOMADIC_HUNT_TARGET = 100
 TAILOR_FLAX_TARGET = 100
+# Counter and goal shown while the band is locked.
+_BAND_GOALS = {
+    "band_nomadic": ("bandAnimals", NOMADIC_HUNT_TARGET), "band_tailor": ("bandFlax", TAILOR_FLAX_TARGET),
+}
 
 
 def switch_mode(player, request, theme, summary, config, metadata):
@@ -229,6 +241,11 @@ def project_bands(theme, config, metadata):
         elif level > saved_level:
             bands[band_id]["level"] = level
             bands[band_id]["badge"] = True
+        if band_id in _BAND_GOALS:
+            counter, goal = _BAND_GOALS[band_id]
+            done = goal if band_id in earned else metadata.get(counter, 0)
+            if bands[band_id]["cond"].copy() != [done, goal]:
+                bands[band_id]["cond"] = [done, goal]
 
 
 def initial_tech_items(theme, config):
@@ -251,7 +268,7 @@ _BUILDING_STOCK_GOODS = ("sandbox_2_good_wood_10", "sandbox_2_good_stone_10", "s
 _RARE_BUILDING_STOCK_GOODS = (
     "sandbox_2_good_brick_5", "sandbox_2_good_plank_5", "sandbox_2_good_steel_5", "sandbox_2_good_diamond_5",
 )
-# Only wheat_10 is sold in battle shops; the other five food goods are REST-only and inert here.
+# Only wheat_10 is sold in battle shops; the other five food goods belong to the rest shop.
 _FOOD_STOCK_GOODS = (
     "sandbox_2_good_wheat_10", "sandbox_2_good_wheat_9", "sandbox_2_good_beef_6", "sandbox_2_good_poultry_6",
     "sandbox_2_good_crab_9", "sandbox_2_good_venison_9",
@@ -261,6 +278,8 @@ _BATTLE_SHOP_STOCK_TECHS = (
     ("sandbox_2_tech_resource_10", 5, _RARE_BUILDING_STOCK_GOODS),
     ("sandbox_2_tech_resource_7", 3, _FOOD_STOCK_GOODS),
     ("sandbox_2_tech_resource_8", 6, _FOOD_STOCK_GOODS),
+    ("sandbox_2_tech_resource_13", 1, ("sandbox_2_good_supermeat_3",)),
+    ("sandbox_2_tech_resource_15", 1, ("sandbox_2_good_supermeat_3",)),
 )
 _BATTLE_SHOP_RATE_POINTS = {"sandbox_2_tech_resource_9": 10, "sandbox_2_tech_resource_14": 20}
 _TASK_REFRESH_TECHS = ("sandbox_2_tech_resource_3", "sandbox_2_tech_resource_5", "sandbox_2_tech_resource_11")
@@ -283,7 +302,18 @@ def apply_band(current, config, band_id, level):
 
     bag = current["bag"].copy()
     effect = current["effect"]
-    if band_id == "band_merchant":
+    if band_id == "band_farmer":
+        effect["trapDrop"] = {
+            trap: {"sandbox_2_wood": [{"rate": 10, "extra": list(_FARMER_FOODS)}]} for trap in _WOOD_TRAPS
+        }
+        if level >= 2:
+            effect["productAdd"] = {item_id: [{"rate": 10, "add": 1}] for item_id in _FARMER_CROPS}
+    elif band_id == "band_tailor" and level >= 2:
+        recipe_id, percent = _TAILOR_RETURN
+        effect["buildReturn"] = {recipe_id: percent}
+    elif band_id == "band_merchant":
+        if level >= 2:
+            effect["shopDiscountRate"] += _MERCHANT_DISCOUNT_RATE
         _add_to_bag(bag, config["gameConst"]["dayPassRecruitRefreshItemId"], 30)
         current["shop"]["sellPrice"] = merchant_sell_prices(config, current)
     elif band_id == "band_nomadic":

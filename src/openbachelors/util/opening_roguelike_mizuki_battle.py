@@ -1,16 +1,20 @@
 import json
+import logging
 from base64 import b64decode
 from io import BytesIO
-from random import choice, random
 from zipfile import BadZipFile, ZipFile
 
+from .helper import decode_battle_log
+from .opening_equipment import opening_battle_stats
 from .opening_roguelike_items import available_run_relics
 from .opening_roguelike_phantom_mizuki_squads import squad_buff_fields
+from .run_random import choice, random
 
+
+logger = logging.getLogger(__name__)
 
 BATTLE_DICE_TOKENS = frozenset({"trap_067_dice", "trap_088_dice2", "trap_089_dice3"})
 DICE_ITEM = "rogue_2_dice"
-LAYER_BATTLES = "layerBattles"
 # V079 has no contents or odds for these pools; the chances only follow "has" and "higher" in the squad text.
 EXTRA_DROP_CHANCE = {"deepsea_1": 0.3, "deepsea_2": 0.45}
 
@@ -60,37 +64,13 @@ def extra_battle_relic(theme, current, groups):
     return choice(pool) if pool else None
 
 
-def layer_sources(theme, current):
-    """Yield the owned relics whose layer counts battles; kill counters have no `init`."""
-    relics = theme["relics"]
-    for _, owned in current["inventory"]["relic"]:
-        if owned["id"] in relics and any(
-            buff["key"] == "layer_after_battle_data" and any(field["key"] == "init" for _, field in buff["blackboard"])
-            for _, buff in relics[owned["id"]]["buffs"]
-        ):
-            yield owned["id"]
-
-
-def battle_layer_buffs(theme, current, counters):
-    buffs = []
-    for relic_id in layer_sources(theme, current):
-        for _, definition in theme["relics"][relic_id]["buffs"]:
-            if not definition["key"].startswith("layer_"):
-                continue
-            buff = definition.copy()
-            if buff["key"] == "layer_after_battle_data":
-                fields = {field["key"]: field for field in buff["blackboard"]}
-                done = counters[fields["src"]["valueStr"]] if fields["src"]["valueStr"] in counters else 0
-                fields["init"]["value"] = min(fields["max"]["value"], fields["init"]["value"] + done)
-            buffs.append(buff)
-    return buffs
-
-
-def count_layer_battle(theme, current, progress):
-    for relic_id in layer_sources(theme, current):
-        for _, buff in theme["relics"][relic_id]["buffs"]:
-            if buff["key"] == "layer_after_battle_data":
-                fields = {field["key"]: field for _, field in buff["blackboard"]}
-                counters = progress.setdefault(LAYER_BATTLES, {})
-                src = fields["src"]["valueStr"]
-                counters[src] = min(int(fields["max"]["value"]), (counters[src] if src in counters else 0) + 1)
+def reported_counter(player_data, payload, suffix):
+    """Sum of the battle counters `SIMPLE,<operator>,<suffix>` in the encrypted report; 0 when it is unreadable."""
+    if "data" not in payload:
+        return 0
+    try:
+        counters = opening_battle_stats(decode_battle_log(player_data, payload["data"])).get("extraBattleInfo") or {}
+        return sum(value for key, value in counters.items() if key.endswith(f",{suffix}") and type(value) is int)
+    except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as error:
+        logger.warning("Unreadable battle stats in the relic counter data: %s", type(error).__name__)
+        return 0

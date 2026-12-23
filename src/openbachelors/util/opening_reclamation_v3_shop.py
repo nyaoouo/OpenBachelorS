@@ -1,6 +1,6 @@
-import random
 from decimal import Decimal
 
+from . import run_random as random
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .opening_reclamation_v3 import (
@@ -8,6 +8,7 @@ from .opening_reclamation_v3 import (
     _current,
     _preparing,
     _require_no_pending_dispatch,
+    _stage,
     bag_item_group,
 )
 from .opening_reclamation_v3_base import coin_item, debit, property_count
@@ -24,7 +25,33 @@ def _bundle_items(shop_id):
     return _BUNDLE_ITEMS if shop_id == _BUNDLE_SHOP else (_TOOLKIT,)
 
 
-def _rest_slots(config, shop_id, bag):
+def _effect(current, key, default=0):
+    effect = current["effect"] if "effect" in current else {}
+    return effect[key] if key in effect else default
+
+
+def _shown_slots(config, current, slot_data):
+    """The slots of this stage; the last ones open with the technologies."""
+    shops = config["stageShopListData"][_stage(config, current)["stageId"]]
+    shown = next(shop["displaySlot"] for _, shop in shops if shop["shopType"] == "REST")
+    shown += _effect(current, "shopSlotAdd")
+    return sorted((slot for _, slot in slot_data if slot["slotId"] <= shown), key=lambda slot: slot["sortId"])
+
+
+def _discount_goods(config, current, slots):
+    constants = config["gameConst"]
+    rate = constants["shopDiscountRate"] + _effect(current, "shopDiscountRate") / 100
+    if not slots or random.random() >= rate:
+        return
+    count = random.randint(constants["shopDiscountNumMin"], constants["shopDiscountNumMax"])
+    for slot in random.sample(slots, min(count, len(slots))):
+        low, high = constants["shopDiscountValueMin"], constants["shopDiscountValueMax"]
+        share = Decimal(str(round(low + (high - low) * random.random(), 2)))
+        slot["price"] = max(1, int(share * slot["oriPrice"]))
+
+
+def _rest_slots(config, current):
+    shop_id, bag = current["shop"]["shopId"], current["bag"]
     slots = []
     pools = config["shopGoodPoolData"]
     goods = config["shopGoodData"]
@@ -34,8 +61,8 @@ def _rest_slots(config, shop_id, bag):
         if good["stock"] != 0 and (good["itemId"] in bundles or bag_item_group(good["itemId"]) is not None)
     }
     unavailable = set(bag["relic"].copy()) | set(bag["recipe"].copy())
-    slot_data = config["shopDetailData"][shop_id]["slotDataList"]
-    for _, slot in sorted(slot_data, key=lambda row: row[1]["sortId"]):
+    added = _effect(current, "shopStockAdd", {})
+    for slot in _shown_slots(config, current, config["shopDetailData"][shop_id]["slotDataList"]):
         pool = pools[slot["itemPoolId"]]
         candidates = [
             item for _, item in pool["normalItemList"]
@@ -53,11 +80,20 @@ def _rest_slots(config, shop_id, bag):
         good_id = random.choices([item["goodId"] for item in candidates], weights=weighted)[0]
         good = goods[good_id]
         price = int(Decimal(str(slot["priceModifier"])) * good["value"])
-        slots.append({"goodId": good_id, "count": good["stock"], "price": price})
+        stock = good["stock"] + (value_of(added, good_id) if good["stock"] > 0 else 0)
+        slots.append(
+            {"goodId": good_id, "sortId": slot["sortId"], "count": stock, "price": price, "oriPrice": price}
+        )
         item_id = good["itemId"]
         if bag_item_group(item_id) in ("relic", "recipe"):
             unavailable.add(item_id)
+    _discount_goods(config, current, slots)
     return slots
+
+
+def _refresh_price(config, current):
+    """Price of the first refresh that is not free."""
+    return config["gameConst"]["refreshPrice"] * (100 - _effect(current, "shopRefreshDiscount")) // 100
 
 
 def _refresh_recruit_offer(config, current, purchases):
@@ -82,8 +118,9 @@ def open_rest_shop(config, current, run):
     if not _has_rest_shop(config, current) or run.get("restShopDay") == day:
         return
     run["restShopDay"] = day
-    shop["slots"] = _rest_slots(config, shop["shopId"], current["bag"])
-    shop["refreshPrice"] = config["gameConst"]["refreshPrice"]
+    shop["slots"] = _rest_slots(config, current)
+    run["restFreeRefreshes"] = _effect(current, "shopRefreshFree")
+    shop["refreshPrice"] = 0 if run["restFreeRefreshes"] else _refresh_price(config, current)
     run["restRecruitPurchases"] = 0
     _refresh_recruit_offer(config, current, 0)
 
@@ -220,14 +257,19 @@ def shop_refresh(player, request, theme, summary, config, metadata):
     shop = current["shop"]
     constants = config["gameConst"]
     price = shop["refreshPrice"]
-    slots = _rest_slots(config, shop["shopId"], current["bag"])
+    slots = _rest_slots(config, current)
     coins = current["bag"]["coin"]
     currency = coin_item(config, constants["refreshCoinType"])
     debit(coins, currency, price)
     shop["slots"] = slots
-    shop["refreshPrice"] = min(
-        int(Decimal(str(constants["multiplyFactor"])) * price), constants["maxRefreshPrice"]
-    )
+    free = run.get("restFreeRefreshes", 0)
+    if free:
+        run["restFreeRefreshes"] = free - 1
+        shop["refreshPrice"] = 0 if free > 1 else _refresh_price(config, current)
+    else:
+        shop["refreshPrice"] = min(
+            int(Decimal(str(constants["multiplyFactor"])) * price), constants["maxRefreshPrice"]
+        )
     _record_shop_spending(config, run, currency, price)
     return {}
 

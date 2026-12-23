@@ -4,9 +4,10 @@ from ..const.filepath import SANDBOX_PERM_TABLE, SANDBOX_TMPL_JSON
 from .const_json_loader import const_json_loader
 from .opening_mission import apply_mission_changes, copy_mission_state
 from .opening_reclamation import _fill_missing
-from .opening_reclamation_v2_base import advance_v2_base
+from .opening_reclamation_v2_base import advance_v2_base, refresh_repair_discount
 from .opening_reclamation_v2_base_animal import PEN_KEY
 from .opening_reclamation_v2_guides import GAME_START_GUIDE, offer_v2_guide
+from .opening_reclamation_v2_layout import DAY, SEASON, WEEK, fill_layouts, refresh_layouts, renew_blocks
 from .opening_reclamation_v2_missions import (
     EXPEDITION_YIELDS, STONE_MISSION_READY_DAY, SUPPLY_GROUPS_PAID, TOWN_MISSION_DAYS,
     advance_supply_week, advance_v2_missions, refresh_v2_missions,
@@ -15,20 +16,28 @@ from .opening_reclamation_v2_progress import (
     ASSESSMENT_KEY,
     RAID_POINTS,
     begin_v2_progress,
-    record_v2_achievement,
     record_v2_assessment,
+    record_v2_new_day,
+    record_v2_progress,
     v2_prosperity_balance,
 )
 from .opening_reclamation_v2_racing import LEGACY_RACE_TOKEN, RACE_CATCHES, RACE_CLAIMS
 from .opening_reclamation_v2_raids import advance_reclamation_raids
+from .opening_reclamation_v2_rare_raids import (
+    CRABS, FORTRESS_WINS, RALLY, THIEF, THIEVES_SEEN, advance_rare_raids,
+)
+from .opening_reclamation_v2_rare_animals import advance_rare_animals
 from .opening_reclamation_v2_rift import (
     FIXED_RIFT2_REVISIT_STATE, RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, active_rift, discard_rift_ap,
     expire_rift_order_visit, legacy_rift_info, next_rift_day, team_level_from_tech,
 )
-from .opening_reclamation_v2_story import COOK_LINE_STAMP, STORY_KEY, STORY_ORIGIN_KEY
+from .opening_reclamation_v2_encounters import advance_event_effects, refresh_encounters
+from .opening_reclamation_v2_story import STORY_KEY, STORY_ORIGIN_KEY
 from .opening_reclamation_v2_story_progress import (
     STARTER_HUNT_NODE, advance_story, close_story_intro, offer_story_intro, resume_closed_story,
 )
+from .opening_reclamation_v2_visitors import VISITS, refresh_visitors
+from .opening_reclamation_v2_weather import refresh_weather
 from .opening_reclamation_v2_special import (
     BATTLE_ATTEMPT_KEY,
     SPECIAL_KEY,
@@ -38,6 +47,7 @@ from .opening_reclamation_v2_special import (
     clear_side_battles,
     record_v2_zone_unlock,
 )
+from .run_random import restart_mode
 
 
 V2_TOPIC = "sandbox_1"
@@ -49,7 +59,7 @@ WORLD_FIELDS = (
 WORLD_EXTRA_FIELDS = (
     *RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE, RACE_CATCHES, RACE_CLAIMS, STORY_KEY,
     STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, PEN_KEY, SUPPLY_GROUPS_PAID,
-    EXPEDITION_YIELDS,
+    EXPEDITION_YIELDS, FORTRESS_WINS, THIEVES_SEEN, VISITS, CRABS,
 )
 ACTIVE = 1
 SETTLE_DATE = 2
@@ -59,12 +69,9 @@ STANDARD_RUNES = ("normal_mode_buff1", "normal_mode_buff3")
 LOAD_COOLDOWN = 30
 V2_STARTER_STAMP = "starterSupply"
 V2_GUIDE_NODE = "n918E"
-ORDINARY_SURVIVAL_ACHIEVEMENTS = {
-    30: "achieve_2_16",
-    60: "achieve_2_17",
-    100: "achieve_2_18",
-    150: "achieve_2_19",
-}
+ORDINARY_SURVIVAL_ACHIEVEMENTS = (
+    (30, "achieve_2_16"), (60, "achieve_2_17"), (100, "achieve_2_18"), (150, "achieve_2_19"),
+)
 
 
 _V2_CLIENT_TOPIC_PATH = ("sandboxPerm", "template", V2_TEMPLATE, V2_TOPIC)
@@ -119,13 +126,14 @@ def _project_v2_shop_slots(topic):
     for slot in shop["slots"]:
         if not isinstance(slot, dict):
             continue
-        for client_key, saved_key in (("id", "goodId"), ("count", "stock"), ("price", "nowPrice")):
+        for client_key, saved_key in (("id", "goodId"), ("count", "stock")):
             if saved_key in slot:
                 slot.setdefault(client_key, slot[saved_key])
         if "price" not in slot:
-            good_id = slot.get("goodId", slot.get("id"))
-            if isinstance(good_id, str) and good_id in goods:
-                slot["price"] = goods[good_id]["value"]
+            # The client marks every price that is not negative as a discount.
+            price, good_id = slot.get("nowPrice"), slot.get("goodId", slot.get("id"))
+            full = goods[good_id]["value"] if isinstance(good_id, str) and good_id in goods else None
+            slot["price"] = -1 if price is None or price == full else price
 
 
 def _project_v2_assessment_raids(topic, deleted):
@@ -157,6 +165,54 @@ def _project_v2_assessment_raids(topic, deleted):
             keys.extend(kind for kind in omitted if kind not in keys)
 
 
+def _project_v2_raids(topic, profile, deleted):
+    """Show every living raid with the days until it arrives; the client reads state 1 as arrived."""
+    current = None
+    for world in ("main", "rift"):
+        rows = topic.get(world)
+        for part in ("enemy", "enemyRush"):
+            rows = rows.get(part) if isinstance(rows, dict) else None
+        if not isinstance(rows, dict) or not rows:
+            continue
+        if current is None:
+            current = topic if profile is None else _v2_client_topic(profile.copy())
+        saved = current[world]["enemy"]["enemyRush"]
+        beaten = [uid for uid in rows if uid in saved and not any(count for count, _ in saved[uid]["enemy"])]
+        for uid in rows.keys() & saved.keys():
+            # The client may have dropped this raid before, so a change always carries the whole row.
+            row = {key: value for key, value in saved[uid].items() if key not in ("wait", "full")}
+            days = max(0, len(row["path"]) - 1)
+            state = int(not days)
+            if row["enemyRushType"] == RALLY:
+                state = 0 if saved[uid].get("wait") else 1 + state
+            elif row["enemyRushType"] == THIEF:
+                days, state = days + 1, 0
+            rows[uid] = {**row, "day": days, "state": state}
+        for uid in beaten:
+            del rows[uid]
+        if beaten and deleted is not None:
+            level = deleted
+            for key in (*_V2_CLIENT_TOPIC_PATH, world, "enemy"):
+                level = level.setdefault(key, {})
+                if not isinstance(level, dict):
+                    return
+            known = level.get("enemyRush")
+            level["enemyRush"] = [*(known if isinstance(known, list) else ()), *beaten]
+
+
+def _project_v2_locked_nodes(topic):
+    # Saves mark a locked block with 1, which the client reads as unlocked. It cannot draw a locked forward camp.
+    detail = const_json_loader[SANDBOX_PERM_TABLE]["detail"][V2_TEMPLATE][V2_TOPIC]
+    camp = detail["mapData"][detail["gameConst"]["mainMapId"]]["monthModeNodeId"]
+    for key in ("main", "rift"):
+        rows = topic.get(key)
+        for part in ("map", "node"):
+            rows = rows.get(part) if isinstance(rows, dict) else None
+        for node_id, node in rows.items() if isinstance(rows, dict) else ():
+            if isinstance(node, dict) and node.get("state") == 1 and node_id != camp:
+                node["state"] = 0
+
+
 def _project_v2_squads(topic, profile):
     mission = topic.get("mission")
     rows = mission.get("squad") if isinstance(mission, dict) else None
@@ -186,6 +242,8 @@ def project_v2_for_client(response_data, *, profile=None, deleted=None):
         cook["drink"] *= basic["drinkCostOnce"]
 
     _project_v2_squads(topic, profile)
+    _project_v2_locked_nodes(topic)
+    _project_v2_raids(topic, profile, deleted)
     daily = topic
     for key in ("main", "report", "daily"):
         daily = daily.get(key)
@@ -251,6 +309,8 @@ def _start_main(detail):
         if trap["key"] == game_const["baseTrapId"]
     ]
     stages[home]["animal"] = []
+    fill_portable(stages, graph)
+    fill_layouts({"stage": {"node": stages}})
     return {
         "game": {"mapId": map_id, "day": 1, "maxDay": 0, "ap": 2, "maxAp": 2},
         "map": {
@@ -265,6 +325,14 @@ def _start_main(detail):
         "report": {"settle": None, "daily": None},
         "event": {"node": {}, "effect": []},
     }
+
+
+def fill_portable(stages, graph):
+    """The camp vehicle of the monthly battle; the client shows its health on that page."""
+    camp = graph["monthModeNodeId"]
+    if camp in stages and "port" not in stages[camp]:
+        old = const_json_loader[SANDBOX_TMPL_JSON]["template"][V2_TEMPLATE][V2_TOPIC]["main"]
+        stages[camp]["port"] = old["stage"]["node"][camp]["port"].copy()
 
 
 def _open_starter_guide(main):
@@ -424,13 +492,14 @@ class OpeningReclamationV2:
             if key not in WORLD_EXTRA_FIELDS and key != LEGACY_RACE_TOKEN
         }
         # Keep removals and sibling updates in the same serialized player delta.
-        empty = dict.fromkeys(previous.keys() - state.keys())
+        empty = dict.fromkeys(key for key in previous if key not in state)
         apply_mission_changes(self.theme, previous, {**empty, **state})
         for key in WORLD_EXTRA_FIELDS:
             if key in world:
                 self.extra[key] = deepcopy(world[key])
             else:
                 self.extra.pop(key, None)
+        refresh_repair_discount(self.theme)
 
     def _save_daily(self, world):
         self.archive["daily"] = _snapshot_metadata(world, self.timestamp, -1)
@@ -465,13 +534,16 @@ class OpeningReclamationV2:
     def create_game(self, _request):
         if self._game() is not None:
             return {}
+        restart_mode(self.player_data, V2_TOPIC)
         basic = self.detail["basicConst"]
         mode = self.theme["status"]["mode"]
         self.theme["status"] = {
             "state": ACTIVE, "ts": self.timestamp, "mode": mode, "exploreMode": True,
             "isRift": False, "isGuide": False, "isChallenge": False,
         }
-        self.theme["main"] = _start_main(self.detail)
+        main = _start_main(self.detail)
+        refresh_weather(main)
+        self.theme["main"] = main
         self.theme["troop"] = {
             "squad": [{"slots": [], "tools": []} for _ in range(basic["totalSquadCnt"])],
             "food": {}, "usedChar": [],
@@ -479,6 +551,7 @@ class OpeningReclamationV2:
         self.theme["cook"] = {"drink": 0, "extraDrink": 0, "book": {}, "food": {}}
         self.theme["build"] = {"book": {}, "building": {}, "tactical": {}, "animal": {}}
         self.theme["buff"] = {"rune": {"global": self._mode_runes(mode), "node": {}, "char": {}}}
+        refresh_encounters(self.theme, self.detail)
         self.summary["day"] = 1
         self.summary["inChallenge"] = False
         self.archive["save"] = []
@@ -489,7 +562,6 @@ class OpeningReclamationV2:
         opened_zone = _grant_starter(self.theme, self.detail, self.checkpoints)
         if opened_zone is not None:
             record_v2_zone_unlock(self, opened_zone)
-        self.checkpoints[COOK_LINE_STAMP] = True
         begin_v2_progress(self.player_data, self.theme)
         if V2_STARTER_STAMP in self.checkpoints:
             self.extra[STORY_ORIGIN_KEY] = "ready"
@@ -544,6 +616,13 @@ class OpeningReclamationV2:
         main.setdefault("report", {})["daily"] = _daily_report(
             day, season_change=prior["type"] != season["type"],
         )
+        rules = [DAY]
+        if day % self.game_const["daysBetweenAssessment"] == 0:
+            rules.append(WEEK)
+        if prior["type"] != season["type"]:
+            rules.append(SEASON)
+        renew_blocks(main, rules)
+        refresh_weather(main, renew=prior["type"] != season["type"])
         world.setdefault("troop", {})["usedChar"] = []
         world["status"]["isGuide"] = False
         world["status"]["state"] = ACTIVE
@@ -552,12 +631,18 @@ class OpeningReclamationV2:
             if day % interval == 0:
                 advance_supply_week(world, self.player_data["troop"]["chars"])
             advance_v2_base(world, self.detail, day + 1, interval)
-            advance_v2_missions(world, day + 1, self.detail)
+            self.town_goods = advance_v2_missions(world, day + 1, self.detail)
         advance_reclamation_raids(world, self.detail)
         if ordinary:
+            advance_rare_raids(world, self.detail)
+            advance_rare_animals(world)
+        advance_event_effects(world, self.detail)
+        if ordinary:
             advance_story(world, self.detail, self.extra.get(STORY_ORIGIN_KEY))
+            refresh_visitors(world, world, self.detail)
             expire_rift_order_visit(world)
             refresh_v2_missions(world, world, self.detail)
+            refresh_encounters(world, self.detail)
         return world
 
     def settle_day(self, _request):
@@ -598,9 +683,7 @@ class OpeningReclamationV2:
     def _record_ordinary_survival(self, day):
         if type(day) is not int:
             return
-        achievement = ORDINARY_SURVIVAL_ACHIEVEMENTS.get(day)
-        if achievement is not None:
-            record_v2_achievement(self, achievement)
+        record_v2_progress(self, day, ORDINARY_SURVIVAL_ACHIEVEMENTS)
 
     def next_day(self, _request):
         if active_rift(self):
@@ -629,6 +712,7 @@ class OpeningReclamationV2:
         else:
             self._save_daily(world)
         self._record_ordinary_survival(day)
+        record_v2_new_day(self, world["main"]["report"]["daily"]["baseProduct"], self.town_goods)
         return {}
 
     def load(self, request):
@@ -671,6 +755,7 @@ class OpeningReclamationV2:
         world = {**world, **additions}
         close_story_intro(self)
         self._restore_world(world)
+        refresh_layouts(self.theme)
         v2_prosperity_balance(self.player_data, self.theme)
         self.theme["main"]["report"]["daily"] = _daily_report(from_day, is_load=True)
         target_day = world["main"]["game"]["day"]

@@ -1,10 +1,10 @@
-import random
-from random import choice
 from re import search
 
 from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .helper import get_char_num_id
+from . import run_random as random
+from .run_random import choice
 
 
 RECRUIT_COST = (0, 0, 0, 2, 3, 6)
@@ -84,10 +84,10 @@ def opening_difficulty_hope(theme, current, rarity, *, initial):
     )
 
 
-def opening_squad_buffs(theme, item_ids, keys):
+def opening_squad_buffs(theme, item_ids, keys, *, kinds=("BAND",)):
     items, relics = theme["items"], theme["relics"]
     for item_id in dict.fromkeys(item_ids):
-        if item_id not in items or items[item_id]["type"] != "BAND" or item_id not in relics:
+        if item_id not in items or items[item_id]["type"] not in kinds or item_id not in relics:
             continue
         for index, buff in relics[item_id]["buffs"]:
             key = buff["key"]
@@ -324,7 +324,7 @@ def char_form_professions(char_id, source):
 
 def opening_squad_random_direct_rules(theme, inventory):
     item_ids = (item["id"] for _, item in inventory["relic"])
-    for item_id, index, _, values in opening_squad_buffs(theme, item_ids, ("direct_upgrade",)):
+    for item_id, index, _, values in opening_squad_buffs(theme, item_ids, ("direct_upgrade",), kinds=("BAND", "RELIC")):
         if values["pr"] == 1 and values["count"] == 99999:
             continue
         rarity = values["rarity"]

@@ -56,7 +56,7 @@ def merge_pairs(root, pages):
         if pool["gachaRuleType"] == "DOUBLE"
     }
     data = load_json(root / DATA_FILE)
-    unknown = set(data) - {"standardPairs", "standardShelves"}
+    unknown = set(data) - {"standardPairs", "localShelf"}
     if unknown:
         raise ValueError(f"{DATA_FILE} has keys this tool does not render: {sorted(unknown)}")
     report = []
@@ -84,13 +84,10 @@ def render(data):
     pairs = list(data["standardPairs"].items())
     for position, (pool_id, pair) in enumerate(pairs, 1):
         lines.append(f'    "{pool_id}": {json.dumps(pair)}{"," if position < len(pairs) else ""}')
-    lines += ["  },", '  "standardShelves": {']
-    shelves = list(data["standardShelves"].items())
-    for position, (pool_id, rows) in enumerate(shelves, 1):
-        lines.append(f'    "{pool_id}": [')
-        lines += [f"      {json.dumps(row)}{',' if i < len(rows) else ''}" for i, row in enumerate(rows, 1)]
-        lines.append("    ]" + ("," if position < len(shelves) else ""))
-    lines += ["  }", "}"]
+    lines += ["  },", '  "localShelf": [']
+    rows = data["localShelf"]
+    lines += [f"    {json.dumps(row)}{',' if position < len(rows) else ''}" for position, row in enumerate(rows, 1)]
+    lines += ["  ]", "}"]
     return "\n".join(lines) + "\n"
 
 

@@ -1,10 +1,11 @@
-import random
-
+from . import run_random as random
 from .opening_reclamation_v2_rift_map import build_rift_dungeon, rift_raid
 
 
 VARIANT_TARGET_NODE = "nF98B"
 VARIANT_TARGET_RAID_ID = "er_1"
+# 风啸峡谷, 砾沙平原 and 崎岖窄路 are the encounter blocks of the main world.
+_ENCOUNTER, _ENCOUNTER_STAGES = 9, ("sandbox_1_69", "sandbox_1_70", "sandbox_1_71")
 
 _CENTER_NODE = "nBCF5"
 _NODES = (
@@ -86,6 +87,13 @@ def _layout(map_id, center, distances):
     return nodes, edges, target
 
 
+def _encounter_block(rows, edges, target):
+    """The nearest ordinary hunting block, if possible at the end of a way."""
+    links = [node for edge in edges for node in edge]
+    blocks = [(links.count(node) > 1, depth, node) for node, _, kind, _, depth in rows if kind == 6 and node != target]
+    return min(blocks)[2]
+
+
 def variant_layout(map_id, graph, *, hunt):
     prefix = "sandbox_1_hunt_" if hunt else "sandbox_1_rift_"
     if not map_id.startswith((prefix + "normal_", prefix + "plain_", prefix + "reach_")):
@@ -103,9 +111,10 @@ def choose_variant_map(maps, *, hunt):
 
 def build_variant_rift_dungeon(
     min_distances, *, map_id, rift_id, target_stage_id, target_node_type, max_days,
-    raid_group_key, raid_counts, layout, bounds, resource_stages=(),
+    raid_group_key, raid_counts, layout, bounds, resource_stages=(), encounter=False,
 ):
     layout_rows, edges, target_node = layout
+    meeting = _encounter_block(layout_rows, edges, target_node) if encounter else None
     resources = iter(resource_stages)
     radius_limit = min(bounds["x"], bounds["y"])
     farthest = max(min_distances.values())
@@ -115,6 +124,8 @@ def build_variant_rift_dungeon(
     for node_id, stage, kind, angle, depth in layout_rows:
         if node_id == target_node:
             stage, kind = target_stage_id, target_node_type
+        elif node_id == meeting:
+            stage, kind = random.choice(_ENCOUNTER_STAGES), _ENCOUNTER
         elif kind == 5:
             stage = next(resources, stage)
         rows.append((node_id, stage, kind, angle, depth))

@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 
-from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, GACHA_DATA, GACHA_TABLE, GAMEDATA_CONST, SKIN_TABLE
+from ..const.filepath import CHARACTER_TABLE, GACHA_DATA, GACHA_TABLE, GAMEDATA_CONST, SKIN_TABLE
 from .const_json_loader import const_json_loader
 from .gacha_schedule import (
     SHOP_CLIENT_TABLE, contract_shop_window, load_schedule, load_schedule_for_settlement,
@@ -11,16 +11,15 @@ from .helper import get_char_num_id
 from .opening_mission import (
     ITEM_TABLE, grant_mission_consumable, grant_mission_reward, record_opening_mission_progress,
 )
-from .opening_shop import MONTHLY_RESET_OFFSET, opening_good_remaining, opening_shop_month
+from .opening_shop import (
+    MONTHLY_RESET_OFFSET, finish_ladder_step, ladder_state, local_limit, opening_good_remaining, opening_shop_month,
+)
 from .operator_reward import award_opening_operator
 from .skin_reward import player_owns_skin
 
 
 VOUCHER_DATA = "data/opening_voucher_shop.json"
 CLASSIC_RULES = {"CLASSIC", "CLASSIC_DOUBLE"}
-VOUCHER_SKIN_IDS = ("char_151_myrtle@epoque#12", "char_492_quercu@epoque#17")
-VOUCHER_SKIN_ACTIVITY = "act56side"
-VOUCHER_SKIN_RECOMMENDATION = "tag_1255"
 logger = logging.getLogger(__name__)
 POTENTIAL_TOKEN_VALUES = {
     "TIER_1": ("4005", 1),
@@ -40,7 +39,7 @@ CLASSIC_TICKET_TIERS = (
     ("classic_gacha_10", 2, 1200),
 )
 # 官方公告: PRTS 通用凭证区/自动化 rev 456572, 常驻往期复刻: the operator at 400, then five tokens.
-CLASSIC_PAST_OPERATORS = ("char_4043_erato", "char_402_tuye", "char_336_folivo", "char_252_bibeak")
+PAST_OPERATORS = ("char_4043_erato", "char_402_tuye", "char_336_folivo", "char_252_bibeak")
 CLASSIC_PAST_PRICES = (400, 30, 40, 50, 60, 70)
 CLASSIC_PAST_FIRST_SLOT = 6
 
@@ -93,45 +92,16 @@ def voucher_skin_item(skin_id):
     return None
 
 
-def voucher_skin_content_present():
-    return VOUCHER_SKIN_ACTIVITY in const_json_loader[ACTIVITY_TABLE]["basicInfo"]
-
-
-def voucher_skin_release_time():
-    activities = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
-    if VOUCHER_SKIN_ACTIVITY not in activities:
-        return None
-    activity = activities[VOUCHER_SKIN_ACTIVITY]
-    if "startTime" not in activity or "endTime" not in activity:
-        return None
-    start, end = activity["startTime"], activity["endTime"]
-    # This recommendation advertises the activity update in announcement 4913.
-    for _, row in const_json_loader[SHOP_CLIENT_TABLE]["recommendList"] or ():
-        if "tagId" not in row or row["tagId"] != VOUCHER_SKIN_RECOMMENDATION:
-            continue
-        params = row["templateParam"] if "templateParam" in row else None
-        furniture = params["normalFurnParam"] if params and "normalFurnParam" in params else None
-        if furniture and "actId" in furniture and furniture["actId"] == VOUCHER_SKIN_ACTIVITY:
-            release = furniture["showStartTs"] if "showStartTs" in furniture else None
-            if all(type(value) is int for value in (start, release, end)) and 0 <= start <= release <= end:
-                return release
-    return None
-
-
 def voucher_skins(timestamp):
-    release = voucher_skin_release_time()
-    if release is None:
-        if voucher_skin_content_present():
-            logger.warning("Skipping voucher skins: current activity release time is missing")
-        return
-    if timestamp < release:
-        return
-    for skin_id in VOUCHER_SKIN_IDS:
+    """(start, name, item) of the past event outfits that both certificate shops keep on sale."""
+    for skin_id, start in const_json_loader[VOUCHER_DATA]["pastSkins"].copy():
+        if timestamp < start:
+            continue
         skin = voucher_skin_item(skin_id)
         if skin is None:
             logger.warning("Skipping voucher skin %s: current skin definition is missing", skin_id)
         else:
-            yield release, *skin
+            yield start, *skin
 
 
 def voucher_pool_window(pool):
@@ -171,18 +141,24 @@ def classic_ticket_catalog(timestamp):
     return good, tiers
 
 
-def classic_past_catalog():
+def past_operator_ladders(prices):
+    """(operator, steps) of the past event operators: the operator first, then five tokens."""
     characters = const_json_loader[CHARACTER_TABLE]
-    for slot, char_id in enumerate(CLASSIC_PAST_OPERATORS, CLASSIC_PAST_FIRST_SLOT):
+    for char_id in PAST_OPERATORS:
         token_id = characters[char_id]["potentialItemId"] if char_id in characters else None
         if not token_id or token_id not in const_json_loader[ITEM_TABLE]["items"]:
             logger.warning("Skipping past operator %s: current operator or token definition is missing", char_id)
             continue
-        progress_id = f"opening_past_{char_id}"
         tiers = []
-        for order, price in enumerate(CLASSIC_PAST_PRICES, 1):
+        for order, price in enumerate(prices, 1):
             name, item = voucher_item(char_id if order == 1 else token_id, 1)
             tiers.append({"order": order, "price": price, "displayName": name, "item": item})
+        yield char_id, tiers
+
+
+def classic_past_catalog():
+    for slot, (char_id, tiers) in enumerate(past_operator_ladders(CLASSIC_PAST_PRICES), CLASSIC_PAST_FIRST_SLOT):
+        progress_id = f"opening_past_{char_id}"
         good = {
             "goodId": f"KS_{progress_id}",
             "displayName": tiers[0]["displayName"],
@@ -207,11 +183,11 @@ def classic_ladders(timestamp):
     return [classic_ticket_catalog(timestamp), *classic_past_catalog()]
 
 
-def classic_ladder_state(player_data, good, tiers):
-    state = classic_progress(player_data, good["progressGoodId"])
-    item = tiers[state["order"] - 1]["item"] if state["order"] <= len(tiers) else None
+def operator_ladder_state(player_data, category, progress_id, tiers):
+    state = ladder_state(voucher_shop(player_data, category), progress_id, len(tiers))
+    item = tiers[state["order"] - 1]["item"]
     # An operator owned from any source is never sold; the ladder continues at its tokens.
-    if item and item["type"] == "CHAR" and str(get_char_num_id(item["id"])) in player_data["troop"]["chars"]:
+    if item["type"] == "CHAR" and str(get_char_num_id(item["id"])) in player_data["troop"]["chars"]:
         state["order"] += 1
     return state
 
@@ -236,7 +212,7 @@ def classic_goods(timestamp):
             )
             for slot, (char_id, price) in enumerate(zip(operators, (1800, 450)), 1)
         )
-    for slot, (release, name, item) in enumerate(voucher_skins(timestamp), 4):
+    for slot, (release, name, item) in enumerate(voucher_skins(timestamp), CLASSIC_PAST_FIRST_SLOT + len(PAST_OPERATORS)):
         goods.append({
             "goodId": f"KS_skin_{item['id']}", "displayName": name,
             "originPrice": 400, "price": 400, "discount": 0,
@@ -246,22 +222,11 @@ def classic_goods(timestamp):
     return goods
 
 
-def classic_progress(player_data, progress_id):
-    shop = voucher_shop(player_data, "CLASSIC")
-    if "progressInfo" not in shop:
-        shop["progressInfo"] = {}
-    progress = shop["progressInfo"]
-    if progress_id not in progress:
-        progress[progress_id] = {"count": 0, "order": 1}
-    return progress[progress_id]
-
-
 def opening_classic_catalog(player_data, timestamp):
-    goods = listed_voucher_goods(player_data, "CLASSIC", classic_goods(timestamp))
+    goods = record_owned_skins(player_data, "CLASSIC", classic_goods(timestamp))
     ladders = classic_ladders(timestamp)
     for good, tiers in ladders:
-        state = classic_ladder_state(player_data, good, tiers)
-        good["availCount"] = int(state["order"] <= len(tiers))
+        good["availCount"] = 1 - operator_ladder_state(player_data, "CLASSIC", good["progressGoodId"], tiers)["count"]
     return {
         "goodList": [*goods, *(good for good, _ in ladders)],
         "progressGoodList": {good["progressGoodId"]: tiers for good, tiers in ladders},
@@ -278,11 +243,10 @@ def opening_buy_classic(player_data, good_id, count, timestamp):
     ticket, tiers = ladder
     if type(count) is not int or count != 1:
         return {"result": 1, "error": "Buy one ticket tier at a time"}
-    state = classic_ladder_state(player_data, ticket, tiers)
-    order = state["order"]
-    if order > len(tiers):
+    state = operator_ladder_state(player_data, "CLASSIC", ticket["progressGoodId"], tiers)
+    if state["count"]:
         return {"result": 1, "error": "Good sold out"}
-    tier = tiers[order - 1]
+    tier = tiers[state["order"] - 1]
     status = player_data["status"]
     if status["classicShard"] < tier["price"]:
         return {"result": 1, "error": "Not enough currency"}
@@ -293,8 +257,7 @@ def opening_buy_classic(player_data, good_id, count, timestamp):
         items.append({**tier["item"], "charGet": reward})
     else:
         grant_mission_reward(player_data, tier["item"], items)
-    state["count"] += 1
-    state["order"] = order + 1
+    finish_ladder_step(state, len(tiers))
     record_opening_mission_progress(player_data, "BuyShopItem", 1)
     return {"result": 0, "items": items}
 
@@ -470,23 +433,29 @@ def model_goods():
 
 
 def intelligence_goods():
-    return [
+    goods = [
         voucher_good(f"REP_{item_id}", item_id, count, price, slot, limit)
         for slot, (item_id, count, price, limit) in enumerate(
             const_json_loader[VOUCHER_DATA]["intelligenceGoods"].copy(), 1,
         )
     ]
+    return [{**good, "availCount": local_limit(good["item"], good["availCount"])} for good in goods]
 
 
-def listed_voucher_goods(player_data, category, goods):
-    if category in ("CLASSIC", "REP"):
-        shop = voucher_shop(player_data, category)
-        for good in goods:
-            item = good["item"]
-            good["availCount"] = (
-                0 if item["type"] == "CHAR_SKIN" and player_owns_skin(player_data, item["id"])
-                else opening_good_remaining(shop, good)
-            )
+def record_owned_skins(player_data, category, goods):
+    """Count an owned outfit as bought: the client subtracts the purchases from availCount by itself."""
+    shop = voucher_shop(player_data, category)
+    history = shop["info"].copy()
+    for good in goods:
+        item = good["item"]
+        if item is None or item["type"] != "CHAR_SKIN":
+            continue
+        bought = any(row["id"] == good["goodId"] for row in history)
+        if bought != player_owns_skin(player_data, item["id"]):
+            history = [row for row in history if row["id"] != good["goodId"]]
+            if not bought:
+                history.append({"id": good["goodId"], "count": good["availCount"]})
+            shop["info"] = history
     return goods
 
 

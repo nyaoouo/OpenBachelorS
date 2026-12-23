@@ -1,5 +1,4 @@
-import random
-
+from . import run_random as random
 from .opening_roguelike_route import (
     STORY,
     add_route_exit,
@@ -354,22 +353,6 @@ def carry_order(weights, requested, slots):
             return None
         order.append(inst_id)
     return order
-
-
-def pickup_weight(theme, relic_id):
-    """临界点 a non-band relic grants when picked up."""
-    items = theme["items"]
-    if relic_id not in theme["relics"] or (relic_id in items and items[relic_id]["type"] == "BAND"):
-        return 0
-    total = 0
-    for _, buff in theme["relics"][relic_id]["buffs"]:
-        if buff["key"] != "immediate_reward":
-            continue
-        fields = {field["key"]: field for _, field in buff["blackboard"]}
-        if "id" in fields and fields["id"]["valueStr"] in items and "count" in fields:
-            if items[fields["id"]["valueStr"]]["type"] == "MAX_WEIGHT":
-                total += int(fields["count"]["value"])
-    return total
 
 
 def add_fragment(current, item, timestamp):

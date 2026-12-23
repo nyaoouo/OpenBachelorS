@@ -1,6 +1,3 @@
-from .helper import client_bool
-
-
 _LIAISON = ("nCA3B", "npc_trademan_main1_2a", "BEFORE")
 _AMBUSH = ("nED84", "npc_ttuye_main1_3", "AFTER")
 _RETURN = ("n918E", "npc_tzumama_main1_5", "REACT")
@@ -14,7 +11,6 @@ _GATE_NODE = "n8375"
 _GATE_EVENT = "questevent_gate1"
 _MILLSTONE_NODE = "nA1C6"
 _MILLSTONE_EVENT = "questevent_main1"
-_DEFENSE_DIALOG = "dialog_sandbox_1_main1_5_react"
 _EVENTS = {
     "act1_gate_choice": (_GATE_NODE, _GATE_EVENT, "scene_gate1_enter"),
     "act1_gate_paid_exit": (_GATE_NODE, _GATE_EVENT, "scene_gate1_1"),
@@ -29,7 +25,6 @@ _BATTLES = {
     "act1_return": (_RETURN[0], "sandbox_1_33"),
 }
 _BALLOON = ("act1_balloon", "balloon_group", (_GATE_NODE,))
-_WILDER = ("act1_wilder", "wilder_group", ("n97C7", "n20CB", "n2259", "n88A8", "n8340", "nB32E"))
 _KODO = ("act1_kodo", "kodo_group", ("n3740", "nCFA1", "n35C1", "n3259", "nB32E"))
 _STEPS = _BATTLES.keys() | _EVENTS.keys() | {"act1_gate_raid", "act1_kodo"}
 
@@ -56,32 +51,23 @@ def add_miner_pins(view, state, visible_nodes, day):
         view["npc"] = (*view.get("npc", ()), npc)
 
 
-def miner_battle(step, action, npc_output):
-    if not action["won"] or action["retreat"] or not isinstance(npc_output, list):
+def miner_battle(step, action, talks):
+    if not action["won"] or action["retreat"]:
         return
     current = action["nodeId"], action["stageId"], action["npcId"]
-    for row in npc_output:
-        if not isinstance(row, dict) or row.get("npcId") != action["npcId"]:
-            continue
-        choices = row.get("choice")
-        if client_bool(row.get("isFinished")) is not True or not isinstance(choices, list) or not choices:
+    for npc, phase, choices, finished in talks:
+        if npc != action["npcId"] or not finished or not choices:
             continue
         # The two endings of the rescue dialogue grant the same keepsake.
         if step == "rescue" and current == ("nA659", "sandbox_1_39", RESCUE_NPC):
-            if row.get("dialogue") != 2 or choices[-1] not in ("4.1", "5.1"):
-                continue
-            for entity in action["entities"]:
-                if (entity.get("key") or {}).get("entityId") != "enemy_1341_bthtms":
-                    continue
-                value = entity.get("value") or {}
-                if client_bool(value.get("isDead")) is True or value.get("hpRatio") == 0:
-                    return {"miner": "event", "craft": ("sandbox_1_craft_15",)}
+            if phase == "REACT" and choices[-1] in ("4.1", "5.1"):
+                return {"miner": "event", "craft": ("sandbox_1_craft_15",)}
         if step == "battle" and current == (MINER_NODE, "sandbox_1_78", MINER_NPC):
-            if row.get("dialogue") == 3 and choices[-1] == "2.1":
+            if phase == "AFTER" and choices[-1] == "2.1":
                 return {"miner": "finished", "craft": ("sandbox_1_craft_13",), "complete": ("sideline_miner",)}
 
 
-def act1_view(step, *, day, mode, visible_nodes, spawned_slots):
+def act1_view(step, *, day, visible_nodes):
     view = {}
     npc = _NPCS.get(step)
     if npc is not None and npc[0] in visible_nodes:
@@ -89,8 +75,6 @@ def act1_view(step, *, day, mode, visible_nodes, spawned_slots):
     event = _EVENTS.get(step)
     if event is not None and event[0] in visible_nodes and (step != "act1_millstone" or day >= 30):
         view["events"] = (event,)
-    if step in _STEPS and day == 25 and mode == 1 and _WILDER[0] not in spawned_slots:
-        view["raids"] = (_WILDER,)
     return view
 
 
@@ -111,8 +95,8 @@ def _battle_proposal(step, action, visible_nodes):
         return {"step": "act1_gate_choice", "complete": ("mainline1a",)}
     if step == "act1_gate_clear" and won:
         return {"step": "act1_millstone", "gate": (_GATE_NODE, "cleared")}
-    if step == "act1_return" and visited:
-        return {"reactReady": True}
+    if step == "act1_return" and visited and action["answer"] == "1.2":
+        return {"step": "act1_kodo", "raid": _KODO}
 
 
 def _event_proposal(step, action, day, visible_nodes):
@@ -147,18 +131,6 @@ def _event_proposal(step, action, day, visible_nodes):
     return {"error": "This Reclamation story choice is unavailable."}
 
 
-def _react_proposal(step, action, visible_nodes):
-    if action["eventId"] != _DEFENSE_DIALOG:
-        return None
-    if step != "act1_return" or action["nodeId"] != _RETURN[0] or _RETURN[0] not in visible_nodes:
-        return {"error": "This Reclamation story conversation is unavailable."}
-    if action["choiceId"] == "1.1":
-        return {"finish": True}
-    if action["choiceId"] == "1.2":
-        return {"step": "act1_kodo", "raid": _KODO, "finish": True, "reactReady": False}
-    return {"error": "This Reclamation story choice is unavailable."}
-
-
 def act1_proposal(step, action, *, day, visible_nodes):
     if step not in _STEPS:
         return None
@@ -167,8 +139,6 @@ def act1_proposal(step, action, *, day, visible_nodes):
         return _battle_proposal(step, action, visible_nodes)
     if kind == "event":
         return _event_proposal(step, action, day, visible_nodes)
-    if kind == "react":
-        return _react_proposal(step, action, visible_nodes)
     if kind == "raid":
         if step == "act1_gate_raid" and action["slot"] == _BALLOON[0]:
             return {"step": "act1_gate_clear"}

@@ -1,17 +1,20 @@
-from .opening_reclamation_v2_economy import can_afford, debit, economy_error
+from .opening_reclamation_v2_economy import add_balance, add_keepsake, can_afford, debit, economy_error
 from .opening_reclamation_v2_progress import record_v2_decisions
 from .opening_reclamation_v2_raids import _append_raid
 from .opening_reclamation_v2_story import (
-    COOK_LINE_STAMP, STORY_KEY, STORY_ORIGIN_KEY, finish_intro, intro_npc, story_raid_remaining,
+    STORY_KEY, STORY_ORIGIN_KEY, finish_intro, intro_npc, story_raid_remaining,
 )
 from .opening_reclamation_v2_story_act1 import (
     MINER_EVENT, MINER_NODE, MINER_NPC, RESCUE_NPC, _STEPS as _ACT1_STEPS, act1_proposal, act1_view,
     add_miner_pins, miner_battle,
 )
 from .opening_reclamation_v2_story_act2 import (
-    _STEPS as _ACT2_STEPS, act2_proposal, act2_view, add_cook_pins, cook_battle,
+    _STEPS as _ACT2_STEPS, act2_proposal, act2_view,
 )
 from .opening_reclamation_v2_story_act3 import _STEPS as _ACT3_STEPS, act3_proposal, act3_view
+from .opening_reclamation_v2_story_cook import add_cook_pins, cook_battle, open_cook_line
+from .opening_reclamation_v2_story_quests import is_quest_pin, quest_mark, refresh_story_quests
+from .opening_reclamation_v2_story_side import HIDDEN_STATUE, STATUE_NPC, add_side_pins, open_lines, side_battle, side_event
 
 
 STARTER_HUNT_NODE = "n35C1"
@@ -26,18 +29,17 @@ _GATES = {
 }
 _BALLOON = "act1_balloon"
 _BLOCKING_EVENTS = {"act2_notes": "n6AB0", "act3_circus": "n8667"}
-_DEFENSE_DIALOGS = {
-    "dialog_sandbox_1_main1_5_react", "dialog_sandbox_1_main2_4_react",
-    "dialog_sandbox_1_main3_5_react",
-}
 
 
-# The three main endings and the miner's final dialogue each complete a distinct archive entry.
+# The three main endings and the side stories each complete a distinct archive entry.
 _STORY_COLLECTION = {
     "mainline1b": ("story_1", "achieve_1_1"),
     "mainline2b": ("story_2", "achieve_1_2"),
     "mainline3c": ("story_3", "achieve_1_3"),
     "sideline_miner": ("story_4", "achieve_1_4"),
+    "sideline_xbele": ("story_5", "achieve_1_5"),
+    "sideline_clking": ("story_6", "achieve_1_6"),
+    "sideline_cook": ("story_7", "achieve_1_7"),
 }
 
 
@@ -57,18 +59,18 @@ def _story_view(theme, state, origin):
         npc = intro_npc(origin, day=day, step=step)
         return {"npc": (npc,)} if npc else {}
     visible = _visible_nodes(main)
-    mode = theme["status"]["mode"]
     if step.startswith("act2_"):
         view = act2_view(step, visible_nodes=visible, completed=theme["quest"]["complete"].copy())
     elif step.startswith("act3_"):
         view = act3_view(
-            step, day=day, mode=mode, visible_nodes=visible, spawned_slots=state["raidIds"],
+            step, visible_nodes=visible,
             completed=theme["quest"]["complete"].copy(), craft=theme["bag"]["craft"].copy(),
         )
     else:
-        view = act1_view(step, day=day, mode=mode, visible_nodes=visible, spawned_slots=state["raidIds"])
-    add_cook_pins(view, state, visible)
+        view = act1_view(step, day=day, visible_nodes=visible)
+    add_cook_pins(view, state, visible, day)
     add_miner_pins(view, state, visible, day)
+    add_side_pins(view, state, visible, theme["quest"]["complete"].copy())
     return view
 
 
@@ -81,6 +83,10 @@ def _story_proposal(world, state, action):
         if action["choiceId"] == "choice_miner_1":
             return {"miner": "battle", "ap": 1, "finish": True}
         return None
+    if action["kind"] == "event":
+        side = side_event(state, action, visible, world.theme["quest"]["complete"].copy())
+        if side:
+            return side
     if step.startswith("act2_"):
         return act2_proposal(step, action, visible_nodes=visible, completed=world.theme["quest"]["complete"].copy())
     day = world._game()["day"]
@@ -93,12 +99,12 @@ def _story_proposal(world, state, action):
 
 
 def _story_pin(row):
-    return (row.get("src") or {}).get("id") == _STORY_SOURCE
+    return (row.get("src") or {}).get("id") == _STORY_SOURCE or is_quest_pin(row)
 
 
 def sync_reclamation_pins(nodes, desired, day, *, source=_STORY_SOURCE):
     def managed(row):
-        return (row.get("src") or {}).get("id") == source
+        return _story_pin(row) if source == _STORY_SOURCE else (row.get("src") or {}).get("id") == source
 
     before = nodes.copy()
     after = {
@@ -118,7 +124,7 @@ def sync_reclamation_pins(nodes, desired, day, *, source=_STORY_SOURCE):
             next_id += 1
         occupied_ids.add(instance)
         pin = {
-            **row, "src": {"type": 2, "id": source},
+            "src": {"type": 2, "id": source}, **row,
             "day": previous["day"] if previous else day, "instId": instance,
         }
         after.setdefault(key, []).append(pin)
@@ -131,26 +137,28 @@ def sync_reclamation_pins(nodes, desired, day, *, source=_STORY_SOURCE):
 
 def _npc_dialog(npc, phase):
     dialog = {_DIALOG_PHASES[phase]: {}}
-    if npc in (RESCUE_NPC, MINER_NPC):
+    if npc in (RESCUE_NPC, MINER_NPC, STATUE_NPC):
         dialog[_DIALOG_PHASES["BEFORE"]] = {}
     return dialog
 
 
-def _project_story_pins(main, view):
+def _project_story_pins(main, step, view):
     day = main["game"]["day"]
     sync_reclamation_pins(main["npc"]["node"], (
-        (node, {"id": npc, "type": 1, "enable": True, "dialog": _npc_dialog(npc, phase), "badge": 0})
+        (node, {"id": npc, "type": 1, "enable": True, "dialog": _npc_dialog(npc, phase), "badge": 0,
+                **quest_mark(step, npc)})
         for node, npc, phase in view.get("npc", ())
     ), day)
     sync_reclamation_pins(main["event"]["node"], (
-        (node, {"id": event, "scene": scene}) for node, event, scene in view.get("events", ())
+        (node, {"id": event, "scene": scene, **quest_mark(step, event)}) for node, event, scene in view.get("events", ())
     ), day)
 
 
 def _refresh_story_pins(world, state):
     main = world.theme["main"]
     view = _story_view(world.theme, state, world.extra[STORY_ORIGIN_KEY])
-    _project_story_pins(main, view)
+    _project_story_pins(main, state["step"], view)
+    refresh_story_quests(world.theme, state, open_lines(world.theme["quest"]["complete"].copy()))
 
 
 def _story_started(origin, state):
@@ -196,7 +204,8 @@ def offer_story_intro(world):
         "step": "intro", "raidIds": {}, "clearedGates": [], "receipts": {},
     })
     if state["step"] == "intro":
-        _project_story_pins(world.theme["main"], {"npc": (intro_npc(origin, day=1, step="intro"),)})
+        _project_story_pins(world.theme["main"], "intro", {"npc": (intro_npc(origin, day=1, step="intro"),)})
+        refresh_story_quests(world.theme, state, ())
 
 
 def _open_starter_hunt(world):
@@ -216,7 +225,8 @@ def close_story_intro(world):
     world.extra[STORY_ORIGIN_KEY] = "closed"
     _open_starter_hunt(world)
     if world.extra.pop(STORY_KEY, None) is not None:
-        _project_story_pins(world.theme["main"], {})
+        _project_story_pins(world.theme["main"], None, {})
+        refresh_story_quests(world.theme, {"step": _LIAISON_STEP}, ())
 
 
 def _spawn_story_raid(main, detail, state, wave):
@@ -227,26 +237,31 @@ def _spawn_story_raid(main, detail, state, wave):
         state["raidIds"][slot] = _append_raid(
             main["enemy"]["enemyRush"], group, main["game"]["day"], list(path), slot, 2,
         )
+        raid = main["enemy"]["enemyRush"][state["raidIds"][slot]]
+        for key, value in quest_mark(state["step"]).items():
+            raid[key] = value
 
 
 def advance_story(snapshot, detail, origin):
     state = snapshot.get(STORY_KEY)
+    if not state and origin == "closed" and not any(key.startswith("mainline") for key in snapshot["quest"]["complete"]):
+        refresh_story_quests(snapshot, {"step": _LIAISON_STEP}, ())
     if not state or not _story_started(origin, state):
         return
     main = snapshot["main"]
+    open_cook_line(state, snapshot["quest"]["complete"])
     raids = main["enemy"]["enemyRush"]
     day = main["game"]["day"]
-    for slot, uid in state["raidIds"].items():
+    for uid in state["raidIds"].values():
         raid = raids.get(uid)
         if (
-            raid and raid["src"]["id"] == slot and day > raid["day"] and len(raid["path"]) > 1
+            raid and day > raid["day"] and len(raid["path"]) > 1
             and any(count for count, _ in raid["enemy"])
         ):
             raid["path"] = raid["path"][1:]
     view = _story_view(snapshot, state, origin)
-    for wave in view.get("raids", ()):
-        _spawn_story_raid(main, detail, state, wave)
-    _project_story_pins(main, view)
+    _project_story_pins(main, state["step"], view)
+    refresh_story_quests(snapshot, state, open_lines(snapshot["quest"]["complete"]))
 
 
 def story_battle_allowed(world, node_id, raid_ids):
@@ -299,6 +314,8 @@ def bind_story_battle(world, node_id, raid_ids):
     }
     zone = main["map"]["node"][node_id]["zone"]
     runes = tuple(rune for target_zone, rune in view.get("zoneRunes", ()) if target_zone == zone)
+    if npc_id == HIDDEN_STATUE[0]:
+        runes += HIDDEN_STATUE[1:]
     return binding, runes
 
 
@@ -314,22 +331,23 @@ def _record_story_collection(theme, quest_lines):
                 complete[category] = [*entries, item]
 
 
-def _apply_story_proposal(world, state, proposal, *, battle_id=None):
+def _apply_story_proposal(world, state, proposal):
     if "craft" in proposal:
-        bag = world.theme["bag"]
-        owned = bag["craft"].copy()
-        bag["craft"] = list(dict.fromkeys([*owned, *proposal["craft"]]))
+        for craft in proposal["craft"]:
+            add_keepsake(world, craft)
     if "miner" in proposal:
         state["miner"] = proposal["miner"]
         if proposal["miner"] == "finished":
             state["minerDay"] = world._game()["day"]
-        if "sandbox_1_craft_15" in proposal.get("craft", ()):
-            rune = world.theme["buff"]["rune"]
-            runes = rune["global"].copy()
-            if "sandbox_1_craft_15" not in runes and "sandbox_1_craft_15" in world.detail["runeDatas"]:
-                rune["global"] = [*runes, "sandbox_1_craft_15"]
-    if "cook" in proposal and COOK_LINE_STAMP in world.checkpoints:
+    if "side" in proposal:
+        line, index = proposal["side"]
+        state.setdefault("side", {})[line] = index
+    if "cook" in proposal:
         state["cook"] = proposal["cook"]
+        if "cookDay" in proposal:
+            state["cookDay"] = proposal["cookDay"]
+    for item, count in proposal.get("material", {}).items():
+        add_balance(world.theme["bag"]["material"], item, count)
     if "complete" in proposal:
         quest = world.theme["quest"]
         completed = quest["complete"].copy()
@@ -341,17 +359,12 @@ def _apply_story_proposal(world, state, proposal, *, battle_id=None):
             state["clearedGates"].append(node)
     if "step" in proposal:
         state["step"] = proposal["step"]
-        state.pop("reactReady", None)
-    if proposal.get("reactReady"):
-        state["reactReady"] = {"step": state["step"], "battleId": battle_id}
-    elif "reactReady" in proposal:
-        state.pop("reactReady", None)
     if "raid" in proposal:
         _spawn_story_raid(world.theme["main"], world.detail, state, proposal["raid"])
     _refresh_story_pins(world, state)
 
 
-def finish_story_battle(world, attempt, *, won, retreat, entities, npc_output=None):
+def finish_story_battle(world, attempt, *, won, retreat, entities, talks=()):
     resume_closed_story(world)
     state = _active_story(world)
     binding = attempt.get("story")
@@ -369,6 +382,8 @@ def finish_story_battle(world, attempt, *, won, retreat, entities, npc_output=No
         "kind": "battle", "nodeId": node_id, "stageId": attempt["stageId"],
         "npcId": binding["npcId"], "phase": binding["phase"], "won": won, "retreat": retreat,
         "entities": entities,
+        "answer": next((choices[-1] for npc, phase, choices, _ in reversed(talks)
+                        if choices and (npc, phase) == (binding["npcId"], binding["phase"])), None),
     }
     if state["step"] == "intro":
         proposal = finish_intro(
@@ -379,9 +394,12 @@ def finish_story_battle(world, attempt, *, won, retreat, entities, npc_output=No
             _open_starter_hunt(world)
     else:
         proposal = _story_proposal(world, state, action)
-    side = miner_battle(state.get("miner"), action, npc_output) or cook_battle(state.get("cook"), action)
+    side = (
+        miner_battle(state.get("miner"), action, talks) or cook_battle(world.theme, state, action, talks)
+        or side_battle(state, action, talks, _visible_nodes(world.theme["main"]), world.theme["quest"]["complete"].copy())
+    )
     if proposal:
-        _apply_story_proposal(world, state, proposal, battle_id=attempt["id"])
+        _apply_story_proposal(world, state, proposal)
     if side:
         _apply_story_proposal(world, state, side)
     elif not proposal and not attempt["visit"] and (won or retreat):
@@ -407,7 +425,7 @@ def evaluate_story_raids(world, attempt, raid_map, reported, won):
         before = tuple(count for count, _ in old)
         same_raid = (
             captured.get(uid) == {"slot": slot, "groupKey": raid["groupKey"]}
-            and bound["step"] == state["step"] and raid["src"]["id"] == slot
+            and bound["step"] == state["step"]
             and raid["path"][0] == attempt["node"]
         )
         rows = reported.get(uid) if isinstance(reported, dict) else None
@@ -450,23 +468,18 @@ def choose_story_event(world, request, listed_choice):
 
     main = world.theme["main"]
     game = main["game"]
-    reaction = event in _DEFENSE_DIALOGS
     proposal = _story_proposal(world, state, {
-        "kind": "react" if reaction else "event", "nodeId": node, "eventId": event, "choiceId": choice,
+        "kind": "event", "nodeId": node, "eventId": event, "choiceId": choice,
     })
     if proposal is None:
         return None
     if "error" in proposal:
         return economy_error(proposal["error"])
-    if reaction:
-        if state.get("reactReady", {}).get("step") != state["step"]:
-            return economy_error("Visit the current Reclamation story conversation first")
-    else:
-        pins = main["event"]["node"]
-        if listed_choice is None or node not in pins or not any(
-            _story_pin(row) and row["id"] == event for row in pins[node].copy()
-        ):
-            return economy_error("This Reclamation story event is unavailable")
+    pins = main["event"]["node"]
+    if listed_choice is None or node not in pins or not any(
+        _story_pin(row) and row["id"] == event for row in pins[node].copy()
+    ):
+        return economy_error("This Reclamation story event is unavailable")
 
     ap = proposal.get("ap", 0)
     costs = proposal.get("materials", {})
@@ -480,7 +493,7 @@ def choose_story_event(world, request, listed_choice):
         record_v2_decisions(world, ap)
     debit(bag, costs)
     reply = {"success": True, "items": [], "finish": proposal["finish"]}
-    if "step" in proposal or "miner" in proposal:
+    if any(key in proposal for key in ("step", "miner", "side")):
         state["receipts"][receipt_key] = reply
         _apply_story_proposal(world, state, proposal)
     return reply

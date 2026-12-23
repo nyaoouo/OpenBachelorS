@@ -1,5 +1,6 @@
 from collections import Counter
 
+from . import run_random as random
 from .opening_mission import copy_mission_state
 from .opening_reclamation_v2_base_animal import (
     HOME, HOME_STAGE, LARGE_PEN, PEN, PEN_KEY, _livestock, animal_rooms, livestock_products,
@@ -8,6 +9,7 @@ from .opening_reclamation_v2_base_animal import (
 )
 from .opening_reclamation_v2_economy import add_balance, can_afford, debit, economy_error
 from .opening_reclamation_v2_progress import record_v2_achievement
+from .opening_reclamation_v2_shop import restock_days, shop_slots
 
 
 PLACE = 1
@@ -22,6 +24,15 @@ FORWARD_CAMP_STAGE = "sandbox_1_32"
 HOME_TYPES = (1, OUTPOST, FORWARD_CAMP)
 PLANTER = "sandbox_1_building_1"
 WHEAT = "sandbox_1_wheat"
+_DAILY_OUTPUT = 2
+_OUTPUTS = {
+    PLANTER: WHEAT, "sandbox_1_building_38": "sandbox_1_wood",
+    "sandbox_1_building_39": "sandbox_1_stone", "sandbox_1_building_40": "sandbox_1_iron",
+}
+# Percentages of the technologies; those of one line add up.
+_DOUBLE_OUTPUT = {"sandbox_1_tech_13": 5, "sandbox_1_tech_14": 10}
+_DOUBLE_LIVESTOCK = {"sandbox_1_tech_15": 5, "sandbox_1_tech_16": 10}
+_REPAIR_DISCOUNT = {"sandbox_1_tech_17": 5, "sandbox_1_tech_18": 7, "sandbox_1_tech_19": 8}
 DRY = 1
 BASE_LEVEL_ACHIEVEMENTS = {3: "achieve_2_1", 6: "achieve_2_2", 7: "achieve_2_20"}
 CORRAL_ACHIEVEMENTS = ((PEN, 10, "achieve_2_23"), (LARGE_PEN, 4, "achieve_2_24"))
@@ -70,32 +81,36 @@ def _upgrade_ready(world, conditions):
     return True
 
 
-def _shop_slots(detail, *, racing=False):
-    items = ("sandbox_1_wood", "sandbox_1_water", "sandbox_1_stone",
-             "sandbox_1_crab", "sandbox_1_wheat")
-    if racing:
-        items += (detail["racingData"]["constData"]["slugItemId"],)
-    choices = {}
-    for _, row in detail["shopGoodData"]:
-        item = row["itemId"]
-        if item in items and row["itemPoolId"].startswith("gold_common"):
-            if item not in choices or (row["value"], row["goodId"]) < (
-                choices[item]["value"], choices[item]["goodId"],
-            ):
-                choices[item] = row
-    return [
-        {"goodId": row["goodId"], "stock": row["stock"], "sortId": index,
-         "oriPrice": row["value"], "nowPrice": row["value"]}
-        for index, item in enumerate(items) if (row := choices.get(item)) is not None
-    ]
+def _tech_percent(theme, table):
+    tech = theme["tech"] if "tech" in theme else None
+    return sum(table.get(tech_id, 0) for tech_id in tech["unlock"].copy()) if tech and "unlock" in tech else 0
+
+
+def refresh_repair_discount(theme):
+    """Store the discount that the client shows for repairs."""
+    discount = _tech_percent(theme, _REPAIR_DISCOUNT)
+    base = theme["base"]
+    if discount != (base["repairDiscount"] if "repairDiscount" in base else 0):
+        base["repairDiscount"] = discount
+
+
+def facility_products(theme, buildings, planter_output=_DAILY_OUTPUT):
+    """Roll one day's output of the working facilities."""
+    chance = _tech_percent(theme, _DOUBLE_OUTPUT)
+    outputs = Counter()
+    for row in buildings:
+        amount = planter_output if row["key"] == PLANTER else _DAILY_OUTPUT
+        if row["key"] in _OUTPUTS and row["hpRatio"] > 0 and amount:
+            outputs[_OUTPUTS[row["key"]]] += amount * (2 if random.random() * 100 < chance else 1)
+    return [{"itemId": item, "count": count} for item, count in outputs.items()]
 
 
 def advance_v2_base(world, detail, day, interval):
     shop = world.get("shop")
-    if shop and shop["unlock"] and (day - 1) % interval == 0:
-        shop["day"] = day
-        racing = world.get("racing", {})
-        shop["slots"] = _shop_slots(detail, racing=racing.get("unlock", False))
+    if shop and shop["unlock"]:
+        shop["day"] = restock_days(day, interval)
+        if shop["day"] == interval:
+            shop["slots"] = shop_slots(detail, world, world["base"]["baseLv"])
     troop = world["troop"]
     foods = troop.get("food", {})
     expires = [char for char, row in foods.items() if 0 <= row["day"] <= day]
@@ -109,14 +124,14 @@ def advance_v2_base(world, detail, day, interval):
     if home not in stages:
         return
     stage = stages[home]
-    products = []
-    if main["map"]["season"]["type"] != DRY:
-        wheat = 2 * sum(row["key"] == PLANTER and row["hpRatio"] > 0 for row in stage["building"])
-        if wheat:
-            products.append({"itemId": WHEAT, "count": wheat})
+    dry = main["map"]["season"]["type"] == DRY
+    products = facility_products(world, stage["building"], 0 if dry else _DAILY_OUTPUT)
     if home == HOME and world.get(PEN_KEY):
         products.extend(
-            {"itemId": item, "count": count} for item, count in livestock_products(world, detail, stage).items()
+            {"itemId": item, "count": count}
+            for item, count in livestock_products(
+                world, detail, stage, double=_tech_percent(world, _DOUBLE_LIVESTOCK),
+            ).items()
         )
     for product in products:
         item = product["itemId"]
@@ -151,8 +166,9 @@ def upgrade_base(world, _request):
             complete["achievement"] = [*previous, achievement]
     if level == 1:
         base["portableUnlock"] = base["outpostUnlock"] = True
-        theme["shop"] = {"unlock": True, "day": world._game()["day"],
-                         "slots": _shop_slots(world.detail, racing=theme["racing"]["unlock"])}
+        interval = world.game_const["daysBetweenAssessment"]
+        theme["shop"] = {"unlock": True, "day": restock_days(world._game()["day"], interval),
+                         "slots": shop_slots(world.detail, theme, new_level)}
         graph = world.detail["mapData"][world._game()["mapId"]]
         nodes = theme["main"]["map"]["node"]
         portable = graph["monthModeNodeId"]
@@ -168,12 +184,24 @@ def _position(operation):
     return [pos["row"], pos["col"]]
 
 
-def _repair(rows, detail, coins, currency):
-    damaged = [row for row in rows if row["hpRatio"] < 10000]
+def _repair_price(detail, key):
+    game, basic = detail["gameConst"], detail["basicConst"]
+    if key in (game["baseTrapId"], game["portableTrapId"]):
+        return basic["baseRepairCost" if key == game["baseTrapId"] else "portRepairCost"]
     recipes = detail["craftItemData"]
-    if any(row["key"] not in recipes for row in damaged):
+    return recipes[key]["repairCost"] if key in recipes else None
+
+
+def _repair(rows, detail, coins, currency, discount):
+    damaged = [row for row in rows if row["hpRatio"] < 10000]
+    prices = [_repair_price(detail, row["key"]) for row in damaged]
+    if None in prices:
         return False
-    cost = sum(recipes[row["key"]]["repairCost"] for row in damaged)
+    # The client shows this price: round the lost share up, then the discounted price down.
+    cost = sum(
+        -(-price * (10000 - row["hpRatio"]) // 10000) * (100 - discount) // 100
+        for row, price in zip(damaged, prices, strict=True)
+    )
     if coins[currency] < cost:
         return False
     coins[currency] -= cost
@@ -182,14 +210,17 @@ def _repair(rows, detail, coins, currency):
     return True
 
 
-def _apply_operation(operation, buildings, inventory, materials, coins, detail, home):
+def _apply_operation(operation, buildings, structures, inventory, materials, coins, detail, home, discount):
     kind = operation.get("type")
     currency = detail["basicConst"]["goldItemId"]
     if kind == REPAIR_ALL:
-        return _repair(buildings, detail, coins, currency)
+        return _repair(buildings + structures, detail, coins, currency, discount)
     point = _position(operation)
     if point is None:
         return False
+    structure = next((row for row in structures if row["pos"] == point), None)
+    if kind == REPAIR and structure:
+        return _repair([structure], detail, coins, currency, discount)
     current = next((row for row in buildings if row["pos"] == point), None)
     requested = operation.get("buildingId")
     recipes = detail["craftItemData"]
@@ -219,13 +250,13 @@ def _apply_operation(operation, buildings, inventory, materials, coins, detail, 
         buildings.remove(current)
         return True
     if kind == REPAIR:
-        return _repair([current], detail, coins, currency)
+        return _repair([current], detail, coins, currency, discount)
     if kind == UPGRADE:
         target = detail["itemTrapData"][item]["updatedItemId"]
         upgrade = recipe["upgradeItems"]
         if not target or upgrade is None or not can_afford(materials, upgrade.copy()):
             return False
-        if not _repair([current], detail, coins, currency):
+        if not _repair([current], detail, coins, currency, discount):
             return False
         debit(materials, upgrade.copy())
         current["key"] = target
@@ -312,8 +343,11 @@ def record_deployed_facilities(world, node, before, buildings, placed):
 
 
 def save_home_buildings(world, request):
+    from .opening_reclamation_v2_rift import active_rift
+
     theme = world.theme
-    main = theme["main"]
+    in_rift = world._require_main_world() and "rift" in theme and theme["rift"]
+    main = theme["rift"] if in_rift else theme["main"]
     nodes = main["map"]["node"]
     node_id = request.get("nodeId")
     if not isinstance(node_id, str) or node_id not in nodes:
@@ -329,6 +363,8 @@ def save_home_buildings(world, request):
         return economy_error("Invalid Reclamation building operations")
     stage = main["stage"]["node"][node_id]
     buildings = stage["building"].copy()
+    bases, ports = (stage[key].copy() if key in stage else [] for key in ("base", "port"))
+    discount = theme["base"]["repairDiscount"] if "repairDiscount" in theme["base"] else 0
     previous = _building_runes(buildings, world.detail)
     previous_spectacles = spectacle_counts(world, buildings)
     previous_planters = planter_count(buildings)
@@ -366,7 +402,9 @@ def save_home_buildings(world, request):
             continue
         if kind == PLACE and ordinary_pen and pos and not placement_available(buildings, pos, item):
             return economy_error(unavailable)
-        if not _apply_operation(operation, buildings, inventory, materials, coins, world.detail, node_type == 1):
+        if not _apply_operation(
+            operation, buildings, bases + ports, inventory, materials, coins, world.detail, node_type == 1, discount,
+        ):
             return economy_error(unavailable)
         if kind == PLACE:
             placed_here.add((tuple(pos), item))
@@ -398,6 +436,12 @@ def save_home_buildings(world, request):
     theme["bag"]["material"] = materials
     theme["bank"]["coin"] = coins
     stage["building"] = buildings
+    for key, rows in (("base", bases), ("port", ports)):
+        if rows and rows != stage[key].copy():
+            stage[key] = rows
+            # The settlement of a rift shows the health of its camp.
+            if in_rift and (rift := active_rift(world)) and "portHp" in rift:
+                rift["portHp"] = rows[0]["hpRatio"]
     deployed = {
         row["key"] for row in buildings if row["hpRatio"] > 0 and (tuple(row["pos"]), row["key"]) in placed_here
     }

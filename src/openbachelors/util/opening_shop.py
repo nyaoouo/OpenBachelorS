@@ -25,16 +25,17 @@ CONTRACT_PAIRS = (
 )
 CONTRACT_PRICES = (150, 600)
 CONTRACT_LIMIT = 6
-# 推断 from the same page: 通用信物 batch 05 since 2026/05/01 04:00, 1 per purchase (empty icon count), limit 4
-TOKEN_BATCH_05_START = int(datetime(2026, 5, 1, 4, tzinfo=CN_TIME).timestamp())
-TOKEN_BATCH_05 = (
-    ("tier4_pioneer", 45), ("tier4_guard", 45), ("tier4_supporter", 45), ("tier4_special", 45),
-    ("tier5_caster", 180), ("tier5_medic", 180),
-    ("tier6_sniper", 720), ("tier6_tank", 720),
-)
-TOKEN_LIMIT = 4
-# Contract and token counts last for the stock; every other ES row resets monthly
-KEPT_ES_GOOD_PREFIXES = ("ES_char_", "ES_token_")
+# Local shelf (user, 2026-12-23): every class of the tokens, whose official batches hold a few classes at a time.
+TOKEN_PRICES = {"tier4": 45, "tier5": 180, "tier6": 720}
+TOKEN_CLASSES = ("pioneer", "guard", "tank", "sniper", "caster", "medic", "supporter", "special")
+# Sold without a limit; operators, outfits, Orundum and headhunting goods keep the official one.
+UNLIMITED_ITEM_TYPES = ("MATERIAL", "CARD_EXP", "GOLD", "TKT_RECRUIT")
+# Contract counts last for the stock; every other ES row resets monthly
+KEPT_ES_GOOD_PREFIX = "ES_char_"
+
+
+def local_limit(item, official):
+    return -1 if item["type"] in UNLIMITED_ITEM_TYPES else official
 
 
 def shop_carousel_window(command, good_id, timestamp=None):
@@ -92,22 +93,19 @@ def opening_contract_goods(timestamp):
     return goods
 
 
-def opening_token_goods(timestamp):
-    # PERM like 芯片助剂: the batch end date is unknown and counts are never reset
-    if timestamp < TOKEN_BATCH_05_START:
-        return []
+def opening_token_goods():
+    items = const_json_loader[ITEM_TABLE]["items"]
+    tokens = [(f"{tier}_{kind}", price) for tier, price in TOKEN_PRICES.items() for kind in TOKEN_CLASSES]
     return [
         _good(
-            f"ES_token_05_{item_id}", const_json_loader[ITEM_TABLE]["items"][item_id]["name"], price,
-            21 + number, TOKEN_LIMIT, {"id": item_id, "count": 1, "type": "MATERIAL"}, -1, 1,
+            f"ES_token_{item_id}", items[item_id]["name"], price, slot, -1,
+            {"id": item_id, "count": 1, "type": "MATERIAL"}, -1, 1,
         )
-        for number, (item_id, price) in enumerate(TOKEN_BATCH_05)
+        for slot, (item_id, price) in enumerate(tokens, 21)
     ]
 
 
 def opening_extra_goods(timestamp):
-    start = opening_shop_month(timestamp) + MONTHLY_RESET_OFFSET
-    end = opening_shop_month(start + 32 * 86400) - 1
     return [
         {
             "goodId": "ES_xShdShopPerm1_3",
@@ -142,14 +140,14 @@ def opening_extra_goods(timestamp):
             "price": 120,
             "discount": 0,
             "slotId": 62,
-            "availCount": 4,
+            "availCount": -1,
             "item": {"id": "mod_unlock_token", "count": 1, "type": "MATERIAL"},
             "newFlagTimeStamp": -1,
-            "goodEndTime": end,
-            "shopType": 2,
+            "goodEndTime": -1,
+            "shopType": 1,
         },
         *opening_contract_goods(timestamp),
-        *opening_token_goods(timestamp),
+        *opening_token_goods(),
     ]
 
 
@@ -162,7 +160,7 @@ def refresh_opening_shop(player_data, category, timestamp):
     if months.get(category) != month:
         shop[category]["info"] = [
             entry for entry in shop[category]["info"].copy()
-            if category == "ES" and entry["id"].startswith(KEPT_ES_GOOD_PREFIXES)
+            if category == "ES" and entry["id"].startswith(KEPT_ES_GOOD_PREFIX)
         ]
         months[category] = month
     return shop[category]
@@ -177,6 +175,29 @@ def opening_good_remaining(shop, good):
         0,
     )
     return max(0, limit - bought)
+
+
+def ladder_state(shop, progress_id, step_count):
+    """The state of a good sold in steps; the client finds the step by its order and reads count 1 as sold out."""
+    if "progressInfo" not in shop:
+        shop["progressInfo"] = {}
+    progress = shop["progressInfo"]
+    if progress_id not in progress:
+        progress[progress_id] = {"order": 1, "count": 0}
+    state = progress[progress_id]
+    # Older versions counted every bought step and moved past the last one.
+    order = min(state["order"], step_count)
+    count = int(state["order"] > step_count or order == step_count and state["count"] == 1)
+    if (state["order"], state["count"]) != (order, count):
+        state["order"], state["count"] = order, count
+    return state
+
+
+def finish_ladder_step(state, step_count):
+    if state["order"] < step_count:
+        state["order"] += 1
+    else:
+        state["count"] = 1
 
 
 def get_opening_low_groups(shop, catalog):

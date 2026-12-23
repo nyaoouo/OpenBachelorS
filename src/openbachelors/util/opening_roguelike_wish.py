@@ -1,4 +1,4 @@
-from random import Random, randint
+from random import Random
 
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
@@ -11,6 +11,7 @@ from .opening_roguelike import (
 from .opening_roguelike_items import available_run_relics
 from .opening_roguelike_nodes import HOSTED_DICE, NODE_KINDS, node_scene, normal_run, place_end_column_node, place_node
 from .opening_roguelike_theme_routes import water_dice_definition
+from .run_random import randint
 
 
 WISH_RECORDS = "wishNodes"
@@ -103,7 +104,9 @@ class WishNodes:
         current = route.player_data["rlv2"]["current"]
         floor, node_id = route.node_record_key().split(":")
         rng = Random(f"{route.procedural_seed()}:wish:{floor}:{node_id}")
-        pool = [item for item in available_run_relics(opening_roguelike_theme(theme), current["inventory"])]
+        pool = available_run_relics(
+            opening_roguelike_theme(theme), current["inventory"], grade=current["game"]["modeGrade"],
+        )
         picks = {}
         for choice in OPTIONS[theme]:
             candidates = [item for item, rarity in pool if choice != RARE_OPTION or rarity != "NORMAL"]
@@ -199,7 +202,9 @@ class WishNodes:
         wished = record["picks"][state["choice"]]
         floor, node_id = state["key"].split(":")
         rng = Random(f"{route.procedural_seed()}:wish-roll:{floor}:{node_id}:{result['diceRoll']}")
-        pool = [item for item, _ in available_run_relics(opening_roguelike_theme(route.theme_id), current["inventory"])]
+        pool = [item for item, _ in available_run_relics(
+            opening_roguelike_theme(route.theme_id), current["inventory"], grade=current["game"]["modeGrade"],
+        )]
         extra = [item for item in pool if item != wished]
         gained = []
         if event["diceResultClass"] == "BAD":

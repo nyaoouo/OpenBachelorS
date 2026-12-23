@@ -16,6 +16,32 @@ EXPLORATION_POINTS = {3: 150, 4: 500, 5: 150, 6: 150, 7: 1000, 8: 500,
 BUILDING_POINTS = {2: 1, 3: 3, 4: 5, 5: 50}
 COOK_POINTS = {2: 2, 3: 5, 4: 10, 5: 20}
 TACTICAL_POINTS = {2: 2, 3: 5, 4: 10}
+_BLOCKS = ((20, "achieve_3_1"), (50, "achieve_3_2"), (100, "achieve_3_3"))
+_COUNTERS = {
+    "tactical": ((20, "achieve_2_11"), (60, "achieve_2_12")),
+    "cookingActions": ((30, "achieve_2_14"),),
+    "toolBattles": ((20, "achieve_2_22"),),
+    "produced/sandbox_1_wood": ((100, "achieve_2_25"),),
+    "produced/sandbox_1_stone": ((100, "achieve_2_26"),),
+    "produced/sandbox_1_iron": ((100, "achieve_2_27"),),
+    "preservedFood": ((20, "achieve_2_29"),),
+    "eliteRaids": ((3, "achieve_3_8"), (10, "achieve_3_9")),
+    "outpostBattles": ((5, "achieve_3_13"),),
+    "encounters": ((20, "achieve_3_14"),),
+    "towns/sandbox_1_wood": ((100, "achieve_3_18"),),
+    "towns/sandbox_1_stone": ((100, "achieve_3_19"),),
+    "towns/sandbox_1_iron": ((100, "achieve_3_20"),),
+    "goldSpent": ((5000, "achieve_3_21"),),
+    "slugs": ((50, "achieve_3_25"),),
+    "races": ((7, "achieve_3_26"),),
+    "raceWins": ((7, "achieve_3_27"),),
+    "beastsBeaten": ((1, "achieve_3_28"), (10, "achieve_3_29")),
+    "beastsCaught": ((1, "achieve_3_30"), (10, "achieve_3_31")),
+    "lures": ((1, "achieve_3_33"), (10, "achieve_3_34")),
+}
+_BASE_LEVELS = ((3, "achieve_2_1"), (6, "achieve_2_2"), (7, "achieve_2_20"))
+RECIPE_COUNT = 43
+_FIXED_RIFTS = 5
 
 
 def v2_prosperity_balance(player_data, theme):
@@ -53,6 +79,42 @@ def record_v2_achievement(world, achievement):
         complete["achievement"] = [*previous, achievement]
 
 
+def record_v2_progress(world, total, achievements):
+    """Grant the achievements that the total has reached and show how far the others are."""
+    collect = world.theme["collect"]
+    complete, pending = collect["complete"], collect["pending"]
+    for threshold, achievement in achievements:
+        if total >= threshold:
+            record_v2_achievement(world, achievement)
+        elif "achievement" not in complete or achievement not in complete["achievement"].copy():
+            if "achievement" not in pending:
+                pending["achievement"] = {}
+            pending["achievement"][achievement] = [total, threshold]
+
+
+def record_v2_blocks(world):
+    nodes = world.theme["main"]["map"]["node"].copy()
+    record_v2_progress(world, sum(node["state"] >= 2 for node in nodes.values()), _BLOCKS)
+
+
+def record_v2_keepsakes(world):
+    """Count every keepsake that was ever owned, also those given away."""
+    ledger = _ledger(world)
+    ledger["keepsakes"] = list(dict.fromkeys([*ledger.get("keepsakes", ()), *world.theme["bag"]["craft"].copy()]))
+    record_v2_progress(world, len(ledger["keepsakes"]), ((17, "achieve_3_22"),))
+
+
+def record_v2_new_day(world, products, town_goods):
+    """Count what the facilities and the expeditions to towns brought in overnight."""
+    goods = [("produced", row["itemId"], row["count"]) for row in products]
+    goods += [("towns", item, count) for item, count in town_goods.items()]
+    for source, item, count in goods:
+        if f"{source}/{item}" in _COUNTERS:
+            _record_v2_craft_units(world, f"{source}/{item}", count)
+    record_v2_blocks(world)
+    record_v2_keepsakes(world)
+
+
 def _score_buildings(theme, detail):
     stages = theme["main"]["stage"]["node"] if "stage" in theme["main"] else {}
     items = detail["buildingItemData"]
@@ -68,7 +130,7 @@ def _score_buildings(theme, detail):
     return points
 
 
-def _record_v2_craft_units(world, category, count, achievements):
+def _ledger(world):
     if PROGRESS_KEY not in world.extra:
         inventory = world.player_data["inventory"]
         pocket = world.theme["bank"]["coin"]
@@ -76,23 +138,46 @@ def _record_v2_craft_units(world, category, count, achievements):
         if PROSPERITY_ITEM in inventory:
             earned = inventory[PROSPERITY_ITEM]
         world.extra[PROGRESS_KEY] = {"earned": earned}
-    crafting = world.extra[PROGRESS_KEY].setdefault("crafting", {})
+    return world.extra[PROGRESS_KEY]
+
+
+def v2_recipe_count(detail, book):
+    return sum(food_id in book and bool(food["recipes"]) for food_id, food in detail["foodData"])
+
+
+def v2_achievement_progress(detail, theme, extra):
+    """Return how far the player is with the achievements that count something."""
+    counters = extra.get(PROGRESS_KEY, {}).get("crafting", {})
+    totals = [(counters.get(category, 0), rows) for category, rows in _COUNTERS.items()]
+    if "base" in theme:
+        totals.append((theme["base"]["baseLv"], _BASE_LEVELS))
+    if theme.get("cook"):
+        totals.append((v2_recipe_count(detail, theme["cook"]["book"]), ((RECIPE_COUNT, "achieve_2_15"),)))
+    if theme.get("riftInfo"):
+        totals.append((len(theme["riftInfo"]["fixFinish"]), ((_FIXED_RIFTS, "achieve_3_15"),)))
+    return {key: [min(total, target), target] for total, rows in totals for target, key in rows}
+
+
+def v2_counter(world, category):
+    return _ledger(world).get("crafting", {}).get(category, 0)
+
+
+def _record_v2_craft_units(world, category, count):
+    crafting = _ledger(world).setdefault("crafting", {})
     total = crafting.get(category, 0) + count
     crafting[category] = total
-    for threshold, achievement in achievements:
-        if total >= threshold:
-            record_v2_achievement(world, achievement)
+    record_v2_progress(world, total, _COUNTERS[category])
 
 
 def record_v2_economy_activity(world, kind, item, count, *, recognized_recipe=False, seasoned=False):
     if world.theme["status"]["isChallenge"]:
         return
     if kind == "tactical":
-        _record_v2_craft_units(world, "tactical", count, ((20, "achieve_2_11"), (60, "achieve_2_12")))
+        _record_v2_craft_units(world, "tactical", count)
     elif world.detail["foodData"][item]["duration"] < 0:
-        _record_v2_craft_units(world, "preservedFood", count, ((20, "achieve_2_29"),))
+        _record_v2_craft_units(world, "preservedFood", count)
     if recognized_recipe:
-        _record_v2_craft_units(world, "cookingActions", 1, ((30, "achieve_2_14"),))
+        _record_v2_craft_units(world, "cookingActions", 1)
     if seasoned:
         record_v2_achievement(world, "achieve_2_13")
     items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
@@ -125,10 +210,10 @@ def _assessment_score(world, day):
     day_score = max(points for start, points in SURVIVAL if start <= day)
     ap_score = sum(battle_days.get(str(d), {}).get("decisions", 0) * 50 for d in week)
     raid_counts = {}
-    explored = set()
+    explored = {}
     for d in week:
         row = battle_days.get(str(d), {})
-        explored.update(row.get("firstNodes", ()))
+        explored.update(dict.fromkeys(row.get("firstNodes", ())))
         for key, count in row.get("raids", {}).items():
             raid_counts[key] = raid_counts.get(key, 0) + count
     raids = {key: [count, count * RAID_POINTS.get(key, 0)] for key, count in raid_counts.items()}

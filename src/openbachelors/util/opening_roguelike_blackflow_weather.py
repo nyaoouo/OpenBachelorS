@@ -10,6 +10,7 @@ from .opening_roguelike_blackflow_scrap import (
     pioneer_scrap_draw,
     scrap_catalogue,
 )
+from .opening_roguelike_blackflow_sun import on_island
 from .opening_roguelike_blackflow_vision import FOG_BAND, VISIBLE, blackflow_fog_visibility
 from .opening_roguelike_items import apply_run_resource
 from .opening_roguelike_map import GRID_EMPTY
@@ -17,7 +18,10 @@ from .opening_roguelike_map import GRID_EMPTY
 
 BLACKFLOW_WEATHER = "blackflowWeather"
 WEATHER_MIN_GRADE = 2
+WEATHER_HOUNDS = "rogue_6_weather_1"
 WEATHER_STORAGE = "rogue_6_weather_5"
+WEATHER_FRAGILE = "rogue_6_weather_6"
+WEATHER_STILL = "rogue_6_weather_7"
 WEATHER_FERTILE = "rogue_6_weather_8"
 WEATHER_FOG = "rogue_6_weather_9"
 WEATHER_NEW_LAND = "rogue_6_weather_10"
@@ -36,6 +40,13 @@ WEATHER_CHANCES = (
 WEATHER_RANGE_GRADE = 12
 # Storage tier: (removed shop slots, sale percent).
 WEATHER_STORAGE_TIERS = {"a": (1, 90), "b": (2, 70), "c": (3, 50)}
+# Battle values of the tiers a, b and c.
+WEATHER_ENEMY_RATES = {"a": 1.1, "b": 1.2, "c": 1.3}
+WEATHER_HOUND_GROUPS = {"a": ("shsdgo",), "b": ("shsdgo",), "c": ("shsdgo", "shsdgo2")}
+WEATHER_DEPLOY_LOSS = {"a": 0.3, "b": 0.5, "c": 0.7}
+WEATHER_COST_RECOVERY = {"a": 0.8, "b": 0.75, "c": 0.6}
+WEATHER_FERTILE_RATES = {"a": (0.1, 0.1), "b": (0.15, 0.2), "c": (0.2, 0.3)}
+WEATHER_ALLIES = "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER|TOKEN"
 WEATHER_CLEAR_RELICS = {"rogue_6_band_15": 1, "rogue_6_band_16": 2, "rogue_6_band_25": 4}
 WEATHER_CLEAR_STEPS = 2
 
@@ -84,14 +95,16 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes)
     if not (fertile or forced_new_land or guaranteed or natural):
         return None
     rng = random.Random(f"{map_seed}:{floor}:weather:effects")
-    families = (WEATHER_STORAGE, WEATHER_FOG)
+    families = (WEATHER_HOUNDS, WEATHER_STORAGE, WEATHER_FRAGILE, WEATHER_STILL, WEATHER_FOG)
     if fertile:
         families = (WEATHER_FERTILE,)
     elif forced_new_land:
         families = (WEATHER_NEW_LAND,)
+    elif floor == 1:
+        families = families[1:]
     elif floor == 6:
         # Neither ending layout has a merchant.
-        families = (WEATHER_FOG,)
+        families = tuple(family for family in families if family != WEATHER_STORAGE)
     tier = blackflow_weather_tier(grade)
     mains = [f"{family}_{tier}" for family in families if f"{family}_{tier}" in catalogue["mainWeatherData"]]
     if not mains:
@@ -127,7 +140,7 @@ def blackflow_weather_plan(
     if family == WEATHER_FERTILE:
         eyes = [
             key for key, node in nodes.items()
-            if (node.get("stage") or "").startswith("ro6_n_") and "zone_end" not in node
+            if (node.get("stage") or "").startswith("ro6_n_") and "zone_end" not in node and not on_island(node["pos"])
         ]
     if not eyes:
         return None
@@ -244,6 +257,42 @@ def blackflow_weather_effect(state, *, zone_index, node_id, zone_end):
         return None
     removed_slots, sale_percent = WEATHER_STORAGE_TIERS[state["mainId"][-1]]
     return {"removedSlots": removed_slots, "salePercent": sale_percent}
+
+
+def _weather_buff(key, *values):
+    return {"key": key, "blackboard": [
+        {"key": name, "value": 0.0, "valueStr": value} if isinstance(value, str)
+        else {"key": name, "value": value, "valueStr": None}
+        for name, value in values
+    ]}
+
+
+def blackflow_weather_buffs(state, *, zone_index, node_id, duel):
+    """Battle effects of the active weather on a node in its area."""
+    if (
+        state is None or state["state"] != "active" or state["zoneIndex"] != zone_index
+        or node_id not in state["area"]
+    ):
+        return []
+    family, tier = state["mainId"].rsplit("_", 1)
+    if family == WEATHER_HOUNDS:
+        rate = WEATHER_ENEMY_RATES[tier]
+        return [
+            *(_weather_buff("level_hidden_group_enable", ("key", group)) for group in WEATHER_HOUND_GROUPS[tier]),
+            _weather_buff("global_buff_normal", ("key", "enemy_atk_down"), ("atk", rate)),
+            _weather_buff("global_buff_normal", ("key", "enemy_max_hp_down"), ("max_hp", rate)),
+        ]
+    if family == WEATHER_FRAGILE:
+        return [_weather_buff(
+            "global_buff_normal", ("key", "rogue_6_char_loss_hp"), ("hp_ratio", WEATHER_DEPLOY_LOSS[tier]),
+            ("selector.profession", WEATHER_ALLIES),
+        )]
+    if family == WEATHER_STILL and not duel:
+        return [_weather_buff("level_cost_increase_time_mul", ("scale", 1 / WEATHER_COST_RECOVERY[tier]))]
+    if family == WEATHER_FERTILE:
+        attack, health = WEATHER_FERTILE_RATES[tier]
+        return [_weather_buff("char_attribute_mul", ("atk", attack), ("max_hp", health))]
+    return []
 
 
 def blackflow_weather_sale_site(state, *, zone_index, node_id, zone_end):

@@ -5,6 +5,7 @@ from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_roguelike_band_unlock import refresh_opening_roguelike_bands
 from .opening_roguelike_blackflow import BLACKFLOW_RULES
+from .opening_roguelike_held_relics import raised_battle_earning
 from .opening_roguelike_phantom_mizuki_squads import squad_buff_fields
 from .opening_roguelike_shop_event import is_shop_event, shop_content
 
@@ -106,7 +107,7 @@ def initialize_opening_roguelike_meta(theme, progress):
 
 
 def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
-    if shop is not None and "id" in shop and shop["id"].startswith("blackflow_scrap_"):
+    if shop is not None and "id" in shop and shop["id"].startswith(("blackflow_scrap_", "blackflow_deserted")):
         return {"open": False, "canPut": False, "canWithdraw": False, "withdraw": 0, "cost": 1}
     withdrawn, shop_key = withdrawal
     cost = min(withdrawn + 1, BLACKFLOW_MAX_WITHDRAW_COST) if shop_key is not None else 1
@@ -136,12 +137,12 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     }
 
 
-def opening_roguelike_shop_bank(player_data, theme):
+def opening_roguelike_shop_bank(player_data, theme, *, shop=None):
     rogue = player_data["rlv2"]
     progress = rogue["outer"][theme]
     initialize_opening_roguelike_meta(theme, progress)
     current = rogue["current"]
-    return _bank_fields(current, theme, progress["bank"], _bank_withdrawal(player_data, current))
+    return _bank_fields(current, theme, progress["bank"], _bank_withdrawal(player_data, current), shop=shop)
 
 
 def _open_shop(current):
@@ -438,27 +439,16 @@ def opening_roguelike_experience_gain(player_data, experience):
     values = player_data.extra_save.save_obj.get(RUN_TALENTS, {})
     bonus = values.get("display_exp", 0) / 100
     current = player_data["rlv2"]["current"]
-    game = current["game"]
-    theme = game["theme"]
+    theme = current["game"]["theme"]
     if theme in ("rogue_1", "rogue_2"):
         bonus += sum(
             fields["up"]["value"]
             for fields in squad_buff_fields(_theme_config(theme), current, "up_reward")
             if fields["id"]["valueStr"] == f"{theme}_exp" and fields["mask"]["valueStr"] == "battle"
         )
-    elif (
-        theme == "rogue_6" and game["mode"] == "NORMAL"
-        and ("predefined" not in game or game["predefined"] is None)
-    ):
-        badge = "rogue_6_relic_legacy_92"
-        if any(item["id"] == badge for _, item in current["inventory"]["relic"]):
-            for _, buff in _theme_config(theme)["relics"][badge]["buffs"]:
-                if buff["key"] != "up_reward":
-                    continue
-                fields = {field["key"]: field for _, field in buff["blackboard"]}
-                if fields["id"]["valueStr"] == "rogue_6_exp" and fields["mask"]["valueStr"] == "battle":
-                    bonus += fields["up"]["value"]
-    return int(experience * (1 + bonus) + 0.5)
+    return raised_battle_earning(
+        _theme_config(theme), current["inventory"], f"{theme}_exp", experience, bonus=bonus,
+    )
 
 
 def _blackflow_ending_deposit(extra, progress, ending):

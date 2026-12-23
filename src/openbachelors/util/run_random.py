@@ -1,0 +1,94 @@
+"""Drop-in for the `random` functions in the rules of a run: every draw is fixed by the seed of that run.
+
+A route binds the run it serves; without one the draws are ordinary. New rules draw from here or from
+Random(f"{seed}:...") only, so that the same version, seed and requests always give the same replies.
+"""
+import os
+import random as unseeded
+from contextvars import ContextVar
+from random import Random  # noqa: F401
+from uuid import UUID, uuid4 as unseeded_uuid4
+
+
+# Development only: every new run takes this seed.
+RUN_SEED_ENV = "OBS_RUN_SEED"
+MODE_DRAWS = "mode_draws"
+_RUN = ContextVar("run_draws", default=None)
+
+
+def new_run_seed():
+    return os.environ.get(RUN_SEED_ENV) or unseeded_uuid4().hex
+
+
+def draws_outside_run(purpose):
+    """The generator for a draw of the account: ordinary, but fixed together with the run seed in development."""
+    seed = os.environ.get(RUN_SEED_ENV)
+    return Random(f"{seed}:{purpose}") if seed else unseeded
+
+
+def bind_run(find):
+    """Serve the draws of this request; find() gives (progress with its map_seed, place) or None outside a run."""
+    _RUN.set({"find": find})
+
+
+def bind_mode(player_data, mode, place):
+    """Serve the draws of this request from the seed of a mode without a run seed of its own."""
+    def find():
+        if player_data.is_opening:
+            modes = player_data.extra_save.save_obj.setdefault(MODE_DRAWS, {})
+            return modes.setdefault(mode, {"map_seed": new_run_seed()}), place
+
+    bind_run(find)
+
+
+def restart_mode(player_data, mode):
+    """A new run of the mode takes a new seed."""
+    player_data.extra_save.save_obj.get(MODE_DRAWS, {}).pop(mode, None)
+
+
+def _draws():
+    run = _RUN.get()
+    if run is None:
+        return unseeded
+    if "stream" not in run:
+        found = run["find"]()
+        if found is None:
+            return unseeded
+        progress, place = found
+        # Counting by place keeps the other places unchanged when a test script gains or loses a step.
+        counts = progress.setdefault("draws", {})
+        counts[place] = counts.get(place, 0) + 1
+        run["stream"] = Random(f"{progress['map_seed']}:draw:{place}:{counts[place]}")
+    return run["stream"]
+
+
+def random():
+    return _draws().random()
+
+
+def randint(low, high):
+    return _draws().randint(low, high)
+
+
+def randrange(*limits):
+    return _draws().randrange(*limits)
+
+
+def choice(options):
+    return _draws().choice(options)
+
+
+def choices(options, weights=None, **kwargs):
+    return _draws().choices(options, weights, **kwargs)
+
+
+def sample(options, count):
+    return _draws().sample(options, count)
+
+
+def shuffle(rows):
+    _draws().shuffle(rows)
+
+
+def uuid4():
+    return UUID(int=_draws().getrandbits(128), version=4)

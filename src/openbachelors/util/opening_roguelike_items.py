@@ -1,13 +1,15 @@
-from random import sample
+import re
+from functools import cache
 
 from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .opening_roguelike_blackflow import BLACKFLOW_RULES, BLACKFLOW_SILVER_SEAL, BLACKFLOW_SILVER_SEAL_UNLOCKED
-from .opening_roguelike_challenge import opening_challenge_battle_gold
+from .opening_roguelike_held_relics import level_rewards, raised_battle_earning, relic_fields
 from .opening_roguelike_meta import opening_roguelike_experience_gain
 from .opening_roguelike_recruit import opening_obtainable, opening_ticket_traits
 from .opening_roguelike_sarkaz_lotus import sarkaz_lotus_battle_rewards
 from .opening_roguelike_yan_memory import YAN_RECORDING, YAN_SCOPE, yan_memory_battle_earn
+from .run_random import sample
 
 
 STARTING_PROFESSIONS = {
@@ -30,6 +32,37 @@ BATTLE_BUFFS = {
     "global_buff_normal", "global_buff_stack", "level_char_limit_add",
     "squad_attribute_add", "squad_attribute_mul", "zone_into_buff",
 }
+# Further effects which the client's RoguelikeBattleManager applies by itself for a held relic.
+RELIC_BATTLE_BUFFS = BATTLE_BUFFS | {
+    "char_ability_new_at_root", "char_attribute_final_scaler", "char_random_target_attribute",
+    "char_random_target_attribute_random_multi", "char_skill_cost_mul", "char_specific_target_attribute_cost",
+    "char_squad_attribute_add", "char_squad_attribute_mul", "deck_card_buff", "enemy_attribute_add",
+    "enemy_attribute_mul", "global_buff_override_blackboard", "global_buff_stack_base_one",
+    "global_buff_with_condition", "level_init_cost_add", "level_init_cost_add_by_squad", "level_max_cost_add",
+    "misc_insert_token_card", "misc_random_insert_token_card", "misc_shuffle_deck_cost",
+}
+# The client multiplies these by a resource of the run or by the layer the server keeps for the relic.
+RELIC_LAYER_BUFFS = {
+    "global_buff_layer", "layer_char_attribute_add", "layer_char_attribute_final_scaler", "layer_char_attribute_mul",
+    "layer_char_random_target_attribute", "level_init_cost_add_by_layer",
+}
+# Effects the server applies for a held relic.
+RELIC_SERVER_BUFFS = {
+    "add_node_refresh_count", "battle_extra_relic", "condition_node_into_reward", "count_a_to_b", "direct_upgrade",
+    "inspiration_extra_reward", "layer_after_battle_data", "layer_after_battle_node", "layer_after_perfect_battle",
+    "layer_copper_owned", "layer_inspiration", "layer_item_cost", "layer_relic_owned", "next_recruit_upgrade_char_buff",
+    "node_into_reward", "player_level_rewards", "recruit_cost", "shop_discount", "shop_discount_item",
+    "shop_discount_rarity", "up_reward",
+}
+# Item types only the theme managers can credit.
+THEME_CURRENCIES = ("CHAOS_PURIFY", "DICE_POINT", "FRAGMENT", "SAN_POINT", "VISION")
+PICKUP_KINDS = ("GOLD", "HP", "HPMAX", "POPULATION", "SHIELD", "SQUAD_CAPACITY")
+# Relics of endings and of other relics never drop at random; EVENT_RELICS have no choice row of their own.
+SPECIAL_RELIC = re.compile(r"_relic_(artifact|boss|encounter|final)_")
+EVENT_RELICS = {"rogue_5_relic_richg_1", "rogue_6_relic_cargo_13"}
+# PRTS: these eight 典训 and the permission card lie only on the shelf of the first floor.
+FIRST_FLOOR_RELIC = re.compile(r"^rogue_5_relic_legacy_[1-9]$")
+MIN_UNSOLD_GOLD = 10
 CLIENT_APPLIED_TYPES = ("RELIC", "BAND")
 BLACKFLOW_BANK_CUP = "rogue_6_relic_legacy_60"
 BLACKFLOW_BANK_CUP_UNLOCKED = "blackflowBankCupUnlocked"
@@ -72,17 +105,34 @@ def starting_roguelike_property(init, levels):
     }
 
 
-def _blackflow_temporary_relic(theme, item_id, troop):
+@cache
+def _event_relics(theme_id):
+    """Relics that an event or the opening choice hands out by name."""
+    choices = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"][theme_id]["choices"]
+    return EVENT_RELICS.union(
+        row["displayData"]["itemId"] for _, row in choices if row["displayData"]["itemId"] is not None
+    )
+
+
+def gold_relic(theme, item_id):
+    """Shops never sell the relics that are nothing but gold."""
+    gold = 0
+    for _, buff in theme["relics"][item_id]["buffs"]:
+        fields = {row["key"]: row for _, row in buff["blackboard"]}
+        if buff["key"] == "immediate_reward" and fields["id"]["valueStr"] == theme["gameConst"]["goldItemId"]:
+            gold += fields["count"]["value"]
+    return gold >= MIN_UNSOLD_GOLD
+
+
+def _usable_ticket(theme, ticket_id, troop):
     # Only callers that can open a granted ticket pass the current troop.
-    if troop is None or not item_id.startswith("rogue_6_relic_") or len(theme["relics"][item_id]["buffs"]) != 1:
+    if troop is None:
         return False
-    tickets = immediate_reward_tickets(theme, item_id)
-    if len(tickets) != 1 or tickets[0] not in theme["recruitTickets"]:
-        return False
-    ticket_id = tickets[0]
+    if ticket_id not in theme["recruitTickets"]:
+        return True
     _, temporary, _ = opening_ticket_traits(theme, ticket_id)
     if not temporary:
-        return False
+        return True
 
     from .player_data import player_data_template
 
@@ -100,7 +150,7 @@ def _blackflow_temporary_relic(theme, item_id, troop):
     return False
 
 
-def _exclude_blackflow_variants(theme, grade, excluded):
+def _exclude_grade_variants(theme, grade, excluded):
     for _, group in theme["difficultyUpgradeRelicGroups"]:
         variants = {row["relicId"]: row["equivalentGrade"] for _, row in group["relicData"]}
         eligible = [item_id for item_id, minimum in variants.items() if grade >= minimum]
@@ -110,15 +160,22 @@ def _exclude_blackflow_variants(theme, grade, excluded):
         excluded.update(variants)
 
 
-def _blackflow_direct_reward(theme, item_id, buff):
-    if not item_id.startswith("rogue_6_relic_legacy_") or buff["key"] != "immediate_reward":
-        return False
+def _supported_relic_effect(theme, buff, troop):
     fields = {row["key"]: row for _, row in buff["blackboard"]}
-    if fields.keys() != {"id", "count"} or fields["count"]["value"] <= 0:
+    if buff["key"] == "layer_relic_owned" and fields["sub_type"]["valueStr"] == "SECRET":
+        # No run hands out the relics of the hidden zones.
         return False
-    resource = fields["id"]["valueStr"]
-    items = theme["items"]
-    return resource in items and items[resource]["type"] in ("HP", "HPMAX", "POPULATION", "SQUAD_CAPACITY", "SHIELD")
+    if buff["key"] not in ("immediate_reward", "battle_extra_reward", "gain_on_perfect"):
+        return buff["key"] in RELIC_BATTLE_BUFFS | RELIC_LAYER_BUFFS | RELIC_SERVER_BUFFS
+    resource, items = fields["id"]["valueStr"], theme["items"]
+    if fields.keys() != {"id", "count"} or resource not in items or fields["count"]["value"] == 0:
+        return False
+    kind = items[resource]["type"]
+    if kind in PICKUP_KINDS or kind in THEME_CURRENCIES:
+        return True
+    if kind == "MAX_WEIGHT":
+        return resource == "rogue_4_max_weight"
+    return kind in TICKET_KINDS and buff["key"] == "immediate_reward" and _usable_ticket(theme, resource, troop)
 
 
 def _blackflow_band_completed_ending(theme, record, band):
@@ -163,12 +220,13 @@ def blackflow_small_gift_candidates(theme, inventory, unlock, *, excluded=()):
 
 def available_run_relics(
     theme, inventory, *, troop=None, grade=None, bank_cup_unlocked=False, ground_armor_unlocked=False,
-    band_relics_unlocked=(), silver_seal_unlocked=False,
+    band_relics_unlocked=(), silver_seal_unlocked=False, first_floor_shop=False,
 ):
     excluded = {relic["id"] for _, relic in inventory["relic"]}
+    excluded |= _event_relics(theme["gameConst"]["goldItemId"].removesuffix("_gold"))
     blackflow = grade is not None and theme["gameConst"]["goldItemId"] == "rogue_6_gold"
-    if blackflow:
-        _exclude_blackflow_variants(theme, grade, excluded)
+    if grade is not None and "difficultyUpgradeRelicGroups" in theme:
+        _exclude_grade_variants(theme, grade, excluded)
     bank_relic = BLACKFLOW_BANK_CUP if blackflow and bank_cup_unlocked else None
     unlocked_armor = BLACKFLOW_GROUND_ARMOR if blackflow and ground_armor_unlocked else None
     unlocked_silver = BLACKFLOW_SILVER_SEAL if blackflow and silver_seal_unlocked else None
@@ -183,17 +241,11 @@ def available_run_relics(
             or item_id in (bank_relic, unlocked_armor, unlocked_silver)
             or (item_id in unlocked_band_relics and item_id in band_relics_unlocked)
         )
+        and "_relic_" in item_id and not SPECIAL_RELIC.search(item_id)
+        and (first_floor_shop or not FIRST_FLOOR_RELIC.match(item_id))
         and item_id not in excluded
         and item_id in definitions and len(definitions[item_id]["buffs"])
-        and (
-            all(
-                buff["key"] in BATTLE_BUFFS
-                or (item_id == bank_relic and buff["key"] == "layer_char_attribute_add")
-                or (blackflow and _blackflow_direct_reward(theme, item_id, buff))
-                for _, buff in definitions[item_id]["buffs"]
-            )
-            or _blackflow_temporary_relic(theme, item_id, troop)
-        )
+        and all(_supported_relic_effect(theme, buff, troop) for _, buff in definitions[item_id]["buffs"])
     ]
 
 
@@ -217,6 +269,14 @@ def apply_run_resource(prop, kind, count, *, hp_cap=True):
         pop["max"] = max(pop["cost"], pop["max"] + count)
 
 
+def _turn_life_into_shield(prop, items, buff):
+    fields = {item["key"]: item for _, item in buff["blackboard"]}
+    kinds = [items[fields[key]["valueStr"]]["type"] for key in ("id_a", "id_b")]
+    if kinds == ["HP", "SHIELD"]:
+        prop["shield"] += prop["hp"]["current"] - 1
+        prop["hp"]["current"] = 1
+
+
 def apply_immediate_relic(theme, prop, item_id):
     relics = theme["relics"]
     if item_id not in relics:
@@ -226,6 +286,9 @@ def apply_immediate_relic(theme, prop, item_id):
     granted_relics = []
     for _, buff in relics[item_id]["buffs"]:
         effect = buff["key"]
+        if effect == "count_a_to_b":
+            _turn_life_into_shield(prop, items, buff)
+            continue
         if effect != "immediate_reward" and not (is_band and effect == "item_cover_set"):
             continue
         fields = {item["key"]: item for _, item in buff["blackboard"]}
@@ -241,8 +304,20 @@ def apply_immediate_relic(theme, prop, item_id):
         elif is_band and kind == "RELIC":
             granted_relics.extend([resource] * count)
         else:
-            apply_run_resource(prop, kind, count)
+            apply_run_resource(prop, kind, count, hp_cap=not resource.startswith("rogue_1_"))
     return granted_relics
+
+
+def immediate_theme_currencies(theme, item_id):
+    """(item id, count) of the theme currencies a relic grants on pickup; squads hand out their own."""
+    relics, items = theme["relics"], theme["items"]
+    if item_id not in relics or item_id not in items or items[item_id]["type"] != "RELIC":
+        return
+    for _, buff in relics[item_id]["buffs"]:
+        fields = {item["key"]: item for _, item in buff["blackboard"]}
+        if buff["key"] == "immediate_reward" and fields["id"]["valueStr"] in items:
+            if items[fields["id"]["valueStr"]]["type"] in (*THEME_CURRENCIES, "MAX_WEIGHT"):
+                yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
 def immediate_reward_tickets(theme, item_id):
@@ -317,19 +392,22 @@ def opening_battle_rewards(
     }[battle_type]
     if resident_rewards is not None:
         default_experience, amount = resident_rewards
-    game = current["game"]
+    game, inventory = current["game"], current["inventory"]
     held_ids = ()
     if (
         stage_id is not None and game["theme"] == "rogue_5" and game["mode"] == "NORMAL"
         and ("predefined" not in game or game["predefined"] is None)
     ):
-        held_ids = tuple(item["id"] for _, item in current["inventory"]["relic"])
+        held_ids = tuple(item["id"] for _, item in inventory["relic"])
     if YAN_SCOPE in held_ids and stage_id == YAN_RECORDING:
         amount, default_experience = 8, 70
     if experience is None:
         experience = opening_roguelike_experience_gain(player_data, default_experience)
+    else:
+        experience = raised_battle_earning(theme, inventory, f"{game['theme']}_exp", experience)
     experience, gold_amount = sarkaz_lotus_battle_rewards(
-        has_petal=lotus_petal, experience=experience, gold=opening_challenge_battle_gold(theme, current, amount),
+        has_petal=lotus_petal, experience=experience,
+        gold=raised_battle_earning(theme, inventory, theme["gameConst"]["goldItemId"], amount),
     )
     if YAN_SCOPE in held_ids:
         experience, gold_amount = yan_memory_battle_earn(exp=experience, gold=gold_amount, held_ids=held_ids)
@@ -348,6 +426,8 @@ def opening_battle_rewards(
         earn["populationMax"] += upgrade["populationUp"]
         earn["squadCapacity"] += upgrade["squadCapacityUp"]
         earn["maxHpUp"] += upgrade["maxHpUp"]
+    for item_id, count in level_rewards(theme, inventory, prop["level"], level):
+        apply_run_resource(prop, theme["items"][item_id]["type"], count)
     prop["level"] = level
     prop["exp"] = xp if level < prop["maxLevel"] else 0
     prop["population"]["max"] += earn["populationMax"]
@@ -361,7 +441,7 @@ def opening_battle_rewards(
     }
     groups = [{"index": 0, "items": [gold], "done": False}]
     troop = current["troop"] if "troop" in current else None
-    grade = None
+    grade = game["modeGrade"]
     bank_cup_unlocked = ground_armor_unlocked = False
     band_relics_unlocked = ()
     silver_seal_unlocked = False
@@ -370,7 +450,6 @@ def opening_battle_rewards(
 
         run = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         if (rules := run.get(BLACKFLOW_RULES)) is not None:
-            grade = game["modeGrade"]
             bank_cup_unlocked = run.get(BLACKFLOW_BANK_CUP_UNLOCKED, False)
             ground_armor_unlocked = rules.get(BLACKFLOW_GROUND_ARMOR_UNLOCKED, False)
             band_relics_unlocked = rules.get(BLACKFLOW_BAND_RELICS_UNLOCKED, ())
@@ -378,14 +457,17 @@ def opening_battle_rewards(
     relics = ()
     if resident_rewards is None:
         relics = available_run_relics(
-            theme, current["inventory"], troop=troop, grade=grade, bank_cup_unlocked=bank_cup_unlocked,
+            theme, inventory, troop=troop, grade=grade, bank_cup_unlocked=bank_cup_unlocked,
             ground_armor_unlocked=ground_armor_unlocked, band_relics_unlocked=band_relics_unlocked,
             silver_seal_unlocked=silver_seal_unlocked,
         )
     if relics:
+        offered = 2 + sum(
+            int(fields["count"]["value"]) for fields in relic_fields(theme, inventory, "battle_extra_relic")
+        )
         choices = [
             {"sub": sub, "id": item_id, "count": 1}
-            for sub, (item_id, _) in enumerate(sample(relics, min(2, len(relics))))
+            for sub, (item_id, _) in enumerate(sample(relics, min(offered, len(relics))))
         ]
         groups.append({"index": 1, "items": choices, "done": False})
     earn.update(damage=0, hp=0, shield=0, exp=experience)

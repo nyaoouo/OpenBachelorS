@@ -1,10 +1,13 @@
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .opening_quest import has_cleared_opening_stage
+from .opening_reclamation_archive import initial_collection
+from .opening_reclamation_v2_layout import refresh_layouts
 from .opening_reclamation_v2_progress import v2_prosperity_balance
 from .opening_reclamation_v2_racing import refresh_v2_racing
 from .opening_reclamation_v2_rift import refresh_v2_rift
 from .opening_reclamation_v2_special import refresh_v2_challenge
+from .run_random import bind_mode
 
 
 RECLAMATION_UNLOCK_STAGE = "main_03-08"
@@ -54,7 +57,7 @@ def _initial_v2_theme(detail, day):
         },
         "tech": {"token": 0, "cent": 0, "unlock": []},
         "archive": {"save": [], "daily": None},
-        "collect": {"pending": {}, "complete": {}},
+        "collect": initial_collection(detail),
     }
 
 
@@ -74,7 +77,7 @@ def _initial_v3_theme(detail):
             "cookbook": cookbooks,
         },
         "tech": {"token": 0, "unlock": []},
-        "collect": {"pending": {}, "complete": {}},
+        "collect": initial_collection(detail),
     }
 
 
@@ -108,23 +111,46 @@ def refresh_opening_reclamation(player_data, timestamp):
         _fill_missing(sandbox["template"], {template: {topic_id: {}}})
         theme = sandbox["template"][template][topic_id]
         if template == "SANDBOX_V2":
+            from .opening_reclamation_v2_base import refresh_repair_discount
+            from .opening_reclamation_v2_recipes import refresh_v2_recipes
+
             day = _v2_day(theme)
+            bind_mode(player_data, topic_id, str(day))
             _fill_missing(theme, _initial_v2_theme(detail, day))
             if day == 1:
                 from .opening_reclamation_v2 import recover_v2_starter
 
                 recover_v2_starter(theme, detail, player_data.extra_save.save_obj)
+            if day:
+                from .opening_reclamation_v2 import fill_portable
+
+                main = theme["main"]
+                fill_portable(main["stage"]["node"], detail["mapData"][main["game"]["mapId"]])
+                refresh_layouts(theme)
+                crafts = theme["bag"]["craft"].copy()
+                if "sandbox_1_craft_16" in crafts and "sandbox_1_craft_12" not in crafts:
+                    # Older versions gave only one of the two items in this chest.
+                    theme["bag"]["craft"] = [*crafts, "sandbox_1_craft_12"]
             v2_prosperity_balance(player_data, theme)
             refresh_v2_challenge(theme)
+            refresh_repair_discount(theme)
             refresh_v2_racing(theme)
+            if day:
+                _fill_missing(theme, {"build": {"book": {}, "building": {}, "tactical": {}, "animal": {}}})
+                refresh_v2_recipes(theme, detail)
             refresh_v2_rift(theme)
             summary = {"day": day, "inChallenge": theme["status"]["isChallenge"]}
         else:
+            from .opening_reclamation_v3_base import project_base_score, project_upgrade_conditions, repair_debris
+            from .opening_reclamation_v3_dispatch import EXPEDITION_KEY
             from .opening_reclamation_v3_settlement import project_world
 
             defaults = _initial_v3_theme(detail)
             _fill_missing(theme, defaults)
             project_world(theme, detail)
+            repair_debris(theme, player_data.extra_save.save_obj, topic_id)
+            project_base_score(theme, detail, player_data.extra_save.save_obj.get(EXPEDITION_KEY) or {})
+            project_upgrade_conditions(theme, detail, topic_id)
             inventory = theme["inventory"]
             cookbooks = inventory["cookbook"].copy()
             missing = [recipe for recipe in defaults["inventory"]["cookbook"] if recipe not in cookbooks]

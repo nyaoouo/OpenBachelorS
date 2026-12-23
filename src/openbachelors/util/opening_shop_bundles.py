@@ -495,7 +495,7 @@ def opening_bundle_purchase_state(player_data, wanted, timestamp):
                 available = 0
             # The GP purchase-state contract omits exhausted products.
             if available:
-                remaining[good_id] = available
+                remaining[good_id] = good["availCount"]
     if MONTHLY_CARD_GOOD_ID in wanted and can_buy_opening_monthly_card(player_data, timestamp):
         remaining[MONTHLY_CARD_GOOD_ID] = 1
     offer = _cond_trig_offer(player_data, timestamp)

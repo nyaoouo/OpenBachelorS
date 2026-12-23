@@ -1,11 +1,4 @@
-import random
-
-
-# Local forecast for the three-day RA-EX-1 expedition.
-_NEXT_WEATHER = {
-    1: "weather_rain",
-    2: "weather_normal",
-}
+from . import run_random as random
 
 
 _WEATHER_TECH_RUNES = {
@@ -16,23 +9,12 @@ _WEATHER_TECH_RUNES = {
 }
 
 
-def weather_tech_runes(unlocked_tech, runes):
-    return [
-        rune for tech_id, rune in _WEATHER_TECH_RUNES.items()
-        if tech_id in unlocked_tech and rune not in runes
-    ]
+def weather_tech_runes(unlocked_tech):
+    return [rune for tech_id, rune in _WEATHER_TECH_RUNES.items() if tech_id in unlocked_tech]
 
 
-def next_expedition_weather(node_id: str, difficulty_id: str, completed_day: int) -> str | None:
-    if node_id != "sandbox_2_node_20" or difficulty_id != "difficulty_0":
-        return None
-    return _NEXT_WEATHER.get(completed_day)
-
-
-def expedition_forecast(config, node_id, difficulty_id, day):
-    weather = next_expedition_weather(node_id, difficulty_id, day)
-    if weather is None:
-        # No expedition weights are published. The base has its own unrelated distribution.
-        weather = random.choice([key for key, _ in config["weatherData"]])
+def expedition_forecast(config):
+    # No expedition weights are published. The base has its own unrelated distribution.
+    weather = random.choice([key for key, _ in config["weatherData"]])
     wind = random.randrange(4) if weather == "weather_wind" else 0
     return weather, wind

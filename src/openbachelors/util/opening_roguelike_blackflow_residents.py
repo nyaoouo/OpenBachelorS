@@ -225,7 +225,7 @@ def migrate_blackflow_residents(
 
     area = _area(run, zone_index)
     available = {
-        node for node in eligible - area.keys() - traversed
+        node for node in sorted(eligible - area.keys() - traversed)
         if grid_nodes[node]["show"] and grid_nodes[node]["state"] == 0 and "savage" not in grid_nodes[node]["content"]
     }
     # A cell occupied at the start stays unavailable throughout this move.

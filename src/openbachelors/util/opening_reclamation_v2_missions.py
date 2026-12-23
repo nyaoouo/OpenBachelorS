@@ -1,11 +1,10 @@
-import random
 import re
 
+from . import run_random as random
 from ..const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .opening_reclamation_v2_economy import add_balance, add_food, economy_error, material_destination
 from .opening_reclamation_v2_progress import ASSESSMENT_KEY, record_v2_achievement, record_v2_decisions
-from .opening_reclamation_v2_rift import choose_rift_order
 from .opening_reclamation_v2_story_progress import choose_story_event
 from .opening_reclamation_v2_town_mission import STONE_MISSION_NODE, TOWNS, station_opened
 
@@ -33,10 +32,14 @@ _RANDOM_REWARDS = {
     "品质更好的随机食品": ("FOOD", (3, 4)),
     "随机支援道具": ("TACTICAL", (1, 3)),
     "随机设施": ("BUILDING", (1, 3)),
+    "低级支援道具": ("TACTICAL", (1, 2)),
+    "高级支援道具": ("TACTICAL", (3, 3)),
+    "普通设施": ("BUILDING", (1, 2)),
+    "较好的设施": ("BUILDING", (3, 3)),
 }
 
 
-def _random_pool(detail, reward):
+def random_pool(detail, reward):
     kind, (low, high) = _RANDOM_REWARDS[reward]
     foods, traps = detail["foodData"], detail["itemTrapData"]
     return [
@@ -62,7 +65,7 @@ def expedition_ranges(detail, expedition_id):
     for entry in re.split("[与、]", reward):
         match = re.fullmatch(r"([0-9]+)(?:-([0-9]+))?[份个](.+)", entry)
         if match and match[3] in _RANDOM_REWARDS and not match[2]:
-            ranges.extend([(_random_pool(detail, match[3]), 1, 1)] * int(match[1]))
+            ranges.extend([(random_pool(detail, match[3]), 1, 1)] * int(match[1]))
         elif match and match[3] in names and match[2]:
             ranges.append(([names[match[3]]], int(match[1]), int(match[2])))
         else:
@@ -83,13 +86,13 @@ def _draw_yield(theme, detail, node, expedition_id, rng=random):
     return amounts
 
 
-def _event_choice(world, request):
+def _event_choice(world, request, dungeon="main"):
     node_id, event_id, choice_id = (
         request.get("nodeId"), request.get("eventId"), request.get("choiceId"),
     )
     if not all(isinstance(key, str) for key in (node_id, event_id, choice_id)):
         return None
-    nodes = world.theme["main"]["event"]["node"]
+    nodes = world.theme[dungeon]["event"]["node"]
     events = world.detail["eventData"]
     choices = world.detail["eventChoiceData"]
     if node_id not in nodes or event_id not in events or choice_id not in choices:
@@ -103,13 +106,20 @@ def _event_choice(world, request):
 
 
 def choose_event(world, request):
-    rift_reply = choose_rift_order(world, request)
-    if rift_reply is not None:
-        return rift_reply
+    from .opening_reclamation_v2_encounters import choose_encounter
+    from .opening_reclamation_v2_rift import active_rift
+
+    if active_rift(world):
+        return choose_encounter(world, request, _event_choice(world, request, "rift")) or economy_error(
+            "Unknown Reclamation event choice"
+        )
     choice = _event_choice(world, request)
     story_reply = choose_story_event(world, request, choice)
     if story_reply is not None:
         return story_reply
+    encounter_reply = choose_encounter(world, request, choice)
+    if encounter_reply is not None:
+        return encounter_reply
     if choice is None:
         return economy_error("Unknown Reclamation event choice")
     if choice["type"] != "LEAVE" or choice["costAction"] != 0:
@@ -282,11 +292,12 @@ def start_mission(world, request):
 
 
 def advance_v2_missions(world, day, detail, *, challenge=False):
+    """Bring home the expeditions that are due; return what the captured towns gave."""
     mission = world.get("mission")
     if not mission:
-        return
+        return {}
     completing = []
-    rewards = {}
+    rewards, town_goods = {}, {}
     yields = world.get(EXPEDITION_YIELDS, {})
     for row in mission["squad"]:
         if not challenge and row["endDay"] > day:
@@ -319,16 +330,19 @@ def advance_v2_missions(world, day, detail, *, challenge=False):
             else:
                 add_balance(destination, item, count)
             add_balance(rewards, item, count)
+            if node in TOWNS:
+                add_balance(town_goods, item, count)
     mission["squad"] = [row for row in mission["squad"] if row not in completing]
     if not challenge:
         for row in mission["squad"]:
             row["day"] = max(0, row["endDay"] - day)
     if not completing:
-        return
+        return {}
     world["main"]["report"]["daily"]["mission"] = {
         "squad": [row["charList"] for row in completing],
         "reward": [{"itemId": item, "count": count} for item, count in rewards.items()],
     }
+    return town_goods
 
 
 def _week(world, day):

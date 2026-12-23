@@ -567,7 +567,7 @@ def copy_mission_state(value):
 
 def apply_mission_changes(node, previous, current):
     # Remove expired keys explicitly because the overlay merges dictionaries.
-    for key in previous.keys() - current.keys():
+    for key in [key for key in previous if key not in current]:
         del node[key]
     for key, value in current.items():
         if key not in previous:

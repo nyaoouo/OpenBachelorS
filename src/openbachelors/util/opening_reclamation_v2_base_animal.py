@@ -1,6 +1,8 @@
 from collections import Counter
 from copy import deepcopy
 
+from . import run_random as random
+
 
 HOME = "nB32E"
 HOME_STAGE = "sandbox_1_27"
@@ -216,7 +218,7 @@ def clear_destroyed_pens(world, stage):
     save_livestock(world.extra, stage, occupants, rooms)
 
 
-def livestock_products(world, detail, stage):
+def livestock_products(world, detail, stage, *, double=0):
     occupants = saved_livestock(world)
     if not occupants or animal_rooms(detail, stage["building"], occupants) != stage.get("animal", []):
         return {}
@@ -229,5 +231,5 @@ def livestock_products(world, detail, stage):
         if pen and pen["hpRatio"] > 0 and detail["itemTrapData"][pen["key"]]["trapId"] == info["targetFenceId"]:
             number = int(info["livestockItemId"].rsplit("_", 1)[1])
             if number in _PRODUCTS:
-                products["sandbox_1_" + _PRODUCTS[number]] += 1
+                products["sandbox_1_" + _PRODUCTS[number]] += 2 if random.random() * 100 < double else 1
     return products

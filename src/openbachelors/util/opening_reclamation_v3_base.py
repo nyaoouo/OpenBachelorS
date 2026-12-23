@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from decimal import Decimal
 
 from ..const.filepath import SANDBOX_PERM_TABLE, SANDBOX_TMPL_JSON
@@ -13,6 +14,11 @@ from .opening_reclamation_v3_settlement import node_cleared, project_world, valu
 
 SECONDS_PER_HOUR = 3600
 DEBRIS_SCORE_ID = "trap_594_xb2ostn"
+_CLEARED_KEY = "opening_reclamation_v3_cleared"
+_CROP_RUNES = {
+    "sandbox_v3_base_fmr": ("sandbox_2_building_base_agriculture_1", "sandbox_2_building_base_agriculture_2"),
+    "sandbox_v3_base_fmf": ("sandbox_2_building_base_agriculture_3", "sandbox_2_building_base_agriculture_4"),
+}
 
 
 def property_count(value):
@@ -50,8 +56,20 @@ def _require_base(theme, config):
         raise ReclamationExpeditionError("Upgrade the base before using these facilities")
 
 
-def _initial_debris(topic_id):
+def _all_debris(topic_id):
     return const_json_loader[SANDBOX_TMPL_JSON]["template"]["SANDBOX_V3"][topic_id]["base"]["debris"].copy()
+
+
+def repair_debris(theme, extra, topic_id):
+    """Keep base.debris as the client reads it: the tiles that are cleared."""
+    base = theme["base"]
+    if "debris" not in base:
+        base["debris"] = []
+    elif not extra.get(_CLEARED_KEY):
+        # Older versions stored the tiles that are left, none once all were cleared.
+        left = base["debris"].copy()
+        base["debris"] = [pos for pos in _all_debris(topic_id) if pos not in left]
+    extra[_CLEARED_KEY] = True
 
 
 def _item_definition(config, item_id):
@@ -89,28 +107,92 @@ def _ensure_initial_core(theme, config, metadata):
     metadata["baseCoreIssued"] = True
 
 
-def _base_score(config, buildings, debris, initial_debris):
-    total = 0
+def _neighbor_scores(config, buildings):
+    """Score of each neighbor rule: one building counts once, however many neighbors fit."""
     layout = {}
+    for item_id, placements in buildings.items():
+        definition = _item_definition(config, item_id)
+        if definition is not None:
+            layout.update((tuple(item["pos"]), {definition["buildType"]}) for item in placements)
+    roads = {pos for pos, kinds in layout.items() if "ROAD" in kinds}
+    for (x, y), kinds in layout.items():
+        # A canal between two opposite roads carries the road as well.
+        if "CANAL" in kinds and ({(x - 1, y), (x + 1, y)} <= roads or {(x, y - 1), (x, y + 1)} <= roads):
+            kinds.add("ROAD")
+    scores = {}
+    for _, rule in config["buildRuleData"]:
+        kind, partners = rule["buildType1"], set(rule["buildType2"].copy())
+        count = sum(
+            kind in kinds and any(
+                partners & layout.get(pos, set()) for pos in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+            )
+            for (x, y), kinds in layout.items()
+        )
+        scores[kind] = count * rule["extraBuildScore"]
+    return scores
+
+
+def _reported_scores(config, request, buildings):
+    """Corridors and neighbor scores of the client's report, at most what the placed buildings allow."""
+    derived, placed = request.get("derivedItem"), request.get("placeScore")
+    limits, kinds = Counter(), Counter()
     for item_id, placements in buildings.items():
         definition = _item_definition(config, item_id)
         if definition is None:
             continue
-        total += definition["buildScore"] * len(placements)
-        for item in placements:
-            layout[tuple(item["pos"])] = definition["buildType"]
-    for (x, y), kind in layout.items():
-        neighbors = (layout.get((x + 1, y)), layout.get((x, y + 1)))
-        for neighbor in neighbors:
-            if neighbor is None:
-                continue
-            for _, rule in config["buildRuleData"]:
-                second = rule["buildType2"].copy()
-                first = rule["buildType1"]
-                if (kind == first and neighbor in second) or (neighbor == first and kind in second):
-                    total += rule["extraBuildScore"]
-    cleared = len(set(map(tuple, initial_debris)) - set(map(tuple, debris)))
-    return total + cleared * config["buildScoreData"][DEBRIS_SCORE_ID]["buildScore"]
+        kinds[definition["buildType"]] += len(placements)
+        for corridor, count in definition["derivedItemNMaxCnt"].copy().items():
+            limits[corridor] += count * len(placements)
+    corridors = {}
+    for item_id, limit in limits.items():
+        count = derived.get(item_id) if isinstance(derived, dict) else None
+        if type(count) is int and count > 0:
+            corridors[item_id] = min(count, limit)
+            kinds[_item_definition(config, item_id)["buildType"]] += corridors[item_id]
+    if not isinstance(placed, dict):
+        return {"corridors": corridors}
+    kinds["ROAD"] += kinds["CANAL"]
+    scores = {}
+    for _, rule in config["buildRuleData"]:
+        kind = rule["buildType1"]
+        score = placed.get(kind)
+        if type(score) is int and score > 0:
+            scores[kind] = min(score, kinds[kind] * rule["extraBuildScore"])
+    return {"corridors": corridors, "neighbors": scores}
+
+
+def _animal_counts(config, animals):
+    items = {row["enemyId"]: item_id for item_id, row in config["buildAnimalData"]}
+    counts = Counter()
+    for row in animals:
+        for enemy_id, count in (row.get("enemy") or {}).items():
+            if enemy_id in items:
+                counts[items[enemy_id]] += count
+    return counts
+
+
+def _base_score(theme, config, metadata):
+    base = theme["base"]
+    buildings = base["building"].copy()
+    report = metadata.get("baseReport", {})
+    counts = _animal_counts(config, base["animal"].copy() if "animal" in base else ())
+    counts.update(report.get("corridors", {}))
+    counts.update({item_id: len(placements) for item_id, placements in buildings.items()})
+    definitions = {item_id: _item_definition(config, item_id) for item_id in counts}
+    neighbors = report["neighbors"] if "neighbors" in report else _neighbor_scores(config, buildings)
+    values = config["buildScoreData"]
+    wonders = base["wonder"].copy() if "wonder" in base else ()
+    groups = {
+        "WONDER": sum(values[wonder]["buildScore"] for wonder in wonders if wonder in values),
+        "DEBRIS_CLEAN": len(base["debris"].copy()) * values[DEBRIS_SCORE_ID]["buildScore"] if "debris" in base else 0,
+        "TRAP_BUILD": sum(definitions[key]["buildScore"] * n for key, n in counts.items() if definitions[key]),
+        "TRAP_RULE": sum(neighbors.values()),
+    }
+    return sum(groups.values())
+
+
+def project_base_score(theme, config, metadata):
+    theme["base"]["score"] = _base_score(theme, config, metadata)
 
 
 def _in_range(origin, target, transfer):
@@ -210,10 +292,10 @@ def home_enter(player, request, theme, summary, config, metadata):
     project_difficulties(theme, config, metadata)
     _ensure_initial_core(theme, config, metadata)
     base = theme["base"]
-    if "debris" not in base:
-        base["debris"] = _initial_debris(request["topicId"])
+    repair_debris(theme, player.extra_save.save_obj, request["topicId"])
     if "shop" not in base:
         base["shop"] = {"good": {}}
+    project_base_score(theme, config, metadata)
     project_achievements(theme, config)
     production, accrued = _production_state(theme, config, metadata, int(faketime()))
     _save_production(theme, metadata, production, accrued)
@@ -331,7 +413,7 @@ def _placement(op):
     if not isinstance(op, dict):
         raise ReclamationExpeditionError("Invalid base operation")
     pos = op.get("pos")
-    direction = op.get("dir", 3)
+    direction = 3 if op.get("dir") is None else op["dir"]
     if (
         not isinstance(pos, list) or len(pos) != 2 or any(type(coord) is not int for coord in pos)
         or type(direction) is not int or not 0 <= direction <= 4
@@ -347,17 +429,18 @@ def _placed_count(config, buildings, trap_id):
     )
 
 
-def _apply_construction(config, operation, buildings, coins, traps, debris, level):
+def _apply_construction(config, operation, buildings, coins, traps, debris, cleared, level):
     placement = _placement(operation)
     item_id = operation.get("itemId")
     action = operation.get("type")
     pos = placement["pos"]
     if action == 4:
         cleaner = config["gameConst"]["baseCleanerItemId"]
-        if item_id != cleaner or pos not in debris:
+        # The client sends neither the item nor a direction with this operation.
+        if item_id not in (None, cleaner) or pos not in debris or pos in cleared:
             raise ReclamationExpeditionError("No debris to clear at that position")
         debit(traps, cleaner, 1)
-        debris.remove(pos)
+        cleared.append(pos)
         return
     definition = _item_definition(config, item_id) if isinstance(item_id, str) else None
     if definition is None:
@@ -365,7 +448,9 @@ def _apply_construction(config, operation, buildings, coins, traps, debris, leve
     placements = buildings.get(item_id, [])
     existing = next((row for row in placements if row["pos"] == pos), None)
     if action == 1:
-        if pos in debris or any(row["pos"] == pos for group in buildings.values() for row in group):
+        if pos in debris and pos not in cleared:
+            raise ReclamationExpeditionError("Clear the debris at that position first")
+        if any(row["pos"] == pos for group in buildings.values() for row in group):
             raise ReclamationExpeditionError("Base position is occupied")
         trap_id = definition["trapId"]
         limits = config["baseTrapDeployMap"]
@@ -398,29 +483,55 @@ def _apply_construction(config, operation, buildings, coins, traps, debris, leve
         buildings.pop(item_id)
 
 
+def _valid_animals(animals):
+    return isinstance(animals, list) and all(
+        isinstance(row, dict) and isinstance(row.get("pos"), list) and isinstance(row.get("enemy") or {}, dict)
+        and all(type(count) is int and count >= 0 for count in (row.get("enemy") or {}).values())
+        for row in animals
+    )
+
+
+def _settle_animals(config, traps, before, after):
+    """Take the animals new in the pens from the stock and return the ones that left."""
+    old, new = _animal_counts(config, before), _animal_counts(config, after)
+    for item_id, count in (new - old).items():
+        debit(traps, item_id, count)
+    for item_id, count in (old - new).items():
+        traps[item_id] = value_of(traps, item_id) + count
+
+
 def home_save(player, request, theme, summary, config, metadata):
     _require_base(theme, config)
     operations = request.get("operation")
     animals = request.get("catchedAnimals")
-    if not isinstance(operations, list) or (animals is not None and not isinstance(animals, list)):
+    if not isinstance(operations, list) or (animals is not None and not _valid_animals(animals)):
         raise ReclamationExpeditionError("Invalid base layout update")
     base = theme["base"]
     inventory = theme["inventory"]
-    buildings = base["building"].copy()
+    buildings = {
+        item_id: rows for item_id, rows in base["building"].copy().items() if item_id not in config["buildAnimalData"]
+    }
     coins, traps = inventory["coin"].copy(), inventory["trap"].copy()
-    initial_debris = _initial_debris(request["topicId"])
-    debris = base["debris"].copy() if "debris" in base else initial_debris.copy()
+    repair_debris(theme, player.extra_save.save_obj, request["topicId"])
+    debris, cleared = _all_debris(request["topicId"]), base["debris"].copy()
+    # The list of the pens settles the animals, whether or not they come as operations too.
+    operations = [
+        op for op in operations if not (isinstance(op, dict) and str(op.get("itemId")) in config["buildAnimalData"])
+    ]
     for operation in operations:
-        _apply_construction(config, operation, buildings, coins, traps, debris, base["level"])
+        _apply_construction(config, operation, buildings, coins, traps, debris, cleared, base["level"])
+    if animals is not None:
+        _settle_animals(config, traps, base["animal"].copy() if "animal" in base else (), animals)
     production, accrued = _production_state(theme, config, metadata, int(faketime()), buildings)
-    base["score"] = _base_score(config, buildings, debris, initial_debris)
     placed = base["building"]
     for item_id, _ in list(placed):
         if item_id not in buildings:
             del placed[item_id]
-    base["building"], base["debris"] = buildings, debris
+    base["building"], base["debris"] = buildings, cleared
     if animals is not None:
         base["animal"] = animals
+    metadata["baseReport"] = _reported_scores(config, request, buildings)
+    project_base_score(theme, config, metadata)
     gold = config["gameConst"]["basementGoldItemId"]
     spent = value_of(inventory["coin"], gold) - coins.get(gold, 0)
     inventory["coin"], inventory["trap"] = coins, traps
@@ -428,32 +539,48 @@ def home_save(player, request, theme, summary, config, metadata):
     record_base_activity(
         theme, config, metadata, placements=sum(op["type"] == 1 for op in operations), spent=spent,
     )
-    cleared = len(set(map(tuple, initial_debris)) - set(map(tuple, debris)))
-    project_achievements(theme, config, energy=base_energy(config, buildings), cleared=cleared)
+    project_achievements(theme, config, energy=base_energy(config, buildings), cleared=len(cleared))
     return {}
 
 
-def _upgrade_ready(theme, config, upgrade, topic_id):
+def _upgrade_conditions(theme, config, upgrade, topic_id):
+    """Progress and target of each condition, in table order."""
     base = theme["base"]
     buildings = base["building"].copy()
+    rows = []
     for _, condition in upgrade["conditions"]:
         condition_type = condition["limitCond"]
         args = condition["param"]
         if condition_type == "BaseHasTrap":
             target = _item_definition(config, args[1])["trapId"]
-            if _placed_count(config, buildings, target) < int(args[0]):
-                return False
+            rows.append([_placed_count(config, buildings, target), int(args[0])])
         elif condition_type == "FinishNode":
-            if not node_cleared(theme, args[0]):
-                return False
+            rows.append([int(node_cleared(theme, args[0])), 1])
         elif condition_type == "BaseRating":
-            initial = _initial_debris(topic_id)
-            debris = base["debris"].copy() if "debris" in base else initial
-            if _base_score(config, buildings, debris, initial) < int(args[0]):
-                return False
+            score = base["score"] if "score" in base else _base_score(theme, config, {})
+            rows.append([score, int(args[0])])
         else:
-            return False
-    return True
+            rows.append([0, 1])
+    return rows
+
+
+def project_upgrade_conditions(theme, config, topic_id):
+    """The client opens the next base level only by these rows."""
+    base, upgrades = theme["base"], config["basementUpdateDatas"]
+    rows = []
+    if base["level"] < len(upgrades):
+        rows = _upgrade_conditions(theme, config, upgrades[base["level"]], topic_id)
+    if "cond" not in base or base["cond"].copy() != rows:
+        base["cond"] = rows
+
+
+def crop_runes(theme):
+    """One rune for each crop planted in the base, at most five of a kind."""
+    buildings = theme["base"]["building"].copy()
+    return [
+        rune for rune, item_ids in _CROP_RUNES.items()
+        for _ in range(min(5, sum(len(buildings.get(item_id, ())) for item_id in item_ids)))
+    ]
 
 
 def home_upgrade(player, request, theme, summary, config, metadata):
@@ -462,7 +589,8 @@ def home_upgrade(player, request, theme, summary, config, metadata):
     if base["level"] >= len(upgrades):
         raise ReclamationExpeditionError("Base already at maximum level")
     upgrade = upgrades[base["level"]]
-    if not _upgrade_ready(theme, config, upgrade, request["topicId"]):
+    project_base_score(theme, config, metadata)
+    if any(value < target for value, target in _upgrade_conditions(theme, config, upgrade, request["topicId"])):
         raise ReclamationExpeditionError("Base upgrade requirements not met")
     inventory = theme["inventory"]
     wallet = inventory["coin"].copy()
@@ -478,6 +606,7 @@ def home_upgrade(player, request, theme, summary, config, metadata):
     project_difficulties(theme, config, metadata)
     spent = value_of(upgrade["items"], config["gameConst"]["basementGoldItemId"])
     record_base_activity(theme, config, metadata, spent=spent)
+    project_base_score(theme, config, metadata)
     project_achievements(theme, config)
     _ensure_initial_core(theme, config, metadata)
     return {"items": items}

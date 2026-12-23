@@ -1,5 +1,4 @@
 from collections import Counter
-from uuid import uuid4
 
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
@@ -18,9 +17,11 @@ from .opening_reclamation_v2_base import (
 from .opening_reclamation_v2_base_animal import (
     CAGES, HOME as HOME_NODE, capture_costs, capture_items, clear_destroyed_pens,
 )
-from .opening_reclamation_v2_economy import add_balance
+from .opening_reclamation_v2_drops import add_broken_drops, pay_battle_bonus
+from .opening_reclamation_v2_economy import add_balance, can_afford, debit
+from .opening_reclamation_v2_layout import BATTLE, record_block, roll_layout
 from .opening_reclamation_v2_missions import finish_town_mission_battle, refresh_v2_missions
-from .opening_reclamation_v2_progress import record_v2_achievement
+from .opening_reclamation_v2_progress import _record_v2_craft_units, record_v2_achievement, record_v2_blocks
 from .opening_reclamation_v2_special import (
     active_challenge, active_side_battle, record_v2_zone_unlock, reveal_v2_neighbors,
 )
@@ -69,6 +70,9 @@ from .opening_reclamation_v2_hunt_rift import (
     HUNT_RIFT_ID, HUNT_RIFT_TARGET_GROUP, HUNT_RIFT_TARGET_STAGE, HUNT_RIFT_TARGET_UID,
     hunt_rift_target_result,
 )
+from .opening_reclamation_v2_raid_rewards import pay_raid_rewards
+from .opening_reclamation_v2_rare_raids import FORTRESS, count_crabs, record_fortress_win, refresh_crab_quest
+from .opening_reclamation_v2_rare_animals import settle_rare_animals
 from .opening_reclamation_v2_random_rift import (
     RANDOM_RIFT_ID, RANDOM_RIFT_RAID_GROUP, RANDOM_RIFT_TARGET_STAGE, random_rift_target_cleared,
 )
@@ -76,19 +80,30 @@ from .opening_reclamation_v2_rift import (
     active_rift, bind_rift_order_visit, capture_rift_target, finish_rift_order_visit, prepare_fixed_rift,
     replay_finished_rift_battle, settle_rift, update_rift_objectives, variant_rift_runes,
 )
+from .opening_reclamation_v2_runes import refresh_v2_runes
+from .opening_reclamation_v2_talks import read_talks
 from .opening_reclamation_v2_town_mission import TOWNS
+from .opening_reclamation_v2_upgrades import refresh_block_upgrades
+from .opening_reclamation_v2_visitors import finish_visitor_talks, refresh_visitors
+from .opening_reclamation_v2_weather import WORST_LEVEL, weather_runes
 from .opening_reclamation_v2_variant_rift_map import VARIANT_TARGET_NODE, VARIANT_TARGET_RAID_ID
 from .opening_reclamation_v2_story_progress import (
     bind_story_battle, close_story_intro, commit_story_raids, evaluate_story_raids,
     finish_story_battle, story_battle_allowed,
 )
+from .run_random import uuid4
 
 
 HOME = 1
+OUTPOST = 2
+_HUNTING = 6
 MARKET = 13
 RACER_CAPTURE = 16
 UNLOCKED = 2
 COMPLETED = 2
+# 游猎精油 and 追猎发射台 catch animals without a cage.
+_HUNTING_TOOLS = ("sandbox_1_tactical_39", "sandbox_1_tactical_43")
+_LURES = {f"sandbox_1_tactical_{number}" for number in range(44, 50)}
 _RIFT_RUNES = {
     FIXED_RIFT2_MAP_ID: "sandbox_1_dungeon_specialbuff_01",
     FIXED_RIFT3_MAP_ID: "sandbox_1_dungeon_specialbuff_02",
@@ -284,6 +299,9 @@ def start_reclamation_battle(world, manager):
     manager.response = start
     if not guide_visit:
         manager.calc_extra_rune()
+    refresh_v2_runes(world)
+    refresh_block_upgrades(world, dungeon, node_id)
+    roll_layout(dungeon["stage"]["node"][node_id], (BATTLE,))
     if rift and game["mapId"] in _RIFT_RUNES:
         start["extraRunes"].append(_RIFT_RUNES[game["mapId"]])
     if rift and not visit:
@@ -300,6 +318,12 @@ def start_reclamation_battle(world, manager):
         "day": game["day"], "raidIds": raid_ids, "visit": visit, "spent": ap_cost, "operators": operators,
         "start": start, "mapId": game["mapId"], "stageId": node["stageId"],
     }
+    carried = _carried_items(world, tools)
+    if carried and not visit:
+        attempt["carried"] = carried
+        cages = [item for item in carried if item in (*CAGES, *_HUNTING_TOOLS)]
+        if cages and not raid_ids and node["type"] == _HUNTING:
+            attempt["cages"] = cages
     if rift:
         attempt["riftId"] = rift["id"]
         objective = _variant_rift_raid(rift, dungeon, node_id, node["stageId"], raid_ids)
@@ -319,7 +343,10 @@ def start_reclamation_battle(world, manager):
                 and not raid_ids and not rift["coreComplete"]
             ):
                 attempt["performerUid"] = FIXED_RIFT5_BOSS_UID
-    elif ordinary:
+    if not visit:
+        start["extraRunes"].extend(weather_runes(world.detail, dungeon, node_id))
+        attempt["weatherLv"] = dungeon["map"]["node"][node_id]["weatherLv"]
+    if ordinary:
         if not visit:
             stock = world.theme["build"]["tactical"]
             emitted_runes = Counter(start["extraRunes"])
@@ -330,6 +357,8 @@ def start_reclamation_battle(world, manager):
                     standard_tool_count += min(equipped, stock[item], emitted_runes[tool["buffId"]])
             if standard_tool_count >= 6:
                 record_v2_achievement(world, "achieve_2_21")
+            if standard_tool_count:
+                _record_v2_craft_units(world, "toolBattles", 1)
         if ap_cost:
             close_story_intro(world)
         binding, runes = bind_story_battle(world, node_id, raid_ids)
@@ -340,11 +369,8 @@ def start_reclamation_battle(world, manager):
             and node_id in TOWNS and node["stageId"] == TOWNS[node_id][0]
         ):
             attempt["townMission"] = True
-        if not raid_ids and not visit and ap_cost > 0 and node["type"] == 6:
-            cages = [item for item in tools if item in CAGES and _tool_in_stock(world.theme, item)]
-            if cages:
-                attempt["cages"] = cages
         if visit:
+            refresh_visitors(world.theme, world.extra, world.detail, new_day=False)
             order_visit = bind_rift_order_visit(world, node_id, node["stageId"])
             if order_visit:
                 attempt.update(order_visit)
@@ -358,6 +384,35 @@ def start_reclamation_battle(world, manager):
 def _tool_in_stock(theme, item):
     tactical = theme["build"]["tactical"]
     return item in tactical and tactical[item] > 0
+
+
+def _carried_items(world, tools):
+    """Tell how many of each tool and facility in the toolbox come along."""
+    build, limit = world.theme["build"], world.detail["basicConst"]["toolCntLimitInSquad"]
+    stock = {**build["building"].copy(), **build["tactical"].copy()}
+    return {item: min(stock[item], limit) for item in tools if stock.get(item, 0) > 0}
+
+
+def _item_drops(detail, output):
+    """The client counts drops in item units under the id of the tree, rock or animal."""
+    drops = output.get("entityDroppedThisLevel")
+    if not isinstance(drops, dict):
+        return output
+    # Units still lying at a tree or rock were dropped but not picked up.
+    left = Counter()
+    for entity in output.get("entityStatus") or ():
+        if type(count := entity["value"].get("extraParam")) is int:
+            left[entity["key"]["entityId"]] += count
+    traps, enemies = (detail["rewardConfigData"][key] for key in ("trapRewardDict", "enemyRewardDict"))
+    items = Counter()
+    for entity, count in drops.items():
+        if type(count) is not int:
+            continue
+        if entity in traps:
+            items[traps[entity]["rewardItemId"]] += max(0, count - left[entity])
+        else:
+            items[enemies[entity]["rewardItemId"] if entity in enemies else entity] += count
+    return {**output, "entityDroppedThisLevel": dict(items)}
 
 
 def _resource_rewards(theme, reported):
@@ -390,9 +445,58 @@ def _persistent_buildings(detail, placed_items):
                 yield row
 
 
-def _settle_buildings(world, manager, node_id, node, stage, placed_items):
+def _used_items(world, attempt, output):
+    """Count the carried items that were used; the client reports what is left of them."""
+    left = output.get("constructItems") or {}
+    used = Counter()
+    for item, count in attempt.get("carried", {}).items():
+        tool = world.detail["itemTrapData"][item]
+        if tool["itemType"] == "TACTICAL" and tool["buffId"]:
+            used[item] = 1
+        elif type(left.get(item)) is int and 0 <= left[item] < count:
+            used[item] = count - left[item]
+    return used
+
+
+def _settle_carried(world, attempt, output, stock, standing):
+    """Take the used items out of the stock, except those that were paid since `stock` was read."""
+    used = _used_items(world, attempt, output)
+    build = world.theme["build"]
+    for item, count in used.items():
+        kind = "tactical" if item in build["tactical"] else "building"
+        paid = standing[item] if kind == "building" else stock[item] - build[kind][item]
+        if count > paid:
+            build[kind][item] = max(0, build[kind][item] - count + paid)
+    lures = sum(count for item, count in used.items() if item in _LURES)
+    if lures:
+        _record_v2_craft_units(world, "lures", lures)
+
+
+def _settle_cages(world, attempt, output):
+    """Take home the animals that were caught and pay for the cages; return the costs and gains."""
+    cages = _attempt_cages(attempt)
+    build = world.theme["build"]
+    captured = capture_items(world.detail, attempt["stageId"], output) if cages else {}
+    amount = sum(captured.values())
+    used = _used_items(world, attempt, output)
+    if any(used[item] for item in _HUNTING_TOOLS):
+        spent = Counter()
+    elif sum(used[item] for item in CAGES) >= amount > 0:
+        spent = Counter({item: used[item] for item in CAGES if used[item]})
+    else:
+        spent = capture_costs([item for item in cages if item in CAGES], output.get("placedItems") or [], amount)
+    if not captured or spent is None or not can_afford(build["tactical"], spent):
+        return [], []
+    debit(build["tactical"], spent)
+    for item, count in captured.items():
+        add_balance(build["animal"], item, count)
+    return [[{"id": item, "count": count} for item, count in rows.items()] for rows in (spent, captured)]
+
+
+def _settle_buildings(world, manager, dungeon, node_id, placed_items):
     if not placed_items:
-        return
+        return Counter()
+    node, stage = dungeon["map"]["node"][node_id], dungeon["stage"]["node"][node_id]
     node_type = node["type"]
     buildings = stage["building"].copy()
     previous_spectacles = spectacle_counts(world, buildings)
@@ -400,7 +504,17 @@ def _settle_buildings(world, manager, node_id, node, stage, placed_items):
     occupied = {tuple(row["pos"]): row["key"] for row in buildings}
     before = {(tuple(row["pos"]), row["key"]) for row in buildings if row["hpRatio"] > 0}
     observed = {}
+    accepted = []
+    rows = {}
     for row in _persistent_buildings(world.detail, placed_items):
+        rows[(row["key"]["position"]["row"], row["key"]["position"]["col"]), row["key"]["itemId"]] = row
+    for (point, item), row in list(rows.items()):
+        old = occupied.get(point)
+        # The client reports a destroyed facility with no health beside the one that was built in its place.
+        if old not in (None, item) and row["value"]["hpRatio"] and (point, old) in rows and not rows[point, old]["value"]["hpRatio"]:
+            accepted.append(rows.pop((point, old)))
+            del occupied[point]
+    for row in rows.values():
         key = row["key"]
         pos = key["position"]
         point = (pos["row"], pos["col"])
@@ -415,7 +529,6 @@ def _settle_buildings(world, manager, node_id, node, stage, placed_items):
     stock = build["building"] if build is not None and "building" in build else {}
     spent = Counter()
     placed = set()
-    accepted = []
     recipes = world.detail["craftItemData"]
     for point, row in observed.items():
         if point in occupied:
@@ -431,7 +544,7 @@ def _settle_buildings(world, manager, node_id, node, stage, placed_items):
         placed.add((point, item))
         accepted.append(row)
     if accepted:
-        manager.apply_battle_buildings(node_id, accepted, retain_damage=True)
+        manager.apply_battle_buildings(node_id, accepted, retain_damage=True, stage=stage)
         if node_id == HOME_NODE:
             clear_destroyed_pens(world, stage)
     for item, count in spent.items():
@@ -440,6 +553,8 @@ def _settle_buildings(world, manager, node_id, node, stage, placed_items):
     record_spectacle(world, previous_spectacles, buildings, spent)
     record_planters(world, previous_planters, buildings, spent)
     record_deployed_facilities(world, node, before, buildings, placed)
+    refresh_block_upgrades(world, dungeon, node_id)
+    return spent
 
 
 def _record_base_condition(stage, trap_id, statuses):
@@ -499,6 +614,18 @@ def _settle_raids(raid_map, raid_ids, reported, won):
     return [before, after], defeated
 
 
+def _keep_leader_health(raid_map, raid_ids, reported):
+    """Store how much health the leaders of a raid have left."""
+    for uid in raid_ids:
+        for key, status in (reported.get(uid) or {}).items():
+            health, mode = status.get("hpRatio"), status.get("modeIndex")
+            if type(health) is not int or type(mode) is not int or not 0 <= health <= 10000:
+                continue
+            raid = raid_map[uid]
+            leaders = raid["boss"].copy() if "boss" in raid else {}
+            raid["boss"] = {**leaders, key: {"hpRatio": health, "modeIndex": mode}}
+
+
 def _record_activity(world, attempt, first_clear, defeated):
     if attempt["visit"]:
         return
@@ -512,6 +639,10 @@ def _record_activity(world, attempt, first_clear, defeated):
         report["raids"][key] = report["raids"].get(key, 0) + 1
     if 3 in defeated:
         record_v2_achievement(world, "achieve_3_10")
+    if 4 in defeated:
+        record_v2_achievement(world, "achieve_3_11")
+    if 1 in defeated:
+        _record_v2_craft_units(world, "eliteRaids", defeated.count(1))
     world.extra[ASSESSMENT_KEY] = world.checkpoints
 
 
@@ -615,8 +746,8 @@ def _finish_variant_rift_raid(world, rift, dungeon, attempt, output, *, won, ret
             death_rows, HUNT_RIFT_TARGET_UID,
             won=won, hunted=output.get("huntedUniEnemies"),
         )
-        if cleared and isinstance(death_rows, list) and death_rows and death_rows[0]["outcome"] == "defeated":
-            record_v2_achievement(world, "achieve_3_28")
+        if cleared:
+            _record_v2_craft_units(world, "beastsBeaten", 1)
     if cleared is None:
         return None
     if not cleared and won:
@@ -632,7 +763,7 @@ def _finish_variant_rift_raid(world, rift, dungeon, attempt, output, *, won, ret
     return [before, before]
 
 
-def _finish_rift_battle(world, rift, dungeon, attempt, output, *, won, retreat, kills=0):
+def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, retreat, kills=0):
     rows = output.get("uniEnemyDeathDetail")
     hunted = output.get("huntedUniEnemies")
     if won and "performerUid" in attempt and (rows or hunted):
@@ -646,6 +777,8 @@ def _finish_rift_battle(world, rift, dungeon, attempt, output, *, won, retreat, 
     node_id = attempt["node"]
     raids = dungeon["enemy"]["enemyRush"]
     raid_ids = attempt["raidIds"]
+    stock = world.theme["build"]["tactical"].copy()
+    costs, gains = [], []
     counts = []
     destroyed = False
     if raid_ids and attempt["mapId"] == FIXED_RIFT2_MAP_ID:
@@ -686,15 +819,23 @@ def _finish_rift_battle(world, rift, dungeon, attempt, output, *, won, retreat, 
         if output.get("exploredMap"):
             stage["view"] = output["exploredMap"]
         stage["state"] = max(stage["state"], COMPLETED if won else 1)
+        record_block(stage, output)
         reveal_v2_neighbors(dungeon["map"], node_id)
+        costs, gains = _settle_cages(world, attempt, output)
 
+    standing = _settle_buildings(world, manager, dungeon, node_id, output.get("placedItems") or [])
     if not attempt["visit"]:
         update_rift_objectives(world, rift, dungeon, output, won=won, retreat=retreat, kills=kills)
+    _settle_carried(world, attempt, output, stock, standing)
 
+    if won and attempt.get("weatherLv") == WORST_LEVEL:
+        record_v2_achievement(world, "achieve_3_12")
+    success = won and not (raid_ids and counts[1])
     finish = {
-        "success": won and not (raid_ids and counts[1]),
+        "success": success,
         "isEnemyRush": bool(raid_ids), "enemyRushCount": counts,
-        "rewards": [], "randomRewards": [], "costItems": [],
+        "rewards": gains, "costItems": costs,
+        "randomRewards": pay_battle_bonus(world.theme, world.detail) if success and not attempt["visit"] else [],
     }
     attempt["finish"] = finish
     if destroyed:
@@ -724,6 +865,8 @@ def finish_reclamation_battle(world, manager):
         return _error("Invalid Reclamation Algorithm battle result")
     if not isinstance(result, dict) or result.get("completeState") not in (FAILED, PASSED, COMPLETE):
         return _error("Invalid Reclamation Algorithm battle result")
+    reported_drops = output
+    output = _item_drops(world.detail, output)
     if not rift and BATTLE_ATTEMPT_KEY not in world.extra:
         replay = replay_finished_rift_battle(world, result)
         if replay is not None:
@@ -745,12 +888,15 @@ def finish_reclamation_battle(world, manager):
         return _error("Reclamation Algorithm battle is no longer active")
     if "finish" in attempt:
         return dict(attempt["finish"])
+    if "stageId" in attempt and not attempt["raidIds"]:
+        output = add_broken_drops(world.detail, dungeon["stage"]["node"][attempt["node"]], output)
 
     retreat = result.get("giveUp") == 1
     won = result["completeState"] >= PASSED and not retreat
     if rift:
         finish = _finish_rift_battle(
-            world, rift, dungeon, attempt, output, won=won, retreat=retreat, kills=result.get("killCnt", 0),
+            world, manager, rift, dungeon, attempt, output,
+            won=won, retreat=retreat, kills=result.get("killCnt", 0),
         )
         if finish.get("success") is True:
             record_opening_reclamation_v2_battle(world.player_data, V2_TOPIC, attempt)
@@ -766,6 +912,12 @@ def finish_reclamation_battle(world, manager):
     costs = []
     raid_map = main["enemy"]["enemyRush"]
     reported = output.get("rushEnemies") or {}
+    if isinstance(reported, dict):
+        # The client also lists the raids that were beaten on this block before; rare animals are settled apart.
+        reported = {
+            uid: rows for uid, rows in reported.items()
+            if not uid.startswith("ra_") and (uid not in raid_map or any(row[0] for _, row in raid_map[uid]["enemy"]))
+        }
     if raid_ids and (not isinstance(reported, dict) or set(reported).difference(raid_ids)):
         return _error("Reported enemies do not match the active Reclamation raid")
     try:
@@ -773,32 +925,24 @@ def finish_reclamation_battle(world, manager):
     except ValueError as error:
         return _error(str(error))
     explore = not raid_ids and not attempt["visit"] and (won or retreat)
+    stock = world.theme["build"]["tactical"].copy()
     if explore:
         drops = output.get("entityDroppedThisLevel") or {}
         resources = _resource_rewards(world.theme, drops)
-        cages = _attempt_cages(attempt)
+        record_block(stage, output)
         if (
-            cages and attempt["mapId"] == main["game"]["mapId"]
+            attempt.get("mapId") == main["game"]["mapId"]
             and attempt["stageId"] == node["stageId"] == result.get("stageId")
         ):
-            build = world.theme["build"]
-            captured = capture_items(world.detail, node["stageId"], output)
-            spent = capture_costs(cages, output.get("placedItems") or [], sum(captured.values()))
-            if spent and all(
-                key in build["tactical"] and build["tactical"][key] >= n for key, n in spent.items()
-            ):
-                for item, count in spent.items():
-                    add_balance(build["tactical"], item, -count)
-                    costs.append({"id": item, "count": count})
-                for item, count in captured.items():
-                    add_balance(build["animal"], item, count)
-                    resources.append({"id": item, "count": count})
+            costs, gains = _settle_cages(world, attempt, output)
+            resources.extend(gains)
         if output.get("exploredMap"):
             stage["view"] = output["exploredMap"]
         opened_zones = reveal_v2_neighbors(main["map"], node_id)
         if not world._require_main_world():
             for zone_id in opened_zones:
                 record_v2_zone_unlock(world, zone_id)
+            record_v2_blocks(world)
     if raid_ids:
         counts, defeated = _settle_raids(raid_map, ordinary_raids, reported, won)
     if raid_ids and node["type"] == HOME and "base" in stage:
@@ -809,7 +953,15 @@ def finish_reclamation_battle(world, manager):
         story_counts, story_defeated = commit_story_raids(world, raid_map, story_results, won)
         counts = [counts[0] + story_counts[0], counts[1] + story_counts[1]]
         defeated.extend(story_defeated)
-    _settle_buildings(world, manager, node_id, node, stage, output.get("placedItems") or [])
+    if raid_ids:
+        # A lost battle leaves the enemies of a story raid as they were.
+        fought = raid_ids if won else ordinary_raids
+        _keep_leader_health(raid_map, fought, output.get("bossStatus") or {})
+    resources.extend(pay_raid_rewards(world.theme, [raid_map[uid]["groupKey"] for uid in raid_ids if raid_map[uid]["state"]]))
+    if won or retreat:
+        resources.extend(settle_rare_animals(world.theme, node_id, output, raid=bool(raid_ids)))
+    standing = _settle_buildings(world, manager, main, node_id, output.get("placedItems") or [])
+    _settle_carried(world, attempt, output, stock, standing)
 
     first_clear = not raid_ids and not attempt["visit"] and won and stage["state"] < COMPLETED
     if first_clear:
@@ -820,13 +972,24 @@ def finish_reclamation_battle(world, manager):
         world.theme["challenge"]["cur"]["enemyKill"] += len(defeated)
     else:
         _record_activity(world, attempt, first_clear, defeated)
+        count_crabs(world, reported_drops)
+        refresh_crab_quest(world.theme)
+        talks = read_talks(world.detail, output)
         finish_story_battle(
             world, attempt, won=won, retreat=retreat, entities=output.get("entityStatus") or (),
-            npc_output=output.get("npcOutput"),
+            talks=talks,
         )
-        finish_rift_order_visit(world, attempt, won=won, retreat=retreat)
+        finish_rift_order_visit(world, attempt, talks, won=won, retreat=retreat)
+        if won or retreat:
+            finish_visitor_talks(world, talks)
+        if won and attempt.get("weatherLv") == WORST_LEVEL:
+            record_v2_achievement(world, "achieve_3_12")
+        if won and not attempt["visit"] and node["type"] == OUTPOST:
+            _record_v2_craft_units(world, "outpostBattles", 1)
         if won and not raid_ids and not attempt["visit"]:
             prepare_fixed_rift(world, node_id, node["stageId"])
+            if node["type"] == FORTRESS:
+                record_fortress_win(world, node_id)
             if (
                 (attempt.get("townMission") or attempt.get("stoneMission"))
                 and attempt["mapId"] == main["game"]["mapId"]
@@ -839,12 +1002,13 @@ def finish_reclamation_battle(world, manager):
         refresh_v2_racing(world.theme)
         if explore and node["type"] == RACER_CAPTURE:
             capture_racers(world, output.get("caughtRacers"))
+    success = won and not (raid_ids and counts[1])
     finish = {
-        "success": won and not (raid_ids and counts[1]),
+        "success": success,
         "isEnemyRush": bool(raid_ids),
         "enemyRushCount": counts,
         "rewards": resources,
-        "randomRewards": [],
+        "randomRewards": pay_battle_bonus(world.theme, world.detail) if success and not attempt["visit"] else [],
         "costItems": costs,
     }
     attempt["finish"] = finish

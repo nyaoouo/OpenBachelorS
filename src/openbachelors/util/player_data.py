@@ -61,6 +61,7 @@ from .opening_medal_progress import (
     publish_opening_medal_progress,
 )
 from .opening_medals import has_earned_medal
+from .opening_reclamation_archive import project_reclamation_archive
 from .opening_reclamation_v2 import project_v2_for_client
 from .opening_reclamation_v3_dispatch import project_v3_rest_for_client
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
@@ -946,7 +947,7 @@ class OverlayJson(ConstJsonLike):
 
 def _flush_pending_replacements(overlay_json, delta_json, *, nested):
     deleted, modified = delta_json.deleted_dict, delta_json.modified_dict
-    for key in deleted.keys() & modified.keys():
+    for key in [key for key in deleted if key in modified]:
         value = modified[key]
         if deleted[key] is None:
             # The normal merge would otherwise recover the old keys of a replaced dictionary.
@@ -1627,6 +1628,7 @@ def player_data_decorator(func):
                 delta_response["modified"], profile=player_data, deleted=delta_response["deleted"],
             )
             project_v3_rest_for_client(delta_response["modified"], profile=player_data)
+            project_reclamation_archive(delta_response["modified"], player_data)
         json_response["playerDataDelta"] = delta_response
         await player_data.save()
         await item_audit.finish(audit, player_data)

@@ -1,5 +1,3 @@
-from random import randint, sample
-
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .opening_roguelike_challenge import WATER_PERCEPTION, opening_challenge_variant
@@ -18,6 +16,7 @@ from .opening_roguelike_mizuki_endings import (
 from .opening_roguelike_mizuki_knight import GRACE83, MIZUKI_KNIGHT, mizuki_knight_floor
 from .opening_roguelike_phantom_ending import PHANTOM_SILENCE, phantom_silence_floor
 from .opening_roguelike_route import route_scene
+from .run_random import randint, sample
 
 
 THEME_ROUTES = "themeRoutes"

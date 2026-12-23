@@ -54,6 +54,14 @@ def _award(theme, config, eligible):
         complete["achievement"] = [*previous, *additions]
 
 
+def v3_achievement_progress(metadata):
+    totals = metadata.get("achievementTotals", {})
+    return {
+        achievement: [totals.get(key, 0), target]
+        for key, (achievement, target) in (BASE_TOTALS | EXPEDITION_TOTALS).items()
+    }
+
+
 def _advance(metadata, thresholds, amounts):
     totals = metadata.setdefault("achievementTotals", {})
     eligible = []
@@ -108,7 +116,7 @@ def record_expedition_achievements(theme, config, metadata, current, stage, batt
     counts = {
         "elite": score["enemy"].get("ELITE", {}).get("count", 0),
         "boss": score["enemy"].get("BOSS", {}).get("count", 0),
-        "recruits": len(run.get("recruited", ())),
+        "recruits": len(run.get("recruited", ())) + run.get("guests", 0),
         "relics": len(bag["relic"]) - run.get("startingRelics", len(bag["relic"])),
         "recipes": len(bag["recipe"]) - run.get("startingRecipes", len(bag["recipe"])),
         "power": score["power"],

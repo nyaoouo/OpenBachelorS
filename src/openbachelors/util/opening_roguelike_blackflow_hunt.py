@@ -36,28 +36,29 @@ def _pursuit(location, grid, zone, stages, seed):
     if zone_id != f"zone_{floor}" and (floor, zone_id) not in ((4, "zone_4_1"), (6, "zone_7")):
         return None
 
-    boss = None
-    if floor in _HUNT_POOLS:
+    boss, boss_done = None, False
+    if floor not in _HUNT_POOLS:
+        variants = _BOSS_HUNTS.get(zone_id, {})
+        targets = [(key, node["stage"]) for key, node in nodes.items() if node.get("stage") in variants]
+        if len(targets) != 1 or "zones" not in grid or zone_id not in grid["zones"]:
+            return None
+        node_id, boss = targets[0]
+        grid_nodes = grid["zones"][zone_id]["nodes"]
+        boss_done = node_id in grid_nodes and grid_nodes[node_id]["state"] == 2
+    # The middle boss can be beaten before the player reaches the exit. Without steps he would be stuck there.
+    if floor in _HUNT_POOLS or floor == 3 and boss_done:
+        boss = None
         if not any(node.get("zone_end") and "stage" not in node for node in nodes.values()):
             return None
         pool = [
-            key for key in _HUNT_POOLS[floor]
+            key for key in _HUNT_POOLS[2 if boss_done else floor]
             if key in stages and stages[key]["levelId"] and not stages[key]["isBoss"]
         ]
         if not pool:
             return None
         stage_id = random.Random(f"{seed}:{zone_id}:hunt").choice(pool)
     else:
-        variants = _BOSS_HUNTS.get(zone_id, {})
-        targets = [(key, node["stage"]) for key, node in nodes.items() if node.get("stage") in variants]
-        if len(targets) != 1:
-            return None
-        node_id, boss = targets[0]
-        # The middle boss can already be defeated before the player reaches the exit shop.
-        if node_id == origin or "zones" not in grid or zone_id not in grid["zones"]:
-            return None
-        grid_nodes = grid["zones"][zone_id]["nodes"]
-        if node_id not in grid_nodes or grid_nodes[node_id]["state"] == 2:
+        if node_id == origin or node_id not in grid_nodes or boss_done:
             return None
         stage_id = variants[boss]
         if (

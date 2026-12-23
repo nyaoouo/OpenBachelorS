@@ -208,7 +208,9 @@ class YanWish:
         current = route.player_data["rlv2"]["current"]
         floor, node_id = route.node_record_key().split(":")
         rng = Random(f"{route.procedural_seed()}:wish:{floor}:{node_id}:yan")
-        pool = available_run_relics(opening_roguelike_theme(THEME), current["inventory"])
+        pool = available_run_relics(
+            opening_roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
+        )
         picks = {}
         for slot in ("left", "right", "hidden", "rare"):
             candidates = [item for item, rarity in pool if slot != "rare" or rarity != "NORMAL"] or [

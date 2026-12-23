@@ -49,7 +49,8 @@ def blackflow_vehicle_landing(
         return {"instId": inst_id, "step": step}
 
 
-def blackflow_vehicle_spend(scrap, landing):
+def blackflow_vehicle_spend(scrap, landing, *, breaks=False):
+    """Use the active vehicle once; it leaves the inventory after its last use, or after any use when it `breaks`."""
     if not isinstance(landing, dict):
         return None
     active = _active_vehicle(scrap)
@@ -63,7 +64,7 @@ def blackflow_vehicle_spend(scrap, landing):
         return None
 
     remaining = item["useCnt"] - 1
-    if remaining > 0:
+    if remaining > 0 and not breaks:
         item["useCnt"] = remaining
         return {}
     del scrap["inventory"][inst_id]

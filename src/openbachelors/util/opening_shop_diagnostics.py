@@ -7,8 +7,7 @@ from .opening_shop import SHOP_CLIENT_TABLE
 from .opening_shop_bundles import bundle_catalog, bundle_goods, carousel_bundle_issue, choose_pack_issue
 from .opening_side_story_shop import historical_side_story_shop_issues
 from .opening_voucher_shop import (
-    CLASSIC_RULES, VOUCHER_SKIN_IDS, voucher_pool_window, voucher_skin_content_present, voucher_skin_item,
-    voucher_skin_release_time,
+    CLASSIC_RULES, VOUCHER_DATA, voucher_pool_window, voucher_skin_item,
 )
 
 
@@ -39,20 +38,13 @@ def shop_overlay_items():
     _, _, current_furniture_issues = opening_furniture_catalog(int(faketime()))
     issues.update(current_furniture_issues)
     issues.update(high_voucher_issues(int(faketime())))
-    current_update = voucher_skin_content_present()
-    if current_update:
-        release = voucher_skin_release_time()
-        for skin_id in VOUCHER_SKIN_IDS:
-            if release is None:
-                issues[f"shop-voucher-skin:{skin_id}"] = "Missing current activity release time"
-            elif voucher_skin_item(skin_id) is None:
-                issues[f"shop-voucher-skin:{skin_id}"] = "Missing current skin definition"
+    for skin_id, _ in const_json_loader[VOUCHER_DATA]["pastSkins"].copy():
+        if voucher_skin_item(skin_id) is None:
+            issues[f"shop-voucher-skin:{skin_id}"] = "Missing current skin definition"
     contracts = {**STANDARD_CONTRACTS, **kernel_contracts()}
     characters = const_json_loader[CHARACTER_TABLE]
     pools = {row["gachaPoolId"]: row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]}
     checked_rules = {*CLASSIC_RULES, SELECTION_RULE}
-    if current_update and "DOUBLE_80_0_2" not in pools:
-        issues["shop-voucher-pool:DOUBLE_80_0_2"] = "Missing current standard headhunting pool"
     for pool_id, pool in pools.items():
         if pool_id not in contracts and (pool["gachaRuleType"] not in checked_rules or not pool["dynMeta"]):
             continue

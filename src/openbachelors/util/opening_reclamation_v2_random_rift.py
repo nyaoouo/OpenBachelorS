@@ -1,5 +1,4 @@
-import random
-
+from . import run_random as random
 from .opening_reclamation_v2_fixed_rift import fixed_rift_has_target_witness
 
 

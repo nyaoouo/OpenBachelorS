@@ -1,8 +1,8 @@
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
 
 from ..const.filepath import CLIMB_TOWER_TABLE
 from .const_json_loader import const_json_loader
+from .run_random import bind_mode, uuid4
 
 
 TOWER_BATTLE = "opening_tower_battle"
@@ -63,6 +63,10 @@ def tower_game(tower_id="", level_ids=(), *, is_hard=False, start=0, state="NONE
 
 def tower_error(message):
     return {"result": 1, "error": message}
+
+
+def bind_tower_draws(player_data):
+    bind_mode(player_data, "tower", str(player_data["tower"]["current"]["status"]["coord"]))
 
 
 def opening_tower_run(player_data, season):
@@ -266,6 +270,7 @@ def start_opening_tower_layer(player_data, stage_id, season, *, squad=None):
         if slots is not None and (error := _apply_opening_tower_layer_loadouts(current["cards"], slots)):
             return tower_error(error)
 
+    bind_tower_draws(player_data)
     battle_id = str(uuid4())
     run = opening_tower_run(player_data, season)
     run.pop("initialSquad", None)
