@@ -46,6 +46,7 @@ from ..util.opening_reclamation_v2_economy import (
     extract_drinks,
     unlock_tech,
 )
+from ..util.opening_reclamation_v2_guides import refresh_v2_tips
 from ..util.opening_reclamation_v2_missions import choose_event, remove_supply, set_supply, start_mission
 from ..util import opening_reclamation_v2_racing as opening_v2_racing
 from ..util import opening_reclamation_v2_rift as opening_v2_rift
@@ -110,7 +111,12 @@ class SandboxBasicManager:
             self.topic_id
         ]["troop"]["squad"][squad_idx]["tools"].copy()
 
+        stock = self.player_data["sandboxPerm"]["template"]["SANDBOX_V2"][
+            self.topic_id
+        ]["build"]["tactical"].copy()
         for squad_tool in squad_tool_lst:
+            if self.player_data.is_opening and stock.get(squad_tool, 0) <= 0:
+                continue
             squad_tool_obj = sandbox_perm_table["detail"]["SANDBOX_V2"][self.topic_id][
                 "itemTrapData"
             ][squad_tool]
@@ -155,10 +161,12 @@ class SandboxBasicManager:
         node_id = self.player_data.extra_save.save_obj["cur_node_id"]
         self.apply_battle_buildings(node_id, self.request_json["sandboxV2Data"]["placedItems"])
 
-    def apply_battle_buildings(self, node_id, placed_items, *, retain_damage=False):
-        node_building_lst = self.player_data["sandboxPerm"]["template"]["SANDBOX_V2"][
-            self.topic_id
-        ]["main"]["stage"]["node"][node_id]["building"].copy()
+    def apply_battle_buildings(self, node_id, placed_items, *, retain_damage=False, stage=None):
+        if stage is None:
+            stage = self.player_data["sandboxPerm"]["template"]["SANDBOX_V2"][
+                self.topic_id
+            ]["main"]["stage"]["node"][node_id]
+        node_building_lst = stage["building"].copy()
 
         for placed_item in placed_items:
             hp = placed_item["value"]["hpRatio"]
@@ -183,9 +191,7 @@ class SandboxBasicManager:
                 if building_id is not None:
                     self.check_building_buff(building_id, building_op)
 
-        self.player_data["sandboxPerm"]["template"]["SANDBOX_V2"][self.topic_id][
-            "main"
-        ]["stage"]["node"][node_id]["building"] = node_building_lst
+        stage["building"] = node_building_lst
 
     # code only for sandbox_1
     FOOD_SUB_RUNE_DICT = ConstJson({"sandbox_1_puree": "battle_sub_atk_15"})
@@ -608,6 +614,7 @@ def get_sandbox_manager(player_data, topic_id, request_json, response):
 
 def _opening_v2_action(player_data, request_json, action):
     from ..util.opening_reclamation_medals import refresh_opening_reclamation_medals
+    from ..util.opening_reclamation_v2_recipes import refresh_v2_recipes
 
     if not player_data.is_opening:
         raise HTTPException(status_code=404)
@@ -618,8 +625,12 @@ def _opening_v2_action(player_data, request_json, action):
         return {"result": 1, "error": "Unknown Reclamation Algorithm V2 topic"}
     timestamp = int(faketime())
     refresh_opening_reclamation(player_data, timestamp)
-    response = action(OpeningReclamationV2(player_data, timestamp), request_json)
+    world = OpeningReclamationV2(player_data, timestamp)
+    response = action(world, request_json)
     if isinstance(response, dict) and "error" not in response:
+        if world._game() is not None:
+            refresh_v2_recipes(world.theme, world.detail)
+            refresh_v2_tips(world)
         refresh_opening_reclamation_medals(player_data, timestamp, topic_id=topic_id)
     return response
 
@@ -757,7 +768,7 @@ async def sandboxPerm_sandboxV2_eatFood(player_data, request: Request):
 async def sandboxPerm_sandboxV2_homeBuildSave(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_economy_action(player_data, request_json, save_home_buildings, challenge=True)
+        return _opening_v2_economy_action(player_data, request_json, save_home_buildings, challenge=True, rift=True)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -814,7 +825,7 @@ async def sandboxPerm_sandboxV2_shopBuy(player_data, request: Request):
 @router.post("/sandboxPerm/sandboxV2/eventChoice")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_eventChoice(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), choose_event)
+    return _opening_v2_economy_action(player_data, await request.json(), choose_event, rift=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/startMission")

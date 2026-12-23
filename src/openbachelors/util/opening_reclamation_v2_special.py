@@ -1,12 +1,17 @@
-from uuid import uuid4
-
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .helper import decode_battle_log
 from .opening_mission import copy_mission_state, grant_mission_reward
 from .opening_quest import COMPLETE, FAILED, PASSED
 from .opening_reclamation_v2_progress import PROSPERITY_ITEM, credit_v2_prosperity, record_v2_achievement
-from .opening_reclamation_v2_raids import INHERITED_SOURCE, NATURAL_SOURCE, advance_reclamation_raids
+from .opening_reclamation_v2_weather import WORST_LEVEL, month_runes, month_weather, refresh_weather
+from .opening_reclamation_v2_raids import (
+    BANDIT_SOURCE, CRAB_QUEST, EVENT_SOURCE, INHERITED_SOURCE, NATURAL_SOURCE, advance_reclamation_raids,
+)
+from .opening_reclamation_v2_rare_raids import RALLY_SOURCE, THIEF_SOURCE
+from .opening_reclamation_v2_layout import DAY, SEASON, WEEK, renew_blocks
+from .opening_reclamation_v2_runes import refresh_v2_runes
+from .run_random import uuid4
 
 
 SPECIAL_KEY = "opening_reclamation_v2_special"
@@ -120,18 +125,30 @@ def active_challenge(world):
 
 def _prepare_challenge_environment(world, projected, start_day):
     from .opening_reclamation_v2 import _daily_report, _season
+    from .opening_reclamation_v2_encounters import remove_encounters
     from .opening_reclamation_v2_missions import advance_v2_missions
+    from .opening_reclamation_v2_story_quests import hide_story_quests
 
     main = projected["main"]
     # A main-world wave keeps its route, but its birth day belongs to the suspended calendar.
-    for raid in main.get("enemy", {}).get("enemyRush", {}).values():
-        if raid.get("src", {}).get("id") == NATURAL_SOURCE:
-            raid["src"]["id"] = INHERITED_SOURCE
+    main.get("enemy", {})["rareAnimal"] = {}
+    raids = main.get("enemy", {}).get("enemyRush", {})
+    for uid, raid in list(raids.items()):
+        source = raid.get("src", {}).get("id")
+        if source == THIEF_SOURCE:
+            del raids[uid]
+        elif source in (NATURAL_SOURCE, BANDIT_SOURCE, EVENT_SOURCE, RALLY_SOURCE, CRAB_QUEST):
+            raid["src"] = {"type": 0, "id": INHERITED_SOURCE}
+            raid.pop("wait", None)
     for key in ("npc", "event"):
         main.get(key, {}).get("node", {}).pop("n918E", None)
+    remove_encounters(main)
+    hide_story_quests(projected)
     region = main["map"]
     season = region.get("season") or _season(world.game_const, start_day)
     region["season"] = {**season, "type": _CHALLENGE_SEASON}
+    renew_blocks(main, (DAY, WEEK, SEASON))
+    refresh_weather(main, renew=True)
     daily = _daily_report(0, season_change=True)
     main.setdefault("report", {})["daily"] = daily
 
@@ -183,9 +200,8 @@ def enter_challenge(world, _request):
     return {}
 
 
-def _produce_challenge_wheat(projected, detail):
-    from .opening_reclamation_v2_base import WHEAT
-    from .opening_reclamation_v2_challenge_environment import challenge_planter_yield
+def _produce_challenge_goods(projected, detail):
+    from .opening_reclamation_v2_base import facility_products
     from .opening_reclamation_v2_economy import add_balance
 
     main = projected["main"]
@@ -193,16 +209,17 @@ def _produce_challenge_wheat(projected, detail):
         return
     home = detail["mapData"][main["game"]["mapId"]]["centerNodeId"]
     buildings = main.get("stage", {}).get("node", {}).get(home, {}).get("building", ())
-    wheat = challenge_planter_yield(buildings)
-    if wheat:
-        add_balance(projected["bag"]["material"], WHEAT, wheat)
-        main["report"]["daily"]["baseProduct"] = [{"itemId": WHEAT, "count": wheat}]
+    products = facility_products(projected, buildings, planter_output=1)
+    for product in products:
+        add_balance(projected["bag"]["material"], product["itemId"], product["count"])
+    if products:
+        main["report"]["daily"]["baseProduct"] = products
 
 
 def challenge_next_day(world):
     day = world._game()["day"] + 1
     projected = world._next_world(ordinary=False)
-    _produce_challenge_wheat(projected, world.detail)
+    _produce_challenge_goods(projected, world.detail)
     world._restore_world(projected)
     world.theme["challenge"]["cur"]["hardRatio"] = 10 + day + (day - 1) // 9 * 10
     return {}
@@ -307,6 +324,8 @@ def start_month_battle(world, manager):
     start = {"battleId": str(uuid4()), "extraRunes": []}
     manager.response = start
     manager.calc_extra_rune()
+    start["extraRunes"].extend(month_runes(world.detail, row))
+    refresh_v2_runes(world)
     side["month"] = {"id": start["battleId"], "month": month_id, "squad": squad, "start": start}
     return dict(start)
 
@@ -331,6 +350,8 @@ def finish_month_battle(world, request):
         theme["month"] = {"rushPass": []}
     passed = theme["month"]["rushPass"].copy()
     first = won and attempt["month"] not in passed
+    if won and month_weather(world.detail, row)["weatherLevel"] == WORST_LEVEL:
+        record_v2_achievement(world, "achieve_3_12")
     if first:
         theme["month"]["rushPass"] = [*passed, attempt["month"]]
         _grant_rewards(world, row["rewardItemList"])

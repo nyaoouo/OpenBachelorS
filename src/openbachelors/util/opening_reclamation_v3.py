@@ -1,12 +1,12 @@
-import random
 from decimal import Decimal
 from math import isfinite
-from uuid import uuid4
 
+from . import run_random as random
 from ..const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .helper import decode_battle_log
+from .opening_crisis_snapshot import _selected_assist
 from .opening_mission import apply_mission_changes
 from .opening_quest import COMPLETE, FAILED, PASSED
 from .opening_reclamation import (
@@ -27,10 +27,22 @@ from .opening_reclamation_v3_dispatch import (
     dispatch_day,
     dispatch_event,
 )
-from .opening_reclamation_v3_flax import flax_task_credit
-from .opening_reclamation_v3_reserves import reserve_operator, reserve_recruits
+from .opening_reclamation_v3_flax import flax_credit
+from .opening_reclamation_v3_reserves import (
+    CHAR_ASSIST,
+    CHAR_LEADER,
+    CHAR_OWNED,
+    CHAR_TEMPORARY,
+    draw_temporary,
+    guest_operator,
+    reserve_operator,
+    reserve_recruits,
+    shared_roster,
+    temporary_offer,
+)
 from .opening_reclamation_v3_talent import talent_tech_runes
 from .opening_reclamation_v3_weather import expedition_forecast, weather_tech_runes
+from .run_random import bind_mode, restart_mode, uuid4
 
 
 SELECT_BAND = 0
@@ -73,12 +85,20 @@ def handle_opening_expedition(player, request, action):
     config = const_json_loader[SANDBOX_PERM_TABLE]["detail"]["SANDBOX_V3"][topic_id]
     extra = player.extra_save.save_obj
     metadata = extra.get(EXPEDITION_KEY, {})
+    current = theme["current"]
+    if current is None and action is create_game:
+        restart_mode(player, topic_id)
+    game = None if current is None else current["game"]
+    bind_mode(player, topic_id, "base" if game is None else f"{game['idx']}:{game['day']}")
     try:
         response = action(player, request, theme, summary, config, metadata)
     except ReclamationExpeditionError as error:
         return {"result": 1, "error": str(error)}
     if not isinstance(response, dict):
         return response
+    from .opening_reclamation_v3_base import project_upgrade_conditions
+
+    project_upgrade_conditions(theme, config, topic_id)
     extra[EXPEDITION_KEY] = metadata
     if "error" not in response:
         refresh_opening_reclamation_medals(player, timestamp, topic_id=topic_id)
@@ -212,6 +232,7 @@ def _bag(rows, config):
 
 
 def create_game(player, request, theme, summary, config, metadata):
+    from .opening_reclamation_v3_base import crop_runes
     from .opening_reclamation_v3_progress import (
         battle_shop_effect, expedition_garrison, initial_tech_items, node_available, project_bands,
         project_difficulties,
@@ -253,22 +274,16 @@ def create_game(player, request, theme, summary, config, metadata):
     stage = config["stageData"][stage_id]
     index = metadata.get("index", 0) + 1
     mode_id = theme["game"]["modeId"]
-    modes = config["modeDatas"]
-    if mode_id not in modes:
+    if mode_id not in config["modeDatas"]:
         raise ReclamationExpeditionError("Unknown expedition mode")
-    mode_runes = modes[mode_id]["runeIdList"] if stage_id not in config["exploreStageData"] else None
-    runes = mode_runes.copy() if mode_runes is not None else []
-    difficulty_runes = difficulties[difficulty]["runeIdList"]
-    if difficulty_runes is not None:
-        runes.extend(difficulty_runes.copy())
     initial = [
         {"itemId": row["itemId"], "cnt": row["count"]}
         for _, row in stage["initialItemData"] or ()
     ]
     initial.extend(initial_tech_items(theme, config))
     unlocked_tech = set(theme["tech"]["unlock"].copy())
-    runes.extend(weather_tech_runes(unlocked_tech, runes))
-    runes.extend(talent_tech_runes(unlocked_tech, runes))
+    # The client adds the runes of the mode, the difficulty and the weather itself.
+    runes = [*crop_runes(theme), *weather_tech_runes(unlocked_tech), *talent_tech_runes(unlocked_tech)]
     defend, supplies = expedition_garrison(player, theme, config, node)
     shop_discount, shop_stock, shop_rate, task_refresh = battle_shop_effect(unlocked_tech)
     theme["current"] = {
@@ -431,7 +446,8 @@ def _recruit(player, current, metadata, selections, allowed_subclasses=None):
         hired_ids.add(char_id)
         recruited.add(instance)
         new_id = slot_count + len(added) + 1
-        added.append(({**slot, "charInstId": new_id}, {**char, "instId": new_id}))
+        char_type = CHAR_LEADER if instance in leaders else CHAR_OWNED
+        added.append(({**slot, "charInstId": new_id}, {**char, "instId": new_id, "charType": char_type}))
 
     if added:
         _append_recruits(troop, added)
@@ -439,21 +455,47 @@ def _recruit(player, current, metadata, selections, allowed_subclasses=None):
         run["recruited"] = sorted(recruited)
 
 
+def _recruit_guest(troop, run, char_id, selection, char_type):
+    _append_recruits(troop, [guest_operator(char_id, len(troop["slots"]) + 1, selection, char_type)])
+    troop["canRecruit"] -= 1
+    run["guests"] = run.get("guests", 0) + 1
+
+
+def _requested_assist(player, current, run, selections, friend):
+    """The support unit of the request, if it can join next to the selected operators."""
+    assist = _selected_assist(friend, default_index=0)
+    char_id = assist.get("charId") if isinstance(assist, dict) else None
+    if not isinstance(char_id, str) or char_id not in shared_roster():
+        raise ReclamationExpeditionError("Unknown support operator")
+    owned, troop = player["troop"]["chars"], current["troop"]
+    keys = [str(slot.get("charInstId")) for slot in selections if isinstance(slot, dict)]
+    if char_id in run.get("reserveCharIds", ()) or any(
+        key in owned and owned[key]["charId"] == char_id for key in keys
+    ):
+        raise ReclamationExpeditionError("Operator is already recruited")
+    if len(selections) >= min(troop["canRecruit"], troop["maxRecruit"] - len(troop["slots"])):
+        raise ReclamationExpeditionError("Expedition recruitment limit reached")
+    return assist
+
+
 def init_recruit(player, request, theme, summary, config, metadata):
     current = _preparing(theme, daily=False)
     run = metadata["run"]
     selections = request.get("ownChars")
-    if not isinstance(selections, list) or not selections:
+    friend = request.get("assistFriend")
+    if not isinstance(selections, list) or not (selections or friend):
         raise ReclamationExpeditionError("Select at least one operator for the expedition")
     if "initialRoster" in run:
-        if run["initialRoster"] == selections and not request.get("assistFriend"):
+        if run["initialRoster"] == selections and run.get("initialAssist") == (friend or None):
             return {}
         raise ReclamationExpeditionError("Initial expedition recruitment is already complete")
-    if request.get("assistFriend"):
-        raise ReclamationExpeditionError("Expedition recruitment supports owned operators only")
+    assist = _requested_assist(player, current, run, selections, friend) if friend else None
     _recruit(player, current, metadata, selections)
     run["initialRoster"] = selections
     troop = current["troop"]
+    if assist:
+        _recruit_guest(troop, run, assist["charId"], assist, CHAR_ASSIST)
+        run["initialAssist"] = friend
     reserve_ids = run.get("reserveCharIds")
     if reserve_ids:
         start = len(troop["slots"]) + 1
@@ -491,7 +533,7 @@ def get_daily_recruits(player, request, theme, summary, config, metadata):
 
     if "dailySubclasses" not in run or refresh:
         subclasses = _daily_subclasses(player, current, constants, run)
-        if refresh and "dailySubclasses" in run and subclasses:
+        if refresh and "dailySubclasses" in run:
             times = run.get("refreshCount", 0)
             cost = prices[min(times, len(prices) - 1)]
             coins = current["bag"]["coin"]
@@ -504,15 +546,33 @@ def get_daily_recruits(player, request, theme, summary, config, metadata):
             run["refreshCount"] = times + 1
             current["troop"]["refreshPrice"] = prices[min(times + 1, len(prices) - 1)]
         run["dailySubclasses"] = subclasses
-    return {"subProfessionList": run["dailySubclasses"], "tempCharList": [], "rookieCharList": []}
+        known = {
+            char["charId"] for troop in (player["troop"], current["troop"]) for _, char in troop["chars"]
+        }
+        run["dailyTemporary"] = draw_temporary(constants["tempRecruitPercentage"], known, random)
+    temporary = run.get("dailyTemporary")
+    return {
+        "subProfessionList": run["dailySubclasses"],
+        "tempCharList": [temporary_offer(temporary)] if temporary else [], "rookieCharList": [],
+    }
 
 
 def daily_recruit(player, request, theme, summary, config, metadata):
     current = _preparing(theme, daily=True)
     run = metadata["run"]
     _require_no_pending_dispatch(run)
-    selection = request.get("ownChar")
+    selection = request.get("ownChar") or request.get("thirdChar")
     if isinstance(selection, dict) and selection in run.get("dailyRecruits", []):
+        return {}
+    if not request.get("ownChar") and isinstance(selection, dict):
+        troop, char_id = current["troop"], run.get("dailyTemporary")
+        if not char_id or selection.get("charId") != char_id:
+            raise ReclamationExpeditionError("Operator is not on today's recruitment list")
+        if min(troop["canRecruit"], troop["maxRecruit"] - len(troop["slots"])) < 1:
+            raise ReclamationExpeditionError("Expedition recruitment limit reached")
+        _recruit_guest(troop, run, char_id, selection, CHAR_TEMPORARY)
+        run["dailyTemporary"] = None
+        run.setdefault("dailyRecruits", []).append(selection)
         return {}
     subclasses = run.get("dailySubclasses")
     if subclasses is None:
@@ -640,15 +700,15 @@ def battle_finish(player, request, theme, summary, config, metadata):
         completed_tasks = record_opening_reclamation_expedition_tasks(config, stage, run, statis, day)
     if payload.get("giveUp"):
         run.pop("flaxCredit", None)
-    elif credit := flax_task_credit(
-        current["nodeId"], completed_tasks,
+    elif credit := flax_credit(
+        config, statis, current["nodeId"], completed_tasks,
         can_continue=can_continue, success=success, credited=run.get("flaxCredit", 0),
     ):
-        run["flaxCredit"] = credit
+        run["flaxCredit"] = run.get("flaxCredit", 0) + credit
     game = current["game"]
     report = None
     if can_continue:
-        weather, run["nextWindDir"] = expedition_forecast(config, current["nodeId"], game["difficultyId"], day)
+        weather, run["nextWindDir"] = expedition_forecast(config)
         factor = config["paramData"][stage["statParams"]]["aesthParams"][str(day)]
         report = {
             "gainPower": int(power - game["power"]),
@@ -684,6 +744,9 @@ def battle_finish(player, request, theme, summary, config, metadata):
         shop_cost = statis.get("shopCostGold")
         if type(shop_cost) is int and shop_cost > 0:
             run["goldSpent"] = run.get("goldSpent", 0) + shop_cost
+    lucky = payload.get("boxDrop")
+    if not give_up and type(lucky) is int and lucky > 0:
+        run["luckyDrops"] = min(run.get("luckyDrops", 0) + lucky, config["gameConst"]["luckyRewardMax"])
     built = statis.get("buildItem") if isinstance(statis, dict) else None
     if (
         not give_up and isinstance(built, dict)
@@ -722,7 +785,7 @@ def restore_old_expedition(player):
             continue
         config = const_json_loader[SANDBOX_PERM_TABLE]["detail"]["SANDBOX_V3"][topic_id]
         day = game["day"]
-        weather, wind = expedition_forecast(config, current["nodeId"], game["difficultyId"], day)
+        weather, wind = expedition_forecast(config)
         report = current["dailyReport"] if "dailyReport" in current else None
         if report is None:
             factor = config["paramData"][_stage(config, current)["statParams"]]["aesthParams"][str(day)]
@@ -764,7 +827,7 @@ def next_day(player, request, theme, summary, config, metadata):
     )
     troop["currentRecruit"] = []
     troop["refreshPrice"] = 0
-    for field in ("dailySubclasses", "refreshCount", "dailyRecruits"):
+    for field in ("dailySubclasses", "dailyTemporary", "refreshCount", "dailyRecruits"):
         run.pop(field, None)
     from .opening_reclamation_v3_shop import _add_to_bag, open_rest_shop
 

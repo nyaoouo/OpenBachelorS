@@ -1,6 +1,3 @@
-import random
-from uuid import uuid4
-
 from fastapi import APIRouter
 from fastapi import Request, Response
 
@@ -16,6 +13,8 @@ from ..util.helper import (
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.opening_char_forms import current_profession
 from ..util.opening_modes import has_opening_tower_pass
+from ..util import run_random as random
+from ..util.run_random import restart_mode, uuid4
 from ..util.faketime import faketime
 from ..util.opening_tower import (
     TOWER_BATTLE,
@@ -24,6 +23,7 @@ from ..util.opening_tower import (
     accept_opening_tower_layer,
     apply_opening_tower_loadout,
     award_opening_tower_tokens,
+    bind_tower_draws,
     clear_opening_tower_cards,
     finish_opening_tower_game,
     opening_tower_run,
@@ -130,6 +130,8 @@ def create_opening_tower_game(player_data, tower_id, is_hard, timestamp):
     extra = player_data.extra_save.save_obj
     extra.pop(TOWER_BATTLE, None)
     extra.pop(TOWER_RUN, None)
+    restart_mode(player_data, "tower")
+    bind_tower_draws(player_data)
     run = opening_tower_run(player_data, season)
     if training:
         run["usedAssist"] = False
@@ -339,6 +341,7 @@ async def tower_battleStart(player_data, request: Request):
 
 
 def get_candidate_obj(player_data):
+    bind_tower_draws(player_data)
     src_char_id_set = (
         {char["charId"] for _, char in player_data["troop"]["chars"]}
         if player_data.is_opening else set(char_id_lst.copy())

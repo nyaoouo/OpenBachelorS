@@ -50,7 +50,6 @@ CHALLENGE_PREREQUISITES = {
     SARKAZ_CURSES: ("rogue_4_challenge_01", "rogue_4_challenge_02"),
 }
 BATTLE_NODES = {"BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS"}
-NON_BATTLE_NODES = {"SHOP", "INCIDENT", "DUEL", "REST", "SACRIFICE"}
 
 
 def opening_challenge_variant(game, progress=None):
@@ -158,47 +157,11 @@ def opening_challenge_experience(battle_type, kills, *, guard_lane=False):
     return max(0, kills) * multiplier
 
 
-def _opening_challenge_relic_buffs(theme, current, buff_key):
-    game = current["game"]
-    if opening_challenge_variant(game) not in CHALLENGE_STARTING_RELICS:
-        return
-    relics = theme["relics"]
-    for _, owned in current["inventory"]["relic"]:
-        relic_id = owned["id"]
-        if relic_id not in relics:
-            continue
-        for _, buff in relics[relic_id]["buffs"]:
-            if buff["key"] != buff_key:
-                continue
-            yield {field["key"]: field for _, field in buff["blackboard"]}
-
-
-def opening_challenge_battle_gold(theme, current, amount):
-    gold_id = theme["gameConst"]["goldItemId"]
-    bonus = sum(
-        buff["up"]["value"] for buff in _opening_challenge_relic_buffs(theme, current, "up_reward")
-        if "up" in buff and "mask" in buff and buff["mask"]["valueStr"] == "battle"
-        and "id" in buff and buff["id"]["valueStr"] == gold_id
-    )
-    return int(amount * (1 + bonus))
-
-
 def opening_challenge_node_rewards(theme, current, node_type):
-    if node_type not in NON_BATTLE_NODES:
-        return
-    gold_id = theme["gameConst"]["goldItemId"]
-    hope_id = theme["gameConst"]["populationItemId"]
-    preset = opening_challenge_variant(current["game"])
-    reward_ids = (gold_id, hope_id) if preset == PHANTOM_ENCOUNTERS else (gold_id,)
-    for buff in _opening_challenge_relic_buffs(theme, current, "node_into_reward"):
-        if "count" not in buff or "node" not in buff or buff["node"]["valueStr"] != "NOBAT":
-            continue
-        if "id" in buff and buff["id"]["valueStr"] in reward_ids:
-            yield buff["id"]["valueStr"], int(buff["count"]["value"]), "relic"
-    if node_type == "SACRIFICE" and preset == SARKAZ_CURSES:
-        yield hope_id, 3, "scene"
-        yield gold_id, 2, "scene"
-        yield theme["gameConst"]["keyItemId"], 1, "scene"
+    if node_type == "SACRIFICE" and opening_challenge_variant(current["game"]) == SARKAZ_CURSES:
+        yield theme["gameConst"]["populationItemId"], 3
+        yield theme["gameConst"]["goldItemId"], 2
+        yield theme["gameConst"]["keyItemId"], 1
 
 
 def _task_progress(theme, task, facts, level, challenge_id):
@@ -237,7 +200,7 @@ def _task_progress(theme, task, facts, level, challenge_id):
             and fact["itemId"] in items and items[fact["itemId"]]["type"] == target
         )
     else:
-        achieved = sum(fact["goldCost"] for fact in facts if fact["kind"] == "shop_purchase")
+        achieved = sum(fact.get("goldCost", 0) for fact in facts if fact["kind"] == "shop_purchase")
     return min(achieved, required), required
 
 

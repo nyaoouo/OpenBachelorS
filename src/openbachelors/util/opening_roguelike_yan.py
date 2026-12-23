@@ -11,6 +11,7 @@ from .opening_roguelike import (
 )
 from .faketime import faketime
 from .opening_roguelike_expedition import merged_return_report, return_report_chars
+from .opening_roguelike_held_relics import discount_goods, sync_relic_layers
 from .opening_roguelike_items import DIRECT_RESOURCES, apply_run_resource
 from .opening_roguelike_recruit import candle_recruit_delta
 from .opening_roguelike_route import add_route_exit
@@ -852,16 +853,17 @@ class YanOpeningRoute(YanNodeHooks):
             return super().move_to_shop()
         current = self.player_data["rlv2"]["current"]
         current["player"]["state"] = "PENDING"
+        theme = opening_roguelike_theme(THEME)
+        good = {
+            "index": "0", "itemId": BOX, "count": 1, "priceId": theme["gameConst"]["hpItemId"],
+            "priceCount": BOX_HP_COST, "origCost": BOX_HP_COST, "displayPriceChg": False, "_retainDiscount": 1,
+        }
+        discount_goods(theme, current["inventory"], [good])
         current["player"]["pending"] = [{
             "index": "e_3", "type": "SHOP",
             "content": {"shop": {
                 "bank": {"open": False, "canPut": False, "canWithdraw": False, "withdraw": 0, "cost": 1},
-                "id": SKY_SHOP, "_done": False, "goods": [{
-                    "index": "0", "itemId": BOX, "count": 1,
-                    "priceId": opening_roguelike_theme(THEME)["gameConst"]["hpItemId"],
-                    "priceCount": BOX_HP_COST, "origCost": BOX_HP_COST,
-                    "displayPriceChg": False, "_retainDiscount": 1,
-                }],
+                "id": SKY_SHOP, "_done": False, "goods": [good],
             }},
         }]
         self.record_node_fact("yan_sky_enter", zoneId=SKY_ZONE)
@@ -966,14 +968,16 @@ class YanOpeningRoute(YanNodeHooks):
         if not good["count"] or "0" not in {str(index) for index in self.request_json.get("buy", ())}:
             return
         prop = current["player"]["property"]
-        if prop["hp"]["current"] <= BOX_HP_COST:
+        cost = good["priceCount"]
+        if prop["hp"]["current"] <= cost:
             self.response.update(result=1, error="Not enough Life Points")
             return
-        apply_run_resource(prop, "HP", -BOX_HP_COST)
+        apply_run_resource(prop, "HP", -cost)
+        self.count_life_loss(current)
         self.add_run_relic(BOX)
         good.update(count=0, _sold=True)
         current["player"]["pending"] = events
-        self.record_node_fact("shop_purchase", itemId=BOX, count=1, hpCost=BOX_HP_COST)
+        self.record_node_fact("shop_purchase", itemId=BOX, count=1, hpCost=cost)
         self.yan_record_item("item_gain", BOX, 1, "yan_sky_shop")
 
     def yan_squad_can_battle(self, route, stage_id):
@@ -1517,6 +1521,7 @@ class YanOpeningRoute(YanNodeHooks):
         spent.append(index)
         bag[new_key] = {"id": target, "isDrawn": False, "layer": 0, "countDown": 0, "ts": int(faketime())}
         theme = opening_roguelike_theme(THEME)
+        sync_relic_layers(theme, current)
         for fields in yan_squad_buffs(current, "copper_change_reward"):
             item_id, count = fields["id"]["valueStr"], int(fields["count"]["value"])
             apply_run_resource(current["player"]["property"], theme["items"][item_id]["type"], count)
@@ -1676,6 +1681,7 @@ class YanOpeningRoute(YanNodeHooks):
         if result is None:
             return self.yan_denied_choice()
         apply_run_resource(hp, "HP", -result["hpCost"])
+        self.count_life_loss(current)
         actor = result["charInstId"]
         current["troop"]["expedition"] = [*roster["away_ids"], actor]
         route["candle"].setdefault("departures", {})[str(result["departureFloor"])] = {

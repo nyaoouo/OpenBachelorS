@@ -1,8 +1,8 @@
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .helper import decode_battle_log
-from .opening_equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, opening_battle_stats, skill_count
-from .opening_roguelike_blackflow_sun import EXPLORERS
+from .opening_equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, opening_battle_stats
+from .opening_roguelike_blackflow_sun import sun_explorers
 from .opening_roguelike_mizuki_battle import battle_journal
 
 
@@ -123,7 +123,7 @@ def blackflow_battle_facts(player_data, payload, stage_id, *, won, damage, remai
 
 def blackflow_sun_observation(player_data, payload, stage_id, metadata, expected_seed):
     if (
-        stage_id not in EXPLORERS or metadata.get("stageId") != stage_id
+        not sun_explorers(stage_id) or metadata.get("stageId") != stage_id
         or type(metadata.get("gameResult")) is not int or metadata["gameResult"] != 1
     ):
         return None
@@ -152,7 +152,7 @@ def blackflow_sun_observation(player_data, payload, stage_id, metadata, expected
         if counter in ("DEAD", 1) and isinstance(key.get("charId"), str)
     }
     observation = None
-    for actor, skill in EXPLORERS[stage_id]:
+    for actor, skill in sun_explorers(stage_id):
         exit_count = events.get(f"SIMPLE,{actor},{exited}", 0)
         death_count = events.get(f"SIMPLE,{actor},{killed}", 0)
         if any(type(value) is not int or value < 0 for value in (exit_count, death_count)):
@@ -162,7 +162,23 @@ def blackflow_sun_observation(player_data, payload, stage_id, metadata, expected
             continue
         if observation is not None or (exit_count and dead):
             return None
-        # An exit proves survival, not that the automatic excavation skill actually fired.
-        excavated = not dead and skill and skill_count(stats, actor, skill) > 0
-        observation = {"actorId": actor, "alive": not dead, "skillId": skill if excavated else None}
+        observation = {"actorId": actor, "alive": not dead, "skillId": None if dead else skill}
     return observation
+
+
+def blackflow_shop_loot(player_data, payload, stage_id):
+    """Safes taken in a won battle against the merchant, and whether he left with ingots."""
+    metadata = None
+    if "battleLog" in payload:
+        journal = battle_journal(payload)
+        metadata = journal.get("metadata") if isinstance(journal, dict) else None
+        if not isinstance(metadata, dict):
+            return 0, False
+    stats = _battle_stats(player_data, payload, stage_id, True, metadata)
+    events = stats.get("extraBattleInfo")
+    rows = [
+        (key, count) for key, count in (events.items() if isinstance(events, dict) else ())
+        if key.startswith("SIMPLE,") and type(count) is int and count > 0
+    ]
+    safes = sum(count for key, count in rows if key.endswith(",trap_shchst_get"))
+    return safes, any(key.endswith(",enemy_shcan_exit") for key, _ in rows)

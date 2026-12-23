@@ -7,7 +7,7 @@ from .opening_roguelike import (
 from .opening_roguelike_challenge_map import REST
 from .opening_roguelike_expedition import EXPEDITION_NODES, EXPEDITION_UNCONFIRMED, HOSTED_EXPEDITION
 from .opening_roguelike_incident import INCIDENT_NODES
-from .opening_roguelike_items import apply_run_resource
+from .opening_roguelike_items import apply_run_resource, immediate_theme_currencies
 from .opening_roguelike_nodes import HOSTED_DICE, NODE_CONTENT, NodeHost, register_node_content
 from .opening_roguelike_sacrifice import SACRIFICE_NODES
 from .opening_roguelike_safe_corner import SAFE_CORNER_NODES
@@ -176,6 +176,24 @@ class NodeSceneRoute(NodeHost):
     def relic_slots(self, current, relic_id):
         return [slot for slot, relic in current["inventory"]["relic"] if relic["id"] == relic_id]
 
+    def add_run_relic(self, item_id):
+        slot = super().add_run_relic(item_id)
+        if self.player_data.is_opening:
+            theme = opening_roguelike_theme(self.theme_id)
+            self.pay_relic_items(self.player_data["rlv2"]["current"], immediate_theme_currencies(theme, item_id))
+        return slot
+
+    def pay_relic_items(self, current, paid):
+        """Credit the (item id, count) pairs that relics pay outside a reward screen."""
+        for reward in self.node_items(paid):
+            # Runs from before the lamp and the dice keep neither.
+            if reward["type"] in ("SAN_POINT", "DICE_POINT") and "dice" not in current["module"]:
+                continue
+            self.credit_node_reward(current, reward, "relic")
+            record_opening_roguelike_fact(
+                self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="relic",
+            )
+
     def pay_node_cost(self, current, cost):
         if cost["type"] == "SAN_POINT":
             change_water_lamp(current, -cost["count"])
@@ -188,6 +206,8 @@ class NodeSceneRoute(NodeHost):
             self.pay_theme_cost(current, cost)
         else:
             apply_run_resource(current["player"]["property"], cost["type"], -cost["count"])
+            if cost["type"] == "HP":
+                self.count_life_loss(current)
 
     def select_hosted_scene(self, content, scene_id):
         current = self.player_data["rlv2"]["current"]

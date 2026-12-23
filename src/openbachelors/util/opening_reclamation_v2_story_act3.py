@@ -17,7 +17,6 @@ _NPCS = {
 _GATE_NODE = "nE038"
 _GATE_EVENT = "questevent_gate3"
 _CIRCUS_EVENT = "questevent_main3"
-_DEFENSE_DIALOG = "dialog_sandbox_1_main3_5_react"
 _GATE = (_GATE_NODE, _GATE_EVENT, "scene_gate3_enter")
 _EVENTS = {
     "act3_join_disk": _GATE,
@@ -42,7 +41,7 @@ def _active(step, completed, craft):
     return step in _STEPS and "mainline2b" in completed and "sandbox_1_craft_16" in craft
 
 
-def act3_view(step, *, day, mode, visible_nodes, spawned_slots, completed, craft):
+def act3_view(step, *, visible_nodes, completed, craft):
     if not _active(step, completed, craft):
         return {}
     view = {}
@@ -90,8 +89,8 @@ def _battle_proposal(step, action, visible_nodes):
         return {"step": "act3_witness", "complete": ("mainline3a",)}
     if step == "act3_witness":
         return {"step": "act3_twin", "raid": _TWIN}
-    if step == "act3_return":
-        return {"reactReady": True}
+    if step == "act3_return" and action.get("answer") == "1.2":
+        return {"step": "act3_ghking", "raid": _GHKING}
     return None
 
 
@@ -114,18 +113,6 @@ def _event_proposal(step, action, visible_nodes):
     return {"error": "This Reclamation story choice is unavailable."}
 
 
-def _react_proposal(step, action, visible_nodes):
-    if action.get("eventId") != _DEFENSE_DIALOG:
-        return None
-    if step != "act3_return" or action.get("nodeId") != _RETURN[0] or _RETURN[0] not in visible_nodes:
-        return {"error": "This Reclamation story conversation is unavailable."}
-    if action.get("choiceId") == "1.1":
-        return {"finish": True}
-    if action.get("choiceId") == "1.2":
-        return {"step": "act3_ghking", "raid": _GHKING, "finish": True, "reactReady": False}
-    return {"error": "This Reclamation story choice is unavailable."}
-
-
 def act3_proposal(step, action, *, day, visible_nodes, completed, craft):
     if not _active(step, completed, craft):
         return None
@@ -134,8 +121,6 @@ def act3_proposal(step, action, *, day, visible_nodes, completed, craft):
         return _battle_proposal(step, action, visible_nodes)
     if kind == "event":
         return _event_proposal(step, action, visible_nodes)
-    if kind == "react":
-        return _react_proposal(step, action, visible_nodes)
     if kind == "raid":
         if step == "act3_twin" and action.get("slot") == _TWIN[0]:
             return {"step": "act3_return", "complete": ("mainline3b",)}

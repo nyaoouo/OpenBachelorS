@@ -1,5 +1,4 @@
 from copy import deepcopy
-from random import choices
 
 from ..const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
@@ -7,6 +6,7 @@ from .opening_roguelike_blackflow_residents import BLACKFLOW_RESIDENTS, RESIDENT
 from .opening_roguelike_meta import sync_opening_roguelike_talent_points
 from .opening_roguelike_month_team import MONTH_TEAM, delivered_month, start_opening_month_team
 from .opening_roguelike_progress import ORDINARY_MODES, opening_roguelike_grade_available
+from .run_random import draws_outside_run
 from .schedule_inertia import occurrence_id
 
 
@@ -160,7 +160,8 @@ def _slot(theme_id, detail, grade, occupied, progress=None):
     ]
     if not pool:
         return None
-    row = choices(pool, weights=[row["innerClassWeight"] for row in pool])[0]
+    draws = draws_outside_run(f"mission:{theme_id}:{grade}:{sorted(occupied)}")
+    row = draws.choices(pool, weights=[row["innerClassWeight"] for row in pool])[0]
     return {
         "type": grade,
         "mission": {

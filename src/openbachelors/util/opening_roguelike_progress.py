@@ -103,16 +103,16 @@ def refresh_blackflow_endbooks(theme, progress, endings):
         if ending not in theme["endings"] or ending not in counts:
             continue
         count = counts[ending]
-        if type(count) is not int or count < 3:
+        if type(count) is not int or count < 1:
             continue
-        # Only the third chapter is backed by a clear-count requirement.
-        chapter = book["clientEndbookItemDatas"][2]
-        if chapter["unlockDesc"] != f'见证3次“{book["title"]}”':
-            continue
-        entries = _nested(progress["collect"], "endBook")
-        chapter_id = chapter["endBookId"]
-        if chapter_id not in entries or entries[chapter_id]["state"] < 1:
-            entries[chapter_id] = {"state": 1, "progress": None}
+        for chapter in book["clientEndbookItemDatas"].copy():
+            # The other chapters name no story that would unlock them, so they come with the first clear.
+            if chapter["unlockDesc"] == f'见证3次“{book["title"]}”' and count < 3:
+                continue
+            entries = _nested(progress["collect"], "endBook")
+            chapter_id = chapter["endBookId"]
+            if chapter_id not in entries or entries[chapter_id]["state"] < 1:
+                entries[chapter_id] = {"state": 1, "progress": None}
 
 
 def _increment(mapping, key, count=1):

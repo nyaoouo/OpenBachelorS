@@ -1,5 +1,4 @@
-import random
-
+from . import run_random as random
 from .opening_roguelike_route import theme_module
 
 

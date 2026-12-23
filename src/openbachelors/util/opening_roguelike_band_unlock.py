@@ -259,7 +259,7 @@ def band_run_totals(player_data, detail, current):
     prop = current["player"]["property"]
     return {
         "gold": sum(fact["count"] for fact in facts if fact["kind"] == "item_gain" and fact["itemId"] == gold_id),
-        "spent": sum(fact["goldCost"] for fact in facts if fact["kind"] == "shop_purchase"),
+        "spent": sum(fact.get("goldCost", 0) for fact in facts if fact["kind"] == "shop_purchase"),
         "exp": levels[str(prop["level"])]["exp"] + prop["exp"],
         "relics": max(0, len(current["inventory"]["relic"]) - 1),
     }

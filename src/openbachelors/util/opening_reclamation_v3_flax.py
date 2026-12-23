@@ -1,7 +1,17 @@
-def flax_task_credit(node_id, completed_tasks, *, can_continue, success, credited) -> int:
+FLAX = "sandbox_2_flax"
+
+
+def flax_credit(config, statis, node_id, completed_tasks, *, can_continue, success, credited) -> int:
+    """Flax produced in one battle day; bought flax does not count."""
+    gained = statis.get("gainItem") if isinstance(statis, dict) else None
+    if isinstance(gained, dict):
+        goods, bought = config["shopGoodData"], statis.get("battleShopInfo")
+        count = gained.get(FLAX, 0) - sum(
+            units * goods[good_id]["count"] for good_id, units in (bought or {}).items()
+            if good_id in goods and goods[good_id]["itemId"] == FLAX
+        )
+        return max(0, count)
+    # A report without item counts: two units for the flax task of RA-14.
     if node_id != "sandbox_2_node_14" or credited or not (can_continue or success):
         return 0
-    if "quest_stage14_1" in completed_tasks:
-        # Preserve the local two-unit proxy until actual flax harvests can be identified.
-        return 2
-    return 0
+    return 2 if "quest_stage14_1" in completed_tasks else 0

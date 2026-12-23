@@ -1,6 +1,11 @@
 import random
 
 from .opening_roguelike_blackflow_expedition import EXPEDITION_CHOICE
+from .opening_roguelike_blackflow_quiet_corner import QUIET_REWARDS, QUIET_SCENES
+from .opening_roguelike_blackflow_sun import (
+    BLUEPRINT_CHOICE, BLUEPRINT_RELIC, BUTTON_SCENE, ISLAND_BUTTON, ISLAND_RING, RESCUE_CHOICE, RESCUE_RELIC, SUN_SCENES,
+)
+from .opening_roguelike_blackflow_tuning import GODDESS_RELIC, TUNING_SCENES, VILLAGE_CHOICE
 
 
 BLACKFLOW_RULES = "blackflowRules"
@@ -29,6 +34,9 @@ BLACKFLOW_DEFAULT_STAGE = "ro6_b_4"
 BLACKFLOW_ALT_STAGE = "ro6_b_5"
 BLACKFLOW_SCENE = "scene_ro6_end2_enter"
 BLACKFLOW_ALT_CHOICE = "choice_ro6_end2_3"
+# With 祭日之契 the same boss is met in a harder battle.
+BLACKFLOW_HARD_STAGE = "ro6_b_5_b"
+BLACKFLOW_HARD_OFFER, BLACKFLOW_HARD_CHOICE = "choice_ro6_end2_5", "choice_ro6_end2_6"
 
 SUN_FINAL_SCENES = {
     "scene_ro6_final1_enter", "scene_ro6_final1_1", "scene_ro6_final1_4", "scene_ro6_final1_6",
@@ -54,8 +62,12 @@ BLACKFLOW_SCENES = {
     "scene_ro6_end1_2": ("choice_leave",),
     BLACKFLOW_SCENE: ("choice_ro6_end2_1", "choice_ro6_end2_2"),
     "scene_ro6_end2_1": ("choice_leave",),
-    "scene_ro6_end2_2": (BLACKFLOW_ALT_CHOICE,),
+    "scene_ro6_end2_2": (BLACKFLOW_ALT_CHOICE, BLACKFLOW_HARD_OFFER),
+    "scene_ro6_end2_3": (BLACKFLOW_HARD_CHOICE,),
     **BLACKFLOW_SCOUT_CHOICES,
+    **TUNING_SCENES,
+    **SUN_SCENES,
+    **QUIET_SCENES,
 }
 BLACKFLOW_CHOICES = {choice for choices in BLACKFLOW_SCENES.values() for choice in choices}
 
@@ -176,20 +188,19 @@ def add_blackflow_sun_exit(zone):
     exit_node["realContent"] = {"scene": "scene_ro6_final1_enter"}
 
 
-def add_blackflow_sun_island(zone, plan, node_index, battle_type):
+def add_blackflow_sun_island(zone, plan, node_index, battle_type, empty_type):
     nodes = zone["nodes"]
-    battle, button = plan["islandBattle"], plan["button"]
-    battle_pos, button_pos = battle["pos"], button["pos"]
-    battle_id = node_index(battle_pos["x"], battle_pos["y"])
-    button_id = node_index(button_pos["x"], button_pos["y"])
-    nodes[battle_id] = {
-        "index": battle_id, "pos": battle_pos, "next": battle["next"],
-        "type": battle_type, "stage": battle["stageId"],
-    }
-    nodes[button_id] = {
-        "index": button_id, "pos": button_pos, "next": [],
-        "type": BLACKFLOW_STORY, "realContent": {"scene": button["sceneId"]},
-    }
+    for place, (x, y) in enumerate(ISLAND_RING):
+        around = (ISLAND_RING[place - 1], ISLAND_RING[(place + 1) % len(ISLAND_RING)])
+        node = {
+            "index": node_index(x, y), "pos": {"x": x, "y": y}, "next": [{"x": a, "y": b} for a, b in around],
+            "type": empty_type,
+        }
+        if (x, y) in plan["battles"]:
+            node.update(type=battle_type, stage=plan["battles"][x, y])
+        elif (x, y) == ISLAND_BUTTON:
+            node.update(type=BLACKFLOW_STORY, realContent={"scene": BUTTON_SCENE})
+        nodes[node["index"]] = node
     if plan["bossStageId"] is not None:
         nodes[node_index(4, 0)]["stage"] = plan["bossStageId"]
 
@@ -233,6 +244,14 @@ def blackflow_choice_pending(scene_id, *, marked=False, disabled=()):
         additional["choice_ro6_end1_1"]["costs"] = [{"id": "rogue_6_gold", "type": "GOLD", "count": 50}]
         if marked:
             locked.add("choice_ro6_end1_1")
+    for choice, relic in ((RESCUE_CHOICE, RESCUE_RELIC), (BLUEPRINT_CHOICE, BLUEPRINT_RELIC)):
+        if choice in additional:
+            additional[choice]["rewards"] = [{"id": relic, "count": 1}]
+    if VILLAGE_CHOICE in additional:
+        additional[VILLAGE_CHOICE]["rewards"] = [{"id": GODDESS_RELIC, "count": 1}]
+    for choice, (item, count) in QUIET_REWARDS.items():
+        if choice in additional:
+            additional[choice]["rewards"] = [{"id": item, "count": count}]
     if BLACKFLOW_SCOUT_REST in additional:
         additional[BLACKFLOW_SCOUT_REST]["rewards"] = [{"id": "rogue_6_population", "count": 2}]
     return client_choice_preview({

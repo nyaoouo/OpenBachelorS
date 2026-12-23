@@ -1,10 +1,11 @@
 import random
 
 from .opening_roguelike_blackflow import (
-    BLACKFLOW_ALT_STAGE, BLACKFLOW_DEFAULT_STAGE, BLACKFLOW_EXPEDITION,
+    BLACKFLOW_ALT_STAGE, BLACKFLOW_DEFAULT_STAGE, BLACKFLOW_EXPEDITION, BLACKFLOW_HARD_STAGE, BLACKFLOW_STORY,
 )
 from .opening_roguelike_blackflow_expedition import EXPEDITION_RELIC
-from .opening_roguelike_blackflow_sun import BLACKFLOW_SUN, PACT_RELIC
+from .opening_roguelike_blackflow_sun import BLACKFLOW_SUN, BLUEPRINT_RELIC, PACT_RELIC
+from .opening_roguelike_blackflow_tuning import CEREMONY_SCENE
 
 
 BLACKFLOW_ENDINGS = "blackflowEndings"
@@ -22,7 +23,7 @@ BLACKFLOW_ENDING_DESTINATIONS = {
 
 
 def select_blackflow_ending_marker(floor, stage_id, relic_ids, *, progress=None):
-    if floor != 5 or stage_id not in (BLACKFLOW_DEFAULT_STAGE, BLACKFLOW_ALT_STAGE):
+    if floor != 5 or stage_id not in (BLACKFLOW_DEFAULT_STAGE, BLACKFLOW_ALT_STAGE, BLACKFLOW_HARD_STAGE):
         return None
     markers = BLACKFLOW_ENDING_DESTINATIONS.keys() & set(relic_ids)
     if len(markers) > 1:
@@ -40,8 +41,11 @@ def select_blackflow_ending_marker(floor, stage_id, relic_ids, *, progress=None)
     return marker
 
 
-def blackflow_ending_destination(progress):
-    return BLACKFLOW_ENDING_DESTINATIONS.get(progress.get(BLACKFLOW_ENDINGS))
+def blackflow_ending_destination(progress, relic_ids=()):
+    destination = BLACKFLOW_ENDING_DESTINATIONS.get(progress.get(BLACKFLOW_ENDINGS))
+    if destination and destination["stageId"] == "ro6_b_7" and BLUEPRINT_RELIC in relic_ids:
+        return {**destination, "stageId": "ro6_b_7_b"}
+    return destination
 
 
 def blackflow_ending_floor(index, destination, node_index, *, empty_type, types, seed):
@@ -67,13 +71,17 @@ def blackflow_ending_floor(index, destination, node_index, *, empty_type, types,
 
     # Local fixed routes leave a direct approach and a second, optional combat within five steps.
     if pool == 6:
-        add(0, 0, empty_type, (1, 0), (1, 1))
-        add(1, 0, types["battle"], (2, 0), (2, 1), stage=normal)
+        # The ceremony stands right of the start. Both ways to the boss take five orthogonal steps;
+        # after an escaped pursuit on floor V only four are left, and the pursuit there leads to the same boss.
+        add(0, 0, empty_type, (1, 0))
+        add(1, 0, BLACKFLOW_STORY, (2, 0), (1, 1))
+        nodes[node_index(1, 0)]["realContent"] = {"scene": CEREMONY_SCENE}
         add(1, 1, empty_type, (2, 1))
-        add(2, 1, types["elite"], (3, 0), stage=elite)
-        add(2, 0, empty_type, (3, 0))
-        add(3, 0, empty_type, (4, 0))
-        add(4, 0, types["boss"], stage=destination["stageId"])
+        add(2, 0, types["battle"], (3, 0), stage=normal)
+        add(2, 1, types["elite"], (3, 1), stage=elite)
+        add(3, 0, empty_type, (4, 1), (3, 1))
+        add(3, 1, empty_type, (4, 1))
+        add(4, 1, types["boss"], stage=destination["stageId"])
     else:
         add(0, 0, empty_type, (1, 0))
         add(1, 0, empty_type, (2, 0), (2, 1))

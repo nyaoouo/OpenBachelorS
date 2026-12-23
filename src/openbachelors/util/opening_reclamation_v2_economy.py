@@ -1,10 +1,18 @@
 from collections import Counter
-import re
 
+from . import run_random as random
 from ..const.filepath import SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
-from .opening_reclamation import _fill_missing
-from .opening_reclamation_v2_progress import record_v2_achievement, record_v2_economy_activity
+from .opening_reclamation_v2_progress import (
+    RECIPE_COUNT, _record_v2_craft_units, record_v2_achievement, record_v2_economy_activity, record_v2_keepsakes,
+    v2_recipe_count,
+)
+from .opening_reclamation_v2_recipes import available_alchemy
+from .opening_reclamation_v2_runes import refresh_v2_runes
+
+
+_COOK_NOTES = "sandbox_1_craft_10"
+_COOK_REFUND_CHANCE = 2
 
 
 def economy_error(message):
@@ -34,6 +42,44 @@ def can_afford(balance, costs):
 def debit(balance, costs):
     for item, count in costs.items():
         add_balance(balance, item, -count)
+
+
+def add_keepsake(world, item):
+    bag = world.theme["bag"]
+    bag["craft"] = list(dict.fromkeys([*bag["craft"].copy(), item]))
+    record_v2_keepsakes(world)
+    refresh_v2_runes(world)
+
+
+def take_dishes(cook, item, count):
+    rows = [row for _, row in cook["food"] if row["id"] == item]
+    if sum(row["count"] for row in rows) < count:
+        return False
+    for row in rows:
+        taken = min(row["count"], count)
+        row["count"] -= taken
+        count -= taken
+    return True
+
+
+def pay_costs(theme, costs):
+    """Take gold, materials, dishes and keepsakes given by their short names; return False when one is missing."""
+    costs = {f"sandbox_1_{name}": count for name, count in costs.items()}
+    for item, count in costs.items():
+        if item.startswith("sandbox_1_food_"):
+            if not take_dishes(theme["cook"], item, count):
+                return False
+        elif item.startswith("sandbox_1_craft_"):
+            owned = theme["bag"]["craft"].copy()
+            if item not in owned:
+                return False
+            theme["bag"]["craft"] = [craft for craft in owned if craft != item]
+        else:
+            wallet = theme["bank"]["coin"] if item == "sandbox_1_gold" else theme["bag"]["material"]
+            if not can_afford(wallet, {item: count}):
+                return False
+            debit(wallet, {item: count})
+    return True
 
 
 def item_result(item, count):
@@ -162,13 +208,14 @@ def cook_food(world, request):
     cook = world.theme["cook"]
     book = cook["book"]
     new_book = item not in book
-    debit(bag, costs)
+    # 《在阿尔萨兰烹饪的一百个小诀窍》 may save all ingredients.
+    if _COOK_NOTES not in world.theme["bag"]["craft"].copy() or random.random() * 100 >= _COOK_REFUND_CHANCE:
+        debit(bag, costs)
     inst_id, food = add_food_stack(cook["food"], item, sub, count)
     if new_book:
         book[item] = 0
     if recipe and not world.theme["status"]["isChallenge"]:
-        recipe_count = sum(food_id in book and bool(food["recipes"]) for food_id, food in world.detail["foodData"])
-        if recipe_count >= 43:
+        if v2_recipe_count(world.detail, book) >= RECIPE_COUNT:
             record_v2_achievement(world, "achieve_2_15")
     record_v2_economy_activity(world, "food", item, count, recognized_recipe=bool(recipe), seasoned=bool(recipe and sub))
     return {"instId": inst_id, "food": food, "newBook": new_book}
@@ -221,16 +268,6 @@ def eat_food(world, manager):
     return {}
 
 
-def _recipe_available(theme, recipe):
-    if recipe["isHidden"]:
-        return False
-    description = recipe["buildingUnlockDesc"] or ""
-    match = re.fullmatch(r"驻扎地升至(\d+)级解锁", description)
-    if match:
-        return theme["base"]["baseLv"] >= int(match[1])
-    return recipe["itemId"] in theme["build"]["book"]
-
-
 def craft_item(world, request):
     item, count = request.get("itemId"), request.get("count")
     recipes = world.detail["craftItemData"]
@@ -239,7 +276,7 @@ def craft_item(world, request):
         return economy_error("Invalid Reclamation craft")
     theme = world.theme
     recipe = recipes[item]
-    if not _recipe_available(theme, recipe) or recipe["materialItems"] is None:
+    if item not in theme["build"]["book"] or recipe["materialItems"] is None:
         return economy_error("Reclamation recipe is locked")
     costs = {resource: amount * count for resource, amount in recipe["materialItems"]}
     bag = theme["bag"]["material"]
@@ -249,8 +286,6 @@ def craft_item(world, request):
     category = "tactical" if recipe["type"] == "TACTICAL" else "building"
     debit(bag, costs)
     add_balance(theme["build"][category], item, made)
-    if item not in theme["build"]["book"]:
-        theme["build"]["book"][item] = 0
     if category == "tactical":
         record_v2_economy_activity(world, category, item, made)
     return {"item": item_result(item, made), "toSquad": False}
@@ -266,11 +301,7 @@ def alchemy(world, request):
         return economy_error("Invalid Reclamation alchemy")
     recipe = recipes[recipe_id]
     theme = world.theme
-    stages = theme["main"]["stage"]["node"]
-    home = world.detail["mapData"][world._game()["mapId"]]["centerNodeId"]
-    foundry = world.detail["craftGroupData"]["sandbox_1_building_2"]["items"].copy()
-    needed = set(foundry[recipe["recipeLevel"] - 1:])
-    if not any(item["hpRatio"] > 0 and item["key"] in needed for _, item in stages[home]["building"]):
+    if recipe_id not in available_alchemy(theme, world.detail):
         return economy_error("Deploy the required foundry first")
     costs = {row["itemId"]: row["count"] * count for _, row in recipe["materials"]}
     bag = theme["bag"]["material"]
@@ -309,7 +340,8 @@ def buy_shop_good(world, request):
     row = goods[slot["goodId"]]
     destination = material_destination(theme, row["itemId"])
     racing_token = row["itemId"] == world.detail["racingData"]["constData"]["slugItemId"]
-    if destination is None and not racing_token:
+    food = row["itemId"] in world.detail["foodData"]
+    if destination is None and not racing_token and not food:
         return economy_error("Unsupported Reclamation shop item")
     basic = world.detail["basicConst"]
     currency = basic["goldItemId"] if row["coinType"] == "GOLD" else basic["dimensioncoinItemId"]
@@ -320,8 +352,12 @@ def buy_shop_good(world, request):
     amount = row["count"] * count
     slot["stock"] -= count
     add_balance(coins, currency, -cost)
+    if currency == basic["goldItemId"]:
+        _record_v2_craft_units(world, "goldSpent", cost)
     if racing_token:
         theme["racing"]["token"] += amount
+    elif food:
+        add_food(theme["cook"], row["itemId"], amount)
     else:
         add_balance(destination, row["itemId"], amount)
     shop["slots"] = slots
@@ -346,19 +382,14 @@ def unlock_tech(world, request):
         return economy_error("Not enough Reclamation technology points")
     tech["token"] -= node["tokenCost"]
     tech["unlock"] = [*owned, tech_id]
+    from .opening_reclamation_v2_base import refresh_repair_discount
+
+    refresh_repair_discount(theme)
     if node["techType"] == "DUNGEON" and "riftInfo" in theme and theme["riftInfo"] is not None:
         from .opening_reclamation_v2_rift import team_level_from_tech
 
         info = theme["riftInfo"]
         prior = info["teamLv"] if "teamLv" in info else 1
         info["teamLv"] = max(prior, team_level_from_tech(world.detail, [*owned, tech_id]))
-    runes = [
-        rune_id for rune_id, rune in world.detail["runeDatas"]
-        if rune_id.startswith("sandbox_1_tech_") and rune["description"] == node["rawDesc"]
-    ]
-    if len(runes) == 1:
-        _fill_missing(theme, {"buff": {"rune": {"global": [], "node": {}, "char": {}}}})
-        old = theme["buff"]["rune"]["global"].copy()
-        if runes[0] not in old:
-            theme["buff"]["rune"]["global"] = [*old, *runes]
+    refresh_v2_runes(world)
     return {}

@@ -1,0 +1,3 @@
+[
+  {"target": "*", "class": "生成", "source": "level files levels/obt/sandbox/sandbox_1 of the CN game data (ArknightsGamedata 4cf0cdfd, 2026-11-23), extracted by make_reclamation_layouts.py; objects without a spawn action have no rule there: resources follow PRTS 沙洲遗闻, chests are set to never as the chests with a spawn action are", "recorded": "2026-12-23"}
+]

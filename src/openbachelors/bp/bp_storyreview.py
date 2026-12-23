@@ -8,6 +8,7 @@ from ..util.faketime import faketime
 from ..util.opening_guide import refresh_opening_guide_progress
 from ..util.opening_medals import refresh_opening_medals
 from ..util.opening_mission import grant_mission_reward
+from ..util.opening_reclamation_v2_guides import finish_reclamation_tip
 from ..util.opening_story_review import (
     refresh_opening_story_review, refresh_story_review_group, story_group_visible,
 )
@@ -160,6 +161,7 @@ async def story_finishStory(player_data, request: Request):
         if first and story_id in stories:
             for _, reward in stories[story_id]["completedRewards"] or ():
                 grant_mission_reward(player_data, reward, items)
+        finish_reclamation_tip(player_data, story_id)
         refresh_opening_guide_progress(player_data)
         refresh_opening_story_review(player_data, int(faketime()))
 

@@ -17,8 +17,8 @@ from ..util.opening_recharge import opening_cash_goods, refresh_opening_cash_pro
 from ..util.opening_shop import (
     buy_opening_good,
     get_opening_low_groups,
+    local_limit,
     opening_extra_goods,
-    opening_good_remaining,
     refresh_opening_shop,
     SHOP_CLIENT_TABLE,
 )
@@ -36,10 +36,10 @@ from ..util.opening_voucher_shop import (
     decompose_classic_tokens,
     decompose_potential_tokens,
     intelligence_goods,
-    listed_voucher_goods,
     model_goods,
     opening_buy_classic,
     opening_classic_catalog,
+    record_owned_skins,
     refresh_contract_wallet,
     voucher_exchange_response,
 )
@@ -121,11 +121,11 @@ def _skin_added_at(now):
 
 
 def _high_good_kind(good):
-    """'one-time' for a voucher skin, 'recurring' for a month's ladder or module, else the open pool's."""
+    """'one-time' for a voucher skin, 'recurring' for a ladder or the local shelf, else the open pool's."""
     good_id = good["goodId"]
-    if good_id.startswith(("HS_opening_skin_", "HS_opening_meteor_")):
+    if good_id.startswith("HS_opening_skin_"):
         return "one-time"
-    if good["progressGoodId"] is not None or good_id.startswith("HS_opening_module_"):
+    if good["progressGoodId"] is not None or good_id.startswith("HS_opening_local_"):
         return "recurring"
     return "pool"
 
@@ -273,7 +273,7 @@ async def shop_buySocialGood(player_data, request: Request):
 
 
 def low_good_catalog():
-    # Stage-2 rows and limits: PRTS 采购中心/凭证交易所 rev 451223; four T3 unlimited since 2026-11-01 (感谢庆典2026).
+    # Official rows and limits; local_limit lifts those of consumables. Stage 2: PRTS 采购中心/凭证交易所 rev 451223; four T3 unlimited since 2026-11-01 (感谢庆典2026).
     response = {
         "groups": [
             "lggShdShopnumber84_Group_1",
@@ -744,6 +744,8 @@ def low_good_catalog():
         ],
         "type": 0,
     }
+    for good in response["goodList"]:
+        good["availCount"] = local_limit(good["item"], good["availCount"])
     return response
 
 
@@ -753,9 +755,7 @@ async def shop_getLowGoodList(player_data, request: Request):
     response = low_good_catalog()
     if player_data.is_opening:
         keep_in_order("/shop/getLowGoodList")
-        shop = refresh_opening_shop(player_data, "LS", int(faketime()))
-        for good in response["goodList"]:
-            good["availCount"] = opening_good_remaining(shop, good)
+        refresh_opening_shop(player_data, "LS", int(faketime()))
     return response
 
 
@@ -850,11 +850,8 @@ async def shop_getExtraGoodList(player_data, request: Request):
     if player_data.is_opening:
         now = int(faketime())
         keep_in_order("/shop/getExtraGoodList")
-        shop = refresh_opening_shop(player_data, "ES", now)
-        goods = opening_extra_goods(now)
-        for good in goods:
-            good["availCount"] = opening_good_remaining(shop, good)
-        return {"goodList": goods, "newFlag": [], "lastClick": now}
+        refresh_opening_shop(player_data, "ES", now)
+        return {"goodList": opening_extra_goods(now), "newFlag": [], "lastClick": now}
     response = {
         "goodList": [],
         "newFlag": [],
@@ -908,7 +905,7 @@ async def shop_buyEPGSGood(player_data, request: Request):
 @router.post("/shop/getRepGoodList")
 @player_data_decorator
 async def shop_getRepGoodList(player_data, request: Request):
-    goods = listed_voucher_goods(player_data, "REP", intelligence_goods()) if player_data.is_opening else []
+    goods = record_owned_skins(player_data, "REP", intelligence_goods()) if player_data.is_opening else []
     return _newest_exchange_goods(voucher_exchange_response(goods), "/shop/getRepGoodList")
 
 
@@ -982,9 +979,9 @@ async def shop_getGoodPurchaseState(player_data, request: Request):
             ("ES", opening_extra_goods(now)),
         ):
             if category in ids:
-                shop = refresh_opening_shop(player_data, category, now)
+                refresh_opening_shop(player_data, category, now)
                 result.update({
-                    good["goodId"]: opening_good_remaining(shop, good)
+                    good["goodId"]: good["availCount"]
                     for good in goods if good["goodId"] in ids[category]
                 })
         if "GP" in ids:
@@ -1004,7 +1001,7 @@ async def shop_getGoodPurchaseState(player_data, request: Request):
         if "REP" in ids:
             result.update({
                 good["goodId"]: good["availCount"]
-                for good in listed_voucher_goods(player_data, "REP", intelligence_goods())
+                for good in record_owned_skins(player_data, "REP", intelligence_goods())
                 if good["goodId"] in ids["REP"]
             })
         return {"result": result}

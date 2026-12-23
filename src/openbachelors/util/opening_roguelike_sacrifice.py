@@ -69,6 +69,9 @@ SARKAZ_SWAPS = {
         ),
     ),
 }
+YAN_SWAPS = {
+    "rogue_5_relic_legacy_120": ("scene_ro5_sacrifice1_6", (offer(6, YAN, relic("any"), relic("any")),)),
+}
 EVENTS = {
     "scene_ro2_sacrifice_enter": {
         "theme": "rogue_2", "talent": "rogue_2_outbuff_3", "pay": MIZUKI + "1",
@@ -143,8 +146,10 @@ EVENTS = {
             "mid": ("scene_ro5_sacrifice1_3", (offer(3, YAN, relic("mid")),)),
             "high": ("scene_ro5_sacrifice1_4", (offer(4, YAN, relic("high")),)),
         },
-        "swaps": {},
-        "scenes": ("scene_ro5_sacrifice1_enter", *(f"scene_ro5_sacrifice1_{number}" for number in range(1, 6))),
+        "swaps": YAN_SWAPS,
+        "scenes": (
+            "scene_ro5_sacrifice1_enter", *(f"scene_ro5_sacrifice1_{number}" for number in (1, 2, 3, 4, 5, 6, 8)),
+        ),
     },
 }
 SCENE_EVENTS = {scene: enter for enter, event in EVENTS.items() for scene in (enter, *event["scenes"])}
@@ -295,7 +300,9 @@ class SacrificeNodes:
     def build_picks(self, route, current, offers, tier, given, rng):
         theme = opening_roguelike_theme(route.theme_id)
         pool = [
-            (item_id, rarity) for item_id, rarity in available_run_relics(theme, current["inventory"])
+            (item_id, rarity) for item_id, rarity in available_run_relics(
+                theme, current["inventory"], grade=current["game"]["modeGrade"],
+            )
             if item_id != given
         ]
         owned = {entry["id"] for _, entry in current["inventory"]["relic"]}

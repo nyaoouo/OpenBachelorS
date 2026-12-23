@@ -1,5 +1,3 @@
-from random import choices
-
 from . import opening_roguelike_sami_collapse as collapse
 from .opening_roguelike_sami_totem import supported_pool
 from .opening_roguelike_route import (
@@ -11,6 +9,7 @@ from .opening_roguelike_route import (
     route_scene,
     theme_module,
 )
+from .run_random import choices
 
 
 THEME = "rogue_3"

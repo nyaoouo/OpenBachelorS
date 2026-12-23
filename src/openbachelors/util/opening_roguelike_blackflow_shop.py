@@ -15,8 +15,8 @@ def _shop_id(zone, node_id):
     return f"blackflow_scrap_{zone}_{node_id}"
 
 
-def _generate_goods(seed, *, shop_id, size, generation):
-    prices = blackflow_shop_prices()
+def _generate_goods(seed, *, shop_id, size, generation, bought):
+    prices = {item_id: price for item_id, price in blackflow_shop_prices().items() if item_id not in bought}
     rng = Random(f"{seed}:{shop_id}:{generation}")
     items = rng.sample(sorted(prices), min(size, len(prices)))
     return [
@@ -28,14 +28,14 @@ def _generate_goods(seed, *, shop_id, size, generation):
     ]
 
 
-def blackflow_scrap_shop_event(run, *, zone, node_id, removed_slots=0, generation=0):
+def blackflow_scrap_shop_event(run, *, zone, node_id, removed_slots=0, generation=0, bought=()):
     shop_id = _shop_id(zone, node_id)
     stored = run.get(_BLACKFLOW_SCRAP_SHELVES, {}).get(shop_id)
     if stored is not None and not generation:
         goods = deepcopy(stored.copy())
     else:
         slots = len(stored) if stored is not None else max(0, _DEFAULT_SLOTS - removed_slots)
-        goods = _generate_goods(run["map_seed"], shop_id=_shop_id(zone, "303"), size=slots, generation=generation)
+        goods = _generate_goods(run["map_seed"], shop_id=_shop_id(zone, "303"), size=slots, generation=generation, bought=bought)
     shop = {
         "id": shop_id, "goods": goods, "_done": False,
         "bank": {"open": False, "canPut": False, "canWithdraw": False, "withdraw": 0, "cost": 1},

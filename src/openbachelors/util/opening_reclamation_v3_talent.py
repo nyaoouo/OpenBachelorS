@@ -16,8 +16,5 @@ _TALENT_TECH_RUNES = {
 }
 
 
-def talent_tech_runes(unlocked_tech, runes):
-    return [
-        rune for tech_id, rune in _TALENT_TECH_RUNES.items()
-        if tech_id in unlocked_tech and rune not in runes
-    ]
+def talent_tech_runes(unlocked_tech):
+    return [rune for tech_id, rune in _TALENT_TECH_RUNES.items() if tech_id in unlocked_tech]

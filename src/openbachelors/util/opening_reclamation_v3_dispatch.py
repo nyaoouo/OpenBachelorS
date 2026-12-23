@@ -1,5 +1,4 @@
-import random
-
+from . import run_random as random
 from .const_json_loader import ConstJsonLike
 
 

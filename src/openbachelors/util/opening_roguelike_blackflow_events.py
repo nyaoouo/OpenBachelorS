@@ -6,20 +6,31 @@ from .opening_roguelike import (
     opening_roguelike_theme,
     record_opening_roguelike_fact,
 )
-from .opening_roguelike_blackflow import BLACKFLOW_LIGHT, BLACKFLOW_RULES, BLACKFLOW_SCENE, BLACKFLOW_SCOUT
+from .opening_roguelike_blackflow import (
+    BLACKFLOW_EXPEDITION, BLACKFLOW_LIGHT, BLACKFLOW_RULES, BLACKFLOW_SCENE, BLACKFLOW_SCOUT,
+)
 from .opening_roguelike_blackflow_employ import EMPLOY, EMPLOY_KIND
+from .opening_roguelike_blackflow_scrap import (
+    add_blackflow_scrap, blackflow_scrap_progress, scrap_catalogue, walk_blackflow_vehicle,
+)
 from .opening_roguelike_blackflow_seeds import BLACKFLOW_SCRAP_SHOP
+from .opening_roguelike_blackflow_sun import BLACKFLOW_SUN, blackflow_sun_incidents
+from .opening_roguelike_blackflow_tuning import (
+    AUTOPSY_MARK, AUTOPSY_STAGE, CULTURE_MARK, CULTURE_RELIC, CULTURE_SCENE, GODDESS_RELIC, LIGHT_RELIC,
+    VILLAGE_MARK, VILLAGE_SCENE, missing_tuning_relics,
+)
 from .opening_roguelike_blackflow_vision import blackflow_fog_visibility
 from .opening_roguelike_items import apply_run_resource
 from .opening_roguelike_meta import has_opening_blackflow_life_game_node
-from .opening_roguelike_map import GRID_EMPTY
+from .opening_roguelike_map import GRID_EMPTY, INCIDENT
 from .opening_roguelike_nodes import NODE_HOSTS, NODE_KINDS, node_scene
 
 
 REST = "scene_ro6_rest_"
 WISH = "scene_ro6_wish_"
 SACRIFICE = "scene_ro6_sacrifice1_"
-ENTRIES = {REST + "enter": "REST", WISH + "enter": "WISH", SACRIFICE + "enter": "SACRIFICE"}
+SACRIFICES = (SACRIFICE + "enter", CULTURE_SCENE)
+ENTRIES = {REST + "enter": "REST", WISH + "enter": "WISH", **dict.fromkeys(SACRIFICES, "SACRIFICE")}
 REST_REWARDS = {
     1: ("rogue_6_hpmax", 3),
     2: ("rogue_6_squad_capacity", 1),
@@ -35,10 +46,37 @@ PAY_RELIC = "choice_ro6_sacrifice1_1"
 FIRST_RELIC_OFFERS = {f"choice_ro6_sacrifice1_{number}" for number in (2, 3, 4)}
 PAY_RELIC_AGAIN = "choice_ro6_sacrifice1_6"
 STOP_RELIC_EXCHANGE = "choice_ro6_sacrifice1_10"
+PAY_SCRAP = "choice_ro6_sacrifice1_11"
+FIRST_SCRAP_OFFERS = {f"choice_ro6_sacrifice1_{number}" for number in (12, 13, 18, 20)}
+PAY_SCRAP_AGAIN = "choice_ro6_sacrifice1_14"
+STOP_SCRAP_EXCHANGE = "choice_ro6_sacrifice1_17"
+# (result scene, claim choice) for a delivered NORMAL, RARE, SUPER_RARE part and for G_13.
+SCRAP_RESULTS = ((11, 12), (12, 13), (18, 18), (20, 20))
+SCRAP_AGAIN_RESULTS = ((14, 15), (15, 16), (19, 19), (21, 21))
+SCRAP_UNPAID = {f"rogue_6_scrap_G_{number:02d}" for number in (1, 8, 12, 13)}
+# RARE parts that only a SUPER_RARE part brings.
+SCRAP_HIGH_PAYOUTS = {f"rogue_6_scrap_{part}" for part in ("M_08", "P_04", "P_05", "P_06", "P_08")}
+SCRAP_HERB = "rogue_6_scrap_G_13"
+SCRAP_HERB_PAYOUTS = tuple(f"rogue_6_scrap_G_{number:02d}" for number in (4, 6, 7, 9, 10, 11, 14, 16, 17, 18))
+RESTORE_CULTURE, TAKE_CULTURE = "choice_ro6_sacrifice2_20", "choice_ro6_sacrifice2_21"
+CULTURE_GOODS = 2
+# 回滚文明 repeats the ids of the ordinary 失与得, except for the two results of 薄葬草.
+CULTURE_NUMBERS = {"20": "22", "21": "23"}
+BLACKFLOW_VOICE = "rogue_6_outbuff_8"
 BLACKFLOW_PALM = "rogue_6_outbuff_32"
 REFRESH = "choice_ro6_wish_3"
 SPECIAL_WALK_INCIDENTS = {"scene_ro6_bomb1_enter", "scene_ro6_normal1_enter", "scene_ro6_normal3_enter"}
 SANDBOX_SCENES = {BLACKFLOW_SCENE, "scene_ro6_end1_enter"}
+
+
+def culture_id(ordinary_id):
+    head, _, number = ordinary_id.rpartition("_")
+    return f"{head.replace('_sacrifice1', '_sacrifice2')}_{CULTURE_NUMBERS.get(number, number)}"
+
+
+ORDINARY_CHOICES = {
+    culture_id(choice): choice for choice in (f"choice_ro6_sacrifice1_{number}" for number in range(1, 22))
+}
 
 
 class BlackflowEventMixin:
@@ -49,8 +87,27 @@ class BlackflowEventMixin:
         entry = {2: REST + "enter", 3: WISH + "enter", 4: SACRIFICE + "enter", 5: REST + "enter"}.get(floor)
         if entry is None or not self.ordinary_blackflow_run() or zone["id"] != f"zone_{floor}":
             return
-        self.place_blackflow_optional_walk(zone, entry, self.player_data.extra_save.save_obj[RUN_PROGRESS])
-        self.place_blackflow_special_walk(zone, floor)
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        relics = self.player_data["rlv2"]["current"]["inventory"]["relic"]
+        missing = missing_tuning_relics(
+            progress.get(BLACKFLOW_EXPEDITION), (item["id"] for _, item in relics), floor=floor,
+        )
+        culture = CULTURE_RELIC in missing and floor in (4, 5)
+        if culture:
+            # Floor V has no 失与得: its rest gives way, or an expedition from floor IV could never earn the relic.
+            entry = SACRIFICE + "enter"
+        self.place_blackflow_optional_walk(zone, entry, progress)
+        incidents = [{"realContent": {"scene": scene}} for scene in blackflow_sun_incidents(
+            progress.get(BLACKFLOW_SUN), floor=floor, relic_ids=[item["id"] for _, item in relics],
+        )]
+        if GODDESS_RELIC in missing:
+            incidents.append({"realContent": {"scene": VILLAGE_SCENE}, "attach": [VILLAGE_MARK]})
+        self.place_blackflow_special_walk(zone, floor, incidents)
+        nodes = zone["nodes"]
+        if culture:
+            nodes[self.get_node_idx(1, 1)].update(realContent={"scene": CULTURE_SCENE}, attach=[CULTURE_MARK])
+        if LIGHT_RELIC in missing:
+            nodes[self.get_node_idx(1, 0)].update(stage=AUTOPSY_STAGE, attach=[AUTOPSY_MARK])
 
     def place_blackflow_optional_walk(self, zone, entry, progress):
         nodes = zone["nodes"]
@@ -115,7 +172,7 @@ class BlackflowEventMixin:
         hosts.pop(employ_seed)
         hosts[self.get_node_idx(3, 1)] = EMPLOY_KIND
 
-    def place_blackflow_special_walk(self, zone, floor):
+    def place_blackflow_special_walk(self, zone, floor, added=()):
         nodes = zone["nodes"]
         passage = nodes[self.get_node_idx(3, 0)]
 
@@ -155,8 +212,9 @@ class BlackflowEventMixin:
             (node["realContent"]["scene"], key) for key, node in nodes.items()
             if node.get("realContent", {}).get("scene") in SPECIAL_WALK_INCIDENTS
         )
-        for index, (_, key) in enumerate(incidents):
-            event = detach(key)
+        events = [detach(key) for _, key in incidents] + [{"type": INCIDENT, **event} for event in added]
+        # There are three cells for them; the last ones added are optional.
+        for index, event in enumerate(events[:3]):
             if index == 0:
                 place((2, 1), event, node_at(2, 1)["next"])
                 link((2, 1), (3, 0))
@@ -259,10 +317,18 @@ class BlackflowEventMixin:
         pool = normal if len(normal) >= 2 else normal + high
         return dict(zip((1, 2), rng.sample(pool, min(2, len(pool)))))
 
-    def show_blackflow_event(self, current, scene, options=(), rewards=None, costs=None):
+    def show_blackflow_event(self, current, scene, options=(), rewards=None, costs=None, *, locked=()):
+        if self.blackflow_event_entry(self.get_current_node()) == CULTURE_SCENE:
+            if scene.startswith(SACRIFICE):
+                scene = culture_id(scene)
+            ids = {ordinary: choice for choice, ordinary in ORDINARY_CHOICES.items()}
+            options = [ids.get(choice, choice) for choice in options]
+            rewards = {ids.get(choice, choice): row for choice, row in (rewards or {}).items()}
+        pending = node_scene(self.theme_id, scene, options or [LEAVE], rewards, costs)
+        pending["content"]["scene"]["choices"].update(dict.fromkeys(locked, 0))
         player = current["player"]
         player["state"] = "PENDING"
-        player["pending"] = [node_scene(self.theme_id, scene, options or [LEAVE], rewards, costs)]
+        player["pending"] = [pending]
 
     def show_blackflow_wish(self, current, key, record, refreshed):
         picks = self.blackflow_wish_offers(current, key, refreshed)
@@ -290,8 +356,21 @@ class BlackflowEventMixin:
             record["rewards"] = rewards
             self.show_blackflow_event(current, scene, list(rewards), rewards)
         else:
-            self.show_blackflow_event(current, scene, (PAY_RELIC, "choice_ro6_sacrifice1_5"))
+            progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+            scraps = (
+                (PAY_SCRAP,) if has_opening_blackflow_life_game_node(progress, BLACKFLOW_VOICE)
+                and len(current["module"]["scrap"]["inventory"]) else ()
+            )
+            culture = (RESTORE_CULTURE,) if scene == CULTURE_SCENE else ()
+            self.show_blackflow_event(
+                current, SACRIFICE + "enter", (PAY_RELIC, *scraps, *culture, "choice_ro6_sacrifice1_5"),
+                locked=culture if len(self.blackflow_goods_slots(current)) < CULTURE_GOODS else (),
+            )
         return True
+
+    def blackflow_goods_slots(self, current):
+        kinds = scrap_catalogue()["scrapItemToType"]
+        return sorted(slot for slot, item in current["module"]["scrap"]["inventory"] if kinds[item["id"]] == "GOODS")
 
     def blackflow_sacrifice_has_palm(self):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
@@ -300,12 +379,37 @@ class BlackflowEventMixin:
     def show_blackflow_relic_continuation(self, current):
         self.show_blackflow_event(current, SACRIFICE + "1", (PAY_RELIC_AGAIN, STOP_RELIC_EXCHANGE))
 
+    def blackflow_exchange_scraps(self, current, item_id):
+        """List the sorted part ids that one delivered part can be exchanged for."""
+        theme = opening_roguelike_theme(self.theme_id)
+        items, parts = theme["items"], theme["archiveComp"]["scrap"]["scraps"]
+        if item_id == SCRAP_HERB:
+            pool = SCRAP_HERB_PAYOUTS
+        else:
+            rarity = items[item_id]["rarity"]
+            pool = [
+                key for key, _ in scrap_catalogue()["scrapItemToType"]
+                if ("SUPER_RARE" if key in SCRAP_HIGH_PAYOUTS else items[key]["rarity"]) == rarity
+            ]
+        candidates = []
+        for key in sorted(set(pool) - SCRAP_UNPAID):
+            enroll = parts[key]["enrollConditionId"]
+            if not enroll or theme["enrolls"][enroll]["enrollTime"] <= current["game"]["start"]:
+                candidates.append(key)
+        return candidates
+
+    def show_blackflow_scrap_continuation(self, current):
+        again = (PAY_SCRAP_AGAIN,) if len(current["module"]["scrap"]["inventory"]) else ()
+        self.show_blackflow_event(current, SACRIFICE + "13", (*again, STOP_SCRAP_EXCHANGE))
+
     def grant_blackflow_event_reward(self, current, item, count):
         kind = opening_roguelike_theme(self.theme_id)["items"][item]["type"]
         if kind == "RELIC":
             self.add_run_relic(item)
         elif kind == "UPGRADE_TICKET":
             self.add_run_ticket(item, "rest")
+        elif kind == "SCRAP":
+            add_blackflow_scrap(current["module"]["scrap"], blackflow_scrap_progress(self.player_data), item)
         elif kind == "SPECIAL_ZONE_AP":
             current["module"]["gridZone"]["stepRemain"] += count
             current["module"]["gridZone"]["needConfirmStepZero"] = False
@@ -342,7 +446,19 @@ class BlackflowEventMixin:
             return True
         self.response["items"] = []
         fact = {}
-        if choice_id == REFRESH:
+        shown_id = choice_id
+        choice_id = ORDINARY_CHOICES.get(choice_id, choice_id)
+        if choice_id == RESTORE_CULTURE:
+            slots = self.blackflow_goods_slots(current)
+            if len(slots) < CULTURE_GOODS:
+                self.refuse_blackflow_event()
+                return True
+            inventory = current["module"]["scrap"]["inventory"]
+            for slot in Random(f"{self.procedural_seed()}:{key}:culture").sample(slots, CULTURE_GOODS):
+                del inventory[slot]
+            record["rewards"] = {TAKE_CULTURE: [[CULTURE_RELIC, 1]]}
+            self.show_blackflow_event(current, "scene_ro6_sacrifice2_20", [TAKE_CULTURE], record["rewards"])
+        elif choice_id == REFRESH:
             prop = player["property"]
             if prop["gold"] < 4 or record.get("refreshed"):
                 self.refuse_blackflow_event()
@@ -351,27 +467,31 @@ class BlackflowEventMixin:
             prop["gold"] -= 4
             record["refreshed"] = True
             fact["goldCost"] = 4
-        elif choice_id in (PAY_RELIC, PAY_RELIC_AGAIN):
+        elif choice_id in (PAY_RELIC, PAY_RELIC_AGAIN, PAY_SCRAP, PAY_SCRAP_AGAIN):
+            kind = "SCRAP" if choice_id in (PAY_SCRAP, PAY_SCRAP_AGAIN) else "RELIC"
             player["pending"] = [{
                 "index": "e_8", "type": "SACRIFICE",
-                "content": {"sacrifice": {"type": "RELIC", "cost": 0, "priceId": None, "_choiceId": choice_id}},
+                "content": {"sacrifice": {"type": kind, "cost": 0, "priceId": None, "_choiceId": shown_id}},
             }, *player["pending"].copy()]
             return True
         elif choice_id == LEAVE:
             record["done"] = True
-            self.record_node_fact("choice_resolve", sceneId=scene["id"], choiceId=choice_id)
+            self.record_node_fact("choice_resolve", sceneId=scene["id"], choiceId=shown_id)
             self.finish_opening_scene()
             return True
         else:
             continue_relic_exchange = choice_id in FIRST_RELIC_OFFERS and self.blackflow_sacrifice_has_palm()
+            continue_scrap_exchange = choice_id in FIRST_SCRAP_OFFERS and self.blackflow_sacrifice_has_palm()
             for item, count in record.get("rewards", {}).get(choice_id, ()):
                 self.response["items"].append(self.grant_blackflow_event_reward(current, item, count))
             if continue_relic_exchange:
                 self.show_blackflow_relic_continuation(current)
+            elif continue_scrap_exchange:
+                self.show_blackflow_scrap_continuation(current)
             else:
-                target = opening_roguelike_theme(self.theme_id)["choices"][choice_id]["nextSceneId"]
+                target = opening_roguelike_theme(self.theme_id)["choices"][shown_id]["nextSceneId"]
                 self.show_blackflow_event(current, target)
-        self.record_node_fact("choice_resolve", sceneId=scene["id"], choiceId=choice_id, **fact)
+        self.record_node_fact("choice_resolve", sceneId=scene["id"], choiceId=shown_id, **fact)
         return True
 
     def rlv2_sacrificeChoice(self):
@@ -380,18 +500,24 @@ class BlackflowEventMixin:
         node = self.get_current_node() if player["cursor"]["position"] is not None else {}
         pending = opening_roguelike_pending(current, "SACRIFICE")
         choice = self.request_json.get("choice")
-        if self.blackflow_event_entry(node) != SACRIFICE + "enter":
+        if self.blackflow_event_entry(node) not in SACRIFICES:
             return self.refuse_blackflow_event()
         key, record = self.blackflow_event_record(current, node)
         if pending is None:
             return self.refuse_blackflow_event()
-        second = pending["content"]["sacrifice"]["_choiceId"] == PAY_RELIC_AGAIN
+        paid = pending["content"]["sacrifice"]["_choiceId"]
+        paid = ORDINARY_CHOICES.get(paid, paid)
+        second = paid in (PAY_RELIC_AGAIN, PAY_SCRAP_AGAIN)
         if self.request_json.get("leave") or choice in (None, ""):
-            if second:
+            if paid == PAY_SCRAP_AGAIN:
+                self.show_blackflow_scrap_continuation(current)
+            elif second:
                 self.show_blackflow_relic_continuation(current)
             else:
                 self.enter_blackflow_event(current, node)
             return None
+        if paid in (PAY_SCRAP, PAY_SCRAP_AGAIN):
+            return self.exchange_blackflow_scrap(current, key, record, choice, second)
         relics = current["inventory"]["relic"]
         if not isinstance(choice, str) or choice not in relics:
             return self.refuse_blackflow_event()
@@ -413,4 +539,27 @@ class BlackflowEventMixin:
         record["rewards"] = rewards
         self.record_node_fact("sacrifice", itemId=item, tier=rarity)
         self.show_blackflow_event(current, target, [offer], rewards)
+        return None
+
+    def exchange_blackflow_scrap(self, current, key, record, choice, second):
+        scrap = current["module"]["scrap"]
+        inventory = scrap["inventory"]
+        if not isinstance(choice, str) or choice not in inventory:
+            return self.refuse_blackflow_event()
+        item = inventory[choice]["id"]
+        candidates = self.blackflow_exchange_scraps(current, item)
+        rarity = opening_roguelike_theme(self.theme_id)["items"][item]["rarity"]
+        tier = len(RARITIES) if item == SCRAP_HERB else RARITIES.index(rarity)
+        seed = f"{self.procedural_seed()}:{key}:sacrifice:{item}"
+        rng = Random(f"{seed}:second" if second else seed)
+        scene, number = (SCRAP_AGAIN_RESULTS if second else SCRAP_RESULTS)[tier]
+        offer = f"choice_ro6_sacrifice1_{number}"
+        rewards = {offer: [[rng.choice(candidates), 1]]}
+        del inventory[choice]
+        vehicle = scrap["activeVehicle"]
+        if "instId" in vehicle and vehicle["instId"] == choice:
+            walk_blackflow_vehicle(vehicle)
+        record["rewards"] = rewards
+        self.record_node_fact("sacrifice", itemId=item, tier=rarity)
+        self.show_blackflow_event(current, SACRIFICE + str(scene), [offer], rewards)
         return None

@@ -49,6 +49,7 @@ from ..util.opening_quest import (
 from ..util.opening_recharge import refresh_opening_cash_progress
 from ..util.opening_recal_rune import refresh_opening_recal_rune
 from ..util.opening_reclamation_medals import refresh_opening_reclamation_medals
+from ..util.opening_reclamation_archive import project_reclamation_archive
 from ..util.opening_reclamation_v2 import project_v2_for_client
 from ..util.opening_reclamation_v3 import restore_old_expedition
 from ..util.opening_reclamation_v3_dispatch import project_v3_rest_for_client
@@ -180,6 +181,7 @@ async def account_syncData(request: Request):
 
     if player_data.is_opening:
         project_v2_for_client(player_data_json_obj)
+        project_reclamation_archive(player_data_json_obj, player_data, full=True)
         project_v3_rest_for_client(player_data_json_obj, profile=player_data)
 
     response = {

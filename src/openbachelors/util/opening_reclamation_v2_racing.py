@@ -1,13 +1,13 @@
-import random
 from math import isfinite
-from uuid import uuid4
 
+from . import run_random as random
 from ..const.filepath import SANDBOX_TMPL_JSON
 from .const_json_loader import const_json_loader
 from .helper import client_bool
-from .opening_reclamation_v2_progress import ASSESSMENT_KEY, record_v2_decisions
+from .opening_reclamation_v2_progress import ASSESSMENT_KEY, _record_v2_craft_units, record_v2_decisions, v2_counter
 from .opening_reclamation_v2_race_rewards import select_race_rewards
 from .opening_reclamation_v2_special import reveal_v2_neighbors, side_outcome, side_state, special_error
+from .run_random import uuid4
 
 
 RACE_CLAIMS = "opening_reclamation_v2_race_claims"
@@ -98,6 +98,9 @@ def capture_racers(world, reported):
             available -= 1
     if next_id > first:
         world.extra[RACE_CATCHES] = previous + next_id - first
+        # Runs of older versions counted only in the run itself.
+        earlier = 0 if v2_counter(world, "slugs") else previous
+        _record_v2_craft_units(world, "slugs", earlier + next_id - first)
         side["next_racer"] = next_id
 
 
@@ -147,7 +150,7 @@ def release_racers(world, request):
         return special_error("Invalid racer release")
     racers = world.theme["racing"]["bagTmp" if temporary else "bag"]["racer"]
     world.extra.setdefault(RACE_CATCHES, racing_catches(world))
-    for key in set(keys):
+    for key in dict.fromkeys(keys):
         if key in racers:
             del racers[key]
     return {}
@@ -327,6 +330,10 @@ def finish_race(world, request):
         stage["state"] = 2
         reveal_v2_neighbors(world.theme["main"]["map"], node_id)
     _, medal_index = RACES[node_id]
+    if medal_index is not None and not give_up:
+        _record_v2_craft_units(world, "races", 1)
+        if place == 1 and mine >= 0:
+            _record_v2_craft_units(world, "raceWins", 1)
     if mine >= 0 and ranks[0]["inst"] == racer and medal_index is not None:
         medal = f"sandbox_1_racing_medal_{medal_index}"
         winner = world.theme["racing"]["bag"]["racer"][racer]

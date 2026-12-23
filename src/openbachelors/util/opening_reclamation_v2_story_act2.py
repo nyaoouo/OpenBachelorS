@@ -12,13 +12,9 @@ _NPCS = {
     "act2_return": _RETURN,
 }
 
-_COOK = ("n918E", "npc_tpriest_cook_1", "BEFORE")
-_COOK_STAGE = "sandbox_1_33"
-
 _GATE_NODE = "n2AF0"
 _GATE_EVENT = "questevent_gate2"
 _NOTES_EVENT = "questevent_main2"
-_DEFENSE_DIALOG = "dialog_sandbox_1_main2_4_react"
 _EVENTS = {
     "act2_gift": (_GATE_NODE, _GATE_EVENT, "scene_gate2_enter"),
     "act2_notes": ("n6AB0", _NOTES_EVENT, "scene_main2_enter"),
@@ -35,23 +31,6 @@ _BATTLES = {
 _CURSE_STEPS = {"act2_notes", "act2_tegmaus", "act2_chest"}
 _PILOT = ("act2_pilot", "pilot_group", ("nBEB8", "n2D12", "nD7CE", "n6368", "nB32E"))
 _STEPS = _BATTLES.keys() | _EVENTS.keys() | {_PILOT[0]}
-
-
-def add_cook_pins(view, state, visible_nodes):
-    # Only one story NPC per node can be bound, so the priest waits for the main story NPC to leave.
-    if state.get("cook") == "angry" and _COOK[0] in visible_nodes and not any(
-        row[0] == _COOK[0] for row in view.get("npc", ())
-    ):
-        view["npc"] = (*view.get("npc", ()), _COOK)
-
-
-def cook_battle(step, action):
-    if step != "angry" or not (action["won"] or action["retreat"]):
-        return None
-    if (action["nodeId"], action["stageId"], action["npcId"], action["phase"]) == (
-        _COOK[0], _COOK_STAGE, *_COOK[1:],
-    ):
-        return {"cook": "rice", "craft": ("sandbox_1_craft_10",)}
 
 
 def _active(step, completed):
@@ -110,9 +89,9 @@ def _battle_proposal(step, action, visible_nodes):
     if step == "act2_chest" and visited and _entity_defeated(
         action.get("entities"), ("trap_481_gtreasureb", "trap_481_gtreasureb#1"), position=(8, 9),
     ):
-        return {"step": "act2_return", "craft": ("sandbox_1_craft_16",)}
-    if step == "act2_return" and visited:
-        return {"reactReady": True}
+        return {"step": "act2_return", "craft": ("sandbox_1_craft_16", "sandbox_1_craft_12")}
+    if step == "act2_return" and visited and action["answer"] == "1.2":
+        return {"step": "act2_pilot", "raid": _PILOT}
 
 
 def _event_proposal(step, action, visible_nodes):
@@ -134,18 +113,6 @@ def _event_proposal(step, action, visible_nodes):
     return {"error": "This Reclamation story choice is unavailable."}
 
 
-def _react_proposal(step, action, visible_nodes):
-    if action["eventId"] != _DEFENSE_DIALOG:
-        return None
-    if step != "act2_return" or action["nodeId"] != _RETURN[0] or _RETURN[0] not in visible_nodes:
-        return {"error": "This Reclamation story conversation is unavailable."}
-    if action["choiceId"] == "1.1":
-        return {"finish": True}
-    if action["choiceId"] == "1.2":
-        return {"step": "act2_pilot", "ap": 0, "raid": _PILOT, "finish": True, "reactReady": False}
-    return {"error": "This Reclamation story choice is unavailable."}
-
-
 def act2_proposal(step, action, *, visible_nodes, completed):
     if not _active(step, completed):
         return None
@@ -155,7 +122,5 @@ def act2_proposal(step, action, *, visible_nodes, completed):
         return _battle_proposal(step, action, visible_nodes)
     if kind == "event":
         return _event_proposal(step, action, visible_nodes)
-    if kind == "react":
-        return _react_proposal(step, action, visible_nodes)
     if kind == "raid" and step == _PILOT[0] and action["slot"] == _PILOT[0]:
         return {"step": "act3_join_disk", "complete": ("mainline2b",)}

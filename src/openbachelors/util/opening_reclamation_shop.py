@@ -10,7 +10,7 @@ from .opening_profile_cosmetics import (
 )
 from .opening_reclamation import refresh_opening_reclamation
 from .opening_reclamation_shop_catalog import SHOP_CATALOG
-from .opening_shop import opening_good_remaining
+from .opening_shop import finish_ladder_step, ladder_state, opening_good_remaining
 from .operator_reward import award_opening_operator
 from .skin_reward import player_owns_skin
 
@@ -114,10 +114,8 @@ def _owns(player_data, item):
     return False
 
 
-def _progress_order(shop, good):
-    progress = shop["progressInfo"]
-    progress_id = good["progressGoodId"]
-    return progress[progress_id]["order"] if progress_id in progress else 1
+def _step_state(shop, good):
+    return ladder_state(shop, good["progressGoodId"], len(good["steps"]))
 
 
 def _good_available(good):
@@ -139,7 +137,8 @@ def _remaining(player_data, shop, good):
     if not _good_available(good):
         return 0
     if "steps" in good:
-        return max(0, len(good["steps"]) + 1 - _progress_order(shop, good))
+        state = _step_state(shop, good)
+        return len(good["steps"]) + 1 - state["order"] - state["count"]
     if _owns(player_data, good["item"]):
         return 0
     return opening_good_remaining(shop, good)
@@ -149,8 +148,12 @@ def _display_good(player_data, shop, good, rows):
     items = const_json_loader[ITEM_TABLE]["items"]
     if "steps" not in good:
         item_id = good["item"]["id"]
+        unsold = opening_good_remaining(shop, good)
+        if unsold > 0 and _owns(player_data, good["item"]):
+            # The client knows a reward owned from elsewhere only by its purchases.
+            _add_bought(shop, good["goodId"], unsold)
         return {
-            **good, "availCount": _remaining(player_data, shop, good),
+            **good,
             "goodType": "NORMAL", "progressGoodId": "",
             "rarity": items[item_id]["rarity"] if item_id in items else "",
         }
@@ -164,11 +167,11 @@ def _display_good(player_data, shop, good, rows):
         }
         for order, row in enumerate(steps, start=1)
     ]
-    order = _progress_order(shop, good)
-    active = steps[min(order - 1, len(steps) - 1)]
+    state = _step_state(shop, good)
+    active = steps[state["order"] - 1]
     return {
         "goodId": good["goodId"], "slotId": good["slotId"], "price": active["price"],
-        "item": _as_item(active), "availCount": int(order <= len(steps)),
+        "item": _as_item(active), "availCount": 1 - state["count"],
         "progressGoodId": progress_id, "goodType": "PROGRESS",
         "rarity": items[active["id"]]["rarity"],
     }
@@ -218,19 +221,22 @@ def _grant(player_data, item, earned, timestamp):
         grant_mission_reward(player_data, item, earned)
 
 
-def _record_purchase(shop, good, count, timestamp):
-    if "steps" in good:
-        order = _progress_order(shop, good)
-        shop["progressInfo"][good["progressGoodId"]] = {"count": 0, "order": order + 1}
-        return
+def _add_bought(shop, good_id, count, **fields):
     history = shop["info"].copy()
     for row in history:
-        if row["id"] == good["goodId"]:
+        if row["id"] == good_id:
             row["count"] += count
             break
     else:
-        history.append({"id": good["goodId"], "count": count, "ts": timestamp})
+        history.append({"id": good_id, "count": count, **fields})
     shop["info"] = history
+
+
+def _record_purchase(shop, good, count, timestamp):
+    if "steps" in good:
+        finish_ladder_step(_step_state(shop, good), len(good["steps"]))
+        return
+    _add_bought(shop, good["goodId"], count, ts=timestamp)
 
 
 def reclamation_skin_purchase_time(player_data, shop_id, skin_id):
@@ -273,7 +279,7 @@ def buy_opening_reclamation_good(player_data, shop_id, good_id, count, timestamp
     if "steps" in good:
         if count != 1 or not _owns(player_data, goods[0]["item"]):
             return {"result": 1, "error": "Obtain the operator and buy one token at a time"}
-        step = good["steps"][_progress_order(shop, good) - 1]
+        step = good["steps"][_step_state(shop, good)["order"] - 1]
         item, price = _as_item(step), step["price"]
     else:
         item = {**good["item"], "count": good["item"]["count"] * count}

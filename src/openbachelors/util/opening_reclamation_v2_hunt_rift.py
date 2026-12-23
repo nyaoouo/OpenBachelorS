@@ -1,4 +1,4 @@
-import random
+from . import run_random as random
 
 
 HUNT_RIFT_ID = "hunt_dungeon_1"

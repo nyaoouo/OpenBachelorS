@@ -1,4 +1,4 @@
-from ..const.filepath import MEDAL_TABLE, SANDBOX_PERM_TABLE, SANDBOX_TMPL_JSON
+from ..const.filepath import MEDAL_TABLE, SANDBOX_PERM_TABLE
 from .const_json_loader import const_json_loader
 from .opening_medals import award_opening_medal, has_earned_medal, medal_in_window
 
@@ -47,12 +47,9 @@ def _v2_rift_level(theme, detail, difficulty_id):
     return RANDOM_RIFT_ID in levels and levels[RANDOM_RIFT_ID] >= catalog[difficulty_id]["difficultyLevel"]
 
 
-def _v3_debris_count(theme, topic_id):
+def _v3_debris_count(theme):
     base = theme["base"]
-    if "debris" not in base:
-        return 0
-    template = const_json_loader[SANDBOX_TMPL_JSON]["template"]["SANDBOX_V3"][topic_id]
-    return len(set(map(tuple, template["base"]["debris"].copy())) - set(map(tuple, base["debris"].copy())))
+    return len(base["debris"].copy()) if "debris" in base else 0
 
 
 def _v3_building_count(theme, detail, trap_type):
@@ -114,7 +111,7 @@ def _medal_progress(theme, detail, topic_id, template, args, progress):
 
         return int(base_energy(detail, theme["base"]["building"].copy())), int(args[0])
     if template == "Sbv3ClearDebris":
-        return _v3_debris_count(theme, topic_id), int(args[0])
+        return _v3_debris_count(theme), int(args[0])
     if template == "Sbv3PassDungeon":
         target, minimum = map(int, args)
         count = _cumulative_by_difficulty(progress.get("dungeonClears", {}), minimum)
@@ -230,6 +227,7 @@ def _skin_purchase_time(player_data, topic_id, args):
 
 def refresh_opening_reclamation_medals(player_data, timestamp, *, topic_id=None, progress_writer=None):
     from .opening_reclamation import opening_reclamation_available, opening_reclamation_topics
+    from .opening_reclamation_v3_base import repair_debris
 
     if not opening_reclamation_available(player_data) or "sandboxPerm" not in player_data:
         return
@@ -246,6 +244,9 @@ def refresh_opening_reclamation_medals(player_data, timestamp, *, topic_id=None,
     }
     if not topics:
         return
+    for key, (theme, _) in topics.items():
+        if available[key] == "SANDBOX_V3" and "base" in theme:
+            repair_debris(theme, player_data.extra_save.save_obj, key)
     medal_table = const_json_loader[MEDAL_TABLE]
     groups = {
         group["groupId"]: group["medalId"].copy()

@@ -1,7 +1,6 @@
 from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
-from random import choice
 from re import search
 from zipfile import BadZipFile
 
@@ -12,6 +11,7 @@ from .opening_mission import grant_mission_reward
 from .opening_roguelike_meta import sync_opening_roguelike_talent_points
 from .opening_roguelike_recruit import base_recruit_hope
 from .resource_runtime_state import active_resources
+from .run_random import choice
 from .schedule_inertia import EveryMonths, anchor, next_repeat
 from .stock_base import log_off
 

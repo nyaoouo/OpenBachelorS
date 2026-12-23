@@ -10,6 +10,9 @@ TASK_SCORE = {"EASY": 100, "NORMAL": 200, "HARD": 300}
 ENEMY_SCORE = {"NORMAL": 20, "ELITE": 50, "BOSS": 100}
 SUBSTAGE_LIMITS = {"NORMAL": 1200, "ELITE": 2800, "BOSS": 3000}
 POWER_SCORE = 50
+LUCKY_PLANT = "sandbox_2_building_base_decoration_5"
+# Local rule: a further lucky drop pays the building components of this much score.
+LUCKY_SCORE = 500
 
 
 def value_of(mapping, key):
@@ -135,6 +138,22 @@ def _scaled_rewards(values, score):
     return [(item_id, int(Decimal(str(rate)) * score)) for item_id, rate in values]
 
 
+def _lucky_rewards(player, token, theme, config, metadata, drops, count, remaining):
+    """The plant that only lucky drops give, once; building components of the stage for the other drops."""
+    items = []
+    if count and not metadata.get("luckyPlant"):
+        traps = theme["inventory"]["trap"]
+        traps[LUCKY_PLANT] = value_of(traps, LUCKY_PLANT) + 1
+        metadata["luckyPlant"] = True
+        kind = const_json_loader[SANDBOX_PERM_TABLE]["itemData"][LUCKY_PLANT]["itemType"]
+        items.append({"id": LUCKY_PLANT, "type": kind, "count": 1})
+        count -= 1
+    gold = config["gameConst"]["basementGoldItemId"]
+    amount = int(Decimal(str(value_of(drops["rewardNormalItems"], gold))) * LUCKY_SCORE * count)
+    paid, _ = _credit_rewards(player, token, theme, config, [(gold, amount)], remaining)
+    return items + paid
+
+
 def _detail(current, stage, battle, run):
     game = current["game"]
     troop = current["troop"]
@@ -216,6 +235,9 @@ def settle_game(player, request, theme, summary, config, metadata):
         extra, remaining = _credit_rewards(
             player, token, theme, config,
             _scaled_rewards(drops["rewardHardItems"], score["totalScore"]), remaining,
+        )
+        extra += _lucky_rewards(
+            player, token, theme, config, metadata, drops, run.get("luckyDrops", 0), remaining,
         )
     record_opening_reclamation_expedition(player, topic_id, theme, config, stage, run, battle, score, snapshot)
     if battle["success"]:
