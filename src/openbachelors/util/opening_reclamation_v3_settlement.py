@@ -187,7 +187,7 @@ def _settlement_response(reply):
 
 def settle_game(player, request, theme, summary, config, metadata):
     from .opening_reclamation_medals import record_opening_reclamation_expedition
-    from .opening_reclamation_shop import reclamation_shop_issuance_remaining
+    from .opening_reclamation_shop import reclamation_shop_issuance_remaining, reclamation_wallet
     from .opening_reclamation_v3_achievements import project_achievements, record_expedition_achievements
     from .opening_reclamation_v3_progress import project_base_progress, record_expedition
 
@@ -239,6 +239,7 @@ def settle_game(player, request, theme, summary, config, metadata):
         extra += _lucky_rewards(
             player, token, theme, config, metadata, drops, run.get("luckyDrops", 0), remaining,
         )
+    reclamation_wallet(player, topic_id)
     record_opening_reclamation_expedition(player, topic_id, theme, config, stage, run, battle, score, snapshot)
     if battle["success"]:
         theme["map"]["node"][node_id]["state"] = 2

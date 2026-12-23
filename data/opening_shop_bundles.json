@@ -2509,7 +2509,7 @@
                 "voucher_elite_II_5": {"showPreview": true, "specialDesc": "可以选择一位已聘用的5★干员直接晋升至精英阶段2，等级1", "specialBtnText": "范围预览"},
                 "voucher_elite_II_6": {"showPreview": true, "specialDesc": "可以选择一位已聘用的6★干员直接晋升至精英阶段2，等级1", "specialBtnText": "范围预览"}
             },
-            "tab": ["Tab_limitTime_84"],
+            "tab": ["Tab_limitTime_87"],
             "storeId": 1000528
         }
     ],

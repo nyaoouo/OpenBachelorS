@@ -1,3 +1,5 @@
+from random import Random
+
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
 from .opening_roguelike_mizuki_endings import TREE
@@ -16,28 +18,28 @@ COUNTED_LAYERS = {
 OWNED_LAYERS = {"layer_copper_owned", "layer_relic_owned"}
 
 
-def _held_buffs(theme, inventory):
+def _held_buffs(theme, inventory, types=("RELIC",)):
     items, relics = theme["items"], theme["relics"]
     for slot, held in inventory["relic"]:
         item_id = held["id"]
-        if (
-            item_id not in relics or item_id in ROUTE_RELICS
-            or item_id not in items or items[item_id]["type"] != "RELIC"
-        ):
+        if item_id not in relics or item_id in ROUTE_RELICS:
+            continue
+        if item_id not in items or items[item_id]["type"] not in types:
             continue
         for _, buff in relics[item_id]["buffs"]:
             yield slot, buff["key"], {field["key"]: field for _, field in buff["blackboard"]}
 
 
-def relic_fields(theme, inventory, key):
-    """Parameters of every buff with this key on a held relic; squads are not relics."""
-    return (fields for _, buff_key, fields in _held_buffs(theme, inventory) if buff_key == key)
+def relic_fields(theme, inventory, key, *, squad=False):
+    """Parameters of every buff with this key on a held relic; `squad` adds those of the squad."""
+    types = ("RELIC", "BAND") if squad else ("RELIC",)
+    return (fields for _, buff_key, fields in _held_buffs(theme, inventory, types) if buff_key == key)
 
 
 def raised_battle_earning(theme, inventory, item_id, amount, *, bonus=0):
-    """A battle earning with the bonuses of the held relics, rounded to the nearest."""
+    """A battle earning with the bonuses of the held relics and the squad, rounded to the nearest."""
     bonus += sum(
-        fields["up"]["value"] for fields in relic_fields(theme, inventory, "up_reward")
+        fields["up"]["value"] for fields in relic_fields(theme, inventory, "up_reward", squad=True)
         if fields["id"]["valueStr"] == item_id and fields["mask"]["valueStr"] == "battle"
         and not any(key.startswith("portal_only") for key in fields)
     )
@@ -71,12 +73,21 @@ def discount_goods(theme, inventory, goods):
             good["displayPriceChg"] = good["priceCount"] != good["origCost"]
 
 
-def node_rewards(theme, current, node_type):
-    """(item id, count) the held relics pay for entering a node of this type."""
+def node_rewards(theme, current, node_type, place):
+    """(item id, count) the held relics and the squad pay for entering a node of this type.
+
+    A squad entry with odds is drawn from `place`; other squad entries are paid by their own routes.
+    """
     kinds = {node_type} if node_type in BATTLE_NODES.values() else {node_type, "NOBAT"}
     inventory, module = current["inventory"], current["module"]
     for fields in relic_fields(theme, inventory, "node_into_reward"):
-        if fields["node"]["valueStr"] in kinds:
+        if fields["node"]["valueStr"] in kinds and "prob" not in fields:
+            yield fields["id"]["valueStr"], int(fields["count"]["value"])
+    for fields in relic_fields(theme, inventory, "node_into_reward", squad=True):
+        if (
+            fields["node"]["valueStr"] in kinds and "prob" in fields
+            and Random(f"{place}:{fields['id']['valueStr']}").random() < fields["prob"]["value"]
+        ):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
     vision = module["vision"]["value"] if "vision" in module else 0
     for fields in relic_fields(theme, inventory, "condition_node_into_reward"):
@@ -87,10 +98,11 @@ def node_rewards(theme, current, node_type):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
-def won_battle_rewards(theme, inventory, *, perfect):
-    """(item id, count) the held relics pay after a won battle; a negative count is taken."""
+def won_battle_rewards(theme, inventory, *, perfect, squad=True):
+    """(item id, count) the held relics and the squad pay after a won battle; a negative count is taken."""
     for key in ("battle_extra_reward", "gain_on_perfect") if perfect else ("battle_extra_reward",):
-        for fields in relic_fields(theme, inventory, key):
+        # The Sami route applies the gain_on_perfect of its squad as a collapse change.
+        for fields in relic_fields(theme, inventory, key, squad=squad and key == "battle_extra_reward"):
             if fields.keys() == {"id", "count"}:
                 yield fields["id"]["valueStr"], int(fields["count"]["value"])
 

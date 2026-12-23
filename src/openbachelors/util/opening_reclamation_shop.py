@@ -1,10 +1,11 @@
-from ..const.filepath import SANDBOX_PERM_TABLE
+from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, SANDBOX_PERM_TABLE, SKIN_TABLE
 from .const_json_loader import const_json_loader
 from .helper import get_char_num_id
 from .opening_mission import ITEM_TABLE, grant_mission_reward
 from .opening_profile_cosmetics import (
     CosmeticGrantResult,
     grant_opening_cosmetic,
+    opening_cosmetic_catalog,
     opening_cosmetic_grantable,
     player_owns_opening_cosmetic,
 )
@@ -16,7 +17,9 @@ from .skin_reward import player_owns_skin
 
 
 SHOP_NAMES = {"sandbox_1": "繁荣馈赠", "sandbox_2": "罗德岛采购平台"}
-_COSMETIC_GOOD_TYPES = ("PLAYER_AVATAR", "HOME_BACKGROUND", "NAME_CARD_SKIN")
+LOCKED_TIER = "换取完上一层级的全部奖励后解锁"
+_COSMETIC_NAMES = {"PLAYER_AVATAR": "avatarItemName", "HOME_BACKGROUND": "bgName", "NAME_CARD_SKIN": "name"}
+_COSMETIC_GOOD_TYPES = tuple(_COSMETIC_NAMES)
 _REWARD_COMPONENTS = {
     "UNI_COLLECTION": ("uniCollectionInfo", "uniqueItem"),
     "ITEM_PACK": ("itemPackInfos", "content"),
@@ -31,8 +34,8 @@ def reclamation_shop_topic(shop_id):
     )
 
 
-def _shop_state(player_data, shop_id, timestamp):
-    refresh_opening_reclamation(player_data, timestamp)
+def reclamation_wallet(player_data, shop_id):
+    """Return the shop record with the current coins; the client needs it from the login on."""
     basics = const_json_loader[SANDBOX_PERM_TABLE]["basicInfo"][shop_id]
     token = basics["priceItemId"]
     inventory = player_data["inventory"]
@@ -49,6 +52,11 @@ def _shop_state(player_data, shop_id, timestamp):
     if "coin" not in shop or shop["coin"] != balance:
         shop["coin"] = balance
     return shop, token
+
+
+def _shop_state(player_data, shop_id, timestamp):
+    refresh_opening_reclamation(player_data, timestamp)
+    return reclamation_wallet(player_data, shop_id)
 
 
 def _as_item(good):
@@ -144,59 +152,74 @@ def _remaining(player_data, shop, good):
     return opening_good_remaining(shop, good)
 
 
+def _good_name(item):
+    kind, item_id = item["type"], item["id"]
+    if kind == "CHAR":
+        return const_json_loader[CHARACTER_TABLE][item_id]["name"]
+    if kind == "CHAR_SKIN":
+        return const_json_loader[SKIN_TABLE]["charSkins"][item_id]["displaySkin"]["skinName"]
+    if kind == "FURN":
+        return const_json_loader[BUILDING_DATA]["customData"]["furnitures"][item_id]["name"]
+    if kind in _COSMETIC_NAMES:
+        return opening_cosmetic_catalog(kind)[item_id][_COSMETIC_NAMES[kind]]
+    return const_json_loader[ITEM_TABLE]["items"][item_id]["name"]
+
+
 def _display_good(player_data, shop, good, rows):
-    items = const_json_loader[ITEM_TABLE]["items"]
+    row = {"goodId": good["goodId"], "sortId": good["slotId"]}
     if "steps" not in good:
-        item_id = good["item"]["id"]
         unsold = opening_good_remaining(shop, good)
         if unsold > 0 and _owns(player_data, good["item"]):
             # The client knows a reward owned from elsewhere only by its purchases.
             _add_bought(shop, good["goodId"], unsold)
         return {
-            **good,
-            "goodType": "NORMAL", "progressGoodId": "",
-            "rarity": items[item_id]["rarity"] if item_id in items else "",
+            **row, "displayName": _good_name(good["item"]), "item": good["item"], "price": good["price"],
+            "availCount": good["availCount"], "goodType": "NORMAL", "progressGoodId": None,
         }
 
     progress_id = good["progressGoodId"]
     steps = good["steps"]
     rows[progress_id] = [
         {
-            "order": order, "price": row["price"], "item": _as_item(row),
-            "displayName": items[row["id"]]["name"],
+            "order": order, "price": step["price"], "item": _as_item(step),
+            "displayName": _good_name(step),
         }
-        for order, row in enumerate(steps, start=1)
+        for order, step in enumerate(steps, start=1)
     ]
-    state = _step_state(shop, good)
-    active = steps[state["order"] - 1]
+    # The client takes the current step from player data, where older versions moved past the last one.
+    _step_state(shop, good)
+    first = steps[0]
     return {
-        "goodId": good["goodId"], "slotId": good["slotId"], "price": active["price"],
-        "item": _as_item(active), "availCount": 1 - state["count"],
-        "progressGoodId": progress_id, "goodType": "PROGRESS",
-        "rarity": items[active["id"]]["rarity"],
+        **row, "displayName": _good_name(first), "item": _as_item(first), "price": first["price"],
+        "availCount": 1, "goodType": "PROGRESS", "progressGoodId": progress_id,
     }
 
 
 def opening_reclamation_shop_catalog(player_data, shop_id, timestamp):
     shop, token = _shop_state(player_data, shop_id, timestamp)
-    groups = []
-    previous = ""
+    groups = {}
+    previous = None
     for tier, goods in enumerate(_catalog_groups(shop_id), start=1):
         progress_goods = {}
         group_id = f"{shop_id}_stage_{tier}"
-        groups.append({
-            "shopGroupId": group_id, "sortId": tier, "preGroup": previous,
-            "shopGood": [
-                _display_good(player_data, shop, good, progress_goods) for good in goods if _good_available(good)
-            ],
+        groups[group_id] = {
+            "shopGroupId": group_id, "sortId": tier, "preGroup": previous, "bkgIconId": None,
+            "lockDesc": LOCKED_TIER if previous else None,
+            "shopGood": {
+                good["goodId"]: _display_good(player_data, shop, good, progress_goods)
+                for good in goods if _good_available(good)
+            },
             "progressGoods": progress_goods,
-        })
+        }
         previous = group_id
     token_type = const_json_loader[ITEM_TABLE]["items"][token]["itemType"]
     return {
         "data": {
-            "shopId": shop_id, "shopName": SHOP_NAMES[shop_id], "type": "SHOP_RARITY_GROUP",
+            "shopId": shop_id, "shopName": SHOP_NAMES[shop_id], "type": "SHOP_PERIOD_UNLOCK",
             "price": {"id": token, "type": token_type, "count": 1}, "shopGroup": groups,
+            "iconColorCodes": None, "buttonColorCodes": None,
+            "startTime": const_json_loader[SANDBOX_PERM_TABLE]["basicInfo"][shop_id]["topicStartTime"],
+            "endTime": 2147483647, "groupExtraData": {"inTimeText": "", "allEndText": ""}, "accumulativePrizeGoods": {},
         },
         "nextSyncTime": -1,
     }
@@ -206,8 +229,8 @@ def _grant(player_data, item, earned, timestamp):
     kind, item_id = item["type"], item["id"]
     if kind == "CHAR":
         operator = award_opening_operator(player_data, item_id, timestamp)
-        earned.append(item)
-        earned.extend(operator["itemGet"])
+        # The client shows the byproducts from charGet.
+        earned.append({**item, "charGet": operator})
     elif kind in _COSMETIC_GOOD_TYPES:
         granted = grant_opening_cosmetic(player_data, kind, item_id, timestamp, source="sandbox")
         if granted is CosmeticGrantResult.GRANTED:

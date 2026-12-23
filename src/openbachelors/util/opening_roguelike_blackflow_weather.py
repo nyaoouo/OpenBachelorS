@@ -145,7 +145,10 @@ def blackflow_weather_plan(
     if not eyes:
         return None
     eye = random.Random(f"{map_seed}:{floor}:weather:eye").choice(sorted(eyes))
-    area = [key for key in blackflow_weather_area(nodes, eye, grade) if "zone_end" not in nodes[key]]
+    area = [
+        key for key in blackflow_weather_area(nodes, eye, grade)
+        if "zone_end" not in nodes[key] and not on_island(nodes[key]["pos"])
+    ]
     state = {
         "zoneIndex": zone["index"], "zoneId": zone["id"], "mainId": main_id, "subId": sub_id,
         "eye": eye, "area": area, "state": "active",

@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 BATTLE_DICE_TOKENS = frozenset({"trap_067_dice", "trap_088_dice2", "trap_089_dice3"})
 DICE_ITEM = "rogue_2_dice"
 # V079 has no contents or odds for these pools; the chances only follow "has" and "higher" in the squad text.
-EXTRA_DROP_CHANCE = {"deepsea_1": 0.3, "deepsea_2": 0.45}
+EXTRA_DROP_CHANCE = {"deepsea_1": 0.3, "deepsea_2": 0.45, "idealism": 0.45}
 
 
 def issued_battle_dice(battle):
@@ -60,7 +60,8 @@ def extra_battle_relic(theme, current, groups):
     if pool_id not in EXTRA_DROP_CHANCE or random() >= EXTRA_DROP_CHANCE[pool_id]:
         return None
     shown = {item["id"] for group in groups for item in group["items"]}
-    pool = [item_id for item_id, _ in available_run_relics(theme, current["inventory"]) if item_id not in shown]
+    relics = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
+    pool = [item_id for item_id, _ in relics if item_id not in shown]
     return choice(pool) if pool else None
 
 

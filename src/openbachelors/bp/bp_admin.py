@@ -107,6 +107,7 @@ class MailDraft(BaseModel):
     subject: str
     content: str = ""
     attachments: list[Attachment] = Field(default_factory=list)
+    expireDays: StrictInt = admin_mail.MAIL_LIFETIME_DAYS
 
 
 class IdentityDraft(BaseModel):
@@ -809,7 +810,7 @@ async def send_mail(player_id: str, draft: MailDraft):
     try:
         mail = await admin_mail.send_admin_mail(
             player_id, draft.subject, draft.content,
-            [attachment.model_dump() for attachment in draft.attachments],
+            [attachment.model_dump() for attachment in draft.attachments], draft.expireDays,
         )
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error

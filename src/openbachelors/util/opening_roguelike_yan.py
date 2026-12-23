@@ -17,6 +17,7 @@ from .opening_roguelike_recruit import candle_recruit_delta
 from .opening_roguelike_route import add_route_exit
 from .opening_roguelike_scene import INCIDENT, client_reward_preview
 from .opening_roguelike_shop_event import shop_content
+from .opening_roguelike_side_route import add_side_route
 from .opening_roguelike_yan_body import (
     yan_body_after_battle,
     yan_body_choice,
@@ -83,7 +84,12 @@ from .opening_roguelike_yan_copper import (
 )
 from .opening_roguelike_yan_nodes import HOSTED_DRAW, YanNodeHooks
 from .opening_roguelike_yan_refresh import spend_yan_kit, yan_kit_count
-from .opening_roguelike_yan_squads import apply_yan_merchant_discount, yan_squad_buffs
+from .opening_roguelike_yan_squads import (
+    SQUAD_RELIC_POOLS,
+    apply_yan_merchant_discount,
+    yan_squad_buffs,
+    yan_squad_relic,
+)
 from .opening_roguelike_yan_stash import (
     REMIX_BAND,
     STASH_FLOOR,
@@ -354,6 +360,63 @@ def build_yan_fifth_zone(zone, node_index, boss_type, state):
 
 
 class YanOpeningRoute(YanNodeHooks):
+    theme_reward_types = frozenset({"STASH_RECRUIT_LIMIT"})
+
+    def grant_theme_reward(self, current, reward):
+        # Runs from before the procedural maps keep no stash.
+        if self.procedural_seed() is not None:
+            state = self.yan_stash_state()
+            state["limitBonus"] = state.get("limitBonus", 0) + reward["count"]
+            self.yan_ensure_stash()
+
+    def place_side_routes(self, zone, floor):
+        """Give each merchant of the floor a same-column key edge when the squad promises one."""
+        super().place_side_routes(zone, floor)
+        current = self.player_data["rlv2"]["current"]
+        if not any(
+            fields["node_type"]["valueStr"] == "BATTLE_SHOP"
+            for fields in yan_squad_buffs(current, "must_vert_path_node_type")
+        ):
+            return
+        shop = self.get_node_type_int(THEME, self.NodeType.SHOP)
+        nodes = zone["nodes"]
+        for node in list(nodes.values()):
+            x, y = node["pos"]["x"], node["pos"]["y"]
+            if node["type"] != shop or not x or "zone_end" in node or "realContent" in node:
+                continue
+            rows = [other["pos"]["y"] for other in nodes.values() if other["pos"]["x"] == x and other is not node]
+            if rows:
+                nearest = min(rows, key=lambda row: (abs(row - y), row))
+                add_side_route(zone, self.get_node_idx, x, y, nearest, key=True)
+
+    def yan_grant_squad_relics(self, current, kind, place, *, zone_id=None):
+        """The relics the squad draws for a new floor or a Sky entry; returns what was granted."""
+        granted = []
+        for number, fields in enumerate([*yan_squad_buffs(current, kind)]):
+            pool_id = fields["id"]["valueStr"]
+            if pool_id not in SQUAD_RELIC_POOLS or (zone_id is not None and fields["zone"]["valueStr"] != zone_id):
+                continue
+            for draw in range(int(fields["count"]["value"])):
+                key = f"{self.procedural_seed()}:{place}:{number}:{draw}:yan-squad"
+                if item_id := yan_squad_relic(current, pool_id, key):
+                    self.add_run_relic(item_id)
+                    granted.append(self.yan_item(item_id, 1))
+                    self.yan_record_item("item_gain", item_id, 1, "yan_squad")
+        return granted
+
+    def yan_pay_node_cost(self, current):
+        """Take the life the squad pays for the node being left, never below 1."""
+        kind = "BAT" if self.node_requires_battle(self.get_current_node()) else "NOBAT"
+        cost = sum(
+            int(fields["count"]["value"]) for fields in yan_squad_buffs(current, "node_finish_cost")
+            if fields["node"]["valueStr"] == kind
+        )
+        prop = current["player"]["property"]
+        if (paid := min(cost, prop["hp"]["current"] - 1)) > 0:
+            apply_run_resource(prop, "HP", -paid)
+            self.count_life_loss(current)
+            self.yan_record_item("item_spend", "rogue_5_hp", paid, "yan_squad")
+
     def yan_route(self):
         if self.procedural_seed() is not None:
             return self.player_data.extra_save.save_obj[RUN_PROGRESS].get(ROUTE)
@@ -882,6 +945,9 @@ class YanOpeningRoute(YanNodeHooks):
     def yan_enter_sky(self, current, route):
         """地镇 「睁开双眼」: draw the sky coins on the server, as no draw screen can show them in a scene."""
         self.yan_settle_sky_draw(current, route, yan_draw_event(current, f"{self.procedural_seed()}:yan-sky"))
+        place = f"sky:{current['player']['cursor']['zone']}:{self.get_current_node()['index']}"
+        if relics := self.yan_grant_squad_relics(current, "secret_into_reward", place):
+            self.response["items"] = [*self.response["items"], *relics]
         self.yan_finish_node(current)
         position = current["player"]["cursor"]["position"]
         self.yan_stash_state()["skySettled"] = [current["player"]["cursor"]["zone"], position.copy()]
@@ -1222,6 +1288,8 @@ class YanOpeningRoute(YanNodeHooks):
         if zone_index in floors:
             return
         floors.append(zone_index)
+        zone_id = current["map"]["zones"][str(zone_index)]["id"]
+        self.yan_grant_squad_relics(current, "zone_into_reward", f"zone:{zone_index}", zone_id=zone_id)
         rules = [
             (fields["id"]["valueStr"], int(fields["count"]["value"]))
             for fields in yan_squad_buffs(current, "zone_into_reward_stash_recruit")
@@ -1693,6 +1761,8 @@ class YanOpeningRoute(YanNodeHooks):
     def leave_node(self, *, advance_floor=False):
         cursor = self.player_data["rlv2"]["current"]["player"]["cursor"]
         previous_zone = cursor["zone"]
+        if self.procedural_seed() is not None:
+            self.yan_pay_node_cost(self.player_data["rlv2"]["current"])
         self.leave_yan_candle_node(advance_floor=advance_floor)
         if self.procedural_seed() is not None and cursor["zone"] != previous_zone:
             self.yan_grant_floor_stash(self.player_data["rlv2"]["current"], cursor["zone"])

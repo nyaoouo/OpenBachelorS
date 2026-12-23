@@ -62,24 +62,30 @@ def v3_achievement_progress(metadata):
     }
 
 
-def _advance(metadata, thresholds, amounts):
+def _advance(theme, metadata, thresholds, amounts):
+    """Count the amounts, show the counters to the client and return the achievements that are reached."""
+    collect = theme["collect"]
     totals = metadata.setdefault("achievementTotals", {})
     eligible = []
     for key, count in amounts.items():
         achievement, target = thresholds[key]
         if count > 0:
             totals[key] = min(target, totals.get(key, 0) + count)
+            if "achievement" not in collect["pending"]:
+                collect["pending"]["achievement"] = {}
+            collect["pending"]["achievement"][achievement] = [totals[key], target]
             if totals[key] == target:
                 eligible.append(achievement)
     return eligible
 
 
 def record_base_activity(theme, config, metadata, **amounts):
-    _award(theme, config, _advance(metadata, BASE_TOTALS, amounts))
+    _award(theme, config, _advance(theme, metadata, BASE_TOTALS, amounts))
 
 
 def project_achievements(theme, config, *, energy=None, cleared=None, support=None):
     from .opening_reclamation_v3_progress import region_open
+    from .opening_reclamation_v3_story import resident_ids
 
     base = theme["base"]
     complete = theme["collect"]["complete"]
@@ -94,6 +100,7 @@ def project_achievements(theme, config, *, energy=None, cleared=None, support=No
         "achieve_2_3": energy is not None and energy >= 4000,
         "achieve_2_4": "score" in base and base["score"] >= 15000,
         "achieve_2_6": cleared is not None and cleared >= 20,
+        "achieve_2_7": sum(map(len, resident_ids(theme, config))) >= 5,
         "achieve_2_11": support is not None and support >= 120,
         "achieve_2_12": sum(key in recipes for key in owned) >= 15,
         "achieve_2_13": all(key in owned for key, _ in recipes),
@@ -127,7 +134,7 @@ def record_expedition_achievements(theme, config, metadata, current, stage, batt
         "meals": run.get("meals", 0),
         "dispatches": run.get("dispatches", 0),
     }
-    eligible = _advance(metadata, EXPEDITION_TOTALS, counts)
+    eligible = _advance(theme, metadata, EXPEDITION_TOTALS, counts)
     band_id = current["band"]["id"]
     if score["totalScore"] >= config["gameConst"]["bandAchievementScore"] and band_id in BAND_ACHIEVEMENTS:
         eligible.append(BAND_ACHIEVEMENTS[band_id])

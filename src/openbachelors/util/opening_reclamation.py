@@ -144,12 +144,15 @@ def refresh_opening_reclamation(player_data, timestamp):
             from .opening_reclamation_v3_base import project_base_score, project_upgrade_conditions, repair_debris
             from .opening_reclamation_v3_dispatch import EXPEDITION_KEY
             from .opening_reclamation_v3_settlement import project_world
+            from .opening_reclamation_v3_story import project_story
 
             defaults = _initial_v3_theme(detail)
             _fill_missing(theme, defaults)
             project_world(theme, detail)
             repair_debris(theme, player_data.extra_save.save_obj, topic_id)
-            project_base_score(theme, detail, player_data.extra_save.save_obj.get(EXPEDITION_KEY) or {})
+            metadata = player_data.extra_save.save_obj.setdefault(EXPEDITION_KEY, {})
+            project_story(theme, detail, topic_id, metadata, player_data["status"]["flags"])
+            project_base_score(theme, detail, metadata)
             project_upgrade_conditions(theme, detail, topic_id)
             inventory = theme["inventory"]
             cookbooks = inventory["cookbook"].copy()

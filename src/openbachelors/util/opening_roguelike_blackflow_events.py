@@ -10,8 +10,14 @@ from .opening_roguelike_blackflow import (
     BLACKFLOW_EXPEDITION, BLACKFLOW_LIGHT, BLACKFLOW_RULES, BLACKFLOW_SCENE, BLACKFLOW_SCOUT,
 )
 from .opening_roguelike_blackflow_employ import EMPLOY, EMPLOY_KIND
+from .opening_roguelike_blackflow_incidents import (
+    ANY_RELIC, BLACKFLOW_INCIDENTS, GOLD, INCIDENT_TRADES, LIFE, PRECIOUS_RELIC, draw_incidents, incident_family,
+    incident_price,
+)
+from .opening_roguelike_blackflow_residents import BLACKFLOW_RESIDENTS
 from .opening_roguelike_blackflow_scrap import (
-    add_blackflow_scrap, blackflow_scrap_progress, scrap_catalogue, walk_blackflow_vehicle,
+    PART_KINDS, add_blackflow_scrap, blackflow_scrap_progress, part_pool, scrap_catalogue, scrap_enrolled,
+    walk_blackflow_vehicle,
 )
 from .opening_roguelike_blackflow_seeds import BLACKFLOW_SCRAP_SHOP
 from .opening_roguelike_blackflow_sun import BLACKFLOW_SUN, blackflow_sun_incidents
@@ -39,7 +45,6 @@ REST_REWARDS = {
     5: ("rogue_6_ap", 2),
     6: ("rogue_6_max_weight", 1),
 }
-GOLD = "rogue_6_gold"
 RARITIES = ("NORMAL", "RARE", "SUPER_RARE")
 LEAVE = "choice_leave"
 PAY_RELIC = "choice_ro6_sacrifice1_1"
@@ -66,6 +71,7 @@ BLACKFLOW_VOICE = "rogue_6_outbuff_8"
 BLACKFLOW_PALM = "rogue_6_outbuff_32"
 REFRESH = "choice_ro6_wish_3"
 SPECIAL_WALK_INCIDENTS = {"scene_ro6_bomb1_enter", "scene_ro6_normal1_enter", "scene_ro6_normal3_enter"}
+RESIDENT_FLOORS = (2, 4)
 SANDBOX_SCENES = {BLACKFLOW_SCENE, "scene_ro6_end1_enter"}
 
 
@@ -280,6 +286,60 @@ class BlackflowEventMixin:
         ):
             link(start, end)
 
+    def place_blackflow_incidents(self, zone, floor):
+        """Fill the cells which neither a special scene nor a resident uses with ordinary incidents."""
+        if not self.ordinary_blackflow_run() or floor > 5 or zone["id"] != f"zone_{floor}":
+            return
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        nodes = zone["nodes"]
+        seed = f"{self.procedural_seed()}:{zone['index']}:incidents"
+
+        def node_at(x, y):
+            return nodes[self.get_node_idx(x, y)]
+
+        def place(x, y, following, **content):
+            key = self.get_node_idx(x, y)
+            node = {**nodes.get(key, {}), "index": key, "pos": {"x": x, "y": y}, "next": following, **content}
+            if "visibility" in node_at(3, 0):
+                node["visibility"] = blackflow_fog_visibility(node, GRID_EMPTY)
+            nodes[key] = node
+
+        end = node_at(4, 0)["pos"]
+        if floor == 1:
+            lane = next(node["pos"]["y"] for node in nodes.values() if node["pos"]["x"] == 2 and "stage" in node)
+            cells = [(3, lane)]
+        else:
+            # Residents of floors II and IV live on the two empty cells of the branches.
+            cells = [] if floor in RESIDENT_FLOORS and BLACKFLOW_RESIDENTS in progress else [
+                cell for cell in ((2, 1), (2, -1)) if node_at(*cell)["type"] == GRID_EMPTY
+            ]
+            # Beside the boss of floor III the way out would lead around him.
+            if floor != 3 and self.get_node_idx(4, 1) not in nodes:
+                cells.append((4, 1))
+        scenes = draw_incidents(floor, len(cells), progress.get(BLACKFLOW_INCIDENTS, ()), seed)
+        for (x, y), scene in zip(cells, scenes):
+            if (x, y) == (4, 1):
+                place(5, 0, [end], type=GRID_EMPTY)
+                following = [end, {"x": 5, "y": 0}]
+                sources = [node_at(3, 0), node_at(3, 1)]
+            elif floor == 1:
+                following = [end]
+                sources = [Random(f"{seed}:way").choice((node_at(2, 0), node_at(2, y)))]
+            else:
+                following, sources = node_at(x, y)["next"], ()
+                if y > 0:
+                    following = [*following, node_at(3, 0)["pos"]]
+            place(x, y, following, type=INCIDENT, realContent={"scene": scene})
+            for source in sources:
+                source["next"].append({"x": x, "y": y})
+
+    def blackflow_resident_nodes(self, zone):
+        """The nodes for placing residents, who must not depend on an ordinary incident beside the exit."""
+        nodes, key = zone["nodes"], self.get_node_idx(4, 1)
+        if key not in nodes or incident_family(nodes[key].get("realContent", {}).get("scene")) is None:
+            return nodes
+        return {node_id: node for node_id, node in nodes.items() if node_id not in (key, self.get_node_idx(5, 0))}
+
     def relocate_blackflow_walk_node(self, nodes, source, position):
         node = nodes.pop(source)
         for other in nodes.values():
@@ -381,8 +441,7 @@ class BlackflowEventMixin:
 
     def blackflow_exchange_scraps(self, current, item_id):
         """List the sorted part ids that one delivered part can be exchanged for."""
-        theme = opening_roguelike_theme(self.theme_id)
-        items, parts = theme["items"], theme["archiveComp"]["scrap"]["scraps"]
+        items = opening_roguelike_theme(self.theme_id)["items"]
         if item_id == SCRAP_HERB:
             pool = SCRAP_HERB_PAYOUTS
         else:
@@ -391,12 +450,8 @@ class BlackflowEventMixin:
                 key for key, _ in scrap_catalogue()["scrapItemToType"]
                 if ("SUPER_RARE" if key in SCRAP_HIGH_PAYOUTS else items[key]["rarity"]) == rarity
             ]
-        candidates = []
-        for key in sorted(set(pool) - SCRAP_UNPAID):
-            enroll = parts[key]["enrollConditionId"]
-            if not enroll or theme["enrolls"][enroll]["enrollTime"] <= current["game"]["start"]:
-                candidates.append(key)
-        return candidates
+        start = current["game"]["start"]
+        return [key for key in sorted(set(pool) - SCRAP_UNPAID) if scrap_enrolled(key, start)]
 
     def show_blackflow_scrap_continuation(self, current):
         again = (PAY_SCRAP_AGAIN,) if len(current["module"]["scrap"]["inventory"]) else ()
@@ -408,6 +463,8 @@ class BlackflowEventMixin:
             self.add_run_relic(item)
         elif kind == "UPGRADE_TICKET":
             self.add_run_ticket(item, "rest")
+        elif kind == "RECRUIT_TICKET":
+            self.add_run_ticket(item, "scene")
         elif kind == "SCRAP":
             add_blackflow_scrap(current["module"]["scrap"], blackflow_scrap_progress(self.player_data), item)
         elif kind == "SPECIAL_ZONE_AP":
@@ -419,6 +476,48 @@ class BlackflowEventMixin:
             apply_run_resource(current["player"]["property"], kind, count)
         record_opening_roguelike_fact(self.player_data, "item_gain", itemId=item, count=count, source="scene")
         return {"id": item, "count": count, "type": kind}
+
+    def blackflow_incident_seed(self, current):
+        return f"{self.procedural_seed()}:{current['player']['cursor']['zone']}:{self.get_current_node()['index']}"
+
+    def locked_incident_choices(self, current, choices):
+        """Priced choices which the run cannot pay or whose goods it cannot take."""
+        prop, scrap = current["player"]["property"], current["module"]["scrap"]
+        for choice in choices:
+            if (price := incident_price(choice, prop)) is None:
+                continue
+            item, count = price
+            payable = 0 < count < prop["hp"]["current"] if item == LIFE else count <= prop["gold"]
+            _, goods = INCIDENT_TRADES[choice]
+            if (
+                not payable
+                or any(pool in PART_KINDS for pool, _ in goods) and len(scrap["inventory"]) >= scrap["limit"]
+                or any(pool == ANY_RELIC and amount > len(self.blackflow_relic_candidates(current))
+                       for pool, amount in goods)
+            ):
+                yield choice
+
+    def trade_blackflow_incident(self, current, choice, rng):
+        """Pay the price of a choice, hand over its goods and return the facts to record."""
+        prop = current["player"]["property"]
+        receipt = {}
+        if (price := incident_price(choice, prop)) is not None:
+            item, count = price
+            if item == LIFE:
+                prop["hp"]["current"] -= count
+            else:
+                prop["gold"] -= count
+                receipt["goldCost"] = count
+        for item, count in INCIDENT_TRADES[choice][1]:
+            drawn = [(item, count)]
+            if item in PART_KINDS:
+                drawn = [(rng.choice(part_pool(item, current["game"]["start"])), count)]
+            elif item in (ANY_RELIC, PRECIOUS_RELIC):
+                relics = self.blackflow_relic_candidates(current)
+                pool = [relic for relic, rarity in relics if item in (ANY_RELIC, rarity)]
+                drawn = [(relic, 1) for relic in rng.sample(pool, min(count, len(pool)))]
+            self.response["items"] += [self.grant_blackflow_event_reward(current, *gain) for gain in drawn]
+        return receipt
 
     def refuse_blackflow_event(self):
         self.response.update(result=1, error="Unavailable Integrated Strategies choice")

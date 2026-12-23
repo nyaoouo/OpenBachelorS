@@ -31,6 +31,14 @@ BLACKFLOW_INFORMANT_WEIGHTS = (
     ("rogue_6_scrap_M_11", 163),
     ("rogue_6_scrap_M_12", 25),
 )
+# Kinds of parts which events and battles draw from. Parts that are never random or come from better sources
+# stay out: https://prts.wiki/w/拟造物质编目
+PART_KINDS = ("MOVE", "PASSIVE", "GOODS")
+_UNPAID_PARTS = {f"rogue_6_scrap_{part}" for part in (
+    "M_08", "M_11", "M_12", "P_04", "P_05", "P_06", "P_08", "G_08", "G_09", "G_10", "G_11", "G_12", "G_16", "G_18",
+)}
+# Local chance: the wiki only says that a battle drops a part with a high probability.
+BATTLE_PART_PERCENT = 80
 PIONEER_ZONE_POOL = "pool_scrap_6"
 PIONEER_START_POOLS = {
     "rogue_6_band_18": ("pool_scrap_3",),
@@ -74,6 +82,28 @@ def informant_scrap_pick(roll):
 def informant_scrap_draw(seed):
     total = sum(weight for _, weight in BLACKFLOW_INFORMANT_WEIGHTS)
     return informant_scrap_pick(random.Random(seed).randrange(total))
+
+
+def scrap_enrolled(item_id, start):
+    """Whether a part is in the game for a run that began at `start`."""
+    details = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"]["rogue_6"]
+    enroll = details["archiveComp"]["scrap"]["scraps"][item_id]["enrollConditionId"]
+    return not enroll or details["enrolls"][enroll]["enrollTime"] <= start
+
+
+def part_pool(kind, start):
+    """The sorted parts of one kind which events and battles draw from."""
+    return sorted(
+        item_id for item_id, item_kind in scrap_catalogue()["scrapItemToType"]
+        if item_kind == kind and item_id not in _UNPAID_PARTS and scrap_enrolled(item_id, start)
+    )
+
+
+def battle_part_draw(seed, start, *, certain):
+    """The part an ordinary, elite or event battle drops, or None."""
+    rng = random.Random(seed)
+    if certain or rng.randrange(100) < BATTLE_PART_PERCENT:
+        return rng.choice(part_pool(rng.choice(PART_KINDS), start))
 
 
 def scrap_use_count(item_id):

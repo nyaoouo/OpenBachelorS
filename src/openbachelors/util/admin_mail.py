@@ -50,6 +50,9 @@ from .skin_reward import grant_opening_skin
 ADMIN_MAIL_KEY = "admin_mail"
 ADMIN_MAIL_LAST_ID_KEY = "admin_mail_last_id"
 SYSTEM_MAIL_KEY = "opening_system_mail"
+SYSTEM_MAIL_DELIVERED_KEY = "opening_system_mail_delivered"
+MAIL_LIFETIME_DAYS = 30
+MAX_MAIL_LIFETIME_DAYS = 3650
 FIRST_ADMIN_MAIL_ID = 1_000_000
 # The client decodes both mailbox and claim quantities as signed 32-bit integers.
 MAX_ATTACHMENT_COUNT = 2**31 - 1
@@ -255,6 +258,7 @@ def mail_summary(mail, names=None):
         "subject": mail["subject"],
         "content": mail.get("content", ""),
         "createdAt": mail["createdAt"],
+        "expireAt": mail.get("expireAt"),
         "claimed": mail["receiveAt"] >= 0,
         "invalidCount": has_invalid_attachment_count(mail),
         "attachments": [
@@ -271,7 +275,8 @@ async def list_admin_mail(player_id):
     path = existing_player_path(player_id)
     async with get_opening_profile_lock(path):
         profile = await load_existing_player(path)
-        mails = profile["extra"].get(ADMIN_MAIL_KEY, [])
+        now = int(faketime())
+        mails = [mail for mail in profile["extra"].get(ADMIN_MAIL_KEY, []) if mail.get("expireAt", now + 1) > now]
         names = attachment_names(mails)
         return [mail_summary(mail, names) for mail in reversed(mails)]
 
@@ -284,28 +289,44 @@ def next_opening_mail_id(extra):
     return max(legacy_max, previous_id, extra.get(ADMIN_MAIL_LAST_ID_KEY, 0), FIRST_ADMIN_MAIL_ID - 1) + 1
 
 
-async def send_admin_mail(player_id, subject, content, attachments):
+async def send_admin_mail(player_id, subject, content, attachments, expire_days=MAIL_LIFETIME_DAYS):
     path = existing_player_path(player_id)
     if not isinstance(subject, str) or not subject.strip():
         raise ValueError("邮件主题不能为空")
     if not isinstance(content, str):
         raise ValueError("邮件正文必须是文本")
+    if type(expire_days) is not int or not 1 <= expire_days <= MAX_MAIL_LIFETIME_DAYS:
+        raise ValueError(f"邮件有效天数必须为 1 至 {MAX_MAIL_LIFETIME_DAYS} 的整数")
     attachments = normalize_attachments(attachments)
     async with get_opening_profile_lock(path):
         profile = await load_existing_player(path)
         extra = profile["extra"]
         mailbox = extra.setdefault(ADMIN_MAIL_KEY, [])
+        timestamp = int(faketime())
         mail = {
             "id": next_opening_mail_id(extra),
             "subject": subject.strip(),
             "content": content,
-            "createdAt": int(faketime()),
+            "createdAt": timestamp,
+            "expireAt": timestamp + expire_days * DAY_SECONDS,
             "receiveAt": -1,
             "attachments": attachments,
         }
         mailbox.append(mail)
         write_opening_profile(path, profile)
         return mail_summary(mail)
+
+
+def remove_stored_mail(extra, removed):
+    """Remove stored mails and their claim records without freeing their ids."""
+    # A client can still hold a removed mail ID. Never assign it to a new mail.
+    extra[ADMIN_MAIL_LAST_ID_KEY] = max(max(removed), extra.get(ADMIN_MAIL_LAST_ID_KEY, 0))
+    for key in (ADMIN_MAIL_KEY, SYSTEM_MAIL_KEY):
+        if key in extra:
+            extra[key] = [mail for mail in extra[key] if mail["id"] not in removed]
+    for key in ("received_mail_lst", "removed_mail_lst"):
+        if key in extra:
+            extra[key] = [mail_id for mail_id in extra[key] if mail_id not in removed]
 
 
 async def delete_admin_mail(player_id, mail_id=None):
@@ -318,12 +339,7 @@ async def delete_admin_mail(player_id, mail_id=None):
         if not removed:
             return 0
 
-        # A client can still hold a deleted mail ID. Never assign it to a new mail.
-        extra[ADMIN_MAIL_LAST_ID_KEY] = max(max(removed), extra.get(ADMIN_MAIL_LAST_ID_KEY, 0))
-        extra[ADMIN_MAIL_KEY] = [mail for mail in mailbox if mail["id"] not in removed]
-        for key in ("received_mail_lst", "removed_mail_lst"):
-            if key in extra:
-                extra[key] = [existing_id for existing_id in extra[key] if existing_id not in removed]
+        remove_stored_mail(extra, removed)
         write_opening_profile(path, profile)
         return len(removed)
 
@@ -335,6 +351,21 @@ def native_attachment(attachment):
 def player_mail_records(player_data):
     save_obj = player_data.extra_save.save_obj
     return [mail for key in (ADMIN_MAIL_KEY, SYSTEM_MAIL_KEY) for mail in save_obj.get(key, [])]
+
+
+def expire_player_mail(player_data):
+    """Date undated stored mails and remove the expired ones."""
+    if not player_data.is_opening:
+        return
+    timestamp = int(faketime())
+    removed = set()
+    for mail in player_mail_records(player_data):
+        # A mail stored without an expiry can hold unclaimed items, so it gets a full lifetime from now.
+        expire_at = mail.setdefault("expireAt", max(timestamp, mail["createdAt"]) + MAIL_LIFETIME_DAYS * DAY_SECONDS)
+        if expire_at <= timestamp:
+            removed.add(mail["id"])
+    if removed:
+        remove_stored_mail(player_data.extra_save.save_obj, removed)
 
 
 def list_player_admin_mail(player_data):
@@ -349,7 +380,7 @@ def list_player_admin_mail(player_data):
             "content": mail["content"],
             "items": [native_attachment(item) for item in mail["attachments"]],
             "createAt": mail["createdAt"],
-            "expireAt": -1,
+            "expireAt": mail["expireAt"],
             "receiveAt": mail["receiveAt"],
             "state": int(mail["receiveAt"] >= 0),
             "hasItem": int(bool(mail["attachments"])),

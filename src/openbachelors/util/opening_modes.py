@@ -78,9 +78,13 @@ def initialize_opening_roguelike(player_data):
 
 
 def refresh_opening_modes(player_data, timestamp):
+    from .opening_reclamation_shop import SHOP_CATALOG, reclamation_wallet
+
     refresh_opening_campaign(player_data, timestamp)
     refresh_opening_crisis(player_data)
     refresh_opening_reclamation(player_data, timestamp)
+    for shop_id in SHOP_CATALOG:
+        reclamation_wallet(player_data, shop_id)
     tower = player_data["tower"]["outer"]
     unlocked = int(has_opening_tower_pass(player_data))
     if tower["hasTowerPass"] != unlocked:
