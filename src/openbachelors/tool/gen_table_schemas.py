@@ -1,4 +1,4 @@
-"""Generate util/table_schemas.py from OpenArknightsFBS client-table schema revisions."""
+"""Generate resource/table_schemas.py from OpenArknightsFBS client-table schema revisions."""
 
 import argparse
 from pathlib import Path
@@ -13,7 +13,7 @@ TABLE_FILES = {
     "medal": "FBS/medal_table.fbs",
     "item": "FBS/item_table.fbs",
 }
-OUTPUT = Path(__file__).resolve().parent.parent / "util" / "table_schemas.py"
+OUTPUT = Path(__file__).resolve().parent.parent / "resource" / "table_schemas.py"
 
 
 def require_zero_defaults(label, tables, enums):

@@ -11,20 +11,17 @@ from ...mission.missions import grant_mission_reward
 from .meta import sync_opening_roguelike_talent_points
 from .recruit import base_recruit_hope
 from . import theme_of
-from ...util.resource_runtime_state import active_resources
+from ...resource.state import active_resources
 from ...util.run_random import choice
 from ...util.schedule_inertia import EveryMonths, anchor, next_repeat
-from ...util.stock_base import log_off
+from ...resource.stock_base import log_off
 
 
 MONTH_TEAM = "MONTH_TEAM"
 MONTH_TEAM_BP_ELIGIBLE = "monthTeamBpEligible"
 SKILL_TABLE = RES_EXCEL_DIRPATH + "skill_table.json"
-# The localized task text identifies deployments of these exact token actors.
-MONTH_TEAM_DEPLOY_TOKENS = {
-    "char_249_mlyss": ("缪尔赛思的战术点", "token_10030_mlyss_wtrman"),
-    "char_003_kalts": ("Mon3tr", "token_10002_kalts_mon3tr"),
-}
+# {operator: [the token's name in the localized task text, the token actor it deploys]}
+DEPLOY_TOKEN_DATA = "data/opening_month_team_tokens.json"
 TICKET_POOLS = (
     ("sniper", "caster", "support", "medic"),
     ("pioneer", "warrior", "tank", "special"),
@@ -287,7 +284,8 @@ def opening_month_team_deploy_goal(team):
     subject = match.group(1)
     if subject == characters[char_id]["name"]:
         return (char_id, template) if template else (char_id,)
-    token = MONTH_TEAM_DEPLOY_TOKENS.get(char_id)
+    tokens = const_json_loader[DEPLOY_TOKEN_DATA]
+    token = tokens[char_id] if char_id in tokens else None
     if token and subject == token[0] and token[1] in characters[char_id]["displayTokenDict"]:
         return (token[1],)
     return ()

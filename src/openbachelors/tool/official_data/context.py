@@ -3,6 +3,7 @@
 import json
 import re
 import time
+from pathlib import PurePosixPath
 
 from ...const import filepath
 from .jsontext import Document
@@ -11,13 +12,17 @@ from .jsontext import Document
 RELEASES = "opening_stage_cutoff_releases.json"
 GACHA = "gacha_data.json"
 SUPPLEMENTS = "gacha_opening_supplements.json"
-SHOPS = "opening_historical_side_story_shops.json"
-REWARDS = "opening_side_story_rewards.json"
+SIDE_STORIES = "side_story/"
 BUNDLES = "opening_shop_bundles.json"
 
 
 class BadInput(Exception):
     pass
+
+
+def event_file(activity_id):
+    """The file of one side story, below data/; the only kind of data file the tool creates."""
+    return f"{SIDE_STORIES}{activity_id}.json"
 
 
 class Context:
@@ -74,10 +79,12 @@ class Context:
         return row["name"] if row else char_id
 
     def document(self, name, provenance=False):
-        key = f"provenance/{name}" if provenance else name
+        # A sidecar is named after its data file alone, also for files in folders.
+        key = f"provenance/{PurePosixPath(name).name}" if provenance else name
         if key not in self._documents:
+            empty = ("[]\n" if provenance else "{}\n") if name.startswith(SIDE_STORIES) else None
             try:
-                self._documents[key] = Document(self.data_dir / key)
+                self._documents[key] = Document(self.data_dir / key, empty)
             except (OSError, ValueError) as error:
                 raise BadInput(f"cannot read {self.data_dir / key}: {error}") from None
         return self._documents[key]
@@ -123,7 +130,11 @@ class Context:
                     target = row["target"]
                     if any(target == old or target.startswith(old + "/") for old in replaced):
                         document.delete([], position)
-            document.append([], [row for row, _ in queued])
+            rows = [row for row, _ in queued]
+            if document.data:
+                document.append([], rows)
+            else:
+                document.fill_lines(rows)
 
     def finish(self):
         """Print the diff of every changed data file and, with --write, save it with its provenance rows."""

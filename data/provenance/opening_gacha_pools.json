@@ -1,0 +1,4 @@
+[
+  {"target": "/retired", "class": "推断", "source": "the later reruns carry the same limited operators (comment in the code, commit f5c0ef7c); docs/gacha-pool-recovery.md lists the two older runs", "recorded": "2026-12-24"},
+  {"target": "/names/NORM_79_0_4", "class": "推断", "source": "came from the code (commit dadc1f16): the table has no mark for 联合行动; docs/cn-android-update-2026-12-02/p1/content.md (user confirmed 2026-12-03)", "recorded": "2026-12-24"}
+]

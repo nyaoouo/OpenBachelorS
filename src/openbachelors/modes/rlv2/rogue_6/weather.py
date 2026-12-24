@@ -6,6 +6,7 @@ from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....registry import Entry, Registry
 from ....util.const_json_loader import const_json_loader
 from ..base import ThemeModule
+from .goods_scrap import GOODS
 from .rules import BLACKFLOW_DOOR
 from .scrap import (
     PIONEER_ZONE_POOL,
@@ -246,8 +247,9 @@ def apply_blackflow_weather_step(current, weather, path):
         if "visibility" in node and node["visibility"] != VISIBLE:
             node["visibility"] = VISIBLE
             for _, item in module["scrap"]["inventory"]:
-                if item["id"] == "rogue_6_scrap_G_03":
-                    item["value"] += 1
+                good = GOODS.get(item["id"])
+                if good is not None and (gain := good.gains.get("reveal", 0)):
+                    item["value"] += gain
     sub_id = state["subId"]
     if sub_id in WEATHER_COSTS and not state.get("ignoreCosts"):
         kind, cost = WEATHER_COSTS[sub_id]

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from ..const.filepath import OPENING_SAV_DIRPATH
-from ..util.admin_players import profile_view
+from ..admin.players import profile_view
 from ..util.helper import get_username_by_token
 from ..depot.item_use import depot_voucher_definition
 from ..util.profile_store import (

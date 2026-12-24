@@ -596,7 +596,7 @@ def get_sandbox_manager(player_data, topic_id, request_json, response):
     return SandboxBasicManager(player_data, topic_id, request_json, response)
 
 
-def _opening_v2_action(player_data, request_json, action):
+def _opening_v2_action(player_data, request_json, action, *, keeps_settlement=False):
     from ..medals import refresh_opening_reclamation_medals
     from .recipes import refresh_v2_recipes
 
@@ -610,6 +610,9 @@ def _opening_v2_action(player_data, request_json, action):
     timestamp = int(faketime())
     refresh_opening_reclamation(player_data, timestamp)
     world = OpeningReclamationV2(player_data, timestamp)
+    if not keeps_settlement:
+        # Any other action first closes a settlement page that was left open.
+        opening_v2_rift.close_rift(world, {})
     response = action(world, request_json)
     if isinstance(response, dict) and "error" not in response:
         if world._game() is not None:
@@ -619,12 +622,12 @@ def _opening_v2_action(player_data, request_json, action):
     return response
 
 
-def _opening_v2_battle_action(player_data, request_json, action):
+def _opening_v2_battle_action(player_data, request_json, action, *, keeps_settlement=False):
     def perform(world, body):
         manager = get_sandbox_manager(player_data, body["topicId"], body, {})
         return action(world, manager)
 
-    return _opening_v2_action(player_data, request_json, perform)
+    return _opening_v2_action(player_data, request_json, perform, keeps_settlement=keeps_settlement)
 
 
 def _opening_v2_economy_action(player_data, request_json, action, *, challenge=False, rift=False):
@@ -716,7 +719,8 @@ async def sandboxPerm_sandboxV2_battleStart(player_data, request: Request):
 async def sandboxPerm_sandboxV2_battleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_battle_action(player_data, request_json, finish_reclamation_battle)
+        # A resent report of a rift's last battle must leave its settlement page open.
+        return _opening_v2_battle_action(player_data, request_json, finish_reclamation_battle, keeps_settlement=True)
     response = {}
 
     log_battle_log_if_necessary(player_data, request_json["data"])
@@ -1009,13 +1013,15 @@ async def sandboxPerm_sandboxV2_riftCreate(player_data, request: Request):
 @router.post("/sandboxPerm/sandboxV2/riftSettle")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_riftSettle(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_rift.settle_rift)
+    return _opening_v2_action(
+        player_data, await request.json(), opening_v2_rift.settle_rift, keeps_settlement=True,
+    )
 
 
 @router.post("/sandboxPerm/sandboxV2/riftClose")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_riftClose(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_rift.close_rift)
+    return _opening_v2_action(player_data, await request.json(), opening_v2_rift.close_rift, keeps_settlement=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/riftSetDifficulty")

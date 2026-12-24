@@ -510,7 +510,7 @@ async def activity_act24side_battleStart(player_data, request: Request):
         activity_id = request_json.get("activityId")
         if not isinstance(activity_id, str) or activity_id not in HUNTING_ACTIVITIES or side_story_stage_activity(request_json.get("stageId")) != activity_id:
             return {"result": 1, "error": "Stage does not belong to this hunting activity"}
-        from ..bp.bp_quest import opening_battle_start
+        from ..quest.battle import opening_battle_start
 
         return opening_battle_start(player_data, request_json)
 
@@ -539,7 +539,7 @@ async def activity_act24side_battleFinish(player_data, request: Request):
         activity_id = request_json.get("activityId")
         if not isinstance(activity_id, str) or activity_id not in HUNTING_ACTIVITIES or side_story_battle_activity(attempt) != activity_id:
             return {"result": 1, "error": "Battle does not belong to this hunting activity"}
-        from ..bp.bp_quest import opening_battle_finish
+        from ..quest.battle import opening_battle_finish
 
         return opening_battle_finish(player_data, request_json)
 

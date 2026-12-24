@@ -11,7 +11,8 @@
             "anon/ffa8bddfbc025cfe21f4df112340a164.bin": "CAB-967586173c51ac60f86de17c3e4b1a32",
             "arts/[pack]cmgachapool.ab": "arts/[pack]cmgachapool.ab",
             "[uc]shaders.ab": "[uc]shaders.ab"
-        }
+        },
+        "nativeUi": true
     },
     "LIMITED_61_0_1": {
         "version": "25-05-01-05-22-15_988a76",
@@ -330,7 +331,8 @@
             "arts/[pack]cmgachapool.ab": "arts/[pack]cmgachapool.ab",
             "anon/fc2d5c7750596c62c748dc87eb834d42.bin": "CAB-967586173c51ac60f86de17c3e4b1a32",
             "[uc]shaders.ab": "[uc]shaders.ab"
-        }
+        },
+        "nativeUi": true
     },
     "LINKAGE_74_0_3": {
         "version": "26-06-12-11-25-22_fc6f3b",
@@ -344,7 +346,8 @@
             "arts/[pack]cmgachapool.ab": "arts/[pack]cmgachapool.ab",
             "anon/fc2d5c7750596c62c748dc87eb834d42.bin": "CAB-967586173c51ac60f86de17c3e4b1a32",
             "[uc]shaders.ab": "[uc]shaders.ab"
-        }
+        },
+        "nativeUi": true
     },
     "LINKAGE_77_0_1": {
         "version": "26-09-03-04-06-00_ed95a2",
@@ -358,7 +361,8 @@
             "anon/a90f86ed9fd93b2c2af4fd0571371829.bin": "CAB-967586173c51ac60f86de17c3e4b1a32",
             "[uc]shaders.ab": "[uc]shaders.ab",
             "anon/d18eade0736a6e017095df3593149d3b.bin": "CAB-658d74aab777086fc32b93f385be999a"
-        }
+        },
+        "nativeUi": true
     },
     "LINKAGE_48_0_1": {
         "version": "24-03-06-07-46-40-d13e0f",

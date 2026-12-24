@@ -7,9 +7,9 @@ from pathlib import Path
 from struct import pack, pack_into, unpack_from
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 
-from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, runtime_assets, stock_base as stock
+from ..resource import gacha_bundle, gacha_history, gacha_linkage_asset, runtime_assets, stock_base as stock
 from ..util.helper import get_asset_filename
-from .restorations import RESTORATIONS
+from .records import RECORDS
 
 
 LEVEL_HEADER_SIZE = 128
@@ -129,7 +129,10 @@ def _release_input_path(roots, logical_path):
 class HistoricalAssets:
     def __init__(self, activity_id):
         self.activity_id = activity_id
-        self.restoration = RESTORATIONS.get(activity_id)
+        record = RECORDS.get(activity_id)
+        if record is None or record.restoration is None:
+            raise stock.StockError(f"缺少 {activity_id} 的历史资源重建参数。")
+        self.restoration = record.restoration
         self.history_root = _configured_input_root("OBS_SIDE_STORY_HISTORY_ROOT")
         self.compiled_root = _configured_input_root("OBS_SIDE_STORY_RECOMPILED_LEVEL_ROOT")
         self.release_roots = runtime_assets.active_roots()

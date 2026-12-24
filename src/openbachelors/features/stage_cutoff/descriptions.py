@@ -1,12 +1,12 @@
 import logging
 from collections.abc import Mapping
 
-from ...util import gacha_bundle
-from ...util.resource_patch import FieldEdit, ResourcePatchError
-from ...util.resource_patch_fields import SIGN_HEADER_SIZE, text_assets
-from ...util.resource_patch_tables import TABLE_MODEL_COMPILER, read_model
-from ...util.stock_base import PARSE_ERRORS, field, string, target, uint, vector_slots
-from ...util.table_data import TableDataError
+from ...resource import gacha_bundle
+from ...resource.patch import FieldEdit, ResourcePatchError
+from ...resource.patch_fields import SIGN_HEADER_SIZE, text_assets
+from ...resource.patch_tables import TABLE_MODEL_COMPILER, read_model
+from ...resource.stock_base import PARSE_ERRORS, field, string, target, uint, vector_slots
+from ...resource.table_data import TableDataError
 
 logger = logging.getLogger(__name__)
 

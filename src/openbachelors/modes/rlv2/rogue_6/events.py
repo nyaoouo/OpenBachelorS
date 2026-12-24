@@ -15,6 +15,7 @@ from .duel import DUEL_NODE, duel_scene
 from .employ import EMPLOY, EMPLOY_NODES
 from .exits import EVACUATE_SCENES
 from .expedition import EXPEDITION_FLOORS
+from .goods_scrap import GOODS
 from .incidents import (
     ANY_RELIC, BLACKFLOW_INCIDENTS, GOLD, INCIDENT_TRADES, LIFE, PRECIOUS_RELIC, draw_incidents,
     incident_price,
@@ -66,14 +67,11 @@ PAY_SCRAP = "choice_ro6_sacrifice1_11"
 FIRST_SCRAP_OFFERS = {f"choice_ro6_sacrifice1_{number}" for number in (12, 13, 18, 20)}
 PAY_SCRAP_AGAIN = "choice_ro6_sacrifice1_14"
 STOP_SCRAP_EXCHANGE = "choice_ro6_sacrifice1_17"
-# (result scene, claim choice) for a delivered NORMAL, RARE, SUPER_RARE part and for G_13.
+# (result scene, claim choice) for a delivered NORMAL, RARE, SUPER_RARE part and for one with an exchange of its own.
 SCRAP_RESULTS = ((11, 12), (12, 13), (18, 18), (20, 20))
 SCRAP_AGAIN_RESULTS = ((14, 15), (15, 16), (19, 19), (21, 21))
-SCRAP_UNPAID = {f"rogue_6_scrap_G_{number:02d}" for number in (1, 8, 12, 13)}
 # RARE parts that only a SUPER_RARE part brings.
 SCRAP_HIGH_PAYOUTS = {f"rogue_6_scrap_{part}" for part in ("M_08", "P_04", "P_05", "P_06", "P_08")}
-SCRAP_HERB = "rogue_6_scrap_G_13"
-SCRAP_HERB_PAYOUTS = tuple(f"rogue_6_scrap_G_{number:02d}" for number in (4, 6, 7, 9, 10, 11, 14, 16, 17, 18))
 RESTORE_CULTURE, TAKE_CULTURE = "choice_ro6_sacrifice2_20", "choice_ro6_sacrifice2_21"
 CULTURE_GOODS = 2
 # 回滚文明 repeats the ids of the ordinary 失与得, except for the two results of 薄葬草.
@@ -90,6 +88,12 @@ def _event(kind, scene, mark=None):
     if mark is not None:
         row["attach"] = [mark]
     return row
+
+
+def _exchange_of_its_own(item_id):
+    """The parts 失与得 gives for this one in place of those of its rarity; empty for most parts."""
+    good = GOODS.get(item_id)
+    return good.exchanged_for if good is not None else ()
 
 
 def culture_id(ordinary_id):
@@ -336,16 +340,15 @@ class BlackflowEventMixin:
     def blackflow_exchange_scraps(self, current, item_id):
         """List the sorted part ids that one delivered part can be exchanged for."""
         items = opening_roguelike_theme(self.theme_id)["items"]
-        if item_id == SCRAP_HERB:
-            pool = SCRAP_HERB_PAYOUTS
-        else:
+        if not (pool := _exchange_of_its_own(item_id)):
             rarity = items[item_id]["rarity"]
             pool = [
                 key for key, _ in scrap_catalogue()["scrapItemToType"]
                 if ("SUPER_RARE" if key in SCRAP_HIGH_PAYOUTS else items[key]["rarity"]) == rarity
             ]
         start = current["game"]["start"]
-        return [key for key in sorted(set(pool) - SCRAP_UNPAID) if scrap_enrolled(key, start)]
+        unpaid = {good.id for good in GOODS if good.never_exchanged}
+        return [key for key in sorted(set(pool) - unpaid) if scrap_enrolled(key, start)]
 
     def show_blackflow_scrap_continuation(self, current):
         again = (PAY_SCRAP_AGAIN,) if len(current["module"]["scrap"]["inventory"]) else ()
@@ -544,7 +547,7 @@ class BlackflowEventMixin:
         item = inventory[choice]["id"]
         candidates = self.blackflow_exchange_scraps(current, item)
         rarity = opening_roguelike_theme(self.theme_id)["items"][item]["rarity"]
-        tier = len(RARITIES) if item == SCRAP_HERB else RARITIES.index(rarity)
+        tier = len(RARITIES) if _exchange_of_its_own(item) else RARITIES.index(rarity)
         seed = f"{self.procedural_seed()}:{key}:sacrifice:{item}"
         rng = Random(f"{seed}:second" if second else seed)
         scene, number = (SCRAP_AGAIN_RESULTS if second else SCRAP_RESULTS)[tier]

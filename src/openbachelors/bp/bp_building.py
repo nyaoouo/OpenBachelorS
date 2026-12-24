@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON
+from ..content.requests import require_opening_mode
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..building.clock import sync_opening_base_clock
@@ -47,7 +48,7 @@ from ..building.rooms import (
     validate_building_preset_use,
     validate_building_room_staff,
 )
-from ..util.player_data import is_opening_mode, player_data_decorator
+from ..util.player_data import player_data_decorator
 from ..building.facilities import (
     finish_opening_room_upgrade,
     finish_opening_specialization,
@@ -91,11 +92,6 @@ from ..social.friends import (
 from ..building.workshop import decompose_opening_furniture, sync_opening_workshop
 
 router = APIRouter()
-
-
-async def require_opening_mode():
-    if not is_opening_mode():
-        raise HTTPException(status_code=404)
 
 
 opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])

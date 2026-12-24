@@ -3,7 +3,9 @@ from ....const.filepath import SANDBOX_PERM_TABLE
 from ....util.const_json_loader import const_json_loader
 from ..topics import _fill_missing
 from ..archive import initial_collection
-from .manager import V2_TEMPLATE, fill_portable, project_v2_for_client, recover_v2_starter
+from .manager import (
+    V2_TEMPLATE, OpeningReclamationV2, fill_portable, project_v2_for_client, recover_v2_starter,
+)
 from .base import refresh_repair_discount
 from .guides import finish_reclamation_tip
 from .layout import refresh_layouts
@@ -12,7 +14,7 @@ from .progress import (
 )
 from .racing import refresh_v2_racing
 from .recipes import refresh_v2_recipes
-from .rift import refresh_v2_rift
+from .rift import close_rift, refresh_v2_rift, settlement_lost, upgrade_hunt_prey
 from .special import refresh_v2_challenge
 from ....util.run_random import bind_mode
 from ..base import Topic
@@ -231,6 +233,9 @@ def _refresh(player_data, topic_id, timestamp):
         _fill_missing(theme, {"build": {"book": {}, "building": {}, "tactical": {}, "animal": {}}})
         refresh_v2_recipes(theme, detail)
     refresh_v2_rift(theme)
+    upgrade_hunt_prey(theme, player_data.extra_save.save_obj)
+    if settlement_lost(theme["riftInfo"]):
+        close_rift(OpeningReclamationV2(player_data, timestamp), {})
     return {"day": day, "inChallenge": theme["status"]["isChallenge"]}
 
 

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from ..const.filepath import BUILDING_DATA, MEDAL_TABLE, OPENING_SAV_DIRPATH
-from ..util.admin_players import profile_view
+from ..admin.players import profile_view
 from ..util.const_json_loader import const_json_loader
 from ..util.extra_save import BasicExtraSave
 from ..util.faketime import faketime

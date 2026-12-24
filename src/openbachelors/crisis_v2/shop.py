@@ -7,8 +7,8 @@ from .missions import (
     opening_crisis_claimed_goods,
     opening_crisis_wallet,
 )
-from ..util.operator_reward import award_opening_operator
-from ..util.skin_reward import player_owns_skin
+from ..user.operator_reward import award_opening_operator
+from ..user.skin_reward import player_owns_skin
 
 
 CRISIS_SHOP_DATA = "data/opening_crisis_shop.json"

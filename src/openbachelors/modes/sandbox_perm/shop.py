@@ -12,8 +12,8 @@ from ...user.profile_cosmetics import (
 )
 from .topics import refresh_opening_reclamation
 from ...shop.goods import finish_ladder_step, ladder_state, opening_good_remaining
-from ...util.operator_reward import award_opening_operator
-from ...util.skin_reward import player_owns_skin
+from ...user.operator_reward import award_opening_operator
+from ...user.skin_reward import player_owns_skin
 
 
 LOCKED_TIER = "换取完上一层级的全部奖励后解锁"

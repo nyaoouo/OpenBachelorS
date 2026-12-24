@@ -5,7 +5,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from ..util.faketime import faketime
-from ..util.migrations import PAID_RENAME_CARD_GOOD_ID, recover_paid_opening_rename_card
+from ..user.migrations import PAID_RENAME_CARD_GOOD_ID, recover_paid_opening_rename_card
 from ..shop.cash import (
     LOCAL_PAYMENT_APP,
     CashProduct,

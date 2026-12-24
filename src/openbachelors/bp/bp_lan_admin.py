@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictBool, ValidationError
 
-from ..util import lan_admin
-from ..util.request_origin import reject_cross_site
+from ..admin import lan_admin
+from ..admin.request_origin import reject_cross_site
 
 
 logger = logging.getLogger(__name__)

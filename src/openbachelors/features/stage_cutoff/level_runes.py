@@ -8,8 +8,9 @@ import re
 from threading import Lock
 from time import perf_counter
 
-from ...util import level_data, startup_progress
-from ...util.resource_patch import BundleCompiler, ResourcePatchError
+from ...resource import level_data
+from ...util import startup_progress
+from ...resource.patch import BundleCompiler, ResourcePatchError
 
 COMPILER_ID = "stage-cutoff-level-runes"
 MARKER = "obs_stage_cutoff"

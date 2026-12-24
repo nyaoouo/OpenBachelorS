@@ -5,7 +5,7 @@ from ..util.const_json_loader import const_json_loader
 from ..depot.item_use import ItemUseError
 from ..mission.missions import ITEM_TABLE, grant_mission_consumable
 from ..user.profile_cosmetics import _detached_cosmetic_view
-from ..util.skin_reward import grant_opening_skin, player_owns_skin
+from ..user.skin_reward import grant_opening_skin, player_owns_skin
 
 
 SKIN_BLINDBOX_POOL = "data/opening_skin_blindbox.json"

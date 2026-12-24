@@ -1,4 +1,4 @@
-from ...util import resource_runtime_state
+from ...resource import state
 from ...medals.award import has_earned_medal
 from ...retro.unlock import opening_retro_opened, opening_retro_stage_stars, opening_retro_trail
 from .availability import available_suite
@@ -12,7 +12,7 @@ PHASE_EXPOSURE_KEY = "permanentSideStoryMedalsExposure"
 
 def phase_row_exposed(retro_id: str, reward_id: str, now: int) -> bool:
     """True when the active resource publication exposes this row for the current catalog digest and early state."""
-    active = resource_runtime_state.active_resources()
+    active = state.active_resources()
     if active is None or active.settings.get(PHASE_DIGEST_KEY) != phase_catalog_digest():
         return False
     record = active.settings[PHASE_EXPOSURE_KEY]

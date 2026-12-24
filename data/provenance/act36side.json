@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "https://ak.hypergryph.com/news/0732 and https://ak.hypergryph.com/news/5141, official tables for act36side, TYPE_ACT36SIDE and the two hidden medals, and historical Android manifest 24-09-05-09-46-01-db17aa (46783eb67).", "recorded": "2026-12-18"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://ak.hypergryph.com/news/0732 §四, trust increase for Marcille, Laios, Chilchuck and Senshi in the event stages; IDs from character_table.json.", "recorded": "2026-12-18"},
+  {"target": "/shop", "class": "官方公告", "source": "https://ak.hypergryph.com/news/0732 and https://prts.wiki/w/泰拉饭#罗德岛健康市集 (rev 439070). Official notice records the market, currency and item categories. The historical PRTS shop tab records the 34 original prices, quantities and stock limits. IDs were resolved against item_table and building_data.", "recorded": "2026-12-18"},
+  {"target": "/restoration", "class": "生成", "source": "moved from src/openbachelors/side_story/restorations/act36side.py at 49ebfd90: parameters for rebuilding the event from its archived official resources", "recorded": "2026-12-24"}
+]

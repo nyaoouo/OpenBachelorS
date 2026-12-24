@@ -40,6 +40,7 @@ from .treasure import (
 from .report import (
     blackflow_battle_facts, blackflow_frostcrystal_defeat, blackflow_shop_loot, blackflow_sun_observation,
 )
+from .move_scrap import VEHICLES, is_local_vehicle, jumps_at_random
 from .passive_scrap import passive_battle_reward, passive_landing, passive_sale
 from .seeds import BLACKFLOW_SCRAP_SHOP, apply_blackflow_goods, consume_blackflow_legacy
 from .shop import (
@@ -50,12 +51,10 @@ from .scrap import (
     BLACKFLOW_SCRAP,
     BLACKFLOW_MOSS_BALL,
     BLACKFLOW_STARTING_SCRAP,
-    BLACKFLOW_SUPPORTED_SCRAPS,
     BLACKFLOW_TRADE_CAPACITY,
     BLACKFLOW_TRADE_GIFT_BANDS,
     BLACKFLOW_WHEEL,
     BLACKFLOW_WHEEL_PRICE,
-    LOCAL_VEHICLES,
     MORE_PARTS,
     PIONEER_BANDS,
     PIONEER_START_ITEMS,
@@ -87,7 +86,7 @@ from .incidents import (
     hidden_incident_choices, incident_battle_pay, incident_battle_relics, incident_family, lake_answer,
 )
 from .surprise import (
-    GOLD_CHOICE, KEY_CHOICE, QUIET_END, QUIET_ENTRY, QUIET_LAST_FLOOR, QUIET_PART_CHOICES, QUIET_REWARDS, QUIET_VEHICLE,
+    GOLD_CHOICE, KEY_CHOICE, QUIET_END, QUIET_ENTRY, QUIET_LAST_FLOOR, QUIET_PART_CHOICES, QUIET_REWARDS,
     finds_quiet_corner, next_quiet_scene,
 )
 from .ending_3 import (
@@ -1211,12 +1210,6 @@ class Rlv2Theme6BasicManager(
         self.get_current_node()["stage"] = stage_id
         self.offer_battle(current, stage_id)
 
-    def offer_battle(self, current, stage_id):
-        current["player"]["state"] = "PENDING"
-        current["player"]["pending"] = [{"index": "e_4", "type": "BATTLE", "content": {
-            "battle": {"state": 0, "stageId": stage_id},
-        }}]
-
     def offer_awaited_battle(self, current):
         """Offer the battle waiting on the own cell when no points are left; the client enters no cell without them."""
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
@@ -1238,16 +1231,13 @@ class Rlv2Theme6BasicManager(
         return battle["stageId"] if self.node_stage(self.get_current_node()) == battle["stageId"] else None
 
     def reopen_interrupted_battle(self):
-        """Offer a battle again that was left with no points; the client enters no cell without them."""
+        """Offer a battle again that was left before its end; the client cannot go on from a started one."""
         if not self.has_blackflow_route():
             return
         current = self.player_data["rlv2"]["current"]
         self.offer_awaited_battle(current)
         event = opening_roguelike_pending(current, "BATTLE")
-        if (
-            event is None or event["content"]["battle"]["state"] != 1
-            or current["module"]["gridZone"]["stepRemain"]
-        ):
+        if event is None or event["content"]["battle"]["state"] != 1:
             return
         battle = event["content"]["battle"]
         stage_id = battle["stageId"] if "stageId" in battle else self.node_stage(self.get_current_node())
@@ -1502,7 +1492,7 @@ class Rlv2Theme6BasicManager(
                 self.request_json["route"] = route
         # The player's own cell names a merchant or a waiting battle, not a jump.
         random_jump = (
-            not active["isWalk"] and inst_id in inventory and inventory[inst_id]["id"] == QUIET_VEHICLE
+            not active["isWalk"] and inst_id in inventory and jumps_at_random(inventory[inst_id]["id"])
             and route[-1:] != [origin_id]
         )
         if not route and not random_jump:
@@ -1522,7 +1512,7 @@ class Rlv2Theme6BasicManager(
         destination_id = route[-1]
         if (
             destination_id == origin_id or active["isWalk"] or inst_id not in inventory
-            or inventory[inst_id]["id"] not in BLACKFLOW_SUPPORTED_SCRAPS
+            or VEHICLES.get(inventory[inst_id]["id"]) is None
         ):
             return super().convert_gridZone_req(battle=battle)
 
@@ -1537,11 +1527,12 @@ class Rlv2Theme6BasicManager(
         if battle and (stage_id is None or self.request_json.get("stageId") not in (None, "", stage_id)):
             return self.movement_error()
         item_id = inventory[inst_id]["id"]
-        if item_id == "rogue_6_scrap_M_16" and self.blackflow_node_completed(destination):
+        vehicle = VEHICLES.get(item_id)
+        if vehicle.new_nodes_only and self.blackflow_node_completed(destination):
             return self.movement_error()
         target_type = self.blackflow_vehicle_target_type(destination)
-        if item_id == "rogue_6_scrap_M_13" and "zone_end" in destination:
-            target_type = "EVACUATE"
+        if vehicle.exit_type is not None and "zone_end" in destination:
+            target_type = vehicle.exit_type
         landing = blackflow_vehicle_landing(
             scrap,
             origin_id=origin_id, origin_pos=nodes[origin_id]["pos"],
@@ -1664,31 +1655,12 @@ class Rlv2Theme6BasicManager(
             raise RuntimeError("Accepted Blackflow landing lost its vehicle")
         if spent:
             self.replace_broken_vehicle(current, landing["instId"])
-        player = current["player"]
         item_id = landing["itemId"]
-        if item_id == QUIET_VEHICLE:
-            self.response.setdefault("pushMessage", []).append({"path": "rlv2VehicleRandMove", "payload": {}})
-        elif item_id == "rogue_6_scrap_M_09":
-            apply_run_resource(player["property"], "POPULATION", 2)
-        elif item_id == "rogue_6_scrap_M_10":
-            apply_run_resource(player["property"], "GOLD", 4)
-        elif item_id == "rogue_6_scrap_M_12":
-            grid = current["module"]["gridZone"]
-            grid["stepRemain"] += 3
-            grid["needConfirmStepZero"] = false
-        elif item_id == "rogue_6_scrap_M_16":
-            node = self.get_current_node()
-            node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.SHOP)
-            if "realContent" in node:
-                del node["realContent"]
-            if "attach" in node:
-                marks = node["attach"].copy()
-                if BLACKFLOW_TREASURE_MARK in marks and blackflow_treasure_enabled(current, run):
-                    node["attach"] = [BLACKFLOW_TREASURE_MARK]
-                else:
-                    del node["attach"]
+        vehicle = VEHICLES.get(item_id)
+        if vehicle.arrived is not None:
+            vehicle.arrived(self, current)
         destination_id = self.get_current_node()["index"]
-        zone = player["cursor"]["zone"]
+        zone = current["player"]["cursor"]["zone"]
         progress = blackflow_scrap_progress(self.player_data)
         self.apply_blackflow_passives(current, run, effects)
         if effects["buffs"] or effects["battleRelics"]:
@@ -2138,7 +2110,7 @@ class Rlv2Theme6BasicManager(
         if (
             player["state"] != "WAIT_MOVE" or cursor["position"] is None or active["isWalk"]
             or route and str(route[-1]) == self.get_node_idx(cursor["position"]["x"], cursor["position"]["y"])
-            or scrap["inventory"][active["instId"]]["id"] != QUIET_VEHICLE
+            or not jumps_at_random(scrap["inventory"][active["instId"]]["id"])
             or self.player_data.extra_save.save_obj[RUN_PROGRESS].get("awaiting_battle")
             or self.logical_floor(cursor["zone"]) > QUIET_LAST_FLOOR or self.current_blackflow_portal(current)
             or not finds_quiet_corner(self.procedural_seed(), cursor["zone"], active["instId"])
@@ -2151,7 +2123,7 @@ class Rlv2Theme6BasicManager(
         current["module"]["gridZone"]["zones"][zone["id"]]["nodes"][node["index"]]["state"] = 0
         player["state"] = "PENDING"
         player["pending"] = [self.blackflow_scene(current, QUIET_ENTRY)]
-        self.record_node_fact("scrap_move", itemId=QUIET_VEHICLE)
+        self.record_node_fact("scrap_move", itemId=scrap["inventory"][active["instId"]]["id"])
         return True
 
     def leave_quiet_corner(self):
@@ -2344,7 +2316,7 @@ class Rlv2Theme6BasicManager(
             scrap_id = informant_scrap_draw(rng.getrandbits(64), current["game"]["start"])
         elif choice in QUIET_PART_CHOICES:
             # The run leaves this floor next, so the part must outlast it.
-            while (scrap_id := informant_scrap_draw(rng.getrandbits(64), current["game"]["start"])) in LOCAL_VEHICLES:
+            while is_local_vehicle(scrap_id := informant_scrap_draw(rng.getrandbits(64), current["game"]["start"])):
                 pass
         elif choice == "choice_ro6_end1_1":
             if blackflow_truth_marked(zone) or mark_blackflow_truth(zone) is None:

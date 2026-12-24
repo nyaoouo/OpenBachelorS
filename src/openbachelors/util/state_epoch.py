@@ -33,7 +33,7 @@ def read_opening_state_epoch():
 
 
 def complete_opening_state_upgrade():
-    from .resource_publications import json_bytes, write_atomic
+    from ..resource.publications import json_bytes, write_atomic
 
     current = read_opening_state_epoch()
     if current == LEGACY_OPENING_STATE_EPOCH:

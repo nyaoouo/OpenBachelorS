@@ -1,0 +1,13 @@
+[
+  {"target": "*", "class": "推断", "source": "upstream (pfyy) automatic update, commit aaf7af1b (2026-11-23): upstream's literal list of /shop/getLowGoodList goods, moved unchanged from bp/bp_shop.py; shop/goods.local_limit lifts the limits of consumables at run time", "recorded": "2026-12-24"},
+  {"target": "/goodList/30", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): stage-2 row added", "recorded": "2026-12-24"},
+  {"target": "/goodList/31", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): stage-2 row added", "recorded": "2026-12-24"},
+  {"target": "/goodList/32", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): stage-2 row added", "recorded": "2026-12-24"},
+  {"target": "/goodList/33", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): stage-2 row added", "recorded": "2026-12-24"},
+  {"target": "/goodList/34", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): stage-2 row added", "recorded": "2026-12-24"},
+  {"target": "/goodList/17/availCount", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): T3 material unlimited since 2026-11-01 (感谢庆典2026)", "recorded": "2026-12-24"},
+  {"target": "/goodList/18/availCount", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): T3 material unlimited since 2026-11-01 (感谢庆典2026)", "recorded": "2026-12-24"},
+  {"target": "/goodList/19/availCount", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): T3 material unlimited since 2026-11-01 (感谢庆典2026)", "recorded": "2026-12-24"},
+  {"target": "/goodList/20/availCount", "class": "推断", "source": "PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07): T3 material unlimited since 2026-11-01 (感谢庆典2026)", "recorded": "2026-12-24"},
+  {"target": "/groupsInfo/2", "class": "推断", "source": "upstream (pfyy) automatic update, commit aaf7af1b (2026-11-23); 1490 + 10500 of PRTS 采购中心/凭证交易所 rev 451223, commit b8510f6d (2026-12-07); limited stage-2 rows total 10375, so the unlock needs unlimited buys", "recorded": "2026-12-24"}
+]

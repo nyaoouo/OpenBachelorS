@@ -12,85 +12,10 @@ from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
 from ..quest.addon_battle import finish_opening_training, start_opening_training
-from ..stages.deep_sea import change_deep_sea_branches
 from ..user.gallery import claim_opening_gallery_collection_reward, claim_opening_gallery_first_rewards
 from ..medals.award import claim_opening_medal_reward
-from .bp_quest import opening_battle_finish, opening_battle_start
 
 router = APIRouter()
-
-
-@router.post("/deepSea/branch")
-@player_data_decorator
-async def deepSea_branch(player_data, request: Request):
-    request_json = await request.json()
-
-    if player_data.is_opening:
-        try:
-            return change_deep_sea_branches(
-                player_data, request_json.get("branches") if isinstance(request_json, dict) else None
-            )
-        except ValueError as error:
-            raise HTTPException(status_code=400, detail=str(error))
-
-    for branch in request_json["branches"]:
-        tech_tree_id = branch["techTreeId"]
-        branch_id = branch["branchId"]
-
-        player_data["deepSea"]["techTrees"][tech_tree_id]["branch"] = branch_id
-
-    response = {}
-    return response
-
-
-@router.post("/act25side/battleStart")
-@player_data_decorator
-async def act25side_battleStart(player_data, request: Request):
-    request_json = await request.json()
-    if player_data.is_opening:
-        return opening_battle_start(player_data, request_json)
-
-    stage_id = request_json["stageId"]
-    player_data.extra_save.save_obj["cur_stage_id"] = stage_id
-
-    response = {
-        "result": 0,
-        "battleId": "00000000-0000-0000-0000-000000000000",
-        "apFailReturn": 0,
-        "isApProtect": 0,
-        "inApProtectPeriod": false,
-        "notifyPowerScoreNotEnoughIfFailed": false,
-    }
-    return response
-
-
-@router.post("/act25side/battleFinish")
-@player_data_decorator
-async def act25side_battleFinish(player_data, request: Request):
-    request_json = await request.json()
-    if player_data.is_opening:
-        return opening_battle_finish(player_data, request_json)
-
-    log_battle_log_if_necessary(player_data, request_json["data"])
-
-    response = {
-        "result": 0,
-        "apFailReturn": 0,
-        "expScale": 1.2,
-        "goldScale": 1.2,
-        "rewards": [],
-        "firstRewards": [],
-        "unlockStages": [],
-        "unusualRewards": [],
-        "additionalRewards": [],
-        "furnitureRewards": [],
-        "overrideRewards": [],
-        "alert": [],
-        "suggestFriend": false,
-        "pryResult": [],
-        "itemReturn": [],
-    }
-    return response
 
 
 @router.post("/charm/setSquad")

@@ -9,8 +9,8 @@ from ..registry import Entry
 if TYPE_CHECKING:
     from pydantic import BaseModel
 
-    from ..util.resource_patch import BundleCompiler, Patch
-    from ..util.resource_patch_index import ResourceIndex
+    from ..resource.patch import BundleCompiler, Patch
+    from ..resource.patch_index import ResourceIndex
 
 
 @dataclass(frozen=True)

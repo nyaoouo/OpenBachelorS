@@ -5,7 +5,7 @@ from datetime import datetime
 from urllib.parse import quote
 
 from ...const import filepath
-from .context import REWARDS, SHOPS
+from .context import event_file
 from .operators import editing_blocked
 from .sources import CN_TIME
 
@@ -186,11 +186,12 @@ def event_shop(ctx, activity_id, title=None):
     name, groups = parsed
     ctx.say(f"event-shop {activity_id}: {page.title} revid {page.revid}, {name}, "
             f"{sum(map(len, groups))} row(s) in {len(groups)} group(s)")
-    document = ctx.document(SHOPS)
-    saved = document.data.get(activity_id)
+    target = event_file(activity_id)
+    document = ctx.document(target)
+    saved = document.data.get("shop")
     entry = {"name": name, "source": f"https://prts.wiki/w/{page.title.replace(' ', '_')}#{name}", "groups": groups}
     if saved is None:
-        document.append([], [(activity_id, entry)])
+        document.append([], [("shop", entry)], sibling=False)
     elif _shape(saved["name"], saved["groups"]) == _shape(name, groups):
         ctx.say(f"event-shop {activity_id}: the saved shelf agrees with PRTS")
         return
@@ -204,10 +205,10 @@ def event_shop(ctx, activity_id, title=None):
                         "--replace takes PRTS")
             return
         ctx.say(f"event-shop {activity_id}: replacing the saved shelf ({detail})")
-        document.replace([activity_id], entry)
+        document.replace(["shop"], entry)
     source = (f"PRTS {page.title} https://prts.wiki/w/{quote(page.title)} revid {page.revid}, section {name}: the "
               f"EventShopList block, {sum(map(len, groups))} rows in page order")
-    ctx.record(SHOPS, f"/{activity_id}", "官方公告", source, page.fetched, replaces=True)
+    ctx.record(target, "/shop", "官方公告", source, page.fetched, replaces=True)
 
 
 def trust_boost(ctx, activity_id, title=None):
@@ -226,27 +227,23 @@ def trust_boost(ctx, activity_id, title=None):
         return
     ids = [operators[name][0] for name in names]
     ctx.say(f"trust-boost {activity_id}: {page.title} revid {page.revid}: {' '.join(names)}")
-    document = ctx.document(REWARDS)
-    data = document.data
-    entry = data.get(activity_id)
-    if entry is None:
-        # The layout of an entry that holds the list alone, when there is one.
-        template = next((document.node([key]) for key, value in data.items() if set(value) == {"favorOperators"}), None)
-        document.append([], [(activity_id, {"favorOperators": ids})], template)
-    elif "favorOperators" not in entry:
-        document.append([activity_id], [("favorOperators", ids)])
-    elif set(entry["favorOperators"]) == set(ids):
+    target = event_file(activity_id)
+    document = ctx.document(target)
+    saved = document.data.get("favorOperators")
+    if saved is None:
+        document.append([], [("favorOperators", ids)], sibling=False)
+    elif set(saved) == set(ids):
         ctx.say(f"trust-boost {activity_id}: the saved list agrees with PRTS")
         return
     elif not ctx.replace:
-        ctx.problem(f"trust-boost {activity_id}: ours {[ctx.name_of(i) for i in entry['favorOperators']]}, "
+        ctx.problem(f"trust-boost {activity_id}: ours {[ctx.name_of(i) for i in saved]}, "
                     f"PRTS {names}; --replace takes PRTS")
         return
     else:
-        document.replace([activity_id, "favorOperators"], ids)
+        document.replace(["favorOperators"], ids)
     source = (f"PRTS {page.title} https://prts.wiki/w/{quote(page.title)} revid {page.revid}: the "
               "活动信赖获取提升干员 list")
-    ctx.record(REWARDS, f"/{activity_id}/favorOperators", "官方公告", source, page.fetched, replaces=True)
+    ctx.record(target, "/favorOperators", "官方公告", source, page.fetched, replaces=True)
 
 
 def side_stories(ctx, ahead=60 * 86400):

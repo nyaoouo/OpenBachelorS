@@ -2,7 +2,7 @@ import logging
 from functools import cache
 from typing import NamedTuple
 
-from ..util import stock_base
+from ..resource import stock_base
 from ..util.const_json_loader import const_json_loader
 from ..building.rooms import add_opening_furniture, ensure_opening_furniture_stock
 from .gp_tickets import gift_package_ticket_ids

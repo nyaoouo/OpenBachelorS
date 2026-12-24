@@ -13,7 +13,7 @@ from ..tower import records as tower_records
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from .award import medal_in_window, refresh_can_award
-from ..util.stock_base import log_unsupported, unsupported_rows
+from ..resource.stock_base import log_unsupported, unsupported_rows
 
 
 # Paths that judge every row of their templates; the refresh and reclamation judge row by row.

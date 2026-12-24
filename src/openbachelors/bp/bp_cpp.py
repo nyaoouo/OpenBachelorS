@@ -9,11 +9,11 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 from ..const import region
-from ..util import cpp_details, cpp_tables
-from ..util.admin_players import get_player_snapshot
-from ..util.cpp_matrix import build_effective_matrix, split_stage_ids
-from ..util.cpp_player_export import export_skland
-from ..util.cpp_tables import CppDataUnavailable
+from ..cpp import details, tables
+from ..admin.players import get_player_snapshot
+from ..cpp.matrix import build_effective_matrix, split_stage_ids
+from ..cpp.player_export import export_skland
+from ..cpp.tables import CppDataUnavailable
 from ..util.faketime import faketime
 from ..util.player_data import is_opening_mode
 from ..util.web_player import WebPlayerError, resolve_web_player, web_player_error_response
@@ -21,7 +21,7 @@ from ..util.web_player import WebPlayerError, resolve_web_player, web_player_err
 
 router = APIRouter()
 CPP_APP_ROOT = Path(__file__).resolve().parents[1] / "web" / "cpp" / "app"
-CONTAINERS = {cpp_tables.CONTAINER_NAME: cpp_tables, cpp_details.CONTAINER_NAME: cpp_details}
+CONTAINERS = {tables.CONTAINER_NAME: tables, details.CONTAINER_NAME: details}
 NO_STORE = {"Cache-Control": "no-store"}
 NO_CACHE = {"Cache-Control": "no-cache"}
 ASSET_CACHE = {"Cache-Control": "public, max-age=31536000, immutable"}

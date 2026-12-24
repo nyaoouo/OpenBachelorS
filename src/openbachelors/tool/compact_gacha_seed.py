@@ -6,9 +6,10 @@ from pathlib import Path
 from shutil import copy2, copystat
 from zipfile import ZipFile, ZipInfo
 
-from ..util import gacha_history as history, gacha_schedule as schedule
+from ..resource import gacha_history as history
+from ..gacha import schedule
 from ..util.helper import get_asset_filename
-from ..util.stock_base import StockIndex
+from ..resource.stock_base import StockIndex
 
 
 def compact_index(pool_id, source, spec):

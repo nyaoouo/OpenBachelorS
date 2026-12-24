@@ -8,7 +8,8 @@ from threading import Lock
 from zipfile import BadZipFile, ZipFile
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE, ZONE_TABLE
-from ..util import gacha_bundle, gacha_schedule, entry_hub, runtime_assets, stock_base as stock
+from ..resource import gacha_bundle, entry_hub, runtime_assets, stock_base as stock
+from ..gacha import schedule
 from ..crisis_v2 import assets as crisis_v2_assets
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_asset_filename
@@ -280,7 +281,7 @@ def _write_publication(parent_version, window, roots, plan):
         # Keep resource versions for existing Stars reopen settings stable.
         del plan_data["activity_id"]
     if record is not None and record.resources == "base":
-        from ..util.resource_patch_history import ENTRY_MISSING, hub_has_entry
+        from ..resource.patch_history import ENTRY_MISSING, hub_has_entry
 
         hub_bundle = parent_asset(stock.stock_index().locate("hub"), standalone=True)[2]
         if not hub_has_entry(hub_bundle, plan.activity_id):
@@ -341,17 +342,17 @@ def _write_publication(parent_version, window, roots, plan):
         for name, archive in generated.items():
             filename = get_asset_filename(name)
             path = runtime_assets.generated_path(version, filename)
-            gacha_schedule.write_atomic(path, archive)
+            schedule.write_atomic(path, archive)
             paths[filename] = path
     for entry, filename, archive in replacements:
         crisis_v2_assets.replace_asset_entry(entry, archive)
         path = runtime_assets.generated_path(version, filename)
-        gacha_schedule.write_atomic(path, archive)
+        schedule.write_atomic(path, archive)
         paths[filename] = path
     if not all(Path(path).is_file() for path in paths.values()):
         raise stock.StockError("活动重开的父版本缺少已发布资源。")
     manifest["versionId"] = version
-    gacha_schedule.write_atomic(marker_path, _json_bytes(marker))
+    schedule.write_atomic(marker_path, _json_bytes(marker))
     runtime_assets.freeze_publication(version, _json_bytes(manifest), base, paths)
     return version
 
@@ -361,7 +362,7 @@ def publish_reopen(parent_version, window):
     roots = runtime_assets.active_roots()
     if roots.generated is None:
         raise stock.StockError("活动重开需要配置独立的 OBS_ASSET_GENERATED_ROOT。")
-    if problem := gacha_schedule.schedule_gate():
+    if problem := schedule.schedule_gate():
         raise stock.StockError(problem)
     try:
         stock.stock_manifest()
@@ -401,7 +402,7 @@ def reopen_publication_problem(window):
 
 
 def reopen_publication_ready(version, window):
-    if gacha_schedule.schedule_gate():
+    if schedule.schedule_gate():
         return False
     try:
         ready = runtime_assets.publication(version)

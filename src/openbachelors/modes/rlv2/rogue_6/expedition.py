@@ -5,7 +5,7 @@ EXPEDITION_RELIC = "rogue_6_relic_final_3"
 
 def blackflow_expedition_route(game, *, cleared_default, has_eye):
     if (
-        game["theme"] != "rogue_6" or game["mode"] != "NORMAL"
+        game["mode"] != "NORMAL"
         or game["predefined"] is not None or not cleared_default or not has_eye
     ):
         return None

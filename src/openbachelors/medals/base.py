@@ -48,9 +48,12 @@ class BattleRule(Entry):
     # listing a suite's medals, for the resource build and event medals: (suite, rules) -> ids a battle can award
     supported: Callable[[object, list], set[str]]
     # settling an accepted, non-practice battle: (player_data, suite, rules, attempt, summary, timestamp) -> ids met
+    # (with `every_run`, also a failed or practice one)
     qualify: Callable[[object, object, list, dict, dict, int], set[str]]
     # publishing progress, after a battle and in the medal sync: (player_data, suite, rules, timestamp)
     # -> {medal id: (current, target)} of the rules that keep a counter
     progress: Callable[[object, object, list, int], dict[str, tuple[int, int]]] | None = None
     # an accepted battle starts: (player_data, attempt, request_json); keeps in attempt what the settlement needs
     battle_started: Callable[[object, dict, dict], None] | None = None
+    # failed and practice battles of an event count too
+    every_run: bool = False

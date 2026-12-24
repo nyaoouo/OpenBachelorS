@@ -3,7 +3,7 @@ from ..util.const_json_loader import ConstJson, const_json_loader
 from ..mission.missions import ITEM_TABLE
 from .profile_cosmetics import player_owns_opening_cosmetic
 from ..quest.stage import has_cleared_opening_stage
-from ..util.skin_reward import player_owns_skin
+from .skin_reward import player_owns_skin
 
 
 def expand_gallery_rewards(rewards, tables):

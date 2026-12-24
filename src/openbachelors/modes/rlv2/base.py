@@ -236,5 +236,5 @@ class Theme(Entry):
     collect_run: Callable[[dict, dict, dict, dict, dict], None] | None = None
     # login, before the month boards, whatever theme is being played: (player_data)
     refreshed: Callable[[object], None] | None = None
-    # login, last repair of a saved run of this theme: (manager)
+    # login, last repair of a saved run of this theme before a left battle is offered again: (manager)
     resume_run: Callable[[Rlv2BasicManager], None] | None = None

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..const.filepath import ACTIVITY_TABLE
 from ..util.const_json_loader import ConstJsonLike, const_json_loader
-from ..util.stock_base import log_off
+from ..resource.stock_base import log_off
 
 REGISTRY_PATH = "data/opening_explore_rule_sets.json"
 RULES_PATH = "data/opening_explore_rules_{}.json"

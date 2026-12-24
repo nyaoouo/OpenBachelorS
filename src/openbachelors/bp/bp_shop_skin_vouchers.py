@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from ..const.filepath import OPENING_SAV_DIRPATH
-from ..util.admin_players import profile_view
+from ..admin.players import profile_view
 from ..util.faketime import faketime
 from ..util.helper import get_username_by_token
 from ..depot.item_use import ItemUseError, consume_opening_consumable
@@ -13,9 +13,9 @@ from ..util.profile_store import (
 )
 from ..shop.ordering import by_field, newest_first
 from ..util.player_data import PlayerData, is_opening_mode, player_data_decorator
-from ..util.skin_reward import grant_opening_skin, player_owns_skin
+from ..user.skin_reward import grant_opening_skin, player_owns_skin
 from .bp_mission import require_opening_missions
-from .bp_shop import skin_purchase_error
+from ..shop.skin import skin_purchase_error
 
 
 router = APIRouter()

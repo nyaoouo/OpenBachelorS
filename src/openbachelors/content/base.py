@@ -1,13 +1,21 @@
+from __future__ import annotations
+
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from ..registry import Entry
+
+if TYPE_CHECKING:
+    from fastapi import APIRouter
 
 
 @dataclass(frozen=True, kw_only=True)
 class Content(Entry):
     """What one piece of content adds at the named moments of the game; every hook is optional."""
 
+    # routes only this module uses, mounted by app.py
+    router: APIRouter | None = None
     # new save, to change the template in place: (template, timestamp)
     fresh_template: Callable[[dict, int], None] | None = None
     # login, idempotent: (player_data, timestamp)

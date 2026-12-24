@@ -80,10 +80,10 @@ def _battle_settled(player_data, attempt, summary, response, timestamp):
     from .events import record_event_battle
     from .progress import award_stage_medals, award_suite_medals
 
-    if attempt["completeState"] < STAGE_STATES["PASS"]:
-        return
     if "openedRetro" not in attempt:
         record_event_battle(player_data, attempt, summary, timestamp)
+        return
+    if attempt["completeState"] < STAGE_STATES["PASS"]:
         return
     suite = available_suite(attempt["openedRetro"]["retroId"], timestamp)
     if suite is not None:

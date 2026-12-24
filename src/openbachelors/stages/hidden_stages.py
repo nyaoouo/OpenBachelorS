@@ -1,12 +1,16 @@
 """dungeon.hideStages 隐藏关: the missions that unlock a hidden stage."""
 import re
 
+from fastapi import APIRouter, Depends, HTTPException, Request
+
 from ..const.filepath import ACTIVITY_TABLE, ENEMY_HANDBOOK_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..content.requests import require_opening_mode
+from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
 from ..char_build.equipment import opening_battle_stats
 from ..quest.stage import COMPLETE, unlock_opening_stages
-from ..util.stock_base import log_off, log_unsupported
+from ..resource.stock_base import log_off, log_unsupported
 
 
 CONTENT_KEY = "opening_content"
@@ -200,10 +204,27 @@ def unlock_hidden_stage(player_data, stage_id) -> bool:
     return True
 
 
+router = APIRouter(dependencies=[Depends(require_opening_mode)])
+
+
+@router.post("/quest/unlockHideStage")
+@player_data_decorator
+async def quest_unlockHideStage(player_data, request: Request):
+    try:
+        payload = await request.json()
+    except ValueError:
+        payload = None
+    stage_id = payload.get("stageId") if isinstance(payload, dict) else None
+    if not unlock_hidden_stage(player_data, stage_id):
+        raise HTTPException(status_code=400, detail="Hidden stage cannot be unlocked")
+    return {}
+
+
 ENTRY = Content(
     id="hidden_stages",
     fresh_template=fresh_hidden_stages_template,
     synced=sync_hidden_stages,
     stage_unlockable=hidden_stages_stage_allowed,
     battle_settled=record_hidden_stages_battle,
+    router=router,
 )

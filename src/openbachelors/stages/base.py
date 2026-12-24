@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ..registry import Entry
-from ..util.battle_facts import Battle
+from .battle_facts import Battle
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -7,14 +7,14 @@ from pathlib import Path
 from threading import RLock
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
-from ..util import runtime_assets
+from ..resource import runtime_assets
 from ..util.const_json_loader import ConstJson, const_json_loader
-from ..util.gacha_schedule import base_version, write_atomic
+from ..gacha.schedule import base_version, write_atomic
 from .local_reopen import (
-    ACTIVITY_ID, HUNTING_ACTIVITY_TYPE, RERUN_TYPE, local_reopen_ids, local_reopen_record, report_dropped_records,
+    ACTIVITY_ID, HUNTING_ACTIVITY_TYPE, RERUN_TYPE, local_reopen_ids, local_reopen_record,
 )
-from ..util.resource_runtime_state import active_resources
-from ..util.stock_base import log_off
+from ..resource.state import active_resources
+from ..resource.stock_base import log_off
 
 
 ACTIVITY_TYPE = "TYPE_ACT9D0"
@@ -250,7 +250,6 @@ def reopen_settings():
             reason = reopen_publication_problem(window)
             if reason is None and version is None:
                 reason = "当前资源版本没有经验证的重开发布。"
-    report_dropped_records()
     activities = []
     for activity_id in local_reopen_ids():
         basic = side_story_basic(activity_id) if history_available(activity_id) else None

@@ -43,8 +43,8 @@ from ..side_story.events import (
     side_story_token_id,
 )
 from ..char_build.favor import opening_trust_threshold
-from ..util.skin_reward import grant_opening_skin
-from ..util.stock_base import log_off, log_unsupported, unsupported_rows
+from ..user.skin_reward import grant_opening_skin
+from ..resource.stock_base import log_off, log_unsupported, unsupported_rows
 
 
 MISSION_TABLE = RES_EXCEL_DIRPATH + "mission_table.json"
@@ -773,7 +773,7 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
             grant_mission_reward(player_data, item, items, count)
         return
     if kind == "CHAR":
-        from ..util.operator_reward import award_opening_operator
+        from ..user.operator_reward import award_opening_operator
 
         for _ in range(count):
             items.append({
@@ -831,7 +831,7 @@ def claim_opening_mission(player_data, mission_id, rule, kind, items, refresh=Tr
         return False
     for _, reward in rule["rewards"] or ():
         if reward["type"] == "CHAR":
-            from ..util.operator_reward import award_opening_operator
+            from ..user.operator_reward import award_opening_operator
 
             items.append({**reward.copy(), "charGet": award_opening_operator(player_data, reward["id"])})
         else:
@@ -945,7 +945,7 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
                 elif grant_side_story_token(player_data, reward["id"], reward["count"]):
                     items.append(reward.copy())
             elif reward["type"] == "CHAR":
-                from ..util.operator_reward import award_opening_operator
+                from ..user.operator_reward import award_opening_operator
 
                 operator = award_opening_operator(player_data, reward["id"], timestamp)
                 items.append({**reward.copy(), "charGet": operator})

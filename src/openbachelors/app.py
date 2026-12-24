@@ -31,23 +31,18 @@ from .bp import (
     bp_config,
     bp_cpp,
     bp_crisisV2,
-    bp_deep_sea,
     bp_depot,
     bp_depot_char_voucher,
     bp_depot_full_potential,
     bp_depot_material_voucher,
     bp_depot_option_voucher,
     bp_depot_random_operator_voucher,
-    bp_explore,
     bp_gacha,
     bp_gacha_log,
     bp_general,
-    bp_hidden_stage,
     bp_lan_admin,
     bp_mail,
-    bp_mainline_clue,
     bp_mission,
-    bp_mission_archive,
     bp_openServerV3,
     bp_opening_minimal,
     bp_pay,
@@ -63,7 +58,6 @@ from .bp import (
     bp_shop_gift_tickets,
     bp_shop_skin_blindbox,
     bp_shop_skin_vouchers,
-    bp_siracusa_map,
     bp_social,
     bp_storyreview,
     bp_templateShop,
@@ -74,7 +68,8 @@ from .bp import (
     legacy_bp,
     misc_bp,
 )
-from .activities import ACTIVITIES, SIDE_STORIES
+from . import content
+from .activities import ACTIVITIES
 from .const.filepath import CONFIG_JSON
 from .modes.sandbox_perm import TOPICS
 from .modes.sandbox_perm import routes as sandbox_perm_routes
@@ -82,15 +77,15 @@ from .registry import check_registries
 from .bp import bp_admin_item_audit
 from .bp.bp_resource_jobs import create_resource_jobs_router
 from .util.const_json_loader import const_json_loader
-from .util import lan_admin
+from .admin import lan_admin
 from .util.db_manager import get_db_conn_or_pool, IS_DB_READY, clear_db_pool
 from .util.helper import get_httpx_client, is_android, is_app_frozen
 from .util.official_version_check import start_official_version_check
 from .util.startup import clear_embedded_startup, prepare_embedded_startup, warm_android_assets
 from .util.player_data import migrate_opening_profiles
 from .util.request_diagnostics import add_request_diagnostics
-from .util.resource_runtime import require_resource_jobs, runtime_for_app
-from .util.resource_runtime_state import resource_view
+from .resource.runtime import require_resource_jobs, runtime_for_app
+from .resource.state import resource_view
 
 
 @asynccontextmanager
@@ -220,13 +215,7 @@ app.include_router(bp_yostar.router)
 app.include_router(legacy_bp.router)
 app.include_router(misc_bp.router)
 app.include_router(bp_opening_minimal.router)
-app.include_router(bp_explore.router)
-app.include_router(bp_mission_archive.router)
-app.include_router(bp_mainline_clue.router)
-app.include_router(bp_hidden_stage.router)
-app.include_router(bp_deep_sea.router)
-app.include_router(bp_siracusa_map.router)
-for entry in (*ACTIVITIES, *SIDE_STORIES):
+for entry in (*content.REGISTRY, *ACTIVITIES):
     if entry.router is not None:
         app.include_router(entry.router)
 bp_pc_client.include_pc_routers(app, const_json_loader[CONFIG_JSON])

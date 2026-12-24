@@ -12,9 +12,10 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
-from ..util import channel_likes, channel_notice, lan_admin, official_channel
-from ..util.admin_players import get_player_snapshot
-from ..util.gacha_schedule import write_atomic
+from ..communication_channel import likes, notice, official
+from ..admin import lan_admin
+from ..admin.players import get_player_snapshot
+from ..gacha.schedule import write_atomic
 from ..util.helper import get_httpx_client
 from ..util.web_player import WebPlayerError, resolve_web_player
 
@@ -22,11 +23,11 @@ from ..util.web_player import WebPlayerError, resolve_web_player
 logger = logging.getLogger(__name__)
 router = APIRouter()
 admin_router = APIRouter(prefix="/api/official-channel", include_in_schema=False)
-CHANNEL = official_channel.CHANNEL_ROOT
+CHANNEL = official.CHANNEL_ROOT
 API = CHANNEL + "/api"
 ASSETS = CHANNEL + "/assets/"
 ENTRY = "/page/communication-channel"
-OFFICIAL_WEBVIEW = official_channel.OFFICIAL_WEBVIEW
+OFFICIAL_WEBVIEW = official.OFFICIAL_WEBVIEW
 OFFICIAL_CDN = "https://web.hycdn.cn/"
 CDN_ASSET = re.compile(
     r"(?:arknights/webview/[\w-]+/communication_channel/|static/js/umd/react(?:-dom)?/"
@@ -147,7 +148,7 @@ async def _newest_post_id(channel):
 async def _has_unread(channel, player_id):
     try:
         post_id = await _newest_post_id(channel)
-        return post_id is not None and bool(await channel_notice.unread_ids(player_id, [post_id]))
+        return post_id is not None and bool(await notice.unread_ids(player_id, [post_id]))
     except Exception as error:
         logger.warning("Could not check the channel red dot: %s", type(error).__name__)
         return False
@@ -156,7 +157,7 @@ async def _has_unread(channel, player_id):
 @router.get(API + "/user-notice")
 async def communication_channel_user_notice(request: Request):
     player_id = _resolve(request.query_params.get("u8_token", "").strip())
-    red_dot = player_id is not None and await _has_unread(official_channel.service(request), player_id)
+    red_dot = player_id is not None and await _has_unread(official.service(request), player_id)
     return JSONResponse({"data": {"redDot": red_dot}}, headers=NO_STORE)
 
 
@@ -308,7 +309,7 @@ async def communication_channel_token(request: Request):
 
 @router.get(API + "/categories")
 async def communication_channel_categories(request: Request):
-    data = await official_channel.service(request).read("categories")
+    data = await official.service(request).read("categories")
     return channel_response(data if data is not None else {"categories": []})
 
 
@@ -344,7 +345,7 @@ def _remember_emojis(data):
 
 @router.get(API + "/emojis")
 async def communication_channel_emojis(request: Request):
-    data = await official_channel.service(request).read("emojis")
+    data = await official.service(request).read("emojis")
     if data is not None:
         _remember_emojis(data)
     else:
@@ -376,7 +377,7 @@ def _status_post(status):
 
 def _post_id(post):
     post_id = post.get("id")
-    return post_id if isinstance(post_id, str) and channel_likes.POST_ID.fullmatch(post_id) else None
+    return post_id if isinstance(post_id, str) and likes.POST_ID.fullmatch(post_id) else None
 
 
 def _snapshot(post):
@@ -397,7 +398,7 @@ def _served(post, liked, is_new=False):
 async def _favorites_page(player_id, cursor, limit):
     if player_id is None:
         return channel_response({"posts": [], "nextCursor": None, "hasMore": False})
-    records = [record for record in await channel_likes.list_likes(player_id) if record["post"] is not None]
+    records = [record for record in await likes.list_likes(player_id) if record["post"] is not None]
     if cursor is not None:
         ids = [record["id"] for record in records]
         if cursor not in ids:
@@ -427,10 +428,10 @@ async def communication_channel_posts(
     params = {"category": category, "limit": limit}
     if cursor is not None:
         params["cursor"] = cursor
-    channel = official_channel.service(request)
+    channel = official.service(request)
     try:
         data = await channel.read("posts", params)
-    except official_channel.CursorExpired:
+    except official.CursorExpired:
         return _cursor_expired()
     if not isinstance(data, dict) or not isinstance(data.get("posts"), list):
         if data is not None:
@@ -445,10 +446,10 @@ async def communication_channel_posts(
         if post_id is not None:
             snapshots[post_id] = _snapshot(post)
             _remember(post_id, snapshots[post_id])
-    liked = await channel_likes.refresh(player_id, snapshots) if player_id is not None else set()
+    liked = await likes.refresh(player_id, snapshots) if player_id is not None else set()
     unread = set()
     if player_id is not None and category == "all" and cursor is None:
-        unread = await channel_notice.unread_ids(player_id, list(snapshots), remember_page=True)
+        unread = await notice.unread_ids(player_id, list(snapshots), remember_page=True)
     posts = []
     for post in relayed:
         post_id = _post_id(post)
@@ -468,7 +469,7 @@ async def communication_channel_mark_read(request: Request):
     last_seen_id = body.get("lastSeenId") if isinstance(body, dict) else None
     if isinstance(last_seen_id, str):
         try:
-            await channel_notice.mark_read(player_id, last_seen_id)
+            await notice.mark_read(player_id, last_seen_id)
         except OSError as error:
             logger.warning("Could not save channel read state: %s", type(error).__name__)
             return _error(500, "无法保存动态已读记录。")
@@ -483,18 +484,18 @@ async def communication_channel_favorite(post_id: str, request: Request):
         if like:
             return _error(409, "这是本地服务器的提示，不能点赞。")
         return channel_response({"favorited": False})
-    if channel_likes.POST_ID.fullmatch(post_id) is None:
+    if likes.POST_ID.fullmatch(post_id) is None:
         return _error(404, "动态不存在。")
     player_id = _player(request)
     if player_id is not None:
         try:
             if like:
-                await channel_likes.add_like(player_id, post_id, RECENT_POSTS.get(post_id))
+                await likes.add_like(player_id, post_id, RECENT_POSTS.get(post_id))
             else:
-                await channel_likes.remove_like(player_id, post_id)
-        except channel_likes.LikesFull:
+                await likes.remove_like(player_id, post_id)
+        except likes.LikesFull:
             return _error(409, "点赞的动态太多了，请先取消一些。")
-        except channel_likes.LikesUnreadable:
+        except likes.LikesUnreadable:
             return _error(409, "点赞记录无法读取，请联系本地服务器管理者。")
     return channel_response({"favorited": like})
 
@@ -530,7 +531,7 @@ def _official_status(request, service):
 
 
 def _admin_failure(error):
-    if isinstance(error, official_channel.OfficialError):
+    if isinstance(error, official.OfficialError):
         return HTTPException(error.status, detail=str(error), headers=NO_STORE)
     logger.warning("Could not update the official channel session: %s", type(error).__name__)
     return HTTPException(500, detail="无法保存官服连接设置。", headers=NO_STORE)
@@ -538,15 +539,15 @@ def _admin_failure(error):
 
 @admin_router.get("")
 async def official_status(request: Request):
-    return _official_status(request, official_channel.service(request))
+    return _official_status(request, official.service(request))
 
 
 @admin_router.post("/sms")
 async def official_sms(request: Request):
     draft = await _local_draft(request, SmsDraft)
     try:
-        await official_channel.send_sms(draft.phone)
-    except official_channel.OfficialError as error:
+        await official.send_sms(draft.phone)
+    except official.OfficialError as error:
         raise _admin_failure(error) from None
     return Response(status_code=204, headers=NO_STORE)
 
@@ -557,10 +558,10 @@ async def official_login(request: Request):
     secret = draft.secret.get_secret_value()
     if draft.method == "sms" and not re.fullmatch(r"[0-9]{6}", secret):
         raise HTTPException(422, detail="请输入 6 位短信验证码。", headers=NO_STORE)
-    channel = official_channel.service(request)
+    channel = official.service(request)
     try:
         await channel.login(draft.phone, draft.method, secret)
-    except (official_channel.OfficialError, OSError) as error:
+    except (official.OfficialError, OSError) as error:
         raise _admin_failure(error) from None
     return _official_status(request, channel)
 
@@ -568,7 +569,7 @@ async def official_login(request: Request):
 @admin_router.delete("")
 async def official_logout(request: Request):
     _require_local_management(request)
-    channel = official_channel.service(request)
+    channel = official.service(request)
     try:
         await channel.logout()
     except OSError as error:

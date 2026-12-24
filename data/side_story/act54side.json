@@ -1,0 +1,54 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT54SIDE", "resources": "delta", "medals": "hidden"},
+  "shop": {
+    "name": "校园商店",
+    "source": "https://prts.wiki/w/月行水上#校园商店",
+    "groups": [
+      [
+        {"id": "p_char_4220_kormr", "prices": [50, 75, 100, 125, 150]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "mod_unlock_token", "price": 75, "limit": 2},
+        {"id": "30145", "price": 100, "limit": 5},
+        {"id": "30014", "price": 25, "limit": 10},
+        {"id": "31014", "price": 30, "limit": 10},
+        {"id": "31064", "price": 30, "limit": 10},
+        {"id": "furni_dessertShop_leftChair_01", "price": 25, "limit": 3},
+        {"id": "furni_dessertShop_dinningTable_01", "price": 70, "limit": 1},
+        {"id": "furni_dessertShop_rightChair_01", "price": 25, "limit": 2},
+        {"id": "furni_dessertShop_dinnerPlateTable_01", "price": 60, "limit": 1},
+        {"id": "furni_dessertShop_emptyTable_01", "price": 40, "limit": 2}
+      ],
+      [
+        {"id": "mod_update_token_2", "price": 15, "limit": 10},
+        {"id": "mod_update_token_1", "price": 5, "limit": 60},
+        {"id": "30013", "price": 7, "limit": 15},
+        {"id": "31113", "price": 12, "limit": 10},
+        {"id": "4001", "price": 7, "limit": 100, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 25, "count": 2},
+        {"id": "2003", "price": 3, "limit": 50, "count": 2},
+        {"id": "2002", "price": 1, "limit": 120, "count": 2},
+        {"id": "3303", "price": 4, "limit": 25},
+        {"id": "3302", "price": 2, "limit": 50}
+      ],
+      [
+        {"id": "30022", "price": 3, "limit": 25},
+        {"id": "30042", "price": 3, "limit": 25},
+        {"id": "30062", "price": 4, "limit": 25},
+        {"id": "3221", "price": 6, "limit": 5},
+        {"id": "3401", "price": 2, "limit": 200, "count": 10}
+      ],
+      [
+        {"id": "30103", "price": 40, "limit": -1},
+        {"id": "30093", "price": 35, "limit": -1},
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "restoration": {
+    "levelBundle": "anon/265b80a6d533b180480b50b7711c67cb.bin",
+    "levels": 17,
+    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab"
+  }
+}

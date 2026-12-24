@@ -111,7 +111,6 @@ class BlackflowDuelMixin:
     def apply_special_opening_battle(self, duel, reward):
         current = self.player_data["rlv2"]["current"]
         if not duel["outcome"][0]:
-            reward["isPerfect"] = 0
             return self.queue_battle_reward(reward)
         stage_id = duel["stageId"]
         run = self.player_data.extra_save.save_obj[RUN_PROGRESS]

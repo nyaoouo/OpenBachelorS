@@ -139,5 +139,15 @@
             "char_1012_skadi2": 200, "char_391_rosmon": 200, "char_113_cqbw": 200,
             "char_4245_alga": 75
         }
-    }
+    },
+    "contractPairs": [
+        [2019, "char_355_ethan", "char_275_breeze"],
+        [2021, "char_4004_pudd", "char_449_glider"],
+        [2022, "char_4063_quartz", "char_466_qanik"],
+        [2023, "char_4100_caper", "char_499_kaitou"],
+        [2024, "char_4165_ctrail", "char_4148_philae"],
+        [2025, "char_4051_akkord", "char_394_hadiya"],
+        [2026, "char_4170_hdbell", "char_4169_caledo"]
+    ],
+    "pastOperators": ["char_4043_erato", "char_402_tuye", "char_336_folivo", "char_252_bibeak"]
 }

@@ -57,7 +57,7 @@ _MIDDLE_BOSSES = {f"ro6_b_{number}": f"ro6_b_{number}_dlc1" for number in range(
 
 def blackflow_sun_route(game, ending_times, *, enroll_time):
     if (
-        game["theme"] != "rogue_6" or game["mode"] != "NORMAL"
+        game["mode"] != "NORMAL"
         or ("predefined" in game and game["predefined"] is not None) or not ending_times
     ):
         return None

@@ -8,10 +8,10 @@ from .voucher import (
     KERNEL_TICKET_RULES, operator_ladder_state, past_operator_ladders, record_owned_skins, voucher_item,
     voucher_pool_window, voucher_shop, voucher_skins,
 )
-from ..util.operator_reward import award_opening_operator
+from ..user.operator_reward import award_opening_operator
 from ..util.schedule_inertia import EverySeconds, anchor, occurrence_id, repeat
-from ..util.skin_reward import player_owns_skin
-from ..util.stock_base import log_off
+from ..user.skin_reward import player_owns_skin
+from ..resource.stock_base import log_off
 
 
 SHOP = "HS"

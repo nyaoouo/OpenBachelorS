@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from ..util.resource_jobs import ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceJobs
+from ..resource.jobs import ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceJobs
 
 
 def create_resource_jobs_router(jobs) -> APIRouter:

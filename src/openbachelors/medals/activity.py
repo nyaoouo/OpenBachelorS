@@ -21,7 +21,7 @@ from ..side_story.events import (
     side_story_token_id,
 )
 from ..side_story.reopen import json_field, live_reruns, rerun_basic, side_story_basic
-from ..util.stock_base import log_unsupported
+from ..resource.stock_base import log_unsupported
 
 
 PROGRESS_KEY = "opening_side_story_medal_progress"
@@ -93,9 +93,9 @@ def record_opening_side_story_medal_spend(player_data, amount, timestamp, *, act
         spent["ts"] = max(spent["ts"], timestamp)
 
 
-def _battle_reward_window(activity, attempt, timestamp):
+def _battle_reward_window(activity, attempt, timestamp, *, practice_counts=False):
     stage_id = attempt["stageId"]
-    if attempt["practice"] or side_story_battle_activity(attempt) != activity["id"]:
+    if (attempt["practice"] and not practice_counts) or side_story_battle_activity(attempt) != activity["id"]:
         return None
     original_end = activity["endTime"]
     battle_end = attempt.get("sideStoryBattleEnd", original_end)
@@ -118,9 +118,12 @@ def _battle_reward_window(activity, attempt, timestamp):
         return reward_window
 
 
-def side_story_medal_battle_in_window(attempt, timestamp):
+def side_story_medal_battle_in_window(attempt, timestamp, *, practice_counts=False):
     activity = medal_activity_basic(side_story_battle_activity(attempt))
-    return activity is not None and _battle_reward_window(activity, attempt, timestamp) is not None
+    return (
+        activity is not None
+        and _battle_reward_window(activity, attempt, timestamp, practice_counts=practice_counts) is not None
+    )
 
 
 def _track_two_star_clear(player_data, activity, stage_id, timestamp):
@@ -330,7 +333,7 @@ def _award_side_story_medal(player_data, rule, timestamp, activity, reward_windo
     return award_opening_medal(player_data, rule, timestamp, allow_outside_window=reopened)
 
 
-def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id, attempt=None):
+def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id, attempt=None, practice_counts=False):
     activity = medal_activity_basic(activity_id)
     if activity is None:
         return False
@@ -341,7 +344,7 @@ def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id,
     if attempt is None:
         reward_window = side_story_reward_window(activity_id)
     else:
-        reward_window = _battle_reward_window(activity, attempt, timestamp)
+        reward_window = _battle_reward_window(activity, attempt, timestamp, practice_counts=practice_counts)
 
     awarded = _award_side_story_medal(player_data, rule, timestamp, activity, reward_window)
     if awarded and attempt is not None:

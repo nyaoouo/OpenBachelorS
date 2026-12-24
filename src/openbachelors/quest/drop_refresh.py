@@ -11,8 +11,8 @@ from ..const.filepath import OPENING_STAGE_DROP_CALIBRATION
 from ..const.region import GAME_REGION, GameRegion
 from ..tool.generate_stage_drop_calibration import SOURCE_FILES, build_penguin_calibration, validate_penguin_rows
 from ..util.const_json_loader import const_json_loader
-from ..util.resource_inputs import acquisition_lock, run_file_operation
-from ..util.resource_publications import json_bytes, write_atomic
+from ..resource.inputs import acquisition_lock, run_file_operation
+from ..resource.publications import json_bytes, write_atomic
 
 
 CACHE_PATH = Path("admin_data/stage-drop-calibration.json")

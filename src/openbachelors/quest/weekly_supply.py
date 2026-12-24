@@ -3,21 +3,22 @@ from pathlib import Path
 from struct import pack, pack_into
 
 from ..const.filepath import STAGE_TABLE
-from ..util import gacha_bundle, gacha_schedule, stock_base
+from ..resource import gacha_bundle, stock_base
+from ..gacha import schedule
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_asset_filename
-from ..util.resource_runtime_state import active_resources
-from ..util.runtime_assets import active_roots, generated_path, source_path as stock_path, version_key
-from ..util.stock_base import StockError
+from ..resource.state import active_resources
+from ..resource.runtime_assets import active_roots, generated_path, source_path as stock_path, version_key
+from ..resource.stock_base import StockError
 
 
 SETTINGS_PATH = Path("admin_data/weekly_supply.json")
-OPEN_WINDOW = gacha_schedule.OPEN_WINDOW
+OPEN_WINDOW = schedule.OPEN_WINDOW
 WEEKLY_ZONES = tuple(f"weekly_{index}" for index in range(1, 10))
 
 
 def stock_version():
-    return gacha_schedule.base_version()
+    return schedule.base_version()
 
 
 def version_prefix():
@@ -115,7 +116,7 @@ def check():
 def unavailable_reason():
     if active_resources() is not None:
         return None
-    if gate := gacha_schedule.schedule_gate():
+    if gate := schedule.schedule_gate():
         return "资源关全周开放不可用：" + gate
     try:
         check()
@@ -141,13 +142,13 @@ def prepare_asset():
         raise ValueError(reason)
     gacha_bundle.load_stock_manifest(stock_path(stock_version(), "hot_update_list.json"))
     if active_roots().generated is None or not asset_path().is_file():
-        gacha_schedule.write_atomic(asset_path(), build_asset(source_path()))
+        schedule.write_atomic(asset_path(), build_asset(source_path()))
 
 
 def save_settings(value):
     if value:
         prepare_asset()
-    gacha_schedule.write_atomic(SETTINGS_PATH, json.dumps({"enabled": value}).encode())
+    schedule.write_atomic(SETTINGS_PATH, json.dumps({"enabled": value}).encode())
 
 
 def build_asset(source):

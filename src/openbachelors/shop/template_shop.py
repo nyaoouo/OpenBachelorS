@@ -11,16 +11,16 @@ from ..side_story.events import (
     side_story_can_enter,
     side_story_reward_window,
     side_story_rewards_open,
+    side_story_shelves,
     side_story_shop_id,
     side_story_token_id,
     side_story_wallet,
     sync_side_story_coin,
 )
-from ..util.skin_reward import player_owns_skin
-from ..util.stock_base import log_off
+from ..user.skin_reward import player_owns_skin
+from ..resource.stock_base import log_off
 
 
-HISTORICAL_SHOPS = "data/opening_historical_side_story_shops.json"
 EXTERNAL_RECEIPTS = "opening_side_story_external_receipts"
 MISSING_SHELF = "当前活动商店缺少兑换数据。"
 
@@ -29,7 +29,7 @@ def historical_side_story_shop_issues(timestamp):
     items = const_json_loader[ITEM_TABLE]["items"]
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
     skins = const_json_loader[SKIN_TABLE]["charSkins"]
-    shelves = const_json_loader[HISTORICAL_SHOPS]
+    shelves = side_story_shelves()
     issues = {
         f"activity-shop:shop_{activity_id}:{row['id']}": "Missing current activity shop item definition"
         for activity_id, shop in shelves
@@ -52,7 +52,7 @@ def _market_open(player_data, timestamp, activity_id):
 
 
 def _market_unavailable(player_data, timestamp, activity_id):
-    if activity_id not in const_json_loader[HISTORICAL_SHOPS]:
+    if activity_id not in side_story_shelves():
         log_off(f"activity-shop:{side_story_shop_id(activity_id)}", MISSING_SHELF)
         return True
     return not _market_open(player_data, timestamp, activity_id)
@@ -176,7 +176,7 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
 
 
 def _market_groups(player_data, activity_id, shop_id, shop, timestamp, listing=True):
-    config = const_json_loader[HISTORICAL_SHOPS][activity_id]
+    config = side_story_shelves()[activity_id]
     groups = [
         _historical_group(player_data, shop, shop_id, index + 1, rows, listing, activity_id, timestamp)
         for index, rows in config["groups"]

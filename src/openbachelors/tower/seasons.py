@@ -4,7 +4,7 @@ from ..const.filepath import CLIMB_TOWER_TABLE, VERSION_JSON
 from ..util.const_json_loader import ConstJson, const_json_loader
 from .game import TOWER_SEASON_DISPATCH, opening_tower_run, refresh_opening_tower_period
 from ..util.schedule_inertia import EveryMonths, anchor, occurrence_id, repeat
-from ..util.stock_base import log_unsupported
+from ..resource.stock_base import log_unsupported
 
 
 TOWER_LAYER_REWARDS = "opening_tower_layer_rewards"

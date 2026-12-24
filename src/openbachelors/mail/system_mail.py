@@ -1,7 +1,7 @@
 import logging
 
 from ..const.filepath import DISPLAY_META_TABLE
-from ..util.admin_mail import (
+from ..admin.mail import (
     COSMETIC_CATALOGS,
     MAIL_LIFETIME_DAYS,
     SYSTEM_MAIL_DELIVERED_KEY,

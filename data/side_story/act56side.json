@@ -1,0 +1,53 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT9D0", "resources": "base", "medals": "table"},
+  "favorOperators": ["char_4152_morphs", "char_4240_roland", "char_4241_renatu"],
+  "shop": {
+    "name": "星光集市",
+    "source": "https://prts.wiki/w/星星不愿入睡#星光集市",
+    "groups": [
+      [
+        {"id": "char_452_bstalk@snow#4", "price": 500, "limit": 1}
+      ],
+      [
+        {"id": "p_char_4241_renatu", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "mod_unlock_token", "price": 75, "limit": 2},
+        {"id": "30155", "price": 100, "limit": 5},
+        {"id": "31114", "price": 40, "limit": 10},
+        {"id": "31044", "price": 35, "limit": 10},
+        {"id": "30044", "price": 40, "limit": 10},
+        {"id": "furni_mfsRoom_ceilinglamp_02", "price": 20, "limit": 1},
+        {"id": "furni_mfsRoom_smallTable_01", "price": 50, "limit": 1},
+        {"id": "furni_mfsRoom_directionSign_01", "price": 60, "limit": 1},
+        {"id": "furni_mfsRoom_rockingChair_01", "price": 65, "limit": 1},
+        {"id": "furni_mfsRoom_bed_01", "price": 170, "limit": 1}
+      ],
+      [
+        {"id": "mod_update_token_2", "price": 15, "limit": 10},
+        {"id": "mod_update_token_1", "price": 5, "limit": 60},
+        {"id": "30063", "price": 15, "limit": 15},
+        {"id": "31013", "price": 12, "limit": 10},
+        {"id": "4001", "price": 7, "limit": 100, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 25, "count": 2},
+        {"id": "2003", "price": 3, "limit": 50, "count": 2},
+        {"id": "2002", "price": 1, "limit": 120, "count": 2},
+        {"id": "3303", "price": 4, "limit": 25},
+        {"id": "3302", "price": 2, "limit": 50}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 25},
+        {"id": "30032", "price": 3, "limit": 25},
+        {"id": "30052", "price": 3, "limit": 25},
+        {"id": "3261", "price": 6, "limit": 5},
+        {"id": "3401", "price": 2, "limit": 200, "count": 10}
+      ],
+      [
+        {"id": "30103", "price": 40, "limit": -1},
+        {"id": "30093", "price": 35, "limit": -1},
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  }
+}

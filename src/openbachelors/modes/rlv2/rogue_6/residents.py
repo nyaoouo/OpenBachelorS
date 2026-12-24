@@ -34,7 +34,7 @@ _ROAMING_RELICS = (32, RELIC_RARITY, 1)
 
 def initialize_blackflow_residents(run, game):
     if (
-        game["theme"] == "rogue_6" and game["mode"] == "NORMAL"
+        game["mode"] == "NORMAL"
         and not game.get("predefined") and game["modeGrade"] >= RESIDENT_MIN_GRADE
     ):
         run.setdefault(BLACKFLOW_RESIDENTS, {"zones": {}})

@@ -18,22 +18,27 @@ from pydantic import (
 
 from .. import activities, features
 from ..const.filepath import CHARACTER_TABLE
-from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admin_players, admin_shop_bundles
-from ..util import admin_battle_report_labels, admin_operator_edit
-from ..util import battle_reports
-from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle
+from ..admin import (
+    backup as admin_backup, gacha, graduation, mail as admin_mail, players as admin_players, shop_bundles,
+)
+from ..admin import battle_report_labels, operator_edit
+from ..admin import battle_reports
+from ..resource import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_shop_bundle
+from ..gacha import schedule as gacha_schedule
 from ..stages import explore_rules
-from ..util import lan_admin, obc_assist, runtime_assets, stock_base
+from ..admin import lan_admin
+from ..util import obc_assist
+from ..resource import runtime_assets, stock_base
 from ..quest import weekly_supply
 from ..util.faketime import faketime
-from ..util.resource_runtime_state import active_resources, resource_runtime, resource_view
-from ..util.resource_inputs import acquisition_lock, run_file_operation
-from ..util.resource_jobs import ResourceJobFailure, ResourceSettingRequest
-from ..util.resource_publications import ResourcePublicationError, ResourceRevisionConflict
-from ..util.resource_runtime import require_resource_runtime, resource_overlay_items
+from ..resource.state import active_resources, resource_runtime, resource_view
+from ..resource.inputs import acquisition_lock, run_file_operation
+from ..resource.jobs import ResourceJobFailure, ResourceSettingRequest
+from ..resource.publications import ResourcePublicationError, ResourceRevisionConflict
+from ..resource.runtime import require_resource_runtime, resource_overlay_items
 from ..util.const_json_loader import const_json_loader
-from ..util.gacha_professions import LOCAL_POOLS, special_operator_ids
-from ..util.gacha_schedule import SHOP_CLIENT_TABLE
+from ..gacha.professions import LOCAL_POOLS, special_operator_ids
+from ..gacha.schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
 from ..util.web_player import web_token_for_player
 from ..building.efficiency import (
@@ -53,7 +58,7 @@ from ..side_story.reopen import (
 )
 from ..char_build.favor import TRUST_SETTINGS_PATH, load_opening_trust_multiplier
 from ..util.player_data import is_opening_mode
-from ..util.request_origin import reject_cross_site
+from ..admin.request_origin import reject_cross_site
 from .bp_assetbundle import DownloadAssetResult, HOT_UPDATE_LIST_JSON, download_asset
 from .bp_config import prepare_android_assets
 
@@ -558,7 +563,7 @@ async def download_backup():
 @router.post("/api/players/{player_id}/graduate")
 async def graduate_player(player_id: str):
     try:
-        return await admin_graduation.graduate_player(player_id)
+        return await graduation.graduate_player(player_id)
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
     except ValueError as error:
@@ -666,7 +671,7 @@ class OperatorEditDraft(BaseModel):
 @router.get("/api/players/{player_id}/operators/{inst_id}")
 async def player_operator(player_id: str, inst_id: str):
     try:
-        return await admin_operator_edit.get_operator_detail(player_id, inst_id)
+        return await operator_edit.get_operator_detail(player_id, inst_id)
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
     except admin_players.OperatorNotOwned as error:
@@ -678,7 +683,7 @@ async def player_operator(player_id: str, inst_id: str):
 @router.put("/api/players/{player_id}/operators/{inst_id}")
 async def edit_player_operator(player_id: str, inst_id: str, draft: OperatorEditDraft):
     try:
-        return await admin_operator_edit.edit_player_operator(player_id, inst_id, draft.model_dump(exclude_none=True))
+        return await operator_edit.edit_player_operator(player_id, inst_id, draft.model_dump(exclude_none=True))
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
     except admin_players.OperatorNotOwned as error:
@@ -711,7 +716,7 @@ async def export_player(player_id: str):
 @router.get("/api/players/{player_id}/shop-bundle-limits")
 async def player_bundle_limits(player_id: str):
     try:
-        return {"bundles": await admin_shop_bundles.get_bundle_limits(player_id)}
+        return {"bundles": await shop_bundles.get_bundle_limits(player_id)}
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
 
@@ -719,7 +724,7 @@ async def player_bundle_limits(player_id: str):
 @router.delete("/api/players/{player_id}/shop-bundle-limits/{good_id}")
 async def reset_player_bundle_limit(player_id: str, good_id: str):
     try:
-        return {"bundle": await admin_shop_bundles.reset_bundle_limit(player_id, good_id)}
+        return {"bundle": await shop_bundles.reset_bundle_limit(player_id, good_id)}
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
     except ValueError as error:
@@ -767,7 +772,7 @@ async def _player_battle_report(player_id, report_id, *, raw=False):
 @router.get("/api/players/{player_id}/battle-reports/{report_id}")
 async def player_battle_report(player_id: str, report_id: int):
     profile, report = await _player_battle_report(player_id, report_id)
-    return await admin_battle_report_labels.enrich_report(profile, report)
+    return await battle_report_labels.enrich_report(profile, report)
 
 
 @router.get("/api/players/{player_id}/battle-reports/{report_id}/raw")
@@ -831,11 +836,11 @@ async def delete_mail(player_id: str, mail_id: int | None = None):
 
 @router.get("/api/pools")
 async def pools():
-    return {"pools": admin_gacha.list_admin_pools()}
+    return {"pools": gacha.list_admin_pools()}
 
 
 def pool_schedule_response(schedule):
-    pools = gacha_schedule.list_schedule_pools(schedule, admin_gacha.load_pool_overrides())
+    pools = gacha_schedule.list_schedule_pools(schedule, gacha.load_pool_overrides())
     return _with_resource_revision({"pools": pools})
 
 
@@ -848,7 +853,7 @@ def _rule_set_reports():
     from ..crisis_v2.assets import season_overlay_items
     from ..quest.drops import drop_calibration_overlay_items
     from ..char_build.equipment import module_mission_template_items
-    from .bp_gacha import opening_recruit_tag_overlay_items
+    from ..gacha.normal_gacha import opening_recruit_tag_overlay_items
 
     return (
         side_story_missing_stages, unsupported_event_items, side_story_mission_items, activities.overview_items,
@@ -974,7 +979,7 @@ def prepare_historical_pools(version, pools):
     }
     metadata = gacha_history.prepare_history(sources, dependency_paths)
     path = gacha_bundle.asset_path(version).with_name("gacha_history.json")
-    if pools.keys() & gacha_schedule.LINKAGE_NATIVE_UI_POOLS:
+    if pools.keys() & gacha_schedule.linkage_native_ui_pools():
         metadata["linkageScripts"] = gacha_linkage_asset.publish_rule_scripts(
             runtime_assets.source_path(
                 gacha_schedule.base_version(), get_asset_filename(gacha_linkage_asset.entry_name()),
@@ -1157,7 +1162,7 @@ async def save_pool_schedule(pool_id: str, draft: PoolScheduleDraft):
 @router.get("/api/pools/{pool_id}")
 async def pool_override(pool_id: str):
     try:
-        rows = admin_gacha.get_pool_override(pool_id)
+        rows = gacha.get_pool_override(pool_id)
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到可编辑的标准寻访卡池。") from error
     characters = const_json_loader[CHARACTER_TABLE]
@@ -1172,7 +1177,7 @@ async def pool_override(pool_id: str):
 @router.put("/api/pools/{pool_id}")
 async def save_pool_override(pool_id: str, draft: PoolDraft):
     try:
-        return {"rows": admin_gacha.set_pool_override(pool_id, [row.model_dump() for row in draft.rows])}
+        return {"rows": gacha.set_pool_override(pool_id, [row.model_dump() for row in draft.rows])}
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到可编辑的标准寻访卡池。") from error
     except ValueError as error:
@@ -1182,7 +1187,7 @@ async def save_pool_override(pool_id: str, draft: PoolDraft):
 @router.delete("/api/pools/{pool_id}")
 async def remove_pool_override(pool_id: str):
     try:
-        admin_gacha.clear_pool_override(pool_id)
+        gacha.clear_pool_override(pool_id)
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到可编辑的标准寻访卡池。") from error
     return {"rows": None}

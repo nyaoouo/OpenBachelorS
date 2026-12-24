@@ -6,9 +6,9 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 from ...const.filepath import RETRO_TABLE, STAGE_TABLE
-from ...util.resource_patch import FieldEdit, Patch, ResourcePatchError
-from ...util.resource_runtime_state import active_resources, resource_runtime
-from ...util.runtime_assets import SIDE_STORY_RESOURCES
+from ...resource.patch import FieldEdit, Patch, ResourcePatchError
+from ...resource.state import active_resources, resource_runtime
+from ...resource.runtime_assets import SIDE_STORY_RESOURCES
 from ..base import BuildInputs, Feature, FeatureBuild, SettingSpec
 from . import level_runes, resolver
 from .descriptions import description_edits, retro_description_edits
@@ -289,7 +289,7 @@ def _battle_start_error(player_data, stage_id, request_json) -> str | None:
 
 
 def _desired(runtime, active):
-    from ...util.resource_publications import ResourcePublicationError
+    from ...resource.publications import ResourcePublicationError
 
     try:
         return runtime.publications.draft(active).changes.get(KEY, active.settings.get(KEY)) is True
@@ -353,8 +353,8 @@ def _admin_view(desired: Mapping, active_settings: Mapping | None) -> dict:
 
 
 def _persisted_effective():
-    from ...util import resource_runtime as runtime_module
-    from ...util.resource_publications import ResourcePublicationError, read_activation
+    from ...resource import runtime as runtime_module
+    from ...resource.publications import ResourcePublicationError, read_activation
 
     path = Path(runtime_module.STATE_ROOT).resolve() / "resource-manager" / "active.json"
     try:

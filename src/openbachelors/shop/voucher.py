@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 from ..const.filepath import CHARACTER_TABLE, GACHA_DATA, GACHA_TABLE, GAMEDATA_CONST, SKIN_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..util.gacha_schedule import (
+from ..gacha.schedule import (
     SHOP_CLIENT_TABLE, contract_shop_window, load_schedule, load_schedule_for_settlement,
     schedule_supported,
 )
@@ -12,13 +12,13 @@ from ..mission.missions import (
     ITEM_TABLE, grant_mission_consumable, grant_mission_reward, record_opening_mission_progress,
 )
 from .goods import (
-    MONTHLY_RESET_OFFSET, finish_ladder_step, ladder_state, local_limit, opening_good_remaining, opening_shop_month,
+    MONTHLY_RESET_OFFSET, VOUCHER_DATA, finish_ladder_step, ladder_state, local_limit, opening_good_remaining,
+    opening_shop_month,
 )
-from ..util.operator_reward import award_opening_operator
-from ..util.skin_reward import player_owns_skin
+from ..user.operator_reward import award_opening_operator
+from ..user.skin_reward import player_owns_skin
 
 
-VOUCHER_DATA = "data/opening_voucher_shop.json"
 CLASSIC_RULES = {"CLASSIC", "CLASSIC_DOUBLE"}
 # Kernel windows without an operator pair; both certificate shops sell one extra ten-draw ticket instead (PRTS 凭证交易所).
 KERNEL_TICKET_RULES = {"FESCLASSIC", "CLASSIC_ATTAIN"}
@@ -41,7 +41,6 @@ CLASSIC_TICKET_TIERS = (
     ("classic_gacha_10", 2, 1200),
 )
 # 官方公告: PRTS 通用凭证区/自动化 rev 456572, 常驻往期复刻: the operator at 400, then five tokens.
-PAST_OPERATORS = ("char_4043_erato", "char_402_tuye", "char_336_folivo", "char_252_bibeak")
 CLASSIC_PAST_PRICES = (400, 30, 40, 50, 60, 70)
 CLASSIC_PAST_FIRST_SLOT = 6
 
@@ -146,7 +145,7 @@ def classic_ticket_catalog(timestamp):
 def past_operator_ladders(prices):
     """(operator, steps) of the past event operators: the operator first, then five tokens."""
     characters = const_json_loader[CHARACTER_TABLE]
-    for char_id in PAST_OPERATORS:
+    for char_id in const_json_loader[VOUCHER_DATA]["pastOperators"].copy():
         token_id = characters[char_id]["potentialItemId"] if char_id in characters else None
         if not token_id or token_id not in const_json_loader[ITEM_TABLE]["items"]:
             logger.warning("Skipping past operator %s: current operator or token definition is missing", char_id)
@@ -218,7 +217,8 @@ def classic_goods(timestamp):
             )
             for slot, (char_id, price) in enumerate(zip(operators, (1800, 450)), 1)
         )
-    for slot, (release, name, item) in enumerate(voucher_skins(timestamp), CLASSIC_PAST_FIRST_SLOT + len(PAST_OPERATORS)):
+    skin_slot = CLASSIC_PAST_FIRST_SLOT + len(const_json_loader[VOUCHER_DATA]["pastOperators"])
+    for slot, (release, name, item) in enumerate(voucher_skins(timestamp), skin_slot):
         goods.append({
             "goodId": f"KS_skin_{item['id']}", "displayName": name,
             "originPrice": 400, "price": 400, "discount": 0,
