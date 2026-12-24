@@ -26,16 +26,14 @@ QUIET_REWARDS = {
 QUIET_PART_CHOICES = {_CHOICE + "4", _CHOICE + "8"}
 # The second place never gives the same kind of reward as the first one.
 _PLACES = {_CHOICE + "5": (2, 3, 4), _CHOICE + "6": (6, 7), _CHOICE + "9": (7, 10), _CHOICE + "11": (6, 10)}
-_PART_PLACES = {4, 7}
 
 
 def finds_quiet_corner(seed, zone_index, inst_id):
     return Random(f"{seed}:{zone_index}:{inst_id}:quiet-corner").randrange(QUIET_ODDS) == 0
 
 
-def next_quiet_scene(choice, seed, zone_index, *, box_full):
+def next_quiet_scene(choice, seed, zone_index):
     """The place behind a cat picture; None for any other choice."""
     if choice not in _PLACES:
         return None
-    places = [place for place in _PLACES[choice] if not (box_full and place in _PART_PLACES)]
-    return _SCENE + str(Random(f"{seed}:{zone_index}:{choice}:quiet-corner").choice(places))
+    return _SCENE + str(Random(f"{seed}:{zone_index}:{choice}:quiet-corner").choice(_PLACES[choice]))

@@ -32,6 +32,7 @@ def scrap_weights(**counts):
 
 # observed counts, lubiao.wiki, not official weights: the set without the add-on. first_step is 先行一步,
 # MOVE to GOODS are the kinds of 货从口出. pool_scrap_18 was seen with the add-on only.
+# final is 险路尽头 and evacuate 险路小径.
 BLACKFLOW_BASE_WEIGHTS = {
     "pool_scrap_3": scrap_weights(
         M_01=743, M_02=733, M_03=812, M_04=198, M_05=374, M_06=181, M_07=185, M_08=83, M_09=89, M_10=89, M_11=14,
@@ -56,6 +57,8 @@ BLACKFLOW_BASE_WEIGHTS = {
         G_01=799, G_08=614, M_01=444, M_02=424, M_03=282, M_04=60, M_07=89, M_08=56, M_09=117, M_10=118, M_11=2,
         P_01=671, P_02=673, P_03=698, P_04=216, P_05=198, P_06=195,
     ),
+    "final": scrap_weights(M_01=300, M_02=297, M_03=198, M_05=197, M_06=227),
+    "evacuate": scrap_weights(M_08=72, M_09=83, M_10=78, M_11=24, M_12=4),
     "informant": scrap_weights(M_04=1363, M_08=1403, M_09=1384, M_10=1338, M_11=163, M_12=25),
     "MOVE": scrap_weights(M_03=128, M_05=56, M_06=51, M_09=15, M_10=11, M_11=5),
     "PASSIVE": scrap_weights(P_01=75, P_02=64, P_03=77, P_04=14, P_05=9, P_06=7),
@@ -88,6 +91,8 @@ BLACKFLOW_ADDON_WEIGHTS = {
     "battle_elite": _with_addon(
         "battle_elite", G_13=407, M_13=15, M_14=30, M_15=603, M_16=15, P_07=30, P_08=15, P_09=196,
     ),
+    "final": _with_addon("final", M_13=7),
+    "evacuate": _with_addon("evacuate", M_13=42, M_14=13, M_16=18),
     "informant": _with_addon("informant", M_13=711, M_14=155, M_16=207),
     "MOVE": _with_addon("MOVE", M_14=28, M_15=28),
     "PASSIVE": _with_addon("PASSIVE", P_09=27),
@@ -180,20 +185,9 @@ def blackflow_scrap_progress(player_data):
     return player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_SCRAP)
 
 
-def can_add_blackflow_scraps(scrap, item_ids):
-    """Check the paid items in insertion order, including their immediate byproducts."""
-    free = scrap["limit"] - len(scrap["inventory"])
-    for item_id in item_ids:
-        if free <= 0:
-            return False
-        free -= 1 + len(_SCRAP_BYPRODUCTS.get(item_id, ()))
-    return True
-
-
 def add_blackflow_scrap(scrap, progress, item_id):
+    """Add a part, also above the limit: the client then blocks every move until parts are thrown away."""
     inventory = scrap["inventory"]
-    if len(inventory) >= scrap["limit"]:
-        return
     catalogue = scrap_catalogue()
     kinds = {"MOVE": "moveScrapData", "GOODS": "goodsScrapData", "PASSIVE": "passiveScrapData"}
     definition = catalogue[kinds[catalogue["scrapItemToType"][item_id]]][item_id]

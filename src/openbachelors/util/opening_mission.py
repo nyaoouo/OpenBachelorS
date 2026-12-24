@@ -680,17 +680,14 @@ def grant_mission_collection(player_data, reward, items):
     items.append({"type": "UNI_COLLECTION", "id": reward["id"], "count": 1})
 
 
-def grant_mission_sticker(player_data, reward, items):
-    """Stamp a sticker the player lacks; an unknown or owned id grants nothing."""
+def grant_mission_gallery_item(player_data, reward, items):
+    """Add a sticker or magazine page the player lacks; an unknown or owned id grants nothing."""
+    from .opening_gallery import grant_gallery_rewards
+
     meta = const_json_loader[DISPLAY_META_TABLE]
-    sticker_id = reward["id"]
-    if "stickerData" not in meta or sticker_id not in meta["stickerData"]["stickerMap"]:
-        return
-    sticker_map = player_data["gallery"]["stickerMap"]
-    if sticker_id in sticker_map:
-        return
-    sticker_map[sticker_id] = int(faketime())
-    items.append({"type": "STICKER", "id": sticker_id, "count": 1})
+    if "magazineLeafData" in meta and "stickerData" in meta:
+        row = {"type": reward["type"], "id": reward["id"], "count": 1}
+        items.extend(grant_gallery_rewards(player_data["gallery"], meta, ConstJson([row]), int(faketime())))
 
 
 def grant_mission_reward(player_data, reward, items, multiplier=1):
@@ -702,9 +699,11 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
             items.append({"type": kind, "id": item_id, "count": 1})
         return
     count = reward["count"] * multiplier
-    if kind in ("UNI_COLLECTION", "STICKER"):
+    if kind in ("UNI_COLLECTION", "STICKER", "MAGAZINE_LEAF"):
         if count > 0:
-            (grant_mission_collection if kind == "UNI_COLLECTION" else grant_mission_sticker)(player_data, reward, items)
+            (grant_mission_collection if kind == "UNI_COLLECTION" else grant_mission_gallery_item)(
+                player_data, reward, items
+            )
         return
     if kind == "ITEM_PACK":
         pack = const_json_loader[ITEM_TABLE]["itemPackInfos"][item_id]

@@ -8,6 +8,7 @@ import aiofiles
 import orjson
 
 from .. import features
+from ..activities import refresh_activities
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, TMP_DIRPATH
 from ..util.const_json_loader import const_json_loader
@@ -126,6 +127,7 @@ async def account_syncData(request: Request):
         sync_opening_max_ap(player_data["status"], t)
         refresh_opening_guide_progress(player_data)
         refresh_opening_daily_checkin(player_data, t)
+        refresh_activities(player_data, t)
         if CELEBRATION_BACKGROUND_START <= t < CELEBRATION_BACKGROUND_END:
             grant_opening_cosmetic(player_data, "HOME_BACKGROUND", "bg_anniversary_1", t)
         refresh_opening_retro_coins(player_data, t)
@@ -207,6 +209,7 @@ async def account_syncStatus(player_data, request: Request):
         refresh_player_opening_ap(player_data, timestamp)
         sync_opening_max_ap(status, timestamp)
         refresh_opening_daily_checkin(player_data, timestamp)
+        refresh_activities(player_data, timestamp)
         refresh_full_open(player_data, timestamp)
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, timestamp)

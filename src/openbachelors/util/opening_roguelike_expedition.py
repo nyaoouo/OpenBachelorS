@@ -215,8 +215,12 @@ class ExpeditionNodes:
         char_list, rewards = [], []
         for entry in due:
             inst_id = entry["charInstId"]
-            char_list.append({"instId": inst_id, "isUpgrade": False, "isCure": False, "isCandle": False})
-            for reward in self.return_rewards(route, current, inst_id, entry["floor"]):
+            # A char the Yan agent squad sent to be lit comes back with the candle instead of the pay.
+            candle = "candle" in entry
+            char_list.append({"instId": inst_id, "isUpgrade": False, "isCure": False, "isCandle": candle})
+            if candle:
+                route.yan_light_candle(current, inst_id, "scout_return")
+            for reward in () if candle else self.return_rewards(route, current, inst_id, entry["floor"]):
                 route.credit_node_reward(current, reward, "expedition")
                 inst = reward["instId"] if "instId" in reward else ""
                 rewards.append({"id": reward["id"], "count": reward["count"], "instId": inst})

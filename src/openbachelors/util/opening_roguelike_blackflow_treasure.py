@@ -39,7 +39,7 @@ def _steps(links, sources, exits):
 def place_blackflow_treasure(
     nodes, *, seed, node_type, allowed_types, start, steps, arrival_steps=None, began=None,
 ):
-    # Keep existing event markers and hide/reveal rules intact. Prefer a node on a walk to an exit.
+    # Keep existing event markers. The mark shows on an unknown node too (PRTS). Prefer a node on a walk to an exit.
     # Pursuit can reduce arrival AP after the map is installed, so cap the walk to the mark.
     links = grid_links(nodes)
     ids = {(node["pos"]["x"], node["pos"]["y"]): key for key, node in nodes.items()}
@@ -50,8 +50,7 @@ def place_blackflow_treasure(
     reachable = [
         key for key in sorted(nodes)
         if key not in exits and 0 < from_start.get(key, 0) <= reach
-        and not nodes[key].get("attach") and not nodes[key].get("visibility")
-        and node_type(nodes[key]) in allowed_types
+        and not nodes[key].get("attach") and node_type(nodes[key]) in allowed_types
     ]
     on_the_way = [key for key in reachable if key in to_exit and from_start[key] + to_exit[key] <= steps]
     eligible = on_the_way or reachable

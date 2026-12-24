@@ -6,7 +6,6 @@ from .opening_roguelike import RUN_PROGRESS, opening_roguelike_pending, opening_
 from .opening_roguelike_blackflow import BLACKFLOW_RULES
 from .opening_roguelike_blackflow_refresh import BLACKFLOW_REFRESH, BLACKFLOW_REFRESH_RULE
 from .opening_roguelike_blackflow_scrap import blackflow_selected_band
-from .opening_roguelike_blackflow_vision import BLACKFLOW_FOG, VISIBLE
 from .opening_roguelike_blackflow_weather import BLACKFLOW_WEATHER, blackflow_weather_effect
 from .opening_roguelike_meta import (
     BLACKFLOW_TONGUE, has_opening_blackflow_life_game_node, opening_roguelike_shop_bank,
@@ -184,11 +183,7 @@ class EmployNodes:
         if not self.available(route) or floor not in EMPLOY_FLOORS:
             return []
         # The floor already has its cells; they become host nodes here.
-        nodes = [node for node in zone["nodes"].values() if node["type"] == EMPLOY]
-        if BLACKFLOW_FOG in route.player_data.extra_save.save_obj[RUN_PROGRESS]:
-            for node in nodes:
-                node["visibility"] = VISIBLE
-        return [node["index"] for node in nodes]
+        return [node["index"] for node in zone["nodes"].values() if node["type"] == EMPLOY]
 
     def scene(self, route, scene_id, record):
         return None

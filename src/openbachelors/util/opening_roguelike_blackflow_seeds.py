@@ -72,7 +72,7 @@ def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distanc
         if zone not in arrivals:
             arrivals.append(zone)
             pods = sum(item["id"] == _POD for _, item in inventory)
-            for _ in range(min(pods, scrap["limit"] - len(inventory))):
+            for _ in range(pods):
                 add_blackflow_scrap(scrap, progress, _SEED)
         return
 
@@ -164,7 +164,7 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, recor
     scrap = current["module"]["scrap"]
     inventory = scrap["inventory"]
     seeds = [slot for slot, item in inventory if item["id"] == _SEED and item["instId"] == slot]
-    if len(seeds) < count or len(inventory) > scrap["limit"]:
+    if len(seeds) < count:
         return
     spent = seeds[:count]
     legacy = record["legacy"].copy() if record is not None and "legacy" in record and record["legacy"] else []
@@ -174,7 +174,6 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, recor
     parts = scrap_catalogue()["scrapItemToType"]
     candidates = [key for key in counts if key in parts and scrap_enrolled(key, start)]
     response = {"scrap": [], "legacy": []}
-    # Each identified seed releases one slot. Every candidate produces at most one scrap.
     for slot in spent:
         available = [key for key in gifts if key not in legacy]
         weights = {key: counts[key] for key in (*candidates, *available) if key in counts}
@@ -186,8 +185,7 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, recor
     for slot in spent:
         del inventory[slot]
     for reward in response["scrap"]:
-        if add_blackflow_scrap(scrap, progress, reward["id"]) is None:
-            raise RuntimeError("Blackflow seed output lost its inventory slot")
+        add_blackflow_scrap(scrap, progress, reward["id"])
     if response["legacy"]:
         record["legacy"] = legacy
         run["legacyHarvested"] = True

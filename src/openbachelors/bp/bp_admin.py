@@ -16,7 +16,7 @@ from pydantic import (
     BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, ValidationError, create_model,
 )
 
-from .. import features
+from .. import activities, features
 from ..const.filepath import CHARACTER_TABLE
 from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admin_players, admin_shop_bundles
 from ..util import admin_battle_report_labels, admin_operator_edit
@@ -864,6 +864,7 @@ async def overlays():
                      for pool_id in sorted(active.settings.get("gachaPending", {})))
     local_items = await asyncio.to_thread(
         lambda: side_story_missing_stages() + unsupported_event_items() + side_story_mission_items()
+        + activities.overview_items()
         + shop_overlay_items() + drop_calibration_overlay_items() + opening_recruit_tag_overlay_items() + base_skill_overlay_items()
     )
     for item in local_items:

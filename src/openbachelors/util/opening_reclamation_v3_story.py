@@ -149,6 +149,11 @@ def _project_quests(theme, config, topic_id, metadata, flags):
     talks = story.get("talks", ())
     previous = saved["complete"].copy()
     done, current = set(previous), []
+    lines = {}
+    for quest_id, quest in config["questData"]:
+        lines.setdefault(quest["questLine"], []).append(quest_id)
+    # A graduated account starts with the lines alone.
+    alone = {line for line, quests in lines.items() if line in done and done.isdisjoint(quests)}
     for key, chain in _chains(config).items():
         # A cleared stage closes the stages before it, and for an old save the base story too.
         reached = max((
@@ -162,8 +167,7 @@ def _project_quests(theme, config, topic_id, metadata, flags):
             quest_id = quest["questId"]
             if quest_id in done:
                 continue
-            if quest["questLine"] in done:
-                # A graduated account starts with the lines alone.
+            if quest["questLine"] in alone:
                 done.add(quest_id)
                 continue
             upgrade = _upgrade_target(quest)
@@ -190,9 +194,6 @@ def _project_quests(theme, config, topic_id, metadata, flags):
         key=lambda quest: quest["sortId"],
     )
     done.update(quest["questId"] for quest in hidden[:len(named) + len(walking)])
-    lines = {}
-    for quest_id, quest in config["questData"]:
-        lines.setdefault(quest["questLine"], []).append(quest_id)
     done.update(line for line, quests in lines.items() if all(quest_id in done for quest_id in quests))
     order = [*(quest_id for quest_id, _ in config["questData"]), *lines]
     added = [key for key in order if key in done and key not in previous]

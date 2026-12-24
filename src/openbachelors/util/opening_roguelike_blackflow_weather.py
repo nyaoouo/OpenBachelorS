@@ -2,6 +2,7 @@ import random
 
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
+from .opening_roguelike_blackflow import BLACKFLOW_DOOR
 from .opening_roguelike_blackflow_scrap import (
     PIONEER_ZONE_POOL,
     add_blackflow_scrap,
@@ -10,7 +11,7 @@ from .opening_roguelike_blackflow_scrap import (
     pioneer_scrap_draw,
     scrap_catalogue,
 )
-from .opening_roguelike_blackflow_vision import FOG_BAND, VISIBLE, blackflow_fog_visibility
+from .opening_roguelike_blackflow_vision import VISIBLE, blackflow_fog_visibility
 from .opening_roguelike_items import apply_run_resource
 from .opening_roguelike_map import GRID_EMPTY
 
@@ -164,14 +165,15 @@ def blackflow_weather_plan(
     }
     if sub_id in WEATHER_COSTS and band in ("rogue_6_band_16", "rogue_6_band_25"):
         state["ignoreCosts"] = True
-    # Footfall has permanent fog on floors I-V. Both ending maps start fully visible.
-    if family == WEATHER_FOG and (band != FOG_BAND or floor == 6):
+    # A fogged floor hides the area already; only the eye, which the map marks, is shown.
+    if "visibility" in nodes[eye]:
+        nodes[eye]["visibility"] = VISIBLE
+    elif family == WEATHER_FOG:
         hidden = []
         for key in area:
             node = nodes[key]
-            visibility = blackflow_fog_visibility(node, GRID_EMPTY)
-            if visibility and not node.get("visibility") and node["pos"] != start:
-                node["visibility"] = visibility
+            if node["type"] not in (GRID_EMPTY, BLACKFLOW_DOOR) and node["pos"] != start:
+                node["visibility"] = blackflow_fog_visibility(node)
                 hidden.append(key)
         state["hidden"] = hidden
     return state
@@ -254,7 +256,7 @@ def blackflow_weather_victory(*, player_data, state, node, result, map_seed):
     scrap = current_blackflow_scrap(player_data)
     if scrap is None or player_data["rlv2"]["current"]["player"]["cursor"]["zone"] != state["zoneIndex"]:
         return None
-    # No dedicated pool is listed. Reuse the supported random parts and remember a full box as well.
+    # No dedicated pool is listed. Reuse the supported random parts.
     item_id = pioneer_scrap_draw(
         PIONEER_ZONE_POOL, f"{map_seed}:{state['zoneIndex']}:{result[3]}:weather",
         start=player_data["rlv2"]["current"]["game"]["start"],

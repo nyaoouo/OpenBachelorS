@@ -75,6 +75,7 @@ from .bp import (
     legacy_bp,
     misc_bp,
 )
+from .activities import ACTIVITIES
 from .const.filepath import CONFIG_JSON
 from .bp import bp_admin_item_audit
 from .bp.bp_resource_jobs import create_resource_jobs_router
@@ -220,6 +221,9 @@ app.include_router(bp_mainline_clue.router)
 app.include_router(bp_hidden_stage.router)
 app.include_router(bp_deep_sea.router)
 app.include_router(bp_siracusa_map.router)
+for activity in ACTIVITIES:
+    if activity.router is not None:
+        app.include_router(activity.router)
 bp_pc_client.include_pc_routers(app, const_json_loader[CONFIG_JSON])
 
 if not is_android():
