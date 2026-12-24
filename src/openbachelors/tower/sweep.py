@@ -38,7 +38,7 @@ def opening_tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, ti
                 previous_start = int(start) if separator else previous["startTs"]
             except ValueError:
                 continue
-            if previous_start < dispatch["startTs"] and tower_id in previous["towers"].copy():
+            if previous_start <= timestamp and tower_id in previous["towers"].copy():
                 best = max(best, records.get(tower_id, {}).get(record_key, 0))
 
     minimum = details["sweepOpenDifficultLayer" if is_hard else "sweepOpenOrdinaryLayer"]
@@ -48,7 +48,7 @@ def opening_tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, ti
 
 def refresh_opening_tower_sweep_flags(player_data, timestamp):
     table = const_json_loader[CLIMB_TOWER_TABLE]
-    dispatch = opening_tower_season(timestamp)
+    dispatch = opening_tower_season(player_data, timestamp)
     for tower_id, record in player_data["tower"]["outer"]["towers"]:
         for is_hard, key in ((False, "canSweep"), (True, "canSweepHard")):
             available = bool(opening_tower_sweep_best(
@@ -83,7 +83,7 @@ def sweep_opening_tower(player_data, request_json, timestamp):
     from .rewards import record_opening_tower_dispatch_progress
 
     table = const_json_loader[CLIMB_TOWER_TABLE]
-    dispatch = opening_tower_season(timestamp)
+    dispatch = opening_tower_season(player_data, timestamp)
     if not isinstance(request_json, dict):
         return tower_error("Invalid Tower delegation")
     tower_id, is_hard = request_json.get("tower"), request_json.get("isHard")

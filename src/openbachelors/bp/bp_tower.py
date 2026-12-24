@@ -311,7 +311,7 @@ def init_opening_tower_cards(player_data, request_json):
     clear_opening_tower_cards(current)
     current["cards"] = cards
     status["state"] = "STANDBY"
-    run = opening_tower_run(player_data, opening_tower_season(int(faketime())))
+    run = opening_tower_run(player_data, opening_tower_season(player_data, int(faketime())))
     run["initialSquad"] = request_json
     run["usedAssist"] = bool(assists)
     run["assistCharIds"] = assist_char_ids
@@ -323,7 +323,7 @@ def init_opening_tower_cards(player_data, request_json):
 async def tower_battleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        season = opening_tower_season(int(faketime()))
+        season = opening_tower_season(player_data, int(faketime()))
         return start_opening_tower_layer(
             player_data, request_json.get("stageId"), season, squad=request_json.get("squad"),
         )

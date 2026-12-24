@@ -3,52 +3,13 @@ from ..util.const_json_loader import const_json_loader
 from ..char_build.char_template import current_profession
 from ..mission.missions import grant_mission_reward
 from .game import TOWER_RUN, opening_tower_run_dispatch
+from .missions import TOWER_MISSIONS, tower_mission_target
 from .records import tower_record
 from .seasons import (
     opening_tower_layer_ledger,
     record_opening_tower_layers,
     refresh_opening_tower_season,
-    tower_mission_target,
 )
-
-
-def _squad_count(squad_char_ids, matches):
-    characters = const_json_loader[CHARACTER_TABLE]
-    return sum(1 for char_id in squad_char_ids if char_id in characters and matches(characters[char_id]))
-
-
-def _mission_matches(rule, source, battle):
-    template, param = rule["template"], rule["param"]
-    before, after = battle["previously_cleared"], battle["cleared_layers"]
-    if template == "TowerSettlePass":
-        return (
-            source in ("settlement", "sweep") and battle["full_clear"]
-            and rule["bindTowerId"] == battle["tower_id"]
-        )
-    if template == "TowerSettleLayer":
-        return (
-            source != "settlement" and battle["difficulty"] in param[1].split(",")
-            and before < int(param[2]) <= after
-        )
-    if source != "battle" or not template.startswith("TowerCard") or battle["god_card_id"] != param[1]:
-        return False
-    if template == "TowerCardPassLayer":
-        return before < int(param[2]) <= after
-    if not battle["full_crossing"]:
-        return False
-    if template == "TowerCardChallenge":
-        return battle["tower_id"] == param[2]
-    if template == "TowerCardSquad":
-        return _squad_count(
-            battle["squad_char_ids"],
-            lambda row: param[3] in (row["nationId"], row["groupId"], row["teamId"]),
-        ) >= int(param[2])
-    if template == "TowerCardSquadWithProfession":
-        professions = param[3].split("^")
-        return _squad_count(
-            battle["squad_char_ids"], lambda row: row["profession"] in professions
-        ) >= int(param[2])
-    return False
 
 
 def record_opening_tower_dispatch_progress(
@@ -81,8 +42,9 @@ def record_opening_tower_dispatch_progress(
         if mission_id in counted_missions:
             continue
         rule = table["missionData"][mission_id]
+        entry = TOWER_MISSIONS.get(rule["template"])
         try:
-            matches = _mission_matches(rule, source, battle)
+            matches = entry is not None and entry.matches is not None and entry.matches(rule, source, battle)
         except ValueError:
             matches = False
         if not matches:
@@ -114,7 +76,8 @@ def record_opening_tower_recruit(player_data, timestamp, card):
     missions = player_data["tower"]["season"]["missions"]
     for _, mission_id in table["missionGroup"][info["id"]]["missionIds"]:
         rule = table["missionData"][mission_id]
-        if rule["template"] != "TowerRecruit" or rule["param"][2] != profession:
+        entry = TOWER_MISSIONS.get(rule["template"])
+        if entry is None or entry.recruited is None or not entry.recruited(rule, profession):
             continue
         target = tower_mission_target(rule)
         if mission_id not in missions:

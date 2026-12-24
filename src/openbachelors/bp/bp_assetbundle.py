@@ -231,9 +231,10 @@ def publication_files(res_version):
         (path.name, path) for path in runtime_assets.generated_path(res_version).glob("*.dat")
     )
     if crisis_source:
-        for name in crisis_v2_assets.active_season().art:
-            filename = get_asset_filename(name)
-            files[filename] = crisis_v2_assets.archive_asset(filename)
+        for season in crisis_v2_assets.published_seasons():
+            for name in season.art:
+                filename = get_asset_filename(name)
+                files[filename] = crisis_v2_assets.archive_asset(filename)
     elif history := gacha_history.revision_history(res_version):
         entries = [history["index"], *history.get("dependencies", ())]
         entries.extend(banner["entry"] for banner in history["banners"])

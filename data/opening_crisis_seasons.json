@@ -1,4 +1,78 @@
 {
+  "crisis_v2_season_1_1": {
+    "archiveVersion": "23-12-19-01-36-42-a8909d",
+    "assetRoot": "assets/torappu/dynamicassets/",
+    "sharedScripts": false,
+    "seasonBundle": {"hash": "3a54475a1eb30b4a579c2048762d3875", "md5": "68993f0ae2e0047e7720f046560bc723", "totalSize": 503196, "abSize": 555789},
+    "themeBundle": {"hash": "a2d3d0a6865bd1029d6c8cf872f98a6d", "md5": "fc7924c6dd86eab811198548488c44b9", "totalSize": 355027, "abSize": 368469},
+    "assets": [
+      "entry_res_holder.prefab",
+      "season_atlas_res_holder.prefab",
+      "atlas/crisis_v2_season_1_1_atlas#0.png",
+      "atlas/crisis_v2_season_1_1_atlas#0a.png",
+      "atlas/crisis_v2_season_1_1_atlas#1.png",
+      "atlas/crisis_v2_season_1_1_atlas#1a.png",
+      "atlas/crisis_v2_season_1_1_atlas.asset",
+      "entry/img_daily.png",
+      "entry/img_home.png",
+      "entry/img_home_multi.png"
+    ]
+  },
+  "crisis_v2_season_2_1": {
+    "archiveVersion": "24-03-29-14-33-44-5002d2",
+    "assetRoot": "assets/torappu/dynamicassets/",
+    "sharedScripts": false,
+    "seasonBundle": {"hash": "e5d2328efa41228d6a4c1f225b6570dd", "md5": "6f7fa7126b8381fa08f0faf7cd957a6a", "totalSize": 493767, "abSize": 543497},
+    "themeBundle": {"hash": "c18c2a61cf50bf0313deac07a44f6767", "md5": "dc32a3fba0eacca1bc96fa237cd444eb", "totalSize": 385362, "abSize": 395413},
+    "assets": [
+      "entry_res_holder.prefab",
+      "season_atlas_res_holder.prefab",
+      "atlas/crisis_v2_season_2_1_atlas#0.png",
+      "atlas/crisis_v2_season_2_1_atlas#0a.png",
+      "atlas/crisis_v2_season_2_1_atlas#1.png",
+      "atlas/crisis_v2_season_2_1_atlas#1a.png",
+      "atlas/crisis_v2_season_2_1_atlas.asset",
+      "entry/img_daily.png",
+      "entry/img_home.png",
+      "entry/img_home_multi.png"
+    ]
+  },
+  "crisis_v2_season_3_1": {
+    "archiveVersion": "25-02-07-05-28-44-c1ba2a",
+    "assetRoot": "assets/torappu/dynamicassets/",
+    "sharedScripts": false,
+    "seasonBundle": {"hash": "cc0760ec4db0482a271696ecf0353c8f", "md5": "715b6bfca0a4770a4d1ea16d340ec408", "totalSize": 457373, "abSize": 519292},
+    "themeBundle": {"hash": "6ff45a3ce5617454bd30d5a99f99e235", "md5": "149a501c1a8141483546e34fc8db69b7", "totalSize": 541489, "abSize": 554110},
+    "assets": [
+      "entry_res_holder.prefab",
+      "season_atlas_res_holder.prefab",
+      "atlas/crisis_v2_season_3_1_atlas#0.png",
+      "atlas/crisis_v2_season_3_1_atlas#0a.png",
+      "atlas/crisis_v2_season_3_1_atlas#1.png",
+      "atlas/crisis_v2_season_3_1_atlas#1a.png",
+      "atlas/crisis_v2_season_3_1_atlas.asset",
+      "entry/img_daily.png",
+      "entry/img_home.png",
+      "entry/img_home_multi.png"
+    ]
+  },
+  "crisis_v2_season_4_1": {
+    "archiveVersion": "25-08-12-00-09-35_7c97d4",
+    "seasonBundle": {"hash": "1b4d5a1c1d196346a2bc7f217347c30d", "md5": "c3fac19466c504db9c25ad75a2f0dac8", "totalSize": 457872, "abSize": 493886},
+    "themeBundle": {"hash": "de556e589712d7579e290de248553320", "md5": "a2b96dcb7a8383a9f9a8fba9ae3c2db7", "totalSize": 399614, "abSize": 430298},
+    "assets": [
+      "entry_res_holder.prefab",
+      "season_atlas_res_holder.prefab",
+      "atlas/crisis_v2_season_4_1_atlas#0.png",
+      "atlas/crisis_v2_season_4_1_atlas#0a.png",
+      "atlas/crisis_v2_season_4_1_atlas#1.png",
+      "atlas/crisis_v2_season_4_1_atlas#1a.png",
+      "atlas/crisis_v2_season_4_1_atlas.asset",
+      "entry/img_daily.png",
+      "entry/img_home.png",
+      "entry/img_home_multi.png"
+    ]
+  },
   "crisis_v2_season_5_1": {
     "archiveVersion": "26-06-23-12-12-11_556baa",
     "seasonBundle": {"hash": "2acbf5cc2e964ff868a5662d3cd2f4fc", "md5": "b2ae1d978871e2cf1f4cb0ae16646504", "totalSize": 462421, "abSize": 495890},

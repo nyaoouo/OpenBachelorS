@@ -3,11 +3,11 @@ from itertools import chain
 from .. import content
 from ..const.filepath import (
     BUILDING_DATA, CRISIS_V2_TABLE, RETRO_TABLE, ROGUELIKE_TOPIC_TABLE, STAGE_TABLE,
-    STORY_REVIEW_META_TABLE, STORY_REVIEW_TABLE, VERSION_JSON, ZONE_TABLE,
+    STORY_REVIEW_META_TABLE, STORY_REVIEW_TABLE, ZONE_TABLE,
 )
 from ..util.const_json_loader import const_json_loader
 from ..building.rooms import dormitory_starter_furniture_ids
-from ..crisis_v2.season import opening_crisis_catalog
+from ..crisis_v2.season import opening_crisis_catalog, selected_season
 from ..crisis_v2.shop import CRISIS_SHOP_DATA
 from ..quest.drops import DROP_BANDS, DROP_CHANNELS
 from ..char_build.handbook import team_collection_rewards
@@ -152,10 +152,8 @@ def _bundle_rewards(timestamp):
 
 
 def _crisis_rewards(timestamp, reachable):
-    version = const_json_loader[VERSION_JSON]
-    selected = version["crisis_v2_season"] if "crisis_v2_season" in version else None
     table = const_json_loader[CRISIS_V2_TABLE]
-    if table["constData"]["stageId"] not in reachable or opening_crisis_catalog(selected) is None:
+    if table["constData"]["stageId"] not in reachable or selected_season() is None:
         return
     seasons = table["seasonInfoDataMap"]
     for _, offer in const_json_loader[CRISIS_SHOP_DATA]["permanent"]:

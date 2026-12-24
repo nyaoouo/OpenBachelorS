@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from .season import (
     CRISIS_LAST_SETTLEMENT,
+    completed_nodes,
     initialize_opening_crisis_season,
     opening_crisis_catalog,
     opening_crisis_map_progress,
@@ -18,6 +19,7 @@ from .snapshot import (
     record_opening_crisis_comments,
 )
 from ..quest.stage import COMPLETE, FAILED, PASSED
+from ..medals.crisis_v2 import judge_crisis_medals, record_assist_win
 
 
 CRISIS_BATTLE = "opening_crisis_battle"
@@ -124,16 +126,6 @@ def _matches_battle(attempt, summary):
     )
 
 
-def _completed_runes(progress):
-    return {
-        node_id
-        for key in ("rune", "exRunes")
-        if key in progress
-        for node_id, state in progress[key]
-        if state == 3
-    }
-
-
 def _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score):
     selection = attempt["score"]
     maxima = [max(old, new) for old, new in zip(response["scoreRecord"], selection)]
@@ -143,7 +135,7 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response, 
     response["scoreRecord"] = maxima
     response["scoreCurrent"] = selection
 
-    completed = _completed_runes(progress)
+    completed = completed_nodes(progress)
     spot = catalog["mapDetailDataMap"][attempt["mapId"]]
     for node_id in attempt["runeSlots"]:
         if node_id not in completed:
@@ -227,7 +219,7 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
     prior_score, maxima = opening_crisis_scores(progress, prior)
     if not prior and not progress["state"] and not any(prior_score):
         prior_score = None
-    count = len(_completed_runes(progress))
+    count = len(completed_nodes(progress))
     response = {
         "result": 0,
         "mapId": map_id,
@@ -243,6 +235,8 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
     if outcome != FAILED:
         _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score)
         record_opening_crisis_missions(catalog, progress, attempt)
+        if attempt.get("assistFriend"):
+            record_assist_win(player_data, attempt["seasonId"])
 
     extra[CRISIS_LAST_SETTLEMENT] = {
         "battleId": attempt["battleId"],
@@ -253,4 +247,5 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         "response": response.copy(),
     }
     del extra[CRISIS_BATTLE]
+    judge_crisis_medals(player_data, timestamp)
     return response

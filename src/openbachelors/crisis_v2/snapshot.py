@@ -24,7 +24,7 @@ def record_opening_crisis_comments(detail, progress, response, attempt=None, sum
     group = attempt.get("squadSnapshot") or {}
     matched = opening_crisis_comment_ids(
         rules, response["scoreCurrent"], group.get("squadCharList"),
-        _selected_assist(attempt.get("assistFriend")), summary or {},
+        _selected_assist(attempt.get("assistFriend")), summary or {}, attempt.get("runeSlots") or (),
     )
     response["commentNew"] = [comment_id for comment_id in matched if comment_id not in obtained]
     if response["commentNew"]:

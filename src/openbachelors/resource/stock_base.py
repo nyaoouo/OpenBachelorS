@@ -621,7 +621,7 @@ def overlay_items(schedule, gate=None):
         effective, state, states, shop_pools = evaluate(schedule)
     shop_open = any(mode == "open" and pool_id in shop_pools for pool_id, mode in schedule.items())
     linkage_open = gacha_schedule.needs_linkage_script_asset(schedule)
-    crisis = crisis_v2_assets.active_season()
+    crisis = bool(tuple(crisis_v2_assets.SEASONS))
     weekly = weekly_supply.configured()
     needed = {
         "gacha-base": True,
@@ -634,12 +634,14 @@ def overlay_items(schedule, gate=None):
     rows = [("gacha-base", True)]
     rows += [(f"gacha-pool:{pool_id}", True) for pool_id in sorted(schedule)]
     rows += [(item, needed[item]) for item in ("gacha-history-index", "gacha-shop", "gacha-linkage", "weekly-supply", "crisis-entry")]
+    # What a managed publication was built without.
+    gaps = {"crisis-entry": crisis_v2_assets.publication_gap()} if managed else {}
     items = []
     for item, is_needed in rows:
         if not is_needed:
             items.append({"id": item, "state": "unused", "reason": None})
             continue
-        reason = None if managed else (states[item] if item in states else state(item))
+        reason = gaps.get(item) if managed else (states[item] if item in states else state(item))
         items.append({"id": item, "state": "off" if reason else "on", "reason": reason})
     for name in roles:
         item = f"gacha-supplement:{name}"

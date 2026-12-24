@@ -9,7 +9,6 @@ from .. import features
 from ..features.base import BuildInputs
 from ..gacha import schedule as gacha_schedule
 from . import history_level_reexport, generator_fingerprint
-from ..crisis_v2 import assets as crisis_v2_assets
 from ..util import startup_progress
 from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
 from ..shop.home_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
@@ -24,7 +23,9 @@ from .patch_cosmetics import (
     DONOR_MISSING_REASON, Cosmetics, CoverInputs, cosmetic_compilers, cosmetic_hub_name, cosmetic_patches, cover_donor_member,
     load_cover_store,
 )
-from .patch_crisis import crisis_archive_inputs, crisis_member_names, crisis_patch
+from .patch_crisis import (
+    acquire_season_art, acquired_seasons, crisis_member_names, crisis_patch, season_art_inputs,
+)
 from .patch_fields import field_compilers
 from .patch_gacha import HistoryInput, gacha_inputs, gacha_patch_and_inertia, inertia_member_name, supported_local_pools
 from .patch_growth import PATCH_ID as GROWTH_PATCH, growth_cost_patch, growth_member_names
@@ -226,10 +227,9 @@ def _plan_build(sources, stock, settings, window):
     if window is not None:
         names.update(history_patch_members(window, stock.manifest_bytes, stock.raw_index))
         startup_progress.tick()
-    season = crisis_v2_assets.active_season()
-    if settings["crisis"] and season is None:
+    crisis = season_art_inputs() if settings["crisis"] else {}
+    if settings["crisis"] and not crisis:
         raise ResourceJobFailure("当前客户端没有受支持的危机合约赛季。", status_code=409, retryable=False)
-    crisis = crisis_archive_inputs(season) if settings["crisis"] else {}
     if crisis:
         names.update(crisis_member_names(stock.index))
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
@@ -271,7 +271,7 @@ async def _try_optional(sources, asset, progress, *, allow_network=False, degrad
 
 async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
     acquired = {}
-    required = [*plan.stock_members.values(), *plan.crisis.values()]
+    required = [*plan.stock_members.values()]
     if plan.rogue is not None:
         required.append(plan.rogue)
     for history in plan.histories:
@@ -303,6 +303,10 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
             if isinstance(result, BaseException):
                 raise result
             remote_files[name] = result.path
+
+    acquired.update(await acquire_season_art(plan.crisis, lambda asset: _try_optional(
+        sources, asset, progress, allow_network=allow_network, degraded=degraded,
+    )))
 
     gift_reason = plan.gift_reason
     if plan.gift_hub is not None:
@@ -509,15 +513,16 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     for gate in gates:
         gate.open()
     startup_progress.tick()
+    seasons, crisis_art = acquired_seasons(plan.crisis, acquired)
     crisis = crisis_patch(
-        stock.index, members.__getitem__, lambda name: _read_object(acquired[plan.crisis[name]]),
+        stock.index, members.__getitem__, lambda name: _read_object(acquired[crisis_art[name]]), seasons,
     ) if settings["crisis"] else None
     rogue = rogue_repair_patch(
         stock.manifest_bytes, stock.raw_index, lambda asset: _read_object(acquired[asset]), enabled=settings["rogueRepair"],
     )
     startup_progress.tick()
     for key, patch in (("gachaSchedule", gacha), ("weeklySupply", weekly), ("sideStoryReopen", history),
-                       ("crisis", crisis), ("rogueRepair", rogue)):
+                       ("rogueRepair", rogue)):
         if settings[key] and patch is None:
             raise ResourceJobFailure(f"请求的补丁 {key} 无法应用到当前资源。", status_code=409, retryable=False)
 
@@ -534,7 +539,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     patches.extend(cosmetic.patches)
     if portraits := _portrait_patch(sources, stock, plan, acquired, members, patches):
         patches.append(portraits)
-    added = dict(activeCrisisSeason=crisis_v2_assets.active_season().id if crisis is not None else None,
+    added = dict(activeCrisisSeason=[season.id for season in seasons] if crisis is not None else None,
                  cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
                  cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
                  cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,

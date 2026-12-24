@@ -461,15 +461,14 @@ class OpeningResourceRuntime:
             return None
 
     async def _crisis_available(self, *, allow_network):
-        season = crisis_v2_assets.active_season()
-        if season is None:
-            return False
-        try:
-            for asset in crisis_archive_inputs(season).values():
-                await self.sources.acquire(asset, allow_network=allow_network)
-        except ResourceUnavailable:
-            return False
-        return True
+        for season in crisis_v2_assets.SEASONS:
+            try:
+                for asset in crisis_archive_inputs(season).values():
+                    await self.sources.acquire(asset, allow_network=allow_network)
+            except ResourceUnavailable:
+                continue
+            return True
+        return False
 
     async def _prepare_saved_schedule(
         self, settings, *, initial=False, stale=False, cross_base=False, sources=None, stock=None,

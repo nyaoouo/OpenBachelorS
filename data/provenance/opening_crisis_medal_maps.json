@@ -1,0 +1,3 @@
+[
+  {"target": "/crisis_v2_season_4_1", "class": "推断", "source": "medal_table 弧光阵地奖章 and ·II (medal_activity_4crisisv2_06/07) name maps 03-03_b and 05-03, which season 4_1 does not have (its rotation maps are 01-03_b, 04-03, 02-03_b, 04-05); the two absent ids are read as the two rotation maps the list leaves out", "recorded": "2026-12-25"}
+]
