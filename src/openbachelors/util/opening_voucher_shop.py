@@ -20,6 +20,8 @@ from .skin_reward import player_owns_skin
 
 VOUCHER_DATA = "data/opening_voucher_shop.json"
 CLASSIC_RULES = {"CLASSIC", "CLASSIC_DOUBLE"}
+# Kernel windows without an operator pair; both certificate shops sell one extra ten-draw ticket instead (PRTS 凭证交易所).
+KERNEL_TICKET_RULES = {"FESCLASSIC", "CLASSIC_ATTAIN"}
 logger = logging.getLogger(__name__)
 POTENTIAL_TOKEN_VALUES = {
     "TIER_1": ("4005", 1),
@@ -195,13 +197,17 @@ def operator_ladder_state(player_data, category, progress_id, tiers):
 def classic_goods(timestamp):
     goods = []
     for _, pool in const_json_loader[GACHA_TABLE]["gachaPoolClient"]:
-        if pool["gachaRuleType"] not in CLASSIC_RULES or not pool["dynMeta"]:
+        rule = pool["gachaRuleType"]
+        if rule not in KERNEL_TICKET_RULES and (rule not in CLASSIC_RULES or not pool["dynMeta"]):
             continue
         window = voucher_pool_window(pool)
         if window is None:
             logger.warning("Skipping voucher pool %s: invalid current headhunting pool window", pool["gachaPoolId"])
             continue
         if not window[0] <= timestamp <= window[1]:
+            continue
+        if rule in KERNEL_TICKET_RULES:
+            goods.append(voucher_good(f"KS_{pool['gachaPoolId']}_extra", "classic_gacha_10", 1, 700, 4, 1, *window))
             continue
         meta = pool["dynMeta"]
         operators = [meta["main6RarityCharId"], meta["rare5CharList"][0]]

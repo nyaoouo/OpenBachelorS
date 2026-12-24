@@ -2,29 +2,44 @@ import random
 
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from .const_json_loader import const_json_loader
+from .opening_roguelike_blackflow import (
+    BLACKFLOW_DOOR, BLACKFLOW_EVACUATE, BLACKFLOW_SCOUT, BLACKFLOW_STORY, BLACKFLOW_STORY_HIDDEN,
+)
+from .opening_roguelike_map import GRID_EMPTY
 
 
 BLACKFLOW_FOG = "blackflowFog"
 FOG_BAND = "rogue_6_band_24"
 FOG_RELIC = "rogue_6_relic_cargo_20"
 FOG_REVEAL_COUNT = 3
+# From this grade on, only one 险路尽头 of a floor is shown in advance.
+FOG_EXIT_GRADE = 3
 VISIBLE, HIDDEN_EVENT, HIDDEN_BATTLE = 0, 1, 2
 
 
-def blackflow_fog_visibility(node, empty_type):
-    if node["type"] == empty_type or "zone_end" in node:
-        return VISIBLE
+def blackflow_fog_visibility(node):
     return HIDDEN_BATTLE if "stage" in node else HIDDEN_EVENT
 
 
-def hide_blackflow_floor(zone, empty_type):
-    for node in zone["nodes"].values():
-        node["visibility"] = blackflow_fog_visibility(node, empty_type)
+def hide_blackflow_floor(zone, *, boss_type, grade, seed):
+    """Hide every node but those observable at once; 羽瞰点, residents and sight open more."""
+    exits = sorted(
+        node_id for node_id, node in zone["nodes"].items()
+        if "zone_end" in node and "stage" not in node and node["type"] != BLACKFLOW_EVACUATE
+    )
+    if grade >= FOG_EXIT_GRADE and exits:
+        exits = [random.Random(f"{seed}:exits").choice(exits)]
+    shown = (GRID_EMPTY, boss_type, BLACKFLOW_DOOR, BLACKFLOW_STORY, BLACKFLOW_STORY_HIDDEN)
+    for node_id, node in zone["nodes"].items():
+        # 先行一步 is served as a STORY node and is not one of the 命运所指.
+        scout = "realContent" in node and node["realContent"]["scene"] == BLACKFLOW_SCOUT
+        observable = node_id in exits or node["type"] in shown and not scout
+        node["visibility"] = VISIBLE if observable else blackflow_fog_visibility(node)
     return zone
 
 
 def blackflow_natural_reveal(view, start_id):
-    """Nodes a walk from `start_id` can see; only finished or empty nodes let the view pass."""
+    """Nodes seen from `start_id`; only finished nodes and empty ones let the view pass."""
     seen, queue, revealed = {start_id}, [start_id], []
     while queue:
         node_id = queue.pop(0)

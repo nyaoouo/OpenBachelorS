@@ -2,12 +2,12 @@ from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, GACHA_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .opening_furniture_shop import FURNITURE_SHOP, carousel_furniture_catalog, opening_furniture_catalog
-from .opening_high_voucher_shop import SELECTION_RULE, STANDARD_CONTRACTS, high_voucher_issues, kernel_contracts
+from .opening_high_voucher_shop import STANDARD_CONTRACTS, high_voucher_issues, kernel_contracts
 from .opening_shop import SHOP_CLIENT_TABLE
 from .opening_shop_bundles import bundle_catalog, bundle_goods, carousel_bundle_issue, choose_pack_issue
 from .opening_side_story_shop import historical_side_story_shop_issues
 from .opening_voucher_shop import (
-    CLASSIC_RULES, VOUCHER_DATA, voucher_pool_window, voucher_skin_item,
+    CLASSIC_RULES, KERNEL_TICKET_RULES, VOUCHER_DATA, voucher_pool_window, voucher_skin_item,
 )
 
 
@@ -44,7 +44,7 @@ def shop_overlay_items():
     contracts = {**STANDARD_CONTRACTS, **kernel_contracts()}
     characters = const_json_loader[CHARACTER_TABLE]
     pools = {row["gachaPoolId"]: row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]}
-    checked_rules = {*CLASSIC_RULES, SELECTION_RULE}
+    checked_rules = CLASSIC_RULES | KERNEL_TICKET_RULES
     for pool_id, pool in pools.items():
         if pool_id not in contracts and (pool["gachaRuleType"] not in checked_rules or not pool["dynMeta"]):
             continue

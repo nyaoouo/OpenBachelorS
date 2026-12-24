@@ -1,9 +1,12 @@
 import random
 
 from .opening_roguelike import RUN_PROGRESS
+from .opening_roguelike_blackflow import BLACKFLOW_FINAL
+from .opening_roguelike_map import GRID_EMPTY
 
 
 BLACKFLOW_HUNT = "blackflowHunt"
+_BOSS_CELL = 4
 _LOCATION_KEYS = ("floor", "zoneIndex", "zoneId", "originNodeId")
 _HUNT_POOLS = {
     1: ("ro6_c_1", "ro6_c_1_b", "ro6_c_1_c"),
@@ -34,7 +37,8 @@ def _pursuit(location, grid, zone, stages, seed):
     nodes = zone["nodes"]
     if floor not in range(1, 7) or zone["index"] != 999 + floor:
         return None
-    if origin not in nodes or "zone_end" in nodes[origin]:
+    # A declined 险路尽头 is the one exit a player can be left standing on.
+    if origin not in nodes or "zone_end" in nodes[origin] and nodes[origin]["type"] != BLACKFLOW_FINAL:
         return None
     if zone_id != f"zone_{floor}" and (floor, zone_id) not in ((4, "zone_4_1"), (6, "zone_7")):
         return None
@@ -82,6 +86,17 @@ def blackflow_hunt_offer(hunt, *, location, grid, zone, stages, seed, empty_step
     return _pursuit(location, grid, zone, stages, seed)
 
 
+def show_blackflow_hunt(current, hunt):
+    """The client reads the stage from the node under the player, not from the pending event."""
+    node = current["map"]["zones"][str(hunt["zoneIndex"])]["nodes"][hunt["originNodeId"]]
+    if "stage" not in node or node["stage"] != hunt["stageId"]:
+        node["stage"] = hunt["stageId"]
+    cell = current["module"]["gridZone"]["zones"][hunt["zoneId"]]["nodes"][hunt["originNodeId"]]
+    # The client draws a finished cell as an empty one, and a boss on an empty cell as a white square.
+    if hunt.get("bossStageId") and (node["type"] == GRID_EMPTY or cell["state"] == 2):
+        node["type"], cell["state"] = _BOSS_CELL, 1
+
+
 def repair_blackflow_hunt(player_data):
     """Older versions offered a pursuit without its stage on the node, and the client could not open it."""
     hunt = player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_HUNT, {}).get("encounter")
@@ -91,9 +106,7 @@ def repair_blackflow_hunt(player_data):
     zones, zone_key, node_id = current["map"]["zones"], str(hunt["zoneIndex"]), hunt["originNodeId"]
     if zone_key not in zones or node_id not in zones[zone_key]["nodes"]:
         return
-    node = zones[zone_key]["nodes"][node_id]
-    if "stage" not in node or node["stage"] != hunt["stageId"]:
-        node["stage"] = hunt["stageId"]
+    show_blackflow_hunt(current, hunt)
 
 
 def blackflow_hunt_start(hunt, *, location, stage_id=None):

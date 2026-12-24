@@ -1707,20 +1707,26 @@ class YanOpeningRoute(YanNodeHooks):
         ticket = tickets[ticket_id]
         if not fresh or self.response.get("result") == 1 or ticket["state"] != 2 or ticket["result"] is None:
             return
-        inst_id = ticket["result"]["instId"]
+        buffs = self.yan_light_candle(current, ticket["result"]["instId"], "stash")
+        if buffs is None:
+            return
+        ticket["result"]["charBuff"] = buffs
+        if "chars" in self.response:
+            self.response["chars"][0]["charBuff"] = buffs.copy()
+
+    def yan_light_candle(self, current, inst_id, source):
+        """Mark a recruited char as candle-lit; returns its buffs, None when it already was."""
         route = self.yan_route()
         state = route["candle"] if route is not None and route.get("candle") is not None else self.yan_stash_state()
         lit = state.setdefault("litIds", [])
         if inst_id in lit:
-            return
+            return None
         lit.append(inst_id)
         char = current["troop"]["chars"][inst_id]
         buffs = [*(char["charBuff"].copy() if "charBuff" in char else ()), YAN_CANDLE_BUFF]
         char["charBuff"] = buffs
-        ticket["result"]["charBuff"] = buffs
-        if "chars" in self.response:
-            self.response["chars"][0]["charBuff"] = buffs.copy()
-        self.record_node_fact("yan_candle", charInstId=inst_id, source="stash")
+        self.record_node_fact("yan_candle", charInstId=inst_id, source=source)
+        return buffs
 
     def yan_start_candle_expedition(self, current, scene_id):
         player = current["player"]

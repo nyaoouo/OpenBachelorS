@@ -3,6 +3,7 @@ from random import Random
 
 from ..const.filepath import OPENING_BLACKFLOW_LAYOUTS
 from .const_json_loader import const_json_loader
+from .opening_roguelike_blackflow import BLACKFLOW_STEPS
 from .opening_roguelike_blackflow_sun import on_island
 from .opening_roguelike_blackflow_tuning import CEREMONY_SCENE
 
@@ -111,10 +112,11 @@ def _in_band(rule, distance):
     return nearest <= distance <= farthest and distance not in left_out
 
 
-def _place_wanted(wanted, table, floor_seed, free, distances, placed, contents):
+def _place_wanted(wanted, table, floor_seed, free, distances, placed, contents, near):
     rng = Random(f"{floor_seed}:cells:wanted")
     for row in wanted:
         cells = [cell for cell in free if cell not in placed]
+        cells = [cell for cell in cells if cell in near] or cells
         rule = _RULES.get(row["kind"], {}).get(table)
         cells = [cell for cell in cells if _in_band(rule, distances[cell])] or cells
         if not cells:
@@ -185,7 +187,8 @@ def build_blackflow_floor(
     # Exits cannot be walked past, so no wanted row goes behind one.
     on_foot = _distances(links, start, stop=exits)
     reachable = [cell for cell in main if cell in on_foot]
-    _place_wanted(wanted, table, floor_seed, reachable, distances, placed, contents)
+    near = {cell for cell in reachable if on_foot[cell] <= BLACKFLOW_STEPS.get(floor, _ANY)}
+    _place_wanted(wanted, table, floor_seed, reachable, distances, placed, contents, near)
     _place_kinds(table, floor_seed, reachable if floor == 6 else main, distances, placed, wanted)
 
     column = None

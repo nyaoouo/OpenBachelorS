@@ -5,8 +5,8 @@ from .const_json_loader import const_json_loader
 from .opening_mission import grant_mission_reward, record_opening_mission_progress
 from .opening_shop import finish_ladder_step, opening_good_remaining, opening_shop_month
 from .opening_voucher_shop import (
-    operator_ladder_state, past_operator_ladders, record_owned_skins, voucher_item, voucher_pool_window, voucher_shop,
-    voucher_skins,
+    KERNEL_TICKET_RULES, operator_ladder_state, past_operator_ladders, record_owned_skins, voucher_item,
+    voucher_pool_window, voucher_shop, voucher_skins,
 )
 from .operator_reward import award_opening_operator
 from .schedule_inertia import EverySeconds, anchor, occurrence_id, repeat
@@ -22,7 +22,6 @@ STANDARD_CONTRACTS = {
     pool_id: tuple(pair) for pool_id, pair in const_json_loader[HIGH_DATA]["standardPairs"].copy().items()
 }
 PAST_PRICES = (40, 3, 4, 5, 6, 7)
-SELECTION_RULE = "FESCLASSIC"
 
 MONTHLY_LADDERS = (
     ("headhunting", 5, (
@@ -72,14 +71,15 @@ def _open_pools(timestamp, *, kernel=None):
     families = {} if kernel is None else {"DOUBLE": [], "CLASSIC_DOUBLE": []}
     for _, pool in const_json_loader[GACHA_TABLE]["gachaPoolClient"]:
         pool_id, rule = pool["gachaPoolId"], pool["gachaRuleType"]
-        if rule not in ("DOUBLE", "CLASSIC_DOUBLE", SELECTION_RULE):
+        if rule not in ("DOUBLE", "CLASSIC_DOUBLE") and rule not in KERNEL_TICKET_RULES:
             continue
         window = voucher_pool_window(pool)
         if window is None:
             logger.warning("Skipping voucher pool %s: invalid current headhunting pool window", pool_id)
             continue
-        if rule in families:
-            families[rule].append((window, pool_id))
+        if families:
+            # The ticket windows take turns with the kernel pairs, so the repetition starts after the last of both.
+            families["DOUBLE" if rule == "DOUBLE" else "CLASSIC_DOUBLE"].append((window, pool_id))
         if window[0] <= timestamp <= window[1]:
             if kernel is None:
                 yield pool_id, rule, *window
@@ -110,7 +110,7 @@ def _open_pools(timestamp, *, kernel=None):
 
 
 def _pool_issues(pool_id, rule, kernel):
-    if rule == SELECTION_RULE:
+    if rule in KERNEL_TICKET_RULES:
         return {}
     if pool_id not in (STANDARD_CONTRACTS if rule == "DOUBLE" else kernel):
         return {f"shop-high-pair:{pool_id}": "No evidenced operator pair for this headhunting window"}
@@ -132,7 +132,7 @@ def _rotating_goods(timestamp):
         standard = rule == "DOUBLE"
         for key, reason in _pool_issues(pool_id, rule, kernel).items():
             log_off(key, reason)
-        if rule == SELECTION_RULE:
+        if rule in KERNEL_TICKET_RULES:
             yield _direct_good(f"{pool_id}_extra", "classic_gacha_10", 60, 9, 1, start, end)
             continue
         contracts = (STANDARD_CONTRACTS if standard else kernel).get(pool_id)

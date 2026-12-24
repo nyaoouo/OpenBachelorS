@@ -7,10 +7,12 @@ from .opening_roguelike import (
     record_opening_roguelike_fact,
 )
 from .opening_roguelike_blackflow import (
-    BLACKFLOW_ALPHA, BLACKFLOW_DEFAULT_STAGE, BLACKFLOW_EXPEDITION, BLACKFLOW_LIGHT, BLACKFLOW_RULES, BLACKFLOW_SCENE,
-    BLACKFLOW_SCOUT, BLACKFLOW_STORY, BLACKFLOW_STORY_HIDDEN, has_blackflow_beta,
+    BLACKFLOW_ALPHA, BLACKFLOW_DEFAULT_STAGE, BLACKFLOW_DOOR, BLACKFLOW_EVACUATE, BLACKFLOW_EXPEDITION,
+    BLACKFLOW_FINAL, BLACKFLOW_LIGHT, BLACKFLOW_RULES, BLACKFLOW_SCENE, BLACKFLOW_SCOUT, BLACKFLOW_STORY,
+    BLACKFLOW_STORY_HIDDEN, has_blackflow_beta,
 )
 from .opening_roguelike_blackflow_employ import EMPLOY, EMPLOY_NODES
+from .opening_roguelike_blackflow_exits import EVACUATE_SCENES
 from .opening_roguelike_blackflow_expedition import EXPEDITION_FLOORS
 from .opening_roguelike_blackflow_incidents import (
     ANY_RELIC, BLACKFLOW_INCIDENTS, GOLD, INCIDENT_TRADES, LIFE, PRECIOUS_RELIC, draw_incidents,
@@ -32,6 +34,7 @@ from .opening_roguelike_items import apply_run_resource
 from .opening_roguelike_meta import has_opening_blackflow_life_game_node
 from .opening_roguelike_map import GRID_EMPTY, INCIDENT, available_stages, stage_choices
 from .opening_roguelike_nodes import NODE_KINDS, node_scene
+from .opening_roguelike_yan_stash import STASH_KEY, yan_stash_use_event
 from .run_random import weighted_sample
 
 
@@ -48,6 +51,9 @@ REST_REWARDS = {
     5: ("rogue_6_ap", 2),
     6: ("rogue_6_max_weight", 1),
 }
+SIT_DOWN = 1
+CALL_HELP = "choice_ro6_rest_7"
+BLACKFLOW_VESSEL = "rogue_6_outbuff_59"
 RARITIES = ("NORMAL", "RARE", "SUPER_RARE")
 LEAVE = "choice_leave"
 PAY_RELIC = "choice_ro6_sacrifice1_1"
@@ -150,7 +156,7 @@ class BlackflowEventMixin:
         """The node kinds a new floor can play; only ordinary runs have their events answered."""
         kinds = {"battle", "elite", "shop"}
         if self.ordinary_blackflow_run():
-            kinds |= {"incident", "rest", "wish", "sacrifice", "light", "scrap_shop", "story"}
+            kinds |= {"incident", "rest", "wish", "sacrifice", "light", "scrap_shop", "story", "evacuate", "door"}
             if EMPLOY_NODES.available(self):
                 kinds.add("employ")
         # A scout without its wanted row would have no scene.
@@ -185,13 +191,21 @@ class BlackflowEventMixin:
                 "empty": GRID_EMPTY, "incident": INCIDENT, "story": BLACKFLOW_STORY, "scout": BLACKFLOW_STORY,
                 "light": BLACKFLOW_LIGHT, "scrap_shop": BLACKFLOW_SCRAP_SHOP, "employ": EMPLOY,
                 "rest": NODE_KINDS["REST"], "wish": NODE_KINDS["WISH"], "sacrifice": NODE_KINDS["SACRIFICE"],
-                **types,
+                "evacuate": BLACKFLOW_EVACUATE, "door": BLACKFLOW_DOOR, **types,
             },
             kinds=self.blackflow_kinds(wanted), wanted=wanted, boss=boss,
             stages={kind: available_stages(battles, pool, kind) for kind in ("n", "e")}, island=island,
             incidents=lambda count, key: draw_incidents(floor, count, progress.get(BLACKFLOW_INCIDENTS, ()), key),
         )
-        progress.setdefault(BLACKFLOW_LAYOUTS, {})[str(index)] = record
+        # Points are turned into hope on leaving a floor which has this mark.
+        progress.setdefault(BLACKFLOW_LAYOUTS, {})[str(index)] = {**record, "hope": True}
+        if self.ordinary_blackflow_run():
+            self.open_blackflow_stash(self.player_data["rlv2"]["current"])
+            for node in zone["nodes"].values():
+                if node["type"] == BLACKFLOW_EVACUATE:
+                    node["realContent"] = {"scene": Random(f"{seed}:{floor}:evacuate").choice(EVACUATE_SCENES)}
+                elif boss is None and "zone_end" in node:
+                    node["type"] = BLACKFLOW_FINAL
         # 安全的角落, 得偿所愿 and 失与得 open on their entry scenes.
         entries = {NODE_KINDS[kind]: scene for scene, kind in ENTRIES.items() if scene != CULTURE_SCENE}
         for node in zone["nodes"].values():
@@ -266,10 +280,20 @@ class BlackflowEventMixin:
             self.show_blackflow_wish(current, key, record, False)
         elif scene == REST + "enter":
             rng = Random(f"{self.procedural_seed()}:{self.blackflow_draw_name(key)}:rest")
-            numbers = sorted(rng.sample(list(REST_REWARDS), 3))
+            # PRTS: two of the other five, then 坐下休息, then the call for help of 血管.
+            numbers = [*rng.sample([number for number in REST_REWARDS if number != SIT_DOWN], 2), SIT_DOWN]
             rewards = {f"choice_ro6_rest_{number}": [REST_REWARDS[number]] for number in numbers}
             record["rewards"] = rewards
-            self.show_blackflow_event(current, scene, list(rewards), rewards)
+            progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+            inventory = current["inventory"]
+            help_choice = (
+                (CALL_HELP,) if STASH_KEY in inventory
+                and has_opening_blackflow_life_game_node(progress, BLACKFLOW_VESSEL) else ()
+            )
+            self.show_blackflow_event(
+                current, scene, (*rewards, *help_choice), rewards,
+                locked=() if help_choice and len(inventory[STASH_KEY]) else help_choice,
+            )
         else:
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
             scraps = (
@@ -337,7 +361,7 @@ class BlackflowEventMixin:
 
     def locked_incident_choices(self, current, choices):
         """Priced choices which the run cannot pay or whose goods it cannot take."""
-        prop, scrap = current["player"]["property"], current["module"]["scrap"]
+        prop = current["player"]["property"]
         for choice in choices:
             if (price := incident_price(choice, prop)) is None:
                 continue
@@ -346,7 +370,6 @@ class BlackflowEventMixin:
             _, goods = INCIDENT_TRADES[choice]
             if (
                 not payable
-                or any(pool in PART_KINDS for pool, _ in goods) and len(scrap["inventory"]) >= scrap["limit"]
                 or any(pool == ANY_RELIC and amount > len(self.blackflow_relic_candidates(current))
                        for pool, amount in goods)
             ):
@@ -445,6 +468,9 @@ class BlackflowEventMixin:
             else:
                 target = opening_roguelike_theme(self.theme_id)["choices"][shown_id]["nextSceneId"]
                 self.show_blackflow_event(current, target)
+            if choice_id == CALL_HELP:
+                event = yan_stash_use_event(len(current["inventory"][STASH_KEY]), 0)
+                player["pending"] = [event, *player["pending"].copy()]
         self.record_node_fact("choice_resolve", sceneId=scene["id"], choiceId=shown_id, **fact)
         return True
 

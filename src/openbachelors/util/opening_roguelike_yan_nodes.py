@@ -169,6 +169,8 @@ class YanNodeHooks:
         if state["kind"] == "INCIDENT":
             divine_id = pending["content"]["drawCopper"]["divineEventId"]
             scene = TICKET_THROW_SCENES[state["level"] if "level" in state else DIVINATION_LEVELS[divine_id]]
+        elif "next" in state:
+            scene = state["next"]
         else:
             scene = THEME_WISH[THEME].settle(self, state, levels)
         state["scene"] = scene

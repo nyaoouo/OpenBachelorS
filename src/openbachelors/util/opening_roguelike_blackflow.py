@@ -21,6 +21,9 @@ BLACKFLOW_SCOUT_CHOICES = {
 }
 BLACKFLOW_STEPS = {1: 5, 2: 6, 3: 7, 4: 8, 5: 8}
 BLACKFLOW_LIGHT = 67108864
+BLACKFLOW_DOOR = 4194304
+BLACKFLOW_FINAL = 8388608
+BLACKFLOW_EVACUATE = 16777216
 BLACKFLOW_STORY = 32768
 BLACKFLOW_STORY_HIDDEN = 65536
 BLACKFLOW_TRUTH_MARK = "rogue_6_bubble_03"
@@ -115,13 +118,6 @@ def blackflow_light_nodes(zone, *, grade, split, visited):
         key for key, node in _node_items(zone)
         if abs(node["pos"]["x"] - light["x"]) + abs(node["pos"]["y"] - light["y"]) <= radius
     ]
-
-
-def add_blackflow_sun_exit(zone):
-    for node in zone["nodes"].values():
-        if node.get("zone_end"):
-            node["type"] = BLACKFLOW_STORY
-            node["realContent"] = {"scene": "scene_ro6_final1_enter"}
 
 
 def client_choice_preview(pending):

@@ -48,8 +48,8 @@ class BlackflowRelicMixin:
                 elif resource in theme["items"] and theme["items"][resource]["type"] == "MAX_WEIGHT":
                     scrap["limit"] += count
             elif buff["key"] == "scrap_fill_up":
-                while add_blackflow_scrap(scrap, progress, fields["id"]["valueStr"]) is not None:
-                    pass
+                for _ in range(scrap["limit"] - len(scrap["inventory"])):
+                    add_blackflow_scrap(scrap, progress, fields["id"]["valueStr"])
             elif buff["key"] == "rand_gain_char_buff":
                 self.give_random_char_buff(current, fields, seed)
 
@@ -73,18 +73,25 @@ class BlackflowRelicMixin:
             opening_roguelike_theme(self.theme_id), current, "layer_meet_node_types",
             lambda fields: len(quiet if "node" in fields else kinds),
         )
-        self.reveal_blackflow_merchants(current)
+        self.reveal_blackflow_held(current)
 
-    def reveal_blackflow_merchants(self, current):
+    def reveal_blackflow_held(self, current):
+        """Reveal the merchants, or every node of a floor, that held relics keep in sight."""
         theme = opening_roguelike_theme(self.theme_id)
-        if next(relic_fields(theme, current["inventory"], "immediate_zone_clear"), None) is None:
-            return
         zones, zone_key = current["map"]["zones"], str(current["player"]["cursor"]["zone"])
         if zone_key not in zones:
             return
+        opened = any(
+            zones[zone_key]["id"] in fields["force_clear_zones"]["valueStr"].split(",")
+            for fields in relic_fields(theme, current["inventory"], "map_gen_delta") if "force_clear_zones" in fields
+        )
+        if not opened and next(relic_fields(theme, current["inventory"], "immediate_zone_clear"), None) is None:
+            return
         count = 0
         for _, node in zones[zone_key]["nodes"]:
-            if "visibility" in node and node["visibility"] and self.node_type_name(node) in ("SHOP", "SCRAP_SHOP"):
+            if "visibility" in node and node["visibility"] and (
+                opened or self.node_type_name(node) in ("SHOP", "SCRAP_SHOP")
+            ):
                 node["visibility"] = 0
                 count += 1
         if count:
