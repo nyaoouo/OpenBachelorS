@@ -13,15 +13,15 @@ from .admin_players import existing_player_path, load_existing_player
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .helper import get_char_num_id
-from .opening_drops import STATUS_REWARD_FIELDS, grant_battle_item
-from .opening_gift_package_tickets import GIFT_PACKAGE_TICKETS
-from .opening_item_use import (
+from ..quest.drops import STATUS_REWARD_FIELDS, grant_battle_item
+from ..shop.gp_tickets import GIFT_PACKAGE_TICKETS
+from ..depot.item_use import (
     MATERIAL_VOUCHER_CATALOG,
     NEWCOMER_VOUCHER_DATA,
     VOUCHER_CATALOG,
     is_fixed_material_voucher,
 )
-from .opening_mission import (
+from ..mission.missions import (
     CONSUMABLE_REWARDS,
     DAY_SECONDS,
     ITEM_TABLE,
@@ -31,18 +31,18 @@ from .opening_mission import (
     grant_mission_reward,
     opening_rename_card_expiration,
 )
-from .opening_profile_cosmetics import (
+from ..user.profile_cosmetics import (
     COSMETIC_TYPES,
     CosmeticGrantResult,
     grant_opening_cosmetic,
     opening_cosmetic_catalog,
 )
-from .opening_quest import refresh_opening_ap, refresh_player_opening_ap
-from .opening_save import (
+from ..quest.stage import refresh_opening_ap, refresh_player_opening_ap
+from .profile_store import (
     get_opening_profile_lock,
     write_opening_profile,
 )
-from .opening_shop_bundles import grant_furniture_reward
+from ..shop.gp import grant_furniture_reward
 from .operator_reward import award_opening_operator, get_gacha_bonus_item
 from .skin_reward import grant_opening_skin
 

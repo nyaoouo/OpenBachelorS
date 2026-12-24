@@ -19,7 +19,7 @@ from .resource_inputs import (
     AcquiredResource, AssetInput, InvalidResource, ResourceProgress, ResourceUnavailable,
     acquisition_lock, lock_file, request_key, run_file_operation,
 )
-from .opening_growth_cost import parse_growth_setting
+from ..char_build.upgrade_cost import parse_growth_setting
 from .resource_patch import ResourcePatchError
 from .resource_publications import (
     ActiveResources, FrozenResources, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict,

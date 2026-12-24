@@ -8,8 +8,8 @@ from urllib.parse import quote
 from ..const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE, OPENING_SAV_DIRPATH, TMPL_JSON
 from .const_json_loader import ConstJson, const_json_loader
 from .helper import MAX_USERNAME_LENGTH, str_tag_cn_dict
-from .opening_guide import skip_opening_guides
-from .opening_save import (
+from ..user.guide import skip_opening_guides
+from .profile_store import (
     backup_opening_profile,
     encode_opening_profile_dir,
     get_opening_profile_lock,
@@ -18,7 +18,7 @@ from .opening_save import (
     load_opening_profile,
     write_opening_profile,
 )
-from .opening_save_layout import append_layout_record, parked_id
+from .save_layout import append_layout_record, parked_id
 from .player_data import DeltaJson, OverlayJson
 from .windows_sharing import retry_windows_sharing
 
@@ -216,7 +216,7 @@ def emptied(values, inst_id):
 
 
 def clear_building(building, extra, inst_id):
-    from .opening_facilities import TRAINING
+    from ..building.facilities import TRAINING
 
     for _, slot in building["roomSlots"]:
         staff = slot["charInstIds"].copy() if "charInstIds" in slot else []

@@ -181,7 +181,9 @@ def validate_release_identity(roots):
 
 
 def validate_activation():
-    from . import gacha_bundle, gacha_schedule, opening_crisis_assets, opening_weekly_supply
+    from . import gacha_bundle, gacha_schedule
+    from ..crisis_v2 import assets as crisis_v2_assets
+    from ..quest import weekly_supply
 
     roots = active_roots()
     if roots.generated is None and roots.release is None:
@@ -189,7 +191,7 @@ def validate_activation():
     validate_release_identity(roots)
     version = active_version()
     schedule = gacha_schedule.load_schedule()
-    weekly = opening_weekly_supply.configured()
+    weekly = weekly_supply.configured()
     if version is not None:
         path = release_path(roots, version, MANIFEST_NAME)
         manifest = json.loads(path.read_bytes()) if path is not None else None
@@ -203,7 +205,7 @@ def validate_activation():
             raise ValueError("The selected resource version is already a local publication")
     if version not in (None, gacha_schedule.base_version()):
         if schedule or weekly or any(
-            opening_crisis_assets.stock_overlay_available(roots) for roots in read_roots()
+            crisis_v2_assets.stock_overlay_available(roots) for roots in read_roots()
         ):
             raise ValueError("The selected resource version cannot preserve the current local overlays")
         return
@@ -216,5 +218,5 @@ def validate_activation():
             )
         ):
             raise ValueError("The current local gacha schedule was not prepared in the candidate")
-    if weekly and opening_weekly_supply.unavailable_reason() is None:
-        opening_weekly_supply.prepare_asset()
+    if weekly and weekly_supply.unavailable_reason() is None:
+        weekly_supply.prepare_asset()

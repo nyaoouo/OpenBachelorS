@@ -344,7 +344,7 @@ def build_packaged_snapshot(root, path, sources, snapshot_at):
 async def fetch_release_sources():
     import httpx
 
-    from ..util.opening_drop_refresh import download_drop_sources
+    from ..quest.drop_refresh import download_drop_sources
 
     async with httpx.AsyncClient() as client:
         return await download_drop_sources(client)

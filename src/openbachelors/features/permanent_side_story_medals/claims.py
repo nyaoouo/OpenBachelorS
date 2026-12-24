@@ -1,6 +1,6 @@
 from ...util import resource_runtime_state
-from ...util.opening_medals import has_earned_medal
-from ...util.opening_retro import opening_retro_opened, opening_retro_stage_stars, opening_retro_trail
+from ...medals.award import has_earned_medal
+from ...retro.unlock import opening_retro_opened, opening_retro_stage_stars, opening_retro_trail
 from .availability import available_suite
 from .phases import native_phase_rows, phase_catalog_digest, phase_row, suite_early, suite_phases
 from .progress import award_suite_medals

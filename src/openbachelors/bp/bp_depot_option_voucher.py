@@ -3,12 +3,12 @@ from fastapi.responses import JSONResponse
 
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
-from ..util.opening_item_use import (
+from ..depot.item_use import (
     ItemUseError,
     consume_opening_consumable,
     depot_voucher_definition,
 )
-from ..util.opening_mission import ITEM_TABLE, grant_mission_reward
+from ..mission.missions import ITEM_TABLE, grant_mission_reward
 from ..util.player_data import player_data_decorator
 
 

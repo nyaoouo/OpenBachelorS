@@ -8,12 +8,13 @@ from struct import pack, pack_into, unpack_from
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZipDataError
 
-from . import gacha_bundle, gacha_linkage_asset, opening_crisis_entry_hub as entry_hub
-from . import opening_side_story_assets as side, startup_progress, stock_base
+from . import gacha_bundle, gacha_linkage_asset, entry_hub
+from ..side_story import assets as side
+from . import startup_progress, stock_base
 from .helper import get_asset_filename
-from .opening_local_reopen import local_reopen_record
-from .opening_side_story_history import _activity_asset_map
-from .opening_side_story_reopen import build_reopen_window
+from ..side_story.local_reopen import local_reopen_record
+from ..side_story.history import _activity_asset_map
+from ..side_story.reopen import build_reopen_window
 from .resource_inputs import member_names
 from .resource_patch import (
     AddBundle, AddressEdit, BundleArchive, BundleCompiler, BundleIndexEdit, BundleMetadata, FieldEdit, Patch,

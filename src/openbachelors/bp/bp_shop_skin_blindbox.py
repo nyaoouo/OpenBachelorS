@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Request
 
 from ..util.faketime import faketime
-from ..util.opening_item_use import ItemUseError
-from ..util.opening_skin_blindbox import buy_opening_skin_blindbox
+from ..depot.item_use import ItemUseError
+from ..shop.gacha_skin import buy_opening_skin_blindbox
 from ..util.player_data import player_data_decorator
 from .bp_mission import require_opening_missions
 from .bp_shop import skin_purchase_error

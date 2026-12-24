@@ -1,0 +1,19 @@
+{
+  "crisis_v2_season_5_1": {
+    "archiveVersion": "26-06-23-12-12-11_556baa",
+    "seasonBundle": {"hash": "2acbf5cc2e964ff868a5662d3cd2f4fc", "md5": "b2ae1d978871e2cf1f4cb0ae16646504", "totalSize": 462421, "abSize": 495890},
+    "themeBundle": {"hash": "f24c25676a0cf1df127e578cc94ea96e", "md5": "1eaf169c0b75f1f07ac7f5e9f4f9e857", "totalSize": 421833, "abSize": 452411},
+    "assets": [
+      "entry_res_holder.prefab",
+      "season_atlas_res_holder.prefab",
+      "atlas/crisis_v2_season_5_1_atlas#0.png",
+      "atlas/crisis_v2_season_5_1_atlas#0a.png",
+      "atlas/crisis_v2_season_5_1_atlas#1.png",
+      "atlas/crisis_v2_season_5_1_atlas#1a.png",
+      "atlas/crisis_v2_season_5_1_atlas.asset",
+      "entry/img_daily.png",
+      "entry/img_home.png",
+      "entry/img_home_multi.png"
+    ]
+  }
+}

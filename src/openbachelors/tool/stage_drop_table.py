@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 from ..const.filepath import (
     ITEM_TABLE, OPENING_STAGE_DROP_CALIBRATION, OPENING_STAGE_DROP_DEFAULTS, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE,
 )
-from ..util.opening_hand_table import HAND_SECTIONS, validate_hand_sections
+from ..quest.hand_table import HAND_SECTIONS, validate_hand_sections
 from ..util.resource_publications import write_atomic
 from .generate_stage_drop_calibration import CHANNELS, SOURCE_FILES, write_table
 from .stage_drop_defaults import RELEASE_THRESHOLD, drop_class_key, load_defaults
@@ -670,7 +670,7 @@ def _hand(root):
         if _schema(table) != 2:
             raise ValueError("The table must be schema 2")
         validate_hand_sections(table)
-        from ..util.opening_drops import drop_calibration_overlay_items, hand_overrides, hand_review
+        from ..quest.drops import drop_calibration_overlay_items, hand_overrides, hand_review
 
         lines = _check_list(root, table)
         off = sorted((item for item in drop_calibration_overlay_items() if item["state"] == "off"), key=lambda item: item["id"])

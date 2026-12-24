@@ -1,13 +1,13 @@
 from ..const.filepath import BUILDING_DATA, DISPLAY_META_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..util.opening_mission import (
+from ..mission.missions import (
     CONSUMABLE_REWARDS,
     ITEM_TABLE,
     OPENING_RENAME_CARD_IDS,
     STATUS_REWARDS,
     grant_mission_reward,
 )
-from ..util.opening_profile_cosmetics import COSMETIC_TYPES
+from ..user.profile_cosmetics import COSMETIC_TYPES
 from .base import in_window, table_rows
 
 

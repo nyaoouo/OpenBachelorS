@@ -9,21 +9,21 @@ from ..util.player_data import player_data_decorator, char_id_lst, player_data_t
 from ..util.helper import get_char_num_id
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
-from ..util.opening_archive_battles import finish_opening_paradox, start_opening_paradox
-from ..util.opening_char_forms import has_unlocked_form
-from ..util.opening_handbook import unlock_opening_handbook_story
-from ..util.opening_growth import (
+from ..quest.addon_battle import finish_opening_paradox, start_opening_paradox
+from ..char_build.char_template import has_unlocked_form
+from ..char_build.handbook import unlock_opening_handbook_story
+from ..char_build.upgrade import (
     boost_opening_potential,
     evolve_opening_operator,
     upgrade_opening_operator,
     upgrade_opening_skill,
 )
-from ..util.opening_medals import refresh_opening_medals
-from ..util.opening_mission import (
+from ..medals.award import refresh_opening_medals
+from ..mission.missions import (
     record_opening_mission_progress,
     refresh_opening_missions,
 )
-from ..util.opening_equipment import active_equipment_node, select_opening_equipment, upgrade_opening_module
+from ..char_build.equipment import active_equipment_node, select_opening_equipment, upgrade_opening_module
 
 router = APIRouter()
 

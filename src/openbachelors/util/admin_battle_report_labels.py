@@ -9,8 +9,8 @@ from ..const.filepath import (
 from .admin_players import profile_view
 from .battle_reports import _dict, _load_table, _stored_response_body
 from .helper import str_tag_cn_dict
-from .opening_equipment import opening_battle_stats
-from .opening_save import get_opening_profile_lock, load_opening_profile
+from ..char_build.equipment import opening_battle_stats
+from .profile_store import get_opening_profile_lock, load_opening_profile
 from .resource_inputs import run_file_operation
 
 

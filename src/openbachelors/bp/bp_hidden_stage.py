@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..util.opening_hidden_stages import unlock_hidden_stage
+from ..stages.hidden_stages import unlock_hidden_stage
 from ..util.player_data import player_data_decorator
 from .bp_social import require_opening_mode
 

@@ -58,7 +58,6 @@ from .bp import (
     bp_retro,
     bp_rlv2,
     bp_rlv2_meta,
-    bp_sandboxPerm,
     bp_settings,
     bp_shop,
     bp_shop_gift_tickets,
@@ -75,8 +74,11 @@ from .bp import (
     legacy_bp,
     misc_bp,
 )
-from .activities import ACTIVITIES
+from .activities import ACTIVITIES, SIDE_STORIES
 from .const.filepath import CONFIG_JSON
+from .modes.sandbox_perm import TOPICS
+from .modes.sandbox_perm import routes as sandbox_perm_routes
+from .registry import check_registries
 from .bp import bp_admin_item_audit
 from .bp.bp_resource_jobs import create_resource_jobs_router
 from .util.const_json_loader import const_json_loader
@@ -84,7 +86,7 @@ from .util import lan_admin
 from .util.db_manager import get_db_conn_or_pool, IS_DB_READY, clear_db_pool
 from .util.helper import get_httpx_client, is_android, is_app_frozen
 from .util.official_version_check import start_official_version_check
-from .util.opening_startup import clear_embedded_startup, prepare_embedded_startup, warm_android_assets
+from .util.startup import clear_embedded_startup, prepare_embedded_startup, warm_android_assets
 from .util.player_data import migrate_opening_profiles
 from .util.request_diagnostics import add_request_diagnostics
 from .util.resource_runtime import require_resource_jobs, runtime_for_app
@@ -199,7 +201,10 @@ app.include_router(bp_reslock.router, dependencies=opening_item_use_dependencies
 app.include_router(bp_retro.router)
 app.include_router(bp_rlv2.router)
 app.include_router(bp_rlv2_meta.router)
-app.include_router(bp_sandboxPerm.router)
+# The topic switches keep their place in the route list: after the routes of the first version.
+first_topic, *later_topics = TOPICS
+for router in (first_topic.router, sandbox_perm_routes.router, *(topic.router for topic in later_topics)):
+    app.include_router(router)
 app.include_router(bp_settings.router)
 app.include_router(bp_shop.router)
 app.include_router(bp_shop_gift_tickets.router)
@@ -221,10 +226,11 @@ app.include_router(bp_mainline_clue.router)
 app.include_router(bp_hidden_stage.router)
 app.include_router(bp_deep_sea.router)
 app.include_router(bp_siracusa_map.router)
-for activity in ACTIVITIES:
-    if activity.router is not None:
-        app.include_router(activity.router)
+for entry in (*ACTIVITIES, *SIDE_STORIES):
+    if entry.router is not None:
+        app.include_router(entry.router)
 bp_pc_client.include_pc_routers(app, const_json_loader[CONFIG_JSON])
+check_registries()
 
 if not is_android():
     import truststore

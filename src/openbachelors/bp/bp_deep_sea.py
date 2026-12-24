@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..features import notify_retro_progress
-from ..util.faketime import faketime
-from ..util.opening_deep_sea import (
+from ..stages.deep_sea import (
     GROUP_ID,
     activate_node,
     activate_tech,
@@ -13,6 +12,7 @@ from ..util.opening_deep_sea import (
     select_choice,
     unlock_tech,
 )
+from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .bp_social import require_opening_mode
 

@@ -13,10 +13,11 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, VERSION_WINDOWS_JSON
 from ..util.const_json_loader import const_json_loader
-from ..util import (
-    gacha_bundle, gacha_schedule, opening_crisis_assets, opening_home_cosmetic_assets, opening_side_story_assets,
-    opening_side_story_reopen, opening_weekly_supply, runtime_assets, stock_base,
-)
+from ..util import gacha_bundle, gacha_schedule, runtime_assets, stock_base
+from ..crisis_v2 import assets as crisis_v2_assets
+from ..shop import home_cosmetic_assets
+from ..side_story import assets as side_story_assets, reopen as side_story_reopen
+from ..quest import weekly_supply
 from ..util.runtime_announcement import ANNOUNCEMENT_JSON, CHINA_TIME, render_announcement_page
 from ..util.resource_runtime_state import active_resources, resource_runtime
 from ..util.server_url import get_server_url
@@ -86,36 +87,36 @@ async def prepare_android_assets(*, reopen=_SAVED_REOPEN, save_settings=True):
         version["resVersion"] = explicit
     if gacha_schedule.schedule_supported():
         version["resVersion"] = gacha_bundle.active_resource_version(gacha_schedule.load_schedule())
-        version["resVersion"] = opening_crisis_assets.active_resource_version(version["resVersion"])
-        version["resVersion"] = opening_weekly_supply.active_resource_version(version["resVersion"])
+        version["resVersion"] = crisis_v2_assets.active_resource_version(version["resVersion"])
+        version["resVersion"] = weekly_supply.active_resource_version(version["resVersion"])
     if version["resVersion"] != explicit and bp_assetbundle.managed_generated_version(version["resVersion"]):
         result = await bp_assetbundle.prepare_managed_publication(version["resVersion"])
         if not isinstance(result, bp_assetbundle.DownloadAssetResult.SendFile):
             raise HTTPException(status_code=503, detail="Managed asset publication is incomplete")
     if gacha_schedule.schedule_supported():
         version["resVersion"] = await asyncio.to_thread(
-            opening_home_cosmetic_assets.publish_home_cosmetic_assets, version["resVersion"],
+            home_cosmetic_assets.publish_home_cosmetic_assets, version["resVersion"],
         )
     use_saved = reopen is _SAVED_REOPEN
-    window = opening_side_story_reopen.configured_reopen() if use_saved else reopen
+    window = side_story_reopen.configured_reopen() if use_saved else reopen
     if window is None:
         return version
     try:
-        reopened_version = await asyncio.to_thread(opening_side_story_assets.publish_reopen, version["resVersion"], window)
+        reopened_version = await asyncio.to_thread(side_story_assets.publish_reopen, version["resVersion"], window)
     except stock_base.StockError as error:
         if not use_saved:
             raise HTTPException(status_code=503, detail=str(error)) from error
-        if opening_side_story_reopen.configured_reopen() == window:
-            opening_side_story_assets.report_reopen_problem(window, str(error))
+        if side_story_reopen.configured_reopen() == window:
+            side_story_assets.report_reopen_problem(window, str(error))
     else:
-        if not use_saved or opening_side_story_reopen.configured_reopen() == window:
-            opening_side_story_assets.report_reopen_problem(window, None)
+        if not use_saved or side_story_reopen.configured_reopen() == window:
+            side_story_assets.report_reopen_problem(window, None)
             if use_saved and save_settings:
-                opening_side_story_reopen.record_reopen_publication(window, reopened_version)
+                side_story_reopen.record_reopen_publication(window, reopened_version)
             version["resVersion"] = reopened_version
             return version
 
-    if existing := opening_side_story_reopen.active_reopen_version():
+    if existing := side_story_reopen.active_reopen_version():
         version["resVersion"] = existing
     return version
 

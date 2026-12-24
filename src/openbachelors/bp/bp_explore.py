@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..util.opening_explore import (
+from ..stages.explore import (
     claim_mission,
     claim_missions,
     confirm_pass_target,

@@ -1,5 +1,5 @@
 from .admin_players import get_player_snapshot, player_identity
-from .opening_social import read_opening_social
+from ..social.friends import read_opening_social
 
 
 GOLD_ID = "4001"

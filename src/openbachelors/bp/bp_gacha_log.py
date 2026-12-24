@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from ..util.opening_gacha_log import load_gacha_log
+from ..gacha.records import load_gacha_log
 from ..util.web_player import WebPlayerError, resolve_web_player, web_player_error_response
 
 

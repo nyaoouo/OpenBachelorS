@@ -1,6 +1,7 @@
 from struct import unpack_from
 
-from . import gacha_bundle, opening_weekly_supply
+from . import gacha_bundle
+from ..quest import weekly_supply
 from .resource_patch import FieldEdit, Patch
 
 
@@ -9,10 +10,10 @@ def weekly_patch(index, read_member, *, enabled):
         return None
     name = index.locate("stage")
     _, _, data = gacha_bundle.read_bundle(read_member(name))
-    offset = opening_weekly_supply.locate_row(data)
+    offset = weekly_supply.locate_row(data)
     expected = unpack_from("<qq", data, offset)
     edits = tuple(
         FieldEdit(name, "flatbuffer-i64", (offset + 8 * slot,), old, new)
-        for slot, (old, new) in enumerate(zip(expected, opening_weekly_supply.OPEN_WINDOW))
+        for slot, (old, new) in enumerate(zip(expected, weekly_supply.OPEN_WINDOW))
     )
     return Patch("weekly-supply", edits)

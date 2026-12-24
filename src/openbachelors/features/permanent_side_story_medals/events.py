@@ -1,14 +1,14 @@
 """Medals of a rerun's event battles, which the permanent switch does not govern."""
 from dataclasses import replace
 
-from ...util.opening_activity_battle_medals import is_activity_total, publish_counter_progress
-from ...util.opening_activity_medals import (
+from ...medals.battle_rules import progress_values, qualifying_medals, supported_medals
+from ...medals.activity_battle import is_activity_total, publish_counter_progress
+from ...medals.activity import (
     award_opening_side_story_medal,
     medal_activity_basic,
     side_story_medal_battle_in_window,
 )
-from ...util.opening_side_story import side_story_battle_activity
-from .battle_rules import progress_values, qualifying_medals, supported_medals
+from ...side_story.events import side_story_battle_activity
 from .catalog import permanent_medal_catalog
 
 

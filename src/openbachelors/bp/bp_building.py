@@ -8,26 +8,26 @@ from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
-from ..util.opening_base_clock import sync_opening_base_clock
-from ..util.opening_base_decor import change_opening_room_decor, sync_opening_base_decor
-from ..util.opening_base_visits import (
+from ..building.clock import sync_opening_base_clock
+from ..building.diy import change_opening_room_decor, sync_opening_base_decor
+from ..building.visit import (
     confirm_opening_message_board,
     get_opening_message_board,
     opening_party_visitor_count,
     recent_opening_visitors,
     sync_opening_credit_day,
 )
-from ..util.opening_diy_presets import find_diy_thumbnail, store_diy_thumbnail
-from ..util.opening_dormitory import settle_new_seats, sync_dormitories
-from ..util.opening_base_trust import (
+from ..building.diy_presets import find_diy_thumbnail, store_diy_thumbnail
+from ..building.dormitory import settle_new_seats, sync_dormitories
+from ..building.intimacy import (
     claim_opening_trust,
     sync_opening_trust,
     validate_opening_assistant,
     validate_opening_private_owner,
 )
-from ..util.opening_hire import sync_opening_hire
-from ..util.opening_mission import refresh_opening_missions
-from ..util.opening_building import (
+from ..building.hire import sync_opening_hire
+from ..mission.missions import record_opening_mission_progress, refresh_opening_missions
+from ..building.rooms import (
     accelerate_opening_manufacture,
     build_opening_room,
     building_error,
@@ -48,7 +48,7 @@ from ..util.opening_building import (
     validate_building_room_staff,
 )
 from ..util.player_data import is_opening_mode, player_data_decorator
-from ..util.opening_facilities import (
+from ..building.facilities import (
     finish_opening_room_upgrade,
     finish_opening_specialization,
     prepare_opening_training,
@@ -58,8 +58,8 @@ from ..util.opening_facilities import (
     synthesize_opening_workshop,
     training_seats_locked,
 )
-from ..util.opening_clue_transfer import get_opening_clue_box
-from ..util.opening_reception import (
+from ..building.clue import get_opening_clue_box
+from ..building.meeting import (
     claim_opening_clues_from_inbox,
     claim_opening_daily_clue,
     claim_opening_info_share,
@@ -70,17 +70,17 @@ from ..util.opening_reception import (
     start_opening_info_share,
     sync_opening_meeting,
 )
-from ..util.opening_recycle import boost_recycle_room, settle_recycle_rooms, sync_recycle_rooms
-from ..util.opening_room_downgrade import degrade_opening_room
-from ..util.opening_trading import (
+from ..building.recycle import boost_recycle_room, settle_recycle_rooms, sync_recycle_rooms
+from ..building.degrade_room import degrade_opening_room
+from ..building.trading import (
     accelerate_trading_order,
     change_trading_strategy,
     deliver_trading_orders,
     finish_trading_order,
     sync_trading_rooms,
 )
-from ..util.opening_workforce import sync_workforce
-from ..util.opening_social import (
+from ..building.workforce import MAX_MORALE, in_dormitory, sync_workforce
+from ..social.friends import (
     opening_social_context,
     opening_sort_friends,
     refresh_opening_social_status,
@@ -88,7 +88,7 @@ from ..util.opening_social import (
     view_opening_friend_message_board,
     visit_opening_friend_base,
 )
-from ..util.opening_workshop import decompose_opening_furniture, sync_opening_workshop
+from ..building.workshop import decompose_opening_furniture, sync_opening_workshop
 
 router = APIRouter()
 
@@ -504,14 +504,36 @@ async def building_assignChar(player_data, request: Request):
     return assign_building_room_staff(player_data, room_id, char_num_id_lst)
 
 
-def assign_building_room_staff(player_data, room_id, char_num_id_lst, *, timestamp=None):
+def assign_building_room_staff(player_data, room_id, char_num_id_lst):
+    response, recovering = _seat_room_staff(player_data, room_id, char_num_id_lst)
+    _record_recovering(player_data, recovering)
+    return response
+
+
+def _record_recovering(player_data, count):
+    # 〔本地近似〕 the official moment is unknown: an operator counts on taking the seat with morale to recover.
+    if count:
+        record_opening_mission_progress(player_data, "RecoverCharBaseAp", count)
+
+
+def _seat_room_staff(player_data, room_id, char_num_id_lst, *, timestamp=None):
+    """The response, and how many operators from outside the dormitories now rest in this one."""
+    recovering = 0
+    resting = ()
     if player_data.is_opening:
         if training_seats_locked(player_data, room_id, char_num_id_lst):
-            return building_error("Complete the current training first")
+            return building_error("Complete the current training first"), 0
         if timestamp is None:
             timestamp = int(faketime())
             sync_opening_base_clock(player_data, timestamp)
         sync_opening_trust(player_data, timestamp)
+        building = player_data["building"]
+        if building["roomSlots"][room_id]["roomId"] == "DORMITORY":
+            # Who already rests in a dormitory keeps that seating, also on another bed or in another dormitory.
+            resting = tuple(
+                str(inst_id) for inst_id in char_num_id_lst
+                if inst_id != -1 and not in_dormitory(building, building["chars"][str(inst_id)])
+            )
 
     old_char_num_id_lst = player_data["building"]["roomSlots"][room_id][
         "charInstIds"
@@ -555,9 +577,9 @@ def assign_building_room_staff(player_data, room_id, char_num_id_lst, *, timesta
         settle_new_seats(player_data, room_id, newcomers, timestamp)
         refresh_skill_rooms(player_data, timestamp)
         sync_workforce(player_data, timestamp)
+        recovering = sum(player_data["building"]["chars"][inst_id]["ap"] < MAX_MORALE for inst_id in resting)
 
-    response = {}
-    return response
+    return {}, recovering
 
 
 @router.post("/building/addPresetQueue")
@@ -645,11 +667,14 @@ def apply_workforce_assignments(player_data, planner):
         return building_error("The base is locked", "building_locked")
     timestamp = int(faketime())
     sync_opening_base_clock(player_data, timestamp)
+    recovering, response = 0, {}
     for slot_id, staffing in planner(player_data).items():
-        result = assign_building_room_staff(player_data, slot_id, staffing, timestamp=timestamp)
-        if result.get("result"):
-            return result
-    return {}
+        response, rested = _seat_room_staff(player_data, slot_id, staffing, timestamp=timestamp)
+        recovering += rested
+        if response.get("result"):
+            break
+    _record_recovering(player_data, recovering)
+    return response
 
 
 @opening_router.post("/building/batchChangeWorkChar")

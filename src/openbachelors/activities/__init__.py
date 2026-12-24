@@ -1,23 +1,24 @@
+from ..registry import Registry
 from ..util.faketime import faketime
-from . import checkin, switch
-from .base import Activity, check_activities, in_window, table_rows
+from . import act24side, act36side, act45side, act54side
+from .base import Activity, SideStoryPlay, in_window, table_rows
+from .by_type import checkin_only, switch_only
 
 
-ACTIVITIES: tuple[Activity, ...] = (checkin.ACTIVITY, switch.ACTIVITY)
-check_activities(ACTIVITIES)
-
-
-def _handlers():
-    return {name: activity for activity in ACTIVITIES for name in activity.types}
+ACTIVITIES: Registry[Activity] = Registry("activities", lambda: (checkin_only.ENTRY, switch_only.ENTRY))
+# Own play of a side story, live also while the administrator reopens it; act24side comes before act36side
+SIDE_STORIES: Registry[SideStoryPlay] = Registry(
+    "side-stories", lambda: (act45side.ENTRY, act54side.ENTRY, act24side.ENTRY, act36side.ENTRY),
+)
 
 
 def live_activities(timestamp: int) -> list[tuple[Activity, str]]:
     """(handler, activity id) of every supported activity inside its table window."""
-    handlers = _handlers()
     return [
-        (handlers[row["type"]], activity_id)
+        (activity, activity_id)
         for activity_id, row in table_rows()
-        if row["type"] in handlers and in_window(row, timestamp) and handlers[row["type"]].supported(activity_id)
+        if (activity := ACTIVITIES.get(row["type"])) is not None and in_window(row, timestamp)
+        and activity.supported(activity_id)
     ]
 
 
@@ -30,12 +31,12 @@ def refresh_activities(player_data, timestamp: int) -> None:
 
 def overview_items() -> list[dict]:
     """Overview rows for live activities that stay closed; events with stages and no module are reported elsewhere."""
-    timestamp, handlers = int(faketime()), _handlers()
+    timestamp = int(faketime())
     items = []
     for activity_id, row in table_rows():
         if not in_window(row, timestamp):
             continue
-        handler = handlers.get(row["type"])
+        handler = ACTIVITIES.get(row["type"])
         if handler is None and row["hasStage"] is not True:
             problem = "没有本地代码"
         elif handler is not None and not handler.supported(activity_id):

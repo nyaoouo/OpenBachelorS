@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..util.opening_mission_archive import claim_entry_reward, claim_node_reward
+from ..stages.mission_archive import claim_entry_reward, claim_node_reward
 from ..util.player_data import player_data_decorator
 from .bp_social import require_opening_mode
 

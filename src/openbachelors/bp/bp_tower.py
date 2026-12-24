@@ -11,12 +11,12 @@ from ..util.helper import (
     convert_char_obj_to_tower_char_obj,
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
-from ..util.opening_char_forms import current_profession
-from ..util.opening_modes import has_opening_tower_pass
+from ..char_build.char_template import current_profession
+from ..modes.refresh import has_opening_tower_pass
 from ..util import run_random as random
 from ..util.run_random import restart_mode, uuid4
 from ..util.faketime import faketime
-from ..util.opening_tower import (
+from ..tower.game import (
     TOWER_BATTLE,
     TOWER_RUN,
     TOWER_SETTLEMENT,
@@ -32,7 +32,7 @@ from ..util.opening_tower import (
     tower_error,
     tower_game,
 )
-from ..util.opening_tower_records import (
+from ..tower.records import (
     opening_tower_cleared_layers,
     opening_tower_entry_error,
     opening_tower_god_card_available,
@@ -40,14 +40,14 @@ from ..util.opening_tower_records import (
     refresh_opening_tower_records,
     tower_record,
 )
-from ..util.opening_tower_rewards import (
+from ..tower.rewards import (
     claim_opening_tower_layers,
     claim_opening_tower_missions,
     record_opening_tower_dispatch_progress,
     record_opening_tower_recruit,
 )
-from ..util.opening_tower_seasons import opening_tower_season, refresh_opening_tower_season
-from ..util.opening_tower_sweep import (
+from ..tower.seasons import opening_tower_season, refresh_opening_tower_season
+from ..tower.sweep import (
     refresh_opening_tower_sweep_flags,
     sweep_opening_tower,
 )

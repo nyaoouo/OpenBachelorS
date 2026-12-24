@@ -1,0 +1,1798 @@
+"""The run of a rogue_4 game."""
+from ....const.json_const import true
+from ....const.filepath import CHARACTER_TABLE
+from ....util.const_json_loader import const_json_loader
+from ....util.faketime import faketime
+from ..game import (
+    NORMAL_ENDING_TIMES,
+    RUN_PROGRESS,
+    opening_roguelike_battle_result,
+    opening_roguelike_boss_ending,
+    opening_roguelike_pending,
+    opening_roguelike_theme,
+    queue_opening_roguelike_settlement,
+    record_opening_roguelike_fact,
+    record_opening_roguelike_visit,
+)
+from ..challenge import BATTLE_NODES, opening_challenge_variant
+from ..challenge_map import SACRIFICE
+from .challenge import SARKAZ_CURSES, SARKAZ_SACRIFICE_SCENE
+from ..items import (
+    apply_run_resource,
+    available_run_relics,
+    opening_battle_rewards,
+)
+from . import rules as sarkaz_route
+from .nodes import thought_pool
+from . import ending_3 as angel_route
+from . import ending_5 as impeccable_route
+from . import inspiration as inspiration_route
+from . import ending_4 as lotus_route
+from . import refresh as refresh_route
+from . import thorn as thorn_route
+from ....mission.missions import copy_mission_state
+from ..map import available_stages, stage_choices
+from ..relics import add_relic_layers
+from ..node_scenes import NodeSceneRoute
+from ..nodes import place_node
+from ..side_route import move_edge, route_toll, unused_fragments
+# Imported after the shared contents so that they take their placement rows first.
+from . import portal as portal_route
+from ..route import STORY, put_scene, route_scene
+from ..route import has_route_relic
+from .endings import SARKAZ_ANGEL, SARKAZ_IMPECCABLE, SARKAZ_LOTUS
+from ..meta import RUN_TALENTS, opening_roguelike_talent_ids
+from ....util.run_random import choice, sample
+from ..run import Rlv2BasicManager
+
+
+class Rlv2Theme4BasicManager(NodeSceneRoute, Rlv2BasicManager):
+    theme_route = sarkaz_route
+
+    def __init__(self, player_data, theme_id, request_json, response):
+        super().__init__(player_data, theme_id, request_json, response)
+        self.shadow_result = None
+        self.step_status = None
+
+    def incident_wish_pool(self):
+        return thought_pool(("WISH",))
+
+    def expedition_thought_pool(self):
+        return thought_pool(("WISH", "INSPIRATION"))
+
+    def place_wish_node(self, zone, node_type, scene):
+        nodes = zone["nodes"]
+        column = [node for node in nodes.values() if node["pos"]["x"] == 2 and node["next"]]
+        feeders = sorted((node for node in nodes.values() if node["pos"]["x"] == 1), key=lambda node: node["pos"]["y"])
+        taken = {node["pos"]["y"] for node in nodes.values() if node["pos"]["x"] == 2}
+        row = next((y for y in range(4) if y not in taken), None)
+        if not column or not feeders or row is None:
+            return None
+        return place_node(zone, self.get_node_idx, 2, row, node_type, scene, feeders[0], column[0])
+
+    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+        self.init_fragment_module(rlv2_obj)
+
+    def apply_investigation_floor(self, zone, floor, seed, types, preset):
+        if preset == SARKAZ_CURSES and floor in (2, 3, 4):
+            node = zone["nodes"][self.get_node_idx(2, 0)]
+            node.update(type=SACRIFICE, realContent={"scene": SARKAZ_SACRIFICE_SCENE})
+
+    def investigation_node_rewards(self, theme, current, node_type):
+        if node_type == "SACRIFICE" and opening_challenge_variant(current["game"]) == SARKAZ_CURSES:
+            yield theme["gameConst"]["populationItemId"], 3
+            yield theme["gameConst"]["goldItemId"], 2
+            yield theme["gameConst"]["keyItemId"], 1
+
+    def pay_relic_node_rewards(self, theme, current, node_type):
+        """Paid with the squad rewards instead, in grant_sarkaz_node_rewards."""
+
+    def take_node_item(self, current, kind, item_id, count):
+        if kind != "FRAGMENT":
+            return super().take_node_item(current, kind, item_id, count)
+        sarkaz_route.add_fragment(current, item_id, int(faketime()))
+
+    def battle_terms(self, current, stage_id):
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        if SARKAZ_LOTUS in progress and has_route_relic(current, lotus_route.PETAL):
+            return {"prepare_earn": lotus_route.prepare_lotus_battle_earn}
+        return {}
+
+    def open_route_node(self, node_type_int):
+        if self.active_theme_route() is not sarkaz_route or node_type_int != sarkaz_route.ALCHEMY:
+            return False
+        current = self.player_data["rlv2"]["current"]
+        current["player"]["state"] = "PENDING"
+        current["player"]["pending"] = [sarkaz_route.alchemy_pending(current)]
+        return True
+
+    def route_node_name(self, node):
+        if node["type"] == sarkaz_route.ALCHEMY:
+            return "ALCHEMY"
+        return super().route_node_name(node)
+
+    def rlv2_alchemy(self):
+        current = self.player_data["rlv2"]["current"]
+        if self.active_theme_route() is not sarkaz_route or opening_roguelike_pending(current, "ALCHEMY") is None:
+            return self.unavailable_theme_action()
+        if self.request_json.get("leave"):
+            self.finish_opening_scene()
+            return
+        indices = self.request_json.get("fragmentIndex", [])
+        selected = sarkaz_route.ingredients(current, indices)
+        if selected is None:
+            return self.unavailable_theme_action()
+        fragment = current["module"]["fragment"]
+        for piece in selected:
+            piece["used"] = True
+            fragment["totalWeight"] -= piece["weight"]
+        current["player"]["pending"] = [
+            sarkaz_route.alchemy_reward(), sarkaz_route.alchemy_pending(current),
+        ]
+        self.record_node_fact("alchemy", fragmentIds=[piece["id"] for piece in selected])
+
+    def rlv2_alchemyReward(self):
+        current = self.player_data["rlv2"]["current"]
+        if (
+            self.active_theme_route() is not sarkaz_route
+            or opening_roguelike_pending(current, "ALCHEMY_REWARD") is None
+            or self.request_json.get("index") != 0
+        ):
+            return self.unavailable_theme_action()
+        recipe = sarkaz_route.formula()
+        self.add_run_relic(recipe["rewardId"])
+        current["player"]["pending"] = [sarkaz_route.alchemy_pending(current)]
+        record_opening_roguelike_fact(
+            self.player_data, "item_gain", itemId=recipe["rewardId"], count=recipe["rewardCount"],
+            source="alchemy",
+        )
+        self.record_node_fact("alchemy_complete")
+
+    def grant_story_reward(self, current, prop, reward):
+        if reward["type"] != "FRAGMENT" or self.active_theme_route() is None:
+            return super().grant_story_reward(current, prop, reward)
+        reward["instId"] = sarkaz_route.add_fragment(current, reward["id"], int(faketime()))
+
+    def restore_fragment_module(self):
+        """Runs saved before every grade had 思绪 get the empty module."""
+        current = self.player_data["rlv2"]["current"]
+        module = current["module"]
+        if not self.player_data.is_opening or module is None:
+            return
+        if "fragment" not in module:
+            self.init_fragment_module(current)
+        self.reconcile_carry(current)
+
+    def initial_weight_limit(self, current):
+        values = self.player_data.extra_save.save_obj.get(RUN_TALENTS, {})
+        return sarkaz_route.initial_limit(current["player"]["property"]["level"], values.get("display_bur", 0))
+
+    def init_fragment_module(self, current):
+        sarkaz_route.initialize(current, self.initial_weight_limit(current))
+        progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
+        progress[sarkaz_route.LIMIT_MODEL] = 2
+
+    def carry_bonuses(self, current):
+        talents = opening_roguelike_talent_ids(self.player_data, self.theme_id, current["game"])
+        return {
+            "bonus_45": int(sarkaz_route.CARRY_TALENT_45 in talents),
+            "bonus_456": int(sarkaz_route.CARRY_TALENT_456 in talents),
+        }
+
+    def reconcile_carry(self, current):
+        """Recompute troopWeights from the troop and move the 临界点 by the change in carried weight.
+
+        Returns the fresh weights and whether anything stored changed.
+        """
+        fragment = current["module"]["fragment"]
+        old = sarkaz_route.carry_sum(fragment)
+        table = const_json_loader[CHARACTER_TABLE]
+        weights = sarkaz_route.troop_weights(
+            current["troop"]["chars"], lambda char_id: table[char_id]["rarity"] if char_id in table else None,
+            **self.carry_bonuses(current),
+        )
+        changed = False
+        if weights != fragment["troopWeights"].copy():
+            # Assigning over an overlay dict merges, so drop the old one first.
+            del fragment["troopWeights"]
+            fragment["troopWeights"] = weights
+            changed = True
+        carry = [inst_id for inst_id in fragment["troopCarry"].copy() if str(inst_id) in weights]
+        if carry != fragment["troopCarry"].copy():
+            fragment["troopCarry"] = carry
+            changed = True
+        if shift := sarkaz_route.carry_sum(fragment) - old:
+            fragment["limitWeight"] += shift
+            changed = True
+        return weights, sarkaz_route.sync_over(fragment) or changed
+
+    def rlv2_createGame(self):
+        super().rlv2_createGame()
+        if not self.player_data.is_opening:
+            return
+        current = self.player_data["rlv2"]["current"]
+        outer = self.player_data["rlv2"]["outer"][self.theme_id]
+        record = outer["record"]["endingCnt"]
+        normal = record["NORMAL"] if "NORMAL" in record else {}
+        talents = outer["buff"]["unlocked"]
+        route = angel_route.sarkaz_angel_route(
+            current["game"],
+            cleared_default=sarkaz_route.DEFAULT_ENDING in normal and normal[sarkaz_route.DEFAULT_ENDING] > 0,
+            has_reality=sarkaz_route.ANGEL_TALENT in talents and bool(talents[sarkaz_route.ANGEL_TALENT]),
+        )
+        if route is not None:
+            self.save_angel_route(route)
+        extra = self.player_data.extra_save.save_obj
+        times = extra.get(NORMAL_ENDING_TIMES, {}).get(self.theme_id, {})
+        lotus = lotus_route.sarkaz_lotus_route(
+            current["game"], successful_ending_ts=max(times.values(), default=None),
+            has_reality=sarkaz_route.ANGEL_TALENT in talents and bool(talents[sarkaz_route.ANGEL_TALENT]),
+        )
+        if lotus is not None:
+            self.save_lotus_route(lotus)
+        if impeccable := impeccable_route.sarkaz_impeccable_route(
+            current["game"], successful_ending_ts=max(times.values(), default=None),
+        ):
+            self.save_impeccable_route(impeccable)
+
+    def rlv2_chooseInitialRelic(self):
+        if not self.player_data.is_opening:
+            return super().rlv2_chooseInitialRelic()
+        current = self.player_data["rlv2"]["current"]
+        pending = current["player"]["pending"].copy()
+        band_id = None
+        if pending and pending[0]["type"] == "GAME_INIT_RELIC":
+            bands = pending[0]["content"]["initRelic"]["items"]
+            selected = bands.get(str(self.request_json["select"]))
+            if selected is not None:
+                band_id = selected["id"]
+        super().rlv2_chooseInitialRelic()
+        if self.response.get("result") == 1:
+            return
+        if band_id is not None:
+            theme = opening_roguelike_theme(self.theme_id)
+            if sarkaz_route.is_remix_band(theme, band_id):
+                band_id = self.replace_remix_band(current, theme, band_id)
+            for item_id, count in sarkaz_route.band_rewards(theme, band_id, "immediate_reward"):
+                if item_id in theme["items"] and theme["items"][item_id]["type"] in ("FRAGMENT", "MAX_WEIGHT"):
+                    self.grant_sarkaz_band_item(current, theme, item_id, count)
+        if "fragment" in current["module"]:
+            self.reconcile_carry(current)
+
+    def replace_remix_band(self, current, theme, band_id):
+        variant = sarkaz_route.remix_band(theme, sarkaz_route.random)
+        relics = current["inventory"]["relic"]
+        del relics[next(slot for slot, relic in relics if relic["id"] == band_id)]
+        self.add_run_relic(variant)
+        return variant
+
+    def grant_sarkaz_band_item(self, current, theme, item_id, count):
+        kind = theme["items"][item_id]["type"]
+        if kind in ("FRAGMENT", "MAX_WEIGHT") and "fragment" not in current["module"]:
+            self.init_fragment_module(current)
+        if kind == "FRAGMENT":
+            timestamp = int(faketime())
+            for _ in range(count):
+                sarkaz_route.add_fragment(current, item_id, timestamp)
+        elif kind == "MAX_WEIGHT":
+            fragment = current["module"]["fragment"]
+            fragment["limitWeight"] += count
+            sarkaz_route.sync_over(fragment)
+        else:
+            apply_run_resource(current["player"]["property"], kind, count)
+
+    theme_reward_types = frozenset({"FRAGMENT", "MAX_WEIGHT"})
+    theme_cost_types = frozenset({"FRAGMENT"})
+
+    def idea_payment(self, current, count):
+        fragment = current["module"]["fragment"] if "fragment" in current["module"] else None
+        if fragment is None:
+            return None
+        return angel_route._spend_ideas(copy_mission_state(fragment["fragments"]), count)
+
+    def can_pay(self, current, cost):
+        if cost["type"] == "FRAGMENT":
+            return cost["id"] == angel_route.IDEA and self.idea_payment(current, cost["count"]) is not None
+        return super().can_pay(current, cost)
+
+    def pay_theme_cost(self, current, cost):
+        self.spend_sarkaz_fragments(current["module"]["fragment"], self.idea_payment(current, cost["count"]))
+
+    def grant_theme_reward(self, current, reward):
+        theme = opening_roguelike_theme(self.theme_id)
+        self.grant_sarkaz_band_item(current, theme, reward["id"], reward["count"])
+        if reward["type"] == "FRAGMENT":
+            reward["instId"] = f"f_{len(current['module']['fragment']['fragments'])}"
+
+    def leave_node(self, *, advance_floor=False):
+        if self.procedural_seed() is None:
+            return super().leave_node(advance_floor=advance_floor)
+        current = self.player_data["rlv2"]["current"]
+        cursor = current["player"]["cursor"]
+        previous_zone = cursor["zone"]
+        super().leave_node(advance_floor=advance_floor)
+        if cursor["zone"] != previous_zone:
+            self.grant_sarkaz_floor_rewards(current, cursor["zone"])
+
+    def grant_sarkaz_floor_rewards(self, current, zone_index):
+        theme = opening_roguelike_theme(self.theme_id)
+        zone_id = current["map"]["zones"][str(zone_index)]["id"]
+        held = [relic["id"] for _, relic in current["inventory"]["relic"]]
+        for band_id in held:
+            for item_id, count in sarkaz_route.band_rewards(theme, band_id, "zone_into_reward", zone_id):
+                self.grant_sarkaz_squad_reward(current, theme, item_id, count, "squad_floor")
+
+    def grant_sarkaz_secret_rewards(self, current):
+        theme = opening_roguelike_theme(self.theme_id)
+        held = [relic["id"] for _, relic in current["inventory"]["relic"]]
+        for band_id in held:
+            for item_id, count in sarkaz_route.band_rewards(theme, band_id, "secret_into_reward"):
+                self.grant_sarkaz_squad_reward(current, theme, item_id, count, "squad_secret")
+
+    def grant_sarkaz_squad_reward(self, current, theme, item_id, count, source):
+        def record(gained, amount):
+            record_opening_roguelike_fact(
+                self.player_data, "item_gain", itemId=gained, count=amount, source=source,
+            )
+
+        if item_id.startswith("pool_"):
+            for _ in range(count):
+                relics = ()
+                if item_id in sarkaz_route.SACRIFICE_POOLS:
+                    relics = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
+                picked = sarkaz_route.squad_pool_pick(item_id, sarkaz_route.random, relics=relics)
+                if picked is None:
+                    continue
+                if theme["items"][picked]["type"] == "RELIC":
+                    self.add_run_relic(picked)
+                else:
+                    self.grant_sarkaz_band_item(current, theme, picked, 1)
+                record(picked, 1)
+        elif item_id in theme["items"] and theme["items"][item_id]["type"] in ("GOLD", "MAX_WEIGHT", "SHIELD"):
+            self.grant_sarkaz_band_item(current, theme, item_id, count)
+            if theme["items"][item_id]["type"] == "GOLD":
+                record(item_id, count)
+
+    def bag_status(self, current, toll_weight=0):
+        if "fragment" not in current["module"]:
+            return None
+        fragment = current["module"]["fragment"]
+        return sarkaz_route.bag_status({
+            "totalWeight": fragment["totalWeight"] - toll_weight,
+            "limitWeight": fragment["limitWeight"], "overWeight": fragment["overWeight"],
+        })
+
+    def toll_weight(self, current):
+        item_id, need = route_toll(self.theme_id, current)
+        if need <= 0 or "fragment" not in current["module"]:
+            return 0
+        pieces = current["module"]["fragment"]["fragments"]
+        return sum(pieces[index]["weight"] for index in unused_fragments(current["module"], item_id)[:need])
+
+    def can_move(self, position, stage_id=None):
+        if not super().can_move(position, stage_id):
+            return False
+        if self.procedural_seed() is None:
+            return True
+        current = self.player_data["rlv2"]["current"]
+        cursor = current["player"]["cursor"]
+        source = cursor["position"]
+        if source is not None and source.copy() == position:
+            return True
+        nodes = current["map"]["zones"][str(cursor["zone"])]["nodes"]
+        edge = move_edge(nodes, self.get_node_idx, source.copy() if source is not None else {"x": 0, "y": 0}, position)
+        toll = self.toll_weight(current) if edge is not None and edge.get("key") else 0
+        if self.bag_status(current, toll) == "OVERWEIGHT":
+            return self.movement_error()
+        return True
+
+    def pay_route(self, current):
+        super().pay_route(current)
+        self.step_status = self.bag_status(current)
+
+    def move_cursor(self, position):
+        current = self.player_data["rlv2"]["current"]
+        self.step_status = self.bag_status(current)
+        moved = super().move_cursor(position)
+        if moved and self.procedural_seed() is not None:
+            if self.step_status == "LIMIT":
+                apply_run_resource(current["player"]["property"], "HP", -1)
+            self.grant_sarkaz_node_rewards(current)
+        return moved
+
+    def grant_sarkaz_node_rewards(self, current):
+        theme = opening_roguelike_theme(self.theme_id)
+        inventory = current["inventory"]
+        node = self.get_current_node()
+        weight = current["module"]["fragment"]["totalWeight"] if "fragment" in current["module"] else 0
+        rewards = []
+        if node["type"] == self.get_node_type_int(self.theme_id, self.NodeType.SHOP):
+            rewards.extend(sarkaz_route.node_into_rewards(theme, inventory, "BATTLE_SHOP"))
+        if self.node_type_name(node) not in BATTLE_NODES:
+            rewards.extend(sarkaz_route.node_into_rewards(theme, inventory, "NOBAT"))
+            rewards.extend(sarkaz_route.weight_node_rewards(theme, inventory, weight))
+        for item_id, count in rewards:
+            self.grant_sarkaz_squad_reward(current, theme, item_id, count, "squad_node")
+
+    def current_impeccable_route(self):
+        return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(SARKAZ_IMPECCABLE)
+
+    def save_impeccable_route(self, route):
+        self.player_data.extra_save.save_obj[RUN_PROGRESS][SARKAZ_IMPECCABLE] = route
+
+    def current_lotus_route(self):
+        return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(SARKAZ_LOTUS)
+
+    def save_lotus_route(self, route):
+        self.player_data.extra_save.save_obj[RUN_PROGRESS][SARKAZ_LOTUS] = route
+
+    def current_angel_route(self):
+        return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(SARKAZ_ANGEL)
+
+    def save_angel_route(self, route):
+        self.player_data.extra_save.save_obj[RUN_PROGRESS][SARKAZ_ANGEL] = route
+        self.restamp_refresh()
+
+    def logical_floor(self, zone_index):
+        portal = angel_route.sarkaz_angel_portal_context(self.current_angel_route(), zone_index=zone_index)
+        if portal is not None:
+            return portal["floor"]
+        trip = self.current_portal_trip()
+        return trip["floor"] if trip is not None and zone_index == trip["zone"] else super().logical_floor(zone_index)
+
+    def current_portal_trip(self):
+        return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(portal_route.PORTAL_TRIP)
+
+    def select_hosted_scene(self, content, scene_id):
+        choice = self.request_json.get("choice")
+        if content is portal_route.PORTAL_NODES and choice == portal_route.teleport_choice(scene_id):
+            return self.enter_portal_zone(scene_id, choice)
+        return super().select_hosted_scene(content, scene_id)
+
+    def enter_portal_zone(self, scene_id, choice):
+        current = self.player_data["rlv2"]["current"]
+        player = current["player"]
+        cursor = player["cursor"]
+        scene = opening_roguelike_pending(current, "SCENE")["content"]["scene"]
+        if choice not in scene["choices"] or not scene["choices"][choice]:
+            return self.refuse_node_choice()
+        floor = self.logical_floor(cursor["zone"])
+        types = {
+            name: self.get_node_type_int(self.theme_id, kind)
+            for name, kind in (
+                ("shop", self.NodeType.SHOP), ("battle", self.NodeType.BATTLE), ("elite", self.NodeType.ELITE_BATTLE),
+            )
+        }
+        battles, _, _ = stage_choices(self.theme_id)
+        zone = portal_route.build_portal_zone(floor, self.procedural_seed(), self.get_node_idx, types, battles)
+        self.player_data.extra_save.save_obj[RUN_PROGRESS][portal_route.PORTAL_TRIP] = {
+            "floor": floor, "zone": zone["index"], "phase": "in", "parentCursor": copy_mission_state(cursor),
+        }
+        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+        self.record_node_fact("node_complete")
+        self.response["items"] = []
+        self.stamp_node_refresh(zone)
+        current["map"]["zones"][str(zone["index"])] = zone
+        self.grant_sarkaz_secret_rewards(current)
+        self.move_angel_cursor(player, {"zone": zone["index"], "position": None})
+
+    def finish_portal_reward(self, current, trip):
+        """Leave the side floor after its last fight, or replay that exit; False for any other reward."""
+        player = current["player"]
+        cursor = player["cursor"]
+        if trip["phase"] == "returned":
+            if (
+                player["state"] == "WAIT_MOVE" and not len(player["pending"])
+                and copy_mission_state(cursor) == trip["parentCursor"]
+            ):
+                self.replay_angel_zone(current)
+                return True
+            return False
+        node = self.get_current_node() if cursor["zone"] == trip["zone"] and cursor["position"] is not None else None
+        if (
+            node is None or node["next"] or opening_roguelike_pending(current, "BATTLE_REWARD") is None
+            or not self.accepted_sarkaz_win(trip["floor"], node)
+        ):
+            return False
+        self.player_data.extra_save.save_obj[RUN_PROGRESS][portal_route.PORTAL_TRIP] = {**trip, "phase": "returned"}
+        self.move_angel_cursor(player, copy_mission_state(trip["parentCursor"]))
+        return True
+
+    def prepare_procedural_floor(self, zone, floor, types):
+        angel, lotus = self.current_angel_route(), self.current_lotus_route()
+        impeccable = self.current_impeccable_route()
+        if impeccable and impeccable["phase"] == "finale" and impeccable["floor"] == floor:
+            zone["id"] = "zone_8"
+            sarkaz_route.put_route_finale(zone, self.get_node_idx, types["boss"], None, impeccable_route.FINALE_STAGE)
+            return zone
+        if floor == 3 and (angel or lotus):
+            sarkaz_route.add_angel_sources(zone, self.get_node_idx)
+        elif floor == 5 and lotus and lotus["phase"] == "petal":
+            current = self.player_data["rlv2"]["current"]
+            if has_route_relic(current, lotus_route.PETAL):
+                sarkaz_route.put_route_finale(
+                    zone, self.get_node_idx, types["boss"], sarkaz_route.EPILOGUE, sarkaz_route.DEFAULT_STAGE,
+                )
+                sarkaz_route.add_lotus_duel(zone, self.get_node_idx)
+        elif floor == 6:
+            if lotus and lotus["phase"] == "finale":
+                zone["id"] = "zone_7"
+                sarkaz_route.put_route_finale(zone, self.get_node_idx, types["boss"], None, lotus_route.FINALE_STAGE)
+            elif angel and angel["phase"] == "finale":
+                sarkaz_route.put_route_finale(zone, self.get_node_idx, types["boss"], None, angel_route.FINALE_BOSS)
+        if impeccable:
+            phase = impeccable["phase"]
+            if floor == 3 and phase == "offered":
+                sarkaz_route.add_impeccable_omen(zone, self.get_node_idx)
+            if floor in sarkaz_route.IMPECCABLE_DONORS and phase == "prophecy":
+                theme = opening_roguelike_theme(self.theme_id)
+                sarkaz_route.add_impeccable_donor(zone, floor, self.get_node_idx, types, theme["stages"])
+            if floor == 5 and phase in ("prophecy", "despair"):
+                sarkaz_route.add_impeccable_forge(zone, self.get_node_idx)
+        self.stamp_node_refresh(zone)
+        return zone
+
+    def on_angel_floor(self, zone_index):
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        return (
+            self.current_angel_route() is not None and zone_index == self.get_zone_idx(angel_route.PORTAL_FLOOR - 1)
+            and progress.get(sarkaz_route.SACRIFICE_COMMIT) != "lotus"
+        )
+
+    def horn_forces_reroll(self, theme, inventory, zone_id):
+        return (
+            refresh_route.force_reroll_type(theme, inventory) is not None
+            and zone_id not in theme["gameConst"]["portalZones"].copy()
+        )
+
+    def refresh_limits(self, theme, inventory, zone_index, zone_id):
+        """Cells the server always refuses must not advertise a refresh."""
+        donors = [donor[0] for donor in sarkaz_route.IMPECCABLE_DONORS.values()]
+        forced = self.horn_forces_reroll(theme, inventory, zone_id)
+        route = self.current_angel_route()
+        return {
+            "blocked_stages": donors if self.current_impeccable_route() is not None else (),
+            # The angel branch takes plain fights only, and only while the route is still offered.
+            "refused": forced and (not self.on_angel_floor(zone_index) or route["phase"] != "offered"),
+            "kinds": ("BATTLE_NORMAL",) if forced else None,
+            # The angel branch charges the cost sequence, never the zone's free refresh.
+            "zone_override": not forced,
+        }
+
+    def restamp_refresh(self):
+        """Rewrite the visible zone's refresh fields after the refresh rules changed."""
+        current = self.player_data["rlv2"]["current"]
+        zone_key = str(current["player"]["cursor"]["zone"])
+        zones = current["map"]["zones"]
+        if zone_key not in zones:
+            return
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        theme = opening_roguelike_theme(self.theme_id)
+        zone, inventory = zones[zone_key], current["inventory"]
+        refresh_route.stamp_refresh(
+            theme, inventory, [node for _, node in zone["nodes"]],
+            used=progress.get(refresh_route.LEDGER, {}).get(zone_key, {}),
+            zone_used=zone_key in progress.get(refresh_route.ZONE_FREE, ()),
+            hosted=refresh_route.refresh_hosts(self, zone_key),
+            **self.refresh_limits(theme, inventory, int(zone_key), zone["id"]),
+        )
+
+    def add_run_relic(self, item_id):
+        slot = super().add_run_relic(item_id)
+        theme = opening_roguelike_theme(self.theme_id)
+        if self.player_data.is_opening and refresh_route.changes_refresh(theme, item_id):
+            self.restamp_refresh()
+        return slot
+
+    def stamp_node_refresh(self, zone):
+        theme = opening_roguelike_theme(self.theme_id)
+        inventory = self.player_data["rlv2"]["current"]["inventory"]
+        refresh_route.stamp_refresh(
+            theme, inventory, zone["nodes"].values(), hosted=refresh_route.refresh_hosts(self, zone["index"]),
+            **self.refresh_limits(theme, inventory, zone["index"], zone["id"]),
+        )
+
+    def place_floor_nodes(self, zone, floor):
+        super().place_floor_nodes(zone, floor)
+        self.stamp_node_refresh(zone)
+
+    def lotus_tail_context(self, current, scene_id):
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        facts = progress.get("facts", ())
+        oath = sarkaz_route.formula()["rewardId"]
+        crown = any(
+            fact["kind"] == "choice_resolve" and fact["floor"] == 2 and fact["choiceId"] == sarkaz_route.CROWN_CHOICE
+            for fact in facts
+        )
+        alchemy = (
+            any(fact["kind"] == "alchemy" and fact["floor"] == 4 for fact in facts)
+            and any(
+                fact["kind"] == "item_gain" and fact.get("source") == "alchemy" and fact["itemId"] == oath
+                for fact in facts
+            )
+        )
+        return {
+            "floor": self.logical_floor(current["player"]["cursor"]["zone"]), "scene_id": scene_id,
+            "has_lotus": has_route_relic(current, lotus_route.LOTUS), "oath_confirmed": crown and alchemy,
+            "has_oath": has_route_relic(current, oath),
+        }
+
+    def lotus_scene_choices(self, current, scene_id):
+        lotus = self.current_lotus_route()
+        if lotus is None:
+            return None
+        if scene_id == sarkaz_route.ANGEL_INPUT_SCENES[1]:
+            progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+            choices = ["choice_leave"]
+            if not progress.get(sarkaz_route.SACRIFICE_COMMIT):
+                if self.current_angel_route() is not None:
+                    choices.insert(0, "choice_ro4_sacrifice1_2")
+                if lotus["phase"] == "offered":
+                    choices.insert(0, "choice_ro4_sacrifice1_11")
+            return choices
+        if scene_id == sarkaz_route.LOTUS_DUEL_SCENE:
+            return (
+                ("choice_ro4_sala1_4", "choice_leave")
+                if lotus["phase"] == "petal" and has_route_relic(current, lotus_route.PETAL)
+                else ("choice_leave",)
+            )
+        if scene_id == lotus_route.EPILOGUE:
+            return lotus_route.sarkaz_lotus_tail_choices(lotus, **self.lotus_tail_context(current, scene_id)) or None
+        return sarkaz_route.LOTUS_SCENES.get(scene_id)
+
+    def uses_angel_scene(self, scene_id):
+        return (
+            self.current_angel_route() is not None and scene_id in angel_route.SCENE_CHOICES
+            or self.current_lotus_route() is not None and scene_id in ("scene_ro4_res5_enter", "scene_ro4_res5_1")
+        )
+
+    def is_opening_scene(self, scene_id):
+        current = self.player_data["rlv2"]["current"]
+        return (
+            self.current_impeccable_route() is not None and scene_id in sarkaz_route.IMPECCABLE_SCENES
+            or self.uses_angel_scene(scene_id) or self.lotus_scene_choices(current, scene_id) is not None
+            or super().is_opening_scene(scene_id)
+        )
+
+    def opening_scene(self, scene_id):
+        current = self.player_data["rlv2"]["current"]
+        if self.current_impeccable_route() is not None and scene_id in sarkaz_route.IMPECCABLE_SCENES:
+            return self.impeccable_scene(current, scene_id)
+        if choices := self.lotus_scene_choices(current, scene_id):
+            return route_scene(
+                self.theme_id, scene_id, choices, {"choice_ro4_sacrifice1_12": ((lotus_route.PETAL, 1),)},
+                costs={"choice_ro4_sala1_4": ((lotus_route.IDEA, 2),)},
+            )
+        if self.uses_angel_scene(scene_id):
+            return angel_route.sarkaz_angel_pending(scene_id)
+        return super().opening_scene(scene_id)
+
+    def impeccable_location(self, current):
+        cursor = current["player"]["cursor"]
+        zone = current["map"]["zones"][str(cursor["zone"])]
+        return self.logical_floor(cursor["zone"]), zone["id"]
+
+    def impeccable_scene(self, current, scene_id):
+        rewards, costs = {}, {}
+        if scene_id == sarkaz_route.IMPECCABLE_OMEN:
+            choices = ("choice_ro4_fin3_1", "choice_ro4_fin3_2")
+            rewards[choices[0]] = ((impeccable_route.PROPHECY, 1),)
+        elif scene_id == sarkaz_route.IMPECCABLE_FORGE:
+            route = self.current_impeccable_route()
+            floor, zone_id = self.impeccable_location(current)
+            plan = impeccable_route.sarkaz_impeccable_forge(
+                route, floor=floor, zone_id=zone_id, scene_id=scene_id, choice_id="choice_ro4_fin4_1",
+                fragments=copy_mission_state(current["module"]["fragment"]["fragments"]),
+            )
+            choices = ("choice_ro4_fin4_3",)
+            if plan is not None:
+                choices = ("choice_ro4_fin4_1", "choice_ro4_fin4_2", *choices)
+                costs = {choice: ((impeccable_route.DESPAIR, 1),) for choice in choices[:2]}
+                rewards[choices[0]] = tuple((item_id, 1) for item_id in plan["relicIds"])
+        else:
+            choices = ("choice_leave",)
+        return route_scene(self.theme_id, scene_id, choices, rewards, costs=costs)
+
+    def select_impeccable_scene(self, current, scene_id):
+        choice = self.request_json.get("choice")
+        pending = opening_roguelike_pending(current, "SCENE")["content"]["scene"]["choices"]
+        if choice not in pending or not pending[choice]:
+            return self.unavailable_theme_action()
+        floor, zone_id = self.impeccable_location(current)
+        route = self.current_impeccable_route()
+        node = self.get_current_node()
+        expected = sarkaz_route.IMPECCABLE_OMEN if scene_id.startswith("scene_ro4_fin3") else sarkaz_route.IMPECCABLE_FORGE
+        if "realContent" not in node or node["realContent"]["scene"] != expected:
+            return self.unavailable_theme_action()
+
+        fragment = current["module"]["fragment"]
+        if choice in ("choice_leave", "choice_ro4_fin4_3"):
+            self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+            self.response["items"] = []
+            return self.finish_opening_scene()
+        if scene_id == sarkaz_route.IMPECCABLE_OMEN:
+            plan = impeccable_route.sarkaz_impeccable_omen(
+                route, floor=floor, zone_id=zone_id, scene_id=scene_id, choice_id=choice,
+            )
+        else:
+            plan = impeccable_route.sarkaz_impeccable_forge(
+                route, floor=floor, zone_id=zone_id, scene_id=scene_id, choice_id=choice,
+                fragments=copy_mission_state(fragment["fragments"]),
+            )
+        if plan is None:
+            return self.unavailable_theme_action()
+        if plan.get("usedIds"):
+            self.spend_sarkaz_fragments(fragment, plan)
+        state = plan["state"]
+        relic_ids = plan.get("relicIds", [])
+        if plan.get("relicId"):
+            relic_ids = [plan["relicId"]]
+        if plan["randomRelic"]:
+            theme = opening_roguelike_theme(self.theme_id)
+            candidates = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
+            if candidates:
+                relic_ids = [sample(candidates, 1)[0][0]]
+
+        items = []
+        for item_id in relic_ids:
+            slot = self.add_run_relic(item_id)
+            if item_id == impeccable_route.PROPHECY:
+                state["prophecyInstId"] = slot
+            elif item_id == impeccable_route.FINAL_KEY:
+                state["keyInstId"] = slot
+            items.append({"id": item_id, "count": 1, "type": "RELIC"})
+            record_opening_roguelike_fact(
+                self.player_data, "item_gain", itemId=item_id, count=1, source="scene",
+            )
+        self.save_impeccable_route(state)
+        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+        self.response["items"] = items
+        self.show_opening_scene(plan["sceneId"])
+
+    def replay_impeccable_choice(self, current):
+        choice = self.request_json.get("choice")
+        if choice not in ("choice_ro4_fin3_1", "choice_ro4_fin3_2", "choice_ro4_fin4_1", "choice_ro4_fin4_2"):
+            return
+        facts = self.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
+        player = current["player"]
+        position = player["cursor"]["position"]
+        if not facts or position is None:
+            return
+        last = facts[-1]
+        floor = self.logical_floor(player["cursor"]["zone"])
+        pending = opening_roguelike_pending(current, "SCENE")
+        expected = opening_roguelike_theme(self.theme_id)["choices"][choice]["nextSceneId"]
+        if (
+            last["kind"] != "choice_resolve" or last["choiceId"] != choice or last["floor"] != floor
+            or last["nodeId"] != self.get_current_node()["index"]
+            or pending is None or pending["content"]["scene"]["id"] != expected
+        ):
+            return
+        self.replay_player_pending(player, position.copy())
+        delta = self.replay_delta["rlv2"]["current"]
+        delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
+        if choice in ("choice_ro4_fin4_1", "choice_ro4_fin4_2"):
+            delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
+        self.response["items"] = []
+        return self.movement_response()
+
+    def spend_sarkaz_fragments(self, fragment, order):
+        for index in order["usedIds"]:
+            fragment["fragments"][index]["used"] = True
+        fragment["totalWeight"] -= order["spentWeight"]
+
+    def rlv2_rerollNode(self):
+        current = self.player_data["rlv2"]["current"]
+        cursor = current["player"]["cursor"]
+        node_id = str(self.request_json.get("nodeIndex", ""))
+        theme = opening_roguelike_theme(self.theme_id)
+        zone_key = str(cursor["zone"])
+        zones = current["map"]["zones"]
+        if zone_key not in zones or node_id not in zones[zone_key]["nodes"]:
+            return self.unavailable_theme_action()
+        route = self.current_angel_route()
+        angel_floor = self.on_angel_floor(cursor["zone"])
+        forced = self.horn_forces_reroll(theme, current["inventory"], zones[zone_key]["id"])
+        if forced or (angel_floor and route["phase"] == "revealed" and node_id == route["nodeId"]):
+            if not angel_floor:
+                return self.unavailable_theme_action()
+            return self.reroll_angel_node(current, theme, route, zone_key, node_id)
+        return self.reroll_ordinary_node(current, theme, zone_key, node_id)
+
+    def commit_node_refresh(self, current, theme, zone_key, node_id, *, zone_free=False):
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        ledger = progress.setdefault(refresh_route.LEDGER, {}).setdefault(zone_key, {})
+        ledger[node_id] = ledger.get(node_id, 0) + 1
+        if zone_free:
+            progress.setdefault(refresh_route.ZONE_FREE, []).append(zone_key)
+        self.restamp_refresh()
+
+    def reroll_angel_node(self, current, theme, route, zone_key, node_id):
+        player = current["player"]
+        cursor = player["cursor"]
+        nodes = current["map"]["zones"][zone_key]["nodes"]
+        if cursor["position"] is None or not super().can_move(nodes[node_id]["pos"].copy()):
+            return self.unavailable_theme_action()
+
+        target = nodes[node_id]
+        fragment = current["module"]["fragment"]
+        if route["phase"] == "revealed" and node_id == route["nodeId"]:
+            self.replay_delta = {"rlv2": {"current": {
+                "map": {"zones": {zone_key: {"nodes": {node_id: copy_mission_state(target)}}}},
+                "module": {"fragment": {
+                    "totalWeight": fragment["totalWeight"],
+                    "fragments": copy_mission_state(fragment["fragments"]),
+                }},
+            }}}
+            return self.movement_response(deleted={"rlv2": {"current": {
+                "map": {"zones": {zone_key: {"nodes": {node_id: ["stage"]}}}},
+            }}})
+
+        valid_target = (
+            target["type"] == self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)
+            and "stage" in target and "realContent" not in target
+            and not any(
+                step["zone"] == cursor["zone"] and step["position"].copy() == target["pos"].copy()
+                for _, step in player["trace"]
+            )
+        )
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        used = progress.get(refresh_route.LEDGER, {}).get(zone_key, {}).get(node_id, 0)
+        if used >= refresh_route.refresh_capacity(theme, current["inventory"]):
+            return self.unavailable_theme_action()
+        order = angel_route.sarkaz_angel_reroll(
+            route, floor=self.logical_floor(cursor["zone"]), node_id=node_id, valid_target=valid_target,
+            has_horn=has_route_relic(current, angel_route.HORN),
+            fragments=copy_mission_state(fragment["fragments"]),
+            cost=refresh_route.refresh_cost(theme, current["inventory"], used),
+        )
+        if order is None:
+            return self.unavailable_theme_action()
+        self.spend_sarkaz_fragments(fragment, order)
+        self.save_angel_route(order["state"])
+        # The source table labels this STORY_HIDDEN. The local scene uses the existing story node.
+        put_scene(target, STORY, order["sceneId"])
+        self.commit_node_refresh(current, theme, zone_key, node_id)
+        self.record_node_fact("node_reroll", targetNodeId=node_id, fragmentIds=order["usedIds"])
+
+    def reroll_ordinary_node(self, current, theme, zone_key, node_id):
+        player = current["player"]
+        cursor = player["cursor"]
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        if player["state"] != "WAIT_MOVE" or len(player["pending"]) or progress.get("awaiting_battle"):
+            return self.unavailable_theme_action()
+        zone = copy_mission_state(current["map"]["zones"][zone_key])
+        nodes = zone["nodes"]
+        visited = {
+            (step["position"]["x"], step["position"]["y"])
+            for _, step in player["trace"] if step["zone"] == cursor["zone"]
+        }
+        origin = cursor["position"].copy() if cursor["position"] is not None else None
+        limits = self.refresh_limits(theme, current["inventory"], cursor["zone"], zone["id"])
+        hosted = refresh_route.refresh_hosts(self, cursor["zone"])
+        targets = refresh_route.refresh_targets(
+            nodes, origin, visited, blocked_stages=limits["blocked_stages"], hosted=hosted,
+        )
+        if node_id not in targets:
+            return self.unavailable_theme_action()
+
+        battles, _, _ = stage_choices(self.theme_id)
+        floor = self.logical_floor(cursor["zone"])
+        taken = {node["stage"] for node in nodes.values() if "stage" in node}
+        pools = {
+            kind: [stage for stage in available_stages(battles, floor, letter) if stage not in taken]
+            for kind, letter in (("BATTLE_NORMAL", "n"), ("BATTLE_ELITE", "e"))
+        }
+        # Runs saved before every run had the fragment module lack it until restored; without one nothing can be paid.
+        fragment = current["module"]["fragment"] if "fragment" in current["module"] else None
+        ledger = progress.get(refresh_route.LEDGER, {}).get(zone_key, {})
+        plan = refresh_route.plan_node_refresh(
+            theme, current["inventory"], zone_id=zone["id"],
+            from_kind=refresh_route.node_kind(nodes[node_id], hosted), used=ledger.get(node_id, 0),
+            zone_used=zone_key in progress.get(refresh_route.ZONE_FREE, ()),
+            fragments=copy_mission_state(fragment["fragments"]) if fragment is not None else {}, stage_pools=pools,
+            seed=f"{self.procedural_seed()}:{zone_key}:{node_id}:refresh",
+            offered=refresh_route.hostable_kinds(self, theme, cursor["zone"], zone["id"], node_id),
+        )
+        if plan is None:
+            return self.unavailable_theme_action()
+
+        target = current["map"]["zones"][zone_key]["nodes"][node_id]
+        if plan["toKind"] in refresh_route.HOSTED_KINDS:
+            if not refresh_route.host_rerolled_node(self, cursor["zone"], target, plan["toKind"]):
+                return self.unavailable_theme_action()
+        else:
+            refresh_route.release_host(self, cursor["zone"], target)
+            target["type"] = refresh_route.NODE_TYPES[plan["toKind"]]
+            if plan["stageId"] is not None:
+                target["stage"] = plan["stageId"]
+            elif "stage" in target:
+                del target["stage"]
+        if plan["usedIds"]:
+            self.spend_sarkaz_fragments(fragment, plan)
+        self.commit_node_refresh(current, theme, zone_key, node_id, zone_free=plan["free"] == "zone")
+        self.record_node_fact(
+            "node_reroll", targetNodeId=node_id, fromType=plan["fromKind"], toType=plan["toKind"],
+            cost=plan["cost"], fragmentIds=plan["usedIds"], free=plan["free"],
+        )
+
+    def rlv2_selectChoice(self):
+        current = self.player_data["rlv2"]["current"]
+        if self.current_impeccable_route() is not None and (replay := self.replay_impeccable_choice(current)):
+            return replay
+        if self.current_lotus_route() is not None and (replay := self.replay_lotus_choice(current)):
+            return replay
+        if replay := self.replay_portal_entry(current, self.current_portal_trip()):
+            return replay
+        route = self.current_angel_route()
+        if route is not None:
+            current = self.player_data["rlv2"]["current"]
+            player = current["player"]
+            cursor = player["cursor"]
+            choice = self.request_json.get("choice")
+            pending = opening_roguelike_pending(current, "SCENE")
+            if (
+                choice == "choice_ro4_eportal1_1" and route["phase"] == "paid" and pending is not None
+                and pending["content"]["scene"]["id"] == "scene_ro4_eportal1_1"
+                and cursor["zone"] == self.get_zone_idx(angel_route.PORTAL_FLOOR - 1)
+                and cursor["position"] is not None and self.get_current_node()["index"] == route["nodeId"]
+            ):
+                self.response["items"] = []
+                self.replay_player_pending(player, cursor["position"].copy())
+                delta = self.replay_delta["rlv2"]["current"]
+                delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
+                return self.movement_response()
+            if (
+                choice == "choice_ro4_eportal1_3" and route["phase"] == "in_portal"
+                and cursor["zone"] == angel_route.PORTAL_INDEX and cursor["position"] is None
+                and player["state"] == "WAIT_MOVE" and not len(player["pending"])
+            ):
+                self.response["items"] = []
+                self.replay_angel_zone(current)
+                delta = self.replay_delta["rlv2"]["current"]
+                delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
+                delta["player"]["property"] = {"gold": player["property"]["gold"]}
+                delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
+                return self.movement_response()
+        return super().rlv2_selectChoice()
+
+    def paid_portal_retry(self, current):
+        """The choice that paid for the door is sent again while its follow-up scene is still pending."""
+        pending = opening_roguelike_pending(current, "SCENE")
+        if pending is None or current["player"]["cursor"]["position"] is None:
+            return False
+        floor, part = portal_route.parse_scene(pending["content"]["scene"]["id"])
+        return (
+            part == "1" and self.request_json.get("choice") == portal_route.choice_of(floor, 1)
+            and self.hosted_kind(self.get_current_node()) == "PORTAL"
+        )
+
+    def select_hosted_choice(self):
+        if self.player_data.is_opening and self.paid_portal_retry(self.player_data["rlv2"]["current"]):
+            return False
+        return super().select_hosted_choice()
+
+    def replay_portal_entry(self, current, trip):
+        player = current["player"]
+        cursor = player["cursor"]
+        if self.paid_portal_retry(current):
+            self.response["items"] = []
+            self.replay_player_pending(player, cursor["position"].copy())
+            delta = self.replay_delta["rlv2"]["current"]
+            delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
+            return self.movement_response()
+        if trip is None or not (
+            trip["phase"] == "in" and self.request_json.get("choice") == portal_route.choice_of(trip["floor"], 3)
+            and cursor["zone"] == trip["zone"] and cursor["position"] is None
+            and player["state"] == "WAIT_MOVE" and not len(player["pending"])
+        ):
+            return None
+        self.response["items"] = []
+        self.replay_angel_zone(current)
+        delta = self.replay_delta["rlv2"]["current"]
+        delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
+        delta["player"]["property"] = {"gold": player["property"]["gold"]}
+        delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
+        return self.movement_response()
+
+    def select_opening_scene(self, scene_id):
+        current = self.player_data["rlv2"]["current"]
+        if self.current_impeccable_route() is not None and scene_id in sarkaz_route.IMPECCABLE_SCENES:
+            return self.select_impeccable_scene(current, scene_id)
+        if self.lotus_scene_choices(current, scene_id) is not None:
+            return self.select_lotus_scene(current, scene_id)
+        if not self.uses_angel_scene(scene_id):
+            return super().select_opening_scene(scene_id)
+        route = self.current_angel_route()
+        player = current["player"]
+        cursor = player["cursor"]
+        choice = self.request_json.get("choice")
+        scene = opening_roguelike_pending(current, "SCENE")["content"]["scene"]
+        if choice not in scene["choices"] or not scene["choices"][choice]:
+            return self.unavailable_theme_action()
+        floor = self.logical_floor(cursor["zone"])
+        node_id = self.get_current_node()["index"]
+        fragment = current["module"]["fragment"]
+        if choice == "choice_ro4_eportal1_1":
+            order = angel_route.sarkaz_angel_pay_portal(
+                route, floor=floor, node_id=node_id, choice=choice,
+                fragments=copy_mission_state(fragment["fragments"]),
+            )
+            if order is None:
+                return self.unavailable_theme_action()
+            self.spend_sarkaz_fragments(fragment, order)
+            self.save_angel_route(order["state"])
+        elif choice == "choice_ro4_eportal1_3":
+            node_types = {
+                "shop": self.get_node_type_int(self.theme_id, self.NodeType.SHOP),
+                "elite": self.get_node_type_int(self.theme_id, self.NodeType.ELITE_BATTLE),
+                "boss": self.get_node_type_int(self.theme_id, self.NodeType.BOSS_BATTLE),
+                "story": STORY,
+            }
+            plan = angel_route.sarkaz_angel_enter_portal(
+                route, floor=floor, node_id=node_id, choice=choice,
+                parent_cursor=copy_mission_state(cursor), node_types=node_types,
+            )
+            if plan is None:
+                return self.unavailable_theme_action()
+            self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+            self.response["items"] = []
+            self.save_angel_route(plan["state"])
+            self.stamp_node_refresh(plan["zone"])
+            current["map"]["zones"][str(angel_route.PORTAL_INDEX)] = plan["zone"]
+            self.grant_sarkaz_secret_rewards(current)
+            self.move_angel_cursor(player, plan["cursor"])
+            return
+        elif scene_id == "scene_ro4_end2_2" and choice == "choice_leave":
+            plan = angel_route.sarkaz_angel_exit_portal(route, zone_index=cursor["zone"], node_id=node_id, declined=True)
+            if plan is None:
+                return self.unavailable_theme_action()
+            self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+            self.response["items"] = []
+            record_opening_roguelike_visit(self.player_data)
+            self.return_from_angel_portal(player, plan)
+            return
+
+        items = angel_route.sarkaz_angel_pending(scene_id)["content"]["scene"]["choiceAdditional"][choice]["rewards"]
+        for item in items:
+            if item["type"] == "FRAGMENT":
+                for _ in range(item["count"]):
+                    sarkaz_route.add_fragment(current, item["id"], int(faketime()))
+            else:
+                self.add_run_relic(item["id"])
+            record_opening_roguelike_fact(
+                self.player_data, "item_gain", itemId=item["id"], count=item["count"], source="scene",
+            )
+        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+        self.response["items"] = items
+        if next_scene := opening_roguelike_theme(self.theme_id)["choices"][choice]["nextSceneId"]:
+            self.show_opening_scene(next_scene)
+        else:
+            self.finish_opening_scene()
+
+    def select_lotus_scene(self, current, scene_id):
+        choice = self.request_json.get("choice")
+        player = current["player"]
+        cursor = player["cursor"]
+        pending = opening_roguelike_pending(current, "SCENE")["content"]["scene"]["choices"]
+        if choice not in pending or not pending[choice]:
+            return self.unavailable_theme_action()
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        route = progress[SARKAZ_LOTUS]
+        floor = self.logical_floor(cursor["zone"])
+        node = self.get_current_node()
+        next_scene = opening_roguelike_theme(self.theme_id)["choices"][choice]["nextSceneId"]
+        items = []
+        if choice == "choice_ro4_sacrifice1_2":
+            if progress.get(sarkaz_route.SACRIFICE_COMMIT) is not None:
+                return self.unavailable_theme_action()
+            progress[sarkaz_route.SACRIFICE_COMMIT] = "angel"
+        elif choice in ("choice_ro4_sacrifice1_11", "choice_ro4_sacrifice1_12"):
+            prop = player["property"]
+            plan = lotus_route.sarkaz_lotus_petal(
+                route, floor=floor, scene_id=scene_id, choice=choice,
+                committed=progress.get(sarkaz_route.SACRIFICE_COMMIT), gold=prop["gold"],
+            )
+            if plan is None:
+                return self.unavailable_theme_action()
+            progress[sarkaz_route.SACRIFICE_COMMIT] = "lotus"
+            self.save_lotus_route(plan["state"])
+            prop["gold"] -= plan["goldCost"]
+            if item_id := plan["relicId"]:
+                self.add_run_relic(item_id)
+                items.append({"id": item_id, "count": 1, "type": "RELIC"})
+        elif choice == "choice_ro4_sala1_4":
+            fragment = current["module"]["fragment"]
+            plan = lotus_route.sarkaz_lotus_pay_duel(
+                route, floor=floor, scene_id=scene_id, node_id=node["index"], choice=choice,
+                has_petal=has_route_relic(current, lotus_route.PETAL), fragments=copy_mission_state(fragment["fragments"]),
+            )
+            if plan is None:
+                return self.unavailable_theme_action()
+            self.spend_sarkaz_fragments(fragment, plan)
+            self.save_lotus_route(plan["state"])
+        elif choice == "choice_ro4_sala1_5":
+            plan = lotus_route.sarkaz_lotus_open_duel(
+                route, floor=floor, scene_id=scene_id, node_id=node["index"], choice=choice,
+                has_petal=has_route_relic(current, lotus_route.PETAL),
+            )
+            if plan is None:
+                return self.unavailable_theme_action()
+            self.save_lotus_route(plan["state"])
+            node["stage"] = plan["stageId"]
+            node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.DUEL)
+            del node["realContent"]
+            player["state"] = "WAIT_MOVE"
+            player["pending"] = []
+            progress["awaiting_battle"] = True
+        elif choice in lotus_route.HARD_TAIL:
+            zone = current["map"]["zones"][str(cursor["zone"])]
+            following = node["next"][0]
+            boss = zone["nodes"][self.get_node_idx(following["x"], following["y"])]
+            plan = lotus_route.sarkaz_lotus_choose_tail(
+                route, choice=choice, boss_stage_id=boss["stage"], **self.lotus_tail_context(current, scene_id),
+            )
+            if plan is None:
+                return self.unavailable_theme_action()
+            self.save_lotus_route(plan["state"])
+            boss["stage"] = plan["stageId"]
+            items.append({"id": plan["featureId"], "count": 1, "type": "FEATURE"})
+
+        for item in items:
+            record_opening_roguelike_fact(
+                self.player_data, "item_gain", itemId=item["id"], count=item["count"], source="scene",
+            )
+        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+        self.response["items"] = items
+        if choice == "choice_ro4_sala1_5":
+            return
+        if next_scene:
+            self.show_opening_scene(next_scene)
+        else:
+            self.finish_opening_scene()
+
+    def replay_lotus_choice(self, current):
+        choice = self.request_json.get("choice")
+        next_scene = sarkaz_route.LOTUS_CHOICE_FOLLOWUP.get(choice)
+        if next_scene is None and choice != "choice_ro4_sala1_5":
+            return
+        player = current["player"]
+        cursor = player["cursor"]
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        facts = progress.get("facts", ())
+        if not facts or cursor["position"] is None:
+            return
+        node = self.get_current_node()
+        last = facts[-1]
+        if (
+            last["kind"] != "choice_resolve" or last["choiceId"] != choice
+            or last["floor"] != self.logical_floor(cursor["zone"]) or last["nodeId"] != node["index"]
+        ):
+            return
+        deleted = None
+        if next_scene:
+            pending = opening_roguelike_pending(current, "SCENE")
+            if pending is None or pending["content"]["scene"]["id"] != next_scene:
+                return
+        else:
+            if (
+                player["state"] != "WAIT_MOVE" or not progress.get("awaiting_battle")
+                or "stage" not in node or node["stage"] != lotus_route.DUEL_STAGE
+            ):
+                return
+            deleted = {"rlv2": {"current": {"map": {"zones": {
+                str(cursor["zone"]): {"nodes": {node["index"]: ["realContent"]}},
+            }}}}}
+        self.replay_angel_zone(current)
+        delta = self.replay_delta["rlv2"]["current"]
+        if choice == "choice_ro4_sacrifice1_12":
+            delta["player"]["property"] = {"gold": player["property"]["gold"]}
+            delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
+        elif choice == "choice_ro4_sala1_4":
+            delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
+        self.response["items"] = []
+        return self.movement_response(deleted=deleted)
+
+    def impeccable_battle_context(self, current, stage_id):
+        floor, zone_id = self.impeccable_location(current)
+        return {"floor": floor, "zoneId": zone_id, "nodeId": self.get_current_node()["index"], "stageId": stage_id}
+
+    def rlv2_moveAndBattleStart(self):
+        super().rlv2_moveAndBattleStart()
+        route = self.current_impeccable_route()
+        if route is None or self.replay_delta is not None or "battleId" not in self.response:
+            return
+        current = self.player_data["rlv2"]["current"]
+        stage_id = self.get_current_node()["stage"]
+        context = self.impeccable_battle_context(current, stage_id)
+        donor = sarkaz_route.IMPECCABLE_DONORS.get(context["floor"])
+        if donor is None or self.get_current_node()["pos"].copy() != donor[1]:
+            return
+        projection = impeccable_route.sarkaz_impeccable_shadow_start(
+            route, floor=context["floor"], zone_id=context["zoneId"], node_id=context["nodeId"], stage_id=stage_id,
+            relics=copy_mission_state(current["inventory"]["relic"]),
+        )
+        if projection is None:
+            return
+        pending = current["player"]["pending"].copy()
+        battle = pending[0]["content"]["battle"]
+        binding = projection["binding"]
+        battle["shadowHpBp"] = binding["shadowHpBp"]
+        theme = opening_roguelike_theme(self.theme_id)
+        battle["unKeepBuff"].extend(
+            buff.copy() for _, buff in theme["relics"][impeccable_route.PROPHECY]["buffs"]
+            if buff["key"] == "level_hidden_group_enable"
+        )
+        route["battle"] = binding
+        current["player"]["pending"] = pending
+
+    def active_inspiration(self):
+        module = self.player_data["rlv2"]["current"]["module"]
+        if module is None or "fragment" not in module or "currInspiration" not in module["fragment"]:
+            return None
+        return module["fragment"]["currInspiration"]
+
+    def rlv2_useInspiration(self):
+        current = self.player_data["rlv2"]["current"]
+        if (
+            "fragment" not in current["module"]
+            or any(event["type"] in ("BATTLE", "GAME_SETTLE") for _, event in current["player"]["pending"])
+        ):
+            return self.unavailable_theme_action()
+        fragment = current["module"]["fragment"]
+        index = str(self.request_json.get("fragmentIndex", ""))
+        active = self.active_inspiration()
+        if active is not None and active["instId"] == index:
+            self.replay_delta = {"rlv2": {"current": {
+                "module": {"fragment": copy_mission_state(fragment)},
+                "inventory": {"relic": copy_mission_state(current["inventory"]["relic"])},
+                "player": {"property": copy_mission_state(current["player"]["property"])},
+            }}}
+            return
+        order = inspiration_route.sarkaz_use_inspiration(copy_mission_state(fragment["fragments"]), index)
+        if order is None:
+            return self.unavailable_theme_action()
+        self.spend_sarkaz_fragments(fragment, order)
+        fragment["currInspiration"] = order["inspiration"]
+        theme = opening_roguelike_theme(self.theme_id)
+        add_relic_layers(theme, current, "layer_inspiration")
+        for fields in sarkaz_route.held_fields(theme, current["inventory"], "inspiration_extra_reward"):
+            self.grant_sarkaz_squad_reward(
+                current, theme, fields["id"]["valueStr"], int(fields["count"]["value"]), "squad_inspiration",
+            )
+        self.record_node_fact(
+            "inspiration_use", fragmentInstId=order["inspiration"]["instId"], fragmentId=order["inspiration"]["id"],
+        )
+
+    def replay_player_pending(self, player, position):
+        super().replay_player_pending(player, position)
+        self.replay_delta["rlv2"]["current"]["player"]["property"] = copy_mission_state(player["property"])
+
+    def fragment_actions_open(self, current):
+        return "fragment" in current["module"] and not any(
+            event["type"] in ("BATTLE", "GAME_SETTLE") for _, event in current["player"]["pending"]
+        )
+
+    def rlv2_loseFragment(self):
+        current = self.player_data["rlv2"]["current"]
+        if not self.fragment_actions_open(current):
+            return self.unavailable_theme_action()
+        fragment = current["module"]["fragment"]
+        index = str(self.request_json.get("fragmentIndex", ""))
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        if index in progress.get(sarkaz_route.DROPPED, []):
+            self.replay_delta = {"rlv2": {"current": {"module": {"fragment": copy_mission_state(fragment)}}}}
+            return
+        order = sarkaz_route.drop_order(copy_mission_state(fragment["fragments"]), index)
+        if order is None:
+            return self.unavailable_theme_action()
+        piece = fragment["fragments"][index].copy()
+        self.spend_sarkaz_fragments(fragment, order)
+        fragment["totalWeight"] = max(0, fragment["totalWeight"])
+        progress[sarkaz_route.DROPPED] = [*progress.get(sarkaz_route.DROPPED, []), index]
+        self.record_node_fact("fragment_drop", fragmentInstId=index, fragmentId=piece["id"], weight=piece["weight"])
+
+    def rlv2_setTroopCarry(self):
+        current = self.player_data["rlv2"]["current"]
+        if not self.fragment_actions_open(current):
+            return self.unavailable_theme_action()
+        weights, reconciled = self.reconcile_carry(current)
+        fragment = current["module"]["fragment"]
+        new = sarkaz_route.carry_order(weights, self.request_json.get("troopCarry"), sarkaz_route.carry_slots())
+        if new is None:
+            return self.unavailable_theme_action()
+        if new == fragment["troopCarry"].copy():
+            if reconciled:
+                return
+            self.replay_delta = {"rlv2": {"current": {"module": {"fragment": {
+                key: copy_mission_state(fragment[key])
+                for key in ("troopCarry", "troopWeights", "limitWeight", "overWeight")
+            }}}}}
+            return
+        old = sarkaz_route.carry_sum(fragment)
+        fragment["troopCarry"] = new
+        fragment["limitWeight"] += sarkaz_route.carry_sum(fragment) - old
+        sarkaz_route.sync_over(fragment)
+        self.record_node_fact("troop_carry", troopCarry=new, limitWeight=fragment["limitWeight"])
+
+    def start_battle_pending(self, *, bound_stage_id=None):
+        super().start_battle_pending(bound_stage_id=bound_stage_id)
+        if not self.player_data.is_opening:
+            return
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        active = self.active_inspiration()
+        progress.pop("inspirationBattle", None)
+        if active is not None:
+            progress["inspirationBattle"] = active["id"]
+
+    def rlv2_battleFinish(self):
+        current = self.player_data["rlv2"]["current"]
+        fighting = self.player_data.is_opening and opening_roguelike_pending(current, "BATTLE") is not None
+        level_before = current["player"]["property"]["level"] if fighting else 0
+        super().rlv2_battleFinish()
+        if (
+            fighting and self.response.get("result") != 1
+            and opening_roguelike_pending(current, "BATTLE") is None
+            and self.active_inspiration() is not None
+        ):
+            current["module"]["fragment"]["currInspiration"] = None
+        if fighting and self.response.get("result") != 1:
+            self.raise_limit_for_level(current, level_before)
+
+    def raise_limit_for_level(self, current, level_before):
+        if "fragment" not in current["module"]:
+            return
+        up = sarkaz_route.level_weight_up(level_before, current["player"]["property"]["level"])
+        if up <= 0:
+            return
+        fragment = current["module"]["fragment"]
+        fragment["limitWeight"] += up
+        sarkaz_route.sync_over(fragment)
+        self.response.setdefault("pushMessage", []).append({"path": "rlv2LevelUpMaxWeight", "payload": {"count": up}})
+
+    def rlv2_recruitChar(self):
+        super().rlv2_recruitChar()
+        current = self.player_data["rlv2"]["current"]
+        if self.player_data.is_opening and "fragment" in current["module"]:
+            self.reconcile_carry(current)
+
+    def settle_battle_inspiration(self, current, reward, won):
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        item_id = progress.pop("inspirationBattle", None)
+        if item_id is None or not won:
+            return
+        theme = opening_roguelike_theme(self.theme_id)
+        gold_id = theme["gameConst"]["goldItemId"]
+        if bonus := inspiration_route.gold_bonus(item_id):
+            for group in reward["rewards"]:
+                for item in group["items"]:
+                    if item["id"] == gold_id:
+                        item["count"] += int(item["count"] * bonus)
+        if inspiration_route.gives_extra_inspiration(item_id):
+            self.grant_sarkaz_squad_reward(current, theme, "pool_fragment_3", 1, "squad_inspiration")
+
+    def get_unkeep_buff(self):
+        buffs = super().get_unkeep_buff()
+        if (active := self.active_inspiration()) is not None:
+            buffs.extend(inspiration_route.inspiration_buffs(active["id"]))
+        route = self.current_impeccable_route()
+        if route and route["phase"] == "finale" and self.request_json.get("stageId") == impeccable_route.FINALE_STAGE:
+            current = self.player_data["rlv2"]["current"]
+            if has_route_relic(current, impeccable_route.FRAMEWORK):
+                theme = opening_roguelike_theme(self.theme_id)
+                buffs.extend(
+                    buff.copy() for _, buff in theme["relics"][impeccable_route.FRAMEWORK]["buffs"]
+                    if buff["key"] == "level_hidden_group_enable"
+                )
+        return buffs
+
+    def read_opening_battle_result(self, current, pending, stage_id):
+        battle = pending["content"]["battle"]
+        if "shadowHpBp" in battle:
+            route = self.current_impeccable_route()
+            binding = route.get("battle") if route is not None else None
+            context = self.impeccable_battle_context(current, stage_id)
+            if not binding or any(binding[key] != value for key, value in context.items()):
+                return None, None
+            if binding["shadowHpBp"] != battle["shadowHpBp"]:
+                return None, None
+            decoded = opening_roguelike_battle_result(
+                self.player_data, self.request_json, stage_id, shadow_seed=battle["seed"],
+            )
+            if decoded is None or decoded[4] is None:
+                return decoded, None
+            self.shadow_result = impeccable_route.sarkaz_impeccable_shadow_result(
+                route, binding=binding, won=decoded[0], observation=decoded[4],
+                relics=copy_mission_state(current["inventory"]["relic"]),
+            )
+            return (decoded, None) if self.shadow_result is not None else (None, None)
+
+        route = self.current_lotus_route()
+        if route is None or stage_id != lotus_route.DUEL_STAGE:
+            return super().read_opening_battle_result(current, pending, stage_id)
+        game = current["game"]
+        if (
+            game["mode"] != "NORMAL" or game["modeGrade"] != 0 or game["predefined"] is not None
+            or route.get("phase") != "duel" or battle["state"] != 1
+        ):
+            return None, None
+        decoded = opening_roguelike_battle_result(
+            self.player_data, self.request_json, stage_id, duel_seed=battle["seed"],
+        )
+        if decoded is None:
+            return None, None
+        player = current["player"]
+        plan = lotus_route.sarkaz_lotus_duel_result(
+            route, floor=self.logical_floor(player["cursor"]["zone"]), node_id=self.get_current_node()["index"],
+            has_petal=has_route_relic(current, lotus_route.PETAL), won=decoded[0], observation=decoded[4],
+        )
+        return (decoded, plan) if plan is not None else (None, None)
+
+    def apply_special_opening_battle(self, plan, reward):
+        self.save_lotus_route(plan["state"])
+        if item := plan["relicId"]:
+            reward = opening_battle_rewards(
+                self.player_data, opening_roguelike_theme(self.theme_id), self.player_data["rlv2"]["current"],
+                "cntBattleNormal", stage_id=lotus_route.DUEL_STAGE, drops=[[item]],
+            )
+        self.queue_battle_reward(reward)
+
+    def add_thorn_drops(self, current, reward, won):
+        if not self.player_data.is_opening or not won:
+            return
+        thorns = thorn_route.thorns_destroyed(self.player_data, self.request_json)
+        theme = opening_roguelike_theme(self.theme_id)
+        reward["rewards"].extend(
+            thorn_route.thorn_drop_groups(theme, current["inventory"], thorns, len(reward["rewards"]))
+        )
+
+    def accepted_battle_route_reward(self, current, stage_id, result, reward):
+        self.settle_battle_inspiration(current, reward, result[0])
+        self.add_thorn_drops(current, reward, result[0])
+        if result[0]:
+            self.add_extra_battle_relic(opening_roguelike_theme(self.theme_id), current, reward)
+        route = self.current_impeccable_route()
+        plan = self.shadow_result
+        if route is not None and route.get("battle") and route["phase"] == "prophecy":
+            if route["battle"]["stageId"] == stage_id:
+                route.pop("battle")
+        if plan is None or plan["kind"] == "no_effect":
+            return None
+        self.save_impeccable_route(plan["state"])
+        if plan["kind"] == "defeated":
+            del current["inventory"]["relic"][plan["removeRelicInstId"]]
+            return plan["rewardItemId"]
+
+        item_id = sarkaz_route.SHADOW_ESCAPE_RELIC
+        if has_route_relic(current, item_id):
+            return None
+        for group in reward["rewards"]:
+            group["items"] = [item for item in group["items"] if item["id"] != item_id]
+        reward["rewards"] = [group for group in reward["rewards"] if group["items"]]
+        for number, group in enumerate(reward["rewards"]):
+            group["index"] = number
+        return item_id
+
+    def accept_opening_battle_reward(self, current, reward):
+        if self.player_data.is_opening and reward["id"] == sarkaz_route.IDEA:
+            self.grant_sarkaz_band_item(current, opening_roguelike_theme(self.theme_id), reward["id"], reward["count"])
+            return True
+        impeccable = self.current_impeccable_route()
+        if impeccable is not None and reward["id"] == impeccable_route.DESPAIR:
+            node = self.get_current_node()
+            battle = self.impeccable_battle_context(current, node["stage"])
+            if impeccable["phase"] != "reward_pending" or impeccable["battle"] != battle:
+                return False
+            instance = sarkaz_route.add_fragment(current, reward["id"], int(faketime()))
+            fragment = current["module"]["fragment"]["fragments"][instance].copy()
+            claim = impeccable_route.sarkaz_impeccable_claim(impeccable, battle=battle, fragment=fragment)
+            if claim is None:
+                raise RuntimeError("Sarkaz shadow reward lost its accepted fragment")
+            self.save_impeccable_route(claim)
+            self.record_node_fact("shadow_despair_claim", stageId=node["stage"], fragmentInstId=instance)
+            return True
+
+        route = self.current_lotus_route()
+        if route is None or reward["id"] != lotus_route.LOTUS:
+            return super().accept_opening_battle_reward(current, reward)
+        node = self.get_current_node()
+        cursor = current["player"]["cursor"]
+        if "stage" not in node or node["stage"] != lotus_route.DUEL_STAGE:
+            return False
+        claimed = lotus_route.sarkaz_lotus_claim_duel(
+            route, floor=self.logical_floor(cursor["zone"]), node_id=node["index"], reward_id=reward["id"],
+        )
+        if claimed is None:
+            return False
+        self.save_lotus_route(claimed)
+        return True
+
+    def move_angel_cursor(self, player, cursor):
+        player["cursor"] = cursor
+        player["state"] = "WAIT_MOVE"
+        player["pending"] = []
+
+    def return_from_angel_portal(self, player, plan):
+        self.save_angel_route({**plan["state"], "parentCursor": plan["cursor"]})
+        self.move_angel_cursor(player, plan["cursor"])
+
+    def replay_angel_zone(self, current):
+        player = current["player"]
+        cursor = player["cursor"]
+        position = cursor["position"]
+        self.replay_player_pending(player, position.copy() if position is not None else None)
+        zone_key = str(cursor["zone"])
+        delta = self.replay_delta["rlv2"]["current"]
+        delta["player"].update(toEnding=player["toEnding"], chgEnding=player["chgEnding"])
+        delta["map"] = {"zones": {zone_key: copy_mission_state(current["map"]["zones"][zone_key])}}
+
+    def replay_angel_reward(self, current, route):
+        player = current["player"]
+        cursor = player["cursor"]
+        if player["state"] != "WAIT_MOVE" or len(player["pending"]):
+            return
+        if (
+            route["phase"] == "returned" and copy_mission_state(cursor) == route.get("parentCursor")
+            or route["phase"] == "finale" and cursor["zone"] == self.get_zone_idx(5) and cursor["position"] is None
+        ):
+            self.replay_angel_zone(current)
+
+    def rlv2_finishBattleReward(self):
+        current = self.player_data["rlv2"]["current"]
+        if (trip := self.current_portal_trip()) is not None and self.finish_portal_reward(current, trip):
+            return
+        if (impeccable := self.current_impeccable_route()) is not None:
+            if self.finish_impeccable_reward(current, impeccable):
+                return
+        if (lotus := self.current_lotus_route()) is not None and self.finish_lotus_reward(current, lotus):
+            return
+        route = self.current_angel_route()
+        if route is None:
+            return super().rlv2_finishBattleReward()
+        if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
+            return self.replay_angel_reward(current, route)
+
+        player = current["player"]
+        cursor = player["cursor"]
+        node = self.get_current_node()
+        floor = self.logical_floor(cursor["zone"])
+        stage_id = node["stage"]
+        won = self.accepted_sarkaz_win(floor, node)
+        if cursor["zone"] == angel_route.PORTAL_INDEX and stage_id == angel_route.PORTAL_BOSS:
+            returned = angel_route.sarkaz_angel_exit_portal(
+                route, zone_index=cursor["zone"], node_id=node["index"], stage_id=stage_id, accepted_win=won,
+            )
+            if returned is None:
+                return self.unavailable_theme_action()
+            self.return_from_angel_portal(player, returned)
+            return
+
+        marked_finale = route["phase"] == "finale" and stage_id == angel_route.FINALE_BOSS
+        if marked_finale:
+            zone = current["map"]["zones"][str(cursor["zone"])]
+            if floor != 6 or zone["id"] != "zone_6" or not won:
+                return self.unavailable_theme_action()
+        plan = angel_route.sarkaz_angel_boss_advance(
+            route, floor=floor, stage_id=stage_id, accepted_win=won,
+            has_time_and_light=has_route_relic(current, angel_route.TIME_AND_LIGHT),
+            has_final_key=has_route_relic(current, sarkaz_route.ANGEL_FINAL_KEY),
+        )
+        if plan is None:
+            if not marked_finale:
+                return super().rlv2_finishBattleReward()
+            if not route.get("fallbackEnding"):
+                return self.unavailable_theme_action()
+            queue_opening_roguelike_settlement(self.player_data, route["fallbackEnding"])
+            return
+        if plan["kind"] == "settle":
+            queue_opening_roguelike_settlement(self.player_data, plan["endingId"])
+            return
+
+        fallback = opening_roguelike_boss_ending(self.theme_id, stage_id, player["toEnding"])
+        self.save_angel_route({**plan["state"], "fallbackEnding": fallback})
+        player["toEnding"] = plan["endingId"]
+        player["chgEnding"] = true
+        player["state"] = "WAIT_MOVE"
+        player["pending"] = []
+        self.leave_node(advance_floor=True)
+
+    def accepted_sarkaz_battle(self):
+        facts = self.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
+        return next((fact for fact in reversed(facts) if fact["kind"] == "battle_finish"), None)
+
+    def accepted_sarkaz_win(self, floor, node):
+        latest = self.accepted_sarkaz_battle()
+        return bool(
+            latest is not None and latest["won"] is True and latest["floor"] == floor
+            and latest["nodeId"] == node["index"] and latest["stageId"] == node["stage"]
+        )
+
+    def impeccable_predecessor(self, current, floor, zone_id, node, won):
+        if floor != 5 or not won:
+            return None, None
+        stage_id = node["stage"]
+        lotus = lotus_route.sarkaz_lotus_boss_advance(
+            self.current_lotus_route(), floor=floor, zone_id=zone_id, stage_id=stage_id,
+            accepted_win=won, reward_confirmed=True, has_lotus=has_route_relic(current, lotus_route.LOTUS),
+            has_final_key=False,
+        )
+        if lotus and lotus["kind"] == "advance":
+            return {"route": "lotus", "stageId": stage_id}, lotus
+        if zone_id != "zone_5":
+            return None, None
+        angel = angel_route.sarkaz_angel_boss_advance(
+            self.current_angel_route(), floor=floor, stage_id=stage_id, accepted_win=won,
+            has_time_and_light=has_route_relic(current, angel_route.TIME_AND_LIGHT), has_final_key=False,
+        )
+        if angel and angel["kind"] == "advance":
+            return {"route": "angel", "stageId": stage_id}, angel
+        return None, None
+
+    def finish_impeccable_reward(self, current, route):
+        player = current["player"]
+        cursor = player["cursor"]
+        pending = opening_roguelike_pending(current, "BATTLE_REWARD")
+        if pending is None and route["phase"] not in ("intermediate", "finale"):
+            return False
+        floor, zone_id = self.impeccable_location(current)
+        if pending is None:
+            trace = player["trace"]
+            expected_zone = route.get("zoneId") if route["phase"] == "intermediate" else "zone_8"
+            if (
+                route["phase"] in ("intermediate", "finale") and zone_id == expected_zone
+                and cursor["position"] is None and player["state"] == "WAIT_MOVE" and not len(player["pending"])
+                and len(trace) and trace[-1]["zone"] == cursor["zone"] - 1
+            ):
+                self.replay_angel_zone(current)
+                return True
+            return False
+
+        node = self.get_current_node()
+        stage_id = node["stage"]
+        if route["phase"] == "reward_pending" and route["battle"] == self.impeccable_battle_context(current, stage_id):
+            self.save_impeccable_route({"phase": "spent"})
+            return False
+        relics = current["inventory"]["relic"]
+        key_slot = route.get("keyInstId")
+        key_held = key_slot is not None and key_slot in relics and relics[key_slot]["id"] == impeccable_route.FINAL_KEY
+        predecessor, branch = None, None
+        if route["phase"] == "forged" and key_held:
+            predecessor, branch = self.impeccable_predecessor(
+                current, floor, zone_id, node, self.accepted_sarkaz_win(floor, node),
+            )
+        plan = impeccable_route.sarkaz_impeccable_boss_advance(
+            route, floor=floor, zone_id=zone_id, node_id=node["index"], stage_id=stage_id,
+            accepted_battle=self.accepted_sarkaz_battle(), reward_confirmed=True,
+            has_final_key=key_held, predecessor=predecessor,
+        )
+        if plan is None:
+            return False
+        if plan["kind"] == "blocked":
+            self.unavailable_theme_action()
+        elif plan["kind"] == "settle":
+            queue_opening_roguelike_settlement(self.player_data, plan["endingId"])
+        else:
+            self.save_impeccable_route({**plan["state"], "keyInstId": key_slot})
+            ending = impeccable_route.ENDING
+            if plan["kind"] == "intermediate":
+                ending = branch["endingId"]
+                if plan["predecessor"] == "angel":
+                    fallback = opening_roguelike_boss_ending(self.theme_id, stage_id, player["toEnding"])
+                    self.save_angel_route({**branch["state"], "fallbackEnding": fallback})
+                else:
+                    self.save_lotus_route(branch["state"])
+            player["toEnding"] = ending
+            player["chgEnding"] = true
+            player["state"] = "WAIT_MOVE"
+            player["pending"] = []
+            self.leave_node(advance_floor=True)
+        return True
+
+    def finish_lotus_reward(self, current, route):
+        player = current["player"]
+        cursor = player["cursor"]
+        floor = self.logical_floor(cursor["zone"])
+        if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
+            if (
+                route["phase"] == "finale" and floor == 6 and cursor["position"] is None
+                and player["state"] == "WAIT_MOVE" and not len(player["pending"])
+                and current["map"]["zones"][str(cursor["zone"])]["id"] == "zone_7"
+            ):
+                self.replay_angel_zone(current)
+                return True
+            return False
+
+        node = self.get_current_node()
+        stage_id = node["stage"]
+        if (
+            stage_id == lotus_route.DUEL_STAGE and floor == 5 and route.get("nodeId") == node["index"]
+            and route["phase"] in ("duel_done", "duel_reward", "awarded")
+        ):
+            if route["phase"] == "duel_reward":
+                self.save_lotus_route({"phase": "duel_done", "nodeId": node["index"]})
+            player["state"] = "WAIT_MOVE"
+            player["pending"] = []
+            self.leave_node()
+            return True
+
+        zone = current["map"]["zones"][str(cursor["zone"])]
+        plan = lotus_route.sarkaz_lotus_boss_advance(
+            route, floor=floor, zone_id=zone["id"], stage_id=stage_id,
+            accepted_win=self.accepted_sarkaz_win(floor, node), reward_confirmed=True,
+            has_lotus=has_route_relic(current, lotus_route.LOTUS),
+            has_final_key=has_route_relic(current, sarkaz_route.ANGEL_FINAL_KEY),
+        )
+        if plan is None:
+            if route["phase"] == "finale" and stage_id == lotus_route.FINALE_STAGE:
+                self.unavailable_theme_action()
+                return True
+            return False
+        if plan["kind"] == "blocked":
+            self.unavailable_theme_action()
+        elif plan["kind"] == "settle":
+            queue_opening_roguelike_settlement(self.player_data, plan["endingId"])
+        else:
+            self.save_lotus_route(plan["state"])
+            player["toEnding"] = plan["endingId"]
+            player["chgEnding"] = true
+            player["state"] = "WAIT_MOVE"
+            player["pending"] = []
+            self.leave_node(advance_floor=True)
+        return True
+
+    def get_stage_buff_lst(self, floor_difficulty):
+        stage_id = self.request_json["stageId"]
+
+        stage_floor = self.get_stage_floor(stage_id)
+
+        stage_buff_lst = []
+
+        floor_difficulty_rate = 1 + 0.01 * floor_difficulty
+
+        stage_buff_lst += [
+            {
+                "key": "zone_into_buff",
+                "blackboard": [
+                    {"key": "buff", "valueStr": "global_buff_normal"},
+                    {"key": "key", "valueStr": "enemy_atk_down"},
+                    {"key": "atk", "value": floor_difficulty_rate},
+                ],
+            },
+            {
+                "key": "zone_into_buff",
+                "blackboard": [
+                    {"key": "buff", "valueStr": "global_buff_normal"},
+                    {"key": "key", "valueStr": "enemy_max_hp_down"},
+                    {"key": "max_hp", "value": floor_difficulty_rate},
+                    {
+                        "key": "selector.enemy_exclude",
+                        "valueStr": "enemy_1196_msfyin_2|enemy_1200_msfjin_2|enemy_1202_msfzhi_2|enemy_1208_msfji_2|enemy_1210_msfden_2|enemy_1198_msfshu_2",
+                    },
+                    {"key": "selector.profession", "valueStr": "none"},
+                ],
+            },
+        ]
+
+        for i in range(stage_floor):
+            stage_buff_lst += [
+                {
+                    "key": "global_buff_normal",
+                    "blackboard": [
+                        {"key": "key", "valueStr": "enemy_atk_down"},
+                        {"key": "atk", "value": floor_difficulty_rate},
+                    ],
+                },
+                {
+                    "key": "global_buff_normal",
+                    "blackboard": [
+                        {"key": "key", "valueStr": "enemy_max_hp_down"},
+                        {"key": "max_hp", "value": floor_difficulty_rate},
+                        {
+                            "key": "selector.enemy_exclude",
+                            "valueStr": "enemy_1196_msfyin_2|enemy_1200_msfjin_2|enemy_1202_msfzhi_2|enemy_1208_msfji_2|enemy_1210_msfden_2|enemy_1198_msfshu_2",
+                        },
+                        {"key": "selector.profession", "valueStr": "none"},
+                    ],
+                },
+            ]
+        return stage_buff_lst

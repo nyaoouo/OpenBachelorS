@@ -188,7 +188,7 @@ def build_for_selection(
 
 def build_phase_tables(inputs: BuildInputs, read_member, *, now: int | None = None) -> FeatureBuild:
     from ...util.faketime import faketime
-    from ...util.opening_side_story_reopen import build_reopen_window
+    from ...side_story.reopen import build_reopen_window
     from . import phases
 
     snapshot = int(faketime()) if now is None else now

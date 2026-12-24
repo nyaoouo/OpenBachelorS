@@ -1,0 +1,225 @@
+from ..base import ThemeModule
+
+
+PREFIX = "rogue_3_totem_"
+BADGE_PREFIX = "node_effect_"
+PAID_MARKER = "samiTotemPaid"
+BATTLE = ("BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS")
+# Nodes of the shared node host.
+HOSTED = ("REST", "INCIDENT", "WISH", "SACRIFICE", "EXPEDITION")
+NON_BATTLE = HOSTED + ("BATTLE_SHOP",)
+ANY = BATTLE + NON_BATTLE
+REWARD_BUFFS = {"totem_effect_reward"}
+SCALE_BUFFS = {"produce_scale"}
+# Tablets that act on node-host nodes; a run without host content (monthly squad) cannot use them.
+HOST_TABLETS = frozenset({"G_L1", "G_E4", "B_E5", "B_E7"})
+COMBAT_BUFFS = {"char_attribute_add", "char_attribute_mul", "level_hidden_group_enable"}
+
+
+def _layout(scope, kinds, *, manual=False, extra=0, count=0):
+    return {"scope": scope, "kinds": kinds, "manual": manual, "extra": extra, "count": count}
+
+
+# Layouts without a map counterpart (B_L2, B_L3) and the unlock-gated *_L6 stay out.
+LAYOUTS = {
+    "R_L1": _layout("next", BATTLE),
+    "R_L2": _layout("reach", BATTLE, manual=True),
+    "R_L3": _layout("reach", BATTLE, manual=True, extra=1),
+    "R_L4": _layout("reach", BATTLE, manual=True, extra=2),
+    "R_L5": _layout("reach", BATTLE, count=3),
+    "G_L1": _layout("reach", ("INCIDENT",), manual=True),
+    "G_L2": _layout("reach", NON_BATTLE, manual=True),
+    "G_L3": _layout("next", ANY, manual=True),
+    "G_L4": _layout("reach", NON_BATTLE, manual=True, extra=2),
+    "G_L5": _layout("reach", NON_BATTLE, count=3),
+    "B_L1": _layout("reach", ANY, manual=True),
+    "B_L4": _layout("column", ANY),
+    "B_L5": _layout("reach", ANY, manual=True, extra=2),
+    "A_L1": _layout("reach", ANY, manual=True),
+    "A_L2": _layout("reach", ANY, count=2),
+}
+
+
+def _effect(attach=(), synergy_attach=None, *, node=(), synergy_once=(), retype=None, collapse=(-1, -1)):
+    return {
+        "attach": attach, "synergy_attach": attach if synergy_attach is None else synergy_attach,
+        "node": node, "synergy_once": synergy_once, "retype": retype, "collapse": collapse,
+    }
+
+
+# Resource tuples are (item kind, count); badge suffixes follow node_effect_<key>_<a|b>.
+# A retype of "shop" or "elite" is made here; an upper-case node kind is made by the node host.
+EFFECTS = {
+    "R_E1": _effect(("R_E1_a",), ("R_E1_a", "R_E1_b")),
+    "R_E2": _effect(("R_E2_a",), ("R_E2_a", "R_E2_b")),
+    "R_E3": _effect(("R_E3_a",), synergy_once=(("HPMAX", 2),)),
+    "R_E4": _effect(("R_E4_a",)),
+    "R_E5": _effect(("R_E5_a",), ("R_E5_b",)),
+    "R_E7": _effect((), ("R_E7_a",), node=(("HP", 2),)),
+    "G_E1": _effect(("G_E1_a",), ("G_E1_a", "G_E1_b")),
+    "G_E2": _effect((), ("G_E2_a",), retype="shop"),
+    "G_E3": _effect(("G_E3_a",), ("G_E3_b",)),
+    "G_E4": _effect(retype="SACRIFICE", collapse=(-1, -2)),
+    "G_E5": _effect(("G_E5_a",), ("G_E5_b",)),
+    "G_E7": _effect((), ("G_E7_a",), node=(("GOLD", 4),)),
+    "B_E1": _effect(("B_E1_a",), collapse=(-2, -3)),
+    "B_E2": _effect(("B_E2_a",), synergy_once=(("HPMAX", 2),)),
+    "B_E3": _effect((), ("B_E3_a",), retype="elite"),
+    "B_E4": _effect(("B_E4_a",), ("B_E4_b",)),
+    "B_E5": _effect((), ("B_E5_a",), retype="EXPEDITION"),
+    "B_E7": _effect(synergy_once=(("HPMAX", 2),), retype="REST"),
+}
+
+
+def short_id(item_id):
+    return item_id[len(PREFIX):] if item_id.startswith(PREFIX) else None
+
+
+def supported_pool(theme, definitions, hosted=True):
+    """Tablets a run can use; `hosted` is whether the run has node-host content (HOST_TABLETS need it)."""
+    pool = []
+    for item_id, item in theme["items"]:
+        short = short_id(item_id)
+        if (
+            item["type"] == "TOTEM" and item_id in definitions and item["unlockCondDesc"] in (None, "")
+            and (short in LAYOUTS or short in EFFECTS) and (hosted or short not in HOST_TABLETS)
+        ):
+            pool.append(item_id)
+    return pool
+
+
+def has_synergy(layout, effect):
+    return layout[0] == "A" or layout[0] == effect[0]
+
+
+def node_kind(node, types, hosted=None):
+    """Effective node type name for a map node, or None when a declaration cannot target it.
+
+    `hosted` is the kind the node host registered for the node, if any.
+    """
+    if "zone_end" in node:
+        return None
+    if hosted is not None:
+        return hosted
+    if "realContent" in node:
+        return None
+    names = {
+        types["battle"]: "BATTLE_NORMAL", types["elite"]: "BATTLE_ELITE",
+        types["boss"]: "BATTLE_BOSS", types["shop"]: "BATTLE_SHOP",
+    }
+    return names.get(node["type"])
+
+
+def origin_node(nodes, position):
+    """Current node, or a virtual one leading into the entry node on a fresh floor."""
+    if position is not None:
+        return next(node for node in nodes.values() if node["pos"] == position)
+    entry = next(node for node in nodes.values() if node["pos"] == {"x": 0, "y": 0})
+    return {"pos": {"x": -1, "y": 0}, "next": [entry["pos"]]}
+
+
+def _sorted(nodes, ids):
+    return sorted(ids, key=lambda key: (nodes[key]["pos"]["x"], nodes[key]["pos"]["y"]))
+
+
+def reachable(nodes, origin):
+    by_pos = {(node["pos"]["x"], node["pos"]["y"]): key for key, node in nodes.items()}
+    seen, queue = set(), [origin]
+    while queue:
+        for pos in queue.pop(0)["next"]:
+            key = by_pos.get((pos["x"], pos["y"]))
+            if key is not None and key not in seen:
+                seen.add(key)
+                queue.append(nodes[key])
+    return _sorted(nodes, seen)
+
+
+def candidates(layout, effect, nodes, kinds, origin):
+    spec = LAYOUTS[layout]
+    ids = reachable(nodes, origin)
+    if spec["scope"] == "next":
+        ids = [key for key in ids if nodes[key]["pos"] in origin["next"]]
+    elif spec["scope"] == "column":
+        ids = [key for key in ids if nodes[key]["pos"]["x"] == origin["pos"]["x"] + 1]
+    allowed = set(spec["kinds"])
+    if EFFECTS[effect]["retype"]:
+        allowed.discard("BATTLE_BOSS")
+    return [key for key in ids if kinds[key] in allowed]
+
+
+def pick_targets(layout, pool, requested, rng):
+    """Targets in response order, or None when the request does not fit the layout."""
+    spec = LAYOUTS[layout]
+    if spec["manual"]:
+        if len(requested) != 1 or requested[0] not in pool:
+            return None
+        rest = [key for key in pool if key != requested[0]]
+        return requested + rng.sample(rest, min(spec["extra"], len(rest)))
+    if any(key not in pool for key in requested):
+        return None
+    if spec["count"]:
+        return rng.sample(pool, min(spec["count"], len(pool)))
+    return list(pool)
+
+
+def effect_plan(layout, effect, targets):
+    spec = EFFECTS[effect]
+    synergy = has_synergy(layout, effect)
+    attach = [BADGE_PREFIX + key for key in (spec["synergy_attach"] if synergy else spec["attach"])]
+    return {
+        "synergy": synergy,
+        "attach": {key: attach.copy() for key in targets} if attach else {},
+        "node": list(spec["node"]),
+        "once": list(spec["synergy_once"]) if synergy else [],
+        "retype": spec["retype"],
+        "collapse": spec["collapse"][int(synergy)],
+    }
+
+
+def badge_buffs(theme, attach, keys):
+    relics = theme["relics"]
+    return [
+        buff.copy() for item_id in attach if item_id in relics
+        for _, buff in relics[item_id]["buffs"] if buff["key"] in keys
+    ]
+
+
+def drop_spec(theme):
+    """Per node type (or EVENTS) drop chance and the boss option count from rogue_3_feature_totem_drop."""
+    rates, boss_options = {}, 0
+    for _, buff in theme["relics"]["rogue_3_feature_totem_drop"]["buffs"]:
+        fields = {field["key"]: field for _, field in buff["blackboard"]}
+        if buff["key"] == "totem_drop":
+            rates[fields["node_type"]["valueStr"]] = fields["rate"]["value"]
+        elif buff["key"] == "totem_drop_boss":
+            boss_options = len(fields)
+    return rates, boss_options
+
+
+def battle_drop(theme, definitions, stage, rng, hosted=True):
+    """Tablet ids dropped by a won battle, empty when none; a boss offers several to choose from."""
+    rates, boss_options = drop_spec(theme)
+    pool = supported_pool(theme, definitions, hosted)
+    if stage["isBoss"]:
+        return rng.sample(pool, min(boss_options, len(pool)))
+    kind = "BATTLE_ELITE" if stage["isElite"] else "BATTLE_NORMAL"
+    return [rng.choice(pool)] if kind in rates and rng.random() < rates[kind] else []
+
+
+def scaled_gain(theme, attach, item_id, count):
+    """Count of `item_id` credited at a node whose badges are `attach`; each produce_scale badge multiplies it."""
+    for buff in badge_buffs(theme, attach, SCALE_BUFFS):
+        fields = {field["key"]: field for field in buff["blackboard"]}
+        if fields["id"]["valueStr"] == item_id and fields["only"]["valueStr"] == "gain":
+            count *= int(fields["scale"]["value"])
+    return count
+
+
+def event_drop(theme, definitions, rng):
+    """Tablet id dropped when an event node is finished, or None."""
+    rate = drop_spec(theme)[0]["EVENTS"]
+    pool = supported_pool(theme, definitions)
+    return rng.choice(pool) if pool and rng.random() < rate else None
+
+
+ENTRY = ThemeModule(id="TOTEMBUFF")

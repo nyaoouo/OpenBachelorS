@@ -13,7 +13,7 @@ from typing import Literal
 from ..const import region
 from ..const.filepath import RES_EXCEL_DIRPATH
 from .const_json_loader import const_json_loader
-from .opening_growth_cost import GrowthCost, active_growth_cost
+from ..char_build.upgrade_cost import GrowthCost, active_growth_cost
 
 
 logger = logging.getLogger(__name__)
@@ -898,7 +898,7 @@ def _scale_growth(data: dict, cost: GrowthCost) -> None:
     for equip in data["exUniEquips"]["equipDict"].values():
         for rows in (equip["itemCost"] or {}).values():
             _scale_rows(rows, cost)
-    # Scaled one level at a time, as opening_growth charges them, so the planner's sums are exact.
+    # Scaled one level at a time, as char_build.upgrade charges them, so the planner's sums are exact.
     for rows in data["exGameConst"].values():
         for row in rows:
             row[:] = [cost.scale(value) for value in row]

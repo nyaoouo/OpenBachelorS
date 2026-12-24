@@ -1,0 +1,240 @@
+"""The record of a roguelike theme, of its official modules and of its monthly content."""
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+from ...registry import Entry
+
+if TYPE_CHECKING:
+    from fastapi import APIRouter
+
+    from .run import Rlv2BasicManager
+
+
+@dataclass(frozen=True, kw_only=True)
+class Investigation:
+    """Preset values that the investigation table does not provide."""
+
+    starting_relics: tuple[str, ...]
+    # Any one of these investigations unlocks this preset. None means no registered prerequisite.
+    prerequisites: tuple[str, ...] | None = None
+    # A grade-zero run must carry this (saved key, version) to use the preset.
+    marker: tuple[str, int] | None = None
+    # Scene id -> ordered choice ids and their reward counts.
+    scenes: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
+    # The gold task counts only positive battle gold.
+    battle_gold_only: bool = False
+
+
+@dataclass(frozen=True, kw_only=True)
+class ThemeModule(Entry):
+    """One official module of a theme; its id is the type in modules.<theme>.moduleTypes."""
+
+    # why it is not built, in Chinese, shown in the overview; None = built
+    missing: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class BattlePay:
+    """Base battle rewards and experience talent rules supplied by a theme."""
+
+    floors: tuple[tuple[tuple[int, int], tuple[int, int]], ...]
+    bosses: tuple[tuple[int, int], ...]
+    ticket_options: Mapping[str, tuple[int, ...]]
+    compound_talents: bool
+    boss_tickets: Mapping[str, int]
+    relic_rows: Mapping[str, tuple[int, Mapping[str, int], int]]
+    stages: Mapping[str, tuple[int, int]] = field(default_factory=dict)
+    boss_floors: Mapping[str, int] = field(default_factory=dict)
+    stage_ticket_options: Mapping[str, int] = field(default_factory=dict)
+    # At battle rewards: squad drop pool id -> chance of an extra relic.
+    extra_drop_chances: Mapping[str, float] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Monthly:
+    """What the tables do not say about a theme's month squads and month tasks."""
+
+    # first relic of each month squad, without "<theme>_relic_", in the order of the squads
+    squad_relics: tuple[str, ...] = ()
+    # task template -> (row) -> can it be played here, on any run
+    tasks: Mapping[str, Callable[[dict], bool]] = field(default_factory=dict)
+    # task template -> (row) -> can it be played here, once route_tasks_open
+    route_tasks: Mapping[str, Callable[[dict], bool]] = field(default_factory=dict)
+    # before tasks are drawn: (detail, progress) -> are the route_tasks in play
+    route_tasks_open: Callable[[dict, dict], bool] | None = None
+    # drawing a supported row: (row, progress, route_tasks) -> may it be offered now
+    task_open: Callable[[dict, dict, bool], bool] | None = None
+    # a run starts: (task_id, game, progress, run_progress) -> does this run count for that task
+    task_counted: Callable[[str, dict, dict, dict], bool] | None = None
+    # a run starts: (player_data, board) -> more to keep beside its captured tasks
+    task_started: Callable[[object, dict], dict] | None = None
+    # settlement: (row, facts, detail) -> the theme's own count, None = the common rule
+    task_count: Callable[[dict, list, dict], int | None] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class IncidentExchange:
+    """A hosted exchange which offers one trade from each group."""
+
+    # option id prefix before the trade number
+    choice_prefix: str
+    # (costs, rewards) in trade number order
+    trades: tuple[tuple[tuple[tuple[str, int], ...], tuple[tuple[str, int], ...]], ...]
+    # trade numbers offered together for one draw
+    groups: tuple[tuple[int, ...], ...]
+    # the option displayed alongside every offer
+    exit_choice: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class Sacrifice:
+    """The events and placement rules for a theme's sacrifices."""
+
+    # enter scene id -> event, in offer order
+    events: Mapping[str, dict] = field(default_factory=dict)
+    # floors where a sacrifice takes the variable cell before the ordinary draw
+    fixed_floors: tuple[int, ...] = ()
+    # minimum collapse level for offers with a collapse gate
+    collapse_gate: int | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class WishDice:
+    """The dice result group and reroll talent for a wish that needs a roll."""
+
+    group: str
+    reroll_talent: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class Wish:
+    """The scenes, options and placement floors of an ordinary wish, or a bespoke handler."""
+
+    enter: str | None = None
+    result: str | None = None
+    options: tuple[str, ...] = ()
+    floors: tuple[int, ...] = ()
+    # this option omits NORMAL relics from its draw
+    rare_option: str | None = None
+    # option id -> minimum exclusive vision value or set of alternative held relic ids
+    vision_gates: Mapping[str, int] = field(default_factory=dict)
+    relic_gates: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    # None grants a picked relic immediately
+    dice: WishDice | None = None
+    # bespoke content called at the ordinary wish host's scene and choice moments
+    handler: object | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class NodeData:
+    """A theme's hosted node definitions."""
+
+    # when placing or resolving an incident: enter scene id -> event row
+    incidents: Mapping[str, dict] = field(default_factory=dict)
+    # when entering an incident that rolls a subset of trades
+    incident_exchange: IncidentExchange | None = None
+    # Ordered first picks and optional reuse rules when a safe corner is placed or entered.
+    rest: dict | None = None
+    # Scenes, choices and reward rules when a scout node is placed, entered or pays a return.
+    expedition: dict | None = None
+    # when placing or resolving a sacrifice
+    sacrifice: Sacrifice = field(default_factory=Sacrifice)
+    # when placing or resolving a wish
+    wish: Wish = field(default_factory=Wish)
+
+
+@dataclass(frozen=True, kw_only=True)
+class SceneChoices:
+    """Choice rows the stage tables do not associate with their scenes."""
+
+    choices: Mapping[str, tuple[str, ...]]
+    rewards: Mapping[str, int] = field(default_factory=dict)
+    hope_costs: Mapping[str, tuple[str, int]] = field(default_factory=dict)
+    lamp_thresholds: Mapping[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Theme(Entry):
+    """What one theme adds to the mode; its id is the theme id of roguelike_topic_table."""
+
+    # the run class of a game of this theme, made for one request: (player_data, theme_id, request_json, response)
+    manager: type[Rlv2BasicManager]
+    # routes only this theme answers, mounted by bp_rlv2
+    router: APIRouter | None = None
+    # what the tables do not say about its month squads and month tasks
+    monthly: Monthly = field(default_factory=Monthly)
+    # before battle rewards and experience talents are evaluated: the theme's base rows
+    battle_pay: BattlePay | None = None
+    # when placing and resolving the hosted nodes of this theme
+    nodes: NodeData = field(default_factory=NodeData)
+    # one entry per official module
+    modules: tuple[ThemeModule, ...] = ()
+    # while a regular story scene is shown: its order, gates, cost and reward rows
+    scene_choices: SceneChoices | None = None
+
+    # node type name of the run class -> the number the map stores for it; a missing name reads -1
+    node_types: Mapping[str, int] = field(default_factory=lambda: {
+        "BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096, "DUEL": 262144,
+    })
+    # before an investigation begins or its progress is evaluated: preset id -> the theme's rules
+    investigations: Mapping[str, Investigation] = field(default_factory=dict)
+    # boss id -> the ending it stands for, where no ending row names the boss icon
+    boss_endings: Mapping[str, str] = field(default_factory=dict)
+    # score of a run that reached the second floor
+    floor_two_score: int = 30
+    # when checking a pickup effect: extra resources the theme can credit
+    extra_pickup_items: tuple[str, ...] = ()
+    # when building a graded relic pool: (run_progress) -> (unlocked ids, show route relics)
+    relic_pool: Callable[[dict], tuple[frozenset[str], bool]] | None = None
+    # NORMAL endings whose latest settlement time is kept; None = every ending
+    timed_endings: tuple[str, ...] | None = ()
+    # recruit and promotion hope use the later cost tables
+    later_costs: bool = False
+    # ((minimum equivalent grade, rarities, delta, condition), ...) of the difficulty ruleDesc
+    hope_rules: tuple = ()
+    # while applying direct upgrades: bands whose recruit_cost entries grant these rules
+    direct_recruit_cost_bands: tuple[str, ...] = ()
+    # talent points come from the pass level and not from a score of their own
+    talents_from_level: bool = False
+    # talents also apply to a month squad run
+    month_team_talents: bool = True
+    # the bank counts withdrawals per shop, not per run
+    bank_per_shop: bool = False
+    # when building the bank status for an open shop: (shop) -> whether its id closes the bank
+    bank_closed: Callable[[dict], bool] | None = None
+    # NORMAL grade from which a key edge costs one more item; None = never
+    key_edge_grade: int | None = None
+    # medals count a node on entering it, not on completing it
+    counts_nodes_on_entry: bool = False
+    # medal template the passed nodes count for
+    node_medal: str = "Rlv2PassNode"
+    # run fact kind -> medal template each such fact counts for
+    medal_facts: Mapping[str, str] = field(default_factory=dict)
+    # medal template -> (run) -> did the settled run earn one count
+    run_medals: Mapping[str, Callable[[dict], bool]] = field(default_factory=dict)
+
+    # counting medal_facts: (fact) -> does this one count; None = every one
+    medal_fact_met: Callable[[dict], bool] | None = None
+    # settlement page: (current, progress, level, zone_index, ending) -> (level, zone id), None = the floor's zone
+    end_zone: Callable[[dict, dict, int, int, str | None], tuple[int, str] | None] | None = None
+    # settlement page: (progress) -> side floors left behind, each counting as one more floor
+    side_floors_passed: Callable[[dict], int] | None = None
+    # a NORMAL ending was settled, for a run that started with talents: (extra, progress, ending)
+    ending_paid: Callable[[dict, dict, str], None] | None = None
+    # during mode progress refresh: (theme, progress, ending_counts) -> unlocks endbook entries
+    refresh_endbooks: Callable[[dict, dict, dict], None] | None = None
+    # a floor is built, for a run with theme routes: (current, progress, floor, finale) -> route
+    floor_route: Callable[[dict, dict, int, str | None], dict] | None = None
+    # floors draw their stages: (stage_id, stage, stages) -> may this stage be drawn
+    stage_rollable: Callable[[str, dict, dict], bool] | None = None
+    # a finished ordinary run, before squad unlocks: (extra, detail, current, met) -> appends the conditions it met
+    band_conditions_met: Callable[[dict, dict, dict, list], None] | None = None
+    # settlement, in place of the common relic archive: (theme, progress, brief, record, run)
+    collect_run: Callable[[dict, dict, dict, dict, dict], None] | None = None
+    # login, before the month boards, whatever theme is being played: (player_data)
+    refreshed: Callable[[object], None] | None = None
+    # login, last repair of a saved run of this theme: (manager)
+    resume_run: Callable[[Rlv2BasicManager], None] | None = None

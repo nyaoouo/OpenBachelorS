@@ -32,10 +32,11 @@ from ..const.filepath import (
     STAGE_TABLE,
     STORY_REVIEW_META_TABLE,
 )
+from ..modes.sandbox_perm import TOPICS
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .helper import decode_battle_log
-from .opening_save import get_opening_profile_lock, iter_opening_profiles
+from .profile_store import get_opening_profile_lock, iter_opening_profiles
 from .resource_inputs import run_file_operation
 from .windows_sharing import retry_windows_sharing
 
@@ -131,12 +132,12 @@ def _decode_status(player_data):
 
 def _settlement_marker(route, player_data):
     if route == ROGUE_FINISH:
-        from .opening_roguelike import RUN_PROGRESS
+        from ..modes.rlv2.game import RUN_PROGRESS
 
         progress = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         return len(progress.get("acceptedBattleReports", []))
     if route == MATRIX_FINISH:
-        from .opening_recal_rune import MATRIX_RECEIPT
+        from ..recal_rune.battle import MATRIX_RECEIPT
 
         return player_data.extra_save.save_obj.get(MATRIX_RECEIPT, {}).get("digest")
     return None
@@ -283,7 +284,7 @@ def _stage_catalog():
             _register_stage(index, entry.get("id") or stage_id, entry.get("code"), entry.get("name"), entry)
 
     sandbox_detail = _dict(_load_table(SANDBOX_PERM_TABLE), "detail")
-    for group in ("SANDBOX_V2", "SANDBOX_V3"):
+    for group in (topic.template for topic in TOPICS):
         for topic in _dict(sandbox_detail, group).values():
             for stage_id, entry in _dict(topic, "stageData").items():
                 if isinstance(entry, dict):

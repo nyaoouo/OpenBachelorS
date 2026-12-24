@@ -2,10 +2,10 @@ from io import BytesIO
 from struct import pack, pack_into, unpack_from
 from zipfile import ZipFile
 
-from . import opening_crisis_entry_hub as terminal
+from . import entry_hub as terminal
 from .gacha_bundle import pack_asset, read_bundle
 from .gacha_linkage_asset import unity_string
-from .opening_home_cosmetic_assets import _read_values
+from ..shop.home_cosmetic_assets import _read_values
 from .resource_patch import BundleCompiler, ResourcePatchError
 
 

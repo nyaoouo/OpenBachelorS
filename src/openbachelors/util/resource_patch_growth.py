@@ -6,7 +6,7 @@ from . import stock_base as stock
 from .const_json_loader import const_json_loader
 from .gacha_bundle import read_bundle
 from .gacha_linkage_asset import object_rows
-from .opening_growth_cost import GrowthCost
+from ..char_build.upgrade_cost import GrowthCost
 from .resource_patch import FieldEdit, Patch, ResourcePatchError
 
 

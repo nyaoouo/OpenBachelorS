@@ -5,13 +5,13 @@ from ..const.filepath import OPENING_SAV_DIRPATH
 from ..util.admin_players import profile_view
 from ..util.faketime import faketime
 from ..util.helper import get_username_by_token
-from ..util.opening_item_use import ItemUseError, consume_opening_consumable
-from ..util.opening_save import (
+from ..depot.item_use import ItemUseError, consume_opening_consumable
+from ..util.profile_store import (
     get_opening_profile_lock,
     get_opening_profile_path,
     load_opening_profile,
 )
-from ..util.opening_shop_order import by_field, newest_first
+from ..shop.ordering import by_field, newest_first
 from ..util.player_data import PlayerData, is_opening_mode, player_data_decorator
 from ..util.skin_reward import grant_opening_skin, player_owns_skin
 from .bp_mission import require_opening_missions

@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from ..util.faketime import faketime
-from ..util.opening_gift_package_tickets import gift_package_ticket_ids
-from ..util.opening_item_use import consume_opening_inventory_item
-from ..util.opening_shop_bundles import buy_opening_bundle
+from ..shop.gp_tickets import gift_package_ticket_ids
+from ..depot.item_use import consume_opening_inventory_item
+from ..shop.gp import buy_opening_bundle
 from ..util.player_data import player_data_decorator
 from .bp_mission import require_opening_missions
 

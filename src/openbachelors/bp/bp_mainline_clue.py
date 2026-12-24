@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..util.opening_mainline_clue import claim_mainline_clue_rewards, open_mainline_clue
+from ..stages.mainline_clue import claim_mainline_clue_rewards, open_mainline_clue
 from ..util.player_data import player_data_decorator
 from .bp_social import require_opening_mode
 
