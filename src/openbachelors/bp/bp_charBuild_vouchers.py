@@ -4,9 +4,9 @@ from fastapi.responses import JSONResponse
 from ..const.filepath import CHARACTER_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
-from ..util.opening_growth import promote_opening_operator, update_operator_skills_and_skin
-from ..util.opening_item_use import ItemUseError, consume_opening_consumable
-from ..util.opening_mission import (
+from ..char_build.upgrade import promote_opening_operator, update_operator_skills_and_skin
+from ..depot.item_use import ItemUseError, consume_opening_consumable
+from ..mission.missions import (
     record_opening_mission_progress,
     refresh_opening_missions,
 )

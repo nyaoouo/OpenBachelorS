@@ -4,11 +4,11 @@ from time import time
 from ..const.filepath import ITEM_TABLE, RETRO_TABLE, STAGE_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
-from .opening_drop_refresh import drop_refresh_status
-from .opening_drops import expected_battle_drops, load_stage_drop_multiplier
-from .opening_quest import get_opening_stage
-from .opening_retro import MAINLINE_RETRO_TYPE, _retro_zone_stages
-from .opening_side_story import is_side_story_stage, side_story_stage_is_open
+from ..quest.drop_refresh import drop_refresh_status
+from ..quest.drops import expected_battle_drops, load_stage_drop_multiplier
+from ..quest.stage import get_opening_stage
+from ..retro.unlock import MAINLINE_RETRO_TYPE, _retro_zone_stages
+from ..side_story.events import is_side_story_stage, side_story_stage_is_open
 
 
 MATRIX_TIMES = 100000

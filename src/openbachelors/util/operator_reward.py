@@ -2,9 +2,9 @@ from ..const.filepath import CHARACTER_TABLE
 from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .helper import get_char_num_id
-from .opening_activity_medals import refresh_historical_side_story_operator_medal
-from .opening_medals import refresh_opening_medals
-from .opening_template import add_opening_operator
+from ..medals.activity import refresh_historical_side_story_operator_medal
+from ..medals.award import refresh_opening_medals
+from ..user.template import add_opening_operator
 
 
 def get_gacha_bonus_item(char_id, copy_number=None):

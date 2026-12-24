@@ -7,7 +7,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
-from ..util.opening_recal_rune import (
+from ..recal_rune.battle import (
     claim_opening_recal_rune,
     settle_opening_recal_rune,
     start_opening_recal_rune,

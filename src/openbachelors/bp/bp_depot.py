@@ -4,8 +4,8 @@ from fastapi.responses import JSONResponse
 from ..const.filepath import OPENING_SAV_DIRPATH
 from ..util.admin_players import profile_view
 from ..util.helper import get_username_by_token
-from ..util.opening_item_use import depot_voucher_definition
-from ..util.opening_save import (
+from ..depot.item_use import depot_voucher_definition
+from ..util.profile_store import (
     get_opening_profile_lock,
     get_opening_profile_path,
     load_opening_profile,

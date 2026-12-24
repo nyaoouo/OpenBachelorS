@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import client_bool
-from ..util.opening_profile_cosmetics import player_owns_opening_cosmetic
+from ..user.profile_cosmetics import player_owns_opening_cosmetic
 from ..util.player_data import player_data_decorator
 
 router = APIRouter()

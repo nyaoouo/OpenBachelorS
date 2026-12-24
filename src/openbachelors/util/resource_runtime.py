@@ -11,17 +11,17 @@ from fastapi import HTTPException, Request
 
 from .. import features
 from ..const.filepath import ASSET_DIRPATH
-from . import (
-    gacha_schedule, opening_crisis_assets, opening_side_story_reopen, opening_weekly_supply, resource_generator_fingerprint,
-    runtime_assets, startup_progress,
-)
+from . import gacha_schedule, resource_generator_fingerprint, runtime_assets, startup_progress
+from ..crisis_v2 import assets as crisis_v2_assets
+from ..side_story import reopen as side_story_reopen
+from ..quest import weekly_supply
 from .faketime import faketime
-from .opening_growth_cost import growth_setting_value, parse_growth_setting
-from .opening_state_epoch import OPENING_STATE_EPOCH
+from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
+from .state_epoch import OPENING_STATE_EPOCH
 from .resource_inputs import AcquiredResource, AssetInput, Digest, InvalidResource, ResourceProgress, ResourceUnavailable, run_file_operation
 from .resource_jobs import PreparedInputs, ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceJobs
 from .resource_patch import ResourcePatchError
-from .resource_patch_crisis import crisis_archive_inputs
+from .resource_patch_crisis import all_crisis_archive_inputs, crisis_archive_inputs
 from .gacha_professions import LOCAL_POOLS
 from .resource_patch_gacha import gacha_inputs, supported_local_pools
 from .resource_patch_rogue import BLACKFLOW_REPAIR, rogue_repair_input
@@ -53,43 +53,43 @@ def _blackflow_setting():
 
 def _reopen_settings(input):
     end = input.get("battleEndTime")
-    activity_id = input.get("activityId", opening_side_story_reopen.ACTIVITY_ID if end is not None else None)
+    activity_id = input.get("activityId", side_story_reopen.ACTIVITY_ID if end is not None else None)
     if activity_id is None:
         if end is not None:
             raise ResourceJobFailure("官方默认活动使用官服结束时间。", status_code=422, retryable=False)
         return None
     if _history_blocked(activity_id):
-        raise ResourceJobFailure(opening_side_story_reopen.HISTORY_UNAVAILABLE, status_code=422, retryable=False)
+        raise ResourceJobFailure(side_story_reopen.HISTORY_UNAVAILABLE, status_code=422, retryable=False)
     if end is None:
-        end = opening_side_story_reopen.DEFAULT_BATTLE_END
+        end = side_story_reopen.DEFAULT_BATTLE_END
     try:
-        window = opening_side_story_reopen.build_reopen_window(end, activity_id)
+        window = side_story_reopen.build_reopen_window(end, activity_id)
     except ValueError as error:
         raise ResourceJobFailure(str(error), status_code=422, retryable=False) from error
     return {"activityId": window.activity_id, "battleEndTime": window.battle_end}
 
 
 def _history_blocked(activity_id):
-    if opening_side_story_reopen.history_available(activity_id):
+    if side_story_reopen.history_available(activity_id):
         return False
-    log_off(f"activity-reopen:{activity_id}", opening_side_story_reopen.HISTORY_UNAVAILABLE)
+    log_off(f"activity-reopen:{activity_id}", side_story_reopen.HISTORY_UNAVAILABLE)
     return True
 
 
 def _without_blocked_history(reopen):
-    if reopen is not None and _history_blocked(reopen.get("activityId", opening_side_story_reopen.ACTIVITY_ID)):
+    if reopen is not None and _history_blocked(reopen.get("activityId", side_story_reopen.ACTIVITY_ID)):
         return None
     return reopen
 
 
 def _legacy_settings():
-    activity = opening_side_story_reopen.configured_reopen()
-    old_reopen = opening_side_story_reopen._read_settings()
+    activity = side_story_reopen.configured_reopen()
+    old_reopen = side_story_reopen._read_settings()
     if activity is None and old_reopen.get("battleEndTime") is not None:
         raise ResourceJobFailure("当前活动数据无法读取原有重开设置。")
     return {
         "gachaSchedule": gacha_schedule.managed_schedule(gacha_schedule.load_configured_schedule()),
-        "weeklySupply": opening_weekly_supply.configured(),
+        "weeklySupply": weekly_supply.configured(),
         "sideStoryReopen": {"activityId": activity.activity_id, "battleEndTime": activity.battle_end} if activity else None,
         "crisis": False,
         "rogueRepair": bool(_blackflow_setting()),
@@ -157,8 +157,7 @@ def _failure_reason(error):
 
 def _resource_refresh_due(settings):
     timestamp = int(faketime())
-    return any(feature.resource_refresh_due is not None and feature.resource_refresh_due(settings, timestamp)
-               for feature in features.FEATURES)
+    return any(hook(settings, timestamp) for hook in features.FEATURES.hooks("resource_refresh_due"))
 
 
 @dataclass(frozen=True)
@@ -179,7 +178,7 @@ class OpeningResourceRuntime:
         )
         self.sources = ResourceRuntimeSources(
             self.publications.cache, base_version=gacha_schedule.base_version(), roots=roots,
-            fixed_inputs=crisis_archive_inputs().values(),
+            fixed_inputs=all_crisis_archive_inputs(),
         )
         self.jobs = ResourceJobs(self.publications, self.prepare)
         self.ready = False
@@ -458,10 +457,11 @@ class OpeningResourceRuntime:
             return None
 
     async def _crisis_available(self, *, allow_network):
-        if not opening_crisis_assets.active_season():
+        season = crisis_v2_assets.active_season()
+        if season is None:
             return False
         try:
-            for asset in crisis_archive_inputs().values():
+            for asset in crisis_archive_inputs(season).values():
                 await self.sources.acquire(asset, allow_network=allow_network)
         except ResourceUnavailable:
             return False
@@ -615,7 +615,7 @@ class OpeningResourceRuntime:
         if snapshot is None:
             raise ResourceJobFailure("已生效的资源版本不可读取。")
         assets, inputs, cached_inputs = {}, {}, {}
-        crisis_inputs = {asset.filename: asset for asset in crisis_archive_inputs().values()}
+        crisis_inputs = {asset.filename: asset for asset in all_crisis_archive_inputs()}
         for asset_id in asset_ids:
             if asset_id == BLACKFLOW_REPAIR.stage:
                 stock = await self.sources.load_stock(allow_network=True, on_progress=progress.resource)

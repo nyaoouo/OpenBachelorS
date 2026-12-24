@@ -11,8 +11,8 @@ from typing import Literal
 
 from ...const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE
 from ...util.const_json_loader import const_json_loader
-from ...util.opening_local_reopen import local_reopen_record
-from ...util.opening_side_story import side_story_stage_activity
+from ...side_story.local_reopen import local_reopen_record
+from ...side_story.events import side_story_stage_activity
 from ...util.resource_patch import ResourcePatchError
 from ...util.stock_base import base_version
 

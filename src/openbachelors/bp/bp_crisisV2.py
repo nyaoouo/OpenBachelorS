@@ -9,19 +9,19 @@ from ..const.filepath import CONFIG_JSON, VERSION_JSON, CRISIS_V2_DATA_DIRPATH
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.helper import decode_battle_log
-from ..util.opening_crisis import (
+from ..crisis_v2.season import (
     project_opening_crisis_catalog,
     refresh_opening_crisis,
 )
-from ..util.opening_crisis_battle import (
+from ..crisis_v2.battle import (
     opening_crisis_battle_error,
     settle_opening_crisis_battle,
     start_opening_crisis_battle,
 )
-from ..util.opening_crisis_missions import claim_opening_crisis_missions
-from ..util.opening_crisis_shop import buy_opening_crisis_good, list_opening_crisis_goods
-from ..util.opening_crisis_snapshot import opening_crisis_snapshot_response
-from ..util.opening_shop_order import keep_in_order
+from ..crisis_v2.missions import claim_opening_crisis_missions
+from ..crisis_v2.shop import buy_opening_crisis_good, list_opening_crisis_goods
+from ..crisis_v2.snapshot import opening_crisis_snapshot_response
+from ..shop.ordering import keep_in_order
 from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 

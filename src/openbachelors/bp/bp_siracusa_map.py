@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..features import notify_retro_progress
-from ..util.faketime import faketime
-from ..util.opening_siracusa_map import (
+from ..stages.siracusa_map import (
     GROUP_ID,
     avg_item_card_gain,
     avg_option_select,
@@ -10,6 +9,7 @@ from ..util.opening_siracusa_map import (
     claim_task_ring,
     opera_comment_like,
 )
+from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .bp_social import require_opening_mode
 

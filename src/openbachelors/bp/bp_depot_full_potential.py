@@ -5,8 +5,8 @@ from ..const.filepath import CHARACTER_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.helper import get_char_num_id
-from ..util.opening_item_use import ItemUseError, consume_opening_inventory_item
-from ..util.opening_mission import ITEM_TABLE
+from ..depot.item_use import ItemUseError, consume_opening_inventory_item
+from ..mission.missions import ITEM_TABLE
 from ..util.player_data import player_data_decorator
 from .bp_charBuild import get_owned_operator
 

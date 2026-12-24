@@ -11,16 +11,10 @@ from ..util.const_json_loader import const_json_loader
 from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
-from ..util.opening_hunting import (
-    HUNTING_ACTIVITIES, claim_hunting_notes, eat_hunting_meal, hunting_alchemy, set_hunting_tools,
-)
-from ..util.opening_side_story import (
-    side_story_battle_activity, side_story_can_enter, side_story_rewards_open, side_story_stage_activity,
-)
-from ..util.opening_archive_battles import finish_opening_training, start_opening_training
-from ..util.opening_deep_sea import change_deep_sea_branches
-from ..util.opening_gallery import claim_opening_gallery_collection_reward, claim_opening_gallery_first_rewards
-from ..util.opening_medals import claim_opening_medal_reward
+from ..quest.addon_battle import finish_opening_training, start_opening_training
+from ..stages.deep_sea import change_deep_sea_branches
+from ..user.gallery import claim_opening_gallery_collection_reward, claim_opening_gallery_first_rewards
+from ..medals.award import claim_opening_medal_reward
 from .bp_quest import opening_battle_finish, opening_battle_start
 
 router = APIRouter()
@@ -1029,137 +1023,6 @@ async def cg_removeCgCollection(player_data, request: Request):
     player_data.extra_save.save_obj["cg_lst"] = cg_lst
 
     response = {"cgList": cg_lst}
-    return response
-
-
-def _can_use_hunting_event(player_data, activity_id, timestamp):
-    return (
-        player_data.is_opening and isinstance(activity_id, str) and activity_id in HUNTING_ACTIVITIES
-        and side_story_can_enter(player_data) and side_story_rewards_open(timestamp, activity_id)
-    )
-
-
-@router.post("/activity/act24side/alchemy")
-@player_data_decorator
-async def activity_act24side_alchemy(player_data, request: Request):
-    payload = await request.json()
-    activity_id, box_id = payload.get("activityId"), payload.get("gachaBox")
-    if not _can_use_hunting_event(player_data, activity_id, int(faketime())) or not isinstance(box_id, str):
-        return {"result": 1, "error": "Alchemy is unavailable"}
-    return hunting_alchemy(player_data, activity_id, box_id, payload.get("items"))
-
-
-@router.post("/activity/act24side/eat")
-@player_data_decorator
-async def activity_act24side_eat(player_data, request: Request):
-    payload = await request.json()
-    activity_id, meal_id = payload.get("activityId"), payload.get("meal")
-    timestamp = int(faketime())
-    if not _can_use_hunting_event(player_data, activity_id, timestamp) or not isinstance(meal_id, str):
-        return {"status": 1}
-    from ..util.opening_side_story import current_side_story_battle_end
-
-    end = current_side_story_battle_end(activity_id)
-    if end is None or timestamp > end:
-        return {"status": 1}
-    return {"status": eat_hunting_meal(player_data, activity_id, meal_id, timestamp)}
-
-
-@router.post("/activity/act24side/getHuntCollectRewards")
-@player_data_decorator
-async def activity_act24side_hunt_collect_rewards(player_data, request: Request):
-    payload = await request.json()
-    activity_id = payload.get("activityId")
-    if not _can_use_hunting_event(player_data, activity_id, int(faketime())):
-        return {"rewards": []}
-    return {"rewards": claim_hunting_notes(player_data, activity_id)}
-
-
-@router.post("/activity/act24side/setTool")
-@player_data_decorator
-async def activity_act24side_setTool(player_data, request: Request):
-    request_json = await request.json()
-
-    activity_id = request_json["activityId"]
-
-    if player_data.is_opening and activity_id in HUNTING_ACTIVITIES:
-        if not side_story_can_enter(player_data) or not side_story_rewards_open(int(faketime()), activity_id):
-            return {"result": 1, "error": "Activity is unavailable"}
-        if not set_hunting_tools(player_data, activity_id, request_json.get("tools")):
-            return {"result": 1, "error": "Tool selection is unavailable"}
-        return {}
-
-    tool_obj = player_data["activity"]["TYPE_ACT24SIDE"][activity_id]["tool"]
-    for tool_id, tool_flag in tool_obj:
-        tool_obj[tool_id] = 1
-
-    for tool_id in request_json["tools"]:
-        tool_obj[tool_id] = 2
-
-    response = {}
-    return response
-
-
-@router.post("/activity/act24side/battleStart")
-@player_data_decorator
-async def activity_act24side_battleStart(player_data, request: Request):
-    request_json = await request.json()
-    if player_data.is_opening:
-        activity_id = request_json.get("activityId")
-        if not isinstance(activity_id, str) or activity_id not in HUNTING_ACTIVITIES or side_story_stage_activity(request_json.get("stageId")) != activity_id:
-            return {"result": 1, "error": "Stage does not belong to this hunting activity"}
-        return opening_battle_start(player_data, request_json)
-
-    stage_id = request_json["stageId"]
-    player_data.extra_save.save_obj["cur_stage_id"] = stage_id
-
-    response = {
-        "result": 0,
-        "battleId": "00000000-0000-0000-0000-000000000000",
-        "apFailReturn": 0,
-        "isApProtect": 0,
-        "inApProtectPeriod": false,
-        "notifyPowerScoreNotEnoughIfFailed": false,
-    }
-    return response
-
-
-@router.post("/activity/act24side/battleFinish")
-@player_data_decorator
-async def activity_act24side_battleFinish(player_data, request: Request):
-    request_json = await request.json()
-    if player_data.is_opening:
-        from ..util.opening_quest import BATTLE_ATTEMPT_KEY
-
-        attempt = player_data.extra_save.save_obj.get(BATTLE_ATTEMPT_KEY, {})
-        activity_id = request_json.get("activityId")
-        if not isinstance(activity_id, str) or activity_id not in HUNTING_ACTIVITIES or side_story_battle_activity(attempt) != activity_id:
-            return {"result": 1, "error": "Battle does not belong to this hunting activity"}
-        return opening_battle_finish(player_data, request_json)
-
-    log_battle_log_if_necessary(player_data, request_json["data"])
-
-    response = {
-        "result": 0,
-        "apFailReturn": 0,
-        "expScale": 1.2,
-        "goldScale": 1.2,
-        "rewards": [],
-        "firstRewards": [],
-        "unlockStages": [],
-        "unusualRewards": [],
-        "additionalRewards": [],
-        "furnitureRewards": [],
-        "overrideRewards": [],
-        "alert": [],
-        "suggestFriend": false,
-        "pryResult": [],
-        "itemReturn": [],
-        "extra": {},
-        "firstMeldingRewards": [],
-        "meldingRewards": [],
-        "mealMeldingRewards": [],
-    }
     return response
 
 

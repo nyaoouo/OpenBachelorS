@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from fastapi import Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from .. import features
+from .. import content, features
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, ASSIST_JSON
 from ..util.const_json_loader import const_json_loader
@@ -22,24 +22,22 @@ from ..util.assist_ext import (
     profession_lst,
     profession_assist_lst_dict,
 )
-from ..util.opening_activity_battle_medals import record_opening_activity_battle_medals
-from ..util.opening_hunting import record_hunting_battle
-from ..util.opening_base_visits import record_opening_assist_clear
-from ..util.opening_chapter_records import claim_opening_chapter_records
-from ..util.opening_content_progress import record_opening_content_battle
-from ..util.opening_enemy_archive import record_opening_enemy_encounters
-from ..util.opening_mission import (
+from ..medals.activity_battle import record_opening_activity_battle_medals
+from ..building.visit import record_opening_assist_clear
+from ..quest.mainline_record import claim_opening_chapter_records
+from ..quest.enemy_handbook import record_opening_enemy_encounters
+from ..mission.missions import (
     record_opening_battle_missions,
     refresh_opening_missions,
 )
-from ..util.opening_equipment import (
+from ..char_build.equipment import (
     award_opening_battle_trust,
     opening_squad_equipment_available,
     record_opening_module_battle,
     record_opening_module_replay,
     remember_opening_battle_squad,
 )
-from ..util.opening_quest import (
+from ..quest.stage import (
     BATTLE_ATTEMPT_KEY,
     FAILED,
     award_story_stage_extras,
@@ -50,9 +48,7 @@ from ..util.opening_quest import (
     settle_opening_battle,
     start_opening_battle,
 )
-from ..util.opening_six_star import confirm_six_star_rewards, unlock_six_star_fog
-from ..util.opening_special_story import record_special_story_battle
-from ..util.opening_terra_meal import record_terra_meal_handbook
+from ..quest.six_star import confirm_six_star_rewards, unlock_six_star_fog
 
 from .bp_mission import require_opening_missions
 
@@ -99,9 +95,8 @@ def opening_battle_start(player_data, request_json):
             player_data, attempt, request_json.get("squad"), request_json.get("squadId"),
             request_json.get("assistFriend"),
         )
-        for feature in features.FEATURES:
-            if feature.battle_started is not None:
-                feature.battle_started(player_data, attempt, request_json)
+        for hook in features.FEATURES.hooks("battle_started"):
+            hook(player_data, attempt, request_json)
     return response
 
 
@@ -126,19 +121,18 @@ def opening_battle_finish(player_data, request_json):
             record_opening_enemy_encounters(player_data, attempt["stageId"], summary)
         trust_changed = award_opening_battle_trust(player_data, attempt, summary)
         record_opening_module_battle(player_data, attempt, summary)
-        record_hunting_battle(player_data, attempt, summary, response, first_complete=first_complete)
-        record_terra_meal_handbook(player_data, attempt, summary, response)
+        for hook in content.REGISTRY.hooks("battle_counted"):
+            hook(player_data, attempt, summary, response, first_complete)
         record_opening_battle_missions(player_data, attempt)
         record_opening_assist_clear(player_data, attempt, attempt["completeState"])
         if trust_changed and attempt["completeState"] == FAILED:
             refresh_opening_missions(player_data)
         record_opening_activity_battle_medals(player_data, attempt, summary)
-        record_opening_content_battle(player_data, attempt, summary, response)
         timestamp = int(faketime())
-        record_special_story_battle(player_data, attempt, summary, response, timestamp)
-        for feature in features.FEATURES:
-            if feature.battle_settled is not None:
-                feature.battle_settled(player_data, attempt, summary, timestamp)
+        for hook in content.REGISTRY.hooks("battle_settled"):
+            hook(player_data, attempt, summary, response, timestamp)
+        for hook in features.FEATURES.hooks("battle_settled"):
+            hook(player_data, attempt, summary, response, timestamp)
     return response
 
 

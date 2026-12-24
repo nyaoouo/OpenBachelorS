@@ -9,8 +9,8 @@ from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
 from ..util.helper import decode_battle_log
-from ..util.opening_base_visits import record_opening_assist_clear
-from ..util.opening_campaign import (
+from ..building.visit import record_opening_assist_clear
+from ..campaign_v2.battle import (
     CAMPAIGN_ATTEMPT,
     claim_opening_campaign_break,
     claim_opening_campaign_mission,
@@ -19,8 +19,8 @@ from ..util.opening_campaign import (
     refresh_opening_campaign,
     settle_opening_campaign,
 )
-from ..util.opening_mission import grant_mission_reward, refresh_opening_missions
-from ..util.opening_sweep import sweep_opening_campaign
+from ..mission.missions import grant_mission_reward, refresh_opening_missions
+from ..campaign_v2.sweep import sweep_opening_campaign
 
 router = APIRouter()
 

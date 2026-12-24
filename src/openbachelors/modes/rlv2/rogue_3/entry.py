@@ -1,0 +1,27 @@
+"""rogue_3 探索者的银凇止境: its record in THEMES."""
+from ..base import Theme
+from .battle_pay import BATTLE_PAY
+from .challenge import INVESTIGATIONS
+from . import chaos, totem_buff, vision
+from .endings import end_zone
+from .monthly import MONTHLY
+from .nodes import NODES
+from .run import Rlv2Theme3BasicManager
+
+
+ENTRY = Theme(
+    id="rogue_3",
+    manager=Rlv2Theme3BasicManager,
+    investigations=INVESTIGATIONS,
+    monthly=MONTHLY,
+    battle_pay=BATTLE_PAY,
+    nodes=NODES,
+    modules=(chaos.ENTRY, totem_buff.ENTRY, vision.ENTRY),
+    node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096},
+    timed_endings=("ro3_ending_1", "ro3_ending_2", "ro3_ending_3", "ro3_ending_4"),
+    hope_rules=((6, ("TIER_4", "TIER_5", "TIER_6"), 1, None),),
+    medal_facts={"totem_use": "Rlv2TotemResonance"},
+    medal_fact_met=lambda fact: fact["kind"] != "totem_use" or fact.get("synergy") is True,
+    end_zone=end_zone,
+)
+"""rogue_3 探索者的银凇止境."""

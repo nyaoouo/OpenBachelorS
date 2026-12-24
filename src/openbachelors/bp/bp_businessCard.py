@@ -5,12 +5,12 @@ from fastapi.responses import JSONResponse
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, ASSIST_JSON
 from ..util.const_json_loader import const_json_loader
-from ..util.opening_profile_cosmetics import (
+from ..user.profile_cosmetics import (
     opening_cosmetic_catalog,
     player_owns_opening_cosmetic,
 )
 from ..util.player_data import player_data_decorator
-from ..util.opening_social import get_opening_friend_card
+from ..social.friends import get_opening_friend_card
 from ..util.helper import (
     get_friend_uid_from_assist_lst_idx,
     get_assist_lst_idx_from_friend_uid,

@@ -7,14 +7,15 @@ from struct import unpack_from
 from typing import NamedTuple
 from zipfile import BadZipFile, ZipFile
 
-from . import opening_home_cosmetic_assets as cosmetics, stock_base as stock
+from ..shop import home_cosmetic_assets as cosmetics
+from . import stock_base as stock
 from .const_json_loader import const_json_loader
 from .gacha_bundle import read_bundle
 from .gacha_linkage_asset import object_rows
-from .opening_home_cosmetic_bundles import (
+from ..shop.home_bundles import (
     CATEGORY_SORT_ID, CATEGORY_TAB, CATEGORY_TAB_NAME, HOME_BUNDLE_PREFIX, home_bundle_definitions,
 )
-from .opening_shop import SHOP_CLIENT_TABLE
+from ..shop.goods import SHOP_CLIENT_TABLE
 from .resource_patch import BundleCompiler, FieldEdit, Patch, ResourcePatchError
 from .resource_patch_cosmetic_covers import (
     DONOR_MEMBER, DONOR_TRANSPORT_SIZE, SLOT_SIZES, cover_edits, cover_names,

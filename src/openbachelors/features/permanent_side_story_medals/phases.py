@@ -7,8 +7,8 @@ from functools import cache
 
 from ...const.filepath import RETRO_TABLE, ZONE_TABLE
 from ...util.const_json_loader import const_json_loader
-from ...util.opening_retro import CHALLENGE_DIFFICULTIES, opening_retro_trail
-from ...util.opening_side_story_reopen import ReopenWindow
+from ...retro.unlock import CHALLENGE_DIFFICULTIES, opening_retro_trail
+from ...side_story.reopen import ReopenWindow
 from . import availability
 from .catalog import MedalSuite, permanent_medal_catalog
 

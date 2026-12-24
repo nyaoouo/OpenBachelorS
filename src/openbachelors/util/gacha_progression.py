@@ -10,10 +10,10 @@ from .const_json_loader import const_json_loader
 from .faketime import faketime
 from .gacha_professions import PROGRESSION, RATE_POINTS, is_collaboration_operator
 from .helper import get_char_num_id
-from .opening_guide import STAGE_STATES
-from .opening_local_reopen import local_reopen_ids
-from .opening_retro import MAINLINE_RETRO_TYPE
-from .opening_side_story_reopen import history_available, live_reruns, rerun_basic, side_story_basic
+from ..user.guide import STAGE_STATES
+from ..side_story.local_reopen import local_reopen_ids
+from ..retro.unlock import MAINLINE_RETRO_TYPE
+from ..side_story.reopen import history_available, live_reruns, rerun_basic, side_story_basic
 
 
 EPOCH_DAY = date(1970, 1, 1).toordinal()
@@ -270,7 +270,7 @@ def snapshot_before_story_unlock(player, timestamp, group_id):
 def notify_newly_eligible(player, before, timestamp):
     if before is None:
         return
-    from .opening_system_mail import append_opening_notice_mail
+    from ..mail.system_mail import append_opening_notice_mail
 
     definitions = const_json_loader[CHARACTER_TABLE]
     tiers = eligible_tiers(player)

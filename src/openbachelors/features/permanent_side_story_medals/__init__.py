@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 from ..base import Feature, SettingSpec
+from . import mechanics
 
 
 SETTING = "permanentSideStoryMedals"
@@ -47,8 +48,8 @@ def _resource_refresh_due(settings, timestamp):
 
 
 def _publish_battle_progress(player_data, suite, timestamp):
-    from ...util.opening_medals import set_opening_medal_progress, show_opening_medal_zero
-    from .battle_rules import progress_values
+    from ...medals.battle_rules import progress_values
+    from ...medals.award import set_opening_medal_progress, show_opening_medal_zero
 
     for medal_id, (current, target) in progress_values(player_data, suite, timestamp).items():
         if current:
@@ -58,24 +59,24 @@ def _publish_battle_progress(player_data, suite, timestamp):
 
 
 def _award_mechanic_progress(player_data, suite, timestamp):
-    from .mechanics import qualifying_medals
     from .progress import award_suite_medals
 
-    qualifying = qualifying_medals(player_data, suite)
+    qualifying = mechanics.qualifying_medals(player_data, suite)
     if qualifying:
         award_suite_medals(player_data, suite, qualifying, timestamp)
 
 
 def _battle_started(player_data, attempt, request_json):
-    from .battle_rules.deepsea_components import capture
+    from ...medals import BATTLE_RULES
 
-    capture(player_data, attempt, request_json)
+    for hook in BATTLE_RULES.hooks("battle_started"):
+        hook(player_data, attempt, request_json)
 
 
-def _battle_settled(player_data, attempt, summary, timestamp):
-    from ...util.opening_guide import STAGE_STATES
+def _battle_settled(player_data, attempt, summary, response, timestamp):
+    from ...medals.battle_rules import qualifying_medals
+    from ...user.guide import STAGE_STATES
     from .availability import available_suite
-    from .battle_rules import qualifying_medals
     from .events import record_event_battle
     from .progress import award_stage_medals, award_suite_medals
 
@@ -106,13 +107,11 @@ def _retro_reward_requested(player_data, retro_id, reward_id, timestamp):
 
 
 def _retro_story_finished(player_data, retro_id, stage_id, timestamp):
-    from .mechanics import record_story_finish
-
-    record_story_finish(player_data, retro_id, stage_id, timestamp)
+    mechanics.record_story_finish(player_data, retro_id, stage_id, timestamp)
 
 
 def _retro_progressed(player_data, retro_id, timestamp):
-    from ...util.opening_retro import opening_retro_opened
+    from ...retro.unlock import opening_retro_opened
     from .availability import available_suite
     from .claims import sync_phase_state
 
@@ -122,8 +121,8 @@ def _retro_progressed(player_data, retro_id, timestamp):
         _award_mechanic_progress(player_data, suite, timestamp)
 
 
-def _retro_synced(player_data, timestamp, include_progress):
-    from ...util.opening_retro import opening_retro_opened
+def _retro_synced(player_data, include_progress, timestamp):
+    from ...retro.unlock import opening_retro_opened
     from .availability import available_suite
     from .claims import award_claimed_retro_medals, sync_phase_state
     from .progress import award_stage_medals
@@ -141,7 +140,7 @@ def _retro_synced(player_data, timestamp, include_progress):
                 _publish_battle_progress(player_data, suite, timestamp)
 
 
-FEATURE = Feature(
+ENTRY = Feature(
     id=SCOPE,
     setting=SettingSpec(SCOPE, SETTING, False, PermanentMedalInput, lambda data: data["enabled"], _normalize),
     generator_tables=("activity_table.json", "item_table.json", "medal_table.json", "retro_table.json", "zone_table.json"),

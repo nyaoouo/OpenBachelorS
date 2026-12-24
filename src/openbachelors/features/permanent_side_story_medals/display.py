@@ -1,7 +1,7 @@
 import re
 
+from ...medals.battle_rules import supported_medals
 from . import mechanics
-from .battle_rules import supported_medals
 from .catalog import permanent_medal_catalog
 from .progress import stage_clear_rules
 
@@ -11,7 +11,8 @@ def shown_medals(phases):
     suite = permanent_medal_catalog()[phases.retro_id]
     rewards = {medal_id for row in phases.rows for medal_id in row.granted_ids}
     shown = supported_medals(suite) | {rule["medalId"] for rule in stage_clear_rules(suite)}
-    shown |= {rule["medalId"] for rule in suite.medals if rule["template"] in mechanics.TEMPLATES}
+    judged = mechanics.templates()
+    shown |= {rule["medalId"] for rule in suite.medals if rule["template"] in judged}
     shown -= {
         rule["medalId"] for rule in suite.medals
         if rule["originMedal"] and rule["originMedal"] not in shown | rewards

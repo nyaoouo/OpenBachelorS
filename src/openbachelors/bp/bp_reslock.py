@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 
 from ..const.filepath import RES_EXCEL_DIRPATH
 from ..util.const_json_loader import const_json_loader
-from ..util.opening_item_use import ItemUseError
+from ..depot.item_use import ItemUseError
 from ..util.player_data import player_data_decorator
 
 

@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 from ...const.filepath import RETRO_TABLE
 from ...util.const_json_loader import const_json_loader
-from ...util.opening_activity_medals import medal_activity_basic
-from ...util.opening_side_story import USE_ACTIVE_REOPEN, side_story_reward_window
+from ...medals.activity import medal_activity_basic
+from ...side_story.events import USE_ACTIVE_REOPEN, side_story_reward_window
 from ...util.resource_runtime_state import active_resources
 from . import SETTING
 from .catalog import MedalSuite, permanent_medal_catalog

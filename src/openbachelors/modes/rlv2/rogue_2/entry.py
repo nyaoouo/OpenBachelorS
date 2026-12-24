@@ -1,0 +1,31 @@
+"""rogue_2 水月与深蓝之树: its record in THEMES."""
+from ..base import Theme
+from .battle_pay import BATTLE_PAY
+from .challenge import INVESTIGATIONS
+from . import dice, san_check
+from .endings import end_zone
+from .floors import floor_route
+from .monthly import MONTHLY
+from .nodes import NODES
+from .routes import router
+from .run import Rlv2Theme2BasicManager
+from .scene import SCENES
+
+
+ENTRY = Theme(
+    id="rogue_2",
+    manager=Rlv2Theme2BasicManager,
+    scene_choices=SCENES,
+    investigations=INVESTIGATIONS,
+    router=router,
+    monthly=MONTHLY,
+    battle_pay=BATTLE_PAY,
+    nodes=NODES,
+    modules=(san_check.ENTRY, dice.ENTRY),
+    node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096},
+    hope_rules=((4, ("TIER_3", "TIER_4", "TIER_5", "TIER_6"), 1, None),),
+    run_medals={"Rlv2CompleteNodeMission": lambda run: run.get("nodeMission", {}).get("phase") == "claimed"},
+    end_zone=end_zone,
+    floor_route=floor_route,
+)
+"""rogue_2 水月与深蓝之树."""

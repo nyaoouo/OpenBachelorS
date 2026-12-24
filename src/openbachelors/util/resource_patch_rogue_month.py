@@ -3,7 +3,7 @@ from struct import unpack_from
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from . import gacha_bundle, stock_base as stock
 from .const_json_loader import const_json_loader
-from .opening_roguelike_month_team import month_inertia
+from ..modes.rlv2.month_team import month_inertia
 from .resource_patch import FieldEdit, Patch
 
 

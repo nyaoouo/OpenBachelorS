@@ -53,17 +53,16 @@ from ..const.filepath import (
     CRISIS_V2_TABLE,
     CHAR_META_TABLE,
 )
+from ..modes.sandbox_perm import TOPICS
 from .const_json_loader import const_json_loader, ConstJson, ConstJsonLike, SavableThing
-from .opening_building_medals import opening_furniture_stock_increases, refresh_opening_furniture_acquisition_medals
-from .opening_medal_progress import (
+from ..medals.building import opening_furniture_stock_increases, refresh_opening_furniture_acquisition_medals
+from ..medals.progress import (
     opening_medal_progress_changed,
     opening_medal_progress_marker,
     publish_opening_medal_progress,
 )
-from .opening_medals import has_earned_medal
-from .opening_reclamation_archive import project_reclamation_archive
-from .opening_reclamation_v2 import project_v2_for_client
-from .opening_reclamation_v3_dispatch import project_v3_rest_for_client
+from ..medals.award import has_earned_medal
+from ..modes.sandbox_perm.archive import project_reclamation_archive
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
 from . import battle_reports, item_audit
 from .extra_save import BasicExtraSave, ExtraSave, DBExtraSave
@@ -77,20 +76,20 @@ from .helper import (
 )
 from .db_manager import IS_DB_READY, get_db_conn_or_pool, create_user_if_necessary
 from .log_helper import IS_DEBUG
-from .opening_cosmetic_progress import (
+from ..user.cosmetic_progress import (
     opening_cosmetic_progress_changed,
     refresh_opening_cosmetic_progress,
 )
-from .opening_last_reply import answer_once
-from .opening_migrations import apply_opening_migrations
-from .opening_save import (
+from .last_reply import answer_once
+from .migrations import apply_opening_migrations
+from .profile_store import (
     get_opening_profile_lock,
     get_opening_profile_path,
     load_opening_profile,
     save_opening_profile,
 )
-from .opening_save_layout import SaveLayoutError, migrate_opening_save_layout
-from .opening_template import build_opening_player_data_template
+from .save_layout import SaveLayoutError, migrate_opening_save_layout
+from ..user.template import build_opening_player_data_template
 
 logger = logging.getLogger(__name__)
 
@@ -1624,10 +1623,8 @@ def player_data_decorator(func):
 
         delta_response = player_data.build_delta_response()
         if player_data.is_opening:
-            project_v2_for_client(
-                delta_response["modified"], profile=player_data, deleted=delta_response["deleted"],
-            )
-            project_v3_rest_for_client(delta_response["modified"], profile=player_data)
+            for topic in TOPICS:
+                topic.project(player_data, delta_response["modified"], delta_response["deleted"])
             project_reclamation_archive(delta_response["modified"], player_data)
         json_response["playerDataDelta"] = delta_response
         await player_data.save()

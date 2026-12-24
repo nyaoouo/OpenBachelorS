@@ -51,6 +51,7 @@ logger = logging.getLogger(__name__)
 _manifest = (None, None)
 _index = (None, None, None)
 _reported = set()
+_unsupported = {}
 _memo = {}
 
 
@@ -492,6 +493,29 @@ def log_off(item, reason):
         logger.warning("Opening overlay item %s is off: %s", item, reason)
 
 
+def log_unsupported(item, reason):
+    """log_off for a fact of the base tables, which also marks the item for the overview while that base is served."""
+    log_off(item, reason)
+    _unsupported.setdefault((base_version(), item), {})[reason] = None
+
+
+def unsupported_items():
+    """One overview row per item that log_unsupported has marked on this base."""
+    version = base_version()
+    return [
+        {"id": item, "state": "off", "reason": "".join(tuple(reasons))}
+        for (key, item), reasons in sorted(tuple(_unsupported.items())) if key == version
+    ]
+
+
+def unsupported_rows(kind, uses, reason):
+    """Overview rows `<kind>:<key>` for keys in use without a rule; `reason` may name {key}, {count} and {first}."""
+    return [
+        {"id": f"{kind}:{key}", "state": "off", "reason": reason.format(key=key, count=len(users), first=users[0])}
+        for key, users in sorted(uses.items(), key=lambda use: str(use[0])) if users
+    ]
+
+
 def log_note(item, message):
     """Log each distinct note once per base."""
     key = (base_version(), item, "note", message)
@@ -507,7 +531,8 @@ def evaluate(schedule):
     """
     from ..const.filepath import GACHA_TABLE
     from . import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle
-    from . import opening_crisis_assets, opening_weekly_supply
+    from ..crisis_v2 import assets as crisis_v2_assets
+    from ..quest import weekly_supply
     from .gacha_schedule import SHOP_CLIENT_TABLE
 
     checks = {
@@ -515,8 +540,8 @@ def evaluate(schedule):
         "gacha-history-index": (stock_index, ("gacha-base",)),
         "gacha-shop": (gacha_shop_bundle.check_shop, ("gacha-history-index",)),
         "gacha-linkage": (gacha_linkage_asset.check, ("gacha-history-index",)),
-        "weekly-supply": (opening_weekly_supply.check, ("gacha-history-index",)),
-        "crisis-entry": (opening_crisis_assets.check, ("gacha-history-index", "gacha-linkage")),
+        "weekly-supply": (weekly_supply.check, ("gacha-history-index",)),
+        "crisis-entry": (crisis_v2_assets.check, ("gacha-history-index", "gacha-linkage")),
     }
     states = {}
 
@@ -573,7 +598,9 @@ def effective_schedule(schedule):
 
 def overlay_items(schedule, gate=None):
     """Admin overview rows for a configured schedule, in the frozen order; all off with the gate's reason if any."""
-    from . import gacha_schedule, gacha_supplements, opening_crisis_assets, opening_weekly_supply
+    from . import gacha_schedule, gacha_supplements
+    from ..crisis_v2 import assets as crisis_v2_assets
+    from ..quest import weekly_supply
 
     schedule = gacha_schedule.managed_schedule(schedule)
     roles = []
@@ -593,8 +620,8 @@ def overlay_items(schedule, gate=None):
         effective, state, states, shop_pools = evaluate(schedule)
     shop_open = any(mode == "open" and pool_id in shop_pools for pool_id, mode in schedule.items())
     linkage_open = gacha_schedule.needs_linkage_script_asset(schedule)
-    crisis = opening_crisis_assets.active_season()
-    weekly = opening_weekly_supply.configured()
+    crisis = crisis_v2_assets.active_season()
+    weekly = weekly_supply.configured()
     needed = {
         "gacha-base": True,
         "gacha-history-index": bool(schedule) or weekly or crisis,

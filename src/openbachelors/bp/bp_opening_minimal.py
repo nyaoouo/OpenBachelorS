@@ -4,8 +4,8 @@ from fastapi import Request
 
 from ..const.filepath import CHARWORD_TABLE, HANDBOOK_INFO_TABLE
 from ..const.json_const import null
+from ..stages.siracusa_map import select_siracusa_card
 from ..util.const_json_loader import const_json_loader
-from ..util.opening_siracusa_map import select_siracusa_card
 from ..util.player_data import player_data_decorator
 
 

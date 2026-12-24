@@ -7,9 +7,9 @@ from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, GAMEDATA_CONST, VERSION_JSON
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
-from ..util.opening_base_visits import receive_opening_social_point
+from ..building.visit import receive_opening_social_point
 from ..util.player_data import is_opening_mode, player_data_decorator
-from ..util.opening_social import (
+from ..social.friends import (
     delete_opening_friend,
     opening_friend_and_sent_lists,
     opening_friend_details,

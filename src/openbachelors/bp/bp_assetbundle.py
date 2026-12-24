@@ -23,9 +23,10 @@ from ..const.filepath import (
 )
 from ..util.const_json_loader import const_json_loader
 from ..util import (
-    gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle,
-    opening_crisis_assets, opening_weekly_supply, runtime_assets, stock_base,
+    gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle, runtime_assets, stock_base,
 )
+from ..crisis_v2 import assets as crisis_v2_assets
+from ..quest import weekly_supply
 from ..util.mod_loader import mod_loader, mod_windows_loader
 from ..util.resource_inputs import InvalidResource
 from ..util.resource_publications import ResourcePublicationError
@@ -129,7 +130,7 @@ async def try_mod_result(res_version, asset_filename, src_res_version, platform_
 
 
 async def download_crisis_asset(res_version, source_version, asset_filename, *, force_local, local_only, prepare):
-    cached = opening_crisis_assets.asset_path(res_version, asset_filename)
+    cached = crisis_v2_assets.asset_path(res_version, asset_filename)
     if cached.is_file():
         return DownloadAssetResult.SendFile(file_path=cached)
     if asset_filename == HOT_UPDATE_LIST_JSON:
@@ -164,11 +165,11 @@ async def download_crisis_asset(res_version, source_version, asset_filename, *, 
         if not isinstance(scripts, DownloadAssetResult.SendFile):
             return scripts
         result = await asyncio.to_thread(
-            opening_crisis_assets.publish_manifest, res_version, manifest, index.file_path, scripts.file_path,
+            crisis_v2_assets.publish_manifest, res_version, manifest, index.file_path, scripts.file_path,
         )
         return DownloadAssetResult.Response(response=result)
 
-    archived = opening_crisis_assets.archive_asset(asset_filename)
+    archived = crisis_v2_assets.archive_asset(asset_filename)
     if archived is not None and archived.is_file():
         return DownloadAssetResult.SendFile(file_path=archived)
     return await download_asset(
@@ -177,12 +178,12 @@ async def download_crisis_asset(res_version, source_version, asset_filename, *, 
 
 
 async def download_weekly_supply_asset(res_version, source_version, asset_filename, *, force_local, local_only, prepare):
-    asset_name = opening_weekly_supply.asset_name()
+    asset_name = weekly_supply.asset_name()
     if asset_filename not in (HOT_UPDATE_LIST_JSON, asset_name):
         return await download_asset(
             source_version, asset_filename, "Android", force_local=force_local, local_only=local_only,
         )
-    if asset_name is None or not (path := opening_weekly_supply.asset_path()).is_file():
+    if asset_name is None or not (path := weekly_supply.asset_path()).is_file():
         return DownloadAssetResult.HttpStatusCode(status_code=503)
     if asset_filename == asset_name:
         return DownloadAssetResult.SendFile(file_path=path)
@@ -198,17 +199,17 @@ async def download_weekly_supply_asset(res_version, source_version, asset_filena
             pass
         case _:
             return source
-    entry = next((row for row in manifest["abInfos"] if row["name"] == opening_weekly_supply.entry_name()), None)
+    entry = next((row for row in manifest["abInfos"] if row["name"] == weekly_supply.entry_name()), None)
     if entry is None:
         return DownloadAssetResult.HttpStatusCode(status_code=503)
     async with aiofiles.open(path, "rb") as f:
-        opening_crisis_assets.replace_asset_entry(entry, await f.read())
+        crisis_v2_assets.replace_asset_entry(entry, await f.read())
     manifest["versionId"] = res_version
     return DownloadAssetResult.Response(response=manifest)
 
 
 def managed_generated_version(res_version):
-    suffix = res_version.removeprefix(opening_crisis_assets.version_prefix())
+    suffix = res_version.removeprefix(crisis_v2_assets.version_prefix())
     return (
         runtime_assets.active_roots().generated is not None
         and suffix != res_version
@@ -218,22 +219,22 @@ def managed_generated_version(res_version):
 
 
 def publication_files(res_version):
-    weekly_source = opening_weekly_supply.source_version(res_version)
-    crisis_source = opening_crisis_assets.source_version(res_version)
+    weekly_source = weekly_supply.source_version(res_version)
+    crisis_source = crisis_v2_assets.source_version(res_version)
     parent = weekly_source or crisis_source
     inherited = runtime_assets.publication(parent) if parent is not None else None
     files = dict(inherited.files) if inherited else {}
     if weekly_source:
-        files[get_asset_filename(opening_weekly_supply.entry_name())] = opening_weekly_supply.asset_path()
+        files[get_asset_filename(weekly_supply.entry_name())] = weekly_supply.asset_path()
         return files
 
     files.update(
         (path.name, path) for path in runtime_assets.generated_path(res_version).glob("*.dat")
     )
     if crisis_source:
-        for name in opening_crisis_assets.ART_ENTRIES:
+        for name in crisis_v2_assets.active_season().art:
             filename = get_asset_filename(name)
-            files[filename] = opening_crisis_assets.archive_asset(filename)
+            files[filename] = crisis_v2_assets.archive_asset(filename)
     elif history := gacha_history.revision_history(res_version):
         entries = [history["index"], *history.get("dependencies", ())]
         entries.extend(banner["entry"] for banner in history["banners"])
@@ -332,12 +333,12 @@ async def download_asset_overlay(res_version, asset_filename, platform_name, *, 
     match platform_name:
         case "Android":
             if gacha_schedule.schedule_supported():
-                if weekly_source := opening_weekly_supply.source_version(res_version):
+                if weekly_source := weekly_supply.source_version(res_version):
                     return await download_weekly_supply_asset(
                         res_version, weekly_source, asset_filename,
                         force_local=force_local, local_only=local_only, prepare=prepare,
                     )
-            if crisis_source := opening_crisis_assets.source_version(res_version):
+            if crisis_source := crisis_v2_assets.source_version(res_version):
                 return await download_crisis_asset(
                     res_version, crisis_source, asset_filename,
                     force_local=force_local, local_only=local_only, prepare=prepare,

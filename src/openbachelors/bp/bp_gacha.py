@@ -33,14 +33,14 @@ from ..util import gacha_progression as progression
 from ..util.gacha_schedule import RETIRED_POOLS, history_catalog, is_schedulable, schedule_supported
 from ..util.gacha_schedule import pool_is_live as opening_pool_is_live
 from ..util.gacha_supplements import pool_supplements, pool_up_supplements
-from ..util.opening_base_clock import sync_opening_base_clock
-from ..util.opening_draw_history import record_draw
-from ..util.opening_guide import is_opening_feature_unlocked
-from ..util.opening_hire import sync_opening_hire
-from ..util.opening_mission import opening_mission_day, record_opening_mission_progress
-from ..util.opening_recruitment import load_guaranteed_senior_tags
-from ..util.opening_voucher_shop import refresh_contract_wallet
-from ..util.opening_workforce import sync_workforce
+from ..building.clock import sync_opening_base_clock
+from ..gacha.draw_history import record_draw
+from ..user.guide import is_opening_feature_unlocked
+from ..building.hire import sync_opening_hire
+from ..mission.missions import opening_mission_day, record_opening_mission_progress
+from ..gacha.normal_gacha import load_guaranteed_senior_tags
+from ..shop.voucher import refresh_contract_wallet
+from ..building.workforce import sync_workforce
 from ..util.operator_reward import award_opening_operator, get_gacha_bonus_item
 from ..util.admin_gacha import (
     ADMIN_POOL_RULE,
@@ -2325,7 +2325,7 @@ def refresh_opening_free_pulls(player_data, timestamp):
     if last_end is None or timestamp > last_end:
         recent = sorted(rows, key=lambda row: row["openTime"])[-4:]
         if len(recent) < 4:
-            log_off("inertia-free-pulls", "Fewer than four freeGacha windows")
+            log_off("inertia-free-pulls", "免费寻访的历史窗口少于四个，到期后无法续期。")
         else:
             china_time = timezone(timedelta(hours=8))
             starts = [datetime.fromtimestamp(row["openTime"], china_time) for row in recent]
@@ -2333,7 +2333,7 @@ def refresh_opening_free_pulls(player_data, timestamp):
             cadence = median(right - left for left, right in zip(months, months[1:]))
             last = recent[-1]
             if cadence <= 0:
-                log_off("inertia-free-pulls", "No positive freeGacha month cadence")
+                log_off("inertia-free-pulls", "免费寻访的历史窗口推不出月份周期，到期后无法续期。")
             elif repeat([(last["openTime"], last["endTime"])], EveryMonths(cadence), timestamp, after=last_end):
                 recurring_count = last["freeCount"]
 

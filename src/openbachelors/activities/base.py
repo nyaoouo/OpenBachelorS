@@ -1,31 +1,55 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ..const.filepath import ACTIVITY_TABLE
+from ..content.base import Content
+from ..registry import Entry
 from ..util.const_json_loader import const_json_loader
 
 if TYPE_CHECKING:
     from fastapi import APIRouter
 
 
-@dataclass(frozen=True)
-class Activity:
-    types: tuple[str, ...]                 # activity_table types this module serves
-    supported: Callable[[str], bool]       # the rows it needs are readable; never raises
-    refresh: Callable[[object, str, int], None] | None = None  # state for login, sync and day change
-    router: APIRouter | None = None        # routes only this module uses
+@dataclass(frozen=True, kw_only=True)
+class Activity(Entry):
+    """An event page; its id is the activity_table type it serves."""
+
+    # whether the rows it needs are readable, never raises: (activity_id)
+    supported: Callable[[str], bool]
+    # state of a live page, at login, sync and day change: (player_data, activity_id, timestamp)
+    refresh: Callable[[object, str, int], None] | None = None
+    # routes only this module uses, mounted by app.py
+    router: APIRouter | None = None
 
 
-def check_activities(activities: Iterable[Activity]) -> None:
-    seen = set()
-    for activity in activities:
-        for name in activity.types:
-            if name in seen:
-                raise RuntimeError(f"Activity registry: duplicate type {name!r}")
-            seen.add(name)
+@dataclass(frozen=True, kw_only=True)
+class MissionPlay:
+    """Missions that a side story counts and pays itself; the four functions belong together."""
+
+    # mission refresh, for a template that is no stage clear: (player_data, rule, activity_id, stages) ->
+    # (target, value), None for an unknown one
+    progress: Callable[[object, dict, str, dict], tuple[int, int] | None]
+    # mission claim, before an ACTIVITY_ITEM reward is paid: (activity_id, reward)
+    item_allowed: Callable[[str, dict], bool]
+    # mission claim, to pay an ACTIVITY_ITEM reward: (player_data, activity_id, reward)
+    grant_item: Callable[[object, str, dict], None]
+    # after a claim paid at least one mission: (player_data, activity_id)
+    claimed: Callable[[object, str], None]
+
+
+@dataclass(frozen=True, kw_only=True)
+class SideStoryPlay(Content):
+    """The own play of a side story; it answers to the activity ids it serves."""
+
+    # state of a live event, at login and stage unlocks: (player_data, activity_id, timestamp)
+    refresh: Callable[[object, str, int], object]
+    # routes only this module uses, mounted by app.py
+    router: APIRouter | None = None
+    # missions the play counts and pays itself, asked by activity id
+    missions: MissionPlay | None = None
 
 
 def table_rows():

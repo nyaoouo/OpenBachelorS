@@ -22,7 +22,9 @@ from ..util import admin_backup, admin_gacha, admin_graduation, admin_mail, admi
 from ..util import admin_battle_report_labels, admin_operator_edit
 from ..util import battle_reports
 from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, gacha_shop_bundle
-from ..util import lan_admin, opening_assist, opening_explore_rules, opening_weekly_supply, runtime_assets, stock_base
+from ..stages import explore_rules
+from ..util import lan_admin, obc_assist, runtime_assets, stock_base
+from ..quest import weekly_supply
 from ..util.faketime import faketime
 from ..util.resource_runtime_state import active_resources, resource_runtime, resource_view
 from ..util.resource_inputs import acquisition_lock, run_file_operation
@@ -34,22 +36,22 @@ from ..util.gacha_professions import LOCAL_POOLS, special_operator_ids
 from ..util.gacha_schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
 from ..util.web_player import web_token_for_player
-from ..util.opening_base_efficiency import (
+from ..building.efficiency import (
     BASE_EFFICIENCY_PATH, MAX_BASE_MULTIPLIER, ONE_SECOND_TRAINING_PATH, load_base_efficiency, load_one_second_training,
 )
-from ..util.opening_drop_refresh import (
+from ..quest.drop_refresh import (
     DropRefreshError, can_refresh_drops, drop_refresh_status, refresh_drop_snapshot,
 )
-from ..util.opening_drops import STAGE_DROPS_PATH, load_stage_drop_multiplier
-from ..util.opening_mission import side_story_mission_items
-from ..util.opening_recruitment import RECRUIT_SETTINGS_PATH, load_guaranteed_senior_tags
-from ..util.opening_shop_diagnostics import shop_overlay_items
-from ..util.opening_shop_order import SHOP_ORDER_SETTINGS_PATH, load_newest_first
-from ..util.opening_side_story import side_story_missing_stages, unsupported_event_items
-from ..util.opening_side_story_reopen import (
+from ..quest.drops import STAGE_DROPS_PATH, load_stage_drop_multiplier
+from ..mission.missions import mission_template_items, side_story_mission_items
+from ..gacha.normal_gacha import RECRUIT_SETTINGS_PATH, load_guaranteed_senior_tags
+from ..shop.diagnostics import shop_overlay_items
+from ..shop.ordering import SHOP_ORDER_SETTINGS_PATH, load_newest_first
+from ..side_story.events import side_story_missing_stages, unsupported_event_items
+from ..side_story.reopen import (
     ACTIVITY_ID, DEFAULT_BATTLE_END, apply_reopen_setting, build_reopen_window, reopen_settings,
 )
-from ..util.opening_trust import TRUST_SETTINGS_PATH, load_opening_trust_multiplier
+from ..char_build.favor import TRUST_SETTINGS_PATH, load_opening_trust_multiplier
 from ..util.player_data import is_opening_mode
 from ..util.request_origin import reject_cross_site
 from .bp_assetbundle import DownloadAssetResult, HOT_UPDATE_LIST_JSON, download_asset
@@ -183,9 +185,9 @@ AssistDraft = create_model(
     __config__=ConfigDict(extra="forbid"),
     win_delay_s=(
         FiniteFloat,
-        Field(opening_assist.DEFAULT_WIN_DELAY, ge=0, le=opening_assist.MAX_WIN_DELAY, strict=True),
+        Field(obc_assist.DEFAULT_WIN_DELAY, ge=0, le=obc_assist.MAX_WIN_DELAY, strict=True),
     ),
-    **{key: (StrictBool, False) for key in opening_assist.ASSIST_KEYS},
+    **{key: (StrictBool, False) for key in obc_assist.ASSIST_KEYS},
 )
 
 
@@ -311,15 +313,15 @@ async def update_trust_settings(draft: TrustDraft):
 @router.get("/api/explore-rules")
 async def explore_rules_settings():
     return {
-        "active": opening_explore_rules.active_explore_rule_set_id(),
-        "default": opening_explore_rules.default_explore_rule_set_id(),
-        "sets": opening_explore_rules.explore_rule_set_choices(),
+        "active": explore_rules.active_explore_rule_set_id(),
+        "default": explore_rules.default_explore_rule_set_id(),
+        "sets": explore_rules.explore_rule_set_choices(),
     }
 
 
 @router.put("/api/explore-rules")
 async def update_explore_rules_settings(draft: ExploreRulesDraft):
-    choice = next((row for row in opening_explore_rules.explore_rule_set_choices() if row["id"] == draft.set), None)
+    choice = next((row for row in explore_rules.explore_rule_set_choices() if row["id"] == draft.set), None)
     if choice is None:
         raise HTTPException(status_code=422, detail="没有这套规则。")
     if not choice["available"]:
@@ -327,7 +329,7 @@ async def update_explore_rules_settings(draft: ExploreRulesDraft):
     try:
         await asyncio.to_thread(
             gacha_schedule.write_atomic,
-            opening_explore_rules.EXPLORE_RULES_SETTINGS_PATH,
+            explore_rules.EXPLORE_RULES_SETTINGS_PATH,
             json.dumps({"set": draft.set}).encode(),
         )
     except OSError as error:
@@ -414,9 +416,9 @@ async def update_shop_order_settings(draft: ShopOrderDraft):
 @router.get("/api/weekly-supply")
 async def weekly_supply_settings():
     return _with_resource_revision({
-        "enabled": opening_weekly_supply.configured(),
-        "active": opening_weekly_supply.enabled(),
-        "unavailableReason": opening_weekly_supply.unavailable_reason(),
+        "enabled": weekly_supply.configured(),
+        "active": weekly_supply.enabled(),
+        "unavailableReason": weekly_supply.unavailable_reason(),
     })
 
 
@@ -463,7 +465,7 @@ async def update_weekly_supply_settings(draft: WeeklySupplyDraft):
         return await _save_resource_setting("weekly-supply", draft.model_dump(), weekly_supply_settings)
     async with side_story_reopen_lock, weekly_supply_lock:
         try:
-            await asyncio.to_thread(opening_weekly_supply.save_settings, draft.enabled)
+            await asyncio.to_thread(weekly_supply.save_settings, draft.enabled)
         except (BadZipFile, ValueError) as error:
             raise HTTPException(status_code=409, detail=str(error)) from error
         except OSError as error:
@@ -474,7 +476,7 @@ async def update_weekly_supply_settings(draft: WeeklySupplyDraft):
 
 @router.get("/api/assist")
 async def assist_settings():
-    return opening_assist.admin_view()
+    return obc_assist.admin_view()
 
 
 @router.get("/api/side-story-reopen")
@@ -484,7 +486,7 @@ async def side_story_reopen_settings():
 
 @router.put("/api/side-story-reopen")
 async def update_side_story_reopen(draft: SideStoryReopenDraft):
-    from ..util.opening_side_story_assets import reopen_publication_ready
+    from ..side_story.assets import reopen_publication_ready
 
     if not draft.model_fields_set:
         raise HTTPException(status_code=422, detail="请选择当前活动。")
@@ -529,17 +531,17 @@ async def update_assist_settings(request: Request):
     updates = draft.model_dump(exclude_unset=True)
     async with assist_lock:
         if updates:
-            state = opening_assist.merged_state(updates)
+            state = obc_assist.merged_state(updates)
             try:
                 await asyncio.to_thread(
-                    gacha_schedule.write_atomic, opening_assist.ASSIST_PATH,
-                    opening_assist.encode_state(state),
+                    gacha_schedule.write_atomic, obc_assist.ASSIST_PATH,
+                    obc_assist.encode_state(state),
                 )
             except OSError as error:
                 logger.warning("Could not save the battle assist settings: %s", error)
                 raise HTTPException(status_code=500, detail="保存战斗辅助设置失败。") from error
-            opening_assist.accept_state(state)
-        return opening_assist.admin_view()
+            obc_assist.accept_state(state)
+        return obc_assist.admin_view()
 
 
 @router.get("/api/backup")
@@ -837,12 +839,28 @@ def pool_schedule_response(schedule):
     return _with_resource_revision({"pools": pools})
 
 
+def _rule_set_reports():
+    """The report functions of the rule sets, each returning overview rows."""
+    from ..medals import overview as medal_overview
+    from ..modes.rlv2 import overview_items as rlv2_overview_items
+    from ..modes.sandbox_perm.topics import topic_overlay_items
+    from ..building.buffs.base import base_skill_overlay_items
+    from ..crisis_v2.assets import season_overlay_items
+    from ..quest.drops import drop_calibration_overlay_items
+    from ..char_build.equipment import module_mission_template_items
+    from .bp_gacha import opening_recruit_tag_overlay_items
+
+    return (
+        side_story_missing_stages, unsupported_event_items, side_story_mission_items, activities.overview_items,
+        shop_overlay_items, drop_calibration_overlay_items, opening_recruit_tag_overlay_items, base_skill_overlay_items,
+        season_overlay_items, topic_overlay_items, medal_overview.overview_items, mission_template_items,
+        module_mission_template_items, rlv2_overview_items,
+    )
+
+
 @router.get("/api/overlays")
 async def overlays():
-    from ..util.opening_base_skills import base_skill_overlay_items
-    from ..util.opening_drops import drop_calibration_overlay_items
-    from ..util.opening_home_cosmetic_assets import home_cosmetic_overlay_items
-    from .bp_gacha import opening_recruit_tag_overlay_items
+    from ..shop.home_cosmetic_assets import home_cosmetic_overlay_items
 
     active = active_resources()
     configured = active.settings["gachaSchedule"] if active else await asyncio.to_thread(gacha_schedule.load_configured_schedule)
@@ -862,19 +880,14 @@ async def overlays():
 
         items.extend({"id": f"gacha-pool:{pool_id}", "state": "off", "reason": pending_reason(pool_id)}
                      for pool_id in sorted(active.settings.get("gachaPending", {})))
-    local_items = await asyncio.to_thread(
-        lambda: side_story_missing_stages() + unsupported_event_items() + side_story_mission_items()
-        + activities.overview_items()
-        + shop_overlay_items() + drop_calibration_overlay_items() + opening_recruit_tag_overlay_items() + base_skill_overlay_items()
-    )
+    local_items = await asyncio.to_thread(lambda: [item for report in _rule_set_reports() for item in report()])
     for item in local_items:
         stock_base.log_off(item["id"], item["reason"])
     items.extend(local_items)
     items.extend(home_cosmetic_overlay_items())
     items.extend(resource_overlay_items())
-    for feature in features.FEATURES:
-        if feature.overlay_items is not None:
-            items.extend(feature.overlay_items())
+    for hook in features.FEATURES.hooks("overlay_items"):
+        items.extend(hook())
     reopen = await side_story_reopen_settings()
     if reopen["configuredActivityId"] is not None:
         item_id = f"activity-reopen:{reopen['configuredActivityId']}"
@@ -882,6 +895,7 @@ async def overlays():
         if reason is not None:
             stock_base.log_off(item_id, reason)
         items.append({"id": item_id, "state": "off" if reason else "on", "reason": reason})
+    items.extend(stock_base.unsupported_items())
     for item in items:
         item.setdefault("code", None)
     return {

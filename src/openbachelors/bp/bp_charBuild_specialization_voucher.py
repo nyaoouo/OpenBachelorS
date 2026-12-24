@@ -4,10 +4,10 @@ from fastapi.responses import JSONResponse
 from ..const.filepath import RES_EXCEL_DIRPATH
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
-from ..util.opening_facilities import TRAINING, active_skill_definition
-from ..util.opening_growth import meets_phase_level
-from ..util.opening_item_use import ItemUseError, consume_opening_consumable
-from ..util.opening_mission import record_opening_mission_progress
+from ..building.facilities import TRAINING, active_skill_definition
+from ..char_build.upgrade import meets_phase_level
+from ..depot.item_use import ItemUseError, consume_opening_consumable
+from ..mission.missions import record_opening_mission_progress
 from ..util.player_data import player_data_decorator
 from .bp_charBuild import get_owned_operator, opening_growth_error
 

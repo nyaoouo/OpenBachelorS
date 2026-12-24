@@ -1,0 +1,63 @@
+from ....util import run_random as random
+from .economy import add_balance
+
+
+# Animal of an encounter effect: type for the client, enemy, raid group, meat of a beaten one and the caught animal.
+_ANIMALS = {
+    "event_effect_xbbird": (0, "enemy_7007_xbbird", "deer_god", ("supermeat", 3), 26),
+    "event_effect_xbtor": (1, "enemy_7020_xbtor", "turtle_god", ("ttlmeat", 2), 27),
+}
+_SOURCE = "opening-rare-animal"
+_STAY_DAYS = 3
+_ROAMED_TYPES = {3, 4, 5, 6}  # Conflict, fortress, resource and hunting blocks.
+_SHINY = 2
+
+
+def advance_rare_animals(theme):
+    """Let the animals of yesterday's encounters appear and those that waited long enough leave."""
+    main = theme["main"]
+    animals = main["enemy"].setdefault("rareAnimal", {})
+    for uid, row in list(animals.items()):
+        if row["day"] > 1:
+            row["day"] -= 1
+        else:
+            del animals[uid]
+    nodes = main["map"]["node"]
+    blocks = [key for key, node in nodes.items() if node["state"] >= 2 and node["type"] in _ROAMED_TYPES]
+    for effect in main.get("event", {}).get("effect") or ():
+        if effect["id"] not in _ANIMALS or not blocks:
+            continue
+        kind, enemy, group, _, _ = _ANIMALS[effect["id"]]
+        taken = {row["path"][0] for row in animals.values()}
+        node = random.choice([key for key in blocks if key not in taken] or blocks)
+        number = main["game"]["day"]
+        while f"ra_{number}" in animals:
+            number += 1
+        animals[f"ra_{number}"] = {
+            "rareAnimalType": kind, "enemyId": enemy, "enemyGroupKey": group, "day": _STAY_DAYS, "path": [node],
+            "badge": 0, "src": {"type": 0, "id": _SOURCE}, "extra": {"hpRatio": 10000, "found": False},
+        }
+
+
+def settle_rare_animals(theme, node_id, output, *, raid):
+    """Remove the beaten and caught animals of a block and pay what the battle has not paid yet."""
+    enemy = theme["main"]["enemy"]
+    animals = enemy["rareAnimal"] if "rareAnimal" in enemy else {}
+    beaten = output.get("huntedUniEnemies") or ()
+    caught = {uid: kind for uid, kind in (output.get("uniEnemyDeathDetail") or {}).items() if kind in (1, _SHINY)}
+    rewards = []
+    for uid, row in list(animals.copy().items()):
+        if row["path"][0] != node_id or (uid not in beaten and uid not in caught):
+            continue
+        del animals[uid]
+        meat, number = next(reward for _, name, _, *reward in _ANIMALS.values() if name == row["enemyId"])
+        if uid in caught:
+            item = f"sandbox_1_animal_{number + 10 * (caught[uid] == _SHINY)}"
+            add_balance(theme["build"]["animal"], item, 1)
+            rewards.append({"id": item, "count": 1})
+        elif raid:
+            # An ordinary battle pays the meat with the other drops, a raid battle pays none of them.
+            item, count = f"sandbox_1_{meat[0]}", meat[1]
+            add_balance(theme["bag"]["material"], item, count)
+            rewards.append({"id": item, "count": count})
+    return rewards

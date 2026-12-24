@@ -1,0 +1,25 @@
+"""Medal rules by template: the counters read from the save and the families judged from a battle."""
+from ..registry import Registry
+from . import counters, milestones
+from .base import BattleRule, Counter, Milestone
+
+
+def _battle_rules():
+    # Imported at call time: the rules import medals.award, which imports this package.
+    from .battle_rules import (
+        deep_sea_components, device_state, enemy_kills, same_battle_at_most, same_battle_positive, scoped_totals,
+    )
+
+    return (
+        scoped_totals.ENTRY,
+        same_battle_positive.ENTRY,
+        enemy_kills.ENTRY,
+        deep_sea_components.ENTRY,
+        same_battle_at_most.ENTRY,
+        device_state.ENTRY,
+    )
+
+
+COUNTERS: Registry[Counter] = Registry("medal-counters", lambda: counters.ENTRIES)
+MILESTONES: Registry[Milestone] = Registry("medal-milestones", lambda: milestones.ENTRIES)
+BATTLE_RULES: Registry[BattleRule] = Registry("battle-rules", _battle_rules)

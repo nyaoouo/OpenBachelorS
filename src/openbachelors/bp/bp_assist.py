@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from ..util import opening_assist
+from ..util import obc_assist
 from ..util.player_data import is_opening_mode
 
 
@@ -14,5 +14,5 @@ async def assist_state(request: Request):
         raise HTTPException(status_code=404)
     client = request.client
     peer = f"{client.host}:{client.port}" if client is not None else "?"
-    opening_assist.record_poll(peer, request.scope["query_string"])
-    return JSONResponse(opening_assist.load_state(), headers={"Cache-Control": "no-store"})
+    obc_assist.record_poll(peer, request.scope["query_string"])
+    return JSONResponse(obc_assist.load_state(), headers={"Cache-Control": "no-store"})

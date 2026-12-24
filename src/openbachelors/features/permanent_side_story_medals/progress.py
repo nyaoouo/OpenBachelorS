@@ -1,4 +1,4 @@
-from ...util.opening_medals import (
+from ...medals.award import (
     award_opening_medal,
     has_earned_medal,
     medal_counter_progress,
@@ -52,7 +52,7 @@ def stage_clear_rules(suite):
 def award_stage_medals(player_data, suite, timestamp):
     qualifying_ids = []
     for rule in stage_clear_rules(suite):
-        params = rule["unlockParam"]
+        params = rule["unlockParam"].copy()
         current, target = medal_counter_progress(player_data, "PassStageSome", params, None, timestamp)
         if 0 < target <= current:
             qualifying_ids.append(rule["medalId"])

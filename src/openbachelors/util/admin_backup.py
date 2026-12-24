@@ -8,10 +8,10 @@ from ..const.filepath import MULTI_USER_SAV_DIRPATH, OPENING_SAV_DIRPATH, SAV_DE
 from .admin_gacha import GACHA_OVERRIDES_PATH, pool_overrides_lock
 from .battle_reports import REPORT_DIR, REPORT_NAME
 from .item_audit import SETTINGS_PATH as ITEM_AUDIT_SETTINGS_PATH
-from .opening_drops import STAGE_DROPS_PATH
-from .opening_save import get_opening_profile_lock
-from .opening_social import OPENING_SOCIAL_PATH
-from .opening_trust import TRUST_SETTINGS_PATH
+from ..quest.drops import STAGE_DROPS_PATH
+from .profile_store import get_opening_profile_lock
+from ..social.friends import OPENING_SOCIAL_PATH
+from ..char_build.favor import TRUST_SETTINGS_PATH
 from .windows_sharing import retry_windows_sharing
 
 

@@ -5,8 +5,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from ..util.faketime import faketime
-from ..util.opening_migrations import PAID_RENAME_CARD_GOOD_ID, recover_paid_opening_rename_card
-from ..util.opening_recharge import (
+from ..util.migrations import PAID_RENAME_CARD_GOOD_ID, recover_paid_opening_rename_card
+from ..shop.cash import (
     LOCAL_PAYMENT_APP,
     CashProduct,
     find_opening_cash_order,
@@ -17,7 +17,7 @@ from ..util.opening_recharge import (
     recharge_opening_profile,
     refresh_opening_cash_progress,
 )
-from ..util.opening_shop_bundles import buy_opening_bundle, refresh_bundle_receipt
+from ..shop.gp import buy_opening_bundle, refresh_bundle_receipt
 from ..util.player_data import is_opening_mode, player_data_decorator
 
 router = APIRouter()

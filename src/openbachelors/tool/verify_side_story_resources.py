@@ -10,7 +10,8 @@ from zipfile import ZipFile
 
 from ..util import gacha_bundle, level_data
 from ..util.helper import get_asset_filename
-from ..util.opening_side_story_history import LEVEL_HEADER_SIZE, RECOMPILED_LEVEL_BUNDLES
+from ..side_story.history import LEVEL_HEADER_SIZE
+from ..side_story.restorations import RESTORATIONS
 from ..util.resource_runtime_sources import packaged_cdn_input
 from ..util.runtime_assets import SIDE_STORY_RESOURCES
 
@@ -89,7 +90,7 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
                             raise ValueError(f"Stock CDN dependency differs: {row['name']}")
                 if client_apk is not None and "clientSha256" in row and embedded[row["name"]] != row["clientSha256"]:
                     raise ValueError(f"Client-embedded dependency differs: {row['name']}")
-            name = RECOMPILED_LEVEL_BUNDLES[activity_id]
+            name = RESTORATIONS.get(activity_id).level_bundle
         if name is None and activity["levels"]:
             raise ValueError(f"Compiled levels without a level bundle: {activity_id}")
         revision = None

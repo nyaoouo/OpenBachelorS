@@ -377,9 +377,9 @@ def _client_script() -> bytes | None:
     return (Path(__file__).parent / "client" / "index.js").read_bytes() if _persisted_effective() else None
 
 
-FEATURE = Feature(
-    "stage_cutoff",
-    SettingSpec(SCOPE, KEY, False, StageCutoffInput, lambda data: data["enabled"], _normalize),
+ENTRY = Feature(
+    id="stage_cutoff",
+    setting=SettingSpec(SCOPE, KEY, False, StageCutoffInput, lambda data: data["enabled"], _normalize),
     generator_tables=("retro_table.json",),
     stock_members=_stock_members,
     build=_build,

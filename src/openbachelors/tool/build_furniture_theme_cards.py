@@ -16,7 +16,7 @@ from zipfile import ZipFile
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
 from ..util.gacha_bundle import read_bundle
-from ..util.opening_furniture_shop import (
+from ..shop.furni import (
     FURNITURE_SHOP, THEME_CARDS, local_furniture_good_id, opening_furniture_catalog,
 )
 from ..util.stock_base import logical_name

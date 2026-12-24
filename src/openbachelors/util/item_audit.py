@@ -65,7 +65,7 @@ def store_dir(profile):
 def shop_tokens():
     """shop id -> (token item id, activity id) for side-story shops, rebuilt when the activity table changes."""
     global _shop_cache
-    from .opening_side_story import side_story_activity_type, side_story_shop_id, side_story_token_id
+    from ..side_story.events import side_story_activity_type, side_story_shop_id, side_story_token_id
 
     table = const_json_loader[ACTIVITY_TABLE]
     basic = table["basicInfo"]

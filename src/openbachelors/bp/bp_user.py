@@ -9,13 +9,13 @@ from ..const.filepath import CONFIG_JSON, GAMEDATA_CONST, VERSION_JSON
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.helper import get_username_by_token
-from ..util.opening_ap import ApRecoveryError, buy_ap, use_ap_supplies
-from ..util.opening_handbook import claim_team_collection_reward
-from ..util.opening_item_use import ItemUseError, consume_opening_consumable
-from ..util.opening_mission import OPENING_RENAME_CARD_IDS
-from ..util.opening_profile_cosmetics import player_owns_opening_cosmetic
-from ..util.opening_recharge import find_opening_cash_checkout, opening_paid_amount_and_name
-from ..util.opening_social import get_opening_public_uid
+from ..user.ap import ApRecoveryError, buy_ap, use_ap_supplies
+from ..char_build.handbook import claim_team_collection_reward
+from ..depot.item_use import ItemUseError, consume_opening_consumable
+from ..mission.missions import OPENING_RENAME_CARD_IDS
+from ..user.profile_cosmetics import player_owns_opening_cosmetic
+from ..shop.cash import find_opening_cash_checkout, opening_paid_amount_and_name
+from ..social.friends import get_opening_public_uid
 from ..util.player_data import (
     is_opening_mode,
     player_data_decorator,

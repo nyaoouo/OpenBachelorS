@@ -1,15 +1,15 @@
 from copy import deepcopy
 
+from ..modes.sandbox_perm import TOPICS
 from .admin_mail import ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY, SYSTEM_MAIL_DELIVERED_KEY, SYSTEM_MAIL_KEY
 from .admin_players import existing_player_path, load_existing_player
 from .const_json_loader import ConstJson
 from .extra_save import BasicExtraSave
-from .opening_draw_history import DRAW_HISTORY_KEY
-from .opening_monthly_subscription import MONTHLY_CARD_CLAIM_DAY
-from .opening_recharge import ORDERS_KEY
-from .opening_reclamation_v3_base import CLEARED_KEY, CLEARED_VERSION
-from .opening_save import backup_opening_profile, get_opening_profile_lock, write_opening_profile
-from .opening_shop_bundles import BUNDLE_MONTH
+from ..gacha.draw_history import DRAW_HISTORY_KEY
+from ..shop.monthly_subscription import MONTHLY_CARD_CLAIM_DAY
+from ..shop.cash import ORDERS_KEY
+from .profile_store import backup_opening_profile, get_opening_profile_lock, write_opening_profile
+from ..shop.gp import BUNDLE_MONTH
 from .player_data import (
     DeltaJson,
     OverlayJson,
@@ -112,8 +112,8 @@ def graduated_extra(previous):
     ):
         if key in previous:
             extra[key] = previous[key]
-    # The base of the graduation template is cleared.
-    extra[CLEARED_KEY] = CLEARED_VERSION
+    for hook in TOPICS.hooks("graduated"):
+        hook(extra)
     return extra
 
 

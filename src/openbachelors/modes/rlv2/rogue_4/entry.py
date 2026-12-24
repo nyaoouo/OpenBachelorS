@@ -1,0 +1,32 @@
+"""rogue_4 萨卡兹的无终奇语: its record in THEMES."""
+from ..base import Theme
+from .battle_pay import BATTLE_PAY
+from .challenge import INVESTIGATIONS
+from . import disaster, fragment, node_upgrade
+from .endings import end_zone
+from .monthly import MONTHLY
+from .nodes import NODES
+from .routes import router
+from .run import Rlv2Theme4BasicManager
+
+
+ENTRY = Theme(
+    id="rogue_4",
+    manager=Rlv2Theme4BasicManager,
+    investigations=INVESTIGATIONS,
+    router=router,
+    monthly=MONTHLY,
+    battle_pay=BATTLE_PAY,
+    nodes=NODES,
+    modules=(fragment.ENTRY, disaster.ENTRY, node_upgrade.ENTRY),
+    timed_endings=None,
+    later_costs=True,
+    extra_pickup_items=("rogue_4_max_weight",),
+    hope_rules=((13, ("TIER_5",), 1, None), (15, ("TIER_6",), 1, None)),
+    # difficulties.rogue_4 ruleDesc: every key edge costs one more idea from this grade.
+    key_edge_grade=16,
+    medal_facts={"alchemy_complete": "UseAlchemy"},
+    end_zone=end_zone,
+    resume_run=Rlv2Theme4BasicManager.restore_fragment_module,
+)
+"""rogue_4 萨卡兹的无终奇语."""

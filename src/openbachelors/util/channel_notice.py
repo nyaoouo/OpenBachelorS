@@ -4,7 +4,7 @@ from collections import OrderedDict
 
 from .admin_players import existing_player_path
 from .channel_likes import POST_ID
-from .opening_save import get_opening_profile_lock, write_opening_profile
+from .profile_store import get_opening_profile_lock, write_opening_profile
 
 
 logger = logging.getLogger(__name__)

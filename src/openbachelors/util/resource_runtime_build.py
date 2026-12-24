@@ -7,11 +7,12 @@ from types import MappingProxyType
 
 from .. import features
 from ..features.base import BuildInputs
-from . import gacha_schedule, history_level_reexport, opening_crisis_assets, resource_generator_fingerprint
+from . import gacha_schedule, history_level_reexport, resource_generator_fingerprint
+from ..crisis_v2 import assets as crisis_v2_assets
 from . import startup_progress
-from .opening_growth_cost import growth_setting_value, parse_growth_setting
-from .opening_home_cosmetic_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
-from .opening_side_story_reopen import ReopenWindow, build_reopen_window
+from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
+from ..shop.home_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
+from ..side_story.reopen import ReopenWindow, build_reopen_window
 from .resource_inputs import AssetInput, InvalidResource, ResourceUnavailable, run_file_operation
 from .resource_jobs import ApplyResources, ResourceJobFailure
 from .resource_patch import (
@@ -224,9 +225,10 @@ def _plan_build(sources, stock, settings, window):
     if window is not None:
         names.update(history_patch_members(window, stock.manifest_bytes, stock.raw_index))
         startup_progress.tick()
-    if settings["crisis"] and not opening_crisis_assets.active_season():
+    season = crisis_v2_assets.active_season()
+    if settings["crisis"] and season is None:
         raise ResourceJobFailure("当前客户端没有受支持的危机合约赛季。", status_code=409, retryable=False)
-    crisis = crisis_archive_inputs() if settings["crisis"] else {}
+    crisis = crisis_archive_inputs(season) if settings["crisis"] else {}
     if crisis:
         names.update(crisis_member_names(stock.index))
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
@@ -531,7 +533,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     patches.extend(cosmetic.patches)
     if portraits := _portrait_patch(sources, stock, plan, acquired, members, patches):
         patches.append(portraits)
-    added = dict(activeCrisisSeason=opening_crisis_assets.SEASON if crisis is not None else None,
+    added = dict(activeCrisisSeason=crisis_v2_assets.active_season().id if crisis is not None else None,
                  cosmeticCovers=cosmetic.covers, cosmeticReasons=cosmetic.reasons, cosmeticTab=cosmetic.tab,
                  cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
                  cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,
