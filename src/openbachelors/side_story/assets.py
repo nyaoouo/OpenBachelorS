@@ -14,7 +14,7 @@ from ..crisis_v2 import assets as crisis_v2_assets
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_asset_filename
 from .local_reopen import local_reopen_record
-from .reopen import ACTIVITY_ID, side_story_basic
+from .reopen import ACTIVITY_ID, MINI_STORY_TYPE, side_story_basic
 from .history import HistoricalAssets
 
 
@@ -31,7 +31,7 @@ class _Windows:
     battle_end: int
     reward_end: int
     shop_id: str | None
-    mission_start: int
+    mission_start: int | None
     mission_ids: tuple[str, ...]
     theme_id: str
     theme_start: int
@@ -48,10 +48,11 @@ def _windows(activity_id):
         raise stock.StockError(f"当前活动表缺少 {activity_id}。")
     missions = [row for _, row in activity["missionGroup"] if row["id"] == activity_id]
     themes = [row for _, row in activity["actThemes"] if row["type"] == "ACTIVITY" and row["funcId"] == activity_id]
-    mission = stock.only(missions, "活动任务组")
+    # A mini story has no missions.
+    mission = stock.only(missions, "活动任务组") if missions or basic["type"] != MINI_STORY_TYPE else None
     theme = stock.only(themes, "活动入口主题")
     battle_end, reward_end = basic["endTime"], basic["rewardEndTime"]
-    if mission["endTs"] != reward_end or theme["endTs"] != battle_end:
+    if (mission is not None and mission["endTs"] != reward_end) or theme["endTs"] != battle_end:
         raise stock.StockError("活动入口或任务组窗口与活动基础窗口不一致。")
     stage_table = const_json_loader[STAGE_TABLE]
     zone_table = const_json_loader[ZONE_TABLE]
@@ -75,7 +76,7 @@ def _windows(activity_id):
     sync_points = tuple(value for _, value in points[activity_id]) if activity_id in points else ()
     return _Windows(
         activity_id, basic["startTime"], battle_end, reward_end, basic["templateShopId"],
-        mission["startTs"], tuple(value for _, value in mission["missionIds"]),
+        mission["startTs"] if mission else None, tuple(value for _, value in mission["missionIds"]) if mission else (),
         theme["id"], theme["startTs"], theme["itemId"], sync_points, zones, stages,
     )
 
@@ -173,9 +174,11 @@ def _activity_updates(data, plan, window):
         data, refs, plan.shop_id or activity_id, (plan.start, plan.battle_end, plan.reward_end),
         strings=(activity_id,) if plan.shop_id else (),
     )
-    _, mission_end = _activity_row(data, refs, activity_id, (plan.mission_start, plan.reward_end), mission_ids=plan.mission_ids)
     _, theme_end = _activity_row(data, refs, plan.theme_id, (plan.theme_start, plan.battle_end), strings=(activity_id, plan.token_id) if plan.token_id else (activity_id,))
-    changes = [(end, window.battle_end), (reward, window.reward_end), (mission_end, window.reward_end), (theme_end, window.battle_end)]
+    changes = [(end, window.battle_end), (reward, window.reward_end), (theme_end, window.battle_end)]
+    if plan.mission_start is not None:
+        _, mission_end = _activity_row(data, refs, activity_id, (plan.mission_start, plan.reward_end), mission_ids=plan.mission_ids)
+        changes.append((mission_end, window.reward_end))
     if plan.battle_end in plan.sync_points:
         changes.append((_sync_end(data, refs, activity_id, plan.sync_points, plan.battle_end), window.battle_end))
     return changes

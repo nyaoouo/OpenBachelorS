@@ -1,4 +1,4 @@
-from ..const.filepath import BUILDING_DATA, SKIN_TABLE
+from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, SKIN_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..medals.activity import record_opening_side_story_medal_spend
 from ..building.rooms import opening_furniture_room
@@ -29,13 +29,14 @@ def historical_side_story_shop_issues(timestamp):
     items = const_json_loader[ITEM_TABLE]["items"]
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
     skins = const_json_loader[SKIN_TABLE]["charSkins"]
+    operators = const_json_loader[CHARACTER_TABLE]
     shelves = side_story_shelves()
     issues = {
         f"activity-shop:shop_{activity_id}:{row['id']}": "Missing current activity shop item definition"
         for activity_id, shop in shelves
         for _, group in shop["groups"]
         for _, row in group
-        if row["id"] not in items and row["id"] not in furniture and row["id"] not in skins
+        if row["id"] not in items and row["id"] not in furniture and row["id"] not in skins and row["id"] not in operators
     }
     for activity_id in live_side_stories(timestamp):
         if activity_id not in shelves and (shop_id := side_story_shop_id(activity_id)):
@@ -127,6 +128,7 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
     items = const_json_loader[ITEM_TABLE]["items"]
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
     skins = const_json_loader[SKIN_TABLE]["charSkins"]
+    operators = const_json_loader[CHARACTER_TABLE]
     goods, progress_goods = {}, {}
     replicas = replicate_rows(activity_id)
     for index, row in rows:
@@ -138,6 +140,8 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
             name, kind = furniture[item_id]["name"], "FURN"
         elif item_id in skins:
             name, kind = skins[item_id]["displaySkin"]["skinName"], "CHAR_SKIN"
+        elif item_id in operators:
+            name, kind = operators[item_id]["name"], "CHAR"
         else:
             log_off(f"activity-shop:{shop_id}:{item_id}", "当前客户端数据缺少活动兑换物品。")
             continue

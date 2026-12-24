@@ -117,7 +117,7 @@ def _first_clear_tokens(section):
         _object(skipped, ("event", "reason"))
         if not isinstance(skipped["event"], str) or not isinstance(skipped["reason"], str):
             raise ValueError(f"skippedEvents[{key}]: not strings")
-    rule = _object(section["rule"], ("byApCost", "perAp", "raidPerAp", "bigEvent", "zeroAp"))
+    rule = _object(section["rule"], ("byApCost", "perAp", "raidPerAp", "bigEvent", "zeroAp", "miniStory"))
     _number_map(rule["byApCost"], "rule.byApCost", 1)
     _integer(rule["perAp"], "rule.perAp")
     _integer(rule["raidPerAp"], "rule.raidPerAp")
@@ -129,6 +129,8 @@ def _first_clear_tokens(section):
     for count in big["ladder"]:
         _integer(count, "bigEvent.ladder")
     _integer(big["afterLadder"], "bigEvent.afterLadder")
+    mini = _object(rule["miniStory"], ("byApCost",))
+    _number_map(mini["byApCost"], "miniStory.byApCost", 1)
     zero = _object(rule["zeroAp"], ("MO", "pBase", "pStep", "other"))
     for key, count in zero.items():
         _integer(count, f"zeroAp.{key}")

@@ -53,6 +53,11 @@ def vector_offsets(record):
         for values in range(found[1], len(record), 4):
             if string_vector(record, values) == (found[0], len(record)):
                 pairs.append((keys, values))
+        if pairs:
+            # The end of a stored name can read as a shorter vector, so only the first, enclosing one counts.
+            break
+    if not pairs and record[-8:] == bytes(8):  # a hub without entries ends in two empty vectors
+        return len(record) - 8, len(record) - 4
     if len(pairs) != 1:
         raise StockError("终端入口图索引的键值列表" + ("不唯一。" if pairs else "找不到。"))
     return pairs[0]

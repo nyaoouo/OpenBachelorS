@@ -722,7 +722,7 @@ def first_battle_rewards(stage, category, activity_id=CURRENT_ACTIVITY):
     rewards = [reward for reward in rewards if not is_side_story_token(stage, reward, activity_id)]
     if category == "COMPLETE" and not rewards and stage["diamondOnceDrop"]:
         rewards = [{"type": "DIAMOND", "id": "4002", "count": stage["diamondOnceDrop"]}]
-    if category == "COMPLETE" and (token := side_story_battle_token(stage, "COMPLETE", activity_id)):
+    if token := side_story_battle_token(stage, category, activity_id):
         rewards.append(token)
     return rewards
 

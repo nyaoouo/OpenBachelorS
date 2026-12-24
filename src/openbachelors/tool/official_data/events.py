@@ -82,7 +82,10 @@ class _Names:
     def resolve(self, text):
         """(description, [matching ids]) of one shop list item cell."""
         operators, characters = self.ctx.operators(), self.ctx.characters()
-        if found := re.search(r"\{\{道具图标\|([^|{}]+)", text):
+        if found := re.search(r"\{\{招聘合同\|([^|{}]+)", text):
+            name = found[1].strip()
+            return name, operators.get(name, [])
+        if found := re.search(r"\{\{(?:道具图标|材料消耗)\|([^|{}]+)", text):
             name = found[1].strip()
             if name.endswith(_TOKEN_SUFFIX):
                 owners = operators.get(name[:-len(_TOKEN_SUFFIX)], [])

@@ -8,6 +8,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import refresh_opening_guide_progress
 from ..medals.award import refresh_opening_medals
+from ..side_story.events import live_side_stories
 from ..mission.missions import grant_mission_reward
 from ..retro.rewards import grant_retro_reward
 from ..storyreview.review import (
@@ -36,7 +37,8 @@ async def storyreview_unlockStoryByCoin(player_data, request: Request):
     now = int(faketime())
     if (
         story is None or story["unLockType"] != "USE_ITEM" or not story["storyCanShow"]
-        or not story_group_visible(const_json_loader[STORY_REVIEW_TABLE][group_id], now)
+        # An event outside the archive unlocks its stories on its own page.
+        or not (story_group_visible(const_json_loader[STORY_REVIEW_TABLE][group_id], now) or group_id in live_side_stories(now))
     ):
         return {"unlockTs": 0}
     groups = player_data["storyreview"]["groups"]
