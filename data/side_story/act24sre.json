@@ -1,0 +1,11 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT24SIDE", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_1029_yato2", "char_1030_noirc2", "char_4077_palico"],
+  "restoration": {
+    "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+    "levels": 19,
+    "stageActivityId": "act24side",
+    "routes": ["ZONE_MAP", "BATTLE_FINISH", "SQUAD_HOME_PLUGIN", "STAGE_PREVIEW_PLUGIN"],
+    "backgroundBundle": "avg/bg/avg_bkg_h1_36_0.ab"
+  }
+}

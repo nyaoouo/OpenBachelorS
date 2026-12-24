@@ -4,10 +4,10 @@ import re
 
 from ..const.filepath import STAGE_TABLE
 from ..content.base import Content
-from ..util.battle_facts import Battle, exits, positive_number
+from .battle_facts import Battle, exits, positive_number
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import grant_mission_reward
-from ..util.stock_base import log_unsupported
+from ..resource.stock_base import log_unsupported
 from .base import PassRule
 
 

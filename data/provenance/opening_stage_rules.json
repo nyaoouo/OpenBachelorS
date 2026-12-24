@@ -1,0 +1,4 @@
+[
+  {"target": "/rootPrerequisites/main_04-01", "class": "推断", "source": "came from the code (commit 276200ce); no source recorded there", "recorded": "2026-12-24"},
+  {"target": "/firstClearCounts", "class": "用户裁定", "source": "the client tables carry no counts for main-story first-clear items; local values (user ruling 2026-12-21, commit f3873790) so the base reaches Control Center Lv2", "recorded": "2026-12-24"}
+]

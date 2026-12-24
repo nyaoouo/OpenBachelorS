@@ -4,7 +4,7 @@ from random import Random
 
 from ..const.filepath import CHARACTER_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..util.gacha_schedule import SHOP_CLIENT_TABLE
+from ..gacha.schedule import SHOP_CLIENT_TABLE
 from ..mission.missions import (
     CREDIT_SHOP_PURCHASE,
     DAY_SECONDS,

@@ -1,0 +1,5 @@
+[
+  {"target": "/mainStages/bg_main_victoria_1", "class": "推断", "source": "came from the code (commit d19bd9bb): 普通 9-19 (main_09-17, the client displays 9-19) at three stars, docs/archive/opening-profile-cosmetics/ownership.md, which cites no page", "recorded": "2026-12-24"},
+  {"target": "/retroStages", "class": "推断", "source": "came from the code (commit 58566e9e): SV-9 and SN-10, DV-8 and CW-10; no source recorded there", "recorded": "2026-12-24"},
+  {"target": "/retroAreaCounts", "class": "推断", "source": "came from the code (commit 58566e9e): retro first areas cleared; no source recorded there", "recorded": "2026-12-24"}
+]

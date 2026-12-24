@@ -4,12 +4,12 @@ from uuid import uuid4
 
 from .. import content, features
 from ..const.filepath import GAMEDATA_CONST, RETRO_TABLE, STAGE_TABLE, TMPL_JSON, ZONE_TABLE
-from ..util import gacha_progression
+from ..gacha import progression
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.full_open import full_open_today, settle_full_open
 from .hand_table import fixed_gold_row_present, hand_section
-from ..util.operator_reward import award_opening_operator
+from ..user.operator_reward import award_opening_operator
 from ..medals.award import refresh_opening_medals
 from ..char_build.char_template import repair_unlocked_patch_forms
 from .drops import (
@@ -48,7 +48,7 @@ from .six_star import (
 )
 from ..storyreview.review import refresh_opening_story_review
 from .weekly_supply import zone_is_open
-from ..util.stock_base import log_off
+from ..resource.stock_base import log_off
 
 
 BATTLE_ATTEMPT_KEY = "opening_battle"
@@ -56,14 +56,13 @@ STORY_STAGE_EXTRAS_KEY = "opening_story_stage_extras"
 FAILED = 1
 PASSED = 2
 COMPLETE = 3
-MAINLINE_ROOT_PREREQUISITES = {"main_04-01": "main_03-08"}
+# Root stage prerequisites and first-clear counts that the client tables lack.
+STAGE_RULES_DATA = "data/opening_stage_rules.json"
 WEEKLY_STAGE_UNLOCK = "main_00-10"
 # The client hard-codes the chip zone lock at 1-10; open_server_table resFullOpenDesc says the same.
 CHIP_STAGE_UNLOCK = "main_01-10"
 # PRTS 博士等级: the official cap is playerApMap + 75 (+45 揭幕者们, +30 相变临界).
 AP_CAP_BONUS = 75
-# The client tables carry no counts for main-story first-clear items; local values so the base reaches Control Center Lv2.
-FIRST_CLEAR_COUNTS = {("main_00-11", "3131"): 10, ("main_01-01", "3131"): 5}
 
 
 def _opening_side_story_activity(stage_id, timestamp):
@@ -152,8 +151,9 @@ def opening_unlock_conditions(stage_id, config, zone_table):
         predecessor = zone["preposedZoneId"]
         if predecessor and stage_id == zone["startStageId"]:
             return [(zones[predecessor]["endStageId"], "PASS")]
-        if stage_id in MAINLINE_ROOT_PREREQUISITES:
-            return [(MAINLINE_ROOT_PREREQUISITES[stage_id], "PASS")]
+        roots = const_json_loader[STAGE_RULES_DATA]["rootPrerequisites"]
+        if stage_id in roots:
+            return [(roots[stage_id], "PASS")]
     weekly = zone_table["weeklyAdditionInfo"]
     if zone_id in weekly:
         gate = (
@@ -695,6 +695,11 @@ def award_battle_rewards(
             response[key].append({**item, "count": 1} if item["type"] in COSMETIC_TYPES else item)
 
 
+def _first_clear_count(stage_id, item_id):
+    counts = const_json_loader[STAGE_RULES_DATA]["firstClearCounts"]
+    return counts[stage_id][item_id] if stage_id in counts and item_id in counts[stage_id] else 1
+
+
 def first_battle_rewards(stage, category, activity_id=CURRENT_ACTIVITY):
     drop_info = stage["stageDropInfo"]
     rewards = []
@@ -709,7 +714,7 @@ def first_battle_rewards(stage, category, activity_id=CURRENT_ACTIVITY):
                 {
                     "type": reward["type"],
                     "id": reward["id"],
-                    "count": FIRST_CLEAR_COUNTS.get((stage["stageId"], reward["id"]), 1),
+                    "count": _first_clear_count(stage["stageId"], reward["id"]),
                 }
                 for _, reward in drop_info["displayDetailRewards"] or ()
                 if reward["dropType"] == category
@@ -879,7 +884,7 @@ def settle_opening_battle(player_data, summary):
     normal_stage, easy_stage = _opening_lower_difficulty_stages(stage_config)
     if stage_config["difficulty"] == "SIX_STAR":
         normal_stage = six_star_normal_stage(stage_config)
-    before = gacha_progression.snapshot_before_clear(
+    before = progression.snapshot_before_clear(
         player_data, timestamp, stage_id,
         normal_stage["stageId"] if normal_stage is not None else None,
         easy_stage["stageId"] if easy_stage is not None else None,
@@ -966,7 +971,7 @@ def settle_opening_battle(player_data, summary):
     refresh_opening_story_review(player_data, timestamp, stage_id=stage_id)
     settle_full_open(player_data, stage_id, attempt["firstClear"], timestamp)
     repair_unlocked_patch_forms(player_data, timestamp)
-    gacha_progression.notify_newly_eligible(player_data, before, timestamp)
+    progression.notify_newly_eligible(player_data, before, timestamp)
     return response
 
 
@@ -1027,7 +1032,7 @@ def finish_opening_story_stage(player_data, stage_id):
     response = {"result": 0, "rewards": [], "unlockStages": [], "alert": []}
     stage = player_data["dungeon"]["stages"][stage_id]
     if stage["state"] < COMPLETE:
-        before = gacha_progression.snapshot_before_clear(player_data, timestamp, stage_id)
+        before = progression.snapshot_before_clear(player_data, timestamp, stage_id)
         first_clear = stage["completeTimes"] == 0
         stage["state"] = COMPLETE
         stage["completeTimes"] += 1
@@ -1041,7 +1046,7 @@ def finish_opening_story_stage(player_data, stage_id):
         )
         refresh_opening_story_review(player_data, timestamp, stage_id=stage_id)
         refresh_opening_medals(player_data, timestamp, templates={"PassStoryStageSome"})
-        gacha_progression.notify_newly_eligible(player_data, before, timestamp)
+        progression.notify_newly_eligible(player_data, before, timestamp)
     for hook in content.REGISTRY.hooks("story_finished"):
         hook(player_data, stage_id, response, timestamp)
     if retro_id is not None:

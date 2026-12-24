@@ -1,8 +1,8 @@
 """act36side 泰拉饭: the meal handbook filled by battles."""
 from fastapi import APIRouter, Depends, Request
 
-from ..bp.bp_mission import require_opening_missions
 from ..const.filepath import ACTIVITY_TABLE
+from ..content.requests import require_opening_missions
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..side_story.events import (

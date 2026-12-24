@@ -2,12 +2,16 @@
 import re
 from functools import cache
 
+from fastapi import APIRouter, Depends, HTTPException, Request
+
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..content.requests import json_payload, require_opening_mode
+from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
 from ..char_build.equipment import opening_battle_stats
 from ..mission.missions import grant_mission_reward
-from ..util.stock_base import log_off, log_unsupported
+from ..resource.stock_base import log_off, log_unsupported
 
 PASSED = 2
 COMPLETE = 3
@@ -216,8 +220,34 @@ def claim_mainline_clue_rewards(player_data, record_ids) -> list[dict]:
     return items
 
 
+router = APIRouter(dependencies=[Depends(require_opening_mode)])
+
+
+@router.post("/mainlineClue/unlockClue")
+@player_data_decorator
+async def mainlineClue_unlockClue(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        open_mainline_clue(player_data, payload.get("id"))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    return {}
+
+
+@router.post("/mainlineClue/getRewards")
+@player_data_decorator
+async def mainlineClue_getRewards(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        items = claim_mainline_clue_rewards(player_data, payload.get("ids"))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    return {"items": items}
+
+
 ENTRY = Content(
     id="mainline_clue",
     synced=sync_mainline_clue,
     battle_settled=record_mainline_clue_battle,
+    router=router,
 )

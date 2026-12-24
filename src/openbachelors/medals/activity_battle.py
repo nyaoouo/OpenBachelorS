@@ -125,7 +125,7 @@ def _award_stage_medals(player_data, activity, attempt, timestamp):
 
 
 def record_opening_activity_battle_medals(player_data, attempt, summary):
-    from ..features.permanent_side_story_medals.events import event_suite
+    from ..features.permanent_side_story_medals.events import permanent_suite
 
     activity_id = side_story_battle_activity(attempt)
     if activity_id is None or attempt["practice"] or attempt["completeState"] < STAGE_STATES["PASS"]:
@@ -142,7 +142,8 @@ def record_opening_activity_battle_medals(player_data, attempt, summary):
     if not isinstance(counters, dict):
         return
     # The permanent version's rules cover the same-battle counts of an activity that has one.
-    rules = battle_medal_rules(activity, {TOTAL_TOKEN_TEMPLATE} if event_suite(activity) else BATTLE_TOKEN_TEMPLATES)
+    templates = {TOTAL_TOKEN_TEMPLATE} if permanent_suite(activity) else BATTLE_TOKEN_TEMPLATES
+    rules = battle_medal_rules(activity, templates)
     totals = _record_token_totals(player_data, activity, rules, counters)
     for rule in rules:
         if rule["template"] == TOTAL_TOKEN_TEMPLATE:

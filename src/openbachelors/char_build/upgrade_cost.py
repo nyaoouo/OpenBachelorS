@@ -3,7 +3,7 @@ from fractions import Fraction
 import math
 from typing import Literal
 
-from ..util.resource_runtime_state import active_resources, record_warning
+from ..resource.state import active_resources, record_warning
 
 
 Rounding = Literal["up", "down", "nearest"]

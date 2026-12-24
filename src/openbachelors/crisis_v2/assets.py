@@ -8,14 +8,15 @@ from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
 from ..const.filepath import CRISIS_V2_TABLE, VERSION_JSON
 from ..registry import Entry, Registry
-from ..util import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_schedule, stock_base
-from ..util import entry_hub
+from ..resource import gacha_bundle, gacha_history, gacha_linkage_asset, stock_base
+from ..gacha import schedule
+from ..resource import entry_hub
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_asset_filename
 from .season import LOCAL_CATALOG_REWARD_END, LOCAL_CATALOG_START
-from ..util.resource_runtime_state import active_resources
-from ..util.runtime_assets import generated_path, source_path, version_key
-from ..util.stock_base import StockError
+from ..resource.state import active_resources
+from ..resource.runtime_assets import generated_path, source_path, version_key
+from ..resource.stock_base import StockError
 
 
 SEASONS_DATA = "data/opening_crisis_seasons.json"
@@ -74,7 +75,7 @@ def asset_path(res_version, filename):
 
 
 def stock_version():
-    return gacha_schedule.base_version()
+    return schedule.base_version()
 
 
 def version_prefix():
@@ -156,7 +157,7 @@ def check(roots=None):
 
 
 def stock_overlay_available(roots=None):
-    if not gacha_schedule.stock_schedule_supported() or not active_season():
+    if not schedule.stock_schedule_supported() or not active_season():
         return False
     try:
         check(roots)
@@ -195,7 +196,7 @@ def season_overlay_items():
 
 
 def supported():
-    return gacha_schedule.schedule_supported() and active_season()
+    return schedule.schedule_supported() and active_season()
 
 
 def source_version(res_version):
@@ -297,9 +298,9 @@ def publish_manifest(res_version, manifest, index_path, scripts_path):
     )
     scripts_entry.update(gacha_linkage_asset.script_archive_entry(scripts))
     manifest.update(versionId=res_version, manifestName=name)
-    gacha_schedule.write_atomic(asset_path(res_version, get_asset_filename(name)), index_archive.getvalue())
-    gacha_schedule.write_atomic(asset_path(res_version, get_asset_filename(gacha_linkage_asset.entry_name())), scripts)
-    gacha_schedule.write_atomic(asset_path(res_version, get_asset_filename(table_entry())), season_table)
-    gacha_schedule.write_atomic(asset_path(res_version, hub_filename), hub)
-    gacha_schedule.write_atomic(asset_path(res_version, "hot_update_list.json"), json.dumps(manifest).encode())
+    schedule.write_atomic(asset_path(res_version, get_asset_filename(name)), index_archive.getvalue())
+    schedule.write_atomic(asset_path(res_version, get_asset_filename(gacha_linkage_asset.entry_name())), scripts)
+    schedule.write_atomic(asset_path(res_version, get_asset_filename(table_entry())), season_table)
+    schedule.write_atomic(asset_path(res_version, hub_filename), hub)
+    schedule.write_atomic(asset_path(res_version, "hot_update_list.json"), json.dumps(manifest).encode())
     return manifest

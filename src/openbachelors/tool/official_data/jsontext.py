@@ -52,9 +52,11 @@ def _scalar(value):
 
 
 class Document:
-    def __init__(self, path):
+    def __init__(self, path, empty=None):
+        """`empty` is the text to start a missing file from; without it the file must exist."""
         self.path = path
-        self.text = self.original = path.read_bytes().decode("utf-8")
+        self.new = empty is not None and not path.exists()
+        self.text = self.original = empty if self.new else path.read_bytes().decode("utf-8")
         json.loads(self.text)
         self.newline = "\r\n" if "\r\n" in self.text else "\n"
         indented = re.search(r"\n( +|\t+)", self.text)
@@ -119,7 +121,7 @@ class Document:
         node = self.node(path)
         self._splice(node.start, node.end, self._render(value, node, len(path)))
 
-    def _insert(self, node, depth, at, entries, template):
+    def _insert(self, node, depth, at, entries, template, sibling=True):
         """Splice (key, value) entries into `node` before member `at`."""
         multiline = not node.members or "\n" in self.text[node.start:node.end]
         pad = self.newline + self.unit * (depth + 1) if multiline else ""
@@ -127,7 +129,7 @@ class Document:
         pieces = []
         for key, value in entries:
             child = template
-            if child is None and node.members:
+            if child is None and sibling and node.members:
                 child = self._template(node, key, len(node.members), value)
             rendered = self._render(value, child, depth + 1)
             pieces.append(rendered if key is None else f"{_scalar(key)}: {rendered}")
@@ -142,14 +144,19 @@ class Document:
             start = node.members[at][1]
             self._splice(start, start, joined + separator)
 
-    def append(self, path, entries, template=None):
+    def append(self, path, entries, template=None, sibling=True):
         """Add entries at the end; `entries` are values for an array, (key, value) pairs for an object."""
         if not entries:
             return
         node = self.node(path)
         if node.kind is list:
             entries = [(None, value) for value in entries]
-        self._insert(node, len(path), len(node.members), entries, template)
+        self._insert(node, len(path), len(node.members), entries, template, sibling)
+
+    def fill_lines(self, values):
+        """Fill an empty top-level array, one value per line."""
+        lines = ("," + self.newline).join(self.unit + _scalar(value) for value in values)
+        self.text = f"[{self.newline}{lines}{self.newline}]{self.newline}"
 
     def insert_sorted(self, path, mapping):
         """Add new keys to an object whose keys are sorted."""
@@ -175,13 +182,13 @@ class Document:
             self._splice(members[index - 1][2].end, members[index][2].end, "")
 
     def diff(self, label):
-        lines = unified_diff(
-            self.original.splitlines(), self.text.splitlines(), f"a/{label}", f"b/{label}", lineterm="", n=2,
-        )
+        before, source = ([], "/dev/null") if self.new else (self.original.splitlines(), f"a/{label}")
+        lines = unified_diff(before, self.text.splitlines(), source, f"b/{label}", lineterm="", n=2)
         return "\n".join(lines)
 
     def save(self):
         json.loads(self.text)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_name(self.path.name + ".tmp")
         temporary.write_bytes(self.text.encode("utf-8"))
         os.replace(temporary, self.path)

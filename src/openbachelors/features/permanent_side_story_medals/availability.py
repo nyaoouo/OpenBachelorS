@@ -4,7 +4,7 @@ from ...const.filepath import RETRO_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...medals.activity import medal_activity_basic
 from ...side_story.events import USE_ACTIVE_REOPEN, side_story_reward_window
-from ...util.resource_runtime_state import active_resources
+from ...resource.state import active_resources
 from . import SETTING
 from .catalog import MedalSuite, permanent_medal_catalog
 

@@ -1,6 +1,6 @@
 from ..const.filepath import MAIL_JSON
 from ..util.const_json_loader import const_json_loader
-from .admin_mail import expire_player_mail, list_player_admin_mail
+from ..admin.mail import expire_player_mail, list_player_admin_mail
 from ..mail.system_mail import deliver_opening_system_mail
 
 

@@ -3,7 +3,7 @@ from ..const.filepath import STAGE_TABLE
 from ..content.base import Content
 from ..util.const_json_loader import const_json_loader
 from ..quest.stage import has_cleared_opening_stage
-from ..util.stock_base import log_off
+from ..resource.stock_base import log_off
 from .base import KeyItem
 from .special_story import PASSED, STATE_KEY, condition_drop_items, grant_key_item
 

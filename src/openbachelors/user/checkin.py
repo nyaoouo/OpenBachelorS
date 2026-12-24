@@ -1,12 +1,12 @@
 from ..const.filepath import RES_EXCEL_DIRPATH
-from ..util import stock_base
+from ..resource import stock_base
 from ..util.const_json_loader import const_json_loader
 from .guide import NEWBIE_LIST, opening_newbie_group
 from ..medals.award import refresh_opening_medals
 from ..mission.missions import DAY_SECONDS, grant_mission_reward, opening_mission_day
 from .profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
 from ..shop.goods import opening_shop_month
-from ..util.skin_reward import grant_opening_skin
+from .skin_reward import grant_opening_skin
 
 
 CHECKIN_TABLE = RES_EXCEL_DIRPATH + "checkin_table.json"

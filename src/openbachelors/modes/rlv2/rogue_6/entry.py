@@ -41,6 +41,5 @@ ENTRY = Theme(
     band_conditions_met=record_silver_seal,
     collect_run=collect_run,
     refreshed=repair_blackflow_hunt,
-    resume_run=Rlv2Theme6BasicManager.reopen_interrupted_battle,
 )
 """rogue_6 沉沦者的黑流树海."""

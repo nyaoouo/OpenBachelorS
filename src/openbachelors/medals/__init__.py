@@ -7,7 +7,8 @@ from .base import BattleRule, Counter, Milestone
 def _battle_rules():
     # Imported at call time: the rules import medals.award, which imports this package.
     from .battle_rules import (
-        deep_sea_components, device_state, enemy_kills, same_battle_at_most, same_battle_positive, scoped_totals,
+        battle_heal, deep_sea_components, device_state, enemy_kills, same_battle_at_most, same_battle_positive,
+        scoped_totals,
     )
 
     return (
@@ -17,6 +18,7 @@ def _battle_rules():
         deep_sea_components.ENTRY,
         same_battle_at_most.ENTRY,
         device_state.ENTRY,
+        battle_heal.ENTRY,
     )
 
 

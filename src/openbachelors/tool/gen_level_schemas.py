@@ -1,4 +1,4 @@
-"""Generate util/level_schemas.py from OpenArknightsFBS level schema revisions."""
+"""Generate resource/level_schemas.py from OpenArknightsFBS level schema revisions."""
 
 import argparse
 from pathlib import Path
@@ -6,10 +6,10 @@ import re
 import subprocess
 import sys
 
-REVISIONS = ("0cc417e", "7179e14", "6121fa9", "b24069f", "f05471a")
+REVISIONS = ("0cc417e", "7179e14", "b11b249", "6121fa9", "fdeb291", "b24069f", "f05471a")
 REPOSITORY = "https://github.com/MooncellWiki/OpenArknightsFBS"
 SCHEMA_PATH = "FBS/prts___levels.fbs"
-OUTPUT = Path(__file__).resolve().parent.parent / "util" / "level_schemas.py"
+OUTPUT = Path(__file__).resolve().parent.parent / "resource" / "level_schemas.py"
 WRAPPED_TABLE = "clz_Torappu_EnemyDatabase_AttributesData"
 SCALARS = {
     "bool": (1, 0, 1), "byte": (1, -128, 127), "ubyte": (1, 0, 255), "short": (2, -(1 << 15), (1 << 15) - 1),

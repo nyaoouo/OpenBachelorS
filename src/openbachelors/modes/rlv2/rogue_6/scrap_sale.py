@@ -1,11 +1,6 @@
-from .scrap import (
-    BLACKFLOW_MOSS,
-    BLACKFLOW_MOSS_BALL,
-    BLACKFLOW_SUPPORTED_SCRAPS,
-    BLACKFLOW_TRAVEL_FLUFF,
-    BLACKFLOW_WHEEL,
-    scrap_catalogue,
-)
+from .goods_scrap import GOODS
+from .move_scrap import VEHICLES
+from .scrap import scrap_catalogue
 
 
 def blackflow_scrap_sale_price(item, *, expanded=False):
@@ -15,9 +10,11 @@ def blackflow_scrap_sale_price(item, *, expanded=False):
         return price if type(price) is int and price >= 0 else None
     if expanded and item_id in scrap_catalogue()["passiveScrapData"]:
         return scrap_catalogue()["passiveScrapData"][item_id]["sellPrice"]
-    if item_id in (BLACKFLOW_MOSS, BLACKFLOW_MOSS_BALL, BLACKFLOW_TRAVEL_FLUFF):
+    good = GOODS.get(item_id)
+    if good is not None and good.sold_in_any_run:
         return item["value"]
-    if item_id == BLACKFLOW_WHEEL or (expanded and item_id in BLACKFLOW_SUPPORTED_SCRAPS):
+    vehicle = VEHICLES.get(item_id)
+    if vehicle is not None and (expanded or vehicle.sold_in_any_run):
         move = scrap_catalogue()["moveScrapData"][item_id]
         if item["useCnt"] > 0:
             return move["sellPrice"]
@@ -55,5 +52,7 @@ def quote_blackflow_scrap_sale(scrap, recycle, *, expanded=False):
     )
     quote = {"items": items, "gold": sum(item["gold"] for item in items), "clearsActiveVehicle": clears_active}
     if expanded:
-        quote["refreshCount"] = sum(item["itemId"] == "rogue_6_scrap_G_18" for item in items)
+        quote["refreshCount"] = sum(
+            good.sale_refreshes for item in items if (good := GOODS.get(item["itemId"])) is not None
+        )
     return quote

@@ -1216,6 +1216,8 @@ class Rlv2Theme4BasicManager(NodeSceneRoute, Rlv2BasicManager):
             return
         pending = current["player"]["pending"].copy()
         battle = pending[0]["content"]["battle"]
+        if "shadowHpBp" in battle:
+            return
         binding = projection["binding"]
         battle["shadowHpBp"] = binding["shadowHpBp"]
         theme = opening_roguelike_theme(self.theme_id)

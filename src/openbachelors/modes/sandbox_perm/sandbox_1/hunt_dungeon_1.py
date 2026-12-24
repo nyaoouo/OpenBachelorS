@@ -1,4 +1,6 @@
 from ....util import run_random as random
+from .rare_animals import PREY, rare_animal
+from .variant_rift_map import VARIANT_TARGET_RAID_ID
 
 
 HUNT_RIFT_ID = "hunt_dungeon_1"
@@ -56,6 +58,36 @@ def hunt_rift_prey(level):
     return random.choice(prey) if len(prey) > 1 else prey[0]
 
 
+def place_hunt_prey(dungeon):
+    """Turn the prey raid of a hunting rift into the rare animal that the client draws and reports."""
+    raids = dungeon["enemy"]["enemyRush"]
+    if VARIANT_TARGET_RAID_ID not in raids or raids[VARIANT_TARGET_RAID_ID]["groupKey"] not in HUNT_PREY:
+        return
+    raid = raids[VARIANT_TARGET_RAID_ID]
+    if raid["enemy"][0][0]:
+        group = raid["groupKey"]
+        enemy = HUNT_PREY[group][0]
+        leaders = raid["boss"] if "boss" in raid else {}
+        health = {"health": leaders[enemy]["hpRatio"]} if enemy in leaders else {}
+        if "rareAnimal" not in dungeon["enemy"]:
+            dungeon["enemy"]["rareAnimal"] = {}
+        dungeon["enemy"]["rareAnimal"][VARIANT_TARGET_RAID_ID] = rare_animal(
+            PREY, enemy, group, raid["path"][0], days=dungeon["map"]["season"]["remain"], source=HUNT_RIFT_ID,
+            found=True, **health,
+        )
+    del raids[VARIANT_TARGET_RAID_ID]
+
+
+def hunt_prey(dungeon, node_id):
+    """Return the prey if it waits on this block."""
+    enemy = dungeon["enemy"]
+    if "rareAnimal" not in enemy or VARIANT_TARGET_RAID_ID not in enemy["rareAnimal"]:
+        return
+    prey = enemy["rareAnimal"][VARIANT_TARGET_RAID_ID]
+    if prey["src"]["id"] == HUNT_RIFT_ID and prey["path"][0] == node_id:
+        return prey
+
+
 def hunt_rift_target_result(rows, expected_uid, *, enemy, won, hunted=None, dropped=None):
     if not won:
         return False
@@ -77,6 +109,11 @@ def hunt_rift_target_result(rows, expected_uid, *, enemy, won, hunted=None, drop
     if outcome not in ("defeated", "alive"):
         return None
     return outcome == "defeated"
+
+
+def launcher_supplied(state):
+    """Whether the hunting blocks of the rift hold a 追猎发射台 of their own."""
+    return state.get("rift") == HUNT_RIFT_ID and state["difficultyLevel"] <= 1
 
 
 def hunt_rift_runes(level):

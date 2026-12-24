@@ -8,7 +8,7 @@ from .furni_supply import permanent_furniture_ids
 from ..mission.missions import record_opening_mission_progress
 from .goods import SHOP_CLIENT_TABLE, shop_carousel_window
 from .ordering import by_field, load_newest_first, newest_first
-from ..util.stock_base import log_off
+from ..resource.stock_base import log_off
 
 
 # Sale metadata from LocalArknights 5cd68ae, checked against the 2.7.91 client table.

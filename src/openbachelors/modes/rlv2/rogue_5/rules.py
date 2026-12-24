@@ -573,27 +573,10 @@ class YanOpeningRoute(YanNodeHooks):
         node_id = self.get_node_idx(position["x"], position["y"])
         target = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"][node_id]
         if stage_id is not None:
-            verdict = self.yan_fifth_battle_permission(current, route, target)
+            verdict = self.yan_battle_verdict(current, route, target, stage_id)
             if verdict is not None:
                 return verdict or self.movement_error()
-            if stage_id in FIFTH_STAGES or (
-                stage_id == YAN_RECORDING and not self.yan_recording_is_ready(current, route, target)
-            ):
-                return self.movement_error()
-            if stage_id == HUNT_BOSS and self.yan_has_earned_moji(route):
-                actors = set(self.yan_squad_ids() or ())
-                if actors.intersection(current["troop"]["expedition"].copy()):
-                    return self.movement_error()
         body = route.get("body")
-        if stage_id == BODY_BOSS and body is not None and (
-            body["phase"] != "ritual" or not self.yan_has_relic(TABLET) or self.yan_e4_committed(route)
-        ):
-            return self.movement_error()
-        if stage_id is not None and route.get("clarity") is not None:
-            if not self.yan_candle_squad_can_battle(route, stage_id):
-                return self.movement_error()
-        if stage_id is not None and route["enrolled"]:
-            return self.yan_squad_can_battle(route, stage_id)
         content = target["realContent"] if "realContent" in target else {}
         if "scene" in content and content["scene"] == MEMORY_MARKET:
             state = route.get("memory")
@@ -617,6 +600,35 @@ class YanOpeningRoute(YanNodeHooks):
                 and self.yan_floor() == 4 and route["skyEntered"] and not self.yan_e4_committed(route)
             ) or self.movement_error()
         return True
+
+    def yan_battle_verdict(self, current, route, target, stage_id):
+        """Whether the endings under way let the squad fight here, None when they have no say."""
+        verdict = self.yan_fifth_battle_permission(current, route, target)
+        if verdict is not None:
+            return verdict
+        if stage_id in FIFTH_STAGES or (
+            stage_id == YAN_RECORDING and not self.yan_recording_is_ready(current, route, target)
+        ):
+            return False
+        if stage_id == HUNT_BOSS and self.yan_has_earned_moji(route):
+            actors = set(self.yan_squad_ids() or ())
+            if actors.intersection(current["troop"]["expedition"].copy()):
+                return False
+        body = route.get("body")
+        if stage_id == BODY_BOSS and body is not None and (
+            body["phase"] != "ritual" or not self.yan_has_relic(TABLET) or self.yan_e4_committed(route)
+        ):
+            return False
+        if route.get("clarity") is not None and not self.yan_candle_squad_can_battle(route, stage_id):
+            return False
+        return self.yan_squad_can_battle(route, stage_id) if route["enrolled"] else None
+
+    def squad_may_fight(self, current, stage_id):
+        route = self.yan_route()
+        if route is None:
+            return True
+        verdict = self.yan_battle_verdict(current, route, self.get_current_node(), stage_id)
+        return verdict is None or verdict
 
     def rlv2_moveTo(self):
         self.yan_ensure_stash()
@@ -1053,13 +1065,11 @@ class YanOpeningRoute(YanNodeHooks):
     def yan_squad_can_battle(self, route, stage_id):
         actors = self.yan_squad_ids()
         if actors is None:
-            return self.movement_error()
+            return False
         chars = set(actors)
         if stage_id == HUNT_BOSS:
-            return (
-                route["released"] and bool(chars) and chars.issubset(route["enrolled"])
-            ) or self.movement_error()
-        return not chars.intersection(route["enrolled"]) or self.movement_error()
+            return route["released"] and bool(chars) and chars.issubset(route["enrolled"])
+        return not chars.intersection(route["enrolled"])
 
     def get_unkeep_buff(self):
         buffs = super().get_unkeep_buff()

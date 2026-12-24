@@ -5,24 +5,16 @@ from ..const.filepath import CHARACTER_TABLE, ITEM_TABLE, RES_EXCEL_DIRPATH
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import grant_mission_reward, record_opening_mission_progress
 from ..side_story.reopen import reopened_battle_end
-from ..util.operator_reward import award_opening_operator
+from ..user.operator_reward import award_opening_operator
 
 
 logger = logging.getLogger(__name__)
 SHOP_MONTHS = "opening_shop_months"
 SHOP_CLIENT_TABLE = RES_EXCEL_DIRPATH + "shop_client_table.json"
 MONTHLY_RESET_OFFSET = 4 * 3600
+VOUCHER_DATA = "data/opening_voucher_shop.json"
 CN_TIME = timezone(timedelta(hours=8))
-# 推断 from PRTS 采购中心/凭证交易所 rev 451223: pair added 11/01 (12:00 per the 2026 announcement), 4★ 150 then 5★ 600, limit 6
-CONTRACT_PAIRS = (
-    (2019, "char_355_ethan", "char_275_breeze"),
-    (2021, "char_4004_pudd", "char_449_glider"),
-    (2022, "char_4063_quartz", "char_466_qanik"),
-    (2023, "char_4100_caper", "char_499_kaitou"),
-    (2024, "char_4165_ctrail", "char_4148_philae"),
-    (2025, "char_4051_akkord", "char_394_hadiya"),
-    (2026, "char_4170_hdbell", "char_4169_caledo"),
-)
+# Each contractPairs row of VOUCHER_DATA is (year, 4★, 5★), on sale from that 11/01 12:00.
 CONTRACT_PRICES = (150, 600)
 CONTRACT_LIMIT = 6
 # Local shelf (user, 2026-12-23): every class of the tokens, whose official batches hold a few classes at a time.
@@ -79,7 +71,8 @@ def _good(good_id, name, price, slot, limit, item, end, shop_type):
 def opening_contract_goods(timestamp):
     goods = []
     characters = const_json_loader[CHARACTER_TABLE]
-    for number, (year, *char_ids) in enumerate(CONTRACT_PAIRS):
+    pairs = const_json_loader[VOUCHER_DATA]["contractPairs"].copy()
+    for number, (year, *char_ids) in enumerate(pairs):
         if timestamp < int(datetime(year, 11, 1, 12, tzinfo=CN_TIME).timestamp()):
             continue
         for offset, (char_id, price) in enumerate(zip(char_ids, CONTRACT_PRICES)):

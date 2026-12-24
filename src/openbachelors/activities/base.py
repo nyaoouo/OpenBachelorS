@@ -46,8 +46,6 @@ class SideStoryPlay(Content):
 
     # state of a live event, at login and stage unlocks: (player_data, activity_id, timestamp)
     refresh: Callable[[object, str, int], object]
-    # routes only this module uses, mounted by app.py
-    router: APIRouter | None = None
     # missions the play counts and pays itself, asked by activity id
     missions: MissionPlay | None = None
 

@@ -18,7 +18,7 @@ from ..const.filepath import (
     ITEM_TABLE, OPENING_STAGE_DROP_CALIBRATION, OPENING_STAGE_DROP_DEFAULTS, RETRO_TABLE, STAGE_TABLE, ZONE_TABLE,
 )
 from ..quest.hand_table import HAND_SECTIONS, validate_hand_sections
-from ..util.resource_publications import write_atomic
+from ..resource.publications import write_atomic
 from .generate_stage_drop_calibration import CHANNELS, SOURCE_FILES, write_table
 from .stage_drop_defaults import RELEASE_THRESHOLD, drop_class_key, load_defaults
 from .stage_drop_fit import _materializable_groups, _own_shape, _stage_window, fit_stage, item_allocations, load_evidence

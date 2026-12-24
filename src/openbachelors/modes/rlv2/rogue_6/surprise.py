@@ -4,7 +4,6 @@ from random import Random
 from .ending_3 import MASTER_KEY
 
 
-QUIET_VEHICLE = "rogue_6_scrap_M_07"
 # lubiao.wiki saw it in 0.79 % of 4706 uses. Past floor IV the next floor needs a beaten boss.
 QUIET_ODDS, QUIET_LAST_FLOOR = 100, 4
 _SCENE, _CHOICE = "scene_ro6_surprise_", "choice_ro6_surprise_"

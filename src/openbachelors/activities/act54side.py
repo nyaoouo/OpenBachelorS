@@ -3,8 +3,8 @@ from random import getrandbits, sample
 
 from fastapi import APIRouter, Depends, Request
 
-from ..bp.bp_mission import require_opening_missions
 from ..const.filepath import ACTIVITY_TABLE
+from ..content.requests import require_opening_missions
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES

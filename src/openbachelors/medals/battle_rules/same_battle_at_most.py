@@ -39,6 +39,10 @@ STAGES = {
     "act43side_07": ("Activities/act43side/level_act43side_07", "crblt_boom"),
     "act47side_06": ("Activities/act47side/level_act47side_06", "killed_by_nstree"),
     "act47side_08": ("Activities/act47side/level_act47side_08", "killed_by_ray"),
+    "act49side_10": ("Activities/act49side/level_act49side_10", "sui_part_sealed"),
+    "act51side_05": ("Activities/act51side/level_act51side_05", "ubtower_warning"),
+    "act51side_08": ("Activities/act51side/level_act51side_08", "ubprison_lock_character"),
+    "act52side_08": ("Activities/act52side/level_act52side_08", "boss_fireboom"),
 }
 # The parameters name no entity, and other devices log `born` too.
 STAGE_UNITS = {"act26side_ex07": frozenset({"tile_woodrd"})}

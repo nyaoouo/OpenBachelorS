@@ -2,7 +2,7 @@ import json
 import logging
 from pathlib import Path
 
-from ..util.stock_base import log_off
+from ..resource.stock_base import log_off
 
 
 SHOP_ORDER_SETTINGS_PATH = Path("admin_data/shop_order_settings.json")
@@ -95,3 +95,25 @@ def rank_by_added(goods, key, *, route, field):
     order = sorted(range(len(goods)), key=lambda i: (keys[i], goods[i][field], goods[i]["goodId"]))
     ranks = {index: rank for rank, index in enumerate(order, 1)}
     return [{**good, field: ranks[i]} for i, good in enumerate(goods)]
+
+
+def high_good_kind(good):
+    """'one-time' for a voucher skin, 'recurring' for a ladder or the local shelf, else the open pool's."""
+    good_id = good["goodId"]
+    if good_id.startswith("HS_opening_skin_"):
+        return "one-time"
+    if good["progressGoodId"] is not None or good_id.startswith("HS_opening_local_"):
+        return "recurring"
+    return "pool"
+
+
+def classic_good_kind(good):
+    if good["goodId"].startswith("KS_skin_"):
+        return "one-time"
+    return "recurring" if "progressGoodId" in good and good["progressGoodId"] is not None else "pool"
+
+
+def pool_goods_key(goods, kind):
+    return current_pool_key(
+        goods, pool=lambda good: kind(good) == "pool", one_time=lambda good: kind(good) == "one-time",
+    )

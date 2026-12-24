@@ -1,0 +1,10 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT24SIDE", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_1048_orchd2", "char_1049_catap2", "char_4215_buddy"],
+  "restoration": {
+    "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+    "levels": 19,
+    "routes": ["ZONE_MAP", "BATTLE_FINISH", "SQUAD_HOME_PLUGIN", "STAGE_PREVIEW_PLUGIN"],
+    "audioBundle": "audio/custom_se/act50side.ab"
+  }
+}

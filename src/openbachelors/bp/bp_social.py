@@ -4,11 +4,12 @@ from fastapi import HTTPException
 from fastapi import Request
 
 from ..const.json_const import true, false, null
+from ..content.requests import require_opening_mode
 from ..const.filepath import CONFIG_JSON, GAMEDATA_CONST, VERSION_JSON
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..building.visit import receive_opening_social_point
-from ..util.player_data import is_opening_mode, player_data_decorator
+from ..util.player_data import player_data_decorator
 from ..social.friends import (
     delete_opening_friend,
     opening_friend_and_sent_lists,
@@ -22,12 +23,6 @@ from ..social.friends import (
 
 
 router = APIRouter()
-
-
-async def require_opening_mode():
-    if not is_opening_mode():
-        raise HTTPException(status_code=404)
-
 
 opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])
 

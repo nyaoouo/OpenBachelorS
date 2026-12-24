@@ -3,14 +3,18 @@ import copy
 import random
 from collections.abc import Iterable
 
+from fastapi import APIRouter, Depends, Request
+
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..content.requests import json_payload, refused, require_opening_mode
+from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import ConstJson, ConstJsonLike, const_json_loader
 from ..util.faketime import faketime
 from ..util.helper import client_bool
 from ..mission.missions import grant_mission_reward
 from ..quest.stage import PASSED, has_cleared_opening_stage
-from ..util.stock_base import log_off, log_unsupported
+from ..resource.stock_base import log_off, log_unsupported
 from .explore_rules import active_explore_rule_set_id, load_explore_rule_set
 
 # Torappu.PlayerMainlineExplore.GameState and DecisionNodeType (re/explore.md § A).
@@ -684,10 +688,99 @@ def give_up_game(player_data) -> None:
     _end_run(player_data, explore)
 
 
+router = APIRouter(dependencies=[Depends(require_opening_mode)])
+
+
+@router.post("/explore/selectInitGroup")
+@player_data_decorator
+async def explore_selectInitGroup(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        select_init_group(player_data, payload.get("groupId"), payload.get("heritage"))
+    except ValueError as error:
+        raise refused(error)
+    return {}
+
+
+@router.post("/explore/selectEventChoice")
+@player_data_decorator
+async def explore_selectEventChoice(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        return select_event_choice(player_data, payload.get("index"))
+    except ValueError as error:
+        raise refused(error)
+
+
+@router.post("/explore/selectTargetChoice")
+@player_data_decorator
+async def explore_selectTargetChoice(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        select_target_choice(player_data, payload.get("index"))
+    except ValueError as error:
+        raise refused(error)
+    return {}
+
+
+@router.post("/explore/confirmPassTarget")
+@player_data_decorator
+async def explore_confirmPassTarget(player_data, request: Request):
+    await json_payload(request)
+    try:
+        confirm_pass_target(player_data)
+    except ValueError as error:
+        raise refused(error)
+    return {}
+
+
+@router.post("/explore/settleGame")
+@player_data_decorator
+async def explore_settleGame(player_data, request: Request):
+    await json_payload(request)
+    try:
+        settle_game(player_data)
+    except ValueError as error:
+        raise refused(error)
+    return {}
+
+
+@router.post("/explore/giveUpGame")
+@player_data_decorator
+async def explore_giveUpGame(player_data, request: Request):
+    await json_payload(request)
+    try:
+        give_up_game(player_data)
+    except ValueError as error:
+        raise refused(error)
+    return {}
+
+
+@router.post("/explore/confirmMission")
+@player_data_decorator
+async def explore_confirmMission(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        return {"reward": claim_mission(player_data, payload.get("id"))}
+    except ValueError as error:
+        raise refused(error)
+
+
+@router.post("/explore/confirmMissionList")
+@player_data_decorator
+async def explore_confirmMissionList(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        return {"reward": claim_missions(player_data, payload.get("idList"))}
+    except ValueError as error:
+        raise refused(error)
+
+
 ENTRY = Content(
     id="explore",
     synced=sync_explore,
     battle_settled=record_explore_battle,
     story_finished=record_explore_story,
     furniture_rewards=explore_furniture_rewards,
+    router=router,
 )

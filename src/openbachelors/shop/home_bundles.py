@@ -4,7 +4,7 @@ from ..const.filepath import DISPLAY_META_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..user.profile_cosmetics import opening_cosmetic_catalog, player_owns_opening_cosmetic
 from .goods import SHOP_CLIENT_TABLE
-from ..util.stock_base import log_off
+from ..resource.stock_base import log_off
 
 
 HOME_BUNDLE_TABLE = "data/opening_home_cosmetic_bundles.json"

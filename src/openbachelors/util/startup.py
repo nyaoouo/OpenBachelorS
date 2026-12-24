@@ -5,7 +5,9 @@ from zipfile import BadZipFile
 from fastapi import HTTPException
 
 from ..bp import bp_admin, bp_config
-from . import gacha_bundle, gacha_schedule, runtime_assets, startup_progress, stock_base
+from ..resource import gacha_bundle, runtime_assets, stock_base
+from ..gacha import schedule as gacha_schedule
+from . import startup_progress
 from .state_epoch import (
     LEGACY_OPENING_STATE_EPOCH, OPENING_STATE_EPOCH, complete_opening_state_upgrade, read_opening_state_epoch,
 )

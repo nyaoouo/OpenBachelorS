@@ -3,7 +3,7 @@ from ..util.const_json_loader import ConstJsonLike, const_json_loader
 from .equipment import initialize_opening_equipment
 from .upgrade import meets_phase_level
 from ..user.guide import STAGE_STATES
-from ..util.stock_base import log_unsupported
+from ..resource.stock_base import log_unsupported
 
 
 def _is_mapping(node):

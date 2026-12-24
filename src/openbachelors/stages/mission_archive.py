@@ -1,14 +1,18 @@
 """mainline.charVoiceRecord 尘封密室: the voice records of a chapter and their rewards."""
 import re
 
+from fastapi import APIRouter, Depends, HTTPException, Request
+
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..content.requests import json_payload, require_opening_mode
+from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import ConstJson, ConstJsonLike, const_json_loader
 from ..util.faketime import faketime
 from ..mission.missions import grant_mission_reward
 from ..quest.stage import COMPLETE, PASSED, has_cleared_opening_stage
-from ..util.operator_reward import award_opening_operator
-from ..util.stock_base import log_unsupported
+from ..user.operator_reward import award_opening_operator
+from ..resource.stock_base import log_unsupported
 from . import explore
 
 REWARDS = "data/opening_mission_archive_rewards.json"
@@ -194,9 +198,32 @@ def claim_node_reward(player_data, topic_id, node_id):
     return _grant(player_data, _rewards_of(topic_id, "nodes", node_id))
 
 
+router = APIRouter(dependencies=[Depends(require_opening_mode)])
+
+
+@router.post("/mainline/enterCharVoiceRecord")
+@player_data_decorator
+async def mainline_enterCharVoiceRecord(player_data, request: Request):
+    items = claim_entry_reward(player_data, (await json_payload(request)).get("topicId"))
+    if items is None:
+        raise HTTPException(status_code=400, detail="Archive entry is unavailable")
+    return {"reward": items}
+
+
+@router.post("/mainline/confirmCharVoiceRecordReward")
+@player_data_decorator
+async def mainline_confirmCharVoiceRecordReward(player_data, request: Request):
+    payload = await json_payload(request)
+    items = claim_node_reward(player_data, payload.get("topicId"), payload.get("nodeId"))
+    if items is None:
+        raise HTTPException(status_code=400, detail="Archive node is unavailable")
+    return {"reward": items}
+
+
 ENTRY = Content(
     id="mission_archive",
     synced=sync_mission_archive,
     battle_settled=record_mission_archive_battle,
     story_finished=record_mission_archive_story,
+    router=router,
 )

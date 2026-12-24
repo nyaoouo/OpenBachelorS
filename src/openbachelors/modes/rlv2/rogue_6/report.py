@@ -130,7 +130,7 @@ def blackflow_sun_observation(player_data, payload, stage_id, metadata, expected
     # journal.randomSeed is independent of the seed on the active BATTLE pending.
     current = player_data["rlv2"]["current"]
     pending = current["player"]["pending"]
-    if current["game"]["theme"] != "rogue_6" or not len(pending) or pending[0]["type"] != "BATTLE":
+    if not len(pending) or pending[0]["type"] != "BATTLE":
         return None
     battle = pending[0]["content"]["battle"]
     if (

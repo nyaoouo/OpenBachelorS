@@ -16,6 +16,7 @@ from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..quest.hand_table import hand_section
 from .local_reopen import local_reopen_record
+from .records import RECORDS
 from .reopen import (
     ACTIVITY_ID,
     ACTIVITY_TYPE,
@@ -28,14 +29,13 @@ from .reopen import (
     side_story_basic,
     unsupported_events,
 )
-from ..util.stock_base import log_off
+from ..resource.stock_base import log_off
 
 
 _NORMAL_CODE = re.compile(r"^[A-Z]+-\d+$")
 _S_CODE = re.compile(r"-S-\d+(-[AB])?$")
 _ZERO_AP_CODE = re.compile(r"-(MO|P|SP)-(\d+)$")
 ENTRY_REQUIREMENT = "main_01-10"
-REWARDS_CONFIG = "data/opening_side_story_rewards.json"
 RETRO_STAGE_FIRST_COMPLETES = "opening_retro_stage_first_completes"
 REPLICATE_TABLE = RES_EXCEL_DIRPATH + "replicate_table.json"
 
@@ -194,10 +194,14 @@ def side_story_token_id(activity_id=ACTIVITY_ID):
 
 
 def side_story_local_rewards(activity_id=ACTIVITY_ID):
-    if REWARDS_CONFIG in const_json_loader:
-        config = const_json_loader[REWARDS_CONFIG]
-        if activity_id in config:
-            return config[activity_id]
+    record = RECORDS.get(activity_id)
+    if record is not None and record.favor_operators is not None:
+        return ConstJson({"favorOperators": list(record.favor_operators)})
+
+
+def side_story_shelves():
+    """activity id -> exchange shop shelf, for every record that has one."""
+    return ConstJson({record.id: record.shop.json_obj for record in RECORDS if record.shop is not None})
 
 
 def is_side_story_token(stage, item, activity_id=CURRENT_ACTIVITY):

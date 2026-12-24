@@ -64,7 +64,8 @@ from ..medals.progress import (
 from ..medals.award import has_earned_medal
 from ..modes.sandbox_perm.archive import project_reclamation_archive
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
-from . import battle_reports, item_audit
+from ..admin import battle_reports
+from . import item_audit
 from .extra_save import BasicExtraSave, ExtraSave, DBExtraSave
 from .faketime import faketime
 from .helper import (
@@ -81,7 +82,7 @@ from ..user.cosmetic_progress import (
     refresh_opening_cosmetic_progress,
 )
 from .last_reply import answer_once
-from .migrations import apply_opening_migrations
+from ..user.migrations import apply_opening_migrations
 from .profile_store import (
     get_opening_profile_lock,
     get_opening_profile_path,

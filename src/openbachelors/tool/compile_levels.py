@@ -9,9 +9,9 @@ import sys
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZlibError
 
-from ..util import gacha_bundle
+from ..resource import gacha_bundle
 from ..util.helper import get_asset_filename
-from ..util.level_data import (
+from ..resource.level_data import (
     BASE_REVISION, HEADER_SIZE, REVISIONS, LevelDataError, convert, decode, encode, read_levels, write_levels,
 )
 

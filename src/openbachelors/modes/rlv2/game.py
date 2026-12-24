@@ -39,8 +39,8 @@ from .progress import (
     restore_opening_roguelike_band,
     settle_opening_roguelike_progress,
 )
-from ...util.operator_reward import award_opening_operator
-from ...util.skin_reward import grant_opening_skin, player_owns_skin
+from ...user.operator_reward import award_opening_operator
+from ...user.skin_reward import grant_opening_skin, player_owns_skin
 
 
 RUN_PROGRESS = "opening_roguelike_run_progress"

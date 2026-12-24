@@ -1,25 +1,17 @@
 import random
 
 from ..game import opening_roguelike_pending, opening_roguelike_theme
+from .goods_scrap import GOODS, SEED
+from .move_scrap import VEHICLE_SCRAPS
 from .passive_scrap import PASSIVE_SCRAPS
 from .scrap import (
-    BLACKFLOW_SCRAP, BLACKFLOW_SUPPORTED_SCRAPS, add_blackflow_scrap, scrap_catalogue, scrap_enrolled,
-    scrap_weights,
+    ADDON_PART, BLACKFLOW_SCRAP, add_blackflow_scrap, scrap_catalogue, scrap_enrolled, scrap_weights,
 )
 from ..items import apply_run_resource
 from ....util.run_random import weighted_sample
 
 
 BLACKFLOW_SCRAP_SHOP = 2097152
-_SEED = "rogue_6_scrap_G_01"
-_POD = "rogue_6_scrap_G_19"
-_VALUE_GAINS = {
-    "battle": {"rogue_6_scrap_G_02": 2, "rogue_6_scrap_G_17": 6},
-    "reveal": {"rogue_6_scrap_G_03": 1},
-    "recruit": {"rogue_6_scrap_G_04": 3},
-    "nonbattle": {"rogue_6_scrap_G_15": 2},
-    "shop": {"rogue_6_scrap_G_15": 2, "rogue_6_scrap_G_18": 10},
-}
 # PRTS 引擎配件目录 lists purchase prices. The table's sellPrice is the resale value.
 _SHOP_PRICES = {
     "G": {1: 4, 2: 4, 3: 4, 4: 8, 5: 6, 6: 12, 7: 12, 13: 6, 14: 6, 15: 4, 17: 8, 19: 6},
@@ -49,7 +41,7 @@ def _supported_scraps(groups):
     for kind, numbers in groups.items():
         for number in numbers:
             key = f"rogue_6_scrap_{kind}_{number:02d}"
-            if key in catalogue and (kind == "G" or key in PASSIVE_SCRAPS or key in BLACKFLOW_SUPPORTED_SCRAPS):
+            if key in catalogue and (kind == "G" or key in PASSIVE_SCRAPS or key in VEHICLE_SCRAPS):
                 yield key, kind, number
 
 
@@ -61,7 +53,7 @@ def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distanc
     """Apply one accepted action. A shop visit already includes the non-battle node effect."""
     if BLACKFLOW_SCRAP not in run or type(count) is not int or count <= 0:
         return
-    if current["game"]["theme"] != "rogue_6" or "scrap" not in current["module"]:
+    if "scrap" not in current["module"]:
         return
     progress = run[BLACKFLOW_SCRAP]
     scrap, player = current["module"]["scrap"], current["player"]
@@ -71,40 +63,34 @@ def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distanc
         arrivals = progress.setdefault("seedZones", [])
         if zone not in arrivals:
             arrivals.append(zone)
-            pods = sum(item["id"] == _POD for _, item in inventory)
-            for _ in range(pods):
-                add_blackflow_scrap(scrap, progress, _SEED)
+            gifts = [
+                good.zone_gift for _, item in inventory
+                if (good := GOODS.get(item["id"])) is not None and good.zone_gift is not None
+            ]
+            for item_id in gifts:
+                add_blackflow_scrap(scrap, progress, item_id)
         return
 
-    gains = _VALUE_GAINS.get(event, {})
     for slot, item in list(inventory):
-        key = item["id"]
-        gain = gains.get(key, 0) * count
-        if event == "battle" and key == "rogue_6_scrap_G_06":
-            if perfect is False or frostcrystal_defeat:
+        good = GOODS.get(item["id"])
+        if good is None:
+            continue
+        gain = good.gains.get(event, 0) * count
+        if event == "battle" and good.battle is not None:
+            gain = good.battle(perfect, frostcrystal_defeat)
+            if gain is None:
                 del inventory[slot]
                 continue
-            if perfect is True:
-                gain = 4
-        if event == "move":
-            if key == "rogue_6_scrap_G_05":
-                rng = random.Random(f"{run['map_seed']}:{slot}:{len(player['trace'])}:wave")
-                gain = rng.choice((-6, 8))
-            elif key == "rogue_6_scrap_G_10":
-                gain = -2
-            elif key == "rogue_6_scrap_G_14" and player["property"]["gold"] > 0:
-                player["property"]["gold"] -= 1
-                gain = 3
-            elif key == "rogue_6_scrap_G_16":
-                gain = max(0, distance)
+        if event == "move" and good.moved is not None:
+            gain = good.moved(run, player, slot, distance)
         if gain:
             value = max(0, item["value"] + gain)
-            item["value"] = min(999, value) if key == "rogue_6_scrap_G_05" else value
+            item["value"] = value if good.value_cap is None else min(good.value_cap, value)
 
 
 def _normal(current):
     game = current["game"]
-    return game["theme"] == "rogue_6" and game["mode"] == "NORMAL" and game["predefined"] is None
+    return game["mode"] == "NORMAL" and game["predefined"] is None
 
 
 def _legacy_gifts():
@@ -149,7 +135,7 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, recor
     cursor = player["cursor"]
     zone = cursor["zone"]
     if (
-        current["game"]["theme"] != "rogue_6" or player["state"] != "PENDING"
+        player["state"] != "PENDING"
         or opening_roguelike_pending(current, "SHOP") is None
         or BLACKFLOW_SCRAP not in run or "scrap" not in current["module"]
     ):
@@ -163,14 +149,14 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, recor
     progress = run[BLACKFLOW_SCRAP]
     scrap = current["module"]["scrap"]
     inventory = scrap["inventory"]
-    seeds = [slot for slot, item in inventory if item["id"] == _SEED and item["instId"] == slot]
+    seeds = [slot for slot, item in inventory if item["id"] == SEED and item["instId"] == slot]
     if len(seeds) < count:
         return
     spent = seeds[:count]
     legacy = record["legacy"].copy() if record is not None and "legacy" in record and record["legacy"] else []
     gifts = _legacy_gifts() if _normal(current) and record is not None else {}
     start = current["game"]["start"]
-    counts = _ADDON_SEED_WEIGHTS if scrap_enrolled("rogue_6_scrap_M_13", start) else _SEED_WEIGHTS
+    counts = _ADDON_SEED_WEIGHTS if scrap_enrolled(ADDON_PART, start) else _SEED_WEIGHTS
     parts = scrap_catalogue()["scrapItemToType"]
     candidates = [key for key in counts if key in parts and scrap_enrolled(key, start)]
     response = {"scrap": [], "legacy": []}

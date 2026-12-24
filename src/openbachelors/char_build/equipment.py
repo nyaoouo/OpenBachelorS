@@ -11,11 +11,11 @@ from .upgrade_cost import active_growth_cost
 from ..side_story.events import side_story_battle_activity, side_story_local_rewards, side_story_stage_is_open
 from .favor import FAVOR_TABLE
 from .favor import add_opening_trust, load_opening_trust_multiplier
-from ..util.stock_base import log_unsupported, unsupported_rows
+from ..resource.stock_base import log_unsupported, unsupported_rows
+from . import MODULE_MISSIONS
 
 
 MODULE_PROGRESS = "opening_module_missions"
-LEGACY_DOBERMANN_MISSIONS = ("uniequip_002_doberm_1", "uniequip_002_doberm_2")
 NON_OPERATOR_PROFESSIONS = {"TOKEN", "TRAP"}
 CHAR_LIST_DAMAGE, CHAR_LIST_BURST, CHAR_LIST_BY_TYPE = 4, 5, 6
 logger = logging.getLogger(__name__)
@@ -276,12 +276,16 @@ def module_mission_target(rule):
     return int(rule["paramList"][position]) if position is not None else 1
 
 
+def _own_counted(mission_id):
+    return any(mission_id in entry.missions for entry in MODULE_MISSIONS)
+
+
 def module_mission_template_items():
     """Overview rows for the templates of module missions that no battle counts."""
     missing = defaultdict(list)
     for mission_id, rule in const_json_loader[UNIEQUIP_TABLE]["missionList"]:
         try:
-            if mission_id not in LEGACY_DOBERMANN_MISSIONS and rule["template"] not in COUNTED_MODULE_MISSIONS:
+            if not _own_counted(mission_id) and rule["template"] not in COUNTED_MODULE_MISSIONS:
                 missing[rule["template"]].append(mission_id)
         except (KeyError, TypeError):
             log_unsupported(f"module-mission:{mission_id}", "模组任务数据无法读取。")
@@ -321,8 +325,9 @@ def add_module_mission_count(player_data, mission_id, delta, target):
     previous = module_mission_count(player_data, mission_id)
     if delta > 0 and previous < target:
         value = min(previous + delta, target)
-        # The older runtime reads a non-zero counter as done unless it is the star-stage count, so write partial counts only for Dobermann.
-        if mission_id in LEGACY_DOBERMANN_MISSIONS or value >= target:
+        # The older runtime reads a non-zero counter as done unless it is the star-stage count,
+        # so write partial counts only for the missions a module entry counts itself.
+        if _own_counted(mission_id) or value >= target:
             player_data.extra_save.save_obj.setdefault(MODULE_PROGRESS, {})[mission_id] = value
         player_data["equipment"]["missions"][mission_id] = {
             "value": value, "target": target,
@@ -535,25 +540,6 @@ def module_mission_delta(rule, attempt, stats, char_id, other_members, char_row=
     return 0
 
 
-def record_dobermann_module_battle(player_data, attempt, squad):
-
-    # This module's two objectives use the deployed operator and the submitted squad.
-    char_id = "char_130_doberm"
-    if attempt["usedAssist"] or any(
-        value != char_id and battle_member_definition(value)["rarity"] != "TIER_3"
-        for value in squad.values()
-    ):
-        return
-    total, stage_mission = LEGACY_DOBERMANN_MISSIONS
-    missions = const_json_loader[UNIEQUIP_TABLE]["missionList"]
-    if total in missions:
-        add_module_mission_count(
-            player_data, total, attempt["settledBattleTimes"], module_mission_target(missions[total]),
-        )
-    if attempt["stageId"] == "main_01-12" and attempt["completeState"] == 3:
-        add_module_mission_count(player_data, stage_mission, 1, 1)
-
-
 def record_opening_module_battle(player_data, attempt, summary):
     squad = attempt.get("moduleSquad", {})
     eligible = attempt.get("moduleEligible", ())
@@ -577,8 +563,9 @@ def record_opening_module_battle(player_data, attempt, summary):
             or battle_counter(stats, "charStats", charId=char_id, counterType="SPAWN")
         ):
             continue
-        if char_id == "char_130_doberm":
-            record_dobermann_module_battle(player_data, attempt, squad)
+        own = MODULE_MISSIONS.get(char_id)
+        if own is not None:
+            own.operator_deployed(player_data, attempt, squad)
         if char_id not in table["charEquip"]:
             continue
         others = [member for key, member in squad.items() if key != inst_id]
@@ -586,7 +573,7 @@ def record_opening_module_battle(player_data, attempt, summary):
             others.append(attempt.get("moduleAssist"))
         for _, equip_id in table["charEquip"][char_id]:
             for _, mission_id in table["equipDict"][equip_id]["missionList"]:
-                if mission_id in LEGACY_DOBERMANN_MISSIONS:
+                if _own_counted(mission_id):
                     continue
                 rule = table["missionList"][mission_id]
                 try:

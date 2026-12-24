@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 
+from ..content.requests import require_opening_missions
 from ..util.faketime import faketime
 from ..mission.missions import (
     MISSION_PERIODS,
@@ -11,12 +12,7 @@ from ..mission.missions import (
     refresh_opening_missions,
 )
 from ..side_story.events import live_side_stories
-from ..util.player_data import is_opening_mode, player_data_decorator
-
-
-def require_opening_missions():
-    if not is_opening_mode():
-        raise HTTPException(status_code=404, detail="Not Found")
+from ..util.player_data import player_data_decorator
 
 
 router = APIRouter(dependencies=[Depends(require_opening_missions)])

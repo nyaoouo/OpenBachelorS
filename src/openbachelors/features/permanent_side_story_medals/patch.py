@@ -1,11 +1,11 @@
 from collections.abc import Mapping
 import copy
 
-from ...util import table_data
-from ...util.resource_patch import Patch
-from ...util.resource_patch_tables import model_edits, read_model
-from ...util.resource_runtime_state import record_warning
-from ...util.stock_base import StockError
+from ...resource import table_data
+from ...resource.patch import Patch
+from ...resource.patch_tables import model_edits, read_model
+from ...resource.state import record_warning
+from ...resource.stock_base import StockError
 from ..base import BuildInputs, FeatureBuild
 from .display import permanent_text, shown_medals
 from .phases import EXTRA_TIER_MEDALS, REWARD_ID_PREFIX, PhaseSelection, SuitePhases

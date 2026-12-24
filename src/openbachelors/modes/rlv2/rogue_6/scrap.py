@@ -6,6 +6,8 @@ from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
 from ..base import ThemeModule
 from ..game import RUN_PROGRESS
+from .goods_scrap import BLACKFLOW_MOSS_BALL, GOODS
+from .move_scrap import VEHICLE_SCRAPS, is_local_vehicle
 from .passive_scrap import PASSIVE_SCRAPS
 from ....util.run_random import weighted_sample
 
@@ -14,8 +16,6 @@ BLACKFLOW_SCRAP = "blackflowScrap"
 BLACKFLOW_WHEEL = "rogue_6_scrap_M_01"
 BLACKFLOW_WHEEL_PRICE = 2
 BLACKFLOW_MOSS = "rogue_6_scrap_G_07"
-BLACKFLOW_MOSS_BALL = "rogue_6_scrap_G_08"
-_SCRAP_BYPRODUCTS = {BLACKFLOW_MOSS: (BLACKFLOW_MOSS_BALL,) * 3}
 BLACKFLOW_TRADE_CAPACITY = {"rogue_6_band_19": 2, "rogue_6_band_20": 4, "rogue_6_band_27": 4}
 BLACKFLOW_TRADE_GIFT_BANDS = {"rogue_6_band_20", "rogue_6_band_27"}
 BLACKFLOW_STARTING_SCRAP = {
@@ -23,8 +23,6 @@ BLACKFLOW_STARTING_SCRAP = {
     "rogue_6_band_27": (BLACKFLOW_MOSS_BALL,) * 3,
 }
 BLACKFLOW_TRAVEL_FLUFF = "rogue_6_scrap_G_16"
-BLACKFLOW_SUPPORTED_SCRAPS = frozenset(f"rogue_6_scrap_M_{number:02d}" for number in range(1, 17))
-LOCAL_VEHICLES = {"rogue_6_scrap_M_04", "rogue_6_scrap_M_07"}
 
 
 def scrap_weights(**counts):
@@ -119,7 +117,7 @@ BLACKFLOW_ADDON_WEIGHTS = {
     ),
 }
 # A part of the add-on; a run which has it draws by the second set.
-_ADDON_PART = "rogue_6_scrap_M_13"
+ADDON_PART = "rogue_6_scrap_M_13"
 # Kinds of parts which events draw from.
 PART_KINDS = ("MOVE", "PASSIVE", "GOODS")
 # observed, lubiao.wiki: 3070 of 9107 ordinary wins of floor I offered a part; every harder battle does.
@@ -148,7 +146,7 @@ def scrap_enrolled(item_id, start):
 
 def blackflow_weights(draw, start=None):
     """{part: count} of one draw for a run which began at `start`; without it, with the add-on."""
-    if start is None or scrap_enrolled(_ADDON_PART, start):
+    if start is None or scrap_enrolled(ADDON_PART, start):
         return BLACKFLOW_ADDON_WEIGHTS[draw]
     return {part: count for part, count in BLACKFLOW_BASE_WEIGHTS[draw].items() if scrap_enrolled(part, start)}
 
@@ -157,7 +155,7 @@ def pioneer_scrap_draw(pool_id, seed, supported=None, *, start=None):
     """Draw from the supported part of the pool by its observed counts; the wheel when none is supported."""
     if supported is None:
         goods = {key for key, _ in scrap_catalogue()["goodsScrapData"]}
-        supported = BLACKFLOW_SUPPORTED_SCRAPS | PASSIVE_SCRAPS | goods
+        supported = VEHICLE_SCRAPS | PASSIVE_SCRAPS | goods
     weights = {key: count for key, count in blackflow_weights(pool_id, start).items() if key in supported}
     return weighted_sample(random.Random(seed), weights)[0] if weights else BLACKFLOW_WHEEL
 
@@ -216,10 +214,9 @@ def add_blackflow_scrap(scrap, progress, item_id):
     kinds = {"MOVE": "moveScrapData", "GOODS": "goodsScrapData", "PASSIVE": "passiveScrapData"}
     definition = catalogue[kinds[catalogue["scrapItemToType"][item_id]]][item_id]
     for _, entry in inventory:
-        if entry["id"] == BLACKFLOW_MOSS:
-            entry["value"] += 1
-        elif entry["id"] == "rogue_6_scrap_G_09":
-            entry["value"] += 4
+        held = GOODS.get(entry["id"])
+        if held is not None and held.acquired_gain:
+            entry["value"] += held.acquired_gain
     number = progress["nextNumber"]
     while f"s_{number}" in inventory:
         number += 1
@@ -232,13 +229,14 @@ def add_blackflow_scrap(scrap, progress, item_id):
     acquired = progress.setdefault("acquired", [])
     if item_id not in acquired:
         acquired.append(item_id)
-    for byproduct in _SCRAP_BYPRODUCTS.get(item_id, ()):
+    good = GOODS.get(item_id)
+    for byproduct in good.byproducts if good is not None else ():
         add_blackflow_scrap(scrap, progress, byproduct)
     return inst_id
 
 
 def vehicle_step_cost(item, origin, destination, target_type):
-    if item["id"] not in BLACKFLOW_SUPPORTED_SCRAPS or not target_type or origin == destination:
+    if item["id"] not in VEHICLE_SCRAPS or not target_type or origin == destination:
         return None
     catalogue = scrap_catalogue()
     move = catalogue["moveScrapData"][item["id"]]
@@ -268,7 +266,7 @@ def vehicle_step_cost(item, origin, destination, target_type):
 def expire_zone_vehicles(scrap):
     vehicle = scrap["activeVehicle"]
     inventory = scrap["inventory"]
-    for slot in [slot for slot, item in inventory if item["id"] in LOCAL_VEHICLES]:
+    for slot in [slot for slot, item in inventory if is_local_vehicle(item["id"])]:
         if "instId" in vehicle and vehicle["instId"] == slot:
             walk_blackflow_vehicle(vehicle)
         del inventory[slot]

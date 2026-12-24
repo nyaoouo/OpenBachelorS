@@ -1,18 +1,18 @@
 import asyncio
 import logging
 
-from ..const.filepath import VERSION_JSON_CN, VERSION_WINDOWS_JSON_CN
+from ..const.filepath import VERSION_JSON_CN
 from ..const.region import GAME_REGION, GameRegion
 from .const_json_loader import const_json_loader
 from .helper import get_httpx_client
-from .resource_runtime_state import record_warning
+from ..resource.state import record_warning
 
 logger = logging.getLogger(__name__)
 
 VERSION_URL = "https://ak-conf.hypergryph.com/config/prod/official/{}/version"
 REQUEST_TIMEOUT_S = 5.0
 WARNING_ITEM = "official-version"
-PLATFORMS = (("Android", "安卓", VERSION_JSON_CN), ("Windows", "PC", VERSION_WINDOWS_JSON_CN))
+PLATFORMS = (("Android", "安卓", VERSION_JSON_CN),)
 
 
 async def _fetch_official(platform):

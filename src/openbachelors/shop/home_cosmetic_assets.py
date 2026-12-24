@@ -6,19 +6,19 @@ from threading import Lock
 from zipfile import BadZipFile, ZipFile
 
 from ..crisis_v2 import assets as crisis_v2_assets
-from ..util import runtime_assets, stock_base as stock
-from ..util.gacha_bundle import pack_asset, read_bundle
-from ..util.gacha_linkage_asset import unity_string
-from ..util.gacha_schedule import write_atomic
+from ..resource import runtime_assets, stock_base as stock
+from ..resource.gacha_bundle import pack_asset, read_bundle
+from ..resource.gacha_linkage_asset import unity_string
+from ..gacha.schedule import write_atomic
 from ..util.helper import get_asset_filename
-from ..util.entry_hub import hub_record, string_vector
+from ..resource.entry_hub import hub_record, string_vector
 from .home_bundles import (
     CATEGORY_TAB, HOME_BUNDLE_FIELDS, HOME_BUNDLE_PREFIX, home_bundle_definitions,
 )
-from ..util.resource_patch import ResourcePatchError, compose
-from ..util.resource_patch_fields import field_compilers
-from ..util.resource_patch_index import read_resource_index
-from ..util.resource_runtime_state import active_resources
+from ..resource.patch import ResourcePatchError, compose
+from ..resource.patch_fields import field_compilers
+from ..resource.patch_index import read_resource_index
+from ..resource.state import active_resources
 
 
 GP_HUB = "arts/shop/gpimages/gp_hub"
@@ -219,8 +219,8 @@ def _publish_ready(version, roots):
 
 def _legacy_covers(roots):
     """The cover store with its donor read from the local archive, or why it has none."""
-    from ..util.resource_patch_cosmetic_covers import DONOR_ARCHIVE_VERSION, DONOR_MEMBER
-    from ..util.resource_patch_cosmetics import DONOR_MISSING_REASON, cover_donor_member, load_cover_store
+    from ..resource.patch_cosmetic_covers import DONOR_ARCHIVE_VERSION, DONOR_MEMBER
+    from ..resource.patch_cosmetics import DONOR_MISSING_REASON, cover_donor_member, load_cover_store
 
     covers = load_cover_store()
     if not covers.usable:
@@ -243,8 +243,8 @@ def _publish(parent_version, roots):
 
 
 def _publish_composed(parent_version, roots, covers):
-    # resource_patch_cosmetics imports this module.
-    from ..util.resource_patch_cosmetics import cosmetic_compilers, cosmetic_patches
+    # resource.patch_cosmetics imports this module.
+    from ..resource.patch_cosmetics import cosmetic_compilers, cosmetic_patches
 
     base, manifest_path, files = _parent_files(parent_version, roots)
     manifest_bytes = manifest_path.read_bytes()

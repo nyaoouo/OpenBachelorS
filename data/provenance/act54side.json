@@ -1,0 +1,5 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "generated from the code's ACTIVITY_TYPES and HISTORICAL_MEDAL_ACTIVITIES at integration tip c24c2bb (src/openbachelors/util/opening_side_story_reopen.py, opening_activity_medals.py); resources base for the default and delta for the three V080 histories (plan local-gap-fixes 20-11-31, F11-E)", "recorded": "2026-12-11"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 月行水上 https://prts.wiki/w/%E6%9C%88%E8%A1%8C%E6%B0%B4%E4%B8%8A revid 440192, section 校园商店: the EventShopList block, 32 rows in page order; the saved shelf compared equal by tool/import_official_data.py event-shop", "recorded": "2026-12-22"},
+  {"target": "/restoration", "class": "生成", "source": "moved from src/openbachelors/side_story/restorations/act54side.py at 49ebfd90: parameters for rebuilding the event from its archived official resources", "recorded": "2026-12-24"}
+]

@@ -9,7 +9,7 @@ from ..medals.award import award_opening_medal
 from ..quest.stage import add_battle_exp, has_cleared_opening_stage, refresh_player_opening_ap
 from .sweep import campaign_week_start
 from ..util.schedule_inertia import EverySeconds, anchor, repeat
-from ..util.stock_base import log_unsupported
+from ..resource.stock_base import log_unsupported
 
 
 CAMPAIGN_ATTEMPT = "opening_campaign_battle"

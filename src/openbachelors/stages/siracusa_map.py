@@ -4,14 +4,19 @@ import re
 from collections.abc import Iterable
 from functools import cache
 
+from fastapi import APIRouter, Depends, HTTPException, Request
+
 from ..const.filepath import ACTIVITY_TABLE, RETRO_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..content.requests import json_payload, refused, checked_payload, require_opening_mode
+from ..features import notify_retro_progress
+from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..char_build.equipment import opening_battle_stats
 from ..mission.missions import opening_mission_day
 from ..quest.stage import COMPLETE, PASSED, _new_opening_stage_record, has_cleared_opening_stage
-from ..util.stock_base import log_off, log_unsupported
+from ..resource.stock_base import log_off, log_unsupported
 
 
 GROUP_ID = "permanent_sidestory_17_Il_Siracusano"
@@ -529,7 +534,7 @@ def opera_comment_like(player_data, opera_id, comment_id) -> dict:
 
 
 def claim_task_ring(player_data, ring_id) -> dict:
-    from ..bp.bp_retro import grant_retro_reward
+    from ..retro.rewards import grant_retro_reward
 
     siracusa = _require_map(player_data)
     ring = siracusa_map_tables()["rings"].get(ring_id) if isinstance(ring_id, str) else None
@@ -565,6 +570,80 @@ def select_siracusa_card(player_data, card_id) -> None:
     siracusa.put(("select",), card_id)
 
 
+router = APIRouter()
+opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])
+
+
+@router.post("/siracusaMap/cardSelect")
+@player_data_decorator
+async def siracusaMap_cardSelect(player_data, request: Request):
+    payload = await checked_payload(request, "groupId", nullable=("cardId",))
+    try:
+        select_siracusa_card(player_data, payload["cardId"])
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    return {}
+
+
+@opening_router.post("/siracusaMap/avgItemCardGain")
+@player_data_decorator
+async def siracusaMap_avgItemCardGain(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        return avg_item_card_gain(player_data, payload.get("taskId"), payload.get("itemCardId"))
+    except ValueError as error:
+        raise refused(error)
+
+
+@opening_router.post("/siracusaMap/avgOptionSelect")
+@player_data_decorator
+async def siracusaMap_avgOptionSelect(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        return avg_option_select(player_data, payload.get("taskId"), payload.get("optionId"))
+    except ValueError as error:
+        raise refused(error)
+
+
+@opening_router.post("/siracusaMap/avgTaskFinish")
+@player_data_decorator
+async def siracusaMap_avgTaskFinish(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        response = avg_task_finish(player_data, payload.get("taskId"))
+    except ValueError as error:
+        raise refused(error)
+    notify_retro_progress(player_data, GROUP_ID, int(faketime()))
+    return response
+
+
+@opening_router.post("/siracusaMap/operaCommentLike")
+@player_data_decorator
+async def siracusaMap_operaCommentLike(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        response = opera_comment_like(player_data, payload.get("operaId"), payload.get("commentId"))
+    except ValueError as error:
+        raise refused(error)
+    notify_retro_progress(player_data, GROUP_ID, int(faketime()))
+    return response
+
+
+@opening_router.post("/siracusaMap/taskRingGainReward")
+@player_data_decorator
+async def siracusaMap_taskRingGainReward(player_data, request: Request):
+    payload = await json_payload(request)
+    try:
+        response = claim_task_ring(player_data, payload.get("taskRingId"))
+    except ValueError as error:
+        raise refused(error)
+    notify_retro_progress(player_data, GROUP_ID, int(faketime()))
+    return response
+
+
+router.include_router(opening_router)
+
+
 ENTRY = Content(
     id="siracusa_map",
     fresh_template=fresh_siracusa_map_template,
@@ -573,4 +652,5 @@ ENTRY = Content(
     battle_settled=record_siracusa_map_battle,
     story_finished=record_siracusa_map_story,
     furniture_rewards=siracusa_map_furniture_rewards,
+    router=router,
 )

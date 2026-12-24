@@ -119,6 +119,7 @@ from ...util.run_random import bind_run, choice, new_run_seed, randint, sample
 
 logger = logging.getLogger(__name__)
 BATTLE_ID = "00000000-0000-0000-0000-000000000000"
+LEFT_BATTLE = "leftBattle"
 
 
 def build_profession_char_id_lst_dict():
@@ -2193,6 +2194,9 @@ class Rlv2BasicManager:
             source = cursor["position"]
             if source is not None and (cursor_pos is None or cursor_pos == source.copy()):
                 cursor_pos = source.copy()
+                if self.return_to_left_battle(current, stage_id):
+                    self.response["battleId"] = BATTLE_ID
+                    return
                 battle = opening_roguelike_pending(current, "BATTLE")
                 if battle is not None and battle["content"]["battle"]["state"] == 1:
                     active = battle["content"]["battle"]
@@ -2209,6 +2213,42 @@ class Rlv2BasicManager:
         if cursor_pos is not None:
             self.move_cursor(cursor_pos)
         self.start_battle_pending()
+
+    def offer_battle(self, current, stage_id):
+        current["player"]["state"] = "PENDING"
+        current["player"]["pending"] = [{"index": "e_4", "type": "BATTLE", "content": {
+            "battle": {"state": 0, "stageId": stage_id},
+        }}]
+
+    def reopen_interrupted_battle(self):
+        """Offer a battle again that was left before its end; the client cannot go on from a started one."""
+        current = self.player_data["rlv2"]["current"]
+        event = opening_roguelike_pending(current, "BATTLE")
+        if event is None or event["content"]["battle"]["state"] != 1:
+            return
+        battle = event["content"]["battle"].copy()
+        stage_id = battle.get("stageId") or self.node_stage(self.get_current_node())
+        if stage_id is not None:
+            self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})[LEFT_BATTLE] = battle
+            self.offer_battle(current, stage_id)
+
+    def squad_may_fight(self, current, stage_id):
+        """Whether the theme lets the squad of the request fight on the player's cell."""
+        return True
+
+    def return_to_left_battle(self, current, stage_id):
+        """Put the left battle back as it was, so that its draws and what its start did stay."""
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        event = opening_roguelike_pending(current, "BATTLE")
+        battle = event["content"]["battle"] if event is not None else {}
+        if LEFT_BATTLE not in progress or "stageId" not in battle or (battle["state"], battle["stageId"]) != (0, stage_id):
+            return False
+        if not self.squad_may_fight(current, stage_id):
+            return False
+        current["player"]["pending"] = [
+            {"index": "e_4", "type": "BATTLE", "content": {"battle": progress.pop(LEFT_BATTLE)}},
+        ]
+        return True
 
     def investigation_battle_dice_sides(self, current, preset):
         """At battle entry, choose the sides of the base battle dice for this investigation."""
@@ -2377,6 +2417,8 @@ class Rlv2BasicManager:
                 if won:
                     cleared = progress.setdefault("clearedStages", {})
                     cleared[stage_id] = cleared.get(stage_id, 0) + 1
+                else:
+                    reward.update(state=1, isPerfect=0)
                 self.apply_special_opening_battle(special, reward)
                 return
             if current["game"]["mode"] == MONTH_TEAM:
@@ -2397,7 +2439,7 @@ class Rlv2BasicManager:
                     queue_opening_roguelike_settlement(self.player_data)
                     return
                 reward["earn"].update(damage=damage, hp=hp["current"] - life_before, shield=-shield_lost)
-                reward["isPerfect"] = 0
+                reward.update(state=1, isPerfect=0)
                 self.queue_battle_reward(reward)
                 return
             if won:
@@ -2420,7 +2462,8 @@ class Rlv2BasicManager:
                 drops=self.battle_drops(current, stage_id), **self.battle_terms(current, stage_id),
             )
             if not won:
-                reward["rewards"] = []
+                # The page of the client is titled by it: 0 won, else retreated.
+                reward.update(state=1, rewards=[])
             route_reward = self.accepted_battle_route_reward(current, stage_id, result, reward)
             if route_reward is not None:
                 reward["rewards"].append({

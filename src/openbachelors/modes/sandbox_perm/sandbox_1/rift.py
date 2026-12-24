@@ -1,4 +1,5 @@
 from copy import deepcopy
+from math import ceil
 
 from ....util import run_random as random
 from ....mission.missions import copy_mission_state
@@ -61,6 +62,8 @@ from .hunt_dungeon_1 import (
     hunt_rift_prey,
     hunt_rift_reservation,
     hunt_rift_runes,
+    launcher_supplied,
+    place_hunt_prey,
 )
 from .layout import DAY, WEEK, fill_layouts, renew_blocks
 from .progress import _record_v2_craft_units, record_v2_achievement
@@ -182,8 +185,30 @@ def refresh_v2_rift(theme):
         theme["riftInfo"]["reserveTimes"] = {}
 
 
+def upgrade_hunt_prey(theme, extra):
+    """Give a hunting rift of an older save its prey as the rare animal."""
+    status = theme["status"]
+    if "isRift" in status and status["isRift"] and "rift" in theme and theme["rift"]:
+        attempt = extra.get(BATTLE_ATTEMPT_KEY)
+        # A battle that began against the prey of an older save is settled as a raid first.
+        if not attempt or "finish" in attempt or VARIANT_TARGET_RAID_ID not in attempt["raidIds"]:
+            place_hunt_prey(theme["rift"])
+
+
+def settlement_lost(info):
+    """Whether an older version dropped the reservation, without which the client cannot close the settlement page."""
+    return _settlement_open(info) and ("reservation" not in info or info["reservation"] is None)
+
+
+def _settlement_open(info):
+    return "settleInfo" in info and info["settleInfo"] is not None
+
+
 def _reserved_rift(world):
     state = world.theme["riftInfo"]
+    # A settled rift keeps its reservation for the settlement page until that is closed.
+    if _settlement_open(state):
+        return None
     return state["reservation"] if "reservation" in state else None
 
 
@@ -404,12 +429,11 @@ def variant_rift_runes(state):
     return pressure + tuple(state.get("teamRunes", ()))
 
 
-def capture_rift_target(world, state, attempt, output):
+def capture_rift_target(world, state, attempt, output, group):
     if "subTarget" not in state or attempt.get("riftObjective") != 1:
         return False
     prey = state["rift"] == HUNT_RIFT_ID
-    raid_group = world.theme["rift"]["enemy"]["enemyRush"][VARIANT_TARGET_RAID_ID]["groupKey"]
-    enemy, number = HUNT_PREY[raid_group] if prey else ("enemy_7020_xbtor", 27)
+    enemy, number = HUNT_PREY[group] if prey else ("enemy_7020_xbtor", 27)
     reported = output.get("uniEnemyDeathDetail")
     if not isinstance(reported, dict) or len(reported) != 1:
         return False
@@ -419,8 +443,7 @@ def capture_rift_target(world, state, attempt, output):
         return False
     launcher = "sandbox_1_tactical_43"
     stock = world.theme["build"]["tactical"]
-    supplied = prey and state["difficultyLevel"] <= 1
-    if not supplied:
+    if not launcher_supplied(state):
         if not attempt.get("riftLauncher") or launcher not in stock or stock[launcher] <= 0:
             return False
         stock[launcher] -= 1
@@ -847,6 +870,7 @@ def create_rift(world, _request):
             from .encounters import add_rift_encounter
 
             add_rift_encounter(dungeon, world.detail)
+            place_hunt_prey(dungeon)
         if any(row["stageId"] not in world.detail["stageData"] for row in dungeon["map"]["node"].values()):
             return special_error("Reclamation rift stage is unavailable")
         state.update(difficultyLevel=level, targetNode=layout[2])
@@ -952,6 +976,9 @@ def next_rift_day(world):
     game["maxDay"] = max_days
     game["ap"] = game["maxAp"]
     rift["map"]["season"]["remain"] = max_days - day
+    if "rareAnimal" in rift["enemy"]:
+        for _, animal in rift["enemy"]["rareAnimal"]:
+            animal["day"] = max_days - day
     used = []
     if map_id == FIXED_RIFT5_MAP_ID:
         state = active_rift(world)
@@ -1045,14 +1072,14 @@ def settle_rift(world, _request, *, final_battle=None):
     info["gameInfo"]["mainFail"] = not done
     if rift_id in _VARIANT_MAPS:
         info["gameInfo"]["pin"] = None
-    info["settleInfo"] = {"reward": {"main": items, "sub": bonus}, "portHp": state.get("portHp", 10000)}
-    info["reservation"] = None
+    # The page prints the health of the camp as whole percent.
+    port_hp = ceil(state.get("portHp", 10000) / 100)
+    info["settleInfo"] = {"reward": {"main": items, "sub": bonus}, "portHp": port_hp}
     theme["troop"]["usedChar"] = state["parentUsedChar"]
     theme["status"]["isRift"] = False
     refresh_event_runes(theme, world.detail)
     # Only the forward camp keeps what was built or broken in the rift.
     _return_forward_camp(world, theme["rift"], carried=state.get("campCarried"))
-    theme["rift"] = None
     settled = {
         "phase": "settled", "id": state["id"], "day": world._game()["day"],
         "score": score, "display": True,
@@ -1102,8 +1129,11 @@ def close_rift(world, _request):
     if "isRift" in world.theme["status"] and world.theme["status"]["isRift"]:
         return special_error("The active Reclamation rift needs its original outcome data")
     state = world.theme["riftInfo"]
-    if "settleInfo" in state and state["settleInfo"] is not None:
+    if _settlement_open(state):
         state["settleInfo"] = None
+        # The settlement page reads the booking and the blocks of the settled rift until now.
+        state["reservation"] = None
+        world.theme["rift"] = None
         revisit = _open_revisit_receipt(world.extra.get(FIXED_RIFT2_REVISIT_STATE, {}))
         if revisit is not None:
             state["gameInfo"] = None

@@ -17,7 +17,7 @@ def blackflow_treasure_enabled(current, progress):
     game = current["game"]
     return (
         BLACKFLOW_RULES in progress
-        and game["theme"] == "rogue_6" and game["mode"] == "NORMAL" and game["predefined"] is None
+        and game["mode"] == "NORMAL" and game["predefined"] is None
     )
 
 

@@ -1,7 +1,7 @@
 import re
 
 from ..const.filepath import RES_EXCEL_DIRPATH, STAGE_TABLE, STORY_TABLE, TMPL_JSON
-from ..util import stock_base
+from ..resource import stock_base
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 

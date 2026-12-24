@@ -27,5 +27,7 @@ def resume_saved_run(player_data):
         return
     theme_id = player_data["rlv2"]["current"]["game"]["theme"]
     theme = theme_of(theme_id)
+    manager = theme.manager(player_data, theme_id, {}, {})
     if theme.resume_run is not None:
-        theme.resume_run(theme.manager(player_data, theme_id, {}, {}))
+        theme.resume_run(manager)
+    manager.reopen_interrupted_battle()

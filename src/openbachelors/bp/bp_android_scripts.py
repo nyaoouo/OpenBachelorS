@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 
 from .. import features
-from ..util.resource_runtime_state import record_warning
+from ..resource.state import record_warning
 
 
 logger = logging.getLogger(__name__)

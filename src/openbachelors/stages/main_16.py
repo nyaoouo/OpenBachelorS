@@ -1,5 +1,5 @@
 """main_16 反常光谱: exceptions of chapter 16, the key items of 16-12 and 16-16."""
-from ..util.battle_facts import exits, positive_number
+from .battle_facts import exits, positive_number
 from .base import KeyItem
 
 

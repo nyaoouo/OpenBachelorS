@@ -1,0 +1,9 @@
+{
+    "rootPrerequisites": {
+        "main_04-01": "main_03-08"
+    },
+    "firstClearCounts": {
+        "main_00-11": {"3131": 10},
+        "main_01-01": {"3131": 5}
+    }
+}

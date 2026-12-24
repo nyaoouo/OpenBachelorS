@@ -11,6 +11,15 @@ _SOURCE = "opening-rare-animal"
 _STAY_DAYS = 3
 _ROAMED_TYPES = {3, 4, 5, 6}  # Conflict, fortress, resource and hunting blocks.
 _SHINY = 2
+PREY = 3  # The client type of the animal that a hunting rift is after.
+_FULL_HP = 10000
+
+
+def rare_animal(kind, enemy, group, node, *, days, source, found, health=_FULL_HP):
+    return {
+        "rareAnimalType": kind, "enemyId": enemy, "enemyGroupKey": group, "day": days, "path": [node],
+        "badge": 0, "src": {"type": 0, "id": source}, "extra": {"hpRatio": health, "found": found},
+    }
 
 
 def advance_rare_animals(theme):
@@ -33,10 +42,20 @@ def advance_rare_animals(theme):
         number = main["game"]["day"]
         while f"ra_{number}" in animals:
             number += 1
-        animals[f"ra_{number}"] = {
-            "rareAnimalType": kind, "enemyId": enemy, "enemyGroupKey": group, "day": _STAY_DAYS, "path": [node],
-            "badge": 0, "src": {"type": 0, "id": _SOURCE}, "extra": {"hpRatio": 10000, "found": False},
-        }
+        animals[f"ra_{number}"] = rare_animal(
+            kind, enemy, group, node, days=_STAY_DAYS, source=_SOURCE, found=False,
+        )
+
+
+def keep_animal_health(dungeon, node_id, output):
+    """Keep the health that the animals of a block have left after a battle."""
+    enemy = dungeon["enemy"]
+    animals = enemy["rareAnimal"] if "rareAnimal" in enemy else {}
+    reported = output.get("uniEnemyStatus") or {}
+    for uid, row in animals.copy().items():
+        health = (reported.get(uid) or {}).get("hpRatio")
+        if row["path"][0] == node_id and type(health) is int and 0 <= health <= _FULL_HP:
+            animals[uid]["extra"]["hpRatio"] = health
 
 
 def settle_rare_animals(theme, node_id, output, *, raid):

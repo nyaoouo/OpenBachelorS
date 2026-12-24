@@ -13,13 +13,14 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, VERSION_WINDOWS_JSON
 from ..util.const_json_loader import const_json_loader
-from ..util import gacha_bundle, gacha_schedule, runtime_assets, stock_base
+from ..resource import gacha_bundle, runtime_assets, stock_base
+from ..gacha import schedule
 from ..crisis_v2 import assets as crisis_v2_assets
 from ..shop import home_cosmetic_assets
 from ..side_story import assets as side_story_assets, reopen as side_story_reopen
 from ..quest import weekly_supply
 from ..util.runtime_announcement import ANNOUNCEMENT_JSON, CHINA_TIME, render_announcement_page
-from ..util.resource_runtime_state import active_resources, resource_runtime
+from ..resource.state import active_resources, resource_runtime
 from ..util.server_url import get_server_url
 from . import bp_assetbundle
 
@@ -85,15 +86,15 @@ async def prepare_android_assets(*, reopen=_SAVED_REOPEN, save_settings=True):
     version = const_json_loader[VERSION_JSON]["version"].copy()
     if explicit := runtime_assets.active_version():
         version["resVersion"] = explicit
-    if gacha_schedule.schedule_supported():
-        version["resVersion"] = gacha_bundle.active_resource_version(gacha_schedule.load_schedule())
+    if schedule.schedule_supported():
+        version["resVersion"] = gacha_bundle.active_resource_version(schedule.load_schedule())
         version["resVersion"] = crisis_v2_assets.active_resource_version(version["resVersion"])
         version["resVersion"] = weekly_supply.active_resource_version(version["resVersion"])
     if version["resVersion"] != explicit and bp_assetbundle.managed_generated_version(version["resVersion"]):
         result = await bp_assetbundle.prepare_managed_publication(version["resVersion"])
         if not isinstance(result, bp_assetbundle.DownloadAssetResult.SendFile):
             raise HTTPException(status_code=503, detail="Managed asset publication is incomplete")
-    if gacha_schedule.schedule_supported():
+    if schedule.schedule_supported():
         version["resVersion"] = await asyncio.to_thread(
             home_cosmetic_assets.publish_home_cosmetic_assets, version["resVersion"],
         )

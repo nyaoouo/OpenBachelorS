@@ -3,7 +3,7 @@ from urllib.parse import unquote
 
 from fastapi.responses import JSONResponse
 
-from .admin_players import existing_player_path
+from ..admin.players import existing_player_path
 from .helper import get_username_by_token
 from .player_data import is_opening_mode
 

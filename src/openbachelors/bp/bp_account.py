@@ -58,9 +58,10 @@ from ..user.checkin import refresh_opening_daily_checkin
 from ..social.friends import get_opening_public_uid, refresh_opening_social_status
 from ..shop.voucher import refresh_contract_wallet
 from ..util.log_helper import IS_DEBUG
-from .bp_gacha import initialize_open_linkage_pity, sync_profession_pity
+from ..gacha.advanced_gacha import initialize_open_linkage_pity
+from ..gacha.local import sync_profession_pity
 from ..modes.rlv2.saved_run import resume_saved_run
-from .bp_shop import repair_skin_purchase_bonus
+from ..shop.skin import repair_skin_purchase_bonus
 
 router = APIRouter()
 

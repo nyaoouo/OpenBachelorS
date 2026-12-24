@@ -8,12 +8,12 @@ import re
 from struct import pack
 from zipfile import ZipFile
 
-from ..util import gacha_bundle, level_data
+from ..resource import gacha_bundle, level_data
 from ..util.helper import get_asset_filename
 from ..side_story.history import LEVEL_HEADER_SIZE
-from ..side_story.restorations import RESTORATIONS
-from ..util.resource_runtime_sources import packaged_cdn_input
-from ..util.runtime_assets import SIDE_STORY_RESOURCES
+from ..side_story.records import RECORDS
+from ..resource.sources import packaged_cdn_input
+from ..resource.runtime_assets import SIDE_STORY_RESOURCES
 
 
 def verify(root, client_apk=None, stock_assets=None, history_assets=None):
@@ -90,7 +90,7 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
                             raise ValueError(f"Stock CDN dependency differs: {row['name']}")
                 if client_apk is not None and "clientSha256" in row and embedded[row["name"]] != row["clientSha256"]:
                     raise ValueError(f"Client-embedded dependency differs: {row['name']}")
-            name = RESTORATIONS.get(activity_id).level_bundle
+            name = RECORDS.get(activity_id).restoration.level_bundle
         if name is None and activity["levels"]:
             raise ValueError(f"Compiled levels without a level bundle: {activity_id}")
         revision = None

@@ -13,8 +13,8 @@ from ...const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RETRO_TABLE, STAG
 from ...util.const_json_loader import const_json_loader
 from ...side_story.local_reopen import local_reopen_record
 from ...side_story.events import side_story_stage_activity
-from ...util.resource_patch import ResourcePatchError
-from ...util.stock_base import base_version
+from ...resource.patch import ResourcePatchError
+from ...resource.stock_base import base_version
 
 RELEASES_PATH = Path("data/opening_stage_cutoff_releases.json")
 STAGES_PATH = Path("data/opening_stage_cutoff_stages.json")

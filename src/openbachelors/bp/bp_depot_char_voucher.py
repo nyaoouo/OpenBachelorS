@@ -7,7 +7,7 @@ from ..depot.item_use import (
     consume_opening_consumable,
     depot_voucher_definition,
 )
-from ..util.operator_reward import award_opening_operator
+from ..user.operator_reward import award_opening_operator
 from ..util.player_data import player_data_decorator
 
 

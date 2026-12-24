@@ -13,8 +13,8 @@ from tempfile import NamedTemporaryFile
 from ..const.filepath import ACTIVITY_TABLE, ITEM_TABLE
 from .const_json_loader import ConstJson, ConstJsonLike, const_json_loader
 from .faketime import faketime
-from .item_audit_labels import CATEGORIES, origin
-from .resource_inputs import run_file_operation
+from ..admin.item_audit_labels import CATEGORIES, origin
+from ..resource.inputs import run_file_operation
 from .windows_sharing import retry_windows_sharing
 
 
@@ -216,7 +216,7 @@ def diff_items(before, after):
 
 
 def _unclaimed_mails(player_data):
-    from .admin_mail import ADMIN_MAIL_KEY
+    from ..admin.mail import ADMIN_MAIL_KEY
 
     return frozenset(
         mail["id"] for mail in player_data.extra_save.save_obj.get(ADMIN_MAIL_KEY, ()) if mail.get("receiveAt", 0) < 0
@@ -245,7 +245,7 @@ async def finish(audit, player_data):
         items = diff_items(audit.before, snapshot(player_data))
         if not items:
             return
-        from .admin_mail import ADMIN_MAIL_KEY
+        from ..admin.mail import ADMIN_MAIL_KEY
 
         claimed = sum(
             1 for mail in player_data.extra_save.save_obj.get(ADMIN_MAIL_KEY, ())
