@@ -48,5 +48,6 @@
     "levelBundle": "gamedata/levels/activities.ab",
     "unity2017": true,
     "routes": ["ZONE_MAP", "TEMPLATE_SHOP"]
-  }
+  },
+  "favorOperators": ["char_4123_ela", "char_4126_fuze", "char_4125_rdoc", "char_4124_iana"]
 }

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act48side (isReplicate false, TYPE_ACT9D0, medalGroupId medalGroupActivity48side: medals table); resources delta because the current base has no act48side entry; the user's task to restore the side story", "recorded": "2026-12-25"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 雅赛努斯复仇记 https://prts.wiki/w/%E9%9B%85%E8%B5%9B%E5%8A%AA%E6%96%AF%E5%A4%8D%E4%BB%87%E8%AE%B0 revid 431474, section 理事官办公室: the EventShopList block, 32 rows in page order", "recorded": "2026-12-25"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 雅赛努斯复仇记 https://prts.wiki/w/%E9%9B%85%E8%B5%9B%E5%8A%AA%E6%96%AF%E5%A4%8D%E4%BB%87%E8%AE%B0 revid 431474: the 活动信赖获取提升干员 list", "recorded": "2026-12-25"},
+  {"target": "/restoration", "class": "生成", "source": "proposed by the restoration kit (inspect) from resource version 26-01-23-10-05-06_762d08: the bundle holding the event's 17 level files", "recorded": "2026-12-25"}
+]

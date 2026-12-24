@@ -931,7 +931,7 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
         rewards = rules[mission_id]["rewards"]
         if any(
             reward["type"] == "ACTIVITY_ITEM"
-            and (not play.item_allowed(activity_id, reward) if play is not None else
+            and (not play.item_allowed(activity_id, reward) if play is not None and play.item_allowed is not None else
                  not shop_exists or reward["id"] != token_id or reward["count"] <= 0)
             for _, reward in rewards
         ):
@@ -939,7 +939,7 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
             continue
         for _, reward in rewards:
             if reward["type"] == "ACTIVITY_ITEM":
-                if play is not None:
+                if play is not None and play.grant_item is not None:
                     play.grant_item(player_data, activity_id, reward)
                     items.append(reward.copy())
                 elif grant_side_story_token(player_data, reward["id"], reward["count"]):
@@ -960,7 +960,7 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
         record_opening_side_story_medal_claim(player_data, mission_id, timestamp, activity_id=activity_id)
         claimed = True
     if claimed:
-        if play is not None:
+        if play is not None and play.claimed is not None:
             play.claimed(player_data, activity_id)
         refresh_opening_mission_medals(player_data, timestamp)
     return items

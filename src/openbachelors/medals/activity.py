@@ -357,8 +357,11 @@ def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id,
 def _report_unsupported_medals(activity, rules):
     from ..features.permanent_side_story_medals.events import supported_event_medals
     from .activity_battle import TOTAL_TOKEN_TEMPLATE, is_activity_total
+    from ..activities import SIDE_STORIES
 
     supported = OWNED_TEMPLATES | BATTLE_TEMPLATES - {TOTAL_TOKEN_TEMPLATE}
+    if (play := SIDE_STORIES.get(activity["id"])) is not None and play.medal_templates:
+        supported |= play.medal_templates
     shared = supported_event_medals(activity)
     if (not rules and activity["medalGroupId"]) or any(
         not (

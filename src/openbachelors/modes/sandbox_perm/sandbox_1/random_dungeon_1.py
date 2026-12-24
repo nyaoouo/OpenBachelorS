@@ -1,5 +1,7 @@
 from ....util import run_random as random
 from .fixed_dungeon_1 import fixed_rift_has_target_witness
+from .progress import record_v2_achievement
+from .rift_registry import UPGRADE_TARGET, Rift
 
 
 RANDOM_RIFT_ID = "random_dungeon_1"
@@ -67,3 +69,36 @@ def random_rift_award(level, *, core_complete, legacy=False):
         item, count = resources[0] if legacy else random.choice(resources)
         items.append({"id": "sandbox_1_" + item, "count": count})
     return items, (960, 1200, 1440, 1680, 1920, 2160, 1920, 2400)[level]
+
+
+def _raid_group(level):
+    return RANDOM_RIFT_RAID_GROUP
+
+
+def _sub_targets(map_id):
+    return ("sandbox_1_subquest_03", UPGRADE_TARGET)
+
+
+def _target_cleared(world, raid, output, *, won, retreat, dropped):
+    drops = output.get("entityDroppedThisLevel")
+    return isinstance(drops, dict) and random_rift_target_cleared(drops, won=won, retreat=retreat)
+
+
+def _cleared(world, state):
+    record_v2_achievement(world, "achieve_3_16")
+    if state["difficultyLevel"] == 6:
+        record_v2_achievement(world, "achieve_3_17")
+
+
+def _drink_energy(state, energy):
+    return energy * 7 // 10 if state["difficultyLevel"] >= 3 else energy
+
+
+ENTRY = Rift(
+    id=RANDOM_RIFT_ID, reservation=random_rift_reservation,
+    order_answers=(("order_rift_random", ("1.1", "1.2")),),
+    target_stage=RANDOM_RIFT_TARGET_STAGE, target_type=RANDOM_RIFT_TARGET_TYPE, raid_group=_raid_group,
+    prey={RANDOM_RIFT_RAID_GROUP: ("enemy_7020_xbtor", 27)}, sub_targets=_sub_targets, runes=random_rift_runes,
+    award=random_rift_award, sub_reward=("subTargetRewardId", 1), target_cleared=_target_cleared, cleared=_cleared,
+    drink_energy=_drink_energy,
+)

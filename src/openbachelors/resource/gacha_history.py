@@ -250,11 +250,13 @@ def extend_index(base_index, raw_count, base_bundles, base_assets, additions):
         prefix.link(new_bundle + 16, prefix.vector(direct))
         prefix.link(new_bundle + 20, prefix.vector(closure))
         for address in addresses:
-            new_asset = prefix.table(20, 4, 8, 12, 16)
+            # A raw file such as a film has no asset name or path: leave those fields absent.
+            new_asset = prefix.table(20, 4, 8, *(slot if value is not None else 0 for slot, value in zip((12, 16), address[1:])))
             prefix.link(assets + 4 + asset_pos * 4, new_asset)
             pack_into("<I", prefix.data, new_asset + 8, bundle_pos)
             for slot, value in zip((4, 12, 16), address):
-                prefix.link(new_asset + slot, prefix.string(value))
+                if value is not None:
+                    prefix.link(new_asset + slot, prefix.string(value))
             asset_pos += 1
     prefix.data.extend(bytes(-len(prefix.data) % 8))
     stock_offset = len(prefix.data)

@@ -48,5 +48,6 @@
   "restoration": {
     "levelBundle": "anon/06eab610f9e177e9f15772c2f37be73a.bin",
     "levels": 17
-  }
+  },
+  "favorOperators": ["char_4182_oblvns", "char_4186_tmoris", "char_4184_dolris", "char_4185_amoris", "char_4183_mortis"]
 }

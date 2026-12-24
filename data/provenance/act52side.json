@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act52side (isReplicate false, TYPE_ACT9D0, medalGroupId medalGroupActivity52side: medals table); resources delta because the current base has no act52side entry; the user's task to restore the side story", "recorded": "2026-12-25"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 昨日海 https://prts.wiki/w/%E6%98%A8%E6%97%A5%E6%B5%B7 revid 458796, section 劳工配给所: the EventShopList block, 34 rows in page order", "recorded": "2026-12-25"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 昨日海 https://prts.wiki/w/%E6%98%A8%E6%97%A5%E6%B5%B7 revid 458796: the 活动信赖获取提升干员 list", "recorded": "2026-12-25"},
+  {"target": "/restoration", "class": "生成", "source": "proposed by the restoration kit (inspect) from resource version 26-10-22-14-02-11-51447808: the bundle holding the event's 17 level files, and the lighting bundle whose current copy lacks the event's objects", "recorded": "2026-12-25"}
+]

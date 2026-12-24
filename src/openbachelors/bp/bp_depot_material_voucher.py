@@ -1,3 +1,6 @@
+from collections import Counter
+from random import choices
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
@@ -7,7 +10,7 @@ from ..depot.item_use import (
     MATERIAL_VOUCHER_CATALOG,
     ItemUseError,
     consume_opening_consumable,
-    is_fixed_material_voucher,
+    is_weighted_material_voucher,
 )
 from ..mission.missions import grant_mission_reward
 from ..util.player_data import player_data_decorator
@@ -58,8 +61,8 @@ async def depot_useMaterialVoucher(player_data, request: Request):
         voucher = _material_voucher_definition(item_id)
         if voucher is None:
             raise ItemUseError("未找到该物资补给凭证")
-        # The multi-item captures provide candidates only. Their draw weights are unknown.
-        if not is_fixed_material_voucher(voucher):
+        # The captured pools without weights provide candidates only.
+        if not is_weighted_material_voucher(voucher):
             raise ItemUseError("该补给的随机规则尚未确认")
         inst_id = payload.get("instId")
         if not isinstance(inst_id, str) or not inst_id:
@@ -69,12 +72,15 @@ async def depot_useMaterialVoucher(player_data, request: Request):
     except ItemUseError as error:
         return JSONResponse({"result": 1, "error": str(error)})
 
-    choice = voucher["pool"][0]
+    pool = voucher["pool"]
+    drawn = Counter(choices(range(len(pool)), [row["weight"] for row in pool], k=count))
     items = []
-    grant_mission_reward(
-        player_data,
-        {"id": choice["itemId"], "type": choice["itemType"], "count": choice["itemNum"]},
-        items,
-        count,
-    )
+    for index, times in drawn.items():
+        choice = pool[index]
+        grant_mission_reward(
+            player_data,
+            {"id": choice["itemId"], "type": choice["itemType"], "count": choice["itemNum"]},
+            items,
+            times,
+        )
     return {"itemGet": items}

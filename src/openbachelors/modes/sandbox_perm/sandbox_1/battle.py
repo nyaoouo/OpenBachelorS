@@ -28,61 +28,17 @@ from .special import (
     active_challenge, active_side_battle, record_v2_zone_unlock, reveal_v2_neighbors,
 )
 from .racing import RACES, capture_racers, refresh_v2_racing
-from .fixed_dungeon_1 import (
-    FIXED_RIFT_RAID_GROUP,
-    FIXED_RIFT_RAID_ID,
-    FIXED_RIFT_TARGET_NODE,
-    FIXED_RIFT_TARGET_STAGE,
-    fixed_rift_has_target_witness,
-)
-from .fixed_dungeon_2 import (
-    FIXED_RIFT2_CENTER_NODE,
-    FIXED_RIFT2_CENTER_STAGE,
-    FIXED_RIFT2_ID,
-    FIXED_RIFT2_MAP_ID,
-    FIXED_RIFT2_RAID_GROUP,
-    fixed_rift2_port_observation,
-)
-from .fixed_dungeon_3 import (
-    FIXED_RIFT3_ID,
-    FIXED_RIFT3_MAP_ID,
-    FIXED_RIFT3_RAID_GROUP,
-    FIXED_RIFT3_RAID_ID,
-    fixed_rift3_raid_report,
-)
-from .fixed_dungeon_4 import (
-    FIXED_RIFT4_ID,
-    FIXED_RIFT4_MAP_ID,
-    FIXED_RIFT4_MESSENGER_UIDS,
-    FIXED_RIFT4_RAID_GROUP,
-    FIXED_RIFT4_RAID_ID,
-    FIXED_RIFT4_TARGET_NODE,
-    FIXED_RIFT4_TARGET_STAGE,
-    fixed_rift4_arrivals,
-)
-from .fixed_dungeon_5 import (
-    FIXED_RIFT5_BOSS_ID,
-    FIXED_RIFT5_BOSS_UID,
-    FIXED_RIFT5_MAP_ID,
-    FIXED_RIFT5_TARGET_NODE,
-    FIXED_RIFT5_TARGET_STAGE,
-    fixed_rift5_boss_outcome,
-)
 from .guides import GAME_START_GUIDE, complete_v2_guide
-from .hunt_dungeon_1 import (
-    HUNT_PREY, HUNT_RIFT_ID, HUNT_RIFT_TARGET_STAGE, HUNT_RIFT_TARGET_UID,
-    hunt_prey, hunt_rift_target_result, launcher_supplied, place_hunt_prey,
-)
+from .hunt_dungeon_1 import hunt_prey, launcher_supplied, place_hunt_prey
 from .raid_rewards import pay_raid_rewards
+from .raids import active_raids, settle_raids
 from .rare_raids import FORTRESS, count_crabs, record_fortress_win, refresh_crab_quest
 from .rare_animals import keep_animal_health, settle_rare_animals
-from .random_dungeon_1 import (
-    RANDOM_RIFT_ID, RANDOM_RIFT_RAID_GROUP, RANDOM_RIFT_TARGET_STAGE, random_rift_target_cleared,
-)
 from .rift import (
     active_rift, bind_rift_order_visit, capture_rift_target, finish_rift_order_visit, prepare_fixed_rift,
     replay_finished_rift_battle, settle_rift, update_rift_objectives, variant_rift_runes,
 )
+from .rift_registry import RIFTS, rift_on_map, variant_rift
 from .runes import refresh_v2_runes
 from .talks import read_talks
 from .town_mission import TOWNS
@@ -90,7 +46,6 @@ from .upgrades import refresh_block_upgrades
 from .visitors import finish_visitor_talks, refresh_visitors
 from .weather import WORST_LEVEL, weather_runes
 from .variant_rift_map import VARIANT_TARGET_NODE, VARIANT_TARGET_RAID_ID
-from .story_act2 import _entity_defeated
 from .story_progress import (
     bind_story_battle, close_story_intro, commit_story_raids, evaluate_story_raids,
     finish_story_battle, story_battle_allowed,
@@ -108,11 +63,6 @@ COMPLETED = 2
 # 游猎精油 and 追猎发射台 catch animals without a cage.
 _HUNTING_TOOLS = ("sandbox_1_tactical_39", "sandbox_1_tactical_43")
 _LURES = {f"sandbox_1_tactical_{number}" for number in range(44, 50)}
-_RIFT_RUNES = {
-    FIXED_RIFT2_MAP_ID: "sandbox_1_dungeon_specialbuff_01",
-    FIXED_RIFT3_MAP_ID: "sandbox_1_dungeon_specialbuff_02",
-    FIXED_RIFT4_MAP_ID: "sandbox_1_dungeon_specialbuff_03",
-}
 
 
 def _error(message):
@@ -167,42 +117,16 @@ def set_reclamation_squad(world, manager):
     return {}
 
 
-def _active_raids(main, node_id):
-    raids = main["enemy"]["enemyRush"]
-    found = []
-    for uid, raid in raids:
-        route = raid["path"]
-        if len(route) and route[0] == node_id and any(row[0] > 0 for _, row in raid["enemy"]):
-            found.append(uid)
-    return found
-
-
-def _is_fixed_rift4_escort(dungeon, node_id, stage_id, active_raids):
-    if (
-        (node_id, stage_id) != (FIXED_RIFT4_TARGET_NODE, FIXED_RIFT4_TARGET_STAGE)
-        or FIXED_RIFT4_RAID_ID not in active_raids
-    ):
-        return False
-    raid = dungeon["enemy"]["enemyRush"][FIXED_RIFT4_RAID_ID]
-    return (
-        raid["groupKey"] == FIXED_RIFT4_RAID_GROUP
-        and raid["src"]["id"] == FIXED_RIFT4_ID and raid["day"] == 1
-    )
-
-
 def _variant_rift_raid(rift, dungeon, node_id, stage_id, raid_ids):
     rift_id = rift.get("rift")
+    entry = variant_rift(rift_id)
     if (
-        rift_id not in (RANDOM_RIFT_ID, HUNT_RIFT_ID) or rift["coreComplete"]
+        not entry or rift["coreComplete"]
         or node_id != rift.get("targetNode", VARIANT_TARGET_NODE) or VARIANT_TARGET_RAID_ID not in raid_ids
     ):
         return
-    if rift_id == RANDOM_RIFT_ID:
-        target_stage, groups = RANDOM_RIFT_TARGET_STAGE, (RANDOM_RIFT_RAID_GROUP,)
-    else:
-        target_stage, groups = HUNT_RIFT_TARGET_STAGE, HUNT_PREY
     raid = dungeon["enemy"]["enemyRush"][VARIANT_TARGET_RAID_ID]
-    if stage_id == target_stage and raid["groupKey"] in groups and raid["src"]["id"] == rift_id:
+    if stage_id == entry.target_stage and raid["groupKey"] in entry.prey and raid["src"]["id"] == rift_id:
         return raid
 
 
@@ -242,7 +166,7 @@ def start_reclamation_battle(world, manager):
     if not isinstance(node_id, str) or node_id not in nodes or nodes[node_id]["state"] < UNLOCKED:
         return _error("Reclamation Algorithm node is unavailable")
     node = nodes[node_id]
-    raid_ids = _active_raids(dungeon, node_id)
+    raid_ids = active_raids(dungeon, node_id)
     ordinary = rift is None and not active_challenge(world)
     game = dungeon["game"]
     index = request.get("squadIdx")
@@ -308,8 +232,9 @@ def start_reclamation_battle(world, manager):
     refresh_v2_runes(world)
     refresh_block_upgrades(world, dungeon, node_id)
     roll_layout(dungeon["stage"]["node"][node_id], (BATTLE,))
-    if rift and game["mapId"] in _RIFT_RUNES:
-        start["extraRunes"].append(_RIFT_RUNES[game["mapId"]])
+    fixed = rift_on_map(game["mapId"]) if rift else None
+    if fixed and fixed.map_rune:
+        start["extraRunes"].append(fixed.map_rune)
     if rift and not visit:
         start["extraRunes"].extend(variant_rift_runes(rift))
     if not visit:
@@ -341,17 +266,8 @@ def start_reclamation_battle(world, manager):
             launcher = "sandbox_1_tactical_43"
             if launcher in tools and _tool_in_stock(world.theme, launcher):
                 attempt["riftLauncher"] = True
-        if game["mapId"] == FIXED_RIFT4_MAP_ID and _is_fixed_rift4_escort(
-            dungeon, node_id, node["stageId"], raid_ids,
-        ):
-            attempt["messengerUids"] = list(FIXED_RIFT4_MESSENGER_UIDS)
-        if game["mapId"] == FIXED_RIFT5_MAP_ID and not visit:
-            rift["usedDays"].update({str(operator): game["day"] for operator in operators})
-            if (
-                (node_id, node["stageId"]) == (FIXED_RIFT5_TARGET_NODE, FIXED_RIFT5_TARGET_STAGE)
-                and not raid_ids and not rift["coreComplete"]
-            ):
-                attempt["performerUid"] = FIXED_RIFT5_BOSS_UID
+        if fixed and fixed.rift_battle_started:
+            fixed.rift_battle_started(rift, dungeon, attempt)
     if not visit:
         start["extraRunes"].extend(weather_runes(world.detail, dungeon, node_id))
         attempt["weatherLv"] = dungeon["map"]["node"][node_id]["weatherLv"]
@@ -586,47 +502,6 @@ def _record_base_condition(stage, trap_id, statuses):
     stage["base"] = bases
 
 
-def _remaining_raid(original, supplied):
-    if not isinstance(supplied, list):
-        return original
-    updates = {}
-    for offset, unit in enumerate(supplied):
-        if type(unit) is int and len(supplied) == len(original):
-            index, count = offset, unit
-        elif isinstance(unit, dict):
-            index, count = unit.get("enemyIndex"), unit.get("count")
-        else:
-            return original
-        if (
-            type(index) is not int or not 0 <= index < len(original) or index in updates
-            or type(count) is not int or not 0 <= count <= original[index][0]
-        ):
-            return original
-        updates[index] = count
-    for index, count in updates.items():
-        original[index][0] = count
-    return original
-
-
-def _settle_raids(raid_map, raid_ids, reported, won):
-    before, after, defeated = 0, 0, []
-    for uid in raid_ids:
-        raid = raid_map[uid]
-        old = raid["enemy"].copy()
-        before += sum(pair[0] for pair in old)
-        new = ([[0, total] for _, total in old] if won and not reported
-               else _remaining_raid(old, reported.get(uid)))
-        survivors = sum(pair[0] for pair in new)
-        after += survivors
-        if survivors:
-            raid["enemy"] = new
-        else:
-            defeated.append(raid["enemyRushType"])
-            raid["enemy"] = new
-            raid["state"] = 1
-    return [before, after], defeated
-
-
 def _keep_leader_health(raid_map, raid_ids, reported):
     """Store how much health the leaders of a raid have left."""
     for uid in raid_ids:
@@ -659,90 +534,6 @@ def _record_activity(world, attempt, first_clear, defeated):
     world.extra[ASSESSMENT_KEY] = world.checkpoints
 
 
-def _finish_fixed_rift2_defense(world, rift, dungeon, attempt, output, won):
-    raids = dungeon["enemy"]["enemyRush"]
-    raid_ids = attempt["raidIds"]
-    before = sum(row[0] for uid in raid_ids for _, row in raids[uid]["enemy"])
-    active = [
-        uid for uid in _active_raids(dungeon, FIXED_RIFT2_CENTER_NODE)
-        if uid in raid_ids and raids[uid]["groupKey"] == FIXED_RIFT2_RAID_GROUP
-        and raids[uid]["day"] == attempt["day"] and raids[uid]["src"]["id"] == FIXED_RIFT2_ID
-    ]
-    if (
-        attempt["node"] != FIXED_RIFT2_CENTER_NODE
-        or attempt["stageId"] != FIXED_RIFT2_CENTER_STAGE or len(active) != 1
-    ):
-        return [before, before], False
-
-    port = fixed_rift2_port_observation(output.get("entityStatus"))
-    if port is None:
-        return [before, before], False
-    stage = dungeon["stage"]["node"][FIXED_RIFT2_CENTER_NODE]
-    row = stage["port"][0].copy()
-    stage["port"] = [{**row, "hpRatio": port["hpRatio"], "isDead": int(port["isDead"])}]
-    rift["portHp"] = port["hpRatio"]
-    if not won or port["isDead"]:
-        return [before, before], port["isDead"]
-
-    counts, _ = _settle_raids(raids, active, output.get("rushEnemies") or {}, won)
-    if not counts[1]:
-        rift["defendedDay"] = attempt["day"]
-    return counts, False
-
-
-def _finish_fixed_rift3_pursuit(world, rift, dungeon, attempt, output, won):
-    raids = dungeon["enemy"]["enemyRush"]
-    raid_ids = attempt["raidIds"]
-    before = sum(row[0] for uid in raid_ids for _, row in raids[uid]["enemy"])
-    raid_id = FIXED_RIFT3_RAID_ID
-    if not won or raid_id not in raid_ids or raid_id not in _active_raids(dungeon, attempt["node"]):
-        return [before, before]
-
-    raid = raids[raid_id]
-    if raid["groupKey"] != FIXED_RIFT3_RAID_GROUP or raid["src"]["id"] != FIXED_RIFT3_ID or raid["day"] != 1:
-        return [before, before]
-    reported = output.get("rushEnemies")
-    counts = fixed_rift3_raid_report(reported.get(raid_id)) if isinstance(reported, dict) else None
-    if counts is None:
-        return [before, before]
-
-    previous = raid["enemy"].copy()
-    if any(count > row[0] for count, row in zip(counts, previous, strict=True)):
-        return None
-    remaining = sum(counts)
-    raid["enemy"] = [[count, row[1]] for count, row in zip(counts, previous, strict=True)]
-    if not remaining:
-        raid["state"] = 1
-        rift["coreComplete"] = True
-        world.theme["riftInfo"]["gameInfo"]["mainProgress"] = [1, 1]
-    return [before, remaining]
-
-
-def _finish_fixed_rift4_escort(world, rift, dungeon, attempt, output, won):
-    expected = attempt.get("messengerUids")
-    node_id = attempt["node"]
-    if not expected or not _is_fixed_rift4_escort(
-        dungeon, node_id, attempt["stageId"], _active_raids(dungeon, node_id),
-    ):
-        return None
-    escort = dungeon["enemy"]["enemyRush"][FIXED_RIFT4_RAID_ID]
-    previous = escort["enemy"].copy()
-    before = sum(remaining for remaining, _ in previous)
-    if not won and "messengerReachExitUids" not in output:
-        return [before, before]
-
-    arrivals = fixed_rift4_arrivals(output.get("messengerReachExitUids"), expected)
-    if arrivals is None:
-        return None
-    if won and len(arrivals) == len(expected):
-        escort["enemy"] = [[0, total] for _, total in previous]
-        escort["state"] = 1
-        rift["coreComplete"] = True
-        world.theme["riftInfo"]["gameInfo"]["mainProgress"] = [len(arrivals), len(expected)]
-        return [before, 0]
-    return [before, before]
-
-
 def _finish_variant_rift_raid(world, rift, dungeon, attempt, output, *, won, retreat, dropped):
     raid_ids = attempt["raidIds"]
     raids = dungeon["enemy"]["enemyRush"]
@@ -750,17 +541,9 @@ def _finish_variant_rift_raid(world, rift, dungeon, attempt, output, *, won, ret
     raid = _variant_rift_raid(rift, dungeon, attempt["node"], attempt["stageId"], raid_ids)
     if raid is None or raid["enemy"][0][0] != attempt.get("riftObjective"):
         return [before, before]
-    if rift["rift"] == RANDOM_RIFT_ID:
-        drops = output.get("entityDroppedThisLevel")
-        cleared = isinstance(drops, dict) and random_rift_target_cleared(drops, won=won, retreat=retreat)
-    else:
-        death_rows = output.get("uniEnemyDeathDetail")
-        cleared = hunt_rift_target_result(
-            death_rows, HUNT_RIFT_TARGET_UID, enemy=HUNT_PREY[raid["groupKey"]][0],
-            won=won, hunted=output.get("huntedUniEnemies"), dropped=dropped,
-        )
-        if cleared:
-            _record_v2_craft_units(world, "beastsBeaten", 1)
+    cleared = RIFTS.get(rift["rift"]).target_cleared(
+        world, raid, output, won=won, retreat=retreat, dropped=dropped,
+    )
     if cleared is None:
         return None
     if not cleared and won:
@@ -797,20 +580,11 @@ def _finish_hunt_prey(world, rift, dungeon, attempt, output):
 
 
 def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, retreat, kills=0, dropped=None):
-    rows = output.get("uniEnemyDeathDetail")
-    hunted = output.get("huntedUniEnemies")
-    outcome = None
-    if won and "performerUid" in attempt and (rows or hunted):
-        outcome = fixed_rift5_boss_outcome(rows, attempt["performerUid"], hunted=hunted)
-        if outcome is None:
-            return _error("Invalid Reclamation rift performer outcome")
-    # The client reports a leader of a level among the entities only, also in the battles after he fell.
-    fell = (won or retreat) and "performerUid" in attempt and _entity_defeated(
-        output.get("entityStatus"), (FIXED_RIFT5_BOSS_ID,),
-    )
-    if outcome == "defeated" or fell:
-        rift["coreComplete"] = True
-        world.theme["riftInfo"]["gameInfo"]["mainProgress"] = [1, 1]
+    fixed = rift_on_map(dungeon["game"]["mapId"])
+    if fixed and fixed.battle_reported:
+        error = fixed.battle_reported(world, rift, attempt, output, won=won, retreat=retreat)
+        if error:
+            return error
 
     node_id = attempt["node"]
     raids = dungeon["enemy"]["enemyRush"]
@@ -819,17 +593,12 @@ def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, 
     costs, gains = [], []
     counts = []
     destroyed = False
-    if raid_ids and attempt["mapId"] == FIXED_RIFT2_MAP_ID:
-        counts, destroyed = _finish_fixed_rift2_defense(world, rift, dungeon, attempt, output, won)
-    elif raid_ids and attempt["mapId"] == FIXED_RIFT3_MAP_ID:
-        counts = _finish_fixed_rift3_pursuit(world, rift, dungeon, attempt, output, won)
-        if counts is None:
-            return _error("Reported Reclamation rift enemies exceed the remaining wave")
-    elif raid_ids and attempt["mapId"] == FIXED_RIFT4_MAP_ID:
-        counts = _finish_fixed_rift4_escort(world, rift, dungeon, attempt, output, won)
-        if counts is None:
-            return _error("Invalid Reclamation rift escort arrivals")
-    elif raid_ids and rift.get("rift") in (RANDOM_RIFT_ID, HUNT_RIFT_ID):
+    if raid_ids and fixed and fixed.raid_battle:
+        outcome = fixed.raid_battle(world, rift, dungeon, attempt, output, won=won, retreat=retreat)
+        if isinstance(outcome, dict):
+            return outcome
+        counts, destroyed = outcome
+    elif raid_ids and variant_rift(rift.get("rift")):
         counts = _finish_variant_rift_raid(
             world, rift, dungeon, attempt, output, won=won, retreat=retreat, dropped=dropped,
         )
@@ -837,23 +606,7 @@ def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, 
             return _error("Invalid Reclamation rift prey outcome")
     elif raid_ids:
         before = sum(row[0] for uid in raid_ids for _, row in raids[uid]["enemy"])
-        after = before
-        drops = output.get("entityDroppedThisLevel")
-        if (
-            not rift["coreComplete"] and node_id == FIXED_RIFT_TARGET_NODE
-            and attempt["stageId"] == FIXED_RIFT_TARGET_STAGE
-            and FIXED_RIFT_RAID_ID in raid_ids
-            and raids[FIXED_RIFT_RAID_ID]["groupKey"] == FIXED_RIFT_RAID_GROUP
-            and FIXED_RIFT_RAID_ID in _active_raids(dungeon, node_id)
-            and isinstance(drops, dict) and fixed_rift_has_target_witness(drops, won=won, retreat=retreat)
-        ):
-            raid = raids[FIXED_RIFT_RAID_ID]
-            raid["enemy"] = [[0, 1]]
-            raid["state"] = 1
-            rift["coreComplete"] = True
-            world.theme["riftInfo"]["gameInfo"]["mainProgress"] = [1, 1]
-            after -= 1
-        counts = [before, after]
+        counts = [before, before]
     elif not attempt["visit"] and (won or retreat):
         stage = dungeon["stage"]["node"][node_id]
         if output.get("exploredMap"):
@@ -999,7 +752,7 @@ def finish_reclamation_battle(world, manager):
         if explore:
             record_v2_cave_clear(world, V2_TOPIC, node_id, node, stage)
     if raid_ids:
-        counts, defeated = _settle_raids(raid_map, ordinary_raids, reported, won)
+        counts, defeated = settle_raids(raid_map, ordinary_raids, reported, won)
     if raid_ids and node["type"] == HOME and "base" in stage:
         _record_base_condition(stage, world.game_const["baseTrapId"], output.get("entityStatus") or [])
         if world._require_base():

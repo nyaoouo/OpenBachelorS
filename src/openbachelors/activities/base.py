@@ -27,17 +27,17 @@ class Activity(Entry):
 
 @dataclass(frozen=True, kw_only=True)
 class MissionPlay:
-    """Missions that a side story counts and pays itself; the four functions belong together."""
+    """Missions that a side story counts itself, and may pay itself."""
 
     # mission refresh, for a template that is no stage clear: (player_data, rule, activity_id, stages) ->
     # (target, value), None for an unknown one
     progress: Callable[[object, dict, str, dict], tuple[int, int] | None]
-    # mission claim, before an ACTIVITY_ITEM reward is paid: (activity_id, reward)
-    item_allowed: Callable[[str, dict], bool]
-    # mission claim, to pay an ACTIVITY_ITEM reward: (player_data, activity_id, reward)
-    grant_item: Callable[[object, str, dict], None]
+    # mission claim, before an ACTIVITY_ITEM reward is paid: (activity_id, reward); without it only the event's token is
+    item_allowed: Callable[[str, dict], bool] | None = None
+    # mission claim, to pay an ACTIVITY_ITEM reward, set together with item_allowed: (player_data, activity_id, reward)
+    grant_item: Callable[[object, str, dict], None] | None = None
     # after a claim paid at least one mission: (player_data, activity_id)
-    claimed: Callable[[object, str], None]
+    claimed: Callable[[object, str], None] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -48,6 +48,10 @@ class SideStoryPlay(Content):
     refresh: Callable[[object, str, int], object]
     # missions the play counts and pays itself, asked by activity id
     missions: MissionPlay | None = None
+    # medal templates the play awards itself, so the event's medal report counts them as supported
+    medal_templates: frozenset[str] | None = None
+    # field of the event's state that holds the token balance
+    coin_field: str = "coin"
 
 
 def table_rows():

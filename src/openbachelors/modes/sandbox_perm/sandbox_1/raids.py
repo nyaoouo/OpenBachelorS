@@ -259,3 +259,54 @@ def _append_raid(raids, group, day, path, source, raid_type):
         "src": {"type": 0, "id": source},
     }
     return uid
+
+
+def active_raids(main, node_id):
+    raids = main["enemy"]["enemyRush"]
+    found = []
+    for uid, raid in raids:
+        route = raid["path"]
+        if len(route) and route[0] == node_id and any(row[0] > 0 for _, row in raid["enemy"]):
+            found.append(uid)
+    return found
+
+
+def _remaining_raid(original, supplied):
+    if not isinstance(supplied, list):
+        return original
+    updates = {}
+    for offset, unit in enumerate(supplied):
+        if type(unit) is int and len(supplied) == len(original):
+            index, count = offset, unit
+        elif isinstance(unit, dict):
+            index, count = unit.get("enemyIndex"), unit.get("count")
+        else:
+            return original
+        if (
+            type(index) is not int or not 0 <= index < len(original) or index in updates
+            or type(count) is not int or not 0 <= count <= original[index][0]
+        ):
+            return original
+        updates[index] = count
+    for index, count in updates.items():
+        original[index][0] = count
+    return original
+
+
+def settle_raids(raid_map, raid_ids, reported, won):
+    before, after, defeated = 0, 0, []
+    for uid in raid_ids:
+        raid = raid_map[uid]
+        old = raid["enemy"].copy()
+        before += sum(pair[0] for pair in old)
+        new = ([[0, total] for _, total in old] if won and not reported
+               else _remaining_raid(old, reported.get(uid)))
+        survivors = sum(pair[0] for pair in new)
+        after += survivors
+        if survivors:
+            raid["enemy"] = new
+        else:
+            defeated.append(raid["enemyRushType"])
+            raid["enemy"] = new
+            raid["state"] = 1
+    return [before, after], defeated
