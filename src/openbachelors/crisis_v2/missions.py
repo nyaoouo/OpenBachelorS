@@ -4,6 +4,8 @@ from .season import (
     refresh_opening_crisis,
 )
 from ..mission.missions import grant_mission_reward
+from ..medals.crisis_v2 import judge_crisis_medals
+from ..util.faketime import faketime
 
 
 CLAIMABLE = 1
@@ -164,4 +166,5 @@ def claim_opening_crisis_missions(player_data, request):
                 for _, reward in definition["slotPackRewards"]:
                     grant_opening_crisis_reward(player_data, reward, items)
             bucket[mission_id] = CLAIMED
+    judge_crisis_medals(player_data, int(faketime()))
     return {"rewards": items}

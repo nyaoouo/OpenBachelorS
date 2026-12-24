@@ -1,14 +1,19 @@
 from datetime import datetime, timedelta, timezone
 
 from ..const.filepath import CLIMB_TOWER_TABLE, VERSION_JSON
+from ..modes.season_choice import season_choice, season_chosen_at
 from ..util.const_json_loader import ConstJson, const_json_loader
+from ..util.faketime import faketime
 from .game import TOWER_SEASON_DISPATCH, opening_tower_run, refresh_opening_tower_period
+from .missions import tower_mission_target
 from ..util.schedule_inertia import EveryMonths, anchor, occurrence_id, repeat
-from ..resource.stock_base import log_unsupported
+from ..resource.stock_base import log_off, log_unsupported
 
 
 TOWER_LAYER_REWARDS = "opening_tower_layer_rewards"
 TOWER_SEASON_MISSIONS = "opening_tower_season_missions"
+# The choice of the admin page this account plays: {"season": id or None, "chosenAt": time}.
+TOWER_CHOICE = "opening_tower_choice"
 
 
 def _inertia_season(table, seasons, timestamp, after):
@@ -41,18 +46,87 @@ def _inertia_season(table, seasons, timestamp, after):
     season.update(
         startTs=occurrence.start, endTs=occurrence.end,
         dispatchId=occurrence_id(season["id"], occurrence),
+        replicatedTowers=season["towers"].copy(),
     )
     return ConstJson(season)
 
 
-def opening_tower_season(timestamp):
+def _season_gap(table, season_id, season, timestamp):
+    """Why a season cannot be chosen, or None."""
+    if season["startTs"] > timestamp:
+        return "尚未开放。"
+    if season_id not in table["missionGroup"]:
+        return "数据表缺少本期任务组。"
+    if any(tower_id not in table["towers"] for _, tower_id in season["towers"]):
+        return "数据表缺少本期地点。"
+    return None
+
+
+def season_choices() -> list[dict]:
+    """Every season of the table for the admin page, newest first."""
     table = const_json_loader[CLIMB_TOWER_TABLE]
+    timestamp = int(faketime())
+    choices = []
+    for season_id, season in sorted(table["seasonInfos"], key=lambda row: row[1]["startTs"], reverse=True):
+        reason = _season_gap(table, season_id, season, timestamp)
+        choices.append({
+            "id": season_id, "name": f"第 {season['seasonNum']} 期 {season['name']}",
+            "available": reason is None, "reason": reason,
+        })
+    return choices
+
+
+def _chosen_season(table, season_id, chosen_at, timestamp):
+    seasons = table["seasonInfos"]
+    reason = "数据表没有这个赛季。"
+    if season_id in seasons:
+        reason = _season_gap(table, season_id, seasons[season_id], timestamp)
+    if reason is not None:
+        log_off(f"tower-season:{season_id}", f"{reason}改为跟随官方赛季。")
+        return None
+    current = _official_season(table, timestamp)
+    # Each new choice and each official window after it is a dispatch of its own.
+    start = max(current["startTs"], chosen_at)
+    season = seasons[season_id].copy()
+    season.update(
+        startTs=start, endTs=current["endTs"], dispatchId=f"{season_id}@{start}",
+        replicatedTowers=season["towers"].copy(),
+    )
+    return ConstJson(season)
+
+
+def adopt_tower_choice(player_data, timestamp):
+    """At login: play the season chosen in the admin page, but finish a run under way in its own season first."""
+    if not player_data.is_opening or player_data["tower"]["current"]["status"]["state"] != "NONE":
+        return
+    choice = {"season": season_choice("tower"), "chosenAt": season_chosen_at("tower")}
+    extra = player_data.extra_save.save_obj
+    if extra.get(TOWER_CHOICE, {"season": None, "chosenAt": 0}) == choice:
+        return
+    extra[TOWER_CHOICE] = choice
+    if player_data["tower"]["outer"]["hasTowerPass"]:
+        refresh_opening_tower_season(player_data, timestamp)
+
+
+def opening_tower_season(player_data, timestamp):
+    """The season the account plays."""
+    table = const_json_loader[CLIMB_TOWER_TABLE]
+    choice = player_data.extra_save.save_obj.get(TOWER_CHOICE)
+    if choice and choice["season"] is not None:
+        season = _chosen_season(table, choice["season"], choice["chosenAt"], timestamp)
+        if season is not None:
+            return season
+
     seasons = table["seasonInfos"]
     configured = const_json_loader[VERSION_JSON]["tower_season"]
     if configured in seasons:
         season = seasons[configured].copy()
         return ConstJson({**season, "dispatchId": season["id"]})
+    return _official_season(table, timestamp)
 
+
+def _official_season(table, timestamp):
+    seasons = table["seasonInfos"]
     for _, season in seasons:
         if season["startTs"] <= timestamp <= season["endTs"]:
             return ConstJson({**season.copy(), "dispatchId": season["id"]})
@@ -65,14 +139,6 @@ def opening_tower_season(timestamp):
 
     season = max((season for _, season in seasons), key=lambda season: season["startTs"])
     return ConstJson({**season.copy(), "dispatchId": season["id"]})
-
-
-def tower_mission_target(mission):
-    if mission["template"] == "TowerSettleLayer":
-        return int(mission["param"][3])
-    if mission["template"] == "TowerRecruit":
-        return int(mission["param"][1])
-    return 1
 
 
 def opening_tower_layer_ledger(player_data, table):
@@ -190,7 +256,7 @@ def _refresh_dispatch_god_card_passes(table, ledger, season, previous_dispatch, 
 
 def refresh_opening_tower_season(player_data, timestamp):
     table = const_json_loader[CLIMB_TOWER_TABLE]
-    info = opening_tower_season(timestamp)
+    info = opening_tower_season(player_data, timestamp)
     ledger = opening_tower_layer_ledger(player_data, table)
     season = player_data["tower"]["season"]
     extra = player_data.extra_save.save_obj

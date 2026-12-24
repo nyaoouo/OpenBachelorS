@@ -1,4 +1,5 @@
-from collections.abc import Callable
+import asyncio
+from collections.abc import Callable, Sequence
 from hashlib import md5, sha256
 from io import BytesIO
 from struct import unpack_from
@@ -17,7 +18,7 @@ from .patch import (
 )
 from .patch_hub import ENTRY_HUB_COMPILER
 from .patch_index import AssetRoute, BundleRoute
-from .stock_base import StockIndex
+from .stock_base import StockIndex, log_off
 
 
 def crisis_member_names(index: StockIndex) -> tuple[str, str, str]:
@@ -40,6 +41,35 @@ def all_crisis_archive_inputs() -> list[AssetInput]:
     return [asset for season in crisis.SEASONS for asset in crisis_archive_inputs(season).values()]
 
 
+def season_art_inputs() -> dict[str, dict[str, AssetInput]]:
+    """The art inputs of every defined season, by season id."""
+    return {season.id: crisis_archive_inputs(season) for season in crisis.SEASONS}
+
+
+async def acquire_season_art(art: dict, try_acquire: Callable) -> dict:
+    """The acquired bundles of the seasons that have all of them; a season lacking one stays out."""
+    async def acquire(season_id, inputs):
+        found = {}
+        for asset in inputs.values():
+            result, reason = await try_acquire(asset)
+            if result is None:
+                log_off(f"crisis-season:{season_id}", reason)
+                return {}
+            found[asset] = result
+        return found
+
+    acquired = {}
+    for found in await asyncio.gather(*(acquire(*season) for season in art.items())):
+        acquired.update(found)
+    return acquired
+
+
+def acquired_seasons(art: dict, acquired: dict) -> tuple[list[crisis.CrisisSeason], dict[str, AssetInput]]:
+    """The seasons whose art was acquired, and the input of each of their bundles."""
+    ids = [season_id for season_id, inputs in art.items() if all(asset in acquired for asset in inputs.values())]
+    return [crisis.SEASONS.get(i) for i in ids], {name: asset for i in ids for name, asset in art[i].items()}
+
+
 def _artwork(season, name, payload):
     marker, checksum, transport_size, member_size = season.art[name]
     if not isinstance(payload, bytes) or len(payload) != transport_size:
@@ -58,36 +88,37 @@ def _artwork(season, name, payload):
 
 def crisis_patch(
     index: StockIndex, read_member: Callable[[str], bytes], read_transport: Callable[[str], bytes],
+    seasons: Sequence[crisis.CrisisSeason],
 ) -> Patch | None:
-    """Declare season edits using checked base members and archived artwork transports."""
-    season = crisis.active_season()
-    if season is None:
+    """Declare the edits of all seasons with art, using checked base members and archived artwork transports."""
+    if not seasons:
         return None
     table, scripts, hub = crisis_member_names(index)
     check_bundle(read_member(scripts), scripts, crisis.SCRIPTS)
     _, _, data = read_bundle(read_member(table))
-    window = crisis.locate_window(data, season)
     edits = [
-        FieldEdit(table, "flatbuffer-i64", (offset,), unpack_from("<q", data, offset)[0], value)
-        for offset, value in ((window, LOCAL_CATALOG_START), (window + 8, LOCAL_CATALOG_REWARD_END))
-    ]
-    edits.extend(
         FieldEdit(scripts, "mono-script", (path_id,), None, mono_script(name, properties, "Torappu.UI.CrisisV2").hex())
         for path_id, name, properties in crisis.SCRIPTS
-    )
-    edits.append(FieldEdit(
-        hub, ENTRY_HUB_COMPILER, (HUB_ADDRESS, season.id), None, f"{season.directory}/entry/img_home",
-    ))
-    for name, directory, assets, dependencies in (
-        (season.bundle, season.directory, season.assets, (scripts,)),
-        (season.theme_bundle, "arts/ui/stage/hometheme", (f"{season.id}.png",), ()),
-    ):
-        edits.extend((
-            _artwork(season, name, read_transport(name)),
-            BundleIndexEdit(name, None, BundleRoute(name, direct=dependencies)),
-        ))
+    ]
+    for season in seasons:
+        window = crisis.locate_window(data, season)
         edits.extend(
-            AddressEdit(address, None, AssetRoute(address, name, asset, path))
-            for address, asset, path in crisis.resource_addresses(directory, assets)
+            FieldEdit(table, "flatbuffer-i64", (offset,), unpack_from("<q", data, offset)[0], value)
+            for offset, value in ((window, LOCAL_CATALOG_START), (window + 8, LOCAL_CATALOG_REWARD_END))
         )
+        edits.append(FieldEdit(
+            hub, ENTRY_HUB_COMPILER, (HUB_ADDRESS, season.id), None, f"{season.directory}/entry/img_home",
+        ))
+        for name, directory, assets, dependencies in (
+            (season.bundle, season.directory, season.assets, (scripts,) if season.shared_scripts else ()),
+            (season.theme_bundle, "arts/ui/stage/hometheme", (f"{season.id}.png",), ()),
+        ):
+            edits.extend((
+                _artwork(season, name, read_transport(name)),
+                BundleIndexEdit(name, None, BundleRoute(name, direct=dependencies)),
+            ))
+            edits.extend(
+                AddressEdit(address, None, AssetRoute(address, name, asset, path))
+                for address, asset, path in crisis.resource_addresses(directory, assets, season.asset_root)
+            )
     return Patch("crisis-entry", tuple(edits))

@@ -174,6 +174,18 @@
       "sha256": "0a7663a25376061b41a93fa9f9e0b5bb288622053d3ef2f7f67f3b34767ccb83"
     },
     {
+      "path": "23-12-19-01-36-42-a8909d/crisisv2seasons_[uc]crisis_v2_season_1_1.dat",
+      "resVersion": "23-12-19-01-36-42-a8909d",
+      "bytes": 503196,
+      "sha256": "8cd45fb3f0bdec255aa481d9e4c71b21b41da3be612c11e111cabe577bdf615a"
+    },
+    {
+      "path": "23-12-19-01-36-42-a8909d/spritepack_ui_zone_home_theme_crisis_v2_season_1_1.dat",
+      "resVersion": "23-12-19-01-36-42-a8909d",
+      "bytes": 355027,
+      "sha256": "176a77a3d7ed64a8e6cae7f146a1ac5f7f3e2ef15f69866dd28357071ffbdc19"
+    },
+    {
       "path": "24-01-29-16-06-39-df4e2d/local-legacy-limited-47.dat",
       "resVersion": "24-01-29-16-06-39-df4e2d",
       "bytes": 655,
@@ -208,6 +220,18 @@
       "resVersion": "24-03-18-14-54-31-f08f85",
       "bytes": 1173938,
       "sha256": "42ae24174073a8eab63ce037b61853dd9ae0044a1e490eb9cb74b03ebf459a31"
+    },
+    {
+      "path": "24-03-29-14-33-44-5002d2/crisisv2seasons_[uc]crisis_v2_season_2_1.dat",
+      "resVersion": "24-03-29-14-33-44-5002d2",
+      "bytes": 493767,
+      "sha256": "590dbb9724dd7d1ffecbbc70158c452f03cdaf05e4032511835512d11ba0d363"
+    },
+    {
+      "path": "24-03-29-14-33-44-5002d2/spritepack_ui_zone_home_theme_crisis_v2_season_2_1.dat",
+      "resVersion": "24-03-29-14-33-44-5002d2",
+      "bytes": 385362,
+      "sha256": "2e3d8a3a31ce9aa76049d9d9721ce560ba35338b0e7d4f88a7e583975353c5cb"
     },
     {
       "path": "24-05-01-15-39-54-90349b/local-legacy-limited-50.dat",
@@ -282,6 +306,18 @@
       "sha256": "879d1562ae585ca6b4e1ed028895955ee10c9fdfb5f9f052d0b4fd39a7ca97bc"
     },
     {
+      "path": "25-02-07-05-28-44-c1ba2a/crisisv2seasons_[uc]crisis_v2_season_3_1.dat",
+      "resVersion": "25-02-07-05-28-44-c1ba2a",
+      "bytes": 457373,
+      "sha256": "6b9cdfe3d29e8c19f053b6471802e3caa680fd13a8bd14409226c4314be11d46"
+    },
+    {
+      "path": "25-02-07-05-28-44-c1ba2a/spritepack_ui_zone_home_theme_crisis_v2_season_3_1.dat",
+      "resVersion": "25-02-07-05-28-44-c1ba2a",
+      "bytes": 541489,
+      "sha256": "a2bd2407bb7b94ad9b285e597cb1f2bd5a5338a84ef6e84942d0241cd37e7650"
+    },
+    {
       "path": "25-05-01-05-22-15_988a76/local-compact-limited-61-0-1-8941ce90c363.dat",
       "resVersion": "25-05-01-05-22-15_988a76",
       "bytes": 1019,
@@ -304,6 +340,18 @@
       "resVersion": "25-07-31-10-43-49_0755eb",
       "bytes": 3916203,
       "sha256": "4c744fc669f8cfb8ab587ca8985aced0b166451a36e8989a928d507b6b73a744"
+    },
+    {
+      "path": "25-08-12-00-09-35_7c97d4/crisisv2seasons_[uc]crisis_v2_season_4_1.dat",
+      "resVersion": "25-08-12-00-09-35_7c97d4",
+      "bytes": 457872,
+      "sha256": "9e0c96d00f602493b7212b6e19c2deea29515be760622d443df706fbf3bd70ce"
+    },
+    {
+      "path": "25-08-12-00-09-35_7c97d4/spritepack_ui_zone_home_theme_crisis_v2_season_4_1.dat",
+      "resVersion": "25-08-12-00-09-35_7c97d4",
+      "bytes": 399614,
+      "sha256": "0176d7ad77519abffb25b8f81c598b95ef182f772f713f3d8b564592ea51d002"
     },
     {
       "path": "25-09-02-13-38-25_e2b043/local-compact-linkage-65-0-1-3011132a970b.dat",

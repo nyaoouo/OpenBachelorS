@@ -17,6 +17,7 @@ from pydantic import (
 )
 
 from .. import activities, features
+from ..modes.season_admin import choose_seasons, season_settings
 from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
     backup as admin_backup, gacha, graduation, mail as admin_mail, players as admin_players, shop_bundles,
@@ -133,6 +134,11 @@ class PoolEntry(BaseModel):
 
 class PoolDraft(BaseModel):
     rows: list[PoolEntry]
+
+
+class SeasonChoiceDraft(BaseModel):
+    crisis_v2: str | None = None
+    tower: str | None = None
 
 
 class PoolScheduleDraft(BaseModel):
@@ -523,6 +529,26 @@ async def update_side_story_reopen(draft: SideStoryReopenDraft):
         return await side_story_reopen_settings()
 
 
+@router.get("/api/season-choice")
+async def season_choice_settings():
+    return await asyncio.to_thread(season_settings)
+
+
+@router.put("/api/season-choice")
+async def update_season_choice(draft: SeasonChoiceDraft):
+    changes = draft.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="请选择赛季。")
+    try:
+        await asyncio.to_thread(choose_seasons, changes)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.warning("Could not save the season choice: %s", error)
+        raise HTTPException(status_code=500, detail="保存赛季失败。") from error
+    return await season_choice_settings()
+
+
 @router.put("/api/assist")
 async def update_assist_settings(request: Request):
     # Parsed here because FastAPI cannot serialise the error for a NaN or infinite delay.
@@ -853,13 +879,14 @@ def _rule_set_reports():
     from ..crisis_v2.assets import season_overlay_items
     from ..quest.drops import drop_calibration_overlay_items
     from ..char_build.equipment import module_mission_template_items
+    from ..tower.missions import tower_mission_template_items
     from ..gacha.normal_gacha import opening_recruit_tag_overlay_items
 
     return (
         side_story_missing_stages, unsupported_event_items, side_story_mission_items, activities.overview_items,
         shop_overlay_items, drop_calibration_overlay_items, opening_recruit_tag_overlay_items, base_skill_overlay_items,
         season_overlay_items, topic_overlay_items, medal_overview.overview_items, mission_template_items,
-        module_mission_template_items, rlv2_overview_items,
+        module_mission_template_items, rlv2_overview_items, tower_mission_template_items,
     )
 
 

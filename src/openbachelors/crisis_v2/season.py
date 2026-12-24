@@ -1,4 +1,6 @@
 from ..const.filepath import CRISIS_V2_DATA_DIRPATH, CRISIS_V2_TABLE, VERSION_JSON
+from ..modes.season_choice import season_choice
+from ..resource.stock_base import log_off
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..quest.stage import has_cleared_opening_stage
 
@@ -7,6 +9,11 @@ CRISIS_BEST_SNAPSHOTS = "opening_crisis_best_snapshots"
 CRISIS_LAST_SETTLEMENT = "opening_crisis_last_settlement"
 LOCAL_CATALOG_START = 0
 LOCAL_CATALOG_REWARD_END = 2_147_483_647
+
+
+def official_season_id():
+    version = const_json_loader[VERSION_JSON]
+    return version["crisis_v2_season"] if "crisis_v2_season" in version else None
 
 
 def opening_crisis_catalog(season_id):
@@ -19,11 +26,52 @@ def opening_crisis_catalog(season_id):
     return None
 
 
+def _season_gaps(season_ids):
+    """Why each of these seasons cannot be chosen; a season that can is left out."""
+    from .assets import entry_reasons
+
+    missing = {season_id: "缺少赛季数据。" for season_id in season_ids if opening_crisis_catalog(season_id) is None}
+    return {**entry_reasons(season_ids), **missing}
+
+
+def selected_season():
+    """The season that is open: the chosen one if it can be, else the official one, else None."""
+    if chosen := season_choice("crisis_v2"):
+        reason = _season_gaps([chosen]).get(chosen)
+        if reason is None:
+            return chosen
+        log_off(f"crisis-choice:{chosen}", f"{reason}改为跟随官方赛季。")
+    official = official_season_id()
+    return official if opening_crisis_catalog(official) else None
+
+
+def season_choices():
+    """Every season of the client table, newest first, with why one cannot be chosen."""
+    table = const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]
+    seasons = sorted(table, key=lambda item: item[1]["startTs"], reverse=True)
+    gaps = _season_gaps([season_id for season_id, _ in seasons])
+    return [
+        {"id": season_id, "name": info["name"], "available": season_id not in gaps, "reason": gaps.get(season_id)}
+        for season_id, info in seasons
+    ]
+
+
 def opening_crisis_map_progress(player_data, catalog, map_id):
     season = player_data["crisisV2"]["seasons"][catalog["seasonId"]]
     if catalog["mapStageDataMap"][map_id]["stageType"] == "PERMANENT":
         return season["permanent"]
     return season["temporary"][map_id]
+
+
+def completed_nodes(progress):
+    """The ids of the indicator nodes which an account has won with on a map."""
+    return {
+        node_id
+        for key in ("rune", "exRunes")
+        if key in progress
+        for node_id, state in progress[key]
+        if state == 3
+    }
 
 
 def opening_crisis_open_rotations(catalog):
@@ -145,19 +193,19 @@ def initialize_opening_crisis_season(player_data, catalog):
                 progress["scoreSingle"] = single
 
 
-def refresh_opening_crisis(player_data):
+def refresh_opening_crisis(player_data, *, login=False):
     if not player_data.is_opening:
         return None
 
     table = const_json_loader[CRISIS_V2_TABLE]
-    version = const_json_loader[VERSION_JSON]
-    selected = version["crisis_v2_season"] if "crisis_v2_season" in version else None
-    unlock_stage = table["constData"]["stageId"]
-    catalog = (
-        opening_crisis_catalog(selected)
-        if has_cleared_opening_stage(player_data, unlock_stage)
-        else None
-    )
+    season_id = None
+    if has_cleared_opening_stage(player_data, table["constData"]["stageId"]):
+        # The season of a session stays until the next login, so an open page never meets another catalogue.
+        if not login and "crisisV2" in player_data and "current" in player_data["crisisV2"]:
+            season_id = player_data["crisisV2"]["current"]
+        if opening_crisis_catalog(season_id) is None:
+            season_id = selected_season()
+    catalog = opening_crisis_catalog(season_id)
     if catalog is None:
         if "crisisV2" in player_data:
             crisis = player_data["crisisV2"]
@@ -167,6 +215,17 @@ def refresh_opening_crisis(player_data):
 
     initialize_opening_crisis_season(player_data, catalog)
     crisis = player_data["crisisV2"]
-    if "current" not in crisis or crisis["current"] != selected:
-        crisis["current"] = selected
+    if "current" not in crisis or crisis["current"] != season_id:
+        crisis["current"] = season_id
     return catalog
+
+
+def switch_crisis_season(player_data):
+    """At login, move the account to the season that is open."""
+    if player_data.is_opening:
+        refresh_opening_crisis(player_data, login=True)
+        return
+    season_id = selected_season() or ""
+    crisis = player_data["crisisV2"]
+    if "current" not in crisis or crisis["current"] != season_id:
+        crisis["current"] = season_id

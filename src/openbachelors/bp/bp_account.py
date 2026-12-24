@@ -49,6 +49,8 @@ from ..quest.stage import (
 )
 from ..shop.cash import refresh_opening_cash_progress
 from ..recal_rune.battle import refresh_opening_recal_rune
+from ..crisis_v2.login import log_in_crisis
+from ..tower.seasons import adopt_tower_choice
 from ..modes.sandbox_perm.medals import refresh_opening_reclamation_medals
 from ..modes.sandbox_perm.archive import project_reclamation_archive
 from ..retro.unlock import refresh_opening_retro_coins
@@ -149,6 +151,8 @@ async def account_syncData(request: Request):
         for hook in TOPICS.hooks("synced"):
             hook(player_data, t)
         player_data.extra_save.save_obj.pop("opening_action_receipts", None)
+    adopt_tower_choice(player_data, t)
+    log_in_crisis(player_data, t)
     player_data["status"]["lastRefreshTs"] = t
 
     battle_replay_lst = await player_data.battle_replay_manager.get_battle_replay_lst()

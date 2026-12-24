@@ -5,13 +5,14 @@ from fastapi import APIRouter, HTTPException
 from fastapi import Request
 
 from ..const.json_const import true, false, null
-from ..const.filepath import CONFIG_JSON, VERSION_JSON, CRISIS_V2_DATA_DIRPATH
+from ..const.filepath import CONFIG_JSON, CRISIS_V2_DATA_DIRPATH
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.helper import decode_battle_log
 from ..crisis_v2.season import (
     project_opening_crisis_catalog,
     refresh_opening_crisis,
+    selected_season,
 )
 from ..crisis_v2.battle import (
     opening_crisis_battle_error,
@@ -19,6 +20,7 @@ from ..crisis_v2.battle import (
     start_opening_crisis_battle,
 )
 from ..crisis_v2.missions import claim_opening_crisis_missions
+from ..crisis_v2.review import add_review_entries
 from ..crisis_v2.shop import buy_opening_crisis_good, list_opening_crisis_goods
 from ..crisis_v2.snapshot import opening_crisis_snapshot_response
 from ..shop.ordering import keep_in_order
@@ -39,10 +41,7 @@ def empty_crisis_v2_data():
 
 
 def get_crisis_v2_data():
-    crisis_v2_season = const_json_loader[VERSION_JSON]["crisis_v2_season"]
-
-    if not crisis_v2_season:
-        crisis_v2_season = ""
+    crisis_v2_season = selected_season()
 
     if crisis_v2_season:
         crisis_v2_data_filepath = Path(
@@ -64,14 +63,11 @@ async def crisisV2_getInfo(player_data, request: Request):
     if player_data.is_opening:
         catalog = refresh_opening_crisis(player_data)
         timestamp = int(faketime())
-        return {
-            "info": (
-                empty_crisis_v2_data()
-                if catalog is None
-                else project_opening_crisis_catalog(catalog, timestamp)
-            ),
-            "ts": timestamp,
-        }
+        if catalog is None:
+            return {"info": empty_crisis_v2_data(), "ts": timestamp}
+        info = project_opening_crisis_catalog(catalog, timestamp)
+        add_review_entries(info, player_data["crisisV2"]["seasons"])
+        return {"info": info, "ts": timestamp}
 
     crisis_v2_data = get_crisis_v2_data()
 

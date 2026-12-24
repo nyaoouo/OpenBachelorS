@@ -22,6 +22,13 @@ def _battle_rules():
     )
 
 
-COUNTERS: Registry[Counter] = Registry("medal-counters", lambda: counters.ENTRIES)
+def _counters():
+    # Imported at call time: the module imports medals.award, which imports this package.
+    from . import crisis_v2
+
+    return counters.ENTRIES + crisis_v2.ENTRIES
+
+
+COUNTERS: Registry[Counter] = Registry("medal-counters", _counters)
 MILESTONES: Registry[Milestone] = Registry("medal-milestones", lambda: milestones.ENTRIES)
 BATTLE_RULES: Registry[BattleRule] = Registry("battle-rules", _battle_rules)
