@@ -13,6 +13,8 @@ from .records import RECORDS
 
 
 LEVEL_HEADER_SIZE = 128
+# The bundle of act_asset_map, and its name before 2024
+ROUTE_BUNDLES = ("config/common.ab", "config/act_asset_map.ab")
 
 
 def _read_index(raw):
@@ -451,7 +453,7 @@ class HistoricalAssets:
 
     def restore_activity_routes(self, name, parent):
         source = stock.only(
-            [entry for entry in self.manifest.entries if stock.logical_name(entry) == "config/common.ab"],
+            [entry for entry in self.manifest.entries if stock.logical_name(entry) in ROUTE_BUNDLES],
             "历史活动资源映射包",
         )
         source_bundle = self._source(source)[2]

@@ -21,6 +21,7 @@ from .reopen import (
     ACTIVITY_ID,
     ACTIVITY_TYPE,
     ACTIVITY_TYPES,
+    MINI_STORY_TYPE,
     RERUN_TYPE,
     active_reopen,
     json_field,
@@ -181,10 +182,10 @@ def side_story_token_id(activity_id=ACTIVITY_ID):
     activity_type = side_story_activity_type(activity_id)
     if activity_type is None:
         return None
-    if activity_type == ACTIVITY_TYPE:
+    if activity_type in (ACTIVITY_TYPE, MINI_STORY_TYPE):
         by_type = activity["activity"]
-        if ACTIVITY_TYPE in by_type and activity_id in by_type[ACTIVITY_TYPE]:
-            return by_type[ACTIVITY_TYPE][activity_id]["tokenItemId"]
+        if activity_type in by_type and activity_id in by_type[activity_type]:
+            return by_type[activity_type][activity_id]["tokenItemId"]
         return None
     return next((
         theme["itemId"]
@@ -275,9 +276,18 @@ def _big_event_ranks():
     return ranks
 
 
+def _is_mini_story_stage(stage):
+    activity = const_json_loader[ACTIVITY_TABLE]
+    zones, zone_id = activity["zoneToActivity"], stage["zoneId"]
+    return zone_id in zones and activity["basicInfo"][zones[zone_id]]["type"] == MINI_STORY_TYPE
+
+
 def rule_token_count(stage):
-    """First-clear count from the table's rule: raid stage, big-event ladder, zero-AP kinds, then the per-AP map."""
+    """First-clear count from the table's rule: mini story, raid stage, big-event ladder, zero-AP kinds, then the per-AP map."""
     rule = first_clear_tokens()["rule"]
+    if _is_mini_story_stage(stage):
+        by_ap, ap_cost = rule["miniStory"]["byApCost"], str(stage["apCost"])
+        return by_ap[ap_cost] if ap_cost in by_ap else 0
     if "#f#" in stage["stageId"]:
         return rule["raidPerAp"] * stage["apCost"]
     rank = _big_event_ranks().get(stage["stageId"])
@@ -309,7 +319,7 @@ def side_story_battle_token(stage, drop_type, activity_id=CURRENT_ACTIVITY):
     if activity_id is None or not stage["stageDropInfo"]:
         return None
     count = (
-        first_clear_token_count(stage) if drop_type == "COMPLETE"
+        first_clear_token_count(stage) if drop_type in ("COMPLETE", "ONCE")
         else stage["apCost"] * hand_section("defaultRules")["repeatTokensPerAp"]
     )
     if count <= 0:

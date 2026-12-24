@@ -27,9 +27,9 @@ def _hub_layout(data, address):
     if len(record) != size:
         raise ResourcePatchError(f"Truncated entry hub record for {address}")
     keys, values = terminal.vector_offsets(record)
-    count, key_end = terminal.string_vector(record, keys)
     names = _read_values(record, keys)
-    if len(set(names)) != count:
+    key_end = terminal.string_vector(record, keys)[1] if names else values
+    if len(set(names)) != len(names):
         raise ResourcePatchError(f"Duplicate record keys in entry hub {address}")
     return row, record[:keys], record[key_end:values], dict(zip(names, _read_values(record, values)))
 

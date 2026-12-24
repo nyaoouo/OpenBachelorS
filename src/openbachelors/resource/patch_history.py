@@ -179,13 +179,18 @@ def _rows(data, key, keys):
     return rows
 
 
+def _sprite_hubs(data):
+    """Rows of the picture hubs that must list pictures of the package, which a base without the event does not."""
+    return _rows(data, "spriteHubs", {"hub", "key", "value"}) if "spriteHubs" in data else []
+
+
 def _sorted_unique(values, what):
     if values != sorted(set(values)):
         raise ValueError(f"{what} out of order or repeated")
 
 
 def _check_delta(activity_id, data, directory, receipts):
-    if type(data) is not dict or data.keys() != DELTA_KEYS or type(data["format"]) is not int or data["format"] != 1:
+    if type(data) is not dict or data.keys() - {"spriteHubs"} != DELTA_KEYS or type(data["format"]) is not int or data["format"] != 1:
         raise ValueError("top level")
     if data["activity"] != activity_id:
         raise ValueError("activity")
@@ -212,6 +217,10 @@ def _check_delta(activity_id, data, directory, receipts):
         "homeentry": f"arts/ui/stage/[uc]homeentry/{activity_id}", "theme": f"arts/ui/stage/hometheme/{activity_id}",
     }:
         raise ValueError("hubs")
+    sprites = _sprite_hubs(data)
+    if any(type(value) is not str or not value for row in sprites for value in row.values()):
+        raise ValueError("spriteHubs row")
+    _sorted_unique([(row["hub"], row["key"]) for row in sprites], "spriteHubs")
     scripts = _rows(data, "monoScripts", {"pathId", "record"})
     for row in scripts:
         if type(row["pathId"]) is not int or type(row["record"]) is not str or re.fullmatch(r"(?:[0-9a-f]{2})+", row["record"]) is None:
@@ -250,6 +259,7 @@ def _shared_bundles(index, delta, activity_id):
             hub=index.locate("hub"), theme=index.by_logical("arts/ui/stage/hometheme/theme_hub.ab"),
             config=index.by_logical("config/common.ab"),
         )
+        names.update((row["hub"], index.by_logical(f"{row['hub']}.ab")) for row in _sprite_hubs(delta.data))
         if delta.data["monoScripts"]:
             names["scripts"] = index.scripts_name()
     return names
@@ -538,14 +548,19 @@ def _delta_operations(delta, entries, raw_index, stock, names, members, read_mem
         path = f"{delta.directory.name}/{row['file']}"
         inputs[path] = delta.receipts[path]["sha256"]
     known = index.addresses.keys() | addresses.keys()
-    for kind, address, key in (("hub", entry_hub.HUB_ADDRESS, "homeentry"), ("theme", THEME_HUB_ADDRESS, "theme")):
-        value, current = data["hubs"][key], _hub_values(members[names[kind]], address)
-        if activity not in current:
+    hub_rows = [
+        ("hub", entry_hub.HUB_ADDRESS, activity, data["hubs"]["homeentry"]),
+        ("theme", THEME_HUB_ADDRESS, activity, data["hubs"]["theme"]),
+        *((row["hub"], f"dyn/{row['hub']}.asset", row["key"], row["value"]) for row in _sprite_hubs(data)),
+    ]
+    for kind, address, key, value in hub_rows:
+        current = _hub_values(members[names[kind]], address)
+        if key not in current:
             if value not in known:
                 raise _missing(activity, value)
-            operations.append(FieldEdit(names[kind], "entry-hub", (address, activity), None, value))
-        elif current[activity] != value:
-            _collision(activity, f"{address} {activity}")
+            operations.append(FieldEdit(names[kind], "entry-hub", (address, key), None, value))
+        elif current[key].lower() != value:
+            _collision(activity, f"{address} {key}")
     if data["monoScripts"]:
         scripts = names["scripts"]
         current = _script_records(members[scripts])

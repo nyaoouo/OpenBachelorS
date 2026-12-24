@@ -49,12 +49,13 @@
     "confirmed": []
   },
   "firstClearTokens": {
-    "provenance": "PRTS event pages, retrieved 2026-12-10, frozen by hand. The first three-star token count of a side-story stage is what rule gives (default-rule-research.md, rule R3: a big event's normal stages follow ladder by code order, zero-AP stages go by kind, the rest follow byApCost or perAp x AP); stages lists the stages PRTS gives a different count. inferred lists stages whose PRTS cell is 「调查中」, so the rule stands in. apMismatches lists stages whose AP on PRTS differs from the rerun client; stages is keyed by stage id with the PRTS count. A table update re-checks the PRTS page of each event in checkedEvents.",
+    "provenance": "PRTS event pages, retrieved 2026-12-10, frozen by hand. The first three-star token count of a side-story stage is what rule gives (default-rule-research.md, rule R3: a big event's normal stages follow ladder by code order, zero-AP stages go by kind, the rest follow byApCost or perAp x AP; a mini story's stages, raid included, follow miniStory: the twelve mini stories act10mini to act21mini give the same counts by AP on PRTS, read 2026-12-25); stages lists the stages PRTS gives a different count. inferred lists stages whose PRTS cell is 「调查中」, so the rule stands in. apMismatches lists stages whose AP on PRTS differs from the rerun client; stages is keyed by stage id with the PRTS count. A table update re-checks the PRTS page of each event in checkedEvents.",
     "source": "https://prts.wiki/index.php?title=<event>&action=raw, the {{关卡报酬|<token>|三星获得|60px|n=N}} cell of the stage row; pages and generator in .obs-lan/first-clear-tokens/ (plan 20-11-35)",
     "retrievedAt": "2026-12-10",
     "checkedEvents": {
       "act10sre": "遗尘漫步",
       "act11sre": "覆潮之下",
+      "act13mini": "好久不见",
       "act13sre": "长夜临光",
       "act14sre": "风雪过境",
       "act15sre": "将进酒",
@@ -146,6 +147,14 @@
         "pBase": 40,
         "pStep": 20,
         "other": 0
+      },
+      "miniStory": {
+        "byApCost": {
+          "9": 20,
+          "12": 30,
+          "15": 40,
+          "21": 50
+        }
       }
     },
     "inferred": {
