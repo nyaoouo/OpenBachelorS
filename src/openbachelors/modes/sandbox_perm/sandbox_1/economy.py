@@ -108,8 +108,8 @@ def _ingredient_counts(entries):
 
 
 def extract_drinks(world, request):
-    from .random_dungeon_1 import RANDOM_RIFT_ID
     from .rift import active_rift
+    from .rift_registry import RIFTS
 
     materials = _ingredient_counts(request.get("material", {}))
     foods = _ingredient_counts(request.get("food", {}))
@@ -137,8 +137,9 @@ def extract_drinks(world, request):
     if theme["status"]["mode"] != 0:
         energy *= 2
     rift = active_rift(world)
-    if rift and rift.get("rift") == RANDOM_RIFT_ID and rift["difficultyLevel"] >= 3:
-        energy = energy * 7 // 10
+    entry = RIFTS.get(rift.get("rift")) if rift else None
+    if entry and entry.drink_energy:
+        energy = entry.drink_energy(rift, energy)
     basic = world.detail["basicConst"]
     bottles, rest = divmod(cook["extraDrink"] + energy, basic["drinkCostOnce"])
     if not _valid_count(bottles, basic["drinkMakeLimit"]):

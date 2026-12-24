@@ -221,6 +221,15 @@ def _backfill_first_credit_gift(player_data, _timestamp):
     reward["canReceive"] = 1
 
 
+def _reset_ark_odc_topics(player_data, _timestamp):
+    # Every opening save took the finished map and its taken rewards from the full template.
+    if "arkodc" not in player_data:
+        return
+    topics = player_data["arkodc"]["topics"]
+    for topic_id in [topic_id for topic_id, _ in topics]:
+        del topics[topic_id]
+
+
 def _with_integer_free_flags(char):
     """A copy of the recruit entry with bool isFree/isAddition as integers, or None when it has none."""
     keys = [key for key in ("isFree", "isAddition") if key in char and type(char[key]) is bool]
@@ -388,6 +397,7 @@ OPENING_PROFILE_MIGRATIONS = (
     _backfill_battle_reports,
     _rename_recycle_wire_keys,
     _backfill_first_credit_gift,
+    _reset_ark_odc_topics,
 )
 
 

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "activity_table.json basicInfo of act49side: TYPE_ACT9D0, not a rerun, a medal group of its own; resources delta because base 26-12-23-16-37-55-81331393 has no entry of the event", "recorded": "2026-12-25"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 辞岁行 https://prts.wiki/w/%E8%BE%9E%E5%B2%81%E8%A1%8C revid 431431, section 天镜茶室: the EventShopList block, 39 rows in page order", "recorded": "2026-12-25"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 辞岁行 https://prts.wiki/w/%E8%BE%9E%E5%B2%81%E8%A1%8C revid 431431: the 活动信赖获取提升干员 list", "recorded": "2026-12-25"},
+  {"target": "/restoration", "class": "生成", "source": "side story restoration kit (inspect) on official Android version 26-02-28-10-42-20_2bc282: the level bundle of the event and its 25 levels, the number the stage table names", "recorded": "2026-12-25"}
+]

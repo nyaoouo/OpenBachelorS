@@ -11,6 +11,13 @@ def rift_raid(rift_id, group, path, counts, *, kind=0, day=1):
     }
 
 
+def group_counts(detail, kind, group_id):
+    """The enemy counts of one raid group."""
+    groups = detail["rushEnemyData"]["rushEnemyGroupConfigs"][kind]
+    group = next(row for _, row in groups if row["enemyGroupKey"] == group_id)
+    return [enemy["count"] for _, enemy in group["enemy"]]
+
+
 def build_rift_dungeon(map_id, rows, edges, radii, *, max_days, raids, port_node=None):
     """Lay out one rift from (node, stage, type, angle, depth) rows and the radius of every node."""
     adjacency = {node_id: [] for node_id, *_ in rows}

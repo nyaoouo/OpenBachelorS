@@ -21,6 +21,11 @@ def is_fixed_material_voucher(voucher):
     return len(voucher["pool"]) == voucher["pickNum"] == 1
 
 
+def is_weighted_material_voucher(voucher):
+    """One pick from a pool whose rows all state a draw weight."""
+    return voucher["pickNum"] == 1 and all("weight" in row for row in voucher["pool"])
+
+
 def _require_positive_count(count):
     if type(count) is not int or count <= 0:
         raise ItemUseError("道具使用数量无效")

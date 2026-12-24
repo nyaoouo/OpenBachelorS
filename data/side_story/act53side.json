@@ -1,0 +1,67 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT53SIDE", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "旅行者的背包",
+    "source": "https://prts.wiki/w/直到大地变成一颗酸橙#旅行者的背包",
+    "groups": [
+      [
+        {"id": "char_337_utage@summer#4", "price": 500, "limit": 1},
+        {"id": "char_258_podego@epoque#9", "price": 500, "limit": 1}
+      ],
+      [
+        {"id": "p_char_4236_tmslot", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "mod_unlock_token", "price": 75, "limit": 3},
+        {"id": "30155", "price": 100, "limit": 5},
+        {"id": "30054", "price": 35, "limit": 10},
+        {"id": "31024", "price": 35, "limit": 10},
+        {"id": "31054", "price": 35, "limit": 10},
+        {"id": "31104", "price": 30, "limit": 10},
+        {"id": "furni_rabbitTown_diningStool_01", "price": 25, "limit": 3},
+        {"id": "furni_rabbitTown_wallShelf_01", "price": 45, "limit": 1},
+        {"id": "furni_rabbitTown_workStool_01", "price": 45, "limit": 1},
+        {"id": "furni_rabbitTown_pipeLamp_01", "price": 55, "limit": 1},
+        {"id": "furni_rabbitTown_oven_01", "price": 60, "limit": 1},
+        {"id": "furni_rabbitTown_diningTable_01", "price": 90, "limit": 1}
+      ],
+      [
+        {"id": "mod_update_token_2", "price": 15, "limit": 10},
+        {"id": "mod_update_token_1", "price": 5, "limit": 60},
+        {"id": "30063", "price": 15, "limit": 15},
+        {"id": "31053", "price": 12, "limit": 15},
+        {"id": "31073", "price": 12, "limit": 15},
+        {"id": "31093", "price": 12, "limit": 15},
+        {"id": "4001", "price": 7, "limit": 120, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 30, "count": 2},
+        {"id": "2003", "price": 3, "limit": 50, "count": 2},
+        {"id": "2002", "price": 1, "limit": 150, "count": 2},
+        {"id": "3303", "price": 4, "limit": 25},
+        {"id": "3302", "price": 2, "limit": 50}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 40},
+        {"id": "30022", "price": 3, "limit": 30},
+        {"id": "30032", "price": 3, "limit": 30},
+        {"id": "30042", "price": 3, "limit": 25},
+        {"id": "30052", "price": 3, "limit": 25},
+        {"id": "30062", "price": 4, "limit": 20},
+        {"id": "3251", "price": 6, "limit": 5},
+        {"id": "3401", "price": 2, "limit": 200, "count": 10}
+      ],
+      [
+        {"id": "30103", "price": 40, "limit": -1},
+        {"id": "30093", "price": 35, "limit": -1},
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1015_aglna2", "char_4235_thumpy", "char_4236_tmslot", "char_4237_jcinta"],
+  "restoration": {
+    "levelBundle": "anon/f98e23961e5693a6576a6ae6bd3c642e.bin",
+    "levels": 25,
+    "routes": ["SQUAD_HOME_PLUGIN", "TEMPLATE_MISSION", "TEMPLATE_SHOP", "ZONE_MAP"],
+    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab"
+  }
+}

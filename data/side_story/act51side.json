@@ -1,0 +1,57 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "雪中营火",
+    "source": "https://prts.wiki/w/人们，我们#雪中营火",
+    "groups": [
+      [
+        {"id": "char_355_ethan@epoque#7", "price": 500, "limit": 1}
+      ],
+      [
+        {"id": "p_char_4223_botany", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "mod_unlock_token", "price": 75, "limit": 2},
+        {"id": "30145", "price": 100, "limit": 5},
+        {"id": "30014", "price": 25, "limit": 10},
+        {"id": "31064", "price": 30, "limit": 10},
+        {"id": "31074", "price": 40, "limit": 10},
+        {"id": "furni_ursusRoom_basin_01", "price": 40, "limit": 1},
+        {"id": "furni_ursusRoom_stool_02", "price": 45, "limit": 1},
+        {"id": "furni_ursusRoom_window_01", "price": 55, "limit": 1},
+        {"id": "furni_ursusRoom_hangcarpet_02", "price": 65, "limit": 1},
+        {"id": "furni_ursusRoom_floor_01", "price": 80, "limit": 1},
+        {"id": "furni_ursusRoom_table_01", "price": 140, "limit": 1}
+      ],
+      [
+        {"id": "mod_update_token_2", "price": 15, "limit": 10},
+        {"id": "mod_update_token_1", "price": 5, "limit": 60},
+        {"id": "31023", "price": 10, "limit": 15},
+        {"id": "31073", "price": 12, "limit": 10},
+        {"id": "4001", "price": 7, "limit": 100, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 25, "count": 2},
+        {"id": "2003", "price": 3, "limit": 50, "count": 2},
+        {"id": "2002", "price": 1, "limit": 120, "count": 2},
+        {"id": "3303", "price": 4, "limit": 25},
+        {"id": "3302", "price": 2, "limit": 50}
+      ],
+      [
+        {"id": "30022", "price": 3, "limit": 25},
+        {"id": "30032", "price": 3, "limit": 25},
+        {"id": "30062", "price": 4, "limit": 25},
+        {"id": "3271", "price": 6, "limit": 5},
+        {"id": "3401", "price": 2, "limit": 200, "count": 10}
+      ],
+      [
+        {"id": "30093", "price": 35, "limit": -1},
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1051_headb2", "char_4224_turdus", "char_4223_botany"],
+  "restoration": {
+    "levelBundle": "anon/d1879e6fa022dcdb7df4670d52874cc2.bin",
+    "levels": 17
+  }
+}

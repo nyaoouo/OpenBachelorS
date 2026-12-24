@@ -330,6 +330,8 @@ def side_story_wallet(player_data, shop_id):
 
 def sync_side_story_coin(player_data, coin, activity_id=ACTIVITY_ID):
     # The activity and mission screens read this field. The shop wallet owns the balance.
+    from ..activities import SIDE_STORIES
+
     activities = player_data["activity"]
     activity_type = side_story_activity_type(activity_id)
     if activity_type is None:
@@ -340,9 +342,25 @@ def sync_side_story_coin(player_data, coin, activity_id=ACTIVITY_ID):
     if activity_id not in side_stories:
         side_stories[activity_id] = {"favorList": [], "news": {}, "campaignCnt": 0} if activity_type == ACTIVITY_TYPE else {}
     state = side_stories[activity_id]
-    if "coin" not in state or state["coin"] != coin:
-        state["coin"] = coin
+    play = SIDE_STORIES.get(activity_id)
+    field = play.coin_field if play is not None else "coin"
+    if field not in state or state[field] != coin:
+        state[field] = coin
     return state
+
+
+def record_side_story_campaign(player_data, attempt, kills):
+    """Keep the most kills in the event's annihilation stage, which its map shows."""
+    activity_id = None if attempt["practice"] else side_story_battle_activity(attempt)
+    activity_type = side_story_activity_type(activity_id) if activity_id is not None else None
+    if activity_type is None or activity_type not in const_json_loader[ACTIVITY_TABLE]["activity"]:
+        return
+    config = const_json_loader[ACTIVITY_TABLE]["activity"][activity_type][activity_id]
+    if "constData" not in config or "campaignStageId" not in config["constData"]:
+        return
+    if attempt["stageId"] == config["constData"]["campaignStageId"] and type(kills) is int:
+        state = player_data["activity"][activity_type][activity_id]
+        state["campaignCnt"] = max(state["campaignCnt"], kills) if "campaignCnt" in state else kills
 
 
 def grant_side_story_token(player_data, item_id, count, activity_id=CURRENT_ACTIVITY):

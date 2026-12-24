@@ -1,0 +1,4 @@
+[
+  {"target": "/ark_odc_act53side/operations", "class": "推断", "source": "No table says which variable an operation sets. Read from the actorShowCondition rows of res/excel/ark_odc_table.json (base 26-12-23-16-37-55-81331393): the value that hides the actor of the operation and shows the next one. zone_unlocker_p1_op1 and _p2_op1 count the last step of q001 (5) and q002 (7), and _p2 sets bool_all_unlocked, after the finished topic in data/tmpl.json; the two ext_ss_prog_test operations are test dialogues without an effect", "recorded": "2026-12-25"},
+  {"target": "/ark_odc_act53side/stories", "class": "推断", "source": "logic_game_end_p1 in res/excel/ark_odc_table.json starts this guide while bool_end_guide_done is 0; no operation reports it, so the variable follows the guide's story flag", "recorded": "2026-12-25"}
+]

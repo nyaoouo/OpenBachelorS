@@ -54,7 +54,7 @@ def keep_animal_health(dungeon, node_id, output):
     reported = output.get("uniEnemyStatus") or {}
     for uid, row in animals.copy().items():
         health = (reported.get(uid) or {}).get("hpRatio")
-        if row["path"][0] == node_id and type(health) is int and 0 <= health <= _FULL_HP:
+        if row["path"][0] == node_id and type(health) is int and 0 < health <= _FULL_HP:
             animals[uid]["extra"]["hpRatio"] = health
 
 

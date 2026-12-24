@@ -1,5 +1,7 @@
 from ....util import run_random as random
+from .progress import _record_v2_craft_units, record_v2_achievement
 from .rare_animals import PREY, rare_animal
+from .rift_registry import REVEAL_TARGET, Rift
 from .variant_rift_map import VARIANT_TARGET_RAID_ID
 
 
@@ -7,7 +9,6 @@ HUNT_RIFT_ID = "hunt_dungeon_1"
 HUNT_RIFT_MAP_ID = "sandbox_1_hunt_normal_1"
 HUNT_RIFT_TARGET_STAGE = "sandbox_1_104"
 HUNT_RIFT_TARGET_TYPE = 6
-HUNT_RIFT_TARGET_GROUP = "xbcas_prey"
 HUNT_RIFT_TARGET_UID = 1
 # The prey of each raid group: its enemy and the number of its captured item.
 HUNT_PREY = {
@@ -161,3 +162,49 @@ def hunt_rift_award(level, *, core_complete, legacy=False):
         else:
             add(foods, 0, 1)
     return items, score
+
+
+def _sub_targets(map_id):
+    if map_id == HUNT_RIFT_MAP_ID:
+        return (REVEAL_TARGET, "sandbox_1_subquest_07")
+    return (REVEAL_TARGET,)
+
+
+def _pressed(level):
+    resources = [number for pressure, number in ((2, 97), (4, 3), (6, 4)) if level >= pressure]
+    return int(level == 7), resources
+
+
+def _built(dungeon, detail):
+    from .encounters import add_rift_encounter
+
+    add_rift_encounter(dungeon, detail)
+    place_hunt_prey(dungeon)
+
+
+def _target_cleared(world, raid, output, *, won, retreat, dropped):
+    death_rows = output.get("uniEnemyDeathDetail")
+    cleared = hunt_rift_target_result(
+        death_rows, HUNT_RIFT_TARGET_UID, enemy=HUNT_PREY[raid["groupKey"]][0],
+        won=won, hunted=output.get("huntedUniEnemies"), dropped=dropped,
+    )
+    if cleared:
+        _record_v2_craft_units(world, "beastsBeaten", 1)
+    return cleared
+
+
+def _cleared(world, state):
+    if state["difficultyLevel"] == 7:
+        record_v2_achievement(world, "achieve_3_32")
+    if "capture" in state:
+        _record_v2_craft_units(world, "beastsCaught", 1)
+
+
+ENTRY = Rift(
+    id=HUNT_RIFT_ID, reservation=hunt_rift_reservation,
+    order_answers=(("order_rift_hunt", ("1.1", "1.2")), ("order_rift_hunt_temp1", ("1.1", "1.2"))),
+    hunting=True, target_stage=HUNT_RIFT_TARGET_STAGE, target_type=HUNT_RIFT_TARGET_TYPE, raid_group=hunt_rift_prey,
+    prey=HUNT_PREY, sub_targets=_sub_targets, runes=hunt_rift_runes, award=hunt_rift_award,
+    sub_reward=("preyQuestRewardId", 10), pressed=_pressed, built=_built, target_cleared=_target_cleared,
+    cleared=_cleared,
+)

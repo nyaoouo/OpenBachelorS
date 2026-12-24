@@ -8,6 +8,7 @@ from ..mission.missions import (
     record_opening_battle_missions,
     refresh_opening_missions,
 )
+from ..side_story.events import record_side_story_campaign
 from ..char_build.equipment import (
     award_opening_battle_trust,
     record_opening_module_battle,
@@ -61,6 +62,7 @@ def opening_battle_finish(player_data, request_json):
         record_opening_module_battle(player_data, attempt, summary)
         for hook in content.REGISTRY.hooks("battle_counted"):
             hook(player_data, attempt, summary, response, first_complete)
+        record_side_story_campaign(player_data, attempt, summary.get("killCnt"))
         record_opening_battle_missions(player_data, attempt)
         record_opening_assist_clear(player_data, attempt, attempt["completeState"])
         if trust_changed and attempt["completeState"] == FAILED:
