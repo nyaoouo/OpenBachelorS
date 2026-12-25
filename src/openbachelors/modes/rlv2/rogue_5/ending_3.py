@@ -8,10 +8,7 @@ _FINALE_STAGE = "ro5_b_6"
 
 
 def yan_clarity_route(game, record):
-    if (
-        game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL"
-        or game.get("modeGrade") != 0 or game.get("predefined") is not None
-    ):
+    if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined") is not None:
         return None
     normal_endings = record.get("endingCnt", {}).get("NORMAL", {})
     if normal_endings.get("ro5_ending_2", 0) > 0:

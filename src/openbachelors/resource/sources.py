@@ -60,10 +60,13 @@ def online_bootstrap_enabled():
     try:
         return json.loads(DELIVERY_CONFIG.read_bytes())["bootstrap"] == "cdn"
     except FileNotFoundError:
-        return False
+        return True
 
 
 def packaged_cdn_input(row: dict) -> AssetInput:
+    """The official file a catalog row needs: the file itself, or the original its patch applies to."""
+    if "patch" in row:
+        row = {**row["original"], "path": row["original"]["file"], "cdnVersion": row["cdnVersion"]}
     members = ()
     fields = {"member", "memberSha256", "memberBytes"}
     if present := fields.intersection(row):
@@ -280,7 +283,7 @@ class ResourceRuntimeSources:
         self._unpinned = set()
         self.retained_caches = tuple(
             ResourceCache(root.generated / "resource-manager" / "cache")
-            for root in self.roots[1:] if root.generated is not None
+            for root in self.roots if root.generated is not None
         )
 
     def _local_candidates(self, asset):

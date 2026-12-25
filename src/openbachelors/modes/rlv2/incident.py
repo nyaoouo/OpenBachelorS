@@ -2,8 +2,10 @@ from functools import cache
 from random import Random
 
 from . import THEMES, theme_of
-from .game import RUN_PROGRESS
+from .event_battle import drawn_stage, node_battle
+from .game import RUN_PROGRESS, opening_roguelike_theme
 from .incident_events import ALL, POOL_PREFIX, WISH_POOL, option
+from .items import DIRECT_RESOURCES
 from .nodes import (
     NODE_KINDS,
     node_scene,
@@ -18,6 +20,7 @@ INCIDENT_RECORDS = "incidentNodes"
 # Run progress: enter scenes already placed or entered; an event shows at most once per run.
 INCIDENT_USED = "incidentUsed"
 LEAVE = "choice_leave"
+NEXT_SCENE = "NEXT_SCENE"
 FLOORS = (2, 3, 4, 5)
 VARIABLE_FLOORS = (2, 3, 4)
 
@@ -29,9 +32,45 @@ def _incident_index():
     return events, prefixes
 
 
+def next_scene(scene_id):
+    """What chosen of a scene returns to go on in another scene than the table's, shown once the option is paid."""
+    return {"type": NEXT_SCENE, "sceneId": scene_id}
+
+
 def event_of(scene_id):
     _, prefixes = _incident_index()
     return prefixes.get(scene_id.rpartition("_")[0] + "_")
+
+
+def held_amount(current, theme, item_id):
+    """How much of a resource the run has, or how often it holds an item."""
+    prop, module = current["player"]["property"], current["module"]
+    kind = theme["items"][item_id]["type"]
+    if kind == "POPULATION":
+        return prop["population"]["max"] - prop["population"]["cost"]
+    if kind in ("HP", "HPMAX"):
+        return prop["hp"]["current" if kind == "HP" else "max"]
+    if kind in DIRECT_RESOURCES:
+        return prop[DIRECT_RESOURCES[kind]]
+    if kind == "SAN_POINT":
+        return module["san"]["sanity"] if "san" in module else 0
+    if kind == "DICE_POINT":
+        return module["dice"]["count"] if "dice" in module else 0
+    inventory = current["inventory"]
+    consumable = inventory["consumable"] if "consumable" in inventory else {}
+    if item_id in consumable:
+        return consumable[item_id]
+    return sum(relic["id"] == item_id for _, relic in inventory["relic"])
+
+
+def affordable(current, theme, costs):
+    """A drawn loss takes what is there at most and leaves one life."""
+    taken = []
+    for item_id, count in costs:
+        held = held_amount(current, theme, item_id) - (theme["items"][item_id]["type"] == "HP")
+        if (count := min(count, held)) > 0:
+            taken.append((item_id, count))
+    return taken
 
 
 def place_second_column(zone, node_index, node_type, scene):
@@ -73,7 +112,7 @@ class IncidentNodes:
         taken = self.used(route)
         return [
             enter for enter, row in incidents.items()
-            if enter not in taken and (floor is None or floor in row["floors"])
+            if enter not in taken and (floor in row["floors"] if floor is not None else row["floors"])
         ]
 
     def offers(self, route, floor):
@@ -93,7 +132,7 @@ class IncidentNodes:
         incidents = self.content(route)
         if incidents is None:
             return None
-        pool = self.candidates(route, None) or list(self.content(route))
+        pool = self.candidates(route, None) or [enter for enter, row in incidents.items() if row["floors"]]
         return rng.choice(pool)
 
     def place(self, route, zone, floor):
@@ -140,7 +179,14 @@ class IncidentNodes:
             return True
         current = route.player_data["rlv2"]["current"]
         module = current["module"]
-        kind, wanted = gate
+        kind, *wanted = gate
+        if kind == "all":
+            return all(self.gate_open(route, each) for each in wanted)
+        if kind in ("at_least", "at_most"):
+            item_id, bound = wanted
+            held = held_amount(current, opening_roguelike_theme(route.theme_id), item_id)
+            return held >= bound if kind == "at_least" else held <= bound
+        wanted, = wanted
         if kind in ("lamp>=", "lamp<"):
             lamp = module["san"]["sanity"] if "san" in module else 0
             return lamp >= wanted if kind == "lamp>=" else lamp < wanted
@@ -187,6 +233,18 @@ class IncidentNodes:
         costs = {entry[0]: list(entry[1]) for entry in entries}
         return node_scene(route.theme_id, scene_id, choices, rewards, costs)
 
+    def outcome(self, route, scene_id, choice_id, record):
+        """The drawn result of an option with weighted results; {} for any other option."""
+        events, _ = _incident_index()
+        _, event = events[event_of(scene_id)]
+        weighted = event.get("outcomes", {}).get(choice_id)
+        if weighted is None:
+            return {}
+        floor, node_id = route.node_record_key().split(":")
+        tries = record["tries"] if "tries" in record else 0
+        rng = Random(f"{route.procedural_seed()}:incident-outcome:{floor}:{node_id}:{choice_id}:{tries}")
+        return rng.choices([result for _, result in weighted], weights=[weight for weight, _ in weighted])[0]
+
     def entry(self, route, scene_id, choice_id, record):
         return next((entry for entry in self.available(route, scene_id, record) if entry[0] == choice_id), None)
 
@@ -195,11 +253,20 @@ class IncidentNodes:
         if entry is None:
             return []
         floor, node_id = route.node_record_key().split(":")
-        return self.resolve(route, entry[2], f"{route.procedural_seed()}:incident-pool:{floor}:{node_id}:{choice_id}")
+        specs = (*entry[2], *self.outcome(route, scene_id, choice_id, record).get("rewards", ()))
+        key = f"{route.procedural_seed()}:incident-pool:{floor}:{node_id}:{choice_id}"
+        if "tries" in record:
+            key += f":{record['tries']}"
+        return self.resolve(route, specs, key)
 
     def costs(self, route, scene_id, choice_id, record):
         entry = self.entry(route, scene_id, choice_id, record)
-        return [] if entry is None else list(entry[1])
+        if entry is None:
+            return []
+        if not (lost := self.outcome(route, scene_id, choice_id, record).get("costs")):
+            return list(entry[1])
+        current = route.player_data["rlv2"]["current"]
+        return [*entry[1], *affordable(current, opening_roguelike_theme(route.theme_id), lost)]
 
     def chosen(self, route, record, scene_id, choice_id):
         events, _ = _incident_index()
@@ -209,12 +276,20 @@ class IncidentNodes:
                 return None
             record["settled"] = [*(record["settled"] if "settled" in record else ()), scene_id]
             return self.scene(route, scene_id, record)
-        effects = event.get("effects", {})
-        if choice_id not in effects or self.entry(route, scene_id, choice_id, record) is None:
+        if self.entry(route, scene_id, choice_id, record) is None:
             return None
         floor, node_id = route.node_record_key().split(":")
-        key = f"{route.procedural_seed()}:incident-effect:{floor}:{node_id}:{choice_id}"
-        return route.node_effect(effects[choice_id], key)
+        outcome = self.outcome(route, scene_id, choice_id, record)
+        if outcome:
+            record["tries"] = (record["tries"] if "tries" in record else 0) + 1
+        if stages := outcome.get("battle") or event.get("battle", {}).get(choice_id):
+            key = f"{route.procedural_seed()}:incident-battle:{floor}:{node_id}:{choice_id}"
+            return node_battle(drawn_stage(stages, int(floor), key))
+        if effect := outcome.get("effect") or event.get("effects", {}).get(choice_id):
+            key = f"{route.procedural_seed()}:incident-effect:{floor}:{node_id}:{choice_id}"
+            if follow := route.node_effect(effect, key):
+                return follow
+        return next_scene(outcome["next"]) if "next" in outcome else None
 
 
 INCIDENT_NODES = IncidentNodes()

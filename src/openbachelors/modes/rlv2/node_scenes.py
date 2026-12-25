@@ -5,8 +5,10 @@ from .game import (
     record_opening_roguelike_fact,
 )
 from .challenge_map import REST
+from .event_battle import NODE_BATTLE, offer_node_battle
+from .extra_drop import dropped_here
 from .expedition import EXPEDITION_NODES, EXPEDITION_UNCONFIRMED, HOSTED_EXPEDITION
-from .incident import INCIDENT_NODES
+from .incident import INCIDENT_NODES, NEXT_SCENE
 from .items import apply_run_resource, immediate_theme_currencies
 from .nodes import HOSTED_DICE, NODE_CONTENT, NodeHost, place_end_column_node, register_node_content
 from .sacrifice import SACRIFICE_NODES
@@ -92,7 +94,13 @@ class NodeSceneRoute(NodeHost):
         return content if content is not None and content.owns(self, scene_id) else None
 
     def hosted_scene(self, content, scene_id):
-        return content.scene(self, scene_id, self.node_record(content))
+        """The scene of a hosted node; an option the run cannot pay is shown closed."""
+        pending = content.scene(self, scene_id, self.node_record(content))
+        scene, current = pending["content"]["scene"], self.player_data["rlv2"]["current"]
+        for choice, extra in scene["choiceAdditional"].items():
+            if not all(self.can_pay(current, cost) for cost in extra["costs"]):
+                scene["choices"][choice] = 0
+        return pending
 
     def select_hosted_choice(self):
         """Handle selectChoice for the scene of a hosted node; False when the pending scene is not one."""
@@ -170,6 +178,19 @@ class NodeSceneRoute(NodeHost):
         troop["hasExpeditionReturn"] = False
         del self.player_data.extra_save.save_obj[RUN_PROGRESS][EXPEDITION_UNCONFIRMED]
 
+    def accept_opening_battle_reward(self, current, reward):
+        theme = opening_roguelike_theme(self.theme_id)
+        kind = theme["items"][reward["id"]]["type"]
+        if kind in self.theme_reward_types and self.claims_extra_drop(current):
+            self.grant_theme_reward(current, {"id": reward["id"], "count": reward["count"], "type": kind})
+            return True
+        return super().accept_opening_battle_reward(current, reward)
+
+    def claims_extra_drop(self, current):
+        """Whether the reward group being taken came from battle_extra_drop."""
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        return dropped_here(progress, current, self.get_current_node(), int(self.request_json["index"]))
+
     def leave_node(self, *, advance_floor=False):
         cursor = self.player_data["rlv2"]["current"]["player"]["cursor"]
         previous_zone = cursor["zone"]
@@ -194,12 +215,12 @@ class NodeSceneRoute(NodeHost):
         if kind == "POPULATION":
             return prop["population"]["max"] - prop["population"]["cost"] >= count
         if kind == "SAN_POINT":
-            return current["module"]["san"]["sanity"] >= count
+            return "san" in current["module"] and current["module"]["san"]["sanity"] >= count
         if kind == "RELIC":
             return len(self.relic_slots(current, cost["id"])) >= count
         if kind in self.theme_cost_types:
             return True
-        return kind == "DICE_POINT" and current["module"]["dice"]["count"] >= count
+        return kind == "DICE_POINT" and "dice" in current["module"] and current["module"]["dice"]["count"] >= count
 
     def relic_slots(self, current, relic_id):
         return [slot for slot, relic in current["inventory"]["relic"] if relic["id"] == relic_id]
@@ -271,8 +292,18 @@ class NodeSceneRoute(NodeHost):
             record_opening_roguelike_fact(
                 self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="scene",
             )
-        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice_id)
+        paid = sum(cost["count"] for cost in costs if cost["type"] == "GOLD")
+        self.record_node_fact(
+            "choice_resolve", sceneId=scene_id, choiceId=choice_id, **({"goldCost": paid} if paid else {}),
+        )
         self.response["items"] = rewards
+        if follow is not None and follow["type"] == NEXT_SCENE:
+            self.show_opening_scene(follow["sceneId"])
+            return
+        if follow is not None and follow["type"] == NODE_BATTLE:
+            self.on_node_finished(current, content.kind)
+            offer_node_battle(self, current, follow["stageId"])
+            return
         if follow is not None:
             player = current["player"]
             player["state"] = "PENDING"

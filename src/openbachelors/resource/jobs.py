@@ -30,6 +30,8 @@ from .stock_base import StockError
 
 logger = logging.getLogger(__name__)
 PENDING = {"queued", "running"}
+OFFICIAL_FILES = "official-files"
+PARALLEL_DOWNLOADS = 8
 PROGRESS_INTERVAL = 0.25
 
 
@@ -90,11 +92,18 @@ class _RebuildInput(_Input):
     draftRevision: StrictInt = Field(ge=1)
 
 
+class _OfficialFilesInput(_Input):
+    parallel: Literal[4, 8, 16, 32] = PARALLEL_DOWNLOADS
+
+
 _BUILTIN_INPUTS = {
     "pool-schedules": _PoolInput, "weekly-supply": _WeeklyInput, "side-story-reopen": _ActivityInput,
     "growth-cost": _GrowthCostInput,
 }
-check_distinct("scope", (f.setting.scope for f in features.FEATURES if f.setting), (*_BUILTIN_INPUTS, "prepare", "rebuild"))
+check_distinct(
+    "scope", (f.setting.scope for f in features.FEATURES if f.setting),
+    (*_BUILTIN_INPUTS, "prepare", "rebuild", OFFICIAL_FILES),
+)
 _SETTING_INPUTS = {**_BUILTIN_INPUTS, **{f.setting.scope: f.setting.input_model for f in features.FEATURES if f.setting}}
 ResourceSettingScope = Literal[tuple(_SETTING_INPUTS)]
 
@@ -110,7 +119,7 @@ class ResourceSettingRequest(_Input):
 
 
 class ResourceJobRequest(_Input):
-    scope: ResourceSettingScope | Literal["prepare", "rebuild"]
+    scope: ResourceSettingScope | Literal["prepare", "rebuild", OFFICIAL_FILES]
     input: dict
     baseRevision: StrictInt = Field(ge=0)
     requestId: StrictStr = Field(min_length=1, max_length=128)
@@ -118,7 +127,7 @@ class ResourceJobRequest(_Input):
     @model_validator(mode="after")
     def check_input(self):
         model = {
-            **_SETTING_INPUTS, "prepare": _PrepareInput, "rebuild": _RebuildInput,
+            **_SETTING_INPUTS, "prepare": _PrepareInput, "rebuild": _RebuildInput, OFFICIAL_FILES: _OfficialFilesInput,
         }[self.scope]
         self.input = model.model_validate(self.input).model_dump(exclude_unset=True)
         return self
@@ -144,6 +153,11 @@ class ApplyResources:
 @dataclass(frozen=True)
 class PreparedInputs:
     assets: Mapping[str, AcquiredResource]
+
+
+@dataclass(frozen=True)
+class FetchedFiles:
+    failed: tuple[str, ...]
 
 
 class JobProgress:
@@ -174,7 +188,9 @@ class JobProgress:
         self._loop.call_soon_threadsafe(self._put, None)
 
 
-PrepareJob = Callable[[ResourceJobRequest, ActiveResources | None, JobProgress], Awaitable[ApplyResources | PreparedInputs]]
+PrepareJob = Callable[
+    [ResourceJobRequest, ActiveResources | None, JobProgress], Awaitable[ApplyResources | PreparedInputs | FetchedFiles],
+]
 
 
 class _ProgressState:
@@ -247,6 +263,11 @@ def _applied(job, committed):
         status="done", error=None, download=None,
         result={"kind": "applied", "revision": committed.revision, "resVersion": committed.version},
     )
+
+
+def _failed_files(paths):
+    names = "、".join(path.rpartition("/")[2] for path in paths[:5]) + (" 等" if len(paths) > 5 else "")
+    return f"{len(paths)} 个文件未能下载，可以重试：{names}"
 
 
 def _interrupted(job):
@@ -347,6 +368,22 @@ class ResourceJobs:
     async def list(self):
         return await run_file_operation(self._list_view)
 
+    async def latest(self, scope):
+        return next((job for job in (await self.list())["jobs"] if job["scope"] == scope), None)
+
+    async def cancel(self, job_id):
+        """Stop a download of the official files; the finished ones stay in the cache."""
+        job = await self.get(job_id)
+        if job is None:
+            return None
+        if job["scope"] != OFFICIAL_FILES:
+            raise ResourceJobConflict("只能停止官方资源的下载。")
+        workers = [worker for worker in self._workers if worker.get_name() == job_id]
+        for worker in workers:
+            worker.cancel()
+        await asyncio.gather(*workers, return_exceptions=True)
+        return await self.get(job_id)
+
     async def submit(self, request: ResourceJobRequest):
         job_id = _job_id(request.requestId)
         data = request.model_dump()
@@ -368,6 +405,10 @@ class ResourceJobs:
                 if (active is None or active.revision != request.baseRevision
                         or draft.revision != request.input["draftRevision"] or not draft.changes):
                     raise ResourceJobConflict("保存的资源设定已更新，请重新确认后重建。")
+            if request.scope == OFFICIAL_FILES:
+                running = await self.latest(OFFICIAL_FILES)
+                if running is not None and running["status"] in PENDING:
+                    return running
             lease = self._lease(job_id)
             if lease is None:
                 raise ResourceJobConflict("此资源任务正在启动。")
@@ -393,7 +434,7 @@ class ResourceJobs:
                     lease.close()
 
     def _start(self, job, lease):
-        worker = asyncio.create_task(self._run(job))
+        worker = asyncio.create_task(self._run(job), name=job["jobId"])
         self._workers.add(worker)
         worker.add_done_callback(partial(self._worker_done, lease))
 
@@ -463,16 +504,22 @@ class ResourceJobs:
         active = await run_file_operation(self.publications.current)
         job.update(status="running", phase="checking")
         await self._save(job)
-        if request.scope != "prepare" and request.baseRevision != (active.revision if active else 0):
+        if request.scope not in ("prepare", OFFICIAL_FILES) and request.baseRevision != (active.revision if active else 0):
             raise ResourceRevisionConflict("资源设置已更新，请重新读取后再提交。")
         prepared = await self._prepare(job, request, active)
+        if request.scope == OFFICIAL_FILES:
+            job.update(download=None, issue=None, result={"kind": "fetched", "failed": list(prepared.failed)})
+            if prepared.failed:
+                raise ResourceJobFailure(_failed_files(prepared.failed))
+            job["status"] = "done"
+            await self._save(job)
+            return
         if request.scope == "prepare":
             job.update(phase="verifying", download=None)
             await self._save(job)
-            async with self.publications.cache.storage_lock():
-                assets = await run_file_operation(self._verify_prepared, prepared, request.input["assetIds"])
-                job.update(status="done", result={"kind": "cached", "assets": assets}, issue=None)
-                await self._save(job)
+            assets = await run_file_operation(self._verify_prepared, prepared, request.input["assetIds"])
+            job.update(status="done", result={"kind": "cached", "assets": assets}, issue=None)
+            await self._save(job)
             return
         else:
             if not isinstance(prepared, ApplyResources):
@@ -497,7 +544,8 @@ class ResourceJobs:
                 raise ResourceJobFailure(f"资源 {asset_id} 未返回已验证对象。")
             if asset.ref not in verified:
                 try:
-                    self.publications.cache.read_object(asset.ref)
+                    if asset.path.stat().st_size != asset.ref.size:
+                        raise InvalidResource("cached object size changed")
                 except (FileNotFoundError, InvalidResource) as error:
                     raise ResourceJobFailure(f"资源 {asset_id} 未通过当前本机缓存校验。") from error
                 verified.add(asset.ref)

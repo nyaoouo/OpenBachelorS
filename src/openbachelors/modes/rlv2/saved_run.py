@@ -31,3 +31,4 @@ def resume_saved_run(player_data):
     if theme.resume_run is not None:
         theme.resume_run(manager)
     manager.reopen_interrupted_battle()
+    manager.close_last_battle()

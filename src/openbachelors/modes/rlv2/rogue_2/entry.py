@@ -1,5 +1,6 @@
 """rogue_2 水月与深蓝之树: its record in THEMES."""
 from ..base import Theme
+from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from . import dice, san_check
@@ -8,8 +9,10 @@ from .floors import floor_route
 from .monthly import MONTHLY
 from .nodes import NODES
 from .routes import router
+from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme2BasicManager
 from .scene import SCENES
+from .virtue import repair_virtues
 
 
 ENTRY = Theme(
@@ -18,7 +21,7 @@ ENTRY = Theme(
     scene_choices=SCENES,
     investigations=INVESTIGATIONS,
     router=router,
-    monthly=MONTHLY,
+    monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     modules=(san_check.ENTRY, dice.ENTRY),
@@ -27,5 +30,7 @@ ENTRY = Theme(
     run_medals={"Rlv2CompleteNodeMission": lambda run: run.get("nodeMission", {}).get("phase") == "claimed"},
     end_zone=end_zone,
     floor_route=floor_route,
+    relic_unlocks=RELIC_UNLOCKS,
+    resume_run=repair_virtues,
 )
 """rogue_2 水月与深蓝之树."""

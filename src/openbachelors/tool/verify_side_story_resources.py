@@ -8,12 +8,19 @@ import re
 from struct import pack
 from zipfile import ZipFile
 
-from ..resource import gacha_bundle, level_data
+from ..resource import bundle_patch, gacha_bundle, level_data
 from ..util.helper import get_asset_filename
 from ..side_story.history import LEVEL_HEADER_SIZE
 from ..side_story.records import RECORDS
 from ..resource.sources import packaged_cdn_input
 from ..resource.runtime_assets import SIDE_STORY_RESOURCES
+
+
+def patched_member(root, history_assets, row):
+    """The bundle of a patched row, built from the official original."""
+    original = history_assets / row["cdnVersion"] / row["original"]["file"]
+    patches = root / row["path"].split("/")[0] / row["patch"]
+    return bundle_patch.build_member(row, original, patches.read_bytes())
 
 
 def verify(root, client_apk=None, stock_assets=None, history_assets=None):
@@ -32,6 +39,7 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
     if actual != expected:
         raise ValueError(f"Packaged file list differs: {actual.symmetric_difference(expected)}")
     for relative, row in records.items():
+        receipt = row["original"] if "patch" in row else row
         if relative in remote:
             if history_assets is None:
                 raise ValueError("A historical CDN cache is required to verify offloaded files")
@@ -41,8 +49,12 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
             path = root / relative
         with path.open("rb") as source:
             digest = file_digest(source, "sha256").hexdigest()
-        if path.stat().st_size != row["bytes"] or digest != row["sha256"]:
+        if path.stat().st_size != receipt["bytes"] or digest != receipt["sha256"]:
             raise ValueError(f"Packaged resource differs from its receipt: {relative}")
+        if "patch" in row:
+            built = patched_member(root, history_assets, row)
+            if len(built) != row["memberBytes"] or sha256(built).hexdigest() != row["memberSha256"]:
+                raise ValueError(f"Patched resource differs from its receipt: {relative}")
 
     embedded = {}
     if stock_assets is not None:
@@ -99,8 +111,13 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
             if type(revision) is not str or revision not in level_data.REVISIONS:
                 raise ValueError(f"Missing or unknown level schema revision: {activity_id}")
         if name is not None:
-            with ZipFile(root / version / get_asset_filename(name)) as archive:
-                bundle = archive.read(name)
+            filename = get_asset_filename(name)
+            row = records.get(f"{version}/{filename}", {})
+            if "patch" in row:
+                bundle = patched_member(root, history_assets, row)
+            else:
+                with ZipFile(root / version / filename) as archive:
+                    bundle = archive.read(name)
             _, _, data = gacha_bundle.read_bundle(bundle)
         for row in activity["levels"]:
             encoded = row["asset"].encode()
@@ -120,7 +137,11 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
                     raise ValueError(f"Compiled level does not decode as {revision}: {row['asset']}") from error
             level_count += 1
         print(f"{activity_id}: {len(activity['required'])} dependencies, {len(activity['levels'])} compiled levels OK")
-    print(f"OK: {len(records) - len(remote)} bundled files, {len(remote)} CDN files, {level_count} compiled levels")
+    patched = sum("patch" in row for row in records.values())
+    print(
+        f"OK: {len(records) - len(remote)} bundled files, {len(remote) - patched} CDN files, "
+        f"{patched} patched CDN files, {level_count} compiled levels"
+    )
 
 
 def main():

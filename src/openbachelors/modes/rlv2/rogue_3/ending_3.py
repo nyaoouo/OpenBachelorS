@@ -18,7 +18,7 @@ _FOLLOWUP_PHASES = {
 def sami_abyss_eligible(game, record, *, has_talent) -> bool:
     if (
         not has_talent or game["theme"] != "rogue_3" or game["mode"] != "NORMAL"
-        or game["modeGrade"] != 0 or ("predefined" in game and game["predefined"])
+        or ("predefined" in game and game["predefined"])
     ):
         return False
     if "endingCnt" not in record or "NORMAL" not in record["endingCnt"]:

@@ -5,8 +5,7 @@ from .ending_5 import ENDING, FINALE_ZONE
 def end_zone(current, progress, level, zone, ending):
     game = current["game"]
     if not (
-        game["mode"] == "NORMAL" and game["modeGrade"] == 0 and game["predefined"] is None
-        and level in (6, 7) and ending in (None, ENDING)
+        game["mode"] == "NORMAL" and game["predefined"] is None and level in (6, 7) and ending in (None, ENDING)
     ):
         return None
     fifth = progress.get("yanRoute", {}).get("fifth")

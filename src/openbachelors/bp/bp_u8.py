@@ -7,6 +7,8 @@ from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON
 from ..util.const_json_loader import const_json_loader
 from ..shop.cash import find_opening_cash_order, cash_products
+from ..social.friends import get_opening_public_uid
+from ..util.helper import get_username_by_token
 from ..util.player_data import is_opening_mode
 from ..util.server_url import get_server_url
 
@@ -25,11 +27,13 @@ async def u8_user_v1_getToken(request: Request):
     else:
         code = ""
 
+    # The client shows this uid as the player's own and keys its local settings by it.
+    uid = get_opening_public_uid(get_username_by_token(code)) if code and is_opening_mode() else "1"
     response = {
         "result": 0,
         "captcha": {},
         "error": "",
-        "uid": "1",
+        "uid": uid,
         "channelUid": "123456789",
         "token": code,
         "isGuest": 0,

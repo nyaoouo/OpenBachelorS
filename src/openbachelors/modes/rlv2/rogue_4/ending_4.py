@@ -6,7 +6,8 @@ IDEA = "rogue_4_fragment_I_1"
 PETAL = "rogue_4_relic_final_5"
 LOTUS = "rogue_4_relic_final_6"
 DUEL_STAGE = "ro4_duel_b"
-DUEL_ENEMY = "enemy_2090_skzjbc"
+# The right one of the three enemies, and a won duel, as battle_report.duel_result gives them.
+LOTUS_DUEL = (3, 3)
 EPILOGUE = "scene_ro4_end1_enter"
 FINALE_STAGE = "ro4_b_7"
 ENDING = "ro4_ending_4"
@@ -93,24 +94,17 @@ def sarkaz_lotus_open_duel(route, *, floor, scene_id, node_id, choice, has_petal
     return {"state": {"phase": "duel", "nodeId": node_id}, "stageId": DUEL_STAGE}
 
 
-def sarkaz_lotus_duel_result(route, *, floor, node_id, has_petal, won, observation):
-    # The caller validates the report and binds any witness to the active battle.
+def sarkaz_lotus_duel_result(route, *, floor, node_id, has_petal, duel):
     if (
         not route or route.get("phase") != "duel" or floor != 5 or route["nodeId"] != node_id
         or not has_petal
     ):
         return None
-    if won and observation is not None:
-        targets = observation["targets"]
-        if (
-            observation["selection"] == "right" and len(targets) == 2
-            and {target["previewCol"] for target in targets} == {7, 8}
-            and all(target["enemyId"] == DUEL_ENEMY and target["outcome"] == "defeated" for target in targets)
-        ):
-            return {
-                "kind": "reward", "state": {"phase": "duel_reward", "nodeId": node_id},
-                "relicId": LOTUS,
-            }
+    if duel == LOTUS_DUEL:
+        return {
+            "kind": "reward", "state": {"phase": "duel_reward", "nodeId": node_id},
+            "relicId": LOTUS,
+        }
     return {
         "kind": "continue", "state": {"phase": "duel_done", "nodeId": node_id}, "relicId": None,
     }

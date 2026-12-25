@@ -11,6 +11,7 @@ from ..util.faketime import faketime
 from ..building.visit import receive_opening_social_point
 from ..util.player_data import player_data_decorator
 from ..social.friends import (
+    FRIEND_ALIASES,
     delete_opening_friend,
     friend_and_sent_lists,
     friend_details,
@@ -26,7 +27,6 @@ router = APIRouter()
 
 opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])
 
-FRIEND_ALIASES = "opening_friend_aliases"
 # Defensive bound on stored text; the client's own input limit is not known.
 MAX_FRIEND_ALIAS_LENGTH = 64
 

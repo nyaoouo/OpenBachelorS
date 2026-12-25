@@ -1,0 +1,127 @@
+"""rogue_2 水月与深蓝之树: 诡意行商, whose shelf a die renews (dicegroup_5)."""
+from ....util.run_random import random, sample
+from ..game import RUN_PROGRESS, opening_roguelike_theme, record_opening_roguelike_fact
+from ..meta import opening_roguelike_talent_ids
+from ..shop import is_shop_event, shop_content
+from ..shop_refresh import shop_refresh_fields, shop_refresh_goods
+from .battle import DICE_ITEM
+from .dice import dice_table, die_event, roll_die, spend_die
+from .san_check import WATER_RULES
+
+
+SHOP_DICE_GROUP = "rogue_2_dicegroup_5"
+SHOP_REFRESH = "mizukiShopRefresh"
+# Each refresh costs one die and there is no limit of their number.
+REFRESH_RULE = {"limit": 99, "base": 1, "step": 0}
+# PRTS: below the GOOD result two slots are renewed.
+FEW_SLOTS = 2
+# The talents 交涉: (talent, price rate), the best first; each good takes it with TALENT_DISCOUNT_CHANCE.
+TALENT_DISCOUNTS = (("rogue_2_outbuff_54", 0.4), ("rogue_2_outbuff_12", 0.6), ("rogue_2_outbuff_9", 0.8))
+TALENT_DISCOUNT_CHANCE = 0.4
+# The BEST result: this many relics of the new shelf at this price rate.
+BEST_DISCOUNTS = (2, 0.5)
+
+
+def die_shop_site(route, current):
+    """The open shelf under the cursor as a refreshable site, for a run which has the rules."""
+    progress = route.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+    player = current["player"]
+    cursor, pending = player["cursor"], player["pending"]
+    if (
+        WATER_RULES not in progress or cursor["position"] is None or player["state"] != "PENDING"
+        or not len(pending) or not is_shop_event(pending[0])
+        or route.node_type_name(route.get_current_node()) != "SHOP"
+    ):
+        return None
+    return {
+        "key": f"{cursor['zone']}:{route.get_current_node()['index']}", "state_key": SHOP_REFRESH,
+        "rule": REFRESH_RULE, "bought": route.shop_bought_items(current),
+    }
+
+
+def roll_shop(route):
+    """Spend a die on the shelf and show what it rolled; the goods change when the die page is left."""
+    current = route.player_data["rlv2"]["current"]
+    site = die_shop_site(route, current) if route.player_data.is_opening else None
+    if site is None or current["module"]["dice"]["count"] < 1:
+        route.response.update(result=1, error="Unavailable shop refresh")
+        return
+    spend_die(current)
+    record_opening_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=1, source="shop")
+    done = route.refresh_state(site)["done"] + 1
+    run = route.player_data.extra_save.save_obj[RUN_PROGRESS]
+    run.setdefault(SHOP_REFRESH, {"version": 1, "nodes": {}})["nodes"][site["key"]] = {"done": done}
+    route.record_node_fact("shop_refresh", cost=0, dice=1, count=done)
+    roll, event = roll_die(current, SHOP_DICE_GROUP)
+    result = {"diceRoll": roll, "diceEventId": event["diceEventId"], "diceRuleGroupId": SHOP_DICE_GROUP}
+    current["player"]["pending"] = [die_event(result), *current["player"]["pending"].copy()]
+
+
+def shop_die_waits(current):
+    pending = current["player"]["pending"]
+    return len(pending) > 1 and is_shop_event(pending[1])
+
+
+def renew_two(old, fresh, bought):
+    """Replace two unsold goods by two of the fresh shelf which the old one did not hold."""
+    shelf = {good["itemId"] for good in old}
+    new = [good for good in fresh if good["itemId"] not in shelf and good["itemId"] not in bought]
+    open_slots = [number for number, good in enumerate(old) if good["count"] > 0]
+    count = min(FEW_SLOTS, len(new), len(open_slots))
+    slots = sample(open_slots, count)
+    for number, good in zip(slots, sample(new, count)):
+        old[number] = {**good, "index": old[number]["index"]}
+    return old, [old[number] for number in slots]
+
+
+def discount(good, rate):
+    good["priceCount"] = min(good["priceCount"], int(good["origCost"] * rate))
+    good["displayPriceChg"] = good["priceCount"] != good["origCost"]
+
+
+def better_shelf(relics, shelf):
+    """The shelf of the BEST result: no relic of the lowest rarity."""
+    rare = [row for row in relics if row[1] != "NORMAL"]
+    return sample(rare, min(len(shelf), len(rare)))
+
+
+def renewed_goods(route, current, shop, result_class, bought):
+    route.best_shelf = result_class == "BEST"
+    fresh = route.get_good_lst()
+    route.best_shelf = False
+    if result_class == "NORMAL":
+        goods, new = renew_two(shop["goods"].copy(), fresh, bought)
+    else:
+        goods = shop_refresh_goods(bought, fresh)
+        new = [good for good in goods if not good.get("_sold")]
+    if result_class == "BEST":
+        items = opening_roguelike_theme(route.theme_id)["items"]
+        relics = [good for good in new if items[good["itemId"]]["type"] == "RELIC"]
+        for good in sample(relics, min(BEST_DISCOUNTS[0], len(relics))):
+            discount(good, BEST_DISCOUNTS[1])
+    talents = opening_roguelike_talent_ids(route.player_data, route.theme_id, current["game"])
+    if rate := next((rate for talent, rate in TALENT_DISCOUNTS if talent in talents), None):
+        for good in new:
+            if random() < TALENT_DISCOUNT_CHANCE:
+                discount(good, rate)
+    return goods
+
+
+def resolve_shop_die(route, current, pending):
+    if route.request_json.get("choice") != "LEAVE":
+        route.response.update(result=1, error="Unknown Integrated Strategies dice action")
+        return
+    result = pending["content"]["dice"]["result"]
+    events = current["player"]["pending"].copy()[1:]
+    current["player"]["pending"] = events
+    site = die_shop_site(route, current)
+    shop = shop_content(events[0])
+    result_class = dice_table()["diceEvents"][result["diceEventId"]]["diceResultClass"]
+    shop["goods"] = renewed_goods(route, current, shop, result_class, site["bought"])
+    shop.update(shop_refresh_fields(route.refresh_state(site)["done"], **REFRESH_RULE))
+    current["player"]["pending"] = events
+    cursor = current["player"]["cursor"]
+    record_opening_roguelike_fact(
+        route.player_data, "dice_resolve", floor=cursor["zone"] - route.get_zone_idx(0) + 1,
+        roll=result["diceRoll"], groupId=result["diceRuleGroupId"], eventId=result["diceEventId"],
+    )

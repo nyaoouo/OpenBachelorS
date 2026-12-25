@@ -1,4 +1,5 @@
 import json
+import secrets
 from pathlib import Path
 
 from ..const.filepath import BUILDING_DATA, MEDAL_TABLE, OPENING_SAV_DIRPATH
@@ -31,15 +32,25 @@ from ..util.profile_store import (
 
 
 OPENING_SOCIAL_PATH = Path("admin_data/base_social.json")
-FIRST_OPENING_UID = 123456789
+# The ban lists on ak.hypergryph.com/ban/ (2019-2023, both CN servers, counted 2026-12-25) show uids spread
+# evenly up to 999,999,999: nine in ten have 9 digits, one in ten 8, hardly any fewer.
+FIRST_UID, LAST_UID = 10_000_000, 999_999_999
+RANDOM_UIDS = "randomUids"
 FRIEND_VISITS = "opening_friend_visits"
+FRIEND_ALIASES = "opening_friend_aliases"
 
 
 def read_opening_social():
     try:
         return json.loads(OPENING_SOCIAL_PATH.read_bytes())
     except FileNotFoundError:
-        return {"uids": {}, "friends": [], "requests": []}
+        return {"uids": {}, "friends": [], "requests": [], RANDOM_UIDS: True}
+
+
+def draw_opening_uid(taken):
+    while (uid := str(FIRST_UID + secrets.randbelow(LAST_UID - FIRST_UID + 1))) in taken:
+        pass
+    return uid
 
 
 def register_opening_social_profiles(state, names):
@@ -47,8 +58,8 @@ def register_opening_social_profiles(state, names):
     missing = [name for name in dict.fromkeys(names) if name not in uids]
     if not missing:
         return
-    next_uid = max(map(int, uids.values()), default=FIRST_OPENING_UID - 1) + 1
-    uids.update((name, str(uid)) for uid, name in enumerate(missing, next_uid))
+    for name in missing:
+        uids[name] = draw_opening_uid(uids.values())
     # The graph and identities are published together without yielding between read and write.
     write_opening_profile(OPENING_SOCIAL_PATH, state)
 

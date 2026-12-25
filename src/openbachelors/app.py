@@ -111,6 +111,8 @@ async def lifespan(app: FastAPI):
             else:
                 await runtime.start()
             await migrate_opening_profiles()
+        if runtime is not None and runtime.ready and not (getattr(app.state, "obc_delivery", None) or {}).get("trial"):
+            runtime.storage.start()
         await lan_admin.restore_listener(app)
         version_check = start_official_version_check()
         yield

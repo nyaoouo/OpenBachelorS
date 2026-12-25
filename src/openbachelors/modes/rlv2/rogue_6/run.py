@@ -2828,25 +2828,53 @@ class Rlv2Theme6BasicManager(
         buffs.extend(buff.copy() for _, buff in theme["relics"][item]["buffs"] if buff["key"] in keys)
         return buffs
 
+    def hunt_ending_marker(self, current, hunt):
+        return select_blackflow_ending_marker(
+            hunt["floor"], hunt.get("bossStageId"), (row["id"] for _, row in current["inventory"]["relic"]),
+            progress=self.player_data.extra_save.save_obj[RUN_PROGRESS],
+        )
+
+    def won_ending(self, current):
+        state = self.blackflow_hunt_state()
+        hunt = state.get("encounter") if state is not None else None
+        if not hunt or hunt["phase"] != "reward_pending":
+            return super().won_ending(current)
+        boss = hunt.get("bossStageId")
+        if (
+            BLACKFLOW_STEPS.get(hunt["floor"] + 1) is not None or not boss
+            or self.hunt_ending_marker(current, hunt) in BLACKFLOW_ENDING_DESTINATIONS
+        ):
+            return None
+        return opening_roguelike_boss_ending(self.theme_id, boss, current["player"]["toEnding"])
+
+    def carried_ending_marker(self, current, progress, stage_id):
+        """The marker that leads from this boss to floor VI, or None."""
+        if BLACKFLOW_ENDINGS not in progress:
+            return None
+        marker = select_blackflow_ending_marker(
+            self.logical_floor(current["player"]["cursor"]["zone"]), stage_id,
+            (item["id"] for _, item in current["inventory"]["relic"]), progress=progress,
+        )
+        sun = self.current_blackflow_sun()
+        if marker == sun_route.PACT_RELIC and sun is not None and not sun.get("pactClaimed"):
+            return None
+        return marker if marker in BLACKFLOW_ENDING_DESTINATIONS else None
+
+    def can_continue_ending(self, current, progress, stage_id):
+        return self.has_blackflow_route() and self.carried_ending_marker(current, progress, stage_id) is not None
+
     def finish_blackflow_hunt_reward(self, current, state, hunt):
         location = self.blackflow_hunt_location(current)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         next_steps = BLACKFLOW_STEPS.get(hunt["floor"] + 1)
         marker = None
-        ending = None
+        ending = self.won_ending(current)
         if next_steps is None:
-            boss = hunt.get("bossStageId")
-            if not boss:
-                return self.unavailable_theme_action()
-            marker = select_blackflow_ending_marker(
-                hunt["floor"], boss, (r["id"] for _, r in current["inventory"]["relic"]), progress=progress,
-            )
+            marker = self.hunt_ending_marker(current, hunt)
             if marker in BLACKFLOW_ENDING_DESTINATIONS:
                 next_steps = BLACKFLOW_ENDING_STEPS
-            else:
-                ending = opening_roguelike_boss_ending(self.theme_id, boss, current["player"]["toEnding"])
-                if not ending:
-                    return self.unavailable_theme_action()
+            elif not ending:
+                return self.unavailable_theme_action()
         plan = blackflow_hunt_after_reward(hunt, location=location, next_base_steps=next_steps)
         if plan is None:
             return self.unavailable_theme_action()
@@ -2905,25 +2933,11 @@ class Rlv2Theme6BasicManager(
                         hosts = progress.get(NODE_HOSTS, {}).get(str(location["zone_index"]), {})
                         hosts.pop(location["node_id"], None)
                 return result
-        if BLACKFLOW_ENDINGS not in progress:
+        marker = self.carried_ending_marker(current, progress, self.node_stage(self.get_current_node()))
+        if marker is None:
             return super().rlv2_finishBattleReward()
 
         player = current["player"]
-        floor = self.logical_floor(player["cursor"]["zone"])
-        stage_id = self.node_stage(self.get_current_node())
-        if stage_id is None:
-            return super().rlv2_finishBattleReward()
-        marker = select_blackflow_ending_marker(
-            floor, stage_id,
-            (item["id"] for _, item in current["inventory"]["relic"]),
-            progress=progress,
-        )
-        sun = self.current_blackflow_sun()
-        if marker not in BLACKFLOW_ENDING_DESTINATIONS or (
-            marker == sun_route.PACT_RELIC and sun is not None and not sun.get("pactClaimed")
-        ):
-            return super().rlv2_finishBattleReward()
-
         progress[BLACKFLOW_ENDINGS] = marker
         player["toEnding"] = BLACKFLOW_ENDING_DESTINATIONS[marker]["endingId"]
         player["chgEnding"] = true

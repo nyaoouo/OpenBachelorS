@@ -1,0 +1,196 @@
+"""rogue_3 探索者的银凇止境: its 不期而遇 events without a battle, and what their random rewards draw from."""
+from random import Random
+
+from ..game import opening_roguelike_theme
+from ..incident_events import ALL, option
+from ..items import available_run_relics
+from .rules import totem_definitions
+from .totem_buff import supported_pool
+
+
+_DOUBLE_TICKETS = tuple(f"rogue_3_recruit_ticket_double_{number}" for number in range(1, 5))
+# The relic pools of the events: the rarity each is limited to.
+_RELIC_POOLS = {"pool_relic": None, "pool_small_relic": "NORMAL", "pool_rare_relic": "SUPER_RARE"}
+
+# PRTS: only in 深埋迷境, which is not built.
+BURIED_MAZE_ONLY = ()
+
+
+INCIDENTS = {
+    "scene_ro3_res1_enter": {
+        "floors": (2, 3, 4, 5),
+        "scenes": {"scene_ro3_res1_enter": (
+            option("choice_ro3_res1_1", (("rogue_3_gold", 4),)),
+            option("choice_ro3_res1_2", (("rogue_3_population", 2),)),
+        )},
+    },
+    "scene_ro3_res2_enter": {
+        "floors": (2, 3, 4, 5),
+        "scenes": {"scene_ro3_res2_enter": (
+            option("choice_ro3_res2_1", (("rogue_3_vision", 1),)),
+            option("choice_ro3_res2_2", (("rogue_3_shield", 3),)),
+        )},
+    },
+    "scene_ro3_res3_enter": {
+        "floors": (2, 3, 4, 5),
+        "scenes": {"scene_ro3_res3_enter": (
+            option("choice_ro3_res3_1", (("rogue_3_hp", 3),)),
+            option("choice_ro3_res3_2", (("rogue_3_hpmax", 3),), gate=("vision>", 3)),
+        )},
+    },
+    "scene_ro3_res4_enter": {
+        "floors": (2, 3, 4, 5),
+        "scenes": {"scene_ro3_res4_enter": (
+            option("choice_ro3_res4_1", (("rogue_3_population", 2),)),
+            option("choice_ro3_res4_2", (("rogue_3_population", 4),), gate=("vision>", 4)),
+            option(
+                "choice_ro3_res4_3", (("rogue_3_population", 15),), (("rogue_3_relic_explore_6", 1),),
+                gate=("relic", "rogue_3_relic_explore_6"),
+            ),
+        )},
+    },
+    "scene_ro3_spring_enter": {
+        "floors": (2, 3, 4, 5),
+        "scenes": {"scene_ro3_spring_enter": (option("choice_ro3_spring_1", (("rogue_3_hp", ALL),)),)},
+    },
+    "scene_ro3_height_enter": {
+        "floors": (2, 3, 4, 5),
+        "scenes": {"scene_ro3_height_enter": (
+            option("choice_ro3_height_1", (("rogue_3_vision", 1),)),
+            option("choice_ro3_height_2", (("rogue_3_vision", 2),), (("rogue_3_chaos", 3),)),
+        )},
+    },
+    "scene_ro3_normal2_enter": {
+        "floors": (1,),
+        "scenes": {"scene_ro3_normal2_enter": (
+            option("choice_ro3_normal2_1", (("rogue_3_hpmax", 1),)),
+            option("choice_ro3_normal2_2", (("rogue_3_gold", 4),), (("rogue_3_hp", 1),)),
+            option("choice_ro3_normal2_3"),
+        )},
+    },
+    "scene_ro3_res5_enter": {
+        "floors": (2, 3, 4, 5, 6, 7),
+        "scenes": {
+            "scene_ro3_res5_enter": (
+                option("choice_ro3_res5_1", (("rogue_3_gold", 5),), (("rogue_3_chaos", 1),)),
+                option("choice_ro3_res5_2"),
+                option("choice_ro3_res5_3"),
+            ),
+            "scene_ro3_res5_3": (
+                option("choice_ro3_res5_4", (("pool_relic", 1),), (("rogue_3_chaos", 3),)),
+                option("choice_ro3_res5_5", (("pool_relic", 1),), gate=("vision>", 5)),
+                option("choice_ro3_res5_6"),
+            ),
+        },
+    },
+    "scene_ro3_rec1_enter": {
+        "floors": (2, 3),
+        "scenes": {"scene_ro3_rec1_enter": (
+            option("choice_ro3_rec1_1", (("pool_double_ticket", 1),), (("rogue_3_gold", 2),)),
+            option(
+                "choice_ro3_rec1_2", (("rogue_3_recruit_ticket_all", 1),), (("rogue_3_gold", 4),),
+                gate=("vision>", 2),
+            ),
+            option("choice_ro3_rec1_3"),
+        )},
+    },
+    "scene_ro3_rec2_enter": {
+        "floors": (4, 5, 6, 7),
+        "scenes": {"scene_ro3_rec2_enter": (
+            option("choice_ro3_rec2_1"),
+            option("choice_ro3_rec2_2", (("rogue_3_recruit_ticket_all", 1),)),
+            option(
+                "choice_ro3_rec2_3", (("rogue_3_population", 2), ("rogue_3_recruit_ticket_all", 1)),
+                gate=("vision>", 3),
+            ),
+        )},
+    },
+    # Missing: the box at 抗干扰 0 (choice_ro3_relic1_3 and the screen after it).
+    "scene_ro3_relic1_enter": {
+        "floors": (3,),
+        "scenes": {"scene_ro3_relic1_enter": (
+            option("choice_ro3_relic1_1", (("pool_relic", 1),)),
+            option("choice_ro3_relic1_2", (("pool_relic", 1),)),
+            option("choice_ro3_relic1_6"),
+        )},
+    },
+    # Missing: the password of the flyer (choice_ro3_relic2_2).
+    "scene_ro3_relic2_enter": {
+        "floors": (4, 5),
+        "scenes": {"scene_ro3_relic2_enter": (
+            option("choice_ro3_relic2_1", (("pool_small_relic", 1),)),
+            option(
+                "choice_ro3_relic2_3", (("pool_relic", 2),), (("rogue_3_relic_explore_6", 1),),
+                gate=("relic", "rogue_3_relic_explore_6"),
+            ),
+        )},
+    },
+    "scene_ro3_pick1_enter": {
+        "floors": BURIED_MAZE_ONLY,
+        "scenes": {"scene_ro3_pick1_enter": (
+            option("choice_ro3_pick1_1", (("rogue_3_relic_fight_6", 1),)),
+            option("choice_ro3_pick1_3", (("rogue_3_relic_fight_7", 1),)),
+            option("choice_ro3_pick1_4", (("rogue_3_gold", 7),), gate=("vision>", 3)),
+            option("choice_ro3_pick1_2"),
+        )},
+    },
+    "scene_ro3_pick2_enter": {
+        "floors": BURIED_MAZE_ONLY,
+        "scenes": {"scene_ro3_pick2_enter": (
+            option("choice_ro3_pick2_1", (("rogue_3_relic_fight_8", 1),)),
+            option("choice_ro3_pick2_2", (("rogue_3_relic_fight_9", 1),)),
+            option("choice_ro3_pick2_3", (("pool_rare_relic", 1),), gate=("vision>", 4)),
+            option("choice_ro3_pick2_4"),
+        )},
+    },
+    # Floor I only; no event is placed there yet.
+    "scene_ro3_normal1_enter": {
+        "floors": (1,),
+        "scenes": {"scene_ro3_normal1_enter": (option("choice_ro3_normal1_1", (("pool_all_totem", 1),)),)},
+    },
+    "scene_ro3_normal3_enter": {
+        "floors": (1, 2),
+        "scenes": {"scene_ro3_normal3_enter": (
+            option("choice_ro3_normal3_1", (("rogue_3_gold", 3),), (("rogue_3_chaos", 1),)),
+            option("choice_ro3_normal3_2", (("pool_all_totem", 1),), (("rogue_3_chaos", 2),)),
+            option("choice_ro3_normal3_3", (("rogue_3_chaos_purify", 2),)),
+        )},
+    },
+    # Missing: joining at 抗干扰 0 (choice_ro3_res2a_2 and the screen after it).
+    "scene_ro3_res2a_enter": {
+        "floors": BURIED_MAZE_ONLY,
+        "scenes": {"scene_ro3_res2a_enter": (
+            option("choice_ro3_res2a_1", (("rogue_3_hpmax", 3),), (("rogue_3_vision", 1),), gate=("vision>", 0)),
+            option("choice_ro3_res2a_3"),
+        )},
+    },
+    "scene_ro3_res5a_enter": {
+        "floors": BURIED_MAZE_ONLY,
+        "scenes": {"scene_ro3_res5a_enter": (
+            option("choice_ro3_res5a_1", (("rogue_3_hp", 4),), (("rogue_3_population", 3),)),
+            option(
+                "choice_ro3_res5a_2", (("pool_relic", 1),), (("rogue_3_relic_explore_6", 1),),
+                gate=("relic", "rogue_3_relic_explore_6"),
+            ),
+            option("choice_ro3_res5a_3", costs=(("rogue_3_chaos", 4),)),
+        )},
+    },
+}
+
+
+def resolve_event_pool(run, pool_id, key):
+    """The item a pool id of an event row stands for; `key` ends with the number of the draw."""
+    theme = opening_roguelike_theme(run.theme_id)
+    if pool_id == "pool_all_totem":
+        return Random(key).choice(supported_pool(theme, totem_definitions()))
+    if pool_id == "pool_double_ticket":
+        return Random(key).choice(_DOUBLE_TICKETS)
+    if pool_id not in _RELIC_POOLS:
+        return pool_id
+    current = run.player_data["rlv2"]["current"]
+    relics = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
+    rarity = _RELIC_POOLS[pool_id]
+    pool = [item_id for item_id, own in relics if rarity is None or own == rarity]
+    # One order per option, so that two draws of it differ.
+    base, number = key.rsplit(":", 1)
+    return Random(base).sample(pool, len(pool))[int(number)]

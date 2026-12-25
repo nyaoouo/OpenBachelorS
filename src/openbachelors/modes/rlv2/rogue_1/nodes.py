@@ -1,5 +1,6 @@
-"""rogue_1 傀影与猩红孤钻: safe corner data."""
+"""rogue_1 傀影与猩红孤钻: hosted nodes."""
 from ..base import NodeData
+from .incidents import INCIDENTS
 
 
 # Counts come from the choice descriptions in the topic table.
@@ -18,4 +19,4 @@ REST_CORNER = {
 }
 
 
-NODES = NodeData(rest=REST_CORNER)
+NODES = NodeData(incidents=INCIDENTS, rest=REST_CORNER)

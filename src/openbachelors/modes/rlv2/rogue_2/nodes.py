@@ -2,6 +2,7 @@
 from ..base import IncidentExchange, NodeData, Sacrifice, Wish, WishDice
 from ..sacrifice import item, offer, relic
 from ..incident_events import option
+from .events import EVENTS
 
 
 LAMP = "rogue_2_san"
@@ -144,7 +145,7 @@ WISH = Wish(
 NODES = NodeData(
     rest=REST_CORNER,
     expedition=EXPEDITION,
-    incidents=INCIDENTS,
+    incidents={**INCIDENTS, **EVENTS},
     incident_exchange=IncidentExchange(
         choice_prefix="choice_ro2_exchange_",
         trades=MIZUKI_EXCHANGE,

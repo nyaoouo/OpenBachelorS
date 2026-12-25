@@ -77,7 +77,10 @@ from .recruit import (
 from ...mission.missions import copy_mission_state
 from . import theme_of
 from .map import GRID_EMPTY, build_opening_floor
-from .battle_report import reported_counter
+from .battle_report import common_battle_facts, reported_counter
+from . import extra_drop, relic_unlock
+from .fail_protect import survive_by_relic
+from .event_battle import start_offered_battle
 from .relics import (
     add_relic_layers, count_battle_layers, discount_goods, node_rewards, sync_relic_layers, won_battle_rewards,
 )
@@ -150,6 +153,8 @@ class Rlv2BasicManager:
     # Scene ids which an opening run answers itself without a side route.
     # Price of a merchant relic by its id, where its rarity does not set it.
     shop_relic_prices = {}
+    # Whether the theme can take a run to the zone a protecting relic leads to (enter_fail_protect_zone).
+    fail_protect_zones = False
 
     def __init__(self, player_data, theme_id, request_json, response):
         self.player_data = player_data
@@ -159,6 +164,11 @@ class Rlv2BasicManager:
         self.grid_path = ()
         self.replay_delta = None
         bind_run(self.run_draw_place)
+        relic_unlock.bind_run_relics(player_data)
+
+    def count_unlock(self, condition_id, what, amount=1):
+        """When a run did what only its theme can see: count it toward the relic unlocks."""
+        relic_unlock.count_unlock(self.player_data, self.theme_id, condition_id, what, amount)
 
     def run_draw_place(self):
         """The progress that holds the seed of the current run and the player's place in it."""
@@ -320,6 +330,9 @@ class Rlv2BasicManager:
                 outer = self.player_data["rlv2"]["outer"][self.theme_id]
                 progress[THEME_ROUTE] = self.theme_route_open(outer)
                 self.theme_route.initialize(rlv2_obj)
+            relic_unlock.run_started(
+                self.player_data, self.theme_id, detail, progress, mode=mode, predefined=predefined_id,
+            )
             self.start_run(rlv2_obj, progress, detail, init_recruit_group_lst)
 
         self.player_data["rlv2"]["current"] = rlv2_obj
@@ -616,10 +629,16 @@ class Rlv2BasicManager:
             self.apply_investigation_floor(zone, floor, seed, types, preset)
         zone = self.prepare_procedural_floor(zone, floor, types)
         self.place_floor_nodes(zone, floor)
+        if variations := self.floor_variations(current, floor):
+            zone["variation"] = variations
         if delta := route_cost_delta(current["game"], self.theme_id):
             current["map"]["verticalCostDelta"] = delta
         current["map"]["zones"][str(index)] = zone
         self.floor_built(current, zone, index, floor, seed)
+
+    def floor_variations(self, current, floor):
+        """When a floor is built: the ids for the `variation` of its zone."""
+        return ()
 
     def floor_built(self, current, zone, index, floor, seed):
         """After a procedural floor is on the map, as the zone of that index."""
@@ -1400,6 +1419,7 @@ class Rlv2BasicManager:
                 cursor["position"] = null
                 record_opening_roguelike_fact(self.player_data, "zone_exit", zoneId=zone_id)
                 record_opening_roguelike_fact(self.player_data, "floor_enter", floor=floor)
+                relic_unlock.floor_left(self.player_data, self.theme_id, current, floor - 1)
                 self.floor_entered(current)
             return
 
@@ -2208,6 +2228,8 @@ class Rlv2BasicManager:
                         self.response["battleId"] = BATTLE_ID
                         self.replay_player_pending(player, cursor_pos)
                         return
+                if start_offered_battle(self, current, stage_id):
+                    return
         if not self.can_move(cursor_pos, stage_id):
             return
         if cursor_pos is not None:
@@ -2340,7 +2362,11 @@ class Rlv2BasicManager:
 
     def battle_facts(self, current, progress, stage_id, *, won, remaining_hp, report_id):
         """When a battle report is accepted, before life is lost: more fields of its battle_finish record."""
-        return {}
+        before = current["player"]["property"]["hp"]["current"]
+        return common_battle_facts(
+            self.player_data, self.request_json, stage_id, won=won,
+            damage=None if remaining_hp is None else max(0, before - remaining_hp),
+        )
 
     def before_battle_reward(self, current, progress):
         """After a won battle, before its reward is drawn."""
@@ -2410,6 +2436,10 @@ class Rlv2BasicManager:
                 "battle_finish", stageId=stage_id, won=won, kills=killed, remainingLife=remaining_hp,
                 squad=squad, **facts,
             )
+            relic_unlock.battle_reported(
+                self.player_data, self.request_json, self.theme_id, theme, current, progress, stage_id, won=won,
+                remaining_hp=remaining_hp, squad=opening_roguelike_medal_squad(current, self.request_json),
+            )
             hp = current["player"]["property"]["hp"]
             perfect = won and remaining_hp is not None and remaining_hp >= hp["current"]
             self.count_relic_battle(current, battle_type, won=won, perfect=perfect)
@@ -2476,9 +2506,22 @@ class Rlv2BasicManager:
             if won:
                 self.pay_relic_battle(current, reward["earn"], perfect=perfect)
                 self.pay_squad_battle(current, progress, reward["earn"])
+                self.add_extra_drops(current, reward, stage_id, perfect=damage == 0)
             reward["isPerfect"] = int(damage == 0)
 
         self.queue_battle_reward(reward)
+
+    def extra_drop_rows(self, current):
+        """A battle is won: the blackboard rows of `battle_extra_drop` which apply; a theme adds its own."""
+        return extra_drop.held_rows(opening_roguelike_theme(self.theme_id), current["inventory"])
+
+    def active_inspiration(self):
+        """A battle is won: {"id"} of the inspiration used in it, None in a theme without them."""
+        return None
+
+    def add_extra_drops(self, current, reward, stage_id, *, perfect):
+        """A won battle: put the extra drops on its reward."""
+        extra_drop.add_drops(self, current, reward, stage_id, perfect=perfect)
 
     def apply_route_battle_life(self, current, won, hp, remaining_hp):
         """After accepting a battle report and before writing the surviving HP."""
@@ -2509,7 +2552,10 @@ class Rlv2BasicManager:
 
     def survive_defeat(self, current, stage):
         """Whether the run goes on after a lost battle which would end it."""
-        return False
+        return survive_by_relic(self, current, stage)
+
+    def enter_fail_protect_zone(self, current, zone_id):
+        """A protecting relic was spent and leads to this zone; only with fail_protect_zones."""
 
     def take_battle_item(self, current, kind, item_id, count):
         """For a claimed battle reward which is no relic and no ticket; kind is the item's type."""
@@ -2550,6 +2596,33 @@ class Rlv2BasicManager:
         """When leaving a battle reward, adjust the ending the cleared stage can grant."""
         return ending
 
+    def won_ending(self, current):
+        """The ending behind the battle just won; None while the run goes on."""
+        stage_id = self.node_stage(self.get_current_node())
+        if stage_id is None:
+            return None
+        ending = opening_roguelike_boss_ending(self.theme_id, stage_id, current["player"]["toEnding"])
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        preset = opening_challenge_variant(current["game"], progress)
+        ending = self.investigation_battle_ending(current, preset, stage_id, ending)
+        if ending and not self.can_continue_ending(current, progress, stage_id):
+            return ending
+        return None
+
+    def close_last_battle(self):
+        """After a battle report: a battle won before the ending has no reward page.
+
+        The client opens an ending only on its way back from a battle or after a login.
+        """
+        if not self.player_data.is_opening:
+            return
+        current = self.player_data["rlv2"]["current"]
+        pending = opening_roguelike_pending(current, "BATTLE_REWARD")
+        if pending is None or pending["content"]["battleReward"]["state"] != 0:
+            return
+        if self.won_ending(current):
+            self.rlv2_finishBattleReward()
+
     def rlv2_finishBattleReward(self):
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
@@ -2558,13 +2631,7 @@ class Rlv2BasicManager:
             stage_id = self.node_stage(self.get_current_node())
             if stage_id is None:
                 return self.movement_error()
-            ending = opening_roguelike_boss_ending(
-                self.theme_id, stage_id, current["player"]["toEnding"]
-            )
-            progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-            preset = opening_challenge_variant(current["game"], progress)
-            ending = self.investigation_battle_ending(current, preset, stage_id, ending)
-            if ending and not self.can_continue_ending(current, progress, stage_id):
+            if ending := self.won_ending(current):
                 queue_opening_roguelike_settlement(self.player_data, ending)
                 return
 
@@ -2612,7 +2679,7 @@ class Rlv2BasicManager:
 
     def recruit_facts(self, char_obj, promoted):
         """When a recruit or promotion is recorded: more fields of the record."""
-        return {}
+        return {"isTemporary": char_obj["type"] == "FREE"}
 
     def recruited(self, current, promoted):
         """After a recruit or promotion of an opening run is recorded."""

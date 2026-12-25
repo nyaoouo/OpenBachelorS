@@ -1,76 +1,9 @@
 """rogue_4 萨卡兹的无终奇语: hosted nodes."""
 from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic
-from ..incident_events import WISH_POOL, option
 from ..game import opening_roguelike_theme
 from ..route import theme_module
-
-
-INCIDENTS = {
-    "scene_ro4_res1_enter": {
-        "floors": (2, 3),
-        "scenes": {"scene_ro4_res1_enter": (
-            option("choice_ro4_res1_1", (("rogue_4_gold", 4),)),
-            option("choice_ro4_res1_2", (("rogue_4_population", 2),)),
-            option(
-                "choice_ro4_res1_3", (("rogue_4_gold", 4), ("rogue_4_population", 2)),
-                gate=("relic", "rogue_4_relic_explore_2"),
-            ),
-        )},
-    },
-    "scene_ro4_res2_enter": {
-        "floors": (2, 3),
-        "scenes": {"scene_ro4_res2_enter": (
-            option("choice_ro4_res2_1", (("rogue_4_population", 2),)),
-            option("choice_ro4_res2_2", (("rogue_4_population", 3),), gate=("relic", "rogue_4_relic_explore_2")),
-        )},
-    },
-    "scene_ro4_res3_enter": {
-        "floors": (3, 4),
-        "scenes": {"scene_ro4_res3_enter": (
-            option("choice_ro4_res3_1", (("rogue_4_hp", 4),)),
-            option("choice_ro4_res3_2", (("rogue_4_hpmax", 4),), gate=("relic", "rogue_4_relic_explore_2")),
-            option("choice_ro4_res3_3"),
-        )},
-    },
-    "scene_ro4_res4_enter": {
-        "floors": (2, 3, 4),
-        "scenes": {"scene_ro4_res4_enter": (
-            option("choice_ro4_res4_1", ((WISH_POOL, 1),)),
-            option("choice_ro4_res4_2", ((WISH_POOL, 2),)),
-            option("choice_ro4_res4_3"),
-        )},
-    },
-    "scene_ro4_res5_enter": {
-        "floors": (2, 3, 4, 5),
-        "scenes": {"scene_ro4_res5_enter": (
-            option("choice_ro4_res5_1", (("rogue_4_fragment_I_1", 3),)),
-            option("choice_ro4_res5_2", (("rogue_4_fragment_I_1", 5),), gate=("relic", "rogue_4_relic_explore_2")),
-        )},
-    },
-    "scene_ro4_normal2_enter": {
-        "floors": (2, 3),
-        "scenes": {"scene_ro4_normal2_enter": (
-            option("choice_ro4_normal2_1", ((WISH_POOL, 1),)),
-            option("choice_ro4_normal2_2"),
-        )},
-    },
-    "scene_ro4_normal3_enter": {
-        "floors": (3, 4),
-        "scenes": {"scene_ro4_normal3_enter": (
-            option("choice_ro4_normal3_1", (("rogue_4_squad_capacity", 1),)),
-            option("choice_ro4_normal3_2", (("rogue_4_gold", 5),)),
-            option("choice_ro4_normal3_3"),
-        )},
-    },
-    "scene_ro4_normal7_enter": {
-        "floors": (3,),
-        "scenes": {"scene_ro4_normal7_enter": (
-            option("choice_ro4_normal7_1", (("rogue_4_population", 5),)),
-            option("choice_ro4_normal7_2", (("rogue_4_population", 2),)),
-        )},
-    },
-}
+from .incidents import INCIDENTS
 
 
 # Counts come from the choice descriptions in the topic table.
@@ -89,7 +22,10 @@ REST_CORNER = {
     "count": 3,
     "free": True,
     "first": REST_FIRST,
-    "scenes": {"scene_ro4_rest1_enter", *(f"scene_ro4_rest1_{number}" for number in (1, 2, 3, 4, 7, 9))},
+    # 5, 6, 8, 10 and rest3_11 follow the options which 印象固化 adds.
+    "scenes": {
+        "scene_ro4_rest1_enter", "scene_ro4_rest3_11", *(f"scene_ro4_rest1_{number}" for number in range(1, 11)),
+    },
 }
 
 # The choices of the scout scene in the topic table.

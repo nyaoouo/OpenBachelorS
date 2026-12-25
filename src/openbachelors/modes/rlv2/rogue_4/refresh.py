@@ -13,8 +13,13 @@ BATTLE_KINDS = ("BATTLE_NORMAL", "BATTLE_ELITE")
 # Hosted node kinds a refresh may produce, and the talent a kind needs before it shows up.
 HOSTED_KINDS = ("INCIDENT", "REST", "WISH", "SACRIFICE", "EXPEDITION")
 KIND_TALENTS = {"SACRIFICE": "rogue_4_outbuff_9", "EXPEDITION": "rogue_4_outbuff_8"}
-BASE_WEIGHT = 50
-FIRST_ZONE = "zone_1"
+# IS Central observed odds; 得偿所愿 appears only through a relic weight.
+BASE_WEIGHTS = {
+    "BATTLE_NORMAL": 30, "BATTLE_ELITE": 23, "INCIDENT": 24, "REST": 18, "EXPEDITION": 18, "SACRIFICE": 18.5,
+    "WISH": 0,
+}
+# A refresh makes no 先行一步 from this floor on.
+EXPEDITION_END_FLOOR = 5
 REFRESH_BUFFS = {
     "add_node_refresh_count", "set_node_refresh_cost", "zone_node_refresh", "set_node_refresh_weight",
     "set_force_reroll_type",
@@ -55,10 +60,7 @@ def force_reroll_type(theme, inventory):
 def refresh_candidates(theme, zone_id, from_kind, inventory, offered=()):
     rows = theme["rollNodeData"]
     groups = rows[zone_id]["groups"] if zone_id in rows else {}
-    weights = dict.fromkeys((*BATTLE_KINDS, *offered), BASE_WEIGHT)
-    if zone_id == FIRST_ZONE and "WISH" in weights:
-        # Floor 1 usually refreshes into encounters only; a relic weight is what opens the wish node there.
-        weights["WISH"] = 0
+    weights = {kind: BASE_WEIGHTS[kind] for kind in (*BATTLE_KINDS, *offered)}
     for fields in held_fields(theme, inventory, "set_node_refresh_weight"):
         kind = fields["node_type"]["valueStr"]
         if kind in weights:
@@ -174,6 +176,7 @@ def hostable_kinds(route, theme, zone_index, zone_id, node_id):
         if kind in NODE_CONTENT and (kind not in KIND_TALENTS or talent_unlocked(route, KIND_TALENTS[kind]))
         and NODE_CONTENT[kind].enter_scene(route, Random(f"{seed}:retype:{zone_index}:{node_id}")) is not None
         and (kind != "INCIDENT" or NODE_CONTENT[kind].candidates(route, floor))
+        and (kind != "EXPEDITION" or floor < EXPEDITION_END_FLOOR)
     )
 
 

@@ -1,3 +1,6 @@
+from ..battle_report import hp_ratios
+
+
 IMPECCABLE_ENROLL_TS = 1736409600
 PROPHECY = "rogue_4_relic_final_7"
 DESPAIR = "rogue_4_fragment_D_20"
@@ -67,31 +70,18 @@ def sarkaz_impeccable_shadow_start(route, *, floor, zone_id, node_id, stage_id, 
     }
 
 
-def sarkaz_impeccable_shadow_result(route, *, binding, won, observation, relics):
-    # The caller verifies the current battle seed and stage before normalizing the observation.
-    if not binding or observation is None or observation.get("enemyId") != SHADOW_ENEMY:
-        return None
+def sarkaz_impeccable_shadow_result(route, *, binding, won, events, relics):
+    """What a won battle with 终曲合声 changes; the client logs its share of life when it leaves or falls."""
     start = sarkaz_impeccable_shadow_start(
         route, floor=binding.get("floor"), zone_id=binding.get("zoneId"),
         node_id=binding.get("nodeId"), stage_id=binding.get("stageId"), relics=relics,
     )
-    if start is None or start["binding"] != binding:
+    ratio = min(hp_ratios(events, SHADOW_ENEMY), default=None)
+    if start is None or start["binding"] != binding or not won or ratio is None:
         return None
-
-    outcome = observation.get("outcome")
-    remaining = observation.get("remainingHpBp")
-    if type(remaining) is not int:
-        return None
-    if outcome == "escaped":
-        if not 1 <= remaining <= binding["shadowHpBp"]:
-            return None
-    elif outcome != "defeated" or remaining != 0:
-        return None
-
-    if not won:
-        return {"kind": "no_effect"}
     inst_id = binding["prophecyInstId"]
-    if outcome == "escaped":
+    if ratio > 0:
+        remaining = min(max(1, round(ratio * _SHADOW_FULL_HP)), binding["shadowHpBp"])
         return {
             "kind": "escaped",
             "state": {"phase": "prophecy", "prophecyInstId": inst_id, "shadowHpBp": remaining},
@@ -105,6 +95,11 @@ def sarkaz_impeccable_shadow_result(route, *, binding, won, observation, relics)
         "removeRelicInstId": inst_id,
         "rewardItemId": DESPAIR,
     }
+
+
+def shadow_life(binding):
+    """enemyHpInfo of its battle: the share of life it comes back with."""
+    return {SHADOW_ENEMY: binding["shadowHpBp"] / _SHADOW_FULL_HP}
 
 
 def sarkaz_impeccable_claim(route, *, battle, fragment):
