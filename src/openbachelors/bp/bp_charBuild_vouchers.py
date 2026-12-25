@@ -11,7 +11,7 @@ from ..mission.missions import (
     refresh_opening_missions,
 )
 from ..util.player_data import player_data_decorator
-from .bp_charBuild import get_owned_operator, opening_growth_error
+from .bp_charBuild import get_owned_operator, growth_error
 
 
 router = APIRouter()
@@ -65,7 +65,7 @@ async def charBuild_upgradeCharLevelMaxUseItem(player_data, request: Request):
             player_data, payload["itemId"], inst_id, 1, int(faketime())
         )
     except ItemUseError as error:
-        return opening_growth_error(str(error))
+        return growth_error(str(error))
 
     char["level"] = max_level
     char["exp"] = 0
@@ -91,7 +91,7 @@ async def charBuild_evolveCharUseItem(player_data, request: Request):
             player_data, payload["itemId"], inst_id, 1, int(faketime())
         )
     except ItemUseError as error:
-        return opening_growth_error(str(error))
+        return growth_error(str(error))
 
     promote_opening_operator(player_data, char, 2)
     refresh_opening_missions(player_data)

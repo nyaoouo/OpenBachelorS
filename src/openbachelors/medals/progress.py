@@ -11,7 +11,7 @@ WRITERS = ("counter", "building", "reclamation", "activity")
 BUILDING_TOTALS = ("ManufactureItem", "WorkshopSynthesis")
 
 
-def opening_medal_progress_marker(player_data):
+def medal_progress_marker(player_data):
     """Snapshot of the recorded inputs, one entry per writer that reads them."""
     from ..mission.missions import OPENING_COUNTERS
 
@@ -26,9 +26,9 @@ def opening_medal_progress_marker(player_data):
     }
 
 
-def opening_medal_progress_changed(player_data, previous_marker):
+def medal_progress_changed(player_data, previous_marker):
     """Names of the writers whose inputs changed since previous_marker; empty when none did."""
-    marker = opening_medal_progress_marker(player_data)
+    marker = medal_progress_marker(player_data)
     pending = player_data.sav_pending_delta_json.modified_dict
     stale = {name for name in WRITERS if marker[name] != previous_marker[name]}
     if any(written(pending) for written in COUNTERS.hooks("written")):

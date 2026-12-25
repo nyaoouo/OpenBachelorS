@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..const.filepath import CHAR_META_TABLE, RES_EXCEL_DIRPATH
 from ..util.const_json_loader import const_json_loader
-from ..user.guide import opening_items
+from ..user.guide import mapping_items
 
 
 FAVOR_TABLE = RES_EXCEL_DIRPATH + "favor_table.json"
@@ -19,7 +19,7 @@ def load_opening_trust_multiplier():
     return Fraction(str(settings["multiplier"]))
 
 
-def opening_trust_threshold(percent):
+def trust_threshold(percent):
     frames = const_json_loader[FAVOR_TABLE]["favorFrames"]
     return min(
         (row["data"]["favorPoint"] for _, row in frames if row["data"]["percent"] >= percent),
@@ -67,7 +67,7 @@ def add_opening_trust(troop, inst_id, amount, *, multiplier=1):
         return 0
     char = chars[inst_id]
     group = _alter_group(char["charId"])
-    members = [member for _, member in opening_items(chars) if member["charId"] in group] if group else [char]
+    members = [member for _, member in mapping_items(chars) if member["charId"] in group] if group else [char]
     before = max(member["favorPoint"] for member in members)
     after = min(const_json_loader[FAVOR_TABLE]["maxFavor"], before + amount)
     for member in members:
@@ -76,7 +76,7 @@ def add_opening_trust(troop, inst_id, amount, *, multiplier=1):
 
 
 def merge_opening_alter_trust(troop):
-    owned = {char["charId"]: char for _, char in opening_items(troop["chars"])}
+    owned = {char["charId"]: char for _, char in mapping_items(troop["chars"])}
     cap = const_json_loader[FAVOR_TABLE]["maxFavor"]
     for group in _alter_groups():
         members = [owned[char_id] for char_id in group if char_id in owned]

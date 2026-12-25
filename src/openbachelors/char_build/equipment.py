@@ -129,7 +129,7 @@ def upgrade_opening_module(player_data, char, template_id, equip_id, level):
     return None
 
 
-def opening_equipment_available(char, equip_id, template_id=None):
+def equipment_available(char, equip_id, template_id=None):
     if char["evolvePhase"] < 2:
         return False
     node, form = active_equipment_node(char, template_id)
@@ -143,7 +143,7 @@ def opening_equipment_available(char, equip_id, template_id=None):
 
 
 def select_opening_equipment(char, equip_id, template_id=None):
-    if not opening_equipment_available(char, equip_id, template_id):
+    if not equipment_available(char, equip_id, template_id):
         return False
     node, _ = active_equipment_node(char, template_id)
     if equip_id not in node["equip"]:
@@ -151,7 +151,7 @@ def select_opening_equipment(char, equip_id, template_id=None):
     return True
 
 
-def opening_squad_equipment_available(player_data, slots):
+def squad_equipment_available(player_data, slots):
     owned = player_data["troop"]["chars"]
     for slot in slots:
         if not slot:
@@ -160,7 +160,7 @@ def opening_squad_equipment_available(player_data, slots):
         selections.update((form, patch.get("currentEquip")) for form, patch in (slot.get("tmpl") or {}).items())
         instance = str(slot["charInstId"])
         for form, equip in selections.items():
-            if equip and (instance not in owned or not opening_equipment_available(owned[instance], equip, form)):
+            if equip and (instance not in owned or not equipment_available(owned[instance], equip, form)):
                 return False
     return True
 
@@ -195,7 +195,7 @@ def remember_opening_battle_squad(player_data, attempt, squad, squad_id=None, as
     attempt["moduleEligible"] = eligible
 
 
-def opening_battle_stats(summary):
+def battle_stats(summary):
     battle = summary.get("battleData", {})
     if isinstance(battle, str):
         try:
@@ -219,8 +219,8 @@ def opening_battle_stats(summary):
     return decoded
 
 
-def opening_battle_deployments(summary):
-    deployed = opening_battle_stats(summary).get("charList")
+def battle_deployments(summary):
+    deployed = battle_stats(summary).get("charList")
     return deployed if isinstance(deployed, dict) else {}
 
 
@@ -238,7 +238,7 @@ def award_opening_battle_trust(player_data, attempt, summary):
         by_char = {char["charId"]: inst_id for inst_id, char in chars}
         squad = {
             inst_id
-            for key in opening_battle_deployments(summary)
+            for key in battle_deployments(summary)
             if (inst_id := key if key in chars else by_char.get(key)) is not None
             and chars[inst_id]["charId"] != assist
         }
@@ -545,7 +545,7 @@ def record_opening_module_battle(player_data, attempt, summary):
     eligible = attempt.get("moduleEligible", ())
     if not eligible or attempt["practice"] or attempt["completeState"] < 2:
         return
-    stats = opening_battle_stats(summary)
+    stats = battle_stats(summary)
     first_deployed = first_deployed_operator(stats)
     if first_deployed is not None:
         attempt["moduleFirstDeployed"] = first_deployed

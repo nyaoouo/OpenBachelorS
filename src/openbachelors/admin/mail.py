@@ -29,13 +29,13 @@ from ..mission.missions import (
     STATUS_REWARDS,
     grant_mission_consumable,
     grant_mission_reward,
-    opening_rename_card_expiration,
+    rename_card_expiration,
 )
 from ..user.profile_cosmetics import (
     COSMETIC_TYPES,
     CosmeticGrantResult,
     grant_opening_cosmetic,
-    opening_cosmetic_catalog,
+    cosmetic_catalog,
 )
 from ..quest.stage import refresh_opening_ap, refresh_player_opening_ap
 from ..util.profile_store import (
@@ -175,7 +175,7 @@ def catalog_entries(kind):
                 yield {"id": skin_id, "name": name, "type": "CHAR_SKIN"}
     elif kind in COSMETIC_CATALOGS:
         item_type, name_field = COSMETIC_CATALOGS[kind]
-        for item_id, item in opening_cosmetic_catalog(item_type).items():
+        for item_id, item in cosmetic_catalog(item_type).items():
             if item_type == "PLAYER_AVATAR" and item["avatarType"] == "ASSISTANT":
                 continue
             yield {"id": item_id, "name": item[name_field], "type": item_type}
@@ -408,7 +408,7 @@ def mail_consumable_expiration(item, timestamp):
     if item_type == "VOUCHER_CGACHA":
         return timestamp + 30 * DAY_SECONDS
     if item_type == "RENAMING_CARD":
-        return opening_rename_card_expiration(item["id"], timestamp)
+        return rename_card_expiration(item["id"], timestamp)
     return -1
 
 

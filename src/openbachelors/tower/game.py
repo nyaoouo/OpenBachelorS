@@ -13,7 +13,7 @@ RESET_OFFSET = 4 * 3600
 TOWER_MATERIAL_TIERS = (("low", "lower"), ("high", "higher"))
 
 
-def opening_tower_term_end(timestamp):
+def tower_term_end(timestamp):
     # Current dispatch announcements refresh the cap on the 16th at 04:00 CN.
     local = datetime.fromtimestamp(timestamp + RESET_OFFSET, UTC)
     start = local.replace(day=16, hour=0, minute=0, second=0, microsecond=0)
@@ -25,7 +25,7 @@ def opening_tower_term_end(timestamp):
 
 def refresh_opening_tower_period(player_data, timestamp):
     period = player_data["tower"]["season"]["period"]
-    term_end = opening_tower_term_end(timestamp)
+    term_end = tower_term_end(timestamp)
     expiration = period["termTs"]
     if expiration >= term_end:
         return
@@ -69,7 +69,7 @@ def bind_tower_draws(player_data):
     bind_mode(player_data, "tower", str(player_data["tower"]["current"]["status"]["coord"]))
 
 
-def opening_tower_run(player_data, season):
+def tower_run(player_data, season):
     extra = player_data.extra_save.save_obj
     if TOWER_RUN not in extra:
         # A legacy game can resume before a sync. Keep its saved dispatch across the rollover.
@@ -104,7 +104,7 @@ def opening_tower_run(player_data, season):
     return run
 
 
-def opening_tower_run_dispatch(run):
+def tower_run_dispatch(run):
     for key in ("dispatchId", "seasonId"):
         value = run.get(key)
         if isinstance(value, str) and value:
@@ -142,9 +142,9 @@ def finish_opening_tower_game(player_data, timestamp, season):
         finish_ts = extra.get(TOWER_SETTLEMENT, {}).get("finishTs", timestamp)
         return {"finishTs": finish_ts, "ts": finish_ts}
 
-    from .records import opening_tower_cleared_layers
+    from .records import tower_cleared_layers
 
-    run = opening_tower_run(player_data, season)
+    run = tower_run(player_data, season)
     towers = const_json_loader[CLIMB_TOWER_TABLE]["towers"]
     tower_id = status["tower"]
     stages = ()
@@ -153,11 +153,11 @@ def finish_opening_tower_game(player_data, timestamp, season):
         info = towers[tower_id]
         stages = info["hardLevels" if status["isHard"] else "levels"]
         training = info["towerType"] == "TRAINING"
-    cleared_layers = opening_tower_cleared_layers(current["layer"], stages)
+    cleared_layers = tower_cleared_layers(current["layer"], stages)
     extra[TOWER_SETTLEMENT] = {
         "runId": run["runId"],
         "seasonId": run["seasonId"],
-        "dispatchId": opening_tower_run_dispatch(run),
+        "dispatchId": tower_run_dispatch(run),
         "usedAssist": run.get("usedAssist"),
         "tower": status["tower"],
         "isHard": status["isHard"],
@@ -272,7 +272,7 @@ def start_opening_tower_layer(player_data, stage_id, season, *, squad=None):
 
     bind_tower_draws(player_data)
     battle_id = str(uuid4())
-    run = opening_tower_run(player_data, season)
+    run = tower_run(player_data, season)
     run.pop("initialSquad", None)
     extra[TOWER_BATTLE] = {"battleId": battle_id, "coord": coord, "runId": run["runId"]}
     layers[coord]["try"] += 1
@@ -303,14 +303,14 @@ def accept_opening_tower_layer(player_data, summary):
     return summary["completeState"] >= 2
 
 
-def opening_tower_material_budget(player_data, layer_numbers, timestamp, *, is_hard):
+def tower_material_budget(player_data, layer_numbers, timestamp, *, is_hard):
     data = const_json_loader[CLIMB_TOWER_TABLE]
     detail = data["detailConst"]
     rewards = data["rewardInfoListHardMode" if is_hard else "rewardInfoList"]
     layers = set(layer_numbers)
     rows = [row for _, row in rewards if row["stageSort"] in layers]
     period = player_data["tower"]["season"]["period"]
-    balance = period["items"] if period["termTs"] >= opening_tower_term_end(timestamp) else {}
+    balance = period["items"] if period["termTs"] >= tower_term_end(timestamp) else {}
     amounts = {}
     for _, field in TOWER_MATERIAL_TIERS:
         item_id = detail[field + "ItemId"]
@@ -340,7 +340,7 @@ def grant_opening_tower_materials(player_data, amounts, timestamp):
 def award_opening_tower_tokens(player_data, coord, timestamp):
     hard = player_data["tower"]["current"]["status"]["isHard"]
     layers = () if coord is None else (coord + 1,)
-    amounts = opening_tower_material_budget(player_data, layers, timestamp, is_hard=hard)
+    amounts = tower_material_budget(player_data, layers, timestamp, is_hard=hard)
     changes = grant_opening_tower_materials(player_data, amounts, timestamp)
     if coord is not None:
         run = player_data.extra_save.save_obj[TOWER_RUN]

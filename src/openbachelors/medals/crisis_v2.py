@@ -23,9 +23,9 @@ def _season_save(data, season_id):
 
 def _map_save(data, season_id, map_id):
     """The catalogue detail and the saved progress of one map of a played season, else (None, None)."""
-    from ..crisis_v2.season import opening_crisis_catalog
+    from ..crisis_v2.season import crisis_catalog
 
-    season, catalog = _season_save(data, season_id), opening_crisis_catalog(season_id)
+    season, catalog = _season_save(data, season_id), crisis_catalog(season_id)
     if season is None or catalog is None or map_id not in catalog["mapStageDataMap"]:
         return None, None
     if catalog["mapStageDataMap"][map_id]["stageType"] == "PERMANENT":
@@ -42,10 +42,10 @@ def _dimensions(progress, key, dimensions):
 
 def _score_total(data, params):
     """Best single run on the level, summed over the named dimensions."""
-    from ..crisis_v2.season import opening_crisis_catalog
+    from ..crisis_v2.season import crisis_catalog
 
     season_id, stage_id, dimensions, target = params
-    catalog = opening_crisis_catalog(season_id)
+    catalog = crisis_catalog(season_id)
     if catalog is None:
         return None
     map_id = next((key for key, stage in catalog["mapStageDataMap"] if stage["stageId"] == stage_id), None)

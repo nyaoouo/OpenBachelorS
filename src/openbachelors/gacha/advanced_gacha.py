@@ -20,12 +20,12 @@ from ..user.operator_reward import award_opening_operator
 from ..mission.missions import record_opening_mission_progress
 from ..shop.voucher import refresh_contract_wallet
 from .attain import AdvancedGachaAttainManager
-from .base import AdvancedGachaSimpleManager, CharRarityRank, opening_gacha_error
+from .base import AdvancedGachaSimpleManager, CharRarityRank, gacha_error
 from .cost import (
     get_opening_gacha_cost,
-    opening_held,
-    opening_pool_tickets,
-    opening_spend,
+    held_count,
+    pool_tickets,
+    spend_cost,
     refresh_opening_free_pulls,
 )
 from .double import AdvancedGachaDoubleManager
@@ -99,13 +99,13 @@ def initialize_open_linkage_pity(player_data):
     refresh_opening_free_pulls(player_data, int(faketime()))
 
 
-def opening_newbee_draw(player_data, request_json, draw_count):
+def newbee_draw(player_data, request_json, draw_count):
     pool_id = request_json.get("poolId")
     newbee = player_data["gacha"]["newbee"]
     if pool_id != OPENING_NEWBEE_POOL_ID or pool_id != newbee["poolId"]:
-        return opening_gacha_error(400, "gacha_pool_unavailable")
+        return gacha_error(400, "gacha_pool_unavailable")
     if not newbee["openFlag"] or newbee["cnt"] < draw_count:
-        return opening_gacha_error(400, "gacha_pool_exhausted")
+        return gacha_error(400, "gacha_pool_exhausted")
 
     price = next(
         pool["gachaPrice"]
@@ -116,8 +116,8 @@ def opening_newbee_draw(player_data, request_json, draw_count):
     status = player_data["status"]
     if cost is None or any(status[field] < count for field, count in cost.items()):
         if cost is not None and cost.keys() == {"diamondShard"}:
-            return opening_gacha_error(5647, "not enough diamond shard")
-        return opening_gacha_error(5771, "gacha_tkt_state_error")
+            return gacha_error(5647, "not enough diamond shard")
+        return gacha_error(5771, "gacha_tkt_state_error")
 
     for field, count in cost.items():
         status[field] -= count
@@ -137,7 +137,7 @@ def opening_newbee_draw(player_data, request_json, draw_count):
     return response
 
 
-def opening_override_pool_detail(rows):
+def override_pool_detail(rows):
     character_table = const_json_loader[CHARACTER_TABLE]
     chars_by_rarity = {}
     weights_by_rarity = {}
@@ -188,15 +188,15 @@ def opening_override_pool_detail(rows):
     }
 
 
-def opening_advanced_draw(player_data, request_json, draw_count):
+def advanced_draw(player_data, request_json, draw_count):
     pool_id = request_json.get("poolId")
     if pool_id == OPENING_NEWBEE_POOL_ID:
-        return opening_newbee_draw(player_data, request_json, draw_count)
+        return newbee_draw(player_data, request_json, draw_count)
     pool = get_opening_pool(pool_id)
     if pool is None:
-        return opening_gacha_error(400, "gacha_pool_unavailable")
+        return gacha_error(400, "gacha_pool_unavailable")
     if not opening_pool_is_live(pool):
-        return opening_gacha_error(400, "gacha_pool_closed")
+        return gacha_error(400, "gacha_pool_closed")
 
     classic = pool_id_is_classic_dict[pool_id]
     price = const_json_loader[GAMEDATA_CONST]["advancedGachaCrystalCost"]
@@ -204,12 +204,12 @@ def opening_advanced_draw(player_data, request_json, draw_count):
     refresh_opening_free_pulls(player_data, now)
     cost = get_opening_gacha_cost(
         request_json, draw_count, price, classic=classic,
-        special=opening_pool_tickets(pool, now), free_pool=pool_id if pool["gachaRuleType"] == "LIMITED" else None,
+        special=pool_tickets(pool, now), free_pool=pool_id if pool["gachaRuleType"] == "LIMITED" else None,
     )
-    if cost is None or any(opening_held(player_data, key, now) < count for key, count in cost.items()):
+    if cost is None or any(held_count(player_data, key, now) < count for key, count in cost.items()):
         if cost is not None and cost.keys() == {"diamondShard"}:
-            return opening_gacha_error(5647, "not enough diamond shard")
-        return opening_gacha_error(5771, "gacha_tkt_state_error")
+            return gacha_error(5647, "not enough diamond shard")
+        return gacha_error(5771, "gacha_tkt_state_error")
 
     override = (
         get_pool_override(pool_id) if pool["gachaRuleType"] == ADMIN_POOL_RULE and pool_id not in professions.LOCAL_POOLS else None
@@ -219,9 +219,9 @@ def opening_advanced_draw(player_data, request_json, draw_count):
     if pool_id == professions.PROGRESSION.id:
         manager = ProgressionGachaManager(player_data, request_json, response)
         if not any(manager.tiers):
-            return opening_gacha_error(400, "gacha_pool_unavailable")
+            return gacha_error(400, "gacha_pool_unavailable")
     for key, count in cost.items():
-        opening_spend(player_data, key, count, now)
+        spend_cost(player_data, key, count, now)
     manager = manager or get_advanced_gacha_manager(player_data, request_json, response)
     draw_char = (
         partial(roll_pool_override, override)

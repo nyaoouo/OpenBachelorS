@@ -298,10 +298,6 @@ def request_key(asset):
     return sha256(json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def mismatch_id(version: str, filename: str, observed_sha256: str) -> str:
-    return sha256(f"{version}\n{filename}\n{observed_sha256}".encode()).hexdigest()[:32]
-
-
 def remove_staging_lease(path):
     try:
         path.unlink(missing_ok=True)
@@ -396,18 +392,6 @@ class ResourceCache:
                 finally:
                     path.unlink(missing_ok=True)
         finally:
-            remove_staging_lease(lease)
-
-    def prune_incoming(self):
-        for path in (self.root / "incoming").glob("*.partial"):
-            lease = path.with_suffix(".lease")
-            try:
-                with lease.open("r+b") as owner:
-                    if not lock_file(owner):
-                        continue
-                    path.unlink(missing_ok=True)
-            except FileNotFoundError:
-                path.unlink(missing_ok=True)
             remove_staging_lease(lease)
 
     def _read_receipt(self, receipt, kind):

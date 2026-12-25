@@ -1,6 +1,6 @@
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
-from .rooms import building_error, opening_building_available
+from .rooms import building_error, building_available
 from ..mission.missions import record_opening_mission_progress
 from ..char_build.favor import FAVOR_TABLE, add_opening_trust, load_opening_trust_multiplier
 
@@ -106,7 +106,7 @@ def sync_opening_trust(player_data, timestamp):
 
 
 def claim_opening_trust(player_data, timestamp, inst_id=None, kind=None):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     sync_opening_trust(player_data, timestamp)
     troop = player_data["troop"]
@@ -137,7 +137,7 @@ def claim_opening_trust(player_data, timestamp, inst_id=None, kind=None):
 
 
 def validate_opening_assistant(player_data, index, inst_id):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     data = const_json_loader[BUILDING_DATA]
     control = player_data["building"]["roomSlots"][data["controlSlotId"]]
@@ -150,7 +150,7 @@ def validate_opening_assistant(player_data, index, inst_id):
 
 
 def validate_opening_private_owner(player_data, slot_id, inst_id):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     building = player_data["building"]
     rooms = {key: room for key, room, _ in built_trust_rooms(building, "PRIVATE")}

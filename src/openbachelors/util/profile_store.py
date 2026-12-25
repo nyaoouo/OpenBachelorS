@@ -44,7 +44,7 @@ def get_opening_profile_path(save_dir, username):
     return Path(save_dir) / encode_opening_profile_dir(username) / "profile.json"
 
 
-def opening_profile_id(path):
+def profile_id(path):
     name = path.parent.name
     player_id = decode_opening_profile_dir(name)
     return name if player_id is None else player_id

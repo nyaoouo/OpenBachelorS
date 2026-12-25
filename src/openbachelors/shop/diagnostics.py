@@ -1,7 +1,7 @@
 from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
-from .furni import FURNITURE_SHOP, carousel_furniture_catalog, opening_furniture_catalog
+from .furni import FURNITURE_SHOP, carousel_furniture_catalog, furniture_catalog
 from .high import STANDARD_CONTRACTS, high_voucher_issues, kernel_contracts
 from .goods import SHOP_CLIENT_TABLE
 from .gp import bundle_catalog, bundle_goods, carousel_bundle_issue, choose_pack_issue
@@ -35,7 +35,7 @@ def shop_overlay_items():
     )
     for key, reason in furniture_issues.items():
         issues[f"shop-furniture:{key}"] = reason
-    _, _, current_furniture_issues = opening_furniture_catalog(int(faketime()))
+    _, _, current_furniture_issues = furniture_catalog(int(faketime()))
     issues.update(current_furniture_issues)
     issues.update(high_voucher_issues(int(faketime())))
     for skin_id, _ in const_json_loader[VOUCHER_DATA]["pastSkins"].copy():

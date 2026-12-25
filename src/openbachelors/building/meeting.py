@@ -11,10 +11,10 @@ from .buffs import meeting as meeting_skills
 from .visit import (
     INFO_SHARE_BASE_END, active_info_share, info_share_duration, info_share_window,
 )
-from .rooms import building_error, opening_building_available
+from .rooms import building_error, building_available
 from .clue import publish_opening_clue, reconcile_opening_clue_transfers, take_opening_clues
-from ..mission.missions import copy_mission_state, opening_mission_day
-from ..util.profile_store import opening_profile_id
+from ..mission.missions import copy_mission_state, mission_day
+from ..util.profile_store import profile_id
 from ..social.friends import get_opening_public_uid
 from .workforce import MAX_MORALE
 
@@ -28,7 +28,7 @@ RARITY_SPEED = {"TIER_4": 0.02, "TIER_5": 0.04, "TIER_6": 0.05}  # each seated o
 ELITE_SPEED = (0.0, 0.08, 0.16)  # each seated operator, tired or not
 
 
-def opening_meeting_room(player_data):
+def meeting_room(player_data):
     building = player_data["building"]
     slot_id = const_json_loader[BUILDING_DATA]["meetingSlotId"]
     slots = building["roomSlots"]
@@ -176,7 +176,7 @@ class ClueDraws:
 
 def new_opening_clue(player_data, clock, timestamp, workers, kind):
     clock["serial"] += 1
-    uid = get_opening_public_uid(opening_profile_id(player_data.opening_profile_path))
+    uid = get_opening_public_uid(profile_id(player_data.opening_profile_path))
     status = player_data["status"]
     return {
         "id": f"local-{uid}-{clock['serial']}",
@@ -199,13 +199,13 @@ def sync_opening_meeting(player_data, timestamp, slot_ids=None):
     slot_id = config["meetingSlotId"]
     if slot_ids is not None and slot_id not in slot_ids:
         return {}
-    meeting = opening_meeting_room(player_data)
+    meeting = meeting_room(player_data)
     if meeting is None:
         return {}
     slot, room = meeting
     reconcile_opening_clue_transfers(player_data, room, timestamp)
     saved = copy_mission_state(room)
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     extra = player_data.extra_save.save_obj
     clock = extra.get(MEETING_CLOCK)
     # The office may have stored its clue weights before the room's first sync.
@@ -311,9 +311,9 @@ def sync_opening_meeting(player_data, timestamp, slot_ids=None):
 
 
 def get_opening_meeting_action_room(player_data, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return None
-    meeting = opening_meeting_room(player_data)
+    meeting = meeting_room(player_data)
     if meeting is None or meeting[0]["state"] != 2:
         return None
     sync_opening_meeting(player_data, timestamp)
@@ -353,7 +353,7 @@ def claim_opening_clues_from_inbox(player_data, clue_ids, timestamp, *, receive=
     return take_opening_clues(player_data, room, clue_ids, timestamp, receive=receive)
 
 
-def opening_clue_stocks(room):
+def clue_stocks(room):
     return {
         field: room[field].copy()
         for field in ("ownStock", "receiveStock")
@@ -364,7 +364,7 @@ def equip_opening_clues(player_data, clue_id, timestamp):
     room = get_opening_meeting_action_room(player_data, timestamp)
     if room is None:
         return unavailable_meeting_room()
-    stocks = opening_clue_stocks(room)
+    stocks = clue_stocks(room)
     board = room["board"]
     count = 0
     for field in ("receiveStock", "ownStock"):
@@ -395,7 +395,7 @@ def remove_opening_board_clue(player_data, kind, timestamp):
     if kind not in board:
         return {}
     clue_id = board[kind]
-    for field, stock in opening_clue_stocks(room).items():
+    for field, stock in clue_stocks(room).items():
         for clue in stock:
             if clue["id"] == clue_id:
                 clue["inUse"] = 0
@@ -435,7 +435,7 @@ def start_opening_info_share(player_data, timestamp):
         return building_error("The clue board is incomplete", "building_exchange_incomplete")
 
     ids = {board[kind] for kind in CLUE_TYPES}
-    stocks = opening_clue_stocks(room)
+    stocks = clue_stocks(room)
     types_by_id = {clue["id"]: clue["type"] for stock in stocks.values() for clue in stock}
     if any(types_by_id.get(board[kind]) != kind for kind in CLUE_TYPES):
         return building_error("A clue is unavailable", "building_clue_unavailable")

@@ -1,6 +1,6 @@
 from ...resource import state
 from ...medals.award import has_earned_medal
-from ...retro.unlock import opening_retro_opened, opening_retro_stage_stars, opening_retro_trail
+from ...retro.unlock import retro_opened, retro_stage_stars, retro_trail
 from .availability import available_suite
 from .phases import native_phase_rows, phase_catalog_digest, phase_row, suite_early, suite_phases
 from .progress import award_suite_medals
@@ -26,15 +26,15 @@ def phase_row_exposed(retro_id: str, reward_id: str, now: int) -> bool:
 
 def award_claimed_retro_medals(player_data, retro_id, timestamp, *, reward_id=None):
     suite = available_suite(retro_id, timestamp)
-    if suite is None or not opening_retro_opened(player_data, retro_id, timestamp):
+    if suite is None or not retro_opened(player_data, retro_id, timestamp):
         return []
-    trail = opening_retro_trail(retro_id)
+    trail = retro_trail(retro_id)
     tracks = player_data["retro"]["trail"]
     if trail is None or retro_id not in tracks:
         return []
 
     phases = suite_phases(retro_id)
-    stars = opening_retro_stage_stars(player_data, phases.star_stage_ids)
+    stars = retro_stage_stars(player_data, phases.star_stage_ids)
     claims = tracks[retro_id]
     native_ids = {row.native_reward_id for row in phases.rows if row.native_reward_id is not None}
     if reward_id is not None:
@@ -61,8 +61,8 @@ def claim_phase_row(player_data, retro_id: str, reward_id: str, timestamp: int) 
     if (
         not phase_row_exposed(retro_id, reward_id, timestamp)
         or suite is None
-        or not opening_retro_opened(player_data, retro_id, timestamp)
-        or opening_retro_stage_stars(player_data, suite_phases(retro_id).star_stage_ids) < row.star_count
+        or not retro_opened(player_data, retro_id, timestamp)
+        or retro_stage_stars(player_data, suite_phases(retro_id).star_stage_ids) < row.star_count
     ):
         return []
     tracks = player_data["retro"]["trail"]

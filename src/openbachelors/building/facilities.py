@@ -12,8 +12,8 @@ from .rooms import (
     advance_opening_factory,
     building_error,
     inventory_count,
-    opening_building_available,
-    opening_formula_available,
+    building_available,
+    formula_available,
     pay_room_cost,
     sync_opening_power,
     update_opening_factory,
@@ -256,7 +256,7 @@ def _track_assistant(player_data, context, slot_id, training, timestamp, deadlin
 def start_opening_room_upgrade(player_data, slot_id, target_level, timestamp):
     building = player_data["building"]
     slots = building["roomSlots"]
-    if not opening_building_available(player_data) or slot_id not in slots:
+    if not building_available(player_data) or slot_id not in slots:
         return building_error("Room is unavailable", "building_room_unavailable")
     slot = slots[slot_id]
     room_id = slot["roomId"]
@@ -387,7 +387,7 @@ def finish_opening_room_upgrade(player_data, slot_id, target_level, timestamp):
 def synthesize_opening_workshop(player_data, slot_id, formula_id, times):
     data = const_json_loader[BUILDING_DATA]
     slots = player_data["building"]["roomSlots"]
-    if not opening_building_available(player_data) or slot_id not in slots:
+    if not building_available(player_data) or slot_id not in slots:
         return building_error("Workshop is unavailable")
     slot = slots[slot_id]
     if slot["state"] != 2 or slot["roomId"] != "WORKSHOP":
@@ -396,7 +396,7 @@ def synthesize_opening_workshop(player_data, slot_id, formula_id, times):
     if formula_id not in formulas or times <= 0:
         return building_error("Unknown workshop formula")
     formula = formulas[formula_id]
-    if not opening_formula_available(player_data, formula):
+    if not formula_available(player_data, formula):
         return building_error("Workshop formula is locked")
     costs = {}
     for _, item in formula["costs"]:

@@ -559,7 +559,7 @@ def replicate_rows(activity_id):
 
 def replicate_reward(player_data, activity_id, reward):
     """The grants for a reward: the furniture that fits plus REP_COIN for the overflow; `[reward]` when none converts."""
-    from ..building.rooms import opening_furniture_room
+    from ..building.rooms import furniture_room
 
     if reward["type"] != "FURN":
         return [reward]
@@ -567,7 +567,7 @@ def replicate_reward(player_data, activity_id, reward):
     row = rows[reward["id"]] if reward["id"] in rows else None
     if row is None:
         return [reward]
-    room = opening_furniture_room(player_data["building"]["furniture"], reward["id"])
+    room = furniture_room(player_data["building"]["furniture"], reward["id"])
     if room is None or room >= reward["count"]:
         return [reward]
     overflow = reward["count"] - room

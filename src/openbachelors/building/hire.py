@@ -5,7 +5,7 @@ from ..util.const_json_loader import const_json_loader
 from .efficiency import base_multiplier
 from .buffs.base import base_skill_context, room_result
 from .buffs import hire as hire_skills
-from .meeting import MEETING_CLOCK, add_clue_weight, opening_meeting_room
+from .meeting import MEETING_CLOCK, add_clue_weight, meeting_room
 
 
 def sync_opening_hire(player_data, timestamp, slot_ids=None):
@@ -31,7 +31,7 @@ def add_refresh_clue_weights(player_data, ctx, slot_id, refresh_times):
             if not weight:
                 continue
             clock = player_data.extra_save.save_obj.setdefault(MEETING_CLOCK, {})
-            if opening_meeting_room(player_data) is None:
+            if meeting_room(player_data) is None:
                 add_clue_weight(clock.setdefault("clueWeight", {}), clue_type, weight)
             else:
                 # The room's next sync draws with each gain from its own time on.

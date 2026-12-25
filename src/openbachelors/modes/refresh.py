@@ -48,7 +48,7 @@ def has_opening_tower_pass(player_data):
     return len(unlocked) >= table["unlockModuleNumRequirement"]
 
 
-def opening_roguelike_available(player_data):
+def roguelike_available(player_data):
     stage_id = const_json_loader[ROGUELIKE_TOPIC_TABLE]["constant"]["rogueSystemUnlockStage"]
     return has_cleared_opening_stage(player_data, stage_id)
 
@@ -95,7 +95,7 @@ def refresh_opening_modes(player_data, timestamp):
         refresh_opening_tower_season(player_data, timestamp)
         refresh_opening_tower_records(player_data)
         refresh_opening_tower_sweep_flags(player_data, timestamp)
-    if opening_roguelike_available(player_data):
+    if roguelike_available(player_data):
         initialize_opening_roguelike(player_data)
         for hook in THEMES.hooks("refreshed"):
             hook(player_data)

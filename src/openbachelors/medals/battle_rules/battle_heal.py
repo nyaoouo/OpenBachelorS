@@ -1,5 +1,5 @@
 from ...features.permanent_side_story_medals.store import NAMESPACE
-from ...char_build.equipment import opening_battle_stats
+from ...char_build.equipment import battle_stats
 from ..base import BattleRule
 
 
@@ -26,7 +26,7 @@ def supported(suite, rules):
 def qualify(player_data, suite, rules, attempt, summary, timestamp):
     targets = _targets(suite, rules)
     # The client adds only the HP its own side's healing restored.
-    healed = opening_battle_stats(summary).get("totalHeal")
+    healed = battle_stats(summary).get("totalHeal")
     if targets and type(healed) in (int, float) and healed >= 1:
         saved = player_data.extra_save.save_obj.setdefault(NAMESPACE, {}).setdefault("healTotals", {})
         saved[suite.totals_key] = saved.get(suite.totals_key, 0) + int(healed)

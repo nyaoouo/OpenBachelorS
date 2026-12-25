@@ -42,13 +42,13 @@ ORDERS_KEY = "opening_cash_orders"
 LOCAL_PAYMENT_APP = "obs-local"
 
 
-def opening_cash_orders(player_data):
+def saved_cash_orders(player_data):
     return player_data.extra_save.save_obj.get(ORDERS_KEY, {})
 
 
 def refresh_opening_cash_progress(player_data):
     # The recharge UI reads CASH.info to select the first-purchase amount.
-    counts = Counter(order["goodId"] for order in opening_cash_orders(player_data).values())
+    counts = Counter(order["goodId"] for order in saved_cash_orders(player_data).values())
     player_data["shop"]["CASH"] = {
         "info": [
             {"id": good_id, "count": counts[good_id]}
@@ -58,7 +58,7 @@ def refresh_opening_cash_progress(player_data):
     }
 
 
-def opening_cash_goods():
+def cash_goods():
     return [
         {
             "goodId": good_id,
@@ -73,7 +73,7 @@ def opening_cash_goods():
     ]
 
 
-def opening_cash_products():
+def cash_products():
     return [
         {
             "store_id": product.store_id,
@@ -96,11 +96,11 @@ def opening_cash_products():
     ]
 
 
-def opening_pay_product(good_id):
+def pay_product(good_id):
     return CASH_PRODUCTS.get(good_id) or cash_bundle_products().get(good_id)
 
 
-def opening_paid_amount_and_name(order):
+def paid_amount_and_name(order):
     if "bundleGroup" in order:
         return order["amount"], order["productName"]
     product = CASH_PRODUCTS[order["goodId"]]
@@ -115,7 +115,7 @@ def record_paid_opening_order(player_data, product, timestamp, **receipt):
 
 
 def recharge_opening_profile(player_data, product, timestamp):
-    orders = opening_cash_orders(player_data)
+    orders = saved_cash_orders(player_data)
     first = not any(order["goodId"] == product.good_id for order in orders.values())
     amount = product.first_total if first else product.diamonds + product.bonus
     status = player_data["status"]

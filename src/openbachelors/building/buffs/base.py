@@ -8,7 +8,7 @@ from types import MappingProxyType
 from ...const.filepath import BUILDING_DATA, CHAR_PATCH_TABLE, CHARACTER_TABLE, GAMEDATA_CONST
 from ...registry import Entry, Registry
 from ...util.const_json_loader import const_json_loader
-from ...user.guide import opening_items
+from ...user.guide import mapping_items
 
 
 logger = logging.getLogger(__name__)
@@ -258,7 +258,7 @@ def _valid_record(record):
 
 def _seats(building):
     seats = {}
-    for slot_id, slot in opening_items(building["roomSlots"]):
+    for slot_id, slot in mapping_items(building["roomSlots"]):
         if "charInstIds" not in slot:
             continue
         for index, inst in enumerate(slot["charInstIds"].copy()):
@@ -327,7 +327,7 @@ def base_skill_context(player_data, timestamp, *, plan=None):
     stock = {}
     board = set()
     locks = {}
-    for slot_id, slot in opening_items(building["roomSlots"]):
+    for slot_id, slot in mapping_items(building["roomSlots"]):
         if "state" not in slot or slot["state"] != 2 or "roomId" not in slot:
             continue
         room_type = slot["roomId"]

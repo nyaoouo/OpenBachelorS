@@ -4,10 +4,10 @@ from .season import (
     CRISIS_LAST_SETTLEMENT,
     completed_nodes,
     initialize_opening_crisis_season,
-    opening_crisis_catalog,
-    opening_crisis_map_progress,
-    opening_crisis_open_rotations,
-    opening_crisis_scores,
+    crisis_catalog,
+    crisis_map_progress,
+    crisis_open_rotations,
+    crisis_scores,
     refresh_opening_crisis,
     valid_opening_crisis_score,
 )
@@ -15,7 +15,7 @@ from .missions import record_opening_crisis_missions
 from .score import score_opening_crisis_selection
 from .snapshot import (
     CRISIS_BEST_SNAPSHOTS,
-    opening_crisis_squad_snapshot,
+    crisis_squad_snapshot,
     record_opening_crisis_comments,
 )
 from ..quest.stage import COMPLETE, FAILED, PASSED
@@ -25,7 +25,7 @@ from ..medals.crisis_v2 import judge_crisis_medals, record_assist_win
 CRISIS_BATTLE = "opening_crisis_battle"
 
 
-def opening_crisis_battle_error(error):
+def crisis_battle_error(error):
     return {"result": 1, "error": error}
 
 
@@ -40,9 +40,9 @@ def _completed_keypoints(progress, detail):
 
 def _completed_rotations(player_data, catalog):
     completed = set()
-    for map_id in opening_crisis_open_rotations(catalog):
+    for map_id in crisis_open_rotations(catalog):
         detail = catalog["mapDetailDataMap"][map_id]
-        progress = opening_crisis_map_progress(player_data, catalog, map_id)
+        progress = crisis_map_progress(player_data, catalog, map_id)
         points = detail["challengeNodeDataMap"]
         if len(points) and len(_completed_keypoints(progress, detail)) == len(points):
             completed.add(map_id)
@@ -51,20 +51,20 @@ def _completed_rotations(player_data, catalog):
 
 def start_opening_crisis_battle(player_data, request, timestamp):
     if not isinstance(request, dict):
-        return opening_crisis_battle_error("invalid_crisis_request")
+        return crisis_battle_error("invalid_crisis_request")
     catalog = refresh_opening_crisis(player_data)
     if catalog is None:
-        return opening_crisis_battle_error("crisis_not_open")
+        return crisis_battle_error("crisis_not_open")
 
     map_id = request.get("mapId")
     selected = request.get("runeSlots")
     if not isinstance(map_id, str) or map_id not in catalog["mapStageDataMap"]:
-        return opening_crisis_battle_error("unknown_crisis_map")
+        return crisis_battle_error("unknown_crisis_map")
     if not isinstance(selected, list) or not all(isinstance(node, str) for node in selected):
-        return opening_crisis_battle_error("invalid_crisis_runes")
+        return crisis_battle_error("invalid_crisis_runes")
 
     detail = catalog["mapDetailDataMap"][map_id]
-    progress = opening_crisis_map_progress(player_data, catalog, map_id)
+    progress = crisis_map_progress(player_data, catalog, map_id)
     try:
         scored = score_opening_crisis_selection(
             catalog,
@@ -74,7 +74,7 @@ def start_opening_crisis_battle(player_data, request, timestamp):
             completed_rotation_maps=_completed_rotations(player_data, catalog),
         )
     except ValueError as error:
-        return opening_crisis_battle_error(str(error))
+        return crisis_battle_error(str(error))
 
     stage_id = catalog["mapStageDataMap"][map_id]["stageId"]
     selection = {
@@ -93,7 +93,7 @@ def start_opening_crisis_battle(player_data, request, timestamp):
     battle_id = str(uuid4())
     extra[CRISIS_BATTLE] = {
         **selection, **scored, "battleId": battle_id, "startedTs": timestamp,
-        "squadSnapshot": opening_crisis_squad_snapshot(
+        "squadSnapshot": crisis_squad_snapshot(
             player_data, selection["squad"], selection["assistFriend"]
         ),
     }
@@ -166,7 +166,7 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response, 
     assist = attempt.get("assistFriend")
     squad_snapshot = attempt.get("squadSnapshot")
     if squad_snapshot is None:
-        squad_snapshot = opening_crisis_squad_snapshot(player_data, squad, assist, historical=True)
+        squad_snapshot = crisis_squad_snapshot(player_data, squad, assist, historical=True)
     snapshot = {
         "battleId": attempt["battleId"],
         "stageId": attempt["stageId"],
@@ -189,7 +189,7 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response, 
 def settle_opening_crisis_battle(player_data, summary, timestamp):
     outcome = summary.get("completeState") if isinstance(summary, dict) else None
     if type(outcome) is not int or outcome not in (FAILED, PASSED, COMPLETE):
-        return opening_crisis_battle_error("invalid_crisis_result")
+        return crisis_battle_error("invalid_crisis_result")
 
     extra = player_data.extra_save.save_obj
     receipt = extra.get(CRISIS_LAST_SETTLEMENT)
@@ -201,22 +201,22 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         return receipt["response"].copy()
     attempt = extra.get(CRISIS_BATTLE)
     if not _valid_attempt(attempt) or not _matches_battle(attempt, summary):
-        return opening_crisis_battle_error("crisis_battle_not_active")
+        return crisis_battle_error("crisis_battle_not_active")
 
-    catalog = opening_crisis_catalog(attempt["seasonId"])
+    catalog = crisis_catalog(attempt["seasonId"])
     map_id = attempt["mapId"]
     if (
         catalog is None
         or map_id not in catalog["mapStageDataMap"]
         or catalog["mapStageDataMap"][map_id]["stageId"] != attempt["stageId"]
     ):
-        return opening_crisis_battle_error("crisis_battle_catalog_unavailable")
+        return crisis_battle_error("crisis_battle_catalog_unavailable")
 
     # Resume directly in the season saved at start, even if getInfo now selects another.
     initialize_opening_crisis_season(player_data, catalog)
-    progress = opening_crisis_map_progress(player_data, catalog, map_id)
+    progress = crisis_map_progress(player_data, catalog, map_id)
     prior = extra.get(CRISIS_BEST_SNAPSHOTS, {}).get(attempt["seasonId"], {}).get(map_id, {})
-    prior_score, maxima = opening_crisis_scores(progress, prior)
+    prior_score, maxima = crisis_scores(progress, prior)
     if not prior and not progress["state"] and not any(prior_score):
         prior_score = None
     count = len(completed_nodes(progress))

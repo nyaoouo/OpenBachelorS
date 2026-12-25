@@ -7,10 +7,11 @@ from functools import cache
 
 from ...const.filepath import RETRO_TABLE, ZONE_TABLE
 from ...util.const_json_loader import const_json_loader
-from ...retro.unlock import CHALLENGE_DIFFICULTIES, opening_retro_trail
+from ...medals.base import MedalSuite
+from ...retro.unlock import CHALLENGE_DIFFICULTIES, retro_trail
 from ...side_story.reopen import ReopenWindow
 from . import availability
-from .catalog import MedalSuite, permanent_medal_catalog
+from .catalog import permanent_medal_catalog
 
 
 PHASE_TIERS = ("I", "II", "III")
@@ -138,7 +139,7 @@ def _tier_medals(suite):
 
 def _build_suite(suite: MedalSuite):
     retro_id = suite.retro_id
-    trail = opening_retro_trail(retro_id)
+    trail = retro_trail(retro_id)
     stages = const_json_loader[RETRO_TABLE]["stageList"]
     star_ids = _star_stage_ids(retro_id, trail, stages)
     totals = _totals(retro_id, star_ids)

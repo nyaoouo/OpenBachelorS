@@ -1,7 +1,7 @@
 """What a finished battle's report says: the counters of its enemies and operators and its extra info."""
 from collections import Counter
 
-from ..char_build.equipment import opening_battle_stats
+from ..char_build.equipment import battle_stats
 
 
 _ENEMY_COUNTERS = {0: "HP_ZERO", 1: "FALLDOWN", 2: "REACH_EXIT", 3: "ENCOUNTER", 4: "DEADLIKE_REACH_EXIT"}
@@ -20,7 +20,7 @@ class Battle:
     @property
     def stats(self):
         if self._stats is None:
-            self._stats = opening_battle_stats(self.summary)
+            self._stats = battle_stats(self.summary)
         return self._stats
 
     @property

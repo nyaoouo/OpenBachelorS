@@ -4,7 +4,7 @@ from ..const.filepath import RETRO_TABLE, ZONE_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
-from ..mission.missions import ITEM_TABLE, opening_mission_day
+from ..mission.missions import ITEM_TABLE, mission_day
 
 
 RETRO_UNLOCK_STAGE = "main_01-10"
@@ -13,21 +13,21 @@ MAINLINE_RETRO_TYPE = "TYPE_MAINSS"
 CHALLENGE_DIFFICULTIES = ("FOUR_STAR", "SIX_STAR")
 
 
-def opening_retro_activity(retro_id):
+def retro_activity(retro_id):
     acts = const_json_loader[RETRO_TABLE]["retroActList"]
     if retro_id in acts:
         return acts[retro_id]
 
 
-def opening_retro_trail(retro_id):
-    act = opening_retro_activity(retro_id)
+def retro_trail(retro_id):
+    act = retro_activity(retro_id)
     trails = const_json_loader[RETRO_TABLE]["retroTrailList"]
     if act is not None and act["haveTrail"] and retro_id in trails:
         return trails[retro_id]
 
 
-def opening_retro_reward_supported(retro_id, reward):
-    if opening_retro_trail(retro_id) is None:
+def retro_reward_supported(retro_id, reward):
+    if retro_trail(retro_id) is None:
         return False
     item = reward["rewardItem"]
     kind, item_id = item["type"], item["id"]
@@ -41,17 +41,17 @@ def opening_retro_reward_supported(retro_id, reward):
     return False
 
 
-def opening_retro_available(player_data, stage_id=RETRO_UNLOCK_STAGE):
+def retro_available(player_data, stage_id=RETRO_UNLOCK_STAGE):
     stages = player_data["dungeon"]["stages"]
     return stage_id in stages and stages[stage_id]["state"] >= STAGE_STATES["PASS"]
 
 
-def opening_retro_opened(player_data, retro_id, timestamp=None):
+def retro_opened(player_data, retro_id, timestamp=None):
     blocks = player_data["retro"]["block"]
     if retro_id not in blocks:
         return False
     block = blocks[retro_id]
-    act = opening_retro_activity(retro_id)
+    act = retro_activity(retro_id)
     now = int(faketime()) if timestamp is None else timestamp
     return act is not None and act["startTime"] <= now and not block["locked"] and block["open"]
 
@@ -63,15 +63,15 @@ def refresh_opening_retro_coins(player_data, timestamp):
     for retro_id, _ in retro["block"]:
         if (
             retro_id not in trail
-            and opening_retro_opened(player_data, retro_id, timestamp)
-            and opening_retro_trail(retro_id) is not None
+            and retro_opened(player_data, retro_id, timestamp)
+            and retro_trail(retro_id) is not None
         ):
             trail[retro_id] = {}
 
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     week = day - (day + 3) % 7
     extra = player_data.extra_save.save_obj
-    if extra.get(RETRO_COIN_WEEK, -1) < week and opening_retro_available(player_data):
+    if extra.get(RETRO_COIN_WEEK, -1) < week and retro_available(player_data):
         level = player_data["status"]["level"]
         limit = max(count for min_level, count in data["retroCoinMaxOfLevels"] if level >= int(min_level))
         if retro["coin"] < limit:
@@ -82,12 +82,12 @@ def refresh_opening_retro_coins(player_data, timestamp):
 
 
 def unlock_opening_retro(player_data, retro_id, timestamp):
-    act = opening_retro_activity(retro_id)
-    if act is None or timestamp < act["startTime"] or not opening_retro_available(player_data):
+    act = retro_activity(retro_id)
+    if act is None or timestamp < act["startTime"] or not retro_available(player_data):
         return False
     if act["customActType"] == MAINLINE_RETRO_TYPE:
         return False
-    if opening_retro_opened(player_data, retro_id, timestamp):
+    if retro_opened(player_data, retro_id, timestamp):
         return True
     table = const_json_loader[RETRO_TABLE]
     retro = player_data["retro"]
@@ -102,7 +102,7 @@ def unlock_opening_retro(player_data, retro_id, timestamp):
 def _open_retro_block(player_data, retro_id):
     retro = player_data["retro"]
     retro["block"][retro_id] = {"locked": 0, "open": 1}
-    if retro_id not in retro["trail"] and opening_retro_trail(retro_id) is not None:
+    if retro_id not in retro["trail"] and retro_trail(retro_id) is not None:
         retro["trail"][retro_id] = {}
 
 
@@ -121,8 +121,8 @@ def unlock_mainline_retro_blocks(player_data):
         if (
             act["customActType"] == MAINLINE_RETRO_TYPE
             and act["startTime"] <= now
-            and opening_retro_available(player_data, mainline[predecessor]["endStageId"])
-            and not opening_retro_opened(player_data, retro_id, now)
+            and retro_available(player_data, mainline[predecessor]["endStageId"])
+            and not retro_opened(player_data, retro_id, now)
         ):
             _open_retro_block(player_data, retro_id)
 
@@ -140,7 +140,7 @@ def _retro_zone_stages(zone_ids):
 
 
 @cache
-def opening_retro_first_areas():
+def retro_first_areas():
     retro = const_json_loader[RETRO_TABLE]
     zones = const_json_loader[ZONE_TABLE]["zones"]
     activities = retro["retroActList"]
@@ -166,8 +166,8 @@ def opening_retro_first_areas():
 
 
 @cache
-def opening_retro_first_area_stages():
-    return frozenset(stage for _, stages in opening_retro_first_areas() for stage in stages)
+def retro_first_area_stages():
+    return frozenset(stage for _, stages in retro_first_areas() for stage in stages)
 
 
 def opened_retro_stages(player_data):
@@ -176,8 +176,8 @@ def opened_retro_stages(player_data):
     # Mainline retro stages use the normal chapter progression rules.
     opened = {
         retro_id for retro_id, _ in blocks
-        if opening_retro_opened(player_data, retro_id, now)
-        and opening_retro_activity(retro_id)["customActType"] != MAINLINE_RETRO_TYPE
+        if retro_opened(player_data, retro_id, now)
+        and retro_activity(retro_id)["customActType"] != MAINLINE_RETRO_TYPE
     }
     if not opened:
         return {}
@@ -187,7 +187,7 @@ def opened_retro_stages(player_data):
 
 def available_retro_stages(player_data):
     """Stages of started, non-mainline retros past the retro gate, whether or not the block is open."""
-    if not opening_retro_available(player_data):
+    if not retro_available(player_data):
         return {}
     table = const_json_loader[RETRO_TABLE]
     acts = table["retroActList"]
@@ -205,7 +205,7 @@ def opened_retro_stage(player_data, stage_id, timestamp):
     if stage_id in stages:
         stage = stages[stage_id]
         retro_id = table["zoneToRetro"][stage["zoneId"]]
-        if not opening_retro_opened(player_data, retro_id, timestamp):
+        if not retro_opened(player_data, retro_id, timestamp):
             return None
         if _is_battle_stage(stage):
             return stage
@@ -216,7 +216,7 @@ def opened_retro_stage(player_data, stage_id, timestamp):
             return stage
 
 
-def opening_retro_stage_stars(player_data, stage_ids):
+def retro_stage_stars(player_data, stage_ids):
     records = player_data["dungeon"]["stages"]
     stages = const_json_loader[RETRO_TABLE]["stageList"]
     stars = 0
@@ -231,8 +231,8 @@ def opening_retro_stage_stars(player_data, stage_ids):
     return stars
 
 
-def opening_retro_stars(player_data, trail):
-    return opening_retro_stage_stars(player_data, {stage_id for _, stage_id in trail["stageList"]})
+def retro_stars(player_data, trail):
+    return retro_stage_stars(player_data, {stage_id for _, stage_id in trail["stageList"]})
 
 
 def opened_retro_level_id(attempt):

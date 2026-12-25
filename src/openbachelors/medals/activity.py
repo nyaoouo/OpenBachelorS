@@ -355,7 +355,7 @@ def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id,
 
 
 def _report_unsupported_medals(activity, rules):
-    from ..features.permanent_side_story_medals.events import supported_event_medals
+    from .event_suite import supported_event_medals
     from .activity_battle import TOTAL_TOKEN_TEMPLATE, is_activity_total
     from ..activities import SIDE_STORIES
 
@@ -419,7 +419,7 @@ def refresh_opening_activity_medals(player_data, timestamp):
 
 
 def _publish_activity_progress(player_data, activity, timestamp):
-    from ..features.permanent_side_story_medals.events import publish_event_progress
+    from .event_suite import publish_event_progress
 
     activity_id = activity["id"]
     reward_window = side_story_reward_window(activity_id)

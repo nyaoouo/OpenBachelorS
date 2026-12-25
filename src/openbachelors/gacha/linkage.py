@@ -201,7 +201,7 @@ class AdvancedGachaLinkageManager(AdvancedGachaSimpleManager):
             },
         ]
 
-    def opening_five_star_guarantee_names(self):
+    def five_star_guarantee_names(self):
         tier = CharRarityRank.TIER_5.name
         if (
             not self.is_valid_pool or self.opening_up_char_info is None
@@ -213,7 +213,7 @@ class AdvancedGachaLinkageManager(AdvancedGachaSimpleManager):
         return "或".join(characters[char_id]["name"] for char_id in self.linkage_tier_5_char_id_lst)
 
     def describe_five_star_pair(self, original):
-        names = self.opening_five_star_guarantee_names()
+        names = self.five_star_guarantee_names()
         return f"首次获得{names}时，下一名五星必为另一人，仅限一次。" if names else original
 
     def describe_linkage(self):
@@ -306,7 +306,7 @@ class AdvancedGachaLinkageLoopManager(AdvancedGachaLinkageManager):
 
     def describe_linkage(self):
         target = const_json_loader[CHARACTER_TABLE][self.target]["name"]
-        five_star_targets = self.opening_five_star_guarantee_names() or "当期概率上升的5星干员"
+        five_star_targets = self.five_star_guarantee_names() or "当期概率上升的5星干员"
         description = [
             f"每{self.interval}次寻访必定能获得干员【{target}】，每次获得后重新累计次数。",
             f"如果前{self.FEATURED_FIVE_THRESHOLD}次寻访没有获得{five_star_targets}，下一名5星干员必定为其中一名。",

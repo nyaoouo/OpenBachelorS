@@ -12,20 +12,20 @@ from ..building.visit import (
     built_visit_meeting,
     get_others_opening_message_board,
     info_share_window,
-    opening_board_snapshot,
+    board_snapshot,
     record_opening_visit,
     record_opening_visit_emoji,
     sync_opening_credit_day,
     visited_opening_party,
 )
-from ..building.rooms import building_error, opening_building_available
-from ..user.guide import opening_items
-from ..mission.missions import copy_mission_state, opening_mission_day, record_opening_mission_progress
+from ..building.rooms import building_error, building_available
+from ..user.guide import mapping_items
+from ..mission.missions import copy_mission_state, mission_day, record_opening_mission_progress
 from ..util.profile_store import (
     decode_opening_profile,
     get_opening_profile_path,
     iter_opening_profiles,
-    opening_profile_id,
+    profile_id,
     write_opening_profile,
 )
 
@@ -59,9 +59,9 @@ def get_opening_public_uid(username):
     return state["uids"][username]
 
 
-def opening_social_context(player_data, *, find_existing=False):
+def social_context(player_data, *, find_existing=False):
     state = read_opening_social()
-    username = opening_profile_id(player_data.opening_profile_path)
+    username = profile_id(player_data.opening_profile_path)
     names = [username]
     if find_existing:
         names.extend(player_id for player_id, _ in iter_opening_profiles(OPENING_SAV_DIRPATH))
@@ -75,7 +75,7 @@ def incoming_opening_requests(state, uid):
 
 def refresh_opening_social_status(player_data, state=None, uid=None):
     if state is None:
-        state, uid = opening_social_context(player_data)
+        state, uid = social_context(player_data)
     status = player_data["status"]
     flags = player_data["pushFlags"]
     has_request = int(bool(incoming_opening_requests(state, uid)))
@@ -86,10 +86,10 @@ def refresh_opening_social_status(player_data, state=None, uid=None):
     timestamp = int(faketime())
     sync_opening_credit_day(player_data, timestamp)
     if built_visit_meeting(player_data) is not None:
-        opening_board_snapshot(player_data, state, uid, timestamp)
+        board_snapshot(player_data, state, uid, timestamp)
 
 
-def opening_friend_ids(state, uid):
+def friend_ids(state, uid):
     friends = [
         second if first == uid else first
         for first, second in state["friends"] if uid in (first, second)
@@ -97,7 +97,7 @@ def opening_friend_ids(state, uid):
     return sorted(friends, key=int)
 
 
-def opening_profile_by_uid(state, uid):
+def profile_by_uid(state, uid):
     username = next((name for name, registered in state["uids"].items() if registered == uid), None)
     if username is None:
         return None
@@ -116,7 +116,7 @@ def opening_profile_by_uid(state, uid):
 
 def has_opening_visit_today(player_data, uid):
     visits = player_data.extra_save.save_obj.get(FRIEND_VISITS, {})
-    return visits.get(uid) == opening_mission_day(int(faketime()))
+    return visits.get(uid) == mission_day(int(faketime()))
 
 
 def _friend_medal_template(profile, group_id):
@@ -160,7 +160,7 @@ def _friend_medal_board(profile, board):
     return {"type": "EMPTY", "custom": None, "template": None}
 
 
-def opening_friend_card(profile, uid, recent=False, *, info_share=0, info_share_visited=0):
+def friend_card(profile, uid, recent=False, *, info_share=0, info_share_visited=0):
     status = copy_mission_state(profile["status"])
     social = copy_mission_state(profile["social"])
     style = copy_mission_state(profile["nameCardStyle"])
@@ -187,9 +187,9 @@ def opening_friend_card(profile, uid, recent=False, *, info_share=0, info_share_
         "registerTs": status["registerTs"],
         "birthday": status["birthday"],
         "mainStageProgress": status["mainStageProgress"],
-        "charCnt": sum(1 for _ in opening_items(profile["troop"]["chars"])),
-        "skinCnt": sum(1 for _ in opening_items(profile["skin"]["characterSkins"])),
-        "furnCnt": sum(1 for _ in opening_items(profile["building"]["furniture"])),
+        "charCnt": sum(1 for _ in mapping_items(profile["troop"]["chars"])),
+        "skinCnt": sum(1 for _ in mapping_items(profile["skin"]["characterSkins"])),
+        "furnCnt": sum(1 for _ in mapping_items(profile["building"]["furniture"])),
         "resume": status["resume"],
         "teamV2": copy_mission_state(profile["dexNav"]["teamV2"]),
         "medalBoard": _friend_medal_board(profile, social.get("medalBoard")),
@@ -201,32 +201,32 @@ def opening_friend_card(profile, uid, recent=False, *, info_share=0, info_share_
 
 
 def get_opening_friend_card(player_data, uid):
-    state, own = opening_social_context(player_data)
-    profile = opening_profile_by_uid(state, uid)
+    state, own = social_context(player_data)
+    profile = profile_by_uid(state, uid)
     if profile is None:
         return None
     now = int(faketime())
     end, party_id = active_info_share(profile, now)
-    return opening_friend_card(
+    return friend_card(
         profile, uid, has_opening_visit_today(player_data, uid),
         info_share=end, info_share_visited=int(visited_opening_party(state, uid, own, party_id, now)),
     )
 
 
-def opening_sort_friends(player_data, kind, query=""):
-    state, uid = opening_social_context(player_data, find_existing=kind == 0)
+def sort_friends(player_data, kind, query=""):
+    state, uid = social_context(player_data, find_existing=kind == 0)
     if kind == 2:
         return {"result": [{"uid": incoming} for incoming in incoming_opening_requests(state, uid)]}
     query = query.strip().casefold()
     if kind not in (0, 1) or (kind == 0 and not query):
         return {"result": []}
-    ids = state["uids"].values() if kind == 0 else opening_friend_ids(state, uid)
+    ids = state["uids"].values() if kind == 0 else friend_ids(state, uid)
     result = []
     now = int(faketime())
     for other_uid in ids:
         if uid == other_uid:
             continue
-        profile = opening_profile_by_uid(state, other_uid)
+        profile = profile_by_uid(state, other_uid)
         if profile is None:
             continue
         status = profile["status"]
@@ -251,9 +251,9 @@ def opening_sort_friends(player_data, kind, query=""):
     return response
 
 
-def opening_friend_details(player_data, requested, mode):
-    state, uid = opening_social_context(player_data)
-    friends = opening_friend_ids(state, uid)
+def friend_details(player_data, requested, mode):
+    state, uid = social_context(player_data)
+    friends = friend_ids(state, uid)
     if mode == "friends":
         permitted = friends
     elif mode == "requestList":
@@ -266,11 +266,11 @@ def opening_friend_details(player_data, requested, mode):
     for other in dict.fromkeys(map(str, requested)):
         if other not in permitted or other == uid:
             continue
-        profile = opening_profile_by_uid(state, other)
+        profile = profile_by_uid(state, other)
         if profile is None:
             continue
         end, party_id = active_info_share(profile, now)
-        details.append(opening_friend_card(
+        details.append(friend_card(
             profile, other, has_opening_visit_today(player_data, other),
             info_share=end, info_share_visited=int(visited_opening_party(state, other, uid, party_id, now)),
         ))
@@ -290,19 +290,19 @@ def opening_friend_details(player_data, requested, mode):
     return result
 
 
-def opening_friend_and_sent_lists(player_data):
-    state, uid = opening_social_context(player_data)
+def friend_and_sent_lists(player_data):
+    state, uid = social_context(player_data)
     return {
-        "friendsList": [{"uid": friend, "friendAlias": None} for friend in opening_friend_ids(state, uid)],
+        "friendsList": [{"uid": friend, "friendAlias": None} for friend in friend_ids(state, uid)],
         "requestSendIdList": [target for sender, target in state["requests"] if sender == uid],
     }
 
 
 def send_opening_friend_request(player_data, friend_id):
-    state, uid = opening_social_context(player_data)
+    state, uid = social_context(player_data)
     if friend_id == uid:
         return {"result": 3}
-    profile = opening_profile_by_uid(state, friend_id)
+    profile = profile_by_uid(state, friend_id)
     if profile is None or profile["setting"]["friendPrivate"]:
         return {"result": 3}
     if sorted((uid, friend_id)) in state["friends"]:
@@ -315,7 +315,7 @@ def send_opening_friend_request(player_data, friend_id):
 
 
 def process_opening_friend_request(player_data, friend_id, action):
-    state, uid = opening_social_context(player_data)
+    state, uid = social_context(player_data)
     pending = [friend_id, uid]
     pair = sorted((uid, friend_id))
     if action not in (0, 1):
@@ -332,7 +332,7 @@ def process_opening_friend_request(player_data, friend_id, action):
 
 
 def delete_opening_friend(player_data, friend_id):
-    state, uid = opening_social_context(player_data)
+    state, uid = social_context(player_data)
     pair = sorted((uid, friend_id))
     if pair in state["friends"]:
         state["friends"].remove(pair)
@@ -341,15 +341,15 @@ def delete_opening_friend(player_data, friend_id):
 
 
 def view_opening_friend_message_board(player_data, friend_id):
-    state, uid = opening_social_context(player_data)
-    if friend_id not in opening_friend_ids(state, uid):
+    state, uid = social_context(player_data)
+    if friend_id not in friend_ids(state, uid):
         return building_error("The player is not a friend", "building_visit_not_friend")
     return get_others_opening_message_board(state, friend_id, int(faketime()))
 
 
 def send_opening_friend_visit_emoji(player_data, friend_id, emoji):
-    state, uid = opening_social_context(player_data)
-    if friend_id not in opening_friend_ids(state, uid):
+    state, uid = social_context(player_data)
+    if friend_id not in friend_ids(state, uid):
         return building_error("The player is not a friend", "building_visit_not_friend")
     response, changed = record_opening_visit_emoji(state, friend_id, uid, emoji, int(faketime()))
     if changed:
@@ -358,13 +358,13 @@ def send_opening_friend_visit_emoji(player_data, friend_id, emoji):
 
 
 def visit_opening_friend_base(player_data, friend_id):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
-    state, uid = opening_social_context(player_data)
-    if friend_id not in opening_friend_ids(state, uid):
+    state, uid = social_context(player_data)
+    if friend_id not in friend_ids(state, uid):
         return building_error("The player is not a friend", "building_visit_not_friend")
-    profile = opening_profile_by_uid(state, friend_id)
-    if profile is None or not opening_building_available(profile):
+    profile = profile_by_uid(state, friend_id)
+    if profile is None or not building_available(profile):
         return building_error("The friend's base is not available", "building_visit_unavailable")
     status = copy_mission_state(profile["status"])
     building = profile["building"]
@@ -378,7 +378,7 @@ def visit_opening_friend_base(player_data, friend_id):
     snapshot = {
         "owner": owner,
         "chars": {key: {"charId": char["charId"], "skin": char["skin"]}
-                  for key, char in opening_items(profile["troop"]["chars"])},
+                  for key, char in mapping_items(profile["troop"]["chars"])},
         "roomSlots": copy_mission_state(building["roomSlots"]),
         "rooms": {room: copy_mission_state(room_data[room])
                   for room in ("DORMITORY", "MEETING", "PRIVATE") if room in room_data},
@@ -402,7 +402,7 @@ def visit_opening_friend_base(player_data, friend_id):
         write_opening_profile(OPENING_SOCIAL_PATH, state)
     if not has_opening_visit_today(player_data, friend_id):
         visits = player_data.extra_save.save_obj.setdefault(FRIEND_VISITS, {})
-        visits[friend_id] = opening_mission_day(now)
+        visits[friend_id] = mission_day(now)
         record_opening_mission_progress(player_data, "VisitBuilding")
     rewards = award_opening_party_visit(player_data, friend_id, party_id, now)
     return {"snapshot": snapshot, "visitorList": [], "rewards": rewards, "notice": 0}

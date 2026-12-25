@@ -2,7 +2,7 @@ from ..const.filepath import CLIMB_TOWER_TABLE, MEDAL_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..medals.award import award_opening_medal
-from .game import TOWER_RUN, TOWER_SEASON_DISPATCH, opening_tower_run_dispatch
+from .game import TOWER_RUN, TOWER_SEASON_DISPATCH, tower_run_dispatch
 from .seasons import record_opening_tower_layers
 
 
@@ -21,7 +21,7 @@ def tower_record(player_data, tower_id):
     return records[tower_id]
 
 
-def opening_tower_entry_error(player_data, tower_info, is_hard, towers):
+def tower_entry_error(player_data, tower_info, is_hard, towers):
     outer = player_data["tower"]["outer"]
     training = outer["training"]
     if tower_info["towerType"] == "TRAINING":
@@ -57,7 +57,7 @@ def opening_tower_entry_error(player_data, tower_info, is_hard, towers):
     return None
 
 
-def opening_tower_god_card_available(table, tower_id, season_id, card_id):
+def tower_god_card_available(table, tower_id, season_id, card_id):
     if card_id not in table["mainCards"] or tower_id not in table["towers"]:
         return False
     if table["towers"][tower_id]["cardId"] == card_id:
@@ -77,7 +77,7 @@ def record_opening_tower_card(player_data, card_id, subcard_id=None):
         picked[card_id] = cards
 
 
-def opening_tower_cleared_layers(layers, stage_ids):
+def tower_cleared_layers(layers, stage_ids):
     if not stage_ids:
         return 0
     cleared = 0
@@ -136,7 +136,7 @@ def _record_opening_tower_clear(player_data, table, timestamp):
     info = definitions[tower_id]
     hard = status["isHard"]
     stage_ids = info["hardLevels" if hard else "levels"]
-    cleared = opening_tower_cleared_layers(current["layer"], stage_ids)
+    cleared = tower_cleared_layers(current["layer"], stage_ids)
     if not cleared:
         return False
 
@@ -166,7 +166,7 @@ def _record_opening_tower_clear(player_data, table, timestamp):
     if season_id not in table["seasonInfos"] or tower_id not in table["seasonInfos"][season_id]["towers"].copy():
         return new_record
 
-    dispatch_id = opening_tower_run_dispatch(run)
+    dispatch_id = tower_run_dispatch(run)
     season = tower["season"]
     active = dispatch_id == extra.get(TOWER_SEASON_DISPATCH, season["id"])
     if active:
@@ -180,7 +180,7 @@ def _record_opening_tower_clear(player_data, table, timestamp):
 
     selected = current["godCard"]
     god_card = selected["id"]
-    if not opening_tower_god_card_available(table, tower_id, season_id, god_card):
+    if not tower_god_card_available(table, tower_id, season_id, god_card):
         return new_record
 
     subcard = selected["subGodCardId"]

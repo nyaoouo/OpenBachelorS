@@ -1,6 +1,7 @@
-from ...char_build.equipment import battle_counter, opening_battle_stats
+from ...util.const_json_loader import const_json_loader
+from ...char_build.equipment import battle_counter, battle_stats
 from ..base import BattleRule
-from ._levels import attempt_level_id, level_unchanged
+from ._levels import EVIDENCE, attempt_level_id, level_unchanged
 from ._log import warn_once
 
 
@@ -11,18 +12,6 @@ LESS_DEPLOY_TEMPLATE = "PassStageWithLessDeploy"
 TOWER_TEMPLATE = "PassStageWithTower"
 MACHINE_TEMPLATE = "PassStageWithAtLeast"
 REED_TEMPLATE = "PassStageWithReedResidue"
-# The level an attempt must have started on where a missing key could award.
-LEVELS = {
-    "act12d0_08": "Activities/ACT12D0/level_act12d0_08",
-    "act15d0_08": "Activities/ACT15D0/level_act15d0_08",
-    "act15d0_ex01": "Activities/ACT15D0/level_act15d0_ex01",
-    "act15d0_ex08": "Activities/ACT15D0/level_act15d0_ex08",
-    "act16d5_10": "Activities/act16d5/level_act16d5_10",
-    "act16d5_ex06": "Activities/act16d5/level_act16d5_ex06",
-    "act23side_ex01": "Activities/act23side/level_act23side_ex01",
-    "act23side_ex03": "Activities/act23side/level_act23side_ex03",
-    "act26side_08": "Activities/act26side/level_act26side_08",
-}
 # What each event adds to one device, which is ours at the end when its sum is 1.
 OWNER_EVENTS = {
     "neutral_to_ally": 1, "enemy_to_ally": 1, "ally_to_enemy": -1,
@@ -97,7 +86,8 @@ def _parameters(template, params):
 def _condition(rule):
     template, medal_id = rule["template"], rule["medalId"]
     stars, stage_id, device, at_most, bound = _parameters(template, rule["unlockParam"].copy())
-    level_id = LEVELS.get(stage_id)
+    levels = const_json_loader[EVIDENCE]["device_state"]
+    level_id = levels[stage_id] if stage_id in levels else None
     if level_id is None and (at_most or template == SURVIVED_TEMPLATE):
         warn_once(f"Device rule {medal_id} reads {device} on {stage_id}, which was never verified; it never awards")
         return None
@@ -111,7 +101,7 @@ def supported(suite, rules):
 
 
 def qualify(player_data, suite, rules, attempt, summary, timestamp):
-    stats = opening_battle_stats(summary)
+    stats = battle_stats(summary)
     qualifying = set()
     for rule in rules:
         condition = _condition(rule)

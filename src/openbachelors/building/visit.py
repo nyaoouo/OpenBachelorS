@@ -2,8 +2,8 @@ from ..const.filepath import BUILDING_DATA, GAMEDATA_CONST, RES_EXCEL_DIRPATH
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from .efficiency import load_base_efficiency
-from .rooms import building_error, opening_building_available
-from ..mission.missions import RECEIVE_CREDIT_AMOUNT, copy_mission_state, opening_mission_day, refresh_opening_missions
+from .rooms import building_error, building_available
+from ..mission.missions import RECEIVE_CREDIT_AMOUNT, copy_mission_state, mission_day, refresh_opening_missions
 
 
 VISITS = "baseVisits"
@@ -23,9 +23,9 @@ def credit_rewards(amount):
 
 
 def built_visit_meeting(profile):
-    from .meeting import opening_meeting_room
+    from .meeting import meeting_room
 
-    meeting = opening_meeting_room(profile)
+    meeting = meeting_room(profile)
     if meeting is not None and meeting[0]["state"] == 2:
         return meeting[1]
     return None
@@ -65,7 +65,7 @@ def week_start_day(day):
 
 
 def visitor_receipts(state, uid, timestamp):
-    last_week = week_start_day(opening_mission_day(timestamp)) - 7
+    last_week = week_start_day(mission_day(timestamp)) - 7
     return [
         record for record in state.get(VISITS, {}).get(uid, [])
         if record["day"] >= last_week and record["firstTs"] <= timestamp
@@ -73,7 +73,7 @@ def visitor_receipts(state, uid, timestamp):
 
 
 def record_opening_visit(state, host, visitor, player_data, meeting, party_id, timestamp):
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     visits = state.setdefault(VISITS, {})
     oldest_day = week_start_day(day) - 7
     records = [record for record in visits.get(host, []) if record["day"] >= oldest_day]
@@ -125,7 +125,7 @@ def record_opening_visit_emoji(state, host, visitor, emoji, timestamp):
     data = const_json_loader[BUILDING_DATA]
     if emoji not in data["emojis"].copy():
         return building_error("Unknown visit greeting", "building_visit_emoji_invalid"), False
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     record = next((
         entry for entry in visitor_receipts(state, host, timestamp)
         if entry["day"] == day and entry["uid"] == visitor and entry["board"]
@@ -144,7 +144,7 @@ def award_opening_party_visit(player_data, host, party_id, timestamp):
     if not party_id:
         return []
     sync_opening_credit_day(player_data, timestamp)
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     extra = player_data.extra_save.save_obj
     receipt = extra.setdefault(PARTY_REWARDS, {"day": day, "count": 0, "received": {}})
     if day > receipt["day"]:
@@ -159,7 +159,7 @@ def award_opening_party_visit(player_data, host, party_id, timestamp):
     return credit_rewards(PARTY_BONUS)
 
 
-def opening_party_visitor_count(player_data, state, uid, timestamp):
+def party_visitor_count(player_data, state, uid, timestamp):
     room = built_visit_meeting(player_data)
     party_id = info_share_id(player_data, room["infoShare"]) if room is not None else 0
     visitors = {
@@ -180,7 +180,7 @@ def group_visitors(records):
 
 
 def recent_opening_visitors(state, uid, timestamp):
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     recent = [record for record in visitor_receipts(state, uid, timestamp) if record["day"] == day]
     return [
         {"uid": record["uid"], "alias": "", "ts": record["ts"], **record["card"]}
@@ -199,8 +199,8 @@ def eligible_board_visits(state, uid, timestamp):
     ]
 
 
-def opening_board_snapshot(player_data, state, uid, timestamp):
-    day = opening_mission_day(timestamp)
+def board_snapshot(player_data, state, uid, timestamp):
+    day = mission_day(timestamp)
     week = week_start_day(day)
     last, current = [], []
     for record in eligible_board_visits(state, uid, timestamp):
@@ -241,7 +241,7 @@ def board_visitor_cards(records, this_week, *, own=True):
 
 
 def get_others_opening_message_board(state, uid, timestamp):
-    week = week_start_day(opening_mission_day(timestamp))
+    week = week_start_day(mission_day(timestamp))
     current = [
         record for record in eligible_board_visits(state, uid, timestamp) if record["day"] >= week
     ]
@@ -253,14 +253,14 @@ def claim_board_credit(player_data, week, amount, awarded, timestamp):
         sync_opening_credit_day(player_data, timestamp)
         claims = player_data.extra_save.save_obj.setdefault(BOARD_CLAIMS, {})
         for key in list(claims):
-            if int(key) < week_start_day(opening_mission_day(timestamp)) - 7:
+            if int(key) < week_start_day(mission_day(timestamp)) - 7:
                 del claims[key]
         claims[str(week)] = awarded + amount
         player_data["status"]["socialPoint"] += amount
 
 
 def get_opening_message_board(player_data, state, uid, timestamp):
-    day, week, last, current, leave, sp = opening_board_snapshot(player_data, state, uid, timestamp)
+    day, week, last, current, leave, sp = board_snapshot(player_data, state, uid, timestamp)
     last_show = leave["lastShowTs"] if leave is not None else 0
     previous_reward = sp["lastWeek"] if leave is not None else 0
     if leave is not None:
@@ -282,7 +282,7 @@ def get_opening_message_board(player_data, state, uid, timestamp):
 
 
 def confirm_opening_message_board(player_data, state, uid, timestamp):
-    _, week, _, _, leave, sp = opening_board_snapshot(player_data, state, uid, timestamp)
+    _, week, _, _, leave, sp = board_snapshot(player_data, state, uid, timestamp)
     if leave is None:
         return {"reward": []}
     amount = sp["thisWeek"]
@@ -299,7 +299,7 @@ def record_opening_assist_clear(player_data, attempt, complete_state):
         return
     timestamp = int(faketime())
     sync_opening_credit_day(player_data, timestamp)
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     extra = player_data.extra_save.save_obj
     use = extra.get(ASSIST_USE)
     if use is None or use["day"] != day:
@@ -317,7 +317,7 @@ def assist_credit_for_day(player_data, day):
 
 
 def sync_opening_credit_day(player_data, timestamp):
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     extra = player_data.extra_save.save_obj
     previous = extra.get(CREDIT_DAY)
     if previous is None:
@@ -334,7 +334,7 @@ def sync_opening_credit_day(player_data, timestamp):
         min(data["creditCeiling"], data["creditGuaranteed"] + room["comfort"] // 125)
         for slot, room in rooms["DORMITORY"]
         if slot in slots and slots[slot]["state"] == 2
-    ) if "DORMITORY" in rooms and opening_building_available(player_data) else ()
+    ) if "DORMITORY" in rooms and building_available(player_data) else ()
     comfort = sum(amounts)
     assist = assist_credit_for_day(player_data, previous)
     first = player_data["social"]["yesterdayReward"]["first"]

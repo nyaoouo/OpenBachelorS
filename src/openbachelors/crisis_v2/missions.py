@@ -1,6 +1,6 @@
 from .season import (
-    opening_crisis_catalog,
-    opening_crisis_map_progress,
+    crisis_catalog,
+    crisis_map_progress,
     refresh_opening_crisis,
 )
 from ..mission.missions import grant_mission_reward
@@ -60,11 +60,11 @@ def record_opening_crisis_missions(catalog, progress, attempt):
         }
 
 
-def opening_crisis_wallet(player_data):
+def crisis_wallet(player_data):
     return player_data["crisisV2"]["shop"]
 
 
-def opening_crisis_claimed_goods(player_data):
+def crisis_claimed_goods(player_data):
     extra = player_data.extra_save.save_obj
     claimed = set(extra.get(CRISIS_GOOD_CLAIMS, {}))
     if "crisisV2" not in player_data or "seasons" not in player_data["crisisV2"]:
@@ -72,7 +72,7 @@ def opening_crisis_claimed_goods(player_data):
     for season_id, progress in player_data["crisisV2"]["seasons"]:
         if "permanent" not in progress or "reward" not in progress["permanent"]:
             continue
-        catalog = opening_crisis_catalog(season_id)
+        catalog = crisis_catalog(season_id)
         if catalog is None:
             continue
         rewards = progress["permanent"]["reward"]
@@ -91,10 +91,10 @@ def opening_crisis_claimed_goods(player_data):
 
 
 def grant_opening_crisis_reward(player_data, reward, items, *, good_id=None):
-    if good_id and good_id in opening_crisis_claimed_goods(player_data):
+    if good_id and good_id in crisis_claimed_goods(player_data):
         return
     if reward["type"] == "CRS_SHOP_COIN_V2":
-        wallet = opening_crisis_wallet(player_data)
+        wallet = crisis_wallet(player_data)
         wallet["coin"] += reward["count"]
         items.append({"type": reward["type"], "id": reward["id"], "count": reward["count"]})
     else:
@@ -140,7 +140,7 @@ def claim_opening_crisis_missions(player_data, request):
     if missions is None:
         return {"result": 1, "error": "invalid_crisis_missions"}
 
-    progress = opening_crisis_map_progress(player_data, catalog, map_id)
+    progress = crisis_map_progress(player_data, catalog, map_id)
     items = []
     for kind, mission_id in missions:
         table, bucket_name = MISSION_FIELDS[kind]

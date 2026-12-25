@@ -1,4 +1,4 @@
-from .rooms import opening_building_available, sync_opening_factories, sync_opening_power
+from .rooms import building_available, sync_opening_factories, sync_opening_power
 from .efficiency import BASE_EFFICIENCY_STATE, base_multiplier, load_base_efficiency
 from .dormitory import sync_dormitories
 from .facilities import sync_opening_facility_timers, sync_training_speed
@@ -35,7 +35,7 @@ def sync_base_interval(player_data, timestamp, efficiency, previous_multiplier=N
 
 
 def sync_opening_base_clock(player_data, timestamp):
-    if not player_data.is_opening or not opening_building_available(player_data):
+    if not player_data.is_opening or not building_available(player_data):
         return
     efficiency = load_base_efficiency().effective_through(timestamp)
     extra = player_data.extra_save.save_obj

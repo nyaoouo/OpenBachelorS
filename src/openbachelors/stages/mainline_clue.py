@@ -9,7 +9,7 @@ from ..content.base import Content
 from ..content.requests import json_payload, require_opening_mode
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
-from ..char_build.equipment import opening_battle_stats
+from ..char_build.equipment import battle_stats
 from ..mission.missions import grant_mission_reward
 from ..resource.stock_base import log_off, log_unsupported
 
@@ -147,7 +147,7 @@ def _refresh(player_data):
 def _battle_counts(summary, attempt):
     if attempt["practice"] or attempt["completeState"] not in (PASSED, COMPLETE):
         return {}
-    reported = opening_battle_stats(summary).get("extraBattleInfo")
+    reported = battle_stats(summary).get("extraBattleInfo")
     if not isinstance(reported, dict):
         return {}
     times = attempt.get("settledBattleTimes", 1)

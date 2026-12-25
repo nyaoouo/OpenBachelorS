@@ -1,5 +1,5 @@
 from ..activity_battle import AT_LEAST_TOKEN_TEMPLATE, same_battle_rule_met
-from ...char_build.equipment import opening_battle_stats
+from ...char_build.equipment import battle_stats
 from ..base import BattleRule
 from ._log import warn_once
 
@@ -75,7 +75,7 @@ def _largest_count(counters, unit, token):
 
 
 def qualify(player_data, suite, rules, attempt, summary, timestamp):
-    counters = opening_battle_stats(summary).get("extraBattleInfo")
+    counters = battle_stats(summary).get("extraBattleInfo")
     if not isinstance(counters, dict):
         return set()
 

@@ -65,7 +65,7 @@ CHIP_STAGE_UNLOCK = "main_01-10"
 AP_CAP_BONUS = 75
 
 
-def _opening_side_story_activity(stage_id, timestamp):
+def _side_story_activity(stage_id, timestamp):
     activity_id = side_story_stage_activity(stage_id, timestamp)
     if activity_id is not None and stage_id in const_json_loader[RETRO_TABLE]["stageList"]:
         if not side_story_rewards_open(timestamp, activity_id):
@@ -73,7 +73,7 @@ def _opening_side_story_activity(stage_id, timestamp):
     return activity_id
 
 
-def _opening_stage_source(player_data, stage_id, timestamp, *, side_story_end=None):
+def _stage_source(player_data, stage_id, timestamp, *, side_story_end=None):
     stages = player_data["dungeon"]["stages"]
     stage_table = const_json_loader[STAGE_TABLE]
     configs = stage_table["stages"]
@@ -82,7 +82,7 @@ def _opening_stage_source(player_data, stage_id, timestamp, *, side_story_end=No
     config = configs[stage_id]
     retro_table = const_json_loader[RETRO_TABLE]
     in_retro = stage_id in retro_table["stageList"]
-    if side_story_end is not None or _opening_side_story_activity(stage_id, timestamp) is not None:
+    if side_story_end is not None or _side_story_activity(stage_id, timestamp) is not None:
         if side_story_can_enter(player_data) and side_story_stage_is_open(config, timestamp, battle_end=side_story_end):
             return config, None
         return None, None
@@ -101,7 +101,7 @@ def _opening_stage_source(player_data, stage_id, timestamp, *, side_story_end=No
 
 def get_opening_stage(player_data, stage_id, timestamp=None, *, side_story_end=None):
     now = int(faketime()) if timestamp is None else timestamp
-    stage, _ = _opening_stage_source(player_data, stage_id, now, side_story_end=side_story_end)
+    stage, _ = _stage_source(player_data, stage_id, now, side_story_end=side_story_end)
     return stage
 
 
@@ -110,7 +110,7 @@ def has_cleared_opening_stage(player_data, stage_id, min_state=PASSED):
     return stage_id in stages and stages[stage_id]["state"] >= min_state
 
 
-def _opening_lower_difficulty_stages(stage):
+def _lower_difficulty_stages(stage):
     difficulty = stage["diffGroup"]
     if difficulty not in ("NORMAL", "TOUGH"):
         return None, None
@@ -129,7 +129,7 @@ def _opening_lower_difficulty_stages(stage):
     return None, None
 
 
-def opening_unlock_conditions(stage_id, config, zone_table):
+def unlock_conditions(stage_id, config, zone_table):
     if stage_id == "guide_02":
         return [("guide_01", "PASS")]
 
@@ -167,8 +167,8 @@ def opening_unlock_conditions(stage_id, config, zone_table):
     return []
 
 
-def opening_stage_requirements(stage_id, config, stage_table, zone_table):
-    conditions = opening_unlock_conditions(stage_id, config, zone_table)
+def stage_requirements(stage_id, config, stage_table, zone_table):
+    conditions = unlock_conditions(stage_id, config, zone_table)
     if not conditions:
         return []
     story_groups = stage_table["storyStageShowGroup"]
@@ -195,7 +195,7 @@ def opening_stage_requirements(stage_id, config, stage_table, zone_table):
     return requirements
 
 
-def opening_milestone_gates(stage_table):
+def six_star_milestone_gates(stage_table):
     return {
         milestone["unlockStageId"]: (group_id, milestone["nodePoint"])
         for group_id, group in stage_table["sixStarMilestoneInfo"]
@@ -238,7 +238,7 @@ def unlock_opening_stages(
     stages = player_data["dungeon"]["stages"]
     stage_table = const_json_loader[STAGE_TABLE]
     zone_table = const_json_loader[ZONE_TABLE]
-    milestone_gates = opening_milestone_gates(stage_table)
+    milestone_gates = six_star_milestone_gates(stage_table)
     now = int(faketime())
     refresh_side_story_entry(player_data, now)
     unlock_mainline_retro_blocks(player_data)
@@ -251,7 +251,7 @@ def unlock_opening_stages(
     for stage_id, config in stage_table["stages"]:
         if stage_id in stages:
             continue
-        side_story = _opening_side_story_activity(stage_id, now) is not None
+        side_story = _side_story_activity(stage_id, now) is not None
         if side_story and (not side_story_can_enter(player_data) or not side_story_stage_is_open(config, now)):
             continue
         if stage_id in retro_stages and not side_story:
@@ -261,7 +261,7 @@ def unlock_opening_stages(
                 for _, condition in config["unlockCondition"]
             ]
         else:
-            conditions = opening_stage_requirements(
+            conditions = stage_requirements(
                 stage_id, config, stage_table, zone_table
             )
             if not conditions:
@@ -319,7 +319,7 @@ def unlock_opening_stages(
     return unlocked
 
 
-def opening_stage_start_error(player_data, stage_id, request_json):
+def stage_start_error(player_data, stage_id, request_json):
     all_conditions = const_json_loader[STAGE_TABLE]["stageStartConds"]
     if stage_id not in all_conditions:
         return None
@@ -383,12 +383,12 @@ def is_weekly_stage_open(stage, timestamp, player_data=None):
     return any(day == game_day for _, day in weekly[zone_id]["daysOfWeek"])
 
 
-def opening_max_ap(level):
+def level_max_ap(level):
     return const_json_loader[GAMEDATA_CONST]["playerApMap"][level - 1] + AP_CAP_BONUS
 
 
 def sync_opening_max_ap(status, timestamp):
-    max_ap = opening_max_ap(status["level"])
+    max_ap = level_max_ap(status["level"])
     if status["maxAp"] == max_ap:
         return
     # Regen under the raised cap starts now, with no credit for the time the old cap held it.
@@ -499,12 +499,12 @@ def start_opening_battle(player_data, request_json):
         return battle_error("A newer battle has already started")
 
     timestamp = int(faketime())
-    activity_id = _opening_side_story_activity(stage_id, timestamp) if isinstance(stage_id, str) else None
+    activity_id = _side_story_activity(stage_id, timestamp) if isinstance(stage_id, str) else None
     side_story_end = (
         current_side_story_battle_end(activity_id)
         if activity_id is not None and side_story_rewards_open(timestamp, activity_id) else None
     )
-    stage, retro_id = _opening_stage_source(player_data, stage_id, timestamp, side_story_end=side_story_end)
+    stage, retro_id = _stage_source(player_data, stage_id, timestamp, side_story_end=side_story_end)
     if stage is None or stage["isStoryOnly"]:
         return battle_error("Stage is unavailable for battle")
     stage_record = player_data["dungeon"]["stages"][stage_id]
@@ -514,7 +514,7 @@ def start_opening_battle(player_data, request_json):
         or stage_record["state"] < COMPLETE
     ):
         return battle_error("Stage is unavailable for multiple auto-deploy rewards")
-    start_error = opening_stage_start_error(player_data, stage_id, request_json)
+    start_error = stage_start_error(player_data, stage_id, request_json)
     for hook in features.FEATURES.hooks("battle_start_error"):
         if start_error:
             break
@@ -549,7 +549,7 @@ def start_opening_battle(player_data, request_json):
                 single_ap_fail_return += min(max(0, linked["apCost"]), linked["apFailReturn"])
     compatibility_stage_id = None
     if not practice and battle_times == 1:
-        normal_stage, _ = _opening_lower_difficulty_stages(stage)
+        normal_stage, _ = _lower_difficulty_stages(stage)
         if normal_stage is not None and not has_cleared_opening_stage(
             player_data, normal_stage["stageId"], COMPLETE
         ):
@@ -634,7 +634,7 @@ def add_battle_exp(status, gain, timestamp):
         exp -= exp_map[level - 1]
         level += 1
         status["level"] = level
-        status["maxAp"] = opening_max_ap(level)
+        status["maxAp"] = level_max_ap(level)
         status["ap"] += ap_map[level - 1]
         if status["ap"] >= status["maxAp"]:
             status["lastApAddTime"] = max(timestamp, status["lastApAddTime"])
@@ -881,7 +881,7 @@ def settle_opening_battle(player_data, summary):
         battle_times = 1
     refresh_opening_ap(status, timestamp)
 
-    normal_stage, easy_stage = _opening_lower_difficulty_stages(stage_config)
+    normal_stage, easy_stage = _lower_difficulty_stages(stage_config)
     if stage_config["difficulty"] == "SIX_STAR":
         normal_stage = six_star_normal_stage(stage_config)
     before = progression.snapshot_before_clear(
@@ -1025,7 +1025,7 @@ def repair_story_stage_extras(player_data, timestamp):
 
 def finish_opening_story_stage(player_data, stage_id):
     timestamp = int(faketime())
-    stage_config, retro_id = _opening_stage_source(player_data, stage_id, timestamp)
+    stage_config, retro_id = _stage_source(player_data, stage_id, timestamp)
     if stage_config is None or not stage_config["isStoryOnly"]:
         return battle_error("Story stage is unavailable")
 

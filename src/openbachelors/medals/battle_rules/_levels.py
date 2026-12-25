@@ -4,6 +4,10 @@ from ...retro.unlock import opened_retro_level_id
 from ._log import warn_once
 
 
+# Per rule kind, what was checked against level data; sources in data/provenance/.
+EVIDENCE = "data/medal_battle_evidence.json"
+
+
 def attempt_level_id(attempt):
     """The level of the attempt's battle: an opened retro saved it, an event plays its stage's own."""
     if "openedRetro" in attempt:

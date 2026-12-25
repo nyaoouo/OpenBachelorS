@@ -250,14 +250,6 @@ def _history_edits(histories, index, read_stock, read_history):
     return edits, inputs
 
 
-def gacha_patch(schedule, manifest, index, read_member, read_history, *, catalog=None, graph=None,
-                include_inertia=True) -> Patch | None:
-    """Describe the effective schedule using verified source members and no publication writes."""
-    return gacha_patch_and_inertia(
-        schedule, manifest, index, read_member, read_history, catalog=catalog, graph=graph, include_inertia=include_inertia,
-    )[0]
-
-
 def gacha_patch_and_inertia(schedule, manifest, index, read_member, read_history, *, catalog=None, graph=None,
                             include_inertia=True) -> tuple[Patch | None, tuple[str, ...]]:
     """Build the gacha patch and record the pools it extends through inertia."""

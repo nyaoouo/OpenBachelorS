@@ -13,7 +13,7 @@ RECYCLE = "BuildingRecycleProductCount"
 MEDAL_TEMPLATES = frozenset({FURNITURE, MANUFACTURE, WORKSHOP, RECYCLE})
 
 
-def opening_furniture_stock_increases(player_data):
+def furniture_stock_increases(player_data):
     if not player_data.is_opening:
         return {}
     modified = player_data.sav_pending_delta_json.modified_dict.get("building", {}).get("furniture", {})
@@ -51,7 +51,7 @@ def _record_furniture_themes(player_data, completed):
 
 
 def refresh_opening_furniture_acquisition_medals(player_data, timestamp, previous_pending):
-    increases = opening_furniture_stock_increases(player_data)
+    increases = furniture_stock_increases(player_data)
     if not increases:
         return
     saved = player_data.json_with_delta["building"]["furniture"]

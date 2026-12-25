@@ -1,7 +1,7 @@
 """作战回顾: every other season, on the catalogue's review page."""
 from ..const.filepath import CRISIS_V2_TABLE
 from ..util.const_json_loader import const_json_loader
-from .season import completed_nodes, opening_crisis_catalog
+from .season import completed_nodes, crisis_catalog
 
 
 def _main_map(catalog):
@@ -11,10 +11,10 @@ def _main_map(catalog):
 def _review_entry(season_id):
     """A season's row of the review page: the official one of any catalogue, else built from its own main map."""
     for other_id, _ in const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]:
-        other = opening_crisis_catalog(other_id)
+        other = crisis_catalog(other_id)
         if other is not None and season_id in other["achievementDataMap"]:
             return other["achievementDataMap"][season_id].copy()
-    catalog = opening_crisis_catalog(season_id)
+    catalog = crisis_catalog(season_id)
     main_map, stage = _main_map(catalog)
     detail = catalog["mapDetailDataMap"][main_map]
     comments = sorted((comment.copy() for _, comment in detail["commentDataMap"]), key=lambda row: row["sortId"])
@@ -45,7 +45,7 @@ def add_review_entries(info, seasons):
     """
     rows = {}
     for season_id, _ in const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]:
-        catalog = opening_crisis_catalog(season_id)
+        catalog = crisis_catalog(season_id)
         if season_id == info["seasonId"] or catalog is None:
             continue
         runes, comments = _reached(seasons, season_id, catalog)

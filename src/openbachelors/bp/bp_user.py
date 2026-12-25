@@ -14,7 +14,7 @@ from ..char_build.handbook import claim_team_collection_reward
 from ..depot.item_use import ItemUseError, consume_opening_consumable
 from ..mission.missions import OPENING_RENAME_CARD_IDS
 from ..user.profile_cosmetics import player_owns_opening_cosmetic
-from ..shop.cash import find_opening_cash_checkout, opening_paid_amount_and_name
+from ..shop.cash import find_opening_cash_checkout, paid_amount_and_name
 from ..social.friends import get_opening_public_uid
 from ..util.player_data import (
     is_opening_mode,
@@ -48,7 +48,7 @@ async def user_pay_order_v2_create_app_product(request: Request):
         return {"status": 101, "msg": "未找到该本地订单", "data": None, "type": "A"}
 
     order_id, order = checkout
-    amount, name = opening_paid_amount_and_name(order)
+    amount, name = paid_amount_and_name(order)
     return {
         # The Android SDK acknowledges 116 as already paid without opening checkout.
         "status": 116,

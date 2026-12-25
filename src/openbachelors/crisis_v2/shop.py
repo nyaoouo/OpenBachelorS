@@ -1,11 +1,11 @@
 from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, CRISIS_V2_TABLE, ITEM_TABLE, SKIN_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_char_num_id
-from .season import opening_crisis_catalog, refresh_opening_crisis
+from .season import crisis_catalog, refresh_opening_crisis
 from .missions import (
     grant_opening_crisis_reward,
-    opening_crisis_claimed_goods,
-    opening_crisis_wallet,
+    crisis_claimed_goods,
+    crisis_wallet,
 )
 from ..user.operator_reward import award_opening_operator
 from ..user.skin_reward import player_owns_skin
@@ -34,7 +34,7 @@ def _permanent_goods(timestamp):
     seasons = const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]
     for ordinal, offer in const_json_loader[CRISIS_SHOP_DATA]["permanent"]:
         season_id = offer["seasonId"]
-        catalog = opening_crisis_catalog(season_id)
+        catalog = crisis_catalog(season_id)
         if catalog is None:
             continue
         supply_time = seasons[season_id]["endTs"] + 1
@@ -86,7 +86,7 @@ def _owns_operator(player_data, char_id):
 def _bought_counts(player_data):
     counts = player_data.extra_save.save_obj.get(CRISIS_GOOD_COUNTS, {}).copy()
     # Old profiles can carry the same purchase history in either save field.
-    for entry in opening_crisis_wallet(player_data)["info"].copy():
+    for entry in crisis_wallet(player_data)["info"].copy():
         good_id = entry["id"]
         counts[good_id] = max(counts.get(good_id, 0), entry["count"])
     return counts
@@ -140,7 +140,7 @@ def _season_offers(season_id):
 def _ladder_state(player_data, offer):
     """Progress of a ladder; an owned operator is never sold, so its contract step is skipped uncharged."""
     steps = offer["steps"]
-    progress = opening_crisis_wallet(player_data)["progressInfo"]
+    progress = crisis_wallet(player_data)["progressInfo"]
     if offer["progressGoodId"] not in progress:
         progress[offer["progressGoodId"]] = {"order": 1, "count": 0}
     state = progress[offer["progressGoodId"]]
@@ -214,8 +214,8 @@ def list_opening_crisis_goods(player_data, timestamp):
     catalog = refresh_opening_crisis(player_data)
     if catalog is None:
         return result
-    _sync_bought_counts(opening_crisis_wallet(player_data), _bought_counts(player_data))
-    claimed = opening_crisis_claimed_goods(player_data)
+    _sync_bought_counts(crisis_wallet(player_data), _bought_counts(player_data))
+    claimed = crisis_claimed_goods(player_data)
     for good in _permanent_goods(timestamp):
         if _good_owned(player_data, good, claimed):
             good["availCount"] = 0
@@ -272,7 +272,7 @@ def buy_opening_crisis_good(player_data, request, timestamp):
     if type(perm) is not int or perm not in (SEASON_EXCHANGE, PERMANENT_EXCHANGE):
         return {"result": 1, "error": "unknown_crisis_good"}
 
-    wallet = opening_crisis_wallet(player_data)
+    wallet = crisis_wallet(player_data)
     if perm == SEASON_EXCHANGE:
         offer = next((row for row in _season_offers(catalog["seasonId"]) if row["goodId"] == good_id), None)
         if offer is None:
@@ -285,7 +285,7 @@ def buy_opening_crisis_good(player_data, request, timestamp):
     good = next((offer for offer in _permanent_goods(timestamp) if offer["goodId"] == good_id), None)
     if good is None:
         return {"result": 1, "error": "unknown_crisis_good"}
-    if _good_owned(player_data, good, opening_crisis_claimed_goods(player_data)):
+    if _good_owned(player_data, good, crisis_claimed_goods(player_data)):
         return {"result": 1, "error": "crisis_good_owned"}
     if wallet["coin"] < good["price"]:
         return {"result": 1, "error": "not_enough_crisis_coin"}

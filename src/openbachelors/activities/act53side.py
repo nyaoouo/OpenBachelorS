@@ -9,7 +9,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
-from ..quest.battle import opening_battle_finish, opening_battle_start
+from ..quest.battle import battle_finish, battle_start
 from ..quest.stage import BATTLE_ATTEMPT_KEY, COMPLETE, battle_error
 from ..side_story.events import (
     refresh_side_story_entry,
@@ -24,7 +24,6 @@ from .base import MissionPlay, SideStoryPlay
 
 ACTIVITY_ID = "act53side"
 ACTIVITY_TYPE = "TYPE_ACT53SIDE"
-ARK_ODC_TABLE = RES_EXCEL_DIRPATH + "ark_odc_table.json"
 ARKVENT_TABLE = RES_EXCEL_DIRPATH + "arkvent_table.json"
 STEPS = "data/ark_odc_steps.json"
 DIALOGUE, AWARD, BATTLE = "SubmitArkodcAVG", "ReceiveArkodcAward", "StartArkodcBattle"
@@ -40,22 +39,26 @@ def _constants():
     return const_json_loader[ACTIVITY_TABLE]["activity"][ACTIVITY_TYPE][ACTIVITY_ID]["constData"]
 
 
+def _map_constants(topic_id):
+    return const_json_loader[ARKVENT_TABLE]["odcDataMap"][topic_id]["constData"]
+
+
 def _map_table(topic_id):
-    return const_json_loader[ARK_ODC_TABLE]["basicDataMap"][topic_id]
+    """The map as the client plays it; ark_odc_table.json is an older draft."""
+    return const_json_loader[ARKVENT_TABLE]["arkventDataMap"][topic_id]
 
 
 def _actors(topic_id):
-    return _map_table(topic_id)["clientTaskData"]["actorData"]
+    return _map_table(topic_id)["taskData"]["actorData"]
 
 
 def _restart_state(topic_id):
     """Variables and position of a story that has not begun."""
-    table, steps = _map_table(topic_id), const_json_loader[STEPS][topic_id]
-    variables = dict.fromkeys(table["clientTaskData"]["varSeqData"].copy(), 0)
-    for _, written in steps["operations"]:
-        variables.update(dict.fromkeys(written.copy(), 0))
+    table = _map_table(topic_id)
+    variables = dict.fromkeys(table["taskData"]["varSeqData"].copy(), 0)
     # The client takes any stored position, zeros too, instead of the scene's own spawn point.
-    scene = table["sceneDataMap"][str(table["constData"]["defaultSceneId"])]
+    entry = _map_constants(topic_id)["defaultSceneId"]
+    scene = next(scene for _, scene in table["sceneDataMap"] if scene["sceneId"] == entry)
     return {"varSeqs": variables, "position": scene["spawnPos"].copy()}
 
 
@@ -71,6 +74,10 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
     if topic_id not in topics:
         topics[topic_id] = {**_restart_state(topic_id), "rewards": {}}
     variables, flags = topics[topic_id]["varSeqs"], player_data["status"]["flags"]
+    # A story begun while the older draft was read lacks some of the map's variables.
+    for name in _map_table(topic_id)["taskData"]["varSeqData"].copy():
+        if name not in variables:
+            variables[name] = 0
     for story_id, written in const_json_loader[STEPS][topic_id]["stories"]:
         if story_id in flags and flags[story_id]:
             for name, value in written:
@@ -191,7 +198,7 @@ async def arkodc_restart(player_data, request: Request):
         return {}
     topic_id = _open_topic(player_data, payload)
     topic, actors = player_data["arkodc"]["topics"][topic_id], _actors(topic_id)
-    if not all(_shown(player_data, topic, actors[flag]) for _, flag in _map_table(topic_id)["constData"]["resetExpIds"]):
+    if not all(_shown(player_data, topic, actors[flag]) for _, flag in _map_constants(topic_id)["resetExpIds"]):
         raise refused("完成全部故事后才能重新开始")
     for field, value in _restart_state(topic_id).items():
         topic[field] = value
@@ -219,7 +226,10 @@ async def arkodc_battleStart(player_data, request: Request):
         for _, actor in _actors(topic_id) for operation in _operations(actor)
     ):
         return battle_error("This battle is not open on the map")
-    return opening_battle_start(player_data, payload)
+    # The map sends 0 for a battle without auto-deploy.
+    if payload.get("multiple") == {"battleTimes": 0}:
+        payload["multiple"] = None
+    return battle_start(player_data, payload)
 
 
 @router.post("/arkodc/battleFinish")
@@ -246,7 +256,7 @@ async def arkodc_battleFinish(player_data, request: Request):
             "itemReturn": [],
             "extra": {},
         }
-    response = opening_battle_finish(player_data, payload)
+    response = battle_finish(player_data, payload)
     if response["result"] == 0:
         attempt, topic_id = player_data.extra_save.save_obj[BATTLE_ATTEMPT_KEY], _constants()["arkOdcTopicId"]
         operation = _open_operation(player_data, topic_id, payload)

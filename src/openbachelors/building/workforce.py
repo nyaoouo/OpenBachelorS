@@ -2,7 +2,7 @@ from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
 from .efficiency import base_multiplier
 from .buffs.base import base_skill_context, morale_deltas, record_base_assignments
-from ..user.guide import opening_items
+from ..user.guide import mapping_items
 
 
 ACTIVE_MORALE_CHARS = "opening_workforce_active_chars"
@@ -20,7 +20,7 @@ def workforce_rates(building, timestamp, morale=None):
     chars = building["chars"]
     rooms = building["rooms"]
     staffed_rooms = {}
-    for slot_id, slot in opening_items(building["roomSlots"]):
+    for slot_id, slot in mapping_items(building["roomSlots"]):
         if "state" not in slot or slot["state"] != 2 or "charInstIds" not in slot:
             continue
         staff = [
@@ -85,7 +85,7 @@ def sync_workforce(player_data, timestamp, stopped_at=None):
     previous = extra.get(ACTIVE_MORALE_CHARS)
     if previous is None:
         # Existing profiles start at their saved morale on first use.
-        affected = {char_id for char_id, char in opening_items(chars) if char["changeScale"]}
+        affected = {char_id for char_id, char in mapping_items(chars) if char["changeScale"]}
     else:
         affected = {char_id for char_id in previous if char_id in chars}
         for char_id in affected:

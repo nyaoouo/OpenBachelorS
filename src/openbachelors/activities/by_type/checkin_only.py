@@ -3,7 +3,7 @@ from fastapi import APIRouter, Request
 from ...const.filepath import ACTIVITY_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
-from ...mission.missions import opening_mission_day
+from ...mission.missions import mission_day
 from ...util.player_data import player_data_decorator
 from ..base import Activity
 from ..common import grant, open_state, rewards_supported, saved_state
@@ -44,7 +44,7 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         state["history"], state["dynOpt"], state["extraHistory"] = [], [], []
     history = state["history"].copy()
     counted = player_data.extra_save.save_obj.setdefault(COUNTED_DAYS, {})
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     if len(history) < len(_days(_row(activity_id))) and (not history or day > counted.get(activity_id, -1)):
         state["history"] = history + [CLAIMABLE]
         counted[activity_id] = day

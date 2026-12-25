@@ -37,7 +37,7 @@ def get_gacha_char_obj(char_id):
     return gacha_char_obj
 
 
-def opening_gacha_error(result, message):
+def gacha_error(result, message):
     return JSONResponse({"result": result, "msg": message, "message": "server error"})
 
 

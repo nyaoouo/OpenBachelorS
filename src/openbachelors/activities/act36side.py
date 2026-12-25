@@ -80,14 +80,14 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
 
 def record_terra_meal_handbook(player_data, attempt, summary, response, first_complete):
     from ..quest.enemy_handbook import battle_enemy_encounters
-    from ..char_build.equipment import opening_battle_stats
+    from ..char_build.equipment import battle_stats
 
     if attempt["practice"] or attempt["completeState"] < 2 or side_story_battle_activity(attempt) != TERRA_MEAL_ID:
         return
     config = terra_meal_config()
     enemy_entries = config["enemyHandbookData"]
     enemies = {entry for enemy in battle_enemy_encounters(summary) if (entry := _enemy_handbook_id(enemy, enemy_entries))}
-    food = _acquired_food(opening_battle_stats(summary), config["tokenHandbookData"])
+    food = _acquired_food(battle_stats(summary), config["tokenHandbookData"])
     handbook = terra_meal_handbook(player_data)
     new_enemies = sorted(enemies.difference(key for key, _ in handbook["enemySlot"]))
     new_food = sorted(food.difference(key for key, _ in handbook["food"]))

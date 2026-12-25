@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, Response
 
 from ..util.faketime import faketime
-from ..modes.refresh import initialize_opening_roguelike, opening_roguelike_available
+from ..modes.refresh import initialize_opening_roguelike, roguelike_available
 from ..modes.rlv2.game import RUN_PROGRESS
 from ..modes.rlv2.meta import (
     transfer_opening_roguelike_gold,
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/rlv2")
 def _initialize_meta(player_data):
     if not player_data.is_opening:
         return Response(status_code=404)
-    if not opening_roguelike_available(player_data):
+    if not roguelike_available(player_data):
         return {"result": 1, "error": "Integrated Strategies is locked"}
     initialize_opening_roguelike(player_data)
     return None

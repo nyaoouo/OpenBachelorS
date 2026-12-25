@@ -2,20 +2,21 @@
 from dataclasses import replace
 from functools import cache
 
-from ...const.filepath import ACTIVITY_TABLE, MEDAL_TABLE, RETRO_TABLE, STAGE_TABLE
-from ...util.const_json_loader import const_json_loader
-from ...medals.battle_rules import every_run_medals, progress_values, qualifying_medals, supported_medals
-from ...medals.activity_battle import (
+from ..const.filepath import ACTIVITY_TABLE, MEDAL_TABLE, RETRO_TABLE, STAGE_TABLE
+from ..util.const_json_loader import const_json_loader
+from .base import MedalSuite, group_medals
+from .battle_rules import every_run_medals, progress_values, qualifying_medals, supported_medals
+from .activity_battle import (
     AT_LEAST_TOKEN_TEMPLATE, AT_MOST_TOKEN_TEMPLATE, is_activity_total, publish_counter_progress,
 )
-from ...medals.activity import (
+from .activity import (
     award_opening_side_story_medal,
     medal_activity_basic,
     side_story_medal_battle_in_window,
 )
-from ...side_story.events import side_story_battle_activity
-from ...user.guide import STAGE_STATES
-from .catalog import MedalSuite, group_medals, permanent_medal_catalog
+from ..features.permanent_side_story_medals.catalog import permanent_medal_catalog
+from ..side_story.events import side_story_battle_activity
+from ..user.guide import STAGE_STATES
 
 
 def permanent_suite(activity):

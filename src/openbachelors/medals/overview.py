@@ -4,7 +4,7 @@ from collections import defaultdict
 from ..const.filepath import ACTIVITY_TABLE, MEDAL_TABLE
 from ..modes.rlv2 import medals as roguelike_medals
 from ..modes.sandbox_perm.medals import awards_reclamation_medal, reclamation_theme_medals
-from ..modes.sandbox_perm.topics import opening_reclamation_topics
+from ..modes.sandbox_perm.topics import reclamation_topics
 from . import building
 from ..campaign_v2 import battle as campaign_v2_battle
 from ..char_build import handbook
@@ -26,7 +26,7 @@ PATH_TEMPLATES = frozenset().union(
 def overview_items() -> list[dict]:
     """One row per template; set medals follow their parts, and medals of an activity's group are left out."""
     timestamp = int(faketime())
-    theme_medals = reclamation_theme_medals(opening_reclamation_topics())
+    theme_medals = reclamation_theme_medals(reclamation_topics())
     activities = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
     owned = {row["medalGroupId"] for _, row in activities if "medalGroupId" in row}
     activity_medals = {

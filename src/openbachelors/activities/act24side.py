@@ -83,9 +83,9 @@ def hunting_state(player_data, activity_id, timestamp=None):
     if not state["meal"]["id"] and not state["meal"]["digested"]:
         state["meal"]["digested"] = True
     if timestamp is not None and config["constData"]["mealDayTimesLimit"]:
-        from ..mission.missions import opening_mission_day
+        from ..mission.missions import mission_day
 
-        day = opening_mission_day(timestamp)
+        day = mission_day(timestamp)
         progress = _progress(player_data, activity_id)
         used = progress.get("mealUses", 0) if progress.get("mealDay") == day else 0
         chance = max(0, config["constData"]["mealDayTimesLimit"] - used)
@@ -177,9 +177,9 @@ def hunting_stage_allowed(player_data, stage_id):
 
 def _battle_kills(summary):
     from ..stages.deep_sea import KILLED_COUNTERS, _counter_name
-    from ..char_build.equipment import opening_battle_stats
+    from ..char_build.equipment import battle_stats
 
-    rows = opening_battle_stats(summary).get("enemyStats")
+    rows = battle_stats(summary).get("enemyStats")
     counts = Counter()
     if isinstance(rows, list):
         for row in rows:
@@ -318,7 +318,7 @@ def _grant_hunting_repeat_materials(player_data, activity_id, stage_id, clears, 
 
 
 def eat_hunting_meal(player_data, activity_id, meal_id, timestamp):
-    from ..mission.missions import opening_mission_day
+    from ..mission.missions import mission_day
     from ..quest.stage import refresh_opening_ap
 
     config = hunting_config(activity_id)
@@ -329,7 +329,7 @@ def eat_hunting_meal(player_data, activity_id, meal_id, timestamp):
     state = hunting_state(player_data, activity_id)["meal"]
     if state["id"] and not state["digested"]:
         return 1
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     progress = _progress(player_data, activity_id, create=True)
     used = progress.get("mealUses", 0) if progress.get("mealDay") == day else 0
     limit = config["constData"]["mealDayTimesLimit"]
@@ -510,9 +510,9 @@ async def activity_act24side_battleStart(player_data, request: Request):
         activity_id = request_json.get("activityId")
         if not isinstance(activity_id, str) or activity_id not in HUNTING_ACTIVITIES or side_story_stage_activity(request_json.get("stageId")) != activity_id:
             return {"result": 1, "error": "Stage does not belong to this hunting activity"}
-        from ..quest.battle import opening_battle_start
+        from ..quest.battle import battle_start
 
-        return opening_battle_start(player_data, request_json)
+        return battle_start(player_data, request_json)
 
     stage_id = request_json["stageId"]
     player_data.extra_save.save_obj["cur_stage_id"] = stage_id
@@ -539,9 +539,9 @@ async def activity_act24side_battleFinish(player_data, request: Request):
         activity_id = request_json.get("activityId")
         if not isinstance(activity_id, str) or activity_id not in HUNTING_ACTIVITIES or side_story_battle_activity(attempt) != activity_id:
             return {"result": 1, "error": "Battle does not belong to this hunting activity"}
-        from ..quest.battle import opening_battle_finish
+        from ..quest.battle import battle_finish
 
-        return opening_battle_finish(player_data, request_json)
+        return battle_finish(player_data, request_json)
 
     log_battle_log_if_necessary(player_data, request_json["data"])
 

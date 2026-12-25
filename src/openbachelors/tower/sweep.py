@@ -4,14 +4,14 @@ from ..const.filepath import CLIMB_TOWER_TABLE
 from ..util.const_json_loader import const_json_loader
 from .game import (
     grant_opening_tower_materials,
-    opening_tower_material_budget,
+    tower_material_budget,
     tower_error,
 )
 from .records import TOWER_NO_ASSIST_RECORDS
-from .seasons import opening_tower_season, refresh_opening_tower_season
+from .seasons import tower_season, refresh_opening_tower_season
 
 
-def opening_tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, timestamp):
+def tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, timestamp):
     details = table["detailConst"]
     if timestamp < details["sweepStartTime"] or tower_id not in dispatch["towers"].copy():
         return 0
@@ -48,10 +48,10 @@ def opening_tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, ti
 
 def refresh_opening_tower_sweep_flags(player_data, timestamp):
     table = const_json_loader[CLIMB_TOWER_TABLE]
-    dispatch = opening_tower_season(player_data, timestamp)
+    dispatch = tower_season(player_data, timestamp)
     for tower_id, record in player_data["tower"]["outer"]["towers"]:
         for is_hard, key in ((False, "canSweep"), (True, "canSweepHard")):
-            available = bool(opening_tower_sweep_best(
+            available = bool(tower_sweep_best(
                 player_data, table, dispatch, tower_id, is_hard, timestamp
             ))
             if key not in record or record[key] != available:
@@ -83,13 +83,13 @@ def sweep_opening_tower(player_data, request_json, timestamp):
     from .rewards import record_opening_tower_dispatch_progress
 
     table = const_json_loader[CLIMB_TOWER_TABLE]
-    dispatch = opening_tower_season(player_data, timestamp)
+    dispatch = tower_season(player_data, timestamp)
     if not isinstance(request_json, dict):
         return tower_error("Invalid Tower delegation")
     tower_id, is_hard = request_json.get("tower"), request_json.get("isHard")
     if not isinstance(tower_id, str) or not isinstance(is_hard, int) or is_hard not in (0, 1):
         return tower_error("Invalid Tower delegation")
-    best = opening_tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, timestamp)
+    best = tower_sweep_best(player_data, table, dispatch, tower_id, is_hard, timestamp)
     if not best:
         return tower_error("Tower delegation requires an available no-assist record")
     payment = tower_sweep_card_debits(
@@ -99,7 +99,7 @@ def sweep_opening_tower(player_data, request_json, timestamp):
     if payment is None:
         return tower_error("Tower delegation cards are unavailable")
 
-    amounts = opening_tower_material_budget(
+    amounts = tower_material_budget(
         player_data, range(1, best + 1), timestamp, is_hard=is_hard
     )
     if not any(amounts.values()):

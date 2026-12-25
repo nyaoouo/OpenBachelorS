@@ -21,7 +21,7 @@ from ..mission.missions import (
     STATUS_REWARDS,
     grant_mission_consumable,
     grant_mission_reward,
-    opening_mission_day,
+    mission_day,
     record_opening_mission_progress,
 )
 from .monthly_subscription import (
@@ -32,10 +32,10 @@ from .monthly_subscription import (
     activate_opening_monthly_card,
     can_buy_opening_monthly_card,
     claim_opening_monthly_card_reward,
-    opening_monthly_card_daily_group,
+    monthly_card_daily_group,
 )
 from .goods import (
-    MONTHLY_RESET_OFFSET, SHOP_CLIENT_TABLE, opening_good_remaining, opening_shop_month, shop_carousel_window,
+    MONTHLY_RESET_OFFSET, SHOP_CLIENT_TABLE, good_remaining, shop_month, shop_carousel_window,
 )
 from ..user.checkin import newbie_package_status, open_newbie_package
 from ..util.schedule_inertia import EveryMonths, occurrence_id, repeat
@@ -145,7 +145,7 @@ def _choose_offers(player_data, timestamp):
         rule = bundle_catalog()["chooseRules"][row["goodId"]]
         if not rule["registerStart"] <= register <= rule["registerEnd"]:
             continue
-        stop_sale = opening_mission_day(register) * DAY_SECONDS - 4 * 3600 + rule["saleDays"] * DAY_SECONDS
+        stop_sale = mission_day(register) * DAY_SECONDS - 4 * 3600 + rule["saleDays"] * DAY_SECONDS
         if timestamp < stop_sale:
             offers.append((row, stop_sale))
     return offers
@@ -239,7 +239,7 @@ def level_pack_heads(shop):
     heads = {}
     for good in sorted(bundle_catalog()["levelGP"], key=lambda good: good["playerLevel"]):
         series = good["goodId"].rsplit("_", 1)[0]
-        if series not in heads and opening_good_remaining(shop, good):
+        if series not in heads and good_remaining(shop, good):
             heads[series] = good["goodId"]
     return set(heads.values())
 
@@ -370,19 +370,19 @@ def client_bundle(good, timestamp=None):
     return _normalize_permanent_bundle_tab(row, timestamp, recurring=occurrence is not None)
 
 
-def opening_bundle_catalog(timestamp, player_data=None):
+def client_bundle_catalog(timestamp, player_data=None):
     catalog = bundle_catalog()
     if player_data is not None:
         repair_newbie_choose_packs(player_data, timestamp)
     level_heads = level_pack_heads(player_data["shop"]["GP"]["level"] if player_data is not None else {"info": []})
-    start = opening_shop_month(timestamp)
-    daily = opening_monthly_card_daily_group(timestamp)
+    start = shop_month(timestamp)
+    daily = monthly_card_daily_group(timestamp)
     return {
         "weeklyGroup": {},
         "monthlyGroup": {
             **catalog["monthlyGroup"],
             "startDateTime": start,
-            "endDateTime": opening_shop_month(start + MONTHLY_RESET_OFFSET + 32 * 86400) - 1,
+            "endDateTime": shop_month(start + MONTHLY_RESET_OFFSET + 32 * 86400) - 1,
             "packages": {
                 good_id: client_bundle(good, timestamp)
                 for good_id, good in catalog["monthlyGroup"]["packages"].items()
@@ -466,7 +466,7 @@ def refresh_bundle_shop(profile, extra, timestamp):
     shop = profile["shop"]
     gp = _ensure_gp(shop)
 
-    month = opening_shop_month(timestamp)
+    month = shop_month(timestamp)
     monthly = gp["monthly"]
     if extra.get(BUNDLE_MONTH) != month:
         monthly["info"] = []
@@ -480,17 +480,17 @@ def _available_home_bundles(player_data):
     shop = player_data["shop"]["GP"]["oneTime"]
     available = []
     for good in home_bundle_goods().values():
-        if opening_good_remaining(shop, good) and (items := missing_home_bundle_items(player_data, good)):
+        if good_remaining(shop, good) and (items := missing_home_bundle_items(player_data, good)):
             available.append({**good, "items": items})
     return available
 
 
-def opening_bundle_purchase_state(player_data, wanted, timestamp):
+def bundle_purchase_state(player_data, wanted, timestamp):
     shop = refresh_bundle_shop(player_data, player_data.extra_save.save_obj, timestamp)
     remaining = {}
     for good_id, (group, good) in bundle_goods().items():
         if good_id in wanted and bundle_on_sale(good, timestamp):
-            available = opening_good_remaining(shop[group], good)
+            available = good_remaining(shop[group], good)
             if group == "level" and good_id not in level_pack_heads(shop[group]):
                 available = 0
             # The GP purchase-state contract omits exhausted products.
@@ -581,7 +581,7 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
         package_items = open_newbie_package(player_data, good_id, timestamp)
     else:
         shop = refresh_bundle_shop(player_data, player_data.extra_save.save_obj, timestamp)
-        if opening_good_remaining(shop[group], good) == 0:
+        if good_remaining(shop[group], good) == 0:
             raise ValueError("该礼包已达到限购次数。")
         if group == "level" and good_id not in level_pack_heads(shop[group]):
             raise ValueError("需先购买低等级强化包。")

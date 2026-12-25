@@ -3,7 +3,7 @@ from functools import cache
 
 from ...const.filepath import MEDAL_TABLE, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
-from ...user.guide import opening_items
+from ...user.guide import mapping_items
 from ...medals.award import award_opening_medal
 from .squad_unlock import opening_roguelike_medal_band_count
 from . import THEMES, theme_of
@@ -164,7 +164,7 @@ def _collected_endings(theme, progress, stored):
     endings = set(stored.get("monthEndings", ()))
     by_mode = _mapping(_mapping(progress, "record"), "endingCnt")
     for mode in (*ORDINARY_MODES, "MONTH_TEAM"):
-        endings.update(ending_id for ending_id, count in opening_items(_mapping(by_mode, mode)) if count > 0)
+        endings.update(ending_id for ending_id, count in mapping_items(_mapping(by_mode, mode)) if count > 0)
     return sum(ending_id in theme["endings"] for ending_id in endings)
 
 
@@ -173,13 +173,13 @@ def _ending_grade(progress, stored, allowed_modes):
     top = max((grades.get(mode, -1) for mode in allowed_modes), default=-1)
     collected = _mapping(_mapping(progress, "collect"), "modeGrade")
     for mode in allowed_modes:
-        for grade, row in opening_items(_mapping(collected, mode)):
+        for grade, row in mapping_items(_mapping(collected, mode)):
             if "progress" in row and row["progress"] is not None and row["progress"].copy() == [1, 1]:
                 top = max(top, int(grade))
     if "NORMAL" in allowed_modes:
         band_grade = _mapping(_mapping(progress, "record"), "bandGrade")
-        top = max(top, max((grade for _, scores in opening_items(band_grade)
-                            for _, grade in opening_items(scores)), default=-1))
+        top = max(top, max((grade for _, scores in mapping_items(band_grade)
+                            for _, grade in mapping_items(scores)), default=-1))
     return top
 
 
@@ -198,11 +198,11 @@ def _condition_met(player_data, theme_id, template, args, theme, progress, store
         relics = _mapping(_mapping(progress, "collect"), "relic")
         archive = archive_relics(theme)
         return sum(row["state"] == ARCHIVE_ATTAINED and relic_id in archive
-                   for relic_id, row in opening_items(relics)) >= target
+                   for relic_id, row in mapping_items(relics)) >= target
     if template == "Rlv2GetTeamReward":
         rewards = _mapping(_mapping(progress, "monthTeam"), "reward")
         return sum(bool(claimed) and team_id in theme["monthSquad"]
-                   for team_id, claimed in opening_items(rewards)) >= target
+                   for team_id, claimed in mapping_items(rewards)) >= target
     if template == "Rlv2UnlockBand":
         return opening_roguelike_medal_band_count(player_data, theme_id, theme, progress) >= target
     if template == "Rlv2PassZone":

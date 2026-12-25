@@ -238,7 +238,7 @@ def theme_card_catalog(shop, custom, goods, permanent):
     return groups
 
 
-def opening_furniture_catalog(timestamp):
+def furniture_catalog(timestamp):
     data = const_json_loader[FURNITURE_SHOP]
     custom = const_json_loader[BUILDING_DATA]["customData"]
     furniture = custom["furnitures"]
@@ -283,15 +283,15 @@ def opening_furniture_catalog(timestamp):
     return goods, groups, issues
 
 
-def opening_furniture_sales(timestamp):
-    goods, groups, issues = opening_furniture_catalog(timestamp)
+def furniture_sales(timestamp):
+    goods, groups, issues = furniture_catalog(timestamp)
     for key, reason in issues.items():
         logger.warning("Skipping furniture %s: %s", key, reason)
     return goods, groups
 
 
-def opening_furniture_list(timestamp):
-    goods, groups = opening_furniture_sales(timestamp)
+def furniture_list(timestamp):
+    goods, groups = furniture_sales(timestamp)
     custom = const_json_loader[BUILDING_DATA]["customData"]
     furniture = custom["furnitures"]
     themes = custom["themes"]
@@ -367,7 +367,7 @@ def furniture_purchase_count(furniture_id, history):
 def buy_opening_furniture(player_data, order, cost_type, timestamp, group_id=None):
     if not order or cost_type not in CURRENCY_FIELDS:
         return furniture_purchase_error("Unknown furniture order or currency")
-    goods, groups = opening_furniture_sales(timestamp)
+    goods, groups = furniture_sales(timestamp)
     if group_id is not None:
         if group_id not in groups:
             return furniture_purchase_error("Furniture group is not on sale")

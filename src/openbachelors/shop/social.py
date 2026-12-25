@@ -10,11 +10,11 @@ from ..mission.missions import (
     DAY_SECONDS,
     ITEM_TABLE,
     grant_mission_reward,
-    opening_mission_day,
+    mission_day,
     refresh_opening_missions,
 )
-from ..util.profile_store import opening_profile_id
-from .goods import opening_good_remaining
+from ..util.profile_store import profile_id
+from .goods import good_remaining
 
 
 DAILY_CONTRACT = "opening_daily_credit_contract"
@@ -46,7 +46,7 @@ DISCOUNT_WEIGHTS = (50, 50, 2, 2)
 
 
 def refresh_opening_credit_shop(player_data, timestamp):
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     date = datetime.fromtimestamp(day * DAY_SECONDS, UTC)
     shop_id = f"SOCIAL{date:%Y%m%d}"
     shops = player_data["shop"]
@@ -84,7 +84,7 @@ def next_credit_contract(purchased):
     return ordered[-1][0], None
 
 
-def opening_credit_good(good_id, name, item_type, item_id, count, origin, discount, slot_id):
+def credit_good(good_id, name, item_type, item_id, count, origin, discount, slot_id):
     return {
         "goodId": good_id,
         "displayName": name,
@@ -112,7 +112,7 @@ def daily_credit_contract(player_data, shop, group_id, record):
         char_id, number = record["charId"], record["sortId"]
         display = const_json_loader[CHARACTER_TABLE][char_id]["name"]
         price = CONTRACT_PRICES[group_id][(number - 1) // 2]
-        good = opening_credit_good(
+        good = credit_good(
             f"{shop_id}_{group_id}_{number}_{char_id}", display, "CHAR", char_id, 1, price, 0, 1
         )
     extra[DAILY_CONTRACT] = {"shopId": shop_id, "good": good}
@@ -137,21 +137,21 @@ def discounted_offers(offers, tiers):
     return rare + common_offers
 
 
-def opening_credit_goods(player_data, timestamp):
+def credit_goods(player_data, timestamp):
     shop = refresh_opening_credit_shop(player_data, timestamp)
     purchased = shop["charPurchase"].copy()
     group_id, record = next_credit_contract(purchased)
     contract = daily_credit_contract(player_data, shop, group_id, record)
     goods = [contract] if contract is not None else []
     shop_id = shop["curShopId"]
-    profile = opening_profile_id(player_data.opening_profile_path)
+    profile = profile_id(player_data.opening_profile_path)
     rng = Random(f"{profile}:{shop_id}")
     offers = rng.sample(REGULAR_CREDIT_GOODS, 10 - len(goods))
     tiers = rng.choices(DISCOUNT_TIERS, DISCOUNT_WEIGHTS, k=rng.randint(3, 7))
     definitions = const_json_loader[ITEM_TABLE]["items"]
     for (item_id, count, price), discount in discounted_offers(offers, tiers):
         item = definitions[item_id]
-        goods.append(opening_credit_good(
+        goods.append(credit_good(
             f"{shop_id}_local_{item_id}_{count}",
             item["name"], item["itemType"], item_id, count, price, discount, len(goods) + 1,
         ))
@@ -164,12 +164,12 @@ def opening_credit_goods(player_data, timestamp):
 
 
 def buy_opening_credit_good(player_data, good_id, count, timestamp):
-    catalog = opening_credit_goods(player_data, timestamp)
+    catalog = credit_goods(player_data, timestamp)
     good = next((row for row in catalog["goodList"] if row["goodId"] == good_id), None)
     if good is None or count <= 0:
         return {"result": 1, "error": "Unknown shop good"}
     shop = player_data["shop"]["SOCIAL"]
-    if count > opening_good_remaining(shop, good):
+    if count > good_remaining(shop, good):
         return {"result": 1, "error": "Good sold out"}
     wallet = player_data["status"]
     price = good["price"] * count

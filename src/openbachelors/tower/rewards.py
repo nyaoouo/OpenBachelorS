@@ -2,11 +2,11 @@ from ..const.filepath import CHARACTER_TABLE, CLIMB_TOWER_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..char_build.char_template import current_profession
 from ..mission.missions import grant_mission_reward
-from .game import TOWER_RUN, opening_tower_run_dispatch
+from .game import TOWER_RUN, tower_run_dispatch
 from .missions import TOWER_MISSIONS, tower_mission_target
 from .records import tower_record
 from .seasons import (
-    opening_tower_layer_ledger,
+    tower_layer_ledger,
     record_opening_tower_layers,
     refresh_opening_tower_season,
 )
@@ -66,7 +66,7 @@ def record_opening_tower_recruit(player_data, timestamp, card):
     run = player_data.extra_save.save_obj.get(TOWER_RUN)
     status = player_data["tower"]["current"]["status"]
     if (
-        run is None or opening_tower_run_dispatch(run) != info["dispatchId"]
+        run is None or tower_run_dispatch(run) != info["dispatchId"]
         or status["tower"] not in info["towers"].copy()
         or card["charId"] not in const_json_loader[CHARACTER_TABLE]
     ):
@@ -93,7 +93,7 @@ def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers):
     if tower_id not in info["towers"].copy():
         return []
 
-    ledger = opening_tower_layer_ledger(player_data, table)
+    ledger = tower_layer_ledger(player_data, table)
     dispatch_id = info["dispatchId"]
     history = ledger["dispatches"].get(dispatch_id, {}).get(tower_id, {})
     cleared = history.get("cleared", 0)

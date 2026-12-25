@@ -6,12 +6,12 @@ from ...mission.missions import ITEM_TABLE, grant_mission_reward
 from ...user.profile_cosmetics import (
     CosmeticGrantResult,
     grant_opening_cosmetic,
-    opening_cosmetic_catalog,
-    opening_cosmetic_grantable,
+    cosmetic_catalog,
+    cosmetic_grantable,
     player_owns_opening_cosmetic,
 )
 from .topics import refresh_opening_reclamation
-from ...shop.goods import finish_ladder_step, ladder_state, opening_good_remaining
+from ...shop.goods import finish_ladder_step, ladder_state, good_remaining
 from ...user.operator_reward import award_opening_operator
 from ...user.skin_reward import player_owns_skin
 
@@ -130,7 +130,7 @@ def _good_available(good):
         return True
     item_id, kind = good["item"]["id"], good["item"]["type"]
     if kind in _COSMETIC_GOOD_TYPES:
-        return opening_cosmetic_grantable(kind, item_id)
+        return cosmetic_grantable(kind, item_id)
     if kind in _REWARD_COMPONENTS:
         table, contents = _REWARD_COMPONENTS[kind]
         items = const_json_loader[ITEM_TABLE]
@@ -148,7 +148,7 @@ def _remaining(player_data, shop, good):
         return len(good["steps"]) + 1 - state["order"] - state["count"]
     if _owns(player_data, good["item"]):
         return 0
-    return opening_good_remaining(shop, good)
+    return good_remaining(shop, good)
 
 
 def _good_name(item):
@@ -160,14 +160,14 @@ def _good_name(item):
     if kind == "FURN":
         return const_json_loader[BUILDING_DATA]["customData"]["furnitures"][item_id]["name"]
     if kind in _COSMETIC_NAMES:
-        return opening_cosmetic_catalog(kind)[item_id][_COSMETIC_NAMES[kind]]
+        return cosmetic_catalog(kind)[item_id][_COSMETIC_NAMES[kind]]
     return const_json_loader[ITEM_TABLE]["items"][item_id]["name"]
 
 
 def _display_good(player_data, shop, good, rows):
     row = {"goodId": good["goodId"], "sortId": good["slotId"]}
     if "steps" not in good:
-        unsold = opening_good_remaining(shop, good)
+        unsold = good_remaining(shop, good)
         if unsold > 0 and _owns(player_data, good["item"]):
             # The client knows a reward owned from elsewhere only by its purchases.
             _add_bought(shop, good["goodId"], unsold)
@@ -194,7 +194,7 @@ def _display_good(player_data, shop, good, rows):
     }
 
 
-def opening_reclamation_shop_catalog(player_data, shop_id, timestamp):
+def reclamation_shop_catalog(player_data, shop_id, timestamp):
     shop, token = _shop_state(player_data, shop_id, timestamp)
     groups = {}
     previous = None

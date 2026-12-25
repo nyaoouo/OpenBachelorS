@@ -26,16 +26,16 @@ from ..tower.game import (
     bind_tower_draws,
     clear_opening_tower_cards,
     finish_opening_tower_game,
-    opening_tower_run,
-    opening_tower_run_dispatch,
+    tower_run,
+    tower_run_dispatch,
     start_opening_tower_layer,
     tower_error,
     tower_game,
 )
 from ..tower.records import (
-    opening_tower_cleared_layers,
-    opening_tower_entry_error,
-    opening_tower_god_card_available,
+    tower_cleared_layers,
+    tower_entry_error,
+    tower_god_card_available,
     record_opening_tower_card,
     refresh_opening_tower_records,
     tower_record,
@@ -46,7 +46,7 @@ from ..tower.rewards import (
     record_opening_tower_dispatch_progress,
     record_opening_tower_recruit,
 )
-from ..tower.seasons import opening_tower_season, refresh_opening_tower_season
+from ..tower.seasons import tower_season, refresh_opening_tower_season
 from ..tower.sweep import (
     refresh_opening_tower_sweep_flags,
     sweep_opening_tower,
@@ -107,7 +107,7 @@ def create_opening_tower_game(player_data, tower_id, is_hard, timestamp):
         return tower_error("Tower is unavailable")
     info = table[tower_id]
     training = info["towerType"] == "TRAINING"
-    error = opening_tower_entry_error(player_data, info, is_hard, table)
+    error = tower_entry_error(player_data, info, is_hard, table)
     if error:
         return tower_error(error)
     levels = info["hardLevels" if is_hard else "levels"]
@@ -132,7 +132,7 @@ def create_opening_tower_game(player_data, tower_id, is_hard, timestamp):
     extra.pop(TOWER_RUN, None)
     restart_mode(player_data, "tower")
     bind_tower_draws(player_data)
-    run = opening_tower_run(player_data, season)
+    run = tower_run(player_data, season)
     if training:
         run["usedAssist"] = False
     return {}
@@ -182,7 +182,7 @@ async def tower_initGodCard(player_data, request: Request):
         season_id = player_data.extra_save.save_obj.get(TOWER_RUN, {}).get("seasonId")
         if not season_id:
             season_id = player_data["tower"]["season"]["id"]
-        if not opening_tower_god_card_available(table, status["tower"], season_id, god_card_id):
+        if not tower_god_card_available(table, status["tower"], season_id, god_card_id):
             return tower_error("Tower god card is unavailable")
         record_opening_tower_card(player_data, god_card_id)
 
@@ -311,7 +311,7 @@ def init_opening_tower_cards(player_data, request_json):
     clear_opening_tower_cards(current)
     current["cards"] = cards
     status["state"] = "STANDBY"
-    run = opening_tower_run(player_data, opening_tower_season(player_data, int(faketime())))
+    run = tower_run(player_data, tower_season(player_data, int(faketime())))
     run["initialSquad"] = request_json
     run["usedAssist"] = bool(assists)
     run["assistCharIds"] = assist_char_ids
@@ -323,7 +323,7 @@ def init_opening_tower_cards(player_data, request_json):
 async def tower_battleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        season = opening_tower_season(player_data, int(faketime()))
+        season = tower_season(player_data, int(faketime()))
         return start_opening_tower_layer(
             player_data, request_json.get("stageId"), season, squad=request_json.get("squad"),
         )
@@ -486,7 +486,7 @@ def finish_opening_tower_layer(player_data, data):
 
     timestamp = int(faketime())
     season = refresh_opening_tower_season(player_data, timestamp)
-    run = opening_tower_run(player_data, season)
+    run = tower_run(player_data, season)
     table = const_json_loader[CLIMB_TOWER_TABLE]
     current = player_data["tower"]["current"]
     status = current["status"]
@@ -497,7 +497,7 @@ def finish_opening_tower_layer(player_data, data):
     hard = status["isHard"]
     stage_ids = definition["hardLevels" if hard else "levels"]
     layers = current["layer"].copy()
-    previously_cleared = opening_tower_cleared_layers(layers, stage_ids)
+    previously_cleared = tower_cleared_layers(layers, stage_ids)
     layers[coord]["pass"] = True
     current["layer"] = layers
 
@@ -517,8 +517,8 @@ def finish_opening_tower_layer(player_data, data):
         refresh_opening_tower_sweep_flags(player_data, timestamp)
         record_opening_tower_dispatch_progress(
             player_data, timestamp,
-            dispatch_id=opening_tower_run_dispatch(run), tower_id=tower_id, is_hard=hard,
-            cleared_layers=opening_tower_cleared_layers(layers, stage_ids),
+            dispatch_id=tower_run_dispatch(run), tower_id=tower_id, is_hard=hard,
+            cleared_layers=tower_cleared_layers(layers, stage_ids),
             counted_missions=run.setdefault("countedMissions", []), source="battle",
             previously_cleared=previously_cleared, god_card_id=current["godCard"]["id"],
             squad_char_ids=[card["charId"] for _, card in current["cards"]],

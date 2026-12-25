@@ -23,8 +23,8 @@ from ..user.guide import (
     initial_open_server_v3,
     is_opening_feature_unlocked,
     matched_operators,
-    opening_items,
-    opening_newcomer_data,
+    mapping_items,
+    newcomer_data,
     update_opening_guide,
 )
 from ..user.profile_cosmetics import (
@@ -42,7 +42,7 @@ from ..side_story.events import (
     side_story_shop_id,
     side_story_token_id,
 )
-from ..char_build.favor import opening_trust_threshold
+from ..char_build.favor import trust_threshold
 from ..user.skin_reward import grant_opening_skin
 from ..resource.stock_base import log_off, log_unsupported, unsupported_rows
 
@@ -94,14 +94,14 @@ CONSUMABLE_REWARDS = {
 }
 
 
-def opening_mission_day(timestamp):
+def mission_day(timestamp):
     # 04:00 in China is 20:00 UTC the preceding day.
     return (timestamp + 4 * 3600) // DAY_SECONDS
 
 
 def get_periodic_groups(timestamp):
     table = const_json_loader[MISSION_TABLE]
-    weekday = (opening_mission_day(timestamp) + 3) % 7 + 1
+    weekday = (mission_day(timestamp) + 3) % 7 + 1
     groups = {}
     for _, period in table["dailyMissionPeriodInfo"]:
         if period["startTime"] <= timestamp <= period["endTime"]:
@@ -145,7 +145,7 @@ def squad_has_professions(player_data, required):
     troop = player_data["troop"]
     characters = const_json_loader[CHARACTER_TABLE]
     owned = troop["chars"]
-    for _, squad in opening_items(troop["squads"]):
+    for _, squad in mapping_items(troop["squads"]):
         deployed = set()
         for slot in squad["slots"].copy():
             if slot is not None:
@@ -159,8 +159,8 @@ def squad_has_professions(player_data, required):
 
 
 def has_opening_specialization(player_data, level):
-    for _, char in opening_items(player_data["troop"]["chars"]):
-        forms = (node for _, node in opening_items(char["tmpl"])) if "tmpl" in char else (char,)
+    for _, char in mapping_items(player_data["troop"]["chars"]):
+        forms = (node for _, node in mapping_items(char["tmpl"])) if "tmpl" in char else (char,)
         if any(
             skill["specializeLevel"] >= level for node in forms
             if "skills" in node for _, skill in node["skills"]
@@ -173,7 +173,7 @@ def count_opening_mission_chars(player_data, param):
     phase, level, rarity, profession = int(param[2]), int(param[3]), param[4], param[5]
     characters = const_json_loader[CHARACTER_TABLE]
     matched = 0
-    for _, char in opening_items(player_data["troop"]["chars"]):
+    for _, char in mapping_items(player_data["troop"]["chars"]):
         if char["charId"] not in characters:
             continue
         info = characters[char["charId"]]
@@ -185,19 +185,19 @@ def count_opening_mission_chars(player_data, param):
     return matched
 
 
-def opening_dormitory_comforts(player_data):
+def dormitory_comforts(player_data):
     building = player_data["building"]
     if "DORMITORY" not in building["rooms"]:
         return []
     slots = building["roomSlots"]
     return [
         room["comfort"] if "comfort" in room else 0
-        for slot_id, room in opening_items(building["rooms"]["DORMITORY"])
+        for slot_id, room in mapping_items(building["rooms"]["DORMITORY"])
         if slot_id in slots and slots[slot_id]["state"] == 2
     ]
 
 
-def opening_campaign_best_kills(player_data, stage_id):
+def campaign_best_kills(player_data, stage_id):
     campaign = player_data["campaignsV2"]
     if "instances" not in campaign or stage_id not in campaign["instances"]:
         return 0
@@ -256,7 +256,7 @@ def regular_mission_value(player_data, rule, counters, stages):
         return int(param[-1]), player_data["status"]["level"]
     if template == "CharIntimacy":
         target = int(param[1])
-        threshold = opening_trust_threshold(int(param[2]))
+        threshold = trust_threshold(int(param[2]))
         if threshold is None:
             return target, 0
         return target, matched_operators(player_data, lambda char: char["favorPoint"] >= threshold)
@@ -265,17 +265,17 @@ def regular_mission_value(player_data, rule, counters, stages):
             room["roomId"] == param[3]
             and room["level"] >= int(param[2])
             and room["state"] == 2
-            for _, room in opening_items(player_data["building"]["roomSlots"])
+            for _, room in mapping_items(player_data["building"]["roomSlots"])
         ))
     if template == "HasChar" and rule["templateType"] in ("0", "1"):
         return int(param[1]), count_opening_mission_chars(player_data, param)
     if template == "DiyComfort" and rule["templateType"] == "0":
         threshold = int(param[2])
-        return int(param[1]), sum(comfort >= threshold for comfort in opening_dormitory_comforts(player_data))
+        return int(param[1]), sum(comfort >= threshold for comfort in dormitory_comforts(player_data))
     if template == "DiyComfort" and rule["templateType"] == "1":
-        return int(param[1]), sum(opening_dormitory_comforts(player_data))
+        return int(param[1]), sum(dormitory_comforts(player_data))
     if template == "BattleWithEnemyKill" and rule["templateType"] == "0":
-        return int(param[2]), opening_campaign_best_kills(player_data, param[1])
+        return int(param[2]), campaign_best_kills(player_data, param[1])
     if template == "ReceiveSocialPoint" and rule["templateType"] == "0":
         return int(param[-1]), counters.get(RECEIVE_CREDIT_AMOUNT, 0)
     if template == "ReceiveSocialPoint" and rule["templateType"] == "1":
@@ -285,7 +285,7 @@ def regular_mission_value(player_data, rule, counters, stages):
         return int(param[1]), sum(
             char["evolvePhase"] > phase
             or (char["evolvePhase"] == phase and char["level"] >= level)
-            for _, char in opening_items(player_data["troop"]["chars"])
+            for _, char in mapping_items(player_data["troop"]["chars"])
         )
     if template == "CompleteStageAnyType":
         return int(param[1]), counters.get(f"CompleteStageAnyType:{param[2]}", 0)
@@ -295,7 +295,7 @@ def regular_mission_value(player_data, rule, counters, stages):
         count, phase = int(param[1]), int(param[2])
         return count, sum(
             char["evolvePhase"] >= phase
-            for _, char in opening_items(player_data["troop"]["chars"])
+            for _, char in mapping_items(player_data["troop"]["chars"])
         )
     if template == "ManufactureItem":
         count = int(param[1])
@@ -318,7 +318,7 @@ def regular_mission_value(player_data, rule, counters, stages):
         return 1, int(
             any(
                 char["mainSkillLvl"] >= level
-                for _, char in opening_items(player_data["troop"]["chars"])
+                for _, char in mapping_items(player_data["troop"]["chars"])
             )
         )
     if template == "EnemyKillInAnyStage":
@@ -495,7 +495,7 @@ def update_opening_missions(player_data, mission, timestamp, counters):
     table = const_json_loader[MISSION_TABLE]
     stages = {
         stage_id: {"state": stage["state"], "completeTimes": stage["completeTimes"]}
-        for stage_id, stage in opening_items(player_data["dungeon"]["stages"])
+        for stage_id, stage in mapping_items(player_data["dungeon"]["stages"])
     }
     missions = mission["missions"]
     lifetime = counters.get("total", {})
@@ -569,7 +569,7 @@ def initialize_opening_missions(template, timestamp):
 
 def advance_opening_mission_periods(player_data, mission, timestamp):
     counters = player_data.extra_save.save_obj.setdefault(OPENING_COUNTERS, {})
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     starts = {"DAILY": day, "WEEKLY": day - ((day + 3) % 7)}
     for kind, start in starts.items():
         period = counters.get(kind)
@@ -586,9 +586,9 @@ def advance_opening_mission_periods(player_data, mission, timestamp):
 def refresh_opening_checkin(player_data, timestamp):
     checkin = player_data["openServerV3"]["checkIn"]
     history = checkin["history"].copy()
-    group = opening_newcomer_data()["checkInData"][checkin["groupId"]]
+    group = newcomer_data()["checkInData"][checkin["groupId"]]
     extra = player_data.extra_save.save_obj
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     if not history or (
         extra.get(CHECKIN_DAY, day) < day
         and history[-1] == 0
@@ -698,7 +698,7 @@ def grant_mission_consumable(player_data, item_id, count, expiration):
     stock[str(slot)] = {"ts": expiration, "count": count}
 
 
-def opening_rename_card_expiration(item_id, timestamp):
+def rename_card_expiration(item_id, timestamp):
     if item_id == "renamingCard":
         return -1
     # V079 supplies a duration. Locally count it from grant time to the exclusive expiry.
@@ -805,7 +805,7 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
                 else int(faketime()) + 14 * DAY_SECONDS
             )
         elif kind == "RENAMING_CARD":
-            expiration = opening_rename_card_expiration(item_id, int(faketime()))
+            expiration = rename_card_expiration(item_id, int(faketime()))
         grant_mission_consumable(player_data, item_id, count, expiration)
     elif kind == "FURN":
         from ..building.rooms import add_opening_furniture
@@ -878,7 +878,7 @@ def claim_opening_main_missions(player_data):
 def claim_opening_missions(player_data, mission_ids):
     refresh_opening_missions(player_data)
     regular = const_json_loader[MISSION_TABLE]["missions"]
-    guide = opening_newcomer_data()["missionData"]
+    guide = newcomer_data()["missionData"]
     items = []
     for mission_id in mission_ids:
         if mission_id in guide:

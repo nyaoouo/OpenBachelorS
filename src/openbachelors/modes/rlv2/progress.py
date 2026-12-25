@@ -1,4 +1,4 @@
-from ...user.guide import opening_items
+from ...user.guide import mapping_items
 from . import theme_of
 from .challenge import opening_challenge_progress
 
@@ -60,7 +60,7 @@ def refresh_opening_roguelike_mode_progress(theme_id, theme, progress):
         refresh_endbooks(theme, progress, endings)
     explored = any(mode in mode_counts and mode_counts[mode] > 0 for mode in available_modes)
     cleared = any(
-        mode in endings and any(count > 0 for _, count in opening_items(endings[mode]))
+        mode in endings and any(count > 0 for _, count in mapping_items(endings[mode]))
         for mode in available_modes
     )
     configured_modes = {row["modeId"] for _, row in theme["init"]}

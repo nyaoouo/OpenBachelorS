@@ -22,7 +22,7 @@ def _sale_open(timestamp):
     return SALE_START <= timestamp < SALE_END
 
 
-def opening_skin_blindbox_goods(player_data, timestamp):
+def skin_blindbox_goods(player_data, timestamp):
     if not player_data.is_opening or not _sale_open(timestamp):
         return []
 

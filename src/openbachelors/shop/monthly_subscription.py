@@ -2,7 +2,7 @@ from copy import deepcopy
 
 from ..const.filepath import GAMEDATA_CONST
 from ..util.const_json_loader import const_json_loader
-from ..mission.missions import DAY_SECONDS, grant_mission_reward, opening_mission_day
+from ..mission.missions import DAY_SECONDS, grant_mission_reward, mission_day
 from .goods import MONTHLY_RESET_OFFSET
 from ..user.checkin import CHECKIN_TABLE
 
@@ -15,7 +15,7 @@ MONTHLY_SUBSCRIPTION_START = "monthlySubscriptionStartTime"
 MONTHLY_SUBSCRIPTION_END = "monthlySubscriptionEndTime"
 
 
-def opening_monthly_card_daily_group(timestamp):
+def monthly_card_daily_group(timestamp):
     table = const_json_loader[CHECKIN_TABLE]
     groups = table["monthlySubItem"][table["currentMonthlySubId"]]
     return next(
@@ -54,20 +54,20 @@ def activate_opening_monthly_card(player_data, timestamp):
     else:
         status[MONTHLY_SUBSCRIPTION_START] = timestamp
         # Align new local subscriptions to 30 claim days starting with the current game day.
-        end_base = opening_mission_day(timestamp) * DAY_SECONDS - MONTHLY_RESET_OFFSET
+        end_base = mission_day(timestamp) * DAY_SECONDS - MONTHLY_RESET_OFFSET
     status[MONTHLY_SUBSCRIPTION_END] = end_base + MONTHLY_CARD_DAYS * DAY_SECONDS
 
 
 def claim_opening_monthly_card_reward(player_data, timestamp):
     extra = player_data.extra_save.save_obj
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     if day <= extra.get(MONTHLY_CARD_CLAIM_DAY, -1):
         return []
     if not _monthly_card_active(_monthly_status_view(player_data), timestamp):
         return []
 
     items = []
-    for _, reward in opening_monthly_card_daily_group(timestamp)["items"]:
+    for _, reward in monthly_card_daily_group(timestamp)["items"]:
         grant_mission_reward(player_data, reward, items)
     extra[MONTHLY_CARD_CLAIM_DAY] = day
     return items

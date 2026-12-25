@@ -5,10 +5,10 @@ from ..util.faketime import faketime
 from ..quest.stage import unlock_opening_stages
 from ..retro.rewards import grant_retro_reward
 from ..retro.unlock import (
-    opening_retro_opened,
-    opening_retro_reward_supported,
-    opening_retro_stars,
-    opening_retro_trail,
+    retro_opened,
+    retro_reward_supported,
+    retro_stars,
+    retro_trail,
     unlock_opening_retro,
 )
 from ..util.player_data import player_data_decorator
@@ -35,7 +35,7 @@ async def retro_unlockRetroBlock(player_data, request: Request):
 async def retro_getRetroTrailReward(player_data, request: Request):
     payload = await request.json()
     retro_id, reward_id = payload["retroId"], payload["rewardId"]
-    trail = opening_retro_trail(retro_id)
+    trail = retro_trail(retro_id)
     items = []
     now = int(faketime())
     reward_rows = trail["trailRewardList"] if trail is not None else ()
@@ -50,9 +50,9 @@ async def retro_getRetroTrailReward(player_data, request: Request):
                 return {"items": result}
         return {"items": items}
     if (
-        now < trail["trailStartTime"] or not opening_retro_reward_supported(retro_id, reward)
-        or not opening_retro_opened(player_data, retro_id)
-        or opening_retro_stars(player_data, trail) < reward["starCount"]
+        now < trail["trailStartTime"] or not retro_reward_supported(retro_id, reward)
+        or not retro_opened(player_data, retro_id)
+        or retro_stars(player_data, trail) < reward["starCount"]
     ):
         return {"items": items}
     trails = player_data["retro"]["trail"]

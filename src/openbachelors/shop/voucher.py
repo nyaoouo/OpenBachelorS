@@ -12,8 +12,8 @@ from ..mission.missions import (
     ITEM_TABLE, grant_mission_consumable, grant_mission_reward, record_opening_mission_progress,
 )
 from .goods import (
-    MONTHLY_RESET_OFFSET, VOUCHER_DATA, finish_ladder_step, ladder_state, local_limit, opening_good_remaining,
-    opening_shop_month,
+    MONTHLY_RESET_OFFSET, VOUCHER_DATA, finish_ladder_step, ladder_state, local_limit, good_remaining,
+    shop_month,
 )
 from ..user.operator_reward import award_opening_operator
 from ..user.skin_reward import player_owns_skin
@@ -115,8 +115,8 @@ def voucher_pool_window(pool):
 
 
 def classic_ticket_catalog(timestamp):
-    month = opening_shop_month(timestamp)
-    end = opening_shop_month(month + MONTHLY_RESET_OFFSET + 32 * 86400)
+    month = shop_month(timestamp)
+    end = shop_month(month + MONTHLY_RESET_OFFSET + 32 * 86400)
     progress_id = f"opening_classic_{month}"
     tiers = []
     for order, (item_id, count, price) in enumerate(CLASSIC_TICKET_TIERS, 1):
@@ -228,7 +228,7 @@ def classic_goods(timestamp):
     return goods
 
 
-def opening_classic_catalog(player_data, timestamp):
+def classic_catalog(player_data, timestamp):
     goods = record_owned_skins(player_data, "CLASSIC", classic_goods(timestamp))
     ladders = classic_ladders(timestamp)
     for good, tiers in ladders:
@@ -240,7 +240,7 @@ def opening_classic_catalog(player_data, timestamp):
     }
 
 
-def opening_buy_classic(player_data, good_id, count, timestamp):
+def buy_classic(player_data, good_id, count, timestamp):
     ladder = next((row for row in classic_ladders(timestamp) if row[0]["goodId"] == good_id), None)
     if ladder is None:
         return buy_voucher_good(
@@ -495,7 +495,7 @@ def buy_voucher_good(player_data, category, goods, good_id, count, timestamp):
         return {"result": 1, "error": "Good sold out"}
     if good["availCount"] >= 0:
         shop = voucher_shop(player_data, category)
-        remaining = opening_good_remaining(shop, good)
+        remaining = good_remaining(shop, good)
         if count > remaining:
             return {"result": 1, "error": "Good sold out"}
     price = good["price"] * count

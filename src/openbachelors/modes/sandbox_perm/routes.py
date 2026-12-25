@@ -3,8 +3,8 @@ from fastapi import Request
 
 from ...util.faketime import faketime
 from .topics import (
-    opening_reclamation_available,
-    opening_reclamation_topics,
+    reclamation_available,
+    reclamation_topics,
     refresh_opening_reclamation,
 )
 from ...util.player_data import player_data_decorator
@@ -30,10 +30,10 @@ def _set_sandbox_topic(player_data, request_json, field):
     if not player_data.is_opening:
         player_data["sandboxPerm"][field] = request_json["topicId"]
         return {}
-    if not opening_reclamation_available(player_data):
+    if not reclamation_available(player_data):
         return {"result": 1, "error": "Reclamation Algorithm is locked"}
     topic_id = request_json.get("topicId")
-    topics = opening_reclamation_topics()
+    topics = reclamation_topics()
     if not isinstance(topic_id, str) or (
         topic_id not in topics and not (field == "pin" and topic_id == "" and topics)
     ):

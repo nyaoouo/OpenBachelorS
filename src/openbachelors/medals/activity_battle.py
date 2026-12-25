@@ -11,7 +11,7 @@ from .activity import (
     rerun_rule_reopened,
     side_story_medal_battle_in_window,
 )
-from ..char_build.equipment import opening_battle_stats
+from ..char_build.equipment import battle_stats
 from ..user.guide import STAGE_STATES
 from .award import (
     has_earned_medal, medal_expiration_type, set_opening_medal_progress, show_opening_medal_zero,
@@ -125,7 +125,7 @@ def _award_stage_medals(player_data, activity, attempt, timestamp):
 
 
 def record_opening_activity_battle_medals(player_data, attempt, summary):
-    from ..features.permanent_side_story_medals.events import permanent_suite
+    from .event_suite import permanent_suite
 
     activity_id = side_story_battle_activity(attempt)
     if activity_id is None or attempt["practice"] or attempt["completeState"] < STAGE_STATES["PASS"]:
@@ -138,7 +138,7 @@ def record_opening_activity_battle_medals(player_data, attempt, summary):
     if activity is None:
         return
     _award_stage_medals(player_data, activity, attempt, timestamp)
-    counters = opening_battle_stats(summary).get("extraBattleInfo")
+    counters = battle_stats(summary).get("extraBattleInfo")
     if not isinstance(counters, dict):
         return
     # The permanent version's rules cover the same-battle counts of an activity that has one.

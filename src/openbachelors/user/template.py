@@ -131,9 +131,9 @@ def add_opening_operator(player_data, char_id, gain_time):
 def build_opening_player_data_template(timestamp):
     template = const_json_loader[TMPL_JSON].copy()
     template["retro"]["coin"] = const_json_loader[RETRO_TABLE]["initRetroCoin"]
-    from ..quest.stage import opening_max_ap
+    from ..quest.stage import level_max_ap
 
-    max_ap = opening_max_ap(1)
+    max_ap = level_max_ap(1)
     template["status"].update(
         nickName="",
         level=1,

@@ -4,7 +4,7 @@ from ..const.filepath import CLIMB_TOWER_TABLE, VERSION_JSON
 from ..modes.season_choice import season_choice, season_chosen_at
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.faketime import faketime
-from .game import TOWER_SEASON_DISPATCH, opening_tower_run, refresh_opening_tower_period
+from .game import TOWER_SEASON_DISPATCH, tower_run, refresh_opening_tower_period
 from .missions import tower_mission_target
 from ..util.schedule_inertia import EveryMonths, anchor, occurrence_id, repeat
 from ..resource.stock_base import log_off, log_unsupported
@@ -108,7 +108,7 @@ def adopt_tower_choice(player_data, timestamp):
         refresh_opening_tower_season(player_data, timestamp)
 
 
-def opening_tower_season(player_data, timestamp):
+def tower_season(player_data, timestamp):
     """The season the account plays."""
     table = const_json_loader[CLIMB_TOWER_TABLE]
     choice = player_data.extra_save.save_obj.get(TOWER_CHOICE)
@@ -141,7 +141,7 @@ def _official_season(table, timestamp):
     return ConstJson({**season.copy(), "dispatchId": season["id"]})
 
 
-def opening_tower_layer_ledger(player_data, table):
+def tower_layer_ledger(player_data, table):
     extra = player_data.extra_save.save_obj
     if TOWER_LAYER_REWARDS in extra:
         return extra[TOWER_LAYER_REWARDS]
@@ -165,7 +165,7 @@ def opening_tower_layer_ledger(player_data, table):
 
 
 def record_opening_tower_layers(player_data, table, dispatch_id, tower_id, cleared):
-    ledger = opening_tower_layer_ledger(player_data, table)
+    ledger = tower_layer_ledger(player_data, table)
     record = ledger["dispatches"].setdefault(dispatch_id, {}).setdefault(tower_id, {})
     if cleared > record.get("cleared", 0):
         record["cleared"] = cleared
@@ -204,7 +204,7 @@ def _swap_dispatch_missions(table, extra, missions, previous_dispatch, dispatch_
 
 
 def _archive_unassigned_god_card_passes(table, ledger, passes, season_id):
-    from .records import opening_tower_god_card_available
+    from .records import tower_god_card_available
 
     seasons = table["seasonInfos"]
     if season_id not in seasons:
@@ -218,7 +218,7 @@ def _archive_unassigned_god_card_passes(table, ledger, passes, season_id):
             unavailable = other_towers | {
                 tower_id for tower_id in towers
                 if tower_id in active_towers and tower_id in table["towers"]
-                and not opening_tower_god_card_available(table, tower_id, season_id, card_id)
+                and not tower_god_card_available(table, tower_id, season_id, card_id)
             }
         unassigned = [tower_id for tower_id in towers if tower_id in unavailable]
         if not unassigned:
@@ -256,13 +256,13 @@ def _refresh_dispatch_god_card_passes(table, ledger, season, previous_dispatch, 
 
 def refresh_opening_tower_season(player_data, timestamp):
     table = const_json_loader[CLIMB_TOWER_TABLE]
-    info = opening_tower_season(player_data, timestamp)
-    ledger = opening_tower_layer_ledger(player_data, table)
+    info = tower_season(player_data, timestamp)
+    ledger = tower_layer_ledger(player_data, table)
     season = player_data["tower"]["season"]
     extra = player_data.extra_save.save_obj
     previous_dispatch = extra.get(TOWER_SEASON_DISPATCH, season["id"])
     if player_data["tower"]["current"]["status"]["state"] != "NONE":
-        opening_tower_run(player_data, info)
+        tower_run(player_data, info)
     _refresh_dispatch_god_card_passes(table, ledger, season, previous_dispatch, info["dispatchId"])
     if season["id"] != info["id"]:
         season["id"] = info["id"]

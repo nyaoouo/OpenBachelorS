@@ -2,11 +2,11 @@ from functools import cache
 
 from .profile_cosmetics import (
     grant_opening_cosmetic,
-    opening_cosmetic_catalog,
+    cosmetic_catalog,
     player_owns_opening_cosmetic,
 )
 from ..quest.stage import COMPLETE, has_cleared_opening_stage
-from ..retro.unlock import opening_retro_first_areas, opening_retro_first_area_stages
+from ..retro.unlock import retro_first_areas, retro_first_area_stages
 from ..util.const_json_loader import const_json_loader
 
 
@@ -28,7 +28,7 @@ def _direct_background_stages():
 
 
 def grant_default_opening_cosmetics(player_data, timestamp):
-    for avatar_id, avatar in opening_cosmetic_catalog("PLAYER_AVATAR").items():
+    for avatar_id, avatar in cosmetic_catalog("PLAYER_AVATAR").items():
         if avatar["avatarType"] == "DEFAULT":
             grant_opening_cosmetic(
                 player_data, "PLAYER_AVATAR", avatar_id, timestamp, source="initial"
@@ -36,13 +36,13 @@ def grant_default_opening_cosmetics(player_data, timestamp):
     grant_opening_cosmetic(player_data, "HOME_BACKGROUND", "bg_rhodes_night", timestamp)
 
 
-def opening_cosmetic_progress_changed(modified):
+def cosmetic_progress_changed(modified):
     stages = modified.get("dungeon", {}).get("stages", {})
     return (
         "level" in modified.get("status", {})
         or any(
             "state" in change and (
-                stage in _direct_background_stages() or stage in opening_retro_first_area_stages()
+                stage in _direct_background_stages() or stage in retro_first_area_stages()
             )
             for stage, change in stages.items()
         )
@@ -75,7 +75,7 @@ def refresh_opening_retro_backgrounds(player_data, timestamp):
         return
     count = sum(
         all(has_cleared_opening_stage(player_data, stage) for stage in stages)
-        for start, stages in opening_retro_first_areas() if start <= timestamp
+        for start, stages in retro_first_areas() if start <= timestamp
     )
     for item_id, threshold in pending.items():
         if count >= threshold:

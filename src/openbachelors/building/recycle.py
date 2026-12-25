@@ -6,7 +6,7 @@ from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
 from .efficiency import base_multiplier
 from .buffs.base import base_skill_context, morale_display, room_result
-from .rooms import building_error, inventory_count, opening_building_available
+from .rooms import building_error, inventory_count, building_available
 from ..medals.building import record_opening_recycle_medals
 from ..quest.drops import grant_battle_item
 
@@ -157,7 +157,7 @@ def get_recycle_room(player_data, slot_id):
     rooms = building["rooms"]
     slots = building["roomSlots"]
     if (
-        not opening_building_available(player_data)
+        not building_available(player_data)
         or "RECYCLE" not in rooms
         or slot_id not in rooms["RECYCLE"]
         or slots[slot_id]["state"] != 2
@@ -167,7 +167,7 @@ def get_recycle_room(player_data, slot_id):
 
 
 def settle_recycle_rooms(player_data, slot_ids, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     rewards = []
     for slot_id in dict.fromkeys(slot_ids):

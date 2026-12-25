@@ -1,12 +1,12 @@
 from .players import existing_player_path, load_existing_player, profile_view
 from ..util.faketime import faketime
 from ..util.profile_store import get_opening_profile_lock, write_opening_profile
-from ..shop.goods import opening_good_remaining
+from ..shop.goods import good_remaining
 from ..shop.gp import bundle_goods, bundle_on_sale, refresh_bundle_shop
 
 
 def bundle_limit(good, group, shop, timestamp):
-    remaining = opening_good_remaining(shop[group], good)
+    remaining = good_remaining(shop[group], good)
     return {
         "id": good["goodId"],
         "name": good["displayName"],

@@ -4,7 +4,7 @@ import logging
 from ..const.filepath import ENEMY_HANDBOOK_TABLE, STAGE_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import encode_stage_id
-from ..char_build.equipment import opening_battle_stats
+from ..char_build.equipment import battle_stats
 
 
 FIXED_ENCOUNTERS = "data/opening_enemy_fixed_encounters.json"
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 def battle_enemy_encounters(summary):
-    statistics = opening_battle_stats(summary).get("enemyStats")
+    statistics = battle_stats(summary).get("enemyStats")
     if not isinstance(statistics, list):
         return set()
 
