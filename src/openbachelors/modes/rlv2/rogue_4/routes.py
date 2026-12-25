@@ -67,3 +67,15 @@ async def rlv2_upgradeNode(player_data, request: Request):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager.rlv2_upgradeNode()
     return manager.movement_response()
+
+
+@router.post("/rlv2/confirmTraderReturn")
+@player_data_decorator
+async def rlv2_confirmTraderReturn(player_data, request: Request):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
+        return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
+    manager = get_rlv2_manager(player_data, await request.json(), {})
+    if manager.theme_id != "rogue_4":
+        return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
+    manager.rlv2_confirmTraderReturn()
+    return manager.movement_response()

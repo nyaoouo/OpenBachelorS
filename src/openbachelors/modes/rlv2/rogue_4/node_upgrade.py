@@ -1,25 +1,33 @@
 """rogue_4 萨卡兹的无终奇语, module NODE_UPGRADE: 印象固化 (modules.rogue_4.nodeUpgrade).
 
-Waiting for effects: the steps of 诡意行商, §2 and §4 of 去伪存真 and the temporary steps of both.
+What the steps of 诡意行商 change in the shop stands in shop.py, the odds of 去伪存真 in alchemy.py.
 """
 from random import Random
 
 from ..base import ThemeModule
 from ..challenge_map import REST
-from ..game import roguelike_pending, record_roguelike_fact
-from ..items import apply_run_resource
+from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme, record_roguelike_fact
+from ..meta import refresh_roguelike_shop_bank
 from ..progress import ORDINARY_MODES
+from ..relic_unlock import UNLOCKED_RELICS, parse
 from ..rest import SAFE_CORNER_NODES, SafeCornerNodes
 from ..route import theme_module
 from ..side_route import add_side_route
+from .nodes import thought_pool
 
 
 THEME = "rogue_4"
 # Torappu.RoguelikeEventType numbers of the node types the table upgrades.
 NODE_TYPES = {16: "REST", 4096: "BATTLE_SHOP", 131072: "ALCHEMY"}
-# Node types whose 印象加深 does something here; the others are not offered, so no thought is spent on them.
-TEMPORARY = ("REST",)
-CORNER_SHIELD_STEP, CORNER_SHIELD = "temp_update_1", 3
+# Step -> (node type name, item id or kind of 思绪, count) paid on entering the node.
+ENTRY_GIFTS = {
+    "temp_update_1": ("REST", "rogue_4_shield", 3),
+    "temp_update_6": ("SHOP", "rogue_4_gold", 3),
+    "temp_update_7": ("ALCHEMY", "WISH", 1),
+    "temp_update_8": ("ALCHEMY", "INSPIRATION", 1),
+    "temp_update_9": ("ALCHEMY", "rogue_4_fragment_I_1", 1),
+}
+THOUGHTS = ("WISH", "INSPIRATION")
 MORE_OPTIONS_STEP, MORE_OPTIONS = "temp_update_2", 5
 HELPER_STEP = "temp_update_3"
 HELPER_CHOICE, HELPER_REWARD = "choice_ro4_rest3_11", ("rogue_4_recruit_ticket_all", 1)
@@ -41,11 +49,9 @@ def initialize(current, unlocked, seed):
     """The module of an ordinary run; unlocked maps a node type to the account's permanent steps."""
     infos = {}
     for node_type, row in table():
-        temporary = ""
-        if node_type in TEMPORARY:
-            temporary = Random(f"{seed}:node-temp:{node_type}").choice(
-                [item["upgradeId"] for _, item in row["tempItemList"]]
-            )
+        temporary = Random(f"{seed}:node-temp:{node_type}").choice(
+            [item["upgradeId"] for _, item in row["tempItemList"]]
+        )
         infos[node_type] = {"tempUpgrade": temporary, "upgradeList": unlocked.get(node_type, [])}
     current["module"]["nodeUpgrade"] = {"nodeTypeInfoMap": infos}
 
@@ -70,6 +76,20 @@ def upgraded(current, upgrade_id):
     return any(
         upgrade_id in info["upgradeList"].copy() for _, info in module["nodeUpgrade"]["nodeTypeInfoMap"]
     )
+
+
+def opened_relics(infos):
+    """Ids of the locked relics whose text asks for no more permanent steps of a node than the run has."""
+    steps = {}
+    for node_type, info in infos:
+        bought = info["upgradeList"].copy()
+        for _, item in table()[node_type]["permItemList"]:
+            name = item["nodeName"].partition("§")[0]
+            steps[name] = steps.get(name, 0) + (item["upgradeId"] in bought)
+    for item_id, item in roguelike_theme(THEME)["items"]:
+        condition = parse(item["unlockCondDesc"]) if item["unlockCondDesc"] else None
+        if condition is not None and condition[0] == "node_upgrades" and steps.get(condition[1], 0) >= condition[2]:
+            yield item_id
 
 
 def draw_corner_paths(zone, node_index):
@@ -128,6 +148,12 @@ class NodeUpgradeMixin:
             steps = collect["nodeUpgrade"] if "nodeUpgrade" in collect else {}
             unlocked = {node_type: row["unlockList"].copy() for node_type, row in steps.copy().items()}
             initialize(rlv2_obj, unlocked, progress["map_seed"])
+            self.open_step_relics(rlv2_obj["module"]["nodeUpgrade"]["nodeTypeInfoMap"].items(), progress)
+
+    def open_step_relics(self, infos, progress):
+        """The relics of §4 of 诡意行商 and §2 and §4 of 去伪存真 join the random pool of the run."""
+        held = progress.get(UNLOCKED_RELICS, [])
+        progress[UNLOCKED_RELICS] = sorted({*held, *opened_relics(infos)})
 
     def rlv2_upgradeNode(self):
         current = self.player_data["rlv2"]["current"]
@@ -151,9 +177,13 @@ class NodeUpgradeMixin:
         info["upgradeList"] = [*info["upgradeList"].copy(), upgrade_id]
         if permanent:
             self.keep_upgrade(node_type, upgrade_id)
+            self.open_step_relics(infos, self.player_data.extra_save.save_obj[RUN_PROGRESS])
         self.record_node_fact("perm_upgrade" if permanent else "temp_upgrade", upgradeId=upgrade_id)
         if upgrade_id == PATHS_STEP:
             self.open_corner_paths()
+        if roguelike_pending(current, "SHOP") is not None:
+            self.mark_refreshable_shop(current)
+            refresh_roguelike_shop_bank(self.player_data)
         # A 安全的角落 already open shows its options anew.
         pending = roguelike_pending(current, "SCENE")
         corner = CORNER.content(self)
@@ -187,13 +217,18 @@ class NodeUpgradeMixin:
         content = super().hosted_content(scene_id)
         return CORNER if content is SAFE_CORNER_NODES else content
 
-    def grant_corner_shield(self, current, theme, node):
-        if self.node_type_name(node) == "REST" and upgraded(current, CORNER_SHIELD_STEP):
-            shield_id = theme["gameConst"]["shieldItemId"]
-            apply_run_resource(current["player"]["property"], "SHIELD", CORNER_SHIELD)
+    def grant_step_gifts(self, current, theme, node):
+        """What the temporary steps give each time the player enters a node of their type."""
+        for step, (node_type, item_id, count) in ENTRY_GIFTS.items():
+            if self.node_type_name(node) != node_type or not upgraded(current, step):
+                continue
+            if item_id in THOUGHTS:
+                cursor = current["player"]["cursor"]
+                rng = Random(f"{self.procedural_seed()}:step-gift:{cursor['zone']}:{node['index']}")
+                item_id = rng.choice(thought_pool((item_id,)))
+            self.grant_band_item(current, theme, item_id, count)
             record_roguelike_fact(
-                self.player_data, "item_gain", itemId=shield_id, count=CORNER_SHIELD,
-                source="node_upgrade",
+                self.player_data, "item_gain", itemId=item_id, count=count, source="node_upgrade",
             )
 
     def corner_rolled(self, current, kind):
@@ -201,4 +236,4 @@ class NodeUpgradeMixin:
             self.open_corner_paths()
 
 
-ENTRY = ThemeModule(id="NODE_UPGRADE", missing="诡意行商的固化与加深、去伪存真 §2 和 §4 及其加深尚无效果。")
+ENTRY = ThemeModule(id="NODE_UPGRADE")

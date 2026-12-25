@@ -12,13 +12,13 @@ from ..game import (
     record_roguelike_fact,
 )
 from ..expedition import EXPEDITION_NODES, EXPEDITION_RUN
-from ..relics import sync_relic_layers
 from ..items import available_run_relics
 from ..nodes import NODE_CONTENT
 from ..recruit import candle_recruit_delta
 from ..sacrifice import SACRIFICE_NODES
 from ..scene import client_reward_preview
-from .copper import copper_data, initialize_squad_copper, divination
+from .coin_gain import exchanged_coins
+from .copper import change_coin, copper_data, initialize_squad_copper, divination
 from .nodes import HOSTED_DRAW
 from .squads import squad_fields
 from .stash import stash_use_event
@@ -160,16 +160,6 @@ def throw_outcome(series, number, levels):
     first, scene, prize = (125, 37, 54) if number == 53 else (129, 40, 57)
     divine = first + ("HIGH", "MID", "LOW").index(same) if same else first + 3
     return divine, scene, prize if same else 55, bool(same)
-
-
-def random_coins(level=None):
-    """Plain coins (not gilded, not exchanged forms) a reroll may hand out, of one lucky level if given."""
-    items = roguelike_theme(THEME)["items"]
-    return sorted(
-        coin_id for coin_id, coin in copper_data()
-        if coin["gildTypeId"] is None and "_change_copper_" not in coin_id and items[coin_id]["rarity"] != "NONE"
-        and level in (None, coin["luckyLevel"])
-    )
 
 
 class AgentRoute:
@@ -443,13 +433,9 @@ class AgentRoute:
         if "copper" not in current["module"]:
             initialize_squad_copper(current)
         bag = current["module"]["copper"]["bag"]
-        pool, rng = random_coins(level), Random(key)
-        for coin_key in [coin_key for coin_key, _ in bag]:
-            coin = bag[coin_key]
-            coin["id"] = rng.choice(pool)
-            coin["layer"] = 0
-            coin["isDrawn"] = False
-        sync_relic_layers(roguelike_theme(THEME), current)
+        for coin_key, coin_id in exchanged_coins(bag, {coin_key: level for coin_key, _ in bag}, key).items():
+            change_coin(bag[coin_key], coin_id)
+        self.box_changed(current)
         self.sync_redraw_cost(current)
         self.record_node_fact("copper_reroll", coinIds=[coin["id"] for _, coin in bag])
 

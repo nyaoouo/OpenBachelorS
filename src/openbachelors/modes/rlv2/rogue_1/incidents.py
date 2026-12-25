@@ -4,6 +4,7 @@ from random import Random
 from ..effects import RELIC_EFFECTS
 from ..game import roguelike_theme
 from ..incident_events import option
+from .capsule import TICKETS
 from .relics import FEATHERS, relic_candidates
 
 
@@ -11,7 +12,10 @@ SHOES = ("rogue_1_relic_m08", "rogue_1_relic_m09")
 DOUBLE_TICKETS = tuple(f"rogue_1_recruit_ticket_double_{number}" for number in range(1, 5))
 FEATHER_POOL, SHOE_POOL = "pool_rogue_1_feather", "pool_rogue_1_shoes"
 TICKET_POOL, RELIC_POOL = "pool_rogue_1_double_ticket", "pool_rogue_1_relic"
-POOLS = {FEATHER_POOL: FEATHERS, SHOE_POOL: SHOES, TICKET_POOL: DOUBLE_TICKETS}
+SINGLE_TICKET_POOL = "pool_rogue_1_single_ticket"
+POOLS = {
+    FEATHER_POOL: FEATHERS, SHOE_POOL: SHOES, TICKET_POOL: DOUBLE_TICKETS, SINGLE_TICKET_POOL: TICKETS,
+}
 # Scene id -> how many of its options one visit shows, and the one which is always there besides.
 OFFERS = {"scene_exchange_enter": (3, "choice_exchange_6"), "scene_6_1": (3, None)}
 # A second relic an option asks for, beside its gate.
@@ -143,7 +147,7 @@ INCIDENTS = dict((
 
 
 class EventRoute:
-    """What the events above need beyond the shared incident engine."""
+    """What the events above and the 幕间余兴 need beyond the shared incident engine."""
 
     def resolve_node_pool(self, pool_id, key):
         if pool_id in POOLS:
@@ -190,6 +194,6 @@ class EventRoute:
     def select_hosted_scene(self, content, scene_id):
         known = self.recruit_slots()
         super().select_hosted_scene(content, scene_id)
-        if content.kind == "INCIDENT" and self.recruit_slots() != known:
+        if content.kind in ("INCIDENT", "ENTERTAINMENT") and self.recruit_slots() != known:
             # The client opens a ticket only from a RECRUIT above the scene.
             self.surface_new_tickets(known, "SCENE")

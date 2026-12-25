@@ -6,6 +6,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..quest.drops import grant_battle_item, load_stage_drop_multiplier, scaled_drop_count
 from ..quest.stage import add_battle_exp, battle_error, refresh_player_opening_ap
+from ..special_operator.missions import record_sanity
 
 
 SWEEP_ITEM_ID = "EXTERMINATION_AGENT"
@@ -83,6 +84,7 @@ def sweep_opening_campaign(player_data, request_json):
     if status["ap"] >= status["maxAp"] > status["ap"] - cost:
         status["lastApAddTime"] = timestamp
     status["ap"] -= cost
+    record_sanity(player_data, cost)
     card["count"] -= 1
 
     if reset_week:

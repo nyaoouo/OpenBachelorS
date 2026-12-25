@@ -11,6 +11,7 @@ import uvicorn
 
 from .bp import (
     bp_account,
+    bp_activity,
     bp_admin,
     bp_android_scripts,
     bp_api,
@@ -74,6 +75,7 @@ from .const.filepath import CONFIG_JSON
 from .modes.sandbox_perm import TOPICS
 from .modes.sandbox_perm import routes as sandbox_perm_routes
 from .registry import check_registries
+from .special_operator import routes as special_operator_routes
 from .bp import bp_admin_item_audit
 from .bp.bp_resource_jobs import create_resource_jobs_router
 from .util.const_json_loader import const_json_loader
@@ -150,6 +152,7 @@ async def bind_opening_resource_view(request: Request, call_next):
 
 
 app.include_router(bp_account.router)
+app.include_router(bp_activity.router)
 app.include_router(bp_admin.router)
 app.include_router(bp_admin_item_audit.router, prefix="/admin", dependencies=[Depends(bp_admin.allow_local_admin)])
 app.include_router(bp_android_scripts.router)
@@ -216,6 +219,7 @@ app.include_router(bp_user.router)
 app.include_router(bp_yostar.router)
 app.include_router(legacy_bp.router)
 app.include_router(misc_bp.router)
+app.include_router(special_operator_routes.router)
 app.include_router(bp_opening_minimal.router)
 for entry in (*content.REGISTRY, *ACTIVITIES):
     if entry.router is not None:

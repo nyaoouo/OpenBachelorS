@@ -376,6 +376,13 @@ def _backfill_battle_reports(player_data, _timestamp):
     migrate_profile_reports(player_data.opening_profile_path)
 
 
+def _grant_building_emoticons(player_data, _timestamp):
+    from ..shop.home_bundles import grant_emoticon_theme
+
+    # The old template lacked the theme every account is given; a visit to a base shows it.
+    grant_emoticon_theme(player_data, "emoticon_building_basic")
+
+
 # The profile marker is the number of migrations applied. Append new entries.
 OPENING_PROFILE_MIGRATIONS = (
     _backfill_opening_cosmetics,
@@ -398,6 +405,7 @@ OPENING_PROFILE_MIGRATIONS = (
     _rename_recycle_wire_keys,
     _backfill_first_credit_gift,
     _reset_ark_odc_topics,
+    _grant_building_emoticons,
 )
 
 

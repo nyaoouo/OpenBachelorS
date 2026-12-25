@@ -923,12 +923,15 @@ def _rule_set_reports():
     from ..char_build.equipment import module_mission_template_items
     from ..tower.missions import tower_mission_template_items
     from ..gacha.normal_gacha import recruit_tag_overlay_items
+    from ..gacha.linkage import linkage_overview_items
+    from .. import special_operator
 
     return (
         side_story_missing_stages, unsupported_event_items, side_story_mission_items, activities.overview_items,
         shop_overlay_items, drop_calibration_overlay_items, recruit_tag_overlay_items, base_skill_overlay_items,
         season_overlay_items, topic_overlay_items, medal_overview.overview_items, mission_template_items,
-        module_mission_template_items, rlv2_overview_items, tower_mission_template_items,
+        module_mission_template_items, rlv2_overview_items, tower_mission_template_items, linkage_overview_items,
+        special_operator.overview_items,
     )
 
 

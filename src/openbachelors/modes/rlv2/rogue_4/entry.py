@@ -3,7 +3,8 @@ from ..base import Theme
 from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
-from .drop_pools import DROP_POOLS
+from .course import COURSE
+from .drop_pools import DROP_POOLS, GIFT_POOLS
 from . import disaster, fragment, node_upgrade
 from .endings import end_zone
 from .monthly import MONTHLY
@@ -11,6 +12,7 @@ from .nodes import NODES
 from .routes import router
 from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme4BasicManager
+from .shop import bank_terms
 
 
 ENTRY = Theme(
@@ -21,6 +23,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    course=COURSE,
     modules=(fragment.ENTRY, disaster.ENTRY, node_upgrade.ENTRY),
     timed_endings=None,
     later_costs=True,
@@ -33,5 +36,8 @@ ENTRY = Theme(
     resume_run=Rlv2Theme4BasicManager.restore_fragment_module,
     relic_unlocks=RELIC_UNLOCKS,
     drop_pools=DROP_POOLS,
+    gift_pools=GIFT_POOLS,
+    bank_per_shop=True,
+    bank_terms=bank_terms,
 )
 """rogue_4 萨卡兹的无终奇语."""

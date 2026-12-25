@@ -19,6 +19,7 @@ RESIDENT_CHANCES = {2: 0.34, 4: 0.7, 5: 0.8}
 # https://prts.wiki/w/沉沦者的黑流树海
 _STRONGHOLDS = {"ro6_t_10": (25, 5), "ro6_t_11": (30, 5)}
 _ROAMING = {"ro6_t_8": (15, 3), "ro6_t_9": (18, 5)}
+STRONGHOLD_STAGES, ROAMING_STAGES = tuple(_STRONGHOLDS), tuple(_ROAMING)
 RESIDENT_STAGES = (*_STRONGHOLDS, *_ROAMING)
 # observed counts, lubiao.wiki, not official weights: the ticket of a 据点 and of a roaming resident.
 _STRONGHOLD_TICKETS = {

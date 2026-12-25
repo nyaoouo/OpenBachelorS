@@ -104,10 +104,13 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     if shop is not None and any(closed(shop) for closed in THEMES.hooks("bank_closed")):
         return {"open": False, "canPut": False, "canWithdraw": False, "withdraw": 0, "cost": 1}
     withdrawn, shop_key = withdrawal
-    cost = min(withdrawn + 1, MAX_SHOP_WITHDRAW_COST) if shop_key is not None else 1
     game = current["game"]
     config = _theme_config(theme)
     constants = config["gameConst"]
+    limit, highest_cost = constants["bankDrawLimit"], MAX_SHOP_WITHDRAW_COST
+    if (terms := theme_of(theme).bank_terms) is not None:
+        limit, highest_cost = terms(current)
+    cost = min(withdrawn + 1, highest_cost) if shop_key is not None else 1
     open_bank = bank["show"] and game["mode"] == "NORMAL" and not game["predefined"]
     can_withdraw = any(
         reward["rewardType"] == "UNLOCK_WITHDRAW"
@@ -115,7 +118,6 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
         and bank["reward"][reward["rewardId"]]
         for _, reward in config["bankRewards"]
     )
-    limit = constants["bankDrawLimit"]
     return {
         "open": open_bank,
         "canPut": (
@@ -128,6 +130,7 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
         ),
         "withdraw": withdrawn,
         "cost": cost,
+        **({"withdrawLimit": limit} if terms is not None else {}),
     }
 
 

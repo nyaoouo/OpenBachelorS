@@ -134,6 +134,9 @@ class AdvancedGachaBasicManager:
     def gacha_getFreeChar(self):
         pass
 
+    def draw_refusal(self):
+        """Why the pool takes no pull now, else None."""
+
 
 class AdvancedGachaSimpleManager(AdvancedGachaBasicManager):
     def __init__(self, player_data, request_json, response, pool_id, gacha_type):

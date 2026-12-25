@@ -8,7 +8,9 @@ from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
 from .challenge import YAN_COPPERS
 from .coin_gain import CoinRoute
+from .coin_moments import CoinMoments
 from .copper import INVESTIGATION_BAG, initialize_copper_bag
+from .relics import bank_share
 from .rules import SKY_SHOP, SMOKE, RulesRoute
 from .band_24 import AgentRoute
 from .refresh import (
@@ -20,13 +22,13 @@ from .refresh import (
     refresh_enabled,
     refresh_surcharge,
 )
-from .talents import TalentRoute
+from .talents import BANK_SHARE, TalentRoute
 from .throws import ThrowRoute
 from ..run import Rlv2BasicManager
 
 
 class Rlv2Theme5BasicManager(
-    WaitingBattleRoute, AgentRoute, TalentRoute, CoinRoute, ThrowRoute, RulesRoute, NodeSceneRoute,
+    WaitingBattleRoute, AgentRoute, TalentRoute, CoinMoments, CoinRoute, ThrowRoute, RulesRoute, NodeSceneRoute,
     Rlv2BasicManager,
 ):
     def investigation_started(self, current, preset):
@@ -52,6 +54,13 @@ class Rlv2Theme5BasicManager(
             owned = YAN_REFRESH_TALENT in unlocked and bool(unlocked[YAN_REFRESH_TALENT])
             if refresh_enabled(self.player_data["rlv2"]["current"]["game"], owned):
                 self.player_data.extra_save.save_obj[RUN_PROGRESS][YAN_REFRESH] = {"version": 1, "nodes": {}}
+
+    def rlv2_finishBattleReward(self):
+        super().rlv2_finishBattleReward()
+        current = self.player_data["rlv2"]["current"]
+        settled = roguelike_pending(current, "GAME_SETTLE")
+        if settled is not None and settled["content"]["result"]["brief"]["success"] and (share := bank_share(current)):
+            self.player_data.extra_save.save_obj[RUN_PROGRESS][BANK_SHARE] = share
 
     def regenerate_shelf(self):
         """A fresh shelf that keeps the candle smoke when it is still unsold, since it is offered only once a run."""

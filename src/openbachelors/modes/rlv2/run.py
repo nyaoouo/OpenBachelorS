@@ -78,7 +78,8 @@ from ...mission.missions import copy_mission_state
 from . import theme_of
 from .map import GRID_EMPTY, build_map_floor
 from .battle_report import common_battle_facts, reported_counter
-from . import extra_drop, relic_unlock
+from ...special_operator.in_run import squad_source, untrained_buffs
+from . import course, extra_drop, relic_unlock
 from .fail_protect import survive_by_relic
 from .event_battle import start_offered_battle
 from .relics import (
@@ -432,7 +433,8 @@ class Rlv2BasicManager:
                 self.response.update(result=1, error="Unknown initial recruit set")
                 return
             current = self.player_data["rlv2"]["current"]
-            progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
+            progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
+            progress[course.START_GROUP] = key
             if (tickets := self.initial_tickets(current, key, progress)) is None:
                 professions = STARTING_PROFESSIONS.get(key)
                 if professions is None:
@@ -632,6 +634,7 @@ class Rlv2BasicManager:
         self.place_floor_nodes(zone, floor)
         if variations := self.floor_variations(current, floor):
             zone["variation"] = variations
+            record_roguelike_fact(self.player_data, "floor_variation", floor=floor)
         if delta := route_cost_delta(current["game"], self.theme_id):
             current["map"]["verticalCostDelta"] = delta
         current["map"]["zones"][str(index)] = zone
@@ -673,6 +676,7 @@ class Rlv2BasicManager:
                 self.response.update(result=1, error="Finish the investigation setup first")
                 return False
         if seed := self.procedural_seed():
+            course.record_start(self.player_data.extra_save.save_obj[RUN_PROGRESS], current)
             self.enter_map(current, self.player_data.extra_save.save_obj[RUN_PROGRESS])
             self.add_procedural_floor(1, seed)
         else:
@@ -1417,7 +1421,9 @@ class Rlv2BasicManager:
                 self.add_procedural_floor(floor, seed, zone_index)
                 cursor["zone"] = zone_index
                 cursor["position"] = null
-                record_roguelike_fact(self.player_data, "zone_exit", zoneId=zone_id)
+                record_roguelike_fact(
+                    self.player_data, "zone_exit", zoneId=zone_id, **course.zone_values(self.theme_id, current),
+                )
                 record_roguelike_fact(self.player_data, "floor_enter", floor=floor)
                 relic_unlock.floor_left(self.player_data, self.theme_id, current, floor - 1)
                 self.floor_entered(current)
@@ -1628,7 +1634,8 @@ class Rlv2BasicManager:
                 if char_id in recruited:
                     continue
                 inst_id = self.get_next_char_inst_id()
-                char = self.run_recruit_option(template[str(get_char_num_id(char_id))].copy(), inst_id, limited=True)
+                source = squad_source(self.player_data, char_id, template)
+                char = self.run_recruit_option(source, inst_id, limited=True)
                 char["troopInstId"] = inst_id
                 troop[inst_id] = char
                 recruited.add(char_id)
@@ -2171,6 +2178,8 @@ class Rlv2BasicManager:
                     if buff["key"] not in ("char_attribute_mul", "level_char_limit_add", "level_life_point_add")
                 ]
                 unkeep_buff += roguelike_talent_buffs(self.player_data, self.theme_id)
+            if self.player_data.is_opening:
+                init_buff_lst = untrained_buffs(self.theme_id, init_buff_lst)
             unkeep_buff += init_buff_lst
 
         if not use_talents and self.theme_id in rlv2_data["conditional_init_buff_lst"]:
@@ -2766,7 +2775,8 @@ class Rlv2BasicManager:
             promoted = promotion_slot is not None
             record_roguelike_fact(
                 self.player_data, "recruit", ticketId=ticket_id, charId=char_obj["charId"],
-                isUpgrade=promoted, hopeCost=char_obj["population"], **self.recruit_facts(char_obj, promoted),
+                isUpgrade=promoted, hopeCost=char_obj["population"], charType=char_obj["type"],
+                **self.recruit_facts(char_obj, promoted),
             )
             self.recruited(current, promoted)
         self.response.update({"chars": [char_obj]})

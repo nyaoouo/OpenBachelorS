@@ -51,11 +51,15 @@ def battle_finish(player_data, request_json):
     stage_id = started.get("stageId")
     stages = player_data["dungeon"]["stages"]
     first_complete = isinstance(stage_id, str) and stage_id in stages and stages[stage_id]["state"] < 3
+    if isinstance(summary, dict):
+        if "battleData" not in summary and "battleData" in request_json:
+            summary["battleData"] = request_json["battleData"]
+        for hook in content.REGISTRY.hooks("battle_judged"):
+            if (state := hook(player_data, started, summary)) is not None:
+                summary["completeState"] = state
     response = settle_opening_battle(player_data, summary)
     if response["result"] == 0:
         attempt = player_data.extra_save.save_obj[BATTLE_ATTEMPT_KEY]
-        if "battleData" not in summary and "battleData" in request_json:
-            summary["battleData"] = request_json["battleData"]
         if not attempt["practice"]:
             record_opening_enemy_encounters(player_data, attempt["stageId"], summary)
         trust_changed = award_opening_battle_trust(player_data, attempt, summary)

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "the user's order of 2026-12-25 to make this official rerun reopenable so that its operator can be earned; kind and type from res/excel/activity_table.json (isReplicate true, TYPE_ACT9D0, 相见欢·复刻); resources delta because the base lacks the rerun's entry art, home theme and activity page; medals table (medalGroupActivity40side)", "recorded": "2026-12-25"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 相见欢2026 https://prts.wiki/w/%E7%9B%B8%E8%A7%81%E6%AC%A22026 revid 441266, section 余味居: the EventShopList block, 26 rows in page order", "recorded": "2026-12-25"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 相见欢2026 https://prts.wiki/w/%E7%9B%B8%E8%A7%81%E6%AC%A22026 revid 441266: the 活动信赖获取提升干员 list", "recorded": "2026-12-25"},
+  {"target": "/restoration", "class": "生成", "source": "side-story kit 2026-12-25 from official resource version 26-02-02-04-52-41_58bd30; levelBundle null because the base serves all 23 levels and their scenes with the permanent version; stageActivityId from the levelId folder in stage_table", "recorded": "2026-12-25"}
+]

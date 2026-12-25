@@ -68,6 +68,13 @@ class NodeSceneRoute(NodeHost):
         """The candidates for a returned expedition's random thought reward."""
         return ()
 
+    def relic_sacrificed(self, current, item_id):
+        """After a relic was handed over at a sacrifice, before its result page is shown."""
+
+    def scout_extras(self, current, floor, inst_id):
+        """An operator returns from an expedition of this floor: further [item id, count] entries of the return."""
+        return []
+
     def node_effect(self, effect, key):
         """Run a named side effect of a chosen option; a returned pending event is shown instead of the next scene."""
         return None
@@ -233,7 +240,8 @@ class NodeSceneRoute(NodeHost):
         return slot
 
     def pay_relic_items(self, current, paid):
-        """Credit the (item id, count) pairs that relics pay outside a reward screen."""
+        """Credit the (item id, count) pairs that relics pay outside a reward screen; returns the credited rewards."""
+        credited = []
         for reward in self.node_items(paid):
             # Runs from before the lamp and the dice keep neither.
             if reward["type"] in ("SAN_POINT", "DICE_POINT") and "dice" not in current["module"]:
@@ -242,6 +250,8 @@ class NodeSceneRoute(NodeHost):
             record_roguelike_fact(
                 self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="relic",
             )
+            credited.append(reward)
+        return credited
 
     def pay_node_cost(self, current, cost):
         if cost["type"] == "SAN_POINT":

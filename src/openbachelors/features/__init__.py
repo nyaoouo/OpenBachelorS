@@ -1,10 +1,12 @@
 from ..registry import Registry
-from . import agreement_focus, permanent_side_story_medals, stage_cutoff
+from . import agreement_focus, deep_sea, permanent_side_story_medals, siracusa_map, stage_cutoff
 from .base import Feature, check_features
 
 
 FEATURES: Registry[Feature] = Registry(
-    "features", lambda: (agreement_focus.ENTRY, stage_cutoff.ENTRY, permanent_side_story_medals.ENTRY),
+    "features", lambda: (
+        agreement_focus.ENTRY, stage_cutoff.ENTRY, permanent_side_story_medals.ENTRY, siracusa_map.ENTRY, deep_sea.ENTRY,
+    ),
 )
 check_features(FEATURES)
 

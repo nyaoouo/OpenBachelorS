@@ -3,6 +3,7 @@ from ..base import Theme
 from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
+from .course import COURSE
 from . import chaos, totem_buff, vision
 from .endings import end_zone
 from .monthly import MONTHLY
@@ -18,6 +19,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    course=COURSE,
     modules=(chaos.ENTRY, totem_buff.ENTRY, vision.ENTRY),
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096},
     timed_endings=("ro3_ending_1", "ro3_ending_2", "ro3_ending_3", "ro3_ending_4"),

@@ -1,6 +1,7 @@
 """rogue_6 沉沦者的黑流树海: its record in THEMES."""
 from ..base import Theme
 from .battle_pay import BATTLE_PAY
+from .course import COURSE
 from .squad_unlock import record_silver_seal
 from . import grid_zone, scrap, weather
 from .endings import end_zone, ending_paid, refresh_endbooks
@@ -9,6 +10,7 @@ from .medals import collect_run
 from .memory import memory_floors
 from .monthly import MONTHLY
 from .relic_pool import relic_pool
+from .residents import ROAMING_STAGES, STRONGHOLD_STAGES
 from .routes import router
 from .rules import BLACKFLOW_PORTAL
 from .run import Rlv2Theme6BasicManager
@@ -22,6 +24,7 @@ ENTRY = Theme(
     router=router,
     monthly=MONTHLY,
     battle_pay=BATTLE_PAY,
+    course=COURSE,
     modules=(grid_zone.ENTRY, weather.ENTRY, scrap.ENTRY),
     boss_endings={"boss_cadejo": "ro6_ending_1"},
     floor_two_score=40,
@@ -36,6 +39,8 @@ ENTRY = Theme(
     medal_facts={"scrap_move": "Rlv2MoveByScrap", "weather_clear": "Rlv2KillWeather", "employ_hire": "Rlv2Recruit"},
     end_zone=end_zone,
     side_floors_passed=lambda progress: progress.get(BLACKFLOW_PORTAL, {}).get("passed", 0) + memory_floors(progress),
+    resident_stages={"ROAMING": ROAMING_STAGES, "STRONGHOLD": STRONGHOLD_STAGES},
+    parts_gained=scrap.parts_gained,
     ending_paid=ending_paid,
     refresh_endbooks=refresh_endbooks,
     stage_rollable=stage_rollable,

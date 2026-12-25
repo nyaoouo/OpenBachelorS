@@ -156,6 +156,7 @@ class ExpeditionNodes:
             talent, bonus = event["thought_return"]
             if talent_unlocked(route, talent):
                 wanted.append(list(bonus))
+        wanted.extend(route.scout_extras(current, floor, inst_id))
         return [{"id": item_id, "count": count, "type": items[item_id]["type"]} for item_id, count in wanted]
 
     def return_expeditions(self, route, current):

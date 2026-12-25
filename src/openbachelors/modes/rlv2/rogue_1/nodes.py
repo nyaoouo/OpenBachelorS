@@ -1,5 +1,6 @@
 """rogue_1 傀影与猩红孤钻: hosted nodes."""
 from ..base import NodeData
+from .entertainment import ENTERTAINMENTS
 from .incidents import INCIDENTS
 
 
@@ -19,4 +20,4 @@ REST_CORNER = {
 }
 
 
-NODES = NodeData(incidents=INCIDENTS, rest=REST_CORNER)
+NODES = NodeData(incidents={**INCIDENTS, **ENTERTAINMENTS}, rest=REST_CORNER)

@@ -26,6 +26,8 @@ ACTION_FACTS = {
     "UseTotem": ("totem_use",),
     "UseAlchemy": ("alchemy",),
     "MoveByScrap": ("scrap_move",),
+    "TempUpgrade": ("temp_upgrade",),
+    "CompleteNodeMission": ("mission_complete",),
 }
 CORE_TEMPLATES = {
     "PassEnding", "SaveGold", "GainCharacter", "PassFloor", "PassNode", "GainCerternProfession",
@@ -35,7 +37,7 @@ CORE_TEMPLATES = {
 COMMON_TASKS = {
     **dict.fromkeys((
         "PerfectBattle", "CntBattlePawn", "KillCerternEnemy", "AccelerateLevel", "AccelerateCharacter",
-        "FreeGainCharacter", "UseGold",
+        "FreeGainCharacter", "UseGold", "KillBoss",
     ), lambda row: True),
     "PassNodeType": lambda row: row["paramList"][1] == "INCIDENT",
 }
@@ -281,6 +283,14 @@ def replace_roguelike_month_mission(player_data, theme_id, index, timestamp, run
     return {}
 
 
+def _completed_floors(facts, brief):
+    visited = {fact["floor"] for fact in facts if fact["kind"] == "floor_enter"}
+    completed = {floor - 1 for floor in visited if floor > 1}
+    if brief["success"] and brief["level"] in visited:
+        completed.add(brief["level"])
+    return completed
+
+
 def _positive_count(value):
     return value if type(value) is int and value > 0 else 0
 
@@ -313,7 +323,7 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
         )
     if template == "GrowSeed":
         return sum(_positive_count(fact.get("count")) for fact in facts if fact["kind"] == "seed_identify")
-    if template == "KillCerternEnemy":
+    if template in ("KillCerternEnemy", "KillBoss"):
         return specific_enemy_kills(row, facts)
     if template == "AccelerateLevel":
         return level_ups
@@ -356,11 +366,10 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
     if template == "SaveGold":
         return result["buffBankPut"]
     if template == "PassFloor":
-        visited = {fact["floor"] for fact in facts if fact["kind"] == "floor_enter"}
-        completed = {floor - 1 for floor in visited if floor > 1}
-        if brief["success"] and brief["level"] in visited:
-            completed.add(brief["level"])
-        return len(completed)
+        return len(_completed_floors(facts, brief))
+    if template == "PassFloorDuringVariation":
+        varied = {fact["floor"] for fact in facts if fact["kind"] == "floor_variation"}
+        return len(varied & _completed_floors(facts, brief))
     if template == "PassNode":
         return sum(fact["kind"] == "node_enter" and fact["nodeType"] != "EMPTY" for fact in facts)
     if template == "PassNodeType":

@@ -10,12 +10,13 @@ from ..nodes import NODE_KINDS, node_scene, normal_run, place_end_column_node
 from ..wish import LEAVE, WISH_NODES, owned_relics
 from .copper import (
     DRAW_DIVINATIONS,
-    grant_draw_squad_rewards,
     bag_has_level,
     draw_event,
     drawn_levels,
     throw_levels,
+    throw_record,
 )
+from .relics import throw_rewards
 from .stash import (
     POOL_TICKETS,
     STASH_KEY,
@@ -92,7 +93,7 @@ REST_CORNER = {
     "count": 3,
     "free": True,
     "first": REST_FIRST,
-    "scenes": {"scene_ro5_rest1_enter", *(f"scene_ro5_rest1_{number}" for number in (1, 3, 5, 6, 7, 10))},
+    "scenes": {"scene_ro5_rest1_enter", *(f"scene_ro5_rest1_{number}" for number in (1, 2, 3, 5, 6, 7, 10))},
 }
 
 # The choices of the scout scene in the topic table.
@@ -148,9 +149,13 @@ WISH_NEXT = {
 }
 
 
+def wish_coin(gamble):
+    """The coin level that wins this 相会 gamble, None for a throw of another kind."""
+    return next((entry["coin"] for entry in WISH_BRANCHES.values() if entry["gamble"] == gamble), None)
+
+
 def wish_won(gamble, levels):
-    """Whether a throw holds the coin level that wins this 相会 gamble."""
-    return next(entry for entry in WISH_BRANCHES.values() if entry["gamble"] == gamble)["coin"] in levels
+    return wish_coin(gamble) in levels
 
 
 def wish_branch(seed, node_key):
@@ -219,7 +224,7 @@ class NodeHooks:
         event = draw_event(current, f"{key}:throw")
         draw = event["content"]["drawCopper"]
         draw["divineEventId"] = self.throw_divine(
-            state, draw["divineEventId"], throw_levels(current, draw["copper"]),
+            state, draw["divineEventId"], throw_levels(current, draw["copper"], wish_coin(choice)),
         )
         return event
 
@@ -259,12 +264,17 @@ class NodeHooks:
         else:
             scene = YAN_WISH.settle(self, state, levels)
         state["scene"] = scene
-        gained = grant_draw_squad_rewards(current, levels.count("HIGH"))
+        keys = pending["content"]["drawCopper"]["copper"].copy()
+        gained = [
+            entry for item_id, count in throw_rewards(current, keys, divine=False)
+            for entry in self.gain_from_coin(current, item_id, count, "")
+        ]
         self.response["items"] = gained
         for reward in gained:
             self.record_item("item_gain", reward["id"], reward["count"], "yan_copper")
         self.record_node_fact(
-            "yan_copper_throw", copper=pending["content"]["drawCopper"]["copper"].copy(), sceneId=scene,
+            "yan_copper_throw", copper=keys, sceneId=scene,
+            **throw_record(current, pending["content"]["drawCopper"]),
         )
         self.show_story_scene(scene)
         return True

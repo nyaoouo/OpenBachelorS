@@ -1,4 +1,4 @@
-from .scene import DANCE
+from .scene import DANCE, FIRST_ACT
 
 
 PHANTOM_SILENCE = "phantomSilence"
@@ -6,7 +6,6 @@ PHANTOM_SILENCE = "phantomSilence"
 _PRISON_STAGE = "ro1_ev_4"
 _OBSERVATION_STAGE = "ro1_ev_5"
 _PLAYWRIGHT_STAGE = "ro1_b_9"
-_FIRST_ACT = "rogue_1_relic_n02"
 
 PHANTOM_SILENCE_STAGE_FLOORS = {
     _PRISON_STAGE: 2,
@@ -26,7 +25,7 @@ _SCENE_BATTLES = {
     ("scene_writer1_1", "choice_writer1_3"): _PRISON_STAGE,
     ("scene_writer2_1", "choice_writer2_3"): _OBSERVATION_STAGE,
 }
-_BATTLE_REWARDS = {_PRISON_STAGE: DANCE, _OBSERVATION_STAGE: _FIRST_ACT}
+_BATTLE_REWARDS = {_PRISON_STAGE: DANCE, _OBSERVATION_STAGE: FIRST_ACT}
 
 
 def silence_eligible(game, record):
@@ -44,7 +43,7 @@ def silence_floor(floor, relic_ids):
         return None
     if floor == 5:
         return {"scene": "scene_writer2_enter", "stages": None, "extra_floor": True}
-    if floor == 6 and _FIRST_ACT in relics:
+    if floor == 6 and FIRST_ACT in relics:
         return {"scene": None, "stages": (_PLAYWRIGHT_STAGE,), "extra_floor": False}
     return None
 
@@ -75,5 +74,5 @@ def silence_reward(stage_id, *, floor, won, relic_ids):
 def silence_continues(stage_id, *, floor, won, relic_ids):
     return (
         won and floor == 5 and stage_id in ("ro1_b_6", "ro1_b_7")
-        and {DANCE, _FIRST_ACT}.issubset(relic_ids)
+        and {DANCE, FIRST_ACT}.issubset(relic_ids)
     )

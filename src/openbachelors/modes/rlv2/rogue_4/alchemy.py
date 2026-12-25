@@ -3,8 +3,10 @@ from random import Random
 
 from ..game import roguelike_pending, roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
+from ..relic_gifts import gifts
 from ..route import theme_module
 from . import node_upgrade
+from .relics import INTERPRETED
 from .rules import ALCHEMY
 
 
@@ -142,6 +144,8 @@ class AlchemyMixin:
             current["module"]["fragment"],
             {"usedIds": indices, "spentWeight": sum(piece["weight"] for piece in selected)},
         )
+        gained = gifts(roguelike_theme(self.theme_id), current["inventory"], INTERPRETED)
+        self.pay_relic_items(current, list(gained))
         current["player"]["pending"] = [reward_pending(result), alchemy_pending()]
         self.record_node_fact("alchemy", fragmentIds=piece_ids)
 

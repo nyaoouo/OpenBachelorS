@@ -5,6 +5,7 @@ from ..base import SceneChoices
 INVITATION = "rogue_1_relic_m19"
 STAND_IN = "rogue_1_relic_m20"
 DANCE = "rogue_1_relic_n01"
+FIRST_ACT = "rogue_1_relic_n02"
 INSIGHT = "rogue_1_relic_m21"
 PHANTOM_FINALE = "phantomFinale"
 PHANTOM_DEFAULT_STAGE = "ro1_b_6"

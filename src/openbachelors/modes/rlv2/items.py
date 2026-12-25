@@ -122,12 +122,14 @@ def _theme_for_resource(resource):
 def _reward_drops(theme, fields, troop, *, tickets=False):
     """Whether a run can credit what a reward gives; only a pickup can also hand out a ticket."""
     resource, items = fields["id"]["valueStr"], theme["items"]
+    if tickets and resource in theme_of(theme["gameConst"]["goldItemId"].removesuffix("_gold")).gift_pools:
+        return True
     if fields.keys() != {"id", "count"} or resource not in items or fields["count"]["value"] == 0:
         return False
     kind = items[resource]["type"]
     if kind in PICKUP_KINDS or kind in THEME_CURRENCIES:
         return True
-    if kind == "MAX_WEIGHT":
+    if kind in ("MAX_WEIGHT", "STASH_RECRUIT_LIMIT"):
         entry = _theme_for_resource(resource)
         return entry is not None and resource in entry.extra_pickup_items
     return tickets and kind in TICKET_KINDS and _usable_ticket(theme, resource, troop)
@@ -190,9 +192,12 @@ def _turn_life_into_shield(theme, prop, buff, is_band):
     items = theme["items"]
     fields = {item["key"]: item for _, item in buff["blackboard"]}
     kinds = [items[fields[key]["valueStr"]]["type"] for key in ("id_a", "id_b")]
-    if kinds == ["HP", "SHIELD"]:
-        prop["shield"] += prop["hp"]["current"] - 1
-        prop["hp"]["current"] = 1
+    if kinds in (["HP", "SHIELD"], ["HPMAX", "SHIELD"]):
+        hp = prop["hp"]
+        prop["shield"] += hp["max" if kinds[0] == "HPMAX" else "current"] - 1
+        hp["current"] = 1
+        if kinds[0] == "HPMAX":
+            hp["max"] = 1
     return ()
 
 
@@ -218,8 +223,8 @@ def _pick_up_reward(theme, prop, buff, is_band):
 
 
 def _pick_up_cover(theme, prop, buff, is_band):
-    """A squad's starting life replaces the theme's; a relic's cover is the client's."""
-    if not is_band or (reward := _reward_parts(theme, buff)) is None:
+    """The life a squad or relic names replaces the life of the run."""
+    if (reward := _reward_parts(theme, buff)) is None:
         return ()
     resource, count = reward
     if theme["items"][resource]["type"] == "HP":
@@ -439,6 +444,6 @@ EFFECTS = (
     RelicEffect(id="immediate_reward", droppable=partial(_reward_drops, tickets=True), picked_up=_pick_up_reward),
     RelicEffect(id="battle_extra_reward", droppable=_reward_drops),
     RelicEffect(id="gain_on_perfect", droppable=_reward_drops),
-    RelicEffect(id="item_cover_set", pooled=False, picked_up=_pick_up_cover),
+    RelicEffect(id="item_cover_set", picked_up=_pick_up_cover),
     RelicEffect(id="count_a_to_b", picked_up=_turn_life_into_shield),
 )

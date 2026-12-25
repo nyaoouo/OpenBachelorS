@@ -5,8 +5,8 @@ from ..util.const_json_loader import const_json_loader
 from ..mission.missions import grant_mission_reward, record_opening_mission_progress
 from .goods import finish_ladder_step, good_remaining, shop_month
 from .voucher import (
-    KERNEL_TICKET_RULES, operator_ladder_state, past_operator_ladders, record_owned_skins, voucher_item,
-    voucher_pool_window, voucher_shop, voucher_skins,
+    KERNEL_TICKET_RULES, fes_classic_goods, operator_ladder_state, past_operator_ladders, record_owned_skins,
+    voucher_item, voucher_pool_window, voucher_shop, voucher_skins,
 )
 from ..user.operator_reward import award_opening_operator
 from ..util.schedule_inertia import EverySeconds, anchor, occurrence_id, repeat
@@ -150,10 +150,14 @@ def _rotating_goods(timestamp):
             yield _direct_good(key, char_id, price, slot, 1, start, end)
 
 
-def _catalog(timestamp):
+def _catalog(player_data, timestamp):
     month = shop_month(timestamp)
     month_end = shop_month(month + 32 * 86400) - 1
     goods = list(_rotating_goods(timestamp))
+    chosen = fes_classic_goods(player_data, timestamp, (180, 45), 3,
+                               lambda pool_id, char_id: f"HS_opening_{pool_id}_{char_id}")
+    for good in chosen:
+        goods.append({**good, "goodType": "NORMAL", "progressGoodId": None})
     # Local shelf (user, 2026-12-23): every class and T4 material of the rotating official shelf, without a limit.
     for slot, (item_id, price) in enumerate(const_json_loader[HIGH_DATA]["localShelf"].copy(), 10):
         goods.append(_direct_good(f"local_{item_id}", item_id, price, slot, -1, month, -1))
@@ -177,7 +181,7 @@ def _catalog(timestamp):
 
 
 def high_catalog(player_data, timestamp):
-    goods, ladders = _catalog(timestamp)
+    goods, ladders = _catalog(player_data, timestamp)
     record_owned_skins(player_data, SHOP, goods)
     for good in goods:
         if (progress_id := good["progressGoodId"]) is not None:
@@ -197,7 +201,7 @@ def _record_purchase(shop, good_id, count):
 
 
 def buy_high(player_data, good_id, count, timestamp):
-    goods, ladders = _catalog(timestamp)
+    goods, ladders = _catalog(player_data, timestamp)
     good = next((row for row in goods if row["goodId"] == good_id), None)
     if good is None or type(count) is not int or count <= 0:
         return {"result": 1, "error": "Unknown shop good"}

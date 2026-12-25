@@ -228,9 +228,5 @@ EFFECTS = (
     RelicEffect(id="layer_after_perfect_battle", counted=True, battle_layer=_layer_for_perfect),
     RelicEffect(id="layer_inspiration", counted=True),
     RelicEffect(id="layer_item_cost", counted=True),
-    # No run hands out the relics of the hidden zones.
-    RelicEffect(
-        id="layer_relic_owned", owned_layer=_relics_owned,
-        droppable=lambda theme, fields, troop: fields["sub_type"]["valueStr"] != "SECRET",
-    ),
+    RelicEffect(id="layer_relic_owned", owned_layer=_relics_owned),
 )

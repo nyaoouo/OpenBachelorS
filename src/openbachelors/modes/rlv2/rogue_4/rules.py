@@ -9,6 +9,7 @@ from ..route import (
     theme_module,
 )
 from ..items import _supported_relic_effect
+from .weights import new_weight
 
 
 THEME = "rogue_4"
@@ -374,10 +375,10 @@ def add_fragment(current, item, timestamp):
     data = theme_module(THEME, "fragment")["fragmentData"][item]
     fragment = current["module"]["fragment"]
     fragments = fragment["fragments"]
-    inst = f"f_{len(fragments) + 1}"
+    inst, weight = f"f_{len(fragments) + 1}", new_weight(current, item)
     fragments[inst] = {
-        "index": inst, "id": item, "value": data["value"], "weight": data["weight"],
+        "index": inst, "id": item, "value": data["value"], "weight": weight,
         "price": 0, "used": False, "ts": timestamp,
     }
-    fragment["totalWeight"] += data["weight"]
+    fragment["totalWeight"] += weight
     return inst

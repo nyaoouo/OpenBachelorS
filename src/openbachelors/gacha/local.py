@@ -105,6 +105,9 @@ class ProgressionGachaManager(LocalGachaManager):
         super().__init__(player_data, request_json, response, professions.PROGRESSION,
                          progression.eligible_tiers(player_data))
 
+    def draw_refusal(self):
+        return None if any(self.tiers) else "gacha_pool_unavailable"
+
     def pre_gacha_override(self):
         # Older accounts may already have passed their tenth draw without an operator of 5★ or above.
         if self.get_gacha_num() >= self.BASIC_TIER_5_PITY_THRESHOLD and not self.get_basic_tier_5_pity():

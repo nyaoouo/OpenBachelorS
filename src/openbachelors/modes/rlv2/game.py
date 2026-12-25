@@ -11,6 +11,7 @@ from ...util.faketime import faketime
 from ...util.helper import decode_battle_log
 from ...quest.drops import grant_battle_item
 from . import theme_of
+from .course import settlement_page
 from .shop import is_shop_event
 from ...mission.missions import grant_mission_reward
 from ...user.profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
@@ -42,6 +43,7 @@ from .progress import (
 )
 from ...user.operator_reward import award_opening_operator
 from ...user.skin_reward import grant_opening_skin, player_owns_skin
+from ...special_operator import settlement as special_operator
 
 
 RUN_PROGRESS = "opening_roguelike_run_progress"
@@ -194,13 +196,7 @@ def queue_roguelike_settlement(player_data, ending=None):
         "cntRecruitChar": len(recruits), "cntUpgradeChar": 0, "cntKillEnemy": progress.get("cntKillEnemy", 0),
         "cntPassEnding": int(success), "relicList": relics, "troopChars": recruits, "zones": [],
     }
-    detail = {
-        "brief": brief, "troopChars": recruits, "zones": [],
-        "initial": {
-            "mode": game["mode"], "band": brief["band"], "relics": relics, "support": "",
-            "supportMulti": [], "recruitSet": "", "recruits": recruits, "upgrades": [],
-        },
-    }
+    detail = settlement_page(game["theme"], roguelike_theme(game["theme"]), current, progress, brief, recruits)
     player["pending"] = [{
         "index": "e_9",
         "type": "GAME_SETTLE",
@@ -298,6 +294,7 @@ def settle_roguelike(player_data):
     if started:
         record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
     refresh_roguelike_medals(player_data, timestamp, theme_id)
+    sp_operators = special_operator.run_settled(player_data, brief, record, run, score, started=started)
     summary = {
         "game": {
             "brief": brief, "record": record,
@@ -313,7 +310,7 @@ def settle_roguelike(player_data):
             "missionBp": mission_points, "relicBp": no_points, "totemBp": no_points,
             "fragmentBp": no_points, "copperBp": no_points, "scrapBp": no_points,
             "relicUnlock": [], "totemUnlock": [], "fragmentUnlock": [],
-            "copperUnlock": [], "scrapUnlock": [], "gp": mission_growth, "spOperatorInfo": [], "items": [],
+            "copperUnlock": [], "scrapUnlock": [], "gp": mission_growth, "spOperatorInfo": sp_operators, "items": [],
         },
     }
     rogue["current"] = {

@@ -27,7 +27,12 @@ from ..battle_report import duel_result, report_events
 from .alchemy import AlchemyMixin
 from .difficulty import floor_gifts
 from .incidents import IncidentsMixin
+from .memory import MemoryMixin
 from .node_upgrade import NodeUpgradeMixin
+from .riddles import RiddleMixin
+from .shop import ShopMixin
+from .trader import TraderMixin
+from .weights import WeightMixin
 from .wishes import WishMixin
 from .talents import TalentMixin
 from .nodes import thought_pool
@@ -39,6 +44,7 @@ from . import refresh as refresh_route
 from . import thorn as thorn_route
 from ....mission.missions import copy_mission_state
 from ..map import available_stages, stage_choices
+from ..relic_gifts import RelicGifts
 from ..relics import add_relic_layers
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
@@ -56,8 +62,9 @@ from ..run import LEFT_BATTLE, Rlv2BasicManager
 
 
 class Rlv2Theme4BasicManager(
-    WaitingBattleRoute, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, WishMixin, TalentMixin, NodeSceneRoute,
-    Rlv2BasicManager,
+    WaitingBattleRoute, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
+    TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
+    WeightMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
 ):
     theme_route = sarkaz_route
 
@@ -86,6 +93,7 @@ class Rlv2Theme4BasicManager(
         self.init_fragment_module(rlv2_obj)
         self.grant_start_talent_ideas(rlv2_obj)
         self.start_node_upgrade(rlv2_obj, progress)
+        self.recall_last_run(rlv2_obj["game"], progress)
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):
         if preset == SARKAZ_CURSES and floor in (2, 3, 4):
@@ -112,6 +120,7 @@ class Rlv2Theme4BasicManager(
         rules = [rule for rule in (
             lotus_route.prepare_lotus_battle_earn if lotus else None,
             inspiration_route.prepare_battle_earn(progress.get("inspirationBattle")),
+            self.riddle_earn(current),
         ) if rule is not None]
         if not rules:
             return {}
@@ -284,6 +293,8 @@ class Rlv2Theme4BasicManager(
         current = self.player_data["rlv2"]["current"]
         cursor = current["player"]["cursor"]
         previous_zone = cursor["zone"]
+        if self.leave_revival_zone(current):
+            return
         super().leave_node(advance_floor=advance_floor)
         if cursor["zone"] != previous_zone:
             self.grant_floor_rewards(current, cursor["zone"])
@@ -295,11 +306,13 @@ class Rlv2Theme4BasicManager(
         for band_id in held:
             for item_id, count in sarkaz_route.band_rewards(theme, band_id, "zone_into_reward", zone_id):
                 self.grant_squad_reward(current, theme, item_id, count, "squad_floor")
+        self.trader_leaves(current, zone_id, self.pay_floor_gifts(current, zone_id))
         for item_id, count in floor_gifts(self, current, zone_id):
             self.grant_squad_reward(current, theme, item_id, count, "difficulty_floor")
         self.apply_floor_wishes(current, zone_index)
 
     def grant_secret_rewards(self, current):
+        self.grant_riddle(current)
         theme = roguelike_theme(self.theme_id)
         held = [relic["id"] for _, relic in current["inventory"]["relic"]]
         for band_id in held:
@@ -393,7 +406,7 @@ class Rlv2Theme4BasicManager(
         for item_id, count in rewards:
             self.grant_squad_reward(current, theme, item_id, count, "squad_node")
         self.grant_talent_node_rewards(current, theme, node)
-        self.grant_corner_shield(current, theme, node)
+        self.grant_step_gifts(current, theme, node)
 
     def current_impeccable_route(self):
         return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(SARKAZ_IMPECCABLE)
@@ -470,10 +483,8 @@ class Rlv2Theme4BasicManager(
                 return True
             return False
         node = self.get_current_node() if cursor["zone"] == trip["zone"] and cursor["position"] is not None else None
-        if (
-            node is None or node["next"] or roguelike_pending(current, "BATTLE_REWARD") is None
-            or not self.accepted_win(trip["floor"], node)
-        ):
+        # The page also follows a lost battle which a relic saved the run from.
+        if node is None or node["next"] or roguelike_pending(current, "BATTLE_REWARD") is None:
             return False
         self.player_data.extra_save.save_obj[RUN_PROGRESS][portal_route.PORTAL_TRIP] = {**trip, "phase": "returned"}
         self.move_angel_cursor(player, copy_mission_state(trip["parentCursor"]))
@@ -760,6 +771,7 @@ class Rlv2Theme4BasicManager(
             piece["used"] = True
             self.lose_wish(piece["id"])
         fragment["totalWeight"] -= order["spentWeight"]
+        self.show_merchant(self.player_data["rlv2"]["current"])
 
     def rlv2_rerollNode(self):
         current = self.player_data["rlv2"]["current"]
@@ -1491,6 +1503,7 @@ class Rlv2Theme4BasicManager(
         player["cursor"] = cursor
         player["state"] = "WAIT_MOVE"
         player["pending"] = []
+        self.sync_riddles(self.player_data["rlv2"]["current"])
 
     def return_from_angel_portal(self, player, plan):
         self.save_angel_route({**plan["state"], "parentCursor": plan["cursor"]})
@@ -1519,6 +1532,8 @@ class Rlv2Theme4BasicManager(
 
     def rlv2_finishBattleReward(self):
         current = self.player_data["rlv2"]["current"]
+        if self.enter_revival_zone(current):
+            return
         if (trip := self.current_portal_trip()) is not None and self.finish_portal_reward(current, trip):
             return
         if (impeccable := self.current_impeccable_route()) is not None:

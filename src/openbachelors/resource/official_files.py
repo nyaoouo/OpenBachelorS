@@ -25,9 +25,12 @@ logger = logging.getLogger(__name__)
 
 def _banner_inputs():
     catalog = carried_history_catalog()
-    # The release carries the compact pool indices, so only the banners and their shared bundles are fetched.
+    # The release carries the compact and the local pool indices; an official one without a compact form is fetched.
     for pool_id, spec in catalog.items():
-        yield _history_inputs(pool_id, spec)[1].required
+        index, banner = _history_inputs(pool_id, spec)
+        yield banner.required
+        if "compactIndexSha256" not in spec and not spec["index"].startswith("local-"):
+            yield index.required
     for spec in archive_dependencies(catalog.values()).values():
         yield _legacy_input(spec).required
 

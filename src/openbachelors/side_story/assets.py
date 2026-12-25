@@ -3,7 +3,7 @@ import json
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path
-from struct import pack, pack_into, unpack_from
+from struct import iter_unpack, pack, pack_into, unpack_from
 from threading import Lock
 from zipfile import BadZipFile, ZipFile
 
@@ -11,10 +11,10 @@ from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE, ZONE_TABLE
 from ..resource import gacha_bundle, entry_hub, runtime_assets, stock_base as stock
 from ..gacha import schedule
 from ..crisis_v2 import assets as crisis_v2_assets
-from ..util.const_json_loader import const_json_loader
+from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.helper import get_asset_filename
 from .local_reopen import local_reopen_record
-from .reopen import ACTIVITY_ID, MINI_STORY_TYPE, side_story_basic
+from .reopen import ACTIVITY_ID, json_field, side_story_basic
 from .history import HistoricalAssets
 
 
@@ -39,6 +39,8 @@ class _Windows:
     sync_points: tuple[int, ...]
     zones: dict[str, tuple[int, int]]
     stages: dict[str, tuple[int, int]]
+    # windows the event keeps in its own rows of the activity table
+    parts: dict[str, tuple[int, int]]
 
 
 def _windows(activity_id):
@@ -48,8 +50,8 @@ def _windows(activity_id):
         raise stock.StockError(f"当前活动表缺少 {activity_id}。")
     missions = [row for _, row in activity["missionGroup"] if row["id"] == activity_id]
     themes = [row for _, row in activity["actThemes"] if row["type"] == "ACTIVITY" and row["funcId"] == activity_id]
-    # A mini story has no missions.
-    mission = stock.only(missions, "活动任务组") if missions or basic["type"] != MINI_STORY_TYPE else None
+    has_missions = any(row["missionGroup"] == activity_id for _, row in activity["missionData"])
+    mission = stock.only(missions, "活动任务组") if missions or has_missions else None
     theme = stock.only(themes, "活动入口主题")
     battle_end, reward_end = basic["endTime"], basic["rewardEndTime"]
     if (mission is not None and mission["endTs"] != reward_end) or theme["endTs"] != battle_end:
@@ -65,6 +67,11 @@ def _windows(activity_id):
             if key in rows and rows[key] is not None and rows[key]["endTs"] == battle_end
         }
 
+    parts = {}
+    for _, section in json_field(json_field(activity["activity"], basic["type"]), activity_id) or ():
+        if isinstance(section, ConstJson) and section.is_dict:
+            rows = {key: row for key, row in section if json_field(row, "endTs") is not None}
+            parts.update(shared_ends(rows, rows))
     zones = shared_ends(zone_ids, zone_table["zoneValidInfo"])
     stages = shared_ends(
         (key for key, row in stage_table["stages"] if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY"),
@@ -77,7 +84,7 @@ def _windows(activity_id):
     return _Windows(
         activity_id, basic["startTime"], battle_end, reward_end, basic["templateShopId"],
         mission["startTs"] if mission else None, tuple(value for _, value in mission["missionIds"]) if mission else (),
-        theme["id"], theme["startTs"], theme["itemId"], sync_points, zones, stages,
+        theme["id"], theme["startTs"], theme["itemId"], sync_points, zones, stages, parts,
     )
 
 
@@ -117,9 +124,30 @@ def _has_strings(data, table, slots, expected):
     return False
 
 
+def _slots(data, table):
+    """Field offsets of a FlatBuffer table; () where no table can start."""
+    vtable = table - unpack_from("<i", data, table)[0]
+    if not 0 <= vtable <= len(data) - 4:
+        return ()
+    size = unpack_from("<H", data, vtable)[0]
+    if size < 4 or size % 2 or size > 200 or vtable + size > len(data):
+        return ()
+    return [offset for (offset,) in iter_unpack("<H", data[vtable + 4:vtable + size]) if offset]
+
+
+def _keyed_tables(data, refs, key):
+    """Tables that hold the string `key`, and those a dictionary keeps under it, whose own search can miss them."""
+    tables = stock.string_tables(data, refs, key)
+    for entry in tuple(tables):
+        value = _dict_value(data, entry, key)
+        if value is not None:
+            tables[value] = _slots(data, value)
+    return tables
+
+
 def _activity_row(data, refs, key, times, *, strings=(), mission_ids=()):
     rows = []
-    for table, slots in stock.string_tables(data, refs, key).items():
+    for table, slots in _keyed_tables(data, refs, key).items():
         if not all(stock.string_slots(data, table, slots, text) for text in strings):
             continue
         if mission_ids and not _has_strings(data, table, slots, mission_ids):
@@ -169,7 +197,7 @@ def _valid_until(data, refs, key, start, end):
 
 def _activity_updates(data, plan, window):
     activity_id = plan.activity_id
-    refs = _references(data, tuple(key for key in (activity_id, plan.theme_id, plan.shop_id) if key))
+    refs = _references(data, tuple(key for key in (activity_id, plan.theme_id, plan.shop_id, *plan.parts) if key))
     _, end, reward = _activity_row(
         data, refs, plan.shop_id or activity_id, (plan.start, plan.battle_end, plan.reward_end),
         strings=(activity_id,) if plan.shop_id else (),
@@ -181,6 +209,9 @@ def _activity_updates(data, plan, window):
         changes.append((mission_end, window.reward_end))
     if plan.battle_end in plan.sync_points:
         changes.append((_sync_end(data, refs, activity_id, plan.sync_points, plan.battle_end), window.battle_end))
+    for key, (start, part_end) in plan.parts.items():
+        _, slot = _activity_row(data, refs, key, (start, part_end))
+        changes.append((slot, max(start, window.battle_end)))
     return changes
 
 
@@ -283,6 +314,9 @@ def _write_publication(parent_version, window, roots, plan):
     if plan.activity_id == ACTIVITY_ID:
         # Keep resource versions for existing Stars reopen settings stable.
         del plan_data["activity_id"]
+    if not plan.parts:
+        # The same for every event without windows of its own.
+        del plan_data["parts"]
     if record is not None and record.resources == "base":
         from ..resource.patch_history import ENTRY_MISSING, hub_has_entry
 

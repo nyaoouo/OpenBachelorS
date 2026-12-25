@@ -63,6 +63,7 @@ from ..util.log_helper import IS_DEBUG
 from ..gacha.advanced_gacha import initialize_open_linkage_pity
 from ..gacha.local import sync_profession_pity
 from ..modes.rlv2.saved_run import resume_saved_run
+from ..special_operator.nodes import adopt_owned
 from ..shop.skin import repair_skin_purchase_bonus
 
 router = APIRouter()
@@ -135,6 +136,7 @@ async def account_syncData(request: Request):
         for _, char in player_data["troop"]["chars"]:
             initialize_opening_equipment(char, missions=module_missions)
         refresh_opening_module_missions(player_data)
+        adopt_owned(player_data)
         refresh_opening_handbook_medals(player_data, t)
         repair_story_stage_extras(player_data, t)
         repair_full_open(player_data, t)

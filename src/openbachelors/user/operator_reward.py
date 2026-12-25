@@ -31,6 +31,9 @@ def award_opening_operator(player_data, char_id, gain_time=None, *, classic=Fals
         if gain_time is None:
             gain_time = int(faketime())
         add_opening_operator(player_data, char_id, gain_time)
+        from ..special_operator.nodes import operator_obtained
+
+        operator_obtained(player_data, char_id)
 
     definition = const_json_loader[CHARACTER_TABLE][char_id]
     dex_entry = player_data["dexNav"]["character"][char_id]

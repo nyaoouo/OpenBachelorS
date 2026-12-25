@@ -325,7 +325,7 @@ class _Map:
         if node_id in tables["choices"]:
             self.put(("choices", node_id), _starting_options(node_id, self.triggered))
         if tables["nodes"][node_id]["type"] == "TREASURE":
-            # The retro client builds no treasure node, so the map passes it unpaid.
+            # Passed at once: without the chest mod the client builds no treasure node. The chest stays closed.
             self.trigger(node_id)
 
     def trigger(self, node_id):

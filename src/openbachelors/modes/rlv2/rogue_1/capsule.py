@@ -6,23 +6,35 @@ stage. No route: the client claims one as a battle reward. Waiting medals: medal
 from random import Random
 
 from ....util.faketime import faketime
+from ....util.helper import get_char_num_id
+from ....util.player_data import player_data_template
 from ..base import ThemeModule
+from ..battle_report import report_events
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..medals import record_archive_item
 from ..relics import BATTLE_NODES
 from ..shop import shop_content
 from .buffs import NON_LEADERS, battle_buffs, global_row
+from .chests import CHEST_GOLD, chest_groups, chest_places, kept_chests
 from .relics import relic_candidates
 
 
 KIND = "CAPSULE"
-# 7 needs a temporary operator, 15 a pay for kept chests, 13 and 26 the nodes of 幕间余兴.
-ORDINARY = (1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12)
-RED = (14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+ORDINARY = range(1, 14)
+RED = range(14, 27)
 # NORMAL grade from which the drop is a 猩红 one.
 RED_GRADE = 6
 # Chance that 猩红《初晓》 or 《金羽兽》 pays; ours.
 RED_INCIDENT_CHANCE = 0.5
+# Ingots which 猩红《湖中至宝》 adds to each 无主的财富 kept.
+MORE_CHEST_GOLD = 5
+# 罗德岛精英干员, as the table lists them for the squad rogue_5_band_23_5.
+ELITE_OPERATORS = (
+    "char_508_aguard", "char_509_acast", "char_510_amedic", "char_511_asnipe", "char_513_apionr",
+)
+# What entering a 幕间余兴 pays under 猩红《欢欣鼓舞》.
+ENTERTAINMENT_PAY = (("hp", 3), ("population", 3), ("gold", 3))
+REFUND_CHANCE = 0.5
 # 《梦中奇缘》 gives one of these, the 猩红 one a `_red` ticket (6 星 for sure).
 TICKETS = tuple(f"rogue_1_recruit_ticket_{name}" for name in (
     "pioneer", "warrior", "tank", "sniper", "caster", "support", "medic", "special",
@@ -35,6 +47,10 @@ BUFFS = {
     1: (("level_life_point_add", {"value": 5.0}),),
     6: (("char_attribute_mul", {"atk": 0.15, "max_hp": 0.15}),),
     8: (global_row("enemy_move_speed_down", move_speed=-0.5, **NON_LEADERS),),
+    15: (global_row(
+        "rogue_1_encore_vultres_kill", value=-1.0,
+        **{"selector.char": "trap_051_vultres", "selector.profession": "trap"},
+    ),),
     19: (("char_attribute_mul", {"atk": 0.3, "max_hp": -0.3}),),
     20: (("level_hidden_group_enable", {"key": "extra"}),),
     21: (
@@ -162,6 +178,44 @@ class CapsuleRoute:
             if self.enter_capsule(current, node_type) == 14:
                 self.pay_capsule_cost(current, "HP", 5)
         super().start_battle_pending(bound_stage_id=bound_stage_id)
+        if self.player_data.is_opening:
+            self.prepare_capsule_battle(current, stage)
+
+    def prepare_capsule_battle(self, current, stage):
+        """What the held 剧目 changes in the battle which has just been opened, besides its buffs."""
+        number = self.capsule_number(current)
+        if number not in (7, 15):
+            return
+        pending = current["player"]["pending"].copy()
+        battle = pending[0]["content"]["battle"]
+        if number == 7:
+            battle["tmpChar"] = self.supporting_operators(current)
+        else:
+            battle["goldTrapCnt"] = chest_places(stage)
+        current["player"]["pending"] = pending
+
+    def supporting_operators(self, current):
+        """One 精英干员 who is not in the squad, for this battle only; none when all are."""
+        held = {char["charId"] for _, char in current["troop"]["chars"]}
+        pool = [char_id for char_id in ELITE_OPERATORS if char_id not in held]
+        if not pool:
+            return []
+        char_id = self.capsule_rng(current, "capsule-operator").choice(pool)
+        inst_id = self.get_next_char_inst_id()
+        char = self.run_recruit_option(
+            player_data_template["troop"]["chars"][str(get_char_num_id(char_id))].copy(), inst_id, limited=False,
+        )
+        char.update(type="FREE", troopInstId=inst_id)
+        return [char]
+
+    def accepted_battle_route_reward(self, current, stage_id, result, reward):
+        if result[0] and self.capsule_number(current) == 15:
+            theme = roguelike_theme(self.theme_id)
+            events = report_events(self.player_data, self.request_json, stage_id, True)
+            kept = kept_chests(theme, chest_places(theme["stages"][stage_id]), events)
+            gold = self.floor_gain(current, "GOLD", CHEST_GOLD + MORE_CHEST_GOLD)
+            reward["rewards"].extend(chest_groups(theme, kept, gold, len(reward["rewards"])))
+        return super().accepted_battle_route_reward(current, stage_id, result, reward)
 
     def get_unkeep_buff(self):
         buffs = super().get_unkeep_buff()
@@ -203,6 +257,9 @@ class CapsuleRoute:
         elif number == 18:
             self.pay_capsule_cost(current, "HP", 2)
             self.add_run_ticket(self.capsule_rng(current, "capsule-ticket").choice(RED_TICKETS), "scene")
+        elif number == 26:
+            for resource, count in ENTERTAINMENT_PAY:
+                self.pay_capsule_gain(current, resource, count)
         elif number == 25:
             prop = current["player"]["property"]
             self.pay_capsule_cost(current, "HP", prop["hp"]["current"] // 2)
@@ -210,6 +267,19 @@ class CapsuleRoute:
 
     def pay_capsule_gain(self, current, resource, count):
         self.pay_relic_items(current, [(f"{self.theme_id}_{resource}", count)])
+
+    def waives_entertainment_cost(self):
+        return self.capsule_number(self.player_data["rlv2"]["current"]) == 13
+
+    def use_entertainment_waiver(self):
+        self.drop_capsule(self.player_data["rlv2"]["current"])
+
+    def refunds_entertainment(self):
+        current = self.player_data["rlv2"]["current"]
+        return (
+            self.capsule_number(current) == 26
+            and self.capsule_rng(current, "capsule-refund").random() < REFUND_CHANCE
+        )
 
     def red_incident_capsule(self, current, pay):
         rng = self.capsule_rng(current, "capsule-incident")
@@ -294,6 +364,4 @@ class CapsuleRoute:
             self.drop_capsule(current)
 
 
-ENTRY = ThemeModule(
-    id=KIND, missing="部分剧目尚未实现，不会掉落：《赫里亚之辉》、猩红《湖中至宝》、《欢欣鼓舞》及其猩红版。",
-)
+ENTRY = ThemeModule(id=KIND)
