@@ -1,5 +1,6 @@
 import logging
 from functools import cache
+from math import inf
 from typing import NamedTuple
 
 from ..resource import stock_base
@@ -9,6 +10,7 @@ from .gp_tickets import gift_package_ticket_ids
 from .home_bundles import (
     HOME_BUNDLE_PREFIX,
     current_permanent_bundle_tab,
+    grant_emoticon_theme,
     home_bundle_goods,
     home_bundle_tabs,
     missing_home_bundle_items,
@@ -109,19 +111,19 @@ def choose_pack_issue(row):
     relations = const_json_loader[SHOP_CLIENT_TABLE]["chooseShopRelations"]
     listed = next((relation["optionList"].copy() for _, relation in relations if relation["goodId"] == row["goodId"]), None)
     if listed is None:
-        return "Missing current choose pack options"
+        return "当前商店表没有此自选组合包的选项。"
     if listed != [option["goodId"] for option in row["options"]]:
-        return "Choose pack options differ from the current table"
+        return "自选组合包的选项与当前商店表不符。"
     items = const_json_loader[ITEM_TABLE]["items"]
     rosters = const_json_loader[NEWCOMER_VOUCHER_DATA]["sixStarGroups"]
     names = bundle_catalog()["chooseRules"][row["goodId"]]["voucherNames"]
     for option, name in zip(row["options"], names, strict=True):
         item = option["item"]
         if item["id"] not in items or items[item["id"]]["itemType"] != item["type"] or item["id"] not in rosters:
-            return "Missing current choose pack voucher"
+            return "自选组合包的凭证不在当前物品表，或没有本地可选名单。"
         # A voucher under another name would draw another option's roster.
         if items[item["id"]]["name"] != name:
-            return "Choose pack voucher names differ from the current table"
+            return "自选组合包的凭证名称与当前物品表不符。"
     return None
 
 
@@ -137,13 +139,26 @@ def _dated_choose_packs(timestamp):
     return packs
 
 
+def _register_end(row):
+    """LOCAL: the newest CHOOSE_NEWBIE pack serves later registrations until a newer one's registration starts."""
+    rules = bundle_catalog()["chooseRules"]
+    rule = rules[row["goodId"]]
+    if row["type"] != "CHOOSE_NEWBIE":
+        return rule["registerEnd"]
+    later = [
+        start for other in bundle_catalog()["conditionChooseGroup"]
+        if other["type"] == row["type"] and (start := rules[other["goodId"]]["registerStart"]) > rule["registerStart"]
+    ]
+    return max(rule["registerEnd"], min(later) - 1) if later else inf
+
+
 def _choose_offers(player_data, timestamp):
     """[(pack row, stopSale)] of the choose packs the profile registered for and can still see at `timestamp`."""
     register = player_data["status"]["registerTs"]
     offers = []
     for row in bundle_catalog()["conditionChooseGroup"]:
         rule = bundle_catalog()["chooseRules"][row["goodId"]]
-        if not rule["registerStart"] <= register <= rule["registerEnd"]:
+        if not rule["registerStart"] <= register <= _register_end(row):
             continue
         stop_sale = mission_day(register) * DAY_SECONDS - 4 * 3600 + rule["saleDays"] * DAY_SECONDS
         if timestamp < stop_sale:
@@ -267,11 +282,11 @@ def carousel_bundle_issue(good):
     good_id = good["goodId"]
     shop_defs = table["shopGPDataDict"]
     if good_id not in shop_defs or shop_defs[good_id]["giftPackageId"] != good["giftPackageId"]:
-        return "Missing current bundle definition"
+        return "当前商店表没有此组合包，或礼包编号不符。"
     items = const_json_loader[ITEM_TABLE]["items"]
     if any(item["id"] not in items or items[item["id"]]["itemType"] != item["type"]
            for item in good["items"]):
-        return "Missing current bundle contents"
+        return "组合包含有当前物品表没有或类型不符的物品。"
     for _, recommendation in table["recommendList"] or ():
         if "templateType" not in recommendation or recommendation["templateType"] != "NORGIFT":
             continue
@@ -284,9 +299,9 @@ def carousel_bundle_issue(good):
             ):
                 break
     else:
-        return "Missing matching bundle price and limit"
+        return "当前商店表没有与本地价格和限购一致的推荐项。"
     if shop_carousel_window("GIFTPACKAGE", good_id) is None:
-        return "Missing bundle carousel window"
+        return "当前商店表没有此组合包的轮换时段。"
     return None
 
 
@@ -343,17 +358,33 @@ def bundle_on_sale(good, timestamp):
     return bundle_sale_window(good, timestamp) is not None
 
 
-def _normalize_permanent_bundle_tab(row, timestamp, *, recurring=False):
-    if timestamp is None:
-        return row
-    permanent_tabs = home_bundle_tabs()
-    if recurring:
-        permanent_tabs = {*permanent_tabs, "Tab_limitTime_83"}
-    if not any(tab in permanent_tabs for tab in row.get("tab", ())):
+@cache
+def _tab_windows():
+    tabs = const_json_loader[SHOP_CLIENT_TABLE]["tabDisplayData"]
+    return {key: (tab["tabStartTime"], tab["tabEndTime"]) for key, tab in tabs}
+
+
+def _tab_open(tab, timestamp):
+    """The client's ShopGPViewModel._IsTabTimeValid; a tab outside its table is never listed."""
+    windows = _tab_windows()
+    if tab not in windows:
+        return False
+    start, end = windows[tab]
+    return start <= timestamp and (end == -1 or timestamp <= end)
+
+
+def _normalize_bundle_tabs(row, timestamp):
+    """The row under the newest permanent tab for older ones, and for a row none of whose tabs is open."""
+    if timestamp is None or not row.get("tab"):
         return row
     current = current_permanent_bundle_tab(timestamp)
-    tabs = list(dict.fromkeys(current if tab in permanent_tabs else tab for tab in row["tab"]))
-    return {**row, "tab": [tab for tab in tabs if tab is not None]}
+    if current is None:
+        return row
+    permanent_tabs = home_bundle_tabs()
+    tabs = [current if tab in permanent_tabs else tab for tab in row["tab"]]
+    if not any(_tab_open(tab, timestamp) for tab in tabs):
+        tabs = [current]
+    return {**row, "tab": list(dict.fromkeys(tabs))}
 
 
 def client_bundle(good, timestamp=None):
@@ -367,7 +398,7 @@ def client_bundle(good, timestamp=None):
         if row.pop("carouselWindow", False):
             row["startDateTime"], row["endDateTime"] = bundle_sale_window(good, timestamp)
         row["gpTicketIdList"] = gift_package_ticket_ids(good["goodId"])
-    return _normalize_permanent_bundle_tab(row, timestamp, recurring=occurrence is not None)
+    return _normalize_bundle_tabs(row, timestamp)
 
 
 def client_bundle_catalog(timestamp, player_data=None):
@@ -389,7 +420,7 @@ def client_bundle_catalog(timestamp, player_data=None):
             },
         },
         "monthlySub": [
-            _normalize_permanent_bundle_tab({
+            _normalize_bundle_tabs({
                 **{key: value for key, value in good.items() if key != "storeId"},
                 "dailyBonus": daily["items"].copy(),
                 "imgId": daily["imgId"],
@@ -398,7 +429,7 @@ def client_bundle_catalog(timestamp, player_data=None):
             for good in catalog["monthlySub"]
         ],
         "levelGP": [
-            _normalize_permanent_bundle_tab(good, timestamp)
+            _normalize_bundle_tabs(good, timestamp)
             for good in catalog["levelGP"]
             if good["goodId"] in level_heads
         ],
@@ -407,10 +438,13 @@ def client_bundle_catalog(timestamp, player_data=None):
             for good in catalog["oneTimeGP"]
             if bundle_on_sale(good, timestamp)
         ] + (
-            [_normalize_permanent_bundle_tab(good, timestamp) for good in _available_home_bundles(player_data)]
+            [_normalize_bundle_tabs(good, timestamp) for good in _available_home_bundles(player_data)]
             if player_data is not None else []
         ),
-        "chooseGroup": [_choose_client_row(row, row["endDateTime"]) for row in _dated_choose_packs(timestamp)],
+        "chooseGroup": [
+            _normalize_bundle_tabs(_choose_client_row(row, row["endDateTime"]), timestamp)
+            for row in _dated_choose_packs(timestamp)
+        ],
         "conditionChooseGroup": [
             _choose_client_row(row, stop_sale) for row, stop_sale in _choose_offers(player_data, timestamp)
         ] if player_data is not None else [],
@@ -609,6 +643,9 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
         elif reward["type"] in ("UNI_COLLECTION", "FURN"):
             grant_furniture_reward(player_data, reward, timestamp)
             items.append(reward)
+        elif reward["type"] == "EMOTICON_SET":
+            grant_emoticon_theme(player_data, reward["id"])
+            items.append(reward)
         else:
             grant_mission_reward(player_data, reward, items)
     if group == "monthlySub" or good_id == NEWCOMER_MONTHLY_CARD_GOOD_ID:
@@ -646,6 +683,9 @@ def refresh_bundle_receipt(player_data, order, timestamp):
             status = player_data["status"]
             field = STATUS_REWARDS[kind]
             status[field] = status[field]
+        elif kind == "EMOTICON_SET":
+            emoticon = player_data["emoticon"]
+            emoticon["unlockTheme"] = emoticon["unlockTheme"].copy()
         elif kind == "NAME_CARD_SKIN":
             states = player_data["nameCardStyle"]["skin"]["state"]
             if item_id in states:

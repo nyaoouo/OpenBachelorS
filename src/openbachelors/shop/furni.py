@@ -37,10 +37,10 @@ def carousel_furniture_catalog(data, custom, timestamp=None):
         theme_id = source["themeId"]
         if window is None:
             if timestamp is None or shop_carousel_window("FURNSHOP", group_id) is None:
-                issues[group_id] = "Missing furniture carousel window"
+                issues[group_id] = "当前商店表没有这组家具的轮换时段。"
             continue
         if theme_id not in custom["themes"]:
-            issues[group_id] = "Missing current furniture theme"
+            issues[group_id] = "当前建筑数据没有此家具主题。"
             continue
         theme = custom["themes"][theme_id]
         furniture = custom["furnitures"]
@@ -51,7 +51,7 @@ def carousel_furniture_catalog(data, custom, timestamp=None):
         decoration = sum(custom["groups"][key]["comfort"] for key in sequence)
         for _, furniture_id in theme["furnitures"]:
             if furniture_id not in furniture:
-                issues[furniture_id] = "Missing current furniture definition"
+                issues[furniture_id] = "当前建筑数据没有此家具。"
                 continue
             item = furniture[furniture_id]
             count = layout.get(furniture_id, 1)
@@ -69,7 +69,7 @@ def carousel_furniture_catalog(data, custom, timestamp=None):
                 }
                 sale.append({"goodId": good_id, "count": count, "sequence": order})
             else:
-                issues[furniture_id] = "Missing matching furniture acquisition category"
+                issues[furniture_id] = "家具的获得方式既不是活动也不是家具商店限时购买。"
         if sale:
             groups[group_id] = {
                 "themeId": theme_id, "icon": source["icon"], "sequence": source["sequence"],
@@ -78,7 +78,7 @@ def carousel_furniture_catalog(data, custom, timestamp=None):
                 "imageList": source["imageList"].copy(),
             }
         else:
-            issues[group_id] = "No matching current shop furniture"
+            issues[group_id] = "这组家具没有可在商店出售的家具。"
     return goods, groups, issues
 
 
@@ -91,24 +91,24 @@ def local_furniture_catalog(furniture, visible, timestamp, permanent=None):
         if furniture_id in available:
             continue
         if "name" not in item or "iconId" not in item or not item["name"] or not item["iconId"]:
-            issues[furniture_id] = "Missing current furniture name or icon"
+            issues[furniture_id] = "家具缺少名称或图标。"
             continue
         limit = item["isOnly"] if "isOnly" in item else None
         if type(limit) is not int or (limit != -1 and limit < 1) or (
             "sortId" not in item or type(item["sortId"]) is not int
         ):
-            issues[furniture_id] = "Invalid current furniture limit or display order"
+            issues[furniture_id] = "家具的持有上限或排序数据无效。"
             continue
         coin = item["priceCoin"] if "priceCoin" in item else 0
         diamond = item["priceDia"] if "priceDia" in item else 0
         if type(coin) is not int or type(diamond) is not int or min(coin, diamond) < 0:
-            issues[furniture_id] = "Invalid current furniture shop price"
+            issues[furniture_id] = "家具的商店价格数据无效。"
             continue
         if not coin and not diamond:
             rarity = item["rarity"] if "rarity" in item else None
             coin = LOCAL_FURNITURE_PRICES.get(rarity) if type(rarity) is int else None
             if coin is None:
-                issues[furniture_id] = "Unknown furniture rarity for local price"
+                issues[furniture_id] = "家具没有官方价格，其稀有度也没有本地定价。"
                 continue
         goods[local_furniture_good_id(furniture_id)] = {
             "furniId": furniture_id, "shopDisplay": 0, "priceCoin": coin, "priceDia": diamond,

@@ -104,6 +104,21 @@
             "anon/084fda11b5566ba7dd6adfc2d56763a9.bin": "CAB-658d74aab777086fc32b93f385be999a"
         }
     },
+    "LIMITED_79_0_1": {
+        "version": "26-11-13-06-37-23-89286612",
+        "index": "2a7d87762a96cd779cd81028335beed3.idx",
+        "indexSha256": "b21f28ffe6b26c2089cb61ddc26f4348a3fd05afb387cc9a7098caa495b2481a",
+        "compactIndexSha256": "d762149a2f5f4f3640c348e71158f22bfcf8501236c321d8b568157aacbe3187",
+        "bannerSha256": "17bd2e68c8cd5a28471df364e4ace67d02a72e85182fc2945d7c41050d4e831d",
+        "bannerHash": "029e9e7a6800becb66a9567f251823cc",
+        "dependencies": {
+            "[uc]shaders.ab": "[uc]shaders.ab",
+            "arts/[pack]cmgachapool.ab": "arts/[pack]cmgachapool.ab",
+            "arts/ui/[uc]fxcommon.ab": "arts/ui/[uc]fxcommon.ab",
+            "anon/12d257c4e2903e954f4f90d4d2c2f6cb.bin": "CAB-967586173c51ac60f86de17c3e4b1a32",
+            "anon/e4562f0c159b799ada716b4d12ef0003.bin": "CAB-658d74aab777086fc32b93f385be999a"
+        }
+    },
     "LIMITED_56_0_1": {
         "version": "24-11-01-18-18-57-490182",
         "index": "54c13f26f3c82e8feb9351280a5bcf53.idx",

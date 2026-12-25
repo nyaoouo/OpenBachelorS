@@ -26,10 +26,17 @@ def shop_overlay_items():
         if int(faketime()) <= good["endDateTime"] and (reason := choose_pack_issue(good)):
             issues[f"shop-bundle:{good['goodId']}"] = reason
     definitions = const_json_loader[SHOP_CLIENT_TABLE]["shopGPDataDict"]
+    newcomer = {good["goodId"] for good in bundle_catalog()["conditionChooseGroup"]}
+    for good_id, row in definitions:
+        if row["condTrigPackageType"] == "CHOOSE_NEWBIE" and good_id not in newcomer:
+            issues[f"shop-bundle:{good_id}"] = "当前商店表的新人组合包缺少本地内容和登记时间，未上架；新账号仍提供旧版。"
     configured = bundle_goods()
-    for good_id in UNREVIEWED_BUNDLE_IDS:
-        if good_id in definitions and good_id not in configured:
-            issues[f"shop-unreviewed-bundle:{good_id}"] = "Missing verified bundle contents and checkout data"
+    unreviewed = [good_id for good_id in UNREVIEWED_BUNDLE_IDS if good_id in definitions and good_id not in configured]
+    if unreviewed:
+        first = unreviewed[0]
+        issues["shop-unreviewed-bundle"] = (
+            f"「{definitions[first]['displayName']}」（{first}）等 {len(unreviewed)} 个礼包缺少经核实的内容和售价，未上架。"
+        )
     _, _, furniture_issues = carousel_furniture_catalog(
         const_json_loader[FURNITURE_SHOP], const_json_loader[BUILDING_DATA]["customData"],
     )
@@ -40,7 +47,7 @@ def shop_overlay_items():
     issues.update(high_voucher_issues(int(faketime())))
     for skin_id, _ in const_json_loader[VOUCHER_DATA]["pastSkins"].copy():
         if voucher_skin_item(skin_id) is None:
-            issues[f"shop-voucher-skin:{skin_id}"] = "Missing current skin definition"
+            issues[f"shop-voucher-skin:{skin_id}"] = "当前时装表没有此时装。"
     contracts = {**STANDARD_CONTRACTS, **kernel_contracts()}
     characters = const_json_loader[CHARACTER_TABLE]
     pools = {row["gachaPoolId"]: row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]}
@@ -49,9 +56,9 @@ def shop_overlay_items():
         if pool_id not in contracts and (pool["gachaRuleType"] not in checked_rules or not pool["dynMeta"]):
             continue
         if voucher_pool_window(pool) is None:
-            issues[f"shop-voucher-pool:{pool_id}"] = "Invalid current headhunting pool window"
+            issues[f"shop-voucher-pool:{pool_id}"] = "寻访卡池的开放时间数据无效。"
             continue
         for char_id in contracts.get(pool_id, ()):
             if char_id not in characters:
-                issues[f"shop-voucher-contract:{char_id}"] = "Missing current character definition"
+                issues[f"shop-voucher-contract:{char_id}"] = "当前干员表没有此干员。"
     return [{"id": key, "state": "off", "reason": reason} for key, reason in issues.items()]

@@ -58,9 +58,15 @@ def _sticker(item):
     return preview, (icon,), (icon, preview)
 
 
+def _emoticon(item):
+    icon = f"arts/items/icons/{item}"
+    return icon, (icon,), (icon, f"ui/emoticon/theme/[uc]{item}/res_holder")
+
+
 # Index addresses are lower-case whatever the item id's case.
 _ADDRESSES = {
     "backgrounds": _background, "themes": _theme, "avatars": _avatar, "nameCards": _name_card, "stickers": _sticker,
+    "emoticons": _emoticon,
 }
 
 

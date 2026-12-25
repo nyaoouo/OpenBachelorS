@@ -7,8 +7,9 @@ from .manager import (
     V2_TEMPLATE, OpeningReclamationV2, fill_portable, project_v2_for_client, recover_v2_starter,
 )
 from .base import refresh_repair_discount
-from .guides import finish_reclamation_tip
+from .guides import finish_reclamation_tip, offer_page_tips
 from .layout import refresh_layouts
+from .missions import refresh_v2_supply
 from .progress import (
     MEDAL_TEMPLATES, _medal_progress, recover_v2_medal_progress, v2_achievement_progress, v2_prosperity_balance,
 )
@@ -232,6 +233,8 @@ def _refresh(player_data, topic_id, timestamp):
     if day:
         _fill_missing(theme, {"build": {"book": {}, "building": {}, "tactical": {}, "animal": {}}})
         refresh_v2_recipes(theme, detail)
+        refresh_v2_supply(theme, detail)
+        offer_page_tips(OpeningReclamationV2(player_data, timestamp))
     refresh_v2_rift(theme)
     upgrade_hunt_prey(theme, player_data.extra_save.save_obj)
     if settlement_lost(theme["riftInfo"]):

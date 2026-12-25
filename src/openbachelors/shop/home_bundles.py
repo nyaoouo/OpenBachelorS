@@ -2,7 +2,7 @@ from functools import cache
 
 from ..const.filepath import DISPLAY_META_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..user.profile_cosmetics import cosmetic_catalog, player_owns_opening_cosmetic
+from ..user.profile_cosmetics import COSMETIC_TYPES, cosmetic_catalog, player_owns_opening_cosmetic
 from .goods import SHOP_CLIENT_TABLE
 from ..resource.stock_base import log_off
 
@@ -15,7 +15,7 @@ CATEGORY_TAB_NAME = "装扮组合"  # user ruling [74], the planner's default na
 CATEGORY_SORT_ID = 9999
 HOME_BUNDLE_FIELDS = (
     ("backgrounds", "HOME_BACKGROUND"), ("themes", "HOME_THEME"), ("avatars", "PLAYER_AVATAR"),
-    ("nameCards", "NAME_CARD_SKIN"), ("stickers", "STICKER"),
+    ("nameCards", "NAME_CARD_SKIN"), ("stickers", "STICKER"), ("emoticons", "EMOTICON_SET"),
 )
 
 # The in-place edit rewrites the retired row's 12-byte name; another length would need a relocating edit.
@@ -37,9 +37,10 @@ def _items(definition):
 
 
 def _catalogs():
-    catalogs = {kind: cosmetic_catalog(kind) for _, kind in HOME_BUNDLE_FIELDS if kind != "STICKER"}
+    catalogs = {kind: cosmetic_catalog(kind) for _, kind in HOME_BUNDLE_FIELDS if kind in COSMETIC_TYPES}
     meta = const_json_loader[DISPLAY_META_TABLE]
     catalogs["STICKER"] = meta["stickerData"]["stickerMap"] if "stickerData" in meta else {}
+    catalogs["EMOTICON_SET"] = meta["emoticonData"]["emoticonThemeDataDict"] if "emoticonData" in meta else {}
     return catalogs
 
 
@@ -101,7 +102,15 @@ def home_bundle_goods():
 def _owns(player_data, item):
     if item["type"] == "STICKER":
         return item["id"] in player_data["gallery"]["stickerMap"]
+    if item["type"] == "EMOTICON_SET":
+        return item["id"] in player_data["emoticon"]["unlockTheme"].copy()
     return player_owns_opening_cosmetic(player_data, item["type"], item["id"])
+
+
+def grant_emoticon_theme(player_data, theme_id):
+    themes = player_data["emoticon"]["unlockTheme"].copy()
+    if theme_id not in themes:
+        player_data["emoticon"]["unlockTheme"] = [*themes, theme_id]
 
 
 def missing_home_bundle_items(player_data, good):

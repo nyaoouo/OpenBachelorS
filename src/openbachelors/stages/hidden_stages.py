@@ -9,7 +9,7 @@ from ..content.requests import require_opening_mode
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
 from ..char_build.equipment import battle_stats
-from ..quest.stage import COMPLETE, unlock_opening_stages
+from ..quest.stage import COMPLETE, FAILED, has_cleared_opening_stage, unlock_opening_stages
 from ..resource.stock_base import log_off, log_unsupported
 
 
@@ -29,8 +29,8 @@ def _hidden_rows() -> list[dict]:
     return const_json_loader[ACTIVITY_TABLE]["hiddenStageData"].copy()
 
 
-def _fresh_missions(row: dict) -> list[dict]:
-    return [{"target": 1, "value": 0} for _ in row["missions"]]
+def _fresh_mission() -> dict:
+    return {"target": 1, "value": 0}
 
 
 def _is_int(value) -> bool:
@@ -38,16 +38,21 @@ def _is_int(value) -> bool:
 
 
 def _valid_missions(entry: dict, row: dict) -> bool:
+    # The client shows one clue per entry, in table order, and the rest as locked.
     missions = entry.get("missions")
     return (
         isinstance(missions, list)
-        and len(missions) == len(row["missions"])
+        and len(missions) <= len(row["missions"])
         and all(isinstance(m, dict) and _is_int(m.get("value")) and _is_int(m.get("target")) for m in missions)
     )
 
 
 def _all_done(entry: dict, row: dict) -> bool:
-    return _valid_missions(entry, row) and all(m["value"] >= m["target"] for m in entry["missions"])
+    return (
+        _valid_missions(entry, row)
+        and len(entry["missions"]) == len(row["missions"])
+        and all(m["value"] >= m["target"] for m in entry["missions"])
+    )
 
 
 def _enemy_ids(name: str) -> list[str]:
@@ -111,30 +116,56 @@ def fresh_hidden_stages_template(template: dict, timestamp: int) -> None:
     if not isinstance(dungeon, dict) or "hideStages" not in dungeon:
         log_off("hidden_stages:template", "dungeon.hideStages is absent from the template")
         return
-    dungeon["hideStages"] = {row["stageId"]: {"missions": _fresh_missions(row), "unlock": 0} for row in _hidden_rows()}
+    dungeon["hideStages"] = {row["stageId"]: {"missions": [], "unlock": 0} for row in _hidden_rows()}
+
+
+def _sync_clues(player_data, row: dict) -> bool:
+    """Keeps a mission entry per clue whose unlockStageId is cleared; progress already made is never dropped."""
+    hide, hidden_id = player_data["dungeon"]["hideStages"], row["stageId"]
+    entry = hide[hidden_id].copy() if hidden_id in hide else {"unlock": 0}
+    if entry.get("unlock") != 0:
+        return False
+    old = entry["missions"] if _valid_missions(entry, row) else []
+    shown = 0
+    for index, mission in enumerate(row["missions"]):
+        progressed = index < len(old) and old[index]["value"] > 0
+        if progressed or has_cleared_opening_stage(player_data, mission["unlockStageId"]):
+            shown = index + 1
+    missions = [dict(old[index]) if index < len(old) else _fresh_mission() for index in range(shown)]
+    if hidden_id not in hide:
+        if not missions:
+            return False
+        hide[hidden_id] = {"unlock": 0}
+    elif entry.get("missions") == missions:
+        return False
+    hide[hidden_id]["missions"] = missions
+    return True
 
 
 def record_hidden_stages_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:
     # A practice finish records no stage clear, so it carries no mission progress either.
-    if attempt["practice"] or attempt["completeState"] != COMPLETE:
+    if attempt["practice"] or attempt["completeState"] == FAILED:
         return
     if "hideStages" not in player_data["dungeon"]:
         return
     for row in _hidden_rows():
+        _sync_clues(player_data, row)
+        if attempt["completeState"] != COMPLETE:
+            continue
         hidden_id = row["stageId"]
         for index, mission in enumerate(row["missions"]):
             if mission["missionStageId"] != attempt["stageId"]:
                 continue
             hide = player_data["dungeon"]["hideStages"]
             entry = hide[hidden_id].copy() if hidden_id in hide else {}
-            missions = entry["missions"] if _valid_missions(entry, row) else _fresh_missions(row)
+            if not _valid_missions(entry, row) or index >= len(entry["missions"]):
+                continue
+            missions = [dict(item) for item in entry["missions"]]
             if missions[index]["value"] >= missions[index]["target"]:
                 continue
             rule = _parse_mission(f"hidden_stages:{hidden_id}/{index}", mission)
             if rule is not None and _met(rule, _battle_kills(summary)):
                 missions[index]["value"] = missions[index]["target"]
-                if hidden_id not in hide:
-                    hide[hidden_id] = {"unlock": 0}
                 hide[hidden_id]["missions"] = missions
 
 
@@ -163,7 +194,7 @@ def repair_hidden_stages_template_state(player_data, timestamp: int) -> bool:
             and _all_done(entry, row)
             and not _played(stages, hidden_id)
         ):
-            hide[hidden_id]["missions"] = _fresh_missions(row)
+            hide[hidden_id]["missions"] = []
             hide[hidden_id]["unlock"] = 0
             if hidden_id in stages:
                 del stages[hidden_id]
@@ -172,7 +203,11 @@ def repair_hidden_stages_template_state(player_data, timestamp: int) -> bool:
 
 
 def sync_hidden_stages(player_data, timestamp: int) -> bool:
-    return repair_hidden_stages_template_state(player_data, timestamp)
+    changed = repair_hidden_stages_template_state(player_data, timestamp)
+    if "hideStages" in player_data["dungeon"]:
+        for row in _hidden_rows():
+            changed |= _sync_clues(player_data, row)
+    return changed
 
 
 def hidden_stages_stage_allowed(player_data, stage_id: str) -> bool | None:
