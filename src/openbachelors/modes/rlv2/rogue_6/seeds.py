@@ -1,11 +1,11 @@
 import random
 
-from ..game import opening_roguelike_pending, opening_roguelike_theme
+from ..game import roguelike_pending, roguelike_theme
 from .goods_scrap import GOODS, SEED
 from .move_scrap import VEHICLE_SCRAPS
 from .passive_scrap import PASSIVE_SCRAPS
 from .scrap import (
-    ADDON_PART, BLACKFLOW_SCRAP, add_blackflow_scrap, scrap_catalogue, scrap_enrolled, scrap_weights,
+    ADDON_PART, BLACKFLOW_SCRAP, add_scrap, scrap_catalogue, scrap_enrolled, scrap_weights,
 )
 from ..items import apply_run_resource
 from ....util.run_random import weighted_sample
@@ -45,11 +45,11 @@ def _supported_scraps(groups):
                 yield key, kind, number
 
 
-def blackflow_shop_prices():
+def shop_prices():
     return {key: _SHOP_PRICES[kind][number] for key, kind, number in _supported_scraps(_SHOP_PRICES)}
 
 
-def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distance=0, frostcrystal_defeat=False):
+def apply_goods(current, run, event, *, count=1, perfect=None, distance=0, frostcrystal_defeat=False):
     """Apply one accepted action. A shop visit already includes the non-battle node effect."""
     if BLACKFLOW_SCRAP not in run or type(count) is not int or count <= 0:
         return
@@ -68,7 +68,7 @@ def apply_blackflow_goods(current, run, event, *, count=1, perfect=None, distanc
                 if (good := GOODS.get(item["id"])) is not None and good.zone_gift is not None
             ]
             for item_id in gifts:
-                add_blackflow_scrap(scrap, progress, item_id)
+                add_scrap(scrap, progress, item_id)
         return
 
     for slot, item in list(inventory):
@@ -95,7 +95,7 @@ def _normal(current):
 
 def _legacy_gifts():
     # Only init_gift rows have a supported payout without the optional initial-support choice.
-    theme = opening_roguelike_theme("rogue_6")
+    theme = roguelike_theme("rogue_6")
     gifts = {}
     for key, info in theme["legacyItems"]:
         if info["hideLegacyItem"] or key not in theme["relics"]:
@@ -111,7 +111,7 @@ def _legacy_gifts():
     return gifts
 
 
-def consume_blackflow_legacy(current, run, record):
+def consume_legacy(current, run, record):
     if not _normal(current) or run.get("legacyHarvested"):
         return []
     run["legacyHarvested"] = True
@@ -128,7 +128,7 @@ def consume_blackflow_legacy(current, run, record):
     return used
 
 
-def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, record=None):
+def identify_seeds(current, run, count, *, node_id, secret_shop, record=None):
     if not secret_shop or type(count) is not int or count < 1:
         return
     player = current["player"]
@@ -136,7 +136,7 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, recor
     zone = cursor["zone"]
     if (
         player["state"] != "PENDING"
-        or opening_roguelike_pending(current, "SHOP") is None
+        or roguelike_pending(current, "SHOP") is None
         or BLACKFLOW_SCRAP not in run or "scrap" not in current["module"]
     ):
         return
@@ -171,7 +171,7 @@ def identify_blackflow_seeds(current, run, count, *, node_id, secret_shop, recor
     for slot in spent:
         del inventory[slot]
     for reward in response["scrap"]:
-        add_blackflow_scrap(scrap, progress, reward["id"])
+        add_scrap(scrap, progress, reward["id"])
     if response["legacy"]:
         record["legacy"] = legacy
         run["legacyHarvested"] = True

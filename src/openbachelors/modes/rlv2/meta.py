@@ -3,7 +3,7 @@ from collections import Counter
 from ...const.filepath import RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
-from .squad_unlock import refresh_opening_roguelike_bands
+from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
 from .relics import raised_battle_experience
 from .shop import is_shop_event, shop_content
@@ -72,11 +72,11 @@ def _sync_talent_points(theme, progress):
         buff["pointOwned"] = points
 
 
-def sync_opening_roguelike_talent_points(player_data, theme):
+def sync_roguelike_talent_points(player_data, theme):
     _sync_talent_points(theme, player_data["rlv2"]["outer"][theme])
 
 
-def initialize_opening_roguelike_meta(theme, progress):
+def initialize_roguelike_meta(theme, progress):
     if "bank" not in progress:
         progress["bank"] = {}
     bank = progress["bank"]
@@ -131,10 +131,10 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     }
 
 
-def opening_roguelike_shop_bank(player_data, theme, *, shop=None):
+def roguelike_shop_bank(player_data, theme, *, shop=None):
     rogue = player_data["rlv2"]
     progress = rogue["outer"][theme]
-    initialize_opening_roguelike_meta(theme, progress)
+    initialize_roguelike_meta(theme, progress)
     current = rogue["current"]
     return _bank_fields(current, theme, progress["bank"], _bank_withdrawal(player_data, current), shop=shop)
 
@@ -168,7 +168,7 @@ def _write_shop_bank(player, fields):
     player["pending"] = pending
 
 
-def refresh_opening_roguelike_shop_bank(player_data):
+def refresh_roguelike_shop_bank(player_data):
     rogue = player_data["rlv2"]
     current = rogue["current"]
     shop = _open_shop(current)
@@ -182,7 +182,7 @@ def refresh_opening_roguelike_shop_bank(player_data):
         _write_shop_bank(current["player"], fields)
 
 
-def transfer_opening_roguelike_gold(player_data, deposit):
+def transfer_roguelike_gold(player_data, deposit):
     rogue = player_data["rlv2"]
     current = rogue["current"]
     player = current["player"]
@@ -222,7 +222,7 @@ def transfer_opening_roguelike_gold(player_data, deposit):
     return {}
 
 
-def unlock_opening_roguelike_talent(player_data, theme, talent_id):
+def unlock_roguelike_talent(player_data, theme, talent_id):
     table = _topic_table()
     if theme not in table["details"] or theme not in player_data["rlv2"]["outer"]:
         return {"result": 1, "error": "Unknown Integrated Strategies theme"}
@@ -256,7 +256,7 @@ def unlock_opening_roguelike_talent(player_data, theme, talent_id):
     unlocked[talent_id] = 1
     if cost:
         buff["pointCost"] += cost
-    refresh_opening_roguelike_bands(player_data, theme, detail)
+    refresh_roguelike_bands(player_data, theme, detail)
     return {}
 
 
@@ -308,7 +308,7 @@ def _applied_talents(player_data, theme, game):
         yield talent_id, talent, minimum
 
 
-def opening_roguelike_talent_ids(player_data, theme, game):
+def roguelike_talent_ids(player_data, theme, game):
     return {talent_id for talent_id, _, _ in _applied_talents(player_data, theme, game)}
 
 
@@ -322,7 +322,7 @@ def _talent_values(player_data, theme, game):
     return dict(values)
 
 
-def apply_opening_roguelike_talents(player_data, theme, run):
+def apply_roguelike_talents(player_data, theme, run):
     values = _talent_values(player_data, theme, run["game"])
     extra = player_data.extra_save.save_obj
     extra[RUN_TALENTS] = values
@@ -342,11 +342,11 @@ def apply_opening_roguelike_talents(player_data, theme, run):
         prop["population"]["max"] += population
 
 
-def has_opening_roguelike_talents(player_data):
+def has_roguelike_talents(player_data):
     return RUN_TALENTS in player_data.extra_save.save_obj
 
 
-def opening_roguelike_talent_buffs(player_data, theme):
+def roguelike_talent_buffs(player_data, theme):
     if player_data["rlv2"]["current"]["game"]["theme"] != theme:
         return []
     values = player_data.extra_save.save_obj.get(RUN_TALENTS, {})
@@ -367,7 +367,7 @@ def opening_roguelike_talent_buffs(player_data, theme):
     return buffs
 
 
-def opening_roguelike_experience_gain(player_data, experience):
+def roguelike_experience_gain(player_data, experience):
     values = player_data.extra_save.save_obj.get(RUN_TALENTS, {})
     current = player_data["rlv2"]["current"]
     theme = current["game"]["theme"]
@@ -377,7 +377,7 @@ def opening_roguelike_experience_gain(player_data, experience):
     )
 
 
-def settle_opening_roguelike_meta(player_data, brief, score):
+def settle_roguelike_meta(player_data, brief, score):
     theme = brief["theme"]
     progress = player_data["rlv2"]["outer"][theme]
     buff = progress["buff"]

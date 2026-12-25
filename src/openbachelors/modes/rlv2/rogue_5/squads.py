@@ -1,6 +1,6 @@
 from random import Random
 
-from ..game import opening_roguelike_theme
+from ..game import roguelike_theme
 from ..items import available_run_relics, immediate_reward_tickets
 
 
@@ -11,8 +11,8 @@ SQUAD_RELIC_POOLS = {
 }
 
 
-def yan_squad_buffs(current, kind):
-    theme = opening_roguelike_theme(THEME)
+def squad_fields(current, kind):
+    theme = roguelike_theme(THEME)
     for _, item in current["inventory"]["relic"]:
         item_id = item["id"]
         if item_id not in theme["items"] or theme["items"][item_id]["type"] != "BAND":
@@ -22,9 +22,9 @@ def yan_squad_buffs(current, kind):
                 yield {field["key"]: field for _, field in buff["blackboard"]}
 
 
-def yan_squad_relic(current, pool_id, key):
+def squad_relic(current, pool_id, key):
     """A relic of the pool's rarity, any relic when none of it is left, else None."""
-    theme = opening_roguelike_theme(THEME)
+    theme = roguelike_theme(THEME)
     # No event is pending to open a ticket from, so relics that grant one are left out.
     pool = [
         (item_id, rarity)
@@ -36,14 +36,14 @@ def yan_squad_relic(current, pool_id, key):
     return Random(key).choice(matching) if matching else None
 
 
-def apply_yan_merchant_discount(current, goods):
+def apply_merchant_discount(current, goods):
     discounts = {
         (fields["id"]["valueStr"], fields["rarity"]["valueStr"]): fields["up"]["value"]
-        for fields in yan_squad_buffs(current, "shop_discount_rarity")
+        for fields in squad_fields(current, "shop_discount_rarity")
     }
     if not discounts:
         return
-    theme = opening_roguelike_theme(THEME)
+    theme = roguelike_theme(THEME)
     for good in goods:
         rarity = theme["items"][good["itemId"]]["rarity"]
         if (discount := discounts.get((good["priceId"], rarity))) is not None:

@@ -4,24 +4,24 @@ from random import Random
 from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic
 from ..incident_events import option
-from ..game import RUN_PROGRESS, opening_roguelike_pending, opening_roguelike_theme
+from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..items import available_run_relics
 from ..nodes import NODE_KINDS, node_scene, normal_run, place_end_column_node
 from ..wish import LEAVE, WISH_NODES, owned_relics
 from .copper import (
     DRAW_DIVINATIONS,
-    grant_yan_draw_squad_rewards,
-    yan_bag_has_level,
-    yan_draw_event,
-    yan_drawn_levels,
-    yan_throw_levels,
+    grant_draw_squad_rewards,
+    bag_has_level,
+    draw_event,
+    drawn_levels,
+    throw_levels,
 )
 from .stash import (
     POOL_TICKETS,
     STASH_KEY,
     STASH_LIMIT_KEY,
     TICKET_PREFIX,
-    yan_floor_stash_grants,
+    floor_stash_grants,
 )
 
 
@@ -158,7 +158,7 @@ def wish_branch(seed, node_key):
     return Random(f"{seed}:wish-branch:{node_key}:yan").choice(sorted(WISH_BRANCHES))
 
 
-class YanNodeHooks:
+class NodeHooks:
     """Yan side of the node host: ticket pools, stash effects and the coin throws of hosted events."""
 
     def resolve_node_pool(self, pool_id, key):
@@ -168,22 +168,22 @@ class YanNodeHooks:
 
     def node_effect(self, effect, key):
         if effect == "throw":
-            return self.yan_start_throw("INCIDENT", None, key)
+            return self.start_throw("INCIDENT", None, key)
         current = self.player_data["rlv2"]["current"]
         if effect == "stash_limit_up":
-            state = self.yan_stash_state()
+            state = self.stash_state()
             state["limitBonus"] = (state["limitBonus"] if "limitBonus" in state else 0) + 1
-            self.yan_ensure_stash()
+            self.ensure_stash()
             return None
-        entries = self.yan_stash_entries(current)
+        entries = self.stash_entries(current)
         if effect == "stash_top_up":
             kept, count = entries, max(0, current["inventory"][STASH_LIMIT_KEY] - len(entries))
         elif effect == "stash_reroll":
             kept, count = [], len(entries)
         else:
             return super().node_effect(effect, key)
-        granted = yan_floor_stash_grants(
-            opening_roguelike_theme(THEME), [(STASH_POOL, count)], count, Random(key),
+        granted = floor_stash_grants(
+            roguelike_theme(THEME), [(STASH_POOL, count)], count, Random(key),
         )
         current["inventory"][STASH_KEY] = [*kept, *granted]
         self.record_node_fact("stash_grant", stashIds=granted, source=effect)
@@ -203,27 +203,27 @@ class YanNodeHooks:
             and "settled" in record and scene_id in record["settled"]
         ):
             # A save from before the settled scene kept the gift choice still lists only the leave.
-            stored = opening_roguelike_pending(current, "SCENE")["content"]["scene"]
+            stored = roguelike_pending(current, "SCENE")["content"]["scene"]
             if LEAVE in stored["choices"] and stored["choices"][LEAVE]:
                 self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=LEAVE)
                 self.response["items"] = []
                 self.on_node_finished(current, content.kind)
-                return self.finish_opening_scene()
+                return self.finish_story_scene()
         return super().select_hosted_scene(content, scene_id)
 
-    def yan_start_throw(self, kind, choice, key):
+    def start_throw(self, kind, choice, key):
         """The DRAW_COPPER event of a hosted coin throw; the coins are only read, never marked drawn."""
         current = self.player_data["rlv2"]["current"]
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         state = progress[HOSTED_DRAW] = {"kind": kind, "choice": choice, "scene": None}
-        event = yan_draw_event(current, f"{key}:throw")
+        event = draw_event(current, f"{key}:throw")
         draw = event["content"]["drawCopper"]
-        draw["divineEventId"] = self.yan_throw_divine(
-            state, draw["divineEventId"], yan_throw_levels(current, draw["copper"]),
+        draw["divineEventId"] = self.throw_divine(
+            state, draw["divineEventId"], throw_levels(current, draw["copper"]),
         )
         return event
 
-    def yan_throw_divine(self, state, divine_id, levels):
+    def throw_divine(self, state, divine_id, levels):
         """Store the outcome of a throw on its state; returns the EVENT divination id that shows it."""
         if state["kind"] == "INCIDENT":
             state["level"] = DIVINATION_LEVELS[divine_id]
@@ -247,10 +247,10 @@ class YanNodeHooks:
             self.replay_player_pending(player, player["cursor"]["position"].copy())
             self.replay_entry_grants(current)
             return True
-        pending = opening_roguelike_pending(current, "DRAW_COPPER")
+        pending = roguelike_pending(current, "DRAW_COPPER")
         if pending is None:
             return False
-        levels = yan_drawn_levels(current, pending)
+        levels = drawn_levels(current, pending)
         if state["kind"] == "INCIDENT":
             divine_id = pending["content"]["drawCopper"]["divineEventId"]
             scene = TICKET_THROW_SCENES[state["level"] if "level" in state else DIVINATION_LEVELS[divine_id]]
@@ -259,18 +259,18 @@ class YanNodeHooks:
         else:
             scene = YAN_WISH.settle(self, state, levels)
         state["scene"] = scene
-        gained = grant_yan_draw_squad_rewards(current, levels.count("HIGH"))
+        gained = grant_draw_squad_rewards(current, levels.count("HIGH"))
         self.response["items"] = gained
         for reward in gained:
-            self.yan_record_item("item_gain", reward["id"], reward["count"], "yan_copper")
+            self.record_item("item_gain", reward["id"], reward["count"], "yan_copper")
         self.record_node_fact(
             "yan_copper_throw", copper=pending["content"]["drawCopper"]["copper"].copy(), sceneId=scene,
         )
-        self.show_opening_scene(scene)
+        self.show_story_scene(scene)
         return True
 
 
-class YanWish:
+class SignWish:
     """相会: pick a sign token, or throw the coins for all of them (花钱) or a rarer one (厉钱)."""
 
     def content(self, route):
@@ -296,7 +296,7 @@ class YanWish:
         floor, node_id = route.node_record_key().split(":")
         rng = Random(f"{route.procedural_seed()}:wish:{floor}:{node_id}:yan")
         pool = available_run_relics(
-            opening_roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
+            roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
         )
         picks = {}
         for slot in ("left", "right", "hidden", "rare"):
@@ -327,7 +327,7 @@ class YanWish:
             choices.append(branch["gamble"])
             # A 厉钱 win gives the rarer relic and destroys the shown signs, so only the 花钱 gamble previews them.
             previews[branch["gamble"]] = [(item, 1) for item in held] if branch["coin"] == "HIGH" else []
-            if not yan_bag_has_level(route.player_data["rlv2"]["current"], branch["coin"]):
+            if not bag_has_level(route.player_data["rlv2"]["current"], branch["coin"]):
                 locked.append(branch["gamble"])
         elif scene_id in WISH_NEXT:
             choices = [WISH_NEXT[scene_id]]
@@ -362,7 +362,7 @@ class YanWish:
             branch = record["branch"] = wish_branch(route.procedural_seed(), route.node_record_key())
             return self.scene(route, branch, record)
         if scene_id in WISH_BRANCHES and choice_id == WISH_BRANCHES[scene_id]["gamble"]:
-            return route.yan_start_throw("WISH", choice_id, f"{route.procedural_seed()}:{route.node_record_key()}")
+            return route.start_throw("WISH", choice_id, f"{route.procedural_seed()}:{route.node_record_key()}")
         return None
 
     def settle(self, route, state, levels):
@@ -393,7 +393,7 @@ SACRIFICE_EVENTS = {
 }
 
 
-YAN_WISH = YanWish()
+YAN_WISH = SignWish()
 
 
 NODES = NodeData(

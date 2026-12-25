@@ -32,7 +32,7 @@ SCENE_REWARDS = {
 }
 
 
-def sarkaz_angel_route(game, *, cleared_default, has_reality):
+def offer_angel_route(game, *, cleared_default, has_reality):
     if (
         game["theme"] != "rogue_4" or game["mode"] != "NORMAL" or game["modeGrade"] != 0
         or game["predefined"] is not None or not cleared_default or not has_reality
@@ -41,7 +41,7 @@ def sarkaz_angel_route(game, *, cleared_default, has_reality):
     return {"phase": "offered"}
 
 
-def sarkaz_angel_pending(scene_id):
+def angel_pending(scene_id):
     choices = SCENE_CHOICES.get(scene_id)
     if choices is None:
         return None
@@ -77,7 +77,7 @@ def _spend_ideas(fragments, count):
     return {"usedIds": selected, "spentWeight": sum(fragments[index]["weight"] for index in selected)}
 
 
-def sarkaz_angel_reroll(route, *, floor, node_id, valid_target, has_horn, fragments, cost=1):
+def angel_reroll(route, *, floor, node_id, valid_target, has_horn, fragments, cost=1):
     if (
         not route or route.get("phase") != "offered" or floor != PORTAL_FLOOR
         or not isinstance(node_id, str) or not node_id or not valid_target or not has_horn
@@ -94,7 +94,7 @@ def sarkaz_angel_reroll(route, *, floor, node_id, valid_target, has_horn, fragme
     }
 
 
-def sarkaz_angel_pay_portal(route, *, floor, node_id, choice, fragments):
+def angel_pay_portal(route, *, floor, node_id, choice, fragments):
     if (
         not route or route.get("phase") != "revealed" or floor != PORTAL_FLOOR
         or route["nodeId"] != node_id or choice != "choice_ro4_eportal1_1"
@@ -126,7 +126,7 @@ def _portal_zone(node_types):
     return {"id": PORTAL_ZONE, "index": PORTAL_INDEX, "variation": [], "nodes": nodes}
 
 
-def sarkaz_angel_enter_portal(route, *, floor, node_id, choice, parent_cursor, node_types):
+def angel_enter_portal(route, *, floor, node_id, choice, parent_cursor, node_types):
     if (
         not route or route.get("phase") != "paid" or floor != PORTAL_FLOOR
         or route["nodeId"] != node_id or choice != "choice_ro4_eportal1_3"
@@ -140,14 +140,14 @@ def sarkaz_angel_enter_portal(route, *, floor, node_id, choice, parent_cursor, n
     }
 
 
-def sarkaz_angel_portal_context(route, *, zone_index):
+def angel_portal_context(route, *, zone_index):
     if not route or route.get("phase") != "in_portal" or zone_index != PORTAL_INDEX:
         return None
     return {"floor": route["parentFloor"], "zoneId": PORTAL_ZONE}
 
 
-def sarkaz_angel_exit_portal(route, *, zone_index, node_id, stage_id=None, accepted_win=False, declined=False):
-    if sarkaz_angel_portal_context(route, zone_index=zone_index) is None:
+def angel_exit_portal(route, *, zone_index, node_id, stage_id=None, accepted_win=False, declined=False):
+    if angel_portal_context(route, zone_index=zone_index) is None:
         return None
     if accepted_win and not declined and node_id == "300" and stage_id == PORTAL_BOSS:
         phase = "returned"
@@ -158,7 +158,7 @@ def sarkaz_angel_exit_portal(route, *, zone_index, node_id, stage_id=None, accep
     return {"state": {"phase": phase}, "cursor": deepcopy(route["parentCursor"])}
 
 
-def sarkaz_angel_boss_advance(route, *, floor, stage_id, accepted_win, has_time_and_light, has_final_key):
+def angel_boss_advance(route, *, floor, stage_id, accepted_win, has_time_and_light, has_final_key):
     if not route or not accepted_win or not has_time_and_light or has_final_key:
         return None
     if route.get("phase") == "returned" and floor == 5 and stage_id in ("ro4_b_4", "ro4_b_5"):

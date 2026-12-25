@@ -19,8 +19,6 @@ UNIT_TOTAL_TEMPLATE = "PassStageWithActiveTotal"
 EVENT_TEMPLATE = "Act25SideSimpleEventAtLeast"
 CUT_TEMPLATE = "ActivityCutTree"
 CONFINEMENT_TEMPLATE = "ActivityConfinementTotal"
-# The table names `act30sre_tr01`, which is no stage anywhere; the suite's own tutorial is `act30side_tr01`.
-EXCLUDED_ALIASES = {"medal_activity_30side_09": {"act30sre_tr01": "act30side_tr01"}}
 
 
 class Condition(NamedTuple):
@@ -48,7 +46,8 @@ def _condition(suite, rule):
     medal_id, template = rule["medalId"], rule["template"]
     if template in (TOTAL_TOKEN_TEMPLATE, EVENT_TEMPLATE) and len(params) in (3, 4):
         activity_id, token, target, *scope = params
-        aliases = EXCLUDED_ALIASES.get(medal_id, {})
+        rows = const_json_loader[EVIDENCE]["scoped_totals_excluded_aliases"]
+        aliases = rows[medal_id].copy() if medal_id in rows else {}
         excluded = scope[0].split(";") if scope else ()
         exclude = frozenset(aliases.get(stage_id, stage_id) for stage_id in excluded)
         verified = const_json_loader[EVIDENCE]["scoped_totals"].copy()

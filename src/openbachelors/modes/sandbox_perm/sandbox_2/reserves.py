@@ -1,5 +1,5 @@
 from ....util.helper import get_char_num_id
-from ...rlv2.recruit import opening_obtainable
+from ...rlv2.recruit import is_obtainable
 
 
 # Values of the client's SandboxV3SquadCharType.
@@ -71,7 +71,7 @@ def draw_temporary(rate, excluded_char_ids, rng):
         return None
     pool = [
         char_id for char_id in shared_roster()
-        if char_id not in excluded_char_ids and opening_obtainable(char_id)
+        if char_id not in excluded_char_ids and is_obtainable(char_id)
     ]
     return rng.choice(pool) if pool else None
 

@@ -7,7 +7,7 @@ _NORMAL_ENDINGS = tuple(f"ro5_ending_{number}" for number in range(1, 6))
 _COST_CAP = 99999
 
 
-def yan_memory_route(game, ending_times):
+def offer_memory_route(game, ending_times):
     if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined") is not None:
         return None
 
@@ -23,7 +23,7 @@ def _bound(state, at, floor, node_key):
     )
 
 
-def yan_memory_draw(state, *, at, accepted_portal_choice, sky_entered):
+def memory_draw(state, *, at, accepted_portal_choice, sky_entered):
     if (
         state is not None and state.get("phase") == "offered" and _bound(state, at, 3, "portalNodeId")
         and accepted_portal_choice == "choice_ro5_portal1_2" and sky_entered
@@ -52,7 +52,7 @@ def _pay_scope(resources):
     }
 
 
-def yan_memory_choice(state, *, at, scene_id, choice_id, held_ids, resources):
+def memory_choice(state, *, at, scene_id, choice_id, held_ids, resources):
     if state is None:
         return None
     action = state.get("phase"), scene_id, choice_id
@@ -76,7 +76,7 @@ def _bound_recording(state, at):
     return _bound(state, at, 5, "gazeNodeId") and at.get("stageId") == YAN_RECORDING
 
 
-def yan_memory_recording_reward(state, *, at, accepted_battle, held_ids):
+def memory_recording_reward(state, *, at, accepted_battle, held_ids):
     if state is None or state.get("phase") != "recording" or not _bound_recording(state, at):
         return None
     if accepted_battle is None or accepted_battle.get("won") is not True:
@@ -93,7 +93,7 @@ def yan_memory_recording_reward(state, *, at, accepted_battle, held_ids):
     return None
 
 
-def yan_memory_claim(state, *, at, accepted_claim):
+def memory_claim(state, *, at, accepted_claim):
     if state is None or state.get("phase") != "reward" or not _bound_recording(state, at):
         return None
     if accepted_claim is None or state.get("rewardIndex") is None or state.get("rewardSub") is None:
@@ -105,7 +105,7 @@ def yan_memory_claim(state, *, at, accepted_claim):
     return None
 
 
-def yan_memory_battle_earn(*, exp, gold, held_ids):
+def memory_battle_earn(*, exp, gold, held_ids):
     if YAN_SCOPE in held_ids:
         return exp // 2, gold // 2
     return exp, gold
@@ -116,5 +116,5 @@ def prepare_memory_battle_earn(game, inventory, stage_id):
         return None
     held_ids = tuple(item["id"] for _, item in inventory["relic"])
     if YAN_SCOPE in held_ids:
-        return lambda experience, gold: yan_memory_battle_earn(exp=experience, gold=gold, held_ids=held_ids)
+        return lambda experience, gold: memory_battle_earn(exp=experience, gold=gold, held_ids=held_ids)
     return None

@@ -7,9 +7,9 @@ from random import Random
 
 from ..game import (
     RUN_PROGRESS,
-    opening_roguelike_pending,
-    opening_roguelike_theme,
-    record_opening_roguelike_fact,
+    roguelike_pending,
+    roguelike_theme,
+    record_roguelike_fact,
 )
 from ..expedition import EXPEDITION_NODES, EXPEDITION_RUN
 from ..relics import sync_relic_layers
@@ -18,10 +18,10 @@ from ..nodes import NODE_CONTENT
 from ..recruit import candle_recruit_delta
 from ..sacrifice import SACRIFICE_NODES
 from ..scene import client_reward_preview
-from .copper import copper_data, initialize_yan_squad_copper, yan_divination
+from .copper import copper_data, initialize_squad_copper, divination
 from .nodes import HOSTED_DRAW
-from .squads import yan_squad_buffs
-from .stash import yan_stash_use_event
+from .squads import squad_fields
+from .stash import stash_use_event
 
 
 THEME = "rogue_5"
@@ -164,7 +164,7 @@ def throw_outcome(series, number, levels):
 
 def random_coins(level=None):
     """Plain coins (not gilded, not exchanged forms) a reroll may hand out, of one lucky level if given."""
-    items = opening_roguelike_theme(THEME)["items"]
+    items = roguelike_theme(THEME)["items"]
     return sorted(
         coin_id for coin_id, coin in copper_data()
         if coin["gildTypeId"] is None and "_change_copper_" not in coin_id and items[coin_id]["rarity"] != "NONE"
@@ -172,19 +172,19 @@ def random_coins(level=None):
     )
 
 
-class YanAgentRoute:
+class AgentRoute:
     """Theme manager side of the squad: add the choice to listed scenes and run the scenes behind it."""
 
     def rlv2_chooseInitialRelic(self):
         current = self.player_data["rlv2"]["current"]
         picking = (
             self.procedural_seed() is not None
-            and opening_roguelike_pending(current, "GAME_INIT_RELIC") is not None
+            and roguelike_pending(current, "GAME_INIT_RELIC") is not None
         )
         super().rlv2_chooseInitialRelic()
         if (
-            picking and opening_roguelike_pending(current, "GAME_INIT_RELIC") is None
-            and any(yan_squad_buffs(current, ADD_BUFF))
+            picking and roguelike_pending(current, "GAME_INIT_RELIC") is None
+            and any(squad_fields(current, ADD_BUFF))
         ):
             self.player_data.extra_save.save_obj[RUN_PROGRESS][AGENT] = {"used": []}
 
@@ -197,7 +197,7 @@ class YanAgentRoute:
     def agent_added(self):
         """{choice id: scene ids it is added to}, from the held squad's buffs."""
         added = {}
-        for fields in yan_squad_buffs(self.player_data["rlv2"]["current"], ADD_BUFF):
+        for fields in squad_fields(self.player_data["rlv2"]["current"], ADD_BUFF):
             added.setdefault(fields["choice_id"]["valueStr"], []).extend(fields["scene_ids"]["valueStr"].split(","))
         return added
 
@@ -215,17 +215,17 @@ class YanAgentRoute:
     def hosted_scene(self, content, scene_id):
         return self.agent_offer(super().hosted_scene(content, scene_id))
 
-    def yan_scene_event(self, scene_id):
-        return self.agent_offer(super().yan_scene_event(scene_id))
+    def node_scene_event(self, scene_id):
+        return self.agent_offer(super().node_scene_event(scene_id))
 
-    def show_yan_stash_scene(self, current):
-        super().show_yan_stash_scene(current)
+    def show_stash_scene(self, current):
+        super().show_stash_scene(current)
         if self.agent_state() is not None:
             current["player"]["pending"] = [self.agent_offer(current["player"]["pending"].copy()[0])]
 
-    def show_opening_scene(self, scene_id):
+    def show_story_scene(self, scene_id):
         if self.agent_state() is None or agent_parse(scene_id) is None:
-            return super().show_opening_scene(scene_id)
+            return super().show_story_scene(scene_id)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         state = progress[HOSTED_DRAW] if HOSTED_DRAW in progress else {}
         drawn = (state["offer"],) if "offer" in state and state["scene"] == scene_id else ()
@@ -242,8 +242,8 @@ class YanAgentRoute:
         )
 
     def agent_lit(self):
-        route = self.yan_route()
-        state = route["candle"] if route is not None and route.get("candle") is not None else self.yan_stash_state()
+        route = self.route_state()
+        state = route["candle"] if route is not None and route.get("candle") is not None else self.stash_state()
         return set(state["litIds"]) if "litIds" in state else set()
 
     def agent_sendable(self, candle):
@@ -254,12 +254,12 @@ class YanAgentRoute:
         """Whether an option can be taken now."""
         prop = current["player"]["property"]
         if number == 4:
-            self.yan_ensure_stash()
-            return bool(self.yan_stash_entries(current))
+            self.ensure_stash()
+            return bool(self.stash_entries(current))
         if number in (5, 26):
             # A char sent from the fifth floor on may never come back.
             return (
-                self.yan_floor() < 5 and (number == 26 or prop["hp"]["current"] >= 2)
+                self.floor_number() < 5 and (number == 26 or prop["hp"]["current"] >= 2)
                 and bool(self.agent_sendable(number == 5))
             )
         if number == 32:
@@ -269,8 +269,8 @@ class YanAgentRoute:
         return True
 
     def agent_entry_offer(self, series):
-        route = self.yan_route()
-        embers = route is not None and route["unlocked"] and not route["skyEntered"] and self.yan_floor() <= 4
+        route = self.route_state()
+        embers = route is not None and route["unlocked"] and not route["skyEntered"] and self.floor_number() <= 4
         used = self.agent_state()["used"]
         drawn = agent_draw(series, embers, Random(f"{self.procedural_seed()}:agent:{self.node_record_key()}"))
         return [*(number for number in FIXED if number not in used), drawn]
@@ -279,7 +279,7 @@ class YanAgentRoute:
         """Make a squad scene the pending event; `drawn` replaces the options the scene has by number."""
         current = self.player_data["rlv2"]["current"]
         series, number = agent_parse(scene_id)
-        theme = opening_roguelike_theme(THEME)
+        theme = roguelike_theme(THEME)
         numbers = self.agent_entry_offer(series) if number == "enter" else drawn or SCENES.get(number, ())
         choices, additional = {}, {}
         for option in numbers:
@@ -291,9 +291,9 @@ class YanAgentRoute:
                 rewards = ()
             choices[choice] = int(self.agent_open(current, option))
             additional[choice] = {
-                "costs": [self.yan_item(item_id, count) for item_id, count in costs],
+                "costs": [self.item_entry(item_id, count) for item_id, count in costs],
                 "rewards": [
-                    self.yan_item(item_id, count) for item_id, count in rewards if item_id not in (RELIC, TICKET)
+                    self.item_entry(item_id, count) for item_id, count in rewards if item_id not in (RELIC, TICKET)
                 ],
             }
         if not any(choices.values()):
@@ -331,7 +331,7 @@ class YanAgentRoute:
         kind = self.hosted_kind(self.get_current_node())
         if kind in NODE_CONTENT:
             self.on_node_finished(current, kind)
-        self.finish_opening_scene()
+        self.finish_story_scene()
 
     def agent_select(self, current, scene_id, choice):
         self.response["items"] = []
@@ -348,14 +348,14 @@ class YanAgentRoute:
         state = self.agent_state()
         if number in FIXED:
             state["used"] = [*state["used"], number]
-        definition = opening_roguelike_theme(THEME)["choices"][choice]
+        definition = roguelike_theme(THEME)["choices"][choice]
         key = f"{self.procedural_seed()}:agent:{self.node_record_key()}:{number}"
         costs, rewards = EFFECTS.get(number, ((), ()))
         for item_id, count in costs:
-            self.pay_node_cost(current, self.yan_item(item_id, count))
-            self.yan_record_item("item_spend", item_id, count, "scene")
+            self.pay_node_cost(current, self.item_entry(item_id, count))
+            self.record_item("item_spend", item_id, count, "scene")
         if number in THROWS:
-            event = self.yan_start_throw(AGENT_THROW, choice, key)
+            event = self.start_throw(AGENT_THROW, choice, key)
             current["player"]["pending"] = [event, *current["player"]["pending"].copy()]
             return
         if number in (5, 26):
@@ -368,7 +368,7 @@ class YanAgentRoute:
             self.agent_reroll_coins(current, {33: None, 34: "HIGH", 35: "LOW"}[number], key)
             if number == 34:
                 prop = current["player"]["property"]
-                self.yan_record_item("item_spend", "rogue_5_gold", prop["gold"], "scene")
+                self.record_item("item_spend", "rogue_5_gold", prop["gold"], "scene")
                 prop["gold"] = 0
         elif number == 46:
             self.agent_reroll_relics(current, key)
@@ -384,7 +384,7 @@ class YanAgentRoute:
             return self.agent_leave(current)
         self.agent_show(next_scene)
         if number == 4:
-            event = yan_stash_use_event(1, candle_recruit_delta(current, self.yan_stash_entries(current)[0]))
+            event = stash_use_event(1, candle_recruit_delta(current, self.stash_entries(current)[0]))
             current["player"]["pending"] = [event, *current["player"]["pending"].copy()]
 
     def agent_grant(self, current, rewards, key):
@@ -404,20 +404,20 @@ class YanAgentRoute:
 
     def agent_give(self, current, item_id, count):
         """Credit one reward, show it in the reply and record it."""
-        reward = self.yan_item(item_id, count)
+        reward = self.item_entry(item_id, count)
         if reward["type"] == "SPECIAL_ZONE_AP":
-            self.yan_route()["embers"] += count
+            self.route_state()["embers"] += count
         else:
             self.grant_node_reward(current, self.get_current_node(), reward, "agent")
         self.response["items"] = [*self.response["items"], reward]
-        record_opening_roguelike_fact(
+        record_roguelike_fact(
             self.player_data, "item_gain", itemId=item_id, count=reward["count"], source="scene",
         )
 
     def agent_draw_relic(self, current, key, excluded=()):
         pool = [
             item_id for item_id, _ in available_run_relics(
-                opening_roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
+                roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
             )
             if item_id not in excluded
         ]
@@ -436,12 +436,12 @@ class YanAgentRoute:
             item_id = self.agent_draw_relic(current, f"{key}:{number}", set(lost.values()))
             if item_id is not None:
                 self.agent_give(current, item_id, 1)
-        self.yan_ensure_stash()
+        self.ensure_stash()
 
     def agent_reroll_coins(self, current, level, key):
         """Swap every coin of the bag for a random one, of one lucky level if given."""
         if "copper" not in current["module"]:
-            initialize_yan_squad_copper(current)
+            initialize_squad_copper(current)
         bag = current["module"]["copper"]["bag"]
         pool, rng = random_coins(level), Random(key)
         for coin_key in [coin_key for coin_key, _ in bag]:
@@ -449,13 +449,13 @@ class YanAgentRoute:
             coin["id"] = rng.choice(pool)
             coin["layer"] = 0
             coin["isDrawn"] = False
-        sync_relic_layers(opening_roguelike_theme(THEME), current)
-        self.yan_sync_redraw_cost(current)
+        sync_relic_layers(roguelike_theme(THEME), current)
+        self.sync_redraw_cost(current)
         self.record_node_fact("copper_reroll", coinIds=[coin["id"] for _, coin in bag])
 
-    def yan_throw_divine(self, state, divine_id, levels):
+    def throw_divine(self, state, divine_id, levels):
         if state["kind"] != AGENT_THROW:
-            return super().yan_throw_divine(state, divine_id, levels)
+            return super().throw_divine(state, divine_id, levels)
         series, number = agent_number(state["choice"])
         # A mixed throw reads as 衡钱 on the draw screen.
         if number == 11 and len(set(levels)) > 1:
@@ -479,7 +479,7 @@ class YanAgentRoute:
         state = self.agent_state()
         if state is not None and "send" in state:
             current = self.player_data["rlv2"]["current"]
-            return opening_roguelike_pending(current, "EXPEDITION") is not None
+            return roguelike_pending(current, "EXPEDITION") is not None
         return super().hosted_expedition()
 
     def rlv2_hostedExpeditionChoice(self):
@@ -500,7 +500,7 @@ class YanAgentRoute:
             return self.refuse_node_choice()
 
         if candle:
-            self.pay_node_cost(current, self.yan_item("rogue_5_hp", 1))
+            self.pay_node_cost(current, self.item_entry("rogue_5_hp", 1))
         troop = current["troop"]
         troop["expedition"] = [*troop["expedition"].copy(), inst_id]
         floor, node_id = self.node_record_key().split(":")
@@ -511,4 +511,4 @@ class YanAgentRoute:
         run["away"] = [*(run["away"] if "away" in run else ()), sent]
         del state["send"]
         self.record_node_fact("expedition_depart", charInstId=inst_id, hpCost=int(candle))
-        self.agent_show(opening_roguelike_theme(THEME)["choices"][choice_id]["nextSceneId"])
+        self.agent_show(roguelike_theme(THEME)["choices"][choice_id]["nextSceneId"])

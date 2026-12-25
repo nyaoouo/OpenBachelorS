@@ -1,7 +1,7 @@
 """rogue_6 沉沦者的黑流树海: month squads and month tasks."""
 from ..base import Monthly
 from ..month_mission import specific_enemy_kills
-from ..progress import opening_roguelike_grade_available
+from ..progress import roguelike_grade_available
 from .residents import BLACKFLOW_RESIDENTS, RESIDENT_MIN_GRADE, RESIDENT_STRONGHOLD_CLEAR
 
 
@@ -25,7 +25,7 @@ def _task_open(row, progress, route_tasks):
         return True
     return (
         route_tasks and "collect" in progress and "modeGrade" in progress["collect"]
-        and opening_roguelike_grade_available(progress, "NORMAL", grade)
+        and roguelike_grade_available(progress, "NORMAL", grade)
     )
 
 

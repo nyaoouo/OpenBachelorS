@@ -1,7 +1,7 @@
 """rogue_4 萨卡兹的无终奇语: 不期而遇 events without a battle: their rows, prices and reward pools."""
 from random import Random
 
-from ..game import opening_roguelike_theme
+from ..game import roguelike_theme
 from ..incident import INCIDENT_NODES, IncidentNodes
 from ..incident_events import ALL, WISH_POOL, option
 from ..items import available_run_relics
@@ -202,7 +202,7 @@ INCIDENTS = {
 def _relics(route, rarity=None):
     """The relics the run may still draw, of the rarity while one is left."""
     current = route.player_data["rlv2"]["current"]
-    theme = opening_roguelike_theme(route.theme_id)
+    theme = roguelike_theme(route.theme_id)
     found = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
     return [item_id for item_id, kind in found if kind == rarity] or [item_id for item_id, _ in found]
 
@@ -212,7 +212,7 @@ def _held(route):
 
 
 def _rare_thoughts(route):
-    items = opening_roguelike_theme(route.theme_id)["items"]
+    items = roguelike_theme(route.theme_id)["items"]
     return [item_id for item_id, item in items if item["type"] == "FRAGMENT" and item["rarity"] == "RARE"]
 
 
@@ -230,7 +230,7 @@ REWARD_POOLS = {
 }
 
 
-class SarkazIncidents(IncidentNodes):
+class ThemeIncidents(IncidentNodes):
     """The events of a rogue_4 run, whose prices depend on what the run has."""
 
     def gate_open(self, route, gate):
@@ -255,7 +255,7 @@ class SarkazIncidents(IncidentNodes):
         return entries
 
 
-SARKAZ_INCIDENTS = SarkazIncidents()
+SARKAZ_INCIDENTS = ThemeIncidents()
 
 
 class IncidentsMixin:

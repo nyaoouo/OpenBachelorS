@@ -2,8 +2,8 @@
 from random import Random
 
 from ....util.faketime import faketime
-from ..game import record_opening_roguelike_fact
-from ..meta import RUN_TALENTS, opening_roguelike_talent_ids
+from ..game import record_roguelike_fact
+from ..meta import RUN_TALENTS, roguelike_talent_ids
 from .nodes import thought_pool
 from .rules import IDEA, LOTUS_DUEL_SCENE, add_fragment
 
@@ -28,7 +28,7 @@ class TalentMixin:
         super().count_relic_battle(current, battle_type, won=won, perfect=perfect)
 
     def battle_drops(self, current, stage_id):
-        talents = opening_roguelike_talent_ids(self.player_data, self.theme_id, current["game"])
+        talents = roguelike_talent_ids(self.player_data, self.theme_id, current["game"])
         if not self.perfect_win or PERFECT_THOUGHT_TALENT not in talents:
             return ()
         cursor = current["player"]["cursor"]
@@ -36,7 +36,7 @@ class TalentMixin:
         return ((rng.choice(thought_pool(("WISH", "INSPIRATION"))),),)
 
     def grant_talent_node_rewards(self, current, theme, node):
-        talents = opening_roguelike_talent_ids(self.player_data, self.theme_id, current["game"])
+        talents = roguelike_talent_ids(self.player_data, self.theme_id, current["game"])
         node_type = self.node_type_name(node)
         rewards = []
         if EXPEDITION_HOPE_TALENT in talents and node_type == "EXPEDITION":
@@ -45,7 +45,7 @@ class TalentMixin:
         if DUEL_IDEA_TALENT in talents and (duel or node_type == "DUEL"):
             rewards.append(IDEA)
         for item_id in rewards:
-            self.grant_sarkaz_band_item(current, theme, item_id, 1)
-            record_opening_roguelike_fact(
+            self.grant_band_item(current, theme, item_id, 1)
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=item_id, count=1, source="talent_node",
             )

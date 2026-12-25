@@ -12,8 +12,8 @@ from .battle_pay import (
 from .effects import RELIC_EFFECTS, RELICS, RelicEffect
 from .relic_unlock import run_unlocked
 from .relics import level_rewards, raised_battle_earning
-from .meta import opening_roguelike_experience_gain
-from .recruit import opening_obtainable, opening_ticket_traits
+from .meta import roguelike_experience_gain
+from .recruit import is_obtainable, ticket_traits
 from .squads import squad_buff_fields
 
 
@@ -77,7 +77,7 @@ def _usable_ticket(theme, ticket_id, troop):
         return False
     if ticket_id not in theme["recruitTickets"]:
         return True
-    _, temporary, _ = opening_ticket_traits(theme, ticket_id)
+    _, temporary, _ = ticket_traits(theme, ticket_id)
     if not temporary:
         return True
 
@@ -90,7 +90,7 @@ def _usable_ticket(theme, ticket_id, troop):
     characters = const_json_loader[CHARACTER_TABLE]
     for _, card in player_data_template["troop"]["chars"]:
         char_id = card["charId"]
-        if char_id in recruited or not opening_obtainable(char_id):
+        if char_id in recruited or not is_obtainable(char_id):
             continue
         if characters[char_id]["profession"] in professions and characters[char_id]["rarity"] in rarities:
             return True
@@ -333,7 +333,7 @@ def _battle_seed(player_data, current, stage_id):
     return f"{progress.get('map_seed')}:{place}:{stage_id}"
 
 
-def opening_battle_rewards(
+def battle_rewards(
     player_data, theme, current, battle_type, *, levels=None, experience=None, prepare_earn=None, stage_id=None,
     resident_rewards=None, drops=(), ticket_weights=None, ticket_changes=None, relic_rule=None,
 ):
@@ -343,7 +343,7 @@ def opening_battle_rewards(
     default_experience, amount = resident_rewards or stage_pay(game["theme"], stage_id, kind)
     adjust_earn = prepare_earn(game, inventory, stage_id) if prepare_earn is not None else None
     if experience is None:
-        experience = opening_roguelike_experience_gain(player_data, default_experience)
+        experience = roguelike_experience_gain(player_data, default_experience)
     else:
         experience = raised_battle_earning(theme, inventory, f"{game['theme']}_exp", experience)
     gold_amount = raised_battle_earning(theme, inventory, theme["gameConst"]["goldItemId"], amount)

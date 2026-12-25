@@ -1,7 +1,7 @@
 """A battle on the player's own node, such as one a scene option leads to, offered to the client until begun."""
 from random import Random
 
-from .game import RUN_PROGRESS, opening_roguelike_pending
+from .game import RUN_PROGRESS, roguelike_pending
 
 
 NODE_BATTLE = "NODE_BATTLE"
@@ -27,7 +27,7 @@ def offer_node_battle(route, current, stage_id):
 
 def start_offered_battle(route, current, stage_id):
     """The own cell was tapped: start the battle offered for it; False when none is."""
-    event = opening_roguelike_pending(current, "BATTLE")
+    event = roguelike_pending(current, "BATTLE")
     battle = event["content"]["battle"] if event is not None else {}
     if "stageId" not in battle or (battle["state"], battle["stageId"]) != (0, stage_id):
         return False
@@ -47,7 +47,7 @@ class WaitingBattleRoute:
             position = player["cursor"]["position"]
             if (
                 position is not None and position.copy() == self.request_json["to"]
-                and opening_roguelike_pending(current, "BATTLE") is not None
+                and roguelike_pending(current, "BATTLE") is not None
             ):
                 self.replay_player_pending(player, self.request_json["to"])
                 self.replay_entry_grants(current)

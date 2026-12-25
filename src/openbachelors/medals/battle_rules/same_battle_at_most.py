@@ -11,8 +11,6 @@ DEAD_IN_TEMPLATE = "PassStageWithDeadInLess"
 ACTIVE_TEMPLATE = "PassStageWithActiveLess"
 BOSS_SHIELD_TEMPLATE = "PassStageWithoutBossShield"
 ENEMY_ACTIVE_TEMPLATE = "PassStageWithEnemyActiveLess"
-# The parameters name no entity, and other devices log `born` too.
-STAGE_UNITS = {"act26side_ex07": frozenset({"tile_woodrd"})}
 
 
 def _parameters(template, params):
@@ -20,7 +18,10 @@ def _parameters(template, params):
     units = None
     if template == AT_MOST_TOKEN_TEMPLATE:
         stars, stage_id, token, bound = params
-        units = STAGE_UNITS.get(stage_id)
+        # The parameters name no entity, and other devices log `born` too, so a stage row may list the units.
+        stages = const_json_loader[EVIDENCE]["same_battle_at_most"]
+        row = stages[stage_id] if stage_id in stages else None
+        units = frozenset(row["units"].copy()) if row and "units" in row else None
     elif template == UNIT_COUNT_TEMPLATE:
         stars, stage_id, listed, token, bound = params
         units = frozenset(unit.strip() for unit in listed.split(";"))

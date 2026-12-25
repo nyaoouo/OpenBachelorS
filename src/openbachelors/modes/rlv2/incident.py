@@ -3,7 +3,7 @@ from random import Random
 
 from . import THEMES, theme_of
 from .event_battle import drawn_stage, node_battle
-from .game import RUN_PROGRESS, opening_roguelike_theme
+from .game import RUN_PROGRESS, roguelike_theme
 from .incident_events import ALL, POOL_PREFIX, WISH_POOL, option
 from .items import DIRECT_RESOURCES
 from .nodes import (
@@ -184,7 +184,7 @@ class IncidentNodes:
             return all(self.gate_open(route, each) for each in wanted)
         if kind in ("at_least", "at_most"):
             item_id, bound = wanted
-            held = held_amount(current, opening_roguelike_theme(route.theme_id), item_id)
+            held = held_amount(current, roguelike_theme(route.theme_id), item_id)
             return held >= bound if kind == "at_least" else held <= bound
         wanted, = wanted
         if kind in ("lamp>=", "lamp<"):
@@ -266,7 +266,7 @@ class IncidentNodes:
         if not (lost := self.outcome(route, scene_id, choice_id, record).get("costs")):
             return list(entry[1])
         current = route.player_data["rlv2"]["current"]
-        return [*entry[1], *affordable(current, opening_roguelike_theme(route.theme_id), lost)]
+        return [*entry[1], *affordable(current, roguelike_theme(route.theme_id), lost)]
 
     def chosen(self, route, record, scene_id, choice_id):
         events, _ = _incident_index()

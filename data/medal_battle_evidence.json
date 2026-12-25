@@ -31,7 +31,7 @@
     "act22side_ex07": {"level": "Activities/act22side/level_act22side_ex07", "counter": "locate_on_tile_mire"},
     "act23side_ex04": {"level": "Activities/act23side/level_act23side_ex04", "counter": "land_highland"},
     "act26side_ex03": {"level": "Activities/act26side/level_act26side_ex03", "counter": "ltstatBeDestroyed"},
-    "act26side_ex07": {"level": "Activities/act26side/level_act26side_ex07", "counter": "born"},
+    "act26side_ex07": {"level": "Activities/act26side/level_act26side_ex07", "counter": "born", "units": ["tile_woodrd"]},
     "act28side_06": {"level": "Activities/act28side/level_act28side_06", "counter": "egun_over_energy"},
     "act30side_06": {"level": "Activities/act30side/level_act30side_06", "counter": "extingushi_winfire"},
     "act33side_ex07": {"level": "Activities/act33side/level_act33side_ex07", "counter": "character_enter_rope_stun_state"},
@@ -52,5 +52,8 @@
     "xdturt_weak", "locate_in_magic_circuit", "eradio_fire", "burn_by_player", "char_get_equip", "summon_dragon",
     "ftprg_viewed", "character_deploy_sleep_tile", "cr_camera", "pckstp_manual_active", "trap_boxnma_killed",
     "use_xdmac", "character_balloon_manual_build", "rdrepairFixWoodrd", "gravity_change", "SENDAGPACK"
-  ]
+  ],
+  "scoped_totals_excluded_aliases": {
+    "medal_activity_30side_09": {"act30sre_tr01": "act30side_tr01"}
+  }
 }

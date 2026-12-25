@@ -4,9 +4,9 @@ from ....const.filepath import CHARACTER_TABLE
 from ....util.const_json_loader import const_json_loader
 from ..game import (
     RUN_PROGRESS,
-    opening_roguelike_pending,
-    opening_roguelike_theme,
-    record_opening_roguelike_fact,
+    roguelike_pending,
+    roguelike_theme,
+    record_roguelike_fact,
 )
 from ..items import available_run_relics
 from ..battle_report import battle_journal
@@ -322,21 +322,21 @@ class MissionRoute:
             return
         kind = TASKS[record["taskId"]]["kind"]
         if kind == "squad":
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "mission_squad",
                 professions=squad_professions(battle_journal(self.request_json), current["troop"]["chars"]),
             )
         elif kind == "dice_roll" and spent:
-            battle = opening_roguelike_pending(current, "BATTLE")["content"]["battle"]
+            battle = roguelike_pending(current, "BATTLE")["content"]["battle"]
             rolls = battle["diceRoll"].copy()[:spent]
-            record_opening_roguelike_fact(self.player_data, "dice_roll", roll=max(rolls))
+            record_roguelike_fact(self.player_data, "dice_roll", roll=max(rolls))
 
     def grant_theme_reward(self, current, reward):
         if reward["type"] == "MISSION":
             return
         if reward["type"] != "ITEM":
             return super().grant_theme_reward(current, reward)
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         real = {**reward, "type": theme["items"][reward["id"]]["type"]}
         self.grant_node_reward(current, None, real, "mission")
         reward["count"] = real["count"]
@@ -344,7 +344,7 @@ class MissionRoute:
     def mission_reward_options(self, tier):
         """Reward options of a tier that can be granted now: number -> reward items."""
         current = self.player_data["rlv2"]["current"]
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         owned = {relic["id"] for _, relic in current["inventory"]["relic"]}
         options = {}
         for number, spec in REWARD_OPTIONS[tier].items():
@@ -401,23 +401,23 @@ class MissionRoute:
             and scene_id in REWARD_SCENES and scene_id.startswith(f"scene_ro2_taskreward{record['tier']}_")
         )
 
-    def is_opening_scene(self, scene_id):
-        return self.mission_claiming(scene_id) or super().is_opening_scene(scene_id)
+    def is_story_scene(self, scene_id):
+        return self.mission_claiming(scene_id) or super().is_story_scene(scene_id)
 
-    def opening_scene(self, scene_id):
+    def story_scene(self, scene_id):
         if self.mission_claiming(scene_id):
             return self.mission_reward_scene(scene_id)
-        return super().opening_scene(scene_id)
+        return super().story_scene(scene_id)
 
-    def select_opening_scene(self, scene_id):
+    def select_story_scene(self, scene_id):
         if not self.mission_claiming(scene_id):
-            return super().select_opening_scene(scene_id)
+            return super().select_story_scene(scene_id)
 
         current = self.player_data["rlv2"]["current"]
         record = self.mission_record()
         choice_id = self.request_json.get("choice")
         scene = self.mission_reward_scene(scene_id)["content"]["scene"]
-        pending = opening_roguelike_pending(current, "SCENE")["content"]["scene"]
+        pending = roguelike_pending(current, "SCENE")["content"]["scene"]
         if (
             choice_id not in scene["choices"] or not scene["choices"][choice_id]
             or choice_id not in pending["choices"] or not pending["choices"][choice_id]
@@ -425,7 +425,7 @@ class MissionRoute:
             self.response.update(result=1, error="Unavailable Integrated Strategies choice")
             return
 
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         choice = theme["choices"][choice_id]
         rewards = scene["choiceAdditional"][choice_id]["rewards"]
         if scene_id.endswith("_enter"):
@@ -436,13 +436,13 @@ class MissionRoute:
         for reward in rewards:
             self.grant_node_reward(current, None, reward, "mission")
             granted.append({**reward, "type": theme["items"][reward["id"]]["type"]})
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="scene",
             )
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice_id)
         self.response["items"] = granted
         if choice["nextSceneId"] is not None:
-            self.show_opening_scene(choice["nextSceneId"])
+            self.show_story_scene(choice["nextSceneId"])
             return
 
         record["phase"] = "claimed"
@@ -459,7 +459,7 @@ class MissionRoute:
         if record is None:
             return self.mission_refused()
         if record["phase"] == "claiming":
-            if opening_roguelike_pending(self.player_data["rlv2"]["current"], "SCENE") is None:
+            if roguelike_pending(self.player_data["rlv2"]["current"], "SCENE") is None:
                 self.mission_refused()
             return
         current, target = task_progress(record["taskId"], self.mission_facts(), record["start"])
@@ -471,7 +471,7 @@ class MissionRoute:
         record["phase"] = "claiming"
         record["reused"] = False
         record.pop("offer", None)
-        self.show_opening_scene(f"scene_ro2_taskreward{record['tier']}_enter")
+        self.show_story_scene(f"scene_ro2_taskreward{record['tier']}_enter")
 
     def rlv2_nodeMissionCloseTip(self):
         record = self.mission_record()

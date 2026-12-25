@@ -1,9 +1,9 @@
 from copy import deepcopy
 from random import Random
 
-from ..game import opening_roguelike_pending
+from ..game import roguelike_pending
 from .scrap import scrap_enrolled, scrap_weights
-from .seeds import blackflow_shop_prices, identify_blackflow_seeds
+from .seeds import shop_prices, identify_seeds
 from .shop_battle import DESERTED_SHOP
 from ..shop import is_shop_event, shop_content
 from ....util.run_random import weighted_sample
@@ -30,7 +30,7 @@ def _shop_id(zone, node_id):
 
 
 def _generate_goods(seed, *, shop_id, size, generation, bought, start=None):
-    prices = {item_id: price for item_id, price in blackflow_shop_prices().items() if item_id not in bought}
+    prices = {item_id: price for item_id, price in shop_prices().items() if item_id not in bought}
     rng = Random(f"{seed}:{shop_id}:{generation}")
     weights = {
         key: count for key, count in _SHELF_WEIGHTS.items()
@@ -46,7 +46,7 @@ def _generate_goods(seed, *, shop_id, size, generation, bought, start=None):
     ]
 
 
-def blackflow_scrap_shop_event(run, *, zone, node_id, removed_slots=0, generation=0, bought=(), start=None):
+def scrap_shop_event(run, *, zone, node_id, removed_slots=0, generation=0, bought=(), start=None):
     shop_id = _shop_id(zone, node_id)
     stored = run.get(_BLACKFLOW_SCRAP_SHELVES, {}).get(shop_id)
     if stored is not None and not generation:
@@ -64,17 +64,17 @@ def blackflow_scrap_shop_event(run, *, zone, node_id, removed_slots=0, generatio
     return {"index": "e_3", "type": "BATTLE_SHOP", "content": {"battleShop": shop}}
 
 
-def save_blackflow_scrap_shop(run, event, *, zone, node_id):
+def save_scrap_shop(run, event, *, zone, node_id):
     shop_id = _shop_id(zone, node_id)
     if is_shop_event(event) and (shop := shop_content(event))["id"] == shop_id:
         run.setdefault(_BLACKFLOW_SCRAP_SHELVES, {})[shop_id] = deepcopy(shop["goods"].copy())
 
 
-def identify_at_blackflow_scrap_shop(current, run, count, *, node_id, record=None):
+def identify_at_scrap_shop(current, run, count, *, node_id, record=None):
     player = current["player"]
-    pending = opening_roguelike_pending(current, "SHOP")
+    pending = roguelike_pending(current, "SHOP")
     if pending is None or player["state"] != "PENDING":
         return
     if shop_content(pending)["id"] != _shop_id(player["cursor"]["zone"], node_id):
         return
-    return identify_blackflow_seeds(current, run, count, node_id=node_id, secret_shop=True, record=record)
+    return identify_seeds(current, run, count, node_id=node_id, secret_shop=True, record=record)

@@ -4,7 +4,7 @@ from random import Random
 
 from . import theme_of
 from .effects import RelicEffect
-from .game import RUN_PROGRESS, opening_roguelike_theme
+from .game import RUN_PROGRESS, roguelike_theme
 from .relics import relic_fields
 
 
@@ -98,7 +98,7 @@ def add_drops(route, current, reward, stage_id, *, perfect):
     progress = route.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
     inspiration = route.active_inspiration()
     victory = read_victory(
-        opening_roguelike_theme(route.theme_id)["stages"][stage_id], progress.get("facts", ()),
+        roguelike_theme(route.theme_id)["stages"][stage_id], progress.get("facts", ()),
         route.logical_floor(current["player"]["cursor"]["zone"]), perfect=perfect,
         inspiration=None if inspiration is None else inspiration["id"],
     )

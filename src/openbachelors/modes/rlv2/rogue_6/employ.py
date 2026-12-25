@@ -2,16 +2,16 @@ from random import Random
 
 from ....const.filepath import CHARACTER_TABLE
 from ....util.const_json_loader import const_json_loader
-from ..game import RUN_PROGRESS, opening_roguelike_pending, opening_roguelike_theme
-from .rules import BLACKFLOW_RULES
+from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
+from .rules import BLACKFLOW_RULES, PORTAL_ZONE_BASE
 from .refresh import BLACKFLOW_REFRESH, BLACKFLOW_REFRESH_RULE
-from .scrap import blackflow_selected_band
-from .weather import BLACKFLOW_WEATHER, blackflow_weather_effect
-from ..meta import opening_roguelike_shop_bank
-from .talents import BLACKFLOW_TONGUE, has_opening_blackflow_life_game_node
+from .scrap import selected_band
+from .weather import BLACKFLOW_WEATHER, weather_effect
+from ..meta import roguelike_shop_bank
+from .talents import BLACKFLOW_TONGUE, has_life_game_node
 from ..battle_report import battle_journal
 from ..nodes import NODE_CONTENT, NodeHost, register_host, register_node_content
-from ..recruit import opening_squad_buffs
+from ..recruit import squad_buffs
 from ..shop import shop_content
 from ....util.player_data import player_data_template
 from ....util.helper import get_char_num_id
@@ -127,7 +127,7 @@ def _employ_slots(weather, zone_index, node):
     key = f"{zone_index}:{node['index']}"
     shops = weather["shops"]
     if key not in shops:
-        effect = blackflow_weather_effect(
+        effect = weather_effect(
             weather["floors"].get(str(zone_index)), zone_index=zone_index,
             node_id=node["index"], zone_end="zone_end" in node,
         )
@@ -149,9 +149,9 @@ def employ_goods(rows, gold_id):
 
 def employ_refresh_discount(theme, current):
     """Free-refresh amount of the held squad for EMPLOY nodes (squad 23: 99)."""
-    band = blackflow_selected_band(current)
+    band = selected_band(current)
     return max(
-        (-int(values["delta"]) for _, _, _, values in opening_squad_buffs(theme, (band,), (REFRESH_FREE_KEY,))
+        (-int(values["delta"]) for _, _, _, values in squad_buffs(theme, (band,), (REFRESH_FREE_KEY,))
          if values["node"] == EMPLOY_KIND),
         default=0,
     )
@@ -167,7 +167,7 @@ class EmployNodes:
     bucket = "employNode"
 
     def available(self, route):
-        if route.theme_id != "rogue_6" or not route.player_data.is_opening or not route.has_blackflow_route():
+        if route.theme_id != "rogue_6" or not route.player_data.is_opening or not route.has_route_rules():
             return False
         game = route.player_data["rlv2"]["current"]["game"]
         return game["mode"] == "NORMAL" and game["predefined"] is None
@@ -210,16 +210,18 @@ class EmployRoute(NodeHost):
         return player["cursor"]["position"] is not None and self.hosted_kind(self.get_current_node()) == EMPLOY_KIND
 
     def employ_goods(self, current, generation):
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         node = self.get_current_node()
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         zone_index = current["player"]["cursor"]["zone"]
         floor = self.logical_floor(zone_index)
         seed_nodes = progress.get(BLACKFLOW_RULES, {}).get("employSeedNodes", {})
-        seed_node = seed_nodes.get(str(zone_index), node["index"])
+        # A side floor shares the floor number with its forest, so its node needs a name of its own.
+        own_name = node["index"] if zone_index < PORTAL_ZONE_BASE else f"{zone_index}:{node['index']}"
+        seed_node = seed_nodes.get(str(zone_index), own_name)
         rng = Random(f"{self.procedural_seed()}:employ:{floor}:{seed_node}:{generation}")
         discount_ids = [item["id"] for _, item in current["inventory"]["relic"]]
-        if has_opening_blackflow_life_game_node(progress, BLACKFLOW_TONGUE):
+        if has_life_game_node(progress, BLACKFLOW_TONGUE):
             discount_ids.append(TONGUE_DISCOUNT)
         rows = employ_offer(
             theme, rng, owned={char["charId"] for _, char in current["troop"]["chars"]},
@@ -238,10 +240,10 @@ class EmployRoute(NodeHost):
         player = current["player"]
         if player["state"] != "WAIT_MOVE" or len(player["pending"]) or not self.employ_node_open(current):
             return False
-        if self.blackflow_node_completed(self.get_current_node()):
+        if self.node_completed(self.get_current_node()):
             return False
         bank = {
-            **opening_roguelike_shop_bank(self.player_data, self.theme_id),
+            **roguelike_shop_bank(self.player_data, self.theme_id),
             "open": False, "canPut": False, "canWithdraw": False,
         }
         player["state"] = "PENDING"
@@ -259,11 +261,11 @@ class EmployRoute(NodeHost):
     def employ_refresh_site(self, current):
         player = current["player"]
         if (
-            player["state"] != "PENDING" or opening_roguelike_pending(current, "SHOP") is None
+            player["state"] != "PENDING" or roguelike_pending(current, "SHOP") is None
             or not self.employ_node_open(current)
         ):
             return None
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         prop = player["property"]
 
         def pay(cost):
@@ -277,11 +279,11 @@ class EmployRoute(NodeHost):
         site["regenerate"] = lambda: self.employ_goods(current, self.refresh_state(site)["done"])
         return site
 
-    def buy_opening_goods(self):
+    def buy_goods(self):
         current = self.player_data["rlv2"]["current"]
-        pending = opening_roguelike_pending(current, "SHOP")
+        pending = roguelike_pending(current, "SHOP")
         if pending is None or not self.employ_node_open(current):
-            return super().buy_opening_goods()
+            return super().buy_goods()
         self.hire_employed(current)
 
     def hire_operator(self, current, char_id):
@@ -296,13 +298,13 @@ class EmployRoute(NodeHost):
 
     def grant_zone_employed(self, current):
         """Hire the operators the held relics grant on entering the current zone, once per zone."""
-        if not self.has_blackflow_route():
+        if not self.has_route_rules():
             return
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         zone_key = str(current["player"]["cursor"]["zone"])
         if zone_key in progress.get(ZONE_GRANTS, ()):
             return
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         count = employ_zone_grant(
             theme, (item["id"] for _, item in current["inventory"]["relic"]), current["map"]["zones"][zone_key]["id"],
         )

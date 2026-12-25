@@ -1,5 +1,5 @@
 """rogue_2 水月与深蓝之树: ending 2 静谧时代 and its knight."""
-from ..game import RUN_PROGRESS, record_opening_roguelike_fact
+from ..game import RUN_PROGRESS, record_roguelike_fact
 from ..route import route_scene
 from .battle import DICE_ITEM
 from .dice import dice_table, die_event, roll_die, spend_die
@@ -27,7 +27,7 @@ FOURTH_FLOOR_STAGES = frozenset(
 )
 
 
-def mizuki_knight_route(game, record):
+def offer_knight_route(game, record):
     if game["theme"] != "rogue_2" or game["mode"] != "NORMAL" or game["predefined"]:
         return None
 
@@ -37,7 +37,7 @@ def mizuki_knight_route(game, record):
         return {"phase": "offered"}
 
 
-def mizuki_knight_choices(scene_id, hope, dice):
+def knight_choices(scene_id, hope, dice):
     if scene_id == KNIGHT_SCENE:
         return {
             KNIGHT_JOIN_CHOICE: hope >= 2, KNIGHT_CALL_CHOICE: dice >= 1,
@@ -50,7 +50,7 @@ def mizuki_knight_choices(scene_id, hope, dice):
 def knight_scene(theme_id, current, scene_id):
     population = current["player"]["property"]["population"]
     dice = current["module"]["dice"]["count"]
-    choices = mizuki_knight_choices(scene_id, population["max"] - population["cost"], dice)
+    choices = knight_choices(scene_id, population["max"] - population["cost"], dice)
     pending = route_scene(
         theme_id, scene_id, choices,
         {KNIGHT_JOIN_CHOICE: [(GRACE83, 1)], KNIGHT_SILENT_CHOICE: [("rogue_2_population", 2)]},
@@ -60,7 +60,7 @@ def knight_scene(theme_id, current, scene_id):
     return pending
 
 
-def mizuki_knight_bind(route, *, successor_node_id, successor_stage_id):
+def knight_bind(route, *, successor_node_id, successor_stage_id):
     if (
         route is not None and route["phase"] == "offered"
         and successor_node_id and successor_stage_id in ESCORT_BOSSES
@@ -68,7 +68,7 @@ def mizuki_knight_bind(route, *, successor_node_id, successor_stage_id):
         return {"phase": "bound", "nodeId": successor_node_id, "stageId": successor_stage_id}
 
 
-def mizuki_knight_activation(route, *, floor, node_id, stage_id, has_relic):
+def knight_activation(route, *, floor, node_id, stage_id, has_relic):
     if route is None or not has_relic:
         return None
     phase = route["phase"]
@@ -81,13 +81,13 @@ def mizuki_knight_activation(route, *, floor, node_id, stage_id, has_relic):
         return "trap_079_allydonq#1"
 
 
-def mizuki_knight_acknowledge(route, *, floor, node_id, stage_id, battle, has_relic):
+def knight_acknowledge(route, *, floor, node_id, stage_id, battle, has_relic):
     if (
         battle is None or not battle["won"]
         or (battle["floor"], battle["nodeId"], battle["stageId"]) != (floor, node_id, stage_id)
     ):
         return None
-    if not mizuki_knight_activation(
+    if not knight_activation(
         route, floor=floor, node_id=node_id, stage_id=stage_id, has_relic=has_relic,
     ):
         return None
@@ -99,7 +99,7 @@ def mizuki_knight_acknowledge(route, *, floor, node_id, stage_id, battle, has_re
         return {**route, "phase": "fourth_floor_clear"}
 
 
-def mizuki_knight_floor(route, *, floor, has_relic):
+def knight_floor(route, *, floor, has_relic):
     if route is None:
         return None
     if floor == 3 and route["phase"] == "offered":
@@ -120,7 +120,7 @@ def bind_knight(route, current, choice):
     position = node["next"][0]
     nodes = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"]
     successor = nodes[route.get_node_idx(position["x"], position["y"])]
-    return mizuki_knight_bind(
+    return knight_bind(
         route.current_knight_route(), successor_node_id=successor["index"],
         successor_stage_id=successor["stage"] if "stage" in successor else None,
     )
@@ -129,7 +129,7 @@ def bind_knight(route, current, choice):
 def call_knight(route, current, bound):
     """呼号: spend a die and roll whether he answers."""
     spend_die(current)
-    record_opening_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=1, source="scene")
+    record_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=1, source="scene")
     route.record_node_fact("choice_resolve", sceneId=KNIGHT_SCENE, choiceId=KNIGHT_CALL_CHOICE)
     route.player_data.extra_save.save_obj[RUN_PROGRESS][MIZUKI_KNIGHT] = {**bound, "phase": "called"}
     group = dice_table()["diceChoices"][KNIGHT_CALL_CHOICE]
@@ -150,9 +150,9 @@ def resolve_knight_die(route, current, pending):
     progress[MIZUKI_KNIGHT] = {**knight, "phase": "bound"} if answered else {"phase": "refused"}
     if answered:
         route.add_run_relic(GRACE83)
-        record_opening_roguelike_fact(route.player_data, "item_gain", itemId=GRACE83, count=1, source="scene")
-    record_opening_roguelike_fact(
+        record_roguelike_fact(route.player_data, "item_gain", itemId=GRACE83, count=1, source="scene")
+    record_roguelike_fact(
         route.player_data, "dice_resolve", floor=3, roll=result["diceRoll"],
         groupId=result["diceRuleGroupId"], eventId=result["diceEventId"],
     )
-    route.show_opening_scene(KNIGHT_JOIN_SCENE if answered else KNIGHT_REFUSE_SCENE)
+    route.show_story_scene(KNIGHT_JOIN_SCENE if answered else KNIGHT_REFUSE_SCENE)

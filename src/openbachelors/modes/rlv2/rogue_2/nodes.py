@@ -25,7 +25,7 @@ MIZUKI_EXCHANGE_EXIT = "choice_ro2_exchange_10"
 MIZUKI_EXCHANGE_LEAVE = "choice_ro2_exchange_20"
 
 
-def mizuki_exchange_scenes():
+def exchange_scenes():
     """The scene of each first pick offers the same trade once more or a way out; the first scene is built per node."""
     scenes = {}
     for number, (costs, rewards) in enumerate(MIZUKI_EXCHANGE, 1):
@@ -66,7 +66,7 @@ INCIDENTS = {
     },
     "scene_ro2_exchange_enter": {
         "floors": (4, 5), "subset": True,
-        "scenes": mizuki_exchange_scenes(),
+        "scenes": exchange_scenes(),
     },
     "scene_ro2_hp2_enter": {
         "floors": (2, 3, 4, 5),

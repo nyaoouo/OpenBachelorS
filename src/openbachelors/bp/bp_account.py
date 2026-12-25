@@ -54,8 +54,8 @@ from ..tower.seasons import adopt_tower_choice
 from ..modes.sandbox_perm.medals import refresh_opening_reclamation_medals
 from ..modes.sandbox_perm.archive import project_reclamation_archive
 from ..retro.unlock import refresh_opening_retro_coins
-from ..modes.rlv2.medals import refresh_opening_roguelike_medals
-from ..modes.rlv2.recruit import refresh_opening_recruit_quotes
+from ..modes.rlv2.medals import refresh_roguelike_medals
+from ..modes.rlv2.recruit import refresh_recruit_quotes
 from ..user.checkin import refresh_opening_daily_checkin
 from ..social.friends import get_opening_public_uid, refresh_opening_social_status
 from ..shop.voucher import refresh_contract_wallet
@@ -79,7 +79,7 @@ def refresh_saved_mode_medals(player_data, timestamp, *, include_progress=False)
     refresh_opening_reclamation_medals(
         player_data, timestamp, progress_writer=set_opening_medal_progress if include_progress else None,
     )
-    refresh_opening_roguelike_medals(player_data, timestamp)
+    refresh_roguelike_medals(player_data, timestamp)
     for hook in features.FEATURES.hooks("retro_synced"):
         hook(player_data, include_progress, timestamp)
     if include_progress:
@@ -146,7 +146,7 @@ async def account_syncData(request: Request):
         refresh_saved_mode_medals(player_data, t)
         initialize_open_linkage_pity(player_data)
         sync_profession_pity(player_data)
-        refresh_opening_recruit_quotes(player_data)
+        refresh_recruit_quotes(player_data)
         resume_saved_run(player_data)
         for hook in TOPICS.hooks("synced"):
             hook(player_data, t)

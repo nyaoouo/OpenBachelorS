@@ -67,7 +67,7 @@ def _counters(rows):
             yield key, counter, count
 
 
-def blackflow_frostcrystal_defeat(payload, stage_id):
+def frostcrystal_defeat(payload, stage_id):
     journal = battle_journal(payload) if "battleLog" in payload else None
     metadata = journal.get("metadata") if isinstance(journal, dict) else None
     if not isinstance(metadata, dict) or metadata.get("stageId") != stage_id:
@@ -78,7 +78,7 @@ def blackflow_frostcrystal_defeat(payload, stage_id):
     return type(outcome) is int and outcome == 2 and type(life) is int and life == 0
 
 
-def blackflow_battle_facts(player_data, payload, stage_id, *, won, damage, remaining_hp):
+def read_battle_facts(player_data, payload, stage_id, *, won, damage, remaining_hp):
     """Additional facts for a battle_finish already accepted by the current run."""
     facts = {}
     metadata = None
@@ -121,7 +121,7 @@ def blackflow_battle_facts(player_data, payload, stage_id, *, won, damage, remai
     return facts
 
 
-def blackflow_sun_observation(player_data, payload, stage_id, metadata, expected_seed):
+def sun_observation(player_data, payload, stage_id, metadata, expected_seed):
     if (
         not sun_explorers(stage_id) or metadata.get("stageId") != stage_id
         or type(metadata.get("gameResult")) is not int or metadata["gameResult"] != 1
@@ -166,7 +166,7 @@ def blackflow_sun_observation(player_data, payload, stage_id, metadata, expected
     return observation
 
 
-def blackflow_shop_loot(player_data, payload, stage_id):
+def shop_loot(player_data, payload, stage_id):
     """Safes taken in a won battle against the merchant, and whether he left with ingots."""
     metadata = None
     if "battleLog" in payload:
@@ -184,7 +184,7 @@ def blackflow_shop_loot(player_data, payload, stage_id):
     return safes, any(key.endswith(",enemy_shcan_exit") for key, _ in rows)
 
 
-def blackflow_duel_result(player_data, payload, stage_id, *, won):
+def duel_result(player_data, payload, stage_id, *, won):
     """(group, result) of a duel report, or None; groups are left to right, results 1 lost, 2 time up, 3 won."""
     metadata = None
     if "battleLog" in payload:

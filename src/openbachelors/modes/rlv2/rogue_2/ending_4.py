@@ -32,7 +32,7 @@ CHOICE_EFFECTS = {
 }
 
 
-def mizuki_ascension_route(game, record):
+def offer_ascension_route(game, record):
     if game["theme"] != "rogue_2" or game["mode"] != "NORMAL" or game["predefined"]:
         return None
 
@@ -47,12 +47,12 @@ def extend_beginning_scene(pending, route, lamp, *, research_open):
     if not research_open:
         del scene["choices"][RESEARCH_CHOICE], scene["choiceAdditional"][RESEARCH_CHOICE]
     if route:
-        extra = build_mizuki_ascension_scene(BEGINNING_SCENE, lamp, route)["content"]["scene"]
+        extra = build_ascension_scene(BEGINNING_SCENE, lamp, route)["content"]["scene"]
         scene["choices"].update(extra["choices"])
         scene["choiceAdditional"].update(extra["choiceAdditional"])
 
 
-def mizuki_ascension_choices(scene_id, lamp, route):
+def ascension_choices(scene_id, lamp, route):
     if route is None:
         return None
     phase = route["phase"]
@@ -77,11 +77,11 @@ def mizuki_ascension_choices(scene_id, lamp, route):
         return {"choice_leave": True}
 
 
-def mizuki_ascension_effect(choice_id):
+def ascension_effect(choice_id):
     return CHOICE_EFFECTS.get(choice_id, (None, 0, None))
 
 
-def mizuki_ascension_lamp_gain(route, *, won, hp_before, remaining_hp):
+def ascension_lamp_gain(route, *, won, hp_before, remaining_hp):
     if (
         not won or route is None or route["phase"] not in ("ritual_complete", "ascended")
         or not route.get("hasMemory") or not route.get("hasTree")
@@ -92,7 +92,7 @@ def mizuki_ascension_lamp_gain(route, *, won, hp_before, remaining_hp):
     return 15 if remaining_hp >= hp_before else 0
 
 
-def mizuki_ascension_floor(route, floor):
+def ascension_floor(route, floor):
     if route is None:
         return None
     phase = route["phase"]
@@ -112,14 +112,14 @@ def mizuki_ascension_floor(route, floor):
         }
 
 
-def mizuki_ascension_continues(route, *, stage_id):
+def ascension_continues(route, *, stage_id):
     return (
         route is not None and route["phase"] == "ascended" and route.get("hasMemory", False)
         and route.get("hasAscensionRelic", False) and stage_id in FIFTH_FLOOR_BOSSES
     )
 
 
-def mizuki_ascension_state(current, progress):
+def ascension_state(current, progress):
     route = progress.get(MIZUKI_ASCENSION)
     if route is not None:
         relics = {item["id"] for _, item in current["inventory"]["relic"]}
@@ -129,13 +129,13 @@ def mizuki_ascension_state(current, progress):
         }
 
 
-def build_mizuki_ascension_scene(scene_id, lamp, route):
+def build_ascension_scene(scene_id, lamp, route):
     from ..route import route_scene
 
-    choices = mizuki_ascension_choices(scene_id, lamp, route) or {}
+    choices = ascension_choices(scene_id, lamp, route) or {}
     costs, rewards = {}, {}
     for choice in choices:
-        relic, delta, _ = mizuki_ascension_effect(choice)
+        relic, delta, _ = ascension_effect(choice)
         if relic is not None:
             rewards[choice] = [(relic, 1)]
         if delta > 0:

@@ -3,17 +3,17 @@ from random import Random
 from ....const.json_const import null, true
 from ..game import (
     RUN_PROGRESS,
-    opening_roguelike_pending,
-    opening_roguelike_theme,
-    record_opening_roguelike_visit,
+    roguelike_pending,
+    roguelike_theme,
+    record_roguelike_visit,
 )
 from .rules import BLACKFLOW_DOOR, BLACKFLOW_EVACUATE, BLACKFLOW_FINAL, SUN_PRAYER_CHOICES
 from .grid_zone import BLACKFLOW_LAYOUTS
-from .scrap import blackflow_weights
-from .ending_4 import PRAYER_COST, PRAYER_RELIC, blackflow_sun_choices
-from .talents import has_opening_blackflow_life_game_node
+from .scrap import draw_weights
+from .ending_4 import PRAYER_COST, PRAYER_RELIC, sun_choices
+from .talents import has_life_game_node
 from ..nodes import node_scene
-from ..rogue_5.stash import STASH_KEY, STASH_LIMIT_KEY, yan_stash_entry, yan_stash_use_event
+from ..rogue_5.stash import STASH_KEY, STASH_LIMIT_KEY, stash_entry, stash_use_event
 from ....util.run_random import weighted_sample
 
 
@@ -42,16 +42,16 @@ _PART_CHOICES = {
 }
 
 
-class BlackflowExitMixin:
+class ExitMixin:
     """险路尽头, 险路小径, 曲折密道 and the recruit tickets stashed for 险路尽头."""
 
-    def enter_blackflow_passage(self, current, node):
+    def enter_passage(self, current, node):
         if node["type"] == BLACKFLOW_DOOR:
-            return self.pass_blackflow_door(current, node)
+            return self.pass_door(current, node)
         scene = node["realContent"]["scene"] if node["type"] == BLACKFLOW_EVACUATE else _POND + "enter"
-        self.show_blackflow_exit(current, scene)
+        self.show_exit(current, scene)
 
-    def pass_blackflow_door(self, current, node):
+    def pass_door(self, current, node):
         """Put the player on the other 曲折密道; only entering costs a point."""
         player, cursor = current["player"], current["player"]["cursor"]
         nodes = current["map"]["zones"][str(cursor["zone"])]["nodes"]
@@ -61,11 +61,11 @@ class BlackflowExitMixin:
         cursor["position"] = position
         # A pursuit starts only where the trace ends.
         player["trace"] = [*player["trace"].copy(), {"zone": cursor["zone"], "position": position}]
-        self.reveal_blackflow_vision(current)
+        self.reveal_vision(current)
 
-    def show_blackflow_exit(self, current, scene_id):
+    def show_exit(self, current, scene_id):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        life = has_opening_blackflow_life_game_node(progress, "rogue_6_difficulty_3")
+        life = has_life_game_node(progress, "rogue_6_difficulty_3")
         rewards, costs, locked = {}, {}, []
         if scene_id in _SHORE:
             if current["game"]["modeGrade"] >= NO_PART_GRADE:
@@ -76,9 +76,9 @@ class BlackflowExitMixin:
                 choices.append(stash)
                 if not len(current["inventory"][STASH_KEY]):
                     locked.append(stash)
-            sun = self.current_blackflow_sun()
-            if sun is not None and (context := self.blackflow_sun_scene_context(current, scene_id)) is not None:
-                for choice, allowed in (blackflow_sun_choices(sun, **context) or {}).items():
+            sun = self.current_sun()
+            if sun is not None and (context := self.sun_scene_context(current, scene_id)) is not None:
+                for choice, allowed in (sun_choices(sun, **context) or {}).items():
                     if choice not in SUN_PRAYER_CHOICES:
                         continue
                     choices.append(choice)
@@ -96,7 +96,7 @@ class BlackflowExitMixin:
         current["player"]["state"] = "PENDING"
         current["player"]["pending"] = [pending]
 
-    def select_blackflow_exit(self, current, pending, choice_id):
+    def select_exit(self, current, pending, choice_id):
         """Answer a choice of an exit; the explorer's prayer stays with the sun route."""
         player = current["player"]
         if pending is None or player["cursor"]["position"] is None:
@@ -113,30 +113,30 @@ class BlackflowExitMixin:
         self.response["items"] = []
         self.record_node_fact("choice_resolve", sceneId=scene["id"], choiceId=choice_id)
         if choice_id == "choice_leave":
-            self.stay_at_blackflow_exit(current, node)
+            self.stay_at_exit(current, node)
             return True
-        choice = opening_roguelike_theme(self.theme_id)["choices"][choice_id]
+        choice = roguelike_theme(self.theme_id)["choices"][choice_id]
         if choice["type"] == "ZONE_END":
-            self.take_blackflow_exit(current, node)
+            self.take_exit(current, node)
             return True
         if choice_id in _PART_CHOICES:
-            self.grant_blackflow_exit_part(current, node)
-        self.show_blackflow_exit(current, choice["nextSceneId"])
+            self.grant_exit_part(current, node)
+        self.show_exit(current, choice["nextSceneId"])
         if choice["type"] == "USE_STASHED_TICKET":
-            event = yan_stash_use_event(len(current["inventory"][STASH_KEY]), 0)
+            event = stash_use_event(len(current["inventory"][STASH_KEY]), 0)
             player["pending"] = [event, *player["pending"].copy()]
         return True
 
-    def grant_blackflow_exit_part(self, current, node):
+    def grant_exit_part(self, current, node):
         draw = "final" if node["type"] == BLACKFLOW_FINAL else "evacuate"
-        rng = Random(f"{self.blackflow_incident_seed(current)}:{draw}")
-        item_id = weighted_sample(rng, blackflow_weights(draw, current["game"]["start"]))[0]
-        self.response["items"].append(self.grant_blackflow_event_reward(current, item_id, 1))
+        rng = Random(f"{self.incident_seed(current)}:{draw}")
+        item_id = weighted_sample(rng, draw_weights(draw, current["game"]["start"]))[0]
+        self.response["items"].append(self.grant_event_reward(current, item_id, 1))
 
-    def take_blackflow_exit(self, current, node):
+    def take_exit(self, current, node):
         current["player"]["state"] = "WAIT_MOVE"
         current["player"]["pending"] = []
-        record_opening_roguelike_visit(self.player_data)
+        record_roguelike_visit(self.player_data)
         if node["type"] == BLACKFLOW_FINAL:
             self.leave_node()
             return
@@ -145,32 +145,32 @@ class BlackflowExitMixin:
         self.leave_node(advance_floor=True, via_exit=True)
         current["module"]["gridZone"]["stepRemain"] += carried
 
-    def convertible_blackflow_points(self, current):
+    def convertible_points(self, current):
         """The points left on this floor; floors built before the real exits keep theirs."""
         records = self.player_data.extra_save.save_obj[RUN_PROGRESS].get(BLACKFLOW_LAYOUTS, {})
         zone = str(current["player"]["cursor"]["zone"])
         return current["module"]["gridZone"]["stepRemain"] if zone in records and "hope" in records[zone] else 0
 
-    def convert_blackflow_points(self, current):
-        points = self.convertible_blackflow_points(current)
+    def convert_points(self, current):
+        points = self.convertible_points(current)
         if not points:
             return
-        receipt = self.grant_blackflow_event_reward(current, BLACKFLOW_HOPE, points)
+        receipt = self.grant_event_reward(current, BLACKFLOW_HOPE, points)
         if "items" in self.response:
             self.response["items"].append(receipt)
         current["module"]["gridZone"]["stepRemain"] = 0
 
-    def stay_at_blackflow_exit(self, current, node):
+    def stay_at_exit(self, current, node):
         """Back on the map; the exit can be passed and entered again."""
         zone = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]
         current["module"]["gridZone"]["zones"][zone["id"]]["nodes"][node["index"]]["state"] = 1
         current["player"]["state"] = "WAIT_MOVE"
         current["player"]["pending"] = []
-        self.queue_blackflow_hunt(current)
+        self.queue_hunt(current)
 
-    def reenter_blackflow_passage(self):
+    def reenter_passage(self):
         """Enter the exit or door under the cursor again, for one point like any step."""
-        if not self.has_blackflow_route():
+        if not self.has_route_rules():
             return False
         current = self.player_data["rlv2"]["current"]
         player = current["player"]
@@ -191,10 +191,10 @@ class BlackflowExitMixin:
         grid["stepRemain"] -= 1
         if grid["stepRemain"] == 0:
             grid["needConfirmStepZero"] = true
-        self.enter_blackflow_passage(current, node)
+        self.enter_passage(current, node)
         return True
 
-    def open_blackflow_stash(self, current):
+    def open_stash(self, current):
         inventory = current["inventory"]
         if STASH_KEY not in inventory:
             inventory[STASH_KEY] = []
@@ -208,18 +208,18 @@ class BlackflowExitMixin:
         ticket_id = str(self.request_json.get("index"))
         if ticket_id in progress.get(BLACKFLOW_STASHED, ()) and tickets[ticket_id]["state"] == 2:
             return
-        pending = opening_roguelike_pending(current, "RECRUIT")
+        pending = roguelike_pending(current, "RECRUIT")
         if (
             STASH_KEY not in inventory or ticket_id not in tickets
             or pending is None or pending["content"]["recruit"]["ticket"] != ticket_id
         ):
             return self.unavailable_theme_action()
         ticket = tickets[ticket_id]
-        stored = yan_stash_entry(opening_roguelike_theme(self.theme_id), ticket)
+        stored = stash_entry(roguelike_theme(self.theme_id), ticket)
         entries = [*inventory[STASH_KEY].copy()]
         if (
             stored is None or ticket["state"] != 1 or ticket["from"] == "initial"
-            or opening_roguelike_pending(current, "GAME_INIT_RECRUIT") is not None
+            or roguelike_pending(current, "GAME_INIT_RECRUIT") is not None
             or len(entries) >= inventory[STASH_LIMIT_KEY]
         ):
             return self.unavailable_theme_action()

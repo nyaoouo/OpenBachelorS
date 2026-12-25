@@ -7,7 +7,7 @@ _CLARITY_STAGE = "ro5_dv_5"
 _FINALE_STAGE = "ro5_b_6"
 
 
-def yan_clarity_route(game, record):
+def offer_clarity_route(game, record):
     if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined") is not None:
         return None
     normal_endings = record.get("endingCnt", {}).get("NORMAL", {})
@@ -16,7 +16,7 @@ def yan_clarity_route(game, record):
     return None
 
 
-def yan_clarity_sky(route, *, floor, node_id, accepted_portal_choice, sky_entered, other_committed):
+def clarity_sky(route, *, floor, node_id, accepted_portal_choice, sky_entered, other_committed):
     if (
         route and route.get("phase") == "offered" and (floor, node_id) == (4, "302")
         and accepted_portal_choice == "choice_ro5_portal1_2" and sky_entered and not other_committed
@@ -29,7 +29,7 @@ def _choice(phase, next_scene=None, relic_id=None, stage_id=None):
     return {"phase": phase, "nextSceneId": next_scene, "relicId": relic_id, "stageId": stage_id}
 
 
-def yan_clarity_choice(
+def clarity_choice(
     route, *, floor, node_id, scene_id, choice_id, sky_entered, candle_count, relic_ids, other_committed,
 ):
     if not route or other_committed:
@@ -67,7 +67,7 @@ def _accepted_win(accepted_battle, *, floor, node_id, stage_id):
     )
 
 
-def yan_clarity_reward(route, *, floor, node_id, stage_id, accepted_battle, relic_ids, other_committed):
+def clarity_reward(route, *, floor, node_id, stage_id, accepted_battle, relic_ids, other_committed):
     if (
         not route or route.get("phase") != "clarity_battle" or other_committed
         or (floor, node_id, stage_id) != (4, "503", _CLARITY_STAGE)
@@ -81,7 +81,7 @@ def yan_clarity_reward(route, *, floor, node_id, stage_id, accepted_battle, reli
     return None
 
 
-def yan_clarity_claim(route, *, floor, node_id, stage_id, item_id):
+def clarity_claim(route, *, floor, node_id, stage_id, item_id):
     if (
         route and route.get("phase") == "reward"
         and (floor, node_id, stage_id, item_id) == (4, "503", _CLARITY_STAGE, _CLOUD_AND_PAINT)
@@ -90,12 +90,12 @@ def yan_clarity_claim(route, *, floor, node_id, stage_id, item_id):
     return None
 
 
-def yan_clarity_squad(char_inst_ids, available_candle_ids):
+def clarity_squad(char_inst_ids, available_candle_ids):
     chars = set(char_inst_ids)
     return bool(chars) and chars.issubset(available_candle_ids)
 
 
-def yan_clarity_finish(
+def clarity_finish(
     route, *, floor, zone_id, node_id, stage_id, accepted_battle, relic_ids, other_committed,
     valid_final_squad=False,
 ):

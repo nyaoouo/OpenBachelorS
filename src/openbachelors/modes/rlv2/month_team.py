@@ -8,7 +8,7 @@ from ...const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, RES_EXCEL_DIRPA
 from ...util.const_json_loader import const_json_loader
 from ...util.helper import decode_battle_replay, get_char_num_id
 from ...mission.missions import grant_mission_reward
-from .meta import sync_opening_roguelike_talent_points
+from .meta import sync_roguelike_talent_points
 from .recruit import base_recruit_hope
 from . import theme_of
 from ...resource.state import active_resources
@@ -28,7 +28,7 @@ TICKET_POOLS = (
 )
 
 
-def opening_month_team_init(theme, team_id, grade):
+def month_team_init(theme, team_id, grade):
     teams = theme["monthSquad"]
     if not isinstance(team_id, str) or team_id not in teams:
         return None
@@ -39,7 +39,7 @@ def opening_month_team_init(theme, team_id, grade):
     )
 
 
-def opening_month_team_relic(theme_id, team_id):
+def month_team_relic(theme_id, team_id):
     """The starting relic of a squad; None while its name is not known, for the tables do not hold it."""
     suffixes = theme_of(theme_id).monthly.squad_relics
     index = int(team_id.rsplit("_", 1)[-1]) - 1
@@ -116,7 +116,7 @@ def delivered_month(theme_id, topic, detail, timestamp):
     )
 
 
-def start_opening_month_team(game, run_progress):
+def start_month_team(game, run_progress):
     table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
     theme_id, team_id, timestamp = game["theme"], game["predefined"], game["start"]
     topic, detail = table["topics"][theme_id], table["details"][theme_id]
@@ -127,7 +127,7 @@ def start_opening_month_team(game, run_progress):
     )
 
 
-def refresh_opening_month_teams(theme_id, theme, progress, timestamp):
+def refresh_month_teams(theme_id, theme, progress, timestamp):
     modes = progress["collect"]["mode"]
     topic = const_json_loader[ROGUELIKE_TOPIC_TABLE]["topics"][theme_id]
     archived = timestamp >= topic["fullStoredTime"]
@@ -156,7 +156,7 @@ def refresh_opening_month_teams(theme_id, theme, progress, timestamp):
             month["mission"][team_id] = [0, _month_team_target(team)]
 
 
-def opening_month_team_pending(theme_id, team, init, band_choices):
+def month_team_pending(theme_id, team, init, band_choices):
     presets = const_json_loader[ROGUELIKE_TOPIC_TABLE]["constant"]["predefinedChars"]
     characters = [
         {
@@ -168,7 +168,7 @@ def opening_month_team_pending(theme_id, team, init, band_choices):
         for _, member in team["teamChars"]
     ]
     steps = [("GAME_INIT_TEAM", "initTeam", {"chars": characters, "team": team["id"]})]
-    if relic := opening_month_team_relic(theme_id, team["id"]):
+    if relic := month_team_relic(theme_id, team["id"]):
         steps.append(("GAME_INIT_MODE_RELIC", "initModeRelic", {"items": [relic]}))
     steps.append(("GAME_INIT_RELIC", "initRelic", {"items": band_choices}))
     if init["initialRecruitGroup"] is not None and len(init["initialRecruitGroup"]):
@@ -182,11 +182,11 @@ def opening_month_team_pending(theme_id, team, init, band_choices):
     ]
 
 
-def opening_month_team_tickets(theme_id):
+def month_team_tickets(theme_id):
     return [f"{theme_id}_recruit_ticket_{choice(pool)}" for pool in TICKET_POOLS]
 
 
-def install_opening_month_team_chars(current, template_roster, members, degrade):
+def install_month_team_chars(current, template_roster, members, degrade):
     troop = current["troop"]["chars"]
     characters = const_json_loader[CHARACTER_TABLE]
     for index, member in enumerate(members, 1):
@@ -210,7 +210,7 @@ def install_opening_month_team_chars(current, template_roster, members, degrade)
         troop[inst_id] = character
 
 
-def opening_month_team_promotions(current, template_roster, profession):
+def month_team_promotions(current, template_roster, profession):
     if current["game"]["mode"] != MONTH_TEAM:
         return []
     characters = const_json_loader[CHARACTER_TABLE]
@@ -242,7 +242,7 @@ def opening_month_team_promotions(current, template_roster, profession):
     return promotions
 
 
-def opening_month_team_promotion_slot(current, selection):
+def month_team_promotion_slot(current, selection):
     if current["game"]["mode"] != MONTH_TEAM or not selection["isUpgrade"]:
         return None
     inst_id = selection["troopInstId"]
@@ -258,7 +258,7 @@ def opening_month_team_promotion_slot(current, selection):
     return None
 
 
-def opening_month_team_skill_goal(team):
+def month_team_skill_goal(team):
     description = team["taskDes"]
     if not description or not description.startswith("累计开启"):
         return None
@@ -274,7 +274,7 @@ def opening_month_team_skill_goal(team):
     return matches[0] if len(matches) == 1 else None
 
 
-def opening_month_team_deploy_goal(team):
+def month_team_deploy_goal(team):
     match = search(r"^累计部署[0-9]+次(.+)$", team["taskDes"] or "")
     if not match:
         return ()
@@ -291,10 +291,10 @@ def opening_month_team_deploy_goal(team):
     return ()
 
 
-def record_opening_month_team_battle(current, theme, progress, stage_id, payload):
+def record_month_team_battle(current, theme, progress, stage_id, payload):
     team = theme["monthSquad"][current["game"]["predefined"]]
-    skill_id = opening_month_team_skill_goal(team)
-    deploy_ids = opening_month_team_deploy_goal(team)
+    skill_id = month_team_skill_goal(team)
+    deploy_ids = month_team_deploy_goal(team)
     replay = payload.get("battleLog")
     if not replay or (skill_id is None and not deploy_ids):
         return
@@ -383,7 +383,7 @@ def _month_team_mission_status(month, team, earned, *, started):
     return {"before": before, "complete": before or value >= target, "process": [value, target]}
 
 
-def project_opening_month_team_ending(current, theme, progress, actions):
+def project_month_team_ending(current, theme, progress, actions):
     team_id = current["game"]["predefined"]
     player = current["player"]
     if (team_id not in theme["monthSquad"] or "monthTeam" not in progress
@@ -399,12 +399,12 @@ def project_opening_month_team_ending(current, theme, progress, actions):
     player["innerMission"] = [{"progress": status["process"]}]
 
 
-def settle_opening_month_team(player_data, theme, progress, brief, timestamp, *, started, actions=0, bp_eligible=None):
+def settle_month_team(player_data, theme, progress, brief, timestamp, *, started, actions=0, bp_eligible=None):
     if brief["mode"] != MONTH_TEAM or brief["predefined"] not in theme["monthSquad"]:
         return None
     theme_id, team_id = brief["theme"], brief["predefined"]
     team = theme["monthSquad"][team_id]
-    refresh_opening_month_teams(theme_id, theme, progress, timestamp)
+    refresh_month_teams(theme_id, theme, progress, timestamp)
     month = progress["monthTeam"]
     earned = brief["level"] if team["zoneId"] else actions
     status = _month_team_mission_status(month, team, earned, started=started)
@@ -424,7 +424,7 @@ def settle_opening_month_team(player_data, theme, progress, brief, timestamp, *,
             bp_eligible = _month_team_active(topic, team, brief["startTs"])
         if bp_eligible:
             bp["point"] += team["tokenRewardNum"]
-            sync_opening_roguelike_talent_points(player_data, theme_id)
+            sync_roguelike_talent_points(player_data, theme_id)
         month["reward"][team_id] = 1
     return {
         "bp": {"cnt": bp["point"] - bp_before, "from": bp_before, "to": bp["point"]},

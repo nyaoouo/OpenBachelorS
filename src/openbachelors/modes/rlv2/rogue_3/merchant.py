@@ -16,7 +16,7 @@ _CHEST_STAGES = {
 }
 
 
-def sami_merchant_floor(floor, node_index, types):
+def merchant_floor(floor, node_index, types):
     if floor not in _FLOOR_STAGES:
         return {}
 
@@ -45,7 +45,7 @@ def sami_merchant_floor(floor, node_index, types):
     return nodes
 
 
-def sami_merchant_chest_gold(stage_id, has_lance):
+def merchant_chest_gold(stage_id, has_lance):
     if stage_id not in _CHEST_STAGES:
         return ()
     if stage_id == _SPIKED_CHEST_STAGE:
@@ -55,7 +55,7 @@ def sami_merchant_chest_gold(stage_id, has_lance):
     return gold, gold
 
 
-def sami_merchant_wish_relic(available_relics):
+def merchant_wish_relic(available_relics):
     fallback = None
     for item_id, _ in available_relics:
         if item_id == _PREFERRED_WISH_RELIC:

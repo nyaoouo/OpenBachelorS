@@ -4,7 +4,7 @@ import re
 from ...const.filepath import RLV2_DATA
 from ...util.const_json_loader import const_json_loader
 from . import theme_of
-from .game import opening_roguelike_boss_ending, opening_roguelike_theme
+from .game import roguelike_boss_ending, roguelike_theme
 from .scene import INCIDENT
 
 
@@ -16,12 +16,12 @@ def stage_choices(theme):
     rollable = theme_of(theme).stage_rollable
     floors = const_json_loader[RLV2_DATA]["stage_floor"]
     battles, middle, endings = {}, [], {}
-    stages = opening_roguelike_theme(theme)["stages"]
+    stages = roguelike_theme(theme)["stages"]
     for stage_id, stage in stages:
         if rollable is not None and not rollable(stage_id, stage, stages):
             continue
         if re.fullmatch(r"ro\d+_b_\d+", stage_id) and stage["isBoss"]:
-            ending = opening_roguelike_boss_ending(theme, stage_id, None)
+            ending = roguelike_boss_ending(theme, stage_id, None)
             if ending is not None:
                 endings[stage_id] = floors[stage_id] if stage_id in floors else 5
             elif stage_id not in floors or floors[stage_id] == 3:
@@ -36,7 +36,7 @@ def available_stages(battles, floor, kind):
     return next(battles[level, kind] for level in range(floor, 0, -1) if (level, kind) in battles)
 
 
-def build_opening_floor(
+def build_map_floor(
     theme, index, floor, seed, node_index, types, *, finale=None, alternative_finales=(), extra_scene=None, route=None,
 ):
     battles, middle, endings = stage_choices(theme)
@@ -125,7 +125,7 @@ def build_opening_floor(
     return {"id": f"zone_{floor}", "index": index, "nodes": nodes, "variation": []}
 
 
-def opening_grid_floor(node_ids, start=None):
+def grid_floor_states(node_ids, start=None):
     """Grid states of a new floor; the start cell of a layout counts as finished."""
     return {"nodes": {
         node_id: {"content": {}, "state": 2 if node_id == start else 0, "show": True} for node_id in node_ids

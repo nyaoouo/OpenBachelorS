@@ -5,7 +5,7 @@ from ...const.filepath import MEDAL_TABLE, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...user.guide import mapping_items
 from ...medals.award import award_opening_medal
-from .squad_unlock import opening_roguelike_medal_band_count
+from .squad_unlock import roguelike_medal_band_count
 from . import THEMES, theme_of
 from .battle_report import battle_journal
 from .progress import ORDINARY_MODES
@@ -40,7 +40,7 @@ def archive_relics(theme):
     return _mapping(_mapping(_mapping(theme, "archiveComp"), "relic"), "relic")
 
 
-def opening_roguelike_medal_squad(current, payload):
+def roguelike_medal_squad(current, payload):
     journal = battle_journal(payload)
     squad = journal.get("squad") if isinstance(journal, dict) else None
     if not isinstance(squad, list):
@@ -102,7 +102,7 @@ def _run_action_counters(theme_id, facts):
     return counters
 
 
-def record_opening_roguelike_medal_run(player_data, theme, progress, brief, record, run):
+def record_roguelike_medal_run(player_data, theme, progress, brief, record, run):
     mode, preset = brief["mode"], brief["predefined"]
     ordinary = mode in ORDINARY_MODES and not preset
     month_team = mode == "MONTH_TEAM" and preset in theme["monthSquad"]
@@ -204,7 +204,7 @@ def _condition_met(player_data, theme_id, template, args, theme, progress, store
         return sum(bool(claimed) and team_id in theme["monthSquad"]
                    for team_id, claimed in mapping_items(rewards)) >= target
     if template == "Rlv2UnlockBand":
-        return opening_roguelike_medal_band_count(player_data, theme_id, theme, progress) >= target
+        return roguelike_medal_band_count(player_data, theme_id, theme, progress) >= target
     if template == "Rlv2PassZone":
         return stored.get("zones", {}).get(args[0], 0) >= target
     if template == "Rlv2FinishBattleWithSpecChar":
@@ -214,7 +214,7 @@ def _condition_met(player_data, theme_id, template, args, theme, progress, store
     return template in _stored_counters() and stored.get("counts", {}).get(template, 0) >= target
 
 
-def refresh_opening_roguelike_medals(player_data, timestamp, theme_id=None):
+def refresh_roguelike_medals(player_data, timestamp, theme_id=None):
     outer = _mapping(player_data["rlv2"], "outer")
     if not outer:
         return

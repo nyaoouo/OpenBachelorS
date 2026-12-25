@@ -56,7 +56,7 @@ def _phase(route):
     return route.get("phase") if route else None
 
 
-def sami_eternity_invitation_offer(route, *, node, relic_ids) -> dict | None:
+def offer_eternity_invitation(route, *, node, relic_ids) -> dict | None:
     if (
         _phase(route) != "offered" or not node or not node.get("nodeId")
         or node.get("role") != "shop" or node.get("floor") != 1
@@ -90,16 +90,16 @@ def _reconstruction_floor(floor, zone_id, destination):
     )
 
 
-def sami_eternity_floor(route, *, floor, zone_id, destination, relic_ids) -> dict | None:
+def eternity_floor(route, *, floor, zone_id, destination, relic_ids) -> dict | None:
     held = set(relic_ids)
     if _change_available(route, floor=floor, zone_id=zone_id, destination=destination, held=held):
         return {"scene": ETERNITY_CHANGE, "pos": {"x": 3, "y": 1}, "next": [{"x": 3, "y": 0}]}
-    if _reconstruction_floor(floor, zone_id, destination) and sami_eternity_ready(route, held):
+    if _reconstruction_floor(floor, zone_id, destination) and eternity_ready(route, held):
         return {"scene": ETERNITY_RECONSTRUCTION, "stageId": ETERNITY_BOSS}
     return None
 
 
-def sami_eternity_choices(route, *, node, scene_id, destination, relic_ids) -> dict[str, bool] | None:
+def eternity_choices(route, *, node, scene_id, destination, relic_ids) -> dict[str, bool] | None:
     if not node or not node.get("nodeId"):
         return None
     role = node.get("role")
@@ -115,8 +115,8 @@ def sami_eternity_choices(route, *, node, scene_id, destination, relic_ids) -> d
     return None
 
 
-def sami_eternity_choice(route, *, node, scene_id, choice_id, destination, relic_ids) -> dict | None:
-    choices = sami_eternity_choices(
+def eternity_choice(route, *, node, scene_id, choice_id, destination, relic_ids) -> dict | None:
+    choices = eternity_choices(
         route, node=node, scene_id=scene_id, destination=destination, relic_ids=relic_ids,
     )
     if choices is None or not choices.get(choice_id):
@@ -146,7 +146,7 @@ def _battle_binding(route, *, phase, floor, node_id, stage_id):
     return binding if route.get("battle") == binding else None
 
 
-def sami_eternity_after_battle(
+def eternity_after_battle(
     route, *, floor, node_id, stage_id, accepted_battle, relic_ids,
 ) -> dict | None:
     binding = _battle_binding(
@@ -165,7 +165,7 @@ def sami_eternity_after_battle(
     return None
 
 
-def sami_eternity_after_claim(route, *, floor, node_id, stage_id, claimed_relic_id) -> dict | None:
+def eternity_after_claim(route, *, floor, node_id, stage_id, claimed_relic_id) -> dict | None:
     if claimed_relic_id == ETERNITY_FLUID and _battle_binding(
         route, phase="reward_pending", floor=floor, node_id=node_id, stage_id=stage_id,
     ) is not None:
@@ -173,5 +173,5 @@ def sami_eternity_after_claim(route, *, floor, node_id, stage_id, claimed_relic_
     return None
 
 
-def sami_eternity_ready(route, relic_ids) -> bool:
+def eternity_ready(route, relic_ids) -> bool:
     return _phase(route) == "claimed" and ETERNITY_FLUID in relic_ids

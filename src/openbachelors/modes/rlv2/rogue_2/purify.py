@@ -1,6 +1,6 @@
 """rogue_2 水月与深蓝之树: relics which take the 排异反应 from one operator when they are gained."""
 from ....util.run_random import Random
-from ..game import RUN_PROGRESS, opening_roguelike_theme
+from ..game import RUN_PROGRESS, roguelike_theme
 from .mutation import affected_chars, suppress
 
 
@@ -18,7 +18,7 @@ class PurifyRoute:
     def add_run_relic(self, item_id):
         """LOCAL: the operator is drawn; the official page for choosing one is not built."""
         slot = super().add_run_relic(item_id)
-        if self.procedural_seed() is None or not purifies(opening_roguelike_theme(self.theme_id), item_id):
+        if self.procedural_seed() is None or not purifies(roguelike_theme(self.theme_id), item_id):
             return slot
         current = self.player_data["rlv2"]["current"]
         if affected := affected_chars(current):

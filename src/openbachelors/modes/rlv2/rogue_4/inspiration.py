@@ -103,7 +103,7 @@ def gives_extra_inspiration(item_id):
     return _suffix(item_id) == EXTRA_INSPIRATION
 
 
-def sarkaz_use_inspiration(fragments, index):
+def use_inspiration(fragments, index):
     """Only a supported unused inspiration can be used; it replaces any active one."""
     if index not in fragments:
         return None

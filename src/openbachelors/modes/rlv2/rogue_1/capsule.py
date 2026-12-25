@@ -7,7 +7,7 @@ from random import Random
 
 from ....util.faketime import faketime
 from ..base import ThemeModule
-from ..game import RUN_PROGRESS, opening_roguelike_theme
+from ..game import RUN_PROGRESS, roguelike_theme
 from ..medals import record_archive_item
 from ..relics import BATTLE_NODES
 from ..shop import shop_content
@@ -92,7 +92,7 @@ class CapsuleRoute:
         capsule = self.held_capsule(current)
         if not capsule or capsule["active"]:
             return None
-        mask = opening_roguelike_theme(self.theme_id)["capsuleDict"][capsule["id"]]["maskType"]
+        mask = roguelike_theme(self.theme_id)["capsuleDict"][capsule["id"]]["maskType"]
         if not _acts_on(mask, node_type):
             return None
         current["buff"]["capsule"]["active"] = True
@@ -124,7 +124,7 @@ class CapsuleRoute:
         return types
 
     def draw_capsule(self, current, stage_id):
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         stage, game = theme["stages"][stage_id], current["game"]
         red = game["mode"] == "NORMAL" and game["modeGrade"] >= RED_GRADE
         rng = self.capsule_rng(current, f"capsule:{stage_id}")
@@ -157,7 +157,7 @@ class CapsuleRoute:
     def start_battle_pending(self, *, bound_stage_id=None):
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
-            stage = opening_roguelike_theme(self.theme_id)["stages"][self.node_stage(self.get_current_node())]
+            stage = roguelike_theme(self.theme_id)["stages"][self.node_stage(self.get_current_node())]
             node_type = "BATTLE_BOSS" if stage["isBoss"] else "BATTLE_ELITE" if stage["isElite"] else "BATTLE_NORMAL"
             if self.enter_capsule(current, node_type) == 14:
                 self.pay_capsule_cost(current, "HP", 5)

@@ -5,8 +5,8 @@ from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util import run_random
 from ....util.const_json_loader import const_json_loader
 from ....resource.stock_base import log_unsupported
-from ..game import opening_roguelike_theme
-from ..meta import opening_roguelike_talent_ids
+from ..game import roguelike_theme
+from ..meta import roguelike_talent_ids
 from .copper import copper_data, copper_supported
 
 
@@ -41,7 +41,7 @@ def coin_name(coin_id):
 
 def coin_pool(rarities, excluded=frozenset()):
     """The coins without 品相 of these rarities which can be won, kept to the ones whose effects work."""
-    items = opening_roguelike_theme(THEME)["items"]
+    items = roguelike_theme(THEME)["items"]
     pool = []
     for coin_id, row in copper_data():
         name = coin_name(coin_id)
@@ -93,30 +93,30 @@ def coin_drops(grade, *, elite, floor, talents, rng):
 
 def shop_coins(grade):
     """(change item, price) of the coins a shelf offers."""
-    items = opening_roguelike_theme(THEME)["items"]
+    items = roguelike_theme(THEME)["items"]
     pool = coin_pool(COIN_PRICES, NOT_SOLD)
     picked = run_random.sample(pool, run_random.randint(*SHOP_COINS))
     offered = [offered_coin(coin_id, grade, run_random) for coin_id in picked]
     return [(change, COIN_PRICES[items[change]["rarity"]]) for change in offered]
 
 
-class YanCoinRoute:
+class CoinRoute:
     # The coins this request won or bought, which still wait for their swap screen.
     yan_won_coins = ()
 
-    def yan_takes_coins(self, current):
+    def takes_coins(self, current):
         return self.procedural_seed() is not None and "copper" in current["module"]
 
     def battle_drops(self, current, stage_id):
         drops = super().battle_drops(current, stage_id)
-        if not self.yan_takes_coins(current):
+        if not self.takes_coins(current):
             return drops
         cursor = current["player"]["cursor"]
         rng = Random(f"{self.procedural_seed()}:yan-coin:{cursor['zone']}:{self.get_current_node()['index']}")
         coins = coin_drops(
-            current["game"]["modeGrade"], elite=opening_roguelike_theme(THEME)["stages"][stage_id]["isElite"],
+            current["game"]["modeGrade"], elite=roguelike_theme(THEME)["stages"][stage_id]["isElite"],
             floor=self.logical_floor(cursor["zone"]), rng=rng,
-            talents=opening_roguelike_talent_ids(self.player_data, THEME, current["game"]),
+            talents=roguelike_talent_ids(self.player_data, THEME, current["game"]),
         )
         return (*drops, *coins)
 
@@ -127,24 +127,24 @@ class YanCoinRoute:
 
     def rlv2_chooseBattleReward(self):
         super().rlv2_chooseBattleReward()
-        self.yan_offer_coins()
+        self.offer_coins()
 
     def add_shop_offers(self, current, offers):
         sold = super().add_shop_offers(current, offers)
-        if self.yan_takes_coins(current):
+        if self.takes_coins(current):
             offers += shop_coins(current["game"]["modeGrade"])
         return sold
 
     def shop_good_bought(self, current, item_id, order):
         super().shop_good_bought(current, item_id, order)
-        if opening_roguelike_theme(THEME)["items"][item_id]["type"] == "COPPER":
+        if roguelike_theme(THEME)["items"][item_id]["type"] == "COPPER":
             self.yan_won_coins = (*self.yan_won_coins, item_id)
 
-    def buy_opening_goods(self):
-        super().buy_opening_goods()
-        self.yan_offer_coins()
+    def buy_goods(self):
+        super().buy_goods()
+        self.offer_coins()
 
-    def yan_offer_coins(self):
+    def offer_coins(self):
         """Show the swap screen of each coin just taken, over the page it came from: the box holds no more."""
         if not self.yan_won_coins:
             return

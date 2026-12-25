@@ -1,8 +1,8 @@
 from .game import (
     RUN_PROGRESS,
-    opening_roguelike_pending,
-    opening_roguelike_theme,
-    record_opening_roguelike_fact,
+    roguelike_pending,
+    roguelike_theme,
+    record_roguelike_fact,
 )
 from .challenge_map import REST
 from .event_battle import NODE_BATTLE, offer_node_battle
@@ -36,7 +36,7 @@ class NodeSceneRoute(NodeHost):
     """Scene engine for the hosted node kinds; theme managers override the hooks below.
 
     Content entries are described at NODE_CONTENT. The base
-    manager asks hosted_content first, so theme overrides of is_opening_scene and friends never see
+    manager asks hosted_content first, so theme overrides of is_story_scene and friends never see
     scenes of a hosted node.
     """
 
@@ -105,7 +105,7 @@ class NodeSceneRoute(NodeHost):
     def select_hosted_choice(self):
         """Handle selectChoice for the scene of a hosted node; False when the pending scene is not one."""
         current = self.player_data["rlv2"]["current"]
-        pending = opening_roguelike_pending(current, "SCENE") if self.player_data.is_opening else None
+        pending = roguelike_pending(current, "SCENE") if self.player_data.is_opening else None
         if pending is None:
             return False
         scene_id = pending["content"]["scene"]["id"]
@@ -123,7 +123,7 @@ class NodeSceneRoute(NodeHost):
         """Resolve a diceChoice for the dice a hosted node is waiting on; False when there is none."""
         current = self.player_data["rlv2"]["current"]
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        if HOSTED_DICE not in progress or opening_roguelike_pending(current, "DICE") is None:
+        if HOSTED_DICE not in progress or roguelike_pending(current, "DICE") is None:
             return False
         state = progress[HOSTED_DICE]
         NODE_CONTENT[state["kind"]].dice(self, state, self.request_json.get("choice"))
@@ -132,7 +132,7 @@ class NodeSceneRoute(NodeHost):
     def rlv2_sacrificeChoice(self):
         """Hand over a relic for the SACRIFICE pending of a hosted node; `leave` goes back to its first scene."""
         current = self.player_data["rlv2"]["current"]
-        pending = opening_roguelike_pending(current, "SACRIFICE")
+        pending = roguelike_pending(current, "SACRIFICE")
         node = self.get_current_node() if current["player"]["cursor"]["position"] is not None else None
         content = NODE_CONTENT.get("SACRIFICE")
         if pending is None or node is None or content is None or self.hosted_kind(node) != "SACRIFICE":
@@ -150,7 +150,7 @@ class NodeSceneRoute(NodeHost):
         """Whether the pending expedition belongs to a hosted node."""
         current = self.player_data["rlv2"]["current"]
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        return HOSTED_EXPEDITION in progress and opening_roguelike_pending(current, "EXPEDITION") is not None
+        return HOSTED_EXPEDITION in progress and roguelike_pending(current, "EXPEDITION") is not None
 
     def rlv2_hostedExpeditionChoice(self):
         return NODE_CONTENT["EXPEDITION"].depart(
@@ -178,13 +178,13 @@ class NodeSceneRoute(NodeHost):
         troop["hasExpeditionReturn"] = False
         del self.player_data.extra_save.save_obj[RUN_PROGRESS][EXPEDITION_UNCONFIRMED]
 
-    def accept_opening_battle_reward(self, current, reward):
-        theme = opening_roguelike_theme(self.theme_id)
+    def accept_battle_reward(self, current, reward):
+        theme = roguelike_theme(self.theme_id)
         kind = theme["items"][reward["id"]]["type"]
         if kind in self.theme_reward_types and self.claims_extra_drop(current):
             self.grant_theme_reward(current, {"id": reward["id"], "count": reward["count"], "type": kind})
             return True
-        return super().accept_opening_battle_reward(current, reward)
+        return super().accept_battle_reward(current, reward)
 
     def claims_extra_drop(self, current):
         """Whether the reward group being taken came from battle_extra_drop."""
@@ -199,7 +199,7 @@ class NodeSceneRoute(NodeHost):
             EXPEDITION_NODES.return_expeditions(self, self.player_data["rlv2"]["current"])
 
     def node_items(self, spec):
-        items = opening_roguelike_theme(self.theme_id)["items"]
+        items = roguelike_theme(self.theme_id)["items"]
         return [{"id": item_id, "count": count, "type": items[item_id]["type"]} for item_id, count in spec]
 
     def refuse_node_choice(self):
@@ -228,7 +228,7 @@ class NodeSceneRoute(NodeHost):
     def add_run_relic(self, item_id):
         slot = super().add_run_relic(item_id)
         if self.player_data.is_opening:
-            theme = opening_roguelike_theme(self.theme_id)
+            theme = roguelike_theme(self.theme_id)
             self.pay_relic_items(self.player_data["rlv2"]["current"], immediate_theme_currencies(theme, item_id))
         return slot
 
@@ -239,7 +239,7 @@ class NodeSceneRoute(NodeHost):
             if reward["type"] in ("SAN_POINT", "DICE_POINT") and "dice" not in current["module"]:
                 continue
             self.credit_node_reward(current, reward, "relic")
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="relic",
             )
 
@@ -262,14 +262,14 @@ class NodeSceneRoute(NodeHost):
         current = self.player_data["rlv2"]["current"]
         choice_id = self.request_json.get("choice")
         scene = self.hosted_scene(content, scene_id)["content"]["scene"]
-        pending = opening_roguelike_pending(current, "SCENE")["content"]["scene"]
+        pending = roguelike_pending(current, "SCENE")["content"]["scene"]
         if (
             choice_id not in scene["choices"] or not scene["choices"][choice_id]
             or choice_id not in pending["choices"] or not pending["choices"][choice_id]
         ):
             return self.refuse_node_choice()
 
-        choice = opening_roguelike_theme(self.theme_id)["choices"][choice_id]
+        choice = roguelike_theme(self.theme_id)["choices"][choice_id]
         record = self.node_record(content)
         costs = self.node_items(content.costs(self, scene_id, choice_id, record))
         rewards = self.node_items(content.rewards(self, scene_id, choice_id, record))
@@ -289,7 +289,7 @@ class NodeSceneRoute(NodeHost):
             self.pay_node_cost(current, cost)
         for reward in rewards:
             self.grant_node_reward(current, node, reward, content.kind.lower())
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="scene",
             )
         paid = sum(cost["count"] for cost in costs if cost["type"] == "GOLD")
@@ -298,7 +298,7 @@ class NodeSceneRoute(NodeHost):
         )
         self.response["items"] = rewards
         if follow is not None and follow["type"] == NEXT_SCENE:
-            self.show_opening_scene(follow["sceneId"])
+            self.show_story_scene(follow["sceneId"])
             return
         if follow is not None and follow["type"] == NODE_BATTLE:
             self.on_node_finished(current, content.kind)
@@ -311,11 +311,11 @@ class NodeSceneRoute(NodeHost):
             player["pending"] = [follow] if follow["type"] == "SCENE" else [follow, *player["pending"].copy()]
             return
         if choice["nextSceneId"] is not None:
-            self.show_opening_scene(choice["nextSceneId"])
+            self.show_story_scene(choice["nextSceneId"])
             return
 
         self.on_node_finished(current, content.kind)
-        self.finish_opening_scene()
+        self.finish_story_scene()
 
     def grant_node_reward(self, current, node, reward, source):
         """Credit one scene reward and write the amount actually credited back into it."""

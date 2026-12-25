@@ -2,7 +2,7 @@
 from random import Random
 
 from ....util.faketime import faketime
-from ..game import RUN_PROGRESS, opening_roguelike_theme, record_opening_roguelike_fact
+from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
 from ..items import apply_run_resource
 from .rules import add_fragment
 
@@ -53,7 +53,7 @@ class WishMixin:
             returning=progress.pop(LOST_WISHES, []), timestamp=int(faketime()),
         )
         for item_id in added:
-            record_opening_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="wish")
+            record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="wish")
 
     def lose_wish(self, item_id):
         """What a 遗愿 does when it leaves the bag, however it leaves."""
@@ -62,8 +62,8 @@ class WishMixin:
             progress[LOST_WISHES] = [*progress.get(LOST_WISHES, []), item_id]
         elif item_id == PAYS_WHEN_LOST:
             current = self.player_data["rlv2"]["current"]
-            gold_id = opening_roguelike_theme(self.theme_id)["gameConst"]["goldItemId"]
+            gold_id = roguelike_theme(self.theme_id)["gameConst"]["goldItemId"]
             apply_run_resource(current["player"]["property"], "GOLD", LOST_GOLD)
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=gold_id, count=LOST_GOLD, source="wish",
             )

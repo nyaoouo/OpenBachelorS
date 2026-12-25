@@ -4,9 +4,9 @@ from ....const.filepath import RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
 from ..base import ThemeModule
-from ..game import opening_roguelike_theme
+from ..game import roguelike_theme
 from ..items import apply_run_resource
-from .squads import yan_squad_buffs
+from .squads import squad_fields
 
 
 THEME = "rogue_5"
@@ -58,7 +58,7 @@ def copper_data():
     return const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"][THEME]["copper"]["copperData"]
 
 
-def initialize_yan_copper_bag(current, coin_ids):
+def initialize_copper_bag(current, coin_ids):
     data = copper_data()
     now = int(faketime())
     bag = {
@@ -71,7 +71,7 @@ def initialize_yan_copper_bag(current, coin_ids):
     return bag
 
 
-def enable_yan_redraw_freeze(current):
+def enable_redraw_freeze(current):
     """Let a redraw keep coins: the flag and count the run-start buff list gives the 《留钱篇》 talent."""
     copper = current["module"]["copper"]
     for _, buff in const_json_loader[RLV2_DATA]["init_buff_lst"][THEME]:
@@ -83,10 +83,10 @@ def enable_yan_redraw_freeze(current):
                     copper["redrawFreezeCnt"] += int(field["value"])
 
 
-def initialize_yan_squad_copper(current):
+def initialize_squad_copper(current):
     data = copper_data()
     coins = []
-    for fields in yan_squad_buffs(current, "immediate_reward"):
+    for fields in squad_fields(current, "immediate_reward"):
         item_id = fields["id"]["valueStr"]
         if item_id in data:
             coins.extend([item_id] * int(fields["count"]["value"]))
@@ -97,10 +97,10 @@ def initialize_yan_squad_copper(current):
     if grade >= EVIL_COINS_GRADE:
         for coin_id in EVIL_COINS:
             bag[bag.index(BASE_COPPER)] = coin_id
-    return initialize_yan_copper_bag(current, bag)
+    return initialize_copper_bag(current, bag)
 
 
-def yan_throw_keys(bag, rng_key, pool, count, *, pop_out):
+def throw_keys(bag, rng_key, pool, count, *, pop_out):
     """The coins of one throw as {key: hit reason}: `count` of the pool, then those which join by 受引."""
     data = copper_data()
     pool = [key for key in pool if data[bag[key]["id"]]["groupId"] not in NEVER_THROWN]
@@ -115,39 +115,39 @@ def yan_throw_keys(bag, rng_key, pool, count, *, pop_out):
     return reasons
 
 
-def yan_throw_size(current):
+def throw_size(current):
     """How many coins a throw of this run takes from the box."""
     extra = sum(
-        int(fields["count"]["value"]) for fields in yan_squad_buffs(current, "immediate_reward")
+        int(fields["count"]["value"]) for fields in squad_fields(current, "immediate_reward")
         if fields["id"]["valueStr"] == "rogue_5_copper_draw_num"
     )
     limit = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"][THEME]["copper"]["moduleConsts"]["copperDrawMaxNum"]
     return min(limit, DRAW_SIZE + extra)
 
 
-def yan_draw_event(current, rng_key, *, pop_out=False):
+def draw_event(current, rng_key, *, pop_out=False):
     """A DRAW_COPPER event over a seeded sample of the bag; the bag itself is left untouched."""
     bag = (
         current["module"]["copper"]["bag"].copy() if "copper" in current["module"]
-        else initialize_yan_squad_copper(current)
+        else initialize_squad_copper(current)
     )
-    reasons = yan_throw_keys(bag, rng_key, list(bag), yan_throw_size(current), pop_out=pop_out)
+    reasons = throw_keys(bag, rng_key, list(bag), throw_size(current), pop_out=pop_out)
     keys = list(reasons)
     return {
         "index": "e_8", "type": "DRAW_COPPER",
         "content": {"drawCopper": {
-            "copper": keys, "divineEventId": yan_divination(bag, keys), "hitReason": reasons, "exchangeInfo": [],
+            "copper": keys, "divineEventId": divination(bag, keys), "hitReason": reasons, "exchangeInfo": [],
         }},
     }
 
 
-def yan_divination(bag, keys):
+def divination(bag, keys):
     data = copper_data()
     levels = {data[bag[key]["id"]]["luckyLevel"] for key in keys}
     return DRAW_DIVINATIONS[next(iter(levels))] if len(levels) == 1 else DRAW_DIVINATIONS["MID"]
 
 
-def yan_bag_has_level(current, level):
+def bag_has_level(current, level):
     """Whether the copper bag holds a coin of this lucky level (HIGH 花钱, MID 衡钱, LOW 厉钱)."""
     if "copper" not in current["module"]:
         return False
@@ -155,20 +155,20 @@ def yan_bag_has_level(current, level):
     return any(data[coin["id"]]["luckyLevel"] == level for _, coin in current["module"]["copper"]["bag"])
 
 
-def yan_throw_levels(current, keys):
+def throw_levels(current, keys):
     """The lucky levels of freshly sampled coin keys, before the event is stored."""
     bag, data = current["module"]["copper"]["bag"], copper_data()
     return [data[bag[key]["id"]]["luckyLevel"] for key in keys]
 
 
-def yan_drawn_levels(current, pending):
+def drawn_levels(current, pending):
     bag, data = current["module"]["copper"]["bag"], copper_data()
     return [data[bag[key]["id"]]["luckyLevel"] for _, key in pending["content"]["drawCopper"]["copper"]]
 
 
 def copper_effects(coin_id, key, trigger, zone="NORMAL"):
     """Fields of a coin's rows for a trigger in a zone type; a row without a trigger counts when it is thrown."""
-    theme = opening_roguelike_theme(THEME)
+    theme = roguelike_theme(THEME)
     for _, item_id in copper_data()[coin_id]["buffItemIdList"]:
         for _, buff in theme["relics"][item_id]["buffs"]:
             if buff["key"] != key:
@@ -186,7 +186,7 @@ def copper_supported(coin_id):
     # 相合 counts as every kind of coin, which nothing here reads.
     if data[coin_id]["isAllLuckyLevel"]:
         return False
-    theme = opening_roguelike_theme(THEME)
+    theme = roguelike_theme(THEME)
     for _, item_id in data[coin_id]["buffItemIdList"]:
         for _, buff in theme["relics"][item_id]["buffs"]:
             if buff["key"] in CLIENT_EFFECTS:
@@ -201,7 +201,7 @@ def copper_supported(coin_id):
     return True
 
 
-def yan_ticket_changes(current):
+def coin_ticket_changes(current):
     """{ticket: what a thrown coin turns it into} in battle rewards."""
     if "copper" not in current["module"]:
         return {}
@@ -213,12 +213,12 @@ def yan_ticket_changes(current):
     }
 
 
-def grant_yan_divination_kit(current, count):
+def grant_divination_kit(current, count):
     consumable = current["inventory"]["consumable"]
     consumable[DIVINATION_KIT] = (consumable[DIVINATION_KIT] if DIVINATION_KIT in consumable else 0) + count
 
 
-def yan_divination_kit_gain(theme, item_id):
+def divination_kit_gain(theme, item_id):
     for _, buff in theme["relics"][item_id]["buffs"]:
         if buff["key"] != "immediate_reward":
             continue
@@ -227,19 +227,19 @@ def yan_divination_kit_gain(theme, item_id):
             yield int(fields["count"]["value"])
 
 
-def confirm_yan_draw(current, pending, zone):
-    gained, high_coins = cast_yan_coins(current, pending["content"]["drawCopper"]["copper"].copy(), zone)
-    return [*gained, *grant_yan_draw_squad_rewards(current, high_coins)]
+def confirm_draw(current, pending, zone):
+    gained, high_coins = cast_coins(current, pending["content"]["drawCopper"]["copper"].copy(), zone)
+    return [*gained, *grant_draw_squad_rewards(current, high_coins)]
 
 
-def cast_yan_coins(current, keys, zone="NORMAL"):
+def cast_coins(current, keys, zone="NORMAL"):
     """Draw the coins and grant their TAKE_OUT effects; returns the items granted and the HIGH count.
 
     Candles of a throw in the Sky are only listed: the caller owns their count.
     """
     bag = current["module"]["copper"]["bag"]
     prop = current["player"]["property"]
-    theme = opening_roguelike_theme(THEME)
+    theme = roguelike_theme(THEME)
     data = copper_data()
     gained = []
     high_coins = 0
@@ -253,31 +253,31 @@ def cast_yan_coins(current, keys, zone="NORMAL"):
             count = int(fields["count"]["value"])
             kind = theme["items"][item_id]["type"]
             if item_id == DIVINATION_KIT:
-                grant_yan_divination_kit(current, count)
+                grant_divination_kit(current, count)
             else:
                 apply_run_resource(prop, kind, count)
             gained.append({"id": item_id, "count": count, "type": kind})
     return gained, high_coins
 
 
-def grant_yan_draw_squad_rewards(current, high_coins):
+def grant_draw_squad_rewards(current, high_coins):
     """Squad kit reward for a throw that came up with at least `high_min` 花钱; returns the items granted."""
     gained = []
-    for fields in yan_squad_buffs(current, "copper_draw_reward_lucky_level"):
+    for fields in squad_fields(current, "copper_draw_reward_lucky_level"):
         if fields["id"]["valueStr"] == DIVINATION_KIT and high_coins >= int(fields["high_min"]["value"]):
             count = int(fields["count"]["value"])
-            grant_yan_divination_kit(current, count)
-            kind = opening_roguelike_theme(THEME)["items"][DIVINATION_KIT]["type"]
+            grant_divination_kit(current, count)
+            kind = roguelike_theme(THEME)["items"][DIVINATION_KIT]["type"]
             gained.append({"id": DIVINATION_KIT, "count": count, "type": kind})
     return gained
 
 
-def yan_change_target(new_copper):
+def change_target(new_copper):
     change_map = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"][THEME]["copper"]["changeCopperMap"]
     return change_map[new_copper] if new_copper in change_map else None
 
 
-def yan_gild_target(coin_id, gild_type):
+def gild_target(coin_id, gild_type):
     data = copper_data()
     coin = data[coin_id]
     if coin["gildTypeId"] is not None:
@@ -289,16 +289,16 @@ def yan_gild_target(coin_id, gild_type):
     ), None)
 
 
-def next_yan_coin_key(bag, spent):
+def next_coin_key(bag, spent):
     numbers = [int(key.rpartition("_")[-1]) for key in (*(key for key, _ in bag), *spent)]
     return f"c_{max(numbers, default=0) + 1}"
 
 
-def yan_drawn_keys(bag):
+def drawn_keys(bag):
     return [key for key, coin in bag if coin["isDrawn"]]
 
 
-def put_back_yan_copper(current, keep=()):
+def put_back_copper(current, keep=()):
     """Return the thrown coins but `keep` to the box; returns the coins which changed, as exchangeInfo."""
     copper = current["module"]["copper"]
     bag = copper["bag"]
@@ -317,14 +317,14 @@ def put_back_yan_copper(current, keep=()):
     return exchanged
 
 
-def yan_redraw_price(grade, done):
+def redraw_price(grade, done):
     """The kit price of the next redraw on a floor that already had `done` of them."""
     if grade >= REDRAW_HARD_GRADE:
         return REDRAW_HARD_COSTS[min(done, len(REDRAW_HARD_COSTS) - 1)]
     return (1 if done else 0) + (1 if grade >= REDRAW_SURCHARGE_GRADE else 0)
 
 
-def yan_freeze_price(count):
+def freeze_price(count):
     """The gold price of keeping `count` coins through a redraw."""
     costs = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"][THEME]["copper"]["moduleConsts"][
         "copperDrawFreezeCostCount"
@@ -332,16 +332,16 @@ def yan_freeze_price(count):
     return 0 if count < 1 else costs[min(count, len(costs)) - 1]
 
 
-def sync_yan_redraw_cost(current, done):
+def sync_redraw_cost(current, done):
     """Show the next redraw price on the coin box, or one the box reads as unaffordable when nothing is drawn."""
     copper = current["module"]["copper"]
-    drawn = yan_drawn_keys(copper["bag"])
-    cost = yan_redraw_price(current["game"]["modeGrade"], done) if drawn else REDRAW_UNAVAILABLE
+    drawn = drawn_keys(copper["bag"])
+    cost = redraw_price(current["game"]["modeGrade"], done) if drawn else REDRAW_UNAVAILABLE
     if copper["redrawCost"] != cost:
         copper["redrawCost"] = cost
 
 
-def yan_throw_zone(route):
+def throw_zone(route):
     """The zone type a throw of the run is made in, by its route."""
     return "SPZONE" if route is not None and route["skyEntered"] else "NORMAL"
 
@@ -353,26 +353,26 @@ def add_thrown_candles(route, gained):
             route["embers"] += reward["count"]
 
 
-def yan_sky_throw(current, rng_key):
+def sky_throw(current, rng_key):
     """The throw on entering the Sky: the coins of the floor go back to the box first."""
-    put_back_yan_copper(current)
-    return yan_draw_event(current, rng_key, pop_out=True)
+    put_back_copper(current)
+    return draw_event(current, rng_key, pop_out=True)
 
 
-def redraw_yan_copper(current, rng_key, frozen, zone="NORMAL"):
+def redraw_copper(current, rng_key, frozen, zone="NORMAL"):
     """Put back the drawn coins not frozen and throw again from the unfrozen bag.
 
     Returns the items granted and the reply's copper, divineEventId, hitReason and exchangeInfo.
     """
     bag = current["module"]["copper"]["bag"]
-    count = max(0, min(len(yan_drawn_keys(bag)), yan_throw_size(current)) - len(frozen))
-    exchanged = put_back_yan_copper(current, frozen)
+    count = max(0, min(len(drawn_keys(bag)), throw_size(current)) - len(frozen))
+    exchanged = put_back_copper(current, frozen)
     pool = [key for key, _ in bag if key not in frozen]
-    reasons = yan_throw_keys(bag, rng_key, pool, count, pop_out=True)
-    gained, high_coins = cast_yan_coins(current, list(reasons), zone)
-    drawn = yan_drawn_keys(bag)
-    return [*gained, *grant_yan_draw_squad_rewards(current, high_coins)], {
-        "copper": drawn, "divineEventId": yan_divination(bag, drawn),
+    reasons = throw_keys(bag, rng_key, pool, count, pop_out=True)
+    gained, high_coins = cast_coins(current, list(reasons), zone)
+    drawn = drawn_keys(bag)
+    return [*gained, *grant_draw_squad_rewards(current, high_coins)], {
+        "copper": drawn, "divineEventId": divination(bag, drawn),
         "hitReason": {**reasons, **dict.fromkeys(frozen, HIT_FROZEN)}, "exchangeInfo": exchanged,
     }
 

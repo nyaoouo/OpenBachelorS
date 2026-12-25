@@ -3,12 +3,12 @@ import logging
 import re
 from random import Random
 
-from ..game import RUN_PROGRESS, opening_roguelike_battle_result, opening_roguelike_theme
+from ..game import RUN_PROGRESS, roguelike_battle_result, roguelike_theme
 from ..battle_pay import PROFESSIONS
-from .report import blackflow_duel_result
-from .scrap import MORE_PARTS, blackflow_weights
-from ..items import opening_battle_rewards
-from .talents import apply_blackflow_squad_battle_reward, has_opening_blackflow_life_game_node
+from .report import duel_result
+from .scrap import MORE_PARTS, draw_weights
+from ..items import battle_rewards
+from .talents import apply_squad_battle_reward, has_life_game_node
 from ....util.run_random import weighted_sample
 
 
@@ -68,10 +68,10 @@ _TICKETS = {
 }
 
 
-def duel_scene(floor, seed):
+def duel_scene(floor, seed, weights=_SCENE_WEIGHTS):
     """The entry scene of a duel node: 原始娱乐 leads to 搏杀, 掠夺成性 to 共斗."""
-    weights = dict(zip(("scene_ro6_sala1_enter", "scene_ro6_sala2_enter"), _SCENE_WEIGHTS[floor]))
-    return weighted_sample(Random(seed), weights)[0]
+    shares = dict(zip(("scene_ro6_sala1_enter", "scene_ro6_sala2_enter"), weights[floor]))
+    return weighted_sample(Random(seed), shares)[0]
 
 
 def duel_drops(group, seed, start, relics, more):
@@ -79,26 +79,26 @@ def duel_drops(group, seed, start, relics, more):
     rng = Random(f"{seed}:prize")
     if group in _PART_DRAWS:
         draw, count = _PART_DRAWS[group]
-        return [weighted_sample(rng, blackflow_weights(draw, start), count + more)]
+        return [weighted_sample(rng, draw_weights(draw, start), count + more)]
     listed = {item: _RELIC_WEIGHTS.get(re.sub(r"_[abc]$", "", item), 0) for item, _ in relics}
     weights = {item: count for item, count in listed.items() if count} or dict.fromkeys(listed, 1)
     return [weighted_sample(rng, weights)] if weights else []
 
 
-class BlackflowDuelMixin:
+class DuelMixin:
     def move_to_duel(self):
         # A Blackflow duel node opens the scene drawn for it after the move, and only while it is open.
-        if not self.has_blackflow_route():
+        if not self.has_route_rules():
             super().move_to_duel()
 
-    def read_opening_battle_result(self, current, pending, stage_id):
+    def read_battle_result(self, current, pending, stage_id):
         if stage_id not in _PAY:
-            return super().read_opening_battle_result(current, pending, stage_id)
-        decoded = opening_roguelike_battle_result(self.player_data, self.request_json, stage_id)
+            return super().read_battle_result(current, pending, stage_id)
+        decoded = roguelike_battle_result(self.player_data, self.request_json, stage_id)
         if decoded is None:
             return None, None
         reported, kills, _, report_id, _ = decoded
-        duel = blackflow_duel_result(self.player_data, self.request_json, stage_id, won=reported)
+        duel = duel_result(self.player_data, self.request_json, stage_id, won=reported)
         if duel is None:
             logger.warning("Duel report of %s has no readable rlv2_duel_result", stage_id)
         group, result = duel or (None, None)
@@ -108,21 +108,21 @@ class BlackflowDuelMixin:
         outcome = (won, kills, prop["hp"]["current"] + prop["shield"] if won else None, report_id, None)
         return outcome, {"stageId": stage_id, "group": group, "outcome": outcome}
 
-    def apply_special_opening_battle(self, duel, reward):
+    def apply_special_battle(self, duel, reward):
         current = self.player_data["rlv2"]["current"]
         if not duel["outcome"][0]:
             return self.queue_battle_reward(reward)
         stage_id = duel["stageId"]
         run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        reward = opening_battle_rewards(
-            self.player_data, opening_roguelike_theme(self.theme_id), current, "cntBattleNormal",
+        reward = battle_rewards(
+            self.player_data, roguelike_theme(self.theme_id), current, "cntBattleNormal",
             stage_id=stage_id, resident_rewards=_PAY[stage_id], ticket_weights=_TICKETS[duel["group"], stage_id],
             drops=duel_drops(
-                duel["group"], f"{self.blackflow_incident_seed(current)}:duel", current["game"]["start"],
-                self.blackflow_relic_candidates(current), has_opening_blackflow_life_game_node(run, MORE_PARTS),
+                duel["group"], f"{self.incident_seed(current)}:duel", current["game"]["start"],
+                self.relic_candidates(current), has_life_game_node(run, MORE_PARTS),
             ),
         )
         self.accepted_battle_route_reward(current, stage_id, duel["outcome"], reward)
         self.pay_relic_battle(current, reward["earn"], perfect=True)
-        apply_blackflow_squad_battle_reward(current, run, reward["earn"])
+        apply_squad_battle_reward(current, run, reward["earn"])
         self.queue_battle_reward(reward)

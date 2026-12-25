@@ -33,7 +33,7 @@ def _won_at(at, accepted_battle):
     )
 
 
-def yan_fifth_destination(memory, *, at, accepted_battle, held_ids, precursor_ending, existing_continuation):
+def fifth_destination(memory, *, at, accepted_battle, held_ids, precursor_ending, existing_continuation):
     if (
         not memory or memory.get("phase") != "moji_claimed"
         or MOJI not in held_ids or not _won_at(at, accepted_battle)
@@ -64,7 +64,7 @@ def _at_destination(state, at):
     )
 
 
-def yan_fifth_restore(state, *, at, current_away_ids, altar_added_ids, active_departure_ids):
+def fifth_restore(state, *, at, current_away_ids, altar_added_ids, active_departure_ids):
     if (
         not _at_destination(state, at) or state["floor"] != 7 or state.get("phase") != "prophecy"
         or not state.get("prophecyNodeId") or not state.get("bossNodeId")
@@ -79,7 +79,7 @@ def _choice(phase, next_scene=None, boss_stage=None):
     return {"phase": phase, "nextSceneId": next_scene, "bossStage": boss_stage}
 
 
-def yan_fifth_choice(state, *, at, scene_id, choice_id, connected_boss_id, held_ids):
+def fifth_choice(state, *, at, scene_id, choice_id, connected_boss_id, held_ids):
     if (
         not _at_destination(state, at)
         or not state.get("prophecyNodeId") or state["prophecyNodeId"] != at.get("nodeId")
@@ -121,7 +121,7 @@ def _battle_ready(state, at, held_ids):
     )
 
 
-def yan_fifth_squad(state, *, at, squad_ids, recruited_ids, current_away_ids, held_ids):
+def fifth_squad(state, *, at, squad_ids, recruited_ids, current_away_ids, held_ids):
     if not _at_boss(state, at):
         return None
     if not _battle_ready(state, at, held_ids):
@@ -130,7 +130,7 @@ def yan_fifth_squad(state, *, at, squad_ids, recruited_ids, current_away_ids, he
     return bool(squad) and squad.issubset(recruited_ids) and squad.isdisjoint(current_away_ids)
 
 
-def yan_fifth_finish(state, *, at, accepted_battle, held_ids, valid_final_squad):
+def fifth_finish(state, *, at, accepted_battle, held_ids, valid_final_squad):
     if (
         _at_boss(state, at) and _battle_ready(state, at, held_ids)
         and valid_final_squad and _won_at(at, accepted_battle)

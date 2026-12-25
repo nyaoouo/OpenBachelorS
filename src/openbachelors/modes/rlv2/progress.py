@@ -1,12 +1,12 @@
 from ...user.guide import mapping_items
 from . import theme_of
-from .challenge import opening_challenge_progress
+from .challenge import challenge_progress
 
 
 ORDINARY_MODES = ("NORMAL", "EASY")
 
 
-def opening_roguelike_init(theme, mode, grade):
+def roguelike_init(theme, mode, grade):
     if mode not in ORDINARY_MODES:
         return None
     return next(
@@ -16,7 +16,7 @@ def opening_roguelike_init(theme, mode, grade):
     )
 
 
-def opening_roguelike_grade_available(progress, mode, grade):
+def roguelike_grade_available(progress, mode, grade):
     grades = progress["collect"]["modeGrade"]
     grade_id = str(grade)
     return (
@@ -39,13 +39,13 @@ def _record_progress(progress):
     return record
 
 
-def refresh_opening_roguelike_mode_progress(theme_id, theme, progress):
+def refresh_roguelike_mode_progress(theme_id, theme, progress):
     collect = _nested(progress, "collect")
     modes = _nested(collect, "mode")
     grades = _nested(collect, "modeGrade")
     record = _record_progress(progress)
     available_modes = [
-        mode for mode in ORDINARY_MODES if opening_roguelike_init(theme, mode, 0) is not None
+        mode for mode in ORDINARY_MODES if roguelike_init(theme, mode, 0) is not None
     ]
     for mode in available_modes:
         if mode not in modes:
@@ -68,7 +68,7 @@ def refresh_opening_roguelike_mode_progress(theme_id, theme, progress):
         if mode not in configured_modes:
             continue
         if mode == "CHALLENGE":
-            opening_challenge_progress(progress)
+            challenge_progress(progress)
         if mode not in modes or (unlocked and modes[mode]["state"] < 1):
             modes[mode] = {"state": int(unlocked), "progress": [int(unlocked), 1]}
         if unlocked:
@@ -77,29 +77,29 @@ def refresh_opening_roguelike_mode_progress(theme_id, theme, progress):
                 mode_grades["0"] = {"state": 2, "progress": None}
 
 
-def opening_roguelike_band(theme, relic_id):
+def roguelike_band(theme, relic_id):
     bands = theme["bandRef"]
     return bands[relic_id]["normalBandId"] if relic_id in bands else relic_id
 
 
-def restore_opening_roguelike_band(theme, current):
+def restore_roguelike_band(theme, current):
     # Older runs stored the initial band only as their first relic.
     relics = current["inventory"]["relic"]
     if "r_0" not in relics:
         return ""
     game = current["game"]
-    initial = opening_roguelike_init(theme, game["mode"], game["modeGrade"])
+    initial = roguelike_init(theme, game["mode"], game["modeGrade"])
     relic_id = relics["r_0"]["id"]
     if initial is None or relic_id not in initial["initialBandRelic"].copy():
         return ""
-    return opening_roguelike_band(theme, relic_id)
+    return roguelike_band(theme, relic_id)
 
 
 def _increment(mapping, key, count=1):
     mapping[key] = (mapping[key] if key in mapping else 0) + count
 
 
-def settle_opening_roguelike_progress(theme, progress, brief, cleared_stages, *, started):
+def settle_roguelike_progress(theme, progress, brief, cleared_stages, *, started):
     mode = brief["mode"]
     if mode not in ORDINARY_MODES or brief["predefined"] or not started:
         return
@@ -121,5 +121,5 @@ def settle_opening_roguelike_progress(theme, progress, brief, cleared_stages, *,
             if ending not in band_grade or band_grade[ending] < brief["modeGrade"]:
                 band_grade[ending] = brief["modeGrade"]
 
-    refresh_opening_roguelike_mode_progress(brief["theme"], theme, progress)
+    refresh_roguelike_mode_progress(brief["theme"], theme, progress)
     return ending if won else None

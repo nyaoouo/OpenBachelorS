@@ -1,7 +1,7 @@
 """rogue_2 水月与深蓝之树: 进化, from 养育者基因种 and the 改良基因 which battles drop."""
 from ....util.run_random import Random
 from ..extra_drop import KEY as EXTRA_DROP
-from ..game import RUN_PROGRESS, opening_roguelike_theme
+from ..game import RUN_PROGRESS, roguelike_theme
 from .difficulty import floor_gifts
 from .mutation import EVOLUTION, affected_chars, evolve
 from .san_check import WATER_RULES
@@ -26,7 +26,7 @@ def pill_rows(route, current):
     progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
     if WATER_RULES not in progress or not affected_chars(current):
         return []
-    relics = opening_roguelike_theme(route.theme_id)["relics"]
+    relics = roguelike_theme(route.theme_id)["relics"]
     return [
         {row["key"]: row for _, row in buff["blackboard"]}
         for gift in floor_gifts(route, current) if gift in relics

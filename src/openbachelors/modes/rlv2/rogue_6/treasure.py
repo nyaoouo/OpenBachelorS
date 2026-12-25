@@ -3,7 +3,7 @@ from random import Random
 
 from .rules import BLACKFLOW_RULES
 from .grid_zone import grid_links
-from .scrap import blackflow_weights
+from .scrap import draw_weights
 from ....util.run_random import weighted_sample
 
 
@@ -13,7 +13,7 @@ BLACKFLOW_TREASURE_PRICE = 12
 BLACKFLOW_TREASURE_MARK = "rogue_6_bubble_07"
 
 
-def blackflow_treasure_enabled(current, progress):
+def treasure_enabled(current, progress):
     game = current["game"]
     return (
         BLACKFLOW_RULES in progress
@@ -36,7 +36,7 @@ def _steps(links, sources, exits):
     return distances
 
 
-def place_blackflow_treasure(
+def place_treasure(
     nodes, *, seed, node_type, allowed_types, start, steps, arrival_steps=None, began=None,
 ):
     # Keep existing event markers. The mark shows on an unknown node too (PRTS). Prefer a node on a walk to an exit.
@@ -59,4 +59,4 @@ def place_blackflow_treasure(
     random = Random(f"{seed}:treasure")
     key = random.choice(eligible)
     # 迷藏 gives from pool_scrap_7.
-    return {"nodeId": key, "itemId": weighted_sample(random, blackflow_weights("pool_scrap_7", began))[0]}
+    return {"nodeId": key, "itemId": weighted_sample(random, draw_weights("pool_scrap_7", began))[0]}

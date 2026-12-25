@@ -20,7 +20,7 @@ HARD_TAIL = {
 }
 
 
-def sarkaz_lotus_route(game, *, successful_ending_ts, has_reality):
+def offer_lotus_route(game, *, successful_ending_ts, has_reality):
     if (
         game["theme"] != "rogue_4" or game["mode"] != "NORMAL" or game["modeGrade"] != 0
         or game["predefined"] is not None or not has_reality
@@ -30,7 +30,7 @@ def sarkaz_lotus_route(game, *, successful_ending_ts, has_reality):
     return {"phase": "offered"}
 
 
-def sarkaz_lotus_petal(route, *, floor, scene_id, choice, committed, gold):
+def lotus_petal(route, *, floor, scene_id, choice, committed, gold):
     if not route or floor != 3:
         return None
     phase = route.get("phase")
@@ -53,17 +53,17 @@ def sarkaz_lotus_petal(route, *, floor, scene_id, choice, committed, gold):
     return None
 
 
-def sarkaz_lotus_battle_rewards(*, has_petal, experience, gold):
+def lotus_battle_rewards(*, has_petal, experience, gold):
     if has_petal:
         return experience // 2, gold // 2
     return experience, gold
 
 
 def prepare_lotus_battle_earn(game, inventory, stage_id):
-    return lambda experience, gold: sarkaz_lotus_battle_rewards(has_petal=True, experience=experience, gold=gold)
+    return lambda experience, gold: lotus_battle_rewards(has_petal=True, experience=experience, gold=gold)
 
 
-def sarkaz_lotus_pay_duel(route, *, floor, scene_id, node_id, choice, has_petal, fragments):
+def lotus_pay_duel(route, *, floor, scene_id, node_id, choice, has_petal, fragments):
     if (
         not route or route.get("phase") != "petal" or floor != 5 or not node_id or not has_petal
         or scene_id != "scene_ro4_sala1_enter" or choice != "choice_ro4_sala1_4"
@@ -84,7 +84,7 @@ def sarkaz_lotus_pay_duel(route, *, floor, scene_id, node_id, choice, has_petal,
     }
 
 
-def sarkaz_lotus_open_duel(route, *, floor, scene_id, node_id, choice, has_petal):
+def lotus_open_duel(route, *, floor, scene_id, node_id, choice, has_petal):
     if (
         not route or route.get("phase") != "paid" or floor != 5 or not has_petal
         or route["nodeId"] != node_id
@@ -94,7 +94,7 @@ def sarkaz_lotus_open_duel(route, *, floor, scene_id, node_id, choice, has_petal
     return {"state": {"phase": "duel", "nodeId": node_id}, "stageId": DUEL_STAGE}
 
 
-def sarkaz_lotus_duel_result(route, *, floor, node_id, has_petal, duel):
+def lotus_duel_result(route, *, floor, node_id, has_petal, duel):
     if (
         not route or route.get("phase") != "duel" or floor != 5 or route["nodeId"] != node_id
         or not has_petal
@@ -110,7 +110,7 @@ def sarkaz_lotus_duel_result(route, *, floor, node_id, has_petal, duel):
     }
 
 
-def sarkaz_lotus_claim_duel(route, *, floor, node_id, reward_id):
+def lotus_claim_duel(route, *, floor, node_id, reward_id):
     if (
         not route or route.get("phase") != "duel_reward" or floor != 5
         or route["nodeId"] != node_id or reward_id != LOTUS
@@ -119,7 +119,7 @@ def sarkaz_lotus_claim_duel(route, *, floor, node_id, reward_id):
     return {"phase": "awarded", "nodeId": node_id}
 
 
-def sarkaz_lotus_tail_choices(route, *, floor, scene_id, has_lotus, oath_confirmed, has_oath):
+def lotus_tail_choices(route, *, floor, scene_id, has_lotus, oath_confirmed, has_oath):
     if (
         not route or route.get("phase") != "awarded" or floor != 5
         or scene_id != EPILOGUE or not has_lotus
@@ -130,10 +130,10 @@ def sarkaz_lotus_tail_choices(route, *, floor, scene_id, has_lotus, oath_confirm
     return (DEFAULT_HARD_CHOICE,)
 
 
-def sarkaz_lotus_choose_tail(
+def lotus_choose_tail(
     route, *, floor, scene_id, choice, boss_stage_id, has_lotus, oath_confirmed, has_oath,
 ):
-    choices = sarkaz_lotus_tail_choices(
+    choices = lotus_tail_choices(
         route, floor=floor, scene_id=scene_id, has_lotus=has_lotus,
         oath_confirmed=oath_confirmed, has_oath=has_oath,
     )
@@ -146,7 +146,7 @@ def sarkaz_lotus_choose_tail(
     }
 
 
-def sarkaz_lotus_boss_advance(
+def lotus_boss_advance(
     route, *, floor, zone_id, stage_id, accepted_win, reward_confirmed, has_lotus, has_final_key,
 ):
     if not route or not accepted_win or not reward_confirmed:

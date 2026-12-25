@@ -30,7 +30,7 @@ def client_reward_preview(pending):
     return pending
 
 
-def build_opening_scene(theme, scene_id, hope, lamp=0):
+def build_story_scene(theme, scene_id, hope, lamp=0):
     scenes = _scene_index()[scene_id]
     choices = {}
     additional = {}

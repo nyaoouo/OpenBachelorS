@@ -3,7 +3,7 @@ from .move_scrap import VEHICLES
 from .scrap import scrap_catalogue
 
 
-def blackflow_scrap_sale_price(item, *, expanded=False):
+def scrap_sale_price(item, *, expanded=False):
     item_id = item["id"]
     if expanded and item_id in scrap_catalogue()["goodsScrapData"]:
         price = item["value"]
@@ -20,13 +20,13 @@ def blackflow_scrap_sale_price(item, *, expanded=False):
             return move["sellPrice"]
 
 
-def blackflow_trade_bonus(receipts, zone, node_id, sold):
+def trade_bonus(receipts, zone, node_id, sold):
     before = sum(len(receipt["instIds"]) for receipt in receipts
                  if receipt["zone"] == zone and receipt["nodeId"] == node_id)
     return 8 if before < 3 <= before + sold else 0
 
 
-def quote_blackflow_scrap_sale(scrap, recycle, *, expanded=False):
+def quote_scrap_sale(scrap, recycle, *, expanded=False):
     if not isinstance(recycle, list) or not recycle:
         return None
     if any(not isinstance(inst_id, str) or not inst_id for inst_id in recycle):
@@ -41,7 +41,7 @@ def quote_blackflow_scrap_sale(scrap, recycle, *, expanded=False):
         if inst_id not in inventory:
             return None
         item = inventory[inst_id]
-        price = blackflow_scrap_sale_price(item, expanded=expanded)
+        price = scrap_sale_price(item, expanded=expanded)
         if "instId" not in item or item["instId"] != inst_id or price is None:
             return None
         items.append({"instId": inst_id, "itemId": item["id"], "gold": price})
