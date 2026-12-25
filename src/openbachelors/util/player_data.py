@@ -1419,6 +1419,8 @@ def _validate_opening_login_status(player_data):
 
 
 async def migrate_opening_profiles(*, strict=False):
+    from ..social.uids import migrate_opening_uids
+
     report = {"verified": 0, "migrated": 0, "failures": []} if strict else None
     if not is_opening_mode():
         if strict:
@@ -1436,6 +1438,7 @@ async def migrate_opening_profiles(*, strict=False):
         )
         return report
 
+    await migrate_opening_uids()
     root = Path(OPENING_SAV_DIRPATH)
     paths = (
         _strict_opening_profile_paths(root, report["failures"])

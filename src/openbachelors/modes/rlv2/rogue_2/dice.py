@@ -1,13 +1,20 @@
-"""rogue_2 水月与深蓝之树, module DICE: 骰子 (modules.rogue_2.dice)."""
+"""rogue_2 水月与深蓝之树, module DICE: 骰子 and the check of a new floor (modules.rogue_2.dice)."""
 from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
-from ....util.run_random import randint, sample
+from ....util.run_random import randint
 from ..base import ThemeModule
 from ..challenge import opening_challenge_variant
+from ..game import (
+    RUN_PROGRESS, opening_roguelike_pending, opening_roguelike_theme, record_opening_roguelike_fact,
+)
 from .challenge import WATER_PERCEPTION
+from .mutation import apply_water_mutation, run_kind, water_mutation
+from .san_check import WATER_RULES, lamp_range
+from .virtue import draw_virtue, gain_virtue
 
 
-WATER_PERCEPTION_MUTATION = "rogue_2_mutation_7"
+WATER_REROLL_AVAILABLE = "waterSanRerollAvailable"
+WATER_SELF_REVIEW = "rogue_2_outbuff_36"
 
 
 def water_dice_definition(current):
@@ -30,68 +37,106 @@ def water_battle_dice_buffs(current, theme, *, limit=None):
     return buffs
 
 
-def water_dice_result(current, theme):
-    modules = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_2"]
-    dice = modules["dice"]
-    lamp = current["module"]["san"]["sanity"]
-    lamp_range = min(
-        (row for _, row in modules["sanCheck"]["sanRanges"] if lamp <= row["sanMax"]),
-        key=lambda row: row["sanMax"],
-    )
-    group = lamp_range["diceGroupId"]
-    sides = water_dice_definition(current)["diceFaceCount"]
-    roll = randint(1, sides)
+def dice_table():
+    return const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_2"]["dice"]
+
+
+def roll_die(current, group):
+    """A roll of the run's die and the diceEvents row of this group which it lands on."""
+    roll = randint(1, water_dice_definition(current)["diceFaceCount"])
     event = min(
-        (row for _, row in dice["diceEvents"] if row["diceGroupId"] == group and row["dicePointMax"] >= roll),
+        (row for _, row in dice_table()["diceEvents"] if row["diceGroupId"] == group and row["dicePointMax"] >= roll),
         key=lambda row: row["dicePointMax"],
     )
+    return roll, event
+
+
+def die_event(result, rerolls=0):
+    """The pending event which shows a roll."""
+    return {"index": "e_10", "type": "DICE", "content": {"dice": {"result": result, "rerollCount": rerolls}}}
+
+
+def spend_die(current):
+    current["module"]["dice"]["count"] -= 1
+
+
+def water_dice_result(current, theme, mutation_id=None):
+    group = lamp_range(current)["diceGroupId"]
+    roll, event = roll_die(current, group)
     result = {"diceRoll": roll, "diceEventId": event["diceEventId"], "diceRuleGroupId": group}
     if event["showType"] == "MUTATION":
-        preset = opening_challenge_variant(current["game"])
-        mutation_id = WATER_PERCEPTION_MUTATION if preset == WATER_PERCEPTION else None
         affected = water_mutation(
             current, 2 if event["diceResultClass"] == "VERYBAD" else 1, mutation_id=mutation_id,
         )
         if affected["chars"]:
             result["mutation"] = affected
     elif event["showType"] == "VIRTUE":
-        owned = [buff["buffId"] for _, buff in current["buff"]["squadBuff"]]
-        choices = [
-            key for key, buff in theme["squadBuffData"]
-            if key not in owned and len(buff["buffs"])
-            and all(
-                effect["key"] in ("global_buff_normal", "char_ability_new", "char_attribute_add")
-                for _, effect in buff["buffs"]
-            )
-        ]
-        if choices:
-            result["virtue"] = sample(choices, 1)
+        result["virtue"] = draw_virtue(current, theme)
     return result, event["canReroll"]
 
 
-def water_mutation(current, count, *, mutation_id=None):
-    eligible, existing = [], []
-    for inst, char in current["troop"]["chars"]:
-        buffs = char["charBuff"].copy() if "charBuff" in char else []
-        mutations = [buff for buff in buffs if "_mutation_" in buff]
-        if mutations:
-            existing.extend(mutations)
-        else:
-            eligible.append(inst)
-    mutation = mutation_id or (existing[0] if existing else "rogue_2_mutation_1")
-    return {"id": mutation, "chars": sample(eligible, min(count, len(eligible)))}
+def die_due(progress, preset):
+    """Whether this run rolls on every new floor."""
+    return WATER_RULES in progress or preset == WATER_PERCEPTION
 
 
-def apply_water_mutation(current, mutation):
-    chars = current["troop"]["chars"]
-    mutation_id = mutation["id"]
-    for inst in dict.fromkeys(mutation["chars"].copy()):
-        if inst not in chars:
-            continue
-        char = chars[inst]
-        buffs = char["charBuff"].copy() if "charBuff" in char else []
-        if mutation_id not in buffs:
-            char["charBuff"] = [*buffs, mutation_id]
+def new_floor_waits(current):
+    """Whether a floor just entered still waits for its first move, or first for its die."""
+    player = current["player"]
+    if player["state"] == "WAIT_MOVE" and not len(player["pending"]):
+        return True
+    return opening_roguelike_pending(current, "DICE") is not None
+
+
+def queue_floor_die(route, current):
+    progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
+    kind = run_kind(progress, opening_challenge_variant(current["game"]))
+    result, can_reroll = water_dice_result(current, opening_roguelike_theme(route.theme_id), kind)
+    available = (
+        can_reroll and progress.get(WATER_REROLL_AVAILABLE, False)
+        and current["module"]["dice"]["count"] > 0
+    )
+    current["player"]["state"] = "PENDING"
+    current["player"]["pending"] = [die_event(result, int(available))]
+
+
+def reroll_floor_die(route, current, die):
+    stash = current["module"]["dice"]
+    progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
+    if not die["rerollCount"] or not stash["count"] or not progress.get(WATER_REROLL_AVAILABLE):
+        route.response.update(result=1, error="Unavailable Integrated Strategies reroll")
+        return
+    spend_die(current)
+    progress[WATER_REROLL_AVAILABLE] = False
+    queue_floor_die(route, current)
+
+
+def resolve_floor_die(route, current, pending):
+    die = pending["content"]["dice"]
+    action = route.request_json.get("choice")
+    if action == "REROLL":
+        reroll_floor_die(route, current, die)
+        return
+    if action != "LEAVE":
+        route.response.update(result=1, error="Unknown Integrated Strategies dice action")
+        return
+
+    result = die["result"]
+    if "mutation" in result:
+        apply_water_mutation(current, result["mutation"])
+    known = route.recruit_slots()
+    if "virtue" in result:
+        for _, virtue_id in result["virtue"]:
+            gain_virtue(route, current, virtue_id)
+    # A relic of 慷慨 may grant a ticket, which the client opens only from pending[0].
+    events = route.new_ticket_events(known)
+    current["player"]["state"] = "PENDING" if events else "WAIT_MOVE"
+    current["player"]["pending"] = events
+    cursor = current["player"]["cursor"]
+    record_opening_roguelike_fact(
+        route.player_data, "dice_resolve", floor=cursor["zone"] - route.get_zone_idx(0) + 1,
+        roll=result["diceRoll"], groupId=result["diceRuleGroupId"], eventId=result["diceEventId"],
+    )
 
 
 ENTRY = ThemeModule(id="DICE")

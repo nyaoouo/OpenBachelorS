@@ -75,20 +75,25 @@ ENTRIES = (
 
 
 def _effects():
-    from . import items, relics
+    from . import extra_drop, fail_protect, items, relics
+    from .rogue_1 import relics as rogue_1
     from .rogue_5 import relics as rogue_5
     from .rogue_6 import relics as rogue_6
 
-    return (*ENTRIES, *items.EFFECTS, *relics.EFFECTS, *rogue_5.EFFECTS, *rogue_6.EFFECTS)
+    return (
+        *ENTRIES, *items.EFFECTS, *relics.EFFECTS, *fail_protect.EFFECTS, *extra_drop.EFFECTS, *rogue_1.EFFECTS,
+        *rogue_5.EFFECTS, *rogue_6.EFFECTS,
+    )
 
 
 def _relics():
+    from .rogue_1 import relics as rogue_1
     from .rogue_2 import relics as rogue_2
     from .rogue_4 import relics as rogue_4
     from .rogue_5 import relics as rogue_5
     from .rogue_6 import relics as rogue_6
 
-    return (*rogue_2.RELICS, *rogue_4.RELICS, *rogue_5.RELICS, *rogue_6.RELICS)
+    return (*rogue_1.RELICS, *rogue_2.RELICS, *rogue_4.RELICS, *rogue_5.RELICS, *rogue_6.RELICS)
 
 
 RELIC_EFFECTS: Registry[RelicEffect] = Registry("rlv2-relic-effects", _effects)

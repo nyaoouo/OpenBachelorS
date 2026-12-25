@@ -10,6 +10,7 @@ from .battle_pay import (
     ticket_options, ticket_rows,
 )
 from .effects import RELIC_EFFECTS, RELICS, RelicEffect
+from .relic_unlock import run_unlocked
 from .relics import level_rewards, raised_battle_earning
 from .meta import opening_roguelike_experience_gain
 from .recruit import opening_obtainable, opening_ticket_traits
@@ -139,11 +140,12 @@ def available_run_relics(theme, inventory, *, troop=None, grade=None, first_floo
     excluded |= _event_relics(theme_id)
     if grade is not None and "difficultyUpgradeRelicGroups" in theme:
         _exclude_grade_variants(theme, grade, excluded)
-    unlocked, route_relics = (), False
+    unlocked, route_relics = run_unlocked(), False
     if grade is not None and run_progress is not None and gold_id != theme_id:
         relic_pool = theme_of(theme_id).relic_pool
         if relic_pool is not None:
-            unlocked, route_relics = relic_pool(run_progress)
+            recorded, route_relics = relic_pool(run_progress)
+            unlocked |= recorded
     marked = tuple(RELICS)
     served = {relic.id for relic in marked if relic.on_route} if route_relics else ()
     first_floor_only = () if first_floor_shop else {relic.id for relic in marked if relic.first_floor}

@@ -4,16 +4,18 @@ import json
 import logging
 import os
 from pathlib import Path
+import shutil
 import time
 from uuid import uuid4
 
 from fastapi import HTTPException, Request
 
 from .. import features
-from ..const.filepath import ASSET_DIRPATH
+from ..const.filepath import ASSET_DIRPATH, CONFIG_JSON
 from ..gacha import schedule
 from . import generator_fingerprint, runtime_assets
 from ..util import startup_progress
+from ..util.const_json_loader import const_json_loader
 from ..crisis_v2 import assets as crisis_v2_assets
 from ..side_story import reopen as side_story_reopen
 from ..quest import weekly_supply
@@ -21,9 +23,14 @@ from ..util.faketime import faketime
 from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
 from ..util.state_epoch import OPENING_STATE_EPOCH
 from .inputs import (
-    AcquiredResource, AssetInput, Digest, InvalidResource, ResourceProgress, ResourceUnavailable, run_file_operation,
+    AcquiredResource, AssetInput, Digest, InvalidResource, ResourceCache, ResourceProgress, ResourceUnavailable,
+    run_file_operation,
 )
-from .jobs import PreparedInputs, ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceJobs
+from .jobs import (
+    OFFICIAL_FILES, PARALLEL_DOWNLOADS, FetchedFiles, PreparedInputs, ResourceJobConflict, ResourceJobFailure,
+    ResourceJobRequest, ResourceJobs,
+)
+from .official_files import base_inputs, files_to_cache, missing_files, official_files
 from .patch import ResourcePatchError
 from .patch_crisis import all_crisis_archive_inputs, crisis_archive_inputs
 from ..gacha.professions import LOCAL_POOLS
@@ -33,8 +40,9 @@ from .publications import (
     RESOURCE_SETTING_KEYS, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict, json_bytes,
 )
 from .build import build_resource_candidate
-from .sources import ResourceRuntimeSources, online_bootstrap_enabled
+from .sources import OFFICIAL_ANDROID, ResourceRuntimeSources, online_bootstrap_enabled
 from .state import active_resources, resource_runtime, resource_view, warning_items
+from .storage import ResourceStorage
 from ..util.startup_progress import StartupBuildProgress
 from .stock_base import StockError, log_off
 
@@ -152,6 +160,8 @@ class _StartupSources:
 
 
 def _failure_reason(error):
+    if isinstance(error, ResourceUnavailable):
+        return "还缺少官方资源。联网后在「官方资源」点「预载所有资源」，或下次启动时自动重试。"
     if isinstance(error, PROJECT_ERRORS):
         return str(error)
     kind = type(error)
@@ -180,9 +190,10 @@ class OpeningResourceRuntime:
             STATE_ROOT, roots[0].generated or Path(ASSET_DIRPATH),
             retained_generated=tuple(root.generated for root in roots[1:] if root.generated is not None),
         )
+        # On Android each release has its own generated root, while asset/ is shared by all of them.
         self.sources = ResourceRuntimeSources(
-            self.publications.cache, base_version=schedule.base_version(), roots=roots,
-            fixed_inputs=all_crisis_archive_inputs(),
+            ResourceCache(Path(ASSET_DIRPATH, "resource-manager", "cache")), base_version=schedule.base_version(),
+            roots=roots, fixed_inputs=all_crisis_archive_inputs(),
         )
         self.jobs = ResourceJobs(self.publications, self.prepare)
         self.ready = False
@@ -194,6 +205,7 @@ class OpeningResourceRuntime:
         self.timed_refresh_task = None
         self.timed_refresh_retry = (-1, 0.0)
         self._activation_lock = asyncio.Lock()
+        self.storage = ResourceStorage(self)
 
     async def start(self):
         entered = time.monotonic()
@@ -289,8 +301,17 @@ class OpeningResourceRuntime:
                 raise
             self._keep_publication(error)
             await self._refresh_local_pool_choices(active, restored)
+            if isinstance(error, ResourceUnavailable):
+                await self._rebuild_in_background()
         else:
             self.generator_error = None
+
+    async def _rebuild_in_background(self):
+        """Repeat a rebuild that lacked files, without the time limit of a start; the next game entry takes it over."""
+        restored = await self.publications.restore_active()
+        active = self.publications.current()
+        build = asyncio.create_task(self._stale_build(active, active.settings, self.sources))
+        self.handoff_task = asyncio.create_task(self._hold_handoff(build, active, restored, time.monotonic()))
 
     async def _saved_changes(self, active):
         try:
@@ -525,6 +546,7 @@ class OpeningResourceRuntime:
 
     async def close(self):
         self.ready = False
+        await self.storage.close()
         tasks = [task for task in (self.handoff_task, self.timed_refresh_task) if task is not None and not task.done()]
         for task in tasks:
             task.cancel()
@@ -570,6 +592,8 @@ class OpeningResourceRuntime:
                 return await self.prepare_inputs(request.input["assetIds"], active, progress)
             if active is None:
                 raise ResourceJobFailure("已生效资源尚未就绪。")
+            if request.scope == OFFICIAL_FILES:
+                return await self.fetch_official_files(active, progress, request.input.get("parallel", PARALLEL_DOWNLOADS))
             if request.scope == "rebuild":
                 draft = await run_file_operation(self.publications.draft, active)
                 if draft.revision != request.input["draftRevision"] or not draft.changes:
@@ -652,6 +676,51 @@ class OpeningResourceRuntime:
             assets[asset_id] = await self.sources.acquire(descriptor, allow_network=True, on_progress=progress.resource)
         return PreparedInputs(assets)
 
+    async def official_files_state(self):
+        def summary(files):
+            return {"files": len(files), "bytes": sum(files.values())}
+
+        missing = await run_file_operation(missing_files, self.sources)
+        return {
+            "total": summary(official_files()), "missing": summary(missing), "job": await self.jobs.latest(OFFICIAL_FILES),
+        }
+
+    async def _fetch(self, assets, progress, parallel):
+        """Fetch the assets a few at a time; return those that failed."""
+        progress.resources(assets)
+        slots = asyncio.Semaphore(parallel)
+        failed = []
+
+        async def fetch(asset):
+            async with slots:
+                try:
+                    await self.sources.acquire(asset, allow_network=True, on_progress=progress.resource)
+                except ResourceUnavailable as error:
+                    logger.warning("Could not fetch an official file: %s", error)
+                    failed.append(asset)
+
+        async with asyncio.TaskGroup() as group:
+            for asset in assets:
+                group.create_task(fetch(asset))
+        return failed
+
+    async def fetch_official_files(self, active, progress, parallel):
+        """Fetch the listed files, then the few base bundles that builds edit, so that features work offline."""
+        wanted = await run_file_operation(files_to_cache, self.sources)
+        self.sources.cache.root.mkdir(parents=True, exist_ok=True)
+        needed, free = sum(wanted.values()), shutil.disk_usage(self.sources.cache.root).free
+        if needed > free:
+            raise ResourceJobFailure(f"存储空间不足：还需要约 {needed >> 20} MB，可用 {free >> 20} MB。")
+        failed = await self._fetch(wanted, progress, parallel)
+        stock = await self.sources.load_stock(allow_network=True, on_progress=progress.resource)
+        base = await run_file_operation(base_inputs, self.sources, stock, active.settings["gachaPoolIds"])
+        failed += await self._fetch(base, progress, parallel)
+        # A file that came with other content than listed counts as failed too.
+        failed += await run_file_operation(files_to_cache, self.sources)
+        if self.generator_error is not None and (self.handoff_task is None or self.handoff_task.done()):
+            await self._rebuild_in_background()
+        return FetchedFiles(tuple(dict.fromkeys(f"{asset.version}/{asset.filename}" for asset in failed)))
+
     async def legacy_save(self, scope, input, revision):
         request = ResourceJobRequest(scope=scope, input=input, baseRevision=revision, requestId=uuid4().hex)
         try:
@@ -676,7 +745,12 @@ class OpeningResourceRuntime:
         suffix = version.removeprefix(prefix)
         return version.startswith(prefix) and len(suffix) == 16 and all(char in "0123456789abcdef" for char in suffix)
 
-    async def download(self, version, filename, *, local_only):
+    def redirects(self):
+        """Whether the client loads the game's own files from the official CDN instead of from this server."""
+        return const_json_loader[CONFIG_JSON]["redirect_asset"] and not self.sources.mirrors
+
+    async def download(self, version, filename, *, local_only, force_local=False):
+        """The local path of a file, or the CDN address of an unchanged one."""
         snapshot = await asyncio.to_thread(self.publications.snapshot, version)
         if snapshot is None:
             if self.publications.manages(version):
@@ -690,6 +764,8 @@ class OpeningResourceRuntime:
         if item.ref is not None:
             return await asyncio.to_thread(snapshot.cache.read_object, item.ref)
         asset = self.sources.input_for_download(item, filename)
+        if self.redirects() and not (local_only or force_local):
+            return OFFICIAL_ANDROID.url(asset)
         try:
             result = await self.sources.acquire(asset, allow_network=not local_only)
         except ResourceUnavailable as error:

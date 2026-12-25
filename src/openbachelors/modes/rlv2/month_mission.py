@@ -1,4 +1,5 @@
 from copy import deepcopy
+from dataclasses import replace
 
 from ...const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
@@ -30,6 +31,38 @@ CORE_TEMPLATES = {
     "PassEnding", "SaveGold", "GainCharacter", "PassFloor", "PassNode", "GainCerternProfession",
     *FACT_AMOUNTS,
 }
+# template -> (row) -> can it be played, from the facts which the shared battle, recruit and node code records
+COMMON_TASKS = {
+    **dict.fromkeys((
+        "PerfectBattle", "CntBattlePawn", "KillCerternEnemy", "AccelerateLevel", "AccelerateCharacter",
+        "FreeGainCharacter", "UseGold",
+    ), lambda row: True),
+    "PassNodeType": lambda row: row["paramList"][1] == "INCIDENT",
+}
+
+
+def _either(first, second):
+    return second if first is None else lambda row: first(row) or second(row)
+
+
+def _level_at_start(player_data, board):
+    if not any(slot["mission"]["tmpl"] == "AccelerateLevel" for slot in board["list"]):
+        return {}
+    return {"startLevel": player_data["rlv2"]["current"]["player"]["property"]["level"]}
+
+
+def with_common_tasks(monthly):
+    """The month content of a theme which also counts the common templates."""
+    own_started = monthly.task_started
+
+    def task_started(player_data, board):
+        more = {} if own_started is None else own_started(player_data, board)
+        return {**_level_at_start(player_data, board), **more}
+
+    tasks = {**monthly.tasks, **{
+        template: _either(monthly.tasks.get(template), playable) for template, playable in COMMON_TASKS.items()
+    }}
+    return replace(monthly, tasks=tasks, task_started=task_started)
 
 
 def _period(theme_id, timestamp):

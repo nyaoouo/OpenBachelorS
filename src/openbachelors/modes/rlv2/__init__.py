@@ -47,6 +47,7 @@ def overview_items() -> list[dict]:
     from .items import unsupported_relic_effects
     from .month_mission import uncounted_month_tasks
     from .month_team import opening_month_team_relic
+    from .relic_unlock import unread_conditions
 
     table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
     modules, items = table["modules"], []
@@ -63,6 +64,10 @@ def overview_items() -> list[dict]:
              "reason": "本期月度小队的初始收藏品未知，开局不发放。"}
             for team_id, _ in detail["monthSquad"] if opening_month_team_relic(theme_id, team_id) is None
         )
+        if unread := unread_conditions(theme_id):
+            listed = "、".join(unread)
+            items.append({"id": f"relic-unlock:{theme_id}", "state": "off",
+                          "reason": f"这些藏品的解锁条件本地无法读取，不会解锁：{listed}。"})
         for kind, uses, reason in (
             ("month-task", uncounted_month_tasks(theme_id, detail), "这些月度任务本地无法统计，不会抽到："),
             ("relic-effect", unsupported_relic_effects(theme_id, detail), "带这些效果的藏品不会随机掉落："),

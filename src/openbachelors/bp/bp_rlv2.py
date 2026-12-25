@@ -276,6 +276,7 @@ async def rlv2_battleFinish(player_data, request: Request):
     rlv2_manager = get_rlv2_manager(player_data, request_json, response)
 
     rlv2_manager.rlv2_battleFinish()
+    rlv2_manager.close_last_battle()
 
     return rlv2_manager.movement_response()
 

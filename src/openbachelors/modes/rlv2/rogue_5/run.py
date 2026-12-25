@@ -5,8 +5,9 @@ from ..game import RUN_PROGRESS, opening_roguelike_pending
 from ..map import available_stages, stage_choices
 from ..shop import shop_content
 from ..node_scenes import NodeSceneRoute
-from ..month_team import MONTH_TEAM
+from ..event_battle import WaitingBattleRoute
 from .challenge import YAN_COPPERS
+from .coin_gain import YanCoinRoute
 from .copper import INVESTIGATION_BAG, initialize_yan_copper_bag
 from .rules import SKY_SHOP, SMOKE, YanOpeningRoute
 from .band_24 import YanAgentRoute
@@ -19,10 +20,15 @@ from .refresh import (
     yan_refresh_enabled,
     yan_refresh_surcharge,
 )
+from .talents import YanTalentRoute
+from .throws import YanThrowRoute
 from ..run import Rlv2BasicManager
 
 
-class Rlv2Theme5BasicManager(YanAgentRoute, YanOpeningRoute, NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme5BasicManager(
+    WaitingBattleRoute, YanAgentRoute, YanTalentRoute, YanCoinRoute, YanThrowRoute, YanOpeningRoute, NodeSceneRoute,
+    Rlv2BasicManager,
+):
     def investigation_started(self, current, preset):
         if preset == YAN_COPPERS:
             initialize_yan_copper_bag(current, INVESTIGATION_BAG)
@@ -39,7 +45,7 @@ class Rlv2Theme5BasicManager(YanAgentRoute, YanOpeningRoute, NodeSceneRoute, Rlv
 
     def rlv2_createGame(self):
         super().rlv2_createGame()
-        if not self.player_data.is_opening or self.request_json["mode"] not in (MONTH_TEAM, "CHALLENGE"):
+        if not self.player_data.is_opening:
             self.player_data["rlv2"]["current"]["player"]["property"]["gold"] = 500
         if self.player_data.is_opening and self.procedural_seed() is not None:
             unlocked = self.player_data["rlv2"]["outer"][self.theme_id]["buff"]["unlocked"]

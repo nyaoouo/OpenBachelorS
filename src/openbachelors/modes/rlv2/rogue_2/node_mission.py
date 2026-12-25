@@ -456,7 +456,6 @@ class MissionRoute:
     def rlv2_nodeMissionConfirm(self):
         record = self.mission_record()
         player = self.player_data["rlv2"]["current"]["player"]
-        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         if record is None:
             return self.mission_refused()
         if record["phase"] == "claiming":
@@ -466,7 +465,7 @@ class MissionRoute:
         current, target = task_progress(record["taskId"], self.mission_facts(), record["start"])
         if (
             record["phase"] != "active" or current < target or player["state"] != "WAIT_MOVE"
-            or len(player["pending"]) or progress.get("awaiting_battle")
+            or len(player["pending"])
         ):
             return self.mission_refused()
         record["phase"] = "claiming"

@@ -8,10 +8,7 @@ _COST_CAP = 99999
 
 
 def yan_memory_route(game, ending_times):
-    if (
-        game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL"
-        or game.get("modeGrade") != 0 or game.get("predefined") is not None
-    ):
+    if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined") is not None:
         return None
 
     if any(ending_times.get(ending, 0) >= _EXPANSION_TIME for ending in _NORMAL_ENDINGS):

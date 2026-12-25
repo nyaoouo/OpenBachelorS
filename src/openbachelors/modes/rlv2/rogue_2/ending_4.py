@@ -9,6 +9,9 @@ MEMORIES = "rogue_2_relic_curse_9"
 TREE = "rogue_2_relic_curse_10"
 
 BEGINNING_SCENE = "scene_ro2_bossb1_enter"
+RESEARCH_CHOICE = "choice_ro2_bossb1_1"
+# The boss of floor V: of ending 1, or of ending 2 when the knight was escorted.
+FIFTH_FLOOR_BOSSES = ("ro2_b_4", "ro2_b_5")
 RITUAL_SCENE = "scene_ro2_bossc2_enter"
 ASCENSION_SCENE = "scene_ro2_bossc3_enter"
 ASCENSION_CHOICES = {
@@ -33,11 +36,20 @@ def mizuki_ascension_route(game, record):
     if game["theme"] != "rogue_2" or game["mode"] != "NORMAL" or game["predefined"]:
         return None
 
-    # Legacy ending counts do not record when the qualifying clear occurred.
-    endings = record["endingCnt"] if "endingCnt" in record else {}
-    normal = endings["NORMAL"] if "NORMAL" in endings else {}
-    if "ro2_ending_2" in normal and normal["ro2_ending_2"] > 0:
+    endings = record["endingCnt"].copy() if "endingCnt" in record else {}
+    if any(count > 0 for by_ending in endings.values() for count in by_ending.values()):
         return {"phase": "offered"}
+
+
+def extend_beginning_scene(pending, route, lamp, *, research_open):
+    """开端 holds the research of ending 3, the 深蓝 of ending 4, or both."""
+    scene = pending["content"]["scene"]
+    if not research_open:
+        del scene["choices"][RESEARCH_CHOICE], scene["choiceAdditional"][RESEARCH_CHOICE]
+    if route:
+        extra = build_mizuki_ascension_scene(BEGINNING_SCENE, lamp, route)["content"]["scene"]
+        scene["choices"].update(extra["choices"])
+        scene["choiceAdditional"].update(extra["choiceAdditional"])
 
 
 def mizuki_ascension_choices(scene_id, lamp, route):
@@ -96,14 +108,14 @@ def mizuki_ascension_floor(route, floor):
     if floor == 6 and phase == "ascended" and route.get("hasAscensionRelic"):
         return {
             "scene": None, "stages": ("ro2_b_7",), "extra_floor": False,
-            "zoneId": "zone_7", "index": 1005, "level": 6,
+            "zoneId": "zone_6", "index": 1005, "level": 6,
         }
 
 
 def mizuki_ascension_continues(route, *, stage_id):
     return (
         route is not None and route["phase"] == "ascended" and route.get("hasMemory", False)
-        and route.get("hasAscensionRelic", False) and stage_id == "ro2_b_4"
+        and route.get("hasAscensionRelic", False) and stage_id in FIFTH_FLOOR_BOSSES
     )
 
 

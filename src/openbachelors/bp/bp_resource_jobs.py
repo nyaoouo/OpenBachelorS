@@ -22,6 +22,17 @@ def create_resource_jobs_router(jobs) -> APIRouter:
         response.headers["Cache-Control"] = "no-store"
         return job
 
+    @router.post("/{job_id}/cancel")
+    async def cancel_resource_job(job_id: str, response: Response, jobs: ResourceJobs = Depends(resolve)):
+        try:
+            job = await jobs.cancel(job_id)
+        except ResourceJobConflict as error:
+            raise HTTPException(409, str(error)) from error
+        if job is None:
+            raise HTTPException(404, "资源任务不存在。")
+        response.headers["Cache-Control"] = "no-store"
+        return job
+
     @router.post("", status_code=202)
     async def submit_resource_job(request: ResourceJobRequest, response: Response, jobs: ResourceJobs = Depends(resolve)):
         try:

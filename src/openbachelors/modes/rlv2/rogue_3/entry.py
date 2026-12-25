@@ -1,11 +1,13 @@
 """rogue_3 探索者的银凇止境: its record in THEMES."""
 from ..base import Theme
+from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from . import chaos, totem_buff, vision
 from .endings import end_zone
 from .monthly import MONTHLY
 from .nodes import NODES
+from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme3BasicManager
 
 
@@ -13,7 +15,7 @@ ENTRY = Theme(
     id="rogue_3",
     manager=Rlv2Theme3BasicManager,
     investigations=INVESTIGATIONS,
-    monthly=MONTHLY,
+    monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     modules=(chaos.ENTRY, totem_buff.ENTRY, vision.ENTRY),
@@ -23,5 +25,6 @@ ENTRY = Theme(
     medal_facts={"totem_use": "Rlv2TotemResonance"},
     medal_fact_met=lambda fact: fact["kind"] != "totem_use" or fact.get("synergy") is True,
     end_zone=end_zone,
+    relic_unlocks=RELIC_UNLOCKS,
 )
 """rogue_3 探索者的银凇止境."""

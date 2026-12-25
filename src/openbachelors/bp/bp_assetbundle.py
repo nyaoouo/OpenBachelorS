@@ -298,9 +298,11 @@ async def download_asset(res_version, asset_filename, platform_name, *, force_lo
     if platform_name == "Android":
         if runtime := resource_runtime():
             try:
-                path = await runtime.download(res_version, asset_filename, local_only=local_only)
+                path = await runtime.download(res_version, asset_filename, local_only=local_only, force_local=force_local)
             except (InvalidResource, ResourcePublicationError, OSError):
                 return DownloadAssetResult.HttpStatusCode(status_code=503)
+            if isinstance(path, str):
+                return DownloadAssetResult.Redirect(url=path)
             if path is not None:
                 return DownloadAssetResult.SendFile(file_path=path)
         if publication := runtime_assets.publication(res_version):

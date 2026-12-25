@@ -19,6 +19,7 @@ from ..challenge import opening_challenge_variant
 from ..challenge_map import REST
 from .challenge import PHANTOM_ENCOUNTERS
 from ..node_scenes import NodeSceneRoute
+from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..route import THEME_ROUTES, has_route_relic, route_scene
 from ..map import build_opening_floor
 from .scene import (
@@ -27,10 +28,24 @@ from .scene import (
 )
 from ....util.run_random import choice
 from ..run import Rlv2BasicManager
+from .capsule import CapsuleRoute
+from .incidents import EventRoute
+from .relics import CurseRoute
+from .variation import VariationRoute
 
 
-class Rlv2Theme1BasicManager(NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme1BasicManager(
+    WaitingBattleRoute, CapsuleRoute, VariationRoute, CurseRoute, EventRoute, NodeSceneRoute, Rlv2BasicManager,
+):
     life_capped = False
+
+    def battle_terms(self, current, stage_id):
+        def adjust(experience, gold):
+            experience = self.curse_experience(current, stage_id, experience)
+            experience, gold = self.capsule_earning(current, experience, gold)
+            return experience, self.floor_gain(current, "GOLD", gold)
+
+        return {**super().battle_terms(current, stage_id), "prepare_earn": lambda *_: adjust}
 
     def floor_finale(self, current, progress):
         if PHANTOM_FINALE not in progress:
@@ -72,8 +87,14 @@ class Rlv2Theme1BasicManager(NodeSceneRoute, Rlv2BasicManager):
             and normal.get("ro_ending_1", 0) > 0
         )
         progress[THEME_ROUTES] = current["game"]["mode"] in ("NORMAL", "EASY") and normal.get("ro_ending_2", 0) > 0
+        super().enter_map(current, progress)
 
     def can_continue_ending(self, current, progress, stage_id):
+        if self.has_phantom_silence() and phantom_silence_continues(
+            stage_id, floor=self.logical_floor(current["player"]["cursor"]["zone"]), won=True,
+            relic_ids=(item["id"] for _, item in current["inventory"]["relic"]),
+        ):
+            return True
         return (
             bool(progress.get(THEME_ROUTES)) and stage_id in (PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE)
             and all(has_route_relic(current, relic) for relic in (INVITATION, STAND_IN, INSIGHT))
@@ -145,12 +166,9 @@ class Rlv2Theme1BasicManager(NodeSceneRoute, Rlv2BasicManager):
             self.show_opening_scene(next_scene)
         elif stage_id is not None:
             node = self.get_current_node()
-            node["stage"] = stage_id
             node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)
             del node["realContent"]
-            player["state"] = "WAIT_MOVE"
-            player["pending"] = []
-            self.player_data.extra_save.save_obj[RUN_PROGRESS]["awaiting_battle"] = True
+            offer_node_battle(self, current, stage_id)
         else:
             self.finish_opening_scene()
 
@@ -181,8 +199,7 @@ class Rlv2Theme1BasicManager(NodeSceneRoute, Rlv2BasicManager):
             self.replay_player_pending(player, position.copy())
             return self.movement_response()
 
-        battle = opening_roguelike_pending(current, "BATTLE")
-        if not (progress.get("awaiting_battle") or battle is not None):
+        if opening_roguelike_pending(current, "BATTLE") is None:
             return
         relic_ids = (item["id"] for _, item in current["inventory"]["relic"])
         stage = phantom_silence_battle(last["sceneId"], choice_id, floor=floor, relic_ids=relic_ids)

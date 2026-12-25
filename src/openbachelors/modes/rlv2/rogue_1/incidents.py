@@ -1,0 +1,195 @@
+"""rogue_1 傀影与猩红孤钻: the 不期而遇 without a battle, a weighted result or a condition on the event itself."""
+from random import Random
+
+from ..effects import RELIC_EFFECTS
+from ..game import opening_roguelike_theme
+from ..incident_events import option
+from .relics import FEATHERS, relic_candidates
+
+
+SHOES = ("rogue_1_relic_m08", "rogue_1_relic_m09")
+DOUBLE_TICKETS = tuple(f"rogue_1_recruit_ticket_double_{number}" for number in range(1, 5))
+FEATHER_POOL, SHOE_POOL = "pool_rogue_1_feather", "pool_rogue_1_shoes"
+TICKET_POOL, RELIC_POOL = "pool_rogue_1_double_ticket", "pool_rogue_1_relic"
+POOLS = {FEATHER_POOL: FEATHERS, SHOE_POOL: SHOES, TICKET_POOL: DOUBLE_TICKETS}
+# Scene id -> how many of its options one visit shows, and the one which is always there besides.
+OFFERS = {"scene_exchange_enter": (3, "choice_exchange_6"), "scene_6_1": (3, None)}
+# A second relic an option asks for, beside its gate.
+ALSO_NEEDS = {"choice_bottle4_1": "rogue_1_relic_m14"}
+# Options which end in a relic the server may not support yet: offered only once every effect of it is.
+ENDS_IN = {"choice_6_2": "rogue_1_relic_m12", "choice_bottle4_1": "rogue_1_relic_m15"}
+
+FIRST_FLOORS, LATER_FLOORS = (2, 3, 4, 5), (3, 4, 5)
+EVERY_FLOOR = (1, 2, 3, 4, 5)
+
+
+def _event(name, floors, *options, effects=None, **scenes):
+    """An event row; `scenes` maps the number of a later scene to its options."""
+    enter = f"scene_{name}_enter"
+    row = {"floors": floors, "scenes": {enter: options}}
+    row["scenes"].update({f"scene_{name}_{number[1:]}": entries for number, entries in scenes.items()})
+    if effects:
+        row["effects"] = effects
+    return enter, row
+
+
+def _relic(number):
+    return (f"rogue_1_relic_{number}", 1)
+
+
+def _gold(count):
+    return ("rogue_1_gold", count)
+
+
+def _life(count):
+    return ("rogue_1_hp", count)
+
+
+def _hope(count):
+    return ("rogue_1_population", count)
+
+
+# Floors from PRTS 事件一览, amounts from the choice descriptions of the topic table.
+INCIDENTS = dict((
+    _event("hp", EVERY_FLOOR, option("choice_hp_1", (_life(3),))),
+    _event("gold", EVERY_FLOOR, option("choice_gold_1", (_gold(5),))),
+    _event("population", EVERY_FLOOR, option("choice_population_1", (_hope(2),))),
+    _event(
+        "recruit1", FIRST_FLOORS,
+        option("choice_recruit1_1", ((TICKET_POOL, 1),), (_gold(2),)),
+        option("choice_recruit1_2", (("rogue_1_recruit_ticket_all", 1),), (_gold(5),)),
+        option("choice_recruit1_3"),
+    ),
+    _event(
+        "recruit2", LATER_FLOORS,
+        option("choice_recruit2_1", ((TICKET_POOL, 1),)),
+        option("choice_recruit2_2", (("rogue_1_recruit_ticket_all_premium", 1),), (_gold(8),)),
+    ),
+    _event("up1", (2,), option("choice_up1_1", (("rogue_1_upgrade_ticket_5star", 1),))),
+    _event("up2", LATER_FLOORS, option("choice_up2_1", (("rogue_1_upgrade_ticket_all", 1),))),
+    _event(
+        "trade1", (1, 2),
+        option("choice_trade1_1", (_gold(8),), (_life(2),)), option("choice_trade1_2"),
+    ),
+    _event(
+        "trade2", FIRST_FLOORS,
+        option("choice_trade2_1", (_hope(3),), (_gold(5),)), option("choice_trade2_2"),
+    ),
+    _event(
+        "trade3", FIRST_FLOORS,
+        option("choice_trade3_1", ((RELIC_POOL, 1),), (_hope(2),)), option("choice_trade3_2"),
+    ),
+    _event(
+        "exchange", (4, 5),
+        option("choice_exchange_1", (_life(8),), (_gold(10),)),
+        option("choice_exchange_2", (_hope(6),), (_gold(10),)),
+        option("choice_exchange_3", (_life(10),), (_hope(4),)),
+        option("choice_exchange_4", (_hope(8),), (_life(5),)),
+        option("choice_exchange_5", (_gold(15),), (_life(5),)),
+        option("choice_exchange_6"),
+    ),
+    _event("1", LATER_FLOORS, option("choice_1_1", ((FEATHER_POOL, 1),), (_life(1),)), option("choice_1_2")),
+    _event("2", LATER_FLOORS, option("choice_2_1", ((SHOE_POOL, 1),), (_gold(3),)), option("choice_2_2")),
+    _event(
+        "4", LATER_FLOORS,
+        option("choice_4_1", (_relic("m05"),)), option("choice_4_2", (_relic("m04"),)), option("choice_4_3"),
+    ),
+    _event(
+        "5", LATER_FLOORS,
+        option("choice_5_1", (_relic("m06"),)), option("choice_5_2"),
+        effects={"choice_5_1": "spend_all_gold"},
+    ),
+    _event(
+        "6", LATER_FLOORS,
+        option("choice_6_1", costs=(_gold(4),)), option("choice_6_10"),
+        _1=tuple(option(f"choice_6_{number}") for number in (2, 3, 4, 5)),
+        _2=(option("choice_6_6", (_relic("m12"),)),),
+        _3=(option("choice_6_7", (_relic("m10"),)),),
+        _4=(option("choice_6_8", (_relic("m11"),)),),
+        _5=(option("choice_6_9", (_gold(3),)),),
+    ),
+    _event(
+        "blood1", EVERY_FLOOR,
+        option("choice_blood1_1", (_relic("m07"),), (_life(3),)), option("choice_blood1_2", (_gold(4),)),
+    ),
+    _event(
+        "blood2", FIRST_FLOORS,
+        option("choice_blood2_1", (_gold(20),), gate=("relic", "rogue_1_relic_m07")),
+        option("choice_blood2_2", (_hope(3),), (_life(2),)),
+        option("choice_blood2_3", (_life(3),)),
+    ),
+    _event(
+        "bottle1", FIRST_FLOORS,
+        option("choice_bottle1_1", (_relic("m13"),)), option("choice_bottle1_2", (_hope(2),)),
+    ),
+    _event(
+        "bottle2", FIRST_FLOORS,
+        option("choice_bottle2_1", (_life(3),)), option("choice_bottle2_2", (_relic("m14"),)),
+    ),
+    _event(
+        "bottle3", LATER_FLOORS,
+        option("choice_bottle3_1", (_gold(15),), gate=("relic", "rogue_1_relic_m13")),
+        option("choice_bottle3_2", ((RELIC_POOL, 1),), (_gold(6),)),
+        option("choice_bottle3_3"),
+    ),
+    _event(
+        "bottle4", (5,),
+        option("choice_bottle4_1", (_relic("m15"),), gate=("relic", "rogue_1_relic_m13")),
+        option("choice_bottle4_2", (_hope(3),), gate=("relic", "rogue_1_relic_m13")),
+        option("choice_bottle4_3", (_gold(5),), gate=("relic", "rogue_1_relic_m14")),
+        option("choice_bottle4_4"),
+    ),
+))
+
+
+class EventRoute:
+    """What the events above need beyond the shared incident engine."""
+
+    def resolve_node_pool(self, pool_id, key):
+        if pool_id in POOLS:
+            return Random(key).choice(POOLS[pool_id])
+        if pool_id == RELIC_POOL:
+            return Random(key).choice(relic_candidates(self.theme_id, self.player_data["rlv2"]["current"]))
+        return super().resolve_node_pool(pool_id, key)
+
+    def node_effect(self, effect, key):
+        if effect != "spend_all_gold":
+            return super().node_effect(effect, key)
+        self.player_data["rlv2"]["current"]["player"]["property"]["gold"] = 0
+        return None
+
+    def hosted_scene(self, content, scene_id):
+        pending = super().hosted_scene(content, scene_id)
+        if content.kind != "INCIDENT":
+            return pending
+        scene = pending["content"]["scene"]
+        shown = self.shown_choices(scene_id, scene["choices"])
+        for key in ("choices", "choiceAdditional"):
+            scene[key] = {choice: value for choice, value in scene[key].items() if choice in shown}
+        return pending
+
+    def shown_choices(self, scene_id, choices):
+        current = self.player_data["rlv2"]["current"]
+        relics = opening_roguelike_theme(self.theme_id)["relics"]
+        owned = {item["id"] for _, item in current["inventory"]["relic"]}
+        shown = [
+            choice for choice in choices
+            if (choice not in ALSO_NEEDS or ALSO_NEEDS[choice] in owned)
+            and (choice not in ENDS_IN or all(
+                RELIC_EFFECTS.get(buff["key"]) is not None for _, buff in relics[ENDS_IN[choice]]["buffs"]
+            ))
+        ]
+        if scene_id not in OFFERS:
+            return shown
+        count, always = OFFERS[scene_id]
+        drawn = [choice for choice in shown if choice != always]
+        rng = Random(f"{self.procedural_seed()}:event-offer:{self.node_record_key()}:{scene_id}")
+        picked = rng.sample(drawn, min(count, len(drawn)))
+        return [choice for choice in shown if choice == always or choice in picked]
+
+    def select_hosted_scene(self, content, scene_id):
+        known = self.recruit_slots()
+        super().select_hosted_scene(content, scene_id)
+        if content.kind == "INCIDENT" and self.recruit_slots() != known:
+            # The client opens a ticket only from a RECRUIT above the scene.
+            self.surface_new_tickets(known, "SCENE")

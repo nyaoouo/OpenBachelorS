@@ -1,11 +1,13 @@
 """rogue_1 傀影与猩红孤钻: its record in THEMES."""
 from ..base import Theme
+from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from . import capsule
 from .floors import floor_route
 from .monthly import MONTHLY
 from .nodes import NODES
+from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme1BasicManager
 from .scene import SCENES
 
@@ -15,7 +17,7 @@ ENTRY = Theme(
     manager=Rlv2Theme1BasicManager,
     scene_choices=SCENES,
     investigations=INVESTIGATIONS,
-    monthly=MONTHLY,
+    monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     modules=(capsule.ENTRY,),
@@ -26,5 +28,7 @@ ENTRY = Theme(
     talents_from_level=True,
     month_team_talents=False,
     floor_route=floor_route,
+    relic_unlocks=RELIC_UNLOCKS,
+    medal_facts={"capsule_gain": "Rlv2GainCapsule"},
 )
 """rogue_1 傀影与猩红孤钻."""

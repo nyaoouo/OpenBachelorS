@@ -6,7 +6,11 @@ wins where the PRTS 事件一览 page differs); the floors are the `floor=` valu
 Item entries are (item id, count); a count of "all" heals to full, ("@wish", n) is n random 遗愿 fragments and an id
 starting with "pool_" is n items the route's resolve_node_pool draws. An event with "bespoke" set has options that
 need route code: its "effects" map a choice to the node_effect the route runs when the choice is taken.
-Gates: ("lamp>=", n), ("lamp<", n), ("vision>", n), ("relic", item id), ("char", char id).
+Two more keys of an event row map a choice to what it starts: "battle" to a stage of event_battle.drawn_stage, and
+"outcomes" to ((weight, result), ...), one drawn each time; a result may have "rewards", "costs" (a loss, taken as far
+as the run holds it), "next" (a scene in place of the table's), "battle" and "effect".
+Gates: ("lamp>=", n), ("lamp<", n), ("vision>", n), ("relic", item id), ("char", char id),
+("at_least" or "at_most", item id, n) of a resource or held item, and ("all", gate, ...).
 """
 
 WISH_POOL = "@wish"

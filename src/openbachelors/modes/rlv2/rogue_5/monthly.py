@@ -1,9 +1,11 @@
 """rogue_5 岁的界园志异: month squads and month tasks."""
 from ..base import Monthly
-from ..month_mission import normal_endings
+from ..month_mission import normal_endings, specific_enemy_kills
 
 
 CANDLE_TASK = "rogue_5_task_14"
+# 在险路恶敌中: its list also names enemies of ordinary stages.
+BOSS_KILL_TASK = "rogue_5_task_22"
 
 
 def _candle_unlocked(progress):
@@ -23,10 +25,8 @@ def _task_open(row, progress, route_tasks):
 
 
 def _task_counted(task_id, game, progress, run_progress):
-    # Only the local NORMAL 0 route produces candle facts.
-    return task_id != CANDLE_TASK or (
-        game["mode"] == "NORMAL" and game["modeGrade"] == 0 and _candle_unlocked(progress)
-    )
+    # Only the route of an ordinary run produces candle facts.
+    return task_id != CANDLE_TASK or (game["mode"] == "NORMAL" and _candle_unlocked(progress))
 
 
 _ACTION_FACTS = {
@@ -36,6 +36,9 @@ _ACTION_FACTS = {
 
 
 def _task_count(row, facts, detail):
+    if row["id"] == BOSS_KILL_TASK:
+        stages = detail["stages"]
+        return specific_enemy_kills(row, facts, lambda stage_id: stage_id in stages and stages[stage_id]["isBoss"])
     kinds = _ACTION_FACTS.get(row["template"])
     return None if kinds is None else sum(fact["kind"] in kinds for fact in facts)
 

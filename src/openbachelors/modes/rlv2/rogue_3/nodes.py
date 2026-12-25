@@ -1,62 +1,7 @@
 """rogue_3 探索者的银凇止境: hosted nodes."""
 from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic, roll
-from ..incident_events import ALL, option
-
-
-INCIDENTS = {
-    "scene_ro3_res1_enter": {
-        "floors": (2, 3, 4, 5),
-        "scenes": {"scene_ro3_res1_enter": (
-            option("choice_ro3_res1_1", (("rogue_3_gold", 4),)),
-            option("choice_ro3_res1_2", (("rogue_3_population", 2),)),
-        )},
-    },
-    "scene_ro3_res2_enter": {
-        "floors": (2, 3, 4, 5),
-        "scenes": {"scene_ro3_res2_enter": (
-            option("choice_ro3_res2_1", (("rogue_3_vision", 1),)),
-            option("choice_ro3_res2_2", (("rogue_3_shield", 3),)),
-        )},
-    },
-    "scene_ro3_res3_enter": {
-        "floors": (2, 3, 4, 5),
-        "scenes": {"scene_ro3_res3_enter": (
-            option("choice_ro3_res3_1", (("rogue_3_hp", 3),)),
-            option("choice_ro3_res3_2", (("rogue_3_hpmax", 3),), gate=("vision>", 3)),
-        )},
-    },
-    "scene_ro3_res4_enter": {
-        "floors": (2, 3, 4, 5),
-        "scenes": {"scene_ro3_res4_enter": (
-            option("choice_ro3_res4_1", (("rogue_3_population", 2),)),
-            option("choice_ro3_res4_2", (("rogue_3_population", 4),), gate=("vision>", 4)),
-            option(
-                "choice_ro3_res4_3", (("rogue_3_population", 15),), (("rogue_3_relic_explore_6", 1),),
-                gate=("relic", "rogue_3_relic_explore_6"),
-            ),
-        )},
-    },
-    "scene_ro3_spring_enter": {
-        "floors": (2, 3, 4, 5),
-        "scenes": {"scene_ro3_spring_enter": (option("choice_ro3_spring_1", (("rogue_3_hp", ALL),)),)},
-    },
-    "scene_ro3_height_enter": {
-        "floors": (2, 3, 4, 5),
-        "scenes": {"scene_ro3_height_enter": (
-            option("choice_ro3_height_1", (("rogue_3_vision", 1),)),
-            option("choice_ro3_height_2", (("rogue_3_vision", 2),), (("rogue_3_chaos", 3),)),
-        )},
-    },
-    "scene_ro3_normal2_enter": {
-        "floors": (1,),
-        "scenes": {"scene_ro3_normal2_enter": (
-            option("choice_ro3_normal2_1", (("rogue_3_hpmax", 1),)),
-            option("choice_ro3_normal2_2", (("rogue_3_gold", 4),), (("rogue_3_hp", 1),)),
-            option("choice_ro3_normal2_3"),
-        )},
-    },
-}
+from .events import INCIDENTS
 
 
 # Counts come from the choice descriptions in the topic table.

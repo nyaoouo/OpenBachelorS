@@ -1,13 +1,17 @@
 """rogue_5 岁的界园志异: its record in THEMES."""
 from ..base import Theme
+from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
+from .drop_pools import DROP_POOLS
 from . import candle, copper, sky, wrath
 from .endings import end_zone
 from .monthly import MONTHLY
 from .nodes import NODES
 from .routes import router
+from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme5BasicManager
+from .talents import ending_paid
 
 
 ENTRY = Theme(
@@ -15,7 +19,7 @@ ENTRY = Theme(
     manager=Rlv2Theme5BasicManager,
     investigations=INVESTIGATIONS,
     router=router,
-    monthly=MONTHLY,
+    monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     modules=(copper.ENTRY, wrath.ENTRY, candle.ENTRY, sky.ENTRY),
@@ -29,6 +33,9 @@ ENTRY = Theme(
         "yan_sky_enter": "Rlv2SpecialZoneEnter",
     },
     end_zone=end_zone,
+    ending_paid=ending_paid,
     resume_run=Rlv2Theme5BasicManager.yan_restore_pending,
+    relic_unlocks=RELIC_UNLOCKS,
+    drop_pools=DROP_POOLS,
 )
 """rogue_5 岁的界园志异."""

@@ -8,6 +8,7 @@ from ..route import (
     route_scene,
     theme_module,
 )
+from ..items import _supported_relic_effect
 
 
 THEME = "rogue_4"
@@ -19,6 +20,7 @@ ALTERNATE_STAGE = "ro4_b_5"
 IDEA = "rogue_4_fragment_I_1"
 REMIX_BAND = "rogue_4_band_22"
 REMIX_POOL = "pool_remix_band"
+CURSE_POOL = "pool_curse_gift"
 SACRIFICE_POOLS = {"pool_sacrifice_n": "NORMAL", "pool_sacrifice_r": "RARE"}
 ALCHEMY = 131072
 INITIAL_LIMIT = 3
@@ -100,6 +102,8 @@ def squad_pool_pick(pool_id, rng, *, relics=()):
         return rng.choice(inspiration_items())
     if pool_id == "pool_fragment_5":
         return IDEA
+    if pool_id == CURSE_POOL:
+        return rng.choice(relics) if relics else None
     if pool_id in SACRIFICE_POOLS:
         pool = [item_id for item_id, rarity in relics if rarity == SACRIFICE_POOLS[pool_id]]
         pool = pool or [item_id for item_id, _ in relics]
@@ -130,6 +134,17 @@ def weight_node_rewards(theme, inventory, total_weight):
             and total_weight >= fields["condition_count"]["value"]
         ):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
+
+
+def cursed_relics(theme, inventory):
+    """The 遭诅古物 the run does not hold whose effects all work here."""
+    held = {relic["id"] for _, relic in inventory["relic"]}
+    return [
+        item_id for item_id, item in theme["items"]
+        if item["type"] == "RELIC" and item["subType"] == "CURSE" and item_id not in held
+        and item_id in theme["relics"]
+        and all(_supported_relic_effect(theme, buff, None) for _, buff in theme["relics"][item_id]["buffs"])
+    ]
 
 
 def is_remix_band(theme, band_id):
@@ -366,35 +381,3 @@ def add_fragment(current, item, timestamp):
     }
     fragment["totalWeight"] += data["weight"]
     return inst
-
-
-def ingredients(current, indices):
-    if len(indices) != 2 or indices[0] == indices[1]:
-        return None
-    fragments = current["module"]["fragment"]["fragments"]
-    if any(index not in fragments or fragments[index]["used"] for index in indices):
-        return None
-    selected = [fragments[index] for index in indices]
-    if sorted(piece["id"] for piece in selected) != sorted(formula()["fragmentIds"].copy()):
-        return None
-    return selected
-
-
-def alchemy_pending(current):
-    fragments = current["module"]["fragment"]["fragments"]
-    available = {piece["id"] for _, piece in fragments if not piece["used"]}
-    return {
-        "index": "e_24", "type": "ALCHEMY",
-        "content": {"alchemy": {"canAlchemy": set(formula()["fragmentIds"].copy()) <= available}},
-    }
-
-
-def alchemy_reward():
-    recipe = formula()
-    return {
-        "index": "e_25", "type": "ALCHEMY_REWARD",
-        "content": {"alchemyReward": {
-            "items": [{"id": recipe["rewardId"], "count": recipe["rewardCount"]}],
-            "isSSR": True, "isFail": False,
-        }},
-    }

@@ -28,11 +28,11 @@
     {
       "name": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
       "file": "anon_08c806cc5bd9be116bd6edc50ef4f8cb.dat",
-      "memberSha256": "bb42192ebbf60693d196b8b7507acf11904519aac7ffa6330fe889d45dd14bd6",
+      "memberSha256": "d821d0c2dfc01de6695e41653fa8df2af0f99dcad89943487e45849966e4c6b7",
       "metadata": {
         "meta": 1,
-        "hash": "56f15d240a87173b9d696f8e48776c32",
-        "md5": "56f15d240a87173b9d696f8e48776c32"
+        "hash": "5f753460eaa70c6c82b8c88f4f4c77e8",
+        "md5": "5f753460eaa70c6c82b8c88f4f4c77e8"
       },
       "route": {
         "cacheable": false,
@@ -117,10 +117,10 @@
     {
       "name": "local/history/act52side/arts/ui/stage/[uc]homeentry.ab",
       "file": "local_history_act52side_arts_ui_stage_[uc]homeentry.dat",
-      "memberSha256": "160ebde7791c683219c0c7b756bc82c7023e17759ee8105a61fc8017c4fd15ac",
+      "memberSha256": "fd798533655ffe331eb1ef575ce649e2d23bf79593cd85aae43eaf931a2fe30d",
       "metadata": {
-        "hash": "0130f7af8adc719c3c3748e7c37274f6",
-        "md5": "0130f7af8adc719c3c3748e7c37274f6"
+        "hash": "909962e7787001d00ebb266b7e34f7ce",
+        "md5": "909962e7787001d00ebb266b7e34f7ce"
       },
       "route": {
         "cacheable": false,
@@ -133,10 +133,10 @@
     {
       "name": "local/history/act52side/scenes/lightingsettings/lighting_settings.ab",
       "file": "local_history_act52side_scenes_lightingsettings_lighting_settings.dat",
-      "memberSha256": "14ee738d572edb0632c08e7796d0afd2de27b60979e13b7c87090085c074bcaa",
+      "memberSha256": "52e30499bf704e50f7d194aa80cc4af00f27a6f6927b2e34b424cde0bccc6cd3",
       "metadata": {
-        "hash": "56ae2a0450ed1fe937406105384bd9e5",
-        "md5": "56ae2a0450ed1fe937406105384bd9e5"
+        "hash": "46606fcd3764b91a8285d553f1e2a4b3",
+        "md5": "46606fcd3764b91a8285d553f1e2a4b3"
       },
       "route": {
         "cacheable": true,
@@ -147,10 +147,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_01/level_act52side_01.ab",
       "file": "scenes_activities_act52side_level_act52side_01_level_act52side_01.dat",
-      "memberSha256": "8158117d06f8c75d6a82e2a9d10c53f63151630adb5e2d3cb6165c6a071b4c1a",
+      "memberSha256": "8a864ba7ec3789fe1f3819f8b45425aa9720416ebf6d255aaf055080b061e89b",
       "metadata": {
-        "hash": "fc630078b1ec44f9608bd6f5f362d202",
-        "md5": "fc630078b1ec44f9608bd6f5f362d202"
+        "hash": "1d951305d883788e60154b7c9e8e046d",
+        "md5": "1d951305d883788e60154b7c9e8e046d"
       },
       "route": {
         "cacheable": true,
@@ -203,10 +203,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_02/level_act52side_02.ab",
       "file": "scenes_activities_act52side_level_act52side_02_level_act52side_02.dat",
-      "memberSha256": "f49452a598db83c39bd2f5bd358042d493570b1df05aa223fedf6945645cc6c8",
+      "memberSha256": "b23c613306e967fd2dd3c151b1debdb0aceb44f70e1e23b82577a8f7d5aeb820",
       "metadata": {
-        "hash": "740f26dfda7ab715adf348f59ce847ae",
-        "md5": "740f26dfda7ab715adf348f59ce847ae"
+        "hash": "999e844565bd9e17ec793ace4728ff11",
+        "md5": "999e844565bd9e17ec793ace4728ff11"
       },
       "route": {
         "cacheable": true,
@@ -259,10 +259,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_03/level_act52side_03.ab",
       "file": "scenes_activities_act52side_level_act52side_03_level_act52side_03.dat",
-      "memberSha256": "81385a3c3bc27f25d23214d20273f1787598df7f7a485b93c01a5256abc1ecee",
+      "memberSha256": "2fdce8f0c7bd66356d98b1c40b1a0cfcb6f61f64ac943e40fd1e0c8ea3d0d02d",
       "metadata": {
-        "hash": "1f7a5279f0c00fd56edde1b8fc302eaf",
-        "md5": "1f7a5279f0c00fd56edde1b8fc302eaf"
+        "hash": "f28d4e8fcdb3f469431a657e690bbe35",
+        "md5": "f28d4e8fcdb3f469431a657e690bbe35"
       },
       "route": {
         "cacheable": true,
@@ -314,10 +314,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_04/level_act52side_04.ab",
       "file": "scenes_activities_act52side_level_act52side_04_level_act52side_04.dat",
-      "memberSha256": "a164a875725157fab1827e4ec58d1d2072bb3be5974b949844b6fc54743a6bdb",
+      "memberSha256": "ad20a4dee8cf4af9a5a602d9164c1e99c510a5ca394cd8e74fa237902dd7c982",
       "metadata": {
-        "hash": "1a80bba6ea007299c05eaf780850456e",
-        "md5": "1a80bba6ea007299c05eaf780850456e"
+        "hash": "2d1a8e4e548c655686fe809025c3688f",
+        "md5": "2d1a8e4e548c655686fe809025c3688f"
       },
       "route": {
         "cacheable": true,
@@ -370,10 +370,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_05/level_act52side_05.ab",
       "file": "scenes_activities_act52side_level_act52side_05_level_act52side_05.dat",
-      "memberSha256": "7b30e24d2699cee58791585d26aaf9132a29ab6b92f49d603a34ed95b5daea9d",
+      "memberSha256": "3014c0a0dd40fc4f7ca05fca66ad26c24272d61f0b786435e87a121d5836aeff",
       "metadata": {
-        "hash": "dff0578a12fad4cb448fcf5c3f31774a",
-        "md5": "dff0578a12fad4cb448fcf5c3f31774a"
+        "hash": "963b38951f511151eee458f6b51a3f3c",
+        "md5": "963b38951f511151eee458f6b51a3f3c"
       },
       "route": {
         "cacheable": true,
@@ -426,10 +426,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_06/level_act52side_06.ab",
       "file": "scenes_activities_act52side_level_act52side_06_level_act52side_06.dat",
-      "memberSha256": "042d6dedb5c527c6ce4e1fc44bc17bd28b8afdfc5843e27488af49d580644f0e",
+      "memberSha256": "fb5a1ae4377f9b5ebecb2b93ac25ed0839057363865744bd25f385dcecb49829",
       "metadata": {
-        "hash": "7ea3c411672bdb10552445482a9f1674",
-        "md5": "7ea3c411672bdb10552445482a9f1674"
+        "hash": "2d1897985634acc6b84ca534cff92052",
+        "md5": "2d1897985634acc6b84ca534cff92052"
       },
       "route": {
         "cacheable": true,
@@ -482,10 +482,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_07/level_act52side_07.ab",
       "file": "scenes_activities_act52side_level_act52side_07_level_act52side_07.dat",
-      "memberSha256": "25e840bd1d2cc306d33ef45383beb03d0f303edf6ea6305a1822babdc6b4f495",
+      "memberSha256": "3a337455b3b8007c38453e83a49dfe8721de99663d187e9067f7a4ab3596759c",
       "metadata": {
-        "hash": "225f1039c129ab4e5c0b1633d9e65bcc",
-        "md5": "225f1039c129ab4e5c0b1633d9e65bcc"
+        "hash": "9c64439cf2e4cd3b7cda723db2d09a9e",
+        "md5": "9c64439cf2e4cd3b7cda723db2d09a9e"
       },
       "route": {
         "cacheable": true,
@@ -538,10 +538,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_08/level_act52side_08.ab",
       "file": "scenes_activities_act52side_level_act52side_08_level_act52side_08.dat",
-      "memberSha256": "1e03585eefc8bf4713836ab8e722daef9fb32688523c8dca897548a69a9f6ea2",
+      "memberSha256": "15ebe42ec83355e9b77c9c7158755dc2bb4cf95f6eb0f12f025fc9cbbfb4eb53",
       "metadata": {
-        "hash": "e91b48716af17ad5cb5d2b67ccd5a72a",
-        "md5": "e91b48716af17ad5cb5d2b67ccd5a72a"
+        "hash": "22c4e1a3beb908b381416dcd77c64692",
+        "md5": "22c4e1a3beb908b381416dcd77c64692"
       },
       "route": {
         "cacheable": true,
@@ -594,10 +594,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex01/level_act52side_ex01.ab",
       "file": "scenes_activities_act52side_level_act52side_ex01_level_act52side_ex01.dat",
-      "memberSha256": "2d6c6601304d753ca0263f9878478750eea94db743e07871d6828dca5854feb4",
+      "memberSha256": "92f24a63542543467a08cac2ef84319013c7dd558d6a7e1970d466ed1ca680ac",
       "metadata": {
-        "hash": "eb592165613925b2eb8c4e33b366f5f2",
-        "md5": "eb592165613925b2eb8c4e33b366f5f2"
+        "hash": "cd0150830582ac2c2804a91468ed3b27",
+        "md5": "cd0150830582ac2c2804a91468ed3b27"
       },
       "route": {
         "cacheable": true,
@@ -650,10 +650,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex02/level_act52side_ex02.ab",
       "file": "scenes_activities_act52side_level_act52side_ex02_level_act52side_ex02.dat",
-      "memberSha256": "0faab9f231669ab9dec5d9731fde36f6e12e1991bb7a29ba380bebb63a479343",
+      "memberSha256": "5a91c78bb5e71b061d1f540f23d4fbf658d8a5b8cdda6a97e16dabfbd251f49e",
       "metadata": {
-        "hash": "ea81d68bf08f1f14d5a59db10c8386f3",
-        "md5": "ea81d68bf08f1f14d5a59db10c8386f3"
+        "hash": "baed1dbdbb2deec61c5ed2e7cb5e847c",
+        "md5": "baed1dbdbb2deec61c5ed2e7cb5e847c"
       },
       "route": {
         "cacheable": true,
@@ -706,10 +706,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex03/level_act52side_ex03.ab",
       "file": "scenes_activities_act52side_level_act52side_ex03_level_act52side_ex03.dat",
-      "memberSha256": "bc97ffcb978d4335c40ae6f08053b41e54ea580f13b760fd139f542905d87aa3",
+      "memberSha256": "43d889c344c7a3a95e330212809274cfde6b96336ea66789bccddc68593e9ec9",
       "metadata": {
-        "hash": "3e3ab8860b55031bb8c8d9a6659ab4b6",
-        "md5": "3e3ab8860b55031bb8c8d9a6659ab4b6"
+        "hash": "f3f3f2aa9966f60c2191b60d3589b875",
+        "md5": "f3f3f2aa9966f60c2191b60d3589b875"
       },
       "route": {
         "cacheable": true,
@@ -762,10 +762,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex04/level_act52side_ex04.ab",
       "file": "scenes_activities_act52side_level_act52side_ex04_level_act52side_ex04.dat",
-      "memberSha256": "51b7cc74909d418195b7e5ab25afac3dc4c4913072c3bd24a86c75e729ee6d9e",
+      "memberSha256": "759536c55ada8d4bb3afc7dfa5dfdc79e1e9dedff55ad18dc1d3dfb5567bf772",
       "metadata": {
-        "hash": "8183246357ba1a5722cff905c4e032c7",
-        "md5": "8183246357ba1a5722cff905c4e032c7"
+        "hash": "82d2a87d5fc0bc37a9bfd4738604ae51",
+        "md5": "82d2a87d5fc0bc37a9bfd4738604ae51"
       },
       "route": {
         "cacheable": true,
@@ -818,10 +818,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex05/level_act52side_ex05.ab",
       "file": "scenes_activities_act52side_level_act52side_ex05_level_act52side_ex05.dat",
-      "memberSha256": "c662187aa800107fbbd3d4131367a547e55d6b1cbd7099504db7164af2c4993b",
+      "memberSha256": "946a1eaaef3103bf68ab13a470394d7db15595b121e41bb1afdcf714ccd340f7",
       "metadata": {
-        "hash": "75006efcdf8b6d58b16611558839e84d",
-        "md5": "75006efcdf8b6d58b16611558839e84d"
+        "hash": "1aa053b7f4346970a0b3e05adae69a11",
+        "md5": "1aa053b7f4346970a0b3e05adae69a11"
       },
       "route": {
         "cacheable": true,
@@ -874,10 +874,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex06/level_act52side_ex06.ab",
       "file": "scenes_activities_act52side_level_act52side_ex06_level_act52side_ex06.dat",
-      "memberSha256": "270a708e06adc1ba648d500444cf9124a0ae67cb5995abf67c6440ca727e4f3c",
+      "memberSha256": "369b2898a2dfc7ab816c5005d5c92372139103dd487fa5459f9d33f27d04123d",
       "metadata": {
-        "hash": "1acc8d9e4e0f4cd4b816bcbbbb52e3f9",
-        "md5": "1acc8d9e4e0f4cd4b816bcbbbb52e3f9"
+        "hash": "811491a924bfd50fe2996369b13245b1",
+        "md5": "811491a924bfd50fe2996369b13245b1"
       },
       "route": {
         "cacheable": true,
@@ -930,10 +930,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex07/level_act52side_ex07.ab",
       "file": "scenes_activities_act52side_level_act52side_ex07_level_act52side_ex07.dat",
-      "memberSha256": "fe252634f595d178467e6a9a52c0ed02b3a5ef223394b3e1e80e643797debaa8",
+      "memberSha256": "59fbedf8dc665a716a7dc4e302f79be00bd0cbe8c322576cf94e86307b7f09c0",
       "metadata": {
-        "hash": "7d0c055b1d661020d58f5e34aa61aa41",
-        "md5": "7d0c055b1d661020d58f5e34aa61aa41"
+        "hash": "6562d30ff6a387caa117dc022a3a184d",
+        "md5": "6562d30ff6a387caa117dc022a3a184d"
       },
       "route": {
         "cacheable": true,
@@ -986,10 +986,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_ex08/level_act52side_ex08.ab",
       "file": "scenes_activities_act52side_level_act52side_ex08_level_act52side_ex08.dat",
-      "memberSha256": "e3d8eab749081edfd8edcf95a9404eadfc4043b6b46c39f6b25b24adff1880b7",
+      "memberSha256": "5c1cb7cddd6a9932cde9354525b8176d250ba256ac68985601af23db2b87d198",
       "metadata": {
-        "hash": "9f590332370758c9a485f42ceea89726",
-        "md5": "9f590332370758c9a485f42ceea89726"
+        "hash": "60b2a4ad9c7fa0c2108c1b63e9d2ce0c",
+        "md5": "60b2a4ad9c7fa0c2108c1b63e9d2ce0c"
       },
       "route": {
         "cacheable": true,
@@ -1042,10 +1042,10 @@
     {
       "name": "scenes/activities/act52side/level_act52side_tr01/level_act52side_tr01.ab",
       "file": "scenes_activities_act52side_level_act52side_tr01_level_act52side_tr01.dat",
-      "memberSha256": "072e219ec4223d2fefb89bf98372d84c79a1f50f81c21b85c41baff52d3094a2",
+      "memberSha256": "b611ce08dd7d08861af412b5ab2d11abf251055afb34127fa0e51fc24fada79e",
       "metadata": {
-        "hash": "78daae55e7cd32f083e7611bcb61920a",
-        "md5": "78daae55e7cd32f083e7611bcb61920a"
+        "hash": "4b4547a5677af05373f42a138f7ee01b",
+        "md5": "4b4547a5677af05373f42a138f7ee01b"
       },
       "route": {
         "cacheable": true,

@@ -18,6 +18,7 @@ from ..recruit import candle_recruit_delta
 from ..route import add_route_exit
 from ..scene import INCIDENT, client_reward_preview
 from ..shop import shop_content
+from ..event_battle import offer_node_battle
 from ..side_route import add_side_route
 from .ending_2 import (
     yan_body_after_battle,
@@ -67,17 +68,18 @@ from .ending_5 import (
 from .copper import (
     DIVINATION_KIT,
     FREEZE_TALENT,
-    confirm_yan_sky_draw,
+    add_thrown_candles,
+    confirm_yan_draw,
     enable_yan_redraw_freeze,
     grant_yan_divination_kit,
     initialize_yan_squad_copper,
     next_yan_coin_key,
-    put_back_yan_sky_copper,
     redraw_yan_copper,
     sync_yan_redraw_cost,
     yan_change_target,
     yan_divination_kit_gain,
-    yan_draw_event,
+    yan_sky_throw,
+    yan_throw_zone,
     yan_ticket_changes,
     yan_drawn_keys,
     yan_drawn_levels,
@@ -649,11 +651,6 @@ class YanOpeningRoute(YanNodeHooks):
         scene_id = node["realContent"]["scene"]
         if scene_id not in SCENE_CHOICES:
             return
-        if (
-            scene_id == SCOUT and not self.yan_early_candle_scout(route)
-            and (not self.yan_has_relic(BOX) or self.yan_body_committed(route))
-        ):
-            return
         self.show_yan_scene(scene_id)
 
     def show_yan_scene(self, scene_id):
@@ -673,7 +670,8 @@ class YanOpeningRoute(YanNodeHooks):
                 early_scout = self.yan_early_candle_scout(route)
                 if choice == YAN_SCOUT_CHOICE and not early_scout:
                     continue
-                if choice == "choice_ro5_scout_4" and early_scout:
+                boxed = self.yan_has_relic(BOX) and not self.yan_body_committed(route)
+                if choice == "choice_ro5_scout_4" and (early_scout or not boxed):
                     continue
             choices[choice] = int(
                 choice != "choice_ro5_scout_4" or len(current["troop"]["chars"]) > 0
@@ -960,7 +958,7 @@ class YanOpeningRoute(YanNodeHooks):
 
     def yan_enter_sky(self, current, route):
         """地镇 「睁开双眼」: draw the sky coins on the server, as no draw screen can show them in a scene."""
-        self.yan_settle_sky_draw(current, route, yan_draw_event(current, f"{self.procedural_seed()}:yan-sky"))
+        self.yan_settle_sky_draw(current, route, yan_sky_throw(current, f"{self.procedural_seed()}:yan-sky"))
         place = f"sky:{current['player']['cursor']['zone']}:{self.get_current_node()['index']}"
         if relics := self.yan_grant_squad_relics(current, "secret_into_reward", place):
             self.response["items"] = [*self.response["items"], *relics]
@@ -982,7 +980,8 @@ class YanOpeningRoute(YanNodeHooks):
         return True
 
     def yan_settle_sky_draw(self, current, route, pending):
-        gained = confirm_yan_sky_draw(current, pending)
+        gained = confirm_yan_draw(current, pending, "SPZONE")
+        add_thrown_candles(route, gained)
         self.yan_sync_redraw_cost(current)
         body = route.get("body")
         if body is not None:
@@ -1033,7 +1032,6 @@ class YanOpeningRoute(YanNodeHooks):
             if shop is not None and (
                 shop_content(shop)["id"] == SKY_SHOP or "zone_end" in self.get_current_node()
             ):
-                put_back_yan_sky_copper(current)
                 route["skyEntered"] = False
         return super().rlv2_shopAction()
 
@@ -1686,13 +1684,15 @@ class YanOpeningRoute(YanNodeHooks):
             apply_run_resource(prop, "GOLD", -gold_price)
             self.yan_record_item("item_spend", "rogue_5_gold", gold_price, "yan_copper_redraw")
         rng_key = f"{self.procedural_seed()}:yan-redraw:{zone}:{done}"
-        gained, keys, divine = redraw_yan_copper(current, rng_key, frozen)
+        route = self.yan_route()
+        gained, throw = redraw_yan_copper(current, rng_key, frozen, yan_throw_zone(route))
+        add_thrown_candles(route, gained)
         self.yan_stash_state()["redraw"] = {"zone": zone, "done": done + 1}
         self.yan_sync_redraw_cost(current)
         for reward in gained:
             self.yan_record_item("item_gain", reward["id"], reward["count"], "yan_copper_redraw")
-        self.record_node_fact("yan_copper_redraw", copper=keys.copy(), frozen=list(frozen))
-        self.response.update(copper=keys.copy(), divineEventId=divine)
+        self.record_node_fact("yan_copper_redraw", copper=list(throw["copper"]), frozen=list(frozen))
+        self.response.update(throw)
 
     def yan_can_redraw(self, current, frozen):
         copper = current["module"]["copper"]
@@ -1891,10 +1891,7 @@ class YanOpeningRoute(YanNodeHooks):
             self.yan_record_item("item_gain", outcome["relicId"], 1, "yan_clarity")
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
         if outcome["stageId"] is not None:
-            self.get_current_node()["stage"] = outcome["stageId"]
-            current["player"]["state"] = "WAIT_MOVE"
-            current["player"]["pending"] = []
-            self.player_data.extra_save.save_obj[RUN_PROGRESS]["awaiting_battle"] = True
+            offer_node_battle(self, current, outcome["stageId"])
         else:
             self.show_yan_scene(outcome["nextSceneId"])
 
@@ -1983,6 +1980,23 @@ class YanOpeningRoute(YanNodeHooks):
         ):
             route["clarity"]["finalSquad"] = list(self.yan_squad_ids())
 
+    def yan_clarity_plan(self, current, route):
+        """What follows the accepted battle on the route of ending 3, or None."""
+        state, at = route.get("clarity"), self.yan_at(current, self.get_current_node())
+        ready = state is not None and yan_clarity_squad(
+            state.get("finalSquad", ()),
+            yan_candle_available(route.get("candle"), **self.yan_candle_roster(current)),
+        )
+        return yan_clarity_finish(
+            state, floor=at["floor"], zone_id=at["zoneId"], node_id=at["nodeId"], stage_id=at["stageId"],
+            accepted_battle=self.yan_accepted_battle(), relic_ids=self.yan_current_relic_ids(current),
+            other_committed=self.yan_other_clarity_ending(route), valid_final_squad=ready,
+        )
+
+    def yan_accepted_battle(self):
+        facts = self.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
+        return next((fact for fact in reversed(facts) if fact["kind"] == "battle_finish"), None)
+
     def yan_finish_clarity_reward(self, route):
         current = self.player_data["rlv2"]["current"]
         if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
@@ -1992,19 +2006,8 @@ class YanOpeningRoute(YanNodeHooks):
         if node["stage"] != CLARITY_BOSS and (state is None or state["phase"] != "claimed"):
             return False
 
-        facts = self.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
-        latest = next((fact for fact in reversed(facts) if fact["kind"] == "battle_finish"), None)
         player = current["player"]
-        zone_id = current["map"]["zones"][str(player["cursor"]["zone"])]["id"]
-        roster = self.yan_candle_roster(current)
-        ready = state is not None and yan_clarity_squad(
-            state.get("finalSquad", ()), yan_candle_available(route.get("candle"), **roster),
-        )
-        result = yan_clarity_finish(
-            state, floor=self.yan_floor(), zone_id=zone_id, node_id=node["index"], stage_id=node["stage"],
-            accepted_battle=latest, relic_ids=self.yan_current_relic_ids(current),
-            other_committed=self.yan_other_clarity_ending(route), valid_final_squad=ready,
-        )
+        result = self.yan_clarity_plan(current, route)
         if result is not None and result["kind"] == "advance":
             state.update(result["state"])
             player["state"] = "WAIT_MOVE"
@@ -2063,7 +2066,7 @@ class YanOpeningRoute(YanNodeHooks):
         if choice not in MEMORY_ACTIONS:
             self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
             if floor == 3:
-                self.yan_close_memory_detour(current, route)
+                self.yan_close_memory_detour(route)
             self.yan_finish_node(current)
             return
 
@@ -2085,15 +2088,11 @@ class YanOpeningRoute(YanNodeHooks):
         memory["phase"] = outcome["phase"]
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
         if outcome["stageId"] is not None:
-            node["stage"] = outcome["stageId"]
-            current["player"]["state"] = "WAIT_MOVE"
-            current["player"]["pending"] = []
-            self.player_data.extra_save.save_obj[RUN_PROGRESS]["awaiting_battle"] = True
+            offer_node_battle(self, current, outcome["stageId"])
         else:
             self.show_yan_scene(outcome["nextSceneId"])
 
-    def yan_close_memory_detour(self, current, route):
-        put_back_yan_sky_copper(current)
+    def yan_close_memory_detour(self, route):
         route["skyEntered"] = False
 
     def yan_put_back_memory_coins_if_left(self, route, node):
@@ -2102,7 +2101,7 @@ class YanOpeningRoute(YanNodeHooks):
             memory is not None and self.yan_floor() == 3 and route["skyEntered"]
             and node["index"] not in (memory.get("portalNodeId"), memory.get("marketNodeId"))
         ):
-            self.yan_close_memory_detour(self.player_data["rlv2"]["current"], route)
+            self.yan_close_memory_detour(route)
 
     def yan_recording_is_ready(self, current, route, node):
         memory = route.get("memory")
@@ -2251,6 +2250,34 @@ class YanOpeningRoute(YanNodeHooks):
                     return HUNT_ENDING
         return None
 
+    def yan_fifth_onward(self, current, route):
+        """The way from the accepted battle to the floor of ending 5, or None."""
+        at = self.yan_at(current, self.get_current_node())
+        if at["stageId"] not in (DEFAULT_BOSS, BODY_BOSS, CLARITY_BOSS, HUNT_BOSS):
+            return None
+        precursor = self.yan_fifth_precursor(current, route, at)
+        if precursor is None:
+            return None
+        return yan_fifth_destination(
+            route["memory"], at=at, accepted_battle=self.yan_accepted_battle(),
+            held_ids=self.yan_current_relic_ids(current), precursor_ending=precursor,
+            existing_continuation=at["floor"] == 5 and self.yan_clarity_plan(current, route) is not None,
+        )
+
+    def can_continue_ending(self, current, progress, stage_id):
+        route = self.yan_route()
+        if route is None:
+            return False
+        if self.yan_has_earned_moji(route):
+            if route.get("fifth") is not None:
+                return False
+            if self.yan_fifth_onward(current, route) is not None:
+                return True
+        plan = self.yan_clarity_plan(current, route)
+        if plan is not None and plan["kind"] == "advance":
+            return True
+        return stage_id == ALTERED_BOSS and self.yan_scroll_ready(route)
+
     def yan_finish_fifth_reward(self, route):
         if not self.yan_has_earned_moji(route):
             return False
@@ -2258,32 +2285,17 @@ class YanOpeningRoute(YanNodeHooks):
         if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
             return False
         node = self.get_current_node()
-        at = self.yan_at(current, node)
-        if at["stageId"] not in (DEFAULT_BOSS, BODY_BOSS, CLARITY_BOSS, HUNT_BOSS) and route.get("fifth") is None:
-            return False
-        facts = self.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
-        accepted = next((fact for fact in reversed(facts) if fact["kind"] == "battle_finish"), None)
-        held = self.yan_current_relic_ids(current)
-
         fifth = route.get("fifth")
         if fifth is not None:
             valid = self.yan_fifth_battle_permission(current, route, node, fifth.get("finalSquad", ()))
-            ending = yan_fifth_finish(fifth, at=at, accepted_battle=accepted, held_ids=held, valid_final_squad=valid)
+            ending = yan_fifth_finish(
+                fifth, at=self.yan_at(current, node), accepted_battle=self.yan_accepted_battle(),
+                held_ids=self.yan_current_relic_ids(current), valid_final_squad=valid,
+            )
             queue_opening_roguelike_settlement(self.player_data, ending)
             return True
 
-        precursor = self.yan_fifth_precursor(current, route, at)
-        if precursor is None:
-            return False
-        clarity = route.get("clarity")
-        existing = at["floor"] == 5 and yan_clarity_finish(
-            clarity, floor=at["floor"], zone_id=at["zoneId"], node_id=at["nodeId"], stage_id=at["stageId"],
-            accepted_battle=accepted, relic_ids=held, other_committed=self.yan_other_clarity_ending(route),
-        ) is not None
-        destination = yan_fifth_destination(
-            route["memory"], at=at, accepted_battle=accepted, held_ids=held,
-            precursor_ending=precursor, existing_continuation=existing,
-        )
+        destination = self.yan_fifth_onward(current, route)
         if destination is None:
             return False
 

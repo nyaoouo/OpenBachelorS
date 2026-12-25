@@ -37,6 +37,7 @@ from ..resource.inputs import acquisition_lock, run_file_operation
 from ..resource.jobs import ResourceJobFailure, ResourceSettingRequest
 from ..resource.publications import ResourcePublicationError, ResourceRevisionConflict
 from ..resource.runtime import require_resource_runtime, resource_overlay_items
+from ..resource.storage import CLEANABLE, StorageBusy
 from ..util.const_json_loader import const_json_loader
 from ..gacha.professions import LOCAL_POOLS, special_operator_ids
 from ..gacha.schedule import SHOP_CLIENT_TABLE
@@ -57,6 +58,7 @@ from ..side_story.events import side_story_missing_stages, unsupported_event_ite
 from ..side_story.reopen import (
     ACTIVITY_ID, DEFAULT_BATTLE_END, apply_reopen_setting, build_reopen_window, reopen_settings,
 )
+from ..social import uids
 from ..char_build.favor import TRUST_SETTINGS_PATH, load_opening_trust_multiplier
 from ..util.player_data import is_opening_mode
 from ..admin.request_origin import reject_cross_site
@@ -118,9 +120,17 @@ class MailDraft(BaseModel):
     expireDays: StrictInt = admin_mail.MAIL_LIFETIME_DAYS
 
 
+class StorageCleaning(BaseModel):
+    categories: list[Literal[CLEANABLE]] = Field(min_length=1)
+
+
 class IdentityDraft(BaseModel):
     name: str
     number: str
+
+
+class UidDraft(BaseModel):
+    uid: str
 
 
 class ReassignDraft(BaseModel):
@@ -470,6 +480,28 @@ async def save_resource_settings(change: ResourceSettingRequest, response: Respo
     return await _resource_settings_response(runtime, change)
 
 
+@router.get("/api/official-files")
+async def read_official_files(response: Response, runtime=Depends(require_resource_runtime)):
+    response.headers["Cache-Control"] = "no-store"
+    return await runtime.official_files_state()
+
+
+@router.get("/api/storage")
+async def read_storage(response: Response, runtime=Depends(require_resource_runtime)):
+    response.headers["Cache-Control"] = "no-store"
+    return await runtime.storage.view()
+
+
+@router.post("/api/storage/clean")
+async def clean_storage(draft: StorageCleaning, response: Response, runtime=Depends(require_resource_runtime)):
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        freed = await runtime.storage.clean(draft.categories)
+    except StorageBusy as error:
+        raise HTTPException(409, str(error)) from error
+    return {**await runtime.storage.view(), "freedBytes": freed}
+
+
 @router.put("/api/weekly-supply")
 async def update_weekly_supply_settings(draft: WeeklySupplyDraft):
     if active_resources() is not None:
@@ -628,7 +660,7 @@ async def reassign_player(player_id: str, draft: ReassignDraft):
 @router.get("/api/players/{player_id}/identity")
 async def player_identity(player_id: str):
     try:
-        return {"player": await admin_players.get_player_identity(player_id)}
+        return {"player": await admin_players.get_player_identity(player_id), "uid": uids.player_uid(player_id)}
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
 
@@ -637,6 +669,16 @@ async def player_identity(player_id: str):
 async def update_player_identity(player_id: str, draft: IdentityDraft):
     try:
         return {"player": await admin_players.update_player_identity(player_id, draft.name, draft.number)}
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.put("/api/players/{player_id}/uid")
+async def change_player_uid(player_id: str, draft: UidDraft):
+    try:
+        return {"uid": await uids.change_player_uid(player_id, draft.uid)}
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
     except ValueError as error:

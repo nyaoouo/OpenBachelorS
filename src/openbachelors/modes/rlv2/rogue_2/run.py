@@ -8,7 +8,8 @@ from ..game import (
 from ..challenge import opening_challenge_variant
 from .challenge import WATER_PERCEPTION
 from .ending_4 import (
-    BISHOP, HEART, MEMORIES, WATER_ASCENSION_SCENES, build_mizuki_ascension_scene,
+    BISHOP, FIFTH_FLOOR_BOSSES, HEART, MEMORIES, WATER_ASCENSION_SCENES, build_mizuki_ascension_scene,
+    extend_beginning_scene,
     mizuki_ascension_effect, mizuki_ascension_lamp_gain, mizuki_ascension_state,
     MIZUKI_ASCENSION,
     mizuki_ascension_continues,
@@ -17,15 +18,18 @@ from .ending_4 import (
 )
 from .ending_2 import (
     GRACE83,
+    KNIGHT_CALL_CHOICE,
     KNIGHT_JOIN_CHOICE,
-    KNIGHT_JOIN_SCENE,
     KNIGHT_SCENE,
+    KNIGHT_SCENES,
     MIZUKI_KNIGHT,
+    bind_knight,
+    call_knight,
+    knight_scene,
     mizuki_knight_acknowledge,
     mizuki_knight_activation,
-    mizuki_knight_bind,
-    mizuki_knight_choices,
     mizuki_knight_route,
+    resolve_knight_die,
 )
 from .battle import (
     DICE_ITEM,
@@ -35,31 +39,46 @@ from .battle import (
 from ..squads import squad_buff_fields
 from .node_mission import MissionRoute, install_mission_refresh
 from ..node_scenes import NodeSceneRoute
-from ..route import THEME_ROUTES, has_route_relic, route_scene
-from ....util.run_random import choice, randint
+from ..event_battle import WaitingBattleRoute
+from ..route import THEME_ROUTES, has_route_relic
+from ....util.run_random import randint
 from ..run import Rlv2BasicManager
 from .dice import (
-    apply_water_mutation, water_battle_dice_buffs, water_dice_definition, water_dice_result, water_mutation,
+    WATER_REROLL_AVAILABLE, WATER_SELF_REVIEW, die_due, new_floor_waits, queue_floor_die, resolve_floor_die,
+    water_battle_dice_buffs, water_dice_definition,
 )
+from .curses import curse_on_floor
+from .events import apply_event_effect, draw_event_pool
+from .mutation import apply_water_mutation, run_kind, water_mutation
+from .perfect_shield import pay_perfect_shield
+from .pills import BIG_PILL, PILL, grant_gene_seed, pill_rows, take_pill
+from .purify import PurifyRoute
 from .san_check import (
-    WATER_REROLL_AVAILABLE, WATER_SELF_REVIEW, change_water_lamp, initialize_water, settle_water_perception_lamp,
+    WATER_RULES, change_water_lamp, initialize_water, settle_battle_lamp, settle_ordinary_lamp,
 )
 from .scene import WATER_RESEARCH_SCENE
+from .shop import better_shelf, die_shop_site, resolve_shop_die, roll_shop, shop_die_waits
+from .start import start_water
+from .virtue import virtue_battle_buffs, virtue_battle_terms
 
 
-class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme2BasicManager(WaitingBattleRoute, PurifyRoute, MissionRoute, NodeSceneRoute, Rlv2BasicManager):
     battle_dice_spent = 0
+    # Set while the goods of a BEST shop roll are drawn.
+    best_shelf = False
 
     def enter_map(self, current, progress):
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"].copy()
-        if opening_challenge_variant(current["game"]) != WATER_PERCEPTION:
+        if WATER_RULES not in progress and opening_challenge_variant(current["game"]) != WATER_PERCEPTION:
             initialize_water(current, 100)
         normal = record.get("endingCnt", {}).get("NORMAL", {})
         progress[THEME_ROUTES] = current["game"]["mode"] in ("NORMAL", "EASY") and normal.get("ro2_ending_2", 0) > 0
 
     def can_continue_ending(self, current, progress, stage_id):
+        if mizuki_ascension_continues(self.current_mizuki_ascension(current), stage_id=stage_id):
+            return True
         return (
-            bool(progress.get(THEME_ROUTES)) and stage_id == "ro2_b_4"
+            bool(progress.get(THEME_ROUTES)) and stage_id in FIFTH_FLOOR_BOSSES
             and all(has_route_relic(current, relic) for relic in (BISHOP, HEART))
         )
 
@@ -70,6 +89,7 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
             progress[MIZUKI_ASCENSION] = ascension
         if knight := mizuki_knight_route(mode_config, record):
             progress[MIZUKI_KNIGHT] = knight
+        start_water(self, rlv2_obj, progress)
 
     def investigation_battle_dice_sides(self, current, preset):
         if preset == WATER_PERCEPTION:
@@ -78,7 +98,7 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
 
     def investigation_battle_life(self, current, preset, remaining_hp):
         if preset == WATER_PERCEPTION:
-            return settle_water_perception_lamp(current, remaining_hp)
+            return settle_battle_lamp(current, remaining_hp, hit_loss=10)
         return super().investigation_battle_life(current, preset, remaining_hp)
 
     def current_mizuki_ascension(self, current):
@@ -87,11 +107,11 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
 
     def floor_entered(self, current):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        if (
-            opening_challenge_variant(current["game"]) == WATER_PERCEPTION
-            or (progress.get(THEME_ROUTES) and has_route_relic(current, BISHOP))
-        ):
-            self.queue_water_dice(current)
+        preset = opening_challenge_variant(current["game"])
+        if WATER_RULES in progress:
+            curse_on_floor(self, current)
+        if die_due(progress, preset) or (progress.get(THEME_ROUTES) and has_route_relic(current, BISHOP)):
+            queue_floor_die(self, current)
 
     def owns_extra_story_scene(self, current, scene_id):
         return scene_id in WATER_ASCENSION_SCENES and bool(self.current_mizuki_ascension(current))
@@ -102,11 +122,12 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
         return None
 
     def extend_story_scene(self, current, scene_id, lamp, pending):
-        if scene_id == WATER_RESEARCH_SCENE and (ascension := self.current_mizuki_ascension(current)):
-            extra = build_mizuki_ascension_scene(scene_id, lamp, ascension)["content"]["scene"]
-            scene = pending["content"]["scene"]
-            scene["choices"].update(extra["choices"])
-            scene["choiceAdditional"].update(extra["choiceAdditional"])
+        if scene_id == WATER_RESEARCH_SCENE:
+            progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+            extend_beginning_scene(
+                pending, self.current_mizuki_ascension(current), lamp,
+                research_open=bool(progress.get(THEME_ROUTES)),
+            )
 
     def adjust_run_lamp(self, current, amount):
         return change_water_lamp(current, amount)
@@ -115,7 +136,9 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
         if item_id == HEART:
             change_water_lamp(current, -50)
         if item_id in (HEART, MEMORIES):
-            apply_water_mutation(current, water_mutation(current, 1))
+            progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+            kind = run_kind(progress, opening_challenge_variant(current["game"]))
+            apply_water_mutation(current, water_mutation(current, 1, mutation_id=kind))
         if item_id == BISHOP:
             self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).pop(MIZUKI_ASCENSION, None)
 
@@ -128,7 +151,18 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
             player["toEnding"] = "ro2_ending_4"
             player["chgEnding"] = True
 
+    def pay_battle_dice(self, current):
+        """The dice thrown in a battle are gone, whether it was won or lost."""
+        if self.battle_dice_spent:
+            current["module"]["dice"]["count"] -= self.battle_dice_spent
+            record_opening_roguelike_fact(
+                self.player_data, "item_cost", itemId=DICE_ITEM, count=self.battle_dice_spent, source="battle",
+            )
+
     def apply_route_battle_life(self, current, won, hp, remaining_hp):
+        self.pay_battle_dice(current)
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        settle_ordinary_lamp(current, progress, opening_challenge_variant(current["game"]), remaining_hp)
         if ascension := self.current_mizuki_ascension(current):
             if gain := mizuki_ascension_lamp_gain(
                 ascension, won=won, hp_before=hp["current"], remaining_hp=remaining_hp,
@@ -142,55 +176,29 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
         return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(MIZUKI_KNIGHT)
 
     def is_opening_scene(self, scene_id):
-        if self.player_data.is_opening and self.current_knight_route() and scene_id in (KNIGHT_SCENE, KNIGHT_JOIN_SCENE):
+        if self.player_data.is_opening and self.current_knight_route() and scene_id in KNIGHT_SCENES:
             return True
         return super().is_opening_scene(scene_id)
 
     def opening_scene(self, scene_id):
-        if not self.current_knight_route() or scene_id not in (KNIGHT_SCENE, KNIGHT_JOIN_SCENE):
+        if not self.current_knight_route() or scene_id not in KNIGHT_SCENES:
             return super().opening_scene(scene_id)
-
-        current = self.player_data["rlv2"]["current"]
-        population = current["player"]["property"]["population"]
-        choices = mizuki_knight_choices(scene_id, population["max"] - population["cost"])
-        pending = route_scene(
-            self.theme_id, scene_id, choices, {KNIGHT_JOIN_CHOICE: [(GRACE83, 1)]},
-            costs={KNIGHT_JOIN_CHOICE: [("rogue_2_population", 2)]},
-        )
-        pending["content"]["scene"]["choices"] = {choice: int(enabled) for choice, enabled in choices.items()}
-        return pending
+        return knight_scene(self.theme_id, self.player_data["rlv2"]["current"], scene_id)
 
     def select_opening_scene(self, scene_id):
-        if scene_id != KNIGHT_SCENE or self.request_json.get("choice") != KNIGHT_JOIN_CHOICE:
+        choice_id = self.request_json.get("choice")
+        if scene_id != KNIGHT_SCENE or choice_id not in (KNIGHT_JOIN_CHOICE, KNIGHT_CALL_CHOICE):
             return super().select_opening_scene(scene_id)
 
         current = self.player_data["rlv2"]["current"]
-        player = current["player"]
-        cursor = player["cursor"]
-        pending = opening_roguelike_pending(current, "SCENE")["content"]["scene"]
-        node = self.get_current_node()
-        if (
-            not pending["choices"][KNIGHT_JOIN_CHOICE] or cursor["zone"] != self.get_zone_idx(2)
-            or "realContent" not in node or node["realContent"]["scene"] != KNIGHT_SCENE
-            or len(node["next"]) != 1
-        ):
-            self.response.update(result=1, error="Unavailable Integrated Strategies choice")
-            return
-
-        position = node["next"][0]
-        nodes = current["map"]["zones"][str(cursor["zone"])]["nodes"]
-        successor = nodes[self.get_node_idx(position["x"], position["y"])]
-        bound = mizuki_knight_bind(
-            self.current_knight_route(), successor_node_id=successor["index"],
-            successor_stage_id=successor["stage"] if "stage" in successor else None,
-        )
-        if bound is None:
+        if (bound := bind_knight(self, current, choice_id)) is None:
             self.response.update(result=1, error="Unavailable knight escort")
-            return
-
-        super().select_opening_scene(scene_id)
-        if self.response.get("result") != 1:
-            self.player_data.extra_save.save_obj[RUN_PROGRESS][MIZUKI_KNIGHT] = bound
+        elif choice_id == KNIGHT_CALL_CHOICE:
+            call_knight(self, current, bound)
+        else:
+            super().select_opening_scene(scene_id)
+            if self.response.get("result") != 1:
+                self.player_data.extra_save.save_obj[RUN_PROGRESS][MIZUKI_KNIGHT] = bound
 
     def has_mizuki_squad_dice(self, current):
         return self.procedural_seed() is not None and "dice" in current["module"]
@@ -219,6 +227,23 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
                 # The level table also includes the extra level unlocked by the squad.
                 current["player"]["property"]["maxLevel"] = 10 + limit
         return super().prepare_procedural_floor(zone, floor, types)
+
+    def extra_drop_rows(self, current):
+        return [*super().extra_drop_rows(current), *pill_rows(self, current)]
+
+    def take_battle_item(self, current, kind, item_id, count):
+        if kind in (PILL, BIG_PILL):
+            take_pill(self, current, kind)
+            return
+        super().take_battle_item(current, kind, item_id, count)
+
+    def resolve_node_pool(self, pool_id, key):
+        return draw_event_pool(self, pool_id, key) or super().resolve_node_pool(pool_id, key)
+
+    def node_effect(self, effect, key):
+        if apply_event_effect(self, effect):
+            return None
+        return super().node_effect(effect, key)
 
     def replay_player_pending(self, player, position):
         super().replay_player_pending(player, position)
@@ -265,61 +290,33 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
     def accepted_battle_route_reward(self, current, stage_id, result, reward):
         if result[0]:
             theme = opening_roguelike_theme(self.theme_id)
-            if self.battle_dice_spent:
-                current["module"]["dice"]["count"] -= self.battle_dice_spent
-                record_opening_roguelike_fact(
-                    self.player_data, "item_cost", itemId=DICE_ITEM, count=self.battle_dice_spent, source="battle",
-                )
             self.record_mission_battle(current, self.battle_dice_spent)
             self.add_extra_battle_relic(theme, current, reward)
         return super().accepted_battle_route_reward(current, stage_id, result, reward)
 
-    def queue_water_dice(self, current):
-        result, can_reroll = water_dice_result(current, opening_roguelike_theme(self.theme_id))
-        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        available = (
-            can_reroll and progress.get(WATER_REROLL_AVAILABLE, False)
-            and current["module"]["dice"]["count"] > 0
-        )
-        current["player"]["state"] = "PENDING"
-        current["player"]["pending"] = [{
-            "index": "e_10", "type": "DICE",
-            "content": {"dice": {"result": result, "rerollCount": int(available)}},
-        }]
+    def refresh_site(self, current):
+        return die_shop_site(self, current)
+
+    def rlv2_refreshShop(self):
+        roll_shop(self)
+
+    def settle_shop_shelf(self, current, theme, relics, shelf):
+        return better_shelf(relics, shelf) if self.best_shelf else shelf
+
+    def pay_squad_battle(self, current, progress, earn):
+        pay_perfect_shield(self, current, earn)
 
     def resolve_story_dice(self, current, pending):
-        dice = pending["content"]["dice"]
-        action = self.request_json.get("choice")
-        if action == "REROLL":
-            stash = current["module"]["dice"]
-            progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-            if not dice["rerollCount"] or not stash["count"] or not progress.get(WATER_REROLL_AVAILABLE):
-                self.response.update(result=1, error="Unavailable Integrated Strategies reroll")
-                return
-            stash["count"] -= 1
-            progress[WATER_REROLL_AVAILABLE] = False
-            self.queue_water_dice(current)
-            return
+        if shop_die_waits(current):
+            resolve_shop_die(self, current, pending)
+        elif (knight := self.current_knight_route()) and knight["phase"] == "called":
+            resolve_knight_die(self, current, pending)
+        else:
+            resolve_floor_die(self, current, pending)
 
-        if action != "LEAVE":
-            self.response.update(result=1, error="Unknown Integrated Strategies dice action")
-            return
-
-        result = dice["result"]
-        if "mutation" in result:
-            apply_water_mutation(current, result["mutation"])
-        if "virtue" in result:
-            buffs = current["buff"]["squadBuff"]
-            current["buff"]["squadBuff"] = [
-                *buffs.copy(), *({"buffId": buff_id} for _, buff_id in result["virtue"]),
-            ]
-        current["player"]["state"] = "WAIT_MOVE"
-        current["player"]["pending"] = []
-        cursor = current["player"]["cursor"]
-        record_opening_roguelike_fact(
-            self.player_data, "dice_resolve", floor=cursor["zone"] - self.get_zone_idx(0) + 1,
-            roll=result["diceRoll"], groupId=result["diceRuleGroupId"], eventId=result["diceEventId"],
-        )
+    def battle_terms(self, current, stage_id):
+        theme = opening_roguelike_theme(self.theme_id)
+        return {**super().battle_terms(current, stage_id), **virtue_battle_terms(current, theme)}
 
     def rlv2_diceChoice(self):
         module = self.player_data["rlv2"]["current"]["module"]
@@ -361,8 +358,7 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
         if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
             destination = mizuki_ascension_floor(ascension, floor)
             if (
-                destination and "zoneId" in destination
-                and player["state"] == "WAIT_MOVE" and not len(player["pending"])
+                destination and "zoneId" in destination and new_floor_waits(current)
                 and cursor["position"] is None and cursor["zone"] == destination["index"]
             ):
                 zone = current["map"]["zones"][str(cursor["zone"])]
@@ -395,14 +391,12 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
     def rlv2_createGame(self):
         super().rlv2_createGame()
         if self.player_data.is_opening:
+            grant_gene_seed(self)
             talents = self.player_data["rlv2"]["outer"][self.theme_id]["buff"]["unlocked"]
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
             progress[WATER_REROLL_AVAILABLE] = (
                 WATER_SELF_REVIEW in talents and bool(talents[WATER_SELF_REVIEW])
             )
-            current = self.player_data["rlv2"]["current"]
-            if opening_challenge_variant(current["game"]) == WATER_PERCEPTION:
-                initialize_water(current, 70)
 
     def get_unkeep_buff(self):
         unkeep_buff = super().get_unkeep_buff()
@@ -416,10 +410,7 @@ class Rlv2Theme2BasicManager(MissionRoute, NodeSceneRoute, Rlv2BasicManager):
                     buff.copy() for _, buff in theme["relics"][GRACE83]["buffs"]
                     if buff["key"] == "level_hidden_group_enable"
                 )
-            for _, owned in current["buff"]["squadBuff"]:
-                buff_id = owned["buffId"]
-                if buff_id in theme["squadBuffData"]:
-                    unkeep_buff.extend(theme["squadBuffData"][buff_id]["buffs"].copy())
+            unkeep_buff.extend(virtue_battle_buffs(current, theme))
             if self.has_battle_dice(current):
                 if self.has_mizuki_squad_dice(current):
                     self.apply_mizuki_squad_dice(theme, current)

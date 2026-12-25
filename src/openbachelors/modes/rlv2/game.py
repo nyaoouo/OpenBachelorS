@@ -15,6 +15,7 @@ from .shop import is_shop_event
 from ...mission.missions import grant_mission_reward
 from ...user.profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
 from .squad_unlock import settle_opening_roguelike_bands
+from . import relic_unlock
 from .challenge import (
     describe_opening_challenge,
     investigation_marker,
@@ -93,35 +94,8 @@ def record_opening_roguelike_fact(player_data, kind, **values):
     facts.append({"id": len(facts) + 1, "kind": kind, **values})
 
 
-def opening_duel_observation(report, expected_seed):
-    witness = report.get("journal", {}).get("duelWitness")
-    if not isinstance(witness, dict):
-        return None
-    seed, selection, targets = witness.get("battleSeed"), witness.get("selection"), witness.get("targets")
-    if type(seed) is not int or seed != expected_seed or not isinstance(selection, str) or not selection:
-        return None
-    if not isinstance(targets, list) or any(
-        not isinstance(target, dict) or type(target.get("previewCol")) is not int
-        or not isinstance(target.get("enemyId"), str) or not isinstance(target.get("outcome"), str)
-        for target in targets
-    ):
-        return None
-    return {"selection": selection, "targets": targets}
-
-
-def opening_shadow_observation(report, expected_seed):
-    witness = report["journal"]["shadowWitness"]
-    if not isinstance(witness, dict):
-        return None
-    seed, enemy = witness.get("battleSeed"), witness.get("enemyId")
-    outcome, hp = witness.get("outcome"), witness.get("remainingHpBp")
-    if type(seed) is not int or seed != expected_seed or type(hp) is not int:
-        return None
-    return {"enemyId": enemy, "outcome": outcome, "remainingHpBp": hp}
-
-
 def opening_roguelike_battle_result(
-    player_data, payload, stage_id, *, duel_seed=None, supplemental_observation=None, shadow_seed=None,
+    player_data, payload, stage_id, *, supplemental_observation=None,
 ):
     try:
         if "battleLog" in payload:
@@ -139,22 +113,9 @@ def opening_roguelike_battle_result(
         if metadata.get("stageId") and metadata["stageId"] != stage_id:
             return None
         observation = None
-        if duel_seed is not None:
-            if "duelWitness" in report.get("journal", {}):
-                if "battleLog" not in payload or metadata.get("stageId") != stage_id:
-                    return None
-                observation = opening_duel_observation(report, duel_seed)
-                if observation is None:
-                    return None
-        elif supplemental_observation is not None and "battleLog" in payload and metadata.get("stageId") == stage_id:
+        if supplemental_observation is not None and "battleLog" in payload and metadata.get("stageId") == stage_id:
             if "data" in payload:
                 observation = supplemental_observation(player_data, payload, stage_id, metadata)
-        elif shadow_seed is not None and "battleLog" in payload and "shadowWitness" in report["journal"]:
-            if metadata.get("stageId") != stage_id:
-                return None
-            observation = opening_shadow_observation(report, shadow_seed)
-            if observation is None:
-                return None
         # Canonical input detects replays across equivalent ZIP encodings.
         canonical = json.dumps(report, sort_keys=True, separators=(",", ":")).encode()
         return won, kills, remaining_hp, sha256(canonical).hexdigest(), observation
@@ -204,7 +165,7 @@ def queue_opening_roguelike_settlement(player_data, ending=None):
         "startTs": game["start"], "endTs": int(faketime()), "endZoneId": end_zone_id,
         "innerMission": False, "innerMissionProcess": [0, 1], "innerMissionProcessAddition": {},
         "endProperty": {
-            "hp": prop["hp"]["current"], "gold": prop["gold"],
+            "hp": prop["hp"]["current"], "hpMax": prop["hp"]["max"], "gold": prop["gold"],
             "populationCost": prop["population"]["cost"], "populationMax": prop["population"]["max"],
             "vision": 0, "chaos": [],
         },
@@ -214,8 +175,11 @@ def queue_opening_roguelike_settlement(player_data, ending=None):
         tasks = opening_challenge_tasks(theme, preset, progress.get("facts", ()), prop["level"])
         describe_opening_challenge(brief, theme, tasks)
     recruits = [
-        {"charId": char["charId"], "type": "CHAR"}
-        for _, char in current["troop"]["chars"]
+        {
+            "instId": inst_id, "charId": char["charId"], "type": char["type"], "isUpgrade": bool(char["upgradePhase"]),
+            "evolvePhase": char["evolvePhase"], "level": char["level"],
+        }
+        for inst_id, char in current["troop"]["chars"]
     ]
     relics = [relic["id"] for _, relic in current["inventory"]["relic"]]
     normal_battles = progress.get("cntBattleNormal", 0)
@@ -234,7 +198,7 @@ def queue_opening_roguelike_settlement(player_data, ending=None):
         "brief": brief, "troopChars": recruits, "zones": [],
         "initial": {
             "mode": game["mode"], "band": brief["band"], "relics": relics, "support": "",
-            "supportMulti": [], "recruitSet": "", "recruits": recruits,
+            "supportMulti": [], "recruitSet": "", "recruits": recruits, "upgrades": [],
         },
     }
     player["pending"] = [{
@@ -306,6 +270,7 @@ def settle_opening_roguelike(player_data):
     )
     theme_id = brief["theme"]
     settle_opening_roguelike_bands(player_data, theme_id, theme, brief, record, current, started=started)
+    relic_unlock.run_settled(player_data, theme_id, theme, brief, record, current, run, started=started)
     timed = theme_of(theme_id).timed_endings
     if brief["mode"] == "NORMAL" and settled_ending is not None and (timed is None or settled_ending in timed):
         times = extra.setdefault(NORMAL_ENDING_TIMES, {}).setdefault(theme_id, {})

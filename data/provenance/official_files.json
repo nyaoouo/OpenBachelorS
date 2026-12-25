@@ -1,0 +1,3 @@
+[
+  {"target": "/files", "class": "生成", "source": "path, sha256 and bytes of the 32 historical pool banners of data/gacha_history_catalog.json and the 2 shared Unity 2017 bundles of 25-01-21-15-29-57-98ea04, copied from assets-release.json of the full release server1225i (commit eee9ac44), whose files came from the official CDN CN Android", "recorded": "2026-12-25"}
+]

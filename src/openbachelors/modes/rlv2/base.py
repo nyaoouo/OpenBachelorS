@@ -157,6 +157,18 @@ class SceneChoices:
 
 
 @dataclass(frozen=True, kw_only=True)
+class RelicUnlocks:
+    """What the relic unlock condition texts of a theme do not say."""
+
+    # relic id -> (condition id, what, need), for a text which hides its condition
+    hidden: Mapping[str, tuple[str, str, int]] = field(default_factory=dict)
+    # leader named by a text -> the stages it leads
+    bosses: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    # enemy name or tag of a text -> enemy ids; a name without a row is looked up in the handbook
+    enemies: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, kw_only=True)
 class Theme(Entry):
     """What one theme adds to the mode; its id is the theme id of roguelike_topic_table."""
 
@@ -189,6 +201,10 @@ class Theme(Entry):
     extra_pickup_items: tuple[str, ...] = ()
     # when building a graded relic pool: (run_progress) -> (unlocked ids, show route relics)
     relic_pool: Callable[[dict], tuple[frozenset[str], bool]] | None = None
+    # a run starts, reports battles and settles: locked relics open by their texts; None = no unlocks recorded here
+    relic_unlocks: RelicUnlocks | None = None
+    # an extra drop of a won battle names a pool: pool id -> (rng) -> item id
+    drop_pools: Mapping[str, Callable] = field(default_factory=dict)
     # NORMAL endings whose latest settlement time is kept; None = every ending
     timed_endings: tuple[str, ...] | None = ()
     # recruit and promotion hope use the later cost tables

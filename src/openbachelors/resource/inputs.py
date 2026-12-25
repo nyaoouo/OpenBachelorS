@@ -433,41 +433,44 @@ class ResourceCache:
                 raise error from None
         return target
 
-    def _verified_file(self, asset, local, staged):
+    def _verified_file(self, asset, local, pending, staged):
+        """Check the bytes, in `pending` unless `local` is a staged transport already, and return their path and identity."""
         if asset.member is not None:
-            with self._staging_file() as member:
-                ref = extract_member(local.path, member, asset.member, local.archive_member, local.extracted)
-                return ref, self._install(member, ref)
+            return pending, extract_member(local.path, pending, asset.member, local.archive_member, local.extracted)
         if local.extracted or local.archive_member is not None:
             raise InvalidResource("a member source cannot be used as a download transport")
         if staged:
-            ref = check_transport(local.path, asset)
-            return ref, self._install(local.path, ref)
-        with self._staging_file() as archive:
-            with open_input(local.path) as source, archive.open("wb") as destination:
-                copy_blocks(source, destination)
-            ref = check_transport(archive, asset)
-            return ref, self._install(archive, ref)
+            return local.path, check_transport(local.path, asset)
+        with open_input(local.path) as source, pending.open("wb") as destination:
+            copy_blocks(source, destination)
+        return pending, check_transport(pending, asset)
 
-    def _admit(self, receipt, asset, local, *, staged=False):
+    def _check_input(self, asset, local, pending, record, staged):
         try:
-            ref, path = self._verified_file(asset, local, staged)
+            path, ref = self._verified_file(asset, local, pending, staged)
         except (BadZipFile, KeyError, NotImplementedError, RuntimeError, ZlibError) as error:
             raise InvalidResource("resource archive could not be verified") from error
-        startup_progress.tick()
-        receipt.parent.mkdir(parents=True, exist_ok=True)
-        with self._staging_file() as temporary:
-            with temporary.open("wb") as stream:
-                stream.write(json.dumps({"object": asdict(ref), "source": local.name}).encode())
-                stream.flush()
-                startup_progress.tick()
+        record.write_bytes(json.dumps({"object": asdict(ref), "source": local.name, "version": asset.version}).encode())
+        for written in (path, record):
+            startup_progress.tick()
+            with written.open("r+b") as stream:
                 os.fsync(stream.fileno())
-            os.replace(temporary, receipt)
-        return AcquiredResource(ref, path, local.name, cached=False)
+        return path, ref
+
+    def _admit(self, receipt, path, record, ref):
+        target = self._install(path, ref)
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(record, receipt)
+        return target
 
     async def _cache_input(self, receipt, asset, local, *, staged=False):
-        async with self.storage_lock():
-            return await run_file_operation(self._admit, receipt, asset, local, staged=staged)
+        open_input(local.path).close()
+        with self._staging_file() as pending, self._staging_file() as record:
+            # Parallel downloads are checked and synced at the same time; the lock covers only the admission.
+            path, ref = await run_file_operation(self._check_input, asset, local, pending, record, staged)
+            async with self.storage_lock():
+                target = await run_file_operation(self._admit, receipt, path, record, ref)
+        return AcquiredResource(ref, target, local.name, cached=False)
 
     async def _transfer(self, source, asset, path, emit):
         if self.client is None:
@@ -495,7 +498,7 @@ class ResourceCache:
     async def _download(self, source, asset, path, emit):
         try:
             await self._transfer(source, asset, path, emit)
-        except (httpx.TimeoutException, httpx.ReadError, httpx.RemoteProtocolError, IncompleteTransfer):
+        except (httpx.TimeoutException, httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError, IncompleteTransfer):
             await self._transfer(source, asset, path, emit)
 
     async def acquire(self, asset, *, local=(), retained=(), remotes=(), allow_network=False, on_progress=None):

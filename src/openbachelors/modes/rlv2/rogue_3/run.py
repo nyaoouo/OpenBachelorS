@@ -39,7 +39,11 @@ from .merchant import (
     sami_merchant_floor,
     sami_merchant_wish_relic,
 )
+from .paradigm import mark_paradigm_run, mark_up_goods, paradigm_buffs
+from . import talents as talent_rules
+from .shop import add_theme_goods, buy_theme_good
 from .traveler import SAMI_TRAVELER_START_GROUP, SAMI_TRAVELER_TICKET, sami_traveler_floor
+from .vision import lose_vision, pay_floor_cost
 from . import ending_4 as eternity_route
 from ..rogue_4 import refresh as refresh_route
 from .ending_3 import (
@@ -51,10 +55,20 @@ from .ending_3 import (
     sami_abyss_ready,
     sami_abyss_roadnet_group,
 )
-from .endings import SAMI_LATE_ENDINGS, sami_ending_destination, sami_eternity_eligible
+from .boss_forms import base_form, swap_boss_forms
+from .events import resolve_event_pool
+from .endings import (
+    SAMI_LATE_ENDINGS,
+    open_ending_routes,
+    sami_ending_destination,
+    sami_eternity_eligible,
+    sami_route_run,
+    shape_single_finale,
+)
 from ....mission.missions import copy_mission_state
 from ..map import available_stages, stage_choices
 from ..node_scenes import NodeSceneRoute
+from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import (
     NODE_CONTENT, NODE_HOSTS, NODE_KINDS, host_kind, normal_run, retype_zone_node,
 )
@@ -94,7 +108,7 @@ def sami_guard_floor(theme, floor, seed, node_index, types):
     return nodes
 
 
-class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManager):
     theme_route = sami_route
 
     def node_reward_condition_values(self, module):
@@ -104,6 +118,10 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         available = super().theme_route_open(outer)
         talents = outer["buff"]["unlocked"]
         return available and sami_route.TALENT in talents and bool(talents[sami_route.TALENT])
+
+    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+        open_ending_routes(self, rlv2_obj, progress)
+        mark_paradigm_run(progress)
 
     def initial_tickets(self, current, group, progress):
         if group == SAMI_TRAVELER_START_GROUP and opening_challenge_variant(current["game"], progress) == SAMI_TRAVELER:
@@ -184,12 +202,31 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         cursor = current["player"]["cursor"]
         before = cursor["zone"]
         self.pay_totem_passage(current)
+        facts_before = len(self.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ()))
         super().leave_node(advance_floor=advance_floor)
+        talent_rules.pay_expedition_gold(self, current, facts_before)
         if cursor["zone"] != before:
             self.enter_sami_floor(current)
 
+    def pay_relic_node_rewards(self, theme, current, node_type):
+        super().pay_relic_node_rewards(theme, current, node_type)
+        talent_rules.enter_node(self, current, node_type)
+
+    def pay_relic_battle(self, current, earn, *, perfect, squad=True):
+        life = current["player"]["property"]["hp"]["current"]
+        super().pay_relic_battle(current, earn, perfect=perfect, squad=squad)
+        if perfect:
+            talent_rules.after_perfect_battle(self, current, earn, life)
+
+    def shop_relic_slots(self):
+        current = self.player_data["rlv2"]["current"]
+        return super().shop_relic_slots() + talent_rules.extra_shop_slots(self, current)
+
+    def refresh_site(self, current):
+        return talent_rules.shop_refresh_site(self, current)
+
     theme_reward_types = frozenset({"VISION", "TOTEM", "CHAOS_PURIFY"})
-    theme_cost_types = frozenset({"CHAOS"})
+    theme_cost_types = frozenset({"CHAOS", "VISION"})
 
     def grant_theme_reward(self, current, reward):
         if reward["type"] == "VISION":
@@ -201,6 +238,8 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
             reward["instId"] = sami_route.add_sigil(current, reward["id"], int(faketime()))
 
     def pay_theme_cost(self, current, cost):
+        if cost["type"] == "VISION":
+            return lose_vision(self, current, cost["count"])
         self.sami_collapse(cost["count"], "scene")
         self.record_node_fact("chaos_gain", count=cost["count"])
 
@@ -228,10 +267,12 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         self.response["items"] = [*self.response["items"], {"id": item_id, "count": 1, "type": "TOTEM"}]
 
     def resolve_node_pool(self, pool_id, key):
-        if pool_id != "pool_all_totem":
-            return pool_id
-        pool = totem_rules.supported_pool(opening_roguelike_theme(self.theme_id), sami_route.totem_definitions())
-        return Random(key).choice(pool)
+        return resolve_event_pool(self, pool_id, key)
+
+    def select_hosted_scene(self, content, scene_id):
+        known = self.recruit_slots()
+        super().select_hosted_scene(content, scene_id)
+        self.surface_new_tickets(known, "SCENE")
 
     def sami_collapse(self, delta, source):
         """Change the collapse value once, migrating an old save first; returns the applied change."""
@@ -396,7 +437,7 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         game = current["game"]
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         progress[collapse_rules.MODEL_MARKER] = collapse_rules.MODEL
-        if game["mode"] != "NORMAL" or game["modeGrade"] != 0 or game["predefined"]:
+        if not sami_route_run(game):
             return
         outer = self.player_data["rlv2"]["outer"][self.theme_id]
         talents = outer["buff"]["unlocked"]
@@ -427,7 +468,7 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
             return replay
         player = current["player"]
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        if player["state"] != "WAIT_MOVE" or len(player["pending"]) or progress.get("awaiting_battle"):
+        if player["state"] != "WAIT_MOVE" or len(player["pending"]):
             return self.unavailable_theme_action()
         pieces = current["module"]["totem"]["totemPiece"].copy()
         chosen = [piece for piece in pieces if piece["index"] in indices]
@@ -675,6 +716,13 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
                 relic_ids += node["attach"].copy()
         return relic_ids
 
+    def add_shop_goods(self, current, theme, goods):
+        add_theme_goods(self, current, theme, goods)
+        mark_up_goods(self, goods)
+
+    def shop_good_bought(self, current, item_id, order):
+        buy_theme_good(self, current, item_id)
+
     def get_good_lst(self):
         goods = super().get_good_lst()
         if self.player_data.is_opening:
@@ -703,7 +751,13 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         self.current_sami_endings()["eternity"] = offer["routeOnPurchase"]
         return True
 
+    def floor_built(self, current, zone, index, floor, seed):
+        pay_floor_cost(self, current, zone["id"])
+        talent_rules.enter_floor(self, current, zone["id"])
+        swap_boss_forms(self, current, index)
+
     def prepare_procedural_floor(self, zone, floor, types):
+        shape_single_finale(self, zone, floor, types)
         endings = self.current_sami_endings()
         if endings is None:
             return zone
@@ -812,7 +866,10 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         if scene_id in sami_route.ETERNITY_SCENES:
             return self.select_eternity_scene(current, scene_id)
         if self.abyss_scene_choices(scene_id) is None:
-            return self.select_collapsing_scene(current, scene_id)
+            self.select_collapsing_scene(current, scene_id)
+            # A story choice may have put another boss on the floor.
+            swap_boss_forms(self, current, current["player"]["cursor"]["zone"])
+            return
         route = self.current_sami_endings()["abyss"]
         chaos = current["module"]["chaos"]
         choice_id = self.request_json.get("choice")
@@ -891,12 +948,9 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
             self.show_opening_scene(following)
         elif stage := effect.get("stageId"):
             node = self.get_current_node()
-            node["stage"] = stage
             node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)
             del node["realContent"]
-            player["state"] = "WAIT_MOVE"
-            player["pending"] = []
-            self.player_data.extra_save.save_obj[RUN_PROGRESS]["awaiting_battle"] = True
+            offer_node_battle(self, current, stage)
         elif effect.get("leaveNode"):
             self.finish_opening_scene()
 
@@ -934,18 +988,17 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
                 delta = self.replay_delta["rlv2"]["current"]
                 delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
                 delta["player"]["property"] = {"capacity": player["property"]["capacity"], "hp": player["property"]["hp"].copy()}
-        elif player["state"] == "WAIT_MOVE" and not len(player["pending"]):
-            if choice == "choice_ro3_ex1_3" and progress.get("awaiting_battle"):
-                zone_key, node_id = str(cursor["zone"]), node["index"]
-                self.replay_player_pending(player, cursor["position"].copy())
-                self.replay_delta["rlv2"]["current"]["map"] = {"zones": {
-                    zone_key: {"nodes": {node_id: copy_mission_state(node)}},
-                }}
-                deleted = {"rlv2": {"current": {"map": {"zones": {
-                    zone_key: {"nodes": {node_id: ["realContent"]}},
-                }}}}}
-            elif choice == "choice_leave" and not progress.get("awaiting_battle"):
-                self.replay_player_pending(player, cursor["position"].copy())
+        elif choice == "choice_ro3_ex1_3" and opening_roguelike_pending(current, "BATTLE") is not None:
+            zone_key, node_id = str(cursor["zone"]), node["index"]
+            self.replay_player_pending(player, cursor["position"].copy())
+            self.replay_delta["rlv2"]["current"]["map"] = {"zones": {
+                zone_key: {"nodes": {node_id: copy_mission_state(node)}},
+            }}
+            deleted = {"rlv2": {"current": {"map": {"zones": {
+                zone_key: {"nodes": {node_id: ["realContent"]}},
+            }}}}}
+        elif choice == "choice_leave" and player["state"] == "WAIT_MOVE" and not len(player["pending"]):
+            self.replay_player_pending(player, cursor["position"].copy())
         if self.replay_delta is not None:
             self.response["items"] = []
             return self.movement_response(deleted=deleted)
@@ -1024,6 +1077,7 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         dropped = totem_rules.battle_drop(
             theme, sami_route.totem_definitions(), theme["stages"][stage_id], rng, normal_run(self),
         )
+        dropped = talent_rules.widen_totem_choice(self, current, dropped, rng)
         if dropped:
             groups = reward["rewards"]
             groups.append({
@@ -1084,6 +1138,7 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
     def get_unkeep_buff(self):
         buffs = super().get_unkeep_buff()
         if self.player_data.is_opening:
+            buffs.extend(paradigm_buffs(self))
             current = self.player_data["rlv2"]["current"]
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
             if (
@@ -1159,7 +1214,7 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
                     return self.unavailable_theme_action()
                 endings["eternity"] = {"phase": "spent"}
             return super().rlv2_finishBattleReward()
-        if eternity and node["stage"] == eternity_route.ETERNITY_BOSS:
+        if eternity and base_form(node["stage"]) == eternity_route.ETERNITY_BOSS:
             if (
                 eternity["phase"] != "reconstructed" or floor not in (6, 7)
                 or previous_destination != {"floor": floor, "zoneId": "zone_7", "stageId": eternity_route.ETERNITY_BOSS}
@@ -1178,16 +1233,7 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
             self.show_opening_scene(sami_route.ABYSS_CAPTIVE)
             return
 
-        destination = sami_ending_destination(
-            **battle, zone_id=zone["id"],
-            abyss_ready=sami_abyss_ready(route, (item["id"] for _, item in current["inventory"]["relic"])),
-            eternity_ready=(
-                (floor == 5 or previous_destination == {"floor": 6, "zoneId": "zone_6", "stageId": "ro3_b_6"})
-                and eternity_route.sami_eternity_ready(
-                    eternity, (item["id"] for _, item in current["inventory"]["relic"]),
-                )
-            ),
-        )
+        destination = self.next_sami_ending(current, endings, battle)
         if destination is None:
             return super().rlv2_finishBattleReward()
 
@@ -1197,6 +1243,31 @@ class Rlv2Theme3BasicManager(NodeSceneRoute, Rlv2BasicManager):
         player["state"] = "WAIT_MOVE"
         player["pending"] = []
         self.leave_node(advance_floor=True)
+
+    def next_sami_ending(self, current, endings, battle):
+        """The floor and boss which follow this accepted battle, or None."""
+        relics = [item["id"] for _, item in current["inventory"]["relic"]]
+        return sami_ending_destination(
+            **battle, zone_id=current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["id"],
+            abyss_ready=sami_abyss_ready(endings["abyss"], relics),
+            eternity_ready=(
+                (battle["floor"] == 5 or endings.get("destination") == {
+                    "floor": 6, "zoneId": "zone_6", "stageId": "ro3_b_6",
+                }) and eternity_route.sami_eternity_ready(endings.get("eternity"), relics)
+            ),
+        )
+
+    def can_continue_ending(self, current, progress, stage_id):
+        endings = self.current_sami_endings()
+        if endings is None or base_form(stage_id) == eternity_route.ETERNITY_BOSS:
+            return False
+        accepted = next(
+            (fact for fact in reversed(progress.get("facts", ())) if fact["kind"] == "battle_finish"), None,
+        )
+        return self.next_sami_ending(current, endings, {
+            "floor": self.logical_floor(current["player"]["cursor"]["zone"]),
+            "node_id": self.get_current_node()["index"], "stage_id": stage_id, "accepted_battle": accepted,
+        }) is not None
 
     def replay_sami_continuation(self, current, endings):
         player = current["player"]

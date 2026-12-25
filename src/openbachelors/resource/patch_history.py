@@ -8,7 +8,7 @@ from struct import pack, pack_into, unpack_from
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZipDataError
 
-from . import gacha_bundle, gacha_linkage_asset, entry_hub
+from . import bundle_patch, gacha_bundle, gacha_linkage_asset, entry_hub
 from ..side_story import assets as side
 from ..util import startup_progress
 from . import stock_base
@@ -78,10 +78,24 @@ def _matches_cdn_member(receipt, payload):
     return digest.matches({"sha256": sha256(member).hexdigest()}, len(member))
 
 
+def _patched_file(directory, receipts, receipt, remote_files):
+    key = receipt["path"]
+    patches = _package_file(directory, receipts, receipt["patch"])
+    try:
+        member = bundle_patch.build_member(receipt, remote_files[key], patches)
+    except (BadZipFile, OSError, RuntimeError, *stock_base.PARSE_ERRORS, ZipDataError) as error:
+        raise ResourcePatchError(f"Cannot build patched activity resource: {key}") from error
+    if len(member) != receipt["memberBytes"] or sha256(member).hexdigest() != receipt["memberSha256"]:
+        raise ResourcePatchError(f"Patched activity resource checksum mismatch: {key}")
+    return _archive(receipt["member"], member)
+
+
 def _package_file(directory, receipts, filename, remote_files=None):
     key = f"{directory.name}/{filename}"
     try:
         receipt = receipts[key]
+        if "patch" in receipt:
+            return _patched_file(directory, receipts, receipt, remote_files)
         path = (remote_files or {}).get(key, directory / filename)
         payload = path.read_bytes()
         if len(payload) == receipt["bytes"] and ("cdnVersion" not in receipt or receipt["sha256"] == sha256(payload).hexdigest()):
@@ -121,9 +135,11 @@ class _Delta:
 def _check_receipt(row):
     if type(row) is not dict or type(row.get("path")) is not str:
         raise ValueError("receipt path")
-    if type(row.get("bytes")) is not int or row["bytes"] < 0:
+    # The archive of a patched file is made here, so its row pins the original's archive and the built member.
+    archive = row["original"] if "patch" in row else row
+    if type(archive.get("bytes")) is not int or archive["bytes"] < 0:
         raise ValueError(f"receipt bytes of {row['path']}")
-    if type(row.get("sha256")) is not str or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None:
+    if type(archive.get("sha256")) is not str or re.fullmatch(r"[0-9a-f]{64}", archive["sha256"]) is None:
         raise ValueError(f"receipt sha256 of {row['path']}")
     if (present := MEMBER_FIELDS.intersection(row)) and present != MEMBER_FIELDS:
         raise ValueError(f"member identity of {row['path']}")
@@ -546,7 +562,7 @@ def _delta_operations(delta, entries, raw_index, stock, names, members, read_mem
                 or _delta_bundle(row, destinations[name], package)
             )
         path = f"{delta.directory.name}/{row['file']}"
-        inputs[path] = delta.receipts[path]["sha256"]
+        inputs[path] = delta.receipts[path].get("sha256", row["memberSha256"])
     known = index.addresses.keys() | addresses.keys()
     hub_rows = [
         ("hub", entry_hub.HUB_ADDRESS, activity, data["hubs"]["homeentry"]),
