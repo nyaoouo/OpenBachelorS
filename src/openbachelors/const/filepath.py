@@ -31,6 +31,7 @@ MAIL_JSON = "data/mail.json"
 MESSAGE_JSON = "data/message.json"
 GACHA_POOL_JSON = "data/gacha_pool.json"
 RLV2_DATA = "data/rlv2_data.json"
+SPECIAL_OPERATOR_DATA = "data/special_operator.json"
 GACHA_DATA = "data/gacha_data.json"
 CRISIS_V2_DATA_DIRPATH = "data/crisisV2/"
 

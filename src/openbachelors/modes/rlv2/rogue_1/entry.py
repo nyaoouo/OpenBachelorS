@@ -3,6 +3,7 @@ from ..base import Theme
 from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
+from .course import COURSE
 from . import capsule
 from .floors import floor_route
 from .monthly import MONTHLY
@@ -20,6 +21,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    course=COURSE,
     modules=(capsule.ENTRY,),
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 8},
     boss_endings={"boss_csphtm": "ro_ending_1"},

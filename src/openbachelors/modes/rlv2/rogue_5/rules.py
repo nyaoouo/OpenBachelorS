@@ -12,7 +12,7 @@ from ..game import (
 from ....util.faketime import faketime
 from ..battle_pay import ELITE, default_relic_rule
 from ..expedition import merged_return_report, return_report_chars
-from ..relics import discount_goods, sync_relic_layers
+from ..relics import discount_goods
 from ..items import DIRECT_RESOURCES, apply_run_resource
 from ..recruit import candle_recruit_delta
 from ..route import add_route_exit
@@ -66,20 +66,18 @@ from .ending_5 import (
     fifth_squad,
 )
 from .copper import (
+    active_coins,
     DIVINATION_KIT,
     FREEZE_TALENT,
-    add_thrown_candles,
-    confirm_draw,
     enable_redraw_freeze,
     grant_divination_kit,
     initialize_squad_copper,
     next_coin_key,
-    redraw_copper,
     sync_redraw_cost,
     change_target,
     divination_kit_gain,
-    sky_throw,
-    throw_zone,
+    first_layer,
+    throw_record,
     coin_ticket_changes,
     drawn_keys,
     drawn_levels,
@@ -958,7 +956,7 @@ class RulesRoute(NodeHooks):
 
     def enter_sky(self, current, route):
         """地镇 「睁开双眼」: draw the sky coins on the server, as no draw screen can show them in a scene."""
-        self.settle_sky_draw(current, route, sky_throw(current, f"{self.procedural_seed()}:yan-sky"))
+        self.settle_sky_draw(current, route, self.sky_throw(current, f"{self.procedural_seed()}:yan-sky"))
         place = f"sky:{current['player']['cursor']['zone']}:{self.get_current_node()['index']}"
         if relics := self.grant_squad_relics(current, "secret_into_reward", place):
             self.response["items"] = [*self.response["items"], *relics]
@@ -980,8 +978,7 @@ class RulesRoute(NodeHooks):
         return True
 
     def settle_sky_draw(self, current, route, pending):
-        gained = confirm_draw(current, pending, "SPZONE")
-        add_thrown_candles(route, gained)
+        gained = self.cast_coins(current, pending["content"]["drawCopper"]["copper"].copy(), "SPZONE")
         self.sync_redraw_cost(current)
         body = route.get("body")
         if body is not None:
@@ -1019,7 +1016,8 @@ class RulesRoute(NodeHooks):
                 )
                 if outcome is not None:
                     memory.update(outcome)
-        self.record_node_fact("yan_copper_draw", copper=pending["content"]["drawCopper"]["copper"].copy())
+        throw = pending["content"]["drawCopper"]
+        self.record_node_fact("yan_copper_draw", copper=throw["copper"].copy(), **throw_record(current, throw))
         self.response["items"] = gained
         for reward in gained:
             self.record_item("item_gain", reward["id"], reward["count"], "yan_copper")
@@ -1176,7 +1174,9 @@ class RulesRoute(NodeHooks):
                 "priceCount": 8, "origCost": 8, "displayPriceChg": False, "_retainDiscount": 1,
             })
         if self.procedural_seed() is not None:
-            apply_merchant_discount(self.player_data["rlv2"]["current"], goods)
+            current = self.player_data["rlv2"]["current"]
+            coins = [fields for _, fields in active_coins(current, "shop_discount_rarity")]
+            apply_merchant_discount(current, goods, coins)
         return goods
 
     def buy_normal_goods(self, current, route, pending):
@@ -1336,9 +1336,9 @@ class RulesRoute(NodeHooks):
             self.unlocked_talents(current),
         )
         if hope:
-            apply_run_resource(current["player"]["property"], "POPULATION", hope)
-            self.response["items"] = [self.item_entry("rogue_5_population", hope)]
-            self.record_item("item_gain", "rogue_5_population", hope, "yan_stash_node")
+            reward, = self.gain_from_coin(current, "rogue_5_population", hope, "")
+            self.response["items"] = [reward]
+            self.record_item("item_gain", reward["id"], reward["count"], "yan_stash_node")
 
     def stash_entries(self, current):
         return [*current["inventory"][STASH_KEY].copy()]
@@ -1608,17 +1608,20 @@ class RulesRoute(NodeHooks):
             return self.denied_copper()
         index = str(index)
         new_key = next_coin_key(bag, spent)
+        lost = bag[index].copy()
         del bag[index]
         spent.append(index)
-        bag[new_key] = {"id": target, "isDrawn": False, "layer": 0, "countDown": 0, "ts": int(faketime())}
-        theme = roguelike_theme(THEME)
-        sync_relic_layers(theme, current)
+        bag[new_key] = {
+            "id": target, "isDrawn": False, "layer": first_layer(target), "countDown": 0, "ts": int(faketime()),
+        }
+        gained = self.coin_swapped(current, lost, new_key)
         for fields in squad_fields(current, "copper_change_reward"):
-            item_id, count = fields["id"]["valueStr"], int(fields["count"]["value"])
-            apply_run_resource(current["player"]["property"], theme["items"][item_id]["type"], count)
-            self.response["items"] = [self.item_entry(item_id, count)]
-            self.record_item("item_gain", item_id, count, "yan_copper_change")
-        self.record_node_fact("copper_change", coinKey=index, newKey=new_key, coinId=target)
+            for reward in self.gain_from_coin(current, fields["id"]["valueStr"], int(fields["count"]["value"]), ""):
+                gained.append(reward)
+                self.record_item("item_gain", reward["id"], reward["count"], "yan_copper_change")
+        if gained:
+            self.response["items"] = gained
+        self.record_node_fact("copper_change", coinKey=index, newKey=new_key, coinId=target, lostId=lost["id"])
         self.close_copper_event(current)
 
     def rlv2_gildYanCopper(self):
@@ -1648,6 +1651,7 @@ class RulesRoute(NodeHooks):
             return self.denied_copper()
         apply_run_resource(prop, kind, -gild["cost"])
         bag[choice]["id"] = target
+        self.box_changed(current)
         gilded.append(choice)
         self.record_item("item_spend", gild["priceId"], gild["cost"], "yan_copper_gild")
         self.record_node_fact("copper_gild", coinKey=choice, coinId=target, gildType=gild["type"])
@@ -1684,14 +1688,14 @@ class RulesRoute(NodeHooks):
             apply_run_resource(prop, "GOLD", -gold_price)
             self.record_item("item_spend", "rogue_5_gold", gold_price, "yan_copper_redraw")
         rng_key = f"{self.procedural_seed()}:yan-redraw:{zone}:{done}"
-        route = self.route_state()
-        gained, throw = redraw_copper(current, rng_key, frozen, throw_zone(route))
-        add_thrown_candles(route, gained)
         self.stash_state()["redraw"] = {"zone": zone, "done": done + 1}
+        gained, throw = self.redraw_coins(current, rng_key, frozen)
         self.sync_redraw_cost(current)
         for reward in gained:
             self.record_item("item_gain", reward["id"], reward["count"], "yan_copper_redraw")
-        self.record_node_fact("yan_copper_redraw", copper=list(throw["copper"]), frozen=list(frozen))
+        self.record_node_fact(
+            "yan_copper_redraw", copper=list(throw["copper"]), frozen=list(frozen), **throw_record(current, throw),
+        )
         self.response.update(throw)
 
     def can_redraw(self, current, frozen):

@@ -5256,6 +5256,76 @@
         }
       ],
       "dynamicModels": []
+    },
+    "act40sre": {
+      "directory": "26-12-23-16-37-55-bffddf5ecc3734d3",
+      "delta": "26-12-23-16-37-55-bffddf5ecc3734d3/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act40sre.ab",
+          "path": "26-12-23-16-37-55-bffddf5ecc3734d3/activity_[uc]act40sre.dat"
+        },
+        {
+          "name": "local/history/act40sre/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-bffddf5ecc3734d3/local_history_act40sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "raw/video/act40side/or01.usm",
+          "path": "26-12-23-16-37-55-bffddf5ecc3734d3/raw_video_act40side_or01.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act40sre.ab",
+          "path": "26-12-23-16-37-55-bffddf5ecc3734d3/spritepack_ui_zone_home_theme_act40sre.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act41sre": {
+      "directory": "26-12-23-16-37-55-81af18b057316f16",
+      "delta": "26-12-23-16-37-55-81af18b057316f16/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act41sre.ab",
+          "path": "26-12-23-16-37-55-81af18b057316f16/activity_[uc]act41sre.dat"
+        },
+        {
+          "name": "local/history/act41sre/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-81af18b057316f16/local_history_act41sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act41sre.ab",
+          "path": "26-12-23-16-37-55-81af18b057316f16/spritepack_ui_zone_home_theme_act41sre.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act43sre": {
+      "directory": "26-12-23-16-37-55-157c8f0d506dca43",
+      "delta": "26-12-23-16-37-55-157c8f0d506dca43/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act43sre.ab",
+          "path": "26-12-23-16-37-55-157c8f0d506dca43/activity_[uc]act43sre.dat"
+        },
+        {
+          "name": "local/history/act43sre/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-157c8f0d506dca43/local_history_act43sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act43sre.ab",
+          "path": "26-12-23-16-37-55-157c8f0d506dca43/spritepack_ui_zone_home_theme_act43sre.dat"
+        }
+      ],
+      "dynamicModels": []
     }
   },
   "files": [
@@ -14445,6 +14515,147 @@
       "member": "spritepack/ui_zone_home_theme_h1_act13mini_0.ab",
       "memberSha256": "aaa085f0bbd1694200dd80f625118d519a11af1dc745e1fd26ad76f53b389be7",
       "memberBytes": 264990
+    },
+    {
+      "path": "26-12-23-16-37-55-bffddf5ecc3734d3/activity_[uc]act40sre.dat",
+      "bytes": 3460496,
+      "sha256": "be25adcf5a96a11948c9c86dde6472f81abc63f3b4a58d889771ddb2522eb942",
+      "cdnVersion": "26-02-02-04-52-41_58bd30",
+      "member": "activity/[uc]act40sre.ab",
+      "memberSha256": "51a6ea9d30d76db5166f19bf182b2205bbe832ee644246aa97febfda0192c8fc",
+      "memberBytes": 3914842
+    },
+    {
+      "path": "26-12-23-16-37-55-bffddf5ecc3734d3/delta.json",
+      "bytes": 9134,
+      "sha256": "2b8e9f584079d8725828f89f2c91fe6a538fa747bd80c9cdc325995a1d5dcce7"
+    },
+    {
+      "path": "26-12-23-16-37-55-bffddf5ecc3734d3/local_history_act40sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-02-02-04-52-41_58bd30",
+      "member": "local/history/act40sre/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "73b7254568c93fd73f0665a56381e7ffc75de7e2abb379ba49e8906eef16d200",
+      "memberBytes": 527980,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 491105,
+        "sha256": "fb3c38d6fc67c89451929b309be08dc4f43066e5ab402975fdc3091bc4d18675",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "241e018240970d506ab96e3d10d80f134c752e2d2c4e1c26330484c580f8dd9d",
+        "memberBytes": 504630
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-bffddf5ecc3734d3/patches.zip",
+      "bytes": 348,
+      "sha256": "2b5cb7d3c090fb9a813e14d191a78e04baf0626515fb3b2eea21903f7cebeb51"
+    },
+    {
+      "path": "26-12-23-16-37-55-bffddf5ecc3734d3/raw_video_act40side_or01.dat",
+      "bytes": 52065078,
+      "sha256": "3e8705d97cee0446689c4c0c0cb1f02e578942ff72da1a7f4391dc352e691658",
+      "cdnVersion": "26-02-02-04-52-41_58bd30",
+      "member": "raw/video/act40side/or01.usm",
+      "memberSha256": "057f143ce5764c6d73885c90971f229994ac8f10b24bfbb674fa286c26c05b46",
+      "memberBytes": 52634080
+    },
+    {
+      "path": "26-12-23-16-37-55-bffddf5ecc3734d3/spritepack_ui_zone_home_theme_act40sre.dat",
+      "bytes": 486274,
+      "sha256": "d9b17446668376f3d7b3d6e8e677d497b09725e873256ac4af68f6ec1d563af4",
+      "cdnVersion": "26-02-02-04-52-41_58bd30",
+      "member": "spritepack/ui_zone_home_theme_act40sre.ab",
+      "memberSha256": "cd06f8ca6322a71eccdf01b5453fc14a425c99b1a8faf638f9e3406ffe9e71a5",
+      "memberBytes": 520080
+    },
+    {
+      "path": "26-12-23-16-37-55-81af18b057316f16/activity_[uc]act41sre.dat",
+      "bytes": 4811214,
+      "sha256": "b8beef75ba6b59ab64cd24de5dc31444f3a13b4f7c3ed3c291639de2f27ef86f",
+      "cdnVersion": "26-04-03-04-44-31_c79db9",
+      "member": "activity/[uc]act41sre.ab",
+      "memberSha256": "e61f6f8c77a8aeb4eef1e5369d4cebcb2b82119fb6970a19509e7252b4c4870e",
+      "memberBytes": 5166922
+    },
+    {
+      "path": "26-12-23-16-37-55-81af18b057316f16/delta.json",
+      "bytes": 7527,
+      "sha256": "33390829b187ac3a565479dff2f430f5fdbd5db8df856df587ec2ce545b5e95a"
+    },
+    {
+      "path": "26-12-23-16-37-55-81af18b057316f16/local_history_act41sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-04-03-04-44-31_c79db9",
+      "member": "local/history/act41sre/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "c5acd35650818689846c41ebbd891bad122694230bff83c7acf300f5361fed00",
+      "memberBytes": 502054,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 464377,
+        "sha256": "e26131fd673edeb4ccd89d7b508f1597da1536a1d302b9d5f440d72c48ac21b2",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "a23620d8ed53b86ce5e8ae90540bbf4b30c12cdcf264af4fd15cb181fe630ce5",
+        "memberBytes": 478735
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-81af18b057316f16/patches.zip",
+      "bytes": 342,
+      "sha256": "fb6e889f4babb18387011d61858bead226bd5b7b6573a246ebb4e553656bf789"
+    },
+    {
+      "path": "26-12-23-16-37-55-81af18b057316f16/spritepack_ui_zone_home_theme_act41sre.dat",
+      "bytes": 471859,
+      "sha256": "43841730e32a2e8891f632b0146c9e8c61edce44b32857fa5a40462c51530fe8",
+      "cdnVersion": "26-04-03-04-44-31_c79db9",
+      "member": "spritepack/ui_zone_home_theme_act41sre.ab",
+      "memberSha256": "37d8b5c0b45bd97137d380cad6e9d9eeb4c15d6d3da61c523e2a88f37f66ed43",
+      "memberBytes": 505816
+    },
+    {
+      "path": "26-12-23-16-37-55-157c8f0d506dca43/activity_[uc]act43sre.dat",
+      "bytes": 6364889,
+      "sha256": "8094db51ce1d41fd14ea08962415b99c07deb2753f0c6ca0bf5fdc89d9be91ca",
+      "cdnVersion": "26-07-20-09-52-12_5d4a43",
+      "member": "activity/[uc]act43sre.ab",
+      "memberSha256": "df47fb09e9bcfc404ef1475b9fc0556671850b780865643d52b68a6627db7223",
+      "memberBytes": 6974429
+    },
+    {
+      "path": "26-12-23-16-37-55-157c8f0d506dca43/delta.json",
+      "bytes": 7578,
+      "sha256": "36f58a1b2f3bb9f5854dc9ba3f01e39bb49edad5acfb59e50306383fa02b2b13"
+    },
+    {
+      "path": "26-12-23-16-37-55-157c8f0d506dca43/local_history_act43sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-07-20-09-52-12_5d4a43",
+      "member": "local/history/act43sre/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "9d1c550fcb5e6f2c6f9b785d9636405978b8c7ee497e0d98beadd3935742ad73",
+      "memberBytes": 574676,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 529721,
+        "sha256": "e39d105fbcc7d2d9ec45aaa774e76dc3e857c12042a093b86156aa774b3f3f47",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "a4c2d6be159e4184c51fea797f1f5cc5ecbf3ca7e81bdad007201e13a87c9b8b",
+        "memberBytes": 548836
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-157c8f0d506dca43/patches.zip",
+      "bytes": 350,
+      "sha256": "845a4ed12112fbc21bcc239f17a75430b0e6f87fb5425d27d4d3c19fcb2ec4a8"
+    },
+    {
+      "path": "26-12-23-16-37-55-157c8f0d506dca43/spritepack_ui_zone_home_theme_act43sre.dat",
+      "bytes": 566342,
+      "sha256": "14acc2663814a375d2f13e2bd3a671715b0fdb943001f834249aa2bdee03f434",
+      "cdnVersion": "26-07-20-09-52-12_5d4a43",
+      "member": "spritepack/ui_zone_home_theme_act43sre.ab",
+      "memberSha256": "2dfa45306ed5cc84329e97d70907a99db7fae94e63c4c52768dadba468b0d0bd",
+      "memberBytes": 598363
     }
   ]
 }

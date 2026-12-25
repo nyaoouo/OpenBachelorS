@@ -76,6 +76,22 @@ class Monthly:
 
 
 @dataclass(frozen=True, kw_only=True)
+class CourseParts:
+    """What a theme adds to the course of a run on the ending page (course.py)."""
+
+    # facts of the way into a floor which its first node shows, besides gains and recruits
+    arrival: tuple[str, ...] = ()
+    # a row of a node is built: (run, row, facts of the node) -> fills the fields of the theme
+    node: Callable[[object, dict, list], None] | None = None
+    # a row of a floor is built: (run, row, floor, all facts of the floor) -> fills the fields of the theme
+    zone: Callable[[object, dict, object, list], None] | None = None
+    # a floor is left, and again at the settlement: (plain copy of current) -> values shown for the end of a floor
+    zone_values: Callable[[dict], dict] | None = None
+    # the page of the theme reads fields of its own: (detail string content, plain copy of current, progress)
+    page: Callable[[dict, dict, dict], None] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class IncidentExchange:
     """A hosted exchange which offers one trade from each group."""
 
@@ -182,6 +198,8 @@ class Theme(Entry):
     battle_pay: BattlePay | None = None
     # when placing and resolving the hosted nodes of this theme
     nodes: NodeData = field(default_factory=NodeData)
+    # settlement: the theme's part of 查看数据回溯
+    course: CourseParts = field(default_factory=CourseParts)
     # one entry per official module
     modules: tuple[ThemeModule, ...] = ()
     # while a regular story scene is shown: its order, gates, cost and reward rows
@@ -205,6 +223,8 @@ class Theme(Entry):
     relic_unlocks: RelicUnlocks | None = None
     # an extra drop of a won battle names a pool: pool id -> (rng) -> item id
     drop_pools: Mapping[str, Callable] = field(default_factory=dict)
+    # a relic whose pickup names a pool is gained, in a run with RelicGifts: pool id -> (run, rng) -> item id or None
+    gift_pools: Mapping[str, Callable] = field(default_factory=dict)
     # NORMAL endings whose latest settlement time is kept; None = every ending
     timed_endings: tuple[str, ...] | None = ()
     # recruit and promotion hope use the later cost tables
@@ -219,6 +239,8 @@ class Theme(Entry):
     month_team_talents: bool = True
     # the bank counts withdrawals per shop, not per run
     bank_per_shop: bool = False
+    # when building the bank status: (current) -> (withdrawal limit, highest cost of one); None = the common ones
+    bank_terms: Callable[[dict], tuple[int, int]] | None = None
     # when building the bank status for an open shop: (shop) -> whether its id closes the bank
     bank_closed: Callable[[dict], bool] | None = None
     # NORMAL grade from which a key edge costs one more item; None = never
@@ -238,6 +260,10 @@ class Theme(Entry):
     end_zone: Callable[[dict, dict, int, int, str | None], tuple[int, str] | None] | None = None
     # settlement page: (progress) -> side floors left behind, each counting as one more floor
     side_floors_passed: Callable[[dict], int] | None = None
+    # 特勤培训 counts a settled run: "ROAMING" and "STRONGHOLD" -> the stages of these residents
+    resident_stages: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    # 特勤培训 counts a settled run: (progress) -> the parts the run handed out
+    parts_gained: Callable[[dict], int] | None = None
     # a NORMAL ending was settled, for a run that started with talents: (extra, progress, ending)
     ending_paid: Callable[[dict, dict, str], None] | None = None
     # during mode progress refresh: (theme, progress, ending_counts) -> unlocks endbook entries

@@ -632,6 +632,7 @@ def refresh_opening_mission_medals(player_data, timestamp, counters=None):
 
 def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
     from ..modes.refresh import refresh_opening_modes
+    from ..special_operator.missions import refresh_weekly
 
     timestamp = int(faketime())
     refresh_opening_modes(player_data, timestamp)
@@ -651,6 +652,7 @@ def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
             for event, amount in events.items():
                 target[event] = target.get(event, 0) + amount
     update_opening_missions(player_data, mission, timestamp, counters)
+    refresh_weekly(player_data, mission["missions"], timestamp)
     if mission != previous:
         apply_mission_changes(player_data["mission"], previous, mission)
     if evaluate_medals:
@@ -662,6 +664,9 @@ def record_opening_mission_progress(player_data, event, amount=1):
 
 
 def record_opening_battle_missions(player_data, attempt):
+    from ..special_operator.missions import record_sanity
+
+    record_sanity(player_data, attempt.get("netAp", 0))
     state = attempt["completeState"]
     if attempt["practice"]:
         record_opening_mission_progress(player_data, "CompletePractice")
@@ -785,7 +790,11 @@ def grant_mission_reward(player_data, reward, items, multiplier=1):
         if grant_opening_skin(player_data, item_id):
             items.append({"type": kind, "id": item_id, "count": 1})
         return
-    if kind == "OPEN_SERVER_CREDIT":
+    if kind == "SO_CHAR_EXP":
+        from ..special_operator.missions import gain_pinned_experience
+
+        gain_pinned_experience(player_data, count)
+    elif kind == "OPEN_SERVER_CREDIT":
         milestone = player_data["openServerV3"]["mission"]["milestone"]
         milestone["point"] += count
     elif kind == "DIAMOND":
@@ -829,6 +838,11 @@ def claim_opening_mission(player_data, mission_id, rule, kind, items, refresh=Tr
         progress["value"] >= progress["target"] for _, progress in node["progress"]
     ):
         return False
+    if kind == "SPECIAL_OPERATOR_WEEKLY":
+        from ..special_operator.missions import can_claim_weekly
+
+        if not can_claim_weekly(player_data):
+            return False
     for _, reward in rule["rewards"] or ():
         if reward["type"] == "CHAR":
             from ..user.operator_reward import award_opening_operator

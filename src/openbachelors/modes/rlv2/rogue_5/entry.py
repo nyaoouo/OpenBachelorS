@@ -3,6 +3,7 @@ from ..base import Theme
 from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
+from .course import COURSE
 from .drop_pools import DROP_POOLS
 from . import candle, copper, sky, wrath
 from .endings import end_zone
@@ -22,6 +23,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    course=COURSE,
     modules=(copper.ENTRY, wrath.ENTRY, candle.ENTRY, sky.ENTRY),
     timed_endings=("ro5_ending_1", "ro5_ending_2", "ro5_ending_3", "ro5_ending_4", "ro5_ending_5"),
     later_costs=True,
@@ -37,5 +39,6 @@ ENTRY = Theme(
     resume_run=Rlv2Theme5BasicManager.restore_pending,
     relic_unlocks=RELIC_UNLOCKS,
     drop_pools=DROP_POOLS,
+    extra_pickup_items=("rogue_5_stash_recruit", "rogue_5_stash_recruit_limit"),
 )
 """rogue_5 岁的界园志异."""

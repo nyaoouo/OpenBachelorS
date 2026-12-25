@@ -354,7 +354,7 @@ def sync_side_story_coin(player_data, coin, activity_id=ACTIVITY_ID):
     state = side_stories[activity_id]
     play = SIDE_STORIES.get(activity_id)
     field = play.coin_field if play is not None else "coin"
-    if field not in state or state[field] != coin:
+    if field is not None and (field not in state or state[field] != coin):
         state[field] = coin
     return state
 

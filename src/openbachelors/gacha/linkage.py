@@ -3,16 +3,33 @@ import logging
 import random
 
 from ..const.json_const import true, false, null
-from ..const.filepath import CHARACTER_TABLE
+from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
+from ..util.faketime import faketime
 from .base import AdvancedGachaSimpleManager, CharRarityRank
-from .pools import LINKAGE_LOOP_RULE, LINKAGE_ONCE_RULE, LINKAGE_ONCE_RULES, get_opening_pool
+from .pools import (
+    LINKAGE_LOOP_RULE, LINKAGE_ONCE_RULE, LINKAGE_ONCE_RULES, get_opening_pool, linkage_problem,
+)
 
 # Keeps the built-in description instead of its archived row.
 NATIVE_TEXT_POOL_ID = "LINKAGE_65_0_1"
 
 
 logger = logging.getLogger(__name__)
+
+
+def _linkage_rows():
+    return (row for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"] if row["gachaRuleType"] == "LINKAGE")
+
+
+def linkage_overview_items():
+    """Overview rows of the crossover pools not yet over that cannot be pulled."""
+    now = int(faketime())
+    return [
+        {"id": f"linkage-pool:{row['gachaPoolId']}", "state": "off",
+         "reason": f"「{row['gachaPoolName']}」不能寻访：{reason}"}
+        for row in _linkage_rows() if row["endTime"] >= now and (reason := linkage_problem(row))
+    ]
 
 
 class AdvancedGachaLinkageManager(AdvancedGachaSimpleManager):
@@ -217,6 +234,9 @@ class AdvancedGachaLinkageManager(AdvancedGachaSimpleManager):
         return f"首次获得{names}时，下一名五星必为另一人，仅限一次。" if names else original
 
     def describe_linkage(self):
+        if self.player_data.is_opening and self.archived_pool is None:
+            name = next(row["gachaPoolName"] for row in _linkage_rows() if row["gachaPoolId"] == self.pool_id)
+            return name, "这期联动寻访暂不支持抽取。"
         if (
             self.archived_pool is not None
             and self.is_valid_pool

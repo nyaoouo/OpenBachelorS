@@ -3,7 +3,7 @@ from random import Random
 from .game import RUN_PROGRESS, roguelike_theme
 from .challenge_map import REST, SACRIFICE
 from .route import MAX_ROWS, STORY, put_scene
-from .scene import INCIDENT
+from .scene import INCIDENT, UNPICTURED_TYPES
 
 
 NODE_HOSTS = "nodeHosts"
@@ -61,6 +61,7 @@ def node_scene(theme_id, scene_id, choices, rewards=None, costs=None):
                     ],
                     "rewards": [
                         {"id": item, "count": count, "type": "ITEM"} for item, count in rewards.get(choice, ())
+                        if items[item]["type"] not in UNPICTURED_TYPES
                     ],
                 }
                 for choice in choices
@@ -166,7 +167,9 @@ def retype_zone_node(zone, node_id, node_type, scene, *, protected=()):
 # offers(route, floor) and fixed(route, floor).
 NODE_CONTENT = {}
 # The order in which a floor places the contents; seeded draws depend on it, so it must not follow the imports.
-PLACEMENT_ORDER = ("EMPLOY", "MISSION", "REST", "WISH", "SACRIFICE", "EXPEDITION", "INCIDENT", "PORTAL")
+PLACEMENT_ORDER = (
+    "EMPLOY", "MISSION", "REST", "WISH", "SACRIFICE", "EXPEDITION", "INCIDENT", "ENTERTAINMENT", "PORTAL",
+)
 
 
 def register_node_content(kind, content):

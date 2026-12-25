@@ -8,6 +8,7 @@ from zipfile import BadZipFile, ZipFile
 
 from ...util.helper import decode_battle_log
 from ...char_build.equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, battle_stats
+from ...special_operator import watched_events
 
 
 # The existing warning category is kept for log filters.
@@ -112,6 +113,14 @@ def deployments(payload, stats):
     )
 
 
+def unit_deaths(stats, char_id):
+    """How often a unit of the player's side, such as a trap or a token, died in the battle."""
+    return sum(
+        count for key, counter, count in _counters(stats.get("charStats"))
+        if counter in ("DEAD", 1) and key.get("charId") == char_id
+    )
+
+
 def common_battle_facts(player_data, payload, stage_id, *, won, damage):
     """perfect, deployments and enemyKills of an accepted battle, as far as its report says them."""
     facts, stats = {}, report_stats(player_data, payload, stage_id, won)
@@ -127,7 +136,18 @@ def common_battle_facts(player_data, payload, stage_id, *, won, damage):
         facts["deployments"] = count
     if kills := enemy_totals(stats, "HP_ZERO", "FALLDOWN", 0, 1):
         facts["enemyKills"] = kills
+    if events := named_events(player_data, payload, stage_id, won, watched_events(stage_id)):
+        facts["events"] = events
     return facts
+
+
+def named_events(player_data, payload, stage_id, won, names):
+    """{name: count} of the watched events the report holds, under keys `...,<name>`."""
+    if not names:
+        return {}
+    reported = report_events(player_data, payload, stage_id, won)
+    totals = {name: sum(count for key, count in reported.items() if key.split(",")[-1] == name) for name in names}
+    return {name: total for name, total in totals.items() if total}
 
 
 def report_events(player_data, payload, stage_id, won):

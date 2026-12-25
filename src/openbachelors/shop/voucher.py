@@ -7,6 +7,7 @@ from ..gacha.schedule import (
     SHOP_CLIENT_TABLE, contract_shop_window, load_schedule, load_schedule_for_settlement,
     schedule_supported,
 )
+from ..gacha.choose_up import fes_classic_pairs
 from ..util.helper import get_char_num_id
 from ..mission.missions import (
     ITEM_TABLE, grant_mission_consumable, grant_mission_reward, record_opening_mission_progress,
@@ -228,8 +229,23 @@ def classic_goods(timestamp):
     return goods
 
 
+def fes_classic_goods(player_data, timestamp, prices, first_slot, key):
+    """The chosen first-slot 6-star and 5-star of a 中坚甄选, once in each certificate shop (PRTS 凭证交易所)."""
+    return [
+        voucher_good(key(pool_id, char_id), char_id, 1, price, slot, 1, start, end)
+        for pool_id, pair, start, end in fes_classic_pairs(player_data, timestamp)
+        for slot, (char_id, price) in enumerate(zip(pair, prices), first_slot)
+    ]
+
+
+def classic_account_goods(player_data, timestamp):
+    chosen = fes_classic_goods(player_data, timestamp, (1800, 450), 1,
+                               lambda pool_id, char_id: f"KS_{pool_id}_{char_id}")
+    return [*chosen, *classic_goods(timestamp)]
+
+
 def classic_catalog(player_data, timestamp):
-    goods = record_owned_skins(player_data, "CLASSIC", classic_goods(timestamp))
+    goods = record_owned_skins(player_data, "CLASSIC", classic_account_goods(player_data, timestamp))
     ladders = classic_ladders(timestamp)
     for good, tiers in ladders:
         good["availCount"] = 1 - operator_ladder_state(player_data, "CLASSIC", good["progressGoodId"], tiers)["count"]
@@ -244,7 +260,7 @@ def buy_classic(player_data, good_id, count, timestamp):
     ladder = next((row for row in classic_ladders(timestamp) if row[0]["goodId"] == good_id), None)
     if ladder is None:
         return buy_voucher_good(
-            player_data, "CLASSIC", classic_goods(timestamp), good_id, count, timestamp,
+            player_data, "CLASSIC", classic_account_goods(player_data, timestamp), good_id, count, timestamp,
         )
     ticket, tiers = ladder
     if type(count) is not int or count != 1:

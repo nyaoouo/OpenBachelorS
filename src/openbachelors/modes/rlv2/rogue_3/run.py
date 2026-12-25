@@ -289,7 +289,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
             self.record_node_fact(
                 "chaos_change", source=source, delta=delta, preValue=before["value"],
                 value=result["value"], preLevel=before["level"], afterLevel=result["level"],
-                gained=result["gained"], lost=result["lost"],
+                gained=result["gained"], lost=result["lost"], paradigms=result["deltaChaos"]["dChaos"],
             )
         return change
 

@@ -9,6 +9,7 @@ from ..admin.gacha import ADMIN_POOL_RULE, get_pool_override
 from ..building.clock import sync_opening_base_clock
 from ..gacha.advanced_gacha import get_advanced_gacha_manager, advanced_draw, override_pool_detail
 from ..gacha.base import gacha_error
+from ..gacha.choose_up import choose_pool_up
 from ..gacha.cost import refresh_opening_free_pulls
 from ..gacha.limited import limited_claim
 from ..gacha.normal_gacha import get_normal_gacha_manager, sync_opening_recruit_slots
@@ -144,9 +145,9 @@ async def gacha_getPoolDetail(player_data, request: Request):
 @router.post("/gacha/choosePoolUp")
 @player_data_decorator
 async def gacha_choosePoolUp(player_data, request: Request):
-    if player_data.is_opening:
-        return gacha_error(400, "gacha_pool_unavailable")
     request_json = await request.json()
+    if player_data.is_opening:
+        return choose_pool_up(player_data, request_json)
     response = {}
 
     advanced_gacha_manager = get_advanced_gacha_manager(

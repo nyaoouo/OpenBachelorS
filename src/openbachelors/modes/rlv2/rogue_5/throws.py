@@ -3,7 +3,7 @@
 The client opens a draw page only while a zone is entered, so the throw of the way back is settled at once.
 """
 from ..game import RUN_PROGRESS, roguelike_pending
-from .copper import confirm_draw, initialize_squad_copper, put_back_copper, draw_event
+from .copper import initialize_squad_copper, draw_event, throw_record
 from .stash import STASH_STATE
 
 
@@ -17,7 +17,7 @@ class ThrowRoute:
         """Put the thrown coins back; returns the draw of new ones."""
         if "copper" not in current["module"]:
             initialize_squad_copper(current)
-        exchanged = put_back_copper(current)
+        exchanged = self.put_coins_back(current)
         self.sync_redraw_cost(current)
         route = self.route_state()
         if route is not None:
@@ -37,9 +37,11 @@ class ThrowRoute:
     def settle_throw(self, current, event):
         """Take what the thrown coins give; returns the items."""
         keys = event["content"]["drawCopper"]["copper"].copy()
-        gained = confirm_draw(current, event, "NORMAL")
+        gained = self.cast_coins(current, keys)
         self.sync_redraw_cost(current)
-        self.record_node_fact("yan_copper_draw", copper=keys)
+        self.record_node_fact(
+            "yan_copper_draw", copper=keys, **throw_record(current, event["content"]["drawCopper"]),
+        )
         for reward in gained:
             self.record_item("item_gain", reward["id"], reward["count"], "yan_copper")
         return gained

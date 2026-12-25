@@ -41,6 +41,16 @@ class MissionPlay:
 
 
 @dataclass(frozen=True, kw_only=True)
+class MilestonePlay:
+    """The reward track of an event, whose state keeps it as `milestone` {point, got}; the claim routes are shared."""
+
+    # a claim: (activity_id) -> {milestone id: (points it needs, its rewards)}, in the order they are paid
+    rows: Callable[[str], dict[str, tuple[int, list[dict]]]]
+    # after a claim paid at least one: (player_data, activity_id, timestamp)
+    claimed: Callable[[object, str, int], None] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class SideStoryPlay(Content):
     """The own play of a side story; it answers to the activity ids it serves."""
 
@@ -48,10 +58,12 @@ class SideStoryPlay(Content):
     refresh: Callable[[object, str, int], object]
     # missions the play counts and pays itself, asked by activity id
     missions: MissionPlay | None = None
+    # reward track the player claims from, asked by activity id
+    milestones: MilestonePlay | None = None
     # medal templates the play awards itself, so the event's medal report counts them as supported
     medal_templates: frozenset[str] | None = None
-    # field of the event's state that holds the token balance
-    coin_field: str = "coin"
+    # field of the event's state that holds the token balance, None for an event without a token
+    coin_field: str | None = "coin"
 
 
 def table_rows():

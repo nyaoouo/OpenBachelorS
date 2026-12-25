@@ -45,6 +45,7 @@ def _task_count(row, facts, detail):
 
 MONTHLY = Monthly(
     squad_relics=("fight_15", "blockg_2", "legacy_18", "legacy_46", "fight_2", "legacy_80", "fight_4", "legacy_57"),
+    tasks={"PassNodeType": lambda row: row["paramList"][1] == "SACRIFICE"},
     route_tasks={
         "CopperDraw": lambda row: True,
         "CandleCharacter": lambda row: row["id"] == CANDLE_TASK,

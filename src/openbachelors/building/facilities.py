@@ -25,6 +25,7 @@ from ..mission.missions import refresh_opening_missions
 from .manufacture import active_production_skills
 from .hire import sync_opening_hire
 from .recycle import update_recycle_room
+from ..special_operator import TRAINING_ONLY, is_special_operator
 from .meeting import sync_opening_meeting
 from .trading import update_trading_room
 from .workshop import refresh_opening_workshop, run_opening_workshop_crafts, workshop_gold_cost
@@ -487,6 +488,8 @@ def start_opening_specialization(player_data, skill_index, timestamp):
     if str(trainee_id) not in owned:
         return building_error("Assign an operator to train")
     char = owned[str(trainee_id)]
+    if is_special_operator(char["charId"]):
+        return building_error(TRAINING_ONLY)
     node, definition = active_skill_definition(char)
     skills = node["skills"].copy()
     if char["mainSkillLvl"] < 7 or not 0 <= skill_index < len(skills):

@@ -6,6 +6,7 @@ from .ending_4 import (
 )
 from .ending_3 import GODDESS_RELIC, TUNING_SCENES, VILLAGE_CHOICE
 from ..game import roguelike_theme
+from ..scene import UNPICTURED_TYPES
 
 
 BLACKFLOW_RULES = "blackflowRules"
@@ -133,8 +134,13 @@ def light_nodes(zone, *, grade, split, visited):
 
 def client_choice_preview(pending):
     """Stored reward previews use the client's reward type ITEM, which its parser needs; costs keep the item-table type."""
+    items = roguelike_theme("rogue_6")["items"]
     for additional in pending["content"]["scene"]["choiceAdditional"].values():
-        additional["rewards"] = [{**row, "type": "ITEM"} for row in additional["rewards"]]
+        additional["costs"] = [cost for cost in additional["costs"] if cost["type"] not in UNPICTURED_TYPES]
+        additional["rewards"] = [
+            {**row, "type": "ITEM"} for row in additional["rewards"]
+            if items[row["id"]]["type"] not in UNPICTURED_TYPES
+        ]
     return pending
 
 

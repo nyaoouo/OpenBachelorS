@@ -3,6 +3,7 @@ from ..base import Theme
 from ..month_mission import with_common_tasks
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
+from .course import COURSE
 from . import dice, san_check
 from .endings import end_zone
 from .floors import floor_route
@@ -24,6 +25,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    course=COURSE,
     modules=(san_check.ENTRY, dice.ENTRY),
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096},
     hope_rules=((4, ("TIER_3", "TIER_4", "TIER_5", "TIER_6"), 1, None),),

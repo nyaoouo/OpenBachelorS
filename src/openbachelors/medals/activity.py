@@ -334,10 +334,13 @@ def _award_side_story_medal(player_data, rule, timestamp, activity, reward_windo
 
 
 def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id, attempt=None, practice_counts=False):
-    activity = medal_activity_basic(activity_id)
+    activity = _activity_basic(activity_id)
     if activity is None:
         return False
-    ids = _side_story_base_medal_ids(activity)
+    if activity_id in HISTORICAL_MEDAL_ACTIVITIES:
+        ids = {medal_id for _, medal_id in json_field(activity, "ungroupedMedalIds") or ()}
+    else:
+        ids = _side_story_base_medal_ids(activity)
     if rule["medalId"] not in ids and rule["originMedal"] not in ids:
         return False
 

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "the user's order of 2026-12-25 to make this official rerun reopenable so that its operator can be earned; kind and type from res/excel/activity_table.json (isReplicate true, TYPE_ACT9D0, 红丝绒·复刻); resources delta because the base lacks the rerun's entry art, home theme and activity page; medals table (medalGroupActivity43side)", "recorded": "2026-12-25"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 红丝绒2026 https://prts.wiki/w/%E7%BA%A2%E4%B8%9D%E7%BB%922026 revid 431317, section 片场自助酒吧: the EventShopList block, 28 rows in page order", "recorded": "2026-12-25"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 红丝绒2026 https://prts.wiki/w/%E7%BA%A2%E4%B8%9D%E7%BB%922026 revid 431317: the 活动信赖获取提升干员 list", "recorded": "2026-12-25"},
+  {"target": "/restoration", "class": "生成", "source": "side-story kit 2026-12-25 from official resource version 26-07-20-09-52-12_5d4a43; levelBundle null because the base serves all 17 levels and their scenes with the permanent version; stageActivityId from the levelId folder in stage_table", "recorded": "2026-12-25"}
+]

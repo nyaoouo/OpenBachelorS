@@ -45,7 +45,8 @@ async def rlv2_scrap_identify(player_data, request: Request):
     )
     if result is None:
         return {"result": 1, "error": "Unavailable Blackflow seed request"}
-    manager.record_node_fact("seed_identify", count=len(result["spent"]))
+    gains = [item["id"] for kind in ("scrap", "legacy") for item in result["response"][kind]]
+    manager.record_node_fact("seed_identify", count=len(result["spent"]), gains=gains)
     manager.refresh_trade_recycle_goods(current, current["module"]["scrap"])
     return result["response"]
 

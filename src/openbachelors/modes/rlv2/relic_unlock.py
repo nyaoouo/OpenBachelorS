@@ -3,6 +3,7 @@
 A settled ordinary run adds to the account's counters; a new run takes the ids which are open once, when it starts.
 """
 import re
+from collections import Counter
 from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -220,12 +221,23 @@ def _quiet_nodes(run, what):
     })
 
 
+def _event_choices(run, what):
+    """The choices made in the scenes of an event, by its title."""
+    named = {scene_id for scene_id, scene in run.detail["choiceScenes"] if scene["title"] == what}
+    return (fact for fact in _facts(run, "choice_resolve") if fact["sceneId"] in named)
+
+
 def _events_entered(run, what):
-    scenes = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"][run.brief["theme"]]["choiceScenes"]
-    named = {scene_id for scene_id, scene in scenes if scene["title"] == what}
-    return len({
-        (fact["floor"], fact["nodeId"]) for fact in _facts(run, "choice_resolve") if fact["sceneId"] in named
-    })
+    return len({(fact["floor"], fact["nodeId"]) for fact in _event_choices(run, what)})
+
+
+def _tries(run, what):
+    """{visited node: how often an option with a drawn result, such as a toss, was taken} of an event."""
+    choices = run.detail["choices"]
+    return Counter(
+        (fact["floor"], fact["nodeId"]) for fact in _event_choices(run, what)
+        if fact["choiceId"] in choices and choices[fact["choiceId"]]["type"] == "NEXT_PROB"
+    )
 
 
 def _gold_gained(run, what):
@@ -371,11 +383,15 @@ CONDITIONS = (
     ),
     # hidden rows only: (what "most:stage id") a stage won with at most so many operators in the squad
     UnlockCondition(id="small_squad", battle=_small_squad),
-    # Only the theme can count these, once it has the content.
     UnlockCondition(
         id="event_streak", pattern=r"在一次【(?P<what>.+?)】事件中，连续(?:投硬币|参与)不小于(?P<need>\d+)次", peak=True,
+        settled=lambda run, what: max(_tries(run, what).values(), default=0),
     ),
-    UnlockCondition(id="event_tosses", pattern=r"累计在事件【(?P<what>.+?)】中投硬币不小于(?P<need>\d+)次"),
+    UnlockCondition(
+        id="event_tosses", pattern=r"累计在事件【(?P<what>.+?)】中投硬币不小于(?P<need>\d+)次",
+        settled=lambda run, what: _tries(run, what).total(),
+    ),
+    # Only the theme can count these, once it has the content.
     UnlockCondition(id="node_upgrades", pattern=r"在“.+?”中固化【(?P<what>.+?)】节点(?P<need>\d+)次"),
     UnlockCondition(id="resource_gained", pattern=r"累计获得(?P<need>\d+)(?P<what>.+)"),
 )

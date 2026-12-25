@@ -30,8 +30,8 @@ class LocalReopen:
 class Restoration:
     """What the archived resources of one event need besides the common rebuild."""
 
-    # Bundle that holds the recompiled levels
-    level_bundle: str
+    # Bundle that holds the recompiled levels; None when the base serves the levels
+    level_bundle: str | None
     # Number of levels to recompile into it; None when the prepared input already is the finished bundle
     levels: int | None = None
     # The archive is a Unity 2017 one, read through a prepared projection of its index

@@ -5,7 +5,7 @@ from ..effects import Relic, RelicEffect
 from ..game import roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
 from ..relics import BATTLE_NODES, add_relic_layers, relic_fields, relic_layers, set_relic_layers
-from .scene import DANCE, STAND_IN
+from .scene import DANCE, FIRST_ACT, STAND_IN
 
 
 EASY_RELIC = "rogue_1_relic_a01"
@@ -24,7 +24,7 @@ LAYERED = (ELITE_LAYERS, "layer_node_in")
 
 
 # Relics which only the start, an event or an ending route hands out.
-RELICS = tuple(Relic(id=item_id, handed_out=True) for item_id in (EASY_RELIC, *FEATHERS, DANCE, STAND_IN))
+RELICS = tuple(Relic(id=item_id, handed_out=True) for item_id in (EASY_RELIC, *FEATHERS, DANCE, FIRST_ACT, STAND_IN))
 
 # No relic drops for these: only the curses which this theme's run serves carry them.
 EFFECTS = tuple(RelicEffect(id=key, pooled=False) for key in ("node_into_cost", "node_extra_exp", ELITE_LAYERS))

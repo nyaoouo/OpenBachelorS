@@ -24,6 +24,7 @@ from ..mission.missions import (
     refresh_opening_missions,
 )
 from ..char_build.equipment import active_equipment_node, select_opening_equipment, upgrade_opening_module
+from ..special_operator import TRAINING_ONLY, is_special_operator
 
 router = APIRouter()
 
@@ -47,6 +48,8 @@ async def charBuild_upgradeChar(player_data, request: Request):
     char = get_owned_operator(player_data, request_json["charInstId"])
     if char is None:
         return growth_error("operator_not_owned")
+    if is_special_operator(char["charId"]):
+        return growth_error(TRAINING_ONLY)
     error = upgrade_opening_operator(player_data, char, request_json["expMats"])
     if error:
         return growth_error(error)
@@ -63,6 +66,8 @@ async def charBuild_upgradeSkill(player_data, request: Request):
     char = get_owned_operator(player_data, request_json["charInstId"])
     if char is None:
         return growth_error("operator_not_owned")
+    if is_special_operator(char["charId"]):
+        return growth_error(TRAINING_ONLY)
     error = upgrade_opening_skill(player_data, char, request_json["targetLevel"])
     if error:
         return growth_error(error)
@@ -79,6 +84,8 @@ async def charBuild_evolveChar(player_data, request: Request):
     char = get_owned_operator(player_data, request_json["charInstId"])
     if char is None:
         return growth_error("operator_not_owned")
+    if is_special_operator(char["charId"]):
+        return growth_error(TRAINING_ONLY)
     error = evolve_opening_operator(player_data, char, request_json["destEvolvePhase"])
     if error:
         return growth_error(error)
@@ -176,6 +183,8 @@ async def charBuild_upgradeEquipment(player_data, request: Request):
     char = get_owned_operator(player_data, payload["charInstId"])
     if char is None:
         return growth_error("operator_not_owned")
+    if is_special_operator(char["charId"]):
+        return growth_error(TRAINING_ONLY)
     level = 1 if request.url.path.endswith("/unlockEquipment") else payload["targetLevel"]
     error = upgrade_opening_module(
         player_data, char, payload.get("templateId"), payload["equipId"], level

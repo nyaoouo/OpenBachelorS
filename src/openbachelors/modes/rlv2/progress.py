@@ -1,6 +1,6 @@
 from ...user.guide import mapping_items
 from . import theme_of
-from .challenge import challenge_progress
+from .challenge import refresh_challenges
 
 
 ORDINARY_MODES = ("NORMAL", "EASY")
@@ -68,7 +68,7 @@ def refresh_roguelike_mode_progress(theme_id, theme, progress):
         if mode not in configured_modes:
             continue
         if mode == "CHALLENGE":
-            challenge_progress(progress)
+            refresh_challenges(theme, progress)
         if mode not in modes or (unlocked and modes[mode]["state"] < 1):
             modes[mode] = {"state": int(unlocked), "progress": [int(unlocked), 1]}
         if unlocked:

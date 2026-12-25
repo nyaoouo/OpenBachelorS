@@ -997,20 +997,6 @@ async def activity_football_battleFinish(player_data, request: Request):
     return response
 
 
-@router.post("/troop/pinSpecialOperator")
-@player_data_decorator
-async def troop_pinSpecialOperator(player_data, request: Request):
-    request_json = await request.json()
-
-    char_num_id_str = request_json["instId"]
-    char_id = player_data["troop"]["chars"][char_num_id_str]["charId"]
-
-    player_data["mission"]["pinnedSpecialOperator"] = char_id
-
-    response = {}
-    return response
-
-
 @router.post("/activity/act1dp/battleStart")
 @player_data_decorator
 async def activity_act1dp_battleStart(player_data, request: Request):
@@ -1035,52 +1021,5 @@ async def activity_act1dp_battleFinish(player_data, request: Request):
         "rewardPt": 0,
         "unlockStages": [],
         "suggestFriend": false,
-    }
-    return response
-
-
-@router.post("/activity/arcade/battleStart")
-@player_data_decorator
-async def activity_arcade_battleStart(player_data, request: Request):
-    request_json = await request.json()
-
-    response = {
-        "result": 0,
-        "battleId": "00000000-0000-0000-0000-000000000000",
-        "apFailReturn": 0,
-        "isApProtect": 0,
-        "inApProtectPeriod": false,
-        "notifyPowerScoreNotEnoughIfFailed": false,
-    }
-    return response
-
-
-@router.post("/activity/arcade/battleFinish")
-@player_data_decorator
-async def activity_arcade_battleFinish(player_data, request: Request):
-    request_json = await request.json()
-
-    log_battle_log_if_necessary(player_data, request_json["data"])
-
-    response = {
-        "result": 0,
-        "apFailReturn": 0,
-        "expScale": 0,
-        "goldScale": 0,
-        "rewards": [],
-        "firstRewards": [],
-        "unlockStages": [],
-        "unusualRewards": [],
-        "additionalRewards": [],
-        "furnitureRewards": [],
-        "alert": [],
-        "suggestFriend": false,
-        "pryResult": [],
-        "score": 999999,
-        "prevHighestScore": 999999,
-        "milestoneBefore": 0,
-        "milestoneAdd": 0,
-        "isMileStoneMax": false,
-        "unlockBadgeList": [],
     }
     return response

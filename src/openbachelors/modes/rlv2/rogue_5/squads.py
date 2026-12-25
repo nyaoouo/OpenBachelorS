@@ -31,16 +31,17 @@ def squad_relic(current, pool_id, key):
         for item_id, rarity in available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
         if not immediate_reward_tickets(theme, item_id)
     ]
-    matching = [item_id for item_id, rarity in pool if rarity == SQUAD_RELIC_POOLS[pool_id]]
+    matching = [item_id for item_id, rarity in pool if rarity == SQUAD_RELIC_POOLS.get(pool_id)]
     matching = matching or [item_id for item_id, _ in pool]
     return Random(key).choice(matching) if matching else None
 
 
-def apply_merchant_discount(current, goods):
-    discounts = {
-        (fields["id"]["valueStr"], fields["rarity"]["valueStr"]): fields["up"]["value"]
-        for fields in squad_fields(current, "shop_discount_rarity")
-    }
+def apply_merchant_discount(current, goods, coin_rows):
+    """The discounts of the squad and of the thrown coins; the better one counts."""
+    discounts = {}
+    for fields in (*squad_fields(current, "shop_discount_rarity"), *coin_rows):
+        key = fields["id"]["valueStr"], fields["rarity"]["valueStr"]
+        discounts[key] = min(discounts.get(key, 0), fields["up"]["value"])
     if not discounts:
         return
     theme = roguelike_theme(THEME)

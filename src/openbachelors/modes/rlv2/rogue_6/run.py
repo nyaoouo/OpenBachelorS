@@ -1619,6 +1619,9 @@ class Rlv2Theme6BasicManager(
         if moved and (cost or self.vehicle_landing is not None):
             grid = current["module"]["gridZone"]
             grid["stepRemain"] -= cost
+            if cost:
+                spent = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
+                spent["apSpent"] = spent.get("apSpent", 0) + cost
             if self.vehicle_landing is not None:
                 self.spend_vehicle_landing(current)
             if grid["stepRemain"] == 0:
@@ -1903,7 +1906,7 @@ class Rlv2Theme6BasicManager(
         self.record_node_fact(
             "battle_finish", stageId=hunt["stageId"], won=won, kills=kills, remainingLife=remaining_hp,
             squad=roguelike_medal_squad(current, self.request_json) if won else [],
-            reportId=report_id, **facts,
+            reportId=report_id, hunt=True, **facts,
         )
         if current["game"]["mode"] == MONTH_TEAM:
             record_month_team_battle(

@@ -187,6 +187,14 @@ INCIDENTS = {
             ),
         )},
     },
+    # 温暖余韵, only at the end of the 诡谲断章 a protecting relic opens.
+    "scene_ro4_spring_enter": {
+        "floors": (),
+        "scenes": {"scene_ro4_spring_enter": (
+            option("choice_ro4_spring_1", ((LIFE, ALL),)),
+            option("choice_ro4_spring_2"),
+        )},
+    },
     "scene_ro4_rec1_enter": {
         "floors": (2, 3),
         "scenes": {"scene_ro4_rec1_enter": (

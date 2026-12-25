@@ -2,4 +2,4 @@
 from ..base import ThemeModule
 
 
-ENTRY = ThemeModule(id="WRATH")
+ENTRY = ThemeModule(id="WRATH", missing="岁时尚未实现，醒时塔因此不会掉落。")

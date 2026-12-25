@@ -8,6 +8,7 @@ from ..char_build.equipment import add_opening_squad_trust, record_opening_modul
 from ..medals.award import award_opening_medal
 from ..quest.stage import add_battle_exp, has_cleared_opening_stage, refresh_player_opening_ap
 from .sweep import campaign_week_start
+from ..special_operator.missions import record_sanity
 from ..util.schedule_inertia import EverySeconds, anchor, repeat
 from ..resource.stock_base import log_unsupported
 
@@ -395,6 +396,7 @@ def settle_opening_campaign(player_data, battle_data, timestamp):
     if refund:
         status["ap"] += refund
     net_cost = prior["cost"] - refund
+    record_sanity(player_data, net_cost)
     squad = prior.get("moduleSquad")
     if net_cost and squad:
         add_opening_squad_trust(player_data["troop"], squad, net_cost)

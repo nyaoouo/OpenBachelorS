@@ -17,12 +17,15 @@ REST_KIT_TALENT = "rogue_5_outbuff_51"
 REST_KITS = 2
 # Ingots each talent puts in the bank when a run reaches an ending, by the talent's own text.
 BANK_TALENTS = (("rogue_5_outbuff_21", 5), ("rogue_5_outbuff_51", 15))
+# Run progress: the ingots a relic put aside for the bank when the ending was won.
+BANK_SHARE = "yanBankShare"
 
 
 def ending_paid(extra, progress, ending):
-    """The bank talents credit the bank; only manual investments count toward TOTAL_SUM."""
+    """The bank talents and relics credit the bank; only manual investments count toward TOTAL_SUM."""
     unlocked = progress["buff"]["unlocked"]
     amount = sum(value for talent, value in BANK_TALENTS if talent in unlocked and unlocked[talent])
+    amount += extra[RUN_PROGRESS].get(BANK_SHARE, 0) if RUN_PROGRESS in extra else 0
     if not amount:
         return
     bank = progress["bank"]
@@ -30,6 +33,21 @@ def ending_paid(extra, progress, ending):
     if bank["current"] < limit:
         bank["current"] = min(limit, bank["current"] + amount)
         bank["record"] = max(bank["record"], bank["current"])
+
+
+def open_vertical_paths(route, zone, node):
+    """Join a node to its neighbours above and below."""
+    boss = route.get_node_type_int(THEME, route.NodeType.BOSS_BATTLE)
+    x, y = node["pos"]["x"], node["pos"]["y"]
+    rows = [
+        other["pos"]["y"] for other in zone["nodes"].copy().values()
+        if other["pos"]["x"] == x and other["type"] != boss and "zone_end" not in other
+    ]
+    below = max((row for row in rows if row < y), default=None)
+    above = min((row for row in rows if row > y), default=None)
+    for row in (below, above):
+        if row is not None:
+            add_side_route(zone, route.get_node_idx, x, y, row)
 
 
 class TalentRoute:
@@ -51,22 +69,10 @@ class TalentRoute:
         super().place_side_routes(zone, floor)
         if not self.has_talent(PATH_TALENT):
             return
-        boss = self.get_node_type_int(THEME, self.NodeType.BOSS_BATTLE)
-        nodes = list(zone["nodes"].values())
-        for node in nodes:
+        for node in list(zone["nodes"].values()):
             content = node["realContent"] if "realContent" in node else {}
-            if node["type"] != STASH_NODE and ("scene" not in content or content["scene"] != PORTAL):
-                continue
-            x, y = node["pos"]["x"], node["pos"]["y"]
-            rows = [
-                other["pos"]["y"] for other in nodes
-                if other["pos"]["x"] == x and other["type"] != boss and "zone_end" not in other
-            ]
-            below = max((row for row in rows if row < y), default=None)
-            above = min((row for row in rows if row > y), default=None)
-            for row in (below, above):
-                if row is not None:
-                    add_side_route(zone, self.get_node_idx, x, y, row)
+            if node["type"] == STASH_NODE or ("scene" in content and content["scene"] == PORTAL):
+                open_vertical_paths(self, zone, node)
 
     def settle_sky_draw(self, current, route, pending):
         """秉烛篇 adds a candle when the run enters the Sky for the first time."""

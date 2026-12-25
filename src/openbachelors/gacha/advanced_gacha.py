@@ -8,7 +8,6 @@ from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE, GAMEDATA_CONST
 from ..util.const_json_loader import const_json_loader
 from . import professions
 from ..util.faketime import faketime
-from .schedule import history_catalog, retired_pools
 from .schedule import pool_is_live as opening_pool_is_live
 from ..admin.gacha import (
     ADMIN_POOL_RULE,
@@ -21,6 +20,7 @@ from ..mission.missions import record_opening_mission_progress
 from ..shop.voucher import refresh_contract_wallet
 from .attain import AdvancedGachaAttainManager
 from .base import AdvancedGachaSimpleManager, CharRarityRank, gacha_error
+from .choose_up import CHOOSE_UP_MANAGERS
 from .cost import (
     get_opening_gacha_cost,
     held_count,
@@ -37,6 +37,7 @@ from .newbee import OPENING_NEWBEE_POOL_ID, AdvancedGachaNewbeeManager
 from .normal import AdvancedGachaNormalManager
 from .pools import LINKAGE_LOOP_RULE, get_opening_pool, pool_id_gacha_type_dict, pool_id_is_classic_dict
 from .single import AdvancedGachaSingleManager
+from .specified6 import AdvancedGachaSpecified6Manager
 
 
 def get_advanced_gacha_manager(player_data, request_json, response):
@@ -48,6 +49,12 @@ def get_advanced_gacha_manager(player_data, request_json, response):
             return ProgressionGachaManager(player_data, request_json, response)
         return ProfessionGachaManager(player_data, request_json, response, professions.LOCAL_POOLS[pool_id])
     gacha_type = pool_id_gacha_type_dict[pool_id]
+    if player_data.is_opening and (pool := get_opening_pool(pool_id)) is not None:
+        rule = pool["gachaRuleType"]
+        if rule in CHOOSE_UP_MANAGERS:
+            return CHOOSE_UP_MANAGERS[rule](player_data, request_json, response, pool_id, gacha_type)
+        if rule == "GACHAWITHSPECIFIED6":
+            return AdvancedGachaSpecified6Manager(player_data, request_json, response, pool_id, gacha_type)
     if gacha_type == "double":
         return AdvancedGachaDoubleManager(
             player_data, request_json, response, pool_id, gacha_type
@@ -88,12 +95,12 @@ def get_advanced_gacha_manager(player_data, request_json, response):
 
 def initialize_open_linkage_pity(player_data):
     """Set up live linkage pity and refresh limited free pulls; syncData calls this."""
-    for pool_id in (*history_catalog(), *retired_pools()):
+    for _, row in const_json_loader[GACHA_TABLE]["gachaPoolClient"]:
+        if row["gachaRuleType"] != "LINKAGE":
+            continue
+        pool_id = row["gachaPoolId"]
         pool = get_opening_pool(pool_id)
-        if (
-            pool is not None and pool["gachaRuleType"] == "LINKAGE"
-            and opening_pool_is_live(pool)
-        ):
+        if pool is not None and opening_pool_is_live(pool):
             manager = get_advanced_gacha_manager(player_data, {"poolId": pool_id}, {})
             manager.initialize_linkage_state()
     refresh_opening_free_pulls(player_data, int(faketime()))
@@ -215,14 +222,11 @@ def advanced_draw(player_data, request_json, draw_count):
         get_pool_override(pool_id) if pool["gachaRuleType"] == ADMIN_POOL_RULE and pool_id not in professions.LOCAL_POOLS else None
     )
     response = {"result": 0}
-    manager = None
-    if pool_id == professions.PROGRESSION.id:
-        manager = ProgressionGachaManager(player_data, request_json, response)
-        if not any(manager.tiers):
-            return gacha_error(400, "gacha_pool_unavailable")
+    manager = get_advanced_gacha_manager(player_data, request_json, response)
+    if (reason := manager.draw_refusal()) is not None:
+        return gacha_error(400, reason)
     for key, count in cost.items():
         spend_cost(player_data, key, count, now)
-    manager = manager or get_advanced_gacha_manager(player_data, request_json, response)
     draw_char = (
         partial(roll_pool_override, override)
         if override is not None

@@ -45,7 +45,7 @@ def _selection(schedule, manifest, catalog):
             raise stock_base.StockError(f"Unsupported schedule mode for {pool_id}: {mode}")
         if pool_id not in pools:
             raise stock_base.StockError(f"{pool_id} is not in the current pool table")
-        if pool_id.lower() in manifest.banners:
+        if pool_id.lower() in manifest.banners or gacha_schedule.has_shared_view(pool_id):
             continue
         if pool_id not in catalog:
             raise stock_base.StockError(f"{pool_id} has no current or historical banner")

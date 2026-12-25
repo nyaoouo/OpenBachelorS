@@ -189,6 +189,8 @@ class ExitMixin:
             self.movement_error()
             return True
         grid["stepRemain"] -= 1
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        progress["apSpent"] = progress.get("apSpent", 0) + 1
         if grid["stepRemain"] == 0:
             grid["needConfirmStepZero"] = true
         self.enter_passage(current, node)

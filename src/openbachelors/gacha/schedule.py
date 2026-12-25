@@ -32,7 +32,14 @@ _table_pools = (None, frozenset(), {})
 _inertia_candidate = (None, None)
 _INERTIA_RULES = {"DOUBLE", "CLASSIC_DOUBLE", "NORMAL", "SINGLE", "CLASSIC"}
 PoolCategory = Literal["profession", "linkage", "limited"]
-_RULE_CATEGORIES = {"LINKAGE": "linkage", "LIMITED": "limited"}
+_RULE_CATEGORIES = {
+    "LINKAGE": "linkage", "LIMITED": "limited",
+    # The admin page has no group of their own for these; they are time-limited pools too.
+    "FESCLASSIC": "limited", "SPECIAL": "limited", "GACHAWITHSPECIFIED6": "limited",
+}
+# The client draws these from a bundle shared by all pools of the rule, so no per-pool banner can go missing.
+SHARED_VIEW_RULES = frozenset({"FESCLASSIC", "SPECIAL", "GACHAWITHSPECIFIED6"})
+_RULE_NAMES = {"FESCLASSIC": "中坚甄选", "SPECIAL": "定向甄选"}
 
 
 # The later reruns of a retired pool carry the same limited operators.
@@ -80,6 +87,11 @@ def pool_category(pool_id):
     if rule is None:
         rule = pool_id.partition("_")[0]
     return _RULE_CATEGORIES.get(rule, "ordinary")
+
+
+def has_shared_view(pool_id):
+    table_pool_ids()
+    return _table_pools[2].get(pool_id) in SHARED_VIEW_RULES
 
 
 def editable_pool_ids(pool_ids, category=None):
@@ -134,7 +146,7 @@ def is_schedulable(pool_id):
         return False
     if pool_id not in table_pool_ids():
         return False
-    if pool_id.lower() in base_banners():
+    if pool_id.lower() in base_banners() or has_shared_view(pool_id):
         return True
     return (pool_category(pool_id) in ("linkage", "limited")
             and HISTORY_CATALOG in const_json_loader and pool_id in const_json_loader[HISTORY_CATALOG])
@@ -385,6 +397,11 @@ def list_schedule_pools(schedule, overrides):
             display_name = "标准选调 · " + " / ".join(characters[char_id]["name"] for _, char_id in stars)
         elif pool_id in names:
             display_name = names[pool_id]
+        elif pool["gachaRuleType"] in _RULE_NAMES:
+            display_name = _RULE_NAMES[pool["gachaRuleType"]]
+            if pool["gachaRuleType"] == "SPECIAL":
+                stars = pool["dynMeta"]["rarityPickCharDict"]["TIER_6"]
+                display_name += " · " + " / ".join(characters[char_id]["name"] for _, char_id in stars)
         mode = "default" if category == "ordinary" else schedule.get(pool_id, "default")
         rows.append({
             "id": pool_id,

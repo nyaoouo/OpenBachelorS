@@ -2,6 +2,7 @@ from fastapi import APIRouter, Request, Response
 
 from ..util.faketime import faketime
 from ..modes.refresh import initialize_opening_roguelike, roguelike_available
+from ..modes.rlv2.course import record_deposit
 from ..modes.rlv2.game import RUN_PROGRESS
 from ..modes.rlv2.meta import (
     transfer_roguelike_gold,
@@ -27,7 +28,10 @@ def _bank_transfer(player_data, deposit):
     blocked = _initialize_meta(player_data)
     if blocked is not None:
         return blocked
-    return transfer_roguelike_gold(player_data, deposit=deposit)
+    result = transfer_roguelike_gold(player_data, deposit=deposit)
+    if deposit and not result:
+        record_deposit(player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {}))
+    return result
 
 
 @router.post("/bankPut")

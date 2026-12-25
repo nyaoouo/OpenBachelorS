@@ -285,6 +285,7 @@ class MissionRoute:
         if record["shown"] != shown:
             if record["shown"] is not None and record["shown"][0] != state and state == "COMPLETED":
                 record["tip"] = shown[3] = True
+                record_roguelike_fact(self.player_data, "mission_complete", taskId=record["taskId"])
             record["shown"] = shown
             self.player_data["rlv2"]["current"]["player"]["nodeMission"] = {
                 "id": record["taskId"], "state": state, "tip": shown[3], "progress": [current, target],

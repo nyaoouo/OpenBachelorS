@@ -9,6 +9,7 @@ from ..mission.missions import ITEM_TABLE, grant_mission_reward, refresh_opening
 from .manufacture import factory_morale_display, factory_staff_bonus, power_skill_speeds, power_staff_bonus
 from ..quest.stage import has_cleared_opening_stage, refresh_player_opening_ap
 from .workforce import MAX_MORALE
+from ..special_operator.missions import record_sanity
 
 
 EARLY_ROOMS = {
@@ -150,6 +151,7 @@ def buy_opening_labor(player_data, cost_ap, timestamp):
     if cost_ap > ap:
         return building_error("Not enough sanity", "building_labor_sanity_insufficient")
     status["ap"] = ap - cost_ap
+    record_sanity(player_data, cost_ap)
     if ap >= status["maxAp"] > status["ap"]:
         status["lastApAddTime"] = timestamp
     labor["value"] += units

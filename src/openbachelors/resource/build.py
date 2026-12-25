@@ -195,7 +195,8 @@ def _plan_build(sources, stock, settings, window):
     schedule = settings["gachaSchedule"]
     catalog = gacha_schedule.carried_history_catalog()
     pool_ids = sorted(
-        pool for pool in gacha_schedule.table_pool_ids() if pool.lower() in stock.manifest.banners or pool in catalog
+        pool for pool in gacha_schedule.table_pool_ids()
+        if pool.lower() in stock.manifest.banners or gacha_schedule.has_shared_view(pool) or pool in catalog
     )
     pool_ids.extend(supported_local_pools(stock.index))
     if unsupported := schedule.keys() - set(pool_ids):

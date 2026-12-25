@@ -4,6 +4,8 @@ from ...mission.missions import grant_mission_reward
 from . import THEMES
 
 
+# PlayerRoguelikeChallengeStatus: the client shows an investigation without a value here as locked.
+UNLOCKED, COMPLETE = 1, 2
 BATTLE_NODES = {"BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS"}
 
 
@@ -102,7 +104,7 @@ def challenge_is_unlocked(outer, challenge_id):
         return True
     history = outer["challenge"]
     return any(
-        (previous in history["grade"] and history["grade"][previous] >= 2)
+        (previous in history["grade"] and history["grade"][previous] >= COMPLETE)
         or (previous in history["reward"] and bool(history["reward"][previous]))
         for previous in predecessors
     )
@@ -116,6 +118,17 @@ def challenge_progress(outer):
         if field not in challenge:
             challenge[field] = {}
     return challenge
+
+
+def refresh_challenges(theme, outer):
+    """Open every investigation which can be played here and whose prerequisites are met."""
+    grades = challenge_progress(outer)["grade"]
+    for challenge_id in _investigations():
+        if (
+            (challenge_id not in grades or grades[challenge_id] < UNLOCKED)
+            and challenge_definition(theme, challenge_id) is not None and challenge_is_unlocked(outer, challenge_id)
+        ):
+            grades[challenge_id] = UNLOCKED
 
 
 def predefined_levels(theme, game, progress=None):
@@ -220,7 +233,8 @@ def settle_roguelike_challenge(player_data, theme, outer, brief, tasks):
         rewards[challenge_id] = 1
     if completed:
         grades = challenge["grade"]
-        grades[challenge_id] = max(2, grades[challenge_id] if challenge_id in grades else 0)
+        grades[challenge_id] = max(COMPLETE, grades[challenge_id] if challenge_id in grades else 0)
+        refresh_challenges(theme, outer)
     return {
         "items": items,
         "before": before,

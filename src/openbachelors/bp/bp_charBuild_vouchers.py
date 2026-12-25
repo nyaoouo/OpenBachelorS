@@ -11,6 +11,7 @@ from ..mission.missions import (
     refresh_opening_missions,
 )
 from ..util.player_data import player_data_decorator
+from ..special_operator import TRAINING_ONLY, is_special_operator
 from .bp_charBuild import get_owned_operator, growth_error
 
 
@@ -40,6 +41,8 @@ def _training_target(player_data, payload, voucher_rarities, char_key, instance_
     char = get_owned_operator(player_data, payload[char_key])
     if char is None:
         raise ItemUseError("operator_not_owned")
+    if is_special_operator(char["charId"]):
+        raise ItemUseError(TRAINING_ONLY)
     definition = const_json_loader[CHARACTER_TABLE][char["charId"]]
     if definition["rarity"] != voucher_rarities[payload["itemId"]] or len(definition["phases"]) <= 2:
         raise ItemUseError("operator_training_voucher_ineligible")

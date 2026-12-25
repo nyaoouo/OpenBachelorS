@@ -69,7 +69,7 @@ def overview_items() -> list[dict]:
             items.append({"id": f"relic-unlock:{theme_id}", "state": "off",
                           "reason": f"这些藏品的解锁条件本地无法读取，不会解锁：{listed}。"})
         for kind, uses, reason in (
-            ("month-task", uncounted_month_tasks(theme_id, detail), "这些月度任务本地无法统计，不会抽到："),
+            ("month-task", uncounted_month_tasks(theme_id, detail), "这些月度任务需要的玩法或战斗记录本地没有，不会抽到："),
             ("relic-effect", unsupported_relic_effects(theme_id, detail), "带这些效果的藏品不会随机掉落："),
         ):
             if uses:

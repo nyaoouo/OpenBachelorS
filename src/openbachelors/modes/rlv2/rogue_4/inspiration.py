@@ -1,3 +1,8 @@
+"""rogue_4 萨卡兹的无终奇语: 灵感, what one does in the battle it is used for; part of module FRAGMENT."""
+from ..game import roguelike_theme
+from ..relics import add_relic_layers, relic_layers
+
+
 PROFESSIONS = "warrior|sniper|tank|medic|support|caster|special|pioneer"
 PREFIX = "rogue_4_fragment_F_"
 
@@ -111,3 +116,30 @@ def use_inspiration(fragments, index):
     if piece["used"] or not inspiration_supported(piece["id"]):
         return None
     return {"usedIds": [index], "spentWeight": piece["weight"], "inspiration": {"instId": index, "id": piece["id"]}}
+
+
+# The effect of a relic which takes an inspiration after each battle for one more layer.
+HUNGRY = "layer_battle_cost_inspiration"
+
+
+def next_to_feed(theme, current):
+    """Local: the unused inspiration held longest, while a held relic still wants one; else None."""
+    if "fragment" not in current["module"] or not any(
+        layer < fields["max"]["value"] for layer, fields in relic_layers(theme, current["inventory"], HUNGRY)
+    ):
+        return None
+    pieces = current["module"]["fragment"]["fragments"]
+    return next((index for index, piece in pieces if not piece["used"] and _suffix(piece["id"])), None)
+
+
+class HungryRelicMixin:
+    """What a rogue_4 run does for a relic which lives on 灵感."""
+
+    def count_relic_battle(self, current, battle_type, *, won, perfect):
+        super().count_relic_battle(current, battle_type, won=won, perfect=perfect)
+        theme = roguelike_theme(self.theme_id)
+        if (index := next_to_feed(theme, current)) is not None:
+            fragment = current["module"]["fragment"]
+            weight = fragment["fragments"][index]["weight"]
+            self.spend_fragments(fragment, {"usedIds": [index], "spentWeight": weight})
+            add_relic_layers(theme, current, HUNGRY)

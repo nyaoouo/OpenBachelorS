@@ -5,6 +5,10 @@ from . import THEMES, theme_of
 
 INCIDENT = 32
 REWARD_PREVIEW_TYPES = ("NONE", "ITEM", "MISSION")
+# The client has no picture for these items: a preview or price would put a red placeholder over the icon of the option.
+UNPICTURED_TYPES = (
+    "HP", "HPMAX", "MAX_WEIGHT", "POPULATION", "SHIELD", "SPECIAL_ZONE_AP", "SQUAD_CAPACITY",
+)
 
 
 @cache
@@ -21,11 +25,15 @@ def is_configured_scene(theme_id, scene_id):
 
 
 def client_reward_preview(pending):
-    """Give a scene's reward previews the client's reward type (ITEM); costs keep their item type."""
+    """Give a scene's reward previews the client's reward type (ITEM); costs keep their item type.
+
+    For the page only: a payment reads the scene the server builds anew.
+    """
     for additional in pending["content"]["scene"]["choiceAdditional"].values():
+        additional["costs"] = [cost for cost in additional["costs"] if cost["type"] not in UNPICTURED_TYPES]
         additional["rewards"] = [
             reward if reward["type"] in REWARD_PREVIEW_TYPES else {**reward, "type": "ITEM"}
-            for reward in additional["rewards"]
+            for reward in additional["rewards"] if reward["type"] not in UNPICTURED_TYPES
         ]
     return pending
 

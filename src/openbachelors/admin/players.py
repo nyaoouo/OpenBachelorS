@@ -9,6 +9,7 @@ from ..const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE, OPENING_SAV_DIRP
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.helper import MAX_USERNAME_LENGTH, str_tag_cn_dict
 from ..user.guide import skip_opening_guides
+from ..special_operator.nodes import operator_removed
 from ..util.profile_store import (
     backup_opening_profile,
     encode_opening_profile_dir,
@@ -294,6 +295,7 @@ def clear_profile_references(view, extra, inst_id, char_id):
         del troop["charGroup"][char_id]
     if "spOperator" in troop and char_id in troop["spOperator"]:
         del troop["spOperator"][char_id]
+    operator_removed(view, extra, char_id)
     clear_building(view["building"], extra, inst_id)
     gallery = view["gallery"]
     magazine = gallery["magazineSquad"].copy()

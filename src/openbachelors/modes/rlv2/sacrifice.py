@@ -23,6 +23,16 @@ SWAPPABLE_TYPES = ("RELIC", "FEATURE")
 FLOORS = (2, 3, 4)
 
 
+def sacrifice_task_open(talent):
+    """The task_open of a theme whose month task of SACRIFICE nodes waits for the talent which places them."""
+    def task_open(row, progress, route_tasks):
+        if row["template"] != "PassNodeType" or row["paramList"][1] != "SACRIFICE":
+            return True
+        unlocked = progress["buff"]["unlocked"]
+        return talent in unlocked and bool(unlocked[talent])
+    return task_open
+
+
 def relic(tier):
     return ("relic", tier)
 
@@ -193,6 +203,7 @@ class SacrificeNodes:
             picks, available = self.build_picks(route, current, offers, tier, given, rng, collapse_gate)
         record.update(given=given, tier=tier, result=scene_id, offers=available, picks=picks)
         record_roguelike_fact(route.player_data, "sacrifice", floor=int(floor), itemId=given, tier=tier)
+        route.relic_sacrificed(current, given)
         route.show_story_scene(scene_id)
         return None
 

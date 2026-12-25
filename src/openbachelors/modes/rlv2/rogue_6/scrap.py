@@ -216,6 +216,11 @@ def scrap_progress(player_data):
     return player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_SCRAP)
 
 
+def parts_gained(run_progress):
+    """How many parts a run has handed out, by the numbering of `add_scrap`."""
+    return run_progress[BLACKFLOW_SCRAP]["nextNumber"] - 1 if BLACKFLOW_SCRAP in run_progress else 0
+
+
 def add_scrap(scrap, progress, item_id):
     """Add a part, also above the limit: the client then blocks every move until parts are thrown away."""
     inventory = scrap["inventory"]
