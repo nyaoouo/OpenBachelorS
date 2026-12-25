@@ -2,7 +2,7 @@
 from random import Random
 
 from ..effects import Relic, RelicEffect
-from ..game import opening_roguelike_theme, record_opening_roguelike_fact
+from ..game import roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
 from ..relics import BATTLE_NODES, add_relic_layers, relic_fields, relic_layers, set_relic_layers
 from .scene import DANCE, STAND_IN
@@ -32,7 +32,7 @@ EFFECTS = tuple(RelicEffect(id=key, pooled=False) for key in ("node_into_cost", 
 
 def relic_candidates(theme_id, current, *, rarity=None, troop=None):
     """Ids of the ordinary relic pool; a relic which gives tickets only with a troop."""
-    theme = opening_roguelike_theme(theme_id)
+    theme = roguelike_theme(theme_id)
     pool = available_run_relics(theme, current["inventory"], troop=troop, grade=current["game"]["modeGrade"])
     return [item_id for item_id, item_rarity in pool if rarity in (None, item_rarity)]
 
@@ -43,7 +43,7 @@ class CurseRoute:
     def give_relic(self, item_id):
         """Hand the run a relic outside a reward screen."""
         self.add_run_relic(item_id)
-        record_opening_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="relic")
+        record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="relic")
 
     def gain_gift(self, pool, place):
         self.give_relic(Random(f"{self.procedural_seed()}:grade-gift:{place}").choice(pool))
@@ -79,7 +79,7 @@ class CurseRoute:
 
     def add_run_relic(self, item_id):
         slot = super().add_run_relic(item_id)
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         if self.player_data.is_opening and item_id in theme["relics"]:
             for _, buff in theme["relics"][item_id]["buffs"]:
                 if buff["key"] in LAYERED:
@@ -88,7 +88,7 @@ class CurseRoute:
         return slot
 
     def shift_curse_layer(self, current, step, sign):
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         held = next(relic_layers(theme, current["inventory"], ELITE_LAYERS), None)
         if held is not None:
             layer = held[0]
@@ -117,7 +117,7 @@ class CurseRoute:
 
     def curse_experience(self, current, stage_id, experience):
         """The experience of a won battle after the curses which raise it on 险路恶敌."""
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         if theme["stages"][stage_id]["isBoss"]:
             for fields in relic_fields(theme, current["inventory"], "node_extra_exp"):
                 if "BATTLE_BOSS" in fields["node"]["valueStr"].split(","):

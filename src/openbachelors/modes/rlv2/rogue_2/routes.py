@@ -3,7 +3,7 @@ from fastapi import APIRouter, Request, Response
 
 from ....util.player_data import player_data_decorator
 from .. import get_rlv2_manager
-from ..saved_run import missing_opening_roguelike_run
+from ..saved_run import missing_roguelike_run
 from .node_mission import MissionRoute
 
 
@@ -15,7 +15,7 @@ router = APIRouter()
 async def rlv2_diceChoice(player_data, request: Request):
     if not player_data.is_opening:
         return Response(status_code=404)
-    if missing_opening_roguelike_run(player_data):
+    if missing_roguelike_run(player_data):
         return {}
     response = {}
     manager = get_rlv2_manager(player_data, await request.json(), response)
@@ -27,7 +27,7 @@ async def rlv2_diceChoice(player_data, request: Request):
 
 
 async def node_mission_action(player_data, request, name):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "No Integrated Strategies run"}
     try:
         request_json = await request.json()

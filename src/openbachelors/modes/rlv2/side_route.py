@@ -1,5 +1,5 @@
 from . import theme_of
-from .game import opening_roguelike_theme
+from .game import roguelike_theme
 
 
 # Item types counted in inventory.consumable (string -> int on the 2.7.91 client).
@@ -61,7 +61,7 @@ def route_cost_delta(game, theme_id):
 
 def route_toll(theme_id, current):
     """(item id, count) one key edge costs now: gameConst.unlockRouteItemCount plus map.verticalCostDelta."""
-    const = opening_roguelike_theme(theme_id)["gameConst"]
+    const = roguelike_theme(theme_id)["gameConst"]
     delta = current["map"]["verticalCostDelta"] if "verticalCostDelta" in current["map"] else 0
     return const["unlockRouteItemId"], const["unlockRouteItemCount"] + delta
 
@@ -75,7 +75,7 @@ def unused_fragments(module, item_id):
 
 def route_item_count(theme_id, current, item_id):
     """How many of item_id the client counts toward a key edge."""
-    items = opening_roguelike_theme(theme_id)["items"]
+    items = roguelike_theme(theme_id)["items"]
     if not item_id or item_id not in items:
         return 0
     kind = items[item_id]["type"]
@@ -93,7 +93,7 @@ def route_item_count(theme_id, current, item_id):
 
 def spend_route_item(theme_id, current, item_id, count):
     """Take count of item_id from the store route_item_count reads; the caller has checked there is enough."""
-    kind = opening_roguelike_theme(theme_id)["items"][item_id]["type"]
+    kind = roguelike_theme(theme_id)["items"][item_id]["type"]
     module = current["module"]
     if kind in CONSUMABLE_TYPES:
         consumable = current["inventory"]["consumable"]

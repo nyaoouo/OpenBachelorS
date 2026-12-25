@@ -11,16 +11,16 @@ from ..campaign_v2.battle import refresh_opening_campaign
 from ..crisis_v2.season import refresh_opening_crisis
 from ..quest.stage import has_cleared_opening_stage
 from .sandbox_perm.topics import refresh_opening_reclamation
-from .rlv2.squad_unlock import refresh_opening_roguelike_bands
+from .rlv2.squad_unlock import refresh_roguelike_bands
 from .rlv2 import THEMES
 from .rlv2.meta import (
-    initialize_opening_roguelike_meta,
-    refresh_opening_roguelike_shop_bank,
-    sync_opening_roguelike_talent_points,
+    initialize_roguelike_meta,
+    refresh_roguelike_shop_bank,
+    sync_roguelike_talent_points,
 )
-from .rlv2.month_mission import refresh_opening_roguelike_month_board
-from .rlv2.month_team import refresh_opening_month_teams
-from .rlv2.progress import refresh_opening_roguelike_mode_progress
+from .rlv2.month_mission import refresh_roguelike_month_board
+from .rlv2.month_team import refresh_month_teams
+from .rlv2.progress import refresh_roguelike_mode_progress
 from ..tower.records import refresh_opening_tower_records
 from ..tower.seasons import refresh_opening_tower_season
 from ..tower.sweep import refresh_opening_tower_sweep_flags
@@ -72,11 +72,11 @@ def initialize_opening_roguelike(player_data):
             progress["bp"] = {"point": 0, "reward": {}}
         if theme in table["details"]:
             detail = table["details"][theme]
-            refresh_opening_roguelike_mode_progress(theme, detail, progress)
-            refresh_opening_month_teams(theme, detail, progress, timestamp)
-            initialize_opening_roguelike_meta(theme, progress)
-            refresh_opening_roguelike_bands(player_data, theme, detail)
-    refresh_opening_roguelike_shop_bank(player_data)
+            refresh_roguelike_mode_progress(theme, detail, progress)
+            refresh_month_teams(theme, detail, progress, timestamp)
+            initialize_roguelike_meta(theme, progress)
+            refresh_roguelike_bands(player_data, theme, detail)
+    refresh_roguelike_shop_bank(player_data)
 
 
 def refresh_opening_modes(player_data, timestamp):
@@ -100,7 +100,7 @@ def refresh_opening_modes(player_data, timestamp):
         for hook in THEMES.hooks("refreshed"):
             hook(player_data)
         for theme, progress in player_data["rlv2"]["outer"]:
-            refresh_opening_roguelike_month_board(progress, theme, timestamp, player_data.extra_save.save_obj)
+            refresh_roguelike_month_board(progress, theme, timestamp, player_data.extra_save.save_obj)
         for theme in THEMES:
             if theme.talents_from_level and theme.id in player_data["rlv2"]["outer"]:
-                sync_opening_roguelike_talent_points(player_data, theme.id)
+                sync_roguelike_talent_points(player_data, theme.id)

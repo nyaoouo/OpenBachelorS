@@ -2,7 +2,7 @@ import random
 
 from ..game import RUN_PROGRESS
 from ..battle_pay import PROFESSIONS
-from .rules import BLACKFLOW_FINAL
+from .rules import BLACKFLOW_FINAL, MEMORY_ZONE
 from ..map import GRID_EMPTY
 
 
@@ -36,12 +36,12 @@ def _pursuit(location, grid, zone, stages, seed):
     if not zone or not stages or zone["index"] != location["zoneIndex"] or zone["id"] != zone_id:
         return None
     nodes = zone["nodes"]
-    if floor not in range(1, 7) or zone["index"] != 999 + floor:
+    if floor not in range(1, 7):
         return None
     # A declined 险路尽头 is the one exit a player can be left standing on.
     if origin not in nodes or "zone_end" in nodes[origin] and nodes[origin]["type"] != BLACKFLOW_FINAL:
         return None
-    if zone_id != f"zone_{floor}" and (floor, zone_id) not in ((4, "zone_4_1"), (6, "zone_7")):
+    if zone_id != f"zone_{floor}" and (floor, zone_id) not in ((4, MEMORY_ZONE["id"]), (6, "zone_7")):
         return None
 
     boss, boss_done = None, False
@@ -77,17 +77,17 @@ def _pursuit(location, grid, zone, stages, seed):
     return {**location, "stageId": stage_id, "bossStageId": boss, "phase": "offered"}
 
 
-def blackflow_hunt_offer(hunt, *, location, grid, zone, stages, seed, empty_step=False):
+def hunt_offer(hunt, *, location, grid, zone, stages, seed, empty_step=False):
     if not location["originNodeId"] or grid["needConfirmStepZero"]:
         return None
-    if hunt and (hunt["phase"] != "escaped" or hunt["floor"] >= location["floor"]):
+    if hunt and (hunt["phase"] != "escaped" or hunt["zoneIndex"] == location["zoneIndex"]):
         return None
     if grid["stepRemain"] < 0 or (grid["stepRemain"] > 0 and not empty_step):
         return None
     return _pursuit(location, grid, zone, stages, seed)
 
 
-def show_blackflow_hunt(current, hunt):
+def show_hunt(current, hunt):
     """The client reads the stage from the node under the player, not from the pending event."""
     node = current["map"]["zones"][str(hunt["zoneIndex"])]["nodes"][hunt["originNodeId"]]
     if "stage" not in node or node["stage"] != hunt["stageId"]:
@@ -98,7 +98,7 @@ def show_blackflow_hunt(current, hunt):
         node["type"], cell["state"] = _BOSS_CELL, 1
 
 
-def repair_blackflow_hunt(player_data):
+def repair_hunt(player_data):
     """Older versions offered a pursuit without its stage on the node, and the client could not open it."""
     hunt = player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_HUNT, {}).get("encounter")
     current = player_data["rlv2"]["current"]
@@ -107,10 +107,10 @@ def repair_blackflow_hunt(player_data):
     zones, zone_key, node_id = current["map"]["zones"], str(hunt["zoneIndex"]), hunt["originNodeId"]
     if zone_key not in zones or node_id not in zones[zone_key]["nodes"]:
         return
-    show_blackflow_hunt(current, hunt)
+    show_hunt(current, hunt)
 
 
-def blackflow_hunt_start(hunt, *, location, stage_id=None):
+def hunt_start(hunt, *, location, stage_id=None):
     if not hunt or hunt["phase"] != "offered" or not _same_location(hunt, location):
         return None
     if stage_id not in (None, "", hunt["stageId"]):
@@ -118,7 +118,7 @@ def blackflow_hunt_start(hunt, *, location, stage_id=None):
     return {**hunt, "phase": "active"}
 
 
-def blackflow_hunt_after_battle(hunt, *, result, seed=None):
+def hunt_after_battle(hunt, *, result, seed=None):
     if not hunt or hunt["phase"] != "active" or not _same_location(hunt, result):
         return None
     report_id = result.get("reportId")
@@ -135,7 +135,7 @@ def blackflow_hunt_after_battle(hunt, *, result, seed=None):
     }
 
 
-def blackflow_hunt_after_reward(hunt, *, location, next_base_steps):
+def hunt_after_reward(hunt, *, location, next_base_steps):
     if not hunt or hunt["phase"] != "reward_pending" or not _same_location(hunt, location):
         return None
     if next_base_steps is None:

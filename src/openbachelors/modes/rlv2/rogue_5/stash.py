@@ -27,7 +27,7 @@ def _limit_gain(items, buffs):
             yield int(fields["count"]["value"])
 
 
-def yan_stash_limit(theme, relic_ids, run_buffs, unlocked_ids, bonus=0):
+def stash_limit(theme, relic_ids, run_buffs, unlocked_ids, bonus=0):
     """Stash capacity from relics, run buffs, talents and event bonuses, clamped to the game constants."""
     items, relics = theme["items"], theme["relics"]
     total = sum(_limit_gain(items, run_buffs))
@@ -41,18 +41,18 @@ def yan_stash_limit(theme, relic_ids, run_buffs, unlocked_ids, bonus=0):
     return max(constants["recruitStashMinNum"], min(constants["recruitStashMaxNum"], total))
 
 
-def yan_stash_talents_apply(game):
+def stash_talents_apply(game):
     return game["mode"] in TALENT_MODES and not game["predefined"]
 
 
-def yan_stash_entry(theme, ticket):
+def stash_entry(theme, ticket):
     """The stash id for a ticket that may be stored, else None."""
     if "stashableTickets" not in theme or ticket["id"] not in theme["stashableTickets"]:
         return None
     return theme["stashableTickets"][ticket["id"]]["stashedTicketId"]
 
 
-def yan_stash_use_event(count, cost_delta):
+def stash_use_event(count, cost_delta):
     return {
         "index": "e_8", "type": "USE_STASHED_TICKET",
         "content": {"useStashedTicket": {"count": count, "recruitCostAdd": cost_delta}},
@@ -72,7 +72,7 @@ POOL_TICKETS = {
 }
 
 
-def yan_floor_stash_grants(theme, rules, room, rng):
+def floor_stash_grants(theme, rules, room, rng):
     """Stash ids granted on entering a new floor: each rule is (pool id, count), capped by the free slots."""
     stashable = theme["stashableTickets"]
     granted = []
@@ -87,7 +87,7 @@ def yan_floor_stash_grants(theme, rules, room, rng):
     return granted
 
 
-def yan_stash_node_hope(theme, rules, unlocked_ids):
+def stash_node_hope(theme, rules, unlocked_ids):
     """Hope gained once on entering a stash node, from squad rules (field dicts) and the outbuff_54 talent."""
     items = theme["items"]
     gain = sum(

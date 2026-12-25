@@ -55,7 +55,7 @@ _ENDINGS = {f"ro6_ending_{number}" for number in range(1, 5)}
 _MIDDLE_BOSSES = {f"ro6_b_{number}": f"ro6_b_{number}_dlc1" for number in range(1, 4)}
 
 
-def blackflow_sun_route(game, ending_times, *, enroll_time):
+def offer_sun_route(game, ending_times, *, enroll_time):
     if (
         game["mode"] != "NORMAL"
         or ("predefined" in game and game["predefined"] is not None) or not ending_times
@@ -95,7 +95,7 @@ def _has_open_prayer(held):
     return PRAYER_RELIC in held and PACT_RELIC not in held
 
 
-def reopen_blackflow_sun(route, relic_ids):
+def reopen_sun(route, relic_ids):
     """Without the pact in hand the route goes on, also in runs that an older version had closed."""
     if route["phase"] == "resolved" and _has_open_prayer(set(relic_ids)):
         route["phase"] = "prayer"
@@ -110,11 +110,11 @@ def sun_hidden_groups(route, relic_ids):
     return (*((_FIRST_DEATH,) if dead or rescued else ()), *((_SECOND_DEATH,) if dead and rescued else ()))
 
 
-def blackflow_sun_floor(route, *, floor, relic_ids, middle_stage_id, stages):
+def sun_floor(route, *, floor, relic_ids, middle_stage_id, stages):
     """The button and the battle pools of the island on a new floor, or None."""
     held = set(relic_ids)
     if route:
-        reopen_blackflow_sun(route, held)
+        reopen_sun(route, held)
     if (
         floor not in ISLAND_FLOORS or not route or route["phase"] != "prayer" or not _has_open_prayer(held)
         or EXPEDITION_RELIC in held
@@ -129,7 +129,7 @@ def blackflow_sun_floor(route, *, floor, relic_ids, middle_stage_id, stages):
     return {"scene": BUTTON_SCENE, "stages": pools, "bossStageId": _MIDDLE_BOSSES.get(middle_stage_id)}
 
 
-def blackflow_sun_incidents(route, *, floor, relic_ids):
+def sun_incidents(route, *, floor, relic_ids):
     """Scenes that the route adds to the incidents of the main map."""
     held = set(relic_ids)
     if not route or floor not in ISLAND_FLOORS[1:] or PRAYER_RELIC not in held:
@@ -140,7 +140,7 @@ def blackflow_sun_incidents(route, *, floor, relic_ids):
     return scenes + ([CHART_SCENE] if floor == 4 else [])
 
 
-def blackflow_sun_choices(route, *, node, scene_id, gold, relic_ids, expedition_committed):
+def sun_choices(route, *, node, scene_id, gold, relic_ids, expedition_committed):
     if not route or not node or not node.get("nodeId"):
         return None
     phase = route["phase"]
@@ -156,7 +156,7 @@ def blackflow_sun_choices(route, *, node, scene_id, gold, relic_ids, expedition_
             return {"choice_leave": True}
 
     if (
-        node["role"] == "button" and floor in ISLAND_FLOORS and node["zoneId"] == f"zone_{floor}"
+        node["role"] == "button" and floor in ISLAND_FLOORS and node["zoneId"] in (f"zone_{floor}", "zone_4_1")
         and phase == "prayer" and _has_open_prayer(held)
     ):
         alive = route["explorer"] == "alive"
@@ -169,8 +169,8 @@ def blackflow_sun_choices(route, *, node, scene_id, gold, relic_ids, expedition_
     return None
 
 
-def blackflow_sun_choice(route, *, node, scene_id, choice_id, gold, relic_ids, expedition_committed):
-    choices = blackflow_sun_choices(
+def sun_choice(route, *, node, scene_id, choice_id, gold, relic_ids, expedition_committed):
+    choices = sun_choices(
         route, node=node, scene_id=scene_id, gold=gold,
         relic_ids=relic_ids, expedition_committed=expedition_committed,
     )
@@ -205,7 +205,7 @@ def _explorer_state(observation, actor_id, *, skill_id=None):
     return "alive" if alive else "dead"
 
 
-def blackflow_sun_after_battle(route, *, binding, accepted_battle, relic_ids):
+def sun_after_battle(route, *, binding, accepted_battle, relic_ids):
     held = set(relic_ids)
     if (
         not route or not binding or not accepted_battle

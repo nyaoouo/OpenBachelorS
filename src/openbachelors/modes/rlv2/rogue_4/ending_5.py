@@ -20,7 +20,7 @@ _PREDECESSORS = {
 _INTERMEDIATE_BOSSES = {destination[1:] for destination in _PREDECESSORS.values()}
 
 
-def sarkaz_impeccable_route(game, *, successful_ending_ts):
+def offer_impeccable_route(game, *, successful_ending_ts):
     if (
         game["theme"] != "rogue_4" or game["mode"] != "NORMAL" or game["modeGrade"] != 0
         or game["predefined"] is not None
@@ -30,7 +30,7 @@ def sarkaz_impeccable_route(game, *, successful_ending_ts):
     return {"phase": "offered"}
 
 
-def sarkaz_impeccable_omen(route, *, floor, zone_id, scene_id, choice_id):
+def impeccable_omen(route, *, floor, zone_id, scene_id, choice_id):
     if (
         not route or route.get("phase") != "offered"
         or (floor, zone_id, scene_id) != (3, "zone_3", "scene_ro4_fin3_enter")
@@ -49,7 +49,7 @@ def sarkaz_impeccable_omen(route, *, floor, zone_id, scene_id, choice_id):
     return None
 
 
-def sarkaz_impeccable_shadow_start(route, *, floor, zone_id, node_id, stage_id, relics):
+def impeccable_shadow_start(route, *, floor, zone_id, node_id, stage_id, relics):
     if (
         not route or route.get("phase") != "prophecy" or not node_id
         or (floor, zone_id, stage_id) not in _DONOR_BATTLES
@@ -70,9 +70,9 @@ def sarkaz_impeccable_shadow_start(route, *, floor, zone_id, node_id, stage_id, 
     }
 
 
-def sarkaz_impeccable_shadow_result(route, *, binding, won, events, relics):
+def impeccable_shadow_result(route, *, binding, won, events, relics):
     """What a won battle with 终曲合声 changes; the client logs its share of life when it leaves or falls."""
-    start = sarkaz_impeccable_shadow_start(
+    start = impeccable_shadow_start(
         route, floor=binding.get("floor"), zone_id=binding.get("zoneId"),
         node_id=binding.get("nodeId"), stage_id=binding.get("stageId"), relics=relics,
     )
@@ -102,7 +102,7 @@ def shadow_life(binding):
     return {SHADOW_ENEMY: binding["shadowHpBp"] / _SHADOW_FULL_HP}
 
 
-def sarkaz_impeccable_claim(route, *, battle, fragment):
+def impeccable_claim(route, *, battle, fragment):
     if (
         not route or route.get("phase") != "reward_pending" or not battle or route.get("battle") != battle
         or not fragment or fragment.get("id") != DESPAIR
@@ -112,7 +112,7 @@ def sarkaz_impeccable_claim(route, *, battle, fragment):
     return {"phase": "despair", "despairInstId": fragment["index"]}
 
 
-def sarkaz_impeccable_forge(route, *, floor, zone_id, scene_id, choice_id, fragments):
+def impeccable_forge(route, *, floor, zone_id, scene_id, choice_id, fragments):
     if (
         not route or route.get("phase") != "despair"
         or (floor, zone_id, scene_id) != (5, "zone_5", "scene_ro4_fin4_enter")
@@ -141,7 +141,7 @@ def _finale(floor):
     }
 
 
-def sarkaz_impeccable_boss_advance(
+def impeccable_boss_advance(
     route, *, floor, zone_id, node_id, stage_id, accepted_battle, reward_confirmed, has_final_key, predecessor=None,
 ):
     if not route:

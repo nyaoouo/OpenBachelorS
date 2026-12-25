@@ -17,12 +17,12 @@ FOG_EXIT_GRADE = 3
 VISIBLE, HIDDEN_EVENT, HIDDEN_BATTLE = 0, 1, 2
 
 
-def blackflow_fog_visibility(node):
+def fog_visibility(node):
     return HIDDEN_BATTLE if "stage" in node else HIDDEN_EVENT
 
 
-def hide_blackflow_floor(zone, *, boss_type, grade, seed):
-    """Hide every node but those observable at once; 羽瞰点, residents and sight open more."""
+def hide_floor(zone, *, boss_type, grade, seed):
+    """Hide every node but those observable at once; 羽瞰点 and sight open more."""
     exits = sorted(
         node_id for node_id, node in zone["nodes"].items()
         if "zone_end" in node and "stage" not in node and node["type"] != BLACKFLOW_EVACUATE
@@ -34,11 +34,11 @@ def hide_blackflow_floor(zone, *, boss_type, grade, seed):
         # 先行一步 is served as a STORY node and is not one of the 命运所指.
         scout = "realContent" in node and node["realContent"]["scene"] == BLACKFLOW_SCOUT
         observable = node_id in exits or node["type"] in shown and not scout
-        node["visibility"] = VISIBLE if observable else blackflow_fog_visibility(node)
+        node["visibility"] = VISIBLE if observable else fog_visibility(node)
     return zone
 
 
-def blackflow_natural_reveal(view, start_id):
+def natural_reveal(view, start_id):
     """Nodes seen from `start_id`; only finished nodes and empty ones let the view pass."""
     seen, queue, revealed = {start_id}, [start_id], []
     while queue:
@@ -55,12 +55,12 @@ def blackflow_natural_reveal(view, start_id):
     return revealed
 
 
-def blackflow_random_reveal(view, seed, count=FOG_REVEAL_COUNT):
+def random_reveal(view, seed, count=FOG_REVEAL_COUNT):
     hidden = sorted(node_id for node_id, node in view.items() if node["visibility"])
     return random.Random(seed).sample(hidden, min(count, len(hidden)))
 
 
-def blackflow_fog_reward(zone_id, view, rewards, *, entering=False):
+def fog_reward(zone_id, view, rewards, *, entering=False):
     """Gold of the Footfall relic: zone clearance for I-V, entry for VI-VII; each zone once."""
     if zone_id in rewards or (not entering and any(node["visibility"] for node in view.values())):
         return 0

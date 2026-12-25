@@ -29,14 +29,14 @@ _SCENE_BATTLES = {
 _BATTLE_REWARDS = {_PRISON_STAGE: DANCE, _OBSERVATION_STAGE: _FIRST_ACT}
 
 
-def phantom_silence_eligible(game, record):
+def silence_eligible(game, record):
     if game["theme"] != "rogue_1" or game["mode"] != "NORMAL" or game["predefined"]:
         return False
     endings = record.get("endingCnt", {}).get("NORMAL", {})
     return any(endings.get(f"ro_ending_{number}", 0) > 0 for number in range(1, 5))
 
 
-def phantom_silence_floor(floor, relic_ids):
+def silence_floor(floor, relic_ids):
     if floor == 2:
         return {"scene": "scene_writer1_enter", "stages": None, "extra_floor": False}
     relics = set(relic_ids)
@@ -49,11 +49,11 @@ def phantom_silence_floor(floor, relic_ids):
     return None
 
 
-def phantom_silence_choices(scene_id):
+def silence_choices(scene_id):
     return _SCENE_CHOICES.get(scene_id)
 
 
-def phantom_silence_battle(scene_id, choice_id, *, floor, relic_ids):
+def silence_battle(scene_id, choice_id, *, floor, relic_ids):
     stage_id = _SCENE_BATTLES.get((scene_id, choice_id))
     if stage_id is None or floor != PHANTOM_SILENCE_STAGE_FLOORS[stage_id]:
         return None
@@ -62,7 +62,7 @@ def phantom_silence_battle(scene_id, choice_id, *, floor, relic_ids):
     return stage_id
 
 
-def phantom_silence_reward(stage_id, *, floor, won, relic_ids):
+def silence_reward(stage_id, *, floor, won, relic_ids):
     item_id = _BATTLE_REWARDS.get(stage_id)
     if not won or item_id is None or floor != PHANTOM_SILENCE_STAGE_FLOORS[stage_id]:
         return None
@@ -72,7 +72,7 @@ def phantom_silence_reward(stage_id, *, floor, won, relic_ids):
     return item_id
 
 
-def phantom_silence_continues(stage_id, *, floor, won, relic_ids):
+def silence_continues(stage_id, *, floor, won, relic_ids):
     return (
         won and floor == 5 and stage_id in ("ro1_b_6", "ro1_b_7")
         and {DANCE, _FIRST_ACT}.issubset(relic_ids)

@@ -2,7 +2,7 @@ from functools import cache
 from random import Random
 
 from . import THEMES, theme_of
-from .game import opening_roguelike_theme, record_opening_roguelike_fact
+from .game import roguelike_theme, record_roguelike_fact
 from .items import available_run_relics
 from .nodes import (
     NODE_KINDS,
@@ -152,7 +152,7 @@ class SacrificeNodes:
         }
 
     def swappable(self, route, relic_id):
-        items = opening_roguelike_theme(route.theme_id)["items"]
+        items = roguelike_theme(route.theme_id)["items"]
         if relic_id not in items:
             return None
         entry = items[relic_id]
@@ -171,7 +171,7 @@ class SacrificeNodes:
             return route.refuse_node_choice()
         owner, event = events[enter]
         if leave or choice in (None, ""):
-            route.show_opening_scene(enter)
+            route.show_story_scene(enter)
             return None
         relics = current["inventory"]["relic"]
         if not isinstance(choice, str) or choice not in relics:
@@ -192,12 +192,12 @@ class SacrificeNodes:
             scene_id, offers = event["tiers"][tier]
             picks, available = self.build_picks(route, current, offers, tier, given, rng, collapse_gate)
         record.update(given=given, tier=tier, result=scene_id, offers=available, picks=picks)
-        record_opening_roguelike_fact(route.player_data, "sacrifice", floor=int(floor), itemId=given, tier=tier)
-        route.show_opening_scene(scene_id)
+        record_roguelike_fact(route.player_data, "sacrifice", floor=int(floor), itemId=given, tier=tier)
+        route.show_story_scene(scene_id)
         return None
 
     def build_picks(self, route, current, offers, tier, given, rng, collapse_gate):
-        theme = opening_roguelike_theme(route.theme_id)
+        theme = roguelike_theme(route.theme_id)
         pool = [
             (item_id, rarity) for item_id, rarity in available_run_relics(
                 theme, current["inventory"], grade=current["game"]["modeGrade"],

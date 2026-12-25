@@ -1,5 +1,5 @@
 """rogue_3 探索者的银凇止境: which runs have its ending routes, and their settlement."""
-from ..challenge import opening_challenge_variant
+from ..challenge import challenge_variant
 from ..game import RUN_PROGRESS
 from ..route import THEME_ROUTE, put_route_finale
 from .boss_forms import base_form
@@ -16,7 +16,7 @@ _NORMAL_ENDINGS = ("ro3_ending_1", "ro3_ending_2", "ro3_ending_3", "ro3_ending_4
 _FIFTH_FLOOR_BOSSES = ("ro3_b_4", "ro3_b_5")
 
 
-def sami_route_run(game):
+def can_reach_endings(game):
     """Whether the run can reach endings 2 to 4: an ordinary run of any grade."""
     return game["mode"] == "NORMAL" and not game["predefined"]
 
@@ -24,7 +24,7 @@ def sami_route_run(game):
 def open_ending_routes(run, rlv2_obj, progress):
     """At the start of a run: give it the side route or a single finale."""
     game = rlv2_obj["game"]
-    if not sami_route_run(game):
+    if not can_reach_endings(game):
         progress[SAMI_ONE_FINALE] = True
     elif game["modeGrade"]:
         # The base run opens the route on grade 0 only.
@@ -38,12 +38,12 @@ def shape_single_finale(run, zone, floor, types):
     progress = run.player_data.extra_save.save_obj[RUN_PROGRESS]
     if (
         floor == 5 and progress.get(SAMI_ONE_FINALE)
-        and opening_challenge_variant(current["game"], progress) not in _OWN_FLOORS
+        and challenge_variant(current["game"], progress) not in _OWN_FLOORS
     ):
         put_route_finale(zone, run.get_node_idx, types["boss"], None, DEFAULT_STAGE)
 
 
-def sami_eternity_eligible(ending_times, *, enroll_time) -> bool:
+def eternity_eligible(ending_times, *, enroll_time) -> bool:
     if not ending_times:
         return False
     return any(
@@ -52,7 +52,7 @@ def sami_eternity_eligible(ending_times, *, enroll_time) -> bool:
     )
 
 
-def sami_ending_destination(
+def ending_destination(
     *, floor, zone_id, node_id, stage_id, accepted_battle, abyss_ready, eternity_ready,
 ) -> dict | None:
     if (

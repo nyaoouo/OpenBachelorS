@@ -2,7 +2,7 @@
 from random import Random
 
 from ..effects import RELIC_EFFECTS
-from ..game import opening_roguelike_theme
+from ..game import roguelike_theme
 from ..incident_events import option
 from .relics import FEATHERS, relic_candidates
 
@@ -170,7 +170,7 @@ class EventRoute:
 
     def shown_choices(self, scene_id, choices):
         current = self.player_data["rlv2"]["current"]
-        relics = opening_roguelike_theme(self.theme_id)["relics"]
+        relics = roguelike_theme(self.theme_id)["relics"]
         owned = {item["id"] for _, item in current["inventory"]["relic"]}
         shown = [
             choice for choice in choices

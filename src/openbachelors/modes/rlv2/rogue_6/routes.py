@@ -5,10 +5,10 @@ from fastapi.responses import JSONResponse
 from ....util.player_data import player_data_decorator
 from .. import get_rlv2_manager
 from ..game import RUN_PROGRESS
-from ..saved_run import missing_opening_roguelike_run
+from ..saved_run import missing_roguelike_run
 from .run import Rlv2Theme6BasicManager
-from .scrap import change_blackflow_vehicle
-from .shop import identify_at_blackflow_scrap_shop
+from .scrap import change_vehicle
+from .shop import identify_at_scrap_shop
 
 
 router = APIRouter()
@@ -17,7 +17,7 @@ router = APIRouter()
 @router.post("/rlv2/shopBattleStart")
 @player_data_decorator
 async def rlv2_shopBattleStart(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable shop battle"}
     if player_data["rlv2"]["current"]["game"]["theme"] != "rogue_6":
         return {"result": 1, "error": "Unavailable shop battle"}
@@ -30,7 +30,7 @@ async def rlv2_shopBattleStart(player_data, request: Request):
 @router.post("/rlv2/scrap/identify")
 @player_data_decorator
 async def rlv2_scrap_identify(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Blackflow seed shop"}
     current = player_data["rlv2"]["current"]
     if current["game"]["theme"] != "rogue_6" or current["player"]["cursor"]["position"] is None:
@@ -39,7 +39,7 @@ async def rlv2_scrap_identify(player_data, request: Request):
     manager = Rlv2Theme6BasicManager(player_data, "rogue_6", payload, {})
     run = player_data.extra_save.save_obj[RUN_PROGRESS]
     record = player_data["rlv2"]["outer"]["rogue_6"]["record"]
-    result = identify_at_blackflow_scrap_shop(
+    result = identify_at_scrap_shop(
         current, run, payload.get("count"), node_id=manager.get_current_node()["index"],
         record=record,
     )
@@ -53,7 +53,7 @@ async def rlv2_scrap_identify(player_data, request: Request):
 @router.post("/rlv2/scrap/changeVehicle")
 @player_data_decorator
 async def rlv2_changeScrapVehicle(player_data, request: Request):
-    return change_blackflow_vehicle(player_data, await request.json())
+    return change_vehicle(player_data, await request.json())
 
 
 @router.post("/rlv2/scrap/loseScrap")
@@ -68,7 +68,7 @@ async def rlv2_loseScrap(player_data, request: Request):
 @router.post("/rlv2/recruitAssistChar")
 @player_data_decorator
 async def rlv2_initialSupport(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable initial support recruitment"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     if not isinstance(manager, Rlv2Theme6BasicManager):

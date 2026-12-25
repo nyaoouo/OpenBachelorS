@@ -1,6 +1,6 @@
 """rogue_2 水月与深蓝之树: 启示 (squadBuffData), held in buff.squadBuff as a list of ids."""
 from ....util.run_random import Random, sample
-from ..game import RUN_PROGRESS, opening_roguelike_theme, record_opening_roguelike_fact
+from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
 
 
@@ -53,7 +53,7 @@ def draw_virtue_relics(theme, current, virtue_id, seed):
 
 def gain_virtue(route, current, virtue_id):
     """Take a 启示, and the relics it hands over at once."""
-    theme = opening_roguelike_theme(route.theme_id)
+    theme = roguelike_theme(route.theme_id)
     owned = virtue_ids(current)
     if virtue_id not in owned:
         current["buff"]["squadBuff"] = [*owned, virtue_id]
@@ -63,7 +63,7 @@ def gain_virtue(route, current, virtue_id):
         return
     for item_id in picked:
         route.add_run_relic(item_id)
-        record_opening_roguelike_fact(route.player_data, "item_gain", itemId=item_id, count=1, source="dice")
+        record_roguelike_fact(route.player_data, "item_gain", itemId=item_id, count=1, source="dice")
     route.response.setdefault("pushMessage", []).append({"path": "rlv2GotRandRelic", "payload": {"idList": picked}})
 
 

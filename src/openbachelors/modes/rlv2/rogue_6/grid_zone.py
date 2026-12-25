@@ -84,7 +84,7 @@ def zone_start(progress, zone_index):
     return {"x": x, "y": y}
 
 
-def on_blackflow_island(progress, zone_index, position):
+def is_island_cell(progress, zone_index, position):
     """Whether a cell belongs to the island of 熄日余径."""
     records = progress.get(BLACKFLOW_LAYOUTS, {})
     if str(zone_index) not in records:
@@ -152,7 +152,7 @@ def _place_kinds(table, floor_seed, cells, distances, placed, wanted):
             placed[cell] = kind
 
 
-def place_blackflow_stages(nodes, links, placed, floor_seed, stages, island=None, column=None):
+def place_stages(nodes, links, placed, floor_seed, stages, island=None, column=None):
     rng = Random(f"{floor_seed}:stages")
     used = Counter(node["stage"] for node in nodes.values() if "stage" in node)
     for cell, node in nodes.items():
@@ -171,10 +171,10 @@ def place_blackflow_stages(nodes, links, placed, floor_seed, stages, island=None
         used[node["stage"]] += 1
 
 
-def build_blackflow_floor(
+def build_grid_floor(
     floor, seed, *, index, zone_id, node_index, types, kinds, incidents, wanted=(), stages, boss, island=None,
 ):
-    """A floor and its layout record; incidents(count, seed) returns the entry scenes of the 不期而遇."""
+    """A floor and its layout record; incidents(count, seed, kinds) returns the entry scenes of the 不期而遇."""
     layout = draw_layout(floor, seed, zone_id=zone_id)
     table = 7 if zone_id == "zone_7" else floor
     floor_seed = f"{seed}:{floor}"
@@ -220,7 +220,7 @@ def build_blackflow_floor(
             placed[cell] = "empty"
             contents.pop(cell, None)
     plain = [cell for cell in cells if placed[cell] == "incident" and "realContent" not in contents.get(cell, {})]
-    scenes = incidents(len(plain), f"{floor_seed}:incidents")
+    scenes = incidents(len(plain), f"{floor_seed}:incidents", set(placed.values()))
     for cell, scene in zip(plain, scenes):
         contents.setdefault(cell, {})["realContent"] = {"scene": scene}
     # A drawer out of families leaves the rest of the cells empty.
@@ -240,7 +240,7 @@ def build_blackflow_floor(
             if boss is None or floor == 3:
                 node["zone_end"] = True
         nodes[cell] = node
-    place_blackflow_stages(nodes, links, placed, floor_seed, stages, island, column)
+    place_stages(nodes, links, placed, floor_seed, stages, island, column)
 
     zone = {"id": zone_id, "index": index, "nodes": {node["index"]: node for node in nodes.values()}, "variation": []}
     return zone, {"layout": layout["id"], "start": list(start), "island": column}

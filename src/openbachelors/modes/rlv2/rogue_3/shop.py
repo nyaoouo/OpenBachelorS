@@ -2,7 +2,7 @@
 from ....const.json_const import false
 from ....util.faketime import faketime
 from ....util.run_random import sample
-from ..game import opening_roguelike_theme
+from ..game import roguelike_theme
 from ..month_team import MONTH_TEAM
 from ..nodes import normal_run
 from .rules import add_sigil, add_vision, initialize, totem_definitions
@@ -38,7 +38,7 @@ def add_theme_goods(run, current, theme, goods):
 
 def buy_theme_good(run, current, item_id):
     """Hand over a bought good of a type the base shop gives nothing for."""
-    kind = opening_roguelike_theme(run.theme_id)["items"][item_id]["type"]
+    kind = roguelike_theme(run.theme_id)["items"][item_id]["type"]
     if kind == "TOTEM":
         initialize(current)
         add_sigil(current, item_id, int(faketime()))

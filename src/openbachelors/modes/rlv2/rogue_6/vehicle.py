@@ -2,7 +2,7 @@ from ....util.const_json_loader import ConstJsonLike
 from .move_scrap import VEHICLE_SCRAPS
 from .scrap import (
     scrap_catalogue,
-    walk_blackflow_vehicle,
+    walk_vehicle,
     vehicle_step_cost,
 )
 
@@ -28,7 +28,7 @@ def _is_grid_position(position):
     )
 
 
-def blackflow_vehicle_landing(
+def find_vehicle_landing(
     scrap, *, origin_id, origin_pos, destination_id, destination_pos, target_type,
 ):
     if (
@@ -49,7 +49,7 @@ def blackflow_vehicle_landing(
         return {"instId": inst_id, "step": step}
 
 
-def blackflow_vehicle_spend(scrap, landing, *, breaks=False):
+def vehicle_spend(scrap, landing, *, breaks=False):
     """Use the active vehicle once; it leaves the inventory after its last use, or after any use when it `breaks`."""
     if not isinstance(landing, dict):
         return None
@@ -68,5 +68,5 @@ def blackflow_vehicle_spend(scrap, landing, *, breaks=False):
         item["useCnt"] = remaining
         return {}
     del scrap["inventory"][inst_id]
-    walk_blackflow_vehicle(scrap["activeVehicle"])
+    walk_vehicle(scrap["activeVehicle"])
     return {"inventory": [inst_id], "activeVehicle": ["instId"]}

@@ -1,7 +1,7 @@
 """rogue_4 萨卡兹的无终奇语: 去伪存真, part of module FRAGMENT (alchemyData and alchemyFormulaData)."""
 from random import Random
 
-from ..game import opening_roguelike_pending, opening_roguelike_theme, record_opening_roguelike_fact
+from ..game import roguelike_pending, roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
 from ..route import theme_module
 from . import node_upgrade
@@ -125,10 +125,10 @@ class AlchemyMixin:
 
     def rlv2_alchemy(self):
         current = self.player_data["rlv2"]["current"]
-        if opening_roguelike_pending(current, "ALCHEMY") is None:
+        if roguelike_pending(current, "ALCHEMY") is None:
             return self.unavailable_theme_action()
         if self.request_json.get("leave"):
-            self.finish_opening_scene()
+            self.finish_story_scene()
             return
         indices = self.request_json.get("fragmentIndex")
         selected = ingredients(current, indices)
@@ -138,7 +138,7 @@ class AlchemyMixin:
         result = fixed_result(piece_ids) or self.random_alchemy(current, indices, selected)
         if result is None:
             return self.unavailable_theme_action()
-        self.spend_sarkaz_fragments(
+        self.spend_fragments(
             current["module"]["fragment"],
             {"usedIds": indices, "spentWeight": sum(piece["weight"] for piece in selected)},
         )
@@ -146,7 +146,7 @@ class AlchemyMixin:
         self.record_node_fact("alchemy", fragmentIds=piece_ids)
 
     def random_alchemy(self, current, indices, selected):
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         held = {relic["id"] for _, relic in current["inventory"]["relic"]}
         row = recipe(
             [piece["id"] for piece in selected], [piece["value"] for piece in selected], held,
@@ -160,7 +160,7 @@ class AlchemyMixin:
 
     def rlv2_alchemyReward(self):
         current = self.player_data["rlv2"]["current"]
-        pending = opening_roguelike_pending(current, "ALCHEMY_REWARD")
+        pending = roguelike_pending(current, "ALCHEMY_REWARD")
         if pending is None:
             return self.unavailable_theme_action()
         items = pending["content"]["alchemyReward"]["items"].copy()
@@ -168,13 +168,13 @@ class AlchemyMixin:
         if type(index) is not int or not 0 <= index < len(items):
             return self.unavailable_theme_action()
         item_id, count = items[index]["id"], items[index]["count"]
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         if theme["items"][item_id]["type"] == "RELIC":
             self.add_run_relic(item_id)
         else:
-            self.grant_sarkaz_band_item(current, theme, item_id, count)
+            self.grant_band_item(current, theme, item_id, count)
         current["player"]["pending"] = [alchemy_pending()]
-        record_opening_roguelike_fact(
+        record_roguelike_fact(
             self.player_data, "item_gain", itemId=item_id, count=count, source="alchemy",
         )
         self.record_node_fact("alchemy_complete")

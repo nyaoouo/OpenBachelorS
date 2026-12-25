@@ -3,9 +3,10 @@ from ..base import Theme
 from .battle_pay import BATTLE_PAY
 from .squad_unlock import record_silver_seal
 from . import grid_zone, scrap, weather
-from .endings import end_zone, ending_paid, refresh_blackflow_endbooks
-from .hunt import repair_blackflow_hunt
+from .endings import end_zone, ending_paid, refresh_endbooks
+from .hunt import repair_hunt
 from .medals import collect_run
+from .memory import memory_floors
 from .monthly import MONTHLY
 from .relic_pool import relic_pool
 from .routes import router
@@ -34,12 +35,12 @@ ENTRY = Theme(
     node_medal="Rlv2PassNodeStrict",
     medal_facts={"scrap_move": "Rlv2MoveByScrap", "weather_clear": "Rlv2KillWeather", "employ_hire": "Rlv2Recruit"},
     end_zone=end_zone,
-    side_floors_passed=lambda progress: progress.get(BLACKFLOW_PORTAL, {}).get("passed", 0),
+    side_floors_passed=lambda progress: progress.get(BLACKFLOW_PORTAL, {}).get("passed", 0) + memory_floors(progress),
     ending_paid=ending_paid,
-    refresh_endbooks=refresh_blackflow_endbooks,
+    refresh_endbooks=refresh_endbooks,
     stage_rollable=stage_rollable,
     band_conditions_met=record_silver_seal,
     collect_run=collect_run,
-    refreshed=repair_blackflow_hunt,
+    refreshed=repair_hunt,
 )
 """rogue_6 沉沦者的黑流树海."""

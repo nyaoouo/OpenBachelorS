@@ -3,7 +3,7 @@ from .shop import is_shop_event
 from . import get_rlv2_manager, theme_of
 
 
-def missing_opening_roguelike_run(player_data):
+def missing_roguelike_run(player_data):
     if not player_data.is_opening:
         return False
     rogue = player_data["rlv2"]
@@ -11,7 +11,7 @@ def missing_opening_roguelike_run(player_data):
 
 
 def mark_saved_refreshable_shop(player_data):
-    if missing_opening_roguelike_run(player_data) or not player_data["rlv2"]["current"]["game"]["theme"]:
+    if missing_roguelike_run(player_data) or not player_data["rlv2"]["current"]["game"]["theme"]:
         return
     manager = get_rlv2_manager(player_data, {}, {})
     current = player_data["rlv2"]["current"]
@@ -23,7 +23,7 @@ def mark_saved_refreshable_shop(player_data):
 def resume_saved_run(player_data):
     """Login: repair what an earlier build or a crash left in a saved run."""
     mark_saved_refreshable_shop(player_data)
-    if missing_opening_roguelike_run(player_data):
+    if missing_roguelike_run(player_data):
         return
     theme_id = player_data["rlv2"]["current"]["game"]["theme"]
     theme = theme_of(theme_id)

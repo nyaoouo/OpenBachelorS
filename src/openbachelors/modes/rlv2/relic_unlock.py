@@ -371,7 +371,7 @@ CONDITIONS = (
     ),
     # hidden rows only: (what "most:stage id") a stage won with at most so many operators in the squad
     UnlockCondition(id="small_squad", battle=_small_squad),
-    # The theme counts these with count_unlock once it has the content.
+    # Only the theme can count these, once it has the content.
     UnlockCondition(
         id="event_streak", pattern=r"在一次【(?P<what>.+?)】事件中，连续(?:投硬币|参与)不小于(?P<need>\d+)次", peak=True,
     ),
@@ -471,15 +471,6 @@ def run_started(player_data, theme_id, detail, progress, *, mode, predefined):
 
 def _tally(progress):
     return progress.setdefault(RELIC_UNLOCK_TALLY, {"counts": {}, "deploys": 0, "lifeLost": 0})
-
-
-def count_unlock(player_data, theme_id, condition_id, what, amount):
-    """Count what only the theme of a run can see."""
-    from .game import RUN_PROGRESS
-
-    if theme_of(theme_id).relic_unlocks is not None:
-        counts = _tally(player_data.extra_save.save_obj[RUN_PROGRESS])["counts"]
-        _add(counts, condition_id, what, amount)
 
 
 def _snapshot(current):

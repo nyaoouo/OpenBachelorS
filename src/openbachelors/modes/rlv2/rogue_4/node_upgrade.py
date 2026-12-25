@@ -6,7 +6,7 @@ from random import Random
 
 from ..base import ThemeModule
 from ..challenge_map import REST
-from ..game import opening_roguelike_pending, record_opening_roguelike_fact
+from ..game import roguelike_pending, record_roguelike_fact
 from ..items import apply_run_resource
 from ..progress import ORDINARY_MODES
 from ..rest import SAFE_CORNER_NODES, SafeCornerNodes
@@ -147,7 +147,7 @@ class NodeUpgradeMixin:
         payment = self.idea_payment(current, cost)
         if payment is None:
             return self.unavailable_theme_action()
-        self.spend_sarkaz_fragments(current["module"]["fragment"], payment)
+        self.spend_fragments(current["module"]["fragment"], payment)
         info["upgradeList"] = [*info["upgradeList"].copy(), upgrade_id]
         if permanent:
             self.keep_upgrade(node_type, upgrade_id)
@@ -155,10 +155,10 @@ class NodeUpgradeMixin:
         if upgrade_id == PATHS_STEP:
             self.open_corner_paths()
         # A 安全的角落 already open shows its options anew.
-        pending = opening_roguelike_pending(current, "SCENE")
+        pending = roguelike_pending(current, "SCENE")
         corner = CORNER.content(self)
         if pending is not None and corner is not None and pending["content"]["scene"]["id"] == corner["enter"]:
-            self.show_opening_scene(corner["enter"])
+            self.show_story_scene(corner["enter"])
 
     def keep_upgrade(self, node_type, upgrade_id):
         collect = self.player_data["rlv2"]["outer"][self.theme_id]["collect"]
@@ -191,7 +191,7 @@ class NodeUpgradeMixin:
         if self.node_type_name(node) == "REST" and upgraded(current, CORNER_SHIELD_STEP):
             shield_id = theme["gameConst"]["shieldItemId"]
             apply_run_resource(current["player"]["property"], "SHIELD", CORNER_SHIELD)
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=shield_id, count=CORNER_SHIELD,
                 source="node_upgrade",
             )

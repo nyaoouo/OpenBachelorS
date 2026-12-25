@@ -138,11 +138,6 @@ def report_events(player_data, payload, stage_id, won):
     return {key: count for key, count in events.items() if type(count) is int and count > 0}
 
 
-def event_total(events, suffix):
-    """Sum of the events whose key ends in `,<suffix>`."""
-    return sum(count for key, count in events.items() if key.endswith(f",{suffix}"))
-
-
 def hp_ratios(events, enemy_id):
     """The shares of life logged for an enemy, from the keys `ATTRIBUTE,<enemy>,HP_RATIO,<ratio>`."""
     for key in events:

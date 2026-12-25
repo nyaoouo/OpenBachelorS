@@ -3,7 +3,7 @@ EXPEDITION_FLOORS = (2, 3, 4)
 EXPEDITION_RELIC = "rogue_6_relic_final_3"
 
 
-def blackflow_expedition_route(game, *, cleared_default, has_eye):
+def offer_expedition_route(game, *, cleared_default, has_eye):
     if (
         game["mode"] != "NORMAL"
         or game["predefined"] is not None or not cleared_default or not has_eye
@@ -12,7 +12,7 @@ def blackflow_expedition_route(game, *, cleared_default, has_eye):
     return {"phase": "offered"}
 
 
-def blackflow_expedition_pending():
+def expedition_pending():
     return {
         "index": "e_8", "type": "EXPEDITION",
         "content": {"expedition": {
@@ -21,7 +21,7 @@ def blackflow_expedition_pending():
     }
 
 
-def blackflow_expedition_depart(route, *, floor, node_id, choice, leave, recruited_ids, away_ids):
+def expedition_depart(route, *, floor, node_id, choice, leave, recruited_ids, away_ids):
     if (
         not route or route.get("phase") != "offered" or floor not in EXPEDITION_FLOORS
         or not isinstance(node_id, str) or not node_id
@@ -33,7 +33,7 @@ def blackflow_expedition_depart(route, *, floor, node_id, choice, leave, recruit
     }
 
 
-def blackflow_expedition_return(route, *, floor):
+def expedition_return(route, *, floor):
     if not route or route.get("phase") != "away" or floor != route["departureFloor"] + 1:
         return None
     return {"phase": "returned", "charInstId": route["charInstId"], "hope": 2, "relicId": EXPEDITION_RELIC}

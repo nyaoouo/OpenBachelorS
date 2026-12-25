@@ -194,7 +194,7 @@ def _recal_rune_rewards(timestamp, reachable):
 
 
 def _roguelike_milestone_rewards(timestamp):
-    # claim_opening_roguelike_rewards pays every milestone of every theme in the topic table.
+    # claim_roguelike_rewards pays every milestone of every theme in the topic table.
     table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
     topics = table["topics"]
     for theme_id, theme in table["details"]:

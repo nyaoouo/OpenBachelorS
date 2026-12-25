@@ -3,7 +3,7 @@
 Amounts follow the choice table, floors PRTS 事件一览. See incident_events.py for the form of a row.
 """
 from ....util.run_random import Random
-from ..game import opening_roguelike_theme
+from ..game import roguelike_theme
 from ..incident_events import option
 from ..items import available_run_relics
 from .curses import curse_candidates
@@ -30,7 +30,7 @@ def draw_event_pool(route, pool_id, key):
     if pool_id not in (RELIC_POOL, CURSE_POOL, SCHOLAR_POOL, *POOL_ROWS):
         return None
     current = route.player_data["rlv2"]["current"]
-    theme = opening_roguelike_theme(route.theme_id)
+    theme = roguelike_theme(route.theme_id)
     rng = Random(key)
     if pool_id == SCHOLAR_POOL:
         pool_id = CURSE_POOL if rng.random() < SCHOLAR_CURSE_CHANCE else RELIC_POOL

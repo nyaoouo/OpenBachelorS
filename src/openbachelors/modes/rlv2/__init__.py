@@ -46,7 +46,7 @@ def overview_items() -> list[dict]:
     from ...util.const_json_loader import const_json_loader
     from .items import unsupported_relic_effects
     from .month_mission import uncounted_month_tasks
-    from .month_team import opening_month_team_relic
+    from .month_team import month_team_relic
     from .relic_unlock import unread_conditions
 
     table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
@@ -62,7 +62,7 @@ def overview_items() -> list[dict]:
         items.extend(
             {"id": f"month-team-relic:{theme_id}:{team_id}", "state": "off",
              "reason": "本期月度小队的初始收藏品未知，开局不发放。"}
-            for team_id, _ in detail["monthSquad"] if opening_month_team_relic(theme_id, team_id) is None
+            for team_id, _ in detail["monthSquad"] if month_team_relic(theme_id, team_id) is None
         )
         if unread := unread_conditions(theme_id):
             listed = "、".join(unread)

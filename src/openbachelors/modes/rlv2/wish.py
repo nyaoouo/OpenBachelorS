@@ -5,9 +5,9 @@ from ...util.const_json_loader import const_json_loader
 from . import theme_of
 from .game import (
     RUN_PROGRESS,
-    opening_roguelike_pending,
-    opening_roguelike_theme,
-    record_opening_roguelike_fact,
+    roguelike_pending,
+    roguelike_theme,
+    record_roguelike_fact,
 )
 from .items import available_run_relics
 from .nodes import HOSTED_DICE, NODE_KINDS, node_scene, normal_run
@@ -80,7 +80,7 @@ class WishNodes:
         floor, node_id = route.node_record_key().split(":")
         rng = Random(f"{route.procedural_seed()}:wish:{floor}:{node_id}")
         pool = available_run_relics(
-            opening_roguelike_theme(theme), current["inventory"], grade=current["game"]["modeGrade"],
+            roguelike_theme(theme), current["inventory"], grade=current["game"]["modeGrade"],
         )
         picks = {}
         wish = theme_of(theme).nodes.wish
@@ -159,7 +159,7 @@ class WishNodes:
         """Resolve the pending wish dice: REROLL once (costs one die) or LEAVE with the result."""
         current = route.player_data["rlv2"]["current"]
         player = current["player"]
-        pending = opening_roguelike_pending(current, "DICE")["content"]["dice"]
+        pending = roguelike_pending(current, "DICE")["content"]["dice"]
         if action == "REROLL":
             if not pending["rerollCount"] or current["module"]["dice"]["count"] < 1:
                 return route.response.update(result=1, error="Unavailable Integrated Strategies reroll")
@@ -178,7 +178,7 @@ class WishNodes:
         floor, node_id = state["key"].split(":")
         rng = Random(f"{route.procedural_seed()}:wish-roll:{floor}:{node_id}:{result['diceRoll']}")
         pool = [item for item, _ in available_run_relics(
-            opening_roguelike_theme(route.theme_id), current["inventory"], grade=current["game"]["modeGrade"],
+            roguelike_theme(route.theme_id), current["inventory"], grade=current["game"]["modeGrade"],
         )]
         extra = [item for item in pool if item != wished]
         gained = []
@@ -190,13 +190,13 @@ class WishNodes:
                 gained.append(rng.choice(extra))
         for relic in gained:
             route.add_run_relic(relic)
-            record_opening_roguelike_fact(route.player_data, "item_gain", itemId=relic, count=1, source="scene")
-        record_opening_roguelike_fact(
+            record_roguelike_fact(route.player_data, "item_gain", itemId=relic, count=1, source="scene")
+        record_roguelike_fact(
             route.player_data, "dice_resolve", floor=int(floor), roll=result["diceRoll"],
             groupId=wish.dice.group, eventId=result["diceEventId"],
         )
         del route.player_data.extra_save.save_obj[RUN_PROGRESS][HOSTED_DICE]
-        route.show_opening_scene(wish.result)
+        route.show_story_scene(wish.result)
         return None
 
 

@@ -26,7 +26,7 @@ def investigation_marker(challenge_id):
     return registration[1].marker if registration is not None else None
 
 
-def opening_challenge_variant(game, progress=None):
+def challenge_variant(game, progress=None):
     if game["mode"] != "CHALLENGE":
         return None
     preset = game["predefined"]
@@ -41,7 +41,7 @@ def opening_challenge_variant(game, progress=None):
     return preset
 
 
-def opening_challenge_definition(theme, challenge_id):
+def challenge_definition(theme, challenge_id):
     # An init row alone does not provide a playable preset. See the investigation audit.
     registration = investigation(challenge_id)
     if registration is None:
@@ -79,10 +79,10 @@ def _supported_task(task):
     return kind == "ITEM_COST" and target in ("GOLD", "DICE_POINT")
 
 
-def opening_challenge_init(theme, grade, challenge_id):
+def challenge_init(theme, grade, challenge_id):
     if investigation_marker(challenge_id) is not None and grade != 0:
         return None
-    if opening_challenge_definition(theme, challenge_id) is None:
+    if challenge_definition(theme, challenge_id) is None:
         return None
     return next(
         (
@@ -95,7 +95,7 @@ def opening_challenge_init(theme, grade, challenge_id):
     )
 
 
-def opening_challenge_is_unlocked(outer, challenge_id):
+def challenge_is_unlocked(outer, challenge_id):
     registration = _investigations().get(challenge_id)
     predecessors = registration[1].prerequisites if registration is not None else None
     if predecessors is None:
@@ -108,7 +108,7 @@ def opening_challenge_is_unlocked(outer, challenge_id):
     )
 
 
-def opening_challenge_progress(outer):
+def challenge_progress(outer):
     if "challenge" not in outer:
         outer["challenge"] = {}
     challenge = outer["challenge"]
@@ -118,8 +118,8 @@ def opening_challenge_progress(outer):
     return challenge
 
 
-def opening_challenge_levels(theme, game, progress=None):
-    preset = opening_challenge_variant(game, progress)
+def predefined_levels(theme, game, progress=None):
+    preset = challenge_variant(game, progress)
     if preset not in _investigations():
         return None
     level_tables = theme["detailConst"]["predefinedLevelTable"]
@@ -127,7 +127,7 @@ def opening_challenge_levels(theme, game, progress=None):
     return level_tables[key]["levels"] if key in level_tables else None
 
 
-def opening_challenge_experience(battle_type, kills, *, guard_lane=False):
+def challenge_experience(battle_type, kills, *, guard_lane=False):
     # An accepted result provides the total kills. Credit each at the normal
     # enemy rate and use the battle node's multiplier.
     multiplier = 30 if guard_lane else {
@@ -176,8 +176,8 @@ def _task_progress(theme, task, facts, level, *, battle_gold_only):
     return min(achieved, required), required
 
 
-def opening_challenge_tasks(theme, challenge_id, facts, level):
-    row = opening_challenge_definition(theme, challenge_id)
+def challenge_tasks(theme, challenge_id, facts, level):
+    row = challenge_definition(theme, challenge_id)
     if row is None:
         return []
     battle_gold_only = investigation(challenge_id)[1].battle_gold_only
@@ -194,7 +194,7 @@ def _tasks_completed(tasks):
     return bool(tasks) and all(task["progress"][0] >= task["progress"][1] for task in tasks)
 
 
-def describe_opening_challenge(brief, theme, tasks):
+def describe_challenge(brief, theme, tasks):
     if not tasks:
         return
     primary = theme["challenges"][brief["predefined"]]["defaultTaskId"]
@@ -204,11 +204,11 @@ def describe_opening_challenge(brief, theme, tasks):
     brief["innerMissionProcessAddition"] = progress
 
 
-def settle_opening_roguelike_challenge(player_data, theme, outer, brief, tasks):
-    row = opening_challenge_definition(theme, brief["predefined"])
+def settle_roguelike_challenge(player_data, theme, outer, brief, tasks):
+    row = challenge_definition(theme, brief["predefined"])
     if row is None:
         return None
-    challenge = opening_challenge_progress(outer)
+    challenge = challenge_progress(outer)
     challenge_id = row["challengeId"]
     rewards = challenge["reward"]
     before = challenge_id in rewards and bool(rewards[challenge_id])

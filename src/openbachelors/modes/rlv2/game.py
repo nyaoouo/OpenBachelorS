@@ -14,31 +14,31 @@ from . import theme_of
 from .shop import is_shop_event
 from ...mission.missions import grant_mission_reward
 from ...user.profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
-from .squad_unlock import settle_opening_roguelike_bands
+from .squad_unlock import settle_roguelike_bands
 from . import relic_unlock
 from .challenge import (
-    describe_opening_challenge,
+    describe_challenge,
     investigation_marker,
-    opening_challenge_tasks,
-    opening_challenge_variant,
-    settle_opening_roguelike_challenge,
+    challenge_tasks,
+    challenge_variant,
+    settle_roguelike_challenge,
 )
 from .meta import (
-    settle_opening_roguelike_meta,
-    sync_opening_roguelike_talent_points,
+    settle_roguelike_meta,
+    sync_roguelike_talent_points,
 )
-from .medals import record_opening_roguelike_medal_run, refresh_opening_roguelike_medals
-from .month_mission import settle_opening_roguelike_month_missions
+from .medals import record_roguelike_medal_run, refresh_roguelike_medals
+from .month_mission import settle_roguelike_month_missions
 from .month_team import (
     MONTH_TEAM,
     MONTH_TEAM_BP_ELIGIBLE,
-    project_opening_month_team_ending,
-    refresh_opening_month_teams,
-    settle_opening_month_team,
+    project_month_team_ending,
+    refresh_month_teams,
+    settle_month_team,
 )
 from .progress import (
-    restore_opening_roguelike_band,
-    settle_opening_roguelike_progress,
+    restore_roguelike_band,
+    settle_roguelike_progress,
 )
 from ...user.operator_reward import award_opening_operator
 from ...user.skin_reward import grant_opening_skin, player_owns_skin
@@ -50,13 +50,13 @@ NORMAL_ENDING_TIMES = "opening_roguelike_normal_ending_ts"
 ROGUELIKE_BP_PER_DIAMOND = 200
 
 
-def opening_roguelike_theme(theme):
+def roguelike_theme(theme):
     details = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"]
     return details[theme] if theme in details else None
 
 
-def opening_roguelike_boss_ending(theme, stage_id, preferred):
-    config = opening_roguelike_theme(theme)
+def roguelike_boss_ending(theme, stage_id, preferred):
+    config = roguelike_theme(theme)
     stage = config["stages"][stage_id]
     boss = stage["specialNodeId"]
     if not stage["isBoss"] or boss is None:
@@ -69,13 +69,13 @@ def opening_roguelike_boss_ending(theme, stage_id, preferred):
     return next(iter(endings), theme_of(theme).boss_endings.get(boss))
 
 
-def begin_opening_roguelike_progress(player_data):
+def begin_roguelike_progress(player_data):
     extra = player_data.extra_save.save_obj
     extra.pop(RUN_PROGRESS, None)
     extra.pop(LAST_SETTLEMENT, None)
 
 
-def record_opening_roguelike_visit(player_data, battle_type=None, kills=0, *, arrived=True):
+def record_roguelike_visit(player_data, battle_type=None, kills=0, *, arrived=True):
     progress = player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
     if arrived:
         progress["cntArrivedNode"] = progress.get("cntArrivedNode", 0) + 1
@@ -84,7 +84,7 @@ def record_opening_roguelike_visit(player_data, battle_type=None, kills=0, *, ar
         progress["cntKillEnemy"] = progress.get("cntKillEnemy", 0) + kills
 
 
-def record_opening_roguelike_fact(player_data, kind, **values):
+def record_roguelike_fact(player_data, kind, **values):
     progress = player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
     facts = progress.setdefault("facts", [])
     if kind == "floor_enter" and any(
@@ -94,7 +94,7 @@ def record_opening_roguelike_fact(player_data, kind, **values):
     facts.append({"id": len(facts) + 1, "kind": kind, **values})
 
 
-def opening_roguelike_battle_result(
+def roguelike_battle_result(
     player_data, payload, stage_id, *, supplemental_observation=None,
 ):
     try:
@@ -123,7 +123,7 @@ def opening_roguelike_battle_result(
         return None
 
 
-def opening_roguelike_pending(current, kind):
+def roguelike_pending(current, kind):
     player = current["player"]
     if player is None:
         return None
@@ -133,9 +133,9 @@ def opening_roguelike_pending(current, kind):
     return pending[0] if pending[0]["type"] == kind or (kind == "SHOP" and is_shop_event(pending[0])) else None
 
 
-def queue_opening_roguelike_settlement(player_data, ending=None):
+def queue_roguelike_settlement(player_data, ending=None):
     current = player_data["rlv2"]["current"]
-    if opening_roguelike_pending(current, "GAME_SETTLE") is not None:
+    if roguelike_pending(current, "GAME_SETTLE") is not None:
         return
 
     player, game = current["player"], current["game"]
@@ -147,16 +147,16 @@ def queue_opening_roguelike_settlement(player_data, ending=None):
     level = max(1, zone - 999)
     progress = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
     if game["mode"] == MONTH_TEAM:
-        theme = opening_roguelike_theme(game["theme"])
+        theme = roguelike_theme(game["theme"])
         outer = player_data["rlv2"]["outer"][game["theme"]]
-        project_opening_month_team_ending(current, theme, outer, progress.get("monthTeamActions", 0))
+        project_month_team_ending(current, theme, outer, progress.get("monthTeamActions", 0))
     end_zone_id = f"zone_{level}"
     own = theme_of(game["theme"])
     if own.end_zone is not None and (found := own.end_zone(current, progress, level, zone, ending)) is not None:
         level, end_zone_id = found
     band = progress.get("band")
     if band is None:
-        band = restore_opening_roguelike_band(opening_roguelike_theme(game["theme"]), current)
+        band = restore_roguelike_band(roguelike_theme(game["theme"]), current)
     brief = {
         "level": level, "over": True, "success": int(success),
         "ending": ending or "",
@@ -170,10 +170,10 @@ def queue_opening_roguelike_settlement(player_data, ending=None):
             "vision": 0, "chaos": [],
         },
     }
-    if preset := opening_challenge_variant(game, progress):
-        theme = opening_roguelike_theme(game["theme"])
-        tasks = opening_challenge_tasks(theme, preset, progress.get("facts", ()), prop["level"])
-        describe_opening_challenge(brief, theme, tasks)
+    if preset := challenge_variant(game, progress):
+        theme = roguelike_theme(game["theme"])
+        tasks = challenge_tasks(theme, preset, progress.get("facts", ()), prop["level"])
+        describe_challenge(brief, theme, tasks)
     recruits = [
         {
             "instId": inst_id, "charId": char["charId"], "type": char["type"], "isUpgrade": bool(char["upgradePhase"]),
@@ -213,8 +213,8 @@ def queue_opening_roguelike_settlement(player_data, ending=None):
     player["state"] = "PENDING"
 
 
-def score_opening_roguelike(brief, record):
-    theme = opening_roguelike_theme(brief["theme"])
+def score_roguelike(brief, record):
+    theme = roguelike_theme(brief["theme"])
     factor = next(
         (entry["scoreFactor"] for _, entry in theme["difficulties"]
          if entry["modeDifficulty"] == brief["mode"] and entry["grade"] == brief["modeGrade"]),
@@ -239,11 +239,11 @@ def score_opening_roguelike(brief, record):
     return detail, factor, score
 
 
-def settle_opening_roguelike(player_data):
+def settle_roguelike(player_data):
     rogue = player_data["rlv2"]
     extra = player_data.extra_save.save_obj
     current = rogue["current"]
-    pending = opening_roguelike_pending(current, "GAME_SETTLE")
+    pending = roguelike_pending(current, "GAME_SETTLE")
     if pending is None:
         return extra.get(LAST_SETTLEMENT, {"result": 1, "error": "No Integrated Strategies run to settle"})
 
@@ -251,17 +251,17 @@ def settle_opening_roguelike(player_data):
     run = extra.get(RUN_PROGRESS, {})
     result = pending["content"]["result"].copy()
     brief, record = result["brief"], result["record"]
-    theme = opening_roguelike_theme(brief["theme"])
+    theme = roguelike_theme(brief["theme"])
     if not brief["band"]:
-        brief["band"] = restore_opening_roguelike_band(theme, current)
-    detail, factor, score = score_opening_roguelike(brief, record)
+        brief["band"] = restore_roguelike_band(theme, current)
+    detail, factor, score = score_roguelike(brief, record)
     progress = rogue["outer"][brief["theme"]]
     bp = progress["bp"]
     point_before = bp["point"]
     bp["point"] += score
-    talent_points, talent_score_change = settle_opening_roguelike_meta(player_data, brief, score)
+    talent_points, talent_score_change = settle_roguelike_meta(player_data, brief, score)
     started = bool(len(current["map"]["zones"]))
-    settled_ending = settle_opening_roguelike_progress(
+    settled_ending = settle_roguelike_progress(
         theme,
         progress,
         brief,
@@ -269,35 +269,35 @@ def settle_opening_roguelike(player_data):
         started=started,
     )
     theme_id = brief["theme"]
-    settle_opening_roguelike_bands(player_data, theme_id, theme, brief, record, current, started=started)
+    settle_roguelike_bands(player_data, theme_id, theme, brief, record, current, started=started)
     relic_unlock.run_settled(player_data, theme_id, theme, brief, record, current, run, started=started)
     timed = theme_of(theme_id).timed_endings
     if brief["mode"] == "NORMAL" and settled_ending is not None and (timed is None or settled_ending in timed):
         times = extra.setdefault(NORMAL_ENDING_TIMES, {}).setdefault(theme_id, {})
         times[settled_ending] = max(times.get(settled_ending, 0), brief["endTs"])
     new_points = {"cnt": score, "from": point_before, "to": bp["point"]}
-    mission, mission_points, mission_growth = settle_opening_roguelike_month_missions(
+    mission, mission_points, mission_growth = settle_roguelike_month_missions(
         player_data, brief, result, run, timestamp,
     )
     no_points = {"cnt": 0, "from": bp["point"], "to": bp["point"]}
-    month_team = settle_opening_month_team(
+    month_team = settle_month_team(
         player_data, theme, progress, brief, timestamp, started=started,
         actions=run.get("monthTeamActions", 0), bp_eligible=run.get(MONTH_TEAM_BP_ELIGIBLE),
     )
     if month_team is None:
-        refresh_opening_month_teams(theme_id, theme, progress, timestamp)
+        refresh_month_teams(theme_id, theme, progress, timestamp)
     challenge = None
-    if preset := opening_challenge_variant(brief, run):
-        tasks = opening_challenge_tasks(
+    if preset := challenge_variant(brief, run):
+        tasks = challenge_tasks(
             theme, preset, run.get("facts", ()), current["player"]["property"]["level"],
         )
-        describe_opening_challenge(brief, theme, tasks)
-        challenge = settle_opening_roguelike_challenge(player_data, theme, progress, brief, tasks)
+        describe_challenge(brief, theme, tasks)
+        challenge = settle_roguelike_challenge(player_data, theme, progress, brief, tasks)
     elif brief["mode"] == "CHALLENGE" and investigation_marker(brief["predefined"]) is not None:
         brief.update(innerMission=False, innerMissionProcess=[0, 1], innerMissionProcessAddition={})
     if started:
-        record_opening_roguelike_medal_run(player_data, theme, progress, brief, record, run)
-    refresh_opening_roguelike_medals(player_data, timestamp, theme_id)
+        record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
+    refresh_roguelike_medals(player_data, timestamp, theme_id)
     summary = {
         "game": {
             "brief": brief, "record": record,
@@ -325,7 +325,7 @@ def settle_opening_roguelike(player_data):
     return summary.copy()
 
 
-def grant_opening_roguelike_reward(player_data, milestone, items):
+def grant_roguelike_reward(player_data, milestone, items):
     kind, item_id = milestone["itemType"], milestone["itemID"]
     item = {"type": kind, "id": item_id, "count": milestone["itemCount"]}
     timestamp = int(faketime())
@@ -345,8 +345,8 @@ def grant_opening_roguelike_reward(player_data, milestone, items):
     items.append(item)
 
 
-def claim_opening_roguelike_rewards(player_data, theme, reward_ids, purchase_cost=None):
-    theme_config = opening_roguelike_theme(theme)
+def claim_roguelike_rewards(player_data, theme, reward_ids, purchase_cost=None):
+    theme_config = roguelike_theme(theme)
     if theme_config is None:
         return {"items": []}
 
@@ -371,9 +371,9 @@ def claim_opening_roguelike_rewards(player_data, theme, reward_ids, purchase_cos
             status["androidDiamond"] -= cost
             status["iosDiamond"] -= cost
             bp["point"] += cost * ROGUELIKE_BP_PER_DIAMOND
-            sync_opening_roguelike_talent_points(player_data, theme)
-        grant_opening_roguelike_reward(player_data, milestone, items)
+            sync_roguelike_talent_points(player_data, theme)
+        grant_roguelike_reward(player_data, milestone, items)
         bp["reward"][reward_id] = 1
     if bp["point"] > point_before:
-        refresh_opening_roguelike_medals(player_data, int(faketime()), theme)
+        refresh_roguelike_medals(player_data, int(faketime()), theme)
     return {"items": items}

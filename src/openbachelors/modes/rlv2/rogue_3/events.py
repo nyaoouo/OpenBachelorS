@@ -1,7 +1,7 @@
 """rogue_3 探索者的银凇止境: its 不期而遇 events without a battle, and what their random rewards draw from."""
 from random import Random
 
-from ..game import opening_roguelike_theme
+from ..game import roguelike_theme
 from ..incident_events import ALL, option
 from ..items import available_run_relics
 from .rules import totem_definitions
@@ -180,7 +180,7 @@ INCIDENTS = {
 
 def resolve_event_pool(run, pool_id, key):
     """The item a pool id of an event row stands for; `key` ends with the number of the draw."""
-    theme = opening_roguelike_theme(run.theme_id)
+    theme = roguelike_theme(run.theme_id)
     if pool_id == "pool_all_totem":
         return Random(key).choice(supported_pool(theme, totem_definitions()))
     if pool_id == "pool_double_ticket":

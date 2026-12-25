@@ -9,7 +9,7 @@ _REST_SCENE = "scene_ro3_rest1_enter"
 _FINAL_BOSSES = ("ro3_b_4", "ro3_b_5")
 
 
-def sami_traveler_floor(floor, seed, node_index, types):
+def traveler_floor(floor, seed, node_index, types):
     if floor == 5:
         rng = Random(f"{seed}:sami-investigation-traveler:{floor}")
         second = (types["boss"], rng.choice(_FINAL_BOSSES))

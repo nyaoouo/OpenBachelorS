@@ -1,10 +1,11 @@
 from .expedition import EXPEDITION_CHOICE
-from .incidents import INCIDENT_SCENES, INCIDENT_TRADES, LIFE, incident_price
+from .incidents import INCIDENT_SCENES, INCIDENT_TRADES, incident_price
 from .surprise import QUIET_REWARDS, QUIET_SCENES
 from .ending_4 import (
     BLUEPRINT_CHOICE, BLUEPRINT_RELIC, RESCUE_CHOICE, RESCUE_RELIC, SUN_SCENES,
 )
 from .ending_3 import GODDESS_RELIC, TUNING_SCENES, VILLAGE_CHOICE
+from ..game import roguelike_theme
 
 
 BLACKFLOW_RULES = "blackflowRules"
@@ -22,6 +23,8 @@ BLACKFLOW_SCOUT_CHOICES = {
 BLACKFLOW_STEPS = {1: 5, 2: 6, 3: 7, 4: 8, 5: 8}
 # The side floor of 误入奇境 has the zone index of this base plus its entrance floor.
 BLACKFLOW_PORTAL, PORTAL_ZONE_BASE = "blackflowPortal", 2000
+# The second floor IV of 追忆.
+BLACKFLOW_MEMORY, MEMORY_ZONE = "blackflowMemory", {"index": 3004, "id": "zone_4_1"}
 BLACKFLOW_LIGHT = 67108864
 BLACKFLOW_DOOR = 4194304
 BLACKFLOW_FINAL = 8388608
@@ -82,11 +85,11 @@ BLACKFLOW_SCENES = {
 BLACKFLOW_CHOICES = {choice for choices in BLACKFLOW_SCENES.values() for choice in choices}
 
 
-def blackflow_route_unlocked(record):
+def route_unlocked(record):
     return record.get("endingCnt", {}).get("NORMAL", {}).get(BLACKFLOW_DEFAULT_ENDING, 0) > 0
 
 
-def has_blackflow_beta(inventory):
+def has_beta_relic(inventory):
     return any(item["id"] == BLACKFLOW_BETA for _, item in inventory["relic"])
 
 
@@ -101,12 +104,12 @@ def _truth_node(zone):
             return node
 
 
-def blackflow_truth_marked(zone):
+def truth_marked(zone):
     node = _truth_node(zone)
     return node is not None and "attach" in node and BLACKFLOW_TRUTH_MARK in node["attach"].copy()
 
 
-def mark_blackflow_truth(zone):
+def mark_truth(zone):
     node = _truth_node(zone)
     if node is None:
         return None
@@ -116,7 +119,7 @@ def mark_blackflow_truth(zone):
     return node["index"]
 
 
-def blackflow_light_nodes(zone, *, grade, split, visited):
+def light_nodes(zone, *, grade, split, visited):
     light = next((node["pos"] for _, node in _node_items(zone) if node["type"] == BLACKFLOW_LIGHT), None)
     if light is None:
         return []
@@ -135,7 +138,7 @@ def client_choice_preview(pending):
     return pending
 
 
-def blackflow_choice_pending(scene_id, *, marked=False, disabled=(), hidden=(), prop=None):
+def pending_choice_scene(scene_id, *, marked=False, disabled=(), hidden=(), prop=None):
     choices = [choice for choice in BLACKFLOW_SCENES[scene_id] if choice not in hidden]
     additional = {choice: {"costs": [], "rewards": []} for choice in choices}
     locked = set(disabled)
@@ -163,11 +166,13 @@ def blackflow_choice_pending(scene_id, *, marked=False, disabled=(), hidden=(), 
     for choice, (item, count) in QUIET_REWARDS.items():
         if choice in additional:
             additional[choice]["rewards"] = [{"id": item, "count": count}]
+    items = roguelike_theme("rogue_6")["items"]
     for choice in INCIDENT_TRADES.keys() & additional.keys():
         price, goods = incident_price(choice, prop), INCIDENT_TRADES[choice][1]
         if price is not None and price[1]:
             item, count = price
-            additional[choice]["costs"] = [{"id": item, "type": "HP" if item == LIFE else "GOLD", "count": count}]
+            if item in items:
+                additional[choice]["costs"] = [{"id": item, "type": items[item]["type"], "count": count}]
         # The pools have no item id of their own.
         additional[choice]["rewards"] = [
             {"id": item, "count": count} for item, count in goods if item.startswith("rogue_6_")

@@ -57,22 +57,22 @@ BLACKFLOW_SMALL_GIFT_POOL = tuple(
 BLACKFLOW_SMALL_GIFT_ENDING_RELICS = {"rogue_6_relic_fight_16", "rogue_6_relic_fight_17"}
 
 
-def _blackflow_band_completed_ending(theme, record, band):
+def _band_completed_ending(theme, record, band):
     endings = record.get("bandCnt", {}).get(band, {})
     return any(ending in endings and type(endings[ending]) is int and endings[ending] > 0
                for ending, _ in theme["endings"])
 
 
-def blackflow_ground_armor_eligible(theme, record):
-    return _blackflow_band_completed_ending(theme, record, "rogue_6_band_13")
+def ground_armor_eligible(theme, record):
+    return _band_completed_ending(theme, record, "rogue_6_band_13")
 
 
-def blackflow_band_relics_eligible(theme, record):
+def band_relics_eligible(theme, record):
     return [item_id for band, item_id in BLACKFLOW_BAND_RELICS.items()
-            if _blackflow_band_completed_ending(theme, record, band)]
+            if _band_completed_ending(theme, record, band)]
 
 
-def blackflow_unlocked_relics(theme, record, zones):
+def history_unlocked_relics(theme, record, zones):
     """Locked relics whose condition the account's Blackflow history meets; `zones` are the floors passed."""
     normal = record.get("endingCnt", {}).get("NORMAL", {})
     endings = {ending: normal[ending] for ending, _ in theme["endings"] if ending in normal and normal[ending] > 0}
@@ -113,8 +113,8 @@ def relic_pool(run_progress):
     return frozenset(unlocked), BLACKFLOW_UNLOCKED_RELICS in rules
 
 
-def blackflow_small_gift_unlock(theme, record):
-    if not _blackflow_band_completed_ending(theme, record, "rogue_6_band_21"):
+def small_gift_unlock(theme, record):
+    if not _band_completed_ending(theme, record, "rogue_6_band_21"):
         return None
     normal = record.get("endingCnt", {}).get("NORMAL", {})
     count = sum(normal[ending] for ending, _ in theme["endings"]
@@ -122,7 +122,7 @@ def blackflow_small_gift_unlock(theme, record):
     return 2 if count >= 4 else 1
 
 
-def blackflow_small_gift_candidates(theme, inventory, unlock, *, excluded=()):
+def small_gift_candidates(theme, inventory, unlock, *, excluded=()):
     if unlock not in (1, 2) or theme["gameConst"]["goldItemId"] != "rogue_6_gold":
         return ()
     unavailable = {row["id"] for _, row in inventory["relic"]}.union(excluded)

@@ -1,6 +1,6 @@
 from random import Random
 
-from .game import RUN_PROGRESS, opening_roguelike_theme
+from .game import RUN_PROGRESS, roguelike_theme
 from .challenge_map import REST, SACRIFICE
 from .route import MAX_ROWS, STORY, put_scene
 from .scene import INCIDENT
@@ -45,7 +45,7 @@ def node_scene(theme_id, scene_id, choices, rewards=None, costs=None):
     The 2.7.91 client reads a reward preview as {id, type: NONE | ITEM | MISSION} and ignores its count,
     while a cost uses the table item type.
     """
-    items = opening_roguelike_theme(theme_id)["items"]
+    items = roguelike_theme(theme_id)["items"]
     rewards, costs = rewards or {}, costs or {}
     return {
         "index": "e_7",

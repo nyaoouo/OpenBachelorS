@@ -1,37 +1,37 @@
 """The run of a rogue_5 game."""
 from random import Random
 
-from ..game import RUN_PROGRESS, opening_roguelike_pending
+from ..game import RUN_PROGRESS, roguelike_pending
 from ..map import available_stages, stage_choices
 from ..shop import shop_content
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
 from .challenge import YAN_COPPERS
-from .coin_gain import YanCoinRoute
-from .copper import INVESTIGATION_BAG, initialize_yan_copper_bag
-from .rules import SKY_SHOP, SMOKE, YanOpeningRoute
-from .band_24 import YanAgentRoute
+from .coin_gain import CoinRoute
+from .copper import INVESTIGATION_BAG, initialize_copper_bag
+from .rules import SKY_SHOP, SMOKE, RulesRoute
+from .band_24 import AgentRoute
 from .refresh import (
     YAN_REFRESH,
     YAN_REFRESH_RULE,
     YAN_REFRESH_TALENT,
-    spend_yan_kit,
-    yan_kit_count,
-    yan_refresh_enabled,
-    yan_refresh_surcharge,
+    spend_kit,
+    kit_count,
+    refresh_enabled,
+    refresh_surcharge,
 )
-from .talents import YanTalentRoute
-from .throws import YanThrowRoute
+from .talents import TalentRoute
+from .throws import ThrowRoute
 from ..run import Rlv2BasicManager
 
 
 class Rlv2Theme5BasicManager(
-    WaitingBattleRoute, YanAgentRoute, YanTalentRoute, YanCoinRoute, YanThrowRoute, YanOpeningRoute, NodeSceneRoute,
+    WaitingBattleRoute, AgentRoute, TalentRoute, CoinRoute, ThrowRoute, RulesRoute, NodeSceneRoute,
     Rlv2BasicManager,
 ):
     def investigation_started(self, current, preset):
         if preset == YAN_COPPERS:
-            initialize_yan_copper_bag(current, INVESTIGATION_BAG)
+            initialize_copper_bag(current, INVESTIGATION_BAG)
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):
         if preset != YAN_COPPERS:
@@ -50,13 +50,13 @@ class Rlv2Theme5BasicManager(
         if self.player_data.is_opening and self.procedural_seed() is not None:
             unlocked = self.player_data["rlv2"]["outer"][self.theme_id]["buff"]["unlocked"]
             owned = YAN_REFRESH_TALENT in unlocked and bool(unlocked[YAN_REFRESH_TALENT])
-            if yan_refresh_enabled(self.player_data["rlv2"]["current"]["game"], owned):
+            if refresh_enabled(self.player_data["rlv2"]["current"]["game"], owned):
                 self.player_data.extra_save.save_obj[RUN_PROGRESS][YAN_REFRESH] = {"version": 1, "nodes": {}}
 
-    def regenerate_yan_shelf(self):
+    def regenerate_shelf(self):
         """A fresh shelf that keeps the candle smoke when it is still unsold, since it is offered only once a run."""
         goods = self.get_good_lst()
-        shelf = shop_content(opening_roguelike_pending(self.player_data["rlv2"]["current"], "SHOP"))["goods"].copy()
+        shelf = shop_content(roguelike_pending(self.player_data["rlv2"]["current"], "SHOP"))["goods"].copy()
         smoke = next(
             (good for good in shelf if good["itemId"] == SMOKE and good["count"] and not good.get("_sold")), None,
         )
@@ -67,7 +67,7 @@ class Rlv2Theme5BasicManager(
     def refresh_site(self, current):
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         cursor = current["player"]["cursor"]
-        event = opening_roguelike_pending(current, "SHOP")
+        event = roguelike_pending(current, "SHOP")
         if (
             YAN_REFRESH not in progress or cursor["position"] is None or current["player"]["state"] != "PENDING"
             or event is None or shop_content(event)["id"] == SKY_SHOP
@@ -78,10 +78,10 @@ class Rlv2Theme5BasicManager(
         return {
             "key": f"{cursor['zone']}:{self.get_current_node()['index']}", "state_key": YAN_REFRESH,
             "rule": {
-                **YAN_REFRESH_RULE, "surcharge": yan_refresh_surcharge(current["game"]["modeGrade"]), "discount": 0,
+                **YAN_REFRESH_RULE, "surcharge": refresh_surcharge(current["game"]["modeGrade"]), "discount": 0,
             },
-            "regenerate": self.regenerate_yan_shelf, "bought": self.shop_bought_items(current),
-            "funds": lambda: yan_kit_count(consumable), "pay": lambda cost: spend_yan_kit(consumable, cost),
+            "regenerate": self.regenerate_shelf, "bought": self.shop_bought_items(current),
+            "funds": lambda: kit_count(consumable), "pay": lambda cost: spend_kit(consumable, cost),
         }
 
     def get_raidian_buff_lst(self, stage_floor):

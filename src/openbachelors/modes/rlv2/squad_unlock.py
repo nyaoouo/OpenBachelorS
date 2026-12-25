@@ -3,7 +3,7 @@ from re import match
 from ...const.filepath import CHARACTER_TABLE, CONFIG_JSON, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...util.helper import get_char_num_id
-from .progress import ORDINARY_MODES, opening_roguelike_init
+from .progress import ORDINARY_MODES, roguelike_init
 from . import theme_of
 
 
@@ -127,7 +127,7 @@ def _band_key(detail, squads, band_id):
     return detail["bandRef"][band_id]["normalBandId"]
 
 
-def opening_roguelike_medal_band_count(player_data, theme_id, detail, progress):
+def roguelike_medal_band_count(player_data, theme_id, detail, progress):
     stored = player_data.extra_save.save_obj.get(BAND_PROGRESS, {}).get(theme_id, {})
     variants = detail["bandRef"]
     defaults = set()
@@ -146,7 +146,7 @@ def opening_roguelike_medal_band_count(player_data, theme_id, detail, progress):
     return len(verified)
 
 
-def refresh_opening_roguelike_bands(player_data, theme_id, detail):
+def refresh_roguelike_bands(player_data, theme_id, detail):
     """Keep the server-side unlock record and project it into `collect.band`; an unlocked squad never relocks."""
     outer = player_data["rlv2"]["outer"]
     if theme_id not in outer or "collect" not in outer[theme_id]:
@@ -196,7 +196,7 @@ def refresh_opening_roguelike_bands(player_data, theme_id, detail):
         bands[band_id] = wanted
 
 
-def opening_roguelike_band_unlocked(player_data, theme_id, detail, band_id):
+def roguelike_band_unlocked(player_data, theme_id, detail, band_id):
     if not band_lock_enforced():
         return True
     extra = player_data.extra_save.save_obj
@@ -207,13 +207,13 @@ def opening_roguelike_band_unlocked(player_data, theme_id, detail, band_id):
     return key not in squads or key in extra[BAND_PROGRESS][theme_id]["unlocked"].copy()
 
 
-def settle_opening_roguelike_bands(player_data, theme_id, detail, brief, record, current, *, started):
+def settle_roguelike_bands(player_data, theme_id, detail, brief, record, current, *, started):
     """Count a finished ordinary run toward the squad unlock conditions, then refresh them."""
     if brief["mode"] in ORDINARY_MODES and not brief["predefined"] and started:
         extra = player_data.extra_save.save_obj
         counters = extra.setdefault(BAND_PROGRESS, {}).setdefault(theme_id, {})
         met = counters.setdefault("met", [])
-        for band_id in opening_roguelike_init(detail, "NORMAL", 0)["initialBandRelic"].copy():
+        for band_id in roguelike_init(detail, "NORMAL", 0)["initialBandRelic"].copy():
             desc = _text(detail, band_id)
             if desc not in met and is_run_condition(desc) and band_run_condition(desc, brief, record):
                 met.append(desc)
@@ -222,7 +222,7 @@ def settle_opening_roguelike_bands(player_data, theme_id, detail, brief, record,
             conditions_met(extra, detail, current, met)
         for key, value in band_run_totals(player_data, detail, current).items():
             counters[key] = counters.get(key, 0) + value
-    refresh_opening_roguelike_bands(player_data, theme_id, detail)
+    refresh_roguelike_bands(player_data, theme_id, detail)
 
 
 def band_run_totals(player_data, detail, current):

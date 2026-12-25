@@ -1,7 +1,7 @@
 """rogue_2 水月与深蓝之树: 诡意行商, whose shelf a die renews (dicegroup_5)."""
 from ....util.run_random import random, sample
-from ..game import RUN_PROGRESS, opening_roguelike_theme, record_opening_roguelike_fact
-from ..meta import opening_roguelike_talent_ids
+from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
+from ..meta import roguelike_talent_ids
 from ..shop import is_shop_event, shop_content
 from ..shop_refresh import shop_refresh_fields, shop_refresh_goods
 from .battle import DICE_ITEM
@@ -47,7 +47,7 @@ def roll_shop(route):
         route.response.update(result=1, error="Unavailable shop refresh")
         return
     spend_die(current)
-    record_opening_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=1, source="shop")
+    record_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=1, source="shop")
     done = route.refresh_state(site)["done"] + 1
     run = route.player_data.extra_save.save_obj[RUN_PROGRESS]
     run.setdefault(SHOP_REFRESH, {"version": 1, "nodes": {}})["nodes"][site["key"]] = {"done": done}
@@ -95,11 +95,11 @@ def renewed_goods(route, current, shop, result_class, bought):
         goods = shop_refresh_goods(bought, fresh)
         new = [good for good in goods if not good.get("_sold")]
     if result_class == "BEST":
-        items = opening_roguelike_theme(route.theme_id)["items"]
+        items = roguelike_theme(route.theme_id)["items"]
         relics = [good for good in new if items[good["itemId"]]["type"] == "RELIC"]
         for good in sample(relics, min(BEST_DISCOUNTS[0], len(relics))):
             discount(good, BEST_DISCOUNTS[1])
-    talents = opening_roguelike_talent_ids(route.player_data, route.theme_id, current["game"])
+    talents = roguelike_talent_ids(route.player_data, route.theme_id, current["game"])
     if rate := next((rate for talent, rate in TALENT_DISCOUNTS if talent in talents), None):
         for good in new:
             if random() < TALENT_DISCOUNT_CHANCE:
@@ -121,7 +121,7 @@ def resolve_shop_die(route, current, pending):
     shop.update(shop_refresh_fields(route.refresh_state(site)["done"], **REFRESH_RULE))
     current["player"]["pending"] = events
     cursor = current["player"]["cursor"]
-    record_opening_roguelike_fact(
+    record_roguelike_fact(
         route.player_data, "dice_resolve", floor=cursor["zone"] - route.get_zone_idx(0) + 1,
         roll=result["diceRoll"], groupId=result["diceRuleGroupId"], eventId=result["diceEventId"],
     )

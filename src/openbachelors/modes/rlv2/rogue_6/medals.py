@@ -2,7 +2,8 @@
 from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ..medals import _record_collected_relics, archive_relics, record_archive_item
-from .rules import BLACKFLOW_RULES
+from .portal_utopia import utopias_met
+from .rules import BLACKFLOW_PORTAL, BLACKFLOW_RULES, MEMORY_ZONE
 from .scrap import BLACKFLOW_SCRAP
 from .weather import BLACKFLOW_WEATHER
 
@@ -40,7 +41,7 @@ def _record_scrap(theme, collect, brief, run):
 
 def _record_weather(theme, collect, facts, run):
     # Weather is visible on entry. The medal separately requires clearing the eye.
-    visited = {"zone_" + str(fact["floor"]) for fact in facts if fact["kind"] == "floor_enter"}
+    visited = {"zone_" + str(fact["floor"]) for fact in facts if fact["kind"] == "floor_enter"} | {MEMORY_ZONE["id"]}
     floors = run.get(BLACKFLOW_WEATHER, {}).get("floors", {})
     observed = [state for state in floors.values() if state["zoneId"] in visited]
     observed.extend(fact for fact in facts if fact["kind"] == "weather_clear")
@@ -55,6 +56,13 @@ def _record_weather(theme, collect, facts, run):
                 record_archive_item(collect["weather"], kind, item_id)
 
 
+def _record_utopias(theme, collect, run):
+    for utopia in utopias_met(run.get(BLACKFLOW_PORTAL, {})):
+        if utopia in theme["variationData"]:
+            # The weather page of the client reads them from `buff`, not from `weather`.
+            record_archive_item(collect, "buff", utopia)
+
+
 def collect_run(theme, progress, brief, record, run):
     """An ordinary run archives relic variants as one entry each and has scrap and weather pages."""
     facts = run.get("facts", ())
@@ -66,3 +74,4 @@ def collect_run(theme, progress, brief, record, run):
     if ordinary:
         _record_scrap(theme, progress["collect"], brief, run)
         _record_weather(theme, progress["collect"], facts, run)
+        _record_utopias(theme, progress["collect"], run)

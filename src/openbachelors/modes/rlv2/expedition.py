@@ -3,9 +3,9 @@ from random import Random
 from . import theme_of
 from .game import (
     RUN_PROGRESS,
-    opening_roguelike_pending,
-    opening_roguelike_theme,
-    record_opening_roguelike_fact,
+    roguelike_pending,
+    roguelike_theme,
+    record_roguelike_fact,
 )
 from .nodes import (
     NODE_KINDS,
@@ -117,7 +117,7 @@ class ExpeditionNodes:
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         state = progress[HOSTED_EXPEDITION]
         event = self.content(route)
-        pending = opening_roguelike_pending(current, "EXPEDITION")
+        pending = roguelike_pending(current, "EXPEDITION")
         if (
             event is None or pending is None or state["key"] != route.node_record_key()
             or pending["content"]["expedition"]["_choiceId"] != state["choice"]
@@ -125,7 +125,7 @@ class ExpeditionNodes:
             return route.refuse_node_choice()
         if leave or choice in (None, ""):
             del progress[HOSTED_EXPEDITION]
-            route.show_opening_scene(event["enter"])
+            route.show_story_scene(event["enter"])
             return None
         if not isinstance(choice, str) or choice not in self.sendable(route):
             return route.refuse_node_choice()
@@ -140,12 +140,12 @@ class ExpeditionNodes:
         route.node_record(self, create=True)["sent"] = choice
         route.record_node_fact("expedition_depart", charInstId=choice)
         del progress[HOSTED_EXPEDITION]
-        route.show_opening_scene(opening_roguelike_theme(route.theme_id)["choices"][state["choice"]]["nextSceneId"])
+        route.show_story_scene(roguelike_theme(route.theme_id)["choices"][state["choice"]]["nextSceneId"])
         return None
 
     def return_rewards(self, route, current, inst_id, floor):
         theme = route.theme_id
-        items = opening_roguelike_theme(theme)["items"]
+        items = roguelike_theme(theme)["items"]
         event = theme_of(theme).nodes.expedition
         if event is None:
             raise KeyError(theme)
@@ -184,10 +184,10 @@ class ExpeditionNodes:
                 route.credit_node_reward(current, reward, "expedition")
                 inst = reward["instId"] if "instId" in reward else ""
                 rewards.append({"id": reward["id"], "count": reward["count"], "instId": inst})
-                record_opening_roguelike_fact(
+                record_roguelike_fact(
                     route.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="expedition",
                 )
-            record_opening_roguelike_fact(route.player_data, "expedition_return", floor=floor, charInstId=inst_id)
+            record_roguelike_fact(route.player_data, "expedition_return", floor=floor, charInstId=inst_id)
         troop["expeditionReturn"] = merged_return_report(troop["expeditionReturn"], char_list, rewards)
         troop["hasExpeditionReturn"] = True
         progress[EXPEDITION_UNCONFIRMED] = True

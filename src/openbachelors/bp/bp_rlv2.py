@@ -7,28 +7,28 @@ from ..util.player_data import player_data_decorator
 from ..modes.refresh import initialize_opening_roguelike, roguelike_available
 from ..modes.rlv2.game import (
     RUN_PROGRESS,
-    begin_opening_roguelike_progress,
-    claim_opening_roguelike_rewards,
-    opening_roguelike_theme,
-    settle_opening_roguelike,
+    begin_roguelike_progress,
+    claim_roguelike_rewards,
+    roguelike_theme,
+    settle_roguelike,
 )
 from ..modes.rlv2.challenge import (
     investigation_marker,
-    opening_challenge_init,
-    opening_challenge_is_unlocked,
+    challenge_init,
+    challenge_is_unlocked,
 )
 from ..modes.rlv2.node_scenes import NodeSceneRoute
-from ..modes.rlv2.month_team import MONTH_TEAM, opening_month_team_init
+from ..modes.rlv2.month_team import MONTH_TEAM, month_team_init
 from ..modes.rlv2.month_mission import (
-    start_opening_roguelike_month_missions,
+    start_roguelike_month_missions,
 )
 from ..modes.rlv2.progress import (
-    opening_roguelike_grade_available,
-    opening_roguelike_init,
+    roguelike_grade_available,
+    roguelike_init,
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..modes.rlv2 import THEMES, get_rlv2_manager
-from ..modes.rlv2.saved_run import missing_opening_roguelike_run
+from ..modes.rlv2.saved_run import missing_roguelike_run
 
 router = APIRouter()
 
@@ -59,39 +59,39 @@ async def rlv2_createGame(player_data, request: Request):
 
     theme_id = request_json["theme"]
     if player_data.is_opening:
-        theme = opening_roguelike_theme(theme_id)
+        theme = roguelike_theme(theme_id)
         grade = request_json["modeGrade"]
         predefined_id = request_json.get("predefinedId")
         if mode != "CHALLENGE" and investigation_marker(predefined_id) is not None:
             return {"result": 1, "error": "Unknown or unsupported Integrated Strategies investigation"}
         if mode == "CHALLENGE":
-            if theme is None or opening_challenge_init(theme, grade, predefined_id) is None:
+            if theme is None or challenge_init(theme, grade, predefined_id) is None:
                 return {"result": 1, "error": "Unknown or unsupported Integrated Strategies investigation"}
         else:
             if theme is None:
                 return {"result": 1, "error": "Unknown Integrated Strategies theme or difficulty"}
             init = (
-                opening_month_team_init(theme, predefined_id, grade)
-                if mode == MONTH_TEAM else opening_roguelike_init(theme, mode, grade)
+                month_team_init(theme, predefined_id, grade)
+                if mode == MONTH_TEAM else roguelike_init(theme, mode, grade)
             )
             if init is None:
                 return {"result": 1, "error": "Unknown Integrated Strategies theme or difficulty"}
         progress = player_data["rlv2"]["outer"][theme_id]
-        if not opening_roguelike_grade_available(progress, mode, grade):
+        if not roguelike_grade_available(progress, mode, grade):
             return {"result": 1, "error": "Integrated Strategies difficulty is locked"}
-        if mode == "CHALLENGE" and not opening_challenge_is_unlocked(progress, predefined_id):
+        if mode == "CHALLENGE" and not challenge_is_unlocked(progress, predefined_id):
             return {"result": 1, "error": "Integrated Strategies investigation prerequisite is locked"}
         if mode == MONTH_TEAM:
             if predefined_id not in progress["monthTeam"]["valid"].copy():
                 return {"result": 1, "error": "Integrated Strategies monthly team is not open"}
-        begin_opening_roguelike_progress(player_data)
+        begin_roguelike_progress(player_data)
     player_data["rlv2"]["current"]["game"] = {"theme": theme_id}
 
     rlv2_manager = get_rlv2_manager(player_data, request_json, response)
 
     rlv2_manager.rlv2_createGame()
     if player_data.is_opening:
-        start_opening_roguelike_month_missions(
+        start_roguelike_month_missions(
             player_data,
             player_data["rlv2"]["current"]["game"],
             player_data.extra_save.save_obj[RUN_PROGRESS],
@@ -125,7 +125,7 @@ async def rlv2_gameSettle(player_data, request: Request):
     if not roguelike_available(player_data):
         return {"result": 1, "error": "Integrated Strategies is locked"}
     initialize_opening_roguelike(player_data)
-    return settle_opening_roguelike(player_data)
+    return settle_roguelike(player_data)
 
 
 @router.post("/rlv2/battlePass/getReward")
@@ -137,7 +137,7 @@ async def rlv2_battlePass_getReward(player_data, request: Request):
         return {"items": []}
     initialize_opening_roguelike(player_data)
     payload = await request.json()
-    return claim_opening_roguelike_rewards(player_data, payload["theme"], payload.get("rewards", ()))
+    return claim_roguelike_rewards(player_data, payload["theme"], payload.get("rewards", ()))
 
 
 @router.post("/rlv2/battlePass/buyReward")
@@ -149,7 +149,7 @@ async def rlv2_battlePass_buyReward(player_data, request: Request):
         return {"items": []}
     initialize_opening_roguelike(player_data)
     payload = await request.json()
-    return claim_opening_roguelike_rewards(
+    return claim_roguelike_rewards(
         player_data, payload["theme"], [payload["reward"]], payload["cost"]
     )
 
@@ -213,9 +213,9 @@ async def rlv2_shopAction(player_data, request: Request):
     response = {}
     recycle = request_json.get("recycle")
     if recycle not in (None, []):
-        if player_data.is_opening and not missing_opening_roguelike_run(player_data):
+        if player_data.is_opening and not missing_roguelike_run(player_data):
             manager = get_rlv2_manager(player_data, request_json, response)
-            sale = manager.sell_opening_scrap(recycle)
+            sale = manager.sell_scrap(recycle)
             if sale is not None:
                 return sale
         return {"result": 1, "error": "Unavailable Blackflow scrap sale"}
@@ -234,7 +234,7 @@ _mount("/rlv2/shopBattleStart")
 @router.post("/rlv2/refreshShop")
 @player_data_decorator
 async def rlv2_refreshShop(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable shop refresh"}
     response = {}
     manager = get_rlv2_manager(player_data, {}, response)
@@ -265,7 +265,7 @@ async def rlv2_moveAndBattleStart(player_data, request: Request):
 @router.post("/rlv2/battleFinish")
 @player_data_decorator
 async def rlv2_battleFinish(player_data, request: Request):
-    if missing_opening_roguelike_run(player_data):
+    if missing_roguelike_run(player_data):
         return {}
     request_json = await request.json()
     response = {}
@@ -284,7 +284,7 @@ async def rlv2_battleFinish(player_data, request: Request):
 @router.post("/rlv2/finishBattleReward")
 @player_data_decorator
 async def rlv2_finishBattleReward(player_data, request: Request):
-    if missing_opening_roguelike_run(player_data):
+    if missing_roguelike_run(player_data):
         return {}
     request_json = await request.json()
     response = {}
@@ -360,7 +360,7 @@ async def rlv2_closeRecruitTicket(player_data, request: Request):
 @router.post("/rlv2/selectChoice")
 @player_data_decorator
 async def rlv2_selectChoice(player_data, request: Request):
-    if missing_opening_roguelike_run(player_data):
+    if missing_roguelike_run(player_data):
         return {}
     request_json = await request.json()
     response = {}
@@ -393,7 +393,7 @@ _mount(
 @router.post("/rlv2/useTotem")
 @player_data_decorator
 async def rlv2_useTotem(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     replay = manager.rlv2_useTotem()
@@ -403,7 +403,7 @@ async def rlv2_useTotem(player_data, request: Request):
 @router.post("/rlv2/confirmPredict")
 @player_data_decorator
 async def rlv2_confirmPredict(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     manager.rlv2_confirmPredict()
@@ -413,7 +413,7 @@ async def rlv2_confirmPredict(player_data, request: Request):
 @router.post("/rlv2/alchemy")
 @player_data_decorator
 async def rlv2_alchemy(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     response = {}
     get_rlv2_manager(player_data, await request.json(), response).rlv2_alchemy()
@@ -423,7 +423,7 @@ async def rlv2_alchemy(player_data, request: Request):
 @router.post("/rlv2/alchemyReward")
 @player_data_decorator
 async def rlv2_alchemyReward(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     response = {}
     get_rlv2_manager(player_data, await request.json(), response).rlv2_alchemyReward()
@@ -433,7 +433,7 @@ async def rlv2_alchemyReward(player_data, request: Request):
 @router.post("/rlv2/sacrificeChoice")
 @player_data_decorator
 async def rlv2_sacrificeChoice(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "No Integrated Strategies run"}
     response = {}
     manager = get_rlv2_manager(player_data, await request.json(), response)
@@ -444,7 +444,7 @@ async def rlv2_sacrificeChoice(player_data, request: Request):
 @router.post("/rlv2/expeditionChoice")
 @player_data_decorator
 async def rlv2_expeditionChoice(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "No Integrated Strategies run"}
     request_json = await request.json()
     response = {}
@@ -456,7 +456,7 @@ async def rlv2_expeditionChoice(player_data, request: Request):
 @router.post("/rlv2/game/confirmExpeditonReturn")
 @player_data_decorator
 async def rlv2_confirmExpeditonReturn(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies expedition"}
     request_json = await request.json()
     response = {}
@@ -485,7 +485,7 @@ _mount(
 @router.post("/rlv2/stashRecruitTicket")
 @player_data_decorator
 async def rlv2_stashRecruitTicket(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "No Integrated Strategies run"}
     response = {}
     manager = get_rlv2_manager(player_data, await request.json(), response)
@@ -496,7 +496,7 @@ async def rlv2_stashRecruitTicket(player_data, request: Request):
 @router.post("/rlv2/useStashedTicket")
 @player_data_decorator
 async def rlv2_useStashedTicket(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "No Integrated Strategies run"}
     response = {}
     manager = get_rlv2_manager(player_data, await request.json(), response)
@@ -509,7 +509,7 @@ async def rlv2_useStashedTicket(player_data, request: Request):
 async def rlv2_readEndingChange(player_data, request: Request):
     if not player_data.is_opening:
         return Response(status_code=404)
-    if not missing_opening_roguelike_run(player_data):
+    if not missing_roguelike_run(player_data):
         player = player_data["rlv2"]["current"]["player"]
         if player["chgEnding"]:
             player["chgEnding"] = false

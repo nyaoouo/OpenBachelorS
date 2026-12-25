@@ -13,24 +13,24 @@ from ...util.player_data import char_id_lst, player_data_template
 from ...util.faketime import faketime
 from .game import (
     RUN_PROGRESS,
-    opening_roguelike_battle_result,
-    opening_roguelike_boss_ending,
-    opening_roguelike_pending,
-    opening_roguelike_theme,
-    queue_opening_roguelike_settlement,
-    record_opening_roguelike_fact,
-    record_opening_roguelike_visit,
+    roguelike_battle_result,
+    roguelike_boss_ending,
+    roguelike_pending,
+    roguelike_theme,
+    queue_roguelike_settlement,
+    record_roguelike_fact,
+    record_roguelike_visit,
 )
-from .medals import opening_roguelike_medal_squad
+from .medals import roguelike_medal_squad
 from .shop import as_battle_shop, is_shop_event, shop_content
 from .shop_refresh import shop_refresh_fields, shop_refresh_goods, shop_refresh_quote
 from .challenge import (
     investigation,
     investigation_marker,
-    opening_challenge_experience,
-    opening_challenge_init,
-    opening_challenge_levels,
-    opening_challenge_variant,
+    challenge_experience,
+    challenge_init,
+    predefined_levels,
+    challenge_variant,
 )
 from .challenge_map import (
     REST,
@@ -47,36 +47,36 @@ from .items import (
     immediate_reward_tickets,
     life_after_battle,
     extra_battle_relic,
-    opening_battle_rewards,
+    battle_rewards,
     run_relic_buffs,
     starting_roguelike_property,
 )
-from .squad_unlock import opening_roguelike_band_unlocked
+from .squad_unlock import roguelike_band_unlocked
 from .battle_pay import ticket_changes
 from .recruit import (
     char_form_professions,
     extra_temp_rarities,
     mark_relic_spent,
-    opening_extra_shop_pools,
-    opening_initial_recruit,
-    opening_obtainable,
-    opening_recruit_char_buffs,
-    opening_squad_buffs,
-    opening_squad_direct_rules,
-    opening_squad_initial_tickets,
-    opening_squad_random_direct_rules,
-    opening_squad_shop_ticket,
-    opening_ticket_traits,
-    opening_troop_promotion_slot,
-    opening_troop_promotions,
-    quote_opening_recruits,
-    refresh_opening_recruit_quotes,
+    extra_shop_pools,
+    initial_recruit,
+    is_obtainable,
+    recruit_char_buffs,
+    squad_buffs,
+    squad_direct_rules,
+    squad_initial_tickets,
+    squad_random_direct_rules,
+    squad_shop_ticket,
+    ticket_traits,
+    troop_promotion_slot,
+    troop_promotions,
+    quote_recruits,
+    refresh_recruit_quotes,
     roll_squad_random_direct,
     spend_recruit_once_relics,
 )
 from ...mission.missions import copy_mission_state
 from . import theme_of
-from .map import GRID_EMPTY, build_opening_floor
+from .map import GRID_EMPTY, build_map_floor
 from .battle_report import common_battle_facts, reported_counter
 from . import extra_drop, relic_unlock
 from .fail_protect import survive_by_relic
@@ -94,27 +94,27 @@ from .side_route import (
 from .route import STORY, THEME_ROUTE, theme_floor_route
 from .scene import (
     INCIDENT,
-    build_opening_scene,
+    build_story_scene,
     client_reward_preview,
     is_configured_scene,
 )
 from .month_team import (
     MONTH_TEAM,
-    install_opening_month_team_chars,
-    opening_month_team_init,
-    opening_month_team_pending,
-    opening_month_team_promotion_slot,
-    opening_month_team_promotions,
-    opening_month_team_tickets,
-    record_opening_month_team_battle,
+    install_month_team_chars,
+    month_team_init,
+    month_team_pending,
+    month_team_promotion_slot,
+    month_team_promotions,
+    month_team_tickets,
+    record_month_team_battle,
 )
 from .meta import (
-    apply_opening_roguelike_talents,
-    has_opening_roguelike_talents,
-    opening_roguelike_shop_bank,
-    opening_roguelike_talent_buffs,
+    apply_roguelike_talents,
+    has_roguelike_talents,
+    roguelike_shop_bank,
+    roguelike_talent_buffs,
 )
-from .progress import opening_roguelike_band, opening_roguelike_init
+from .progress import roguelike_band, roguelike_init
 from ...util.helper import get_char_num_id
 from ...util.assist_ext import profession_lst
 from ...util.run_random import bind_run, choice, new_run_seed, randint, sample
@@ -166,10 +166,6 @@ class Rlv2BasicManager:
         bind_run(self.run_draw_place)
         relic_unlock.bind_run_relics(player_data)
 
-    def count_unlock(self, condition_id, what, amount=1):
-        """When a run did what only its theme can see: count it toward the relic unlocks."""
-        relic_unlock.count_unlock(self.player_data, self.theme_id, condition_id, what, amount)
-
     def run_draw_place(self):
         """The progress that holds the seed of the current run and the player's place in it."""
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS) if self.player_data.is_opening else None
@@ -194,11 +190,11 @@ class Rlv2BasicManager:
         if self.player_data.is_opening:
             if mode == MONTH_TEAM:
                 team = detail["monthSquad"][predefined_id]
-                init_obj = opening_month_team_init(detail, predefined_id, mode_grade)
+                init_obj = month_team_init(detail, predefined_id, mode_grade)
             elif mode == "CHALLENGE":
-                init_obj = opening_challenge_init(detail, mode_grade, predefined_id)
+                init_obj = challenge_init(detail, mode_grade, predefined_id)
             else:
-                init_obj = opening_roguelike_init(detail, mode, mode_grade)
+                init_obj = roguelike_init(detail, mode, mode_grade)
         else:
             init_obj = next(
                 (row for _, row in detail["init"]
@@ -312,18 +308,18 @@ class Rlv2BasicManager:
             if mode == "CHALLENGE" and (marker := investigation_marker(predefined_id)) is not None:
                 key, version = marker
                 progress[key] = version
-            levels = opening_challenge_levels(detail, {**game, "theme": self.theme_id}, progress)
+            levels = predefined_levels(detail, {**game, "theme": self.theme_id}, progress)
             # The common table also holds the levels which only a squad opens.
             rlv2_obj["player"]["property"] = starting_roguelike_property(init_obj, len(levels) if levels else 10)
             rlv2_obj["buff"]["tmpHP"] = 0
-            apply_opening_roguelike_talents(self.player_data, self.theme_id, rlv2_obj)
+            apply_roguelike_talents(self.player_data, self.theme_id, rlv2_obj)
             seed = new_run_seed()
             if mode == "CHALLENGE":
                 seed = f"{seed}:{predefined_id}:{init_obj['predefinedStyle'] or ''}"
             progress["map_seed"] = seed
             bind_run(lambda: (progress, "start"))
             if team is not None:
-                rlv2_obj["player"]["pending"] = opening_month_team_pending(
+                rlv2_obj["player"]["pending"] = month_team_pending(
                     self.theme_id, team, init_obj, init_band_relic_dict
                 )
             if self.theme_route is not None and mode == "NORMAL" and mode_grade == 0 and not game["predefined"]:
@@ -362,7 +358,7 @@ class Rlv2BasicManager:
 
     def rlv2_giveUpGame(self):
         if self.player_data.is_opening:
-            queue_opening_roguelike_settlement(self.player_data)
+            queue_roguelike_settlement(self.player_data)
             return
 
         self.player_data["rlv2"]["current"] = {
@@ -381,8 +377,8 @@ class Rlv2BasicManager:
             mode = self.player_data["rlv2"]["current"]["game"]["mode"]
         if mode not in ("NORMAL", "EASY"):
             return False
-        return not opening_roguelike_band_unlocked(
-            self.player_data, self.theme_id, opening_roguelike_theme(self.theme_id), band_id,
+        return not roguelike_band_unlocked(
+            self.player_data, self.theme_id, roguelike_theme(self.theme_id), band_id,
         )
 
     def rlv2_chooseInitialRelic(self):
@@ -403,17 +399,17 @@ class Rlv2BasicManager:
         self.add_run_relic(init_band_relic)
         if self.player_data.is_opening:
             progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
-            theme = opening_roguelike_theme(self.theme_id)
-            progress["band"] = opening_roguelike_band(theme, init_band_relic)
-            self.add_opening_squad_characters(theme, init_band_relic)
+            theme = roguelike_theme(self.theme_id)
+            progress["band"] = roguelike_band(theme, init_band_relic)
+            self.add_squad_characters(theme, init_band_relic)
 
         pending_lst.pop(0)
         current = self.player_data["rlv2"]["current"]
         if self.player_data.is_opening and current["game"]["mode"] == MONTH_TEAM and pending_lst:
-            extra = opening_squad_initial_tickets(theme, (init_band_relic,))
+            extra = squad_initial_tickets(theme, (init_band_relic,))
             pending_lst[0]["content"]["initRecruit"]["tickets"] = [
                 self.add_run_ticket(ticket, "initial")
-                for ticket in (*opening_month_team_tickets(self.theme_id), *extra)
+                for ticket in (*month_team_tickets(self.theme_id), *extra)
             ]
         current["player"]["pending"] = pending_lst
 
@@ -443,9 +439,9 @@ class Rlv2BasicManager:
                     valid = [profession.lower() for _, profession in profession_lst]
                     professions = sample(valid, 2 if key.startswith("recruit_group_m") else 3)
                 tickets = tuple(f"{self.theme_id}_recruit_ticket_{profession}" for profession in professions)
-            theme = opening_roguelike_theme(self.theme_id)
+            theme = roguelike_theme(self.theme_id)
             held = (item["id"] for _, item in current["inventory"]["relic"])
-            extra = opening_squad_initial_tickets(theme, held)
+            extra = squad_initial_tickets(theme, held)
             pending_lst[1]["content"]["initRecruit"]["tickets"] = [
                 self.add_run_ticket(ticket_id, "initial") for ticket_id in (*tickets, *extra)
             ]
@@ -453,7 +449,7 @@ class Rlv2BasicManager:
         pending_lst.pop(0)
         self.player_data["rlv2"]["current"]["player"]["pending"] = pending_lst
 
-    def sell_opening_scrap(self, recycle):
+    def sell_scrap(self, recycle):
         """rlv2_shopAction with recycle: the theme's reply, None when nothing here can be sold."""
         return None
 
@@ -605,8 +601,13 @@ class Rlv2BasicManager:
             if THEME_ROUTE in progress:
                 return self.theme_route
 
-    def add_procedural_floor(self, floor, seed):
-        index = self.get_zone_idx(floor - 1)
+    def next_zone(self, zone_index):
+        """On leaving a zone of a procedural map for good: the index and the floor of the zone behind it."""
+        return zone_index + 1, zone_index + 2 - self.get_zone_idx(0)
+
+    def add_procedural_floor(self, floor, seed, index=None):
+        if index is None:
+            index = self.get_zone_idx(floor - 1)
         current = self.player_data["rlv2"]["current"]
         types = {
             name: self.get_node_type_int(self.theme_id, kind)
@@ -625,7 +626,7 @@ class Rlv2BasicManager:
             route.shape_floor(zone, floor, self.get_node_idx, types["boss"], progress[THEME_ROUTE])
         if current["game"]["mode"] == "CHALLENGE":
             types["empty"] = GRID_EMPTY
-            preset = opening_challenge_variant(current["game"], progress)
+            preset = challenge_variant(current["game"], progress)
             self.apply_investigation_floor(zone, floor, seed, types, preset)
         zone = self.prepare_procedural_floor(zone, floor, types)
         self.place_floor_nodes(zone, floor)
@@ -644,7 +645,7 @@ class Rlv2BasicManager:
         """After a procedural floor is on the map, as the zone of that index."""
 
     def build_floor(self, index, floor, seed, types, *, finale, route):
-        return build_opening_floor(
+        return build_map_floor(
             self.theme_id, index, floor, seed, self.get_node_idx, types, finale=finale, route=route,
         )
 
@@ -663,7 +664,7 @@ class Rlv2BasicManager:
             return False
         if (
             self.player_data.is_opening and current["game"]["mode"] == MONTH_TEAM
-            and not self.finish_opening_month_team_setup(current)
+            and not self.finish_month_team_setup(current)
         ):
             return False
         if self.player_data.is_opening and current["game"]["mode"] == "CHALLENGE":
@@ -681,7 +682,7 @@ class Rlv2BasicManager:
         current["player"]["pending"] = []
         current["player"]["cursor"]["zone"] = self.get_zone_idx(0)
         if self.player_data.is_opening:
-            record_opening_roguelike_fact(self.player_data, "floor_enter", floor=1)
+            record_roguelike_fact(self.player_data, "floor_enter", floor=1)
         return True
 
     def enter_map(self, current, progress):
@@ -691,7 +692,7 @@ class Rlv2BasicManager:
         """Before a procedural floor is built, choose a finale stage if the run has one."""
         return None
 
-    def finish_opening_month_team_setup(self, current):
+    def finish_month_team_setup(self, current):
         if len(current["map"]["zones"]):
             return False
         pending = current["player"]["pending"].copy()
@@ -699,7 +700,7 @@ class Rlv2BasicManager:
             return True
         head = pending[0]
         if head["type"] == "GAME_INIT_TEAM":
-            install_opening_month_team_chars(
+            install_month_team_chars(
                 current, player_data_template["troop"]["chars"],
                 head["content"]["initTeam"]["chars"], self.degrade_char_obj_if_necessary,
             )
@@ -732,7 +733,7 @@ class Rlv2BasicManager:
     def get_good_lst(self):
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
-            theme = opening_roguelike_theme(self.theme_id)
+            theme = roguelike_theme(self.theme_id)
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
             relics = available_run_relics(
                 theme, current["inventory"], troop=current["troop"],
@@ -755,12 +756,12 @@ class Rlv2BasicManager:
             template = player_data_template["troop"]["chars"]
             temporary_available = any(
                 characters[char_id]["rarity"] == "TIER_6" and char_id not in recruited
-                and opening_obtainable(char_id) and str(get_char_num_id(char_id)) in template
+                and is_obtainable(char_id) and str(get_char_num_id(char_id)) in template
                 for _, char_id in char_id_lst
             )
             replaced = min(1, len(offers) - 1)
             shelf_args = (theme, current["inventory"], len(offers), available_professions)
-            squad_ticket = opening_squad_shop_ticket(
+            squad_ticket = squad_shop_ticket(
                 *shelf_args, [item_id for index, (item_id, _) in enumerate(offers) if index != replaced],
                 temporary_available=temporary_available,
             )
@@ -770,8 +771,8 @@ class Rlv2BasicManager:
             offers = [(changes.get(item_id, item_id), price) for item_id, price in offers]
             outer = self.player_data["rlv2"]["outer"][self.theme_id]
             default_extra = f"{self.theme_id}_upgrade_ticket_all"
-            for pool in opening_extra_shop_pools(theme, outer["bank"]) if "bank" in outer else ():
-                extra_ticket = opening_squad_shop_ticket(
+            for pool in extra_shop_pools(theme, outer["bank"]) if "bank" in outer else ():
+                extra_ticket = squad_shop_ticket(
                     theme, current["inventory"], 1, available_professions, [item_id for item_id, _ in offers],
                     temporary_available=temporary_available, pool=pool,
                 )
@@ -874,7 +875,7 @@ class Rlv2BasicManager:
         cursor = self.player_data["rlv2"]["current"]["player"]["cursor"]
         position = cursor["position"]
         node_id = self.get_node_idx(position["x"], position["y"]) if position is not None else "0"
-        record_opening_roguelike_fact(
+        record_roguelike_fact(
             self.player_data, kind, floor=self.logical_floor(cursor["zone"]),
             zoneIndex=cursor["zone"], nodeId=node_id, **values,
         )
@@ -1033,13 +1034,13 @@ class Rlv2BasicManager:
         if self.player_data.is_opening and moved:
             node_type = self.entered_node_type()
             self.record_node_fact("node_enter", nodeType=node_type)
-            theme = opening_roguelike_theme(self.theme_id)
+            theme = roguelike_theme(self.theme_id)
             self.pay_relic_node_rewards(theme, current, node_type)
             if current["game"]["mode"] == "CHALLENGE":
                 for item_id, count in self.investigation_node_rewards(theme, current, node_type):
                     resource = theme["items"][item_id]["type"]
                     self.take_node_item(current, resource, item_id, count)
-                    record_opening_roguelike_fact(
+                    record_roguelike_fact(
                         self.player_data, "item_gain", itemId=item_id, count=count, source="scene",
                     )
         return True
@@ -1051,7 +1052,7 @@ class Rlv2BasicManager:
     def move_to_shop(self):
         good_lst = self.get_good_lst()
         bank = (
-            opening_roguelike_shop_bank(self.player_data, self.theme_id)
+            roguelike_shop_bank(self.player_data, self.theme_id)
             if self.player_data.is_opening else
             {"open": true, "canPut": true, "canWithdraw": true, "withdraw": 0, "cost": 1}
         )
@@ -1135,10 +1136,10 @@ class Rlv2BasicManager:
             "realContent" in node and "scene" in node["realContent"]
             and (
                 self.hosted_content(node["realContent"]["scene"]) is not None
-                or self.is_opening_scene(node["realContent"]["scene"])
+                or self.is_story_scene(node["realContent"]["scene"])
             )
         ):
-            self.show_opening_scene(node["realContent"]["scene"])
+            self.show_story_scene(node["realContent"]["scene"])
         elif self.open_route_node(node_type_int):
             return
         elif node_type_int == self.get_node_type_int(self.theme_id, self.NodeType.DUEL):
@@ -1156,19 +1157,19 @@ class Rlv2BasicManager:
     def rlv2_selectChoice(self):
         current = self.player_data["rlv2"]["current"]
         if self.player_data.is_opening:
-            pending = opening_roguelike_pending(current, "SCENE")
+            pending = roguelike_pending(current, "SCENE")
             if pending is not None:
                 scene = pending["content"]["scene"]
                 progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
-                preset = opening_challenge_variant(current["game"], progress)
+                preset = challenge_variant(current["game"], progress)
                 if not self.investigation_scene_choice_allowed(preset, scene):
                     self.unavailable_theme_action()
                     return
                 if (content := self.hosted_content(scene["id"])) is not None:
                     self.select_hosted_scene(content, scene["id"])
                     return
-                if self.is_opening_scene(scene["id"]):
-                    self.select_opening_scene(scene["id"])
+                if self.is_story_scene(scene["id"]):
+                    self.select_story_scene(scene["id"])
                     return
             elif self.procedural_seed() is not None:
                 return
@@ -1189,7 +1190,7 @@ class Rlv2BasicManager:
         """Before generic scene ownership, whether a theme-specific story scene is active."""
         return False
 
-    def is_opening_scene(self, scene_id):
+    def is_story_scene(self, scene_id):
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
@@ -1201,9 +1202,9 @@ class Rlv2BasicManager:
             return scene_id in route.SCENES
         return self.player_data.is_opening and is_configured_scene(self.theme_id, scene_id)
 
-    def opening_scene(self, scene_id):
+    def story_scene(self, scene_id):
         current = self.player_data["rlv2"]["current"]
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
         counts = investigation_scene_choices(current["game"], scene_id, progress=progress)
         if counts is not None:
@@ -1216,7 +1217,7 @@ class Rlv2BasicManager:
         special = self.extra_story_scene(current, scene_id, lamp)
         if special is not None:
             return special
-        pending = build_opening_scene(theme, scene_id, population["max"] - population["cost"], lamp)
+        pending = build_story_scene(theme, scene_id, population["max"] - population["cost"], lamp)
         self.extend_story_scene(current, scene_id, lamp, pending)
         return pending
 
@@ -1230,12 +1231,12 @@ class Rlv2BasicManager:
     def hosted_content(self, scene_id):
         return None
 
-    def show_opening_scene(self, scene_id):
+    def show_story_scene(self, scene_id):
         current = self.player_data["rlv2"]["current"]
         content = self.hosted_content(scene_id)
         current["player"]["state"] = "PENDING"
         current["player"]["pending"] = [client_reward_preview(
-            self.opening_scene(scene_id) if content is None else self.hosted_scene(content, scene_id)
+            self.story_scene(scene_id) if content is None else self.hosted_scene(content, scene_id)
         )]
 
     def pay_story_cost(self, current, prop, cost):
@@ -1271,14 +1272,14 @@ class Rlv2BasicManager:
     def apply_story_choice_phase(self, player, phase):
         """After applying the story choice rewards, record its route phase."""
 
-    def select_opening_scene(self, scene_id):
+    def select_story_scene(self, scene_id):
         choice_id = self.request_json.get("choice")
         current = self.player_data["rlv2"]["current"]
-        scene = self.opening_scene(scene_id)["content"]["scene"]
+        scene = self.story_scene(scene_id)["content"]["scene"]
         route_phase = self.story_choice_phase(choice_id)
         allowed = scene["choices"].get(choice_id)
         if allowed and route_phase:
-            pending_choices = opening_roguelike_pending(current, "SCENE")["content"]["scene"]["choices"]
+            pending_choices = roguelike_pending(current, "SCENE")["content"]["scene"]["choices"]
             allowed = choice_id in pending_choices and pending_choices[choice_id]
         if not allowed:
             self.response.update(result=1, error="Unavailable Integrated Strategies choice")
@@ -1287,7 +1288,7 @@ class Rlv2BasicManager:
         player = current["player"]
         # Read even when nothing changes it: the reply delta lists every part that was read.
         prop = player["property"]
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         choice = theme["choices"][choice_id]
         additional = scene["choiceAdditional"][choice_id]
         route = self.active_theme_route()
@@ -1295,7 +1296,7 @@ class Rlv2BasicManager:
             self.pay_story_cost(current, prop, item)
         for item in additional["rewards"]:
             self.grant_story_reward(current, prop, item)
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=item["id"], count=item["count"], source="scene",
             )
         if route_phase:
@@ -1314,20 +1315,20 @@ class Rlv2BasicManager:
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice_id)
         self.response["items"] = additional["rewards"]
         if choice["nextSceneId"] is not None:
-            self.show_opening_scene(choice["nextSceneId"])
+            self.show_story_scene(choice["nextSceneId"])
             return
 
-        self.finish_opening_scene()
+        self.finish_story_scene()
 
     def apply_scene_ending_choice(self, player, choice_id):
         """After a story choice's rewards, return whether it set the run ending."""
         return False
 
-    def finish_opening_scene(self):
+    def finish_story_scene(self):
         player = self.player_data["rlv2"]["current"]["player"]
         player["state"] = "WAIT_MOVE"
         player["pending"] = []
-        record_opening_roguelike_visit(self.player_data)
+        record_roguelike_visit(self.player_data)
         self.leave_node()
 
     def wish_dice_sides(self, current):
@@ -1339,7 +1340,7 @@ class Rlv2BasicManager:
 
     def rlv2_diceChoice(self):
         current = self.player_data["rlv2"]["current"]
-        pending = opening_roguelike_pending(current, "DICE")
+        pending = roguelike_pending(current, "DICE")
         if pending is None or self.hosted_dice():
             return
         self.resolve_story_dice(current, pending)
@@ -1412,13 +1413,12 @@ class Rlv2BasicManager:
             self.node_left(current, node)
             if advance_floor or "zone_end" in node:
                 zone_id = current["map"]["zones"][str(cursor["zone"])]["id"]
-                zone_index = cursor["zone"] + 1
-                floor = zone_index - self.get_zone_idx(0) + 1
-                self.add_procedural_floor(floor, seed)
+                zone_index, floor = self.next_zone(cursor["zone"])
+                self.add_procedural_floor(floor, seed, zone_index)
                 cursor["zone"] = zone_index
                 cursor["position"] = null
-                record_opening_roguelike_fact(self.player_data, "zone_exit", zoneId=zone_id)
-                record_opening_roguelike_fact(self.player_data, "floor_enter", floor=floor)
+                record_roguelike_fact(self.player_data, "zone_exit", zoneId=zone_id)
+                record_roguelike_fact(self.player_data, "floor_enter", floor=floor)
                 relic_unlock.floor_left(self.player_data, self.theme_id, current, floor - 1)
                 self.floor_entered(current)
             return
@@ -1439,8 +1439,8 @@ class Rlv2BasicManager:
             self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"] = zone_idx
             self.player_data["rlv2"]["current"]["player"]["cursor"]["position"] = null
             if self.player_data.is_opening:
-                record_opening_roguelike_fact(self.player_data, "zone_exit", zoneId=zone["id"])
-                record_opening_roguelike_fact(
+                record_roguelike_fact(self.player_data, "zone_exit", zoneId=zone["id"])
+                record_roguelike_fact(
                     self.player_data, "floor_enter", floor=zone_idx - self.get_zone_idx(0) + 1,
                 )
         else:
@@ -1481,13 +1481,13 @@ class Rlv2BasicManager:
             "ts": int(faketime()) if self.player_data.is_opening else 1700000000,
         }
         if self.player_data.is_opening:
-            theme = opening_roguelike_theme(self.theme_id)
+            theme = roguelike_theme(self.theme_id)
             sync_relic_layers(theme, current)
             granted_relics = apply_immediate_relic(theme, current["player"]["property"], item_id)
             for relic_id in granted_relics:
                 self.add_run_relic(relic_id)
             self.add_run_tickets(immediate_reward_tickets(theme, item_id), "relic")
-            refresh_opening_recruit_quotes(self.player_data)
+            refresh_recruit_quotes(self.player_data)
         return slot
 
     def add_run_tickets(self, ticket_ids, source):
@@ -1523,9 +1523,9 @@ class Rlv2BasicManager:
         current = self.player_data["rlv2"]["current"]
         ticket = current["inventory"]["recruit"][ticket_id]
         options = self.get_ticket_char_obj_lst(ticket["id"], ticket_id=ticket_id)
-        ticket["list"] = quote_opening_recruits(
-            opening_roguelike_theme(self.theme_id), current, options, ticket["id"],
-            initial=opening_initial_recruit(current, ticket),
+        ticket["list"] = quote_recruits(
+            roguelike_theme(self.theme_id), current, options, ticket["id"],
+            initial=initial_recruit(current, ticket),
         )
         ticket["state"] = 1
         return {
@@ -1550,7 +1550,7 @@ class Rlv2BasicManager:
         current = self.player_data["rlv2"]["current"]
         if not self.player_data.is_opening:
             return
-        if opening_roguelike_pending(current, host) is None:
+        if roguelike_pending(current, host) is None:
             tickets = current["inventory"]["recruit"]
             stranded = [slot for slot, ticket in tickets if slot not in known and ticket["state"] == 0]
             if stranded:
@@ -1619,11 +1619,11 @@ class Rlv2BasicManager:
         )
         return char
 
-    def add_opening_squad_characters(self, theme, band_id):
+    def add_squad_characters(self, theme, band_id):
         troop = self.player_data["rlv2"]["current"]["troop"]["chars"]
         recruited = {char["charId"] for _, char in troop}
         template = player_data_template["troop"]["chars"]
-        for _, _, _, values in opening_squad_buffs(theme, (band_id,), ("immediate_recruit",)):
+        for _, _, _, values in squad_buffs(theme, (band_id,), ("immediate_recruit",)):
             for char_id in values["char_list"].split(","):
                 if char_id in recruited:
                     continue
@@ -1661,18 +1661,18 @@ class Rlv2BasicManager:
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
             if not self.investigation_ticket_available(current, ticket_item_id, progress):
                 return []
-            theme = opening_roguelike_theme(self.theme_id)
+            theme = roguelike_theme(self.theme_id)
             ticket_defs = theme["recruitTickets"]
             if ticket_item_id in theme["upgradeTickets"]:
                 options = []
-                self.append_opening_promotions(options, theme, current, theme["upgradeTickets"][ticket_item_id])
+                self.append_promotions(options, theme, current, theme["upgradeTickets"][ticket_item_id])
                 return options
             if ticket_item_id not in ticket_defs:
                 return []
             ticket = ticket_defs[ticket_item_id]
             recruited = {char["charId"] for _, char in current["troop"]["chars"]}
             professions = ticket["professionList"].copy()
-            _, temporary_only, direct = opening_ticket_traits(theme, ticket_item_id)
+            _, temporary_only, direct = ticket_traits(theme, ticket_item_id)
             upgrade_limited = not direct
         candidates = [
             char_id for category in professions
@@ -1688,11 +1688,11 @@ class Rlv2BasicManager:
                 if char_id not in recruited and characters[char_id]["rarity"] in rarities
             ]
             free_rarities = rarities if temporary_only else ticket["extraFreeRarity"].copy()
-            direct_rules = tuple(opening_squad_direct_rules(self.theme_id, theme, current["inventory"]))
+            direct_rules = tuple(squad_direct_rules(self.theme_id, theme, current["inventory"]))
             template = player_data_template["troop"]["chars"]
             free_candidates = [
                 char_id for char_id in candidates if characters[char_id]["rarity"] in free_rarities
-                and str(get_char_num_id(char_id)) in template and opening_obtainable(char_id)
+                and str(get_char_num_id(char_id)) in template and is_obtainable(char_id)
             ]
             if free_candidates:
                 chosen, = sample(free_candidates, 1)
@@ -1702,7 +1702,7 @@ class Rlv2BasicManager:
             extra_pools = {
                 tier: [
                     char_id for char_id in candidates if characters[char_id]["rarity"] == tier
-                    and str(get_char_num_id(char_id)) in template and opening_obtainable(char_id)
+                    and str(get_char_num_id(char_id)) in template and is_obtainable(char_id)
                 ]
                 for tier in extra_tiers
             }
@@ -1733,7 +1733,7 @@ class Rlv2BasicManager:
                     char["currentTmpl"] = form
                 limited = upgrade_limited
                 option_id = str(len(ticket_char_obj_lst))
-                if self.player_data.is_opening and self.offer_opening_squad_direct_upgrade(
+                if self.player_data.is_opening and self.offer_squad_direct_upgrade(
                     direct_rules, progress, ticket_id, option_id, char, limited=limited,
                 ):
                     limited = False
@@ -1747,7 +1747,7 @@ class Rlv2BasicManager:
 
         new_recruits = len(ticket_char_obj_lst)
         if self.player_data.is_opening:
-            self.append_opening_promotions(ticket_char_obj_lst, theme, current, ticket)
+            self.append_promotions(ticket_char_obj_lst, theme, current, ticket)
         if self.player_data.is_opening and not new_recruits:
             for _, reserve in ticket["extraCharIds"]:
                 if reserve in recruited:
@@ -1779,7 +1779,7 @@ class Rlv2BasicManager:
         return current_form if current_form in matching else matching[0]
 
     def roll_random_direct_upgrades(self, theme, current, candidates, roster):
-        rules = tuple(opening_squad_random_direct_rules(theme, current["inventory"]))
+        rules = tuple(squad_random_direct_rules(theme, current["inventory"]))
         if not rules:
             return set()
         characters = const_json_loader[CHARACTER_TABLE]
@@ -1790,21 +1790,21 @@ class Rlv2BasicManager:
         ]
         return roll_squad_random_direct(rules, population)
 
-    def append_opening_promotions(self, options, theme, current, ticket):
+    def append_promotions(self, options, theme, current, ticket):
         template = player_data_template["troop"]["chars"]
         characters = const_json_loader[CHARACTER_TABLE]
         rarities = ticket["rarityList"].copy()
-        promotions = opening_troop_promotions(theme, current, self.player_data["troop"]["chars"], template, ticket)
+        promotions = troop_promotions(theme, current, self.player_data["troop"]["chars"], template, ticket)
         for category in ticket["professionList"].copy():
             promotions += [
-                promotion for promotion in opening_month_team_promotions(current, template, category)
+                promotion for promotion in month_team_promotions(current, template, category)
                 if characters[promotion["charId"]]["rarity"] in rarities
             ]
         for promotion in promotions:
             promotion["instId"] = str(len(options))
             options.append(promotion)
 
-    def offer_opening_squad_direct_upgrade(self, rules, progress, ticket_id, option_id, char, *, limited):
+    def offer_squad_direct_upgrade(self, rules, progress, ticket_id, option_id, char, *, limited):
         if not rules:
             return False
         definition = const_json_loader[CHARACTER_TABLE][char["charId"]]
@@ -1821,7 +1821,7 @@ class Rlv2BasicManager:
                 return changes_offer
         return False
 
-    def commit_opening_squad_direct_upgrade(self, current, ticket_id, option_id):
+    def commit_squad_direct_upgrade(self, current, ticket_id, option_id):
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         offers = progress.get("squadDirectRecruitOffers", {})
         selection = offers.pop(ticket_id, {}).get(option_id)
@@ -1854,10 +1854,10 @@ class Rlv2BasicManager:
         if self.request_json["leave"]:
             if self.player_data.is_opening:
                 current = self.player_data["rlv2"]["current"]
-                if opening_roguelike_pending(current, "SHOP") is None:
+                if roguelike_pending(current, "SHOP") is None:
                     self.replay_exit_arrival(current)
                     return
-                record_opening_roguelike_visit(self.player_data)
+                record_roguelike_visit(self.player_data)
             self.player_data["rlv2"]["current"]["player"]["state"] = "WAIT_MOVE"
             self.player_data["rlv2"]["current"]["player"]["pending"] = []
 
@@ -1865,7 +1865,7 @@ class Rlv2BasicManager:
             return
 
         if self.player_data.is_opening:
-            self.buy_opening_goods()
+            self.buy_goods()
             return
 
         roguelike_topic_table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
@@ -1992,7 +1992,7 @@ class Rlv2BasicManager:
         player["pending"] = pending
         self.record_node_fact("shop_refresh", cost=cost, count=state["done"])
 
-    def accept_opening_shop_goods(self, current, goods):
+    def accept_shop_goods(self, current, goods):
         return True
 
     def prepare_shop_purchase(self, current, shop, goods):
@@ -2004,9 +2004,9 @@ class Rlv2BasicManager:
 
     def save_shop(self, current, event, shop):
         """After a purchase: `shop` is the content of the shop event `event`."""
-        shop["bank"] = opening_roguelike_shop_bank(self.player_data, self.theme_id, shop=shop)
+        shop["bank"] = roguelike_shop_bank(self.player_data, self.theme_id, shop=shop)
 
-    def buy_opening_goods(self):
+    def buy_goods(self):
         current = self.player_data["rlv2"]["current"]
         pending = current["player"]["pending"].copy()
         if not pending or not is_shop_event(pending[0]):
@@ -2027,8 +2027,8 @@ class Rlv2BasicManager:
         order = self.prepare_shop_purchase(current, shop, goods)
         if order is None:
             return
-        theme = opening_roguelike_theme(self.theme_id)
-        if not self.accept_opening_shop_goods(current, goods):
+        theme = roguelike_theme(self.theme_id)
+        if not self.accept_shop_goods(current, goods):
             return
         prop["gold"] -= price
         known = self.recruit_slots()
@@ -2049,7 +2049,7 @@ class Rlv2BasicManager:
             good["count"] = 0
             good["_sold"] = true
             self.record_node_fact("shop_purchase", itemId=item_id, count=1, goldCost=good["priceCount"])
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "item_gain", itemId=item_id, count=1, source="shop",
             )
         # A relic just bought lowers the prices of what is left.
@@ -2154,7 +2154,7 @@ class Rlv2BasicManager:
 
     def get_unkeep_buff(self):
         unkeep_buff = []
-        use_talents = self.player_data.is_opening and has_opening_roguelike_talents(self.player_data)
+        use_talents = self.player_data.is_opening and has_roguelike_talents(self.player_data)
 
         mode = self.player_data["rlv2"]["current"]["game"]["mode"]
         mode_grade = self.player_data["rlv2"]["current"]["game"]["modeGrade"]
@@ -2170,7 +2170,7 @@ class Rlv2BasicManager:
                     buff for buff in init_buff_lst
                     if buff["key"] not in ("char_attribute_mul", "level_char_limit_add", "level_life_point_add")
                 ]
-                unkeep_buff += opening_roguelike_talent_buffs(self.player_data, self.theme_id)
+                unkeep_buff += roguelike_talent_buffs(self.player_data, self.theme_id)
             unkeep_buff += init_buff_lst
 
         if not use_talents and self.theme_id in rlv2_data["conditional_init_buff_lst"]:
@@ -2183,7 +2183,7 @@ class Rlv2BasicManager:
 
         if self.player_data.is_opening:
             inventory = self.player_data["rlv2"]["current"]["inventory"]
-            unkeep_buff += run_relic_buffs(opening_roguelike_theme(self.theme_id), inventory)
+            unkeep_buff += run_relic_buffs(roguelike_theme(self.theme_id), inventory)
 
         if self.player_data["rlv2"]["current"]["inventory"]["trap"] is not None:
             active_tool_id = self.player_data["rlv2"]["current"]["inventory"]["trap"][
@@ -2217,7 +2217,7 @@ class Rlv2BasicManager:
                 if self.return_to_left_battle(current, stage_id):
                     self.response["battleId"] = BATTLE_ID
                     return
-                battle = opening_roguelike_pending(current, "BATTLE")
+                battle = roguelike_pending(current, "BATTLE")
                 if battle is not None and battle["content"]["battle"]["state"] == 1:
                     active = battle["content"]["battle"]
                     if "stageId" in active:
@@ -2245,7 +2245,7 @@ class Rlv2BasicManager:
     def reopen_interrupted_battle(self):
         """Offer a battle again that was left before its end; the client cannot go on from a started one."""
         current = self.player_data["rlv2"]["current"]
-        event = opening_roguelike_pending(current, "BATTLE")
+        event = roguelike_pending(current, "BATTLE")
         if event is None or event["content"]["battle"]["state"] != 1:
             return
         battle = event["content"]["battle"].copy()
@@ -2261,7 +2261,7 @@ class Rlv2BasicManager:
     def return_to_left_battle(self, current, stage_id):
         """Put the left battle back as it was, so that its draws and what its start did stay."""
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        event = opening_roguelike_pending(current, "BATTLE")
+        event = roguelike_pending(current, "BATTLE")
         battle = event["content"]["battle"] if event is not None else {}
         if LEFT_BATTLE not in progress or "stageId" not in battle or (battle["state"], battle["stageId"]) != (0, stage_id):
             return False
@@ -2280,7 +2280,7 @@ class Rlv2BasicManager:
         self.response["battleId"] = BATTLE_ID
         current = self.player_data["rlv2"]["current"]
         if self.player_data.is_opening:
-            sync_relic_layers(opening_roguelike_theme(self.theme_id), current)
+            sync_relic_layers(roguelike_theme(self.theme_id), current)
         roguelike_topic_table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
 
         box_info = {}
@@ -2293,7 +2293,7 @@ class Rlv2BasicManager:
         dice_roll_lst = [12] * 99
         battle_seed = 0
         if self.player_data.is_opening:
-            sides = self.investigation_battle_dice_sides(current, opening_challenge_variant(current["game"]))
+            sides = self.investigation_battle_dice_sides(current, challenge_variant(current["game"]))
             dice_roll_lst = [randint(1, sides) for _ in dice_roll_lst]
             battle_seed = randint(1, 2**31 - 1)
 
@@ -2314,8 +2314,8 @@ class Rlv2BasicManager:
         player["state"] = "PENDING"
         player["pending"] = [{"index": "e_4", "type": "BATTLE", "content": {"battle": battle}}]
 
-    def read_opening_battle_result(self, current, pending, stage_id):
-        return opening_roguelike_battle_result(self.player_data, self.request_json, stage_id), None
+    def read_battle_result(self, current, pending, stage_id):
+        return roguelike_battle_result(self.player_data, self.request_json, stage_id), None
 
     def accepted_battle_route_reward(self, current, stage_id, result, reward):
         return None
@@ -2325,23 +2325,23 @@ class Rlv2BasicManager:
         return ()
 
     def battle_terms(self, current, stage_id):
-        """What the route changes about the ordinary pay, as keywords of opening_battle_rewards."""
+        """What the route changes about the ordinary pay, as keywords of battle_rewards."""
         return {}
 
     def count_life_loss(self, current):
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         add_relic_layers(theme, current, "layer_item_cost", item_id=f"{self.theme_id}_hp")
 
     def count_relic_battle(self, current, battle_type, *, won, perfect):
         count_battle_layers(
-            opening_roguelike_theme(self.theme_id), current, battle_type, won=won, perfect=perfect,
+            roguelike_theme(self.theme_id), current, battle_type, won=won, perfect=perfect,
             counted=partial(reported_counter, self.player_data, self.request_json),
         )
 
     def pay_relic_battle(self, current, earn, *, perfect, squad=True):
         """Pay what the held relics and the squad give after a won battle and show it in the battle report."""
         paid = list(won_battle_rewards(
-            opening_roguelike_theme(self.theme_id), current["inventory"], perfect=perfect, squad=squad,
+            roguelike_theme(self.theme_id), current["inventory"], perfect=perfect, squad=squad,
         ))
         if not paid:
             return
@@ -2384,7 +2384,7 @@ class Rlv2BasicManager:
 
     def investigation_battle_experience(self, preset, battle_type, killed):
         """Before drawing battle rewards, compute the investigation's experience for its reported kills."""
-        return opening_challenge_experience(battle_type, killed)
+        return challenge_experience(battle_type, killed)
 
     def rlv2_battleFinish(self):
         reward = {
@@ -2396,20 +2396,20 @@ class Rlv2BasicManager:
         }
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
-            pending = opening_roguelike_pending(current, "BATTLE")
+            pending = roguelike_pending(current, "BATTLE")
             if pending is None or pending["content"]["battle"]["state"] != 1:
                 return
             stage_id = self.node_stage(self.get_current_node())
             if stage_id is None:
                 self.response.update(result=1, error="Invalid Integrated Strategies battle result")
                 return
-            result, special = self.read_opening_battle_result(current, pending, stage_id)
+            result, special = self.read_battle_result(current, pending, stage_id)
             if result is None:
                 self.response.update(result=1, error="Invalid Integrated Strategies battle result")
                 return
             won, killed, remaining_hp, report_id, _ = result
             remaining_hp, shield = life_after_battle(
-                opening_roguelike_theme(self.theme_id), current, pending["content"]["battle"], remaining_hp,
+                roguelike_theme(self.theme_id), current, pending["content"]["battle"], remaining_hp,
             )
             shield_lost = current["player"]["property"]["shield"] - shield
             progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
@@ -2418,17 +2418,17 @@ class Rlv2BasicManager:
                 self.response.update(result=1, error="Integrated Strategies battle report already used")
                 return
             reports.append(report_id)
-            preset = opening_challenge_variant(current["game"], progress)
+            preset = challenge_variant(current["game"], progress)
             remaining_hp = self.investigation_battle_life(current, preset, remaining_hp)
-            theme = opening_roguelike_theme(self.theme_id)
+            theme = roguelike_theme(self.theme_id)
             stage = theme["stages"][stage_id]
             battle_type = "cntBattleNormal"
             if stage["isBoss"]:
                 battle_type = "cntBattleBoss"
             elif stage["isElite"]:
                 battle_type = "cntBattleElite"
-            record_opening_roguelike_visit(self.player_data, battle_type, killed)
-            squad = opening_roguelike_medal_squad(current, self.request_json) if won else []
+            record_roguelike_visit(self.player_data, battle_type, killed)
+            squad = roguelike_medal_squad(current, self.request_json) if won else []
             facts = self.battle_facts(
                 current, progress, stage_id, won=won, remaining_hp=remaining_hp, report_id=report_id,
             )
@@ -2438,7 +2438,7 @@ class Rlv2BasicManager:
             )
             relic_unlock.battle_reported(
                 self.player_data, self.request_json, self.theme_id, theme, current, progress, stage_id, won=won,
-                remaining_hp=remaining_hp, squad=opening_roguelike_medal_squad(current, self.request_json),
+                remaining_hp=remaining_hp, squad=roguelike_medal_squad(current, self.request_json),
             )
             hp = current["player"]["property"]["hp"]
             perfect = won and remaining_hp is not None and remaining_hp >= hp["current"]
@@ -2449,11 +2449,11 @@ class Rlv2BasicManager:
                     cleared[stage_id] = cleared.get(stage_id, 0) + 1
                 else:
                     reward.update(state=1, isPerfect=0)
-                self.apply_special_opening_battle(special, reward)
+                self.apply_special_battle(special, reward)
                 return
             if current["game"]["mode"] == MONTH_TEAM:
                 progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-                record_opening_month_team_battle(current, theme, progress, stage_id, self.request_json)
+                record_month_team_battle(current, theme, progress, stage_id, self.request_json)
             self.apply_route_battle_life(current, won, hp, remaining_hp)
             life_before = hp["current"]
             damage = max(0, hp["current"] - remaining_hp) if remaining_hp is not None else 0
@@ -2466,7 +2466,7 @@ class Rlv2BasicManager:
             retreat_can_continue = self.investigation_may_retreat(preset, stage)
             if not won and not retreat_can_continue:
                 if not self.survive_defeat(current, stage):
-                    queue_opening_roguelike_settlement(self.player_data)
+                    queue_roguelike_settlement(self.player_data)
                     return
                 reward["earn"].update(damage=damage, hp=hp["current"] - life_before, shield=-shield_lost)
                 reward.update(state=1, isPerfect=0)
@@ -2481,12 +2481,12 @@ class Rlv2BasicManager:
             life_change = hp["current"] - life_before
             if won:
                 self.before_battle_reward(current, progress)
-            challenge_levels = opening_challenge_levels(theme, current["game"], progress)
+            challenge_levels = predefined_levels(theme, current["game"], progress)
             experience = (
                 self.investigation_battle_experience(preset, battle_type, killed)
                 if challenge_levels else None
             )
-            reward = opening_battle_rewards(
+            reward = battle_rewards(
                 self.player_data, theme, current, battle_type,
                 levels=challenge_levels, experience=experience, stage_id=stage_id,
                 drops=self.battle_drops(current, stage_id), **self.battle_terms(current, stage_id),
@@ -2513,7 +2513,7 @@ class Rlv2BasicManager:
 
     def extra_drop_rows(self, current):
         """A battle is won: the blackboard rows of `battle_extra_drop` which apply; a theme adds its own."""
-        return extra_drop.held_rows(opening_roguelike_theme(self.theme_id), current["inventory"])
+        return extra_drop.held_rows(roguelike_theme(self.theme_id), current["inventory"])
 
     def active_inspiration(self):
         """A battle is won: {"id"} of the inspiration used in it, None in a theme without them."""
@@ -2547,7 +2547,7 @@ class Rlv2BasicManager:
             }
         ]
 
-    def accept_opening_battle_reward(self, current, reward):
+    def accept_battle_reward(self, current, reward):
         return True
 
     def survive_defeat(self, current, stage):
@@ -2563,7 +2563,7 @@ class Rlv2BasicManager:
 
     def rlv2_chooseBattleReward(self):
         current = self.player_data["rlv2"]["current"]
-        if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
+        if roguelike_pending(current, "BATTLE_REWARD") is None:
             return
         pending = current["player"]["pending"].copy()
         groups = pending[0]["content"]["battleReward"]["rewards"]
@@ -2576,9 +2576,9 @@ class Rlv2BasicManager:
         if reward is None:
             self.response.update(result=1, error="Unknown battle reward")
             return
-        if not self.accept_opening_battle_reward(current, reward):
+        if not self.accept_battle_reward(current, reward):
             return self.unavailable_theme_action()
-        theme = opening_roguelike_theme(self.theme_id)
+        theme = roguelike_theme(self.theme_id)
         kind = theme["items"][reward["id"]]["type"]
         if kind == "RELIC":
             self.add_run_relic(reward["id"])
@@ -2588,7 +2588,7 @@ class Rlv2BasicManager:
             self.take_battle_item(current, kind, reward["id"], reward["count"])
         group["done"] = true
         current["player"]["pending"] = pending
-        record_opening_roguelike_fact(
+        record_roguelike_fact(
             self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="battle",
         )
 
@@ -2601,9 +2601,9 @@ class Rlv2BasicManager:
         stage_id = self.node_stage(self.get_current_node())
         if stage_id is None:
             return None
-        ending = opening_roguelike_boss_ending(self.theme_id, stage_id, current["player"]["toEnding"])
+        ending = roguelike_boss_ending(self.theme_id, stage_id, current["player"]["toEnding"])
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        preset = opening_challenge_variant(current["game"], progress)
+        preset = challenge_variant(current["game"], progress)
         ending = self.investigation_battle_ending(current, preset, stage_id, ending)
         if ending and not self.can_continue_ending(current, progress, stage_id):
             return ending
@@ -2617,7 +2617,7 @@ class Rlv2BasicManager:
         if not self.player_data.is_opening:
             return
         current = self.player_data["rlv2"]["current"]
-        pending = opening_roguelike_pending(current, "BATTLE_REWARD")
+        pending = roguelike_pending(current, "BATTLE_REWARD")
         if pending is None or pending["content"]["battleReward"]["state"] != 0:
             return
         if self.won_ending(current):
@@ -2626,13 +2626,13 @@ class Rlv2BasicManager:
     def rlv2_finishBattleReward(self):
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
-            if opening_roguelike_pending(current, "BATTLE_REWARD") is None:
+            if roguelike_pending(current, "BATTLE_REWARD") is None:
                 return
             stage_id = self.node_stage(self.get_current_node())
             if stage_id is None:
                 return self.movement_error()
             if ending := self.won_ending(current):
-                queue_opening_roguelike_settlement(self.player_data, ending)
+                queue_roguelike_settlement(self.player_data, ending)
                 return
 
         self.player_data["rlv2"]["current"]["player"]["state"] = "WAIT_MOVE"
@@ -2666,7 +2666,7 @@ class Rlv2BasicManager:
             if ticket["state"] == 2 and ticket["result"] is not None:
                 self.response["chars"] = [ticket["result"].copy()]
                 return
-            pending = opening_roguelike_pending(current, "RECRUIT")
+            pending = roguelike_pending(current, "RECRUIT")
             if pending is None or pending["content"]["recruit"]["ticket"] != ticket_id:
                 return
             if ticket["state"] != 1 or not 0 <= char_idx < len(ticket["list"]):
@@ -2691,13 +2691,13 @@ class Rlv2BasicManager:
         promotion_slot = None
         if self.player_data.is_opening:
             ticket = current["inventory"]["recruit"][ticket_id]
-            quote_opening_recruits(
-                opening_roguelike_theme(self.theme_id), current, [char_obj], ticket["id"],
-                initial=opening_initial_recruit(current, ticket),
+            quote_recruits(
+                roguelike_theme(self.theme_id), current, [char_obj], ticket["id"],
+                initial=initial_recruit(current, ticket),
             )
             promotion_slot = (
-                opening_month_team_promotion_slot(current, char_obj)
-                or opening_troop_promotion_slot(current, char_obj)
+                month_team_promotion_slot(current, char_obj)
+                or troop_promotion_slot(current, char_obj)
             )
             if char_obj["isUpgrade"] and promotion_slot is None:
                 self.response.update(result=1, error="Unavailable upgrade option")
@@ -2713,16 +2713,16 @@ class Rlv2BasicManager:
                 return
             pop["cost"] += char_obj["population"]
             if promotion_slot is None and not char_obj.get("isFree"):
-                spend_recruit_once_relics(opening_roguelike_theme(self.theme_id), current)
-                refresh_opening_recruit_quotes(self.player_data)
-            buffs, spent_relic = opening_recruit_char_buffs(
-                opening_roguelike_theme(self.theme_id), current, ticket["id"], upgrade=promotion_slot is not None,
+                spend_recruit_once_relics(roguelike_theme(self.theme_id), current)
+                refresh_recruit_quotes(self.player_data)
+            buffs, spent_relic = recruit_char_buffs(
+                roguelike_theme(self.theme_id), current, ticket["id"], upgrade=promotion_slot is not None,
             )
             char_obj["charBuff"] = [*char_obj["charBuff"], *buffs]
             if spent_relic is not None:
                 mark_relic_spent(current, spent_relic)
             if option_id is not None:
-                self.commit_opening_squad_direct_upgrade(current, ticket_id, option_id)
+                self.commit_squad_direct_upgrade(current, ticket_id, option_id)
 
         char_inst_id = promotion_slot or self.get_next_char_inst_id()
         if self.player_data.is_opening:
@@ -2757,14 +2757,14 @@ class Rlv2BasicManager:
             self.player_data["rlv2"]["current"]["player"]["state"] = "WAIT_MOVE"
         if promotion_slot is not None and pending_lst and pending_lst[0]["type"] == "RECRUIT":
             following = pending_lst[0]["content"]["recruit"]["ticket"]
-            upgrades = opening_roguelike_theme(self.theme_id)["upgradeTickets"]
+            upgrades = roguelike_theme(self.theme_id)["upgradeTickets"]
             if current["inventory"]["recruit"][following]["id"] in upgrades:
                 # Two promotion tickets open together: the second must not offer the operator just promoted.
                 self.open_run_ticket(following)
 
         if self.player_data.is_opening:
             promoted = promotion_slot is not None
-            record_opening_roguelike_fact(
+            record_roguelike_fact(
                 self.player_data, "recruit", ticketId=ticket_id, charId=char_obj["charId"],
                 isUpgrade=promoted, hopeCost=char_obj["population"], **self.recruit_facts(char_obj, promoted),
             )
@@ -2775,10 +2775,10 @@ class Rlv2BasicManager:
         ticket_id = str(self.request_json["id"])
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
-            active = opening_roguelike_pending(current, "RECRUIT")
+            active = roguelike_pending(current, "RECRUIT")
             tickets = current["inventory"]["recruit"]
             if active is None:
-                if (opening_roguelike_pending(current, "GAME_INIT_RECRUIT") is not None
+                if (roguelike_pending(current, "GAME_INIT_RECRUIT") is not None
                         and ticket_id in tickets and tickets[ticket_id]["state"] == 0):
                     tickets[ticket_id]["state"] = 2
                 return

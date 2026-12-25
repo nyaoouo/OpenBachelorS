@@ -43,7 +43,7 @@ def base_recruit_hope(theme_id, rarity, *, upgrade):
     return costs[int(rarity.rpartition("_")[-1]) - 1]
 
 
-def opening_difficulty_grade(theme, game):
+def difficulty_grade(theme, game):
     return next(
         (row["equivalentGrade"] for _, row in theme["difficulties"]
          if row["modeDifficulty"] == game["mode"] and row["grade"] == game["modeGrade"]),
@@ -51,7 +51,7 @@ def opening_difficulty_grade(theme, game):
     )
 
 
-def opening_initial_recruit(current, ticket):
+def initial_recruit(current, ticket):
     """True for a ticket from the initial recruit group used while the initial recruit step is pending."""
     return (
         "from" in ticket and ticket["from"] == "initial"
@@ -59,8 +59,8 @@ def opening_initial_recruit(current, ticket):
     )
 
 
-def opening_difficulty_hope(theme, current, rarity, *, initial):
-    grade = opening_difficulty_grade(theme, current["game"])
+def difficulty_hope(theme, current, rarity, *, initial):
+    grade = difficulty_grade(theme, current["game"])
     zone = current["player"]["cursor"]["zone"]
     floor = zone - 999 if zone >= 1000 else 1
     return sum(
@@ -71,7 +71,7 @@ def opening_difficulty_hope(theme, current, rarity, *, initial):
     )
 
 
-def opening_squad_buffs(theme, item_ids, keys, *, kinds=("BAND",)):
+def squad_buffs(theme, item_ids, keys, *, kinds=("BAND",)):
     items, relics = theme["items"], theme["relics"]
     for item_id in dict.fromkeys(item_ids):
         if item_id not in items or items[item_id]["type"] not in kinds or item_id not in relics:
@@ -89,13 +89,13 @@ def opening_squad_buffs(theme, item_ids, keys, *, kinds=("BAND",)):
 def squad_recruit_hope_rules(theme, inventory):
     item_ids = (item["id"] for _, item in inventory["relic"])
     rules = []
-    for _, _, key, values in opening_squad_buffs(theme, item_ids, COST_RULES):
+    for _, _, key, values in squad_buffs(theme, item_ids, COST_RULES):
         upgrade, selector, field = COST_RULES[key]
         rules.append((upgrade, values["rarity"].split(","), field, values[selector].split(","), int(values["delta"])))
     return rules
 
 
-def opening_zone_id(current):
+def cursor_zone_id(current):
     zone = str(current["player"]["cursor"]["zone"])
     zones = current["map"]["zones"] if "map" in current else {}
     return zones[zone]["id"] if zone in zones else "zone_1"
@@ -104,7 +104,7 @@ def opening_zone_id(current):
 def held_recruit_hope_rules(theme, current):
     """Price rules of held non-squad collectibles in the shape of squad_recruit_hope_rules."""
     relics, items = theme["relics"], theme["items"]
-    zone_id = opening_zone_id(current)
+    zone_id = cursor_zone_id(current)
     rules = []
     for item_id in dict.fromkeys(
         held["id"] for _, held in current["inventory"]["relic"] if "spent" not in held or not held["spent"]
@@ -151,9 +151,9 @@ def mark_relic_spent(current, slot):
     inventory[slot] = entry
 
 
-def opening_squad_initial_tickets(theme, item_ids):
+def squad_initial_tickets(theme, item_ids):
     tickets = theme["recruitTickets"]
-    for item_id, _, _, values in opening_squad_buffs(theme, item_ids, ("initial_recruit_reward",)):
+    for item_id, _, _, values in squad_buffs(theme, item_ids, ("initial_recruit_reward",)):
         ticket_id = values["id"]
         suffix = INITIAL_TICKET_POOLS.get(ticket_id)
         if suffix:
@@ -177,7 +177,7 @@ def squad_shop_members(theme, item_id, destination, available_professions, tempo
     elif destination.removeprefix("pool_recruit_double_") in ("5", "6", "7", "8"):
         pair = next(
             (values["profession"].split(",")
-             for _, _, _, values in opening_squad_buffs(theme, (item_id,), ("limited_direct_upgrade",))),
+             for _, _, _, values in squad_buffs(theme, (item_id,), ("limited_direct_upgrade",))),
             [],
         )
         members = [
@@ -193,7 +193,7 @@ def squad_shop_members(theme, item_id, destination, available_professions, tempo
     return [member for member in members if member in tickets]
 
 
-def opening_extra_shop_pools(theme, bank):
+def extra_shop_pools(theme, bank):
     """Pool names of the shelf positions added by unlocked ADD_SHOP_POS bank rewards, cheapest reward first."""
     rewards = sorted(
         (reward.copy() for _, reward in theme["bankRewards"] if reward["rewardType"] == "ADD_SHOP_POS"),
@@ -206,7 +206,7 @@ def opening_extra_shop_pools(theme, bank):
     return list(EXTRA_SHOP_POOLS[:len(unlocked)])
 
 
-def opening_squad_shop_ticket(
+def squad_shop_ticket(
     theme, inventory, candidate_count, available_professions, shelf_ids=(), *,
     temporary_available=True, pool="pool_recruit_2",
 ):
@@ -214,7 +214,7 @@ def opening_squad_shop_ticket(
     if candidate_count < 1:
         return None
     item_ids = (item["id"] for _, item in inventory["relic"])
-    for item_id, _, _, values in opening_squad_buffs(theme, item_ids, ("change_shop_slot_pool",)):
+    for item_id, _, _, values in squad_buffs(theme, item_ids, ("change_shop_slot_pool",)):
         source, _, destination = values["mapping"].partition(":")
         if source != pool:
             continue
@@ -224,11 +224,11 @@ def opening_squad_shop_ticket(
     return None
 
 
-def opening_squad_direct_rules(theme_id, theme, inventory):
+def squad_direct_rules(theme_id, theme, inventory):
     direct_bands = theme_of(theme_id).direct_recruit_cost_bands
     item_ids = (item["id"] for _, item in inventory["relic"])
     keys = ("direct_upgrade", "limited_direct_upgrade", "recruit_cost")
-    for item_id, index, key, values in opening_squad_buffs(theme, item_ids, keys):
+    for item_id, index, key, values in squad_buffs(theme, item_ids, keys):
         if key == "recruit_cost":
             if item_id not in direct_bands:
                 continue
@@ -268,7 +268,7 @@ def candle_recruit_delta(current, ticket_item_id):
     )
 
 
-def opening_ticket_traits(theme, item_id):
+def ticket_traits(theme, item_id):
     """(base ticket id, gives one temporary operator, every operator recruits as a direct upgrade)."""
     base = stashed_ticket_origin(theme, item_id)
     kind = theme["items"][item_id]["subType"] if item_id in theme["items"] else "NONE"
@@ -293,7 +293,7 @@ def extra_temp_rarities(theme, relic_ids):
     return tiers
 
 
-def opening_obtainable(char_id):
+def is_obtainable(char_id):
     definition = const_json_loader[CHARACTER_TABLE][char_id]
     return "isNotObtainable" not in definition or not definition["isNotObtainable"]
 
@@ -310,9 +310,9 @@ def char_form_professions(char_id, source):
     }
 
 
-def opening_squad_random_direct_rules(theme, inventory):
+def squad_random_direct_rules(theme, inventory):
     item_ids = (item["id"] for _, item in inventory["relic"])
-    for item_id, index, _, values in opening_squad_buffs(theme, item_ids, ("direct_upgrade",), kinds=("BAND", "RELIC")):
+    for item_id, index, _, values in squad_buffs(theme, item_ids, ("direct_upgrade",), kinds=("BAND", "RELIC")):
         if values["pr"] == 1 and values["count"] == 99999:
             continue
         rarity = values["rarity"]
@@ -338,8 +338,8 @@ def roll_squad_random_direct(rules, candidates, rng=None):
     return promoted
 
 
-def quote_opening_recruits(theme, current, options, ticket_item_id=None, *, initial=False):
-    """Quote each option in place. `initial` marks a ticket from the initial recruit step, see opening_initial_recruit."""
+def quote_recruits(theme, current, options, ticket_item_id=None, *, initial=False):
+    """Quote each option in place. `initial` marks a ticket from the initial recruit step, see initial_recruit."""
     rules = [*squad_recruit_hope_rules(theme, current["inventory"]), *held_recruit_hope_rules(theme, current)]
     theme_id = current["game"]["theme"]
     characters = const_json_loader[CHARACTER_TABLE]
@@ -362,12 +362,12 @@ def quote_opening_recruits(theme, current, options, ticket_item_id=None, *, init
             and (option["charId"] if field == "charId" else operator[field]) in values
         )
         if not upgrade:
-            cost += opening_difficulty_hope(theme, current, rarity, initial=initial)
+            cost += difficulty_hope(theme, current, rarity, initial=initial)
         option["population"] = max(0, cost + candle_delta)
     return options
 
 
-def opening_recruit_char_buffs(theme, current, ticket_item_id, *, upgrade):
+def recruit_char_buffs(theme, current, ticket_item_id, *, upgrade):
     """Char buff IDs a recruit gains, and the held relic slot used up by a next-recruit buff."""
     relics = theme["relics"]
     buffs = []
@@ -392,7 +392,7 @@ def opening_recruit_char_buffs(theme, current, ticket_item_id, *, upgrade):
     return buffs, None
 
 
-def opening_troop_promotions(theme, current, roster, template_roster, ticket_def):
+def troop_promotions(theme, current, roster, template_roster, ticket_def):
     """Promotion options for recruited slots; temporary and squad-granted slots promote to the template."""
     characters = const_json_loader[CHARACTER_TABLE]
     forms = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
@@ -401,7 +401,7 @@ def opening_troop_promotions(theme, current, roster, template_roster, ticket_def
     away = current["troop"]["expedition"].copy()
     item_ids = [item["id"] for _, item in current["inventory"]["relic"]]
     granted = {
-        char_id for _, _, _, values in opening_squad_buffs(theme, item_ids, ("immediate_recruit",))
+        char_id for _, _, _, values in squad_buffs(theme, item_ids, ("immediate_recruit",))
         for char_id in values["char_list"].split(",")
     }
     promotions = []
@@ -441,7 +441,7 @@ def opening_troop_promotions(theme, current, roster, template_roster, ticket_def
     return promotions
 
 
-def opening_troop_promotion_slot(current, selection):
+def troop_promotion_slot(current, selection):
     """The recruited slot a promotion option still applies to, else None."""
     if not selection["isUpgrade"]:
         return None
@@ -458,7 +458,7 @@ def opening_troop_promotion_slot(current, selection):
     return None
 
 
-def refresh_opening_recruit_quotes(player_data):
+def refresh_recruit_quotes(player_data):
     rogue = player_data["rlv2"]
     if "current" not in rogue or not rogue["current"]["game"]:
         return
@@ -471,9 +471,9 @@ def refresh_opening_recruit_quotes(player_data):
         if ticket["state"] == 1:
             options = ticket["list"].copy()
             previous = [(option["population"], option["type"]) for option in options]
-            quote_opening_recruits(
+            quote_recruits(
                 details[theme_id], current, options, ticket["id"],
-                initial=opening_initial_recruit(current, ticket),
+                initial=initial_recruit(current, ticket),
             )
             for option in options:
                 if option["type"] == "NORMAL" and "isFree" in option and option["isFree"]:

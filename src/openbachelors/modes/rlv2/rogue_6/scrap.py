@@ -63,6 +63,12 @@ BLACKFLOW_BASE_WEIGHTS = {
     "MOVE": scrap_weights(M_03=128, M_05=56, M_06=51, M_09=15, M_10=11, M_11=5),
     "PASSIVE": scrap_weights(P_01=75, P_02=64, P_03=77, P_04=14, P_05=9, P_06=7),
     "GOODS": scrap_weights(G_02=50, G_03=50, G_04=21, G_05=41, G_06=43, G_07=20, G_09=12, G_10=13),
+    "dance_goods": scrap_weights(
+        G_01=200, G_02=112, G_03=55, G_04=55, G_05=205, G_06=115, G_07=108, G_09=34, G_10=27,
+    ),
+    "dance_move": scrap_weights(
+        M_01=114, M_02=106, M_03=120, M_04=36, M_05=62, M_06=27, M_07=24, M_08=14, M_09=20, M_10=7, M_11=5,
+    ),
     "duel_left": scrap_weights(
         G_01=12, G_02=11, G_03=2, G_04=2, G_05=16, G_06=11, G_07=6, M_01=11, M_02=13, M_03=5, M_04=5, M_05=1, M_06=3,
         M_07=2, M_08=2, M_09=4, M_10=2, P_01=2, P_02=4, P_03=3,
@@ -106,6 +112,9 @@ BLACKFLOW_ADDON_WEIGHTS = {
     "MOVE": _with_addon("MOVE", M_14=28, M_15=28),
     "PASSIVE": _with_addon("PASSIVE", P_09=27),
     "GOODS": _with_addon("GOODS", G_13=23, G_14=23, G_15=11, G_16=23, G_19=45),
+    # 被歌颂的影子 was seen without parts of the add-on.
+    "dance_goods": BLACKFLOW_BASE_WEIGHTS["dance_goods"],
+    "dance_move": BLACKFLOW_BASE_WEIGHTS["dance_move"],
     "duel_left": scrap_weights(
         G_01=101, G_02=38, G_03=29, G_04=32, G_05=102, G_06=46, G_07=36, G_13=47, G_14=24, G_15=91, G_17=24, G_19=38,
         M_01=104, M_02=98, M_03=40, M_04=21, M_05=23, M_06=24, M_07=23, M_08=12, M_09=16, M_10=10, M_15=50, P_01=37,
@@ -144,7 +153,7 @@ def scrap_enrolled(item_id, start):
     return not enroll or details["enrolls"][enroll]["enrollTime"] <= start
 
 
-def blackflow_weights(draw, start=None):
+def draw_weights(draw, start=None):
     """{part: count} of one draw for a run which began at `start`; without it, with the add-on."""
     if start is None or scrap_enrolled(ADDON_PART, start):
         return BLACKFLOW_ADDON_WEIGHTS[draw]
@@ -156,12 +165,12 @@ def pioneer_scrap_draw(pool_id, seed, supported=None, *, start=None):
     if supported is None:
         goods = {key for key, _ in scrap_catalogue()["goodsScrapData"]}
         supported = VEHICLE_SCRAPS | PASSIVE_SCRAPS | goods
-    weights = {key: count for key, count in blackflow_weights(pool_id, start).items() if key in supported}
+    weights = {key: count for key, count in draw_weights(pool_id, start).items() if key in supported}
     return weighted_sample(random.Random(seed), weights)[0] if weights else BLACKFLOW_WHEEL
 
 
 def informant_scrap_draw(seed, start=None):
-    return weighted_sample(random.Random(seed), blackflow_weights("informant", start))[0]
+    return weighted_sample(random.Random(seed), draw_weights("informant", start))[0]
 
 
 def battle_part_draw(seed, start, *, certain, elite=False, boss=False, parts=1):
@@ -169,7 +178,7 @@ def battle_part_draw(seed, start, *, certain, elite=False, boss=False, parts=1):
     rng = random.Random(seed)
     if certain or rng.randrange(100) < BATTLE_PART_PERCENT:
         draw = "battle_boss" if boss else "battle_elite" if elite else "battle"
-        return weighted_sample(rng, blackflow_weights(draw, start), parts)
+        return weighted_sample(rng, draw_weights(draw, start), parts)
     return []
 
 
@@ -179,7 +188,7 @@ def scrap_use_count(item_id):
     return moves[item_id]["count"] if item_id in moves else 0
 
 
-def blackflow_selected_band(current):
+def selected_band(current):
     relics = current["inventory"]["relic"]
     # The monthly team awards its fixed collectible before the selected squad.
     for slot in ("r_0", "r_1"):
@@ -188,26 +197,26 @@ def blackflow_selected_band(current):
     return None
 
 
-def blackflow_scrap_capacity(band, *, grade=0):
+def scrap_capacity(band, *, grade=0):
     return 10 + BLACKFLOW_TRADE_CAPACITY.get(band, 0) - (2 if grade >= 7 else 0)
 
 
-def new_blackflow_scrap(player_data, band=None, *, grade=0):
+def new_scrap(player_data, band=None, *, grade=0):
     progress = {"nextNumber": 1}
     if band in PIONEER_BANDS:
         progress["zoneGrants"] = {}
     player_data.extra_save.save_obj[RUN_PROGRESS][BLACKFLOW_SCRAP] = progress
     return {
         "activeVehicle": {"isWalk": True}, "inventory": {},
-        "limit": blackflow_scrap_capacity(band, grade=grade),
+        "limit": scrap_capacity(band, grade=grade),
     }
 
 
-def blackflow_scrap_progress(player_data):
+def scrap_progress(player_data):
     return player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_SCRAP)
 
 
-def add_blackflow_scrap(scrap, progress, item_id):
+def add_scrap(scrap, progress, item_id):
     """Add a part, also above the limit: the client then blocks every move until parts are thrown away."""
     inventory = scrap["inventory"]
     catalogue = scrap_catalogue()
@@ -231,7 +240,7 @@ def add_blackflow_scrap(scrap, progress, item_id):
         acquired.append(item_id)
     good = GOODS.get(item_id)
     for byproduct in good.byproducts if good is not None else ():
-        add_blackflow_scrap(scrap, progress, byproduct)
+        add_scrap(scrap, progress, byproduct)
     return inst_id
 
 
@@ -264,16 +273,12 @@ def vehicle_step_cost(item, origin, destination, target_type):
 
 
 def expire_zone_vehicles(scrap):
-    vehicle = scrap["activeVehicle"]
-    inventory = scrap["inventory"]
-    for slot in [slot for slot, item in inventory if is_local_vehicle(item["id"])]:
-        if "instId" in vehicle and vehicle["instId"] == slot:
-            walk_blackflow_vehicle(vehicle)
-        del inventory[slot]
+    for slot in [slot for slot, item in scrap["inventory"] if is_local_vehicle(item["id"])]:
+        drop_part(scrap, slot)
 
 
-def current_blackflow_scrap(player_data):
-    if not player_data.is_opening or blackflow_scrap_progress(player_data) is None:
+def current_scrap(player_data):
+    if not player_data.is_opening or scrap_progress(player_data) is None:
         return None
     rogue = player_data["rlv2"]
     if "current" not in rogue or not rogue["current"]["game"]:
@@ -283,14 +288,22 @@ def current_blackflow_scrap(player_data):
         return current["module"]["scrap"]
 
 
-def walk_blackflow_vehicle(vehicle):
+def drop_part(scrap, slot):
+    """Take a part out of the box; the vehicle in use is left with it."""
+    del scrap["inventory"][slot]
+    vehicle = scrap["activeVehicle"]
+    if "instId" in vehicle and vehicle["instId"] == slot:
+        walk_vehicle(vehicle)
+
+
+def walk_vehicle(vehicle):
     vehicle["isWalk"] = True
     if "instId" in vehicle:
         del vehicle["instId"]
 
 
-def change_blackflow_vehicle(player_data, payload):
-    scrap = current_blackflow_scrap(player_data)
+def change_vehicle(player_data, payload):
+    scrap = current_scrap(player_data)
     walk = payload.get("toWalk")
     if scrap is None or walk not in (0, 1):
         return {"result": 1, "error": "Unavailable Blackflow vehicle change"}
@@ -298,7 +311,7 @@ def change_blackflow_vehicle(player_data, payload):
     if walk:
         if vehicle["isWalk"] and "instId" not in vehicle:
             return {}
-        walk_blackflow_vehicle(vehicle)
+        walk_vehicle(vehicle)
         return {}
 
     inventory = scrap["inventory"]
@@ -317,19 +330,16 @@ def change_blackflow_vehicle(player_data, payload):
     return {}
 
 
-def discard_blackflow_scrap(player_data, payload, refresh_recycle_goods=None):
-    scrap = current_blackflow_scrap(player_data)
+def discard_part(player_data, payload, refresh_recycle_goods=None):
+    scrap = current_scrap(player_data)
     inst_id = payload.get("instId")
     if scrap is None or not isinstance(inst_id, str):
         return {"result": 1, "error": "Unavailable Blackflow scrap"}
     current = player_data["rlv2"]["current"]
     inventory = scrap["inventory"]
-    vehicle = scrap["activeVehicle"]
     if inst_id not in inventory:
         return {"result": 1, "error": "Unavailable Blackflow scrap"}
-    del inventory[inst_id]
-    if "instId" in vehicle and vehicle["instId"] == inst_id:
-        walk_blackflow_vehicle(vehicle)
+    drop_part(scrap, inst_id)
     if refresh_recycle_goods is not None:
         refresh_recycle_goods(current, scrap)
     return {}

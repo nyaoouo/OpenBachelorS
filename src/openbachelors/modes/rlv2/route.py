@@ -3,7 +3,7 @@ from copy import deepcopy
 from ...const.filepath import ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from . import theme_of
-from .game import opening_roguelike_theme
+from .game import roguelike_theme
 
 
 THEME_ROUTE = "themeRoute"
@@ -30,7 +30,7 @@ def theme_floor_route(current, progress, floor, finale):
 
 
 def route_scene(theme_id, scene_id, choice_ids, rewards, blocked=None, costs=None):
-    theme = opening_roguelike_theme(theme_id)
+    theme = roguelike_theme(theme_id)
 
     def items(spec):
         return [

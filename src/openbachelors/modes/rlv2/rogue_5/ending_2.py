@@ -5,7 +5,7 @@ _NORMAL_STAGES = frozenset(f"ro5_n_5_{index}" for index in range(1, 8))
 _ELITE_STAGES = frozenset(f"ro5_e_5_{index}" for index in range(1, 8))
 
 
-def yan_body_route(game, record):
+def offer_body_route(game, record):
     if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined"):
         return None
 
@@ -14,14 +14,14 @@ def yan_body_route(game, record):
         return {"phase": "offered"}
 
 
-def yan_body_sky_ready(route, *, floor, confirmed_portal_draw, e4_committed):
+def body_sky_ready(route, *, floor, confirmed_portal_draw, e4_committed):
     return (
         route is not None and route.get("phase") == "offered"
         and floor == 4 and confirmed_portal_draw and not e4_committed
     )
 
 
-def yan_body_choice(route, *, scene_id, choice_id, gold, has_tablet, e4_committed):
+def body_choice(route, *, scene_id, choice_id, gold, has_tablet, e4_committed):
     if route is None or e4_committed:
         return None
     phase = route.get("phase")
@@ -37,7 +37,7 @@ def yan_body_choice(route, *, scene_id, choice_id, gold, has_tablet, e4_committe
             return {"phase": "tablet", "goldCost": 0, "relicId": None, "bossStage": None}
 
 
-def yan_body_hidden_group(route, *, floor, node_id, stage_id, has_ink):
+def body_hidden_group(route, *, floor, node_id, stage_id, has_ink):
     if route is None or route.get("phase") != "ink" or not has_ink or floor != 5:
         return None
     encounters = route.get("encounters", ())
@@ -61,14 +61,14 @@ def yan_body_hidden_group(route, *, floor, node_id, stage_id, has_ink):
         return "copper_b"
 
 
-def yan_body_after_battle(route, *, floor, node_id, stage_id, accepted_battle, has_ink):
+def body_after_battle(route, *, floor, node_id, stage_id, accepted_battle, has_ink):
     if accepted_battle is None or accepted_battle.get("won") is not True:
         return None
     if (
         accepted_battle.get("floor"), accepted_battle.get("nodeId"), accepted_battle.get("stageId"),
     ) != (floor, node_id, stage_id):
         return None
-    if yan_body_hidden_group(route, floor=floor, node_id=node_id, stage_id=stage_id, has_ink=has_ink) is None:
+    if body_hidden_group(route, floor=floor, node_id=node_id, stage_id=stage_id, has_ink=has_ink) is None:
         return None
 
     # Two bound victories model enough damage to cross the strict half-health threshold.

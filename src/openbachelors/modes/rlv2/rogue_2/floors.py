@@ -1,14 +1,14 @@
 """rogue_2 水月与深蓝之树: the scenes and stages of a floor on a run with theme routes."""
 from ..route import THEME_ROUTES, has_route_relic
-from .ending_2 import GRACE83, MIZUKI_KNIGHT, mizuki_knight_floor
-from .ending_4 import BISHOP, mizuki_ascension_floor, mizuki_ascension_state
+from .ending_2 import GRACE83, MIZUKI_KNIGHT, knight_floor
+from .ending_4 import BISHOP, ascension_floor, ascension_state
 from .scene import WATER_HEART_SCENE, WATER_RESEARCH_SCENE
 
 
 def floor_route(current, progress, floor, phantom_stage):
     knight = progress.get(MIZUKI_KNIGHT)
-    escort = mizuki_knight_floor(knight, floor=floor, has_relic=has_route_relic(current, GRACE83)) if knight else None
-    ascension = mizuki_ascension_floor(mizuki_ascension_state(current, progress), floor)
+    escort = knight_floor(knight, floor=floor, has_relic=has_route_relic(current, GRACE83)) if knight else None
+    ascension = ascension_floor(ascension_state(current, progress), floor)
     if floor == 3:
         # LOCAL: 狂徒妄念 and 开端 stand side by side when both are open.
         scenes = [escort["scene"]] if escort else []

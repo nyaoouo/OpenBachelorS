@@ -4,8 +4,8 @@ from dataclasses import replace
 from ...const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from . import theme_of
-from .meta import sync_opening_roguelike_talent_points
-from .month_team import MONTH_TEAM, delivered_month, start_opening_month_team
+from .meta import sync_roguelike_talent_points
+from .month_team import MONTH_TEAM, delivered_month, start_month_team
 from .progress import ORDINARY_MODES
 from ...util.run_random import draws_outside_run
 from ...util.schedule_inertia import occurrence_id
@@ -198,7 +198,7 @@ def _show_board(progress, theme_id, extra, occurrence, board):
         extra[_BOARD_OCCURRENCES].pop(theme_id, None)
 
 
-def refresh_opening_roguelike_month_board(progress, theme_id, timestamp, extra):
+def refresh_roguelike_month_board(progress, theme_id, timestamp, extra):
     period, occurrence = _period_and_occurrence(theme_id, timestamp)
     board = _current_board(progress, theme_id, period, extra, occurrence) if period is not None else None
     _show_board(progress, theme_id, extra, occurrence if board is not None else None, board)
@@ -214,9 +214,9 @@ def _eligible(detail, game):
     )
 
 
-def start_opening_roguelike_month_missions(player_data, game, run_progress):
+def start_roguelike_month_missions(player_data, game, run_progress):
     if game["mode"] == MONTH_TEAM:
-        start_opening_month_team(game, run_progress)
+        start_month_team(game, run_progress)
         return
     theme_id = game["theme"]
     period = _period(theme_id, game["start"])
@@ -224,7 +224,7 @@ def start_opening_roguelike_month_missions(player_data, game, run_progress):
         return
     progress = player_data["rlv2"]["outer"][theme_id]
     extra = player_data.extra_save.save_obj
-    board = refresh_opening_roguelike_month_board(progress, theme_id, game["start"], extra)
+    board = refresh_roguelike_month_board(progress, theme_id, game["start"], extra)
     if board is None or progress["bp"]["point"] >= period[2]:
         return
     monthly = theme_of(theme_id).monthly
@@ -246,7 +246,7 @@ def start_opening_roguelike_month_missions(player_data, game, run_progress):
         run_progress[RUN_MONTH_MISSION]["occurrence"] = occurrence
 
 
-def replace_opening_roguelike_month_mission(player_data, theme_id, index, timestamp, run_progress):
+def replace_roguelike_month_mission(player_data, theme_id, index, timestamp, run_progress):
     unavailable = {"result": 1, "error": "Integrated Strategies month mission is unavailable"}
     if not isinstance(theme_id, str) or type(index) is not int or index < 0:
         return unavailable
@@ -389,7 +389,7 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
     return 0
 
 
-def settle_opening_roguelike_month_missions(player_data, brief, result, run_progress, timestamp):
+def settle_roguelike_month_missions(player_data, brief, result, run_progress, timestamp):
     theme_id = brief["theme"]
     progress = player_data["rlv2"]["outer"][theme_id]
     points = progress["bp"]["point"]
@@ -399,7 +399,7 @@ def settle_opening_roguelike_month_missions(player_data, brief, result, run_prog
         return empty
 
     extra = player_data.extra_save.save_obj
-    board = refresh_opening_roguelike_month_board(progress, theme_id, timestamp, extra)
+    board = refresh_roguelike_month_board(progress, theme_id, timestamp, extra)
     period, occurrence = _period_and_occurrence(theme_id, timestamp)
     if (
         period is None or board is None or captured["updateId"] != period[1]
@@ -441,6 +441,6 @@ def settle_opening_roguelike_month_missions(player_data, brief, result, run_prog
         progress["bp"]["point"] += earned
         if theme_of(theme_id).talents_from_level:
             owned = progress["buff"]["pointOwned"]
-            sync_opening_roguelike_talent_points(player_data, theme_id)
+            sync_roguelike_talent_points(player_data, theme_id)
             growth = progress["buff"]["pointOwned"] - owned
     return {"before": before, "after": after}, {"cnt": earned, "from": points, "to": points + earned}, growth

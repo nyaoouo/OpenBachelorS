@@ -1,7 +1,7 @@
 """`battle_fail_protect`: a held relic which keeps a run alive after a lost battle, once."""
 from . import theme_of
 from .effects import RelicEffect
-from .game import opening_roguelike_theme
+from .game import roguelike_theme
 from .items import apply_run_resource
 from .recruit import mark_relic_spent
 
@@ -38,7 +38,7 @@ def survive_by_relic(route, current, stage):
     """After a lost battle which would end the run: spend a relic; never at a boss or a floor's last node."""
     if stage["isBoss"] or "zone_end" in route.get_current_node():
         return False
-    found = _unspent_protection(opening_roguelike_theme(route.theme_id), current["inventory"])
+    found = _unspent_protection(roguelike_theme(route.theme_id), current["inventory"])
     if found is None:
         return False
     slot, fields = found

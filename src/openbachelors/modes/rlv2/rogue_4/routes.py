@@ -3,7 +3,7 @@ from fastapi import APIRouter, Request
 
 from ....util.player_data import player_data_decorator
 from .. import get_rlv2_manager
-from ..saved_run import missing_opening_roguelike_run
+from ..saved_run import missing_roguelike_run
 
 
 router = APIRouter()
@@ -12,7 +12,7 @@ router = APIRouter()
 @router.post("/rlv2/rerollNode")
 @player_data_decorator
 async def rlv2_rerollNode(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     if manager.theme_id != "rogue_4":
@@ -24,7 +24,7 @@ async def rlv2_rerollNode(player_data, request: Request):
 @router.post("/rlv2/useInspiration")
 @player_data_decorator
 async def rlv2_useInspiration(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     if manager.theme_id != "rogue_4":
@@ -36,7 +36,7 @@ async def rlv2_useInspiration(player_data, request: Request):
 @router.post("/rlv2/loseFragment")
 @player_data_decorator
 async def rlv2_loseFragment(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     if manager.theme_id != "rogue_4":
@@ -48,7 +48,7 @@ async def rlv2_loseFragment(player_data, request: Request):
 @router.post("/rlv2/setTroopCarry")
 @player_data_decorator
 async def rlv2_setTroopCarry(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     if manager.theme_id != "rogue_4":
@@ -60,7 +60,7 @@ async def rlv2_setTroopCarry(player_data, request: Request):
 @router.post("/rlv2/upgradeNode")
 @player_data_decorator
 async def rlv2_upgradeNode(player_data, request: Request):
-    if not player_data.is_opening or missing_opening_roguelike_run(player_data):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
     if manager.theme_id != "rogue_4":

@@ -4,8 +4,8 @@ from random import Random
 from ....const.filepath import RLV2_DATA
 from ....util.const_json_loader import const_json_loader
 from ..expedition import merged_return_report
-from ..game import RUN_PROGRESS, opening_roguelike_pending, opening_roguelike_theme
-from ..meta import opening_roguelike_talent_ids
+from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
+from ..meta import roguelike_talent_ids
 from ..nodes import normal_run
 from .rules import add_vision, totem_definitions
 from .totem_buff import supported_pool
@@ -27,7 +27,7 @@ _REFRESHES = "samiShopRefresh"
 
 
 def _talents(run, current):
-    return opening_roguelike_talent_ids(run.player_data, run.theme_id, current["game"])
+    return roguelike_talent_ids(run.player_data, run.theme_id, current["game"])
 
 
 def _rows(run, current, key):
@@ -111,7 +111,7 @@ def shop_refresh_site(run, current):
         return None
     limit = _count(run, current, "add_shop_refresh_cnt")
     if (
-        not limit or opening_roguelike_pending(current, "SHOP") is None
+        not limit or roguelike_pending(current, "SHOP") is None
         or run.node_type_name(run.get_current_node()) != "SHOP"
     ):
         return None
@@ -127,6 +127,6 @@ def widen_totem_choice(run, current, dropped, rng):
     """One more 密文板 to choose from when a battle drops some."""
     if not dropped or _TOTEM_CHOICE not in _talents(run, current):
         return dropped
-    pool = supported_pool(opening_roguelike_theme(run.theme_id), totem_definitions(), normal_run(run))
+    pool = supported_pool(roguelike_theme(run.theme_id), totem_definitions(), normal_run(run))
     rest = [item_id for item_id in pool if item_id not in dropped]
     return dropped + rng.sample(rest, min(1, len(rest)))

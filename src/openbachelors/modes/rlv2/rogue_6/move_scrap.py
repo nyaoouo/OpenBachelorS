@@ -46,7 +46,7 @@ def _gain_steps(manager, current):
 
 def _open_shop(manager, current):
     # treasure.py draws through scrap.py, which reads this registry.
-    from .treasure import BLACKFLOW_TREASURE_MARK, blackflow_treasure_enabled
+    from .treasure import BLACKFLOW_TREASURE_MARK, treasure_enabled
 
     run = manager.player_data.extra_save.save_obj[RUN_PROGRESS]
     node = manager.get_current_node()
@@ -55,7 +55,7 @@ def _open_shop(manager, current):
         del node["realContent"]
     if "attach" in node:
         marks = node["attach"].copy()
-        if BLACKFLOW_TREASURE_MARK in marks and blackflow_treasure_enabled(current, run):
+        if BLACKFLOW_TREASURE_MARK in marks and treasure_enabled(current, run):
             node["attach"] = [BLACKFLOW_TREASURE_MARK]
         else:
             del node["attach"]

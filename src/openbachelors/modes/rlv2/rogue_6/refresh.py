@@ -4,5 +4,5 @@ MERCHANT_SURCHARGE = 4
 MERCHANT_SURCHARGE_GRADE = 16
 
 
-def blackflow_merchant_surcharge(grade):
+def merchant_surcharge(grade):
     return MERCHANT_SURCHARGE if grade >= MERCHANT_SURCHARGE_GRADE else 0

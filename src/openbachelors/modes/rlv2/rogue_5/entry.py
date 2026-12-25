@@ -34,7 +34,7 @@ ENTRY = Theme(
     },
     end_zone=end_zone,
     ending_paid=ending_paid,
-    resume_run=Rlv2Theme5BasicManager.yan_restore_pending,
+    resume_run=Rlv2Theme5BasicManager.restore_pending,
     relic_unlocks=RELIC_UNLOCKS,
     drop_pools=DROP_POOLS,
 )

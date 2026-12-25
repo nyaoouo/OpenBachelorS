@@ -10,13 +10,13 @@ from .goods_scrap import GOODS
 from .rules import BLACKFLOW_DOOR
 from .scrap import (
     PIONEER_ZONE_POOL,
-    add_blackflow_scrap,
-    blackflow_scrap_progress,
-    current_blackflow_scrap,
+    add_scrap,
+    scrap_progress,
+    current_scrap,
     pioneer_scrap_draw,
     scrap_catalogue,
 )
-from .fog import VISIBLE, blackflow_fog_visibility
+from .fog import VISIBLE, fog_visibility
 from ..items import apply_run_resource
 from ..map import GRID_EMPTY
 
@@ -63,18 +63,18 @@ WEATHER_CLEAR_RELICS = {"rogue_6_band_15": 1, "rogue_6_band_16": 2, "rogue_6_ban
 WEATHER_CLEAR_STEPS = 2
 
 
-def blackflow_weather_chance(grade, floor):
+def weather_chance(grade, floor):
     for minimum, chances in WEATHER_CHANCES:
         if grade >= minimum:
             return chances.get(floor, 0)
     return 0
 
 
-def blackflow_weather_tier(grade):
+def weather_tier(grade):
     return "a" if grade < 6 else "b" if grade < 12 else "c"
 
 
-def blackflow_weather_area(nodes, eye_id, grade):
+def weather_area(nodes, eye_id, grade):
     range_id = "r-5" if grade >= WEATHER_RANGE_GRADE else "r-3"
     centre = nodes[eye_id]["pos"]
     offsets = {
@@ -87,11 +87,11 @@ def blackflow_weather_area(nodes, eye_id, grade):
     )
 
 
-def blackflow_weather_roll(map_seed, floor, grade):
-    return random.Random(f"{map_seed}:{floor}:weather").random() * 100 < blackflow_weather_chance(grade, floor)
+def weather_roll(map_seed, floor, grade):
+    return random.Random(f"{map_seed}:{floor}:weather").random() * 100 < weather_chance(grade, floor)
 
 
-def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes):
+def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes, only=None):
     if grade < WEATHER_MIN_GRADE:
         return None
     catalogue = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["weather"]
@@ -102,7 +102,7 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes)
     guaranteed = hunted and band == "rogue_6_band_25"
     natural = (
         not (fertile or forced_new_land) and (has_eyes or not guaranteed)
-        and blackflow_weather_roll(map_seed, floor, grade)
+        and weather_roll(map_seed, floor, grade)
     )
     if not (fertile or forced_new_land or guaranteed or natural):
         return None
@@ -112,10 +112,12 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes)
         families = (WEATHER_FERTILE,)
     elif forced_new_land:
         families = (WEATHER_NEW_LAND,)
+    elif only is not None and not guaranteed:
+        families = only
     elif floor == 1:
         # The first of them, the hounds, never comes on floor I.
         families = families[1:]
-    tier = blackflow_weather_tier(grade)
+    tier = weather_tier(grade)
     mains = [f"{family}_{tier}" for family in families if f"{family}_{tier}" in catalogue["mainWeatherData"]]
     if not mains:
         return None
@@ -130,22 +132,23 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes)
         main_id = new_land
     sub_id = ""
     if grade >= WEATHER_POLICY_GRADE:
-        allowed = (WEATHER_APPRAISAL,) if fertile else WEATHER_COSTS
+        allowed = (WEATHER_APPRAISAL,) if main_id == f"{WEATHER_FERTILE}_{tier}" else WEATHER_COSTS
         subs = [key for key in allowed if key in catalogue["subWeatherData"]]
         if subs:
             sub_id = rng.choice(subs)
     return main_id, sub_id
 
 
-def blackflow_weather_plan(
-    zone, *, grade, floor, map_seed, elite_type, start, island, band=None, hunted=False, force_id=None,
+def weather_plan(
+    zone, *, grade, floor, map_seed, elite_type, start, island, band=None, hunted=False, force_id=None, only=None,
 ):
+    """The weather of a new floor or None; `only` names the weathers that may come to it by themselves."""
     nodes = zone["nodes"]
     eyes = [
         key for key, node in nodes.items()
         if node["type"] == elite_type and "zone_end" not in node and not island(node["pos"])
     ]
-    choice = _weather_choice(grade, floor, map_seed, band, hunted, force_id, has_eyes=bool(eyes))
+    choice = _weather_choice(grade, floor, map_seed, band, hunted, force_id, has_eyes=bool(eyes), only=only)
     if choice is None:
         return None
     main_id, sub_id = choice
@@ -159,7 +162,7 @@ def blackflow_weather_plan(
         return None
     eye = random.Random(f"{map_seed}:{floor}:weather:eye").choice(sorted(eyes))
     area = [
-        key for key in blackflow_weather_area(nodes, eye, grade)
+        key for key in weather_area(nodes, eye, grade)
         if "zone_end" not in nodes[key] and not island(nodes[key]["pos"])
     ]
     state = {
@@ -176,13 +179,13 @@ def blackflow_weather_plan(
         for key in area:
             node = nodes[key]
             if node["type"] not in (GRID_EMPTY, BLACKFLOW_DOOR) and node["pos"] != start:
-                node["visibility"] = blackflow_fog_visibility(node)
+                node["visibility"] = fog_visibility(node)
                 hidden.append(key)
         state["hidden"] = hidden
     return state
 
 
-def blackflow_weather_module(state, step=0):
+def weather_module(state, step=0):
     active = state is not None and state["state"] == "active"
     return {
         "currentMain": state["mainId"] if active else "", "currentSub": state["subId"] if active else "",
@@ -192,7 +195,7 @@ def blackflow_weather_module(state, step=0):
     }
 
 
-def write_blackflow_weather(module, value):
+def write_weather(module, value):
     """Store the weather module of a run."""
     if "weather" not in module:
         module["weather"] = value
@@ -206,7 +209,7 @@ def write_blackflow_weather(module, value):
         stored[key] = item
 
 
-def blackflow_weather_reveal(current, revealed):
+def weather_reveal(current, revealed):
     """Suppress only natural reveals. Explicit reveals and arriving at a node still work."""
     module = current["module"]
     if "weather" not in module or not module["weather"]["currentMain"].startswith(WEATHER_FOG + "_"):
@@ -215,7 +218,7 @@ def blackflow_weather_reveal(current, revealed):
     return [key for key in revealed if key not in area]
 
 
-def restore_blackflow_weather_visibility(current, state):
+def restore_weather_visibility(current, state):
     zone_index = current["player"]["cursor"]["zone"]
     if state["state"] != "cleared" or state["zoneIndex"] != zone_index or not state.get("hidden"):
         return 0
@@ -228,7 +231,7 @@ def restore_blackflow_weather_visibility(current, state):
     return revealed
 
 
-def apply_blackflow_weather_step(current, weather, path):
+def apply_weather_step(current, weather, path):
     """Apply an accepted path without its origin, or the landing alone for a vehicle."""
     if not weather or not path:
         return 0
@@ -264,14 +267,14 @@ def apply_blackflow_weather_step(current, weather, path):
     return count
 
 
-def blackflow_weather_victory(*, player_data, state, node, result, map_seed):
+def weather_victory(*, player_data, state, node, result, map_seed):
     if (
         state is None or state["state"] != "active" or not state["mainId"].startswith(WEATHER_FERTILE + "_")
         or not result[0] or not result[3] or node["index"] not in state["area"] or "zone_end" in node
         or "stage" not in node or result[3] in state.get("wins", {})
     ):
         return None
-    scrap = current_blackflow_scrap(player_data)
+    scrap = current_scrap(player_data)
     if scrap is None or player_data["rlv2"]["current"]["player"]["cursor"]["zone"] != state["zoneIndex"]:
         return None
     # No dedicated pool is listed. Reuse the supported random parts.
@@ -279,12 +282,12 @@ def blackflow_weather_victory(*, player_data, state, node, result, map_seed):
         PIONEER_ZONE_POOL, f"{map_seed}:{state['zoneIndex']}:{result[3]}:weather",
         start=player_data["rlv2"]["current"]["game"]["start"],
     )
-    instance = add_blackflow_scrap(scrap, blackflow_scrap_progress(player_data), item_id)
+    instance = add_scrap(scrap, scrap_progress(player_data), item_id)
     state.setdefault("wins", {})[result[3]] = instance
     return instance
 
 
-def blackflow_weather_effect(state, *, zone_index, node_id, zone_end):
+def weather_effect(state, *, zone_index, node_id, zone_end):
     if (
         state is None or state["state"] != "active" or state["zoneIndex"] != zone_index
         or zone_end or node_id not in state["area"] or not state["mainId"].startswith(WEATHER_STORAGE + "_")
@@ -389,7 +392,7 @@ _ENTRIES = (
 WEATHERS: Registry[Weather] = Registry("rlv2-weathers", lambda: _ENTRIES)
 
 
-def blackflow_weather_buffs(state, *, zone_index, node_id, duel):
+def weather_buffs(state, *, zone_index, node_id, duel):
     """Battle effects of the active weather on a node in its area."""
     if (
         state is None or state["state"] != "active" or state["zoneIndex"] != zone_index
@@ -403,7 +406,7 @@ def blackflow_weather_buffs(state, *, zone_index, node_id, duel):
     return weather.battle_buffs(tier, duel)
 
 
-def blackflow_weather_sale_site(state, *, zone_index, node_id, zone_end):
+def weather_sale_site(state, *, zone_index, node_id, zone_end):
     """Whether the shop sits in this floor's weather area, active or already cleared."""
     return (
         state is not None and state["state"] in ("active", "cleared") and state["zoneIndex"] == zone_index
@@ -411,7 +414,7 @@ def blackflow_weather_sale_site(state, *, zone_index, node_id, zone_end):
     )
 
 
-def blackflow_weather_clear(state, *, zone_index, node_id, won):
+def weather_clear(state, *, zone_index, node_id, won):
     return (
         won and state is not None and state["state"] == "active"
         and state["zoneIndex"] == zone_index and state["eye"] == node_id
@@ -419,7 +422,7 @@ def blackflow_weather_clear(state, *, zone_index, node_id, won):
     )
 
 
-def blackflow_weather_relics(candidate_ids, count, map_seed, zone_index):
+def weather_relics(candidate_ids, count, map_seed, zone_index):
     rng = random.Random(f"{map_seed}:{zone_index}:treasure")
     pool = sorted(candidate_ids)
     return rng.sample(pool, min(count, len(pool)))

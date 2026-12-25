@@ -5,7 +5,7 @@ Not drawn: the map kinds 1, 2, 3, 13 and their fusions, 4 孤独 (needs hope pri
 """
 from random import Random
 
-from ..game import RUN_PROGRESS, opening_roguelike_theme
+from ..game import RUN_PROGRESS, roguelike_theme
 from ..items import apply_run_resource
 from ..month_team import MONTH_TEAM
 from .buffs import ALL_ENEMIES, NON_LEADERS, PROFESSIONS, battle_buffs, global_row
@@ -197,7 +197,7 @@ class VariationRoute:
         if not self.player_data.is_opening or not (variations := self.current_variations(current)):
             return buffs
         stage_id = self.node_stage(self.get_current_node())
-        boss_stage = opening_roguelike_theme(self.theme_id)["stages"][stage_id]["isBoss"]
+        boss_stage = roguelike_theme(self.theme_id)["stages"][stage_id]["isBoss"]
         for variation in variations:
             buffs += variation_buffs(variation, boss_stage=boss_stage)
         return buffs

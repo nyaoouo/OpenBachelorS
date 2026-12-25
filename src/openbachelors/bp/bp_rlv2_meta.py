@@ -4,10 +4,10 @@ from ..util.faketime import faketime
 from ..modes.refresh import initialize_opening_roguelike, roguelike_available
 from ..modes.rlv2.game import RUN_PROGRESS
 from ..modes.rlv2.meta import (
-    transfer_opening_roguelike_gold,
-    unlock_opening_roguelike_talent,
+    transfer_roguelike_gold,
+    unlock_roguelike_talent,
 )
-from ..modes.rlv2.month_mission import replace_opening_roguelike_month_mission
+from ..modes.rlv2.month_mission import replace_roguelike_month_mission
 from ..util.player_data import player_data_decorator
 
 
@@ -27,7 +27,7 @@ def _bank_transfer(player_data, deposit):
     blocked = _initialize_meta(player_data)
     if blocked is not None:
         return blocked
-    return transfer_opening_roguelike_gold(player_data, deposit=deposit)
+    return transfer_roguelike_gold(player_data, deposit=deposit)
 
 
 @router.post("/bankPut")
@@ -49,7 +49,7 @@ async def rlv2_unlock_buff(player_data, request: Request):
     if blocked is not None:
         return blocked
     payload = await request.json()
-    return unlock_opening_roguelike_talent(player_data, payload.get("theme"), payload.get("buff"))
+    return unlock_roguelike_talent(player_data, payload.get("theme"), payload.get("buff"))
 
 
 @router.post("/normal/refreshMission")
@@ -62,7 +62,7 @@ async def rlv2_refresh_month_mission(player_data, request: Request):
     if not isinstance(payload, dict):
         return {"result": 1, "error": "Invalid Integrated Strategies mission selection"}
 
-    return replace_opening_roguelike_month_mission(
+    return replace_roguelike_month_mission(
         player_data, payload.get("theme"), payload.get("index"), int(faketime()),
         player_data.extra_save.save_obj.get(RUN_PROGRESS, {}),
     )

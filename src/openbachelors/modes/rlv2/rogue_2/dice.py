@@ -3,9 +3,9 @@ from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ....util.run_random import randint
 from ..base import ThemeModule
-from ..challenge import opening_challenge_variant
+from ..challenge import challenge_variant
 from ..game import (
-    RUN_PROGRESS, opening_roguelike_pending, opening_roguelike_theme, record_opening_roguelike_fact,
+    RUN_PROGRESS, roguelike_pending, roguelike_theme, record_roguelike_fact,
 )
 from .challenge import WATER_PERCEPTION
 from .mutation import apply_water_mutation, run_kind, water_mutation
@@ -85,13 +85,13 @@ def new_floor_waits(current):
     player = current["player"]
     if player["state"] == "WAIT_MOVE" and not len(player["pending"]):
         return True
-    return opening_roguelike_pending(current, "DICE") is not None
+    return roguelike_pending(current, "DICE") is not None
 
 
 def queue_floor_die(route, current):
     progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
-    kind = run_kind(progress, opening_challenge_variant(current["game"]))
-    result, can_reroll = water_dice_result(current, opening_roguelike_theme(route.theme_id), kind)
+    kind = run_kind(progress, challenge_variant(current["game"]))
+    result, can_reroll = water_dice_result(current, roguelike_theme(route.theme_id), kind)
     available = (
         can_reroll and progress.get(WATER_REROLL_AVAILABLE, False)
         and current["module"]["dice"]["count"] > 0
@@ -133,7 +133,7 @@ def resolve_floor_die(route, current, pending):
     current["player"]["state"] = "PENDING" if events else "WAIT_MOVE"
     current["player"]["pending"] = events
     cursor = current["player"]["cursor"]
-    record_opening_roguelike_fact(
+    record_roguelike_fact(
         route.player_data, "dice_resolve", floor=cursor["zone"] - route.get_zone_idx(0) + 1,
         roll=result["diceRoll"], groupId=result["diceRuleGroupId"], eventId=result["diceEventId"],
     )
