@@ -32,7 +32,7 @@ def historical_side_story_shop_issues(timestamp):
     operators = const_json_loader[CHARACTER_TABLE]
     shelves = side_story_shelves()
     issues = {
-        f"activity-shop:shop_{activity_id}:{row['id']}": "Missing current activity shop item definition"
+        f"activity-shop:shop_{activity_id}:{row['id']}": "当前数据表中没有这件活动商店物品。"
         for activity_id, shop in shelves
         for _, group in shop["groups"]
         for _, row in group

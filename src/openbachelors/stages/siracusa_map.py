@@ -44,10 +44,12 @@ _OPTION_TASK = re.compile(r"^option_(\w+?)_(\d+)_(\d+)_")
 _SCRIPT_TASK = re.compile(r"/text_([A-Za-z]+)_(\d+)_(\d+)_")
 COUNTER_NAMES = ("HP_ZERO", "FALLDOWN", "REACH_EXIT", "ENCOUNTER", "DEADLIKE_REACH_EXIT")
 KILLED_COUNTERS = ("HP_ZERO", "FALLDOWN")
+EXIT_COUNTERS = ("REACH_EXIT", "DEADLIKE_REACH_EXIT")
 FINISHED_COUNTERS = ("HP_ZERO", "FALLDOWN", "REACH_EXIT", "DEADLIKE_REACH_EXIT")
-# Guard battle rules by task: (least completeState, (counter kind, enemy id, count) or None for star-only).
+# Guard battle rules by task: (least completeState, (counter kind, enemy id, count)).
 # Source: 13-1 re/siracusa.md § F, protocol steps 1-2; "kill" = at least N finished by HP_ZERO or FALLDOWN,
-# "summon_at_most" = at most N rows of the summoned 家族灭迹人 (each 【清算时刻】 spawns exactly one).
+# "summon_at_most" = at most N rows of the summoned 家族灭迹人 (each 【清算时刻】 spawns exactly one),
+# "protect" = at least N 叙拉古平民 reach the exit (sample NS-1).
 GUARD_RULES = {
     "task_Texas_3_3": (PASSED, ("kill", "enemy_1055_ganman", 5)),
     "task_Texas_4_1": (PASSED, ("kill", "enemy_1281_sgcar", 2)),
@@ -60,10 +62,9 @@ GUARD_RULES = {
     "task_Danbrown_1_2": (PASSED, ("summon_at_most", "enemy_1283_sgkill", 1)),
     "task_Danbrown_5_2": (PASSED, ("kill", "enemy_1285_sgwlf", 1)),
     "task_Demetri_3_2": (COMPLETE, ("kill", "enemy_1280_sgmag", 2)),
-    # 〔本地近似〕 star-only fallback until native sample NS-1 settles the civilian counter (protect >= 1 / 5 / 3).
-    "task_Texas_1_2": (COMPLETE, None),
-    "task_Texas_7_2": (PASSED, None),
-    "task_Lavinia_1_2": (COMPLETE, None),
+    "task_Texas_1_2": (COMPLETE, ("protect", "enemy_3004_speople", 1)),
+    "task_Texas_7_2": (PASSED, ("protect", "enemy_3004_speople", 5)),
+    "task_Lavinia_1_2": (COMPLETE, ("protect", "enemy_3004_speople", 3)),
 }
 
 
@@ -402,14 +403,14 @@ def _guard_met(task_id, complete_state, summary) -> bool:
     least, rule = GUARD_RULES[task_id]
     if complete_state < least:
         return False
-    if rule is None:
-        return True
     counts = _enemy_counts(summary)
     if counts is None:
         return False
     kind, enemy_id, count = rule
     if kind == "kill":
         return sum(counts.get((enemy_id, name), 0) for name in KILLED_COUNTERS) >= count
+    if kind == "protect":
+        return sum(counts.get((enemy_id, name), 0) for name in EXIT_COUNTERS) >= count
     return sum(counts.get((enemy_id, name), 0) for name in FINISHED_COUNTERS) <= count
 
 

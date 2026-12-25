@@ -51,6 +51,10 @@
       "list": "as2026_list",
       "detail": "as2026_detail"
     },
+    "autochess": {
+      "list": "autochess_list",
+      "detail": "autochess_detail"
+    },
     "avemujica": {
       "list": "avemujica_list",
       "detail": "avemujica_detail"
@@ -62,6 +66,10 @@
     "carnival2024": {
       "list": "carnival2024_list",
       "detail": "carnival2024_detail"
+    },
+    "carnival2024_plus": {
+      "list": "carnival2024_plus_list",
+      "detail": "carnival2024_plus_detail"
     },
     "collab_goods": {
       "list": "collab_goods_list",
@@ -83,6 +91,14 @@
       "list": "dungeon_plus_list",
       "detail": "dungeon_plus_detail"
     },
+    "enemy_duel": {
+      "list": "enemy_duel_list",
+      "detail": "enemy_duel_detail"
+    },
+    "fools_emoticons": {
+      "list": "fools_emoticons_list",
+      "detail": "fools_emoticons_detail"
+    },
     "hunter": {
       "list": "hunter_list",
       "detail": "hunter_detail"
@@ -90,6 +106,18 @@
     "hunter_plus": {
       "list": "hunter_plus_list",
       "detail": "hunter_plus_detail"
+    },
+    "keepsakes": {
+      "list": "keepsakes_list",
+      "detail": "keepsakes_detail"
+    },
+    "limited_modes": {
+      "list": "limited_modes_list",
+      "detail": "limited_modes_detail"
+    },
+    "limited_tasks": {
+      "list": "limited_tasks_list",
+      "detail": "limited_tasks_detail"
     },
     "little_pony": {
       "list": "little_pony_list",
@@ -115,6 +143,10 @@
       "list": "movie_list",
       "detail": "movie_detail"
     },
+    "multiplay": {
+      "list": "multiplay_list",
+      "detail": "multiplay_detail"
+    },
     "natgeo": {
       "list": "natgeo_list",
       "detail": "natgeo_detail"
@@ -126,6 +158,10 @@
     "p3r_plus": {
       "list": "p3r_plus_list",
       "detail": "p3r_plus_detail"
+    },
+    "preview_sign": {
+      "list": "preview_sign_list",
+      "detail": "preview_sign_detail"
     },
     "publications": {
       "list": "publications_list",
@@ -162,6 +198,10 @@
     "shenzhou": {
       "list": "shenzhou_list",
       "detail": "shenzhou_detail"
+    },
+    "sign_in": {
+      "list": "sign_in_list",
+      "detail": "sign_in_detail"
     },
     "taiko": {
       "list": "taiko_list",

@@ -171,16 +171,14 @@ def _crisis_rewards(timestamp, reachable):
 
 
 def _chapter_record_rewards(reachable):
-    # claim_opening_chapter_records pays these; a stage with a ZoneRecordMissionData entry also needs
-    # mainline.additionalMission progress, which no route writes, so its record is unclaimable.
+    # claim_opening_chapter_records pays these.
     table = const_json_loader[ZONE_TABLE]
-    missions = table["zoneMetaData"]["ZoneRecordMissionData"]
     for zone_id, registered_ids in table["zoneRecordRewardData"]:
         registered = {stage_id for _, stage_id in registered_ids}
         for _, record in table["zoneRecordGroupedData"][zone_id]["records"]:
             for _, row in record["rewards"]:
                 stage_id = row["bindStageId"]
-                if stage_id in registered and stage_id in reachable and stage_id not in missions:
+                if stage_id in registered and stage_id in reachable:
                     yield from (reward for _, reward in row["recordReward"] or ())
 
 

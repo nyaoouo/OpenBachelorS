@@ -123,9 +123,50 @@ class ProgressionGachaManager(LocalGachaManager):
     def gacha_getPoolDetail(self):
         super().gacha_getPoolDetail()
         self.response["detailInfo"]["gachaObjList"] = [
-            {"gachaObject": "TEXT", "type": 0, "imageType": 0, "param": professions.PROGRESSION.title},
-            {"gachaObject": "TEXT", "type": 5, "imageType": 0,
-             "param": "通关常驻或本地复刻活动首关，或解锁微型故事集任意一篇，可解锁对应干员。其余干员随主线版本解锁。"
-                      "\n已本地复刻的联动寻访干员同样按活动首关解锁，活动赠送干员除外。"
-                      "\n星级概率与保底沿用职业寻访规则。同星级优先获得未拥有的干员，其次优先仍缺潜能信物的干员。"},
+            _text(0, professions.PROGRESSION.title),
+            _text(5, "活动干员通关该活动首关后入池，微型故事集干员解锁任意一篇后入池，已本地复刻的联动活动相同"
+                     "（活动赠送干员除外）。没有对应活动的干员随主线章节入池。"
+                     "\n星级概率与保底沿用职业寻访规则。同星级优先获得未拥有的干员，其次优先仍缺潜能信物的干员。"),
+            *_progression_list(self.player_data),
         ]
+        # A group type other than the asked one (0) makes the client drop its cached page, so the marks stay current.
+        self.response["gachaObjGroupType"] = 1
+
+
+def _text(style, param):
+    # TEXT styles of the client: 0 title, 1 grey section heading, 5 body.
+    return {"gachaObject": "TEXT", "type": style, "imageType": 0, "param": param}
+
+
+def _names(char_ids):
+    return "、".join(const_json_loader[CHARACTER_TABLE][char_id]["name"] for char_id in char_ids)
+
+
+def _progression_list(player_data):
+    """The detail sections: locked events and story sets, the main story, then what is unlocked."""
+    unlocks = progression.event_unlocks(player_data)
+    rows = []
+    for heading, kind, opened in (
+        ("待解锁 · 通关活动首关", "stage", False),
+        ("待解锁 · 微型故事集，解锁任意一篇", "story", False),
+    ):
+        lines = [
+            f"<@ga.subtitle>{title}</>：{_names(char_ids)}"
+            for row_kind, title, char_ids, row_opened in unlocks if (row_kind, row_opened) == (kind, opened)
+        ]
+        if lines:
+            rows += [_text(1, heading), _text(5, "\n".join(lines))]
+    locked, code, added = progression.next_chapter_unlock(player_data)
+    main = "通关主线章节首关，加入下一主线版本之前推出的无活动干员；通关最新一章首关后全部加入。"
+    if not locked:
+        main = "无对应活动的干员已全部入池。"
+    elif code:
+        main += f"\n下一批：通关<@ga.subtitle>{code}</>，加入{len(added)}名：{_names(added)}"
+    rows += [_text(1, "主线"), _text(5, main)]
+    lines = [
+        f"{title}：{_names(char_ids)}" if kind == "stage" else f"故事集 {title}：{_names(char_ids)}"
+        for kind, title, char_ids, opened in unlocks if opened
+    ]
+    if lines:
+        rows += [_text(1, "已解锁"), _text(5, "\n".join(lines))]
+    return rows

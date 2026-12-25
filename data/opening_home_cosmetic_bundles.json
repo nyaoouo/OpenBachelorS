@@ -43,5 +43,15 @@
     {"id": "sanrio_plus", "name": "三丽鸥家族装扮组合包·追加", "art": "Once_180", "avatars": ["avatar_special_19", "avatar_special_20", "avatar_special_21", "avatar_special_22", "avatar_special_23", "avatar_special_24", "avatar_special_25", "avatar_special_26", "avatar_special_51", "avatar_special_52", "avatar_special_53", "avatar_special_54", "avatar_special_55", "avatar_special_56", "avatar_special_57", "avatar_special_58"]},
     {"id": "dungeon_plus", "name": "泰拉饭装扮组合包·追加", "art": "Once_208", "avatars": ["avatar_special_27", "avatar_special_28", "avatar_special_29", "avatar_special_30"]},
     {"id": "avemujica_plus", "name": "无忧梦呓装扮组合包·追加", "art": "Once_331", "avatars": ["avatar_special_43", "avatar_special_44", "avatar_special_45", "avatar_special_46", "avatar_special_47"], "nameCards": ["nc_avemujica_1"]},
-    {"id": "little_pony_plus", "name": "魔法与友谊装扮组合包·追加", "art": "Once_458", "avatars": ["avatar_special_84", "avatar_special_85", "avatar_special_86", "avatar_special_87", "avatar_special_88", "avatar_special_89", "avatar_special_90", "avatar_special_91"], "nameCards": ["nc_littlepony_1"]}
+    {"id": "little_pony_plus", "name": "魔法与友谊装扮组合包·追加", "art": "Once_458", "avatars": ["avatar_special_84", "avatar_special_85", "avatar_special_86", "avatar_special_87", "avatar_special_88", "avatar_special_89", "avatar_special_90", "avatar_special_91"], "nameCards": ["nc_littlepony_1"]},
+    {"id": "sign_in", "name": "签到纪念装扮组合包", "avatars": ["avatar_activity_CR", "avatar_activity_RL4_1", "avatar_activity_DT", "avatar_activity_mujica", "avatar_special_75", "avatar_special_94", "avatar_activity_pcAct", "avatar_special_49", "avatar_special_74", "avatar_special_92"]},
+    {"id": "preview_sign", "name": "感谢庆典前瞻装扮组合包", "nameCards": ["nc_5d5_1", "nc_6d5_1", "nc_7d5_1"]},
+    {"id": "carnival2024_plus", "name": "夏日嘉年华装扮组合包·追加", "avatars": ["avatar_special_93"], "stickers": ["sticker_act5unique_1", "sticker_act5unique_2", "sticker_act5unique_3", "sticker_act5unique_4"]},
+    {"id": "enemy_duel", "name": "争锋频道装扮组合包", "avatars": ["avatar_activity_ED_1", "avatar_activity_ED2", "avatar_activity_ED3"]},
+    {"id": "autochess", "name": "卫戍协议装扮组合包", "avatars": ["avatar_activity_AC", "avatar_activity_AC_1", "avatar_activity_AC_2"]},
+    {"id": "multiplay", "name": "促融共竞装扮组合包", "avatars": ["avatar_activity_MULTI2"], "nameCards": ["nc_sports_1"]},
+    {"id": "limited_tasks", "name": "限时任务装扮组合包", "avatars": ["avatar_activity_RL4_2", "avatar_activity_RL5_2"]},
+    {"id": "limited_modes", "name": "限时玩法装扮组合包", "avatars": ["avatar_activity_ARC1", "avatar_activity_dp1", "avatar_activity_HLL", "avatar_activity_RE", "avatar_activity_VEC1"]},
+    {"id": "keepsakes", "name": "特别纪念装扮组合包", "avatars": ["avatar_special_01", "avatar_special_39"], "stickers": ["sticker_school_1"]},
+    {"id": "fools_emoticons", "name": "愚人节表情装扮组合包", "emoticons": ["emoticon_foolsday_amiya", "emoticon_foolsday_wisdel", "emoticon_foolsday_doctor"]}
 ]

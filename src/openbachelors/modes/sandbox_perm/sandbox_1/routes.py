@@ -33,7 +33,7 @@ from .economy import (
     unlock_tech,
 )
 from .guides import refresh_v2_tips
-from .missions import choose_event, remove_supply, set_supply, start_mission
+from .missions import choose_event, refresh_v2_supply, remove_supply, set_supply, start_mission
 from . import racing as opening_v2_racing
 from . import rift as opening_v2_rift
 from . import special as opening_v2_special
@@ -617,6 +617,7 @@ def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
     if isinstance(response, dict) and "error" not in response:
         if world._game() is not None:
             refresh_v2_recipes(world.theme, world.detail)
+            refresh_v2_supply(world.theme, world.detail)
             refresh_v2_tips(world)
         refresh_opening_reclamation_medals(player_data, timestamp, topic_id=topic_id)
     return response

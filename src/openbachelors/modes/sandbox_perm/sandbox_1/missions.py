@@ -354,6 +354,21 @@ def _owned_supply_count(roster, assigned):
     return len({char for char in assigned if type(char) is int and str(char) in roster})
 
 
+def refresh_v2_supply(theme, detail):
+    """Keep the operator support record in step with the base level; the client opens the page only by it."""
+    level = theme["base"]["baseLv"]
+    if "supply" not in theme or theme["supply"] is None:
+        theme["supply"] = {"unlock": False, "enable": False, "slotCnt": 0, "char": []}
+    supply = theme["supply"]
+    current = {
+        "unlock": level >= detail["basicConst"]["logisticsUnlockLevel"],
+        "slotCnt": detail["baseUpdate"][level - 1]["entryCount"],
+    }
+    for key, value in current.items():
+        if supply[key] != value:
+            supply[key] = value
+
+
 def _pay_supply_groups(cook, count, paid):
     groups = (count + 5) // 6
     cost = max(0, groups - paid)

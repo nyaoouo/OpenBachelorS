@@ -2,10 +2,19 @@ from ..registry import Registry
 from ..util.faketime import faketime
 from . import act24side, act36side, act45side, act53side, act54side, act55side
 from .base import Activity, SideStoryPlay, in_window, table_rows
-from .by_type import checkin_only, ministory, switch_only
+from .by_type import (
+    bless_only, checkin_access, checkin_only, checkin_video, checkin_vs, login_only, ministory, pray_only, reward_only,
+    switch_only, unique_only,
+)
 
 
-ACTIVITIES: Registry[Activity] = Registry("activities", lambda: (checkin_only.ENTRY, switch_only.ENTRY))
+ACTIVITIES: Registry[Activity] = Registry(
+    "activities",
+    lambda: (
+        checkin_only.ENTRY, switch_only.ENTRY, login_only.ENTRY, pray_only.ENTRY, bless_only.ENTRY,
+        checkin_video.ENTRY, checkin_access.ENTRY, checkin_vs.ENTRY, unique_only.ENTRY, reward_only.ENTRY,
+    ),
+)
 # Own play of a side story, live also while the administrator reopens it; act24side comes before act36side
 SIDE_STORIES: Registry[SideStoryPlay] = Registry(
     "side-stories",

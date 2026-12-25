@@ -1,11 +1,13 @@
-from ..const.filepath import BUILDING_DATA, DISPLAY_META_TABLE
+from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, DISPLAY_META_TABLE, GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import (
     CONSUMABLE_REWARDS,
     ITEM_TABLE,
     OPENING_RENAME_CARD_IDS,
     STATUS_REWARDS,
+    grant_mission_consumable,
     grant_mission_reward,
+    mission_day,
 )
 from ..user.profile_cosmetics import COSMETIC_TYPES
 from .base import in_window, table_rows
@@ -17,6 +19,21 @@ PLAIN_REWARDS = (
     | {"CARD_EXP", "CHAR", "CHAR_SKIN", "DIAMOND", "MATERIAL", "UNI_COLLECTION"}
 )
 GALLERY_REWARDS = {"MAGAZINE_LEAF": ("magazineLeafData", "leafMap"), "STICKER": ("stickerData", "stickerMap")}
+# Pool-bound tickets: held in `consumable` until the end their gacha_table row gives.
+TICKET_REWARDS = {"LIMITED_TKT_GACHA_10", "LINKAGE_TKT_GACHA", "LINKAGE_TKT_GACHA_10"}
+TICKET_TABLES = ("limitTenGachaItem", "linkageGachaItem")
+# Status of one claim in the client's sign-in histories.
+CLAIMED, CLAIMABLE = 0, 1
+COUNTED_DAYS = "opening_activity_checkin_day"
+
+
+def table_row(activity_type: str, activity_id: str) -> dict:
+    return const_json_loader[ACTIVITY_TABLE]["activity"][activity_type][activity_id].copy()
+
+
+def dyn_row(activity_id: str) -> dict:
+    """The page data of the types that activity_table keeps in dynActs."""
+    return const_json_loader[ACTIVITY_TABLE]["dynActs"][activity_id].copy()
 
 
 def rewards_supported(rewards: list) -> bool:
@@ -24,12 +41,21 @@ def rewards_supported(rewards: list) -> bool:
     return bool(rewards) and all(_reward_supported(reward) for reward in rewards)
 
 
+def _ticket_expiry(item_id):
+    table = const_json_loader[GACHA_TABLE]
+    return next((row["endTime"] for name in TICKET_TABLES for _, row in table[name] if row["itemId"] == item_id), None)
+
+
 def _reward_supported(reward):
     kind, item_id, count = reward["type"], reward["id"], reward["count"]
     if type(count) is not int or count < 1:
         return False
     if kind == "ITEM_PACK":
-        return rewards_supported(const_json_loader[ITEM_TABLE]["itemPackInfos"][item_id]["content"].copy())
+        content = const_json_loader[ITEM_TABLE]["itemPackInfos"][item_id]["content"].copy()
+        # grant_mission_reward unpacks on its own and would put a ticket into the inventory.
+        return rewards_supported(content) and not any(entry["type"] in TICKET_REWARDS for entry in content)
+    if kind in TICKET_REWARDS:
+        return _ticket_expiry(item_id) is not None
     if kind == "FURN":
         return item_id in const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
     if kind == "RENAMING_CARD":
@@ -64,10 +90,24 @@ def open_state(player_data, activity_type: str, supported, activity_id, timestam
         return activities[activity_type][activity_id]
 
 
+def signed_days(player_data, activity_id: str, history: list, total: int, timestamp: int) -> list:
+    """`history` with one more claimable day on the first visit of a game day; a skipped day costs no reward."""
+    counted = player_data.extra_save.save_obj.setdefault(COUNTED_DAYS, {})
+    day = mission_day(timestamp)
+    if len(history) < total and (not history or day > counted.get(activity_id, -1)):
+        counted[activity_id] = day
+        return history + [CLAIMABLE]
+    return history
+
+
 def grant(player_data, rewards: list, expiry: dict) -> list:
     """Grant a claimed reward list; `expiry` holds the event's own AP supply expiry times."""
     items = []
     for reward in rewards:
+        if reward["type"] in TICKET_REWARDS:
+            grant_mission_consumable(player_data, reward["id"], reward["count"], _ticket_expiry(reward["id"]))
+            items.append({"type": reward["type"], "id": reward["id"], "count": reward["count"]})
+            continue
         if reward["id"] in expiry:
             reward = {**reward, "ts": expiry[reward["id"]]}
         grant_mission_reward(player_data, reward, items)

@@ -1,7 +1,7 @@
 from ..registry import Registry
 from . import (
     act25side, deep_sea, explore, hidden_stages, main_16, main_17, mainline_clue, mission_archive, siracusa_map,
-    special_story,
+    special_story, zone_record_mission,
 )
 
 
@@ -16,6 +16,7 @@ REGISTRY = Registry("stages", lambda: (
     special_story.ENTRY,
     main_17.ENTRY,
     act25side.ENTRY,
+    zone_record_mission.ENTRY,
 ))
 KEY_ITEMS = Registry("key-items", lambda: (*main_16.ENTRIES, *main_17.ENTRIES))
 PASS_RULES = Registry("pass-rules", lambda: special_story.ENTRIES)

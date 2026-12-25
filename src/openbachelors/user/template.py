@@ -196,6 +196,8 @@ def build_opening_player_data_template(timestamp):
         slot["state"] = 0
 
     template["activity"] = {}
+    # The one theme item_table marks as given (赠送); every other theme comes with its mode, event or shop.
+    template["emoticon"]["unlockTheme"] = ["emoticon_building_basic"]
     template["checkIn"].update(showCount=0, longTermRecvRecord={})
     template["mainline"].update(record={}, additionalMission={}, charVoiceRecord={})
     template["mainline"]["explore"]["outer"] = {

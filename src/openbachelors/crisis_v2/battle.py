@@ -18,6 +18,7 @@ from .snapshot import (
     crisis_squad_snapshot,
     record_opening_crisis_comments,
 )
+from ..building.visit import record_opening_assist_clear
 from ..quest.stage import COMPLETE, FAILED, PASSED
 from ..medals.crisis_v2 import judge_crisis_medals, record_assist_win
 
@@ -237,6 +238,7 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         record_opening_crisis_missions(catalog, progress, attempt)
         if attempt.get("assistFriend"):
             record_assist_win(player_data, attempt["seasonId"])
+            record_opening_assist_clear(player_data, {"usedAssist": True}, outcome)
 
     extra[CRISIS_LAST_SETTLEMENT] = {
         "battleId": attempt["battleId"],

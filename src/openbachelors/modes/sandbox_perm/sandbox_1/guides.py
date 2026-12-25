@@ -78,23 +78,50 @@ _TIPS = {
     "trig_hunt_dungeon_superfood_1": _owns_rare_food,
 }
 
+# Tips that the client looks for on a page of its own; it shows them there and nowhere else, so they wait
+# beside the tips of the map. The food page is also open in rifts.
+_PAGE_TIPS = {
+    # The support part of the settlement page.
+    "trig_guide_supply": lambda world: world.theme["supply"]["unlock"],
+    # The page where an operator eats; the tip points at the first food in stock.
+    "trig_guide_food": lambda world: any(row["count"] > 0 for row in world.theme["cook"]["food"].copy().values()),
+}
+
+
+def _is_done(world, tip):
+    if world.detail["questData"][tip]["questLine"] in world.theme["quest"]["complete"].copy():
+        return True
+    # The drinks are given once per run, every other tip is read once.
+    flags, story = world.player_data["status"]["flags"], f"{_STORY_PREFIX}{tip}"
+    return tip != _NO_ENERGY and story in flags and bool(flags[story])
+
+
+def _drop_tips(world, tips, due):
+    """Take back the tips that are over; a restored day can bring back one that has been read since."""
+    quest = world.theme["quest"]
+    pending = quest["pending"].copy()
+    kept = [row for row in pending if row["id"] not in tips or not _is_done(world, row["id"]) and due(row["id"])]
+    if len(kept) != len(pending):
+        quest["pending"] = kept
+    return [row["id"] for row in kept]
+
+
+def offer_page_tips(world):
+    waiting = _drop_tips(world, _PAGE_TIPS, lambda tip: True)
+    for tip, due in _PAGE_TIPS.items():
+        if tip not in waiting and not _is_done(world, tip) and due(world):
+            offer_v2_guide(world, tip)
+
 
 def refresh_v2_tips(world):
     """Offer one tip that is due; a tip whose moment has passed could not find its target on the map."""
-    quest = world.theme["quest"]
-    pending = quest["pending"].copy()
+    offer_page_tips(world)
     away = bool(world._require_main_world())
-    kept = [row for row in pending if row["id"] not in _TIPS or not away and _TIPS[row["id"]](world)]
-    if len(kept) != len(pending):
-        quest["pending"] = kept
-    if away or any(row["id"].startswith("trig_") for row in kept):
+    waiting = _drop_tips(world, _TIPS, lambda tip: not away and _TIPS[tip](world))
+    if away or any(tip.startswith("trig_") and tip not in _PAGE_TIPS for tip in waiting):
         return
-    flags = world.player_data["status"]["flags"]
-    complete = quest["complete"].copy()
     for tip, due in _TIPS.items():
-        # The drinks are given once per run, every other tip is read once.
-        seen = f"{_STORY_PREFIX}{tip}" in flags and flags[f"{_STORY_PREFIX}{tip}"] and tip != _NO_ENERGY
-        if not seen and world.detail["questData"][tip]["questLine"] not in complete and due(world):
+        if not _is_done(world, tip) and due(world):
             offer_v2_guide(world, tip)
             return
 
@@ -104,7 +131,7 @@ def finish_reclamation_tip(player_data, story_id):
     from .manager import OpeningReclamationV2
 
     tip = story_id.removeprefix(_STORY_PREFIX)
-    if tip == story_id or tip not in _TIPS:
+    if tip == story_id or tip not in _TIPS and tip not in _PAGE_TIPS:
         return
     world = OpeningReclamationV2(player_data, 0)
     if world._game() is not None and complete_v2_guide(world, tip) and tip == _NO_ENERGY:

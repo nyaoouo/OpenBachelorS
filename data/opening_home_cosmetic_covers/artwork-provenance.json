@@ -7,8 +7,8 @@
   },
   "tool": {
     "path": ".obs-lan/local-gap-fixes/tools/home-cosmetic-covers/covers.py",
-    "sha256": "1d0d43a13e4a0e236f248040f36dd56e7fbbfd2734de595f5783ffa107cfa95b",
-    "addressTableSha256": "2e9a54d792ab3013b249a212264c2106d62a06f9f942fc17362b0df38636e159"
+    "sha256": "3432d93b6aafc794a54d52809ac1c01583c7a9b5997d84d667a03d3f8b466b2a",
+    "addressTableSha256": "30c36aaf0ac39861972317ca64d025a2cb447a4034465bc017cb40c578134f52"
   },
   "encoder": {
     "name": "astc-encoder-py 0.1.12",
@@ -23,7 +23,7 @@
   },
   "format": "ASTC header 13 AB A1 5C + block x y z + 24-bit width and height + depth 1, then the blocks",
   "minPsnrDb": 32.0,
-  "totalBytes": 5981264,
+  "totalBytes": 7327504,
   "stems": {
     "alloy_models_detail": {
       "kind": "detail",
@@ -2159,6 +2159,246 @@
       "astcSha256": "5004a43287255b6e8573813ee8bc0c89749201f7af2112cd3f2f8148a502105a",
       "astcBytes": 57808
     },
+    "autochess_detail": {
+      "kind": "detail",
+      "bundle": "autochess",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ac",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ac_1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ac_2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 3.186667,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 3.186667,
+          "sy": 3.186667,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_ac"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ac",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              16,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ac_1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              168,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ac_2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              320,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          }
+        ]
+      },
+      "psnrDb": 37.38,
+      "astcSha256": "40f3af99c26e05d79e614855871be37ae2c750165111ae2afd1cd7b146e882fb",
+      "astcBytes": 76816
+    },
+    "autochess_list": {
+      "kind": "list",
+      "bundle": "autochess",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ac",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ac_1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ac_2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 3.333333,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 3.333333,
+          "sy": 3.333333,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_ac"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ac",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              14,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ac_1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              133,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ac_2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              252,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          }
+        ]
+      },
+      "psnrDb": 37.88,
+      "astcSha256": "9e6bdeaa8c1fbbb0f4c3458e278284a3f77235977ead4f35196e65b825892d9a",
+      "astcBytes": 57808
+    },
     "avemujica_detail": {
       "kind": "detail",
       "bundle": "avemujica",
@@ -2851,6 +3091,298 @@
       },
       "psnrDb": 44.99,
       "astcSha256": "30c6b353475dc9a588e62622b4d6be59c0bf04167933e581ce2c8e2c2da433ec",
+      "astcBytes": 57808
+    },
+    "carnival2024_plus_detail": {
+      "kind": "detail",
+      "bundle": "carnival2024_plus",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_special_93",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_act5unique_1",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            83,
+            111
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_act5unique_2",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            150,
+            87
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_act5unique_3",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            146,
+            52
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_act5unique_4",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            251,
+            72
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 3.186667,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 3.186667,
+          "sy": 3.186667,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_special_93"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_93",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              27,
+              78,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_act5unique_1",
+            "srcSize": [
+              83,
+              111
+            ],
+            "placed": [
+              179,
+              70,
+              119,
+              159
+            ],
+            "sx": 1.433735,
+            "sy": 1.432432
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_act5unique_2",
+            "srcSize": [
+              150,
+              87
+            ],
+            "placed": [
+              308,
+              108,
+              142,
+              82
+            ],
+            "sx": 0.946667,
+            "sy": 0.942529
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_act5unique_3",
+            "srcSize": [
+              146,
+              52
+            ],
+            "placed": [
+              92,
+              239,
+              142,
+              51
+            ],
+            "sx": 0.972603,
+            "sy": 0.980769
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_act5unique_4",
+            "srcSize": [
+              251,
+              72
+            ],
+            "placed": [
+              244,
+              244,
+              142,
+              41
+            ],
+            "sx": 0.565737,
+            "sy": 0.569444
+          }
+        ]
+      },
+      "psnrDb": 35.83,
+      "astcSha256": "3237c1dbcdc6ce4f5269c092731f6020d695e712484c249405aaebb792567a5e",
+      "astcBytes": 76816
+    },
+    "carnival2024_plus_list": {
+      "kind": "list",
+      "bundle": "carnival2024_plus",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_special_93",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_act5unique_1",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            83,
+            111
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_act5unique_2",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            150,
+            87
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 3.333333,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 3.333333,
+          "sy": 3.333333,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_special_93"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_93",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              70,
+              14,
+              112,
+              112
+            ],
+            "sx": 0.746667,
+            "sy": 0.746667
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_act5unique_1",
+            "srcSize": [
+              83,
+              111
+            ],
+            "placed": [
+              70,
+              136,
+              112,
+              150
+            ],
+            "sx": 1.349398,
+            "sy": 1.351351
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_act5unique_2",
+            "srcSize": [
+              150,
+              87
+            ],
+            "placed": [
+              70,
+              296,
+              112,
+              65
+            ],
+            "sx": 0.746667,
+            "sy": 0.747126
+          }
+        ]
+      },
+      "psnrDb": 38.17,
+      "astcSha256": "9feb174798f3366a58bdf72a5a2414625e827ebfcf4580d6567e088fc7390e30",
       "astcBytes": 57808
     },
     "collab_goods_detail": {
@@ -3897,6 +4429,434 @@
       "astcSha256": "4f132db24712877ef82479d6f1bddf2fb8901aa80c6b310912c6c5c1fa591cbe",
       "astcBytes": 57808
     },
+    "enemy_duel_detail": {
+      "kind": "detail",
+      "bundle": "enemy_duel",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ed_1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ed2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ed3",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 3.186667,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 3.186667,
+          "sy": 3.186667,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_ed_1"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ed_1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              16,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ed2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              168,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ed3",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              320,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          }
+        ]
+      },
+      "psnrDb": 38.38,
+      "astcSha256": "c586809e2c72453d0d5eb9a41eb52fdbd0ceb48fb20b7acb9c73b4e65114e5a7",
+      "astcBytes": 76816
+    },
+    "enemy_duel_list": {
+      "kind": "list",
+      "bundle": "enemy_duel",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ed_1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ed2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_ed3",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 3.333333,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 3.333333,
+          "sy": 3.333333,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_ed_1"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ed_1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              14,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ed2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              133,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_ed3",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              252,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          }
+        ]
+      },
+      "psnrDb": 38.1,
+      "astcSha256": "614a7324ebe0a9aa58f937d515058970fe328f9e7e0d042b8743a5e6c96bb187",
+      "astcBytes": 57808
+    },
+    "fools_emoticons_detail": {
+      "kind": "detail",
+      "bundle": "fools_emoticons",
+      "sources": [
+        {
+          "address": "arts/items/icons/emoticon_foolsday_amiya",
+          "bundle": "arts/ui_item_icons_7.e307f2.ab",
+          "bundleFile": "arts_ui_item_icons_7.e307f2.dat",
+          "bundleSha256": "1ec05226d7f71c9b2ad21a6902e1d07c6acb70ea2075ea7e08710a69b3d66cbb",
+          "size": [
+            171,
+            170
+          ]
+        },
+        {
+          "address": "arts/items/icons/emoticon_foolsday_wisdel",
+          "bundle": "arts/ui_item_icons_7.e307f2.ab",
+          "bundleFile": "arts_ui_item_icons_7.e307f2.dat",
+          "bundleSha256": "1ec05226d7f71c9b2ad21a6902e1d07c6acb70ea2075ea7e08710a69b3d66cbb",
+          "size": [
+            171,
+            170
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 2.795322,
+          "srcSize": [
+            171,
+            170
+          ],
+          "resized": [
+            478,
+            475
+          ],
+          "sx": 2.795322,
+          "sy": 2.794118,
+          "crop": [
+            0,
+            57,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/items/icons/emoticon_foolsday_amiya"
+        },
+        "layers": [
+          {
+            "role": "emoticon",
+            "address": "arts/items/icons/emoticon_foolsday_amiya",
+            "srcSize": [
+              171,
+              170
+            ],
+            "placed": [
+              16,
+              71,
+              218,
+              217
+            ],
+            "sx": 1.274854,
+            "sy": 1.276471
+          },
+          {
+            "role": "emoticon",
+            "address": "arts/items/icons/emoticon_foolsday_wisdel",
+            "srcSize": [
+              171,
+              170
+            ],
+            "placed": [
+              244,
+              71,
+              218,
+              217
+            ],
+            "sx": 1.274854,
+            "sy": 1.276471
+          }
+        ]
+      },
+      "psnrDb": 38.97,
+      "astcSha256": "a62ec262c767107ce993e0517c30a424150af409025c9401e4a391e3c2280941",
+      "astcBytes": 76816
+    },
+    "fools_emoticons_list": {
+      "kind": "list",
+      "bundle": "fools_emoticons",
+      "sources": [
+        {
+          "address": "arts/items/icons/emoticon_foolsday_amiya",
+          "bundle": "arts/ui_item_icons_7.e307f2.ab",
+          "bundleFile": "arts_ui_item_icons_7.e307f2.dat",
+          "bundleSha256": "1ec05226d7f71c9b2ad21a6902e1d07c6acb70ea2075ea7e08710a69b3d66cbb",
+          "size": [
+            171,
+            170
+          ]
+        },
+        {
+          "address": "arts/items/icons/emoticon_foolsday_wisdel",
+          "bundle": "arts/ui_item_icons_7.e307f2.ab",
+          "bundleFile": "arts_ui_item_icons_7.e307f2.dat",
+          "bundleSha256": "1ec05226d7f71c9b2ad21a6902e1d07c6acb70ea2075ea7e08710a69b3d66cbb",
+          "size": [
+            171,
+            170
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 2.941176,
+          "srcSize": [
+            171,
+            170
+          ],
+          "resized": [
+            503,
+            500
+          ],
+          "sx": 2.94152,
+          "sy": 2.941176,
+          "crop": [
+            125,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/items/icons/emoticon_foolsday_amiya"
+        },
+        "layers": [
+          {
+            "role": "emoticon",
+            "address": "arts/items/icons/emoticon_foolsday_amiya",
+            "srcSize": [
+              171,
+              170
+            ],
+            "placed": [
+              42,
+              14,
+              169,
+              168
+            ],
+            "sx": 0.988304,
+            "sy": 0.988235
+          },
+          {
+            "role": "emoticon",
+            "address": "arts/items/icons/emoticon_foolsday_wisdel",
+            "srcSize": [
+              171,
+              170
+            ],
+            "placed": [
+              42,
+              192,
+              169,
+              168
+            ],
+            "sx": 0.988304,
+            "sy": 0.988235
+          }
+        ]
+      },
+      "psnrDb": 37.76,
+      "astcSha256": "d6030a6610679a8dccfc29843ee9370aff31cb2c11e911a81c5d3cb131b81e93",
+      "astcBytes": 57808
+    },
     "hunter_detail": {
       "kind": "detail",
       "bundle": "hunter",
@@ -4375,6 +5335,726 @@
       },
       "psnrDb": 40.22,
       "astcSha256": "267ee057425320860f016d0de77dfd556ed5848a33d844dea557d62adf12ac91",
+      "astcBytes": 57808
+    },
+    "keepsakes_detail": {
+      "kind": "detail",
+      "bundle": "keepsakes",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_special_01",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_special_39",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_school_1",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            190,
+            123
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 3.186667,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 3.186667,
+          "sy": 3.186667,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_special_01"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_01",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              16,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_39",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              168,
+              109,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_school_1",
+            "srcSize": [
+              190,
+              123
+            ],
+            "placed": [
+              320,
+              134,
+              142,
+              92
+            ],
+            "sx": 0.747368,
+            "sy": 0.747967
+          }
+        ]
+      },
+      "psnrDb": 40.88,
+      "astcSha256": "8cf3ce5bc918b974abfa1907ce21c236f3694a4b2ed87644beadcf5604fd0cc4",
+      "astcBytes": 76816
+    },
+    "keepsakes_list": {
+      "kind": "list",
+      "bundle": "keepsakes",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_special_01",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_special_39",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_school_1",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.b00cf4.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.b00cf4.dat",
+          "bundleSha256": "fc49fe18bce9b408afa901e53e1606e621393d1d9167a78fdeb7a69252e67b0a",
+          "size": [
+            190,
+            123
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 3.333333,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 3.333333,
+          "sy": 3.333333,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_special_01"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_01",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              64,
+              13,
+              124,
+              124
+            ],
+            "sx": 0.826667,
+            "sy": 0.826667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_39",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              64,
+              147,
+              124,
+              124
+            ],
+            "sx": 0.826667,
+            "sy": 0.826667
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_school_1",
+            "srcSize": [
+              190,
+              123
+            ],
+            "placed": [
+              64,
+              281,
+              124,
+              80
+            ],
+            "sx": 0.652632,
+            "sy": 0.650407
+          }
+        ]
+      },
+      "psnrDb": 40.36,
+      "astcSha256": "e39f923042dcba7aaa646d4ad03a39ab4cce05824eddd54f43b4144bde68d4ea",
+      "astcBytes": 57808
+    },
+    "limited_modes_detail": {
+      "kind": "detail",
+      "bundle": "limited_modes",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_arc1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_dp1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_hll",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_re",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_vec1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 3.186667,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 3.186667,
+          "sy": 3.186667,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_arc1"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_arc1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              16,
+              33,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_dp1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              168,
+              33,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_hll",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              320,
+              33,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_re",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              92,
+              185,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_vec1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              244,
+              185,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          }
+        ]
+      },
+      "psnrDb": 37.68,
+      "astcSha256": "5c1df8449c583d297b2ef55282388d3d6bfcd9e81a0dccaefb8f5ef9931618a4",
+      "astcBytes": 76816
+    },
+    "limited_modes_list": {
+      "kind": "list",
+      "bundle": "limited_modes",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_arc1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_dp1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_hll",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 3.333333,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 3.333333,
+          "sy": 3.333333,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_arc1"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_arc1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              14,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_dp1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              133,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_hll",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              252,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          }
+        ]
+      },
+      "psnrDb": 38.78,
+      "astcSha256": "0c3dacead6d6a013645004c6541f464935460601f05ae73b78def078db1695e7",
+      "astcBytes": 57808
+    },
+    "limited_tasks_detail": {
+      "kind": "detail",
+      "bundle": "limited_tasks",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_rl4_2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_rl5_2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 3.186667,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 3.186667,
+          "sy": 3.186667,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_rl4_2"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_rl4_2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              16,
+              71,
+              218,
+              218
+            ],
+            "sx": 1.453333,
+            "sy": 1.453333
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_rl5_2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              244,
+              71,
+              218,
+              218
+            ],
+            "sx": 1.453333,
+            "sy": 1.453333
+          }
+        ]
+      },
+      "psnrDb": 37.78,
+      "astcSha256": "1a9188fe5157659171cfaed11f5257f1510b9408d05a1abf87a4dcfdf9029869",
+      "astcBytes": 76816
+    },
+    "limited_tasks_list": {
+      "kind": "list",
+      "bundle": "limited_tasks",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_rl4_2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_rl5_2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 3.333333,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 3.333333,
+          "sy": 3.333333,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_rl4_2"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_rl4_2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              42,
+              14,
+              168,
+              168
+            ],
+            "sx": 1.12,
+            "sy": 1.12
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_rl5_2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              42,
+              192,
+              168,
+              168
+            ],
+            "sx": 1.12,
+            "sy": 1.12
+          }
+        ]
+      },
+      "psnrDb": 36.6,
+      "astcSha256": "17fdd8af1454f0748a4bce71e329bdeceaf6dad968993ea3021d214d65621123",
       "astcBytes": 57808
     },
     "little_pony_detail": {
@@ -5713,6 +7393,194 @@
       "astcSha256": "055f280961c0f5fbe2709f81e5f093a737df3630d0b1acaed0cdc045b10d82c9",
       "astcBytes": 57808
     },
+    "multiplay_detail": {
+      "kind": "detail",
+      "bundle": "multiplay",
+      "sources": [
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_sports_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_multi2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 2.068966,
+          "srcSize": [
+            422,
+            174
+          ],
+          "resized": [
+            873,
+            360
+          ],
+          "sx": 2.06872,
+          "sy": 2.068966,
+          "crop": [
+            197,
+            0,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_sports_1_0"
+        },
+        "layers": [
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_sports_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              16,
+              135,
+              218,
+              90
+            ],
+            "sx": 0.516588,
+            "sy": 0.517241
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_multi2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              244,
+              71,
+              218,
+              218
+            ],
+            "sx": 1.453333,
+            "sy": 1.453333
+          }
+        ]
+      },
+      "psnrDb": 44.21,
+      "astcSha256": "b779102dae0c547b17b1d9a8de8f02a533aaf76cb43337b933c1a973e8719368",
+      "astcBytes": 76816
+    },
+    "multiplay_list": {
+      "kind": "list",
+      "bundle": "multiplay",
+      "sources": [
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_sports_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_multi2",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 2.873563,
+          "srcSize": [
+            422,
+            174
+          ],
+          "resized": [
+            1213,
+            500
+          ],
+          "sx": 2.874408,
+          "sy": 2.873563,
+          "crop": [
+            480,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_sports_1_0"
+        },
+        "layers": [
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_sports_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              14,
+              14,
+              225,
+              93
+            ],
+            "sx": 0.533175,
+            "sy": 0.534483
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_multi2",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              14,
+              126,
+              225,
+              225
+            ],
+            "sx": 1.5,
+            "sy": 1.5
+          }
+        ]
+      },
+      "psnrDb": 42.95,
+      "astcSha256": "83c58c44ed1c19e8f125d141b3a15463416dfdde6ea69f368ccb321e39b18f3f",
+      "astcBytes": 57808
+    },
     "natgeo_detail": {
       "kind": "detail",
       "bundle": "natgeo",
@@ -6555,6 +8423,246 @@
       },
       "psnrDb": 38.0,
       "astcSha256": "10ebe17e863a77d54bbc833eb2c02a3cce8d8afe54ee0184ccc52494c10b8a2c",
+      "astcBytes": 57808
+    },
+    "preview_sign_detail": {
+      "kind": "detail",
+      "bundle": "preview_sign",
+      "sources": [
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_5d5_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        },
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_6d5_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        },
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_7d5_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 2.068966,
+          "srcSize": [
+            422,
+            174
+          ],
+          "resized": [
+            873,
+            360
+          ],
+          "sx": 2.06872,
+          "sy": 2.068966,
+          "crop": [
+            197,
+            0,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_5d5_1_0"
+        },
+        "layers": [
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_5d5_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              16,
+              85,
+              218,
+              90
+            ],
+            "sx": 0.516588,
+            "sy": 0.517241
+          },
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_6d5_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              244,
+              85,
+              218,
+              90
+            ],
+            "sx": 0.516588,
+            "sy": 0.517241
+          },
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_7d5_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              130,
+              185,
+              218,
+              90
+            ],
+            "sx": 0.516588,
+            "sy": 0.517241
+          }
+        ]
+      },
+      "psnrDb": 38.89,
+      "astcSha256": "71828dec121571176b27d7129817b2bc698aa58fe2baad37bee28abaf7944bb9",
+      "astcBytes": 76816
+    },
+    "preview_sign_list": {
+      "kind": "list",
+      "bundle": "preview_sign",
+      "sources": [
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_5d5_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        },
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_6d5_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        },
+        {
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_7d5_1_0",
+          "bundle": "spritepack/ui_namecard_art_magazine_diy_item_h1_0.d49a9c.ab",
+          "bundleFile": "spritepack_ui_namecard_art_magazine_diy_item_h1_0.d49a9c.dat",
+          "bundleSha256": "9fa122b3c3bbb1324ee71e00883e5058d3d3b83bc53d52a94599c719ffa9312c",
+          "size": [
+            422,
+            174
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 2.873563,
+          "srcSize": [
+            422,
+            174
+          ],
+          "resized": [
+            1213,
+            500
+          ],
+          "sx": 2.874408,
+          "sy": 2.873563,
+          "crop": [
+            480,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/namecardskin/artmagazinediyitem/nc_5d5_1_0"
+        },
+        "layers": [
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_5d5_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              14,
+              38,
+              225,
+              93
+            ],
+            "sx": 0.533175,
+            "sy": 0.534483
+          },
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_6d5_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              14,
+              141,
+              225,
+              93
+            ],
+            "sx": 0.533175,
+            "sy": 0.534483
+          },
+          {
+            "role": "name-card",
+            "address": "arts/ui/namecardskin/artmagazinediyitem/nc_7d5_1_0",
+            "srcSize": [
+              422,
+              174
+            ],
+            "placed": [
+              14,
+              244,
+              225,
+              93
+            ],
+            "sx": 0.533175,
+            "sy": 0.534483
+          }
+        ]
+      },
+      "psnrDb": 37.11,
+      "astcSha256": "0fcb77749c04b3c001dc8a059210161d6a1392558159acf25d7312acb17064bb",
       "astcBytes": 57808
     },
     "publications_detail": {
@@ -8611,6 +10719,324 @@
       },
       "psnrDb": 45.37,
       "astcSha256": "0dedbbc61b5722026154ff2b7253067af35f2c60246a8e3899d3ef33f7a9b2b3",
+      "astcBytes": 57808
+    },
+    "sign_in_detail": {
+      "kind": "detail",
+      "bundle": "sign_in",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_cr",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_rl4_1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_dt",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_mujica",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_special_75",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_special_94",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 3.186667,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 3.186667,
+          "sy": 3.186667,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_cr"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_cr",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              16,
+              33,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_rl4_1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              168,
+              33,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_dt",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              320,
+              33,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_mujica",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              16,
+              185,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_75",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              168,
+              185,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_special_94",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              320,
+              185,
+              142,
+              142
+            ],
+            "sx": 0.946667,
+            "sy": 0.946667
+          }
+        ]
+      },
+      "psnrDb": 36.12,
+      "astcSha256": "91819473f7587e2e4d6d8acca784e950dfc949600bbf1e08808d13b9a781b2da",
+      "astcBytes": 76816
+    },
+    "sign_in_list": {
+      "kind": "list",
+      "bundle": "sign_in",
+      "sources": [
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_cr",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_rl4_1",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        },
+        {
+          "address": "arts/ui/playeravatar/avatar_activity_dt",
+          "bundle": "spritepack/ui_player_avatar_list_h2_0.701d8b.ab",
+          "bundleFile": "spritepack_ui_player_avatar_list_h2_0.701d8b.dat",
+          "bundleSha256": "7c57b37f83b69adf143c51da60abbd94354e696d9821ff3e25b2d809a23ebde7",
+          "size": [
+            150,
+            150
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 3.333333,
+          "srcSize": [
+            150,
+            150
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 3.333333,
+          "sy": 3.333333,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/playeravatar/avatar_activity_cr"
+        },
+        "layers": [
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_cr",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              14,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_rl4_1",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              133,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          },
+          {
+            "role": "avatar",
+            "address": "arts/ui/playeravatar/avatar_activity_dt",
+            "srcSize": [
+              150,
+              150
+            ],
+            "placed": [
+              72,
+              252,
+              109,
+              109
+            ],
+            "sx": 0.726667,
+            "sy": 0.726667
+          }
+        ]
+      },
+      "psnrDb": 38.0,
+      "astcSha256": "d6154074c45781cde94a6bfde42d0a8ed91963e4c64f70e0c163b163254acc68",
       "astcBytes": 57808
     },
     "taiko_detail": {

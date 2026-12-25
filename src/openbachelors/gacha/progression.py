@@ -196,23 +196,18 @@ def _mainline_gate(stages):
     return False, None
 
 
-def eligible_tiers(player):
-    stages = player["dungeon"]["stages"]
-    completed, cutoff = _mainline_gate(stages)
+def _operator_gates(stages):
+    """(rank, char_id, kind, key) of every operator of the pool; kind "stage", "story" or "main" (key: release day)."""
     releases = release_times()
     activities, reruns = activity_debuts()
     first_stages = first_activity_stages()
     first_local_stages = first_local_activity_stages(stages)
     collaboration_stages = _local_collaboration_stages(tuple(first_local_stages.items()))
     mini_groups = mini_story_groups()
-    review = _review_groups(player)
-    unlocked_stories = {group_id for group_id in mini_groups if _story_unlocked(review, group_id)}
-    result = [[] for _ in RATE_POINTS]
     for rank, tier in enumerate(PROGRESSION.roster(allowed_collaborations=collaboration_stages)):
         for char_id in tier:
             if char_id in collaboration_stages:
-                if _passed(stages, collaboration_stages[char_id]):
-                    result[rank].append(char_id)
+                yield rank, char_id, "stage", collaboration_stages[char_id]
                 continue
             released = releases.get(char_id)
             day = _day(released) if released is not None else None
@@ -222,17 +217,92 @@ def eligible_tiers(player):
             activity_id, activity_retro = events[0] if events else (None, None)
             retro_id = reruns.get(char_id, activity_retro)
             if retro_id is not None:
-                if _passed(stages, first_stages.get(retro_id)):
-                    result[rank].append(char_id)
+                yield rank, char_id, "stage", first_stages.get(retro_id)
             elif activity_id in mini_groups:
-                if activity_id in unlocked_stories:
-                    result[rank].append(char_id)
+                yield rank, char_id, "story", activity_id
             elif activity_id in first_local_stages:
-                if _passed(stages, first_local_stages[activity_id]):
-                    result[rank].append(char_id)
-            elif completed or (day is not None and cutoff is not None and day < cutoff):
-                result[rank].append(char_id)
+                yield rank, char_id, "stage", first_local_stages[activity_id]
+            else:
+                yield rank, char_id, "main", day
+
+
+def _before_cutoff(mainline, day):
+    completed, cutoff = mainline
+    return completed or (day is not None and cutoff is not None and day < cutoff)
+
+
+def _opened(player, mainline, kind, key):
+    if kind == "stage":
+        return _passed(player["dungeon"]["stages"], key)
+    if kind == "story":
+        return _story_unlocked(_review_groups(player), key)
+    return _before_cutoff(mainline, key)
+
+
+def eligible_tiers(player):
+    stages = player["dungeon"]["stages"]
+    mainline = _mainline_gate(stages)
+    result = [[] for _ in RATE_POINTS]
+    for rank, char_id, kind, key in _operator_gates(stages):
+        if _opened(player, mainline, kind, key):
+            result[rank].append(char_id)
     return result
+
+
+def _stage_titles(stages):
+    """First stage id -> "code event name" of the permanent, reopenable, live and played events."""
+    retros, retro_stages = table_rows(RETRO_TABLE, "retroActList"), table_rows(RETRO_TABLE, "stageList")
+    titles = {
+        stage_id: f'{retro_stages[stage_id]["code"]} {retros[retro_id]["name"]}'
+        for retro_id, stage_id in first_activity_stages().items()
+    }
+    activities, stage_rows = table_rows(ACTIVITY_TABLE, "basicInfo"), table_rows(STAGE_TABLE, "stages")
+    for activity_id, stage_id in first_local_activity_stages(stages).items():
+        titles[stage_id] = f'{stage_rows[stage_id]["code"]} {activities[activity_id]["name"]}'
+    return titles
+
+
+def event_unlocks(player):
+    """(kind, title, char_ids, opened) of each event and story set of the pool, oldest operators first."""
+    stages = player["dungeon"]["stages"]
+    mainline = _mainline_gate(stages)
+    groups = defaultdict(list)
+    for rank, char_id, kind, key in _operator_gates(stages):
+        if kind != "main" and key is not None:
+            groups[kind, key].append((rank, char_id))
+    releases = release_times()
+    story_groups = const_json_loader[STORY_REVIEW_TABLE]
+    titles = _stage_titles(stages)
+    ordered = sorted(groups.items(), key=lambda item: min(releases.get(char_id, 0) for _, char_id in item[1]))
+    return [
+        (
+            kind, titles[key] if kind == "stage" else story_groups[key]["name"],
+            [char_id for _, char_id in sorted(chars, key=lambda row: -row[0])], _opened(player, mainline, kind, key),
+        )
+        for (kind, key), chars in ordered
+    ]
+
+
+def next_chapter_unlock(player):
+    """(locked main-story operators, stage code, those it adds) for the first chapter clear that adds any."""
+    stages = player["dungeon"]["stages"]
+    mainline = _mainline_gate(stages)
+    locked = [
+        (rank, char_id, day) for rank, char_id, kind, day in _operator_gates(stages)
+        if kind == "main" and not _before_cutoff(mainline, day)
+    ]
+    passed = {
+        stage_id: {"state": STAGE_STATES["PASS"]}
+        for chapter in chapters() for stage_id in chapter.first_stages if _passed(stages, stage_id)
+    }
+    for chapter in chapters():
+        stage_id = chapter.first_stages[0]
+        after = _mainline_gate({**passed, stage_id: {"state": STAGE_STATES["PASS"]}})
+        added = [(rank, char_id) for rank, char_id, day in locked if _before_cutoff(after, day)]
+        if added:
+            code = table_rows(STAGE_TABLE, "stages")[stage_id]["code"]
+            return len(locked), code, [char_id for _, char_id in sorted(added, key=lambda row: -row[0])]
+    return len(locked), None, []
 
 
 @cache

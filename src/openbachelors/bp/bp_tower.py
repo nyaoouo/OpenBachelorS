@@ -11,6 +11,7 @@ from ..util.helper import (
     convert_char_obj_to_tower_char_obj,
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
+from ..building.visit import record_opening_assist_clear
 from ..char_build.char_template import current_profession
 from ..modes.refresh import has_opening_tower_pass
 from ..util import run_random as random
@@ -487,6 +488,7 @@ def finish_opening_tower_layer(player_data, data):
     timestamp = int(faketime())
     season = refresh_opening_tower_season(player_data, timestamp)
     run = tower_run(player_data, season)
+    record_opening_assist_clear(player_data, run, summary["completeState"])
     table = const_json_loader[CLIMB_TOWER_TABLE]
     current = player_data["tower"]["current"]
     status = current["status"]

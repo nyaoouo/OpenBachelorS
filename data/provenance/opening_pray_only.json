@@ -1,0 +1,7 @@
+[
+  {"target": "/dailyPicks", "class": "官方公告", "source": "PRTS 辞岁行/活动公告 https://prts.wiki/w/%E8%BE%9E%E5%B2%81%E8%A1%8C/%E6%B4%BB%E5%8A%A8%E5%85%AC%E5%91%8A revid 383657, 【龙门幸运墙】活动开启: 每日2次可选次数; the same in 感谢庆典2026/活动公告 revid 446460 (塞梦珂城许愿墙)", "recorded": "2026-12-25"},
+  {"target": "/bonusPicks", "class": "官方公告", "source": "same notices: 次日将增加一次可选次数, at most 3 per day, not accumulating", "recorded": "2026-12-25"},
+  {"target": "/bonusBelow", "class": "官方公告", "source": "same notices: 当日最终获得奖励不足400时（不含400）", "recorded": "2026-12-25"},
+  {"target": "/tiers", "class": "官方公告", "source": "same notices: the amounts 200, 300, 400, 500, 600, 800", "recorded": "2026-12-25"},
+  {"target": "/tiers", "class": "推断", "source": "LOCAL: the official weights of the amounts are not published; every amount has weight 1", "recorded": "2026-12-25"}
+]

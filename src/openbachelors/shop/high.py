@@ -113,7 +113,7 @@ def _pool_issues(pool_id, rule, kernel):
     if rule in KERNEL_TICKET_RULES:
         return {}
     if pool_id not in (STANDARD_CONTRACTS if rule == "DOUBLE" else kernel):
-        return {f"shop-high-pair:{pool_id}": "No evidenced operator pair for this headhunting window"}
+        return {f"shop-high-pair:{pool_id}": "没有这期寻访的高级凭证区干员资料，暂不上架干员。"}
     return {}
 
 

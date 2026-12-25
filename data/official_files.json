@@ -33,6 +33,7 @@
     {"path": "26-05-27-13-32-37_d44f28/ui_gacha_linkage_74_0_1.dat", "sha256": "c50e7e9836ecb501a9898b34c1de622b4738e014ca19dc116447664045a3e7e8", "bytes": 1711270},
     {"path": "26-06-12-11-25-22_fc6f3b/ui_gacha_linkage_74_0_3.dat", "sha256": "3695a51f8d96283b9375cd12e9e1318564531fcb2cce8c9b36eecc8d296ca1ed", "bytes": 1518876},
     {"path": "26-07-30-09-02-37_bf3049/ui_gacha_limited_76_0_1.dat", "sha256": "92e69ccb605d492e1a4f5f7d62053e226e7e73ab6dbe6cb1c6aefe65443fafee", "bytes": 4017156},
-    {"path": "26-09-03-04-06-00_ed95a2/ui_gacha_linkage_77_0_1.dat", "sha256": "e2a2efc938ae11ebd07f7c7392bd85aaa74ab212cb6cdf3ad8137aa66cb70d31", "bytes": 1109950}
+    {"path": "26-09-03-04-06-00_ed95a2/ui_gacha_linkage_77_0_1.dat", "sha256": "e2a2efc938ae11ebd07f7c7392bd85aaa74ab212cb6cdf3ad8137aa66cb70d31", "bytes": 1109950},
+    {"path": "26-11-13-06-37-23-89286612/ui_gacha_limited_79_0_1.dat", "sha256": "c18e23630ec35ff78200a789b4b9d9066e6f9bf38aeb529b81b7c0ec47b61f99", "bytes": 3837579}
   ]
 }
