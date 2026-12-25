@@ -55,10 +55,10 @@ from ..const.filepath import (
 )
 from ..modes.sandbox_perm import TOPICS
 from .const_json_loader import const_json_loader, ConstJson, ConstJsonLike, SavableThing
-from ..medals.building import opening_furniture_stock_increases, refresh_opening_furniture_acquisition_medals
+from ..medals.building import furniture_stock_increases, refresh_opening_furniture_acquisition_medals
 from ..medals.progress import (
-    opening_medal_progress_changed,
-    opening_medal_progress_marker,
+    medal_progress_changed,
+    medal_progress_marker,
     publish_opening_medal_progress,
 )
 from ..medals.award import has_earned_medal
@@ -78,7 +78,7 @@ from .helper import (
 from .db_manager import IS_DB_READY, get_db_conn_or_pool, create_user_if_necessary
 from .log_helper import IS_DEBUG
 from ..user.cosmetic_progress import (
-    opening_cosmetic_progress_changed,
+    cosmetic_progress_changed,
     refresh_opening_cosmetic_progress,
 )
 from .last_reply import answer_once
@@ -1326,7 +1326,7 @@ class PlayerData(OverlayJson, SavableThing):
         self.sav_pending_delta_json.reset_key(key)
 
     def build_delta_response(self):
-        if self.is_opening and opening_cosmetic_progress_changed(
+        if self.is_opening and cosmetic_progress_changed(
             self.sav_pending_delta_json.modified_dict
         ):
             refresh_opening_cosmetic_progress(self, int(faketime()))
@@ -1596,8 +1596,8 @@ def player_data_decorator(func):
         player_data = await PlayerData.create(request=request)
         # Migrated awards can already be pending when the handler starts.
         previous_pending_awards = set(pending_opening_medal_awards(player_data))
-        previous_furniture = opening_furniture_stock_increases(player_data)
-        previous_progress = opening_medal_progress_marker(player_data) if player_data.is_opening else None
+        previous_furniture = furniture_stock_increases(player_data)
+        previous_progress = medal_progress_marker(player_data) if player_data.is_opening else None
         battle = battle_reports.prepare(request, player_data)
         audit = item_audit.begin(request, player_data)
         try:
@@ -1616,7 +1616,7 @@ def player_data_decorator(func):
             json_response["pushMessage"] = json_response["pushMessage"].copy()
         if player_data.is_opening:
             refresh_opening_furniture_acquisition_medals(player_data, int(faketime()), previous_furniture)
-            stale_writers = opening_medal_progress_changed(player_data, previous_progress)
+            stale_writers = medal_progress_changed(player_data, previous_progress)
             if stale_writers:
                 publish_opening_medal_progress(player_data, int(faketime()), stale_writers)
         handle_message(player_data, json_response)

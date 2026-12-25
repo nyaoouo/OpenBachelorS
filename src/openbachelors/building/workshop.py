@@ -4,12 +4,12 @@ from typing import NamedTuple
 
 from ..const.filepath import BUILDING_DATA, ITEM_TABLE
 from ..util.const_json_loader import const_json_loader
-from .diy import opening_furniture_use
+from .diy import furniture_use
 from .buffs.base import base_skill_context
 from .buffs.workshop import MORALE, craft_effects
-from .rooms import building_error, opening_building_available
+from .rooms import building_error, building_available
 from ..quest.drops import grant_battle_item
-from ..user.guide import opening_items
+from ..user.guide import mapping_items
 from .workforce import MAX_MORALE
 
 
@@ -135,9 +135,9 @@ def refresh_opening_workshop(player_data, slot_id, timestamp):
 
 
 def sync_opening_workshop(player_data, timestamp):
-    if not player_data.is_opening or not opening_building_available(player_data):
+    if not player_data.is_opening or not building_available(player_data):
         return
-    for slot_id, slot in opening_items(player_data["building"]["roomSlots"]):
+    for slot_id, slot in mapping_items(player_data["building"]["roomSlots"]):
         if "roomId" in slot and slot["roomId"] == "WORKSHOP" and slot["state"] == 2:
             refresh_opening_workshop(player_data, slot_id, timestamp)
 
@@ -210,7 +210,7 @@ def run_opening_workshop_crafts(player_data, state, formula_id, formula, times):
 
 def decompose_opening_furniture(player_data, item_id, times):
     building = player_data["building"]
-    if not opening_building_available(player_data) or not any(
+    if not building_available(player_data) or not any(
         slot["roomId"] == "WORKSHOP" and slot["state"] == 2
         for _, slot in building["roomSlots"]
     ):
@@ -223,7 +223,7 @@ def decompose_opening_furniture(player_data, item_id, times):
     if not product_id or count <= 0:
         return building_error("Furniture cannot be dismantled", "building_furniture_not_decomposable")
     owned = building["furniture"]
-    placed = opening_furniture_use(building)[item_id]
+    placed = furniture_use(building)[item_id]
     if item_id not in owned or owned[item_id]["count"] - placed < times:
         return building_error("Not enough idle furniture", "building_furniture_insufficient")
     owned[item_id]["count"] -= times

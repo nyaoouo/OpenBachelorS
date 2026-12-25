@@ -50,15 +50,15 @@ def _skin_purchase_time(player_data, topic_id, args):
 
 
 def refresh_opening_reclamation_medals(player_data, timestamp, *, topic_id=None, progress_writer=None):
-    from .topics import opening_reclamation_available, opening_reclamation_topics
+    from .topics import reclamation_available, reclamation_topics
 
-    if not opening_reclamation_available(player_data) or "sandboxPerm" not in player_data:
+    if not reclamation_available(player_data) or "sandboxPerm" not in player_data:
         return
     sandbox = player_data["sandboxPerm"]
     if "template" not in sandbox:
         return
     themes = sandbox["template"]
-    available = opening_reclamation_topics()
+    available = reclamation_topics()
     table = const_json_loader[SANDBOX_PERM_TABLE]
     topics = {
         key: (themes[mode][key], table["detail"][mode][key])

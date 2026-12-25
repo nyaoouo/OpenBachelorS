@@ -8,7 +8,7 @@ from .cosmetic_progress import (
 from .profile_cosmetics import (
     COSMETIC_TYPES,
     _detached_cosmetic_view,
-    opening_cosmetic_catalog,
+    cosmetic_catalog,
     player_owns_opening_cosmetic,
 )
 
@@ -31,7 +31,7 @@ def _repair_opening_cosmetic_records(player_data, timestamp):
         candidates = {
             item_id
             for item_type in COSMETIC_TYPES
-            for item_id in opening_cosmetic_catalog(item_type)
+            for item_id in cosmetic_catalog(item_type)
             if item_id in inventory
         }
         if candidates:
@@ -62,12 +62,12 @@ def _repair_opening_name_card_template(player_data, _timestamp):
 
 
 def recover_paid_opening_rename_card(player_data):
-    from ..mission.missions import grant_mission_consumable, opening_rename_card_expiration
-    from ..shop.cash import opening_cash_orders
+    from ..mission.missions import grant_mission_consumable, rename_card_expiration
+    from ..shop.cash import saved_cash_orders
     from ..util.player_data import recursive_collapse_deleted_dict
 
     item_id = "renamingCard_30_079"
-    cash_orders = opening_cash_orders(player_data)
+    cash_orders = saved_cash_orders(player_data)
     if not isinstance(cash_orders, dict):
         return
     orders = [
@@ -98,7 +98,7 @@ def recover_paid_opening_rename_card(player_data):
         return
 
     # The confirmed receipt supplies the original grant time, including expired cards.
-    expires_at = opening_rename_card_expiration(item_id, issued_at)
+    expires_at = rename_card_expiration(item_id, issued_at)
     grant_mission_consumable(player_data, item_id, 1, expires_at)
     # Receipt confirmation copies this new bucket before the response delta is built.
     pending_deletions = player_data.sav_pending_delta_json.deleted_dict

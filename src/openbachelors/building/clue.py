@@ -1,14 +1,14 @@
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
 from .rooms import building_error
-from ..user.guide import opening_items
-from ..mission.missions import opening_mission_day
-from ..util.profile_store import opening_profile_id, write_opening_profile
+from ..user.guide import mapping_items
+from ..mission.missions import mission_day
+from ..util.profile_store import profile_id, write_opening_profile
 from ..social.friends import (
     OPENING_SOCIAL_PATH,
-    opening_friend_ids,
-    opening_profile_by_uid,
-    opening_social_context,
+    friend_ids,
+    profile_by_uid,
+    social_context,
     read_opening_social,
 )
 
@@ -33,7 +33,7 @@ def pending_opening_clues(player_data, state, uid, timestamp):
 def refresh_opening_clue_flag(player_data, timestamp, state=None, uid=None):
     if state is None:
         state = read_opening_social()
-        uid = state["uids"].get(opening_profile_id(player_data.opening_profile_path))
+        uid = state["uids"].get(profile_id(player_data.opening_profile_path))
     flags = player_data["pushFlags"]
     waiting = int(bool(uid and pending_opening_clues(player_data, state, uid, timestamp)))
     if flags["hasClues"] != waiting:
@@ -42,7 +42,7 @@ def refresh_opening_clue_flag(player_data, timestamp, state=None, uid=None):
 
 def reconcile_opening_clue_transfers(player_data, room, timestamp):
     state = read_opening_social()
-    uid = state["uids"].get(opening_profile_id(player_data.opening_profile_path))
+    uid = state["uids"].get(profile_id(player_data.opening_profile_path))
     if uid is None:
         return
     deliveries = state.get(CLUE_DELIVERIES, {})
@@ -63,7 +63,7 @@ def reconcile_opening_clue_transfers(player_data, room, timestamp):
         player_data["status"]["socialPoint"] += 20 * len(sent)
     if expired_keys:
         # A caller can run multiple clock passes on the same unsaved room.
-        peer = opening_profile_by_uid(state, uid)
+        peer = profile_by_uid(state, uid)
         slot_id = const_json_loader[BUILDING_DATA]["meetingSlotId"]
         rooms = peer["building"]["rooms"] if peer is not None else {}
         if "MEETING" in rooms and slot_id in rooms["MEETING"]:
@@ -85,7 +85,7 @@ def reconcile_opening_clue_transfers(player_data, room, timestamp):
     if len(remaining) != len(received):
         room["receiveStock"] = remaining
     board = room["board"]
-    for kind, clue_id in list(opening_items(board)):
+    for kind, clue_id in list(mapping_items(board)):
         if clue_id in expired:
             del board[kind]
     # An expired gift still in the ledger must remain consumed if the clock moves back.
@@ -95,13 +95,13 @@ def reconcile_opening_clue_transfers(player_data, room, timestamp):
 
 
 def get_opening_clue_box(player_data, timestamp):
-    state, uid = opening_social_context(player_data)
+    state, uid = social_context(player_data)
     refresh_opening_clue_flag(player_data, timestamp, state, uid)
     return {"box": list(pending_opening_clues(player_data, state, uid, timestamp).values())}
 
 
 def publish_opening_clue(player_data, room, friend_id, clue_id, timestamp):
-    state, uid = opening_social_context(player_data)
+    state, uid = social_context(player_data)
     deliveries = state.setdefault(CLUE_DELIVERIES, {})
     key = f"{uid}:{clue_id}"
     previous = deliveries.get(key)
@@ -109,9 +109,9 @@ def publish_opening_clue(player_data, room, friend_id, clue_id, timestamp):
         if previous["target"] == friend_id:
             return {}
         return building_error("The clue has already been sent", "building_clue_unavailable")
-    if friend_id not in opening_friend_ids(state, uid):
+    if friend_id not in friend_ids(state, uid):
         return building_error("The player is not a friend", "building_clue_not_friend")
-    friend = opening_profile_by_uid(state, friend_id)
+    friend = profile_by_uid(state, friend_id)
     slot_id = const_json_loader[BUILDING_DATA]["meetingSlotId"]
     if friend is None:
         return building_error("The friend's meeting room is unavailable", "building_meeting_unavailable")
@@ -149,7 +149,7 @@ def publish_opening_clue(player_data, room, friend_id, clue_id, timestamp):
 
 
 def take_opening_clues(player_data, room, clue_ids, timestamp, *, receive):
-    state, uid = opening_social_context(player_data)
+    state, uid = social_context(player_data)
     pending = pending_opening_clues(player_data, state, uid, timestamp)
     selected = [pending[clue_id] for clue_id in dict.fromkeys(clue_ids) if clue_id in pending]
     if selected:
@@ -158,7 +158,7 @@ def take_opening_clues(player_data, room, clue_ids, timestamp, *, receive):
         for clue in selected:
             receipts[clue["id"]] = clue["ts"]
         if receive:
-            day = opening_mission_day(timestamp)
+            day = mission_day(timestamp)
             previous_day = extra.get(CLUE_RECEIVE_DAY)
             if previous_day is None or day > previous_day:
                 room["received"] = 0

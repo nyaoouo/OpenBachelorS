@@ -9,7 +9,7 @@ from ..const.filepath import (
 from .players import profile_view
 from .battle_reports import _dict, _load_table, _stored_response_body
 from ..util.helper import str_tag_cn_dict
-from ..char_build.equipment import opening_battle_stats
+from ..char_build.equipment import battle_stats
 from ..util.profile_store import get_opening_profile_lock, load_opening_profile
 from ..resource.inputs import run_file_operation
 
@@ -48,7 +48,7 @@ def _object(value):
 def _stats(summary):
     battle = _object(summary.get("battleData"))
     stats = _object(battle.get("stats"))
-    return {} if stats.get("omitted") is True else opening_battle_stats({"battleData": {"stats": stats}})
+    return {} if stats.get("omitted") is True else battle_stats({"battleData": {"stats": stats}})
 
 
 @dataclass

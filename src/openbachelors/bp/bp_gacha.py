@@ -7,10 +7,10 @@ from ..gacha import professions
 from ..gacha.schedule import pool_is_live as opening_pool_is_live
 from ..admin.gacha import ADMIN_POOL_RULE, get_pool_override
 from ..building.clock import sync_opening_base_clock
-from ..gacha.advanced_gacha import get_advanced_gacha_manager, opening_advanced_draw, opening_override_pool_detail
-from ..gacha.base import opening_gacha_error
+from ..gacha.advanced_gacha import get_advanced_gacha_manager, advanced_draw, override_pool_detail
+from ..gacha.base import gacha_error
 from ..gacha.cost import refresh_opening_free_pulls
-from ..gacha.limited import opening_limited_claim
+from ..gacha.limited import limited_claim
 from ..gacha.normal_gacha import get_normal_gacha_manager, sync_opening_recruit_slots
 from ..gacha.pools import get_opening_pool, pool_id_gacha_type_dict
 
@@ -84,7 +84,7 @@ async def gacha_refreshTags(player_data, request: Request):
 async def gacha_advancedGacha(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_advanced_draw(player_data, request_json, 1)
+        return advanced_draw(player_data, request_json, 1)
     response = {}
 
     advanced_gacha_manager = get_advanced_gacha_manager(
@@ -100,7 +100,7 @@ async def gacha_advancedGacha(player_data, request: Request):
 async def gacha_tenAdvancedGacha(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_advanced_draw(player_data, request_json, 10)
+        return advanced_draw(player_data, request_json, 10)
     response = {}
 
     advanced_gacha_manager = get_advanced_gacha_manager(
@@ -118,10 +118,10 @@ async def gacha_getPoolDetail(player_data, request: Request):
     if player_data.is_opening:
         pool_id = request_json.get("poolId")
         if pool_id not in pool_id_gacha_type_dict:
-            return opening_gacha_error(400, "gacha_pool_unavailable")
+            return gacha_error(400, "gacha_pool_unavailable")
         pool = get_opening_pool(pool_id)
         if pool_id in professions.LOCAL_POOLS and not opening_pool_is_live(pool):
-            return opening_gacha_error(400, "gacha_pool_closed")
+            return gacha_error(400, "gacha_pool_closed")
         if (
             pool is not None
             and pool["gachaRuleType"] == ADMIN_POOL_RULE
@@ -130,7 +130,7 @@ async def gacha_getPoolDetail(player_data, request: Request):
         ):
             override = get_pool_override(pool_id)
             if override is not None:
-                return opening_override_pool_detail(override)
+                return override_pool_detail(override)
     response = {}
 
     advanced_gacha_manager = get_advanced_gacha_manager(
@@ -145,7 +145,7 @@ async def gacha_getPoolDetail(player_data, request: Request):
 @player_data_decorator
 async def gacha_choosePoolUp(player_data, request: Request):
     if player_data.is_opening:
-        return opening_gacha_error(400, "gacha_pool_unavailable")
+        return gacha_error(400, "gacha_pool_unavailable")
     request_json = await request.json()
     response = {}
 
@@ -162,7 +162,7 @@ async def gacha_choosePoolUp(player_data, request: Request):
 async def gacha_getFreeChar(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_limited_claim(player_data, request_json.get("poolId"))
+        return limited_claim(player_data, request_json.get("poolId"))
     response = {}
 
     advanced_gacha_manager = get_advanced_gacha_manager(

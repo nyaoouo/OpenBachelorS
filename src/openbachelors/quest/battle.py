@@ -24,7 +24,7 @@ from .stage import (
 )
 
 
-def opening_battle_start(player_data, request_json):
+def battle_start(player_data, request_json):
     extra = player_data.extra_save.save_obj
     previous = extra.get(BATTLE_ATTEMPT_KEY)
     response = start_opening_battle(player_data, request_json)
@@ -39,7 +39,7 @@ def opening_battle_start(player_data, request_json):
     return response
 
 
-def opening_battle_finish(player_data, request_json):
+def battle_finish(player_data, request_json):
     data = request_json.get("data")
     if not isinstance(data, str):
         return battle_error("Missing battle result")

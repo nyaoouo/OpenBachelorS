@@ -366,15 +366,15 @@ def story_messages(before, theme, config, topic_id):
 
 def finish_reclamation_story(player, story_id):
     """Close the quest whose base cutscene has ended and return the messages for the client."""
-    from ..topics import opening_reclamation_available, opening_reclamation_topics
+    from ..topics import reclamation_available, reclamation_topics
     from ..medals import refresh_opening_reclamation_medals
     from .dispatch import EXPEDITION_KEY
 
     topic_id = next((
-        key for key, template in opening_reclamation_topics().items()
+        key for key, template in reclamation_topics().items()
         if template == "SANDBOX_V3" and story_id in _cutscenes(key).values()
     ), None)
-    if topic_id is None or "sandboxPerm" not in player or not opening_reclamation_available(player):
+    if topic_id is None or "sandboxPerm" not in player or not reclamation_available(player):
         return []
     sandbox = player["sandboxPerm"]
     templates = sandbox["template"] if "template" in sandbox else {}

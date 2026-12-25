@@ -16,7 +16,7 @@ def official_season_id():
     return version["crisis_v2_season"] if "crisis_v2_season" in version else None
 
 
-def opening_crisis_catalog(season_id):
+def crisis_catalog(season_id):
     season_info = const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]
     if not season_id or season_id not in season_info:
         return None
@@ -30,7 +30,7 @@ def _season_gaps(season_ids):
     """Why each of these seasons cannot be chosen; a season that can is left out."""
     from .assets import entry_reasons
 
-    missing = {season_id: "缺少赛季数据。" for season_id in season_ids if opening_crisis_catalog(season_id) is None}
+    missing = {season_id: "缺少赛季数据。" for season_id in season_ids if crisis_catalog(season_id) is None}
     return {**entry_reasons(season_ids), **missing}
 
 
@@ -42,7 +42,7 @@ def selected_season():
             return chosen
         log_off(f"crisis-choice:{chosen}", f"{reason}改为跟随官方赛季。")
     official = official_season_id()
-    return official if opening_crisis_catalog(official) else None
+    return official if crisis_catalog(official) else None
 
 
 def season_choices():
@@ -56,7 +56,7 @@ def season_choices():
     ]
 
 
-def opening_crisis_map_progress(player_data, catalog, map_id):
+def crisis_map_progress(player_data, catalog, map_id):
     season = player_data["crisisV2"]["seasons"][catalog["seasonId"]]
     if catalog["mapStageDataMap"][map_id]["stageType"] == "PERMANENT":
         return season["permanent"]
@@ -74,7 +74,7 @@ def completed_nodes(progress):
     }
 
 
-def opening_crisis_open_rotations(catalog):
+def crisis_open_rotations(catalog):
     return tuple(
         map_id
         for map_id, stage in catalog["mapStageDataMap"]
@@ -84,7 +84,7 @@ def opening_crisis_open_rotations(catalog):
 
 def project_opening_crisis_catalog(catalog, timestamp):
     info = catalog.copy()
-    rotations = opening_crisis_open_rotations(catalog)
+    rotations = crisis_open_rotations(catalog)
     # Express the always-open local rotation with a valid wire window.
     reward_end = max(LOCAL_CATALOG_REWARD_END, timestamp + 86400)
     for map_id in rotations:
@@ -113,7 +113,7 @@ def _saved_score(progress, key):
     return value.copy() if isinstance(value, (ConstJson, list)) else None
 
 
-def opening_crisis_scores(progress, snapshot):
+def crisis_scores(progress, snapshot):
     # Only a complete run can be the best. Partial records can still prove individual highs.
     saved = _saved_score(progress, "scoreSingle")
     recorded = snapshot.get("scoreCurrent")
@@ -186,7 +186,7 @@ def initialize_opening_crisis_season(player_data, catalog):
         needs_total = not valid_opening_crisis_score(_saved_score(progress, "scoreTotal"))
         needs_single = permanent and not valid_opening_crisis_score(_saved_score(progress, "scoreSingle"))
         if needs_total or needs_single:
-            single, maxima = opening_crisis_scores(progress, snapshots.get(map_id, {}))
+            single, maxima = crisis_scores(progress, snapshots.get(map_id, {}))
             if needs_total:
                 progress["scoreTotal"] = maxima
             if needs_single:
@@ -203,9 +203,9 @@ def refresh_opening_crisis(player_data, *, login=False):
         # The season of a session stays until the next login, so an open page never meets another catalogue.
         if not login and "crisisV2" in player_data and "current" in player_data["crisisV2"]:
             season_id = player_data["crisisV2"]["current"]
-        if opening_crisis_catalog(season_id) is None:
+        if crisis_catalog(season_id) is None:
             season_id = selected_season()
-    catalog = opening_crisis_catalog(season_id)
+    catalog = crisis_catalog(season_id)
     if catalog is None:
         if "crisisV2" in player_data:
             crisis = player_data["crisisV2"]

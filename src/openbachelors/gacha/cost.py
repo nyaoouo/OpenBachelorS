@@ -3,7 +3,7 @@ from ..const.json_const import false
 from ..const.filepath import GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
 from .schedule import pool_is_live as opening_pool_is_live
-from ..mission.missions import opening_mission_day
+from ..mission.missions import mission_day
 
 
 # Client GachaType.LimitSingle: the daily free pull of a limited pool.
@@ -48,7 +48,7 @@ def refresh_opening_free_pulls(player_data, timestamp):
 
     limited = player_data["gacha"]["limit"]
     refreshed = player_data.extra_save.save_obj.setdefault(FREE_PULL_DAY_KEY, {})
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     if recurring_count > 0:
         window_counts = {
             pool["gachaPoolId"]: recurring_count
@@ -83,7 +83,7 @@ def refresh_opening_free_pulls(player_data, timestamp):
             limited[pool_id]["leastFree"] = 0
 
 
-def opening_pool_tickets(pool, timestamp):
+def pool_tickets(pool, timestamp):
     """Special tickets the pool takes at `timestamp`: item id -> pulls one ticket covers."""
     rule = pool["gachaRuleType"]
     if rule not in POOL_TICKET_TABLES:
@@ -99,7 +99,7 @@ def opening_pool_tickets(pool, timestamp):
     return tickets
 
 
-def opening_held(player_data, key, timestamp):
+def held_count(player_data, key, timestamp):
     if isinstance(key, str):
         return player_data["status"][key]
     bucket, item_id = key
@@ -112,7 +112,7 @@ def opening_held(player_data, key, timestamp):
     return sum(entry["count"] for _, entry in consumable[item_id] if entry["ts"] < 0 or entry["ts"] >= timestamp)
 
 
-def opening_spend(player_data, key, count, timestamp):
+def spend_cost(player_data, key, count, timestamp):
     if isinstance(key, str):
         player_data["status"][key] -= count
         return

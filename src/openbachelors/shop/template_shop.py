@@ -1,9 +1,9 @@
 from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, SKIN_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..medals.activity import record_opening_side_story_medal_spend
-from ..building.rooms import opening_furniture_room
+from ..building.rooms import furniture_room
 from ..mission.missions import ITEM_TABLE, grant_mission_reward, refresh_opening_mission_medals
-from .goods import opening_good_remaining
+from .goods import good_remaining
 from ..side_story.events import (
     live_side_stories,
     replicate_reward,
@@ -71,7 +71,7 @@ def _owns_exclusive_item(player_data, item):
 def _furniture_room(player_data, item):
     if item["type"] != "FURN":
         return None
-    return opening_furniture_room(player_data["building"]["furniture"], item["id"])
+    return furniture_room(player_data["building"]["furniture"], item["id"])
 
 
 def _furniture_cap_reached(player_data, item, count):
@@ -106,7 +106,7 @@ def _sync_external_receipt(player_data, shop, good, timestamp):
     external_receipts = extra.get(EXTERNAL_RECEIPTS, {})
     owned = _owns_exclusive_item(player_data, item)
     # The client reads sold-out status from purchase history.
-    if owned and item["type"] == "CHAR_SKIN" and opening_good_remaining(shop, good) == good["availCount"]:
+    if owned and item["type"] == "CHAR_SKIN" and good_remaining(shop, good) == good["availCount"]:
         _record_normal_purchase(shop, good_id, good["availCount"], timestamp)
         external_receipts[good_id] = True
         extra[EXTERNAL_RECEIPTS] = external_receipts
@@ -169,7 +169,7 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
         _sync_external_receipt(player_data, shop, good, timestamp)
         room = _furniture_room(player_data, item)
         if listing and room is not None and good["availCount"] >= 0 and item_id not in replicas:
-            remaining = opening_good_remaining(shop, good)
+            remaining = good_remaining(shop, good)
             bought = good["availCount"] - remaining
             good["availCount"] = bought + min(remaining, room // max(item["count"], 1))
             if good["availCount"] < 1:
@@ -261,7 +261,7 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id):
             return {"result": 1, "error": "Buy one token at a time"}
         purchase = steps[order - 1]
     else:
-        remaining = opening_good_remaining(shop, good)
+        remaining = good_remaining(shop, good)
         if (remaining >= 0 and count > remaining) or (
             _furniture_cap_reached(player_data, good["item"], count)
             and _conversion(player_data, activity_id, good["item"], count) is None

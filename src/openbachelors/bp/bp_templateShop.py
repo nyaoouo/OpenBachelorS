@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Request, Response
 
 from ..util.faketime import faketime
-from ..modes.sandbox_perm.topics import opening_reclamation_available
+from ..modes.sandbox_perm.topics import reclamation_available
 from ..modes.sandbox_perm.shop import (
     buy_opening_reclamation_good,
-    opening_reclamation_shop_catalog,
+    reclamation_shop_catalog,
     reclamation_shop_topic,
 )
 from ..side_story.events import is_side_story_shop, live_side_stories, side_story_shop_id
@@ -27,9 +27,9 @@ async def templateShop_getGoodList(player_data, request: Request):
         if is_side_story_shop(shop_id):
             return {"result": 1, "error": "Activity rewards are unavailable"}
     if player_data.is_opening and reclamation_shop_topic(shop_id):
-        if not opening_reclamation_available(player_data):
+        if not reclamation_available(player_data):
             return {"result": 1, "error": "Reclamation Algorithm is locked"}
-        return opening_reclamation_shop_catalog(player_data, shop_id, int(faketime()))
+        return reclamation_shop_catalog(player_data, shop_id, int(faketime()))
     return {
         "data": {
             "shopId": "fake_shop",
@@ -57,7 +57,7 @@ async def templateShop_buyGood(player_data, request: Request):
         return {"result": 1, "error": "Activity rewards are unavailable"}
     if not reclamation_shop_topic(shop_id):
         return Response(status_code=404)
-    if not opening_reclamation_available(player_data):
+    if not reclamation_available(player_data):
         return {"result": 1, "error": "Reclamation Algorithm is locked"}
     return buy_opening_reclamation_good(
         player_data, shop_id, request_json["goodId"], request_json["count"], int(faketime())

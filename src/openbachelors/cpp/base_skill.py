@@ -2,7 +2,6 @@
 # Derived from SaionjiReisaki/cpp-data-worker @ c705d5606c3f6331a6f57976f17fe3492611c5c2,
 # src/arknights-base-skill-effects.ts; ported from TypeScript to Python.
 import re
-import unicodedata
 from functools import lru_cache
 
 from .tables import _array, _boolean, _enum, _Invalid, _number, _object, _string, _union
@@ -1188,13 +1187,3 @@ def localize_effects(effects: list, names: dict):
 
     out = walk(effects)
     return None if missing else out
-
-
-def same_numbers(zh: str, local: str) -> bool:
-    """Whether two texts carry the same numbers once tags go and full-width digits narrow; 0 and 1 do not count."""
-
-    def numbers(s: str) -> list:
-        found = re.findall(r"\d+(?:\.\d+)?", unicodedata.normalize("NFKC", _read_markup(s)[0]), re.ASCII)
-        return sorted(x for x in found if _num(x) not in (0, 1))
-
-    return numbers(zh) == numbers(local)

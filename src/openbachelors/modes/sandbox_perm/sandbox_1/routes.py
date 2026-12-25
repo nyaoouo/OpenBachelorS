@@ -11,8 +11,8 @@ from ....util.battle_log_logger import log_battle_log_if_necessary
 from ....util.const_json_loader import const_json_loader, ConstJson
 from ....util.faketime import faketime
 from ..topics import (
-    opening_reclamation_available,
-    opening_reclamation_topics,
+    reclamation_available,
+    reclamation_topics,
     refresh_opening_reclamation,
 )
 from .manager import OpeningReclamationV2, V2_TEMPLATE
@@ -596,16 +596,16 @@ def get_sandbox_manager(player_data, topic_id, request_json, response):
     return SandboxBasicManager(player_data, topic_id, request_json, response)
 
 
-def _opening_v2_action(player_data, request_json, action, *, keeps_settlement=False):
+def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
     from ..medals import refresh_opening_reclamation_medals
     from .recipes import refresh_v2_recipes
 
     if not player_data.is_opening:
         raise HTTPException(status_code=404)
-    if not opening_reclamation_available(player_data):
+    if not reclamation_available(player_data):
         return {"result": 1, "error": "Reclamation Algorithm is locked"}
     topic_id = request_json.get("topicId")
-    if not isinstance(topic_id, str) or opening_reclamation_topics().get(topic_id) != V2_TEMPLATE:
+    if not isinstance(topic_id, str) or reclamation_topics().get(topic_id) != V2_TEMPLATE:
         return {"result": 1, "error": "Unknown Reclamation Algorithm V2 topic"}
     timestamp = int(faketime())
     refresh_opening_reclamation(player_data, timestamp)
@@ -622,62 +622,62 @@ def _opening_v2_action(player_data, request_json, action, *, keeps_settlement=Fa
     return response
 
 
-def _opening_v2_battle_action(player_data, request_json, action, *, keeps_settlement=False):
+def _v2_battle_action(player_data, request_json, action, *, keeps_settlement=False):
     def perform(world, body):
         manager = get_sandbox_manager(player_data, body["topicId"], body, {})
         return action(world, manager)
 
-    return _opening_v2_action(player_data, request_json, perform, keeps_settlement=keeps_settlement)
+    return _v2_action(player_data, request_json, perform, keeps_settlement=keeps_settlement)
 
 
-def _opening_v2_economy_action(player_data, request_json, action, *, challenge=False, rift=False):
+def _v2_economy_action(player_data, request_json, action, *, challenge=False, rift=False):
     def perform(world, body):
         error = economy_precondition(world, challenge=challenge, rift=rift)
         return error if error else action(world, body)
 
-    return _opening_v2_action(player_data, request_json, perform)
+    return _v2_action(player_data, request_json, perform)
 
 
 @router.post("/sandboxPerm/sandboxV2/createGame")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_createGame(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), OpeningReclamationV2.create_game)
+    return _v2_action(player_data, await request.json(), OpeningReclamationV2.create_game)
 
 
 @router.post("/sandboxPerm/sandboxV2/guideLoad")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_guideLoad(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), OpeningReclamationV2.guide_load)
+    return _v2_action(player_data, await request.json(), OpeningReclamationV2.guide_load)
 
 
 @router.post("/sandboxPerm/sandboxV2/load")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_load(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), OpeningReclamationV2.load)
+    return _v2_action(player_data, await request.json(), OpeningReclamationV2.load)
 
 
 @router.post("/sandboxPerm/sandboxV2/discardAp")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_discardAp(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), OpeningReclamationV2.discard_ap)
+    return _v2_action(player_data, await request.json(), OpeningReclamationV2.discard_ap)
 
 
 @router.post("/sandboxPerm/sandboxV2/settleDay")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_settleDay(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), OpeningReclamationV2.settle_day)
+    return _v2_action(player_data, await request.json(), OpeningReclamationV2.settle_day)
 
 
 @router.post("/sandboxPerm/sandboxV2/nextDay")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_nextDay(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), OpeningReclamationV2.next_day)
+    return _v2_action(player_data, await request.json(), OpeningReclamationV2.next_day)
 
 
 @router.post("/sandboxPerm/sandboxV2/settleGame")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_settleGame(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), OpeningReclamationV2.settle_game)
+    return _v2_action(player_data, await request.json(), OpeningReclamationV2.settle_game)
 
 
 @router.post("/sandboxPerm/sandboxV2/setSquad")
@@ -685,7 +685,7 @@ async def sandboxPerm_sandboxV2_settleGame(player_data, request: Request):
 async def sandboxPerm_sandboxV2_setSquad(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_battle_action(player_data, request_json, set_reclamation_squad)
+        return _v2_battle_action(player_data, request_json, set_reclamation_squad)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -702,7 +702,7 @@ async def sandboxPerm_sandboxV2_setSquad(player_data, request: Request):
 async def sandboxPerm_sandboxV2_battleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_battle_action(player_data, request_json, start_reclamation_battle)
+        return _v2_battle_action(player_data, request_json, start_reclamation_battle)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -720,7 +720,7 @@ async def sandboxPerm_sandboxV2_battleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         # A resent report of a rift's last battle must leave its settlement page open.
-        return _opening_v2_battle_action(player_data, request_json, finish_reclamation_battle, keeps_settlement=True)
+        return _v2_battle_action(player_data, request_json, finish_reclamation_battle, keeps_settlement=True)
     response = {}
 
     log_battle_log_if_necessary(player_data, request_json["data"])
@@ -739,7 +739,7 @@ async def sandboxPerm_sandboxV2_battleFinish(player_data, request: Request):
 async def sandboxPerm_sandboxV2_eatFood(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_battle_action(player_data, request_json, eat_food)
+        return _v2_battle_action(player_data, request_json, eat_food)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -756,7 +756,7 @@ async def sandboxPerm_sandboxV2_eatFood(player_data, request: Request):
 async def sandboxPerm_sandboxV2_homeBuildSave(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_economy_action(player_data, request_json, save_home_buildings, challenge=True, rift=True)
+        return _v2_economy_action(player_data, request_json, save_home_buildings, challenge=True, rift=True)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -771,67 +771,67 @@ async def sandboxPerm_sandboxV2_homeBuildSave(player_data, request: Request):
 @router.post("/sandboxPerm/sandboxV2/extract")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_extract(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), extract_drinks, challenge=True, rift=True)
+    return _v2_economy_action(player_data, await request.json(), extract_drinks, challenge=True, rift=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/cook")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_cook(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), cook_food, challenge=True)
+    return _v2_economy_action(player_data, await request.json(), cook_food, challenge=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/build")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_build(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), craft_item, challenge=True)
+    return _v2_economy_action(player_data, await request.json(), craft_item, challenge=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/alchemy")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_alchemy(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), alchemy, challenge=True)
+    return _v2_economy_action(player_data, await request.json(), alchemy, challenge=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/baseUpgrade")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_baseUpgrade(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), upgrade_base)
+    return _v2_economy_action(player_data, await request.json(), upgrade_base)
 
 
 @router.post("/sandboxPerm/sandboxV2/unlockTech")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_unlockTech(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), unlock_tech)
+    return _v2_economy_action(player_data, await request.json(), unlock_tech)
 
 
 @router.post("/sandboxPerm/sandboxV2/shopBuy")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_shopBuy(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), buy_shop_good)
+    return _v2_economy_action(player_data, await request.json(), buy_shop_good)
 
 
 @router.post("/sandboxPerm/sandboxV2/eventChoice")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_eventChoice(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), choose_event, rift=True)
+    return _v2_economy_action(player_data, await request.json(), choose_event, rift=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/startMission")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_startMission(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), start_mission)
+    return _v2_economy_action(player_data, await request.json(), start_mission)
 
 
 @router.post("/sandboxPerm/sandboxV2/setSupply")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_setSupply(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), set_supply)
+    return _v2_economy_action(player_data, await request.json(), set_supply)
 
 
 @router.post("/sandboxPerm/sandboxV2/removeSupply")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_removeSupply(player_data, request: Request):
-    return _opening_v2_economy_action(player_data, await request.json(), remove_supply)
+    return _v2_economy_action(player_data, await request.json(), remove_supply)
 
 
 @router.post("/sandboxPerm/sandboxV2/switchMode")
@@ -839,7 +839,7 @@ async def sandboxPerm_sandboxV2_removeSupply(player_data, request: Request):
 async def sandboxPerm_sandboxV2_switchMode(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_action(player_data, request_json, OpeningReclamationV2.switch_mode)
+        return _v2_action(player_data, request_json, OpeningReclamationV2.switch_mode)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -856,7 +856,7 @@ async def sandboxPerm_sandboxV2_switchMode(player_data, request: Request):
 async def sandboxPerm_sandboxV2_monthBattleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_battle_action(player_data, request_json, opening_v2_special.start_month_battle)
+        return _v2_battle_action(player_data, request_json, opening_v2_special.start_month_battle)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -873,7 +873,7 @@ async def sandboxPerm_sandboxV2_monthBattleStart(player_data, request: Request):
 async def sandboxPerm_sandboxV2_monthBattleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_action(player_data, request_json, opening_v2_special.finish_month_battle)
+        return _v2_action(player_data, request_json, opening_v2_special.finish_month_battle)
     response = {}
 
     log_battle_log_if_necessary(player_data, request_json["data"])
@@ -892,7 +892,7 @@ async def sandboxPerm_sandboxV2_monthBattleFinish(player_data, request: Request)
 async def sandboxPerm_sandboxV2_racing_battleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_action(player_data, request_json, opening_v2_racing.start_race)
+        return _v2_action(player_data, request_json, opening_v2_racing.start_race)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -909,7 +909,7 @@ async def sandboxPerm_sandboxV2_racing_battleStart(player_data, request: Request
 async def sandboxPerm_sandboxV2_racing_battleFinish(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_action(player_data, request_json, opening_v2_racing.finish_race)
+        return _v2_action(player_data, request_json, opening_v2_racing.finish_race)
     response = {}
 
     log_battle_log_if_necessary(player_data, request_json["data"])
@@ -926,25 +926,25 @@ async def sandboxPerm_sandboxV2_racing_battleFinish(player_data, request: Reques
 @router.post("/sandboxPerm/sandboxV2/racing/register")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_racing_register(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_racing.register_racer)
+    return _v2_action(player_data, await request.json(), opening_v2_racing.register_racer)
 
 
 @router.post("/sandboxPerm/sandboxV2/racing/release")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_racing_release(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_racing.release_racers)
+    return _v2_action(player_data, await request.json(), opening_v2_racing.release_racers)
 
 
 @router.post("/sandboxPerm/sandboxV2/racing/learnTalent")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_racing_learnTalent(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_racing.learn_racer_talent)
+    return _v2_action(player_data, await request.json(), opening_v2_racing.learn_racer_talent)
 
 
 @router.post("/sandboxPerm/sandboxV2/racing/saveMark")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_racing_saveMark(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_racing.mark_racer)
+    return _v2_action(player_data, await request.json(), opening_v2_racing.mark_racer)
 
 
 @router.post("/sandboxPerm/sandboxV2/enterChallenge")
@@ -952,7 +952,7 @@ async def sandboxPerm_sandboxV2_racing_saveMark(player_data, request: Request):
 async def sandboxPerm_sandboxV2_enterChallenge(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_action(player_data, request_json, opening_v2_special.enter_challenge)
+        return _v2_action(player_data, request_json, opening_v2_special.enter_challenge)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -969,7 +969,7 @@ async def sandboxPerm_sandboxV2_enterChallenge(player_data, request: Request):
 async def sandboxPerm_sandboxV2_settleChallenge(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_action(player_data, request_json, opening_v2_special.settle_challenge)
+        return _v2_action(player_data, request_json, opening_v2_special.settle_challenge)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -986,7 +986,7 @@ async def sandboxPerm_sandboxV2_settleChallenge(player_data, request: Request):
 async def sandboxPerm_sandboxV2_exitChallenge(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _opening_v2_action(player_data, request_json, opening_v2_special.exit_challenge)
+        return _v2_action(player_data, request_json, opening_v2_special.exit_challenge)
     response = {}
 
     topic_id = request_json["topicId"]
@@ -1001,19 +1001,19 @@ async def sandboxPerm_sandboxV2_exitChallenge(player_data, request: Request):
 @router.post("/sandboxPerm/sandboxV2/getChallengeReward")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_getChallengeReward(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_special.claim_challenge_rewards)
+    return _v2_action(player_data, await request.json(), opening_v2_special.claim_challenge_rewards)
 
 
 @router.post("/sandboxPerm/sandboxV2/riftCreate")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_riftCreate(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_rift.create_rift)
+    return _v2_action(player_data, await request.json(), opening_v2_rift.create_rift)
 
 
 @router.post("/sandboxPerm/sandboxV2/riftSettle")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_riftSettle(player_data, request: Request):
-    return _opening_v2_action(
+    return _v2_action(
         player_data, await request.json(), opening_v2_rift.settle_rift, keeps_settlement=True,
     )
 
@@ -1021,16 +1021,16 @@ async def sandboxPerm_sandboxV2_riftSettle(player_data, request: Request):
 @router.post("/sandboxPerm/sandboxV2/riftClose")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_riftClose(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_rift.close_rift, keeps_settlement=True)
+    return _v2_action(player_data, await request.json(), opening_v2_rift.close_rift, keeps_settlement=True)
 
 
 @router.post("/sandboxPerm/sandboxV2/riftSetDifficulty")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_riftSetDifficulty(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_rift.set_rift_difficulty)
+    return _v2_action(player_data, await request.json(), opening_v2_rift.set_rift_difficulty)
 
 
 @router.post("/sandboxPerm/sandboxV2/riftSetTeam")
 @player_data_decorator
 async def sandboxPerm_sandboxV2_riftSetTeam(player_data, request: Request):
-    return _opening_v2_action(player_data, await request.json(), opening_v2_rift.set_rift_team)
+    return _v2_action(player_data, await request.json(), opening_v2_rift.set_rift_team)

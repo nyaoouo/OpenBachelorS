@@ -1,30 +1,24 @@
 from collections import Counter
 
-from ...char_build.equipment import opening_battle_stats
+from ...util.const_json_loader import const_json_loader
+from ...char_build.equipment import battle_stats
 from ..base import BattleRule
-from ._levels import attempt_level_id, level_unchanged
+from ._levels import EVIDENCE, attempt_level_id, level_unchanged
 from ._log import warn_once
 
 
 AT_LEAST_TEMPLATE = "PassStageKilled"
 AT_MOST_TEMPLATE = "PassStageKilledLess"
-# An at-most rule reads a missing kill row as 0 only on a stage level whose baseline level data holds one of these.
-CARRIERS = {
-    "act18d0_ex05": (
-        "Activities/act18d0/level_act18d0_ex05",
-        frozenset({"enemy_1145_atkspd", "enemy_1145_atkspd_2", "enemy_1146_defspd", "enemy_1146_defspd_2"}),
-    ),
-    "act15side_ex08": ("Activities/ACT15side/level_act15side_ex08", frozenset({"enemy_1211_msfsui"})),
-    "act19side_ex07": ("Activities/act19side/level_act19side_ex07", frozenset({"enemy_1257_lydrty"})),
-}
 _COUNTER_NAMES = {0: "HP_ZERO", 1: "FALLDOWN", 2: "REACH_EXIT", 3: "ENCOUNTER", 4: "DEADLIKE_REACH_EXIT"}
 
 
 def _carrier_rule_usable(medal_id, stage_id, listed):
-    if stage_id not in CARRIERS or any(item not in CARRIERS[stage_id][1] for item in listed):
+    stages = const_json_loader[EVIDENCE]["enemy_kills"]
+    carriers = stages[stage_id]["enemies"].copy() if stage_id in stages else ()
+    if stage_id not in stages or any(item not in carriers for item in listed):
         warn_once(f"At-most kill rule {medal_id} has no carrier evidence for stage {stage_id} and never awards")
         return False
-    return level_unchanged(medal_id, stage_id, CARRIERS[stage_id][0])
+    return level_unchanged(medal_id, stage_id, stages[stage_id]["level"])
 
 
 def _conditions(suite, rules):
@@ -62,7 +56,7 @@ def enemy_counters(summary):
 
     `(None, set())` without an `enemyStats` list.
     """
-    rows = opening_battle_stats(summary).get("enemyStats")
+    rows = battle_stats(summary).get("enemyStats")
     if not isinstance(rows, list):
         return None, set()
     counters, unreadable = Counter(), set()
@@ -105,8 +99,7 @@ def _met(condition, attempt, counters, unreadable, info):
     if broken := unreadable.intersection(enemies):
         warn_once(f"enemyStats rows of {sorted(broken)} are unreadable; at-most rules withhold")
         return False
-    level_id, _ = CARRIERS[stage_id]
-    if attempt_level_id(attempt) != level_id:
+    if attempt_level_id(attempt) != const_json_loader[EVIDENCE]["enemy_kills"][stage_id]["level"]:
         return False
     # The kill rows are absent at zero, so only a report that met a listed enemy can prove the count.
     if not kill_total(counters, enemies, "ENCOUNTER"):
@@ -126,7 +119,7 @@ def qualify(player_data, suite, rules, attempt, summary, timestamp):
 
     counters, unreadable = enemy_counters(summary)
     counters = counters or Counter()
-    info = opening_battle_stats(summary).get("extraBattleInfo") or {}
+    info = battle_stats(summary).get("extraBattleInfo") or {}
     return {condition[0] for condition in conditions if _met(condition, attempt, counters, unreadable, info)}
 
 

@@ -14,7 +14,7 @@ from ..building.diy import change_opening_room_decor, sync_opening_base_decor
 from ..building.visit import (
     confirm_opening_message_board,
     get_opening_message_board,
-    opening_party_visitor_count,
+    party_visitor_count,
     recent_opening_visitors,
     sync_opening_credit_day,
 )
@@ -38,7 +38,7 @@ from ..building.rooms import (
     edit_dorm_locks,
     get_room_preset_queues,
     normalize_building_preset_queue,
-    opening_building_available,
+    building_available,
     plan_dorm_rest,
     plan_workforce_rotation,
     settle_opening_manufacture,
@@ -82,8 +82,8 @@ from ..building.trading import (
 )
 from ..building.workforce import MAX_MORALE, in_dormitory, sync_workforce
 from ..social.friends import (
-    opening_social_context,
-    opening_sort_friends,
+    social_context,
+    sort_friends,
     refresh_opening_social_status,
     send_opening_friend_visit_emoji,
     view_opening_friend_message_board,
@@ -98,7 +98,7 @@ opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])
 
 
 def refresh_skill_rooms(player_data, timestamp):
-    if not player_data.is_opening or not opening_building_available(player_data):
+    if not player_data.is_opening or not building_available(player_data):
         return
     # Factories first: trading skills read the stations' stored running and formula.
     sync_opening_factories(player_data, timestamp)
@@ -258,7 +258,7 @@ async def building_accelerateOrder(player_data, request: Request):
 @opening_router.post("/building/getFriendSortListInfo")
 @player_data_decorator
 async def building_getFriendSortListInfo(player_data, request: Request):
-    return opening_sort_friends(player_data, 1)
+    return sort_friends(player_data, 1)
 
 
 @opening_router.post("/building/visitBuilding")
@@ -272,7 +272,7 @@ async def building_visitBuilding(player_data, request: Request):
 @player_data_decorator
 async def building_getRecentVisitors(player_data, request: Request):
     if player_data.is_opening:
-        state, uid = opening_social_context(player_data)
+        state, uid = social_context(player_data)
         return {"visitors": recent_opening_visitors(state, uid, int(faketime()))}
     return {"visitors": []}
 
@@ -387,8 +387,8 @@ async def building_getInfoShareReward(player_data, request: Request):
 @player_data_decorator
 async def building_getInfoShareVisitorsNum(player_data, request: Request):
     if player_data.is_opening:
-        state, uid = opening_social_context(player_data)
-        return opening_party_visitor_count(player_data, state, uid, int(faketime()))
+        state, uid = social_context(player_data)
+        return party_visitor_count(player_data, state, uid, int(faketime()))
     return {"num": 0}
 
 
@@ -396,7 +396,7 @@ async def building_getInfoShareVisitorsNum(player_data, request: Request):
 @player_data_decorator
 async def building_getClueFriendList(player_data, request: Request):
     if player_data.is_opening:
-        return opening_sort_friends(player_data, 1)
+        return sort_friends(player_data, 1)
     return {"result": []}
 
 
@@ -659,7 +659,7 @@ async def building_useOnePresetQueue(player_data, request: Request):
 
 
 def apply_workforce_assignments(player_data, planner):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     timestamp = int(faketime())
     sync_opening_base_clock(player_data, timestamp)
@@ -688,7 +688,7 @@ async def building_batchRestChar(player_data, request: Request):
 @opening_router.post("/building/editLockQueue")
 @player_data_decorator
 async def building_editLockQueue(player_data, request: Request):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     payload = await request.json()
     return edit_dorm_locks(player_data, payload["lockPos"])
@@ -699,7 +699,7 @@ async def building_editLockQueue(player_data, request: Request):
 async def building_getMessageBoardContent(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        state, uid = opening_social_context(player_data)
+        state, uid = social_context(player_data)
         return get_opening_message_board(player_data, state, uid, int(faketime()))
 
     response = {
@@ -717,7 +717,7 @@ async def building_getMessageBoardContent(player_data, request: Request):
 @opening_router.post("/building/confirmMessageBoardReward")
 @player_data_decorator
 async def building_confirmMessageBoardReward(player_data, request: Request):
-    state, uid = opening_social_context(player_data)
+    state, uid = social_context(player_data)
     return confirm_opening_message_board(player_data, state, uid, int(faketime()))
 
 

@@ -126,12 +126,12 @@ def unlock_six_star_fog(player_data, stage_id):
     from .stage import (
         PASSED,
         has_cleared_opening_stage,
-        opening_milestone_gates,
+        six_star_milestone_gates,
         unlock_opening_stages,
     )
 
     stage_table = const_json_loader[STAGE_TABLE]
-    gates = opening_milestone_gates(stage_table)
+    gates = six_star_milestone_gates(stage_table)
     if not isinstance(stage_id, str) or stage_id not in gates:
         return "Stage fog is unavailable"
     fog = next((

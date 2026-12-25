@@ -13,7 +13,7 @@ from .buffs.trading import VIOLATED_BELOW
 from .rooms import (
     building_error,
     inventory_count,
-    opening_building_available,
+    building_available,
     pay_room_cost,
 )
 from ..quest.drops import grant_battle_item
@@ -291,7 +291,7 @@ def sync_trading_rooms(player_data, timestamp, slot_ids=None):
 
 
 def get_trading_room(player_data, slot_id):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return None, None
     building = player_data["building"]
     slots = building["roomSlots"]

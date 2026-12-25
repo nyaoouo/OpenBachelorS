@@ -13,8 +13,8 @@ from ..features import notify_retro_progress
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
-from ..char_build.equipment import opening_battle_stats
-from ..mission.missions import opening_mission_day
+from ..char_build.equipment import battle_stats
+from ..mission.missions import mission_day
 from ..quest.stage import COMPLETE, PASSED, _new_opening_stage_record, has_cleared_opening_stage
 from ..resource.stock_base import log_off, log_unsupported
 
@@ -337,7 +337,7 @@ def repair_siracusa_map_template_state(player_data, timestamp) -> bool:
 
 
 def _refill_likes(siracusa, store, timestamp) -> bool:
-    day = opening_mission_day(timestamp)
+    day = mission_day(timestamp)
     last = store.get("like_day")
     if last == day:
         return False
@@ -382,7 +382,7 @@ def _counter_name(counter):
 
 def _enemy_counts(summary):
     """{(enemy id, counter name): total}; None when the finish carries no well-formed enemy row."""
-    rows = opening_battle_stats(summary).get("enemyStats")
+    rows = battle_stats(summary).get("enemyStats")
     if not isinstance(rows, list):
         return None
     counts = {}

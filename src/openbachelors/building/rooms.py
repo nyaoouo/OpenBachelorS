@@ -21,7 +21,7 @@ DORM_STARTER_GRANTED = "opening_dorm_starter_furniture_granted"
 DORM_STARTER_SLOTS = "opening_dorm_starter_granted_slots"
 
 
-def opening_building_available(player_data):
+def building_available(player_data):
     return is_opening_feature_unlocked(player_data, "building")
 
 
@@ -135,7 +135,7 @@ def pay_room_cost(player_data, items, drones, timestamp, extra_capacity=0):
 
 
 def buy_opening_labor(player_data, cost_ap, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     config = const_json_loader[BUILDING_DATA]
     control = player_data["building"]["roomSlots"][config["controlSlotId"]]
@@ -168,7 +168,7 @@ def ensure_opening_furniture_stock(furniture, item_id, minimum):
     return True
 
 
-def opening_furniture_room(furniture, item_id):
+def furniture_room(furniture, item_id):
     """Copies of a piece the player can still take under its isOnly cap; None when uncapped."""
     definitions = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
     cap = definitions[item_id]["isOnly"] if item_id in definitions else -1
@@ -179,7 +179,7 @@ def opening_furniture_room(furniture, item_id):
 
 def add_opening_furniture(furniture, item_id, count):
     """Add copies of a piece without passing its isOnly cap (-1 is unlimited); return how many were added."""
-    room = opening_furniture_room(furniture, item_id)
+    room = furniture_room(furniture, item_id)
     added = count if room is None else min(count, room)
     if added > 0:
         if item_id in furniture:
@@ -360,7 +360,7 @@ def resync_opening_room(player_data, slot_id, material_ids, timestamp):
 
 
 def clean_opening_room(player_data, slot_id, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     building = player_data["building"]
     slots = building["roomSlots"]
@@ -409,7 +409,7 @@ def clean_opening_room(player_data, slot_id, timestamp):
 
 
 def build_opening_room(player_data, slot_id, room_id, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     building = player_data["building"]
     slots = building["roomSlots"]
@@ -466,7 +466,7 @@ def building_room_staff_capacity(slot):
 
 
 def validate_building_room_staff(player_data, slot_id, char_num_ids):
-    if player_data.is_opening and not opening_building_available(player_data):
+    if player_data.is_opening and not building_available(player_data):
         return "The base is locked"
     building = player_data["building"]
     slots = building["roomSlots"]
@@ -482,7 +482,7 @@ def validate_building_room_staff(player_data, slot_id, char_num_ids):
 
 
 def get_room_preset_queues(player_data, slot_id):
-    if player_data.is_opening and not opening_building_available(player_data):
+    if player_data.is_opening and not building_available(player_data):
         return None, [], 0
     building = player_data["building"]
     slots = building["roomSlots"]
@@ -735,7 +735,7 @@ def sync_opening_factories(player_data, timestamp, slot_ids=None):
     return stopped
 
 
-def opening_formula_available(player_data, formula):
+def formula_available(player_data, formula):
     slots = player_data["building"]["roomSlots"]
     return all(
         sum(
@@ -754,7 +754,7 @@ def opening_formula_available(player_data, formula):
 def sync_opening_building(player_data, timestamp):
     from .clock import sync_opening_base_clock
 
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     grant_building_tutorial_kit(player_data)
     building = player_data["building"]
@@ -768,7 +768,7 @@ def sync_opening_building(player_data, timestamp):
 
 
 def change_opening_manufacture(player_data, slot_id, formula_id, count, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return {"change": False, "error": "The base is locked"}
     building = player_data["building"]
     rooms = building["rooms"]
@@ -779,7 +779,7 @@ def change_opening_manufacture(player_data, slot_id, formula_id, count, timestam
     if slot["state"] != 2 or formula_id not in formulas:
         return {"change": False, "error": "Formula is unavailable"}
     formula = formulas[formula_id]
-    if not opening_formula_available(player_data, formula) or any(
+    if not formula_available(player_data, formula) or any(
         requirement["roomId"] == "MANUFACTURE" and requirement["roomLevel"] > slot["level"]
         for _, requirement in formula["requireRooms"]
     ):
@@ -815,7 +815,7 @@ def change_opening_manufacture(player_data, slot_id, formula_id, count, timestam
 
 def settle_opening_manufacture(player_data, slot_ids, timestamp):
     response = {"supplement": 0}
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked")
     building = player_data["building"]
     rooms = building["rooms"]
@@ -851,7 +851,7 @@ def settle_opening_manufacture(player_data, slot_ids, timestamp):
 
 
 def accelerate_opening_manufacture(player_data, slot_id, cost, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     config = const_json_loader[BUILDING_DATA]
     building = player_data["building"]

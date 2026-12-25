@@ -6,7 +6,7 @@ from ..const.filepath import CHARACTER_TABLE, GACHA_DATA
 from ..util.const_json_loader import const_json_loader
 from .schedule import pool_is_live as opening_pool_is_live
 from ..user.operator_reward import award_opening_operator
-from .base import AdvancedGachaSimpleManager, CharRarityRank, get_gacha_char_obj, opening_gacha_error
+from .base import AdvancedGachaSimpleManager, CharRarityRank, get_gacha_char_obj, gacha_error
 from .pools import get_opening_pool
 
 
@@ -169,12 +169,12 @@ class AdvancedGachaLimitedManager(AdvancedGachaSimpleManager):
                 self.response["detailInfo"]["gachaObjList"][-1]["param"] = "\n".join(text)
 
 
-def opening_limited_claim(player_data, pool_id):
+def limited_claim(player_data, pool_id):
     pool = get_opening_pool(pool_id)
     if pool is None or pool["gachaRuleType"] != "LIMITED":
-        return opening_gacha_error(400, "gacha_pool_unavailable")
+        return gacha_error(400, "gacha_pool_unavailable")
     if not opening_pool_is_live(pool):
-        return opening_gacha_error(400, "gacha_pool_closed")
+        return gacha_error(400, "gacha_pool_closed")
     limit_param = pool["limitParam"]
     limited = player_data["gacha"]["limit"]
     if (
@@ -184,7 +184,7 @@ def opening_limited_claim(player_data, pool_id):
         or limited[pool_id]["poolCnt"] < limit_param["freeCount"]
         or limited[pool_id]["recruitedFreeChar"]
     ):
-        return opening_gacha_error(400, "gacha_free_char_unavailable")
+        return gacha_error(400, "gacha_free_char_unavailable")
     char_id = limit_param["limitedCharId"]
     reward = award_opening_operator(player_data, char_id)
     limited[pool_id]["recruitedFreeChar"] = True

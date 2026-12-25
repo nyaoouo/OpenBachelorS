@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from ..user.guide import opening_items
+from ..user.guide import mapping_items
 
 
 def _highest_pack_selected(pack_nodes, selected, nodes, runes):
@@ -60,7 +60,7 @@ def score_opening_crisis_selection(
             score[rune["dimension"]] += rune["score"]
 
     reachable = {
-        node_id for node_id, node in opening_items(nodes)
+        node_id for node_id, node in mapping_items(nodes)
         if node["nodeType"] == "START"
         or (node["nodeType"] == "KEYPOINT" and node_id in unlocked_keypoints)
     }
@@ -76,12 +76,12 @@ def score_opening_crisis_selection(
         raise ValueError("disconnected_crisis_runes")
 
     pack_nodes = defaultdict(list)
-    for node_id, node in opening_items(nodes):
+    for node_id, node in mapping_items(nodes):
         if node["nodeType"] == "NORMAL" and node["slotPackId"] is not None:
             pack_nodes[node["slotPackId"]].append(node_id)
 
     completed = []
-    for pack_id, pack in opening_items(detail["bagDataMap"]):
+    for pack_id, pack in mapping_items(detail["bagDataMap"]):
         if pack_nodes[pack_id] and _highest_pack_selected(
             pack_nodes[pack_id], selected, nodes, runes
         ):

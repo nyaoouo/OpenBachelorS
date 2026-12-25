@@ -3,7 +3,7 @@ from types import MappingProxyType
 
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
-from ..user.guide import opening_items
+from ..user.guide import mapping_items
 
 
 def focused_production_staff(player_data, slot):
@@ -60,7 +60,7 @@ def factory_skill_context(player_data, slot, formula_type, timestamp):
     slots = player_data["building"]["roomSlots"]
     slot_id = next(
         (
-            slot_id for slot_id, other in opening_items(slots)
+            slot_id for slot_id, other in mapping_items(slots)
             if "roomId" in other and other["roomId"] == "MANUFACTURE" and other.copy() == record
         ),
         None,

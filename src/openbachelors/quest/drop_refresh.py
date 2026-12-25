@@ -8,7 +8,6 @@ from time import time
 import httpx
 
 from ..const.filepath import OPENING_STAGE_DROP_CALIBRATION
-from ..const.region import GAME_REGION, GameRegion
 from ..tool.generate_stage_drop_calibration import SOURCE_FILES, build_penguin_calibration, validate_penguin_rows
 from ..util.const_json_loader import const_json_loader
 from ..resource.inputs import acquisition_lock, run_file_operation
@@ -75,19 +74,6 @@ def packaged_drop_timestamp():
     except KeyError:
         return None
     return timestamp if valid_timestamp(timestamp) else None
-
-
-def current_drop_snapshot(packaged_timestamp):
-    if GAME_REGION == GameRegion.GAME_REGION_CN:
-        snapshot = cached_drop_snapshot(CACHE_PATH.absolute())
-        if snapshot and (packaged_timestamp is None or snapshot["updatedAt"] > packaged_timestamp):
-            return snapshot
-    return None
-
-
-def refreshed_drop_stages():
-    snapshot = current_drop_snapshot(packaged_drop_timestamp())
-    return snapshot["stages"] if snapshot else None
 
 
 def can_refresh_drops():

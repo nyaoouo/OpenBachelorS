@@ -7,7 +7,7 @@ from ..const.filepath import CHAR_PATCH_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..medals.activity_battle import simple_token_count
 from ..medals.battle_rules.enemy_kills import enemy_counters, kill_total
-from ..char_build.equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, opening_battle_stats
+from ..char_build.equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, battle_stats
 from ..registry import Entry, Registry
 from ..resource.stock_base import log_unsupported
 
@@ -189,10 +189,10 @@ CONDITIONS = Registry("crisis-comment-conditions", lambda: tuple(
 ))
 
 
-def opening_crisis_comment_ids(rules, score, members, assist, summary, slots=()):
+def crisis_comment_ids(rules, score, members, assist, summary, slots=()):
     # Local interpretation of #5 (PRTS 涤墨作战, 圣所评喻): squad jobs include the selected
     # support, deployments count operator spawns. Missing counters never establish a low deployment.
-    stats = opening_battle_stats(summary)
+    stats = battle_stats(summary)
     events = stats.get("extraBattleInfo")
     run = CommentRun(
         score=score,

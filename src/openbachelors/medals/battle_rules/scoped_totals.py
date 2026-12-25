@@ -4,8 +4,10 @@ from typing import NamedTuple
 
 from ...features.permanent_side_story_medals.store import NAMESPACE
 from ..activity_battle import TOTAL_TOKEN_TEMPLATE, simple_token_count
-from ...char_build.equipment import battle_counter, opening_battle_stats
+from ...util.const_json_loader import const_json_loader
+from ...char_build.equipment import battle_counter, battle_stats
 from ..base import BattleRule
+from ._levels import EVIDENCE
 from ._log import warn_once
 from .enemy_kills import enemy_counters, valid_kills
 
@@ -17,11 +19,6 @@ UNIT_TOTAL_TEMPLATE = "PassStageWithActiveTotal"
 EVENT_TEMPLATE = "Act25SideSimpleEventAtLeast"
 CUT_TEMPLATE = "ActivityCutTree"
 CONFINEMENT_TEMPLATE = "ActivityConfinementTotal"
-VERIFIED_TOKENS = frozenset({
-    "xdturt_weak", "locate_in_magic_circuit", "eradio_fire", "burn_by_player", "char_get_equip", "summon_dragon",
-    "ftprg_viewed", "character_deploy_sleep_tile", "cr_camera", "pckstp_manual_active", "trap_boxnma_killed",
-    "use_xdmac", "character_balloon_manual_build", "rdrepairFixWoodrd", "gravity_change", "SENDAGPACK",
-})
 # The table names `act30sre_tr01`, which is no stage anywhere; the suite's own tutorial is `act30side_tr01`.
 EXCLUDED_ALIASES = {"medal_activity_30side_09": {"act30sre_tr01": "act30side_tr01"}}
 
@@ -54,7 +51,8 @@ def _condition(suite, rule):
         aliases = EXCLUDED_ALIASES.get(medal_id, {})
         excluded = scope[0].split(";") if scope else ()
         exclude = frozenset(aliases.get(stage_id, stage_id) for stage_id in excluded)
-        if activity_id not in suite.activity_ids or token not in VERIFIED_TOKENS or not target.isdigit():
+        verified = const_json_loader[EVIDENCE]["scoped_totals"].copy()
+        if activity_id not in suite.activity_ids or token not in verified or not target.isdigit():
             return None
         if not exclude <= suite.stage_ids:
             warn_once(
@@ -136,7 +134,7 @@ def qualify(player_data, suite, rules, attempt, summary, timestamp):
     if not conditions:
         return set()
 
-    stats = opening_battle_stats(summary)
+    stats = battle_stats(summary)
     kills = enemy_counters(summary)[0] or Counter()
     counting = {
         condition.key: condition for condition in conditions

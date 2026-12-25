@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 
 from ..const.json_const import false
 from ..util.player_data import player_data_decorator
-from ..modes.refresh import initialize_opening_roguelike, opening_roguelike_available
+from ..modes.refresh import initialize_opening_roguelike, roguelike_available
 from ..modes.rlv2.game import (
     RUN_PROGRESS,
     begin_opening_roguelike_progress,
@@ -46,7 +46,7 @@ async def rlv2_createGame(player_data, request: Request):
     request_json = await request.json()
     response = {}
     if player_data.is_opening:
-        if not opening_roguelike_available(player_data):
+        if not roguelike_available(player_data):
             return {"result": 1, "error": "Integrated Strategies is locked"}
         initialize_opening_roguelike(player_data)
         game = player_data["rlv2"]["current"]["game"]
@@ -122,7 +122,7 @@ async def rlv2_giveUpGame(player_data, request: Request):
 async def rlv2_gameSettle(player_data, request: Request):
     if not player_data.is_opening:
         return Response(status_code=404)
-    if not opening_roguelike_available(player_data):
+    if not roguelike_available(player_data):
         return {"result": 1, "error": "Integrated Strategies is locked"}
     initialize_opening_roguelike(player_data)
     return settle_opening_roguelike(player_data)
@@ -133,7 +133,7 @@ async def rlv2_gameSettle(player_data, request: Request):
 async def rlv2_battlePass_getReward(player_data, request: Request):
     if not player_data.is_opening:
         return Response(status_code=404)
-    if not opening_roguelike_available(player_data):
+    if not roguelike_available(player_data):
         return {"items": []}
     initialize_opening_roguelike(player_data)
     payload = await request.json()
@@ -145,7 +145,7 @@ async def rlv2_battlePass_getReward(player_data, request: Request):
 async def rlv2_battlePass_buyReward(player_data, request: Request):
     if not player_data.is_opening:
         return Response(status_code=404)
-    if not opening_roguelike_available(player_data):
+    if not roguelike_available(player_data):
         return {"items": []}
     initialize_opening_roguelike(player_data)
     payload = await request.json()
@@ -298,7 +298,7 @@ async def rlv2_finishBattleReward(player_data, request: Request):
 @router.post("/rlv2/chooseBattleReward")
 @player_data_decorator
 async def rlv2_chooseBattleReward(player_data, request: Request):
-    if not player_data.is_opening or not opening_roguelike_available(player_data):
+    if not player_data.is_opening or not roguelike_available(player_data):
         return {"result": 1, "error": "Integrated Strategies is locked"}
     game = player_data["rlv2"]["current"]["game"]
     if game is None or not game["theme"]:
@@ -314,7 +314,7 @@ async def rlv2_chooseBattleReward(player_data, request: Request):
 @router.post("/rlv2/activeRecruitTicket")
 @player_data_decorator
 async def rlv2_activeRecruitTicket(player_data, request: Request):
-    if not player_data.is_opening or not opening_roguelike_available(player_data):
+    if not player_data.is_opening or not roguelike_available(player_data):
         return {"result": 1, "error": "Integrated Strategies is locked"}
     game = player_data["rlv2"]["current"]["game"]
     if game is None or not game["theme"]:

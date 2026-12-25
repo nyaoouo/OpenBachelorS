@@ -38,7 +38,7 @@ from ..user.full_open import refresh_full_open, repair_full_open
 from ..user.guide import refresh_opening_guide_progress
 from ..char_build.handbook import refresh_opening_handbook_medals
 from ..medals.award import refresh_opening_medal_progress, set_opening_medal_progress
-from ..mission.missions import OPENING_COUNTERS, opening_mission_day, refresh_opening_missions
+from ..mission.missions import OPENING_COUNTERS, mission_day, refresh_opening_missions
 from ..user.profile_cosmetics import grant_opening_cosmetic
 from ..quest.stage import (
     refresh_player_opening_ap,
@@ -209,7 +209,7 @@ async def account_syncStatus(player_data, request: Request):
         refresh_mail_flag(player_data)
         modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0
         sync_medals = type(modules) is int and modules >= 0 and bool(modules & SYNC_MEDAL)
-        crossed_day = opening_mission_day(status["lastRefreshTs"]) < opening_mission_day(timestamp)
+        crossed_day = mission_day(status["lastRefreshTs"]) < mission_day(timestamp)
         if crossed_day or sync_medals:
             refresh_opening_missions(player_data)
         if sync_medals:

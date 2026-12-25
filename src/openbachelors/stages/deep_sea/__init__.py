@@ -9,7 +9,7 @@ from ...const.filepath import ACTIVITY_TABLE, RETRO_TABLE
 from ...content.base import Content
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
-from ...char_build.equipment import opening_battle_stats
+from ...char_build.equipment import battle_stats
 from ...mission.missions import mission_progress
 from ...quest.stage import COMPLETE, PASSED, has_cleared_opening_stage
 from ...resource.stock_base import log_off, log_unsupported
@@ -506,7 +506,7 @@ def _counter_name(counter):
 
 def _kills(summary, enemy_id):
     """Kills of one enemy id in the finish; None when the finish carries no readable enemy rows."""
-    rows = opening_battle_stats(summary).get("enemyStats")
+    rows = battle_stats(summary).get("enemyStats")
     if not isinstance(rows, list):
         return None
     total = 0
@@ -523,7 +523,7 @@ def _kills(summary, enemy_id):
 
 def _extra_counts(summary):
     """{(unit id, key): total} from `SIMPLE,<unit>,<key>` counters; None without a readable counter dict."""
-    info = opening_battle_stats(summary).get("extraBattleInfo")
+    info = battle_stats(summary).get("extraBattleInfo")
     if not isinstance(info, dict):
         return None
     counts = {}
@@ -538,7 +538,7 @@ def _detail_met(rule, summary, tech_trees) -> bool:
     kind = rule[0]
     if kind == "star":
         return True
-    if not opening_battle_stats(summary):
+    if not battle_stats(summary):
         return False
     if kind == "techs":
         carried = sum(

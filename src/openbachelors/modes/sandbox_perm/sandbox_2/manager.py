@@ -10,8 +10,8 @@ from ....crisis_v2.snapshot import _selected_assist
 from ....mission.missions import apply_mission_changes
 from ....quest.stage import COMPLETE, FAILED, PASSED
 from ..topics import (
-    opening_reclamation_available,
-    opening_reclamation_topics,
+    reclamation_available,
+    reclamation_topics,
     refresh_opening_reclamation,
 )
 from ..medals import refresh_opening_reclamation_medals
@@ -70,9 +70,9 @@ class ReclamationExpeditionError(ValueError):
 
 def handle_opening_expedition(player, request, action):
     topic_id = request.get("topicId")
-    if not isinstance(topic_id, str) or opening_reclamation_topics().get(topic_id) != "SANDBOX_V3":
+    if not isinstance(topic_id, str) or reclamation_topics().get(topic_id) != "SANDBOX_V3":
         return {"result": 1, "error": "Unknown expedition topic"}
-    if not opening_reclamation_available(player):
+    if not reclamation_available(player):
         return {"result": 1, "error": "Reclamation is locked"}
 
     timestamp = int(faketime())

@@ -10,9 +10,9 @@ from ..shop.cash import (
     LOCAL_PAYMENT_APP,
     CashProduct,
     find_opening_cash_order,
-    opening_cash_orders,
-    opening_paid_amount_and_name,
-    opening_pay_product,
+    saved_cash_orders,
+    paid_amount_and_name,
+    pay_product,
     record_paid_opening_order,
     recharge_opening_profile,
     refresh_opening_cash_progress,
@@ -36,7 +36,7 @@ async def pay_createOrder(player_data, request: Request):
     if not player_data.is_opening:
         return JSONResponse({"detail": "Not Found"}, status_code=404)
     payload = await request.json()
-    product = opening_pay_product(payload.get("goodId"))
+    product = pay_product(payload.get("goodId"))
     if product is None or str(payload.get("storeId")) != str(product.store_id):
         return create_order_error("未找到该充值档位")
 
@@ -71,7 +71,7 @@ async def pay_createOrder(player_data, request: Request):
 @router.post("/pay/getUnconfirmedOrderIdList")
 @player_data_decorator
 async def pay_getUnconfirmedOrderIdList(player_data, request: Request):
-    orders = opening_cash_orders(player_data) if player_data.is_opening else {}
+    orders = saved_cash_orders(player_data) if player_data.is_opening else {}
     return {
         "orderIdList": [
             order_id for order_id, order in orders.items() if not order["confirmed"]
@@ -84,7 +84,7 @@ async def poll_opening_unconfirmed_orders(player_data, request: Request):
     return {
         "orderList": [
             {"id": order_id, "type": UNREDEEMED_ORDER}
-            for order_id, order in opening_cash_orders(player_data).items()
+            for order_id, order in saved_cash_orders(player_data).items()
             if not order["confirmed"]
         ]
     }
@@ -105,7 +105,7 @@ async def pay_confirmOrder(player_data, request: Request):
         return JSONResponse({"detail": "Not Found"}, status_code=404)
     payload = await request.json()
     order_id = payload.get("orderId")
-    order = opening_cash_orders(player_data).get(order_id)
+    order = saved_cash_orders(player_data).get(order_id)
     if order is None:
         return JSONResponse({"result": 1, "error": "未找到该本地订单"})
     order["confirmed"] = True
@@ -127,7 +127,7 @@ async def pay_confirmOrder(player_data, request: Request):
         "goodId": order["goodId"],
         "orderIdList": [order_id],
         "quantity": 1,
-        "displayName": opening_paid_amount_and_name(order)[1],
+        "displayName": paid_amount_and_name(order)[1],
         "shopType": GP_SHOP_TYPE if "bundleGroup" in order else CASH_SHOP_TYPE,
         "receiveItems": {"items": items},
         "specialGroup": [],
@@ -141,7 +141,7 @@ async def pay_order_state(orderId: str):
     order = await find_opening_cash_order(orderId)
     if order is None:
         return {"status": 101, "msg": "未找到该本地订单", "data": None, "type": "A"}
-    amount, name = opening_paid_amount_and_name(order)
+    amount, name = paid_amount_and_name(order)
     return {
         "status": 0,
         "msg": "本地订单已发货",

@@ -9,7 +9,7 @@ from .rooms import (
     advance_opening_factory,
     building_error,
     inventory_count,
-    opening_building_available,
+    building_available,
     sync_opening_power,
     update_opening_factory,
 )
@@ -109,7 +109,7 @@ def remove_opening_room(building, room_id, slot_id):
 
 
 def degrade_opening_room(player_data, slot_id, target_level, timestamp):
-    if not opening_building_available(player_data):
+    if not building_available(player_data):
         return building_error("The base is locked", "building_locked")
     building = player_data["building"]
     slots = building["roomSlots"]

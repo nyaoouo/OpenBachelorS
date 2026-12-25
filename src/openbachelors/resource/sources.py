@@ -230,12 +230,6 @@ def base_pins(version: str) -> BasePins | None:
     return pins
 
 
-def pinned_member(version: str, filename: str) -> Digest | None:
-    pins = base_pins(version)
-    pin = pins.files.get(filename) if pins else None
-    return pin.member if pin else None
-
-
 def _pinned_transport(version: str, filename: str, size: int, warn=record_warning) -> TransportPin | None:
     pins = base_pins(version)
     pin = pins.files.get(filename) if pins else None
@@ -243,13 +237,6 @@ def _pinned_transport(version: str, filename: str, size: int, warn=record_warnin
         pin_mismatch(FILES_ITEM, _file_reason(filename), f"Transport size does not match its pin: {filename}", warn)
         return None
     return pin
-
-
-def obs_input_kind(version: str, filename: str) -> str | None:
-    if version != stock_base.base_version():
-        return None
-    pins = base_pins(version)
-    return pins.obs_inputs.get(filename) if pins else None
 
 
 def _manifest_entry(stock, name):

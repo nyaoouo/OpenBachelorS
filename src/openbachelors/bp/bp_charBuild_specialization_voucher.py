@@ -9,7 +9,7 @@ from ..char_build.upgrade import meets_phase_level
 from ..depot.item_use import ItemUseError, consume_opening_consumable
 from ..mission.missions import record_opening_mission_progress
 from ..util.player_data import player_data_decorator
-from .bp_charBuild import get_owned_operator, opening_growth_error
+from .bp_charBuild import get_owned_operator, growth_error
 
 
 router = APIRouter()
@@ -85,7 +85,7 @@ async def charBuild_upgradeSpecializedSkillUseItem(player_data, request: Request
         or type(payload.get("skillIndex")) is not int
         or type(payload.get("itemInsId")) is not int
     ):
-        return opening_growth_error("invalid_specialization_voucher")
+        return growth_error("invalid_specialization_voucher")
 
     item_id = payload["itemId"]
     skill_index = payload["skillIndex"]
@@ -95,7 +95,7 @@ async def charBuild_upgradeSpecializedSkillUseItem(player_data, request: Request
         )
         consume_opening_consumable(player_data, item_id, payload["itemInsId"], 1, int(faketime()))
     except ItemUseError as error:
-        return opening_growth_error(str(error))
+        return growth_error(str(error))
 
     skills[skill_index]["specializeLevel"] = MAX_SPECIALIZATION
     node["skills"] = skills

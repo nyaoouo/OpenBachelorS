@@ -1,7 +1,7 @@
 """The medal templates read from the save, each with the part of a request's changes that makes it stale."""
 from ..const.filepath import RES_EXCEL_DIRPATH
 from ..util.const_json_loader import const_json_loader
-from ..user.guide import opening_items
+from ..user.guide import mapping_items
 from .base import Counter
 
 
@@ -84,7 +84,7 @@ def _char_count(data, params):
 
 
 def _count_specializations(char, minimum):
-    forms = (form for _, form in opening_items(char["tmpl"])) if "tmpl" in char else (char,)
+    forms = (form for _, form in mapping_items(char["tmpl"])) if "tmpl" in char else (char,)
     return len({
         skill["skillId"] for form in forms if "skills" in form for _, skill in form["skills"]
         if skill["specializeLevel"] >= minimum

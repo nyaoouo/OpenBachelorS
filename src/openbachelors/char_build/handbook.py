@@ -3,7 +3,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_char_num_id
 from ..medals.award import award_opening_medal, medal_in_window
 from ..mission.missions import grant_mission_reward
-from .favor import FAVOR_TABLE, opening_trust_threshold
+from .favor import FAVOR_TABLE, trust_threshold
 
 
 STORY_MEDAL = "CharStoryUnlock"
@@ -54,7 +54,7 @@ def meets_story_requirement(char, condition):
         minimum = int(condition["unlockParam1"]), int(condition["unlockParam2"])
         return (char["evolvePhase"], char["level"]) >= minimum
     if kind == "FAVOR":
-        points = opening_trust_threshold(int(condition["unlockParam1"]))
+        points = trust_threshold(int(condition["unlockParam1"]))
         return points is not None and char["favorPoint"] >= points
     return False
 

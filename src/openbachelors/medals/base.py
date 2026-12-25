@@ -3,6 +3,32 @@ from dataclasses import dataclass
 from functools import cached_property
 
 from ..registry import Entry
+from ..util.const_json_loader import ConstJson
+
+
+@dataclass(frozen=True)
+class MedalSuite:
+    group_id: str
+    # None for the suite of an event without a permanent version
+    retro_id: str | None
+    activity_ids: frozenset[str]
+    stage_ids: frozenset[str]
+    medals: tuple[ConstJson, ...]
+    totals_key: str
+
+
+def group_medals(group, medals):
+    """The rules of one medal group, each with its plating."""
+    rules = []
+    for _, medal_id in group["medalId"]:
+        if medal_id not in medals:
+            continue
+        medal = medals[medal_id]
+        rules.append(medal)
+        advanced = medal["advancedMedal"]
+        if advanced in medals and medals[advanced]["originMedal"] == medal_id:
+            rules.append(medals[advanced])
+    return tuple(rules)
 
 
 @dataclass(frozen=True)

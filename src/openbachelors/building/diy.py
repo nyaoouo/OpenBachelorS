@@ -3,7 +3,7 @@ from collections import Counter
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
 from .intimacy import sync_opening_trust
-from .rooms import building_error, opening_building_available
+from .rooms import building_error, building_available
 
 
 ROOM_FURNITURE_MASKS = {"DORMITORY": 16, "MEETING": 32, "PRIVATE": 4096}
@@ -80,7 +80,7 @@ def room_furniture(room):
     return layout_furniture(room["diySolution"].copy())
 
 
-def opening_furniture_use(building, exclude_slot=None):
+def furniture_use(building, exclude_slot=None):
     counts = Counter()
     for slot_id, slot in building["roomSlots"]:
         room_type = slot["roomId"]
@@ -91,7 +91,7 @@ def opening_furniture_use(building, exclude_slot=None):
 
 def reconcile_opening_furniture_use(building, counts=None):
     if counts is None:
-        counts = opening_furniture_use(building)
+        counts = furniture_use(building)
     for furniture_id, owned in building["furniture"]:
         count = counts[furniture_id]
         if owned["inUse"] != count:
@@ -143,7 +143,7 @@ def sync_opening_base_decor(player_data):
 def change_opening_room_decor(player_data, slot_id, solution, timestamp):
     building = player_data["building"]
     slots = building["roomSlots"]
-    if not opening_building_available(player_data) or slot_id not in slots:
+    if not building_available(player_data) or slot_id not in slots:
         return building_error("Room is unavailable", "building_room_unavailable")
     slot = slots[slot_id]
     room_type = slot["roomId"]
@@ -152,7 +152,7 @@ def change_opening_room_decor(player_data, slot_id, solution, timestamp):
     layout = normalize_diy_layout(solution, room_type)
     if layout is None:
         return building_error("Furniture does not fit this layout", "building_diy_invalid")
-    elsewhere = opening_furniture_use(building, exclude_slot=slot_id)
+    elsewhere = furniture_use(building, exclude_slot=slot_id)
     requested = layout_furniture(layout)
     furniture = building["furniture"]
     if any(

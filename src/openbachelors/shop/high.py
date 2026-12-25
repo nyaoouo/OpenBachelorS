@@ -3,7 +3,7 @@ import logging
 from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import grant_mission_reward, record_opening_mission_progress
-from .goods import finish_ladder_step, opening_good_remaining, opening_shop_month
+from .goods import finish_ladder_step, good_remaining, shop_month
 from .voucher import (
     KERNEL_TICKET_RULES, operator_ladder_state, past_operator_ladders, record_owned_skins, voucher_item,
     voucher_pool_window, voucher_shop, voucher_skins,
@@ -151,8 +151,8 @@ def _rotating_goods(timestamp):
 
 
 def _catalog(timestamp):
-    month = opening_shop_month(timestamp)
-    month_end = opening_shop_month(month + 32 * 86400) - 1
+    month = shop_month(timestamp)
+    month_end = shop_month(month + 32 * 86400) - 1
     goods = list(_rotating_goods(timestamp))
     # Local shelf (user, 2026-12-23): every class and T4 material of the rotating official shelf, without a limit.
     for slot, (item_id, price) in enumerate(const_json_loader[HIGH_DATA]["localShelf"].copy(), 10):
@@ -176,7 +176,7 @@ def _catalog(timestamp):
     return sorted(goods, key=lambda good: good["slotId"]), ladders
 
 
-def opening_high_catalog(player_data, timestamp):
+def high_catalog(player_data, timestamp):
     goods, ladders = _catalog(timestamp)
     record_owned_skins(player_data, SHOP, goods)
     for good in goods:
@@ -196,7 +196,7 @@ def _record_purchase(shop, good_id, count):
     shop["info"] = history
 
 
-def opening_buy_high(player_data, good_id, count, timestamp):
+def buy_high(player_data, good_id, count, timestamp):
     goods, ladders = _catalog(timestamp)
     good = next((row for row in goods if row["goodId"] == good_id), None)
     if good is None or type(count) is not int or count <= 0:
@@ -212,7 +212,7 @@ def opening_buy_high(player_data, good_id, count, timestamp):
     elif good["item"]["type"] == "CHAR_SKIN" and player_owns_skin(player_data, good["item"]["id"]):
         offer, remaining = good, 0
     else:
-        offer, remaining = good, opening_good_remaining(shop, good)
+        offer, remaining = good, good_remaining(shop, good)
     if remaining >= 0 and count > remaining:
         return {"result": 1, "error": "Good sold out"}
     status = player_data["status"]

@@ -26,7 +26,7 @@ CHECKIN_PREFIX = "new_login_"
 FALLBACK_MILESTONE_GROUP = "new_bp_g_1"
 
 
-def opening_newcomer_data():
+def newcomer_data():
     return const_json_loader[OPEN_SERVER_TABLE]["openServerV3Data"]
 
 
@@ -99,8 +99,8 @@ def newbie_row_issue(row, data):
     return None
 
 
-def opening_newbie_group(register_ts):
-    data = opening_newcomer_data()
+def newbie_group(register_ts):
+    data = newcomer_data()
     table = const_json_loader[OPEN_SERVER_TABLE]
     rows = []
     for _, row in table[NEWBIE_LIST] if NEWBIE_LIST in table else ():
@@ -122,7 +122,7 @@ def opening_newbie_group(register_ts):
 
 
 def selected_newbie_group(register_ts):
-    group = opening_newbie_group(register_ts)
+    group = newbie_group(register_ts)
     if group is None:
         stock_base.log_off("newbie-group", f"no eligible row in {NEWBIE_LIST}")
     return group
@@ -151,7 +151,7 @@ def repair_newbie_group(player_data, timestamp):
     group = selected_newbie_group(player_data["status"]["registerTs"])
     if group is None:
         return False
-    data = opening_newcomer_data()
+    data = newcomer_data()
     open_server = player_data["openServerV3"]
     changed = False
 
@@ -188,20 +188,20 @@ def repair_newbie_group(player_data, timestamp):
     return changed
 
 
-def opening_items(mapping):
+def mapping_items(mapping):
     return mapping.items() if isinstance(mapping, dict) else mapping
 
 
 def count_control_rooms(player_data, level):
     return sum(
         room["roomId"] == "CONTROL" and room["level"] >= level and room["state"] == 2
-        for _, room in opening_items(player_data["building"]["roomSlots"])
+        for _, room in mapping_items(player_data["building"]["roomSlots"])
     )
 
 
 def matched_operators(player_data, predicate):
     return sum(
-        predicate(char) for _, char in opening_items(player_data["troop"]["chars"])
+        predicate(char) for _, char in mapping_items(player_data["troop"]["chars"])
     )
 
 
@@ -276,7 +276,7 @@ def guide_target_met(player_data, rule, stages, counters):
             "rewardStatus" in campaign and len(campaign["rewardStatus"]) and all(
                 status == 1 for status in campaign["rewardStatus"].copy()
             )
-            for _, campaign in opening_items(campaigns)
+            for _, campaign in mapping_items(campaigns)
         )
     if jump_type == "SHOP":
         return counters.get("BuyShopItem", 0) >= 1
@@ -284,7 +284,7 @@ def guide_target_met(player_data, rule, stages, counters):
 
 
 def update_opening_guide(player_data, mission, stages, counters):
-    data = opening_newcomer_data()
+    data = newcomer_data()
     missions = data["missionData"]
     active = mission["missions"].setdefault("GUIDE_V3", {})
     opened = True

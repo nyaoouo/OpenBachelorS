@@ -8,7 +8,7 @@ from ..content.base import Content
 from ..content.requests import require_opening_mode
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
-from ..char_build.equipment import opening_battle_stats
+from ..char_build.equipment import battle_stats
 from ..quest.stage import COMPLETE, unlock_opening_stages
 from ..resource.stock_base import log_off, log_unsupported
 
@@ -82,7 +82,7 @@ def _parse_mission(item: str, mission: dict):
 
 def _battle_kills(summary: dict):
     """HP_ZERO totals per enemy id; None when the finish carries no well-formed enemy row."""
-    rows = opening_battle_stats(summary).get("enemyStats")
+    rows = battle_stats(summary).get("enemyStats")
     if not isinstance(rows, list):
         return None
     kills = {}

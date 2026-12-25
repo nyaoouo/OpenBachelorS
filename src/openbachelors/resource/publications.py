@@ -719,38 +719,3 @@ class ResourcePublications:
                     asset = AssetInput("Android", frozen.version, filename, transport=(Digest("sha256", ref.sha256, ref.size),))
                     raise ResourceUnavailable(asset, [("retained publication", str(error))])
                 raise error
-
-    async def prune_unreferenced(self):
-        """Reclaim orphaned objects in this generation while keeping snapshots and verified inputs."""
-        async with acquisition_lock(self.state / "activation.lock"), self.cache.storage_lock():
-            return await run_file_operation(self._prune_unreferenced)
-
-    def _prune_unreferenced(self):
-        active = self.current()
-        if active is not None and self._find(active.version, active.digest, active.descriptor) is None:
-            raise ResourcePublicationError(f"The current resource version is unavailable: {active.version}")
-        live = set()
-        for path in (self.generated / "versions").glob("*/downloads.json"):
-            record = read_json(path)
-            for data in record["files"].values():
-                download = read_download(data)
-                if download.ref is not None:
-                    live.add(download.ref.sha256)
-        for path in (self.cache.root / "receipts").glob("*/*.json"):
-            record = read_json(path)
-            live.add(ObjectRef(**record["object"]).sha256)
-
-        removed = []
-        for path in (self.cache.root / "objects").glob("*/*"):
-            if re.fullmatch(r"[0-9a-f]{64}", path.name) and path.parent.name == path.name[:2] and path.name not in live:
-                path.unlink()
-                removed.append(path.name)
-        self.cache.prune_incoming()
-        for root, patterns in (
-            (self.generated, ("versions/*/*.partial", "builds/*.partial")),
-            (self.state, ("*.partial", "published/*.partial", "commits/*.partial")),
-        ):
-            for pattern in patterns:
-                for temporary in root.glob(pattern):
-                    temporary.unlink(missing_ok=True)
-        return tuple(sorted(removed))

@@ -7,14 +7,14 @@ from ..const.filepath import (
 )
 from ..util.const_json_loader import const_json_loader
 from ..building.rooms import dormitory_starter_furniture_ids
-from ..crisis_v2.season import opening_crisis_catalog, selected_season
+from ..crisis_v2.season import crisis_catalog, selected_season
 from ..crisis_v2.shop import CRISIS_SHOP_DATA
 from ..quest.drops import DROP_BANDS, DROP_CHANNELS
 from ..char_build.handbook import team_collection_rewards
 from ..mission.missions import ITEM_TABLE, mainline_outfit_mission_groups
-from ..quest.stage import COMPLETE, first_battle_rewards, opening_stage_requirements
+from ..quest.stage import COMPLETE, first_battle_rewards, stage_requirements
 from ..retro.unlock import (
-    MAINLINE_RETRO_TYPE, RETRO_UNLOCK_STAGE, opening_retro_reward_supported, opening_retro_stars,
+    MAINLINE_RETRO_TYPE, RETRO_UNLOCK_STAGE, retro_reward_supported, retro_stars,
 )
 from .gp import bundle_furniture_items, bundle_goods, bundle_on_sale
 from ..user.template import OPENING_STAGE_ID
@@ -38,7 +38,7 @@ def reachable_permanent_stages(timestamp):
     for stage_id, stage in stages:
         if stage["stageType"] == "ACTIVITY":
             continue
-        conditions = opening_stage_requirements(stage_id, stage, stage_table, zone_table)
+        conditions = stage_requirements(stage_id, stage, stage_table, zone_table)
         if conditions:
             candidates[stage_id] = (stage, conditions)
     for stage_id, stage in retro["stageList"]:
@@ -89,9 +89,9 @@ def _retro_rewards(timestamp, reachable):
             for _, stage_id in trail["stageList"]
             if stage_id in reachable and stage_id in retro["stageList"]
         }
-        stars = opening_retro_stars({"dungeon": {"stages": records}}, trail)
+        stars = retro_stars({"dungeon": {"stages": records}}, trail)
         for _, row in trail["trailRewardList"]:
-            if row["starCount"] <= stars and opening_retro_reward_supported(retro_id, row):
+            if row["starCount"] <= stars and retro_reward_supported(retro_id, row):
                 yield row["rewardItem"]
 
 
@@ -158,7 +158,7 @@ def _crisis_rewards(timestamp, reachable):
     seasons = table["seasonInfoDataMap"]
     for _, offer in const_json_loader[CRISIS_SHOP_DATA]["permanent"]:
         season_id = offer["seasonId"]
-        catalog = opening_crisis_catalog(season_id)
+        catalog = crisis_catalog(season_id)
         if catalog is None or timestamp <= seasons[season_id]["endTs"] or offer["limit"] == 0:
             continue
         maps = catalog["mapDetailDataMap"]

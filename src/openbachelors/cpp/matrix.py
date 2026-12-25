@@ -126,7 +126,3 @@ def split_stage_ids(player_data, now=None):
         admitted = get_opening_stage(player_data, matrix_id.removesuffix(RETRO_SUFFIX), now) is not None
         (playable if admitted else unplayable).append(matrix_id)
     return playable, unplayable
-
-
-def playable_stage_ids(player_data, now=None):
-    return split_stage_ids(player_data, now)[0]

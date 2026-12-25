@@ -7,11 +7,11 @@ from ...quest.stage import has_cleared_opening_stage
 RECLAMATION_UNLOCK_STAGE = "main_03-08"
 
 
-def opening_reclamation_available(player_data):
+def reclamation_available(player_data):
     return has_cleared_opening_stage(player_data, RECLAMATION_UNLOCK_STAGE)
 
 
-def opening_reclamation_topics():
+def reclamation_topics():
     table = const_json_loader[SANDBOX_PERM_TABLE]
     basic = table["basicInfo"]
     details = table["detail"]
@@ -25,7 +25,7 @@ def opening_reclamation_topics():
 
 def topic_overlay_items():
     """Overview rows for topics of the table that no version package runs."""
-    served = opening_reclamation_topics()
+    served = reclamation_topics()
     return [
         {"id": f"sandbox-topic:{topic_id}", "state": "off", "reason": "生息演算的这个版本没有本地实现，不会开放。"}
         for topic_id, _ in const_json_loader[SANDBOX_PERM_TABLE]["basicInfo"] if topic_id not in served
@@ -44,7 +44,7 @@ def refresh_opening_reclamation(player_data, timestamp):
     if "sandboxPerm" not in player_data:
         player_data["sandboxPerm"] = {}
     sandbox = player_data["sandboxPerm"]
-    topics = opening_reclamation_topics() if opening_reclamation_available(player_data) else {}
+    topics = reclamation_topics() if reclamation_available(player_data) else {}
     is_closed = not topics
     if "isClose" not in sandbox or sandbox["isClose"] != is_closed:
         sandbox["isClose"] = is_closed

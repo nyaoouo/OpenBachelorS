@@ -34,7 +34,7 @@ def get_owned_operator(player_data, char_inst_id):
     return chars[inst_id] if inst_id in chars else None
 
 
-def opening_growth_error(message):
+def growth_error(message):
     return JSONResponse({"result": 2, "error": message})
 
 
@@ -46,10 +46,10 @@ async def charBuild_upgradeChar(player_data, request: Request):
     request_json = await request.json()
     char = get_owned_operator(player_data, request_json["charInstId"])
     if char is None:
-        return opening_growth_error("operator_not_owned")
+        return growth_error("operator_not_owned")
     error = upgrade_opening_operator(player_data, char, request_json["expMats"])
     if error:
-        return opening_growth_error(error)
+        return growth_error(error)
     record_opening_mission_progress(player_data, "UpgradeChar")
     return {"result": 0}
 
@@ -62,10 +62,10 @@ async def charBuild_upgradeSkill(player_data, request: Request):
     request_json = await request.json()
     char = get_owned_operator(player_data, request_json["charInstId"])
     if char is None:
-        return opening_growth_error("operator_not_owned")
+        return growth_error("operator_not_owned")
     error = upgrade_opening_skill(player_data, char, request_json["targetLevel"])
     if error:
-        return opening_growth_error(error)
+        return growth_error(error)
     record_opening_mission_progress(player_data, "UpgradeSkill")
     return {}
 
@@ -78,10 +78,10 @@ async def charBuild_evolveChar(player_data, request: Request):
     request_json = await request.json()
     char = get_owned_operator(player_data, request_json["charInstId"])
     if char is None:
-        return opening_growth_error("operator_not_owned")
+        return growth_error("operator_not_owned")
     error = evolve_opening_operator(player_data, char, request_json["destEvolvePhase"])
     if error:
-        return opening_growth_error(error)
+        return growth_error(error)
     refresh_opening_missions(player_data)
     return {}
 
@@ -94,12 +94,12 @@ async def charBuild_boostPotential(player_data, request: Request):
     request_json = await request.json()
     char = get_owned_operator(player_data, request_json["charInstId"])
     if char is None:
-        return opening_growth_error("operator_not_owned")
+        return growth_error("operator_not_owned")
     error = boost_opening_potential(
         player_data, char, request_json["targetRank"], request_json["itemId"]
     )
     if error:
-        return opening_growth_error(error)
+        return growth_error(error)
     refresh_opening_medals(
         player_data, int(faketime()), templates={"CharPotential"}, changed_char_id=char["charId"],
     )
@@ -141,13 +141,13 @@ async def charBuild_setEquipment(player_data, request: Request):
     if player_data.is_opening:
         char = get_owned_operator(player_data, char_num_id)
         if char is None:
-            return opening_growth_error("operator_not_owned")
+            return growth_error("operator_not_owned")
         template_id = request_json.get("templateId")
         node, _ = active_equipment_node(char, template_id)
         if node is None:
-            return opening_growth_error("module_unavailable")
+            return growth_error("module_unavailable")
         if equip_id and not select_opening_equipment(char, equip_id, template_id):
-            return opening_growth_error("module_is_locked")
+            return growth_error("module_is_locked")
         node["currentEquip"] = equip_id
         return {}
 
@@ -175,13 +175,13 @@ async def charBuild_upgradeEquipment(player_data, request: Request):
     payload = await request.json()
     char = get_owned_operator(player_data, payload["charInstId"])
     if char is None:
-        return opening_growth_error("operator_not_owned")
+        return growth_error("operator_not_owned")
     level = 1 if request.url.path.endswith("/unlockEquipment") else payload["targetLevel"]
     error = upgrade_opening_module(
         player_data, char, payload.get("templateId"), payload["equipId"], level
     )
     if error:
-        return opening_growth_error(error)
+        return growth_error(error)
     refresh_opening_missions(player_data)
     return {"result": 0}
 
@@ -266,9 +266,9 @@ async def charBuild_changeCharTemplate(player_data, request: Request):
     if player_data.is_opening:
         char = get_owned_operator(player_data, char_num_id)
         if char is None:
-            return opening_growth_error("operator_not_owned")
+            return growth_error("operator_not_owned")
         if not has_unlocked_form(char, tmpl_id):
-            return opening_growth_error("operator_form_locked")
+            return growth_error("operator_form_locked")
         char["currentTmpl"] = tmpl_id
         return {}
 
@@ -287,7 +287,7 @@ async def charBuild_addonStory_unlock(player_data, request: Request):
     rewards, error = unlock_opening_handbook_story(
         player_data, payload.get("charId"), payload.get("storyId"), int(faketime())
     )
-    return opening_growth_error(error) if error else {"rewards": rewards}
+    return growth_error(error) if error else {"rewards": rewards}
 
 
 @router.post("/charBuild/addonStage/battleStart")

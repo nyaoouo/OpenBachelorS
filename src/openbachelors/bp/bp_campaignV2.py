@@ -14,8 +14,8 @@ from ..campaign_v2.battle import (
     CAMPAIGN_ATTEMPT,
     claim_opening_campaign_break,
     claim_opening_campaign_mission,
-    opening_campaign_error,
-    opening_campaign_start,
+    campaign_error,
+    campaign_start,
     refresh_opening_campaign,
     settle_opening_campaign,
 )
@@ -41,7 +41,7 @@ async def campaignV2_battleSweep(player_data, request: Request):
 async def campaignV2_battleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        response = opening_campaign_start(player_data, request_json, int(faketime()))
+        response = campaign_start(player_data, request_json, int(faketime()))
         return JSONResponse(response) if response["result"] else response
 
     stage_id = request_json["stageId"]
@@ -62,7 +62,7 @@ async def campaignV2_battleFinish(player_data, request: Request):
         try:
             decoded = decode_battle_log(player_data, request_json["data"])
         except ValueError:
-            return JSONResponse(opening_campaign_error("Invalid campaign battle result"))
+            return JSONResponse(campaign_error("Invalid campaign battle result"))
         if isinstance(decoded, dict) and "battleData" not in decoded and "battleData" in request_json:
             decoded["battleData"] = request_json["battleData"]
         response = settle_opening_campaign(player_data, decoded, int(faketime()))

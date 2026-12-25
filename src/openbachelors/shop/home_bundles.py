@@ -2,7 +2,7 @@ from functools import cache
 
 from ..const.filepath import DISPLAY_META_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..user.profile_cosmetics import opening_cosmetic_catalog, player_owns_opening_cosmetic
+from ..user.profile_cosmetics import cosmetic_catalog, player_owns_opening_cosmetic
 from .goods import SHOP_CLIENT_TABLE
 from ..resource.stock_base import log_off
 
@@ -37,7 +37,7 @@ def _items(definition):
 
 
 def _catalogs():
-    catalogs = {kind: opening_cosmetic_catalog(kind) for _, kind in HOME_BUNDLE_FIELDS if kind != "STICKER"}
+    catalogs = {kind: cosmetic_catalog(kind) for _, kind in HOME_BUNDLE_FIELDS if kind != "STICKER"}
     meta = const_json_loader[DISPLAY_META_TABLE]
     catalogs["STICKER"] = meta["stickerData"]["stickerMap"] if "stickerData" in meta else {}
     return catalogs

@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, Request
 
 from ..util.faketime import faketime
-from ..user.guide import opening_newcomer_data
+from ..user.guide import newcomer_data
 from ..mission.missions import (
     CHECKIN_DAY,
     grant_mission_reward,
-    opening_mission_day,
+    mission_day,
     refresh_opening_missions,
 )
 from ..shop.monthly_subscription import claim_opening_monthly_card_reward
@@ -44,13 +44,13 @@ async def openServerV3_getCheckInReward(player_data, request: Request):
     history = checkin["history"].copy()
     items = []
     if 0 <= index < len(history) and history[index] == 1:
-        group = opening_newcomer_data()["checkInData"][checkin["groupId"]]
+        group = newcomer_data()["checkInData"][checkin["groupId"]]
         reward_list = group["checkInItemList"][index]["rewardList"]
         for _, reward in reward_list:
             grant_mission_reward(player_data, reward, items)
         history[index] = 0
         checkin["history"] = history
-        day = opening_mission_day(int(faketime()))
+        day = mission_day(int(faketime()))
         player_data.extra_save.save_obj[CHECKIN_DAY] = day
     return {"result": 0, "items": items}
 
@@ -61,7 +61,7 @@ async def openServerV3_getMilestoneReward(player_data, request: Request):
     levels = (await request.json())["levels"]
     refresh_opening_missions(player_data)
     milestone = player_data["openServerV3"]["mission"]["milestone"]
-    group = opening_newcomer_data()["milestoneGroupData"][milestone["groupId"]]
+    group = newcomer_data()["milestoneGroupData"][milestone["groupId"]]
     by_level = {entry["level"]: entry for _, entry in group["itemList"]}
     got = milestone["got"].copy()
     items = []

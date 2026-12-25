@@ -46,7 +46,7 @@ def shop_carousel_window(command, good_id, timestamp=None):
     return None
 
 
-def opening_shop_month(timestamp):
+def shop_month(timestamp):
     current = datetime.fromtimestamp(timestamp + MONTHLY_RESET_OFFSET, UTC)
     start = datetime(current.year, current.month, 1, tzinfo=UTC)
     return int(start.timestamp()) - MONTHLY_RESET_OFFSET
@@ -68,7 +68,7 @@ def _good(good_id, name, price, slot, limit, item, end, shop_type):
     }
 
 
-def opening_contract_goods(timestamp):
+def extra_contract_goods(timestamp):
     goods = []
     characters = const_json_loader[CHARACTER_TABLE]
     pairs = const_json_loader[VOUCHER_DATA]["contractPairs"].copy()
@@ -86,7 +86,7 @@ def opening_contract_goods(timestamp):
     return goods
 
 
-def opening_token_goods():
+def token_goods():
     items = const_json_loader[ITEM_TABLE]["items"]
     tokens = [(f"{tier}_{kind}", price) for tier, price in TOKEN_PRICES.items() for kind in TOKEN_CLASSES]
     return [
@@ -98,7 +98,7 @@ def opening_token_goods():
     ]
 
 
-def opening_extra_goods(timestamp):
+def extra_goods(timestamp):
     return [
         {
             "goodId": "ES_xShdShopPerm1_3",
@@ -139,15 +139,15 @@ def opening_extra_goods(timestamp):
             "goodEndTime": -1,
             "shopType": 1,
         },
-        *opening_contract_goods(timestamp),
-        *opening_token_goods(),
+        *extra_contract_goods(timestamp),
+        *token_goods(),
     ]
 
 
 def refresh_opening_shop(player_data, category, timestamp):
     shop = player_data["shop"]
     months = player_data.extra_save.save_obj.setdefault(SHOP_MONTHS, {})
-    month = opening_shop_month(timestamp)
+    month = shop_month(timestamp)
     if category not in shop:
         shop[category] = {"info": []}
     if months.get(category) != month:
@@ -159,7 +159,7 @@ def refresh_opening_shop(player_data, category, timestamp):
     return shop[category]
 
 
-def opening_good_remaining(shop, good):
+def good_remaining(shop, good):
     limit = good["availCount"]
     if limit < 0:
         return limit
@@ -207,7 +207,7 @@ def buy_opening_good(player_data, category, goods, good_id, count, timestamp):
     good = next((row for row in goods if row["goodId"] == good_id), None)
     if good is None or count <= 0:
         return {"result": 1, "error": "Unknown shop good"}
-    remaining = opening_good_remaining(shop, good)
+    remaining = good_remaining(shop, good)
     if remaining >= 0 and count > remaining:
         return {"result": 1, "error": "Good sold out"}
     if category == "ES":

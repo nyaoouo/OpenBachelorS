@@ -1,11 +1,11 @@
 from ..const.filepath import RES_EXCEL_DIRPATH
 from ..resource import stock_base
 from ..util.const_json_loader import const_json_loader
-from .guide import NEWBIE_LIST, opening_newbie_group
+from .guide import NEWBIE_LIST, newbie_group
 from ..medals.award import refresh_opening_medals
-from ..mission.missions import DAY_SECONDS, grant_mission_reward, opening_mission_day
+from ..mission.missions import DAY_SECONDS, grant_mission_reward, mission_day
 from .profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
-from ..shop.goods import opening_shop_month
+from ..shop.goods import shop_month
 from .skin_reward import grant_opening_skin
 
 
@@ -19,7 +19,7 @@ BUNDLE_TABLE = "data/opening_shop_bundles.json"
 NEWBIE_PACKAGE_SALE_DAYS = 14
 
 
-def opening_daily_checkin_group(now):
+def daily_checkin_group(now):
     groups = [group for _, group in const_json_loader[CHECKIN_TABLE]["groups"]]
     active = next((group for group in groups if group["signStartTime"] <= now <= group["signEndTime"]), None)
     if active is not None:
@@ -29,10 +29,10 @@ def opening_daily_checkin_group(now):
 
 
 def refresh_opening_daily_checkin(player_data, now):
-    group = opening_daily_checkin_group(now)
+    group = daily_checkin_group(now)
     checkin = player_data["checkIn"]
     extra = player_data.extra_save.save_obj
-    month = opening_shop_month(now)
+    month = shop_month(now)
     group_id = group["groupId"]
     if (
         "checkInHistory" not in checkin or "checkInRewardIndex" not in checkin
@@ -42,7 +42,7 @@ def refresh_opening_daily_checkin(player_data, now):
         checkin["checkInGroupId"] = group_id
         checkin["checkInRewardIndex"] = 0
         checkin["checkInHistory"] = []
-    checkin["canCheckIn"] = int(opening_mission_day(now) > extra.get(DAILY_CHECKIN_DAY, -1))
+    checkin["canCheckIn"] = int(mission_day(now) > extra.get(DAILY_CHECKIN_DAY, -1))
     signed = len(checkin["checkInHistory"])
     # The client marks cell i signed when i < index or (i == index and not canCheckIn).
     checkin["checkInRewardIndex"] = signed if checkin["canCheckIn"] else max(signed - 1, 0)
@@ -66,7 +66,7 @@ def claim_opening_daily_checkin(player_data, now):
     grant_mission_reward(
         player_data, {"id": reward["itemId"], "type": reward["itemType"], "count": reward["count"]}, items,
     )
-    player_data.extra_save.save_obj[DAILY_CHECKIN_DAY] = opening_mission_day(now)
+    player_data.extra_save.save_obj[DAILY_CHECKIN_DAY] = mission_day(now)
     checkin["canCheckIn"] = 0
     checkin["checkInHistory"] = checkin["checkInHistory"].copy() + [0]
     checkin["showCount"] = (checkin["showCount"] if "showCount" in checkin else 0) + 1
@@ -108,14 +108,14 @@ def _has_local_good(row):
 
 def _package_window(player_data, row):
     """(stopSale, finish) anchored on the start of the registration game day."""
-    start = opening_mission_day(player_data["status"]["registerTs"]) * DAY_SECONDS - 4 * 3600
+    start = mission_day(player_data["status"]["registerTs"]) * DAY_SECONDS - 4 * 3600
     return start + NEWBIE_PACKAGE_SALE_DAYS * DAY_SECONDS, start + row["checkInDuration"] * DAY_SECONDS
 
 
 def newbie_package_row(player_data):
     """The newbie package row the profile's registration time selects, or None (reported when the table is unusable)."""
     register = player_data["status"]["registerTs"]
-    group = opening_newbie_group(register)
+    group = newbie_group(register)
     row = next((row for row in _package_rows() if row.get("groupId") == group), None) if group else None
     if row is None:
         stock_base.log_off("newbie-package", f"no eligible row in {NEWBIE_LIST}")
@@ -179,7 +179,7 @@ def open_newbie_package(player_data, good_id, now):
     checkin = player_data["checkIn"]
     checkin["newbiePackage"] = {**checkin["newbiePackage"].copy(), "open": True}
     # 推断: the purchase day counts as a login day of the counting period; earlier login days are not back-counted.
-    if player_data.extra_save.save_obj.get(DAILY_CHECKIN_DAY, -1) >= opening_mission_day(now):
+    if player_data.extra_save.save_obj.get(DAILY_CHECKIN_DAY, -1) >= mission_day(now):
         return claim_newbie_package_day(player_data, now)
     return []
 

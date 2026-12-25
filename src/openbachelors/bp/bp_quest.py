@@ -20,11 +20,11 @@ from ..util.assist_ext import (
     profession_lst,
     profession_assist_lst_dict,
 )
-from ..quest.battle import opening_battle_finish, opening_battle_start
+from ..quest.battle import battle_finish, battle_start
 from ..quest.mainline_record import claim_opening_chapter_records
 from ..mission.missions import refresh_opening_missions
 from ..char_build.equipment import (
-    opening_squad_equipment_available,
+    squad_equipment_available,
     record_opening_module_replay,
 )
 from ..quest.stage import (
@@ -50,7 +50,7 @@ async def quest_squadFormation(player_data, request: Request):
 
     squad_id = request_json["squadId"]
     slots = request_json["slots"]
-    if player_data.is_opening and not opening_squad_equipment_available(player_data, slots):
+    if player_data.is_opening and not squad_equipment_available(player_data, slots):
         return battle_error("Squad module is unavailable")
     player_data["troop"]["squads"][squad_id]["slots"] = slots
     if player_data.is_opening:
@@ -78,7 +78,7 @@ async def quest_battleStart(player_data, request: Request):
     request_json = await request.json()
 
     if player_data.is_opening:
-        return opening_battle_start(player_data, request_json)
+        return battle_start(player_data, request_json)
 
     stage_id = request_json["stageId"]
     player_data.extra_save.save_obj["cur_stage_id"] = stage_id
@@ -100,7 +100,7 @@ async def quest_battleFinish(player_data, request: Request):
     request_json = await request.json()
 
     if player_data.is_opening:
-        return opening_battle_finish(player_data, request_json)
+        return battle_finish(player_data, request_json)
 
     log_battle_log_if_necessary(player_data, request_json["data"])
 

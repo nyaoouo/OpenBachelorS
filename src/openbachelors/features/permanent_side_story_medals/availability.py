@@ -3,10 +3,11 @@ from dataclasses import dataclass
 from ...const.filepath import RETRO_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...medals.activity import medal_activity_basic
+from ...medals.base import MedalSuite
 from ...side_story.events import USE_ACTIVE_REOPEN, side_story_reward_window
 from ...resource.state import active_resources
 from . import SETTING
-from .catalog import MedalSuite, permanent_medal_catalog
+from .catalog import permanent_medal_catalog
 
 
 @dataclass(frozen=True)

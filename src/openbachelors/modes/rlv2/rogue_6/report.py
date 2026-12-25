@@ -1,7 +1,7 @@
 from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ....util.helper import decode_battle_log
-from ....char_build.equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, opening_battle_stats
+from ....char_build.equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, battle_stats
 from .ending_4 import sun_explorers
 from ..battle_report import battle_journal
 
@@ -19,7 +19,7 @@ def _battle_stats(player_data, payload, stage_id, won, metadata, *, require_stag
     outcome = summary.get("completeState")
     if type(outcome) is not int or outcome not in (1, 2, 3) or (outcome >= 2) != won:
         return {}
-    stats = opening_battle_stats(summary)
+    stats = battle_stats(summary)
     reported = summary.get("stageId")
     if require_stage and reported != stage_id:
         return {}

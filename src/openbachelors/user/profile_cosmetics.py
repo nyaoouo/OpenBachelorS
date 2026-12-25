@@ -13,13 +13,6 @@ _OWNERSHIP_PATHS = {
     "NAME_CARD_SKIN": ("nameCardStyle", "skin", "state"),
 }
 
-_DEFAULT_PATHS = {
-    "PLAYER_AVATAR": ("playerAvatarData", "defaultAvatarId"),
-    "HOME_BACKGROUND": ("homeBackgroundData", "defaultBackgroundId"),
-    "HOME_THEME": ("homeBackgroundData", "defaultThemeId"),
-    "NAME_CARD_SKIN": ("nameCardV2Data", "consts", "defaultNameCardSkinId"),
-}
-
 COSMETIC_TYPES = frozenset(_OWNERSHIP_PATHS)
 
 
@@ -54,17 +47,8 @@ def _cosmetic_catalogue(item_type):
     return _catalogues(const_json_loader[DISPLAY_META_TABLE])[item_type]
 
 
-def opening_cosmetic_catalog(item_type):
+def cosmetic_catalog(item_type):
     return _cosmetic_catalogue(item_type).copy()
-
-
-def default_opening_cosmetic_id(item_type):
-    if not isinstance(item_type, str) or item_type not in COSMETIC_TYPES:
-        return None
-    entry = const_json_loader[DISPLAY_META_TABLE]
-    for key in _DEFAULT_PATHS[item_type]:
-        entry = entry[key]
-    return entry
 
 
 def _detached_cosmetic_view(data, key):
@@ -124,7 +108,7 @@ def _is_assistant_avatar(item_type, entry):
     return item_type == "PLAYER_AVATAR" and entry["avatarType"] == "ASSISTANT"
 
 
-def opening_cosmetic_grantable(item_type, item_id):
+def cosmetic_grantable(item_type, item_id):
     entry = _cosmetic_entry(item_type, item_id)
     return entry is not None and not _is_assistant_avatar(item_type, entry)
 
@@ -139,7 +123,7 @@ def player_owns_opening_cosmetic(player_data, item_type, item_id, *, allow_assis
 
 
 def grant_opening_cosmetic(player_data, item_type, item_id, timestamp, *, source=None):
-    if not opening_cosmetic_grantable(item_type, item_id):
+    if not cosmetic_grantable(item_type, item_id):
         return CosmeticGrantResult.INVALID
 
     record = _ownership_record(player_data, item_type, item_id)

@@ -15,14 +15,14 @@ from ..crisis_v2.season import (
     selected_season,
 )
 from ..crisis_v2.battle import (
-    opening_crisis_battle_error,
+    crisis_battle_error,
     settle_opening_crisis_battle,
     start_opening_crisis_battle,
 )
 from ..crisis_v2.missions import claim_opening_crisis_missions
 from ..crisis_v2.review import add_review_entries
 from ..crisis_v2.shop import buy_opening_crisis_good, list_opening_crisis_goods
-from ..crisis_v2.snapshot import opening_crisis_snapshot_response
+from ..crisis_v2.snapshot import crisis_snapshot_response
 from ..shop.ordering import keep_in_order
 from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
@@ -107,7 +107,7 @@ async def crisisV2_buyGood(player_data, request: Request):
 async def crisisV2_getSnapshot(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return opening_crisis_snapshot_response(player_data)
+        return crisis_snapshot_response(player_data)
 
     response = {
         "detail": {},
@@ -287,11 +287,11 @@ async def crisisV2_battleFinish(player_data, request: Request):
     if player_data.is_opening:
         data = request_json.get("data") if isinstance(request_json, dict) else None
         if not isinstance(data, str):
-            return opening_crisis_battle_error("missing_crisis_result")
+            return crisis_battle_error("missing_crisis_result")
         try:
             summary = decode_battle_log(player_data, data)
         except ValueError:
-            return opening_crisis_battle_error("invalid_crisis_result")
+            return crisis_battle_error("invalid_crisis_result")
         return settle_opening_crisis_battle(player_data, summary, int(faketime()))
 
     log_battle_log_if_necessary(player_data, request_json["data"])

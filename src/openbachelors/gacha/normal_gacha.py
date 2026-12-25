@@ -17,7 +17,7 @@ from ..building.hire import sync_opening_hire
 from ..mission.missions import record_opening_mission_progress
 from ..building.workforce import sync_workforce
 from ..user.operator_reward import award_opening_operator
-from .base import get_gacha_char_obj, opening_gacha_error
+from .base import get_gacha_char_obj, gacha_error
 
 
 RECRUIT_SETTINGS_PATH = Path("admin_data/recruit_settings.json")
@@ -307,7 +307,7 @@ def get_senior_recruit_tag_ids() -> tuple[int, ...]:
     )
 
 
-def opening_recruit_tag_overlay_items():
+def recruit_tag_overlay_items():
     if load_guaranteed_senior_tags() and len(get_senior_recruit_tag_ids()) < 2:
         return [{"id": "recruit-senior-tags", "state": "off", "reason": "当前招募表缺少可用的高级资深干员或资深干员标签。"}]
     return []
@@ -317,7 +317,7 @@ def get_guaranteed_senior_tag_ids():
     return get_senior_recruit_tag_ids() if load_guaranteed_senior_tags() else ()
 
 
-def opening_recruit_offer(guaranteed_tags, existing_tags=()):
+def recruit_offer(guaranteed_tags, existing_tags=()):
     if not guaranteed_tags:
         return existing_tags or random.sample(valid_tag_id_lst, 5)
     if len(existing_tags) == len(set(existing_tags)) == 5 and set(guaranteed_tags).issubset(existing_tags):
@@ -345,7 +345,7 @@ def sync_opening_recruit_slots(player_data):
             slot["state"] = state
         if state:
             existing_tags = slot["tags"].copy()
-            offer = opening_recruit_offer(guaranteed_tags, existing_tags)
+            offer = recruit_offer(guaranteed_tags, existing_tags)
             if offer != existing_tags:
                 slot["tags"] = offer
 
@@ -358,7 +358,7 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
         self.slot = slots[slot_id] if slot_id in slots else None
 
     def get_refreshed_tag_lst(self):
-        return opening_recruit_offer(get_guaranteed_senior_tag_ids())
+        return recruit_offer(get_guaranteed_senior_tag_ids())
 
     def slot_is_available(self):
         return (
@@ -368,22 +368,22 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
 
     def gacha_normalGacha(self):
         if not self.slot_is_available():
-            return opening_gacha_error(5754, "recruit_slot_locked")
+            return gacha_error(5754, "recruit_slot_locked")
         if self.slot["state"] not in (0, 1):
-            return opening_gacha_error(5754, "recruit_slot_busy")
+            return gacha_error(5754, "recruit_slot_busy")
         status = self.player_data["status"]
         if status["recruitLicense"] < 1:
-            return opening_gacha_error(400, "not enough recruit license")
+            return gacha_error(400, "not enough recruit license")
 
         duration = self.request_json["duration"]
         rarity_table = const_json_loader[GACHA_TABLE]["recruitRarityTable"]
         if duration % 60 or str(duration // 60) not in rarity_table:
-            return opening_gacha_error(5754, "invalid recruit duration")
+            return gacha_error(5754, "invalid recruit duration")
         tags = self.request_json["tagList"]
         selected = set(tags)
         offered = set(self.slot["tags"].copy())
         if len(tags) > 3 or len(selected) != len(tags) or not selected <= offered:
-            return opening_gacha_error(5754, "invalid recruit tags")
+            return gacha_error(5754, "invalid recruit tags")
 
         now = int(faketime())
         status["recruitLicense"] -= 1
@@ -402,10 +402,10 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
             or self.slot["state"] != 2
             or self.slot["realFinishTs"] <= now
         ):
-            return opening_gacha_error(5755, "recruit_slot_not_busy")
+            return gacha_error(5755, "recruit_slot_not_busy")
         status = self.player_data["status"]
         if status["instantFinishTicket"] < 1:
-            return opening_gacha_error(5012, "no instant finish ticket")
+            return gacha_error(5012, "no instant finish ticket")
         status["instantFinishTicket"] -= 1
         self.slot["state"] = 3
         self.slot["realFinishTs"] = now
@@ -456,9 +456,9 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
 
     def gacha_finishNormalGacha(self):
         if self.slot is None or self.slot["state"] not in (2, 3):
-            return opening_gacha_error(5754, "recruit_slot_not_busy")
+            return gacha_error(5754, "recruit_slot_not_busy")
         if self.slot["realFinishTs"] > int(faketime()):
-            return opening_gacha_error(5754, "recruit_not_finished")
+            return gacha_error(5754, "recruit_not_finished")
         reward = award_opening_operator(self.player_data, self.get_recruited_char_id())
         char = self.player_data["troop"]["chars"][str(reward["charInstId"])]
         reward["potent"] = {"delta": 0, "now": char["potentialRank"]}
@@ -469,20 +469,20 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
         if self.slot is None or self.slot["state"] != 2 or (
             self.slot["realFinishTs"] <= int(faketime())
         ):
-            return opening_gacha_error(5754, "recruit_slot_not_busy")
+            return gacha_error(5754, "recruit_slot_not_busy")
         self.reset_slot()
         self.response["result"] = 0
 
     def gacha_refreshTags(self):
         if not self.slot_is_available():
-            return opening_gacha_error(5754, "recruit_slot_locked")
+            return gacha_error(5754, "recruit_slot_locked")
         if self.slot["state"] not in (0, 1):
-            return opening_gacha_error(5754, "recruit_slot_busy")
+            return gacha_error(5754, "recruit_slot_busy")
         now = int(faketime())
         sync_opening_base_clock(self.player_data, now)
         _, office = get_opening_hire_room(self.player_data)
         if office is None or office["refreshCount"] < 1:
-            return opening_gacha_error(5754, "no recruit refresh point")
+            return gacha_error(5754, "no recruit refresh point")
         office["refreshCount"] -= 1
         sync_opening_hire(self.player_data, now)
         sync_workforce(self.player_data, now)

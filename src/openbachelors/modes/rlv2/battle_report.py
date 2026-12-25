@@ -6,7 +6,7 @@ from io import BytesIO
 from zipfile import BadZipFile, ZipFile
 
 from ...util.helper import decode_battle_log
-from ...char_build.equipment import opening_battle_stats
+from ...char_build.equipment import battle_stats
 
 
 # The existing warning category is kept for log filters.
@@ -29,7 +29,7 @@ def reported_counter(player_data, payload, suffix):
     if "data" not in payload:
         return 0
     try:
-        counters = opening_battle_stats(decode_battle_log(player_data, payload["data"])).get("extraBattleInfo") or {}
+        counters = battle_stats(decode_battle_log(player_data, payload["data"])).get("extraBattleInfo") or {}
         return sum(value for key, value in counters.items() if key.endswith(f",{suffix}") and type(value) is int)
     except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as error:
         logger.warning("Unreadable battle stats in the relic counter data: %s", type(error).__name__)

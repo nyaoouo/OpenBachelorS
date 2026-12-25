@@ -20,7 +20,7 @@ FEE_MEDAL, COMPLETE_MEDAL = "CampaignsDiamondLimit", "CampaignsComplete"
 MEDAL_TEMPLATES = frozenset({FEE_MEDAL, COMPLETE_MEDAL})
 
 
-def opening_campaign_error(message):
+def campaign_error(message):
     return {"result": 1, "error": message}
 
 
@@ -218,11 +218,11 @@ def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
             continue
         ensure_opening_campaign_instance(campaign, stage_id, campaign_stages[stage_id])
         if stage_id not in dungeon:
-            dungeon[stage_id] = _opening_campaign_stage_record(stage_id)
+            dungeon[stage_id] = _campaign_stage_record(stage_id)
     return campaign
 
 
-def opening_campaign_kind(campaign, stage_id):
+def campaign_kind(campaign, stage_id):
     campaign_open = campaign["open"]
     if stage_id in campaign_open["permanent"].copy():
         return "PERMANENT"
@@ -233,7 +233,7 @@ def opening_campaign_kind(campaign, stage_id):
     return None
 
 
-def opening_campaign_start(player_data, payload, timestamp):
+def campaign_start(player_data, payload, timestamp):
     stage_id = payload["stageId"]
     start_ts = payload.get("startTs")
     extra = player_data.extra_save.save_obj
@@ -251,13 +251,13 @@ def opening_campaign_start(player_data, payload, timestamp):
         and isinstance(prior["startTs"], int)
         and start_ts < prior["startTs"]
     ):
-        return opening_campaign_error("A newer annihilation battle has already started")
+        return campaign_error("A newer annihilation battle has already started")
 
     campaign = refresh_opening_campaign(player_data, timestamp)
-    kind = opening_campaign_kind(campaign, stage_id)
+    kind = campaign_kind(campaign, stage_id)
     stages = const_json_loader[STAGE_TABLE]["stages"]
     if not kind or stage_id not in stages or stage_id not in player_data["dungeon"]["stages"]:
-        return opening_campaign_error("Campaign stage is locked")
+        return campaign_error("Campaign stage is locked")
     status = refresh_player_opening_ap(player_data, timestamp)
     available_ap = status["ap"]
     if prior and not prior["settled"]:
@@ -266,7 +266,7 @@ def opening_campaign_start(player_data, payload, timestamp):
         available_ap += min(prior["cost"], zero_kills["apFailReturn"])
     cost = stages[stage_id]["apCost"]
     if available_ap < cost:
-        return opening_campaign_error("Not enough sanity")
+        return campaign_error("Not enough sanity")
     if available_ap >= status["maxAp"] > available_ap - cost:
         status["lastApAddTime"] = timestamp
     status["ap"] = available_ap - cost
@@ -287,7 +287,7 @@ def opening_campaign_start(player_data, payload, timestamp):
     return {"result": 0, "battleId": battle_id}
 
 
-def _opening_campaign_stage_record(stage_id, *, state=0):
+def _campaign_stage_record(stage_id, *, state=0):
     return {
         "stageId": stage_id, "state": state, "completeTimes": 0, "startTimes": 0,
         "practiceTimes": 0, "hasBattleReplay": 0, "noCostCnt": 0,
@@ -365,19 +365,19 @@ def reconcile_opening_campaign_medals(player_data, timestamp):
 def settle_opening_campaign(player_data, battle_data, timestamp):
     prior = player_data.extra_save.save_obj.get(CAMPAIGN_ATTEMPT)
     if not prior or prior["settled"] or not isinstance(battle_data, dict):
-        return opening_campaign_error("Campaign battle is not active")
+        return campaign_error("Campaign battle is not active")
     stage_id = prior["stageId"]
     if (
         battle_data.get("battleId") != prior["battleId"]
         or battle_data.get("stageId", stage_id) != stage_id
         or battle_data.get("completeState") not in (1, 2, 3)
     ):
-        return opening_campaign_error("Campaign battle result does not match")
+        return campaign_error("Campaign battle result does not match")
     kills = battle_data.get("killCnt", 0)
     config = const_json_loader[CAMPAIGN_TABLE]["campaigns"][stage_id]
     ladder = config["dropGains"][prior["kind"]]["gainLadders"]
     if not ladder or type(kills) is not int or kills < 0:
-        return opening_campaign_error("Campaign kill count is out of range")
+        return campaign_error("Campaign kill count is out of range")
     # Local approximation (user ruling 2026-12-07): a count above the top row pays the top row.
     kills = min(kills, ladder[len(ladder) - 1]["killCnt"])
     tier = next(row for _, row in reversed(list(ladder)) if kills >= row["killCnt"])
@@ -420,7 +420,7 @@ def settle_opening_campaign(player_data, battle_data, timestamp):
     if battle_data["completeState"] >= 2:
         stages = player_data["dungeon"]["stages"]
         if stage_id not in stages:
-            stages[stage_id] = _opening_campaign_stage_record(stage_id, state=2)
+            stages[stage_id] = _campaign_stage_record(stage_id, state=2)
         elif stages[stage_id]["state"] < 2:
             stages[stage_id]["state"] = 2
     if prior["kind"] == "ROTATE":
@@ -478,14 +478,14 @@ def claim_opening_campaign_mission(player_data, payload, timestamp):
     mission_id = payload.get("id") if isinstance(payload, dict) else None
     config = const_json_loader[CAMPAIGN_TABLE]
     if not isinstance(mission_id, str) or mission_id not in config["campaignMissions"]:
-        return opening_campaign_error("Campaign mission is unavailable")
+        return campaign_error("Campaign mission is unavailable")
 
     campaign = player_data["campaignsV2"]
     if "missions" not in campaign:
-        return opening_campaign_error("Campaign mission reward is unavailable")
+        return campaign_error("Campaign mission reward is unavailable")
     missions = campaign["missions"]
     if mission_id not in missions or missions[mission_id] != CAMPAIGN_MISSION_READY:
-        return opening_campaign_error("Campaign mission reward is unavailable")
+        return campaign_error("Campaign mission reward is unavailable")
 
     missions[mission_id] = CAMPAIGN_MISSION_CLAIMED
     refresh_opening_campaign(player_data, timestamp)

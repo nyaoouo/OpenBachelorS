@@ -75,9 +75,9 @@ def _battle_started(player_data, attempt, request_json):
 
 def _battle_settled(player_data, attempt, summary, response, timestamp):
     from ...medals.battle_rules import qualifying_medals
+    from ...medals.event_suite import record_event_battle
     from ...user.guide import STAGE_STATES
     from .availability import available_suite
-    from .events import record_event_battle
     from .progress import award_stage_medals, award_suite_medals
 
     if "openedRetro" not in attempt:
@@ -111,24 +111,24 @@ def _retro_story_finished(player_data, retro_id, stage_id, timestamp):
 
 
 def _retro_progressed(player_data, retro_id, timestamp):
-    from ...retro.unlock import opening_retro_opened
+    from ...retro.unlock import retro_opened
     from .availability import available_suite
     from .claims import sync_phase_state
 
     suite = available_suite(retro_id, timestamp)
-    if suite is not None and opening_retro_opened(player_data, retro_id, timestamp):
+    if suite is not None and retro_opened(player_data, retro_id, timestamp):
         sync_phase_state(player_data, retro_id, timestamp)
         _award_mechanic_progress(player_data, suite, timestamp)
 
 
 def _retro_synced(player_data, include_progress, timestamp):
-    from ...retro.unlock import opening_retro_opened
+    from ...retro.unlock import retro_opened
     from .availability import available_suite
     from .claims import award_claimed_retro_medals, sync_phase_state
     from .progress import award_stage_medals
 
     for retro_id, _ in player_data["retro"]["block"]:
-        if not opening_retro_opened(player_data, retro_id, timestamp):
+        if not retro_opened(player_data, retro_id, timestamp):
             continue
         suite = available_suite(retro_id, timestamp)
         if suite is not None:

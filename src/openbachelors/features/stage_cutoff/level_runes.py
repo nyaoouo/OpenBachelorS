@@ -223,7 +223,3 @@ def edit_member(member: bytes, plan: Mapping[str, str]) -> bytes | None:
     if not present:
         return None
     return _edit_levels(member, {name: plan[name] for name in plan if name in present})
-
-
-def marked_list(member: bytes, name: str) -> str | None:
-    return _marked_text(_decoded(_read(member), name)[1])

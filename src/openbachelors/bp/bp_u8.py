@@ -6,7 +6,7 @@ from fastapi import Request, Response
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON
 from ..util.const_json_loader import const_json_loader
-from ..shop.cash import find_opening_cash_order, opening_cash_products
+from ..shop.cash import find_opening_cash_order, cash_products
 from ..util.player_data import is_opening_mode
 from ..util.server_url import get_server_url
 
@@ -40,7 +40,7 @@ async def u8_user_v1_getToken(request: Request):
 
 @router.post("/u8/pay/getAllProductList")
 async def u8_pay_getAllProductList(request: Request):
-    return {"productList": opening_cash_products() if is_opening_mode() else []}
+    return {"productList": cash_products() if is_opening_mode() else []}
 
 
 @router.post("/u8/pay/confirmOrderState")
