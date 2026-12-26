@@ -7,7 +7,7 @@ from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from . import scene, server, shops, team
 from .settle import settle
-from .squad import refresh_season, remove_slot, set_deploy, set_diy
+from .squad import assist_list, refresh_season, remove_slot, set_assist, set_deploy, set_diy
 from .state import saved, served
 from .training import finish_guide_battle, new_battle, start_guide_battle
 
@@ -22,7 +22,7 @@ router = APIRouter(prefix="/autoChessPerm", dependencies=[Depends(require_openin
 @router.post("/syncInfo")
 @player_data_decorator
 async def autoChessPerm_syncInfo(player_data, request: Request):
-    changed, diy_changed = refresh_season(player_data)
+    changed, diy_changed = refresh_season(player_data, sync=True)
     return {"changed": changed, "diyChanged": diy_changed, "battleInfo": scene.battle_info(player_data) if served() else None}
 
 
@@ -179,12 +179,13 @@ async def autoChessPerm_chooseSkinVoice(player_data, request: Request):
 @router.post("/getFriendCharAssistList")
 @player_data_decorator
 async def autoChessPerm_getFriendCharAssistList(player_data, request: Request):
-    return {"assistList": []}
+    return {"assistList": assist_list(player_data, await json_payload(request))}
 
 
 @router.post("/setChessPoolAssist")
-async def autoChessPerm_setChessPoolAssist():
-    raise HTTPException(status_code=400, detail="Support operators are not available")
+@player_data_decorator
+async def autoChessPerm_setChessPoolAssist(player_data, request: Request):
+    return _deploy_change(set_assist, player_data, await json_payload(request))
 
 
 # Multiplayer is not served: every way into it answers harmlessly.

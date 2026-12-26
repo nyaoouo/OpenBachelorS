@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act1football (ACT_FOOTBALL, isReplicate false, ungroupedMedalIds), resource delta required for the historical page and stages", "recorded": "2026-12-26"},
+  {"target": "/restoration", "class": "生成", "source": "restoration kit events/act1football/event.json from version 26-06-12-11-25-22_fc6f3b, 14 levels and DYNAMIC_PAGE and TEMPLATE_TRAP_VIEW routes", "recorded": "2026-12-26"}
+]

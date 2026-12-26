@@ -7591,6 +7591,664 @@
         }
       ],
       "dynamicModels": []
+    },
+    "act1dp": {
+      "directory": "26-12-23-16-37-55-23c4e26d7f8abb5c",
+      "delta": "26-12-23-16-37-55-23c4e26d7f8abb5c/delta.json",
+      "levelBundle": "anon/56e0e3af052baf58f22d0db5ab11ef20.bin",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "asset": "level_act1dp_01",
+          "signedSourceSha256": "eaed40b5560e0aa24b4cb0a1a0c01cdd3991dff348294ad30126a70eff393725",
+          "v080FlatbufferSha256": "da81d82438b56162f9e8925c20a43b25680d55e81f65d1c25295bb0a0568aefd",
+          "v080Size": 7776,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_02",
+          "signedSourceSha256": "5d4fdfa102fc2cdee3d046cd3978c6c5ab7e408ed7303f90a41f6873cec72317",
+          "v080FlatbufferSha256": "612e863f10cd0eb1d4308099a25d525fb586dbf0d3641bbbb8154e953e1e6a92",
+          "v080Size": 9392,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_03",
+          "signedSourceSha256": "35ef3fef42df61f39dab19afb01b28959a1594e6854d0d5acd69fd7560bf5f6f",
+          "v080FlatbufferSha256": "e4a060c3e00e8ebc5dcb15ce4cf64a4865d7ddd6041accaaa48fa2b99587d044",
+          "v080Size": 10620,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act1dp_04",
+          "signedSourceSha256": "8c55c6fbf265f8eddaaaede2090c6bd2276cd6d24bae5d8c98f94a057eb78c05",
+          "v080FlatbufferSha256": "6da312295147644958abad67eada1a90358e4c1c445da7ed52dc9507a7b448ff",
+          "v080Size": 12752,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_05",
+          "signedSourceSha256": "3367e2634283c655a1af4ff89c85c974babd322eb826076e4d52e65b532b26e1",
+          "v080FlatbufferSha256": "d84c9b536bedac9e3ef14a81b2c7ebf76cd01e1ac97fddb8b7803f4201675ad8",
+          "v080Size": 8332,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_06",
+          "signedSourceSha256": "8f57dc9896c6094fce3e53a6c70fa01b433b1527b6f604b3bc871d27865f369a",
+          "v080FlatbufferSha256": "09a2dd3df8608cd6ca0bd56fc646afdd8a925aac16154ca8a618ad6af01c5a30",
+          "v080Size": 9632,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act1dp_ex01",
+          "signedSourceSha256": "8badd1b54c7cf58229fc3f9eb0ea65277717b9cd2f8385cfabfcb38735f09758",
+          "v080FlatbufferSha256": "39106825563b364cbd21b10a0c7030cbaa5585bed8d5877b0df2919cc8d7464a",
+          "v080Size": 23228,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_ex02",
+          "signedSourceSha256": "090f73150123e2dfb0d607d64448b7cb89497f96405d1282a06287d98fdc3ff7",
+          "v080FlatbufferSha256": "ac618d044808f4a26a00b04c2a16b1ec62a98669b20b23501df89d0195ca9bfb",
+          "v080Size": 17316,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act1dp_ex03",
+          "signedSourceSha256": "53377e63e7ffd800b4ceca2683c5586ad45c6aa63c02651b86415fe24fba67d6",
+          "v080FlatbufferSha256": "295c1f71be1d0e4d36bceed7c024d256ba7b77a6c0fbaf8020b35e89c3688ab4",
+          "v080Size": 11604,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_ex04",
+          "signedSourceSha256": "ade5a21560f6c8033f50b5d87923076f9c61031e4aadfbf246203b0cd1824230",
+          "v080FlatbufferSha256": "628ece38c8267c0dcf74d73051047e193521a855f6153443b47d1ec0a6c98010",
+          "v080Size": 8780,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_ex05",
+          "signedSourceSha256": "8aa9653ed219531c739ec8ac7ea32de03fb55faf9c2a2280b5bb2c5d55c7714e",
+          "v080FlatbufferSha256": "8b616676e8cf3f0f4d33a73ce72354d9da1cf76db961fadc62256e4e2d6441ef",
+          "v080Size": 9748,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_ex06",
+          "signedSourceSha256": "69cafb76f444ff56385937ddeb6e5d2388cf3fcf404be23a7ee2e3e8449ab635",
+          "v080FlatbufferSha256": "aff775f24e852e2d0a0ee81e9f7f534e7c04996c102b0cb37ba6aed58084a9b7",
+          "v080Size": 14160,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_sub-01",
+          "signedSourceSha256": "70fadfc1b5da066300572cacbf1b65b2d3968326972a3b750da261d2f1c97704",
+          "v080FlatbufferSha256": "1050f27f4086ac65761a2da9a98ae3371e92144895a287714f022219f073bcf3",
+          "v080Size": 10512,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1dp_sub-02",
+          "signedSourceSha256": "afcb57817fc6a5d38f52bb9240e8fd53dbb621537044a78e6ac3c08ac8ca5d4b",
+          "v080FlatbufferSha256": "124ad29de3910c90382e45f42bbae5600c4f8417e8c7597c249eb253d1c9e337",
+          "v080Size": 11496,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act1dp_tr01",
+          "signedSourceSha256": "cb8fe230b10f50e05b23fbb842bb7f30185045fb862126ba589dad9166d54cb2",
+          "v080FlatbufferSha256": "3008b6dbbcca22854658b8d84b014c7d91b63f30231269230a09c2dde90d1ce4",
+          "v080Size": 7616,
+          "verifiedEnemyAttributeTables": 0
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act1dp.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/activity_[uc]act1dp.dat"
+        },
+        {
+          "name": "anon/56e0e3af052baf58f22d0db5ab11ef20.bin",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/anon_56e0e3af052baf58f22d0db5ab11ef20.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act1dp_1_0.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/arts_ui_stage_mappreview_h2_act1dp_1_0.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act1dp_a_0.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/arts_ui_stage_mappreview_h2_act1dp_a_0.dat"
+        },
+        {
+          "name": "audio/custom_se/act1dp.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/audio_custom_se_act1dp.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act1dp/m_sys_act1dp.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/audio_sound_beta_2_music_act1dp_m_sys_act1dp.dat"
+        },
+        {
+          "name": "local/history/act1dp/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/local_history_act1dp_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act1dp/audio/sound_beta_2/ambience.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/local_history_act1dp_audio_sound_beta_2_ambience.dat"
+        },
+        {
+          "name": "local/history/act1dp/scenes/lightingsettings/lighting_settings.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/local_history_act1dp_scenes_lightingsettings_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_01/level_act1dp_01.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_01_level_act1dp_01.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_01/level_act1dp_01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_01_level_act1dp_01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_02/level_act1dp_02.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_02_level_act1dp_02.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_02/level_act1dp_02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_02_level_act1dp_02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_03/level_act1dp_03.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_03_level_act1dp_03.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_03/level_act1dp_03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_03_level_act1dp_03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_04/level_act1dp_04.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_04_level_act1dp_04.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_04/level_act1dp_04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_04_level_act1dp_04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_05/level_act1dp_05.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_05_level_act1dp_05.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_05/level_act1dp_05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_05_level_act1dp_05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_06/level_act1dp_06.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_06_level_act1dp_06.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_06/level_act1dp_06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_06_level_act1dp_06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex01/level_act1dp_ex01.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex01_level_act1dp_ex01.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex01/level_act1dp_ex01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex01_level_act1dp_ex01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex02/level_act1dp_ex02.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex02_level_act1dp_ex02.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex02/level_act1dp_ex02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex02_level_act1dp_ex02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex03/level_act1dp_ex03.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex03_level_act1dp_ex03.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex03/level_act1dp_ex03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex03_level_act1dp_ex03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex04/level_act1dp_ex04.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex04_level_act1dp_ex04.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex04/level_act1dp_ex04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex04_level_act1dp_ex04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex05/level_act1dp_ex05.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex05_level_act1dp_ex05.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex05/level_act1dp_ex05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex05_level_act1dp_ex05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex06/level_act1dp_ex06.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex06_level_act1dp_ex06.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_ex06/level_act1dp_ex06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex06_level_act1dp_ex06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_sub-01/level_act1dp_sub-01.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-01_level_act1dp_sub-01.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_sub-01/level_act1dp_sub-01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-01_level_act1dp_sub-01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_sub-02/level_act1dp_sub-02.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-02_level_act1dp_sub-02.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_sub-02/level_act1dp_sub-02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-02_level_act1dp_sub-02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_tr01/level_act1dp_tr01.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_tr01_level_act1dp_tr01.dat"
+        },
+        {
+          "name": "scenes/activities/act1dp/level_act1dp_tr01/level_act1dp_tr01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_tr01_level_act1dp_tr01_lightingdata.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act1dp.ab",
+          "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/spritepack_ui_zone_home_theme_act1dp.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act1football": {
+      "directory": "26-12-23-16-37-55-777d65127c1c1beb",
+      "delta": "26-12-23-16-37-55-777d65127c1c1beb/delta.json",
+      "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "asset": "level_act1football_01",
+          "signedSourceSha256": "44625e2d68dc1bbb854f56141b423c0f777ecd8d32bee5a9e29e8c4522d2ab82",
+          "v080FlatbufferSha256": "e7dd2a99fab52155d0699fd8ddfe14a3782aeb40c3d17a5a88cbdbc710f59bab",
+          "v080Size": 200108,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_02",
+          "signedSourceSha256": "374f1a039761c717815db194e4a01a3499eba31a4b5d384219d6bfa9adfca5a2",
+          "v080FlatbufferSha256": "c1a56112c7270c161f5c07265ae7fe73560b24f2d78a857c90e1c4c15f0eebca",
+          "v080Size": 46920,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act1football_03",
+          "signedSourceSha256": "e59c6ea104beb3b0f1d3e5bfdafcf929d4f7bb71025506ddc04f89444830f074",
+          "v080FlatbufferSha256": "d3e6c296a69f571299cf8b84e8da444801b11c1aab35b29b3a1fb2253652c055",
+          "v080Size": 54492,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "asset": "level_act1football_04",
+          "signedSourceSha256": "5c692ddb5547292bcd4c37522e4d03094bbb7a13d7898bbb7fe4347c8ae06b8a",
+          "v080FlatbufferSha256": "5baf255398b56549997b848196b4cfc270c3422ea9b47e375f889461bf097359",
+          "v080Size": 42648,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_05",
+          "signedSourceSha256": "e6ed87aea328599505c44fc0f6bd511e2f39cc6782e28735f620b0fd72c3d4e0",
+          "v080FlatbufferSha256": "b88dd7994e50f72ffff6e17d2a70ea42ee77b657dfa76500ffb7e0ca03bf9548",
+          "v080Size": 48836,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_06",
+          "signedSourceSha256": "0bd951198c50ce510dcf64cdd1353fa33760e23a6f2083d947a7f6cc88da09a0",
+          "v080FlatbufferSha256": "f32a8fb3888ad7f7241902cf9823e8e32096d34cc3c98aceac220dc370698e18",
+          "v080Size": 51232,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_07",
+          "signedSourceSha256": "38e92fb418ece0aa92a4d2b7f8b083dcbec85616e4aca5efd7e302c8b024e044",
+          "v080FlatbufferSha256": "2866c8c26f3097d69bf0d07155e5d492ea0b14c1e2958c513144a00efdd38b78",
+          "v080Size": 53780,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_ex01",
+          "signedSourceSha256": "caf4e5456da410051f0338dcf734345de27c9ec8c4e23892fee5ec0d65d5a444",
+          "v080FlatbufferSha256": "47e27b5c8137a2f14899110dd1b854fe55e0bd0a00e36c8c8d0007587507ec0b",
+          "v080Size": 51656,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_ex02",
+          "signedSourceSha256": "04b07bdbfa14af4ab5190f2c4f09867637a0f409038b3e45680decaac2388b7a",
+          "v080FlatbufferSha256": "d2aac20a4aaf640cec4619c1f9537c93605780c8426e9251da332b994c398f6d",
+          "v080Size": 52944,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_ex03",
+          "signedSourceSha256": "5ff35d7aa492b6b5b5e653048cc9eed0e556abc65232aa041781a55074b8c27f",
+          "v080FlatbufferSha256": "017397760bcd82faa1c65e8c01700dd1ad8faebb647d71193ca3156ea00e8f55",
+          "v080Size": 55720,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_ex04",
+          "signedSourceSha256": "7321dfeee6181b96db4451607d535cd6c798052667230f72f00395045036f78e",
+          "v080FlatbufferSha256": "3f3a9ad9622a14801cbd9f94801b07c7115ad8dccd56093e80e3e8fb861c7bed",
+          "v080Size": 49156,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_sub-1-1",
+          "signedSourceSha256": "0349f5586f83bb5d696163a7ba4e7e7a9eaa8e052f1202c54239fd8fcbb19776",
+          "v080FlatbufferSha256": "9fd3a17c1adcffc8394c4a5d498466ce78422679ec1c9d635a453567fb1b0ea6",
+          "v080Size": 250076,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1football_sub-1-2",
+          "signedSourceSha256": "82269ea0c47d78ac089414d68b803ac6decdc001bc42255335c5065b0f866883",
+          "v080FlatbufferSha256": "3d8d9bb5a20cf701db951c0c5049bce09d5bb9b590f77c568d17d15b25a77adf",
+          "v080Size": 318368,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act1football_tr01",
+          "signedSourceSha256": "c068fa5c459fccb0ad54bb2cd513b26050c28eeece6d69cce60268fe49fb05f6",
+          "v080FlatbufferSha256": "b28a9254380b439ea6670cd8b492c31e9e595b6d2e54445cfa1216b60524f2c1",
+          "v080Size": 23412,
+          "verifiedEnemyAttributeTables": 3
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act1football.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/activity_[uc]act1football.dat"
+        },
+        {
+          "name": "anon/eeec28316d51334582a9825207cf37c5.bin",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/anon_eeec28316d51334582a9825207cf37c5.dat"
+        },
+        {
+          "name": "arts/guidebookpages/activity/[pack]act1football.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/arts_guidebookpages_activity_[pack]act1football.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/arts_ui_stage_mappreview_h2_act1football_1_0.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/arts_ui_stage_mappreview_h2_act1football_a_0.dat"
+        },
+        {
+          "name": "audio/custom_se/act1football.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/audio_custom_se_act1football.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act1football/m_sys_act1football.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/audio_sound_beta_2_music_act1football_m_sys_act1football.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act1multi/m_bat_act1multi.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/audio_sound_beta_2_music_act1multi_m_bat_act1multi.dat"
+        },
+        {
+          "name": "local/history/act1football/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/local_history_act1football_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_01/level_act1football_01.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_01_level_act1football_01.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_01_level_act1football_01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_01/level_act1football_01_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_01_level_act1football_01_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_02/level_act1football_02.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_02_level_act1football_02.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_02_level_act1football_02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_02/level_act1football_02_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_02_level_act1football_02_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_03/level_act1football_03.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_03_level_act1football_03.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_03_level_act1football_03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_03/level_act1football_03_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_03_level_act1football_03_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_04/level_act1football_04.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_04_level_act1football_04.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_04_level_act1football_04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_04/level_act1football_04_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_04_level_act1football_04_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_05/level_act1football_05.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_05_level_act1football_05.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_05_level_act1football_05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_05/level_act1football_05_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_05_level_act1football_05_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_06/level_act1football_06.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_06_level_act1football_06.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_06_level_act1football_06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_06/level_act1football_06_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_06_level_act1football_06_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_07/level_act1football_07.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_07_level_act1football_07.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_07_level_act1football_07_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_07/level_act1football_07_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_07_level_act1football_07_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01_lighting_settings.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act1football.ab",
+          "path": "26-12-23-16-37-55-777d65127c1c1beb/spritepack_ui_zone_home_theme_act1football.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act2enemyduel": {
+      "directory": "26-12-23-16-37-55-ac7c2c977d9d29ae",
+      "delta": "26-12-23-16-37-55-ac7c2c977d9d29ae/delta.json",
+      "levelBundle": "anon/06eab610f9e177e9f15772c2f37be73a.bin",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "asset": "level_act2enemyduel_01a",
+          "signedSourceSha256": "85c24a574837f6350bea7c22afadd1a91f14aa887f705c137618bbfffaaab657",
+          "v080FlatbufferSha256": "1b4eaaccdde74659d1fb65bb5348057bcd4bf607ab1e2c65de827d66c808216a",
+          "v080Size": 19380,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act2enemyduel_01b",
+          "signedSourceSha256": "d2802fae19a46ab59ba6e4a38b9266a0007191cb57f1009587d394e0462e91c3",
+          "v080FlatbufferSha256": "3601e876d335368e21ffa65470fa3315d33075226edbc6fa14d3e00c9fb217a6",
+          "v080Size": 29580,
+          "verifiedEnemyAttributeTables": 0
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act2enemyduel.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/activity_[uc]act2enemyduel.dat"
+        },
+        {
+          "name": "anon/06eab610f9e177e9f15772c2f37be73a.bin",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/anon_06eab610f9e177e9f15772c2f37be73a.dat"
+        },
+        {
+          "name": "local/history/act2enemyduel/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/local_history_act2enemyduel_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "scenes/activities/act2enemyduel/level_act2enemyduel_01a/level_act2enemyduel_01a.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01a_level_act2enemyduel_01a.dat"
+        },
+        {
+          "name": "scenes/activities/act2enemyduel/level_act2enemyduel_01a/level_act2enemyduel_01a/lightingdata.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01a_level_act2enemyduel_01a_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act2enemyduel/level_act2enemyduel_01a/level_act2enemyduel_01a_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01a_level_act2enemyduel_01a_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act2enemyduel/level_act2enemyduel_01b/level_act2enemyduel_01b.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01b_level_act2enemyduel_01b.dat"
+        },
+        {
+          "name": "scenes/activities/act2enemyduel/level_act2enemyduel_01b/level_act2enemyduel_01b/lightingdata.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01b_level_act2enemyduel_01b_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act2enemyduel/level_act2enemyduel_01b/level_act2enemyduel_01b_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01b_level_act2enemyduel_01b_lighting_settings.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act2enemyduel.ab",
+          "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/spritepack_ui_zone_home_theme_act2enemyduel.dat"
+        }
+      ],
+      "dynamicModels": []
     }
   },
   "files": [
@@ -20449,6 +21107,1115 @@
       "member": "spritepack/ui_zone_home_theme_act1break.ab",
       "memberSha256": "fa2ffb3715539183b60c121632bd6d0d1193c802bc380312b147dd95ddf02480",
       "memberBytes": 277961
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/activity_[uc]act1dp.dat",
+      "bytes": 3183366,
+      "sha256": "202ce26fc2b0d45fa52fe4893aa0a08aca3e4eac5c452893d3fe7daeb44f7c16",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "activity/[uc]act1dp.ab",
+      "memberSha256": "ff8f1bd9e0c9efd6ed05af5eb0a1771d1188f1e01d62a26742f65da78d100a12",
+      "memberBytes": 3672770
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/anon_56e0e3af052baf58f22d0db5ab11ef20.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "anon/56e0e3af052baf58f22d0db5ab11ef20.bin",
+      "memberSha256": "a56511b5794e897db080a43f01a4e24291561aceb55b90550dcc857ad630c50c",
+      "memberBytes": 5004296,
+      "original": {
+        "file": "anon_56e0e3af052baf58f22d0db5ab11ef20.dat",
+        "bytes": 3495737,
+        "sha256": "1e6495a70db298445b14cf5678847983677c77e1dc476d4412d1ef290e8f48d1",
+        "member": "anon/56e0e3af052baf58f22d0db5ab11ef20.bin",
+        "memberSha256": "a3d2a4fad7c4611818501f9054a87d9dd32988087ad40240aac661a8ed43e210",
+        "memberBytes": 4754778
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/arts_ui_stage_mappreview_h2_act1dp_1_0.dat",
+      "bytes": 388402,
+      "sha256": "d442959ba7a204014b0d58bc2db26a0e26e653c9781677b71dae2eff04a9371b",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "arts/ui/stage_mappreview_h2_act1dp_1_0.ab",
+      "memberSha256": "aa21fcbc425fc3b001ee941fef7f16dfefb447b50ae346bf4062e2d22172adff",
+      "memberBytes": 398926
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/arts_ui_stage_mappreview_h2_act1dp_a_0.dat",
+      "bytes": 576682,
+      "sha256": "bf35ecac79bf0a7aafed755907691b90d447c4e9563150ecbb46e6177b7659b9",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "arts/ui/stage_mappreview_h2_act1dp_a_0.ab",
+      "memberSha256": "30e3862ed3d783ed621dd3bf2eeb1990e79f1e4ff1c7e52150a3ecf1874d1b43",
+      "memberBytes": 592570
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/audio_custom_se_act1dp.dat",
+      "bytes": 841743,
+      "sha256": "d3a51b3f85ee4026726e47d225251fa8df5a6facaaab6a2c773e077f7dc613bd",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "audio/custom_se/act1dp.ab",
+      "memberSha256": "55cb0ba9437161c7df3ac6509acc4dfc130851ce9ca4adb7eeb3b19396456d71",
+      "memberBytes": 843706
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/audio_sound_beta_2_music_act1dp_m_sys_act1dp.dat",
+      "bytes": 2525276,
+      "sha256": "cd70d8551d65f7a1ebd47c41886049ee9b4f4cc37b6899935710984aaca29533",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "audio/sound_beta_2/music/act1dp/m_sys_act1dp.ab",
+      "memberSha256": "86190944974fd6431356dedfee6519f7ff3f1b6b3d0a002077d8a998e5f3291c",
+      "memberBytes": 2529218
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/delta.json",
+      "bytes": 141674,
+      "sha256": "88bcf3c3d3973ebfd55dcbd131ee239c0045524b643fd384c39fb804e39606d4"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/local_history_act1dp_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "local/history/act1dp/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "66920cc480cf2eee42682f6492feebaa66514ce8300bb1d1cb840f6ecd2b50cb",
+      "memberBytes": 650657,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 593915,
+        "sha256": "48e2239d90c8d7be4efb3a0b5e033da94c489e7cdb6a980922893cfd70fa8652",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "f30d50da7e6557b294933119c52b66dfb49d9c99e17bad5b5533c7c567594e5e",
+        "memberBytes": 622459
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/local_history_act1dp_audio_sound_beta_2_ambience.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "local/history/act1dp/audio/sound_beta_2/ambience.ab",
+      "memberSha256": "7ca15e34c42f3ac34d8a74cae7a7ecd3c9a64bb90a213269cb111901ad6d5da8",
+      "memberBytes": 10530232,
+      "original": {
+        "file": "audio_sound_beta_2_ambience.dat",
+        "bytes": 10481199,
+        "sha256": "d14eba4e22e3554a77016c1fd0f5e30ab781767b27155f07c501ab23a3e7477e",
+        "member": "audio/sound_beta_2/ambience.ab",
+        "memberSha256": "e6636d953e4e6a3be569159dd4e2fd7fa96e2fe29439e77d4c7d8becc59f14a4",
+        "memberBytes": 10497413
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/local_history_act1dp_scenes_lightingsettings_lighting_settings.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "local/history/act1dp/scenes/lightingsettings/lighting_settings.ab",
+      "memberSha256": "e305102abafae4ef92d6739dac373f10fb2b10cab224838ba466be3b102c4cb5",
+      "memberBytes": 18906,
+      "original": {
+        "file": "scenes_lightingsettings_lighting_settings.dat",
+        "bytes": 14566,
+        "sha256": "eba8efd38802a98b76a07cca86ea1f95f0af793a65c2e0d23f5b58ecd9d9a96e",
+        "member": "scenes/lightingsettings/lighting_settings.ab",
+        "memberSha256": "8211e98c1099c8df0c79eedfcaaf4c2d019fb98547ff35efc333a65c4793ede8",
+        "memberBytes": 18890
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/patches.zip",
+      "bytes": 37350,
+      "sha256": "7e71bfe2dbdbcc5a29c62c5032ea9f0329c95c516f2279f0c7df682750a0f835"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_01_level_act1dp_01.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_01/level_act1dp_01.ab",
+      "memberSha256": "b9403e06aa2eb858f5be7205c9d43bf1aec7be720170850beb5eb9de27ae9722",
+      "memberBytes": 992070,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_01_level_act1dp_01.dat",
+        "bytes": 640579,
+        "sha256": "fe0bd97d3d8c85425d6a2c1c4e6cb9c414c44a65462737e0a0d3a71227d3f0db",
+        "member": "scenes/activities/act1dp/level_act1dp_01/level_act1dp_01.ab",
+        "memberSha256": "9ecc5bb9a8cc7f97cae80d529c9f18946e9a258a4efaa62fde3043bd727c1e0a",
+        "memberBytes": 857328
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_01_level_act1dp_01_lightingdata.dat",
+      "bytes": 734824,
+      "sha256": "3e9e5de16609d0dd97642bd92524b334c1ea6cf6a5583fd487223239c1e05ef1",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_01/level_act1dp_01/lightingdata.ab",
+      "memberSha256": "d537b22d2b0e9fc4c49aca31a785884df0e5fcdf839592cb122981553cab0bee",
+      "memberBytes": 834697
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_02_level_act1dp_02.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_02/level_act1dp_02.ab",
+      "memberSha256": "7d766bdc65c7ea0eee84b90e3ffec794d156e365f6c93955e60ef399d0db693e",
+      "memberBytes": 1057427,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_02_level_act1dp_02.dat",
+        "bytes": 682705,
+        "sha256": "5cebb01d4e440b70e106a4c45367b3259ecfdf3eafe47dad63ee25ab80935135",
+        "member": "scenes/activities/act1dp/level_act1dp_02/level_act1dp_02.ab",
+        "memberSha256": "c2ac98d94ef7f67bf22c5e4430221b96641935d880826e176cace6ca54e5767f",
+        "memberBytes": 914178
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_02_level_act1dp_02_lightingdata.dat",
+      "bytes": 878141,
+      "sha256": "9d860ce6dbdc0ecdb837c95c24404662e157564e8e58eb2bed14d5e57ae87c2d",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_02/level_act1dp_02/lightingdata.ab",
+      "memberSha256": "9ece3a5356c1a30d668cccf0025ae694ada7a61cabce8e6d666ff89be1c2d9cf",
+      "memberBytes": 993946
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_03_level_act1dp_03.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_03/level_act1dp_03.ab",
+      "memberSha256": "06dfcc136c3a4f7bcef66df1e54edbc3af1d11c6ca1cb43ba24fdc9f2272925b",
+      "memberBytes": 1006443,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_03_level_act1dp_03.dat",
+        "bytes": 650823,
+        "sha256": "0c1d8321bab2ddc50bb18cd0ce8fc8e3e30b48bd3115d9f043e6b73f35d16570",
+        "member": "scenes/activities/act1dp/level_act1dp_03/level_act1dp_03.ab",
+        "memberSha256": "26fbe7982ec26f60cc80c033445f50df97750c9bb69c3649927de8ba40159c15",
+        "memberBytes": 870108
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_03_level_act1dp_03_lightingdata.dat",
+      "bytes": 728941,
+      "sha256": "94d3ea2655ae1ba2ea4dab4cb89839f23706f964fda93254fa95ce813dcdde2a",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_03/level_act1dp_03/lightingdata.ab",
+      "memberSha256": "efba8faea74498cb632d4c90a67deeb2c34a12ceb7e0f60d2967d9b087411c3d",
+      "memberBytes": 824367
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_04_level_act1dp_04.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_04/level_act1dp_04.ab",
+      "memberSha256": "41486f6fcef97b87b24caf4312cee8d567155fa4f866498df07ad61ff40e3d2b",
+      "memberBytes": 1003428,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_04_level_act1dp_04.dat",
+        "bytes": 645628,
+        "sha256": "8a71dedd791f71e3b337dc0012c79c990370e8f1d8fa1a86997a7432ce8a2d4b",
+        "member": "scenes/activities/act1dp/level_act1dp_04/level_act1dp_04.ab",
+        "memberSha256": "524bb683b17dbfd0aee88d1f0e71e97d7e4ee3a43ff79ffb889d5681a9ced888",
+        "memberBytes": 866124
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_04_level_act1dp_04_lightingdata.dat",
+      "bytes": 740167,
+      "sha256": "bd8917234ecd2beec66b8f9d1631468c0c084372ee81210fc8e0a9e481988aba",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_04/level_act1dp_04/lightingdata.ab",
+      "memberSha256": "f9e1895a6f96bdcfc69e1063099d549487adf94fa3f8bc5917ac5a7794ecc045",
+      "memberBytes": 843861
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_05_level_act1dp_05.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_05/level_act1dp_05.ab",
+      "memberSha256": "befe506b0bee1ae5a304fadde013e2b5f10e9acc8b313f697289d5b98d9308af",
+      "memberBytes": 988823,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_05_level_act1dp_05.dat",
+        "bytes": 624428,
+        "sha256": "a49e218f665ac1b25a6d559a01cd03d37c3067398bef32b8c773bc441a7cb540",
+        "member": "scenes/activities/act1dp/level_act1dp_05/level_act1dp_05.ab",
+        "memberSha256": "d2e5972295689eb67fe30eabcf5caab11627d38bd3335f177a9103702ec9e16c",
+        "memberBytes": 829587
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_05_level_act1dp_05_lightingdata.dat",
+      "bytes": 782941,
+      "sha256": "274a3875ca587655549ce960d4858be8853c46abc7954495a57635e4bcad7e05",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_05/level_act1dp_05/lightingdata.ab",
+      "memberSha256": "68b15721aa8ed03860ad32b927381f7be0c55cfe96a313434167f25ef13cdcd1",
+      "memberBytes": 894440
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_06_level_act1dp_06.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_06/level_act1dp_06.ab",
+      "memberSha256": "2cb7a7ee38c03743ab4e156c3e93bfbde350053fe747a0874552d7df75bfc8a0",
+      "memberBytes": 1060544,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_06_level_act1dp_06.dat",
+        "bytes": 683763,
+        "sha256": "fce2fe628ce5c0a81c73a87f3af5cd7c954a1cb19066a05a38634c066d4660e6",
+        "member": "scenes/activities/act1dp/level_act1dp_06/level_act1dp_06.ab",
+        "memberSha256": "857ec233dfd9375db71651bafa677af5aa16c93b3a02820435f975b6164b9d9d",
+        "memberBytes": 917402
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_06_level_act1dp_06_lightingdata.dat",
+      "bytes": 662273,
+      "sha256": "3a4b14d6508d00bb90599ceee5d6bdf850dde07c3fafcadee402a92f1991ed43",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_06/level_act1dp_06/lightingdata.ab",
+      "memberSha256": "c2c6a1e324f8bf0926f9677a335e9e645e411f4670b40686c9a954856939bbdb",
+      "memberBytes": 751337
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex01_level_act1dp_ex01.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex01/level_act1dp_ex01.ab",
+      "memberSha256": "284fe6bb0ba48c799a05132070efb676955a1a87c27f545369eaae8b8ba28335",
+      "memberBytes": 1045590,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_ex01_level_act1dp_ex01.dat",
+        "bytes": 675125,
+        "sha256": "00b4e706e713017c92b806fd6aa3181825cab2435db61268f8d778efebb64c25",
+        "member": "scenes/activities/act1dp/level_act1dp_ex01/level_act1dp_ex01.ab",
+        "memberSha256": "013e556f6cf0b69f4a498c039a85934845b25a4173e57952009795b953298f22",
+        "memberBytes": 900828
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex01_level_act1dp_ex01_lightingdata.dat",
+      "bytes": 815029,
+      "sha256": "46330c11e8b5e2ace1aa4c06497407cf2a3bc0843b29ee8f09d171311154376a",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex01/level_act1dp_ex01/lightingdata.ab",
+      "memberSha256": "3a65d5ba77c8b77f8e1079acd838e13c09214e8a94853b178465b13a129b38e3",
+      "memberBytes": 925802
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex02_level_act1dp_ex02.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex02/level_act1dp_ex02.ab",
+      "memberSha256": "b1608810e1a863eb4e1e5b7c12eef31927c3f729eefb90876dd9934d31f38622",
+      "memberBytes": 1095123,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_ex02_level_act1dp_ex02.dat",
+        "bytes": 693155,
+        "sha256": "fe685f2bd8871f8befcb285169dd137c2c24737d129a8123e72b681d1c071a27",
+        "member": "scenes/activities/act1dp/level_act1dp_ex02/level_act1dp_ex02.ab",
+        "memberSha256": "0bb3c85247870b0287c03197576acaa3fd47bffbce662e69d46b50627fc4eb67",
+        "memberBytes": 931782
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex02_level_act1dp_ex02_lightingdata.dat",
+      "bytes": 1019459,
+      "sha256": "b528898c474de7a4e8994b473b93db84893ca564fd4a2ee14612a7f13be39c9b",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex02/level_act1dp_ex02/lightingdata.ab",
+      "memberSha256": "5b9a0818e434239dd07b9c3f3772a41837881191d28d55894f865a9143646ce0",
+      "memberBytes": 1144660
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex03_level_act1dp_ex03.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex03/level_act1dp_ex03.ab",
+      "memberSha256": "a23fe958012bbcbb5a3a9b624a467e24430540402da63ac884248d5ea88e1d9b",
+      "memberBytes": 1051512,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_ex03_level_act1dp_ex03.dat",
+        "bytes": 663806,
+        "sha256": "e5f95db4654f204963de1736c1d7d3e25beb60a855231980890aadde773026b8",
+        "member": "scenes/activities/act1dp/level_act1dp_ex03/level_act1dp_ex03.ab",
+        "memberSha256": "05c5196026e8532601f6e93667dc49297d061d9db7e40f27a27e025e6fd5b5f7",
+        "memberBytes": 903612
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex03_level_act1dp_ex03_lightingdata.dat",
+      "bytes": 770183,
+      "sha256": "d005bd338716426ea8ee7a7179501c2ca31ea05feb544ca5e2a2f867c5a93917",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex03/level_act1dp_ex03/lightingdata.ab",
+      "memberSha256": "67ac6aa5093d4e82a24d9c6244db952c109a567a7737f3583eff062ef5bf9ffe",
+      "memberBytes": 868669
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex04_level_act1dp_ex04.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex04/level_act1dp_ex04.ab",
+      "memberSha256": "045bbce31b26e345d82bbbdccb18b500d482f8f4f33bbf7ad61ff79f082f9821",
+      "memberBytes": 1772212,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_ex04_level_act1dp_ex04.dat",
+        "bytes": 1211968,
+        "sha256": "1917ffab4b36300ebf8250e5b35edfd24f96c94746c349bf453369be21766c20",
+        "member": "scenes/activities/act1dp/level_act1dp_ex04/level_act1dp_ex04.ab",
+        "memberSha256": "6ed4b68d2ff9061b16b91263861b054bca0eb2c769b87c7e205b80342bbcdb93",
+        "memberBytes": 1616002
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex04_level_act1dp_ex04_lightingdata.dat",
+      "bytes": 1007572,
+      "sha256": "4d3ceec875c3ab106a17b26a3fbdd6bc73e9f6ea524cb2c0667374313007a7fa",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex04/level_act1dp_ex04/lightingdata.ab",
+      "memberSha256": "4efccf657b42e22e077150507bfcd5bfe53bdbd6b6a64b6e4d5584115faaa91b",
+      "memberBytes": 1121231
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex05_level_act1dp_ex05.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex05/level_act1dp_ex05.ab",
+      "memberSha256": "1d42ea0d755b963fb93267ac62879656f232dea05fcf7067e996be831785f5b8",
+      "memberBytes": 689009,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_ex05_level_act1dp_ex05.dat",
+        "bytes": 442704,
+        "sha256": "e2b95b0a7e42ba8bd92b3a65ff29664fb8b2fdd513fddd6bf70ee703b1c6bdf0",
+        "member": "scenes/activities/act1dp/level_act1dp_ex05/level_act1dp_ex05.ab",
+        "memberSha256": "590a389e697718a2a2a7dc2e564b42811a9036dd29e456cdd4c6a3a20438f8d4",
+        "memberBytes": 607338
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex05_level_act1dp_ex05_lightingdata.dat",
+      "bytes": 434136,
+      "sha256": "56eed3cc6ca3c63312f279e04ce5eb1243543fecd8252ce5950cb468498cf08f",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex05/level_act1dp_ex05/lightingdata.ab",
+      "memberSha256": "a4238802e197aed1b4c8830c9282719bfd2b99d4494282036fc505613465a7b6",
+      "memberBytes": 480118
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex06_level_act1dp_ex06.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex06/level_act1dp_ex06.ab",
+      "memberSha256": "4b5e269bebf80e7f8bbffb36758fe39ddde91e6d3dc573c4891e5bc8ea208b6d",
+      "memberBytes": 1058319,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_ex06_level_act1dp_ex06.dat",
+        "bytes": 675674,
+        "sha256": "0872d1b9a42384dc6300cdefd95fd1f599bebea986ae5b362fb34114a2009d9f",
+        "member": "scenes/activities/act1dp/level_act1dp_ex06/level_act1dp_ex06.ab",
+        "memberSha256": "490a028012eb83c54353e702ce9218a954cf18f09c0e5ee3fb52a93fb67a20be",
+        "memberBytes": 907315
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_ex06_level_act1dp_ex06_lightingdata.dat",
+      "bytes": 1082330,
+      "sha256": "a9f341487b6b9b5074001ae89dc91f65ceb90e13eb3443602705ab8bde2b2863",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_ex06/level_act1dp_ex06/lightingdata.ab",
+      "memberSha256": "25e5a14d517812de2982040c6c800de2cad95e8ba1357a0bf171351319c2283d",
+      "memberBytes": 1214495
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-01_level_act1dp_sub-01.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_sub-01/level_act1dp_sub-01.ab",
+      "memberSha256": "f634a090406a92e6d62329d1673e6e16c5a8409f962c9c006e715b0e8962ff2d",
+      "memberBytes": 1157939,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_sub-01_level_act1dp_sub-01.dat",
+        "bytes": 756154,
+        "sha256": "082e52195be050bda6cfb0e88fe6356ab40bb9a13996a06b723fc8406631c7b4",
+        "member": "scenes/activities/act1dp/level_act1dp_sub-01/level_act1dp_sub-01.ab",
+        "memberSha256": "574714e60ca8b2e2ffb54875bb7b3ec954f65e46efad6c76f7fa28ba5ebe51ba",
+        "memberBytes": 1019402
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-01_level_act1dp_sub-01_lightingdata.dat",
+      "bytes": 890147,
+      "sha256": "180f0983059c8eed62d1ce5c35d0cbea78b4202f088818c7f42e6c6c4b83dc39",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_sub-01/level_act1dp_sub-01/lightingdata.ab",
+      "memberSha256": "99c1852079ae8ac0ddda3b90c62a0f9231cc1a9a4b15a9d1e9314c625086b7b9",
+      "memberBytes": 1012935
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-02_level_act1dp_sub-02.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_sub-02/level_act1dp_sub-02.ab",
+      "memberSha256": "faa60f8c0e06f968f33cbf05626978234ed505d8b752ea14b23b7a9593de17e2",
+      "memberBytes": 1008497,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_sub-02_level_act1dp_sub-02.dat",
+        "bytes": 649615,
+        "sha256": "33ece134a319adb49b1b38a38809b16902e785d5eec7fd30c8c7759521808121",
+        "member": "scenes/activities/act1dp/level_act1dp_sub-02/level_act1dp_sub-02.ab",
+        "memberSha256": "2362a3d6c3377fac59e625573dd4078ac34fcef3e0d490860cbc4e1a22321d7f",
+        "memberBytes": 872173
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_sub-02_level_act1dp_sub-02_lightingdata.dat",
+      "bytes": 818952,
+      "sha256": "8e98db84f1f0cc35a31547092ded7937df2c13e5e43e4fc1f965b1ce364c084e",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_sub-02/level_act1dp_sub-02/lightingdata.ab",
+      "memberSha256": "e569f094047d845964f0bc8ff70c42b9681115395c28dc801db5f1fe8d64868f",
+      "memberBytes": 932452
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_tr01_level_act1dp_tr01.dat",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_tr01/level_act1dp_tr01.ab",
+      "memberSha256": "09abd558e0d2fbd1f3d6f32dd2755e4030db69fe2bf0e38e4ebc0ba76cc0bba1",
+      "memberBytes": 919280,
+      "original": {
+        "file": "scenes_activities_act1dp_level_act1dp_tr01_level_act1dp_tr01.dat",
+        "bytes": 584160,
+        "sha256": "209b47fc8bc27a0bef0c4862ce133b3771cb46d2b57e56cde7870d57d46072bd",
+        "member": "scenes/activities/act1dp/level_act1dp_tr01/level_act1dp_tr01.ab",
+        "memberSha256": "9ff5a9cc705a73cc471afe8a4f638132ddb8e45b0991cd4bdd1054755f00d5d2",
+        "memberBytes": 769990
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/scenes_activities_act1dp_level_act1dp_tr01_level_act1dp_tr01_lightingdata.dat",
+      "bytes": 678033,
+      "sha256": "7a68b3c9875c09be8af8fdc54d636d01407c355325f875b3e08a1ef1e653f542",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "scenes/activities/act1dp/level_act1dp_tr01/level_act1dp_tr01/lightingdata.ab",
+      "memberSha256": "36cbe56acc72772ef1ee40c6f4f50ae5c7033b625312e1100492fabef9f1d4b7",
+      "memberBytes": 772179
+    },
+    {
+      "path": "26-12-23-16-37-55-23c4e26d7f8abb5c/spritepack_ui_zone_home_theme_act1dp.dat",
+      "bytes": 235445,
+      "sha256": "79d57733b2241903348a1123bb9c1a1a12f85e7459eb220e007bb7fb35ab7b0f",
+      "cdnVersion": "26-09-22-07-47-20_6c71fa",
+      "member": "spritepack/ui_zone_home_theme_act1dp.ab",
+      "memberSha256": "d8664f093b3a50584079ed2b0264399ccfab283baa39f168b5a1a0e95e64cb21",
+      "memberBytes": 262895
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/activity_[uc]act1football.dat",
+      "bytes": 8082151,
+      "sha256": "43acca095cb1a64da614c16fd7a19a770575e98a535899976332e5094b81265d",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "activity/[uc]act1football.ab",
+      "memberSha256": "7eb6cbdb7e43435a126c2e1aa10e421716096b0c08e7cd4894450d8511a1320c",
+      "memberBytes": 9257393
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/anon_eeec28316d51334582a9825207cf37c5.dat",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "memberSha256": "c3d5079f501c0ef52e52fd178b7aa88fd1ee416223ae6b7ceedb664f3d714d64",
+      "memberBytes": 6290387,
+      "original": {
+        "file": "anon_eeec28316d51334582a9825207cf37c5.dat",
+        "bytes": 3550682,
+        "sha256": "ca5a836ac25d1731932076de9de0559d77c0f26bba643a7b94533494d6a28ed1",
+        "member": "anon/eeec28316d51334582a9825207cf37c5.bin",
+        "memberSha256": "64c9732f0de988536eb2516c1d6d41c428386cc660152279f33fa84c82dee472",
+        "memberBytes": 4914220
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/arts_guidebookpages_activity_[pack]act1football.dat",
+      "bytes": 821236,
+      "sha256": "d71980c0a5f57fb97b770c5321fe81d0d67edf78d96e11ab88da70e9a2800c33",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "arts/guidebookpages/activity/[pack]act1football.ab",
+      "memberSha256": "801850ab9f2d99e51089de680cc9788c7afe06efd02be22dc8d765e66ef50736",
+      "memberBytes": 910451
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/arts_ui_stage_mappreview_h2_act1football_1_0.dat",
+      "bytes": 446707,
+      "sha256": "659c76da182e3ada98b34ad06e89e6f55904f961f5aea16efd7c0752a0ccd9c0",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "memberSha256": "459b441eccf93eb3138b84b4b3e506b6459feefc74e251cd624ef39a929b7522",
+      "memberBytes": 464129
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/arts_ui_stage_mappreview_h2_act1football_a_0.dat",
+      "bytes": 445628,
+      "sha256": "7bccb9a189eb3213214e7382f0dd5df15bd0ea13333d7916296245b8f12c5a28",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "memberSha256": "69dde1e8bc0c623eaeacc24de76bb72d1bc2224cf3b38b203ff05ff1af93c15b",
+      "memberBytes": 464660
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/audio_custom_se_act1football.dat",
+      "bytes": 1430752,
+      "sha256": "f225efd06bc0c24013e4fcf4809bd8177836032431500ef9ee9b8de50d2774bf",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "audio/custom_se/act1football.ab",
+      "memberSha256": "56e58622919fb852bb6ef49cc8cf421f0010e062ed8718c99c80d06372d6ffc0",
+      "memberBytes": 1432447
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/audio_sound_beta_2_music_act1football_m_sys_act1football.dat",
+      "bytes": 1183731,
+      "sha256": "444e214df28c94976c98c3267188a5796fe0a588a50c3fcc3850f359ea208f36",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "audio/sound_beta_2/music/act1football/m_sys_act1football.ab",
+      "memberSha256": "108be3169c96d581bb8df331e3835234efe171a1dd2246a229a768ece877ce76",
+      "memberBytes": 1185105
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/audio_sound_beta_2_music_act1multi_m_bat_act1multi.dat",
+      "bytes": 1588082,
+      "sha256": "95d6ff6685c4105a85835dbfd0c56f26f42d778a30f2824f1c14a3867d242810",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "audio/sound_beta_2/music/act1multi/m_bat_act1multi.ab",
+      "memberSha256": "12c5813e78295f5407e71d24cbce890a91eb966c9a615c6272aaaff39e77a0ba",
+      "memberBytes": 1588718
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/delta.json",
+      "bytes": 128183,
+      "sha256": "a0644d5e75328b07910aab420edb7a187cf0b4f3d8b2e6c9fd4fa8b3d8414fa0"
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/local_history_act1football_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "local/history/act1football/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "321ad085669d959dfcdc0eea2ec65bac5c4c2d13bd37d59a971659222e54feed",
+      "memberBytes": 609368,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 563781,
+        "sha256": "7c5976453665ad783de6b1226a95719b3dc4870e5bacefdb75604e3f93794a1d",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "4fa46b0502ab9e4da68eca2272b3c7be305d132f5ae1e9a3490789ccc1a8f013",
+        "memberBytes": 582763
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/patches.zip",
+      "bytes": 267536,
+      "sha256": "2097fca435bbb0a5e9dba8236fa290f8f06212750ec8e7196b334696c5b07d73"
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_01_level_act1football_01.dat",
+      "bytes": 687513,
+      "sha256": "a904d49277f2e1328e61a2521e9871877aa166049a2b977c6d351ae2da4672c8",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_01/level_act1football_01.ab",
+      "memberSha256": "06052c189b136fbd8ac17640cb215091be94861d48a7dcee929f51ccfd900529",
+      "memberBytes": 995726
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_01_level_act1football_01_lighting_settings.dat",
+      "bytes": 1681,
+      "sha256": "80f06596b4c42fe7f9367188b91eac9d691210faaca60b95e9ad2aecdb156a1f",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_01/level_act1football_01_lighting_settings.ab",
+      "memberSha256": "4ab338c1218f3752b8ac458a2047d5e89c1511ee736b57c872d7273e5273ab64",
+      "memberBytes": 1759
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_01_level_act1football_01_lightingdata.dat",
+      "bytes": 799437,
+      "sha256": "cdfdaa7da26a5f14d5b8b343734fdd7c526dcda6a7516dc2e2d65f712367b44a",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+      "memberSha256": "e8b1920f118849c2c9126e28c55344d812f14fe18ba82789165129a7b1e7bc9a",
+      "memberBytes": 915847
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_02_level_act1football_02.dat",
+      "bytes": 1143532,
+      "sha256": "383e9aaa8d7eb668bfc8e6474a4cd9fbea3983beb2224b8ed81a1f1f0e891063",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_02/level_act1football_02.ab",
+      "memberSha256": "a35bd59ac370bef235ba21ac6a8fe18551f7eaa3c60436b87ddc24e4725f8ffe",
+      "memberBytes": 1464200
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_02_level_act1football_02_lighting_settings.dat",
+      "bytes": 1653,
+      "sha256": "f9be54b5f5c31ab8991d4974c1908c8de81c4dbdbd29d5acf06e2300cf98f40f",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_02/level_act1football_02_lighting_settings.ab",
+      "memberSha256": "df91b046094efe43c96448759ee8ba5fa65aa71a76e100feba18cabb14149ef1",
+      "memberBytes": 1729
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_02_level_act1football_02_lightingdata.dat",
+      "bytes": 678054,
+      "sha256": "02dcd57763acbbd11e7522eee7171b34ade57854abe3b576cce12113f99a0766",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+      "memberSha256": "31f84b194781e2582b8e4d819f6cba8c7cc647d52f5a84ae4add8a345731e8d2",
+      "memberBytes": 761189
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_03_level_act1football_03.dat",
+      "bytes": 552281,
+      "sha256": "5f3de4c36b817d7a6fa55702ea37cd8c2692aec4b123b3a15819cd8e80efeb6e",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_03/level_act1football_03.ab",
+      "memberSha256": "cc36646bca0a56396797fb6b6bc60f7fb639106b17cc1ca9531dd038eeb54113",
+      "memberBytes": 763215
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_03_level_act1football_03_lighting_settings.dat",
+      "bytes": 1652,
+      "sha256": "967fb27afeb5d15302703371c4e9258d57f35fe94ee727ae7c220cf33be703b5",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_03/level_act1football_03_lighting_settings.ab",
+      "memberSha256": "89b1d3ef62efdf983bd175fc22f147c17b746c737f980439a7da89505d08038e",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_03_level_act1football_03_lightingdata.dat",
+      "bytes": 793971,
+      "sha256": "dc68d74f75d04fd50c94036c74bb678c19b2e034704cb4d6753d4efcfd526200",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+      "memberSha256": "5067c93fe3e453ee9bca033876c9d215a1590fa409c37c918836698d05dfe6bc",
+      "memberBytes": 893444
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_04_level_act1football_04.dat",
+      "bytes": 729692,
+      "sha256": "9c187c26e47112e991e9bc8008249e6afcc17f105ed46903bf7277300d7b923f",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_04/level_act1football_04.ab",
+      "memberSha256": "77ef9623e9b269dbef40eca838d5ce78ad2d5a77d4ebb44973e5dd4a7ea9d774",
+      "memberBytes": 929703
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_04_level_act1football_04_lighting_settings.dat",
+      "bytes": 1681,
+      "sha256": "ea4a6ac1345dde3bcfb4aede29a32185a2e024ec54e5bf766835ee741ac7f746",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_04/level_act1football_04_lighting_settings.ab",
+      "memberSha256": "308158830ab907d8548f9694334116d0a0b4863a459445b3444879733c639688",
+      "memberBytes": 1759
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_04_level_act1football_04_lightingdata.dat",
+      "bytes": 537425,
+      "sha256": "8ae4f99bb5c79416115e1478b6209a82cff11c1f2e7b28feaa1a4fa6d5a1f753",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+      "memberSha256": "251373fd0fdbc749806e764b8bd89c26d95be95df1516392187dbbe94cb788d2",
+      "memberBytes": 612096
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_05_level_act1football_05.dat",
+      "bytes": 703524,
+      "sha256": "b5670871ed6849249b11add5915c75ae0d97e059fb5ad70565b89cd8ca026a34",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_05/level_act1football_05.ab",
+      "memberSha256": "999c457f20008a738c41b08a4dccb8550abf24b490521c47766400ab137f9564",
+      "memberBytes": 994296
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_05_level_act1football_05_lighting_settings.dat",
+      "bytes": 1653,
+      "sha256": "192dd772095adcaa18d1bed979e00b289ce54f91162dac84bc94f89a11a6a1a4",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_05/level_act1football_05_lighting_settings.ab",
+      "memberSha256": "9ad1c90b1ac37970e0c8d1fb3de57e3fae446e5f006790f861a211d8dbdbae94",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_05_level_act1football_05_lightingdata.dat",
+      "bytes": 793348,
+      "sha256": "55e85ba09b3dd8e5679f9dea0e9af088470434477470b73283d070459b2728a2",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+      "memberSha256": "1ef3a88eba380accf41695fbb771e4d039a01a1049fe5a2e8e9121a57f292f74",
+      "memberBytes": 908840
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_06_level_act1football_06.dat",
+      "bytes": 733557,
+      "sha256": "d716ca860a9e8facd7a69a139aef50c9dee96f9511a632da86653cfafd6d0805",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_06/level_act1football_06.ab",
+      "memberSha256": "2fe6f2b114d0c4f7c3cc3fdea29a449c7b48ea720a0dfe657bacf6da8124ae41",
+      "memberBytes": 924939
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_06_level_act1football_06_lighting_settings.dat",
+      "bytes": 1655,
+      "sha256": "316ccf8bf7a3787b00cb98cbea62e4013ba6d3f5e743d4a67392e070d6f48beb",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_06/level_act1football_06_lighting_settings.ab",
+      "memberSha256": "8996fa3c3fddda881dc8f78e86ece3ef3860825875ec05ebe0faa3ff6d5adff5",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_06_level_act1football_06_lightingdata.dat",
+      "bytes": 536047,
+      "sha256": "69731eef19623c82312927e1edfdb3ef8ac5ac0494e882d414d3aa97441aa562",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+      "memberSha256": "a46b4f88dc21a8edba8f8e19196053274ed482fa7d6af62d04693209dd1b83e9",
+      "memberBytes": 609888
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_07_level_act1football_07.dat",
+      "bytes": 1472220,
+      "sha256": "64941b85cf25fa7a50efe10054eb8b51b43577ee60286010ba81da72492724e1",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_07/level_act1football_07.ab",
+      "memberSha256": "ad227fbc5821c157bfe5f6e0596d9700edf88338eaf538544187b9520fecfee0",
+      "memberBytes": 2100607
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_07_level_act1football_07_lighting_settings.dat",
+      "bytes": 1656,
+      "sha256": "6b0c1a0be8e32c34ca8f631c598d1ec3e534b663a5c67181e91650861be20450",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_07/level_act1football_07_lighting_settings.ab",
+      "memberSha256": "7654b3bc4275f9697528a62ed07d1050e7621b5831f0aec300ece441849bfba3",
+      "memberBytes": 1726
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_07_level_act1football_07_lightingdata.dat",
+      "bytes": 914546,
+      "sha256": "57aed010007b9d8d4adcd78d50e3c2c92f1b7de42001dd19a80531f96850dc45",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+      "memberSha256": "10bb94768c1c844409c8f1de667a07e820c436ba00b86a54b15df6fe1a65c4e2",
+      "memberBytes": 1041585
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01.dat",
+      "bytes": 687962,
+      "sha256": "ff9febc090cb95751c61de6657ec70f1a300c5dc8f9a919d72b9ae494a38a42b",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01.ab",
+      "memberSha256": "1917abbe6f1049dcb69525e5c895ce83fb9c9ea0941090a3b68a62518ae5443a",
+      "memberBytes": 989478
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01_lighting_settings.dat",
+      "bytes": 1687,
+      "sha256": "e0824ae558ce4e6ed5b5d316e28193878a25b26af6534d4923e82064ee482a8f",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01_lighting_settings.ab",
+      "memberSha256": "7c7f46c46ce2ae136458b77c7ad13b7305fe2f1f8e667d91e20e8dcd9afbb8d3",
+      "memberBytes": 1760
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01_lightingdata.dat",
+      "bytes": 792894,
+      "sha256": "14f0be60bab456b5e70a973006992032b6a7fc0b61fd5234bf1066c587d1183e",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+      "memberSha256": "7750c025aed20cda1d58726cb1b3f6f7392d94646ff239d50fb6ca3bc4e891b5",
+      "memberBytes": 908663
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02.dat",
+      "bytes": 546587,
+      "sha256": "bf84c6d84a1f4b8070afa6fee889d994b684d42846d53f962859ea321f8f97ed",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02.ab",
+      "memberSha256": "5c0f651cb1f9c8fede846549aaa97aacd20970e295a4ab28dd579ec949edd7eb",
+      "memberBytes": 767638
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02_lighting_settings.dat",
+      "bytes": 1686,
+      "sha256": "903f28fc0760ce4d3994c1761efbb8eefcaf16ad92a8e57422bfc46fdcdf9538",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02_lighting_settings.ab",
+      "memberSha256": "f8696357844ec7fb43bf289f3b7c81c372040520ce9de65fa834b1271327d908",
+      "memberBytes": 1760
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02_lightingdata.dat",
+      "bytes": 799130,
+      "sha256": "87136ae0998c299a7623e4a435a89c66f9778b9bf642fdfbf8809f0929359e51",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+      "memberSha256": "8ce3a85b535a4a5d122e9a8b41d934c6d0015f124adbed10f4148c46a78ada10",
+      "memberBytes": 900958
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03.dat",
+      "bytes": 1151144,
+      "sha256": "73c83d5dcb3ebe8a8d5a8c902e2444377fb9a0dffccf872fd547c2189d030303",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03.ab",
+      "memberSha256": "49ef2663f58c56e1a887e330985d6c14c4b2ece38f474fcc4a99011494ff0ec1",
+      "memberBytes": 1467671
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03_lighting_settings.dat",
+      "bytes": 1687,
+      "sha256": "73c029caf322037e3abfb553c0b6ebbf70799bb24db85795dd91a69b30d8fc07",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03_lighting_settings.ab",
+      "memberSha256": "31f3eeff5b82ff47bdc388fb60cac0dfb7c99c0c31ae1f11dd5607f6aac6a83f",
+      "memberBytes": 1764
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03_lightingdata.dat",
+      "bytes": 684186,
+      "sha256": "eaf020215310837ac83bcb01aff4f403865c4377d92e16ff5a94944694092832",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+      "memberSha256": "9ad449f2ee6852bd20368d1eaf1696ea70a0c4289a94d0ba9cb88e29cb0f4ab8",
+      "memberBytes": 767701
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04.dat",
+      "bytes": 687098,
+      "sha256": "90f278e1afda8810c4a39968b44641d827f9f621b18ec4949da2968d64a99a36",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04.ab",
+      "memberSha256": "cbbf16c22e9726b35fa97d4cb878e667c551a2346aaea3bbbe9c91cf20912951",
+      "memberBytes": 981127
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04_lighting_settings.dat",
+      "bytes": 1687,
+      "sha256": "0b7e06bb1cfb23a09b2c0effe164236f569aeed76c8a258550f55bce6a5a719f",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04_lighting_settings.ab",
+      "memberSha256": "582d93849a2a5147c52bc1c066f09f0a431a8dcd0aa2c0b97ede7ac52dc31ee9",
+      "memberBytes": 1760
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04_lightingdata.dat",
+      "bytes": 789142,
+      "sha256": "9ae658f2c209ba04fd689a64f3ba2b18d41e2f541454567b0774dc8e35b12e6e",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+      "memberSha256": "436a20082823c5e7b516b0b03602d1d860c0090e89575633b2cae99da6d73e74",
+      "memberBytes": 903527
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1.dat",
+      "bytes": 703149,
+      "sha256": "f0685b6fef2347547d4318d3ca4cbcf676dbb8d663e40357651f098d6b3891b6",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1.ab",
+      "memberSha256": "420e80699d517e2f82dd12e028355340a7b66757bda25abdaa14ac0635840075",
+      "memberBytes": 995781
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1_lighting_settings.dat",
+      "bytes": 1699,
+      "sha256": "626b5365dd658cf6dc8068baa8f1c21ea0e05a66328b62665f35104c39671ebe",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1_lighting_settings.ab",
+      "memberSha256": "6dd8dd0489ce35fc58840b6ad4e6ba0ff470d8f2e7b986082b61a5108f8051c3",
+      "memberBytes": 1766
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1_lightingdata.dat",
+      "bytes": 789343,
+      "sha256": "feef7107b9b4906746103632d557a6574cc9851f995a708d706238d58b83867e",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+      "memberSha256": "bf57bc99c96ef75a7d08ac5c2bd15168f3634fbfd33e9aee6cd8f1dffe01ae40",
+      "memberBytes": 905035
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2.dat",
+      "bytes": 696004,
+      "sha256": "66e970ebffab3e1ae53f72445a2481847698bbf1a3951cadb7144fcfbe663db1",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2.ab",
+      "memberSha256": "bf5e9ea6818b3dd87ab83d77247a0601531e90cb0995fadde0e433c8959ca6e7",
+      "memberBytes": 990454
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2_lighting_settings.dat",
+      "bytes": 1700,
+      "sha256": "4170fa23ca8e6b04478f1855b1dc00651446643731328722d332c2daa48c75a4",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2_lighting_settings.ab",
+      "memberSha256": "cbde03829e347c2e15b2d6f6b8cf10cf7599e533003883c63fd831ee28e361dc",
+      "memberBytes": 1764
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2_lightingdata.dat",
+      "bytes": 793319,
+      "sha256": "e8b5436d5003b9f1d16620caa6151b357278d0313617779311e444025ba6c0f5",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+      "memberSha256": "3639d85ad9041bf52ffaefae4c43ab66987b4856fe44e343ebfecbdfd0cc7dab",
+      "memberBytes": 908110
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01.dat",
+      "bytes": 657721,
+      "sha256": "d2265aacae7518483ed5e52c74ad96a03956e7e3aeebfc8b6d296de4ebe1b434",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01.ab",
+      "memberSha256": "8bcb5312e42debec89e9a905462684e1cbc0275461b5c5f44a2b15a83f9f176b",
+      "memberBytes": 984539
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01_lighting_settings.dat",
+      "bytes": 1688,
+      "sha256": "95c68d3c1f3e0cfe85262e21be52f47044234a5d0b263a3e6db7129d9ac0b5de",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01_lighting_settings.ab",
+      "memberSha256": "0a4d07b722e18dc30a1d162e717f694b1f84435604c1bbf873fc4210c7656d59",
+      "memberBytes": 1760
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01_lightingdata.dat",
+      "bytes": 780866,
+      "sha256": "3ace9cf17ba6af78cce02dead568fecd7cc8dd80fc6cca715475382a4cf74a27",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+      "memberSha256": "e95853b4b9892a68f91a8ea22a224f70a5e31ea3ac1154793370c354993bbe10",
+      "memberBytes": 894684
+    },
+    {
+      "path": "26-12-23-16-37-55-777d65127c1c1beb/spritepack_ui_zone_home_theme_act1football.dat",
+      "bytes": 420559,
+      "sha256": "d248a07a06dee8b2a5071d7b818f5d02fd1ae64276aae700611d31dffb07216f",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "spritepack/ui_zone_home_theme_act1football.ab",
+      "memberSha256": "d6c71fafd0ec5d9f17d27db369cee9382a58c22b84f9d445fabf125c217b30ef",
+      "memberBytes": 471294
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/activity_[uc]act2enemyduel.dat",
+      "bytes": 5568992,
+      "sha256": "26dc82cfba8dc97749a136113c19348164a3737020e26843ece4d3e2af4a01fb",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "activity/[uc]act2enemyduel.ab",
+      "memberSha256": "d5c4aeca9d00c4a1ca823a642abcd366bfb666af5d5e720f18a1c793fdb1e9ce",
+      "memberBytes": 6120113
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/anon_06eab610f9e177e9f15772c2f37be73a.dat",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "anon/06eab610f9e177e9f15772c2f37be73a.bin",
+      "memberSha256": "091f7e0e535ba87f6da506356c8bdfd02e765bbc3b3c67e5b62d12ff695d6504",
+      "memberBytes": 3753816,
+      "original": {
+        "file": "anon_06eab610f9e177e9f15772c2f37be73a.dat",
+        "bytes": 2665295,
+        "sha256": "e27de0b9a04c076676cb92c716583dd02e8e5d978c7956901b6620b6c876338c",
+        "member": "anon/06eab610f9e177e9f15772c2f37be73a.bin",
+        "memberSha256": "27961f176cf360eb079f483afea4b15a3e64f2ebb6c7d40e65e34c5e444543b6",
+        "memberBytes": 3629124
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/delta.json",
+      "bytes": 35550,
+      "sha256": "280e27ed432b310a3865cb76a1485420b0d0c3aef04d30d0bfaed7eaac16c547"
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/local_history_act2enemyduel_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "local/history/act2enemyduel/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "c28a7242eb53d5236eba96a52f4a247c47b604851e534772f28cb55a91bfd206",
+      "memberBytes": 523588,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 485433,
+        "sha256": "98f3f6337a69beb4ea5fa890034d59848c505a3a2e8226d0436c3fdf2f54df73",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "9e41f12bb02f244aba21d36ca48f80731a1552a7ef98f742a5264795c45e6d26",
+        "memberBytes": 500311
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/patches.zip",
+      "bytes": 5818,
+      "sha256": "f51ae4da532e85d9f9feb3b4c096f2a733b7a84a16ec5cd60bc8a29a62afa7ff"
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01a_level_act2enemyduel_01a.dat",
+      "bytes": 730681,
+      "sha256": "0ee678e2a8f4ae745e86689ab28ef173d37f6cb11205fba9d3701a233eeb074e",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "scenes/activities/act2enemyduel/level_act2enemyduel_01a/level_act2enemyduel_01a.ab",
+      "memberSha256": "d93d6c7abf1efc0746bfbeafadabdf31cd0843ba98b0f60ba731bd2debe68f7c",
+      "memberBytes": 1049559
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01a_level_act2enemyduel_01a_lighting_settings.dat",
+      "bytes": 1686,
+      "sha256": "7ed974316e5cf6c8041332878f81504883eac51af1d481a113d2a3292b82262a",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "scenes/activities/act2enemyduel/level_act2enemyduel_01a/level_act2enemyduel_01a_lighting_settings.ab",
+      "memberSha256": "85698190259afcedaf25defc21d1209af185de8955aa3026842cbf53b19b4481",
+      "memberBytes": 1762
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01a_level_act2enemyduel_01a_lightingdata.dat",
+      "bytes": 538477,
+      "sha256": "d150d6b5a8df2e90b0d73848671e5c9aff4107da42c66987c19a783103ba22ec",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "scenes/activities/act2enemyduel/level_act2enemyduel_01a/level_act2enemyduel_01a/lightingdata.ab",
+      "memberSha256": "b643eabe6cbc670ab26c415e494a1371a764e2a816f1adb0169deb203b40fb2f",
+      "memberBytes": 606464
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01b_level_act2enemyduel_01b.dat",
+      "bytes": 686117,
+      "sha256": "4927c38ed060a71865c161aef078c226db22dcd48f1b447e20a36b0cda3e5b8b",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "scenes/activities/act2enemyduel/level_act2enemyduel_01b/level_act2enemyduel_01b.ab",
+      "memberSha256": "4a51df85afa941cb26e4f0ac3704fa1a318823046bad4d866e128d0211351fea",
+      "memberBytes": 988824
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01b_level_act2enemyduel_01b_lighting_settings.dat",
+      "bytes": 1687,
+      "sha256": "d9445487dc88ee02f97ae4bd2f831e023ce11b3df1f5705debbe960f92624cd0",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "scenes/activities/act2enemyduel/level_act2enemyduel_01b/level_act2enemyduel_01b_lighting_settings.ab",
+      "memberSha256": "284a8b902e72a80418153d1d0b591347e2a99913e6273c3a24b5a0bc4966a0e8",
+      "memberBytes": 1762
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/scenes_activities_act2enemyduel_level_act2enemyduel_01b_level_act2enemyduel_01b_lightingdata.dat",
+      "bytes": 539164,
+      "sha256": "9a6bff54903b35b926a98f5c96770dd0960db340c64c0ca09bfe2cbe8b47573f",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "scenes/activities/act2enemyduel/level_act2enemyduel_01b/level_act2enemyduel_01b/lightingdata.ab",
+      "memberSha256": "a3359e5c8af9c59aa156a1ebc79dcc604b0aa7142d9a4bcdad7d172ceef747bb",
+      "memberBytes": 606995
+    },
+    {
+      "path": "26-12-23-16-37-55-ac7c2c977d9d29ae/spritepack_ui_zone_home_theme_act2enemyduel.dat",
+      "bytes": 44187,
+      "sha256": "f1f4d428028065c6688188318c028026124500c2a34c074039d84975f75c6621",
+      "cdnVersion": "25-09-09-12-07-28_54e22e",
+      "member": "spritepack/ui_zone_home_theme_act2enemyduel.ab",
+      "memberSha256": "bf07be0c8d2be8024fe943080f30c3b59e7915f1de8f426fd362448ea26d7fde",
+      "memberBytes": 54398
     }
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "reopen": {"kind": "story", "type": "ACT_FOOTBALL", "resources": "delta", "medals": "hidden"},
+  "restoration": {
+    "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+    "levels": 14,
+    "routes": ["DYNAMIC_PAGE", "TEMPLATE_TRAP_VIEW"]
+  }
+}

@@ -45,3 +45,13 @@ def build_assist_char_obj(player_data, char_id):
     char_obj = source["troop"]["chars"][str(char_num_id)].copy()
     convert_char_obj_to_assist_char_obj(char_obj)
     return char_obj
+
+
+def squad_assist(player_data, char_id, uid):
+    """The virtual player's support card for a requested operator."""
+    return {
+        "uid": uid, "aliasName": None, "nickName": "Undergraduate", "nickNumber": "1234",
+        "level": 120, "avatarId": "0", "avatar": {"type": "ICON", "id": "avatar_def_01"},
+        "lastOnlineTime": 1700000000, "assistCharList": [build_assist_char_obj(player_data, char_id), None, None],
+        "powerScore": 0, "isFriend": True, "canRequestFriend": False, "assistSlotIndex": 0,
+    }

@@ -61,7 +61,7 @@ def simple_token_count(counters, token, *, missing=None):
     return None
 
 
-def _record_token_totals(player_data, activity, rules, counters):
+def record_token_totals(player_data, activity, rules, counters):
     tokens = {
         rule["unlockParam"][1] for rule in rules
         if rule["template"] == TOTAL_TOKEN_TEMPLATE and names_activity(rule["unlockParam"][0], activity)
@@ -144,7 +144,7 @@ def record_opening_activity_battle_medals(player_data, attempt, summary):
     # The permanent version's rules cover the same-battle counts of an activity that has one.
     templates = {TOTAL_TOKEN_TEMPLATE} if permanent_suite(activity) else BATTLE_TOKEN_TEMPLATES
     rules = battle_medal_rules(activity, templates)
-    totals = _record_token_totals(player_data, activity, rules, counters)
+    totals = record_token_totals(player_data, activity, rules, counters)
     for rule in rules:
         if rule["template"] == TOTAL_TOKEN_TEMPLATE:
             rule_activity, token, target = rule["unlockParam"].copy()

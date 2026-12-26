@@ -59,15 +59,6 @@ def _market_unavailable(player_data, timestamp, activity_id):
     return not _market_open(player_data, timestamp, activity_id)
 
 
-def _owns_exclusive_item(player_data, item):
-    if item["type"] == "CHAR_SKIN":
-        return player_owns_skin(player_data, item["id"])
-    if item["type"] == "FURN":
-        furniture = player_data["building"]["furniture"]
-        return item["id"] in furniture and furniture[item["id"]]["count"] > 0
-    return False
-
-
 def _furniture_room(player_data, item):
     if item["type"] != "FURN":
         return None
@@ -80,7 +71,7 @@ def _furniture_cap_reached(player_data, item, count):
 
 
 def _conversion(player_data, activity_id, item, count=1):
-    """The grants that `count` copies of the good convert to (furniture that fits, REP_COIN), else None."""
+    """The grants for a purchase with at least one conversion, else None."""
     reward = {**item, "count": item["count"] * count}
     grants = replicate_reward(player_data, activity_id, reward)
     return None if grants == [reward] else grants
@@ -99,14 +90,14 @@ def _bought_count(shop, good_id):
     return next((row["count"] for row in shop["info"].copy() if row["id"] == good_id), 0)
 
 
-def _sync_external_receipt(player_data, shop, good, timestamp):
-    """Record an outfit owned from elsewhere as bought, and drop the record once the item is gone."""
+def _sync_external_receipt(player_data, shop, good, timestamp, replicas):
+    """Hide externally owned outfits unless the rerun offers vouchers for them."""
     good_id, item = good["goodId"], good["item"]
     extra = player_data.extra_save.save_obj
     external_receipts = extra.get(EXTERNAL_RECEIPTS, {})
-    owned = _owns_exclusive_item(player_data, item)
+    owned = item["id"] not in replicas and player_owns_skin(player_data, item["id"])
     # The client reads sold-out status from purchase history.
-    if owned and item["type"] == "CHAR_SKIN" and good_remaining(shop, good) == good["availCount"]:
+    if owned and good_remaining(shop, good) == good["availCount"]:
         _record_normal_purchase(shop, good_id, good["availCount"], timestamp)
         external_receipts[good_id] = True
         extra[EXTERNAL_RECEIPTS] = external_receipts
@@ -166,7 +157,8 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
                 limit = max(limit, _bought_count(shop, good_id))
             good.update(goodType="NORMAL", progressGoodId=None, price=row["price"], availCount=limit)
         good = {**good, "goodId": good_id}
-        _sync_external_receipt(player_data, shop, good, timestamp)
+        if kind == "CHAR_SKIN":
+            _sync_external_receipt(player_data, shop, good, timestamp, replicas)
         room = _furniture_room(player_data, item)
         if listing and room is not None and good["availCount"] >= 0 and item_id not in replicas:
             remaining = good_remaining(shop, good)

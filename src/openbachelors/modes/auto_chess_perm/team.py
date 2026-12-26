@@ -12,7 +12,7 @@ from ...util.faketime import faketime
 from ...util.profile_store import profile_id
 from . import effects, game, pieces, state, wire
 from .rounds import FAR_SECONDS
-from .squad import own_operators
+from .squad import own_operators, squad_rows
 from .wire import PlayerState, TeamState
 
 
@@ -150,10 +150,10 @@ def _shop_operators():
     return [(identifier, piece) for identifier, piece in pieces.shop_pieces() if not piece.is_item]
 
 
-def banned_units(player_data, bonds, banned):
+def banned_units(player_data, run, bonds, banned):
     """For each of `bonds` the operators, the player's own included, that the banned bonds take away."""
     operators = [(identifier, piece.bonds) for identifier, piece in _shop_operators()]
-    operators += own_operators(player_data).items()
+    operators += own_operators(player_data, run).items()
     gone = [(identifier, own) for identifier, own in operators if is_banned(own, banned)]
     return [
         {"bondId": bond, "chessIdentifiers": [identifier for identifier, own in gone if bond in own]}
@@ -191,7 +191,7 @@ def status(player_data, run):
     uid = player_data["status"]["uid"]
     options = [
         {"optionId": option,
-         "banned": banned_units(player_data, drawn_bans(run, option), banned_bonds(run, option))}
+         "banned": banned_units(player_data, run, drawn_bans(run, option), banned_bonds(run, option))}
         for option in (1, 2)
     ]
     player = {
@@ -215,8 +215,9 @@ def _status_reply(player_data, run):
     return (wire.TEAM_STATUS, status(player_data, run))
 
 
-def _start_scene(run):
+def _start_scene(player_data, run):
     run["teamState"] = TeamState.IN_BATTLE
+    run["squad"] = squad_rows(player_data)
     run["bannedBonds"] = banned_bonds(run, run["optionId"])
     operators = [
         [identifier, piece.tier] for identifier, piece in _shop_operators()
@@ -232,13 +233,13 @@ def countdown_over(player_data, run, end_ts):
     if run["countdownEndTs"] != end_ts or run["teamState"] not in (TeamState.COUNT_DOWN, TeamState.IN_BATTLE):
         return []
     if run["teamState"] == TeamState.COUNT_DOWN:
-        _start_scene(run)
+        _start_scene(player_data, run)
     return [_status_reply(player_data, run)]
 
 
 def joined(player_data, run):
     if run["teamState"] == TeamState.COUNT_DOWN and faketime() >= run["countdownEndTs"]:
-        _start_scene(run)
+        _start_scene(player_data, run)
     return [_status_reply(player_data, run)]
 
 
@@ -252,7 +253,7 @@ def _may_choose(player_data, run, band_id):
 
 def _own_choice(player_data, run, identifiers):
     """{identifier: bonds} of the chosen own operators that may come along, as many of a tier as allowed."""
-    own, banned = own_operators(player_data), banned_bonds(run, run["optionId"])
+    own, banned = own_operators(player_data, run), banned_bonds(run, run["optionId"])
     limits, chosen = state.season_table()["constData"]["diyCharLimitForLevels"], {}
     for identifier in identifiers:
         tier = pieces.catalog()[identifier].tier if identifier in own else None

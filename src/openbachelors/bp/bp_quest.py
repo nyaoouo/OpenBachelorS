@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from fastapi import Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from ..const.json_const import true, false, null
+from ..const.json_const import false
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, ASSIST_JSON
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
@@ -16,7 +16,7 @@ from ..util.helper import (
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.assist_ext import (
-    build_assist_char_obj,
+    squad_assist,
     profession_lst,
     profession_assist_lst_dict,
 )
@@ -208,24 +208,7 @@ async def quest_getAssistList(player_data, request: Request):
     response = {"allowAskTs": 1700000000, "assistList": []}
 
     for assist_char_id, friend_uid in zip(assist_lst, friend_uid_lst):
-        assist_char_obj = build_assist_char_obj(player_data, assist_char_id)
-        response["assistList"].append(
-            {
-                "uid": friend_uid,
-                "aliasName": null,
-                "nickName": "Undergraduate",
-                "nickNumber": "1234",
-                "level": 120,
-                "avatarId": "0",
-                "avatar": {"type": "ICON", "id": "avatar_def_01"},
-                "lastOnlineTime": 1700000000,
-                "assistCharList": [assist_char_obj, null, null],
-                "powerScore": 0,
-                "isFriend": true,
-                "canRequestFriend": false,
-                "assistSlotIndex": 0,
-            }
-        )
+        response["assistList"].append(squad_assist(player_data, assist_char_id, friend_uid))
 
     return response
 

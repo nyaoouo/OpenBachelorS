@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act1dp (ACT_DP, isReplicate false, two ungroupedMedalIds), resource delta for the historical page and 15 levels", "recorded": "2026-12-26"},
+  {"target": "/restoration", "class": "生成", "source": "restoration kit events/act1dp/event.json from 26-09-22-07-47-20_6c71fa, inspect.json lists 15 named levels and BATTLE_FINISH; audioBundle for three battle sounds the ambience bundle of today no longer has", "recorded": "2026-12-26"}
+]

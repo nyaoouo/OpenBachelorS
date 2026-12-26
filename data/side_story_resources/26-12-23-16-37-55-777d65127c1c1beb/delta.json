@@ -1,0 +1,2508 @@
+{
+  "format": 1,
+  "activity": "act1football",
+  "bundles": [
+    {
+      "name": "activity/[uc]act1football.ab",
+      "file": "activity_[uc]act1football.dat",
+      "memberSha256": "7eb6cbdb7e43435a126c2e1aa10e421716096b0c08e7cd4894450d8511a1320c",
+      "metadata": {
+        "hash": "babad0efbd2e4dd9015ea37e3e7836f8",
+        "md5": "782f2b8087189ceff60331ae0d97b493"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "activity/commonassets.6b4de3.ab",
+          "arts/ui/[uc]charcommon.cd0b9c.ab",
+          "arts/ui/[uc]common.970fee.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "ui/[pack]charselect.98362f.ab",
+          "ui/[pack]commoncharselect.602c9c.ab",
+          "ui/[uc]charsortfilter.b3e697.ab",
+          "ui/character/dyn_panel_char_talent_item.44a4b8.ab",
+          "ui/character/dyn_skill_tag_text.23e3fd.ab",
+          "ui/character/dyn_skill_tag_time.dae23d.ab",
+          "ui/characterrepo/animation/char_select_filter_show.ef103e.ab",
+          "ui/characterrepo/animation/star_mark_edit_btn_show.535991.ab",
+          "ui/characterrepo/animation/star_mark_edit_show.f50748.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "file": "anon_eeec28316d51334582a9825207cf37c5.dat",
+      "memberSha256": "c3d5079f501c0ef52e52fd178b7aa88fd1ee416223ae6b7ceedb664f3d714d64",
+      "metadata": {
+        "meta": 1,
+        "hash": "15e0ef10ee6ad580d8811cea8dd0642d",
+        "md5": "15e0ef10ee6ad580d8811cea8dd0642d"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/guidebookpages/activity/[pack]act1football.ab",
+      "file": "arts_guidebookpages_activity_[pack]act1football.dat",
+      "memberSha256": "801850ab9f2d99e51089de680cc9788c7afe06efd02be22dc8d765e66ef50736",
+      "metadata": {
+        "hash": "055b80436af6efe594cffaf50093ec39",
+        "md5": "788f542832c8492a2e77287807b99e63"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "file": "arts_ui_stage_mappreview_h2_act1football_1_0.dat",
+      "memberSha256": "459b441eccf93eb3138b84b4b3e506b6459feefc74e251cd624ef39a929b7522",
+      "metadata": {
+        "hash": "b2ea96599f4822f20589da9fdae55d4d",
+        "md5": "a15b0e8e51d47e5f959fb55e5a27b382"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "file": "arts_ui_stage_mappreview_h2_act1football_a_0.dat",
+      "memberSha256": "69dde1e8bc0c623eaeacc24de76bb72d1bc2224cf3b38b203ff05ff1af93c15b",
+      "metadata": {
+        "hash": "13a3f617d6e28271fba67da0ede22191",
+        "md5": "d7c6898b49a0f8b76158c0e2b7a43a1c"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/custom_se/act1football.ab",
+      "file": "audio_custom_se_act1football.dat",
+      "memberSha256": "56e58622919fb852bb6ef49cc8cf421f0010e062ed8718c99c80d06372d6ffc0",
+      "metadata": {
+        "hash": "bcafb18fa9046bfba2324c6b67c2b741",
+        "md5": "5056073309659b0d5bdf4d9efeb57381"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act1football/m_sys_act1football.ab",
+      "file": "audio_sound_beta_2_music_act1football_m_sys_act1football.dat",
+      "memberSha256": "108be3169c96d581bb8df331e3835234efe171a1dd2246a229a768ece877ce76",
+      "metadata": {
+        "hash": "07d3439c0d1e0181f155dd2d5651ace3",
+        "md5": "14f8e134eaf2ae1bda6baa958b1e39f9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act1multi/m_bat_act1multi.ab",
+      "file": "audio_sound_beta_2_music_act1multi_m_bat_act1multi.dat",
+      "memberSha256": "12c5813e78295f5407e71d24cbce890a91eb966c9a615c6272aaaff39e77a0ba",
+      "metadata": {
+        "hash": "7c2520c30bc222fbc7e6359957705570",
+        "md5": "2b61dc9ea233fa8562bb65100ca9139a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1football/arts/ui/stage/[uc]homeentry.ab",
+      "file": "local_history_act1football_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "321ad085669d959dfcdc0eea2ec65bac5c4c2d13bd37d59a971659222e54feed",
+      "metadata": {
+        "hash": "36cbbff746fcef341df245919cb11c09",
+        "md5": "36cbbff746fcef341df245919cb11c09"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_01/level_act1football_01.ab",
+      "file": "scenes_activities_act1football_level_act1football_01_level_act1football_01.dat",
+      "memberSha256": "06052c189b136fbd8ac17640cb215091be94861d48a7dcee929f51ccfd900529",
+      "metadata": {
+        "hash": "fd5777f86019a867b307fa2db70f9a0e",
+        "md5": "9be1e0da9c2eddc23b3f9147a5ddbf90"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_01/level_act1football_01_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_01_level_act1football_01_lightingdata.dat",
+      "memberSha256": "e8b1920f118849c2c9126e28c55344d812f14fe18ba82789165129a7b1e7bc9a",
+      "metadata": {
+        "hash": "eeff8c96ea386ce5fd089b46a490f753",
+        "md5": "60ee91b3bbf1fd3268dc768f980664e0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_01/level_act1football_01_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_01_level_act1football_01_lighting_settings.dat",
+      "memberSha256": "4ab338c1218f3752b8ac458a2047d5e89c1511ee736b57c872d7273e5273ab64",
+      "metadata": {
+        "hash": "09451b932f052930e8abc681acd2fa9b",
+        "md5": "fc168e210d5c091f4978c0e7f1288479"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_02/level_act1football_02.ab",
+      "file": "scenes_activities_act1football_level_act1football_02_level_act1football_02.dat",
+      "memberSha256": "a35bd59ac370bef235ba21ac6a8fe18551f7eaa3c60436b87ddc24e4725f8ffe",
+      "metadata": {
+        "hash": "1117420f25332351a31b48da53df894b",
+        "md5": "3f5bdd3f855f3817800176810d77149c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_desert_city/res.5b9dd4.ab",
+          "arts/maps/map_seashore/res.b9d831.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_02/level_act1football_02_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardblend.2608b7.ab",
+          "shaders/standardhighlight.f1a339.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_02_level_act1football_02_lightingdata.dat",
+      "memberSha256": "31f84b194781e2582b8e4d819f6cba8c7cc647d52f5a84ae4add8a345731e8d2",
+      "metadata": {
+        "hash": "16707d461bfba83a81bda1c23da06e1e",
+        "md5": "ec61949c534300e1fa776d5c3e33ca6b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_02/level_act1football_02_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_02_level_act1football_02_lighting_settings.dat",
+      "memberSha256": "df91b046094efe43c96448759ee8ba5fa65aa71a76e100feba18cabb14149ef1",
+      "metadata": {
+        "hash": "e00bc223c8ee47a878166c2d288bbf8f",
+        "md5": "11d6b240b8ff2cf8e154d65535137ce5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_03/level_act1football_03.ab",
+      "file": "scenes_activities_act1football_level_act1football_03_level_act1football_03.dat",
+      "memberSha256": "cc36646bca0a56396797fb6b6bc60f7fb639106b17cc1ca9531dd038eeb54113",
+      "metadata": {
+        "hash": "152f05dc98c3d167f266a519066b6196",
+        "md5": "bdc74f494d9dbfd52f346fa4ca4168f0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/background_mesh/bg_lmc.9eb091.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_03/level_act1football_03_lighting_settings.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_03_level_act1football_03_lightingdata.dat",
+      "memberSha256": "5067c93fe3e453ee9bca033876c9d215a1590fa409c37c918836698d05dfe6bc",
+      "metadata": {
+        "hash": "70e281f5c3c61055fd097d4ce1bfcff7",
+        "md5": "d12c20cdcf2a3f45d01fa5881ea0e034"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_03/level_act1football_03_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_03_level_act1football_03_lighting_settings.dat",
+      "memberSha256": "89b1d3ef62efdf983bd175fc22f147c17b746c737f980439a7da89505d08038e",
+      "metadata": {
+        "hash": "520a8d2d44d4f302a6453a8588f11f90",
+        "md5": "58c74c9d0d549073dba763930afa81db"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_04/level_act1football_04.ab",
+      "file": "scenes_activities_act1football_level_act1football_04_level_act1football_04.dat",
+      "memberSha256": "77ef9623e9b269dbef40eca838d5ce78ad2d5a77d4ebb44973e5dd4a7ea9d774",
+      "metadata": {
+        "hash": "9d7c28276af9357ff940e4d00ada66e7",
+        "md5": "627ba6b503f6e4655099dccb697c02fe"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/commonresource/level_main_08-08/cubemap.9a6ee9.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild/background_mesh/s_background_icewild.9e95b3.ab",
+          "arts/maps/map_icewild/res.476c61.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_04/level_act1football_04_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardice.358b3c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_04_level_act1football_04_lightingdata.dat",
+      "memberSha256": "251373fd0fdbc749806e764b8bd89c26d95be95df1516392187dbbe94cb788d2",
+      "metadata": {
+        "hash": "dd04150a989e788eec587225e6cddd22",
+        "md5": "ae90d28855572baea3a6c44b1181852a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_04/level_act1football_04_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_04_level_act1football_04_lighting_settings.dat",
+      "memberSha256": "308158830ab907d8548f9694334116d0a0b4863a459445b3444879733c639688",
+      "metadata": {
+        "hash": "0db48f9a815272d5cfeceb29ae466bfb",
+        "md5": "75adf20e679b04aa79f04fbad6f390d1"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_05/level_act1football_05.ab",
+      "file": "scenes_activities_act1football_level_act1football_05_level_act1football_05.dat",
+      "memberSha256": "999c457f20008a738c41b08a4dccb8550abf24b490521c47766400ab137f9564",
+      "metadata": {
+        "hash": "0a6aabf60f2628505beaa3ba8386c9d0",
+        "md5": "56a88ee9c20df6a7c40ef0488e655b4b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_05/level_act1football_05_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_05_level_act1football_05_lightingdata.dat",
+      "memberSha256": "1ef3a88eba380accf41695fbb771e4d039a01a1049fe5a2e8e9121a57f292f74",
+      "metadata": {
+        "hash": "6dcc3ff85f39ed98db4b4f0e655ec934",
+        "md5": "71e3ae5fb3b0ae4ac662d85c4f2499d7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_05/level_act1football_05_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_05_level_act1football_05_lighting_settings.dat",
+      "memberSha256": "9ad1c90b1ac37970e0c8d1fb3de57e3fae446e5f006790f861a211d8dbdbae94",
+      "metadata": {
+        "hash": "c704d38e83095884afda620f1499b935",
+        "md5": "d564fd48ac94d1edb39ccaf35ae0aa93"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_06/level_act1football_06.ab",
+      "file": "scenes_activities_act1football_level_act1football_06_level_act1football_06.dat",
+      "memberSha256": "2fe6f2b114d0c4f7c3cc3fdea29a449c7b48ea720a0dfe657bacf6da8124ae41",
+      "metadata": {
+        "hash": "77ad9e088d6adc054c5c63a667c8f7d1",
+        "md5": "c076692c55f9052ddc10ae361fd32aa6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/commonresource/level_main_08-08/cubemap.9a6ee9.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild/background_mesh/s_background_icewild.9e95b3.ab",
+          "arts/maps/map_icewild/res.476c61.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_06/level_act1football_06_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardice.358b3c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_06_level_act1football_06_lightingdata.dat",
+      "memberSha256": "a46b4f88dc21a8edba8f8e19196053274ed482fa7d6af62d04693209dd1b83e9",
+      "metadata": {
+        "hash": "f1546b85c0637d01e1f3b8e683158fa6",
+        "md5": "68c2563dfd3aba301afeaac561006763"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_06/level_act1football_06_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_06_level_act1football_06_lighting_settings.dat",
+      "memberSha256": "8996fa3c3fddda881dc8f78e86ece3ef3860825875ec05ebe0faa3ff6d5adff5",
+      "metadata": {
+        "hash": "3ef327421c84e34556be3ac7e0381b7f",
+        "md5": "6bd3d5ef717f0c528533ae83f0a20737"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_07/level_act1football_07.ab",
+      "file": "scenes_activities_act1football_level_act1football_07_level_act1football_07.dat",
+      "memberSha256": "ad227fbc5821c157bfe5f6e0596d9700edf88338eaf538544187b9520fecfee0",
+      "metadata": {
+        "hash": "dea528b0bdd542ab8dca14438f54121b",
+        "md5": "55112b9da7ff00901da95a6917569d23"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_daodunjue/res.697394.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_07/level_act1football_07_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_07_level_act1football_07_lightingdata.dat",
+      "memberSha256": "10bb94768c1c844409c8f1de667a07e820c436ba00b86a54b15df6fe1a65c4e2",
+      "metadata": {
+        "hash": "3605dd6f8c029cc3148b54cb7d58e3b7",
+        "md5": "7515ef9fd9ea02e75e100dca2dbc8565"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_07/level_act1football_07_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_07_level_act1football_07_lighting_settings.dat",
+      "memberSha256": "7654b3bc4275f9697528a62ed07d1050e7621b5831f0aec300ece441849bfba3",
+      "metadata": {
+        "hash": "197ac0f3192b5cb6f610cf3404fcf072",
+        "md5": "05da24e0c794a0fde2a5bb31c6f7fb8f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01.dat",
+      "memberSha256": "1917abbe6f1049dcb69525e5c895ce83fb9c9ea0941090a3b68a62518ae5443a",
+      "metadata": {
+        "hash": "843f8d05c0d7e859cc6454799260e9e2",
+        "md5": "98744262c315f7aa5ea9eeda488307b2"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01_lightingdata.dat",
+      "memberSha256": "7750c025aed20cda1d58726cb1b3f6f7392d94646ff239d50fb6ca3bc4e891b5",
+      "metadata": {
+        "hash": "61bec1ea30c82b1363578e5fa0d0a1a5",
+        "md5": "e71249fac21f8aabe5d3a8aa1b5b4191"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex01_level_act1football_ex01_lighting_settings.dat",
+      "memberSha256": "7c7f46c46ce2ae136458b77c7ad13b7305fe2f1f8e667d91e20e8dcd9afbb8d3",
+      "metadata": {
+        "hash": "70e2bc391b92762c138bdf4819947fe9",
+        "md5": "211cb283b45184e35b327c2ffd52c38d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02.dat",
+      "memberSha256": "5c0f651cb1f9c8fede846549aaa97aacd20970e295a4ab28dd579ec949edd7eb",
+      "metadata": {
+        "hash": "2c79ee45ba167fe47b0a9ec171dc4c6f",
+        "md5": "f25e4eb74bad2ec081662769fa31af0c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/background_mesh/bg_lmc.9eb091.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02_lighting_settings.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02_lightingdata.dat",
+      "memberSha256": "8ce3a85b535a4a5d122e9a8b41d934c6d0015f124adbed10f4148c46a78ada10",
+      "metadata": {
+        "hash": "d670a748f9452cd7cadf5b0252ddf5db",
+        "md5": "b4853725ec4987f886013ffc32517071"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex02_level_act1football_ex02_lighting_settings.dat",
+      "memberSha256": "f8696357844ec7fb43bf289f3b7c81c372040520ce9de65fa834b1271327d908",
+      "metadata": {
+        "hash": "cc2d71b9baea2b135a49512352d610b3",
+        "md5": "a64e0842d62ed53bd2fd67e9f6752975"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03.dat",
+      "memberSha256": "49ef2663f58c56e1a887e330985d6c14c4b2ece38f474fcc4a99011494ff0ec1",
+      "metadata": {
+        "hash": "353bf609a4a4351722a1e044a47cfc1a",
+        "md5": "f2a88fb8d64b0e6cd190b4299db00dc9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_desert_city/res.5b9dd4.ab",
+          "arts/maps/map_seashore/res.b9d831.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardblend.2608b7.ab",
+          "shaders/standardhighlight.f1a339.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03_lightingdata.dat",
+      "memberSha256": "9ad449f2ee6852bd20368d1eaf1696ea70a0c4289a94d0ba9cb88e29cb0f4ab8",
+      "metadata": {
+        "hash": "754e105fb88f36b70302ac480cdf54c8",
+        "md5": "4ad8779441e57787feea570979340bf8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex03_level_act1football_ex03_lighting_settings.dat",
+      "memberSha256": "31f3eeff5b82ff47bdc388fb60cac0dfb7c99c0c31ae1f11dd5607f6aac6a83f",
+      "metadata": {
+        "hash": "41753c01f8b9d207f3b4272e8c994d49",
+        "md5": "6f8e25850e43ef7c949cf4c920527ff4"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04.dat",
+      "memberSha256": "cbbf16c22e9726b35fa97d4cb878e667c551a2346aaea3bbbe9c91cf20912951",
+      "metadata": {
+        "hash": "f4d4d318991d3d2b0d249168b6259f15",
+        "md5": "0288eba4e3b1b3339814a75ff3b7e417"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04_lightingdata.dat",
+      "memberSha256": "436a20082823c5e7b516b0b03602d1d860c0090e89575633b2cae99da6d73e74",
+      "metadata": {
+        "hash": "da89461bf29ecdb6de4d23f99c0891cb",
+        "md5": "88b4e2e5737147ed3a06928b1b6e8b6b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_ex04_level_act1football_ex04_lighting_settings.dat",
+      "memberSha256": "582d93849a2a5147c52bc1c066f09f0a431a8dcd0aa2c0b97ede7ac52dc31ee9",
+      "metadata": {
+        "hash": "e945d1d77e45c1fb37bc3f90a3b57ac6",
+        "md5": "ecc5c8e32de7952b8e61b4b1b02a0adb"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1.ab",
+      "file": "scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1.dat",
+      "memberSha256": "420e80699d517e2f82dd12e028355340a7b66757bda25abdaa14ac0635840075",
+      "metadata": {
+        "hash": "28679e9d3dec7b6fd0f605f356c28486",
+        "md5": "018a5b2a0986220c1205b80d7d891e87"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1_lightingdata.dat",
+      "memberSha256": "bf57bc99c96ef75a7d08ac5c2bd15168f3634fbfd33e9aee6cd8f1dffe01ae40",
+      "metadata": {
+        "hash": "0bb01b1a67631b076f00b91a0c76623a",
+        "md5": "5650514f94c6832fddf4110978da5508"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_sub-1-1_level_act1football_sub-1-1_lighting_settings.dat",
+      "memberSha256": "6dd8dd0489ce35fc58840b6ad4e6ba0ff470d8f2e7b986082b61a5108f8051c3",
+      "metadata": {
+        "hash": "3a292d7e8df6675114900a4a1073b10e",
+        "md5": "e3d68f80c50417528f590f1ff9eb8329"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2.ab",
+      "file": "scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2.dat",
+      "memberSha256": "bf5e9ea6818b3dd87ab83d77247a0601531e90cb0995fadde0e433c8959ca6e7",
+      "metadata": {
+        "hash": "1f434597432543cf771f209b8b26e3bb",
+        "md5": "6c299dfce104b40020b149648bfd2c39"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2_lightingdata.dat",
+      "memberSha256": "3639d85ad9041bf52ffaefae4c43ab66987b4856fe44e343ebfecbdfd0cc7dab",
+      "metadata": {
+        "hash": "4aa67a0db790ad2ce7050541b426ff9d",
+        "md5": "bf54772d4bcc93e136c5e42c3de0b068"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_sub-1-2_level_act1football_sub-1-2_lighting_settings.dat",
+      "memberSha256": "cbde03829e347c2e15b2d6f6b8cf10cf7599e533003883c63fd831ee28e361dc",
+      "metadata": {
+        "hash": "1602392727eac4b845dcf29531efb8a1",
+        "md5": "966ab59b417009afc7e9f246f168caf7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01.ab",
+      "file": "scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01.dat",
+      "memberSha256": "8bcb5312e42debec89e9a905462684e1cbc0275461b5c5f44a2b15a83f9f176b",
+      "metadata": {
+        "hash": "23163a96845f4cb4d9f63b71401bd144",
+        "md5": "ce00b6ba6c801a14e325c1b62d240a34"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+          "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+      "file": "scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01_lightingdata.dat",
+      "memberSha256": "e95853b4b9892a68f91a8ea22a224f70a5e31ea3ac1154793370c354993bbe10",
+      "metadata": {
+        "hash": "39aebd4939b29b90d8d5a5c1df1c1b28",
+        "md5": "d16208de037efafa94c2e16af0943197"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01_lighting_settings.ab",
+      "file": "scenes_activities_act1football_level_act1football_tr01_level_act1football_tr01_lighting_settings.dat",
+      "memberSha256": "0a4d07b722e18dc30a1d162e717f694b1f84435604c1bbf873fc4210c7656d59",
+      "metadata": {
+        "hash": "7ebd2abd924245ba372a0f454e0966ce",
+        "md5": "611c9c404f8406a0262bc560e695e74a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_act1football.ab",
+      "file": "spritepack_ui_zone_home_theme_act1football.dat",
+      "memberSha256": "d6c71fafd0ec5d9f17d27db369cee9382a58c22b84f9d445fabf125c217b30ef",
+      "metadata": {
+        "hash": "f9f47ba72ff27ea42fe5934fca690439",
+        "md5": "8f81c527ae1f9a59eb676a59d6c0a53f"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_1",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_1",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_1.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_10",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_10",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_10.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_2",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_2",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_2.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_3",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_3",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_3.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_4",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_4",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_4.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_5",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_5",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_5.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_6",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_6",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_6.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_7",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_7",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_7.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_8",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_8",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_8.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/act1football_teamicon_9",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_teamicon_9",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/act1football_teamicon_9.png"
+    },
+    {
+      "address": "activity/[uc]act1football/arts/teamicon/team_icon_hub",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "team_icon_hub",
+      "path": "dyn/activity/[uc]act1football/arts/teamicon/team_icon_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1football/kvs/act1football_img_01_0",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_img_01_0",
+      "path": "dyn/activity/[uc]act1football/kvs/act1football_img_01_0.png"
+    },
+    {
+      "address": "activity/[uc]act1football/kvs/act1football_img_02_0",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_img_02_0",
+      "path": "dyn/activity/[uc]act1football/kvs/act1football_img_02_0.png"
+    },
+    {
+      "address": "activity/[uc]act1football/kvs/kv_hub",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "kv_hub",
+      "path": "dyn/activity/[uc]act1football/kvs/kv_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/act1football_activity_stage",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_activity_stage",
+      "path": "dyn/activity/[uc]act1football/prefabs/act1football_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/battlefinish/act1football_battle_finish_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_battle_finish_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/battlefinish/act1football_battle_finish_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_card",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_card",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_card.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_card_panel",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_card_panel",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_card_panel.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_char_holder",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_char_holder",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_char_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_detail_attr_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_detail_attr_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_detail_attr_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_detail_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_detail_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_detail_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_ensure_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_ensure_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_ensure_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_pool_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_pool_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_pool_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/act1football_char_select_shuffle_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_char_select_shuffle_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/act1football_char_select_shuffle_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/charselect/char_select_res_holder",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "char_select_res_holder",
+      "path": "dyn/activity/[uc]act1football/prefabs/charselect/char_select_res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/milestone/act1football_milestone_item",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_milestone_item",
+      "path": "dyn/activity/[uc]act1football/prefabs/milestone/act1football_milestone_item.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/milestone/act1football_milestone_state",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_milestone_state",
+      "path": "dyn/activity/[uc]act1football/prefabs/milestone/act1football_milestone_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/pages/act1football_zone_map_page",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_zone_map_page",
+      "path": "dyn/activity/[uc]act1football/prefabs/pages/act1football_zone_map_page.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/prefab_act1football_track_point",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "prefab_act1football_track_point",
+      "path": "dyn/activity/[uc]act1football/prefabs/prefab_act1football_track_point.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/res_holder",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "res_holder",
+      "path": "dyn/activity/[uc]act1football/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/squad/act1football_common_squad_card_with_predefine",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_common_squad_card_with_predefine",
+      "path": "dyn/activity/[uc]act1football/prefabs/squad/act1football_common_squad_card_with_predefine.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/squad/act1football_layout_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_layout_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/squad/act1football_layout_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/squad/act1football_res_holder",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_res_holder",
+      "path": "dyn/activity/[uc]act1football/prefabs/squad/act1football_res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/squad/act1football_top_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_top_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/squad/act1football_top_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/squad/act1football_trap_squad_item_track_point",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_trap_squad_item_track_point",
+      "path": "dyn/activity/[uc]act1football/prefabs/squad/act1football_trap_squad_item_track_point.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/squad/act1football_trap_squad_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_trap_squad_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/squad/act1football_trap_squad_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/templatetrap/act1football_trap_state_view",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_trap_state_view",
+      "path": "dyn/activity/[uc]act1football/prefabs/templatetrap/act1football_trap_state_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/templatetrap/trap_view_holder",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "trap_view_holder",
+      "path": "dyn/activity/[uc]act1football/prefabs/templatetrap/trap_view_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/toast/activity_toast",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "activity_toast",
+      "path": "dyn/activity/[uc]act1football/prefabs/toast/activity_toast.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/zonemap/act1football_zone1_stage_btn",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_zone1_stage_btn",
+      "path": "dyn/activity/[uc]act1football/prefabs/zonemap/act1football_zone1_stage_btn.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/zonemap/act1football_zone_map_state",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "act1football_zone_map_state",
+      "path": "dyn/activity/[uc]act1football/prefabs/zonemap/act1football_zone_map_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/zonemap/panel_football_zone1_map",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "panel_football_zone1_map",
+      "path": "dyn/activity/[uc]act1football/prefabs/zonemap/panel_football_zone1_map.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/zonemap/panel_football_zone2_map",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "panel_football_zone2_map",
+      "path": "dyn/activity/[uc]act1football/prefabs/zonemap/panel_football_zone2_map.prefab"
+    },
+    {
+      "address": "activity/[uc]act1football/prefabs/zonemap/panel_football_zone3_map",
+      "bundle": "activity/[uc]act1football.ab",
+      "asset": "panel_football_zone3_map",
+      "path": "dyn/activity/[uc]act1football/prefabs/zonemap/panel_football_zone3_map.prefab"
+    },
+    {
+      "address": "arts/guidebookpages/activity/[pack]act1football/act1football_guide_1",
+      "bundle": "arts/guidebookpages/activity/[pack]act1football.ab",
+      "asset": "act1football_guide_1",
+      "path": "dyn/arts/guidebookpages/activity/[pack]act1football/act1football_guide_1.png"
+    },
+    {
+      "address": "arts/guidebookpages/activity/[pack]act1football/act1football_guide_2",
+      "bundle": "arts/guidebookpages/activity/[pack]act1football.ab",
+      "asset": "act1football_guide_2",
+      "path": "dyn/arts/guidebookpages/activity/[pack]act1football/act1football_guide_2.png"
+    },
+    {
+      "address": "arts/guidebookpages/activity/[pack]act1football/act1football_guide_3",
+      "bundle": "arts/guidebookpages/activity/[pack]act1football.ab",
+      "asset": "act1football_guide_3",
+      "path": "dyn/arts/guidebookpages/activity/[pack]act1football/act1football_guide_3.png"
+    },
+    {
+      "address": "arts/guidebookpages/activity/[pack]act1football/act1football_guide_4",
+      "bundle": "arts/guidebookpages/activity/[pack]act1football.ab",
+      "asset": "act1football_guide_4",
+      "path": "dyn/arts/guidebookpages/activity/[pack]act1football/act1football_guide_4.png"
+    },
+    {
+      "address": "arts/guidebookpages/activity/[pack]act1football/act1football_guide_5",
+      "bundle": "arts/guidebookpages/activity/[pack]act1football.ab",
+      "asset": "act1football_guide_5",
+      "path": "dyn/arts/guidebookpages/activity/[pack]act1football/act1football_guide_5.png"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act1football",
+      "bundle": "local/history/act1football/arts/ui/stage/[uc]homeentry.ab",
+      "asset": "act1football",
+      "path": "dyn/arts/ui/stage/[uc]homeentry/act1football.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act1football",
+      "bundle": "spritepack/ui_zone_home_theme_act1football.ab",
+      "asset": "act1football",
+      "path": "dyn/arts/ui/stage/hometheme/act1football.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_01",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "asset": "act1football_01",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_02",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "asset": "act1football_02",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_03",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "asset": "act1football_03",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_03.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_04",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "asset": "act1football_04",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_04.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_05",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "asset": "act1football_05",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_05.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_06",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "asset": "act1football_06",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_06.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_07",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_1_0.ab",
+      "asset": "act1football_07",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_07.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_ex01",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "asset": "act1football_ex01",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_ex01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_ex02",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "asset": "act1football_ex02",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_ex02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_ex03",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "asset": "act1football_ex03",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_ex03.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_ex04",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "asset": "act1football_ex04",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_ex04.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_s01",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "asset": "act1football_s01",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_s01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_s02",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "asset": "act1football_s02",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_s02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act1football_tr01",
+      "bundle": "arts/ui/stage_mappreview_h2_act1football_a_0.ab",
+      "asset": "act1football_tr01",
+      "path": "dyn/arts/ui/stage/mappreviews/act1football_tr01.png"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_b_ui_draw",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_b_ui_draw",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_b_ui_draw.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_b_ui_losescore",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_b_ui_losescore",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_b_ui_losescore.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_b_ui_matchstart",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_b_ui_matchstart",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_b_ui_matchstart.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_b_ui_penaltykick",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_b_ui_penaltykick",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_b_ui_penaltykick.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_b_ui_penaltykick_banner",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_b_ui_penaltykick_banner",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_b_ui_penaltykick_banner.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_b_ui_winscore",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_b_ui_winscore",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_b_ui_winscore.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_g_ui_enter",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_g_ui_enter",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_g_ui_enter.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_g_ui_losesettlement",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_g_ui_losesettlement",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_g_ui_losesettlement.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_g_ui_switchbuff",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_g_ui_switchbuff",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_g_ui_switchbuff.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_g_ui_switchzone",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_g_ui_switchzone",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_g_ui_switchzone.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1football/act1football_g_ui_winsettlement",
+      "bundle": "audio/custom_se/act1football.ab",
+      "asset": "act1football_g_ui_winsettlement",
+      "path": "dyn/audio/sound_beta_2/customse/act1football/act1football_g_ui_winsettlement.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1football/m_sys_act1football_intro",
+      "bundle": "audio/sound_beta_2/music/act1football/m_sys_act1football.ab",
+      "asset": "m_sys_act1football_intro",
+      "path": "dyn/audio/sound_beta_2/music/act1football/m_sys_act1football_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1football/m_sys_act1football_loop",
+      "bundle": "audio/sound_beta_2/music/act1football/m_sys_act1football.ab",
+      "asset": "m_sys_act1football_loop",
+      "path": "dyn/audio/sound_beta_2/music/act1football/m_sys_act1football_loop.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1multi/m_bat_act1multi_intro",
+      "bundle": "audio/sound_beta_2/music/act1multi/m_bat_act1multi.ab",
+      "asset": "m_bat_act1multi_intro",
+      "path": "dyn/audio/sound_beta_2/music/act1multi/m_bat_act1multi_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1multi/m_bat_act1multi_loop",
+      "bundle": "audio/sound_beta_2/music/act1multi/m_bat_act1multi.ab",
+      "asset": "m_bat_act1multi_loop",
+      "path": "dyn/audio/sound_beta_2/music/act1multi/m_bat_act1multi_loop.ogg"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_01",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_02",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_02",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_03",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_03",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_04",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_04",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_05",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_05",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_06",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_06",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_07",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_07",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_ex01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_ex01",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_ex01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_ex02",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_ex02",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_ex02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_ex03",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_ex03",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_ex03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_ex04",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_ex04",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_ex04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_sub-1-1",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_sub-1-1",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_sub-1-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_sub-1-2",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_sub-1-2",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_sub-1-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1football/level_act1football_tr01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act1football_tr01",
+      "path": "dyn/gamedata/levels/activities/act1football/level_act1football_tr01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_01",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_02",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_02",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_03",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_03",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_04",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_04",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_05",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_05",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_06",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_06",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_07",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_07",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_08",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_08",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_09",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_09",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_09.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex01",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex02",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex02",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex03",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex03",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex04",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex04",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex05",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex05",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex06",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex06",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex07",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex07",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_ex08",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_ex08",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_ex08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_sub-01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_sub-01",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_sub-01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act24side/level_act24side_tr01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act24side_tr01",
+      "path": "dyn/gamedata/levels/activities/act24side/level_act24side_tr01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_01",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_02",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_02",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_03",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_03",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_04",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_04",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_05",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_05",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_06",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_06",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_07",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_07",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_08",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_08",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex01",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex02",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex02",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex03",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex03",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex04",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex04",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex05",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex05",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex06",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex06",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex07",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex07",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_ex08",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_ex08",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_ex08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_p-1",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_p-1",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_p-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_sub-1-1",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_sub-1-1",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_sub-1-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act50side/level_act50side_tr01",
+      "bundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
+      "asset": "level_act50side_tr01",
+      "path": "dyn/gamedata/levels/activities/act50side/level_act50side_tr01.bytes"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_01/level_act1football_01",
+      "bundle": "scenes/activities/act1football/level_act1football_01/level_act1football_01.ab",
+      "asset": "level_act1football_01",
+      "path": "dyn/scenes/activities/act1football/level_act1football_01/level_act1football_01.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_01/level_act1football_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_01/level_act1football_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_01/level_act1football_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_01/level_act1football_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_01/level_act1football_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_01/level_act1football_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_01/level_act1football_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_01/level_act1football_01_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_01/level_act1football_01_lighting_settings.ab",
+      "asset": "level_act1football_01_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_01/level_act1football_01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_02/level_act1football_02",
+      "bundle": "scenes/activities/act1football/level_act1football_02/level_act1football_02.ab",
+      "asset": "level_act1football_02",
+      "path": "dyn/scenes/activities/act1football/level_act1football_02/level_act1football_02.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_02/level_act1football_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_02/level_act1football_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_02/level_act1football_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_02/level_act1football_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_02/level_act1football_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_02/level_act1football_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_02/level_act1football_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_02/level_act1football_02_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_02/level_act1football_02_lighting_settings.ab",
+      "asset": "level_act1football_02_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_02/level_act1football_02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_03/level_act1football_03",
+      "bundle": "scenes/activities/act1football/level_act1football_03/level_act1football_03.ab",
+      "asset": "level_act1football_03",
+      "path": "dyn/scenes/activities/act1football/level_act1football_03/level_act1football_03.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_03/level_act1football_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_03/level_act1football_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_03/level_act1football_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_03/level_act1football_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_03/level_act1football_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_03/level_act1football_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_03/level_act1football_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_03/level_act1football_03_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_03/level_act1football_03_lighting_settings.ab",
+      "asset": "level_act1football_03_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_03/level_act1football_03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_04/level_act1football_04",
+      "bundle": "scenes/activities/act1football/level_act1football_04/level_act1football_04.ab",
+      "asset": "level_act1football_04",
+      "path": "dyn/scenes/activities/act1football/level_act1football_04/level_act1football_04.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_04/level_act1football_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_04/level_act1football_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_04/level_act1football_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_04/level_act1football_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_04/level_act1football_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_04/level_act1football_04_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_04/level_act1football_04_lighting_settings.ab",
+      "asset": "level_act1football_04_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_04/level_act1football_04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_05/level_act1football_05",
+      "bundle": "scenes/activities/act1football/level_act1football_05/level_act1football_05.ab",
+      "asset": "level_act1football_05",
+      "path": "dyn/scenes/activities/act1football/level_act1football_05/level_act1football_05.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_05/level_act1football_05/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_05/level_act1football_05/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_05/level_act1football_05/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_05/level_act1football_05/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_05/level_act1football_05/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_05/level_act1football_05/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_05/level_act1football_05/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_05/level_act1football_05_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_05/level_act1football_05_lighting_settings.ab",
+      "asset": "level_act1football_05_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_05/level_act1football_05_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_06/level_act1football_06",
+      "bundle": "scenes/activities/act1football/level_act1football_06/level_act1football_06.ab",
+      "asset": "level_act1football_06",
+      "path": "dyn/scenes/activities/act1football/level_act1football_06/level_act1football_06.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_06/level_act1football_06/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_06/level_act1football_06/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_06/level_act1football_06/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_06/level_act1football_06/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_06/level_act1football_06/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_06/level_act1football_06_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_06/level_act1football_06_lighting_settings.ab",
+      "asset": "level_act1football_06_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_06/level_act1football_06_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_07/level_act1football_07",
+      "bundle": "scenes/activities/act1football/level_act1football_07/level_act1football_07.ab",
+      "asset": "level_act1football_07",
+      "path": "dyn/scenes/activities/act1football/level_act1football_07/level_act1football_07.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_07/level_act1football_07/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_07/level_act1football_07/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_07/level_act1football_07/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_07/level_act1football_07/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_07/level_act1football_07/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_07/level_act1football_07/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_07/level_act1football_07/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_07/level_act1football_07_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_07/level_act1football_07_lighting_settings.ab",
+      "asset": "level_act1football_07_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_07/level_act1football_07_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01",
+      "bundle": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01.ab",
+      "asset": "level_act1football_ex01",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01_lighting_settings.ab",
+      "asset": "level_act1football_ex01_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex01/level_act1football_ex01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02",
+      "bundle": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02.ab",
+      "asset": "level_act1football_ex02",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02_lighting_settings.ab",
+      "asset": "level_act1football_ex02_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex02/level_act1football_ex02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03",
+      "bundle": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03.ab",
+      "asset": "level_act1football_ex03",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03_lighting_settings.ab",
+      "asset": "level_act1football_ex03_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex03/level_act1football_ex03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04",
+      "bundle": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04.ab",
+      "asset": "level_act1football_ex04",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04_lighting_settings.ab",
+      "asset": "level_act1football_ex04_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_ex04/level_act1football_ex04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1.ab",
+      "asset": "level_act1football_sub-1-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1_lighting_settings.ab",
+      "asset": "level_act1football_sub-1-1_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-1/level_act1football_sub-1-1_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2.ab",
+      "asset": "level_act1football_sub-1-2",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2_lighting_settings.ab",
+      "asset": "level_act1football_sub-1-2_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_sub-1-2/level_act1football_sub-1-2_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01",
+      "bundle": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01.ab",
+      "asset": "level_act1football_tr01",
+      "path": "dyn/scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01.unity"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata",
+      "bundle": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/reflectionprobe-0",
+      "bundle": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/reflectionprobe-1",
+      "bundle": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01_lighting_settings",
+      "bundle": "scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01_lighting_settings.ab",
+      "asset": "level_act1football_tr01_lighting_settings",
+      "path": "dyn/scenes/activities/act1football/level_act1football_tr01/level_act1football_tr01_lighting_settings.asset"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act1football",
+    "theme": "arts/ui/stage/hometheme/act1football"
+  },
+  "monoScripts": [
+    {
+      "pathId": -9006958878539922468,
+      "record": "2900000041637431466f6f7462616c6c5371756164426174746c6554726170506c7567696e4974656d5669657700000000000000acbe6bbe60c5ce2b1a7cbba347db172e2900000041637431466f6f7462616c6c5371756164426174746c6554726170506c7567696e4974656d566965770000001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -6971953841652732230,
+      "record": "2200000041637431466f6f7462616c6c5a6f6e654d6170537461676544657461696c56696577000000000000416edae282e68fec4d18b44869d3aa882200000041637431466f6f7462616c6c5a6f6e654d6170537461676544657461696c5669657700001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -6900338690292232663,
+      "record": "2600000041637431466f6f7462616c6c426174746c6546696e69736853636f7265426f61726456696577000000000000ff6d3e201b9f47015c7613099c7e9ec92600000041637431466f6f7462616c6c426174746c6546696e69736853636f7265426f6172645669657700001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -5656450626256432698,
+      "record": "2200000041637431466f6f7462616c6c4368617253656c65637444657461696c506c7567696e0000000000005f42689aedb08b457e94f9056cfff8062200000041637431466f6f7462616c6c4368617253656c65637444657461696c506c7567696e00001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -5292937679376183422,
+      "record": "2500000041637431466f6f7462616c6c426174746c6546696e6973684d696c6573746f6e655669657700000000000000286804c4baee164d1d85dd4647edd5652500000041637431466f6f7462616c6c426174746c6546696e6973684d696c6573746f6e65566965770000001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -4057080776784603793,
+      "record": "2400000041637431466f6f7462616c6c5a6f6e654d61705374616765427574746f6e486f6c64657200000000674dbf2712827b42f9854b23666e4b2d2400000041637431466f6f7462616c6c5a6f6e654d61705374616765427574746f6e486f6c6465721d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -3834458845084247818,
+      "record": "1400000041637431466f6f7462616c6c547261705669657700000000ae931093df4cc2a96f31f5f7817a2cd51400000041637431466f6f7462616c6c54726170566965771d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -3751135257639068833,
+      "record": "1700000041637431466f6f7462616c6c5a6f6e654d617050616765000000000081da1d9cc9693149e9b462f0979f05171700000041637431466f6f7462616c6c5a6f6e654d617050616765001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -3363054974466815707,
+      "record": "1700000041637431466f6f7462616c6c5a6f6e654d61705669657700000000003dd393d2b64227475b437dba1047fec81700000041637431466f6f7462616c6c5a6f6e654d617056696577001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -2430394178181874469,
+      "record": "2000000041637431466f6f7462616c6c5a6f6e654d61704465636f724974656d56696577000000007a48121b592c46a14eab6e1e6fc76eb52000000041637431466f6f7462616c6c5a6f6e654d61704465636f724974656d566965771d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -1809968459288896305,
+      "record": "2100000041637431466f6f7462616c6c4368617253656c65637450616e656c506c7567696e00000000000000d92a89ca8486b4a818abf884d760f6222100000041637431466f6f7462616c6c4368617253656c65637450616e656c506c7567696e0000001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -780447408021773114,
+      "record": "2200000041637431466f6f7462616c6c5a6f6e654d61705374616765427574746f6e56696577000000000000967414968ed3583583e99f59312ff1cd2200000041637431466f6f7462616c6c5a6f6e654d61705374616765427574746f6e5669657700001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -632922005621128276,
+      "record": "2a00000054656d706c6174654163746976697479456e747279436f6d6d6f6e4d696c6573746f6e65506c7567696e000000000000a9d320717b48f7699bad1530671f0cdb2a00000054656d706c6174654163746976697479456e747279436f6d6d6f6e4d696c6573746f6e65506c7567696e000018000000546f72617070752e55492e4163746976697479537461676513000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -573070286618919372,
+      "record": "1d00000041637431466f6f7462616c6c4d696c6573746f6e654974656d5669657700000000000000cc8b39ee98f9d9a6749bcccd56f390521d00000041637431466f6f7462616c6c4d696c6573746f6e654974656d5669657700000027000000546f72617070752e41637469766974792e41637431466f6f7462616c6c2e4d696c6573746f6e650013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -405605817837897765,
+      "record": "1900000041637431466f6f7462616c6c5371756164436861724361726400000000000000a4221ba9dcf8016b53df125dab1f9c271900000041637431466f6f7462616c6c537175616443686172436172640000001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 128633094846619284,
+      "record": "2500000041637431466f6f7462616c6c5371756164426174746c6554726170506c7567696e5669657700000000000000e06becc667b479a0deec0504cd7011c72500000041637431466f6f7462616c6c5371756164426174746c6554726170506c7567696e566965770000001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 652390558771751515,
+      "record": "1c00000041637431466f6f7462616c6c426174746c6546696e6973685669657700000000626dfac408a7a2b2fb1859f1391300751c00000041637431466f6f7462616c6c426174746c6546696e697368566965771d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 754011249061442798,
+      "record": "1b00000041637431466f6f7462616c6c5374616765436f6e74726f6c6c65720000000000c27b4d483159364cd19736804febcf941b00000041637431466f6f7462616c6c5374616765436f6e74726f6c6c6572001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 1747273041859205480,
+      "record": "1800000041637431466f6f7462616c6c547261704974656d5669657700000000dd63a536d4819c8704d34e2711c002ac1800000041637431466f6f7462616c6c547261704974656d566965771d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 2604285252308031435,
+      "record": "1b00000041637431466f6f7462616c6c4d696c6573746f6e6557696467657400000000009011e8b6598b83981e5827db852bb7c81b00000041637431466f6f7462616c6c4d696c6573746f6e655769646765740027000000546f72617070752e41637469766974792e41637431466f6f7462616c6c2e4d696c6573746f6e650013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 3869454606680263181,
+      "record": "2100000041637431466f6f7462616c6c5a6f6e654d61704465636f7247726f75705669657700000000000000366e7e4c6f7ba4d8f2e207ef6d368f9a2100000041637431466f6f7462616c6c5a6f6e654d61704465636f7247726f7570566965770000001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 3962518041180262834,
+      "record": "1e00000041637431466f6f7462616c6c4368617253656c656374506f6f6c56696577000000000000b9894d3f9a7b58e7ba123366e794f0101e00000041637431466f6f7462616c6c4368617253656c656374506f6f6c5669657700001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 4584560428091162940,
+      "record": "1b00000041637431466f6f7462616c6c5a6f6e654d617054726170566965770000000000a9fab7339b73a41e99f8e7c20c0a1c6f1b00000041637431466f6f7462616c6c5a6f6e654d61705472617056696577001d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 4767829002908517277,
+      "record": "1800000041637431466f6f7462616c6c5a6f6e654d617053746174650000000034866659a3bd2e80958d1b5b244078bf1800000041637431466f6f7462616c6c5a6f6e654d617053746174651d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 5359384513168550743,
+      "record": "12000000447261675468726f756768506f696e746572000000000000b5a8c28c607c019b80e60ff4295fa9c512000000447261675468726f756768506f696e746572000007000000546f72617070750013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 5683924401559081926,
+      "record": "2400000041637431466f6f7462616c6c426174746c6546696e697368436861724361726456696577000000000a633e2fb86302be03146196d46be13d2400000041637431466f6f7462616c6c426174746c6546696e6973684368617243617264566965771d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 6057486653804640191,
+      "record": "09000000496d616765486f6f6b0000000000000025cdac351a741048a881a154c107f7dc09000000496d616765486f6f6b00000014000000556e697479456e67696e652e55492e546573747318000000556e697479456e67696e652e55492e54657374732e646c6c"
+    },
+    {
+      "pathId": 6709425168355517118,
+      "record": "1e0000004163746976697479456e7472794b56537769746368436f6d706f6e656e740000000000001b9f32bc87c19e1b8aaac19d6db2daaa1e0000004163746976697479456e7472794b56537769746368436f6d706f6e656e74000010000000546f72617070752e416374697669747913000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 7969719379432198397,
+      "record": "2000000041637431466f6f7462616c6c426174746c6546696e697368496e666f56696577000000009acc52887d95eb1e80b6a27c354414dc2000000041637431466f6f7462616c6c426174746c6546696e697368496e666f566965771d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 8064526186696157473,
+      "record": "2800000041637431466f6f7462616c6c4163746976697479456e7472795475746f7269616c48616e646c657200000000b61f27de98ef877f762d0b4009b553b92800000041637431466f6f7462616c6c4163746976697479456e7472795475746f7269616c48616e646c65721d000000546f72617070752e41637469766974792e41637431466f6f7462616c6c00000013000000417373656d626c792d4353686172702e646c6c00"
+    }
+  ],
+  "assetMap": [
+    {
+      "aspect": "DYNAMIC_PAGE",
+      "key": "act1football_zone_map_page",
+      "value": {
+        "resPath": "Activity/[UC]act1football/Prefabs/Pages/act1football_zone_map_page",
+        "activity": "act1football"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_TRAP_VIEW",
+      "key": "act1football_trap_state_view",
+      "value": {
+        "resPath": "Activity/[UC]act1football/Prefabs/TemplateTrap/trap_view_holder",
+        "activity": "act1football"
+      }
+    }
+  ]
+}

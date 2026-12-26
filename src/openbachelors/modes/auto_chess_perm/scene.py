@@ -55,13 +55,14 @@ def quit_game(player_data):
 
 
 def _scene_state(player_data, run, loading):
-    banned, rows = run["bannedBonds"], squad_rows(player_data)
+    # Older games started without a snapshot of the deploy page.
+    banned, rows = run["bannedBonds"], run.get("squad") or squad_rows(player_data)
     player = {
         "uid": player_data["status"]["uid"], "index": wire.OWN_INDEX,
         "squad": [{**row, "banned": team.is_banned(row["bonds"], banned)} for row in rows],
         "bandId": run["bandId"], "card": team.card(player_data),
         "skin": player_data["autochessPerm"]["skinSelect"],
-        "banned": team.banned_units(player_data, banned, banned),
+        "banned": team.banned_units(player_data, run, banned, banned),
     }
     return {
         "modeId": run["modeId"], "stageId": run["stageId"], "bossId": run["bossId"],

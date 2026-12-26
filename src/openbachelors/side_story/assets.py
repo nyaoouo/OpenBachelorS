@@ -35,6 +35,7 @@ class _Windows:
     mission_ids: tuple[str, ...]
     theme_id: str
     theme_start: int
+    theme_end: int
     token_id: str | None
     sync_points: tuple[int, ...]
     zones: dict[str, tuple[int, int]]
@@ -56,7 +57,7 @@ def _windows(activity_id):
     mission = stock.only(missions, "活动任务组") if missions or has_missions else None
     theme = stock.only(themes, "活动入口主题")
     battle_end, reward_end = basic["endTime"], basic["rewardEndTime"]
-    if (mission is not None and mission["endTs"] != reward_end) or theme["endTs"] != battle_end:
+    if (mission is not None and mission["endTs"] != reward_end) or theme["endTs"] not in (battle_end, reward_end):
         raise stock.StockError("活动入口或任务组窗口与活动基础窗口不一致。")
     stage_table = const_json_loader[STAGE_TABLE]
     zone_table = const_json_loader[ZONE_TABLE]
@@ -90,7 +91,7 @@ def _windows(activity_id):
     return _Windows(
         activity_id, basic["startTime"], battle_end, reward_end, basic["templateShopId"],
         mission["startTs"] if mission else None, tuple(value for _, value in mission["missionIds"]) if mission else (),
-        theme["id"], theme["startTs"], theme["itemId"], sync_points, zones, stages, parts, bonuses,
+        theme["id"], theme["startTs"], theme["endTs"], theme["itemId"], sync_points, zones, stages, parts, bonuses,
     )
 
 
@@ -151,9 +152,12 @@ def _keyed_tables(data, refs, key):
     return tables
 
 
-def _activity_row(data, refs, key, times, *, strings=(), mission_ids=()):
+def _activity_row(data, refs, key, times, *, strings=(), mission_ids=(), part=False):
     rows = []
     for table, slots in _keyed_tables(data, refs, key).items():
+        # A part's id also occurs as a prerequisite in other parts with the same dates.
+        if part and (not slots or not _text_at(data, table + slots[0], key)):
+            continue
         if not all(stock.string_slots(data, table, slots, text) for text in strings):
             continue
         if mission_ids and not _has_strings(data, table, slots, mission_ids):
@@ -220,15 +224,19 @@ def _activity_updates(data, plan, window):
         data, refs, plan.shop_id or activity_id, (plan.start, plan.battle_end, plan.reward_end),
         strings=(activity_id,) if plan.shop_id else (),
     )
-    _, theme_end = _activity_row(data, refs, plan.theme_id, (plan.theme_start, plan.battle_end), strings=(activity_id, plan.token_id) if plan.token_id else (activity_id,))
-    changes = [(end, window.battle_end), (reward, window.reward_end), (theme_end, window.battle_end)]
+    _, theme_end = _activity_row(
+        data, refs, plan.theme_id, (plan.theme_start, plan.theme_end),
+        strings=(activity_id, plan.token_id) if plan.token_id else (activity_id,),
+    )
+    entry_end = window.battle_end if plan.theme_end == plan.battle_end else window.reward_end
+    changes = [(end, window.battle_end), (reward, window.reward_end), (theme_end, entry_end)]
     if plan.mission_start is not None:
         _, mission_end = _activity_row(data, refs, activity_id, (plan.mission_start, plan.reward_end), mission_ids=plan.mission_ids)
         changes.append((mission_end, window.reward_end))
     if plan.battle_end in plan.sync_points:
         changes.append((_sync_end(data, refs, activity_id, plan.sync_points, plan.battle_end), window.battle_end))
     for key, (start, part_end) in plan.parts.items():
-        _, slot = _activity_row(data, refs, key, (start, part_end))
+        _, slot = _activity_row(data, refs, key, (start, part_end), part=True)
         changes.append((slot, max(start, window.battle_end)))
     for key, (start, bonus_end) in plan.bonuses.items():
         changes.append((_bonus_end(data, refs, key, start, bonus_end), window.battle_end))
@@ -325,6 +333,8 @@ def _write_publication(parent_version, window, roots, plan):
         selected.append((kind, *parent_asset(stock.stock_index().locate(kind))))
 
     plan_data = asdict(plan)
+    if plan.theme_end == plan.battle_end:
+        del plan_data["theme_end"]  # Keep the identity of earlier publications.
     history = None
     identity_data = [
         "side-story-reopen-v1", manifest, plan_data, window.battle_end, window.reward_end,

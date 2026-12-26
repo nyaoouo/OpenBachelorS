@@ -1,11 +1,17 @@
 """act3autochess 卫戍协议:规程: the operator slots of the deploy page and the rows a game takes from them."""
 from ...const.filepath import SKIN_TABLE
+from ...mission.missions import mission_day
+from ...util.assist_ext import squad_assist
 from ...util.const_json_loader import const_json_loader
+from ...util.faketime import faketime
+from ...util.helper import get_char_num_id, get_friend_uid_from_assist_lst_idx
 from . import effects, pieces, settle
-from .state import common_table, refresh_state, season_state, season_table
+from .state import SEASON, common_table, refresh_state, saved, season_state, season_table, served
 
 # AutoChessCharType
-OWN, BACK_UP, DIY, PRESET = 0, 1, 3, 4
+OWN, BACK_UP, ASSIST, DIY, PRESET = 0, 1, 2, 3, 4
+COMMON_ASSISTS = "data/auto_chess_assists.json"
+ASSIST_REFRESHES = 3
 
 
 def _owned(player_data):
@@ -64,7 +70,14 @@ def _fixed_slot(chess_id, row, owned):
     }
 
 
-def refresh_season(player_data):
+def _replace_slot(squad, chess_id, slot):
+    # OverlayJson merges nested dictionaries. A replacement must also forget the lender.
+    if chess_id in squad and "assistInfo" in squad[chess_id]:
+        del squad[chess_id]["assistInfo"]
+    squad[chess_id] = slot
+
+
+def refresh_season(player_data, *, sync=False):
     """Bring the synced state up to date; returns the changed slot ids, own-operator slots listed apart."""
     changed, diy_changed = [], []
     if not refresh_state(player_data):
@@ -78,10 +91,14 @@ def refresh_season(player_data):
         refresh(player_data)
     squad = season_state(player_data)["chessSquad"]
     owned = _owned(player_data)
-    for chess_id, row in season_table()["charShopChessDatas"]:
+    chess = season_table()["charShopChessDatas"]
+    for chess_id, row in chess:
         old = squad[chess_id].copy() if chess_id in squad else None
         if row["chessType"] == "DIY":
             if old is None:
+                continue
+            origin = old["diyBackupChessId"]
+            if origin and origin in squad and squad[origin]["type"] in (OWN, ASSIST):
                 continue
             if (old["tmplId"] or old["charId"]) not in owned:
                 del squad[chess_id]
@@ -93,22 +110,98 @@ def refresh_season(player_data):
             slot["diyBackupChessId"] = old["diyBackupChessId"]
             report = diy_changed
         else:
+            if (
+                old and old["type"] == ASSIST and row["chessType"] == "NORMAL"
+                and old["charId"] == row["charId"] and (row["tmplId"] or row["charId"]) not in owned
+            ):
+                continue
             slot = _fixed_slot(chess_id, row, owned)
             # The chosen skill and module stay with the same operator.
             if old is not None and (old["charId"], old["tmplId"]) == (slot["charId"], slot["tmplId"]):
                 slot["skillIndex"], slot["currentEquip"] = old["skillIndex"], old["currentEquip"]
             report = changed
         if slot != old:
-            squad[chess_id] = slot
+            _replace_slot(squad, chess_id, slot)
             if old is not None:
                 report.append(chess_id)
+                if old["type"] == ASSIST and slot["type"] == OWN and not sync:
+                    # A login or a mission refresh can see the new operator before syncInfo.
+                    saved(player_data).setdefault("withdrawn", []).append(chess_id)
+    if sync:
+        changed = list(dict.fromkeys(changed + saved(player_data).pop("withdrawn", [])))
     return changed, diy_changed
+
+
+def _available(player_data, char_id, *, query=False):
+    if char_id in const_json_loader[COMMON_ASSISTS]:
+        return True
+    # The picker sends the same request on opening and on refresh.
+    store = saved(player_data)
+    day = mission_day(int(faketime()))
+    if store.get("assistDay") != day:
+        store.update(assistDay=day, assistQueries={})
+    counts = store["assistQueries"]
+    if query and counts.get(char_id, 0) <= ASSIST_REFRESHES:
+        counts[char_id] = counts.get(char_id, 0) + 1
+    return counts.get(char_id, 0) > ASSIST_REFRESHES
+
+
+def _offer(player_data, char_id):
+    uid = get_friend_uid_from_assist_lst_idx(get_char_num_id(char_id))
+    return {**squad_assist(player_data, char_id, uid), "isStarFriend": False}
+
+
+def assist_list(player_data, payload):
+    if payload["actId"] != SEASON or not served():
+        return []
+    char_id = payload["charId"]
+    if char_id in _owned(player_data):
+        return []
+    for _, row in season_table()["charShopChessDatas"]:
+        if row["chessType"] == "NORMAL" and row["charId"] == char_id and not row["isHidden"]:
+            return [_offer(player_data, char_id)] if _available(player_data, char_id, query=True) else []
+    return []
+
+
+def set_assist(player_data, payload):
+    chess_id = payload["assistChessId"]
+    if payload["actId"] != SEASON or not served():
+        raise ValueError("Season is unavailable")
+    chess = season_table()["charShopChessDatas"]
+    squad = season_state(player_data)["chessSquad"]
+    if chess_id not in chess or chess[chess_id]["chessType"] != "NORMAL" or chess[chess_id]["isHidden"]:
+        raise ValueError("This slot has no support")
+    row = chess[chess_id]
+    char_id = row["charId"]
+    if (row["tmplId"] or char_id) in _owned(player_data):
+        raise ValueError("Operator already owned")
+    if squad[chess_id]["type"] == ASSIST:
+        return
+    borrowed = sum(slot["type"] == ASSIST and not chess[key]["isHidden"] for key, slot in squad)
+    if borrowed >= season_table()["constData"]["borrowCount"]:
+        raise ValueError("助战已达上限")
+    offer = _offer(player_data, char_id)
+    if payload["assistUid"] != offer["uid"] or not _available(player_data, char_id):
+        raise ValueError("Support unavailable")
+    char = offer["assistCharList"][offer["assistSlotIndex"]]
+    # AUTO_CHESS_FRIEND_ASSIST_TIPS: the tier supplies base stats and potential.
+    squad[chess_id] = {
+        "chessId": chess_id, "charId": char_id, "tmplId": row["tmplId"], "type": ASSIST,
+        "cultivateEffect": None, "potentialRank": 0, "skin": char["skinId"],
+        "skillIndex": char["skillIndex"], "currentEquip": char["currentEquip"],
+        "assistInfo": {
+            "uid": offer["uid"], "nickName": offer["nickName"], "nickNumber": offer["nickNumber"],
+            "alias": offer["aliasName"] or "",
+        },
+    }
 
 
 def set_deploy(player_data, chess_pool):
     squad = season_state(player_data)["chessSquad"]
     for chess_id, choice in chess_pool.items():
         slot = squad[chess_id]
+        if slot["type"] == BACK_UP or (slot["type"] == DIY and slot["diyBackupChessId"]):
+            continue
         slot["skillIndex"] = choice["skillIndex"]
         slot["currentEquip"] = choice["currentEquip"]
 
@@ -117,12 +210,29 @@ def set_diy(player_data, diy_pool):
     squad = season_state(player_data)["chessSquad"]
     chess = season_table()["charShopChessDatas"]
     owned = _owned(player_data)
+    assigned = {
+        slot["diyBackupChessId"] for key, slot in squad if key not in diy_pool and slot["type"] == DIY
+    }
     for chess_id, choice in diy_pool.items():
         key = choice["diyChar"]
-        if chess_id not in chess or chess[chess_id]["chessType"] != "DIY" or key not in owned:
+        if chess_id not in chess or chess[chess_id]["chessType"] != "DIY":
             raise ValueError("Invalid own operator")
-        slot = _own_slot(chess_id, key, owned, choice["skillIndex"], choice["currentEquip"], DIY)
-        slot["diyBackupChessId"] = choice["origChessId"]
+        origin = choice["origChessId"]
+        if origin:
+            if (
+                origin in assigned or origin not in squad or squad[origin]["type"] not in (OWN, ASSIST)
+                or chess[origin]["chessType"] != "NORMAL" or chess[origin]["backupCharId"] != key
+                or chess[origin]["chessLevel"] != chess[chess_id]["chessLevel"]
+            ):
+                raise ValueError("Reserve operator unavailable")
+            assigned.add(origin)
+            slot = _fixed_slot(chess_id, chess[origin], {})
+            slot["type"] = DIY
+        elif key in owned:
+            slot = _own_slot(chess_id, key, owned, choice["skillIndex"], choice["currentEquip"], DIY)
+        else:
+            raise ValueError("Invalid own operator")
+        slot["diyBackupChessId"] = origin
         squad[chess_id] = slot
 
 
@@ -131,7 +241,12 @@ def remove_slot(player_data, chess_id):
     row = season_table()["charShopChessDatas"][chess_id]
     squad = season_state(player_data)["chessSquad"]
     if row["chessType"] != "DIY":
-        squad[chess_id] = _fixed_slot(chess_id, row, _owned(player_data))
+        slot = _fixed_slot(chess_id, row, _owned(player_data))
+        _replace_slot(squad, chess_id, slot)
+        if slot["type"] == BACK_UP:
+            for key, other in list(squad):
+                if other["type"] == DIY and other["diyBackupChessId"] == chess_id:
+                    del squad[key]
     elif chess_id in squad:
         del squad[chess_id]
 
@@ -141,8 +256,12 @@ def _slot_bonds(chess_id, slot):
     return pieces.own_bonds(slot["charId"]) if slot["type"] == DIY else list(piece.bonds)
 
 
-def own_operators(player_data):
-    """{chessIdentifier: bonds} of the player's own operators on the deploy page."""
+def own_operators(player_data, run):
+    """{chessIdentifier: bonds} of the DIY slots, frozen when the game starts."""
+    if "squad" in run:
+        return {
+            pieces.identifier_of(row["chessId"]): row["bonds"] for row in run["squad"] if row["type"] == DIY
+        }
     return {
         pieces.identifier_of(chess_id): _slot_bonds(chess_id, slot)
         for chess_id, slot in season_state(player_data)["chessSquad"] if slot["type"] == DIY

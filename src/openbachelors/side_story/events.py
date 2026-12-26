@@ -7,6 +7,7 @@ from ..const.filepath import (
     OPENING_STAGE_DROP_CALIBRATION,
     RES_EXCEL_DIRPATH,
     RETRO_TABLE,
+    SKIN_TABLE,
     STAGE_TABLE,
     STORY_REVIEW_TABLE,
     ZONE_TABLE,
@@ -15,7 +16,7 @@ from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..quest.hand_table import hand_section
-from .local_reopen import local_reopen_record
+from .local_reopen import local_reopen_ids, local_reopen_record
 from .records import RECORDS
 from .reopen import (
     ACTIVITY_ID,
@@ -39,6 +40,7 @@ _ZERO_AP_CODE = re.compile(r"-(MO|P|SP)-(\d+)$")
 ENTRY_REQUIREMENT = "main_01-10"
 RETRO_STAGE_FIRST_COMPLETES = "opening_retro_stage_first_completes"
 REPLICATE_TABLE = RES_EXCEL_DIRPATH + "replicate_table.json"
+MISSING_REPLICATE = "当前活动缺少情报凭证转换数据。"
 
 
 def _check_timestamp(timestamp):
@@ -521,60 +523,69 @@ def side_story_missing_stages():
 
 def unsupported_event_items():
     rows = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
-    return [
+    timestamp = int(faketime())
+    items = [
         {
             "id": f"activity-unsupported:{activity_id}", "state": "off",
             "reason": f"当前活动「{rows[activity_id]['name']}」（{rows[activity_id]['type']}）的关卡缺少本地代码或表数据，保持关闭。",
         }
-        for activity_id in unsupported_events(int(faketime()))
+        for activity_id in unsupported_events(timestamp)
     ]
+    reruns = set(local_reopen_ids(kind="rerun"))
+    reruns.update(key for key in live_reruns(timestamp) if json_field(rows[key], "isReplicate"))
+    for activity_id in sorted(reruns):
+        if not replicate_rows(activity_id):
+            items.append({"id": f"activity-rep-coin:{activity_id}", "state": "off", "reason": MISSING_REPLICATE})
+    return items
 
 
 def replicate_rows(activity_id):
-    basic = rerun_basic(activity_id)
-    if json_field(basic, "isReplicate") is not True or not side_story_rewards_open(int(faketime()), activity_id):
-        return {}
-    off_id, off_reason = f"activity-rep-coin:{activity_id}", "当前活动缺少情报凭证转换数据。"
+    """Conversion limits and per-copy rates for the rerun selected by the reward source."""
     table = const_json_loader[REPLICATE_TABLE] if REPLICATE_TABLE in const_json_loader else {}
     listed = json_field(table[activity_id] if activity_id in table else None, "replicateList")
     if not isinstance(listed, ConstJson) or listed.is_dict:
-        log_off(off_id, off_reason)
         return {}
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
     rows = {}
     for _, row in listed:
         item, token = json_field(row, "item"), json_field(row, "replicateTokenItem")
+        kind, item_id = json_field(item, "type"), json_field(item, "id")
         count, pays = json_field(item, "count"), json_field(token, "count")
         if (
-            json_field(item, "type") == "FURN" and json_field(item, "id") in furniture
+            (kind == "FURN" and item_id in furniture
+             or kind == "CHAR_SKIN" and item_id in const_json_loader[SKIN_TABLE]["charSkins"])
             and type(count) is int and count >= 1
             and json_field(token, "type") == "REP_COIN" and json_field(token, "id") == "REP_COIN"
             and type(pays) is int and pays >= 1
         ):
-            rows[item["id"]] = {"count": count, "repCoin": pays}
+            rows[item_id] = {"type": kind, "count": count, "repCoin": pays}
         else:
-            log_off(off_id, off_reason)
+            log_off(f"activity-rep-coin:{activity_id}", MISSING_REPLICATE)
     return rows
 
 
 def replicate_reward(player_data, activity_id, reward):
-    """The grants for a reward: the furniture that fits plus REP_COIN for the overflow; `[reward]` when none converts."""
-    from ..building.rooms import furniture_room
+    """Keep copies up to the rerun limit and replace each excess copy at the listed rate."""
+    from ..user.skin_reward import player_owns_skin
 
-    if reward["type"] != "FURN":
+    if reward["type"] not in ("FURN", "CHAR_SKIN", "NONE"):
         return [reward]
-    rows = replicate_rows(activity_id)
-    row = rows[reward["id"]] if reward["id"] in rows else None
+    item_id = reward["id"]
+    row = replicate_rows(activity_id).get(item_id)
     if row is None:
         return [reward]
-    room = furniture_room(player_data["building"]["furniture"], reward["id"])
-    if room is None or room >= reward["count"]:
+    # Early missions can label a listed piece of furniture as NONE.
+    if reward["type"] == "NONE":
+        reward = {**reward.copy(), "type": row["type"]}
+    if row["type"] == "CHAR_SKIN":
+        owned = int(player_owns_skin(player_data, item_id))
+    else:
+        furniture = player_data["building"]["furniture"]
+        owned = furniture[item_id]["count"] if item_id in furniture else 0
+    room = max(0, row["count"] - owned)
+    if room >= reward["count"]:
         return [reward]
-    overflow = reward["count"] - room
-    pays, remainder = divmod(row["repCoin"] * overflow, row["count"])
-    if remainder:
-        log_off(f"activity-rep-coin:{activity_id}", "当前活动情报凭证转换数据不能整除。")
-    grants = [{**reward, "count": room}] if room else []
-    if pays:
-        grants.append({"type": "REP_COIN", "id": "REP_COIN", "count": pays})
+    pays = row["repCoin"] * (reward["count"] - room)
+    grants = [{**reward.copy(), "count": room}] if room else []
+    grants.append({"type": "REP_COIN", "id": "REP_COIN", "count": pays})
     return grants

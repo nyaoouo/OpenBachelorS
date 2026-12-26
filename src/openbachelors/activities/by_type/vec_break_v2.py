@@ -1,11 +1,10 @@
 """矢量突破: attack stages, defence points that hold their squad (驻防), the supplies they open (战备补给), the track."""
 from fastapi import APIRouter, Request
 
-from ...const.filepath import ACTIVITY_TABLE, MEDAL_TABLE
+from ...const.filepath import ACTIVITY_TABLE
 from ...const.json_const import false, null
 from ...content.requests import json_payload, refused
 from ...crisis_v2.snapshot import _selected_assist, crisis_squad_snapshot
-from ...medals.activity import award_opening_side_story_medal
 from ...quest.battle import battle_finish, battle_start
 from ...quest.stage import BATTLE_ATTEMPT_KEY, COMPLETE, PASSED, battle_error
 from ...side_story.events import side_story_battle_activity, side_story_can_enter, side_story_rewards_open
@@ -14,12 +13,12 @@ from ...util.battle_log_logger import log_battle_log_if_necessary
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
-from ..base import MilestonePlay, SideStoryPlay
+from ..base import SideStoryPlay
+from ..milestones import MILESTONES, REWARD_MEDAL
 
 
 ACTIVITY_TYPE = "VEC_BREAK_V2"
 ACTIVITY_IDS = tuple(activity_id for activity_id, kind in ACTIVITY_TYPES.items() if kind == ACTIVITY_TYPE)
-REWARD_MEDAL = "GotItemBeforeTime"
 START = "vecBreak"  # key of a battle attempt: the squad, support and supplies it started with
 BEST_RECORDS = "vec_break_v2_best_records"  # extra save: activity id -> the best attack, as the record page reads it
 
@@ -217,22 +216,6 @@ def _settle(player_data, attempt, summary, response, first_complete):
     response.update(msBefore=before, msAfter=points, finTs=timestamp)
 
 
-def _milestones(activity_id):
-    return {
-        row["milestoneId"]: (row["tokenNum"], [row["reward"].copy()]) for _, row in _config(activity_id)["milestoneList"]
-    }
-
-
-def _award_reward_medals(player_data, activity_id, timestamp):
-    claimed = set(_state(player_data, activity_id)["milestone"]["got"].copy())
-    items = {
-        row["reward"]["id"] for _, row in _config(activity_id)["milestoneList"] if row["milestoneId"] in claimed
-    }
-    for _, rule in const_json_loader[MEDAL_TABLE]["medalList"]:
-        if rule["template"] == REWARD_MEDAL and rule["unlockParam"][1] in items:
-            award_opening_side_story_medal(player_data, rule, timestamp, activity_id=activity_id)
-
-
 def _won_with(player_data, stage_id, slots):
     """Whether this squad won the last battle, at this point."""
     attempt = player_data.extra_save.save_obj.get(BATTLE_ATTEMPT_KEY, {})
@@ -344,6 +327,6 @@ async def vecBreakV2_getSeasonRecord(player_data, request: Request):
 
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, refresh=refresh, router=router, coin_field=None,
-    battle_counted=_settle, milestones=MilestonePlay(rows=_milestones, claimed=_award_reward_medals),
+    battle_counted=_settle, milestones=MILESTONES,
     medal_templates=frozenset({REWARD_MEDAL}),
 )

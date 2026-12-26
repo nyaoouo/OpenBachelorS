@@ -1,0 +1,10 @@
+{
+  "reopen": {"kind": "story", "type": "ACT_DP", "resources": "delta", "medals": "hidden"},
+  "restoration": {
+    "levelBundle": "anon/56e0e3af052baf58f22d0db5ab11ef20.bin",
+    "levels": 15,
+    "routes": ["BATTLE_FINISH"],
+    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab",
+    "audioBundle": "audio/sound_beta_2/ambience.ab"
+  }
+}

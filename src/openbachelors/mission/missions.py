@@ -39,6 +39,7 @@ from ..side_story.events import (
     is_side_story_stage,
     live_side_stories,
     replicate_reward,
+    side_story_battle_activity,
     side_story_can_enter,
     side_story_reward_window,
     side_story_shop_id,
@@ -54,7 +55,7 @@ ITEM_TABLE = RES_EXCEL_DIRPATH + "item_table.json"
 DAY_SECONDS = 86400
 MISSION_PERIODS = ("DAILY", "WEEKLY")
 HINTED_MISSION_KINDS = ("WEEKLY", "ACTIVITY")
-STAGE_MISSION_TEMPLATES = {"CompleteAnyStage", "CompleteStageAct"}
+STAGE_MISSION_TEMPLATES = {"CompleteAnyStage", "CompleteStageAct", "EnemyKill"}
 UNREADABLE_MISSION = (AttributeError, IndexError, KeyError, TypeError, ValueError)
 MISSION_TEMPLATE_REASON = "当前活动任务含不支持的条件。"
 MISSION_PARAMS_REASON = "当前活动任务参数无法读取。"
@@ -484,6 +485,8 @@ def update_side_story_missions(player_data, missions, timestamp, stages, counter
         if template == "CompleteAnyStage":
             achieved = any(stages.get(stage_id, {}).get("state", 0) >= threshold for stage_id in stage_ids)
             activity[mission_id] = mission_progress(2, 1, int(achieved))
+        elif template == "EnemyKill":
+            activity[mission_id] = mission_progress(2, threshold, counters.get(f"EnemyKill:{mission_id}", 0))
         else:
             # Older profiles recorded bonus clears separately from completeTimes.
             count = sum(
@@ -733,7 +736,12 @@ def record_opening_battle_missions(player_data, attempt):
     if state == 3:
         events["CompleteStageAnyType:3"] = battle_times
     if attempt.get("sideStoryBattleEnd") is not None or is_side_story_stage(attempt["stageId"]):
-        record_opening_side_story_medal_clear(player_data, attempt, int(faketime()))
+        timestamp = int(faketime())
+        record_opening_side_story_medal_clear(player_data, attempt, timestamp)
+        if owner := side_story_battle_activity(attempt):
+            for key, rule in side_story_mission_rules(timestamp, owner).items():
+                if rule["template"] == "EnemyKill" and attempt["stageId"] in rule["param"][1].split("^"):
+                    add_mission_totals(player_data, **{f"EnemyKill:{key}": attempt["killCnt"]})
     stage = const_json_loader[STAGE_TABLE]["stages"][attempt["stageId"]]
     if stage["stageType"] in ("MAIN", "SUB", "DAILY"):
         squad = set(attempt.get("moduleSquad", {}).values())
@@ -1025,7 +1033,7 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
 
                 operator = award_opening_operator(player_data, reward["id"], timestamp)
                 items.append({**reward.copy(), "charGet": operator})
-            elif reward["type"] == "FURN":
+            elif reward["type"] in ("FURN", "CHAR_SKIN", "NONE"):
                 for grant in replicate_reward(player_data, activity_id, reward):
                     (grant_side_story_furniture if grant["type"] == "FURN" else grant_mission_reward)(
                         player_data, grant, items
