@@ -8,13 +8,18 @@ from .by_type import (
 )
 
 
-ACTIVITIES: Registry[Activity] = Registry(
-    "activities",
-    lambda: (
+def _activities():
+    # Imported at call time: the mode imports the missions, which import this package.
+    from ..modes.auto_chess_perm import missions
+
+    return (
         checkin_only.ENTRY, switch_only.ENTRY, login_only.ENTRY, pray_only.ENTRY, bless_only.ENTRY,
         checkin_video.ENTRY, checkin_access.ENTRY, checkin_vs.ENTRY, unique_only.ENTRY, reward_only.ENTRY,
-    ),
-)
+        missions.ACTIVITY,
+    )
+
+
+ACTIVITIES: Registry[Activity] = Registry("activities", _activities)
 # Own play of a side story, live also while the administrator reopens it; act24side comes before act36side
 SIDE_STORIES: Registry[SideStoryPlay] = Registry(
     "side-stories",
@@ -40,6 +45,15 @@ def refresh_activities(player_data, timestamp: int) -> None:
     for activity, activity_id in live_activities(timestamp):
         if activity.refresh is not None:
             activity.refresh(player_data, activity_id, timestamp)
+
+
+def claim_activity_missions(player_data, mission_ids) -> list:
+    """The items of a claim on the live pages that pay their missions themselves."""
+    items = []
+    for activity, _ in live_activities(int(faketime())):
+        if activity.claim_missions is not None:
+            items += activity.claim_missions(player_data, mission_ids)
+    return items
 
 
 def overview_items() -> list[dict]:

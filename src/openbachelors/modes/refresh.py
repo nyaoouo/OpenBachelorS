@@ -4,6 +4,7 @@ from ..const.filepath import (
     ROGUELIKE_TOPIC_TABLE,
     UNIEQUIP_TABLE,
 )
+from .auto_chess_perm.squad import refresh_season
 from .sandbox_perm import TOPICS
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
@@ -84,6 +85,7 @@ def refresh_opening_modes(player_data, timestamp):
 
     refresh_opening_campaign(player_data, timestamp)
     refresh_opening_crisis(player_data)
+    refresh_season(player_data)
     refresh_opening_reclamation(player_data, timestamp)
     for shop_id in filter(reclamation_shop_topic, (topic.id for topic in TOPICS)):
         reclamation_wallet(player_data, shop_id)

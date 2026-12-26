@@ -21,6 +21,8 @@ class Activity(Entry):
     supported: Callable[[str], bool]
     # state of a live page, at login, sync and day change: (player_data, activity_id, timestamp)
     refresh: Callable[[object, str, int], None] | None = None
+    # claim of missions the page counts and pays itself: (player_data, mission_ids) -> items
+    claim_missions: Callable[[object, list], list] | None = None
     # routes only this module uses, mounted by app.py
     router: APIRouter | None = None
 
