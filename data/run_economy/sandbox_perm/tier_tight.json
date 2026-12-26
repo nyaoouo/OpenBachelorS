@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "raid.bandit_percent": 17,
+    "raid.elite_percent": 11,
+    "raid.rally_percent": 11,
+    "raid.facility_percent": 60,
+    "raid.meat_percent": 7,
+    "visitor.drop_in_percent": 15,
+    "lottery.rare_percent": 7,
+    "shop.discount_percent": 7,
+    "lucky.score": 400
+  },
+  "seasons": {
+    "sandbox_1": {
+      "chest.goods_weights": {"buried": [[14, 1], [1, 1, 1], [73, 1, 1]], "thorny": [[14, 1], [1], [1, 1, 1], [13, 1, 1]], "bird": [[1], [1], [1]]},
+      "keepsake.percent": 20,
+      "shop.voucher_percent": 15
+    },
+    "sandbox_2": {
+      "band.merchant_discount_percent": 15,
+      "band.tailor_return_percent": 40
+    }
+  }
+}

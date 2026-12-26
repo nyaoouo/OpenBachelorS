@@ -43,6 +43,7 @@ from .talent import talent_tech_runes
 from .weather import expedition_forecast, weather_tech_runes
 from ....util.run_random import bind_mode, restart_mode, uuid4
 from ...run_economy import bind_economy
+from ...run_economy_choice import new_run_tier
 
 
 SELECT_BAND = 0
@@ -90,7 +91,7 @@ def handle_opening_expedition(player, request, action):
         restart_mode(player, topic_id)
     game = None if current is None else current["game"]
     bind_mode(player, topic_id, "base" if game is None else f"{game['idx']}:{game['day']}")
-    bind_economy("sandbox_perm", topic_id)
+    bind_economy("sandbox_perm", topic_id, lambda: metadata.get("run", {}).get("economyTier"))
     before = story_snapshot(theme, config)
     try:
         response = action(player, request, theme, summary, config, metadata)
@@ -327,7 +328,9 @@ def create_game(player, request, theme, summary, config, metadata):
         progress[node_id] = {"state": 1}
     summary["inCurrent"] = True
     metadata.pop("settlement", None)
-    metadata.update(index=index, run={"modeId": mode_id, "processedGoods": {}})
+    metadata.update(index=index, run={
+        "modeId": mode_id, "processedGoods": {}, "economyTier": new_run_tier("sandbox_perm"),
+    })
     project_bands(theme, config, metadata)
     project_difficulties(theme, config, metadata)
     return {}

@@ -4,7 +4,7 @@ from ....util.const_json_loader import const_json_loader
 from ..topics import _fill_missing
 from ..archive import initial_collection
 from .manager import (
-    V2_TEMPLATE, OpeningReclamationV2, fill_portable, project_v2_for_client, recover_v2_starter,
+    V2_TEMPLATE, OpeningReclamationV2, day_tier, fill_portable, project_v2_for_client, recover_v2_starter,
 )
 from .base import refresh_repair_discount
 from .guides import finish_reclamation_tip, offer_page_tips
@@ -216,7 +216,7 @@ def _refresh(player_data, topic_id, timestamp):
     detail = const_json_loader[SANDBOX_PERM_TABLE]["detail"][V2_TEMPLATE][topic_id]
     day = _v2_day(theme)
     bind_mode(player_data, topic_id, str(day))
-    bind_economy("sandbox_perm", topic_id)
+    bind_economy("sandbox_perm", topic_id, lambda: day_tier(player_data))
     _fill_missing(theme, _initial_v2_theme(detail, day))
     if day == 1:
         recover_v2_starter(theme, detail, player_data.extra_save.save_obj)

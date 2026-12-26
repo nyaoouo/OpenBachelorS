@@ -1,0 +1,5 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "the user's request of 2026-12-27 to make 雪山降临1101 reopenable, taken as its rerun act46sre (rule of 2026-12-22: an event with an official rerun is restored as the rerun); base 26-12-23-16-37-55-81331393 holds all 368 addresses of the event and all of the board that 26-11-27-15-06-12-14016618 has", "recorded": "2026-12-27"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 雪山降临1101 2026 https://prts.wiki/w/%E9%9B%AA%E5%B1%B1%E9%99%8D%E4%B8%B41101%202026 revid 451253, section 观测站后勤处: the EventShopList block, 28 rows in page order", "recorded": "2026-12-27"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 雪山降临1101 2026 https://prts.wiki/w/%E9%9B%AA%E5%B1%B1%E9%99%8D%E4%B8%B41101%202026 revid 451253: the 活动信赖获取提升干员 list", "recorded": "2026-12-27"}
+]

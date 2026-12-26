@@ -156,6 +156,7 @@ class SeasonChoiceDraft(BaseModel):
 
 class RunEconomyDraft(BaseModel):
     rlv2: str | None = None
+    sandbox_perm: str | None = None
 
 
 class PoolScheduleDraft(BaseModel):

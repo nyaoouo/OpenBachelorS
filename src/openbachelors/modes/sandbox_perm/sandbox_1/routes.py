@@ -16,7 +16,7 @@ from ..topics import (
     reclamation_topics,
     refresh_opening_reclamation,
 )
-from .manager import OpeningReclamationV2, V2_TEMPLATE
+from .manager import OpeningReclamationV2, V2_TEMPLATE, day_tier
 from .base import save_home_buildings, upgrade_base
 from .battle import (
     finish_reclamation_battle,
@@ -613,7 +613,7 @@ def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
         return {"result": 1, "error": "Unknown Reclamation Algorithm V2 topic"}
     timestamp = int(faketime())
     refresh_opening_reclamation(player_data, timestamp)
-    bind_economy("sandbox_perm", topic_id)  # the refresh may have bound another season
+    bind_economy("sandbox_perm", topic_id, lambda: day_tier(player_data))  # the refresh may have bound another season
     world = OpeningReclamationV2(player_data, timestamp)
     if not keeps_settlement:
         # Any other action first closes a settlement page that was left open.

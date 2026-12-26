@@ -50,10 +50,12 @@ from .special import (
     record_v2_zone_unlock,
 )
 from ....util.run_random import restart_mode
+from ...run_economy_choice import new_run_tier
 
 
 V2_TOPIC = "sandbox_1"
 V2_TEMPLATE = "SANDBOX_V2"
+ECONOMY_TIER = "opening_reclamation_v2_economy_tier"
 WORLD_FIELDS = (
     "status", "base", "main", "rift", "riftInfo", "quest", "mission", "troop",
     "cook", "build", "bag", "tech", "bank", "buff", "supply", "shop", "racing",
@@ -61,7 +63,7 @@ WORLD_FIELDS = (
 WORLD_EXTRA_FIELDS = (
     *RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE, RACE_CATCHES, RACE_CLAIMS, STORY_KEY,
     STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, PEN_KEY, SUPPLY_GROUPS_PAID,
-    EXPEDITION_YIELDS, FORTRESS_WINS, THIEVES_SEEN, VISITS, CRABS,
+    EXPEDITION_YIELDS, FORTRESS_WINS, THIEVES_SEEN, VISITS, CRABS, ECONOMY_TIER,
 )
 ACTIVE = 1
 SETTLE_DATE = 2
@@ -425,6 +427,11 @@ def _daily_report(from_day, *, season_change=False, is_load=False):
     }
 
 
+def day_tier(player_data):
+    """The tier of numbers the current day took at its start, None for a save without one."""
+    return player_data.extra_save.save_obj.get(ECONOMY_TIER)
+
+
 class OpeningReclamationV2:
     def __init__(self, player_data, timestamp):
         self.player_data = player_data
@@ -475,6 +482,10 @@ class OpeningReclamationV2:
             for _, base in stages[home]["base"]:
                 if base["key"] == self.game_const["baseTrapId"] and base["isDead"]:
                     return {"result": 1, "error": "Restore a checkpoint after the base was destroyed"}
+
+    def take_tier(self):
+        """A day that begins plays on the chosen tier; its checkpoint keeps it."""
+        self.extra[ECONOMY_TIER] = new_run_tier("sandbox_perm")
 
     def _world(self):
         world = {
@@ -537,6 +548,7 @@ class OpeningReclamationV2:
         if self._game() is not None:
             return {}
         restart_mode(self.player_data, V2_TOPIC)
+        self.take_tier()
         basic = self.detail["basicConst"]
         mode = self.theme["status"]["mode"]
         self.theme["status"] = {
@@ -603,6 +615,7 @@ class OpeningReclamationV2:
         return {}
 
     def _next_world(self, *, ordinary=True):
+        self.take_tier()
         world = self._world()
         main = world["main"]
         game = main["game"]

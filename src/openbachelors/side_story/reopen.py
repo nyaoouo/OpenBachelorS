@@ -73,6 +73,8 @@ def rerun_basic(activity_id):
     config = json_field(json_field(table["activity"], activity_type), activity_id)
     if activity_type == HUNTING_ACTIVITY_TYPE:
         return row if json_field(config, "meldingDict") else None
+    if activity_type != RERUN_TYPE:
+        return row if config is not None else None
     token = json_field(config, "tokenItemId")
     return row if isinstance(token, str) and token else None
 

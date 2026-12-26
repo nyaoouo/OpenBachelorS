@@ -10,7 +10,7 @@ from .run_economy import tier_choices
 
 
 RUN_ECONOMY_CHOICE_PATH = Path("admin_data/run_economy.json")
-MODES = ("rlv2",)
+MODES = ("rlv2", "sandbox_perm")
 _lock = RLock()
 
 

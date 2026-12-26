@@ -76,7 +76,7 @@ def _reopen(activity_id, raw):
     kind, resources, medals, type_ = raw["kind"], raw["resources"], raw["medals"], raw["type"]
     if kind not in KINDS or resources not in RESOURCES or medals not in MEDALS:
         return None
-    if not isinstance(type_, str) or not type_ or (kind == "rerun" and type_ not in (RERUN_TYPE, HUNTING_ACTIVITY_TYPE)):
+    if not isinstance(type_, str) or not type_:
         return None
     if medals == "hidden" and kind == "rerun" and type_ != HUNTING_ACTIVITY_TYPE:
         return None

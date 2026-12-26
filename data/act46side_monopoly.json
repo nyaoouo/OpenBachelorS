@@ -1,0 +1,28 @@
+{
+  "handSize": 5,
+  "tasks": {"short": {"point": 1, "kinds": 1}, "long": {"point": 4, "kinds": 2}},
+  "stages": {
+    "station_rebuild_01": {"resource": 1, "maxPoint": 5, "short": [9, 13], "long": [18, 26]},
+    "station_rebuild_02": {"resource": 2, "maxPoint": 5, "short": [11, 17], "long": [22, 34]},
+    "station_rebuild_03": {"resource": 2, "maxPoint": 5, "short": [9, 13], "long": [18, 26]},
+    "station_rebuild_04": {"resource": 2, "maxPoint": 5, "short": [12, 17], "long": [24, 34]},
+    "station_rebuild_05": {"resource": 3, "maxPoint": 3, "short": [10, 14], "long": [20, 28]},
+    "station_rebuild_06": {"resource": 3, "maxPoint": 5, "short": [16, 24], "long": [32, 48]},
+    "station_rebuild_07": {"resource": 3, "maxPoint": 5, "short": [15, 21], "long": [30, 42]},
+    "station_rebuild_08": {"resource": 5, "maxPoint": 5, "short": [28, 40], "long": [56, 80]},
+    "station_rebuild_09": {"resource": 5, "maxPoint": 5, "short": [30, 42], "long": [60, 84]},
+    "station_rebuild_10": {"resource": 5, "maxPoint": 3, "short": [28, 40], "long": [56, 80]}
+  },
+  "effects": {
+    "station_rebuild_buff_1": {"every": 2, "areas": 4, "rate": 2},
+    "station_rebuild_buff_2": {"every": 2},
+    "station_rebuild_buff_3": {"every": 2, "areas": 4, "resource": 2},
+    "station_rebuild_buff_4": {"start": -1, "lap": 1},
+    "station_rebuild_buff_5": {"every": 2, "areas": 3, "resource": 8},
+    "station_rebuild_buff_6": {"start": -1, "score": 2, "most": 4},
+    "station_rebuild_buff_7": {"every": 2, "areas": 3, "resource": 15},
+    "station_rebuild_buff_8": {"start": -2, "lap": 2},
+    "station_rebuild_buff_9": {"every": 2},
+    "station_rebuild_buff_10": {"every": 2, "areas": 4, "resource": 2}
+  }
+}

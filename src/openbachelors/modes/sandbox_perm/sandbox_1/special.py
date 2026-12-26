@@ -172,6 +172,7 @@ def enter_challenge(world, _request):
         return special_error("Reclamation challenge is locked or already settled")
     parent = world._world()
     side_state(world.extra)[CHALLENGE_PARENT] = parent
+    world.take_tier()
     world.extra.pop(BATTLE_ATTEMPT_KEY, None)
     game = world._game()
     tracker["cur"] = {
