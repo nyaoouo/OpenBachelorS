@@ -1,5 +1,5 @@
 📦
-392106 /src/assist/index.js
+392350 /src/assist/index.js
 ✄
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
@@ -4270,8 +4270,9 @@ var FEATURES = [
           }
         }
       }
-      Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.RangeSelector").method("Reset").overload("Torappu.Battle.Entity", "Torappu.Battle.Ability", "System.Func<Torappu.Battle.Entity,System.Boolean>").implementation = function(owner, ability, filter) {
-        this.method("Reset").invoke(owner, ability, filter);
+      const reset = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.RangeSelector").method("Reset").overload("Torappu.Battle.Entity", "Torappu.Battle.Ability", "System.Func<Torappu.Battle.Entity,System.Boolean>");
+      reset.implementation = function(owner, ability, filter) {
+        hooked(reset, this).invoke(owner, ability, filter);
         if (isAlly(owner)) {
           const range = this.field("m_range").value;
           (function(value) {
@@ -4287,8 +4288,9 @@ var FEATURES = [
         const owner = this.method("get_owner").invoke();
         isAlly(owner) || this.method("OnAbilityExtendUpdated").invoke(extend);
       };
-      Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Abilities.AuraAbility").method("DoAttach").overload("Torappu.Battle.Entity").implementation = function(entity) {
-        this.method("DoAttach").invoke(entity);
+      const doAttach = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Abilities.AuraAbility").method("DoAttach").overload("Torappu.Battle.Entity");
+      doAttach.implementation = function(entity) {
+        hooked(doAttach, this).invoke(entity);
         if (isAlly(entity)) {
           const colliders = this.field("m_colliders").value;
           enlarge(colliders);
@@ -4367,8 +4369,9 @@ var FEATURES = [
       };
       const character = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Character");
       const advancedSelector = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.AdvancedSelector");
-      Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.AbilityStandard").method("OnAttached").overload().implementation = function() {
-        this.method("OnAttached").invoke();
+      const onAttached = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.AbilityStandard").method("OnAttached").overload();
+      onAttached.implementation = function() {
+        hooked(onAttached, this).invoke();
         const owner = this.method("get_owner").invoke();
         if (isAlly(owner)) {
           const selector = this.field("_selector").value;
@@ -4544,8 +4547,9 @@ function G() {
     const autoLoadBoxRange = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.AutoLoadBoxRange");
     const boxCollider2D = Il2Cpp.domain.assembly("UnityEngine.Physics2DModule").image.class("UnityEngine.BoxCollider2D");
     const motionAll = Il2Cpp.domain.assembly("Torappu.Common").image.class("Torappu.MotionMask").field("ALL").value;
-    Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Projectiles.HitBehaviour").method("Init").overload("Torappu.Battle.ILocatable", "Torappu.Battle.ILocatable", "Torappu.Battle.Projectile").implementation = function(from, to, projectile) {
-      this.method("Init").invoke(from, to, projectile);
+    const hitInit = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Projectiles.HitBehaviour").method("Init").overload("Torappu.Battle.ILocatable", "Torappu.Battle.ILocatable", "Torappu.Battle.Projectile");
+    hitInit.implementation = function(from, to, projectile) {
+      hooked(hitInit, this).invoke(from, to, projectile);
       let fromAlly = false;
       if (!projectile.isNull()) {
         const source = projectile.method("get_source").invoke();
@@ -4562,8 +4566,9 @@ function G() {
         }
       }
     };
-    Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Projectiles.AuraHitBehaviour").method("Init").overload("Torappu.Battle.ILocatable", "Torappu.Battle.ILocatable", "Torappu.Battle.Projectile").implementation = function(from, to, projectile) {
-      this.method("Init").invoke(from, to, projectile);
+    const auraHitInit = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Projectiles.AuraHitBehaviour").method("Init").overload("Torappu.Battle.ILocatable", "Torappu.Battle.ILocatable", "Torappu.Battle.Projectile");
+    auraHitInit.implementation = function(from, to, projectile) {
+      hooked(auraHitInit, this).invoke(from, to, projectile);
       let fromAlly = false;
       if (!projectile.isNull()) {
         const source = projectile.method("get_source").invoke();
@@ -4584,6 +4589,9 @@ function G() {
 }
 function $() {
   globalRangeEnabled || antiAirEnabled || (sharedRangeHooksInstalled = false, Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Projectiles.HitBehaviour").method("Init").overload("Torappu.Battle.ILocatable", "Torappu.Battle.ILocatable", "Torappu.Battle.Projectile").revert(), Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Battle.Projectiles.AuraHitBehaviour").method("Init").overload("Torappu.Battle.ILocatable", "Torappu.Battle.ILocatable", "Torappu.Battle.Projectile").revert());
+}
+function hooked(method5, self) {
+  return method5.bind(self);
 }
 
 // src/assist/ops_contract.ts
@@ -8392,7 +8400,7 @@ function decide(look, prev, now, starts2) {
 var autoOn = true;
 var kept2 = null;
 var watcher = false;
-var hooked = false;
+var hooked2 = false;
 var awake = false;
 var inflight = false;
 var starts = 0;
@@ -8459,7 +8467,7 @@ function tick(ctx) {
   const before = starts;
   ctx.main((game2) => watchJob(game2, ctx)).then((idle) => {
     inflight = false;
-    if (idle && starts === before && hooked)
+    if (idle && starts === before && hooked2)
       awake = false;
   }, (error) => {
     inflight = false;
@@ -8484,11 +8492,11 @@ function start2(game2, ctx) {
     return;
   }
   kept2 = game2;
-  hooked = game2.onStoryStart(() => {
+  hooked2 = game2.onStoryStart(() => {
     starts++;
     awake = true;
   });
-  awake = !hooked;
+  awake = !hooked2;
   if (autoOn)
     game2.setVideoSkip(true, countVideo);
   watcher = true;
@@ -10985,7 +10993,7 @@ function reconcile() {
   Il2Cpp.perform(() => {
     for (const feature of FEATURES)
       reconcileOne(feature);
-  }).catch((error) => fail("features", error));
+  }, "main").catch((error) => fail("features", error));
 }
 var coreListener = {
   ready() {

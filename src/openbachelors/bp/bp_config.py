@@ -10,6 +10,7 @@ from uuid import uuid4
 from fastapi import APIRouter
 from fastapi import HTTPException, Path, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from pydantic import BaseModel
 
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, VERSION_WINDOWS_JSON
@@ -25,6 +26,8 @@ from ..util.runtime_announcement import (
 )
 from ..resource.state import active_resources, resource_runtime
 from ..util.server_url import get_server_url
+from ..util.web_player import WebPlayerError, web_player_error_response
+from ..push_message.notice_page import confirm_notice, notice_window
 from . import bp_assetbundle
 
 
@@ -192,8 +195,24 @@ async def config_prod_announce_meta_Android_announcement_meta_json(request: Requ
 @router.get("/gameBulletin", name="runtime_announcement_portal")
 @router.get(RUNTIME_ANNOUNCEMENT_PATH)
 async def local_runtime_announcement(request: Request):
-    content = render_announcement_page(const_json_loader[ANNOUNCEMENT_JSON].copy())
+    content = await notice_window(request.query_params.get("u8_token"))
+    if content is None:
+        content = render_announcement_page(const_json_loader[ANNOUNCEMENT_JSON].copy())
     return HTMLResponse(content, headers={"Cache-Control": "no-store"})
+
+
+class NoticeRead(BaseModel):
+    u8_token: str = ""
+    read: list[int]
+
+
+@router.post("/gameBulletin/notice")
+async def game_bulletin_notice(body: NoticeRead):
+    try:
+        await confirm_notice(body.u8_token, body.read)
+    except WebPlayerError as error:
+        return web_player_error_response(error)
+    return JSONResponse({}, headers={"Cache-Control": "no-store"})
 
 
 @router.get(BANNER_PATH + "/{name}.webp")
