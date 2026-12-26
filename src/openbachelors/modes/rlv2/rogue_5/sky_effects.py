@@ -9,7 +9,7 @@ from ..relic_draw import draw_relics
 from ..relics import add_relic_layers
 from ..shop import is_shop_event, shop_content
 from .coin_effects import SKY_OPENERS
-from .nodes import REST_CORNER, REST_LIGHT, REST_LIT
+from .nodes import REST_BURNING, REST_CANDLE, REST_CORNER, REST_LIGHT, REST_LIT
 from .relics import SKY_CANDLE
 from .sky import (
     BATTLES, SKY, THEME, gain_candles, has_sky, in_sky, module_zone, sky_kind, sky_kind_matches,
@@ -276,23 +276,33 @@ class SkyEffectRoute:
             self.show_refresh(current)
 
     def hosted_scene(self, content, scene_id):
-        """天师府分队 can enter from 安全的角落 with a stored ticket."""
+        """A stored ticket enables 点燃蜡烛 in the draw and a separate 布下阵法 for 天师府分队."""
         pending = super().hosted_scene(content, scene_id)
         current = self.player_data["rlv2"]["current"]
-        if (
-            scene_id == REST_CORNER["enter"] and self.run_has_sky() and self.ensure_stash()
-            and self.stash_entries(current) and any(
-                fields["key"]["valueStr"] == REST_PARAM for fields in squad_fields(current, "set_choice_dynamic_param")
-            )
+        if scene_id != REST_CORNER["enter"] or not self.run_has_sky() or not self.ensure_stash():
+            return pending
+        if not self.stash_entries(current):
+            return pending
+        scene = pending["content"]["scene"]
+        # Give the new option the same chance as each old one without changing an already open offer.
+        opened = roguelike_pending(current, "SCENE")
+        stored = opened["content"]["scene"] if opened is not None else None
+        rng = Random(f"{self.procedural_seed()}:rest-candle:{self.node_record_key()}")
+        replaced = rng.choice([*REST_CORNER["first"], REST_CANDLE])
+        if replaced in scene["choices"] and (
+            stored is None or stored["id"] != scene_id or REST_CANDLE in stored["choices"]
         ):
-            scene = pending["content"]["scene"]
+            del scene["choices"][replaced], scene["choiceAdditional"][replaced]
+            scene["choices"][REST_CANDLE] = 1
+            scene["choiceAdditional"][REST_CANDLE] = {"costs": [], "rewards": []}
+        if any(fields["key"]["valueStr"] == REST_PARAM for fields in squad_fields(current, "set_choice_dynamic_param")):
             scene["choices"][REST_LIGHT] = 1
             scene["choiceAdditional"][REST_LIGHT] = {"costs": [], "rewards": []}
         return pending
 
     def select_hosted_scene(self, content, scene_id):
         result = super().select_hosted_scene(content, scene_id)
-        if self.request_json.get("choice") == REST_LIGHT and self.response.get("result") != 1:
+        if self.request_json.get("choice") in (REST_CANDLE, REST_LIGHT) and self.response.get("result") != 1:
             current = self.player_data["rlv2"]["current"]
             event = stash_use_event(1, candle_recruit_delta(current, self.stash_entries(current)[0]))
             current["player"]["pending"] = [event, *current["player"]["pending"].copy()]
@@ -303,7 +313,7 @@ class SkyEffectRoute:
         events = current["player"]["pending"].copy()
         if (
             len(events) < 2 or events[0]["type"] != "USE_STASHED_TICKET" or events[1]["type"] != "SCENE"
-            or events[1]["content"]["scene"]["id"] != REST_LIT
+            or events[1]["content"]["scene"]["id"] not in (REST_BURNING, REST_LIT)
         ):
             return super().dismiss_gate_ticket()
         self.show_story_scene(REST_CORNER["enter"])

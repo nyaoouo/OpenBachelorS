@@ -7,6 +7,7 @@ from functools import cache
 
 from ...const.filepath import ACTIVITY_TABLE, RETRO_TABLE
 from ...content.base import Content
+from ...push_message import message, push
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...char_build.equipment import battle_stats
@@ -225,10 +226,6 @@ def _is_int(value) -> bool:
     return type(value) is int
 
 
-def _push(path, payload):
-    return {"path": path, "payload": payload}
-
-
 class _Map:
     """The profile's map as a plain view plus the writes that keep the overlay in step with it."""
 
@@ -338,7 +335,7 @@ class _Map:
             if not isinstance(held, list) or item_id not in held:
                 self.put(("logs", chapter_id), [*(held if isinstance(held, list) else ()), item_id])
         if node_id in tables["landmarks"]:
-            self.pushes.append(_push(LANDMARK_PUSH, {"landmarkId": tables["landmarks"][node_id]}))
+            self.pushes.append(message(LANDMARK_PUSH, {"landmarkId": tables["landmarks"][node_id]}))
 
     def _trigger_read_stories(self):
         for node_id, story_key in deep_sea_tables()["stories"].items():
@@ -423,8 +420,7 @@ class _Map:
         self.refresh_missions()
 
     def flush(self, response):
-        if self.pushes:
-            response.setdefault("pushMessage", []).extend(self.pushes)
+        push(response, *self.pushes)
 
 
 def _fresh_state():

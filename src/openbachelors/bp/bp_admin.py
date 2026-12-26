@@ -29,7 +29,8 @@ from ..resource import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_s
 from ..gacha import schedule as gacha_schedule
 from ..stages import explore_rules
 from ..admin import lan_admin
-from ..util import hints, obc_assist
+from ..push_message import hints
+from ..util import obc_assist
 from ..resource import runtime_assets, stock_base
 from ..quest import weekly_supply
 from ..util.faketime import faketime

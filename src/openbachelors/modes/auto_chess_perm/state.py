@@ -1,5 +1,6 @@
 """act3autochess 卫戍协议:规程: the season's synced state, its unlocks and its tables."""
 from ...const.filepath import ACTIVITY_TABLE
+from ...push_message import message
 from ...quest.stage import has_cleared_opening_stage
 from ...resource.stock_base import log_unsupported
 from ...util.const_json_loader import const_json_loader
@@ -101,9 +102,7 @@ def refresh_state(player_data):
 
 def unlock_messages(mode_ids):
     """The push messages that tell the client of opened modes."""
-    return [
-        {"path": "autoChessSeasonUnlockMode", "payload": {"actId": SEASON, "modeId": mode_id}} for mode_id in mode_ids
-    ]
+    return [message("autoChessSeasonUnlockMode", {"actId": SEASON, "modeId": mode_id}) for mode_id in mode_ids]
 
 
 def refresh_unlocks(player_data):

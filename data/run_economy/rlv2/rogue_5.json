@@ -14,6 +14,7 @@
   "coin.common_floors": {"value": 2, "source": "prts", "about": "first floors on which an ordinary battle drops 通宝 of the lowest rarity only"},
   "coin.price": {"value": {"NORMAL": 4, "RARE": 8, "SUPER_RARE": 12}, "source": "prts, base values", "about": "ingots for a 通宝 on the shelf of 诡意行商, by rarity"},
   "coin.throw_most": {"value": 9, "source": "observed lubiao.wiki n unknown", "about": "most 通宝 one throw holds with those which join it by a chance"},
+  "refresh.weights": {"value": {"BATTLE_NORMAL": 1, "BATTLE_ELITE": 1, "INCIDENT": 1, "REST": 1, "SACRIFICE": 1, "EXPEDITION": 1}, "source": "local, equal chances among the kinds listed by PRTS 藏钱木盒 for 初有文 and 载道远", "about": "weights of a different available node kind on a random copper refresh"},
   "agent.box_weights": {"value": {"31": {"52": 7.19, "59": 21.23, "60": 42.81, "61": 16.44, "62": 11.3, "63": 1.03}, "58": {"64": 8.57, "65": 18.57, "66": 50.0, "67": 22.86}}, "source": "prts", "about": "weights of the amounts in a 宝盒 of 代理人分队, by the number of its option choice_ro5_spband_N: 31 has 1, 4, 12, 16, 24 or 99 ingots, 58 has 1, 2, 5 or 8 hope"},
   "sky.gates": {"value": {"1": [1, 1], "4": [4, 2]}, "source": "prts", "about": "误入奇境 at the end of a floor, by floor: [number of the scenes scene_ro5_portalN, which name the candles; how many gates]"},
   "sky.step_candles": {"value": 1, "source": "prts", "about": "candles for a step in 岁兽残识, for passing a 杂疑 and for a failed throw at one"},

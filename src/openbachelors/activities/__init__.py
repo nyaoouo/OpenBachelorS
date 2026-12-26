@@ -1,10 +1,12 @@
+from functools import cache
+
 from ..registry import Registry
 from ..util.faketime import faketime
 from . import act24side, act36side, act45side, act53side, act54side, act55side
 from .base import Activity, SideStoryPlay, in_window, table_rows
 from .by_type import (
-    arcade, bless_only, checkin_access, checkin_only, checkin_video, checkin_vs, login_only, ministory, pray_only,
-    reward_only, switch_only, unique_only,
+    arcade, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs, collection, login_only,
+    ministory, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
 )
 
 
@@ -15,7 +17,7 @@ def _activities():
     return (
         checkin_only.ENTRY, switch_only.ENTRY, login_only.ENTRY, pray_only.ENTRY, bless_only.ENTRY,
         checkin_video.ENTRY, checkin_access.ENTRY, checkin_vs.ENTRY, unique_only.ENTRY, reward_only.ENTRY,
-        missions.ACTIVITY,
+        collection.ENTRY, missions.ACTIVITY,
     )
 
 
@@ -25,7 +27,7 @@ SIDE_STORIES: Registry[SideStoryPlay] = Registry(
     "side-stories",
     lambda: (
         act45side.ENTRY, act53side.ENTRY, act54side.ENTRY, act55side.ENTRY, act24side.ENTRY, act36side.ENTRY,
-        ministory.ENTRY, arcade.ENTRY,
+        ministory.ENTRY, arcade.ENTRY, boss_rush.ENTRY, vec_break_v2.ENTRY,
     ),
 )
 
@@ -47,11 +49,28 @@ def refresh_activities(player_data, timestamp: int) -> None:
             activity.refresh(player_data, activity_id, timestamp)
 
 
-def claim_activity_missions(player_data, mission_ids) -> list:
+@cache
+def _mission_pages():
+    return tuple(
+        (activity, activity_id, row) for activity_id, row in table_rows()
+        if (activity := ACTIVITIES.get(row["type"])) is not None and activity.claim_missions is not None
+    )
+
+
+def refresh_activity_missions(player_data, timestamp: int) -> None:
+    """Refresh only pages with their own mission counters and claims."""
+    for activity, activity_id, row in _mission_pages():
+        if in_window(row, timestamp) and activity.refresh is not None and activity.supported(activity_id):
+            activity.refresh(player_data, activity_id, timestamp)
+
+
+def claim_activity_missions(player_data, mission_ids, activity_id=None) -> list:
     """The items of a claim on the live pages that pay their missions themselves."""
-    items = []
-    for activity, _ in live_activities(int(faketime())):
-        if activity.claim_missions is not None:
+    items, timestamp = [], int(faketime())
+    for activity, owner, row in _mission_pages():
+        if activity_id is not None and owner != activity_id:
+            continue
+        if in_window(row, timestamp) and activity.supported(owner):
             items += activity.claim_missions(player_data, mission_ids)
     return items
 

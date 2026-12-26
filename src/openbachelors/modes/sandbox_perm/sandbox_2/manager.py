@@ -3,6 +3,7 @@ from math import isfinite
 
 from ....util import run_random as random
 from ....const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
+from ....push_message import push
 from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
 from ....util.helper import decode_battle_log
@@ -105,8 +106,7 @@ def handle_opening_expedition(player, request, action):
     refresh_opening_reclamation_medals(player, timestamp, topic_id=topic_id)
     # The decorator adds request-specific messages. Do not write them into cached replies.
     reply = response.copy()
-    if messages := story_messages(before, theme, config, topic_id):
-        reply["pushMessage"] = [*reply.get("pushMessage", ()), *messages]
+    push(reply, *story_messages(before, theme, config, topic_id))
     return reply
 
 

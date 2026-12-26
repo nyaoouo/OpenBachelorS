@@ -4,11 +4,12 @@ import logging
 import re
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter
-from fastapi import HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import HTTPException, Path, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, VERSION_WINDOWS_JSON
@@ -19,7 +20,9 @@ from ..crisis_v2 import assets as crisis_v2_assets
 from ..shop import home_cosmetic_assets
 from ..side_story import assets as side_story_assets, reopen as side_story_reopen
 from ..quest import weekly_supply
-from ..util.runtime_announcement import ANNOUNCEMENT_JSON, CHINA_TIME, render_announcement_page
+from ..util.runtime_announcement import (
+    ANNOUNCEMENT_JSON, BANNER_PATH, BANNER_ROOT, CHINA_TIME, render_announcement_page,
+)
 from ..resource.state import active_resources, resource_runtime
 from ..util.server_url import get_server_url
 from . import bp_assetbundle
@@ -191,6 +194,11 @@ async def config_prod_announce_meta_Android_announcement_meta_json(request: Requ
 async def local_runtime_announcement(request: Request):
     content = render_announcement_page(const_json_loader[ANNOUNCEMENT_JSON].copy())
     return HTMLResponse(content, headers={"Cache-Control": "no-store"})
+
+
+@router.get(BANNER_PATH + "/{name}.webp")
+async def announcement_banner(name: Annotated[str, Path(pattern="^[a-z-]+$")]):
+    return FileResponse(BANNER_ROOT / f"{name}.webp", media_type="image/webp")
 
 
 @router.get("/config/prod/announce_meta/Android/preannouncement.meta.json")

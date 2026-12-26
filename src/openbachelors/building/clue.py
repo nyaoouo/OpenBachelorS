@@ -2,7 +2,7 @@ from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
 from .rooms import building_error
 from ..user.guide import mapping_items
-from ..mission.missions import mission_day
+from ..mission.missions import mission_day, record_opening_mission_progress
 from ..util.profile_store import profile_id, write_opening_profile
 from ..social.friends import (
     OPENING_SOCIAL_PATH,
@@ -61,6 +61,7 @@ def reconcile_opening_clue_transfers(player_data, room, timestamp):
     if sent:
         room["ownStock"] = [clue for clue in stock if clue["id"] not in sent]
         player_data["status"]["socialPoint"] += 20 * len(sent)
+        record_opening_mission_progress(player_data, "SendClue", len(sent))
     if expired_keys:
         # A caller can run multiple clock passes on the same unsaved room.
         peer = profile_by_uid(state, uid)

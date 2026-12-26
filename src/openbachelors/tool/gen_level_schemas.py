@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-REVISIONS = ("0cc417e", "7179e14", "b11b249", "6121fa9", "fdeb291", "b24069f", "f05471a")
+REVISIONS = ("0cc417e", "3cd8398", "7179e14", "b11b249", "6121fa9", "fdeb291", "b24069f", "f05471a")
 REPOSITORY = "https://github.com/MooncellWiki/OpenArknightsFBS"
 SCHEMA_PATH = "FBS/prts___levels.fbs"
 OUTPUT = Path(__file__).resolve().parent.parent / "resource" / "level_schemas.py"

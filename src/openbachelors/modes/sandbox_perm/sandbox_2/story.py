@@ -3,6 +3,7 @@ import re
 from functools import lru_cache
 
 from ....const.filepath import SANDBOX_PERM_TABLE, STORY_TABLE
+from ....push_message import message
 from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
 
@@ -358,7 +359,7 @@ def story_snapshot(theme, config):
 def story_messages(before, theme, config, topic_id):
     after = story_snapshot(theme, config)
     return [
-        {"path": path, "payload": {"topicId": topic_id, field: key}}
+        message(path, {"topicId": topic_id, field: key})
         for name, path, field in _MESSAGES if before[name] is not None
         for key in sorted(after[name] - before[name])
     ]

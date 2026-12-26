@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "activity_table.json basicInfo of act5bossrush: BOSS_RUSH, not a rerun; resources delta because base 26-12-23-16-37-55-81331393 has no page, scene or level of the event; medals hidden: the row names no medal group, only ungroupedMedalIds", "recorded": "2026-12-26"},
+  {"target": "/restoration", "class": "生成", "source": "side story restoration kit (inspect) on official Android version 25-06-26-04-47-55_47709b: the level bundle of the event, its 9 levels, the number the stage table names, and the one activity route it has", "recorded": "2026-12-26"}
+]

@@ -1,19 +1,21 @@
 """rogue_5 岁的界园志异: the moments of a run at which its 通宝 give, take, count and change."""
 from ..game import RUN_PROGRESS, roguelike_theme
+from ..expedition import merged_return_report, return_report_chars
 from ..items import apply_run_resource
 from ..battle_report import reported_counter
 from ..relics import add_relic_layers, sync_relic_layers
 from .coin_effects import (
     COIN_EFFECTS, COIN_POOLS, NO_EXPERIENCE, RELIC_POOLS, REST_MEAL, SKY_CANDLES, VERTICAL_PATH, draw_relics,
-    spendable,
+    exchange_coin, spendable,
 )
 from .coin_gain import exchanged_coins
 from .copper import (
-    DIVINATION_KIT, HIT_FROZEN, REDRAW_UNAVAILABLE, active_coins, change_coin, coin_rows, copper_effects, divination,
+    DIVINATION_KIT, HIT_FROZEN, REDRAW_UNAVAILABLE, active_coins, coin_rows, copper_effects, divination,
     draw_event, drawn_keys, grant_divination_kit, joining_odds, step_coin_layer, sync_owned_layers, throw_keys,
     throw_size, throw_zone,
 )
 from .nodes import REST_CORNER
+from .refresh import reroll_node, show_refresh_nodes
 from .relics import SKY_CANDLE, count_throw, joined_rewards, sky_candles, throw_rewards, thrown_experience
 from .sky import gain_candles, in_sky
 from .talents import open_vertical_paths
@@ -116,7 +118,13 @@ class CoinMoments:
             gained += self.gain_from_coin(current, item_id, count, "")
         count_throw(current, keys)
         self.box_changed(current)
+        show_refresh_nodes(self, current)
         return gained
+
+    def rlv2_rerollNode(self):
+        current = self.player_data["rlv2"]["current"]
+        if not reroll_node(self, current, self.request_json["nodeIndex"]):
+            self.unavailable_theme_action()
 
     def box_changed(self, current):
         sync_owned_layers(current)
@@ -135,6 +143,8 @@ class CoinMoments:
         for key in returned:
             coin = bag[key]
             coin["isDrawn"] = False
+            if next(copper_effects(coin["id"], "copper_clear_count_down", "PUT_BACK"), None) is not None:
+                coin["countDown"] = 0
             # PRTS: a coin which changes by its own row is not changed by another coin as well.
             target = next((
                 fields["id"]["valueStr"] for fields in copper_effects(coin["id"], "copper_exchange", "PUT_BACK")
@@ -145,7 +155,7 @@ class CoinMoments:
         targets.update(exchanged_coins(bag, levels, self.coin_place(current, "PUT_BACK", "")))
         exchanged = [{"cost": bag[key]["id"], "gain": target} for key, target in targets.items()]
         for key, target in targets.items():
-            change_coin(bag[key], target)
+            exchange_coin(bag[key], target)
         if not keep:
             copper["redrawCost"] = REDRAW_UNAVAILABLE
         self.box_changed(current)
@@ -198,9 +208,31 @@ class CoinMoments:
 
     def leave_node(self, *, advance_floor=False):
         current = self.player_data["rlv2"]["current"]
+        zone = current["player"]["cursor"]["zone"]
+        away = current["troop"]["expedition"].copy()
         if self.takes_coins(current):
             self.finish_node_coins(current)
         super().leave_node(advance_floor=advance_floor)
+        if away and zone != current["player"]["cursor"]["zone"]:
+            self.coin_scout_returns(current, away)
+
+    def coin_scout_returns(self, current, away):
+        """界园行: both regular and candle expeditions put their extra tickets in the return report."""
+        troop = current["troop"]
+        report = troop["expeditionReturn"]
+        if report is None:
+            return
+        rewards = []
+        for _, fields in active_coins(current, "expedition_extra_pool_reward"):
+            for char in return_report_chars(report).copy():
+                kind = "CANDLE" if char["isCandle"] else "NORMAL"
+                if char["instId"] in away and fields["exped_type"]["valueStr"] == kind:
+                    item_id, count, _ = fields["pool"]["valueStr"].split(",")
+                    grant_divination_kit(current, int(count))
+                    rewards.append({"id": item_id, "count": int(count), "instId": ""})
+                    self.record_item("item_gain", item_id, int(count), "expedition")
+        if rewards:
+            troop["expeditionReturn"] = merged_return_report(report, [], rewards)
 
     def finish_node_coins(self, current):
         """What the coins do for the node being left, battle or not."""

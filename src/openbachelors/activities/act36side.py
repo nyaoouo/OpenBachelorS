@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, Request
 
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import require_opening_missions
+from ..push_message import message, push
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..side_story.events import (
@@ -97,9 +98,7 @@ def record_terra_meal_handbook(player_data, attempt, summary, response, first_co
         for key in new_food:
             handbook["food"][key] = True
         terra_meal_handbook(player_data)
-        response.setdefault("pushMessage", []).append({
-            "path": "act36sideUnlockHandBook", "payload": {"enemy": new_enemies, "food": new_food}
-        })
+        push(response, message("act36sideUnlockHandBook", {"enemy": new_enemies, "food": new_food}))
 
 
 def claim_terra_meal_handbook(player_data, activity_id, timestamp):

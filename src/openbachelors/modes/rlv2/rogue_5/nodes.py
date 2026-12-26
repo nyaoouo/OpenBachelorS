@@ -20,7 +20,7 @@ from .copper import (
 )
 from .masters import RADIAN
 from .relics import throw_rewards
-from .sky import SMALL_RELIC
+from .sky import RANDOM_RELIC, SMALL_RELIC
 from .sky_gate import GATE_SCENES
 from .sky_nodes import SKY_NODES
 from .stash import (
@@ -32,7 +32,43 @@ from .stash import (
 )
 
 
+# 移时换物: choice -> (wanted coin, count, success scene, first copperDivineData event of the pair).
+CRYSTAL_THROWS = {
+    f"choice_ro5_res6_{choice}": (level, count, f"scene_ro5_res6_{scene}", sign + offset)
+    for choices, scene, sign in (((5, 8, 9), 4, 54), ((10, 11, 12), 8, 60), ((16, 17, 18), 9, 66))
+    for choice, (level, count, offset) in zip(choices, (("HIGH", 1, 0), ("MID", 2, 2), ("LOW", 1, 4)))
+}
+
+
 INCIDENTS = {
+    # Floor ranges of 柳儿 and 移时换物 follow PRTS 事件一览.
+    "scene_ro5_wait1_enter": {
+        "floors": (2, 3, 4), "bespoke": True,
+        "effects": {"choice_ro5_wait1_1": "half_gold"},
+        "scenes": {"scene_ro5_wait1_enter": (
+            option("choice_ro5_wait1_1", (("rogue_5_relic_explore_5", 1),)), option("choice_ro5_wait1_2"),
+        )},
+    },
+    "scene_ro5_res6_enter": {
+        "floors": (2, 3), "bespoke": True,
+        "effects": dict.fromkeys(CRYSTAL_THROWS, "crystal"),
+        "scenes": {
+            "scene_ro5_res6_enter": (
+                option("choice_ro5_res6_1"), option("choice_ro5_res6_2"), option("choice_ro5_res6_3"),
+                option("choice_ro5_res6_4", ((RANDOM_RELIC, 1),)),
+            ),
+            "scene_ro5_res6_1": tuple(option(f"choice_ro5_res6_{n}") for n in (5, 8, 9)),
+            "scene_ro5_res6_2": tuple(option(f"choice_ro5_res6_{n}") for n in (10, 11, 12)),
+            "scene_ro5_res6_3": tuple(option(f"choice_ro5_res6_{n}") for n in (16, 17, 18)),
+            "scene_ro5_res6_7": (option("choice_ro5_res6_13", ((RANDOM_RELIC, 1),)),),
+            **{
+                f"scene_ro5_res6_{scene}": (
+                    option(f"choice_ro5_res6_{take}", ((f"rogue_5_relic_explore_{relic_id}", 1),)),
+                    option(f"choice_ro5_res6_{take + 1}"),
+                ) for scene, take, relic_id in ((4, 6, 10), (8, 14, 11), (9, 19, 12))
+            },
+        },
+    },
     "scene_ro5_normal1_enter": {
         "floors": (2, 3, 4, 5),
         "scenes": {"scene_ro5_normal1_enter": (
@@ -106,7 +142,7 @@ INCIDENTS = {
 
 # Counts come from the choice descriptions in the topic table.
 # The option list is PRTS 事件一览 (安全的角落), version 1 of this scene.
-# The candle option needs the stash flow that this node does not own; sky_effects.py adds the one of 天师府分队.
+# The two candle options need the stash flow in sky_effects.py.
 REST_FIRST = {
     "choice_ro5_rest1_1": ("rogue_5_hpmax", 3),
     "choice_ro5_rest1_3": ("rogue_5_squad_capacity", 1),
@@ -116,12 +152,13 @@ REST_FIRST = {
     "choice_ro5_rest1_11": ("rogue_5_feature_rest_levelcharlimit", 1),
 }
 
+REST_CANDLE, REST_BURNING = "choice_ro5_rest1_4", "scene_ro5_rest1_4"
 REST_LIGHT, REST_LIT = "choice_ro5_rest1_8", "scene_ro5_rest1_8"  # 布下阵法 of 天师府分队 and its scene
 REST_CORNER = {
     "enter": "scene_ro5_rest1_enter",
     "free": True,
     "first": REST_FIRST,
-    "scenes": {"scene_ro5_rest1_enter", *(f"scene_ro5_rest1_{number}" for number in (1, 2, 3, 5, 6, 7, 8, 9, 10))},
+    "scenes": {"scene_ro5_rest1_enter", *(f"scene_ro5_rest1_{number}" for number in range(1, 11))},
     # scene behind an option -> its options with their rewards; the last one enters 岁兽残识
     "onward": {
         REST_LIT: {"choice_ro5_rest1_9": (("rogue_5_feature_ap_rest1_1", 1),)},
@@ -206,7 +243,14 @@ class NodeHooks:
     def node_effect(self, effect, key):
         if effect == "throw":
             return self.start_throw("INCIDENT", None, key)
+        if effect == "crystal":
+            return self.start_throw("CRYSTAL", self.request_json["choice"], key)
         current = self.player_data["rlv2"]["current"]
+        if effect == "half_gold":
+            if cost := current["player"]["property"]["gold"] // 2:
+                self.pay_node_cost(current, self.item_entry("rogue_5_gold", cost))
+                self.record_item("item_spend", "rogue_5_gold", cost, "scene")
+            return None
         if effect == "stash_limit_up":
             state = self.stash_state()
             state["limitBonus"] = (state["limitBonus"] if "limitBonus" in state else 0) + 1
@@ -255,8 +299,9 @@ class NodeHooks:
         state = progress[HOSTED_DRAW] = {"kind": kind, "choice": choice, "scene": None}
         event = draw_event(current, f"{key}:throw")
         draw = event["content"]["drawCopper"]
+        wanted = CRYSTAL_THROWS[choice][0] if kind == "CRYSTAL" else wish_coin(choice)
         draw["divineEventId"] = self.throw_divine(
-            state, draw["divineEventId"], throw_levels(current, draw["copper"], wish_coin(choice)),
+            state, draw["divineEventId"], throw_levels(current, draw["copper"], wanted),
         )
         return event
 
@@ -265,6 +310,11 @@ class NodeHooks:
         if state["kind"] == "INCIDENT":
             state["level"] = DIVINATION_LEVELS[divine_id]
             return TICKET_THROW_DIVINE[state["level"]]
+        if state["kind"] == "CRYSTAL":
+            level, count, scene, sign = CRYSTAL_THROWS[state["choice"]]
+            won = levels.count(level) >= count
+            state["next"] = scene if won else "scene_ro5_res6_7"
+            return f"rogue_5_copperEve_{sign + (not won)}"
         state["win"] = wish_won(state["choice"], levels)
         win, loss = WISH_THROW_DIVINE[state["choice"]]
         return win if state["win"] else loss

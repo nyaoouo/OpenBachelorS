@@ -8,7 +8,7 @@ from .activity import (
     award_opening_side_story_medal,
     medal_activity_basic,
     names_activity,
-    rerun_rule_reopened,
+    reopened_rule,
     side_story_medal_battle_in_window,
 )
 from ..char_build.equipment import battle_stats
@@ -99,7 +99,7 @@ def publish_counter_progress(player_data, activity, rule, timestamp, count, targ
     expiration = medal_expiration_type(rule, timestamp)
     if rule["displayTime"] > timestamp or (
         expiration is not None and (expiration != "TEMP" or timestamp <= activity["rewardEndTime"])
-        and not rerun_rule_reopened(rule, timestamp, activity, side_story_reward_window(activity["id"]))
+        and not reopened_rule(rule, timestamp, activity, side_story_reward_window(activity["id"]))
     ):
         return
     if count == 0:

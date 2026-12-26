@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Request
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..push_message import message, push
 from ..content.requests import json_payload, refused, require_opening_mode
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import ConstJson, ConstJsonLike, const_json_loader
@@ -183,7 +184,7 @@ def _refresh_unlocks(player_data, explore, pushes):
         outer["isOpen"] = True
         changed = True
         if pushes is not None:
-            pushes.append({"path": UNLOCK_PUSH, "payload": {}})
+            pushes.append(message(UNLOCK_PUSH, {}))
     seen = _store(player_data).get("gates")
     seen = seen if isinstance(seen, list) else []
     fresh = [gate for gate in _gate_ids() if gate not in seen and _family_cleared(player_data, gate)]
@@ -191,7 +192,7 @@ def _refresh_unlocks(player_data, explore, pushes):
         _store(player_data, create=True)["gates"] = [*seen, *fresh]
         changed = True
         if pushes is not None and _get(outer, "isOpen") is True:
-            pushes.extend({"path": STAGE_PUSH, "payload": {"stageId": gate}} for gate in fresh)
+            pushes.extend(message(STAGE_PUSH, {"stageId": gate}) for gate in fresh)
     return _release_block(player_data, explore) or changed
 
 
@@ -214,8 +215,7 @@ def _hook_refresh(player_data, stage_id, response):
         return
     pushes = []
     _refresh_unlocks(player_data, explore, pushes)
-    if pushes:
-        response.setdefault("pushMessage", []).extend(pushes)
+    push(response, *pushes)
 
 
 def record_explore_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:

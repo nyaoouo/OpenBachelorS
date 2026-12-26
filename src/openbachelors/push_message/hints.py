@@ -2,24 +2,40 @@
 import json
 import logging
 import re
+from dataclasses import dataclass
 from pathlib import Path
+
+from ..registry import Entry, Registry
+from . import message, push
 
 
 HINT_SETTINGS_PATH = Path("admin_data/hint_settings.json")
-# Kind -> (line of one hint, line that stands for more than MAX_LINES of them).
-LINES = {
-    "mail": ("收到新邮件：{}", "收到 {} 封新邮件"),
-    "WEEKLY": ("每周任务可领取：{}", "有 {} 个每周任务可领取"),
-    "ACTIVITY": ("活动任务可领取：{}", "有 {} 个活动任务可领取"),
-}
 MAX_LINES = 3
 MAX_NAME = 16
-MODULE = "module"
+MODULE = "equipmentMission"
 # A toast shows the "<...>" of a name as it is; only the game's own markup is dropped.
 MARKUP = re.compile(r"<(?:[@$/][^>]*|(?:color|size)=[^>]*|[bi])>")
 logger = logging.getLogger(__name__)
 # Profile path -> what one login has seen and what still waits; lost with the process.
 _accounts = {}
+
+
+@dataclass(frozen=True, kw_only=True)
+class Hint(Entry):
+    """A queued toast. For a client-formatted toast the id is its push path and the lines are absent."""
+
+    single: str | None = None
+    counted: str | None = None
+    switched: bool = True
+
+
+# The client shows module missions before the free-text lines, then the lines in this order.
+HINTS: Registry[Hint] = Registry("hints", lambda: (
+    Hint(id=MODULE, switched=False),
+    Hint(id="mail", single="收到新邮件：{}", counted="收到 {} 封新邮件"),
+    Hint(id="WEEKLY", single="每周任务可领取：{}", counted="有 {} 个每周任务可领取"),
+    Hint(id="ACTIVITY", single="活动任务可领取：{}", counted="有 {} 个活动任务可领取"),
+))
 
 
 class _Account:
@@ -67,16 +83,11 @@ def mail_waiting(player_data, subjects):
     account.mails.update(subjects)
 
 
-def mission_claimable(player_data, kind, mission_id, description):
+def enqueue(player_data, kind, key, name=None):
+    """Queue one hint per kind and object until the next successful reply."""
     account = _account(player_data)
     if account is not None:
-        account.waiting[kind, mission_id] = description
-
-
-def module_mission_reached(player_data, mission_id):
-    account = _account(player_data)
-    if account is not None:
-        account.waiting[MODULE, mission_id] = None
+        account.waiting[kind, key] = name
 
 
 def _line(template, name):
@@ -84,23 +95,27 @@ def _line(template, name):
     return template.format(name if len(name) <= MAX_NAME else name[:MAX_NAME - 1] + "…")
 
 
-def push(player_data, response):
+def deliver(player_data, response):
     """Move what waits for this account into the reply's push messages."""
     account = _account(player_data)
-    if account is None or not account.waiting or "errorCode" in response:
+    if account is None or not account.waiting:
         return
     waiting, account.waiting = account.waiting, {}
-    messages = []
-    modules = [key for kind, key in waiting if kind == MODULE]
-    if modules:
-        messages.append({"path": "equipmentMission", "payload": {"idList": modules}})
+    enabled = load_hints_enabled()
     alerts = []
-    if load_hints_enabled():
-        for kind, (single, counted) in LINES.items():
-            names = [name for (waiting_kind, _), name in waiting.items() if waiting_kind == kind]
-            lines = [counted.format(len(names))] if len(names) > MAX_LINES else [_line(single, name) for name in names]
-            alerts.extend({"text": line, "param": []} for line in lines)
+    for hint in HINTS:
+        if hint.switched and not enabled:
+            continue
+        entries = {key: name for (kind, key), name in waiting.items() if kind == hint.id}
+        if not entries:
+            continue
+        if hint.single is None:
+            push(response, message(hint.id, {"idList": list(entries)}))
+            continue
+        if len(entries) > MAX_LINES:
+            lines = [hint.counted.format(len(entries))]
+        else:
+            lines = [_line(hint.single, name) for name in entries.values()]
+        alerts.extend({"text": line, "param": []} for line in lines)
     if alerts:
-        messages.append({"path": "buildingUnlockWorkshopFormula", "payload": {"alert": alerts}})
-    if messages:
-        response.setdefault("pushMessage", []).extend(messages)
+        push(response, message("buildingUnlockWorkshopFormula", {"alert": alerts}))

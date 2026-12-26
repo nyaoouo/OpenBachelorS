@@ -1,0 +1,3827 @@
+{
+  "format": 1,
+  "activity": "act3break",
+  "bundles": [
+    {
+      "name": "activity/[uc]act3break.ab",
+      "file": "activity_[uc]act3break.dat",
+      "memberSha256": "a8d7a90251794f6646983b8f2c016eb0643269bbacb5a33fad60aab8e3667b7d",
+      "metadata": {
+        "hash": "c2d911274bbd7dc8744a30b9a3fd595d",
+        "md5": "fddf2d07ab7085b13a102df00fb24639"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "file": "anon_08c806cc5bd9be116bd6edc50ef4f8cb.dat",
+      "memberSha256": "971b81adfca6a91635fd2d410b0e7caa5187492317016a64d4afe5d82016797b",
+      "metadata": {
+        "meta": 1,
+        "hash": "b9d8d033a427bfa55845dc1f5d1d6678",
+        "md5": "b9d8d033a427bfa55845dc1f5d1d6678"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "anon/5db6044af225b0921e03165714900788.bin",
+      "file": "anon_5db6044af225b0921e03165714900788.dat",
+      "memberSha256": "4eb6c3064ae938d01a7613b41c1a052020dc1ba26dbebd87990369dfdac04fe7",
+      "metadata": {
+        "cat": 1,
+        "meta": 1,
+        "hash": "26a8",
+        "md5": "26a8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "file": "arts_ui_stage_mappreview_h2_act3break_1_0.dat",
+      "memberSha256": "e9c6e3ec731a66f39c847cc4829fa4dc1da34b8ae8f31257abb12f262e87a2c1",
+      "metadata": {
+        "hash": "f1bef255128b5e6a3723c7967e4e019b",
+        "md5": "a05bb0fb1fee25b6dca0729eb0cca009"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "file": "arts_ui_stage_mappreview_h2_act3break_a_0.dat",
+      "memberSha256": "e260ef6e4c3362cc4b47d28ecbe49b3e71bcdf971a9217e3cef94805ead49075",
+      "metadata": {
+        "hash": "f7c0f128bfaa4f10e1e992be3403669e",
+        "md5": "e2f3fc9737f62118868ab6546257cc8c"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act1vecb/m_bat_vectorbreak0.ab",
+      "file": "audio_sound_beta_2_music_act1vecb_m_bat_vectorbreak0.dat",
+      "memberSha256": "2973dd08c103f75e3a549abe6feced7b768397fdc33845d544dd749bd0307a70",
+      "metadata": {
+        "hash": "8fa228c961ee0c88436b77b775cda2d2",
+        "md5": "ae82ee09d4e78223748fbd56e1729fa1"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys.ab",
+      "file": "audio_sound_beta_2_music_act1vecb_m_vectorbreak0_sys.dat",
+      "memberSha256": "6f9f2f4507babbeeb27b27c085e72a5321700ccb8236301c312b380c8242d6b5",
+      "metadata": {
+        "hash": "ef653ff4ba6a76d97189f292667e1269",
+        "md5": "c4dd61e559561bcdbb2e7acbfcbe6bab"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act2break/m_bat_act2break.ab",
+      "file": "audio_sound_beta_2_music_act2break_m_bat_act2break.dat",
+      "memberSha256": "355ba9322d29e7da3423453bef64976e7cd1341b2274c829906c419017266246",
+      "metadata": {
+        "hash": "5efecbeef523cb704c861d7715f2a534",
+        "md5": "9c15fb2e3c2ae98bb4fc0b192438b872"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act3break/m_bat_touch.ab",
+      "file": "audio_sound_beta_2_music_act3break_m_bat_touch.dat",
+      "memberSha256": "db44c5075a395ca04ad3417400e2aca6b4d16b3906a73b1b7f4b216d70d90b0d",
+      "metadata": {
+        "hash": "2994361895fef8bea17c571c07d74429",
+        "md5": "7a19b5db963a4ab9d0f6cef1a5a466ca"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act51side/m_bat_act51side.ab",
+      "file": "audio_sound_beta_2_music_act51side_m_bat_act51side.dat",
+      "memberSha256": "0267d4b264034e185a49803e8e1968f0ad9c907716e07c801ed6f6545c567828",
+      "metadata": {
+        "hash": "a5b33bf5160771766a79a629c924c78e",
+        "md5": "125224524318787959177f1b7fc2d9f3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act3break/arts/ui/stage/[uc]homeentry.ab",
+      "file": "local_history_act3break_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "3ba895059b0620b7177c29b0d8be2427452a2fe1e1d9eea8ba012a9226415ae4",
+      "metadata": {
+        "hash": "992c3bc58029bbd937dbc949f3cc944b",
+        "md5": "992c3bc58029bbd937dbc949f3cc944b"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "file": "local_history_act3break_scenes_lightingsettings_lighting_settings.dat",
+      "memberSha256": "31b4730dee1e8bdf599a1564ec24142303ea15335460e348b1c16af550f3a904",
+      "metadata": {
+        "hash": "f9ad4b73a5e0e66ba7b5183743fca233",
+        "md5": "f9ad4b73a5e0e66ba7b5183743fca233"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_01/level_act3break_01.ab",
+      "file": "scenes_activities_act3break_level_act3break_01_level_act3break_01.dat",
+      "memberSha256": "cac548d009ee0f6892f61ee15ecdecc8d179563de3c83128c85e1e137f96f43b",
+      "metadata": {
+        "hash": "c7507afff7e682cdc5ee176a2049658c",
+        "md5": "c7507afff7e682cdc5ee176a2049658c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_01_level_act3break_01_lightingdata.dat",
+      "memberSha256": "802a2c30439339f10db0b475efb17029dddf8c9ba18826799d7373e3e2e4ce7f",
+      "metadata": {
+        "hash": "b1c516a95fc904238526297fb5724793",
+        "md5": "105e13f32eba9a5909b5b43e4a6cfdc7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_02/level_act3break_02.ab",
+      "file": "scenes_activities_act3break_level_act3break_02_level_act3break_02.dat",
+      "memberSha256": "75d85a3aa1d327f0bb6c862ab0894ca70c274d3c15ca8211f36967ac929ca21a",
+      "metadata": {
+        "hash": "953ddfb115c4e7df1d64a4c2e399b9cd",
+        "md5": "953ddfb115c4e7df1d64a4c2e399b9cd"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_02_level_act3break_02_lightingdata.dat",
+      "memberSha256": "36f04cd645329184fddec567887371e903c651b2e2f53b82ef148e9ce3dcf229",
+      "metadata": {
+        "hash": "a4475f60ef780808bf03e805b6cae75a",
+        "md5": "9be583a1f8f4088893df03a1f068f5f8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_03/level_act3break_03.ab",
+      "file": "scenes_activities_act3break_level_act3break_03_level_act3break_03.dat",
+      "memberSha256": "b306d3291bf6341e375a043b965f15cf8e408f5b8cd58fcf9c6a1912dd21e2b2",
+      "metadata": {
+        "hash": "f990d16d92a02c5fd87e84edbbdf0aa8",
+        "md5": "f990d16d92a02c5fd87e84edbbdf0aa8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_03_level_act3break_03_lightingdata.dat",
+      "memberSha256": "d8aa75481f6e410913b27409ad5024e34cbf6f1f09196c88742d997e9fb83a3a",
+      "metadata": {
+        "hash": "4995266efb046e4c9f381e50708b198b",
+        "md5": "76c1ed9a63d6407c38d4336182b96311"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_04/level_act3break_04.ab",
+      "file": "scenes_activities_act3break_level_act3break_04_level_act3break_04.dat",
+      "memberSha256": "d1cfc933e91fde966b3e53003912b938fcfabf36a241e1342c12477a47424717",
+      "metadata": {
+        "hash": "29e8c8e3056f7c753638a1b1a2360ef9",
+        "md5": "29e8c8e3056f7c753638a1b1a2360ef9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_04_level_act3break_04_lightingdata.dat",
+      "memberSha256": "cad1cd29743aec3c014da830f0edd3db079effee29c298194574696800082d03",
+      "metadata": {
+        "hash": "4a605c6f067778b2aabad18ca61c1c5c",
+        "md5": "e942f2076f871f134cf4ce731ebc929a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_05/level_act3break_05.ab",
+      "file": "scenes_activities_act3break_level_act3break_05_level_act3break_05.dat",
+      "memberSha256": "5d9e02fcc289e98a27fd46ee1f21311b6ebcd90d5dfbe70dbe44dfa072d3c38c",
+      "metadata": {
+        "hash": "248b081921be1eeb1a94badfee9fdf4a",
+        "md5": "248b081921be1eeb1a94badfee9fdf4a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_05_level_act3break_05_lightingdata.dat",
+      "memberSha256": "66da4c0fd238e21f18e580578e0712e82aafe722394fe43a3b0079cbe11b13d7",
+      "metadata": {
+        "hash": "ce30f0fce1f5a28755ab9884e9d1282f",
+        "md5": "49bc87b4b8f8c7ff49e8f804c54d23c6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_06/level_act3break_06.ab",
+      "file": "scenes_activities_act3break_level_act3break_06_level_act3break_06.dat",
+      "memberSha256": "36ac24ac9dff601d2e25c399a8cd261d553ded565f0fba00b48205019dee5c1e",
+      "metadata": {
+        "hash": "7946adc55b8960d02452b503e60c6095",
+        "md5": "7946adc55b8960d02452b503e60c6095"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_06_level_act3break_06_lightingdata.dat",
+      "memberSha256": "6b6585ce9c06bdc846fa9b4624f34b4eee46a6bbf0035226fc657b57835e208b",
+      "metadata": {
+        "hash": "cbf18b0ed015b512b20ab69080e16000",
+        "md5": "32b67efff4c2bffc1239ee4574ad9e72"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_07/level_act3break_07.ab",
+      "file": "scenes_activities_act3break_level_act3break_07_level_act3break_07.dat",
+      "memberSha256": "0f2a301e99fc5ea0ba7a5e1e9c6eaed82ad2a7411308a287989b5dc9dcf50c4d",
+      "metadata": {
+        "hash": "bad19e15e84f031173b228b251b47652",
+        "md5": "bad19e15e84f031173b228b251b47652"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_07_level_act3break_07_lightingdata.dat",
+      "memberSha256": "5718020b4fc6898e5e25d65a367592128345e202413e31b1ab9b74ee33b89626",
+      "metadata": {
+        "hash": "61b8ef8bfbd39803256dae8325a44a00",
+        "md5": "209cf764657265b85d84573d7dbfb509"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_08/level_act3break_08.ab",
+      "file": "scenes_activities_act3break_level_act3break_08_level_act3break_08.dat",
+      "memberSha256": "5b9603b8e10f6bf8536a818f4fd21dd30dc56b0e5738b6fa86e88e6a9fdb9554",
+      "metadata": {
+        "hash": "13f72a4a049ffdf29d07b565ccae5f9e",
+        "md5": "13f72a4a049ffdf29d07b565ccae5f9e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_08_level_act3break_08_lightingdata.dat",
+      "memberSha256": "c1ad8418af3b45024033e249a4e6472c44308fc82eefc75dcc7d1552a34c9819",
+      "metadata": {
+        "hash": "5d6f2a6bfa33e1b1109f16370faa176d",
+        "md5": "d1bb79d2b92ad3f018b225da3a1c68e8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_09/level_act3break_09.ab",
+      "file": "scenes_activities_act3break_level_act3break_09_level_act3break_09.dat",
+      "memberSha256": "3ae9fc0d0eebb779d55f4a6cfe0d0cac5d3bbcdcdc053cb0841c4d279ec85a4f",
+      "metadata": {
+        "hash": "e439767b1e4e92f247d51e11d967cdad",
+        "md5": "e439767b1e4e92f247d51e11d967cdad"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kjerag/res.15c227.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_09_level_act3break_09_lightingdata.dat",
+      "memberSha256": "12bad3697ae9cc5568c9acf1315b82e5b5b3c36976a83815d6cd25486c7f0a94",
+      "metadata": {
+        "hash": "e7cac0bdd0a7171cdcddea42905264cd",
+        "md5": "d013c753d64a6de59a102aea7120cdf7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_10/level_act3break_10.ab",
+      "file": "scenes_activities_act3break_level_act3break_10_level_act3break_10.dat",
+      "memberSha256": "b9ece1610c957200afadaabc65ea64a0c82b49a1eb5265512aa6580844623b51",
+      "metadata": {
+        "hash": "346c65ae2ed8f32aae1eec65c0aeabd8",
+        "md5": "346c65ae2ed8f32aae1eec65c0aeabd8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_10_level_act3break_10_lightingdata.dat",
+      "memberSha256": "347ebfc4e871fcd9606f9a7460bc792364cf4b7cf9a5cc8551717e935439913c",
+      "metadata": {
+        "hash": "b086069a2067b6ab72aa6b937e07f627",
+        "md5": "00e6ef69a33e019a524abf542520856c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_11/level_act3break_11.ab",
+      "file": "scenes_activities_act3break_level_act3break_11_level_act3break_11.dat",
+      "memberSha256": "b2523d1e1541e047aaf2e95863c0c0b113d3f7adbd4d56b87a9a7802c769dfae",
+      "metadata": {
+        "hash": "587f7b9622e814d5716d5976e899aae1",
+        "md5": "587f7b9622e814d5716d5976e899aae1"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_11_level_act3break_11_lightingdata.dat",
+      "memberSha256": "6f06b10f30af6cda298268ef7b65e3636f5b42eaef49ae8b0ab6016c3e272151",
+      "metadata": {
+        "hash": "0c80f0cb16916bec4f7f69abe78eac86",
+        "md5": "650e7f86b310e067e7a14756f3f2c44d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_12/level_act3break_12.ab",
+      "file": "scenes_activities_act3break_level_act3break_12_level_act3break_12.dat",
+      "memberSha256": "91a8ba39d3615237c46ef110b341a94b12dbd6de7696d671ba3dffcd5a43ceb7",
+      "metadata": {
+        "hash": "b1b64f49639f85c9f971f9a048db63f5",
+        "md5": "b1b64f49639f85c9f971f9a048db63f5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_secretroom/res.4841e1.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_12_level_act3break_12_lightingdata.dat",
+      "memberSha256": "1c19975c5edbdb07ac81714ea7e57f7a1b9af74bd730afd368deedc9fc14c8dd",
+      "metadata": {
+        "hash": "74bf463a4d0bbb723dae149cf9722af6",
+        "md5": "54dd6baf31b983aced139792362230a4"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01.ab",
+      "file": "scenes_activities_act3break_level_act3break_h01_level_act3break_h01.dat",
+      "memberSha256": "a9d037bbeed12205e91534d55a7e909efca74d5053c76480851472c7ea87ab25",
+      "metadata": {
+        "hash": "d2e46cb938b55e53efb2b37957542f5b",
+        "md5": "d2e46cb938b55e53efb2b37957542f5b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_h01_level_act3break_h01_lightingdata.dat",
+      "memberSha256": "3be92b198efab0374a3be168c23f412c76edde2f36df6926b91268128496d359",
+      "metadata": {
+        "hash": "85719ee985816b679653e3bc87230433",
+        "md5": "71e83822d5852a5918f1bae0e987de39"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02.ab",
+      "file": "scenes_activities_act3break_level_act3break_h02_level_act3break_h02.dat",
+      "memberSha256": "875cb579cd59f3c5bab5ed310b6995d0e6712da470b35e56edc7cf135cf8f610",
+      "metadata": {
+        "hash": "7ffa4a94b532f01a1889e85db0443912",
+        "md5": "7ffa4a94b532f01a1889e85db0443912"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/bkg_mesh.a924ac.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_h02_level_act3break_h02_lightingdata.dat",
+      "memberSha256": "dfd9659ef436ec5f5811ba6424d2d99b39bae0069d64b95a471782ea01ed88ab",
+      "metadata": {
+        "hash": "d6c2056f81f626668e7fd084978572c7",
+        "md5": "8fadd9aaafbf06c691fb877afd5e21ac"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03.ab",
+      "file": "scenes_activities_act3break_level_act3break_h03_level_act3break_h03.dat",
+      "memberSha256": "36fbe1f14cb74c99945cdb58c505ee559230ae862330f2699376109c6eb34bf2",
+      "metadata": {
+        "hash": "a450ed42b9962d3e7c761641f77d67a0",
+        "md5": "a450ed42b9962d3e7c761641f77d67a0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxml2/mesh/unittile.903b5f.ab",
+          "arts/maps/map_kxml2/res.f442d9.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardhighlight.f1a339.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_h03_level_act3break_h03_lightingdata.dat",
+      "memberSha256": "c93e3e2cc689c5b60e98383cac7471eae947b25d849712b2f2746b06fa15adfb",
+      "metadata": {
+        "hash": "4ce8388e13249039c657cd7387b7d9d5",
+        "md5": "5eaabf67e1872c57084c2f5a8c5de4b4"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04.ab",
+      "file": "scenes_activities_act3break_level_act3break_h04_level_act3break_h04.dat",
+      "memberSha256": "f5b604900fb949aed58b891f3b5acd339ae5902ffb198f2187f98067477ff048",
+      "metadata": {
+        "hash": "f7753d747a0c2d7700e6b467c4b51c02",
+        "md5": "f7753d747a0c2d7700e6b467c4b51c02"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_secretroom/res.4841e1.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_h04_level_act3break_h04_lightingdata.dat",
+      "memberSha256": "7afd951346fadaf0219b67c27a61f2536c2bce2dcf85eb3c8ad88ff406bf9ef5",
+      "metadata": {
+        "hash": "4c693f14c2fa7315a6bb26b7cdb97dde",
+        "md5": "f523c9922d59f6c161b143d20d7f2d16"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp01_level_act3break_sp01.dat",
+      "memberSha256": "63d1ef09ec2498ac34e648d3354011c9d8cf0e8d90fe35b20d53cd6685dbedf4",
+      "metadata": {
+        "hash": "cc569891a9b281511eb6dcfac11dd67d",
+        "md5": "cc569891a9b281511eb6dcfac11dd67d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/water_plane.dcf15a.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_lakegarden/background_mesh/bg_lakegarden.b3169c.ab",
+          "arts/maps/map_lakegarden/res.874f8e.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/stylizedwater.5fbc2c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp01_level_act3break_sp01_lightingdata.dat",
+      "memberSha256": "107c25f6867e1672043c182262f8257e23bdb354666a82c86ced6c28f60e0b06",
+      "metadata": {
+        "hash": "61da1a2a63697190dd803ef8d11cda89",
+        "md5": "90e5f7980cc48f4cb015761e33b5b1f9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp02_level_act3break_sp02.dat",
+      "memberSha256": "857850d28013699160b83ca27cf3cde1b8165fcff98cf2c2bb8bfaa805aa7933",
+      "metadata": {
+        "hash": "8eafe36ec6d42b15e41c34347cd0986d",
+        "md5": "8eafe36ec6d42b15e41c34347cd0986d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_hillock/res.80d71f.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp02_level_act3break_sp02_lightingdata.dat",
+      "memberSha256": "89f9aaf5d832e8017eb8968d7d9aaae6b8737b43a4adcb6fe0f899047ceab76c",
+      "metadata": {
+        "hash": "e249e5a8460efe5f0a7cf4d81b3a4a45",
+        "md5": "d52fbdfac961683b3f76116dff956751"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp03_level_act3break_sp03.dat",
+      "memberSha256": "afe94896b3fea5d9d9f0a233932163247a56cd8136885d4f73117890321977c4",
+      "metadata": {
+        "hash": "00168206deacaefaf1f710a6c29c67fd",
+        "md5": "00168206deacaefaf1f710a6c29c67fd"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_fatory/res.01e63a.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp03_level_act3break_sp03_lightingdata.dat",
+      "memberSha256": "2de65185652db23f6db50566fbb2df6da2540184d9eba85390721c78e4484f7d",
+      "metadata": {
+        "hash": "856ae2724a106bbb83e11a8b075e1c4a",
+        "md5": "0928e52bdf51b257f6800531f0bbf4f3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp04_level_act3break_sp04.dat",
+      "memberSha256": "f36c5709139fa510e655ccac5ddc2934d171cb2c61368f354eb1f1e466579ffd",
+      "metadata": {
+        "hash": "98bcfa8b2bcdcee9619f3e4bb6398fc0",
+        "md5": "98bcfa8b2bcdcee9619f3e4bb6398fc0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_lmc_groundrain_02.7ddd82.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_church/background_mesh/bg_church.39e568.ab",
+          "arts/maps/map_church/res.7b1c37.ab",
+          "arts/maps/map_rlhall/res.1ab0e7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp04_level_act3break_sp04_lightingdata.dat",
+      "memberSha256": "0ff92200bf52d178f330d334b09737ace44a1def8943030faf823d18f3cc7f29",
+      "metadata": {
+        "hash": "29eef8806daa650331a0ee4fcb4c7c14",
+        "md5": "a4c6ea5075ee31be8282cc20c30fbba5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp05_level_act3break_sp05.dat",
+      "memberSha256": "1d38c5e5853c8d2935745879e1e4475eb468604ac701711a5c2d502db32bf69a",
+      "metadata": {
+        "hash": "5cf6fadcbb652661fa5bb63facc8bd3e",
+        "md5": "5cf6fadcbb652661fa5bb63facc8bd3e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_blackforest/res.d3e674.ab",
+          "arts/maps/map_relicsettlement/bkg_mesh.d82fa5.ab",
+          "arts/maps/map_relicsettlement/res.d80476.ab",
+          "arts/maps/map_rlmirrorlake/res.027975.ab",
+          "arts/maps/map_salviento/res.a414c8.ab",
+          "arts/maps/map_year/res.a2a8a7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloomandwaving.04a921.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/standardrealtimeshadowandwaving.217a0e.ab",
+          "shaders/standardtoon.b84cd2.ab",
+          "shaders/standardwater.666cc7.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp05_level_act3break_sp05_lightingdata.dat",
+      "memberSha256": "cb4e4f31401678e8d32838e4fa8333fd1beb5560e8ed0524537a4a165cf1d6bd",
+      "metadata": {
+        "hash": "38d836202201fc6f397c14b66dea2d32",
+        "md5": "e4faeb0c326a09fab2eea953de82348c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp06_level_act3break_sp06.dat",
+      "memberSha256": "c1812d607ed20f4e559f62591d15d3ff8942b8108a1ad643f4eaca523eae736d",
+      "metadata": {
+        "hash": "43b83cadd0fc14afbf548043028936d3",
+        "md5": "43b83cadd0fc14afbf548043028936d3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_jungle/background_mesh/bg_jungle.cd99a9.ab",
+          "arts/maps/map_jungle/res.cb427a.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp06_level_act3break_sp06_lightingdata.dat",
+      "memberSha256": "a961c7388a776ffb127eb00a5e910a92d9b05596cf238d1f6bbf192a6cd2da1a",
+      "metadata": {
+        "hash": "6f15624cda3a833a5aba2190b55b149f",
+        "md5": "09ede2240d139eded65526ddccbf4558"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp07_level_act3break_sp07.dat",
+      "memberSha256": "3475ff13e71216da831aca1bc1cb83f6e18f6037db54050b6f56daa7124eb1ac",
+      "metadata": {
+        "hash": "c1530483acd937dc2f117d7884b5d36e",
+        "md5": "c1530483acd937dc2f117d7884b5d36e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_lakegarden/res.874f8e.ab",
+          "arts/maps/map_minosgarden/res.463b02.ab",
+          "arts/maps/map_syracuse_metro/res.f7c614.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/maps/watereffectprofile.85c6f2.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/standardwater.666cc7.ab",
+          "shaders/stylizedwater.5fbc2c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp07_level_act3break_sp07_lightingdata.dat",
+      "memberSha256": "9bb3b153a35abd87e792153fffbbea50762eeae503db0cc697f077a6ffc66abc",
+      "metadata": {
+        "hash": "92856c5d6e6009a6870f735748320de5",
+        "md5": "94af593cb8c447eb10c003ac60f01d5d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp08_level_act3break_sp08.dat",
+      "memberSha256": "596c942e28468a6148791ba5e03a76ad738376fd85d8c89e516f747a342e6dd6",
+      "metadata": {
+        "hash": "ace53f99531617586f64cfb364db87ce",
+        "md5": "ace53f99531617586f64cfb364db87ce"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild/background_mesh/s_background_icewild.9e95b3.ab",
+          "arts/maps/map_icewild/res.476c61.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardice.358b3c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp08_level_act3break_sp08_lightingdata.dat",
+      "memberSha256": "b75e57b7a4476cbb625988ac5f66b72612c20a1bb7319a882d0e5f5085939cb5",
+      "metadata": {
+        "hash": "f2e184b1104ef1119058a7d86fb3ddd2",
+        "md5": "6e3b8c7abd81f204e2451f5dacbe42d5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp09_level_act3break_sp09.dat",
+      "memberSha256": "fb289ec47e5d609331b69195727cc9af69f6bb533e03eac639678494b2185db2",
+      "metadata": {
+        "hash": "cb8f081ab175bb3e102c0ee3fba690a7",
+        "md5": "cb8f081ab175bb3e102c0ee3fba690a7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_autochess/res.941204.ab",
+          "arts/maps/map_ursusmine/bkg_mesh.6ed39d.ab",
+          "arts/maps/map_ursusmine/res.87044a.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp09_level_act3break_sp09_lightingdata.dat",
+      "memberSha256": "536a23872dd8e575eadb48771c7ca45bb61abc53bc0e3873bec4bb9d4ebd11f2",
+      "metadata": {
+        "hash": "ae4464fd5ec27d8437e86b09f6af6b51",
+        "md5": "fcf45d9910b883b88c2960c99c077bfc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp10_level_act3break_sp10.dat",
+      "memberSha256": "5defd3ff2afbdfb2a47b9a8510e592fa70b31076817447b1d41d1c1f426fc097",
+      "metadata": {
+        "hash": "48fe64e5e39d7f6ffa599c404e45fe50",
+        "md5": "48fe64e5e39d7f6ffa599c404e45fe50"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_year/res.a2a8a7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardtoon.b84cd2.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp10_level_act3break_sp10_lightingdata.dat",
+      "memberSha256": "4f31e4ffa3850fe5c7439b4013673475960aadafb22bdab73e3ba282ea3aa1b9",
+      "metadata": {
+        "hash": "8c76e65876eee35abdafa76bf09e90fe",
+        "md5": "d399aa42be24f37a39561ca89b6ec080"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp11_level_act3break_sp11.dat",
+      "memberSha256": "01f9531aee28f0007274de7f71e0c0d3f9a0797101fca2f76ad149c1827b6e9f",
+      "metadata": {
+        "hash": "a599b56f60493fb1f823ea0ccd2e1dc1",
+        "md5": "a599b56f60493fb1f823ea0ccd2e1dc1"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild2/res.38b5d5.ab",
+          "arts/maps/map_tundra/bkg_mesh.680b9d.ab",
+          "arts/maps/map_tundra/res.3eb8fe.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp11_level_act3break_sp11_lightingdata.dat",
+      "memberSha256": "523358fed1a9776ee38e28e8b2cdb96001754f69c90a1dc4ae1210c412f74260",
+      "metadata": {
+        "hash": "c8239cfb65c675ffbd1f793387f8e59a",
+        "md5": "52dfbba035d731cf9bd966f188de72a6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp12_level_act3break_sp12.dat",
+      "memberSha256": "b738980862cfadde4db31b7d2139b2d300fea4d7527fd2a1f09a4f12723253fd",
+      "metadata": {
+        "hash": "900108ffe90382c987dd227bb31ba6a8",
+        "md5": "900108ffe90382c987dd227bb31ba6a8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_latelan/background_mesh/bg_latelan.af108a.ab",
+          "arts/maps/map_latelan/res.db032d.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp12_level_act3break_sp12_lightingdata.dat",
+      "memberSha256": "e7d6408f28cf99ac689f5d06e842eced8c8155f3778ec31e21bb0dccd8af5cd4",
+      "metadata": {
+        "hash": "5ed2d118107206b7a2eafe72876237c4",
+        "md5": "1b97566e1d9f7fe9a323c6359e7c62e6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp13_level_act3break_sp13.dat",
+      "memberSha256": "2b20e13f96ca5d0a79cec86173538f906d0dba9d5e00addaa8f2ff48f1f75227",
+      "metadata": {
+        "hash": "981bb6384d8da03b52b0f0333b519ddf",
+        "md5": "981bb6384d8da03b52b0f0333b519ddf"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_constructionarea/res.0bde33.ab",
+          "arts/maps/map_hillock/res.80d71f.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp13_level_act3break_sp13_lightingdata.dat",
+      "memberSha256": "a87f10d26f23277a2fadd9e971422b56c0ebc20220741391603e8a75deb8cf3d",
+      "metadata": {
+        "hash": "772e6a1e644b959db70d4aa2a2536960",
+        "md5": "233c1fba62ac1f9707473d7f57867728"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp14_level_act3break_sp14.dat",
+      "memberSha256": "92e0a64712d2f3a594478b7832f4fafc4ba8d3f09b51d7472962cb70b0621697",
+      "metadata": {
+        "hash": "dba3f5909005378f80cb60207c389f71",
+        "md5": "dba3f5909005378f80cb60207c389f71"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_airship/background_mesh/shadow.c7d90a.ab",
+          "arts/maps/map_airship/res.ff792b.ab",
+          "arts/maps/map_corridor/res.02a371.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp14_level_act3break_sp14_lightingdata.dat",
+      "memberSha256": "bcb5095c04552a431ac4cfa5fb3f419fbdcb5642a4b409181576f38025aba371",
+      "metadata": {
+        "hash": "099e740bd345216d61a06e50c07dcd10",
+        "md5": "ee8aac367f3d5eee92307fe76825d7b8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp15_level_act3break_sp15.dat",
+      "memberSha256": "3cb798963c69ea42b078e67da53192d1813c9fbcdc24fec9d4ade8bd018f574c",
+      "metadata": {
+        "hash": "6fb266a03edd5b52766588eb6fe9496c",
+        "md5": "6fb266a03edd5b52766588eb6fe9496c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_warzone/res.061512.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp15_level_act3break_sp15_lightingdata.dat",
+      "memberSha256": "8cbbdd9f13dd7e1917afdf9ee813c345b8264f6801aba4b8e746f03b7757bb41",
+      "metadata": {
+        "hash": "a21c696e375deb766276fa6a2ea8a340",
+        "md5": "4ef32e1ae175499861981908492cae42"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp16_level_act3break_sp16.dat",
+      "memberSha256": "df4def07f1d13f2643f8d36fdf1d6928c44af2d919eb93e3c7b5129096a547b9",
+      "metadata": {
+        "hash": "d7029e19145dc5bfcccd79d57b1d003a",
+        "md5": "d7029e19145dc5bfcccd79d57b1d003a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_wild/res.2b7973.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "anon/5db6044af225b0921e03165714900788.bin",
+          "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata.ab",
+          "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata.ab",
+      "file": "scenes_activities_act3break_level_act3break_sp16_level_act3break_sp16_lightingdata.dat",
+      "memberSha256": "b97a3ccf25c4689401082859d132e7c028974f59ea8fd58edaa5669467e16da7",
+      "metadata": {
+        "hash": "8bd0496435999e32d963fb0464f3575b",
+        "md5": "5b7b812a0bec94d5feba3b13b57b7474"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_act3break.ab",
+      "file": "spritepack_ui_zone_home_theme_act3break.dat",
+      "memberSha256": "cae3a98b2def477d863e60b3af3fffa1410c95633433877acc5590741f744f4b",
+      "metadata": {
+        "hash": "c987deaa38e4bfcda8ab643b7e370979",
+        "md5": "804d4197f80b7325bdeae05ab1742547"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act3break/prefabs/act3break_squad_plugin_view",
+      "bundle": "activity/[uc]act3break.ab",
+      "asset": "act3break_squad_plugin_view",
+      "path": "dyn/activity/[uc]act3break/prefabs/act3break_squad_plugin_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act3break/prefabs/milestone_prize",
+      "bundle": "activity/[uc]act3break.ab",
+      "asset": "milestone_prize",
+      "path": "dyn/activity/[uc]act3break/prefabs/milestone_prize.prefab"
+    },
+    {
+      "address": "activity/[uc]act3break/prefabs/res_holder",
+      "bundle": "activity/[uc]act3break.ab",
+      "asset": "res_holder",
+      "path": "dyn/activity/[uc]act3break/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act3break/prefabs/season_res_collector",
+      "bundle": "activity/[uc]act3break.ab",
+      "asset": "season_res_collector",
+      "path": "dyn/activity/[uc]act3break/prefabs/season_res_collector.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act3break",
+      "bundle": "local/history/act3break/arts/ui/stage/[uc]homeentry.ab",
+      "asset": "act3break",
+      "path": "dyn/arts/ui/stage/[uc]homeentry/act3break.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act3break",
+      "bundle": "spritepack/ui_zone_home_theme_act3break.ab",
+      "asset": "act3break",
+      "path": "dyn/arts/ui/stage/hometheme/act3break.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_01",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_01",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_02",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_02",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_03",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_03",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_03.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_04",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_04",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_04.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_05",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_05",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_05.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_06",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_06",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_06.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_07",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_07",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_07.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_08",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_08",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_08.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_09",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_09",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_09.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_10",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_10",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_10.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_11",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_11",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_11.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_12",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
+      "asset": "act3break_12",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_12.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_h01",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_h01",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_h01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_h02",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_h02",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_h02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_h03",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_h03",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_h03.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_h04",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_h04",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_h04.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp01",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp01",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp02",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp02",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp03",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp03",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp03.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp04",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp04",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp04.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp05",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp05",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp05.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp06",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp06",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp06.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp07",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp07",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp07.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp08",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp08",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp08.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp09",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp09",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp09.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp10",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp10",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp10.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp11",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp11",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp11.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp12",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp12",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp12.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp13",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp13",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp13.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp14",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp14",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp14.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp15",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp15",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp15.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act3break_sp16",
+      "bundle": "arts/ui/stage_mappreview_h2_act3break_a_0.ab",
+      "asset": "act3break_sp16",
+      "path": "dyn/arts/ui/stage/mappreviews/act3break_sp16.png"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vecb/m_bat_vectorbreak0_intro",
+      "bundle": "audio/sound_beta_2/music/act1vecb/m_bat_vectorbreak0.ab",
+      "asset": "m_bat_vectorbreak0_intro",
+      "path": "dyn/audio/sound_beta_2/music/act1vecb/m_bat_vectorbreak0_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vecb/m_bat_vectorbreak0_loop",
+      "bundle": "audio/sound_beta_2/music/act1vecb/m_bat_vectorbreak0.ab",
+      "asset": "m_bat_vectorbreak0_loop",
+      "path": "dyn/audio/sound_beta_2/music/act1vecb/m_bat_vectorbreak0_loop.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys_intro",
+      "bundle": "audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys.ab",
+      "asset": "m_vectorbreak0_sys_intro",
+      "path": "dyn/audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys_loop",
+      "bundle": "audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys.ab",
+      "asset": "m_vectorbreak0_sys_loop",
+      "path": "dyn/audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys_loop.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act2break/m_bat_act2break_intro",
+      "bundle": "audio/sound_beta_2/music/act2break/m_bat_act2break.ab",
+      "asset": "m_bat_act2break_intro",
+      "path": "dyn/audio/sound_beta_2/music/act2break/m_bat_act2break_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act2break/m_bat_act2break_loop",
+      "bundle": "audio/sound_beta_2/music/act2break/m_bat_act2break.ab",
+      "asset": "m_bat_act2break_loop",
+      "path": "dyn/audio/sound_beta_2/music/act2break/m_bat_act2break_loop.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act3break/m_bat_touch_intro",
+      "bundle": "audio/sound_beta_2/music/act3break/m_bat_touch.ab",
+      "asset": "m_bat_touch_intro",
+      "path": "dyn/audio/sound_beta_2/music/act3break/m_bat_touch_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act3break/m_bat_touch_loop",
+      "bundle": "audio/sound_beta_2/music/act3break/m_bat_touch.ab",
+      "asset": "m_bat_touch_loop",
+      "path": "dyn/audio/sound_beta_2/music/act3break/m_bat_touch_loop.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act51side/m_bat_act51side_intro",
+      "bundle": "audio/sound_beta_2/music/act51side/m_bat_act51side.ab",
+      "asset": "m_bat_act51side_intro",
+      "path": "dyn/audio/sound_beta_2/music/act51side/m_bat_act51side_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act51side/m_bat_act51side_loop",
+      "bundle": "audio/sound_beta_2/music/act51side/m_bat_act51side.ab",
+      "asset": "m_bat_act51side_loop",
+      "path": "dyn/audio/sound_beta_2/music/act51side/m_bat_act51side_loop.ogg"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_01",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_01",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_02",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_02",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_03",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_03",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_04",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_04",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_05",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_05",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_06",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_06",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_07",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_07",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_08",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_08",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_09",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_09",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_09.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_10",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_10",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_10.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_11",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_11",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_11.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_12",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_12",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_12.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_h01",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_h01",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_h01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_h02",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_h02",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_h02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_h03",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_h03",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_h03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_h04",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_h04",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_h04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp01",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp01",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp02",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp02",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp03",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp03",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp04",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp04",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp05",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp05",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp06",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp06",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp07",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp07",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp08",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp08",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp09",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp09",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp09.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp10",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp10",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp10.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp11",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp11",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp11.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp12",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp12",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp12.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp13",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp13",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp13.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp14",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp14",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp14.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp15",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp15",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp15.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3break/level_act3break_sp16",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act3break_sp16",
+      "path": "dyn/gamedata/levels/activities/act3break/level_act3break_sp16.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_01",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_01",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_02",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_02",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_03",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_03",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_04",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_04",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_05",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_05",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_06",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_06",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_07",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_07",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_08",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_08",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex01",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex01",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex02",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex02",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex03",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex03",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex04",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex04",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex05",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex05",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex06",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex06",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex07",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex07",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_ex08",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_ex08",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_ex08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act52side/level_act52side_tr01",
+      "bundle": "anon/08c806cc5bd9be116bd6edc50ef4f8cb.bin",
+      "asset": "level_act52side_tr01",
+      "path": "dyn/gamedata/levels/activities/act52side/level_act52side_tr01.bytes"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01",
+      "bundle": "scenes/activities/act3break/level_act3break_01/level_act3break_01.ab",
+      "asset": "level_act3break_01",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_01/level_act3break_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_01/level_act3break_01_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_01_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_01/level_act3break_01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02",
+      "bundle": "scenes/activities/act3break/level_act3break_02/level_act3break_02.ab",
+      "asset": "level_act3break_02",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_02/level_act3break_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_02/level_act3break_02_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_02_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_02/level_act3break_02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03",
+      "bundle": "scenes/activities/act3break/level_act3break_03/level_act3break_03.ab",
+      "asset": "level_act3break_03",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_03/level_act3break_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_03/level_act3break_03_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_03_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_03/level_act3break_03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04",
+      "bundle": "scenes/activities/act3break/level_act3break_04/level_act3break_04.ab",
+      "asset": "level_act3break_04",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_04/level_act3break_04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_04/level_act3break_04_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_04_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_04/level_act3break_04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_05/level_act3break_05",
+      "bundle": "scenes/activities/act3break/level_act3break_05/level_act3break_05.ab",
+      "asset": "level_act3break_05",
+      "path": "dyn/scenes/activities/act3break/level_act3break_05/level_act3break_05.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_05/level_act3break_05/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_05/level_act3break_05/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_05/level_act3break_05/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_05/level_act3break_05/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_05/level_act3break_05/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_05/level_act3break_05/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_05/level_act3break_05/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_05/level_act3break_05_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_05_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_05/level_act3break_05_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06",
+      "bundle": "scenes/activities/act3break/level_act3break_06/level_act3break_06.ab",
+      "asset": "level_act3break_06",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_06/level_act3break_06/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_06/level_act3break_06_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_06_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_06/level_act3break_06_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07",
+      "bundle": "scenes/activities/act3break/level_act3break_07/level_act3break_07.ab",
+      "asset": "level_act3break_07",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_07/level_act3break_07/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_07/level_act3break_07_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_07_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_07/level_act3break_07_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08",
+      "bundle": "scenes/activities/act3break/level_act3break_08/level_act3break_08.ab",
+      "asset": "level_act3break_08",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_08/level_act3break_08/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_08/level_act3break_08_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_08_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_08/level_act3break_08_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_09/level_act3break_09",
+      "bundle": "scenes/activities/act3break/level_act3break_09/level_act3break_09.ab",
+      "asset": "level_act3break_09",
+      "path": "dyn/scenes/activities/act3break/level_act3break_09/level_act3break_09.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_09/level_act3break_09/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_09/level_act3break_09/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_09/level_act3break_09/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_09/level_act3break_09/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_09/level_act3break_09/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_09/level_act3break_09_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_09_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_09/level_act3break_09_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10",
+      "bundle": "scenes/activities/act3break/level_act3break_10/level_act3break_10.ab",
+      "asset": "level_act3break_10",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_10/level_act3break_10/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_10/level_act3break_10_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_10_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_10/level_act3break_10_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11",
+      "bundle": "scenes/activities/act3break/level_act3break_11/level_act3break_11.ab",
+      "asset": "level_act3break_11",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_11/level_act3break_11/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_11/level_act3break_11_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_11_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_11/level_act3break_11_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_12/level_act3break_12",
+      "bundle": "scenes/activities/act3break/level_act3break_12/level_act3break_12.ab",
+      "asset": "level_act3break_12",
+      "path": "dyn/scenes/activities/act3break/level_act3break_12/level_act3break_12.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_12/level_act3break_12/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_12/level_act3break_12/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_12/level_act3break_12/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_12/level_act3break_12/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_12/level_act3break_12/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_12/level_act3break_12/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_12/level_act3break_12/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_12/level_act3break_12_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_12_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_12/level_act3break_12_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01",
+      "bundle": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01.ab",
+      "asset": "level_act3break_h01",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h01/level_act3break_h01_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_h01_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h01/level_act3break_h01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02",
+      "bundle": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02.ab",
+      "asset": "level_act3break_h02",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h02/level_act3break_h02_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_h02_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h02/level_act3break_h02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03",
+      "bundle": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03.ab",
+      "asset": "level_act3break_h03",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h03/level_act3break_h03.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h03/level_act3break_h03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h03/level_act3break_h03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h03/level_act3break_h03_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_h03_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h03/level_act3break_h03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04",
+      "bundle": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04.ab",
+      "asset": "level_act3break_h04",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h04/level_act3break_h04.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h04/level_act3break_h04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h04/level_act3break_h04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_h04/level_act3break_h04_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_h04_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_h04/level_act3break_h04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01",
+      "bundle": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01.ab",
+      "asset": "level_act3break_sp01",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp01_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp01/level_act3break_sp01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02",
+      "bundle": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02.ab",
+      "asset": "level_act3break_sp02",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp02_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp02/level_act3break_sp02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03",
+      "bundle": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03.ab",
+      "asset": "level_act3break_sp03",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp03_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp03/level_act3break_sp03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04",
+      "bundle": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04.ab",
+      "asset": "level_act3break_sp04",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp04_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp04/level_act3break_sp04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05",
+      "bundle": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05.ab",
+      "asset": "level_act3break_sp05",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp05_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp05/level_act3break_sp05_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06",
+      "bundle": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06.ab",
+      "asset": "level_act3break_sp06",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp06_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp06/level_act3break_sp06_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07",
+      "bundle": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07.ab",
+      "asset": "level_act3break_sp07",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp07_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp07/level_act3break_sp07_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08",
+      "bundle": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08.ab",
+      "asset": "level_act3break_sp08",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp08_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp08/level_act3break_sp08_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09",
+      "bundle": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09.ab",
+      "asset": "level_act3break_sp09",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp09_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp09/level_act3break_sp09_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10",
+      "bundle": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10.ab",
+      "asset": "level_act3break_sp10",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp10_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp10/level_act3break_sp10_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11",
+      "bundle": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11.ab",
+      "asset": "level_act3break_sp11",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp11_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp11/level_act3break_sp11_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12",
+      "bundle": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12.ab",
+      "asset": "level_act3break_sp12",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp12_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp12/level_act3break_sp12_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13",
+      "bundle": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13.ab",
+      "asset": "level_act3break_sp13",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp13_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp13/level_act3break_sp13_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14",
+      "bundle": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14.ab",
+      "asset": "level_act3break_sp14",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp14_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp14/level_act3break_sp14_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15",
+      "bundle": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15.ab",
+      "asset": "level_act3break_sp15",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/reflectionprobe-1",
+      "bundle": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp15_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp15/level_act3break_sp15_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16",
+      "bundle": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16.ab",
+      "asset": "level_act3break_sp16",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16.unity"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata",
+      "bundle": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/reflectionprobe-0",
+      "bundle": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act3break_sp16_lighting_settings",
+      "path": "dyn/scenes/activities/act3break/level_act3break_sp16/level_act3break_sp16_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_01/level_act52side_01_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_01_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_01/level_act52side_01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_02/level_act52side_02_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_02_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_02/level_act52side_02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_03/level_act52side_03_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_03_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_03/level_act52side_03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_04/level_act52side_04_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_04_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_04/level_act52side_04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_05/level_act52side_05_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_05_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_05/level_act52side_05_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_06/level_act52side_06_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_06_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_06/level_act52side_06_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_07/level_act52side_07_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_07_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_07/level_act52side_07_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_08/level_act52side_08_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_08_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_08/level_act52side_08_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex01/level_act52side_ex01_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex01_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex01/level_act52side_ex01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex02/level_act52side_ex02_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex02_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex02/level_act52side_ex02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex03/level_act52side_ex03_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex03_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex03/level_act52side_ex03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex04/level_act52side_ex04_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex04_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex04/level_act52side_ex04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex05/level_act52side_ex05_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex05_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex05/level_act52side_ex05_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex06/level_act52side_ex06_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex06_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex06/level_act52side_ex06_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex07/level_act52side_ex07_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex07_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex07/level_act52side_ex07_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_ex08/level_act52side_ex08_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_ex08_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_ex08/level_act52side_ex08_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act52side/level_act52side_tr01/level_act52side_tr01_lighting_settings",
+      "bundle": "local/history/act3break/scenes/lightingsettings/lighting_settings.ab",
+      "asset": "level_act52side_tr01_lighting_settings",
+      "path": "dyn/scenes/activities/act52side/level_act52side_tr01/level_act52side_tr01_lighting_settings.asset"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act3break",
+    "theme": "arts/ui/stage/hometheme/act3break"
+  },
+  "monoScripts": [
+    {
+      "pathId": -2880601055818783488,
+      "record": "24000000416374566563427265616b56324d696c6573746f6e6544796e5072697a65576964676574000000002cd731aadc3eadb4185a5b0c097b5e2924000000416374566563427265616b56324d696c6573746f6e6544796e5072697a655769646765741b000000546f72617070752e41637469766974792e566563427265616b56320013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -2342506391892252174,
+      "record": "17000000566563427265616b5371756164506c7567696e56696577000000000095d419afeae84c2ba9597ea7b9dc2cf217000000566563427265616b5371756164506c7567696e56696577001b000000546f72617070752e41637469766974792e566563427265616b56320013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 7902419104724750666,
+      "record": "19000000416374566563427265616b5632526573436f6c6c6563746f7200000000000000a09ff3f93b0eff14316b61d5ff0b705819000000416374566563427265616b5632526573436f6c6c6563746f720000001b000000546f72617070752e41637469766974792e566563427265616b56320013000000417373656d626c792d4353686172702e646c6c00"
+    }
+  ],
+  "assetMap": [
+    {
+      "aspect": "SQUAD_HOME_PLUGIN",
+      "key": "act3break",
+      "value": {
+        "resPath": "Activity/[UC]act3break/Prefabs/act3break_squad_plugin_view",
+        "activity": "act3break"
+      }
+    }
+  ]
+}

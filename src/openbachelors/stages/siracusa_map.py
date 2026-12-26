@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..const.filepath import ACTIVITY_TABLE, RETRO_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..push_message import message, push
 from ..content.requests import json_payload, refused, checked_payload, require_opening_mode
 from ..features import notify_retro_progress
 from ..util.player_data import player_data_decorator
@@ -164,10 +165,6 @@ def _doing_task(task):
     return {"state": TASK_DOING, "option": []}
 
 
-def _push(path, payload):
-    return {"path": path, "payload": payload}
-
-
 class _Map:
     """The profile's map as a plain view plus the writes that keep the overlay in step with it."""
 
@@ -207,7 +204,7 @@ class _Map:
     def open_area(self, area_id):
         if area_id not in self.view["area"]:
             self.put(("area", area_id), 1)
-            self.pushes.append(_push(AREA_UNLOCK_PUSH, {"areaId": area_id}))
+            self.pushes.append(message(AREA_UNLOCK_PUSH, {"areaId": area_id}))
 
     def ensure_stage_record(self, stage_id):
         stages = self.player_data["dungeon"]["stages"]
@@ -240,7 +237,7 @@ class _Map:
             return
         self.put(("card", card_id), {"item": {}, "taskRing": {}, "state": CARD_NEW})
         self.open_ring(card_id, siracusa_map_tables()["cards"][card_id][0])
-        self.pushes.append(_push(CARD_STATE_PUSH, {"cardId": card_id, "state": CARD_NEW}))
+        self.pushes.append(message(CARD_STATE_PUSH, {"cardId": card_id, "state": CARD_NEW}))
 
     def derive(self):
         tables = siracusa_map_tables()
@@ -292,8 +289,7 @@ class _Map:
                 self.put((*path, "progress"), {"value": 1, "target": 1})
 
     def flush(self, response):
-        if self.pushes:
-            response.setdefault("pushMessage", []).extend(self.pushes)
+        push(response, *self.pushes)
 
 
 def _open_map(player_data):
@@ -430,7 +426,7 @@ def record_siracusa_map_battle(player_data, attempt: dict, summary: dict, respon
             and _guard_met(task_id, attempt["completeState"], summary)
         ):
             siracusa.complete_task(task_id)
-            siracusa.pushes.insert(0, _push(BATTLE_TASK_PUSH, {"taskId": task_id}))
+            siracusa.pushes.insert(0, message(BATTLE_TASK_PUSH, {"taskId": task_id}))
     elif attempt["completeState"] >= PASSED:
         siracusa.derive()
     siracusa.flush(response)
@@ -555,7 +551,7 @@ def claim_task_ring(player_data, ring_id) -> dict:
             siracusa.open_ring(card_id, rings[index + 1])
     else:
         siracusa.put(("card", card_id, "state"), CARD_COMPLETED)
-        siracusa.pushes.append(_push(CARD_STATE_PUSH, {"cardId": card_id, "state": CARD_COMPLETED}))
+        siracusa.pushes.append(message(CARD_STATE_PUSH, {"cardId": card_id, "state": CARD_COMPLETED}))
     return _response(siracusa, items=items)
 
 

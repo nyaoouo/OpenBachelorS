@@ -308,11 +308,10 @@ def _side_story_medal_reopened(rule, timestamp, activity):
     )
 
 
-def rerun_rule_reopened(rule, timestamp, activity, reward_window):
-    """True for a rule of the configured rerun whose reopened reward window outlasts the table's."""
-    record = local_reopen_record(activity["id"])
+def reopened_rule(rule, timestamp, activity, reward_window):
+    """True for a rule of a recorded event whose reopened reward window outlasts the table's."""
     return (
-        record is not None and record.kind == "rerun" and reward_window is not None
+        local_reopen_record(activity["id"]) is not None and reward_window is not None
         and reward_window[1] > activity["rewardEndTime"] and rule["displayTime"] <= timestamp
         and medal_expiration_type(rule, timestamp) in (None, "TEMP", "PERM")
     )
@@ -327,7 +326,7 @@ def _award_side_story_medal(player_data, rule, timestamp, activity, reward_windo
             and medal_expiration_type(rule, timestamp) == "PERM"
         )
     else:
-        reopened = _side_story_medal_reopened(rule, timestamp, activity) or rerun_rule_reopened(
+        reopened = _side_story_medal_reopened(rule, timestamp, activity) or reopened_rule(
             rule, timestamp, activity, reward_window,
         )
     return award_opening_medal(player_data, rule, timestamp, allow_outside_window=reopened)
@@ -398,7 +397,7 @@ def _refresh_activity_medals(player_data, activity, timestamp):
     for rule in rules:
         if has_earned_medal(medals, rule["medalId"]) or (
             medal_expiration_type(rule, timestamp) == "PERM"
-            and not rerun_rule_reopened(rule, timestamp, activity, reward_window)
+            and not reopened_rule(rule, timestamp, activity, reward_window)
         ):
             continue
         achieved_at = achievement_time(
@@ -434,7 +433,7 @@ def _publish_activity_progress(player_data, activity, timestamp):
     for rule in _side_story_rules(activity):
         if not (
             medal_in_window(rule, timestamp) or _side_story_medal_reopened(rule, timestamp, activity)
-            or rerun_rule_reopened(rule, timestamp, activity, reward_window)
+            or reopened_rule(rule, timestamp, activity, reward_window)
         ):
             continue
         template = rule["template"]

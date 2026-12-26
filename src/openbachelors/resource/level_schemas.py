@@ -3,6 +3,7 @@
 Derived from FBS/prts___levels.fbs of OpenArknightsFBS (https://github.com/MooncellWiki/OpenArknightsFBS),
 at these commits:
   0cc417e  0cc417e926c511080dd2082b5cdc1b7b62754301
+  3cd8398  3cd83986000ba0bd4a88d78a636558cb7505684a
   7179e14  7179e140534a75ebe5f6c44b0e0f93c4b2a6642c
   b11b249  b11b249f1feeb34ba863ae822d81f9ac2c8c3f9f
   6121fa9  6121fa94db86f4067711ea6e21025843e1654e53
@@ -15,12 +16,13 @@ Regenerate: PYTHONPATH=src python -B -m openbachelors.tool.gen_level_schemas
   --fbs <OpenArknightsFBS checkout>
 """
 
-REVISIONS = ("0cc417e", "7179e14", "b11b249", "6121fa9", "fdeb291", "b24069f", "f05471a")
+REVISIONS = ("0cc417e", "3cd8398", "7179e14", "b11b249", "6121fa9", "fdeb291", "b24069f", "f05471a")
 SOURCE = {
     "repository": "https://github.com/MooncellWiki/OpenArknightsFBS",
     "path": "FBS/prts___levels.fbs",
     "commits": {
         "0cc417e": "0cc417e926c511080dd2082b5cdc1b7b62754301",
+        "3cd8398": "3cd83986000ba0bd4a88d78a636558cb7505684a",
         "7179e14": "7179e140534a75ebe5f6c44b0e0f93c4b2a6642c",
         "b11b249": "b11b249f1feeb34ba863ae822d81f9ac2c8c3f9f",
         "6121fa9": "6121fa94db86f4067711ea6e21025843e1654e53",
@@ -515,6 +517,13 @@ TABLES = {
         (
             ("position", "clz_Torappu_GridPosition"), ("direction", "enum__Torappu_SharedConsts_Direction"),
             ("hidden", "bool"), ("alias", "string"), ("uniEquipIds", "[clz_Torappu_CharacterData_UniqueEquipPair]"),
+            ("showSpIllust", "bool"), ("inst", "clz_Torappu_CharacterInst_Metadata"), ("skillIndex", "int"),
+            ("mainSkillLvl", "int"), ("skinId", "string"), ("tmplId", "string"),
+            ("overrideSkillBlackboard", "[clz_Torappu_Blackboard_DataPair]"),
+        ),
+        (
+            ("position", "clz_Torappu_GridPosition"), ("direction", "enum__Torappu_SharedConsts_Direction"),
+            ("hidden", "bool"), ("alias", "string"), ("uniEquipIds", "[clz_Torappu_CharacterData_UniqueEquipPair]"),
             ("showSpIllust", "bool"), ("masterInfos", "[clz_Torappu_CharacterData_MasterInfo]"),
             ("inst", "clz_Torappu_CharacterInst_Metadata"), ("skillIndex", "int"), ("mainSkillLvl", "int"),
             ("skinId", "string"), ("tmplId", "string"),
@@ -539,6 +548,12 @@ TABLES = {
         ),
         (
             ("hidden", "bool"), ("alias", "string"), ("uniEquipIds", "[clz_Torappu_CharacterData_UniqueEquipPair]"),
+            ("showSpIllust", "bool"), ("inst", "clz_Torappu_CharacterInst_Metadata"), ("skillIndex", "int"),
+            ("mainSkillLvl", "int"), ("skinId", "string"), ("tmplId", "string"),
+            ("overrideSkillBlackboard", "[clz_Torappu_Blackboard_DataPair]"),
+        ),
+        (
+            ("hidden", "bool"), ("alias", "string"), ("uniEquipIds", "[clz_Torappu_CharacterData_UniqueEquipPair]"),
             ("showSpIllust", "bool"), ("masterInfos", "[clz_Torappu_CharacterData_MasterInfo]"),
             ("inst", "clz_Torappu_CharacterInst_Metadata"), ("skillIndex", "int"), ("mainSkillLvl", "int"),
             ("skinId", "string"), ("tmplId", "string"),
@@ -557,6 +572,13 @@ TABLES = {
         (
             ("initialCnt", "int"), ("hidden", "bool"), ("alias", "string"),
             ("uniEquipIds", "[clz_Torappu_CharacterData_UniqueEquipPair]"),
+            ("inst", "clz_Torappu_CharacterInst_Metadata"), ("skillIndex", "int"), ("mainSkillLvl", "int"),
+            ("skinId", "string"), ("tmplId", "string"),
+            ("overrideSkillBlackboard", "[clz_Torappu_Blackboard_DataPair]"),
+        ),
+        (
+            ("initialCnt", "int"), ("hidden", "bool"), ("alias", "string"),
+            ("uniEquipIds", "[clz_Torappu_CharacterData_UniqueEquipPair]"), ("showSpIllust", "bool"),
             ("inst", "clz_Torappu_CharacterInst_Metadata"), ("skillIndex", "int"), ("mainSkillLvl", "int"),
             ("skinId", "string"), ("tmplId", "string"),
             ("overrideSkillBlackboard", "[clz_Torappu_Blackboard_DataPair]"),
@@ -817,6 +839,43 @@ LAYOUTS = {
             "enum__Torappu_LevelData_WaveData_FragmentData_ActionData_RefreshType": 0, "enum__Torappu_EvolvePhase": 0,
         },
     ),
+    "3cd8398": (
+        "clz_Torappu_LevelData",
+        {
+            "clz_Torappu_Blackboard_DataPair": 0, "clz_Torappu_LevelData_Options": 0, "hg__internal__MapData": 0,
+            "clz_UnityEngine_Vector3": 0, "clz_Torappu_MapEffectData": 0, "clz_Torappu_TileData": 0,
+            "clz_Torappu_GridPosition": 0, "clz_Torappu_MapData_Edge": 0, "clz_Torappu_MapData": 0,
+            "clz_Torappu_LegacyInLevelRuneData": 0, "dict__string__list_clz_Torappu_LegacyInLevelRuneData": 0,
+            "clz_Torappu_LevelData_GlobalBuffData": 1, "clz_UnityEngine_Vector2": 0,
+            "clz_Torappu_RouteData_CheckpointData": 0, "clz_Torappu_RouteData": 0, "clz_Torappu_AttributesData": 1,
+            "clz_Torappu_LevelData_EnemyData_ESkillData": 0, "clz_Torappu_LevelData_EnemyData_ESpData": 0,
+            "clz_Torappu_LevelData_EnemyData": 1, "clz_Torappu_Undefinable_1_System_String_": 0,
+            "clz_Torappu_Undefinable_1_System_Int32_": 0, "clz_Torappu_Undefinable_1_System_Single_": 0,
+            "clz_Torappu_Undefinable_1_System_Boolean_": 0, "clz_Torappu_EnemyDatabase_AttributesData": 1,
+            "clz_Torappu_Undefinable_1_Torappu_SourceApplyWay_": 0,
+            "clz_Torappu_Undefinable_1_Torappu_MotionMode_": 0, "clz_Torappu_Undefinable_1_System_String___": 0,
+            "clz_Torappu_Undefinable_1_Torappu_EnemyLevelType_": 0, "clz_Torappu_EnemyDatabase_EnemyData": 0,
+            "clz_Torappu_LevelData_EnemyDataDbReference": 0,
+            "clz_Torappu_LevelData_WaveData_FragmentData_ActionData": 1,
+            "clz_Torappu_LevelData_WaveData_FragmentData": 0, "clz_Torappu_LevelData_WaveData": 0,
+            "clz_Torappu_LevelData_BranchData_PhaseData": 1, "clz_Torappu_LevelData_BranchData": 0,
+            "dict__string__clz_Torappu_LevelData_BranchData": 0, "clz_Torappu_CharacterData_UniqueEquipPair": 0,
+            "clz_Torappu_CharacterInst_Metadata": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 1,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 1,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 1, "clz_Torappu_LevelData_PredefinedData": 0,
+            "clz_Torappu_LevelData": 1,
+        },
+        {
+            "enum__Torappu_BattleFunctionDisableMask": 1, "enum__Torappu_TileData_HeightType": 0,
+            "enum__Torappu_BuildableType": 0, "enum__Torappu_MotionMask": 0, "enum__Torappu_PlayerSideMask": 1,
+            "enum__Torappu_SharedConsts_Direction": 0, "enum__Torappu_LevelData_Difficulty": 1,
+            "enum__Torappu_ProfessionCategory": 0, "enum__Torappu_MotionMode": 0, "enum__Torappu_CheckpointType": 0,
+            "enum__Torappu_SourceApplyWay": 0, "enum__Torappu_EnemyLevelType": 0, "enum__Torappu_SpType": 0,
+            "enum__Torappu_LevelData_WaveData_FragmentData_ActionData_ActionType": 1,
+            "enum__Torappu_LevelData_WaveData_FragmentData_ActionData_RandomType": 0,
+            "enum__Torappu_LevelData_WaveData_FragmentData_ActionData_RefreshType": 0, "enum__Torappu_EvolvePhase": 0,
+        },
+    ),
     "7179e14": (
         "clz_Torappu_LevelData",
         {
@@ -839,9 +898,9 @@ LAYOUTS = {
             "clz_Torappu_LevelData_BranchData_PhaseData": 1, "clz_Torappu_LevelData_BranchData": 0,
             "dict__string__clz_Torappu_LevelData_BranchData": 0, "clz_Torappu_CharacterData_UniqueEquipPair": 0,
             "clz_Torappu_CharacterData_MasterInfo": 0, "clz_Torappu_CharacterInst_Metadata": 0,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 1,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 1,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 1, "clz_Torappu_LevelData_PredefinedData": 0,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 2,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 2,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 2, "clz_Torappu_LevelData_PredefinedData": 0,
             "clz_Torappu_LevelData": 1,
         },
         {
@@ -877,9 +936,9 @@ LAYOUTS = {
             "clz_Torappu_LevelData_BranchData_PhaseData": 1, "clz_Torappu_LevelData_BranchData": 0,
             "dict__string__clz_Torappu_LevelData_BranchData": 0, "clz_Torappu_CharacterData_UniqueEquipPair": 0,
             "clz_Torappu_CharacterData_MasterInfo": 0, "clz_Torappu_CharacterInst_Metadata": 0,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 1,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 1,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 1, "clz_Torappu_LevelData_PredefinedData": 0,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 2,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 2,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 2, "clz_Torappu_LevelData_PredefinedData": 0,
             "clz_Torappu_LevelData": 1,
         },
         {
@@ -915,9 +974,9 @@ LAYOUTS = {
             "clz_Torappu_LevelData_BranchData_PhaseData": 1, "clz_Torappu_LevelData_BranchData": 0,
             "dict__string__clz_Torappu_LevelData_BranchData": 0, "clz_Torappu_CharacterData_UniqueEquipPair": 0,
             "clz_Torappu_CharacterData_MasterInfo": 0, "clz_Torappu_CharacterInst_Metadata": 0,
-            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 2, "clz_Torappu_LevelData_PredefinedData": 0,
+            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 3, "clz_Torappu_LevelData_PredefinedData": 0,
             "clz_Torappu_LevelData": 1,
         },
         {
@@ -953,9 +1012,9 @@ LAYOUTS = {
             "clz_Torappu_LevelData_BranchData_PhaseData": 1, "clz_Torappu_LevelData_BranchData": 0,
             "dict__string__clz_Torappu_LevelData_BranchData": 0, "clz_Torappu_CharacterData_UniqueEquipPair": 0,
             "clz_Torappu_CharacterData_MasterInfo": 0, "clz_Torappu_CharacterInst_Metadata": 0,
-            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 2, "clz_Torappu_LevelData_PredefinedData": 0,
+            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 3, "clz_Torappu_LevelData_PredefinedData": 0,
             "clz_Torappu_LevelData": 1,
         },
         {
@@ -991,9 +1050,9 @@ LAYOUTS = {
             "clz_Torappu_LevelData_BranchData_PhaseData": 1, "clz_Torappu_LevelData_BranchData": 0,
             "dict__string__clz_Torappu_LevelData_BranchData": 0, "clz_Torappu_CharacterData_UniqueEquipPair": 0,
             "clz_Torappu_CharacterData_MasterInfo": 0, "clz_Torappu_CharacterInst_Metadata": 0,
-            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 2, "clz_Torappu_LevelData_PredefinedData": 0,
+            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 3, "clz_Torappu_LevelData_PredefinedData": 0,
             "clz_Torappu_LevelData": 1,
         },
         {
@@ -1029,9 +1088,9 @@ LAYOUTS = {
             "clz_Torappu_LevelData_BranchData_PhaseData": 1, "clz_Torappu_LevelData_BranchData": 0,
             "dict__string__clz_Torappu_LevelData_BranchData": 0, "clz_Torappu_CharacterData_UniqueEquipPair": 0,
             "clz_Torappu_CharacterData_MasterInfo": 0, "clz_Torappu_CharacterInst_Metadata": 0,
-            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 2,
-            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 2, "clz_Torappu_LevelData_PredefinedData": 0,
+            "clz_Torappu_CharacterInst_TalentInst": 0, "clz_Torappu_LevelData_PredefinedData_PredefinedCharacter": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedCard": 3,
+            "clz_Torappu_LevelData_PredefinedData_PredefinedTokenCard": 3, "clz_Torappu_LevelData_PredefinedData": 0,
             "clz_Torappu_LevelData": 1,
         },
         {

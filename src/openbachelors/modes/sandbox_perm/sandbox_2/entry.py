@@ -1,5 +1,6 @@
 """SANDBOX_V3 重启锚点 (sandbox_2): its record in TOPICS."""
 from ....const.filepath import SANDBOX_PERM_TABLE
+from ....push_message import push
 from ....util.const_json_loader import const_json_loader
 from ..topics import _fill_missing
 from ..archive import initial_collection
@@ -149,9 +150,7 @@ def _synced(player_data, timestamp):
 
 
 def _story_read(player_data, story_id, response, timestamp):
-    messages = finish_reclamation_story(player_data, story_id)
-    if messages:
-        response.setdefault("pushMessage", []).extend(messages)
+    push(response, *finish_reclamation_story(player_data, story_id))
 
 
 def _before_medals(player_data, topic_id, theme):

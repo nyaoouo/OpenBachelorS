@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..push_message import message, push
 from ..content.requests import json_payload, require_opening_mode
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
@@ -121,7 +122,7 @@ def _refresh(player_data):
     if not board["unlock"] and _stage_state(player_data, unlock_id) >= PASSED:
         board["unlock"] = True
         changed = True
-        pushes.append({"path": UNLOCK_PUSH, "payload": {}})
+        pushes.append(message(UNLOCK_PUSH, {}))
 
     clues = _clues()
     for clue_id, (_, condition) in clues.items():
@@ -140,7 +141,7 @@ def _refresh(player_data):
     for group_id in dict.fromkeys(group for group, _ in clues.values()):
         members = [clue_id for clue_id, (group, _) in clues.items() if group == group_id]
         if all(_state_of(after, c) >= 1 for c in members) and not all(_state_of(before, c) >= 1 for c in members):
-            pushes.append({"path": GROUP_COMPLETE_PUSH, "payload": {"clueGroupId": group_id}})
+            pushes.append(message(GROUP_COMPLETE_PUSH, {"clueGroupId": group_id}))
     return changed, pushes
 
 
@@ -171,8 +172,7 @@ def record_mainline_clue_battle(player_data, attempt: dict, summary: dict, respo
         for token, value in counts.items():
             totals[token] = totals.get(token, 0) + value
     _, pushes = _refresh(player_data)
-    if pushes:
-        response.setdefault("pushMessage", []).extend(pushes)
+    push(response, *pushes)
 
 
 def sync_mainline_clue(player_data, timestamp: int) -> bool:
