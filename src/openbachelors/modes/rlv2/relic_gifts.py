@@ -18,9 +18,9 @@ def gifts(theme, inventory, key):
         yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
-def zone_rows(theme, inventory, key, zone_id):
-    """(item id, count) of the held rows of a `zone_into_*` effect for this zone."""
-    for fields in relic_fields(theme, inventory, key):
+def zone_rows(theme, inventory, key, zone_id, **options):
+    """(item id, count) of the held rows of a `zone_into_*` effect for this zone; options as for relic_fields."""
+    for fields in relic_fields(theme, inventory, key, **options):
         if fields["zone"]["valueStr"] == zone_id:
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
 

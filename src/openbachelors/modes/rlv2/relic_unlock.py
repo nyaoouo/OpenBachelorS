@@ -17,6 +17,7 @@ from . import theme_of
 from .base import RelicUnlocks
 from .battle_report import deployments, enemy_totals, report_stats
 from .progress import ORDINARY_MODES
+from .relics import listed_relics
 from .squad_unlock import PROFESSIONS, _talent_ids
 
 
@@ -216,8 +217,8 @@ def _facts(run, kind):
 
 def _quiet_nodes(run, what):
     return len({
-        (fact["floor"], fact["nodeId"]) for fact in _facts(run, "node_enter")
-        if not fact["nodeType"].startswith("BATTLE") and fact["nodeType"] not in ("DUEL", "EMPTY")
+        (fact.get("zoneIndex", fact["floor"]), fact["nodeId"]) for fact in _facts(run, "node_enter")
+        if "BATTLE" not in fact["nodeType"] and fact["nodeType"] not in ("DUEL", "EMPTY")
     })
 
 
@@ -349,7 +350,7 @@ CONDITIONS = (
     ),
     UnlockCondition(
         id="relics", pattern=r"累计获得收藏品(?P<need>\d+)[次件]",
-        settled=lambda run, what: max(0, len(run.current["inventory"]["relic"]) - 1),
+        settled=lambda run, what: max(0, len(listed_relics(run.detail, run.current["inventory"])) - 1),
     ),
     UnlockCondition(id="quiet_nodes", pattern=r"累计进入(?P<need>\d+)次.*?非战斗(?:格|节点)", settled=_quiet_nodes),
     UnlockCondition(id="events", pattern=r"累计进入事件【(?P<what>.+?)】(?P<need>\d+)次", settled=_events_entered),

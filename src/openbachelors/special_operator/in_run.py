@@ -2,7 +2,13 @@
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_char_num_id
+from ..modes.rlv2.game import RUN_PROGRESS
 from . import is_special_operator
+from .missions import owned_special_operators
+
+
+# run progress: {operator: {master: level}} when the run started; a run from before it has none
+MASTERS = "masters"
 
 
 def _effect(buff):
@@ -11,6 +17,34 @@ def _effect(buff):
         for field in buff["blackboard"]
     ))
     return buff["key"], fields
+
+
+def record_masters(player_data, progress):
+    """At the start of a run: training during it counts from the next one."""
+    progress[MASTERS] = {
+        char["charId"]: char["master"].copy() if "master" in char else {}
+        for _, char in owned_special_operators(player_data)
+    }
+
+
+def run_masters(player_data):
+    """The recorded levels, None for a run without the record."""
+    if player_data.is_opening:
+        return player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(MASTERS)
+
+
+def reached_items(player_data, char_id, items):
+    """The item of each master at the level it had when the run started; items: {master: numbers by level}."""
+    theme_id = player_data["rlv2"]["current"]["game"]["theme"]
+    levels = (run_masters(player_data) or {}).get(char_id, {})
+    return [f"{theme_id}_somaster_{numbers[levels[key] - 1]}" for key, numbers in items.items() if key in levels]
+
+
+def set_own_masters(player_data, char):
+    """Only what the player has unlocked counts, also on a lent or temporary copy [PRTS 电弧 458522]."""
+    masters = run_masters(player_data)
+    if masters is not None and is_special_operator(char["charId"]):
+        char["master"] = dict(masters.get(char["charId"], {}))
 
 
 def untrained_buffs(theme_id, buffs):

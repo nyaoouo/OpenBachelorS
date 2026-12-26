@@ -36,7 +36,7 @@ def squad_relic(current, pool_id, key):
     return Random(key).choice(matching) if matching else None
 
 
-def apply_merchant_discount(current, goods, coin_rows):
+def apply_merchant_discount(current, goods, coin_rows, *, rounded=int):
     """The discounts of the squad and of the thrown coins; the better one counts."""
     discounts = {}
     for fields in (*squad_fields(current, "shop_discount_rarity"), *coin_rows):
@@ -48,5 +48,5 @@ def apply_merchant_discount(current, goods, coin_rows):
     for good in goods:
         rarity = theme["items"][good["itemId"]]["rarity"]
         if (discount := discounts.get((good["priceId"], rarity))) is not None:
-            good["priceCount"] = int(good["origCost"] * (1 + discount))
+            good["priceCount"] = rounded(good["origCost"] * (1 + discount))
             good["displayPriceChg"] = good["priceCount"] != good["origCost"]

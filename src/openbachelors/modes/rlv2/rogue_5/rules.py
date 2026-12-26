@@ -14,11 +14,12 @@ from ..battle_pay import ELITE, default_relic_rule
 from ..expedition import merged_return_report, return_report_chars
 from ..relics import discount_goods
 from ..items import DIRECT_RESOURCES, apply_run_resource
+from ..nodes import register_host
 from ..recruit import candle_recruit_delta
 from ..route import add_route_exit
 from ..scene import INCIDENT, client_reward_preview
 from ..shop import shop_content
-from ..event_battle import offer_node_battle
+from ..event_battle import node_battle, offer_node_battle
 from ..side_route import add_side_route
 from .ending_2 import (
     body_after_battle,
@@ -57,6 +58,7 @@ from .memory import (
     memory_draw,
     memory_recording_reward,
     offer_memory_route,
+    recording_bound,
 )
 from .ending_5 import (
     fifth_choice,
@@ -86,6 +88,8 @@ from .copper import (
     redraw_price,
 )
 from .nodes import HOSTED_DRAW, NodeHooks
+from .sky import SCENES as SKY_HOST, has_sky, in_sky
+from .sky_gate import GATE_NODE
 from .refresh import spend_kit, kit_count
 from .squads import (
     SQUAD_RELIC_POOLS,
@@ -169,6 +173,7 @@ MEMORY_PROMPT = "scene_ro5_market_19"
 MEMORY_PAID = "scene_ro5_market_20"
 MEMORY_GAZE = "scene_ro5_portal5_enter"
 MEMORY_FACE = "scene_ro5_portal5_4"
+PAST_GATE = "scene_ro5_portalboss_enter"
 FIFTH_PLAN = "scene_ro5_end4_enter"
 FIFTH_SHADE = "scene_ro5_end4_1"
 FIFTH_DEFAULT = "scene_ro5_end4_2"
@@ -181,14 +186,18 @@ MEMORY_SCENES = {
     MEMORY_GAZE: MEMORY_GAZE, MEMORY_FACE: MEMORY_GAZE,
 }
 FIFTH_SCENES = (FIFTH_PLAN, FIFTH_SHADE, FIFTH_DEFAULT, FIFTH_VARIANT)
+GATE_PASSAGES = (MEMORY_GAZE, PAST_GATE)  # gates which stand among the nodes of a floor, not at its end
 SCROLL = "scene_ro5_scout_4"
 SCROLL_READY = "scene_ro5_scout_5"
+SCROLL_AGAIN = "scene_ro5_scout_6"
+ENROL_FIRST, ENROL_MORE = "choice_ro5_scout_4", "choice_ro5_scout_5"
 HUNT = "scene_ro5_end3_enter"
 HUNT_READY = "scene_ro5_end3_1"
 SKY_ZONE = "zone_sky_1"
 SKY_SHOP = "zone_sky_1_shop"
 EMBERS = "rogue_5_sky_ap"
 BOX = "rogue_5_relic_final_5"
+BOARD_RELIC = "rogue_5_relic_final_2"
 SCROLL_RELIC = "rogue_5_relic_final_6"
 BOX_HP_COST = 5
 SKY_EMBER_COST = 1
@@ -213,7 +222,7 @@ SCENE_CHOICES = {
     SHRINE: (SHRINE_OFFER, SHRINE_CONTINUE),
     SHRINE_RITUAL: ("choice_leave",),
     SHRINE_DEFAULT: ("choice_leave",),
-    SCOUT: ("choice_ro5_scout_4", YAN_SCOUT_CHOICE, "choice_leave"),
+    SCOUT: (ENROL_FIRST, ENROL_MORE, YAN_SCOUT_CHOICE, "choice_leave"),
     SCOUT_SENT: ("choice_leave",),
     CANDLE_CAMP: (CANDLE_BORROW, "choice_leave"),
     CANDLE_CAMP_DONE: ("choice_leave",),
@@ -228,6 +237,7 @@ SCENE_CHOICES = {
     BRUSH_DONE: ("choice_leave",),
     SCROLL: ("choice_ro5_scout_6",),
     SCROLL_READY: ("choice_leave",),
+    SCROLL_AGAIN: ("choice_leave",),
     HUNT: ("choice_ro5_end3_1",),
     HUNT_READY: ("choice_leave",),
 }
@@ -275,35 +285,78 @@ def add_candle_scout(nodes, node_index, floor):
             node["next"].append(scout["pos"])
 
 
-def add_clarity_detour(nodes, node_index):
-    portal = nodes[node_index(3, 2)]
-    exit_pos = nodes[node_index(6, 2)]["pos"]
+def add_candle_camp(nodes, node_index, onward):
+    """烛堂 in the second column, reached from the first and leading to these positions."""
     camp = add_node(nodes, node_index, 2, 3, INCIDENT, realContent={"scene": CANDLE_CAMP})
-    board = add_node(nodes, node_index, 4, 3, INCIDENT, realContent={"scene": BOARD})
-    clarity = add_node(nodes, node_index, 5, 3, INCIDENT, realContent={"scene": CLARITY_CAMP})
+    camp["next"] = onward
     for node in nodes.values():
         if node["pos"]["x"] == 1:
             node["next"].append(camp["pos"])
-    camp["next"] = [portal["pos"]]
+
+
+def add_passage(nodes, node_index, scenes):
+    """The nodes of a floor with these scenes in columns of their own before column 3, one after the other."""
+    if not scenes:
+        return nodes
+
+    def moved(pos):
+        return {**pos, "x": pos["x"] + len(scenes)} if pos["x"] >= 3 else pos
+
+    onward = []
+    for node in nodes.values():
+        if node["pos"]["x"] == 2:
+            onward += [pos for pos in node["next"] if pos["x"] == 3 and pos not in onward]
+            node["next"] = [*(pos for pos in node["next"] if pos["x"] != 3), {"x": 3, "y": 0}]
+        else:
+            node["next"] = [moved(pos) for pos in node["next"]]
+    placed = {}
+    for node in nodes.values():
+        node["pos"] = moved(node["pos"])
+        node["index"] = node_index(node["pos"]["x"], node["pos"]["y"])
+        placed[node["index"]] = node
+    for column, scene in enumerate(scenes, 3):
+        kind = GATE_NODE if scene in GATE_PASSAGES else INCIDENT
+        node = add_node(placed, node_index, column, 0, kind, realContent={"scene": scene})
+        node["next"] = [{"x": column + 1, "y": 0}]
+    node["next"] = [moved(pos) for pos in onward]
+    return placed
+
+
+def add_clarity_detour(nodes, node_index):
+    portal = nodes[node_index(3, 2)]
+    exit_pos = nodes[node_index(6, 2)]["pos"]
+    add_candle_camp(nodes, node_index, [portal["pos"]])
+    board = add_node(nodes, node_index, 4, 3, INCIDENT, realContent={"scene": BOARD})
+    clarity = add_node(nodes, node_index, 5, 3, INCIDENT, realContent={"scene": CLARITY_CAMP})
     portal["next"].append(board["pos"])
     board["next"] = [clarity["pos"]]
     clarity["next"] = [exit_pos]
 
 
-def set_finale(nodes, node_index, boss_type, floor, scrolled, *, body=None, clarity=False):
+def alter_boss(nodes):
+    """无墨长卷: the boss of 见字祠 is 天数将易, and 明灭顶 lies behind it."""
+    for node in nodes:
+        if "stage" in node and node["stage"] == DEFAULT_BOSS:
+            node["stage"], node["zone_end"] = ALTERED_BOSS, True
+
+
+def set_finale(nodes, node_index, boss_type, floor, scrolled, *, body=None, clarity=False, shrine=False):
     kept = {key: node for key, node in nodes.items() if node["pos"]["x"] < 3}
-    if floor == 5 and body is not None:
+    if floor == 5 and (body is not None or shrine):
         target = add_node(kept, node_index, 3, 0, INCIDENT, realContent={"scene": SHRINE})
         boss = add_node(kept, node_index, 4, 0, boss_type, stage=DEFAULT_BOSS)
         target["next"] = [boss["pos"]]
-        elite = next(node for node in kept.values() if node.get("stage", "").startswith("ro5_e_5_"))
-        normal = next(
-            node for node in kept.values()
-            if node.get("stage", "").startswith("ro5_n_5_") and elite["pos"] in node["next"]
-        )
-        body["encounters"] = [
-            {"nodeId": node["index"], "stageId": node["stage"]} for node in (normal, elite)
-        ]
+        if scrolled:
+            alter_boss(kept.values())
+        if body is not None:
+            elite = next(node for node in kept.values() if node.get("stage", "").startswith("ro5_e_5_"))
+            normal = next(
+                node for node in kept.values()
+                if node.get("stage", "").startswith("ro5_n_5_") and elite["pos"] in node["next"]
+            )
+            body["encounters"] = [
+                {"nodeId": node["index"], "stageId": node["stage"]} for node in (normal, elite)
+            ]
     elif floor == 5:
         target = add_node(kept, node_index, 3, 0, boss_type,
                               stage=ALTERED_BOSS if scrolled else DEFAULT_BOSS)
@@ -420,6 +473,36 @@ class RulesRoute(NodeHooks):
             self.count_life_loss(current)
             self.record_item("item_spend", "rogue_5_hp", paid, "yan_squad")
 
+    def sky_run(self):
+        """Whether the endings of this run take their steps in 岁兽残识; a run from before it keeps the detours."""
+        return has_sky(self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}))
+
+    def ending_open(self, name):
+        """Whether a run with a Sky may still take up the ending of "body", "clarity" or "box" there."""
+        route = self.route_state()
+        if route is None:
+            return False
+        committed = {
+            "body": self.body_committed(route), "clarity": self.clarity_committed(route),
+            "box": self.e4_committed(route),
+        }
+        unlocked = route["unlocked"] if name == "box" else route.get(name) is not None
+        return unlocked and not any(held for other, held in committed.items() if other != name)
+
+    def take_ending_step(self, item_id):
+        """The relic an ending hands out in the Sky, or on the way there, moves its route on."""
+        route = self.route_state()
+        if route is None or not self.sky_run():
+            return
+        if item_id == INK:
+            route["body"].update(phase="ink", remaining=100)
+        elif item_id == BOARD_RELIC:
+            route["clarity"]["phase"] = "board_taken"
+        elif item_id == SCROLL_RELIC and self.floor_number() == 5:
+            current = self.player_data["rlv2"]["current"]
+            nodes = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"]
+            alter_boss(node for _, node in nodes)
+
     def route_state(self):
         if self.procedural_seed() is not None:
             return self.player_data.extra_save.save_obj[RUN_PROGRESS].get(ROUTE)
@@ -434,6 +517,7 @@ class RulesRoute(NodeHooks):
     def add_run_relic(self, item_id):
         slot = super().add_run_relic(item_id)
         self.ensure_stash()
+        self.take_ending_step(item_id)
         theme = roguelike_theme(THEME)
         if self.procedural_seed() is not None and item_id in theme["relics"]:
             for count in divination_kit_gain(theme, item_id):
@@ -511,26 +595,54 @@ class RulesRoute(NodeHooks):
         body = route.get("body")
         clarity = route.get("clarity")
         clarity_finale = floor == 6 and clarity is not None and clarity["phase"] == "finale"
+        # The gates of a run with a Sky take the place of the three detours.
+        sky = self.sky_run()
         if floor in (1, 2, 3) and clarity is not None:
             add_candle_scout(zone["nodes"], self.get_node_idx, floor)
-        elif floor == 4 and route["unlocked"]:
+        elif floor == 4 and sky and clarity is not None:
+            onward = next(node["next"] for node in zone["nodes"].values() if node["pos"]["x"] == 2)
+            add_candle_camp(zone["nodes"], self.get_node_idx, onward.copy())
+        elif floor == 4 and route["unlocked"] and not sky:
             add_sky_detour(zone["nodes"], self.get_node_idx, types["shop"], offer_moth=body is not None)
             if clarity is not None:
                 add_clarity_detour(zone["nodes"], self.get_node_idx)
         elif floor == 5 or (floor == 6 and scrolled) or clarity_finale:
-            body_finale = self.body_finale(route, floor)
             zone["nodes"] = set_finale(
                 zone["nodes"], self.get_node_idx, types["boss"], floor, scrolled,
-                body=body_finale, clarity=clarity_finale,
+                body=body if sky else self.body_finale(route, floor), clarity=clarity_finale, shrine=sky,
             )
             if floor == 6 and scrolled and not clarity_finale:
                 zone["id"] = "zone_7"
         if memory is not None:
-            if floor == 3 and memory["phase"] == "offered":
+            if floor == 3 and memory["phase"] == "offered" and not sky:
                 add_memory_market(zone["nodes"], self.get_node_idx, memory)
-            elif floor == 5 and memory["phase"] == "scope_owned" and self.has_relic(YAN_SCOPE):
+            elif floor == 5 and memory["phase"] == "scope_owned" and self.has_relic(YAN_SCOPE) and not sky:
                 add_recording_gate(zone["nodes"], self.get_node_idx, memory)
+        if sky:
+            scenes = list(self.passage_scenes(route, floor, zone["id"]))
+            zone["nodes"] = add_passage(zone["nodes"], self.get_node_idx, scenes)
+            for column, scene in enumerate(scenes, 3):
+                node_id = self.get_node_idx(column, 0)
+                if scene in GATE_PASSAGES:
+                    register_host(self.player_data.extra_save.save_obj[RUN_PROGRESS], zone["index"], node_id, SKY_HOST)
+                elif scene == CLARITY_CAMP:
+                    clarity["camp"] = [floor, node_id]
         return zone
+
+    def passage_scenes(self, route, floor, zone_id):
+        """The scenes every way of a new floor passes, for the ending steps still ahead [LOCAL; at random in PRTS]."""
+        clarity, memory = route.get("clarity"), route.get("memory")
+        if zone_id == "zone_7":
+            yield PAST_GATE
+        if not 1 < floor < 6:
+            return
+        if clarity is not None and clarity["phase"] == "board_taken" and not self.other_clarity_ending(route):
+            yield CLARITY_CAMP
+        # Where a candle scout stands, it opens the box as well.
+        if self.has_relic(BOX) and (clarity is None or floor > 3):
+            yield SCOUT
+        if floor == 5 and memory is not None and memory["phase"] == "scope_owned":
+            yield MEMORY_GAZE
 
     def body_finale(self, route, floor):
         if (
@@ -560,8 +672,7 @@ class RulesRoute(NodeHooks):
         return (route.get("clarity") or {}).get("phase") in ("claimed", "finale", "ritual")
 
     def floor_number(self):
-        cursor = self.player_data["rlv2"]["current"]["player"]["cursor"]
-        return cursor["zone"] - self.get_zone_idx(0) + 1
+        return self.logical_floor(self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
 
     def can_move(self, position, stage_id=None):
         if not super().can_move(position, stage_id):
@@ -665,15 +776,16 @@ class RulesRoute(NodeHooks):
             if choice == "choice_ro5_portal1_2" and route is not None and route["skyEntered"]:
                 continue
             if scene_id == SCOUT:
-                early_scout = self.early_candle_scout(route)
-                if choice == YAN_SCOUT_CHOICE and not early_scout:
-                    continue
+                early_scout, sky = self.early_candle_scout(route), self.sky_run()
                 boxed = self.has_relic(BOX) and not self.body_committed(route)
-                if choice == "choice_ro5_scout_4" and (early_scout or not boxed):
+                offered = {
+                    YAN_SCOUT_CHOICE: early_scout,
+                    ENROL_FIRST: boxed and not (route["enrolled"] if sky else early_scout),
+                    ENROL_MORE: boxed and sky and route["enrolled"], "choice_leave": True,
+                }
+                if not offered[choice]:
                     continue
-            choices[choice] = int(
-                choice != "choice_ro5_scout_4" or len(current["troop"]["chars"]) > 0
-            )
+            choices[choice] = int(choice not in (ENROL_FIRST, ENROL_MORE) or bool(self.enrollable(current)))
             costs, rewards = [], []
             if choice == "choice_ro5_portal1_2":
                 costs = [self.item_entry(EMBERS, SKY_EMBER_COST)]
@@ -744,7 +856,8 @@ class RulesRoute(NodeHooks):
             node = self.get_current_node()
             original = MOTH if scene_id in (MOTH, MOTH_PAID) else SHRINE
             if (
-                body is None or "realContent" not in node or node["realContent"]["scene"] != original
+                (body is None and not self.sky_run()) or "realContent" not in node
+                or node["realContent"]["scene"] != original
                 or self.floor_number() != (4 if original == MOTH else 5)
             ):
                 return self.denied_choice()
@@ -788,10 +901,11 @@ class RulesRoute(NodeHooks):
             route["embers"] -= SKY_EMBER_COST
             route["skyEntered"] = True
             self.record_item("item_spend", EMBERS, SKY_EMBER_COST, "yan_sky")
-        elif choice == "choice_ro5_scout_4":
+        elif choice in (ENROL_FIRST, ENROL_MORE):
             if self.body_committed(route) or self.clarity_committed(route):
                 return self.denied_choice()
-            self.start_expedition(current)
+            player = current["player"]
+            player["pending"] = [self.enrol_event(choice), *player["pending"].copy()]
         elif choice == "choice_ro5_scout_6":
             if (
                 self.body_committed(route) or self.clarity_committed(route)
@@ -822,7 +936,7 @@ class RulesRoute(NodeHooks):
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
         if choice == "choice_ro5_portal1_2":
             return self.enter_sky(current, route)
-        if choice == "choice_ro5_scout_4":
+        if choice in (ENROL_FIRST, ENROL_MORE):
             return
         next_scene = roguelike_theme(THEME)["choices"][choice]["nextSceneId"]
         if next_scene is not None:
@@ -851,7 +965,9 @@ class RulesRoute(NodeHooks):
         body = route.get("body")
         action = self.body_action(current, route, scene_id, choice)
         if action is None:
-            return choice == SHRINE_CONTINUE and body is not None and body["phase"] in ("ink", "tablet")
+            return choice == SHRINE_CONTINUE and (
+                self.sky_run() or body is not None and body["phase"] in ("ink", "tablet")
+            )
 
         node = self.get_current_node()
         nodes = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"]
@@ -888,38 +1004,53 @@ class RulesRoute(NodeHooks):
         record_roguelike_visit(self.player_data)
         self.leave_node()
 
-    def start_expedition(self, current):
-        player = current["player"]
-        player["pending"] = [{
+    def enrol_event(self, choice):
+        """入卷: the page which picks the operator to send into the scroll."""
+        return {
             "index": "e_8", "type": "EXPEDITION",
-            "content": {"expedition": {
-                "type": "GUIDED", "cost": 0, "priceId": None, "_choiceId": "choice_ro5_scout_4",
-            }},
-        }, *player["pending"].copy()]
+            "content": {"expedition": {"type": "GUIDED", "cost": 0, "priceId": None, "_choiceId": choice}},
+        }
+
+    def enrollable(self, current):
+        away = current["troop"]["expedition"].copy()
+        return [inst for inst, _ in current["troop"]["chars"] if inst not in away]
+
+    def may_enrol(self):
+        """Whether 今昔境 offers 入卷."""
+        route = self.route_state()
+        return (
+            route is not None and self.has_relic(BOX) and self.ending_open("box")
+            and bool(self.enrollable(self.player_data["rlv2"]["current"]))
+        )
 
     def rlv2_expeditionChoice(self):
         route = self.route_state()
         current = self.player_data["rlv2"]["current"]
         pending = roguelike_pending(current, "EXPEDITION")
+        source = ENROL_FIRST
         if pending is not None:
             expedition = pending["content"]["expedition"]
-            if "_choiceId" in expedition and expedition["_choiceId"] == YAN_SCOUT_CHOICE:
+            source = expedition["_choiceId"] if "_choiceId" in expedition else ENROL_FIRST
+            if source == YAN_SCOUT_CHOICE:
                 return self.depart_candle(current, route)
         if (
             route is None or pending is None or not self.has_relic(BOX)
-            or route["enrolled"] or self.body_committed(route) or self.clarity_committed(route)
+            or (route["enrolled"] and source == ENROL_FIRST)
+            or self.body_committed(route) or self.clarity_committed(route)
         ):
             return self.denied_choice()
+        show = self.show_story_scene if in_sky(current) else self.show_node_scene
         if self.request_json.get("leave"):
-            self.show_node_scene(SCOUT)
+            show(next(event["content"]["scene"]["id"] for _, event in current["player"]["pending"]
+                      if event["type"] == "SCENE"))
             return
         choice = str(self.request_json.get("choice"))
-        if choice not in current["troop"]["chars"]:
+        if choice not in self.enrollable(current):
             return self.denied_choice()
-        route["enrolled"] = [choice]
-        current["troop"]["expedition"] = [choice]
+        route["enrolled"] = [*route["enrolled"], choice]
+        current["troop"]["expedition"] = [*current["troop"]["expedition"].copy(), choice]
         self.record_node_fact("yan_enroll", charInstId=choice)
-        self.show_node_scene(SCROLL)
+        show(roguelike_theme(THEME)["choices"][source]["nextSceneId"])
 
     def move_to_shop(self):
         route = self.route_state()
@@ -1239,14 +1370,13 @@ class RulesRoute(NodeHooks):
         )
         if actor is None:
             return self.denied_choice()
-        route["candle"].setdefault("litIds", []).append(actor)
+        self.light_candle(current, actor, ticket["from"])
         actor_data = current["troop"]["chars"][actor].copy()
         ticket["state"] = 2
         ticket["list"] = []
         ticket["result"] = actor_data
         player = current["player"]
         player["pending"] = player["pending"].copy()[1:]
-        self.record_node_fact("yan_candle", charInstId=actor, source=ticket["from"])
         self.response["chars"] = [actor_data]
 
     def stash_state(self):
@@ -1668,7 +1798,7 @@ class RulesRoute(NodeHooks):
         current = self.player_data["rlv2"]["current"]
         if self.procedural_seed() is None or "copper" not in current["module"]:
             return self.denied_copper()
-        zone = current["player"]["cursor"]["zone"]
+        zone = self.redraw_zone(current["player"]["cursor"]["zone"])
         frozen = self.request_json.get("freezeIndexes")
         frozen = [] if frozen is None else frozen
         done = self.redraw_done(zone)
@@ -1830,10 +1960,7 @@ class RulesRoute(NodeHooks):
         )
         troop["hasExpeditionReturn"] = True
         state["departures"][str(result["departureFloor"])]["returned"] = True
-        lit = state.setdefault("litIds", [])
-        if actor not in lit:
-            lit.append(actor)
-            self.record_node_fact("yan_candle", charInstId=actor, source="scout_return")
+        self.light_candle(current, actor, "scout_return")
         state["returnInstId"] = actor
 
     def rlv2_confirmExpeditonReturn(self):
@@ -2109,12 +2236,16 @@ class RulesRoute(NodeHooks):
 
     def recording_is_ready(self, current, route, node):
         memory = route.get("memory")
-        at = self.node_location(current, node)
         return (
             memory is not None and memory["phase"] == "recording"
-            and (at["floor"], at["zoneId"], at["stageId"]) == (5, "zone_5", YAN_RECORDING)
-            and memory.get("gazeNodeId") == at["nodeId"] and self.has_relic(YAN_SCOPE)
+            and recording_bound(memory, self.node_location(current, node)) and self.has_relic(YAN_SCOPE)
         )
+
+    def face_memory(self):
+        """直面祂 at a gate of a run with a Sky: the recording is fought on this node."""
+        at = self.node_location(self.player_data["rlv2"]["current"], self.get_current_node())
+        self.route_state()["memory"].update(phase="recording", gaze=[at["floor"], at["zoneId"], at["nodeId"]])
+        return node_battle(YAN_RECORDING)
 
     def queue_memory_reward(self, memory, accepted):
         current = self.player_data["rlv2"]["current"]

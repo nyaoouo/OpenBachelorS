@@ -15,6 +15,7 @@ from .copper import (
 )
 from .nodes import REST_CORNER
 from .relics import SKY_CANDLE, count_throw, joined_rewards, sky_candles, throw_rewards, thrown_experience
+from .sky import gain_candles, in_sky
 from .talents import open_vertical_paths
 
 
@@ -53,9 +54,9 @@ class CoinMoments:
             grant_divination_kit(current, count)
         elif item_id == SKY_CANDLE:
             route = self.route_state()
-            if route is None:
+            if route is None and not in_sky(current):
                 return []
-            route["embers"] += count
+            gain_candles(route, current, count)
         else:
             apply_run_resource(current["player"]["property"], reward["type"], reward["count"])
         return [reward]
@@ -211,7 +212,7 @@ class CoinMoments:
             self.pay_coins_in_force(current, "node_finish_reward")
             for _, fields in list(active_coins(current, "node_finish_cost")):
                 self.spend_for_coin(current, fields["id"]["valueStr"], int(fields["count"]["value"]))
-        if self.coin_system_open(current, VERTICAL_PATH):
+        if not in_sky(current) and self.coin_system_open(current, VERTICAL_PATH):
             open_vertical_paths(self, current["map"]["zones"][str(current["player"]["cursor"]["zone"])], node)
 
     def coin_system_open(self, current, system):

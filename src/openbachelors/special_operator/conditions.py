@@ -8,7 +8,7 @@ from .base import NodeMission, normal_band
 BATTLE_TYPES = {"BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS", "BATTLE_SAVAGE", "BATTLE", "BATTLE_HARD"}
 # The node types of 岁兽残识, whose battles are its 祸乱.
 SKY_TYPES = {"BATTLE", "BATTLE_HARD"}
-# LOCAL: until 岁兽残识 is built, entering it counts as this many candles.
+# LOCAL: in a run from before 岁兽残识 was built, entering it counts as this many candles.
 SKY_ENTRY_CANDLES = 4
 
 
@@ -38,8 +38,8 @@ def _won(run, types):
 
 
 def _sky_zone(run):
-    """Whether the run carries battle nodes of the real 岁兽残识."""
-    return bool(_entered(run, SKY_TYPES) or _won(run, SKY_TYPES))
+    """Whether the run has the real 岁兽残识 (rogue_5 `has_sky`)."""
+    return "sky" in run.progress
 
 
 def _spirits(run):
@@ -60,7 +60,8 @@ def _lit(run):
 
 
 def _held(run, char_id):
-    return any(char["charId"] == char_id for char in run.record["troopChars"])
+    # Hired for a single battle is not recruited.
+    return any(char["charId"] == char_id and char["type"] != "MERCENARY" for char in run.record["troopChars"])
 
 
 def _ending(run):

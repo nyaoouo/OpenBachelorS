@@ -14,6 +14,7 @@ from .nodes import (
     place_variable_cell,
     variable_cell_kind,
 )
+from .relics import relic_fields
 
 
 INCIDENT_RECORDS = "incidentNodes"
@@ -194,6 +195,10 @@ class IncidentNodes:
             return "vision" in module and module["vision"]["value"] > wanted
         if kind == "relic":
             return any(relic["id"] == wanted for _, relic in current["inventory"]["relic"])
+        if kind == "param":
+            theme = roguelike_theme(route.theme_id)
+            held = relic_fields(theme, current["inventory"], "set_choice_dynamic_param", types=("RELIC", "FEATURE"))
+            return any(fields["key"]["valueStr"] == wanted for fields in held)
         return any(char["charId"] == wanted for _, char in current["troop"]["chars"])
 
     def available(self, route, scene_id, record):

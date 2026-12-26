@@ -18,6 +18,7 @@ INVESTIGATION_BAG = tuple(
     f"rogue_5_copper_F_{number:02}_a" for number in (12, 15, 16, 17, 18, 19, 20, 22, 24, 27)
 )
 DRAW_SIZE = 3
+DRAW_MORE = "drawMore"  # on module.copper: coins a throw of this run takes on top, by 不速之客
 # Most coins one throw holds with the ones that join it, by player statistics.
 THROW_MAX = 9
 HIT_NORMAL, HIT_EXTRA, HIT_FROZEN = 0, 1, 2
@@ -113,6 +114,8 @@ def throw_size(current):
         int(fields["count"]["value"]) for fields in squad_fields(current, "immediate_reward")
         if fields["id"]["valueStr"] == "rogue_5_copper_draw_num"
     )
+    copper = current["module"]["copper"]
+    extra += copper[DRAW_MORE] if DRAW_MORE in copper else 0
     limit = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"][THEME]["copper"]["moduleConsts"]["copperDrawMaxNum"]
     return min(limit, DRAW_SIZE + extra)
 
@@ -300,12 +303,9 @@ def coin_name(coin_id):
 
 
 def gild_target(coin_id, gild_type):
-    data = copper_data()
-    coin = data[coin_id]
-    if coin["gildTypeId"] is not None:
-        return None
+    """The coin with this 品相, which takes the place of the one it has; None when there is no such form."""
     return next((
-        key for key, entry in data
+        key for key, entry in copper_data()
         if coin_name(key) == coin_name(coin_id) and entry["gildTypeId"] == gild_type
     ), None)
 
@@ -350,6 +350,6 @@ def throw_zone(route):
 
 ENTRY = ThemeModule(
     id="COPPER",
-    missing="刷新节点的通宝（初有文、载道远、界园行、触锁代币、延识镇木）尚无效果，不会掉落；"
+    missing="刷新节点的通宝（初有文、界园行、触锁代币、延识镇木）尚无效果，不会掉落；载道远只点亮岁兽残识的节点，不能刷新界园的节点；"
             "诡意代币不会使稀有商品更易出现。",
 )

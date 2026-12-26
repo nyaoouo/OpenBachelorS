@@ -1,6 +1,8 @@
 """rogue_5 岁的界园志异: its relics with play of their own, and what they give around its 通宝 and 岁兽残识."""
+from ....util import run_random
 from ..effects import Relic, RelicEffect
 from ..game import roguelike_theme
+from ..items import apply_run_resource
 from ..relics import add_relic_layers, relic_fields
 from .copper import LEVELS, coin_levels, count_level
 from .memory import YAN_SCOPE
@@ -53,12 +55,17 @@ def joined_rewards(current, coin_id):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
-def sky_candles(current):
-    """The candles the relics light on entering 岁兽残识; the entry counts for the relics which wear off by it."""
+def sky_candles(current, zone_from=None):
+    """The candles the relics light on entering 岁兽残识; the entry counts for the relics which wear off by it.
+
+    zone_from: the zone id of the floor left, which adds the squad's rows; some light one from one floor only.
+    """
     add_relic_layers(roguelike_theme(THEME), current, "layer_teleport_in")
     return sum(
-        int(fields["count"]["value"]) for fields in _held(current, "secret_into_reward")
+        int(fields["count"]["value"])
+        for fields in _held(current, "secret_into_reward", squad=zone_from is not None)
         if fields["id"]["valueStr"] == SKY_CANDLE
+        and ("zone_from" not in fields or fields["zone_from"]["valueStr"] == zone_from)
     )
 
 
@@ -91,7 +98,20 @@ def _lights_candles(theme, fields, troop):
     return fields["id"]["valueStr"] == SKY_CANDLE
 
 
+def _double_one(theme, prop, buff, is_band):
+    """三足金雏: one of the listed resources, drawn, is multiplied; hope as far as it is not spent."""
+    fields = {field["key"]: field for _, field in buff["blackboard"]}
+    kind = theme["items"][run_random.choice(fields["ids"]["valueStr"].split(","))]["type"]
+    held = {
+        "GOLD": prop["gold"], "SHIELD": prop["shield"],
+        "POPULATION": prop["population"]["max"] - prop["population"]["cost"],
+    }[kind]
+    apply_run_resource(prop, kind, held * (int(fields["multiplier"]["value"]) - 1))
+    return ()
+
+
 EFFECTS = (
+    RelicEffect(id="item_rand_multiply", picked_up=_double_one),
     RelicEffect(id="layer_copper_owned", owned_layer=_coins_owned),
     RelicEffect(id="copper_draw_reward_lucky_level"),
     RelicEffect(id="copper_gain_reward"),
@@ -100,15 +120,28 @@ EFFECTS = (
     RelicEffect(id="layer_copper_draw", counted=True),
     RelicEffect(id="layer_teleport_in", counted=True),
     RelicEffect(id="layer_battle_get_candle", counted=True),
+    RelicEffect(id="layer_select_choice", counted=True),
     RelicEffect(id="secret_into_reward", droppable=_lights_candles),
+    # What works in 岁兽残识 or on a way into it: only a run with one drops these, see on_route below.
+    RelicEffect(id="layer_pass_sky_battle", counted=True, pooled=False),
+    *(RelicEffect(id=key, pooled=False) for key in (
+        "secret_into_reward_once", "spzone_node_rand_unlock", "node_finish_all_reward", "spzone_battle_temp_char",
+        "portal_teleport", "unlock_system",
+    )),
     RelicEffect(id="game_pass_count_item_to_bank", droppable=_own),
 )
 
 RELICS = (
     Relic(id=YAN_SCOPE, own_route=True),
     Relic(id="rogue_5_relic_richg_1", handed_out=True),
+    # 四时丹青毫 comes from 禳解 only (PRTS); 四方绘料 stays at random while the 禳解 of the floors is not built.
+    Relic(id="rogue_5_relic_cardg_2", handed_out=True),
     # PRTS: 烟烛 lies at a fixed place of the first shop.
     Relic(id="rogue_5_relic_legacy_151", handed_out=True),
+    # 镇陵哨: on the first shelf behind the first floor.
+    Relic(id="rogue_5_relic_explore_13", handed_out=True),
+    # 家常小炒, 罗德岛应急救援车, 子武剑, 午商梭, 申铸轮
+    *(Relic(id=f"rogue_5_relic_explore_{number}", on_route=True) for number in (3, 4, 7, 8, 9)),
     # PRTS: these eight 典训 and the permission card lie only on the shelf of the first floor.
     *(Relic(id=f"rogue_5_relic_legacy_{number}", first_floor=True) for number in range(1, 10)),
 )

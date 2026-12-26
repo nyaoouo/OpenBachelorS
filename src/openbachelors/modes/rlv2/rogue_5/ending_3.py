@@ -25,6 +25,11 @@ def clarity_sky(route, *, floor, node_id, accepted_portal_choice, sky_entered, o
     return None
 
 
+def _camp(route):
+    """[floor, node id] of 分明; a run with a Sky names its own."""
+    return route.get("camp", [4, "503"])
+
+
 def _choice(phase, next_scene=None, relic_id=None, stage_id=None):
     return {"phase": phase, "nextSceneId": next_scene, "relicId": relic_id, "stageId": stage_id}
 
@@ -45,7 +50,7 @@ def clarity_choice(
             return _choice("board_taken", "scene_ro5_bosslokk_2", relic_id=_BOARD)
 
     if (
-        (phase, floor, node_id) == ("board_taken", 4, "503") and _BOARD in held
+        phase == "board_taken" and [floor, node_id] == _camp(route) and _BOARD in held
         and (scene_id, choice_id) == ("scene_ro5_camp2_enter", "choice_ro5_camp2_5")
     ):
         return _choice("clarity_battle", stage_id=_CLARITY_STAGE)
@@ -70,7 +75,7 @@ def _accepted_win(accepted_battle, *, floor, node_id, stage_id):
 def clarity_reward(route, *, floor, node_id, stage_id, accepted_battle, relic_ids, other_committed):
     if (
         not route or route.get("phase") != "clarity_battle" or other_committed
-        or (floor, node_id, stage_id) != (4, "503", _CLARITY_STAGE)
+        or [floor, node_id] != _camp(route) or stage_id != _CLARITY_STAGE
     ):
         return None
     held = set(relic_ids)
@@ -84,7 +89,7 @@ def clarity_reward(route, *, floor, node_id, stage_id, accepted_battle, relic_id
 def clarity_claim(route, *, floor, node_id, stage_id, item_id):
     if (
         route and route.get("phase") == "reward"
-        and (floor, node_id, stage_id, item_id) == (4, "503", _CLARITY_STAGE, _CLOUD_AND_PAINT)
+        and [floor, node_id] == _camp(route) and (stage_id, item_id) == (_CLARITY_STAGE, _CLOUD_AND_PAINT)
     ):
         return {"phase": "claimed"}
     return None

@@ -2,6 +2,7 @@ from re import search
 
 from ...const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
+from ...special_operator import is_special_operator
 from ...util.helper import get_char_num_id
 from ...util import run_random as random
 from ...util.run_random import choice
@@ -392,8 +393,11 @@ def recruit_char_buffs(theme, current, ticket_item_id, *, upgrade):
     return buffs, None
 
 
-def troop_promotions(theme, current, roster, template_roster, ticket_def):
-    """Promotion options for recruited slots; temporary and squad-granted slots promote to the template."""
+def troop_promotions(theme, current, roster, template_roster, ticket_def, *, own_special):
+    """Promotion options for recruited slots; temporary and squad-granted slots promote to the template.
+
+    own_special: a special operator of the squad promotes to the player's own copy.
+    """
     characters = const_json_loader[CHARACTER_TABLE]
     forms = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
     rarities = ticket_def["rarityList"].copy()
@@ -402,7 +406,7 @@ def troop_promotions(theme, current, roster, template_roster, ticket_def):
     item_ids = [item["id"] for _, item in current["inventory"]["relic"]]
     granted = {
         char_id for _, _, _, values in squad_buffs(theme, item_ids, ("immediate_recruit",))
-        for char_id in values["char_list"].split(",")
+        for char_id in values["char_list"].split(",") if not (own_special and is_special_operator(char_id))
     }
     promotions = []
     for inst_id, owned in current["troop"]["chars"]:

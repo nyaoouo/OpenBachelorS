@@ -46,9 +46,18 @@ SKY_SCENES = {5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10, 12: 11, 13: 12, 14: 1
               32: 28, 35: 30}
 
 FIXED = (1, 2, 48)
-# Equal weights, so 宝盒 8 (9 and 30) counts twice as on PRTS; 43 is left out, the server cannot reveal the 残识.
+# Equal weights, so 宝盒 8 (9 and 30) counts twice as on PRTS.
 POOL = (3, 4, 5, 6, 7, 8, 9, 26, 27, 30, 31, 32, 33, 34, 35, 39, 40, 53, 56, 58)
 CANDLES = (3, 27, 40)
+ALL_OPEN = 43  # drawn only by a run with 岁兽残识, whose nodes it opens
+# In such a run these options hand out the items of the table, and the scenes behind them lead into the zone.
+SKY_EFFECTS = {
+    3: ((), (("rogue_5_feature_ap_portal1", 1),)),
+    27: ((), (("rogue_5_feature_ap_portal2", 1),)),
+    40: ((), (("rogue_5_feature_ap_res4_1", 1),)),
+    ALL_OPEN: ((), (("rogue_5_relic_spband_1", 1),)),
+}
+SKY_WAYS = {2: (23, 24, 25), 20: (28, 29), 27: (41, 42), 28: (44, 45)}
 # A scene missing here only offers choice_leave.
 SCENES = {
     2: (24,), 5: (10, 11), 6: (12,), 7: (13,), 8: (14,), 9: (15,), 10: (16,), 11: (17,), 12: (18,), 13: (19,),
@@ -131,10 +140,10 @@ def agent_parse(scene_id):
     return series, number
 
 
-def agent_draw(series, embers, rng):
+def agent_draw(series, embers, rng, *, all_open=False):
     """The one random option of an entry scene."""
     return rng.choice([
-        number for number in POOL
+        number for number in (*POOL, *((ALL_OPEN,) if all_open and series == "spband" else ()))
         if (series == "spband" or number in SKY_CHOICES) and (embers or number not in CANDLES)
     ])
 
@@ -260,23 +269,32 @@ class AgentRoute:
 
     def agent_entry_offer(self, series):
         route = self.route_state()
-        embers = route is not None and route["unlocked"] and not route["skyEntered"] and self.floor_number() <= 4
+        sky = self.run_has_sky()
+        embers = sky or (
+            route is not None and route["unlocked"] and not route["skyEntered"] and self.floor_number() <= 4
+        )
         used = self.agent_state()["used"]
-        drawn = agent_draw(series, embers, Random(f"{self.procedural_seed()}:agent:{self.node_record_key()}"))
+        rng = Random(f"{self.procedural_seed()}:agent:{self.node_record_key()}")
+        drawn = agent_draw(series, embers, rng, all_open=sky)
         return [*(number for number in FIXED if number not in used), drawn]
+
+    def agent_effect(self, number):
+        effects = {**EFFECTS, **SKY_EFFECTS} if self.run_has_sky() else EFFECTS
+        return effects.get(number, ((), ()))
 
     def agent_show(self, scene_id, drawn=()):
         """Make a squad scene the pending event; `drawn` replaces the options the scene has by number."""
         current = self.player_data["rlv2"]["current"]
         series, number = agent_parse(scene_id)
         theme = roguelike_theme(THEME)
-        numbers = self.agent_entry_offer(series) if number == "enter" else drawn or SCENES.get(number, ())
+        scenes = {**SCENES, **SKY_WAYS} if self.run_has_sky() and series == "spband" else SCENES
+        numbers = self.agent_entry_offer(series) if number == "enter" else drawn or scenes.get(number, ())
         choices, additional = {}, {}
         for option in numbers:
             if option == 22 and not self.agent_harvest(current):
                 continue
             choice = agent_choice(series, option)
-            costs, rewards = EFFECTS.get(option, ((), ()))
+            costs, rewards = self.agent_effect(option)
             if theme["choices"][choice]["type"] == "NEXT":
                 rewards = ()
             choices[choice] = int(self.agent_open(current, option))
@@ -340,7 +358,9 @@ class AgentRoute:
             state["used"] = [*state["used"], number]
         definition = roguelike_theme(THEME)["choices"][choice]
         key = f"{self.procedural_seed()}:agent:{self.node_record_key()}:{number}"
-        costs, rewards = EFFECTS.get(number, ((), ()))
+        costs, rewards = self.agent_effect(number)
+        if definition["type"] == "TELEPORT":
+            return self.enter_sky_zone(current)
         for item_id, count in costs:
             self.pay_node_cost(current, self.item_entry(item_id, count))
             self.record_item("item_spend", item_id, count, "scene")
@@ -408,6 +428,7 @@ class AgentRoute:
         pool = [
             item_id for item_id, _ in available_run_relics(
                 roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
+                run_progress=self.player_data.extra_save.save_obj[RUN_PROGRESS],
             )
             if item_id not in excluded
         ]
@@ -428,12 +449,13 @@ class AgentRoute:
                 self.agent_give(current, item_id, 1)
         self.ensure_stash()
 
-    def agent_reroll_coins(self, current, level, key):
+    def agent_reroll_coins(self, current, level, key, *, locked=()):
         """Swap every coin of the bag for a random one, of one lucky level if given."""
         if "copper" not in current["module"]:
             initialize_squad_copper(current)
         bag = current["module"]["copper"]["bag"]
-        for coin_key, coin_id in exchanged_coins(bag, {coin_key: level for coin_key, _ in bag}, key).items():
+        levels = {coin_key: level for coin_key, _ in bag}
+        for coin_key, coin_id in exchanged_coins(bag, levels, key, locked).items():
             change_coin(bag[coin_key], coin_id)
         self.box_changed(current)
         self.sync_redraw_cost(current)

@@ -67,10 +67,13 @@ def unlike_held(pool, held):
     return [coin_id for coin_id in pool if data[coin_id]["groupId"] not in groups]
 
 
-def exchanged_coins(bag, levels, place):
-    """{box key: random coin} for {box key: its lucky level or None}; these coins leave the box before the draw."""
+def exchanged_coins(bag, levels, place, locked=()):
+    """{box key: random coin} for {box key: its lucky level or None}; these coins leave the box before the draw.
+
+    locked: coins which count as held, those on the shelves of 易与.
+    """
     data, rng = copper_data(), Random(place)
-    held = [coin["id"] for key, coin in bag if key not in levels]
+    held = [*locked, *(coin["id"] for key, coin in bag if key not in levels)]
     drawn = {}
     for key, level in levels.items():
         pool = [

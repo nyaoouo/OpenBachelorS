@@ -55,6 +55,10 @@ class TalentRoute:
         game = self.player_data["rlv2"]["current"]["game"]
         return talent_id in roguelike_talent_ids(self.player_data, THEME, game)
 
+    def sky_talent_candles(self):
+        """秉烛篇: the candle of the first way into 岁兽残识."""
+        return int(self.has_talent(SKY_CANDLE_TALENT))
+
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
         super().start_run(rlv2_obj, progress, detail, recruit_groups)
         talents = self.player_data.extra_save.save_obj[RUN_TALENTS]

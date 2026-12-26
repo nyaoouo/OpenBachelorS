@@ -10,6 +10,8 @@ from .endings import end_zone
 from .monthly import MONTHLY
 from .nodes import NODES
 from .routes import router
+from .sky import sky_floors_passed
+from .sky_effects import sky_relic_pool
 from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme5BasicManager
 from .talents import ending_paid
@@ -35,9 +37,11 @@ ENTRY = Theme(
         "yan_sky_enter": "Rlv2SpecialZoneEnter",
     },
     end_zone=end_zone,
+    side_floors_passed=sky_floors_passed,
     ending_paid=ending_paid,
     resume_run=Rlv2Theme5BasicManager.restore_pending,
     relic_unlocks=RELIC_UNLOCKS,
+    relic_pool=sky_relic_pool,
     drop_pools=DROP_POOLS,
     extra_pickup_items=("rogue_5_stash_recruit", "rogue_5_stash_recruit_limit"),
 )

@@ -6,8 +6,6 @@ stage. No route: the client claims one as a battle reward. Waiting medals: medal
 from random import Random
 
 from ....util.faketime import faketime
-from ....util.helper import get_char_num_id
-from ....util.player_data import player_data_template
 from ..base import ThemeModule
 from ..battle_report import report_events
 from ..game import RUN_PROGRESS, roguelike_theme
@@ -189,24 +187,12 @@ class CapsuleRoute:
         pending = current["player"]["pending"].copy()
         battle = pending[0]["content"]["battle"]
         if number == 7:
-            battle["tmpChar"] = self.supporting_operators(current)
+            battle["tmpChar"] = self.elite_support(
+                current, self.capsule_rng(current, "capsule-operator"), ELITE_OPERATORS,
+            )
         else:
             battle["goldTrapCnt"] = chest_places(stage)
         current["player"]["pending"] = pending
-
-    def supporting_operators(self, current):
-        """One 精英干员 who is not in the squad, for this battle only; none when all are."""
-        held = {char["charId"] for _, char in current["troop"]["chars"]}
-        pool = [char_id for char_id in ELITE_OPERATORS if char_id not in held]
-        if not pool:
-            return []
-        char_id = self.capsule_rng(current, "capsule-operator").choice(pool)
-        inst_id = self.get_next_char_inst_id()
-        char = self.run_recruit_option(
-            player_data_template["troop"]["chars"][str(get_char_num_id(char_id))].copy(), inst_id, limited=False,
-        )
-        char.update(type="FREE", troopInstId=inst_id)
-        return [char]
 
     def accepted_battle_route_reward(self, current, stage_id, result, reward):
         if result[0] and self.capsule_number(current) == 15:

@@ -31,9 +31,9 @@ JOIN_MISSING = {scene: 101, team: 601}
 JOIN_REFUSED = {scene: 102, team: 602}
 # struct linger {on, 0 seconds}
 RESET_ON_CLOSE = struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0)
-# A client sends a heartbeat every 3 seconds. A fight in lockstep waits for a silent one, and ends for one that stays
-# away: the same client then plays it again from its first step.
-SILENT_SECONDS, AWAY_SECONDS = 10, 120
+# A client sends a heartbeat every 3 seconds. A fight waits for a silent one, since the client goes on where it was
+# when it comes back; one that stays away is forgotten.
+SILENT_SECONDS, AWAY_SECONDS = 10, 3600
 logger = logging.getLogger(__name__)
 _server = None
 _writers = set()
@@ -282,7 +282,8 @@ async def start_server():
         host = config["host"]
     try:
         _server = await asyncio.start_server(_serve, host, int(port))
-    except OSError as error:
+    # The last two: a port that is no number or no port.
+    except (OSError, OverflowError, ValueError) as error:
         logger.warning("Could not listen at %s: %s", address, error)
         reason = f"无法监听 {address}（端口可能已被占用），卫戍协议单人模拟无法连接。"
         log_unsupported("auto-chess-perm:port", reason)
