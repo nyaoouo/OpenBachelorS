@@ -5,6 +5,7 @@
 # delivery.deliver shows newly earned medal ids on the earning reply, then drains the account's hints.
 # hints.HINTS lists client-formatted module ids and switchable free-text mail and mission toasts.
 # delivery.sync_announcement sends a version on syncStatus so Home opens the separate bulletin page.
+# notice numbers each login that has an unconfirmed release notice; notice_page shows it before that page.
 
 
 def message(path, payload):

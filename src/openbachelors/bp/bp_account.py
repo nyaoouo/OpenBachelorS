@@ -22,7 +22,7 @@ from ..util.player_data import (
 )
 from ..util import item_audit
 from ..util.mail_helper import refresh_mail_flag
-from ..push_message import delivery, hints
+from ..push_message import delivery, hints, notice
 from ..util.helper import get_username_by_token
 from ..util.faketime import faketime
 from ..medals.activity import refresh_opening_activity_medal_progress
@@ -166,6 +166,7 @@ async def account_syncData(request: Request):
         player_data["dungeon"]["stages"][stage_id]["hasBattleReplay"] = 1
 
     hints.forget(player_data)
+    notice.login(player_data)
     refresh_mail_flag(player_data)
 
     delta_response = player_data.build_delta_response()
@@ -205,7 +206,7 @@ async def account_syncStatus(player_data, request: Request):
     timestamp, result = int(faketime()), {}
     status = player_data["status"]
     modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0
-    delivery.sync_announcement(modules, result)
+    delivery.sync_announcement(player_data, modules, result)
     refresh_expired_ap_supplies(player_data, timestamp)
     if player_data.is_opening:
         refresh_player_opening_ap(player_data, timestamp)

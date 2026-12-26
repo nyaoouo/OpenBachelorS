@@ -6,19 +6,20 @@ from ..const.filepath import MESSAGE_JSON
 from ..medals.award import has_earned_medal
 from ..util.const_json_loader import const_json_loader
 from ..util.runtime_announcement import newest_announcement
-from . import hints, message, push
+from . import hints, message, notice, push
 
 
 MESSAGE_COOLDOWN = 60
 SYNC_ANNOUNCEMENT = 4
 
 
-def sync_announcement(modules, result):
+def sync_announcement(player_data, modules, result):
     """Home opens the announcement page once per new pop-up version requested by syncStatus."""
     if type(modules) is int and modules & SYNC_ANNOUNCEMENT and (entry := newest_announcement()):
         # The client reads both versions as int32 and opens the page when they differ from the stored ones.
         version = str(zlib.crc32(entry.encode()) & 0x7FFFFFFF)
-        result[str(SYNC_ANNOUNCEMENT)] = {"announcementVersion": version, "announcementPopUpVersion": version}
+        pop_up = notice.pop_up_number(player_data, entry) or version
+        result[str(SYNC_ANNOUNCEMENT)] = {"announcementVersion": version, "announcementPopUpVersion": pop_up}
 
 
 def pending_medals(player_data):
