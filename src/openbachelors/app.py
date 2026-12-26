@@ -72,6 +72,8 @@ from .bp import (
 from . import content
 from .activities import ACTIVITIES
 from .const.filepath import CONFIG_JSON
+from .modes.auto_chess_perm import routes as auto_chess_routes
+from .modes.auto_chess_perm import server as auto_chess_server
 from .modes.sandbox_perm import TOPICS
 from .modes.sandbox_perm import routes as sandbox_perm_routes
 from .registry import check_registries
@@ -84,7 +86,7 @@ from .util.db_manager import get_db_conn_or_pool, IS_DB_READY, clear_db_pool
 from .util.helper import get_httpx_client, is_android, is_app_frozen
 from .util.official_version_check import start_official_version_check
 from .util.startup import clear_embedded_startup, prepare_embedded_startup, warm_android_assets
-from .util.player_data import migrate_opening_profiles
+from .util.player_data import is_opening_mode, migrate_opening_profiles
 from .util.request_diagnostics import add_request_diagnostics
 from .resource.runtime import require_resource_jobs, runtime_for_app
 from .resource.state import resource_view
@@ -116,6 +118,8 @@ async def lifespan(app: FastAPI):
         if runtime is not None and runtime.ready and not (getattr(app.state, "obc_delivery", None) or {}).get("trial"):
             runtime.storage.start()
         await lan_admin.restore_listener(app)
+        if is_opening_mode():
+            await auto_chess_server.start_server()
         version_check = start_official_version_check()
         yield
     finally:
@@ -123,6 +127,7 @@ async def lifespan(app: FastAPI):
             version_check.cancel()
             await asyncio.gather(version_check, return_exceptions=True)
         await lan_admin.close_listener()
+        await auto_chess_server.stop_server()
         if embedded:
             clear_embedded_startup(app)
         try:
@@ -158,6 +163,7 @@ app.include_router(bp_admin_item_audit.router, prefix="/admin", dependencies=[De
 app.include_router(bp_android_scripts.router)
 app.include_router(create_resource_jobs_router(require_resource_jobs), prefix="/admin", dependencies=[Depends(bp_admin.allow_local_admin)])
 app.include_router(bp_assist.router)
+app.include_router(auto_chess_routes.router)
 app.include_router(bp_api.router)
 app.include_router(bp_app.router)
 app.include_router(bp_aprilFool.router)

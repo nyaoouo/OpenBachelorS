@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 
+from ..activities import claim_activity_missions
 from ..content.requests import require_opening_missions
 from ..util.faketime import faketime
 from ..mission.missions import (
@@ -45,6 +46,7 @@ async def mission_confirmMultiGroupMissionList(player_data, request: Request):
     items = []
     for activity_id in live_side_stories(int(faketime())):
         items.extend(claim_opening_side_story_missions(player_data, activity_id, mission_ids))
+    items.extend(claim_activity_missions(player_data, mission_ids))
     return {"items": items}
 
 

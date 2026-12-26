@@ -23,10 +23,10 @@ def _battle_rules():
 
 
 def _counters():
-    # Imported at call time: the module imports medals.award, which imports this package.
-    from . import crisis_v2
+    # Imported at call time: the modules import medals.award, which imports this package.
+    from . import auto_chess_perm, crisis_v2
 
-    return counters.ENTRIES + crisis_v2.ENTRIES
+    return counters.ENTRIES + crisis_v2.ENTRIES + auto_chess_perm.ENTRIES
 
 
 COUNTERS: Registry[Counter] = Registry("medal-counters", _counters)

@@ -1,0 +1,184 @@
+{
+    "V3_1_1": {
+        "entryStageId": "main_01-10",
+        "countdownSeconds": 3,
+        "income": [4, 5, 6, 7, 8, 9, 10, 11],
+        "fastIncome": [6, 7, 8, 9, 10, 11],
+        "roundSeconds": [45, 45, 55, 55, 55, 70, 85, 85, 95, 95, 115, 115, 115, 120, 120],
+        "absentSideBonds": {"FAST": 2, "FUNNY": 2, "NORMAL": 5, "HARD": 5, "ABYSS": 5},
+        "chessStock": [12, 14, 18, 16, 8, 5],
+        "itemStock": [4, 6, 7, 8, 7, 3],
+        "itemStockOf": {
+            "chess_item_2_06_e_a": 5, "chess_item_4_01_e_a": 7, "chess_item_4_02_e_a": 6, "chess_item_4_12_e_a": 6,
+            "chess_item_4_13_e_a": 6, "chess_item_4_14_e_a": 6
+        },
+        "unsoldItems": [
+            "chess_item_2_03_e_a", "chess_item_3_08_e_a", "chess_item_3_09_e_a", "chess_item_4_05_e_a",
+            "chess_item_5_07_e_a", "chess_item_6_05_e_a", "chess_item_6_06_e_a", "chess_item_6_08_e_a",
+            "chess_item_6_10_e_a", "chess_item_6_11_e_a", "chess_item_6_12_e_a"
+        ],
+        "extraPools": {
+            "bounty": {"choiceId": "enemy_initial_1_s", "units": [
+                "enemyeffect_10_4", "enemyeffect_10_5", "enemyeffect_10_6", "enemyeffect_11_4", "enemyeffect_11_5",
+                "enemyeffect_11_6", "enemyeffect_12_4", "enemyeffect_12_5", "enemyeffect_12_6", "enemyeffect_12_9",
+                "enemyeffect_13_4", "enemyeffect_13_5", "enemyeffect_13_6", "enemyeffect_13_9", "enemyeffect_14_4",
+                "enemyeffect_14_5", "enemyeffect_14_6", "enemyeffect_15_4", "enemyeffect_15_5", "enemyeffect_15_6",
+                "enemyeffect_17_1", "enemyeffect_17_2", "enemyeffect_17_3", "enemyeffect_17_4", "enemyeffect_17_5",
+                "enemyeffect_17_6", "enemyeffect_17_7", "enemyeffect_18_1", "enemyeffect_18_2", "enemyeffect_18_3",
+                "enemyeffect_18_4", "enemyeffect_18_5", "enemyeffect_18_6", "enemyeffect_18_7", "enemyeffect_19_1",
+                "enemyeffect_19_2", "enemyeffect_19_3", "enemyeffect_19_4", "enemyeffect_19_5", "enemyeffect_19_6",
+                "enemyeffect_20_1", "enemyeffect_20_2", "enemyeffect_20_3", "enemyeffect_20_4", "enemyeffect_20_5",
+                "enemyeffect_20_6", "enemyeffect_20_7"
+            ]},
+            "bountyShort": {"choiceId": "bounty_hunter_1_s", "units": [
+                "enemyeffect_16_1", "enemyeffect_16_2", "enemyeffect_16_3", "enemyeffect_16_4", "enemyeffect_16_5",
+                "enemyeffect_16_6", "enemyeffect_16_7", "enemyeffect_16_8", "enemyeffect_16_9", "enemyeffect_16_10",
+                "enemyeffect_16_11", "enemyeffect_16_12", "enemyeffect_16_13", "enemyeffect_10_7", "enemyeffect_10_8",
+                "enemyeffect_11_7", "enemyeffect_11_8", "enemyeffect_12_7", "enemyeffect_12_8", "enemyeffect_13_7",
+                "enemyeffect_13_8", "enemyeffect_14_7", "enemyeffect_14_8", "enemyeffect_15_7", "enemyeffect_15_8"
+            ]},
+            "bountyHard": {"choiceId": "bossInitial_1_s", "always": "enemyeffect_5_1", "units": [
+                "enemyeffect_3_2", "enemyeffect_3_3", "enemyeffect_3_4", "enemyeffect_3_2_e", "enemyeffect_3_3_e",
+                "enemyeffect_3_4_e", "enemyeffect_3_5_e", "enemyeffect_5_1", "enemyeffect_b_1", "enemyeffect_b_2",
+                "enemyeffect_b_3", "enemyeffect_b_4", "enemyeffect_b_5", "enemyeffect_b_6", "enemyeffect_b_7",
+                "enemyeffect_b_8", "enemyeffect_b_9", "enemyeffect_b_10", "enemyeffect_b_11", "enemyeffect_b_12",
+                "enemyeffect_b_13", "enemyeffect_b_14", "enemyeffect_b_15", "enemyeffect_b_16", "enemyeffect_b_17",
+                "enemyeffect_b_18", "enemyeffect_b_19", "enemyeffect_b_20", "enemyeffect_b_21", "enemyeffect_b_22",
+                "enemyeffect_b_23", "enemyeffect_b_24"
+            ]},
+            "equip": {"choiceId": "equip_free_2_s", "itemTiers": {"3": 1, "4": 1, "5": 2, "6": 2}},
+            "tactics": {"choiceId": "buff_select_1_s", "units": [
+                "allybuff_select_1", "allybuff_select_2_1", "allybuff_select_2_2", "allybuff_select_2_3",
+                "allybuff_select_2_4", "allybuff_select_2_5", "allybuff_select_2_6", "allybuff_select_2_7",
+                "allybuff_select_2_8", "allybuff_select_2_9", "allybuff_select_2_10", "allybuff_select_2_11",
+                "allybuff_select_3", "allybuff_select_4", "allybuff_select_5", "allybuff_select_6",
+                "allybuff_select_7_1", "allybuff_select_7_2", "allybuff_select_7_3", "allybuff_select_7_4",
+                "allybuff_select_7_5", "allybuff_select_7_6", "allybuff_select_7_7", "allybuff_select_7_8",
+                "allybuff_select_7_9", "allybuff_select_7_10", "allybuff_select_11", "allybuff_select_13",
+                "allybuff_select_14", "allybuff_select_18", "allybuff_select_19"
+            ]}
+        },
+        "pools": {
+            "pool_chess_glady": {"weights": {
+                "chess_char_1_03_a": 1, "chess_char_2_23_a": 1, "chess_char_3_10_a": 1, "chess_char_3_11_a": 1
+            }},
+            "pool_chess_shop_1_reward": {"tier": 1},
+            "pool_chess_shop_2_reward": {"tier": 2},
+            "pool_chess_shop_4_reward": {"tier": 4},
+            "pool_chess_shop_5_reward": {"tier": 5},
+            "pool_equip_shop_1": {"items": true, "tier": 1},
+            "pool_equip_greyy": {"weights": {
+                "chess_item_2_10_e_a": 1, "chess_item_3_02_e_a": 1, "chess_item_1_04_e_a": 1
+            }},
+            "pool_equip_pasngr": {"weights": {
+                "chess_item_1_03_e_a": 9, "chess_item_2_04_e_a": 9, "chess_item_5_03_e_a": 2
+            }},
+            "pool_equip_kathe_0": {"weights": {
+                "chess_item_1_01_e_a": 45, "chess_item_2_03_e_a": 1, "chess_item_3_08_e_a": 1,
+                "chess_item_3_09_e_a": 1, "chess_item_4_05_e_a": 1, "chess_item_5_07_e_a": 1
+            }},
+            "pool_equip_rockr": {"weights": {
+                "chess_item_2_03_e_a": 9, "chess_item_3_08_e_a": 9, "chess_item_3_09_e_a": 9,
+                "chess_item_4_05_e_a": 9, "chess_item_5_07_e_a": 9, "chess_item_6_11_e_a": 5
+            }},
+            "pool_equip_vict": {"weights": {
+                "chess_item_2_03_e_a": 1, "chess_item_3_08_e_a": 1, "chess_item_3_09_e_a": 1,
+                "chess_item_4_05_e_a": 1, "chess_item_5_07_e_a": 1
+            }},
+            "pool_equip_kjeragbond2": {"weights": {"chess_item_4_10_e_a": 1}}
+        },
+        "extraOrder": {
+            "2": [{"bounty": 1}, {"bountyHard": 3, "equip": 1, "tactics": 1}],
+            "3": [{"bounty": 1}, {"bountyHard": 1}, {"bountyShort": 9, "equip": 4, "tactics": 2}]
+        },
+        "enemyEffects": [
+            {"modes": ["mode_single_12", "mode_single_13"], "fromRound": 5, "toRound": 8, "effectId": "aceffect_enemy_2_4"},
+            {"modes": ["mode_single_14", "mode_single_15"], "fromRound": 5, "toRound": 8, "effectId": "aceffect_enemy_2"},
+            {"modes": ["mode_single_16", "mode_single_17"], "fromRound": 5, "toRound": 8, "effectId": "aceffect_enemy_28"},
+            {"modes": ["mode_single_18", "mode_single_19"], "fromRound": 5, "toRound": 8, "effectId": "aceffect_enemy_50"},
+            {"modes": ["mode_single_20"], "fromRound": 5, "toRound": 8, "effectId": "aceffect_enemy_49"},
+            {"modes": ["mode_single_8", "mode_single_9"], "fromRound": 9, "toRound": 11, "effectId": "aceffect_enemy_2_4"},
+            {"modes": ["mode_single_10", "mode_single_11"], "fromRound": 9, "toRound": 11, "effectId": "aceffect_enemy_2"},
+            {"modes": ["mode_single_12", "mode_single_13"], "fromRound": 9, "toRound": 11, "effectId": "aceffect_enemy_28"},
+            {"modes": ["mode_single_14", "mode_single_15"], "fromRound": 9, "toRound": 11, "effectId": "aceffect_enemy_50"},
+            {"modes": ["mode_single_16", "mode_single_17"], "fromRound": 9, "toRound": 11, "effectId": "aceffect_enemy_49"},
+            {"modes": ["mode_single_18", "mode_single_19"], "fromRound": 9, "toRound": 11, "effectId": "aceffect_enemy_41"},
+            {"modes": ["mode_single_20"], "fromRound": 9, "toRound": 11, "effectId": "aceffect_enemy_43"},
+            {"modes": ["mode_single_4", "mode_single_5"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_2_4"},
+            {"modes": ["mode_single_6", "mode_single_7"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_2"},
+            {"modes": ["mode_single_8", "mode_single_9"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_28"},
+            {"modes": ["mode_single_10", "mode_single_11"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_50"},
+            {"modes": ["mode_single_12", "mode_single_13"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_49"},
+            {"modes": ["mode_single_14", "mode_single_15"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_41"},
+            {"modes": ["mode_single_16", "mode_single_17"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_43"},
+            {"modes": ["mode_single_18", "mode_single_19"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_38"},
+            {"modes": ["mode_single_20"], "fromRound": 12, "toRound": 13, "effectId": "aceffect_enemy_37"}
+        ],
+        "bossStepSeconds": 0.1,
+        "hiddenBossOver": {"layers": 300, "hp": 1},
+        "bonusLevelHpRatio": 0.5,
+        "levelJumpCap": 15,
+        "bandUnlocks": {
+            "band_weakness": {"target": 1},
+            "band_lmlee": {"target": 2},
+            "band_fang": {"target": 3},
+            "band_amedic": {"target": 3},
+            "band_mech": {"target": 5},
+            "band_treasure": {"target": 5},
+            "band_upgrade": {"target": 8},
+            "band_breakaway": {"target": 8},
+            "band_damaztic": {"target": 10},
+            "band_fund": {"target": 1, "mode": "mode_multi_funny"},
+            "band_gain": {"target": 1, "mode": "mode_multi_hard"},
+            "band_prepfin": {"target": 1, "mode": "mode_multi_hard"},
+            "band_mess": {"target": 1, "mode": "mode_multi_normal"},
+            "band_protect": {"target": 5},
+            "band_random": {"target": 10},
+            "band_cannot": {"target": 100},
+            "band_ducklord": {"target": 200},
+            "band_rich": {"target": 1000},
+            "band_substitute": {"target": 50},
+            "band_sell": {"target": 100},
+            "band_support": {"target": 100},
+            "band_high": {"target": 200},
+            "band_equipment": {"target": 50},
+            "band_pudd": {"target": 100},
+            "band_closeout": {"target": 30},
+            "band_pith": {"target": 1, "bond": "maniShip"},
+            "band_limit": {"target": 3, "bond": "deputShip"},
+            "band_bonus": {"target": 2, "bond": "miraShip"},
+            "band_yan2": {"target": 50, "bond": "yanShip"},
+            "band_yan": {"target": 6, "bond": "yanShip"},
+            "band_sargon": {"target": 50, "bond": "sargonShip"},
+            "band_pepe": {"target": 6, "bond": "sargonShip"},
+            "band_victoria": {"target": 200, "bond": "victoriaShip"},
+            "band_harold": {"target": 6, "bond": "victoriaShip"},
+            "band_egir": {"target": 200, "bond": "egirShip"},
+            "band_clementia": {"target": 5, "bond": "egirShip"},
+            "band_kazimier": {"target": 50, "bond": "kazimierzShip"},
+            "band_mlynar": {"target": 6, "bond": "kazimierzShip"},
+            "band_kjerag2": {"target": 50, "bond": "kjeragShip"},
+            "band_kjerag": {"target": 6, "bond": "kjeragShip"},
+            "band_siracusa": {"target": 50, "bond": "siracusaShip"},
+            "band_bond": {"target": 6, "bond": "siracusaShip"},
+            "band_lethania": {"target": 6, "bond": "lethaniaShip"},
+            "band_ursus": {"target": 6, "bond": "ursusShip"},
+            "band_iberia": {"target": 6, "bond": "iberiaShip"}
+        },
+        "passRoundCoins": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 160, 200],
+        "finalBossCoins": 50,
+        "farmCoinLimit": 7500,
+        "skinWithSticker": {"ac_s_closur": "sticker_autochess_1"},
+        "permShop": {
+            "shopName": "常驻商店",
+            "type": "SHOP_PORTRAIT_GROUP",
+            "goods": [
+                {"goodId": "autochess_permanent_1", "item": {"id": "char_499_kaitou@epoque#37", "type": "CHAR_SKIN", "count": 1}, "price": 1250, "availCount": 1},
+                {"goodId": "autochess_permanent_2", "item": {"id": "avatar_activity_AC", "type": "PLAYER_AVATAR", "count": 1}, "price": 1250, "availCount": 1},
+                {"goodId": "autochess_permanent_3", "item": {"id": "emoticon_originium_slug", "type": "EMOTICON_SET", "count": 1}, "price": 1250, "availCount": 1},
+                {"goodId": "autochess_permanent_4", "item": {"id": "4001", "type": "GOLD", "count": 1000}, "price": 25, "availCount": -1},
+                {"goodId": "autochess_permanent_5", "item": {"id": "2003", "type": "CARD_EXP", "count": 1}, "price": 25, "availCount": -1}
+            ]
+        }
+    }
+}
