@@ -4,5 +4,29 @@
         "enemyTotal": 11,
         "enemies": ["enemy_1002_nsabr", "enemy_1007_slime"],
         "provenance": "生成。国服固定编排见 ArknightsGamedata 4cf0cdfdfa28:cn/gamedata/levels/obt/main/level_main_00-01.json。2.8.01 实测战报 ENCOUNTER 分别为士兵 1、源石虫 10。"
+    },
+    "main_08-08": {
+        "levelId": "Obt/Main/level_main_08-08",
+        "enemyTotal": 22,
+        "enemies": ["enemy_1109_uabone", "enemy_1112_emppnt", "enemy_1112_emppnt_2", "enemy_3002_ftrtal"],
+        "provenance": "生成。ArknightsGamedata 4cf0cdfdfa28 的同名关卡固定出场与 2.8.01 战报 auto-ops/native/queue-261209-s7/bodies/eg1_r88-261209-112512/finish-1982.json 的 ENCOUNTER 一致，依次为 15、3、3、1。"
+    },
+    "act17side_01": {
+        "levelId": "Activities/act17side/level_act17side_01",
+        "enemyTotal": 24,
+        "enemies": ["enemy_1147_dshond", "enemy_1148_dssbr", "enemy_1149_dsbow", "enemy_1233_dsshtr"],
+        "provenance": "生成。ArknightsGamedata 4cf0cdfdfa28 的同名关卡固定出场与 2.8.01 战报 auto-ops/native/queue-261210-s7b/bodies/check_13-9-261211-012500/finish-326.json 的 ENCOUNTER 一致，依次为 12、6、3、3。"
+    },
+    "act17side_02": {
+        "levelId": "Activities/act17side/level_act17side_02",
+        "enemyTotal": 19,
+        "enemies": ["enemy_1147_dshond", "enemy_1148_dssbr", "enemy_1149_dsbow", "enemy_1231_dsrunr"],
+        "provenance": "生成。ArknightsGamedata 4cf0cdfdfa28 的同名关卡固定出场与 2.8.01 战报 auto-ops/native/queue-261210-s7b/bodies/check_13-9-261211-034333/finish-640.json 的 ENCOUNTER 一致，依次为 3、6、3、7。"
+    },
+    "act21side_01": {
+        "levelId": "Activities/ACT21side/level_act21side_01",
+        "enemyTotal": 20,
+        "enemies": ["enemy_1055_ganman", "enemy_1057_gansho"],
+        "provenance": "生成。ArknightsGamedata 4cf0cdfdfa28 的同名关卡固定出场与 2.8.01 战报 auto-ops/native/queue-261210-s7b/bodies/check_13-8-261211-011706/finish-158.json 的 ENCOUNTER 一致，依次为 11、9。"
     }
 }

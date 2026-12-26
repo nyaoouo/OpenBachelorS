@@ -101,15 +101,21 @@ def tier_problems(mode, paths):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--season", help="all values that hold in this season; without it the rows of every file")
-    parser.add_argument("--tier", help="the values of this tier in place of the default ones")
+    parser.add_argument("--tier", help="the values of this tier in place of the default ones, in every mode with tiers")
     args = parser.parse_args()
-    season, tier = args.season, args.tier
-    from openbachelors.modes.run_economy import SHARED, check_economies, economy_rows, economy_seasons, tier_changes
+    season = args.season
+    from openbachelors.modes.run_economy import (
+        SHARED, check_economies, economy_rows, economy_seasons, tier_changes, tier_choices,
+    )
     from openbachelors.util.const_json_loader import const_json_loader
 
     check_economies()
     seasons = economy_seasons()
-    for mode, ids in seasons.items():
+    # The id of a season without a file does not tell its mode.
+    for mode in [mode for mode, ids in seasons.items() if season in ids] or seasons:
+        ids, tier = seasons[mode], args.tier if tier_choices(mode) else None
+        if args.tier and not tier:
+            print(f"{mode} has no tiers: default values", file=sys.stderr)
         if tier and (reason := tier_changes(mode, tier)[1]):
             sys.exit(f"{mode} {tier}: {reason}")
         for one in [season] if season else [SHARED, *ids]:

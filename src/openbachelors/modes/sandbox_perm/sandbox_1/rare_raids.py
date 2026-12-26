@@ -1,4 +1,5 @@
 from ....util import run_random as random
+from ...run_economy import economy
 from .raids import (
     CRAB_QUEST, EVENT_SOURCE, REST_MODE, _append_raid, _paths_to, _raid_path, march, new_raid_share, raid_happens, thin_raid,
 )
@@ -13,12 +14,8 @@ FORTRESS_WINS = "opening_reclamation_v2_fortress_wins"
 THIEVES_SEEN = "opening_reclamation_v2_thieves"
 _ELITE, RALLY, THIEF = 1, 4, 5
 RALLY_SOURCE, THIEF_SOURCE = "opening-rally", "opening-thief"
-_FIRST_DAY = 16
-_ELITE_CHANCE = _RALLY_CHANCE = 10
 _OUTPOST = 2
 _ESCAPE_DAYS = 3
-# Gold that calls the thieves for the first time, and what they take (PRTS 沙洲遗闻/敌袭记录).
-_THIEVES = {"thief_group1": (1000, 233), "thief_group2": (2000, 666)}
 # Part of the enemies that has gathered, by the days left until they set out.
 _GATHERED = {2: 40, 1: 80, 0: 100}
 
@@ -50,7 +47,7 @@ def _send_thieves(world, raids, detail, home):
     gold = detail["basicConst"]["goldItemId"]
     coins = world["bank"]["coin"]
     seen = world.setdefault(THIEVES_SEEN, [])
-    for group_key, (limit, loot) in _THIEVES.items():
+    for group_key, (limit, loot, _) in economy("raid.thieves").items():
         path = _escape_path(world["main"]["map"]["node"], home)
         if group_key in seen or coins.get(gold, 0) < limit or not path:
             continue
@@ -113,7 +110,7 @@ def _send_elite(world, raids, detail, home):
         path for start, path in _paths_to(nodes, home, gates).items()
         if nodes[start]["type"] == FORTRESS and nodes[start]["zone"] in ("z_1_1", "z_1_4") and wins.get(start, 0) < season_start
     ]
-    if paths and raid_happens(main, _ELITE_CHANCE):
+    if paths and raid_happens(main, economy("raid.elite_percent")):
         group = random.choice(_groups(detail, "ELITE")[:10])
         thin_raid(main, raids[_append_raid(raids, group, main["game"]["day"], random.choice(paths), EVENT_SOURCE, _ELITE)])
 
@@ -130,7 +127,7 @@ def _gather(raid, days):
 
 def _send_rally(world, raids, detail, home):
     main = world["main"]
-    if not raid_happens(main, _RALLY_CHANCE):
+    if not raid_happens(main, economy("raid.rally_percent")):
         return
     group = random.choice(_groups(detail, "RALLY"))
     raid = raids[_append_raid(raids, group, main["game"]["day"], _raid_path(main["map"]["node"], home), RALLY_SOURCE, RALLY)]
@@ -166,7 +163,7 @@ def advance_rare_raids(world, detail):
     kinds = {raid["enemyRushType"] for raid in raids.values() if _alive(raid)}
     if THIEF not in kinds:
         _send_thieves(world, raids, detail, home)
-    if main["game"]["day"] < _FIRST_DAY:
+    if main["game"]["day"] < economy("raid.rare_first_day"):
         return
     if _ELITE not in kinds:
         _send_elite(world, raids, detail, home)

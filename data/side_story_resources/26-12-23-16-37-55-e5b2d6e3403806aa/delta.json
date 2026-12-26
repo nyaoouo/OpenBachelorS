@@ -1,0 +1,660 @@
+{
+  "format": 1,
+  "activity": "act3enemyduel",
+  "bundles": [
+    {
+      "name": "activity/[uc]act3enemyduel.ab",
+      "file": "activity_[uc]act3enemyduel.dat",
+      "memberSha256": "ad87ca47a206b21cf5a12c00f6fc6f25cc030803d7841cb4efc448212ae3877a",
+      "metadata": {
+        "hash": "3bb48e3f1fac01d21a3c34f231b5d772",
+        "md5": "21ebf53d80f5c5b780a17eecb20edc8b"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "anon/3e3e45f0a9cbf7ec610be6436a5b4e9d.bin",
+      "file": "anon_3e3e45f0a9cbf7ec610be6436a5b4e9d.dat",
+      "memberSha256": "390cc7fb8c888e2b469c9f5df2de999a3ddfc366ec8acc8e3656d2793ab03341",
+      "metadata": {
+        "meta": 1,
+        "hash": "381c3105d07a250be037ff862d85efdd",
+        "md5": "381c3105d07a250be037ff862d85efdd"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act3enemyduel/arts/ui/stage/[uc]homeentry.ab",
+      "file": "local_history_act3enemyduel_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "2f7ce234784c76e776a03a395509ce4be38a0aabc7171842ee2ee908c19af722",
+      "metadata": {
+        "hash": "afd18333dc09017b521916f2d45a3a1d",
+        "md5": "afd18333dc09017b521916f2d45a3a1d"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a.ab",
+      "file": "scenes_activities_act3enemyduel_level_act3enemyduel_01a_level_act3enemyduel_01a.dat",
+      "memberSha256": "c260edb29f79cb55711a50e51d291802869165c54c304934caf37c5b012885d7",
+      "metadata": {
+        "hash": "32099b6f557e30b16c02a0aa6a0ab68f",
+        "md5": "93278c42e5ec575fd724efbde1b5734f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild2/background_mesh/s_background_icewild2.4c56a8.ab",
+          "arts/maps/map_icewild2/res.38b5d5.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata.ab",
+          "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata.ab",
+      "file": "scenes_activities_act3enemyduel_level_act3enemyduel_01a_level_act3enemyduel_01a_lightingdata.dat",
+      "memberSha256": "ee311719a96c82c5ab3bb10cb301ec2aabf11de639602a48a9aa8bf7d844149a",
+      "metadata": {
+        "hash": "3ae2852b51f1e85071d49c671a73e9ea",
+        "md5": "c8684d6497e5546ccf51c240473669eb"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a_lighting_settings.ab",
+      "file": "scenes_activities_act3enemyduel_level_act3enemyduel_01a_level_act3enemyduel_01a_lighting_settings.dat",
+      "memberSha256": "2ff4e025729b997b6d6f1a6d5ebef56f13a9c40e9ea1fa9b788cd014724a8bf5",
+      "metadata": {
+        "hash": "9f7ec59cb0f1a8e98b1822b3d553e664",
+        "md5": "618a4bed41221fd4cbc75e6767911c82"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b.ab",
+      "file": "scenes_activities_act3enemyduel_level_act3enemyduel_01b_level_act3enemyduel_01b.dat",
+      "memberSha256": "74c37ef7c7499eac087833223aeda7176fac2a3c3aa6831448431ca8cdb2cfd8",
+      "metadata": {
+        "hash": "0067c4934107678b2f4a0176f0c47bdd",
+        "md5": "a3bd33bb3b9710d019274d4e21313859"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild2/background_mesh/s_background_icewild2.4c56a8.ab",
+          "arts/maps/map_icewild2/res.38b5d5.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata.ab",
+          "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata.ab",
+      "file": "scenes_activities_act3enemyduel_level_act3enemyduel_01b_level_act3enemyduel_01b_lightingdata.dat",
+      "memberSha256": "973cf9e95ca9e7b459c1084bf1eb4e2005c02384d8c04917f020bf708c587c66",
+      "metadata": {
+        "hash": "06101eb810fd7bb78db0f75494ea2524",
+        "md5": "551861beed26b2bc1e515639044f0cbe"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b_lighting_settings.ab",
+      "file": "scenes_activities_act3enemyduel_level_act3enemyduel_01b_level_act3enemyduel_01b_lighting_settings.dat",
+      "memberSha256": "4c5047b31ac46efa486138e25e019a5bbd5c17001195177e2e6128c65e0c3633",
+      "metadata": {
+        "hash": "527f26b921e3a7625d3a4618dac542a5",
+        "md5": "2c9185583ca809aafccc5bf19a01933d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_act3enemyduel.ab",
+      "file": "spritepack_ui_zone_home_theme_act3enemyduel.dat",
+      "memberSha256": "305857692acc83bac7050b271ab86879be710afa4d0ad053b3ae55d540fd8066",
+      "metadata": {
+        "hash": "30c05264a2ddab03a14b5a385165e512",
+        "md5": "b81222299b3be5422ed911205b0ad2cd"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modeavatar/mode_avatar_hub",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "mode_avatar_hub",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modeavatar/mode_avatar_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modeavatar/pic_operation",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_operation",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modeavatar/pic_operation.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modeavatar/pic_solooperation",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_solooperation",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modeavatar/pic_solooperation.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modeavatar/pic_stand",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_stand",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modeavatar/pic_stand.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/mode_banner_hub",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "mode_banner_hub",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/mode_banner_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_default_act3enemyduel",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_default_act3enemyduel",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_default_act3enemyduel.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_operation_1",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_operation_1",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_operation_1.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_operation_2",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_operation_2",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_operation_2.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_operation_3",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_operation_3",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_operation_3.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_solooperation_1",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_solooperation_1",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_solooperation_1.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_solooperation_2",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_solooperation_2",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_solooperation_2.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_solooperation_3",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_solooperation_3",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_solooperation_3.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_stand_1",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_stand_1",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_stand_1.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_stand_2",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_stand_2",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_stand_2.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebanner/pic_stand_3",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_stand_3",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebanner/pic_stand_3.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebannerpreview/mode_banner_preview_hub",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "mode_banner_preview_hub",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebannerpreview/mode_banner_preview_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebannerpreview/pic_operation_1",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_operation_1",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebannerpreview/pic_operation_1.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebannerpreview/pic_solooperation_1",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_solooperation_1",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebannerpreview/pic_solooperation_1.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/modebannerpreview/pic_stand_1",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "pic_stand_1",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/modebannerpreview/pic_stand_1.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_01",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_01",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_01.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_02",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_02",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_02.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_03",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_03",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_03.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_04",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_04",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_04.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_05",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_05",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_05.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_06",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_06",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_06.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_07",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_07",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_07.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_08",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_08",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_08.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_09",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_09",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_09.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_10",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_10",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_10.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_11",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_11",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_11.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_12",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_12",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_12.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_13",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_13",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_13.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_14",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_14",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_14.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_15",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_15",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_15.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_16",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_16",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_16.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_17",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_17",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_17.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_18",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_18",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_18.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_19",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_19",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_19.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_20",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_20",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_20.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_21",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_21",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_21.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_22",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_22",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_22.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_23",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_23",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_23.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_24",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_24",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_24.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_25",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_25",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_25.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_26",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_26",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_26.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_27",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_27",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_27.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_28",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_avatar_28",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/act3enemyduel_avatar_28.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/npcavatars/hub",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "hub",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/npcavatars/hub.asset"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_0",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_settlement_bg_0",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_0.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_1",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_settlement_bg_1",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_1.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_2",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_settlement_bg_2",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_2.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_3",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_settlement_bg_3",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_3.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_4",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "act3enemyduel_settlement_bg_4",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/settlementimg/act3enemyduel_settlement_bg_4.png"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/arts/settlementimg/settlement_hub",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "settlement_hub",
+      "path": "dyn/activity/[uc]act3enemyduel/arts/settlementimg/settlement_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/prefabs/entry_back_holder",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "entry_back_holder",
+      "path": "dyn/activity/[uc]act3enemyduel/prefabs/entry_back_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/prefabs/entry_front_holder",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "entry_front_holder",
+      "path": "dyn/activity/[uc]act3enemyduel/prefabs/entry_front_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/prefabs/entry_spine_holder",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "entry_spine_holder",
+      "path": "dyn/activity/[uc]act3enemyduel/prefabs/entry_spine_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/prefabs/entry_video_view",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "entry_video_view",
+      "path": "dyn/activity/[uc]act3enemyduel/prefabs/entry_video_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/prefabs/milestone_reward",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "milestone_reward",
+      "path": "dyn/activity/[uc]act3enemyduel/prefabs/milestone_reward.prefab"
+    },
+    {
+      "address": "activity/[uc]act3enemyduel/prefabs/res_holder",
+      "bundle": "activity/[uc]act3enemyduel.ab",
+      "asset": "res_holder",
+      "path": "dyn/activity/[uc]act3enemyduel/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act3enemyduel",
+      "bundle": "local/history/act3enemyduel/arts/ui/stage/[uc]homeentry.ab",
+      "asset": "act3enemyduel",
+      "path": "dyn/arts/ui/stage/[uc]homeentry/act3enemyduel.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act3enemyduel",
+      "bundle": "spritepack/ui_zone_home_theme_act3enemyduel.ab",
+      "asset": "act3enemyduel",
+      "path": "dyn/arts/ui/stage/hometheme/act3enemyduel.png"
+    },
+    {
+      "address": "gamedata/levels/activities/act3enemyduel/level_act3enemyduel_01a",
+      "bundle": "anon/3e3e45f0a9cbf7ec610be6436a5b4e9d.bin",
+      "asset": "level_act3enemyduel_01a",
+      "path": "dyn/gamedata/levels/activities/act3enemyduel/level_act3enemyduel_01a.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3enemyduel/level_act3enemyduel_01b",
+      "bundle": "anon/3e3e45f0a9cbf7ec610be6436a5b4e9d.bin",
+      "asset": "level_act3enemyduel_01b",
+      "path": "dyn/gamedata/levels/activities/act3enemyduel/level_act3enemyduel_01b.bytes"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a.ab",
+      "asset": "level_act3enemyduel_01a",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a.unity"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/reflectionprobe-0",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a_lighting_settings",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a_lighting_settings.ab",
+      "asset": "level_act3enemyduel_01a_lighting_settings",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01a/level_act3enemyduel_01a_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b.ab",
+      "asset": "level_act3enemyduel_01b",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b.unity"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/reflectionprobe-0",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b_lighting_settings",
+      "bundle": "scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b_lighting_settings.ab",
+      "asset": "level_act3enemyduel_01b_lighting_settings",
+      "path": "dyn/scenes/activities/act3enemyduel/level_act3enemyduel_01b/level_act3enemyduel_01b_lighting_settings.asset"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act3enemyduel",
+    "theme": "arts/ui/stage/hometheme/act3enemyduel"
+  },
+  "monoScripts": [
+    {
+      "pathId": -1247855299549193883,
+      "record": "18000000456e656d794475656c456e747279416e696d486f6c6465720000000056f396a1fc6a971ff43ad4509f28174918000000456e656d794475656c456e747279416e696d486f6c64657214000000546f72617070752e55492e456e656d794475656c13000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 8833001697918541547,
+      "record": "17000000456e656d794475656c456e747279566964656f566965770000000000c21813b41015281117000f74c443eb6a17000000456e656d794475656c456e747279566964656f566965770014000000546f72617070752e55492e456e656d794475656c13000000417373656d626c792d4353686172702e646c6c00"
+    }
+  ],
+  "assetMap": []
+}

@@ -1,4 +1,5 @@
 from ....util import run_random as random
+from ...run_economy import economy
 from .economy import (
     add_balance, add_food, add_keepsake, economy_error, material_destination, pay_costs,
 )
@@ -15,7 +16,6 @@ from .story_progress import _active_story, _refresh_story_pins
 
 _ENCOUNTER = 9
 _SOURCE = "opening-encounter"
-_CYCLE = 6
 _FORWARD_CAMP = 14
 _EXPLORED = 2
 _KEEPSAKES = {"event_forest_3": "craft_11", "event_bug_1": "craft_8"}
@@ -28,7 +28,7 @@ _PAID_EVENTS = {
     )
 }
 
-# What the texts of the choices promise: costs and the range of every gain.
+# What the texts of the choices promise: costs and the range of every gain. A text without an amount: `encounter.gains`.
 _RESULTS = {
     "wood_1_1": ({}, {"wood": (18, 23)}),
     "stone_1_1": ({}, {"stone": (8, 13)}),
@@ -45,9 +45,9 @@ _RESULTS = {
     "beef_1_1": ({}, {"beef": (2, 3)}),
     "bird_1_1": ({}, {"poultry": (4, 5)}),
     "epicdeer_1_1": ({}, {"supermeat": (1, 1)}),
-    "epicdeer_1_2": ({}, {"condiment": (1, 1)}),
+    "epicdeer_1_2": ({}, {}),
     "turtle_1_1": ({"gold": 100}, {"ttlmeat": (2, 2)}),
-    "turtle_1_2": ({}, {"condiment": (1, 1)}),
+    "turtle_1_2": ({}, {}),
     "business_1_1": ({"wood": 10}, {"gold": (110, 130)}),
     "business_1_2": ({"stone": 8}, {"gold": (150, 170)}),
     "business_1_3": ({}, {"gold": (55, 65)}),
@@ -69,7 +69,7 @@ _RESULTS = {
     "forest_3_2": ({}, {"wood": (8, 13)}),
     "forest_3_4": ({"food_12": 1}, {"craft_11": (1, 1)}),
     "bug_1_2": ({}, {"craft_8": (1, 1)}),
-    "pig_2_1": ({}, {"venison": (6, 8)}),
+    "pig_2_1": ({}, {}),
     _BEACON: ({"gold": 50}, {}),
     "scan_1_1": ({"gold": 20}, {}),
     "scan_1_2": ({}, {"stone": (4, 7), "iron": (0, 3)}),
@@ -95,9 +95,9 @@ _EFFECTS = {
 }
 _RAIDS = {"forest_1_5": "event_4", "bug_2_2": "event_1", "pig_1_2": "event_2"}
 _EVENTS = tuple(dict.fromkeys("event_" + name.rsplit("_", 1)[0] for name in _RESULTS))
-# 异兽之息 belongs to the hunting rifts. The table gives the drinks; the amount of 清纯涎液 has no source.
+# 异兽之息 belongs to the hunting rifts.
 _RIFT_EVENT = "event_prey_1"
-_RIFT_RESULTS = {"prey_1_1": ({}, {"stamina": (6, 6)}), "prey_1_2": ({}, {"drop": (1, 2)})}
+_RIFT_RESULTS = {"prey_1_1": ({}, {"stamina": (6, 6)}), "prey_1_2": ({}, {})}
 # A choice leads to the scene of the same name, except for these.
 _NEXT_SCENES = {
     "forest_1_2": "forest_1_3", "forest_1_3": "forest_1_2",
@@ -135,7 +135,7 @@ def _draw_events(theme, detail, nodes):
         pool.remove("event_beacon_1")
     if not boars_can_come(theme["main"], detail):
         pool.remove("event_pig_1")
-    drawn = {}
+    drawn, table = {}, economy("encounter.weights")
     for node in nodes:
         explored = theme["main"]["stage"]["node"][node]["state"] >= _EXPLORED
         clear = not can_improve_weather(theme["main"]["map"], node)
@@ -143,15 +143,15 @@ def _draw_events(theme, detail, nodes):
             event for event in pool
             if (explored or event not in _PAID_EVENTS) and not (clear and event == "event_weather_1")
         ]
-        weights = [1 if detail["eventData"][event]["iconId"] == "mystery" else 4 for event in options]
+        weights = [table["mystery" if detail["eventData"][event]["iconId"] == "mystery" else "other"] for event in options]
         drawn[node] = random.choices(options, weights)[0]
         pool.remove(drawn[node])
     return drawn
 
 
 def refresh_encounters(theme, detail):
-    """Give every encounter block a new event at the start of each six-day cycle."""
-    main = theme["main"]
+    """Give every encounter block a new event at the start of each cycle."""
+    main, cycle = theme["main"], economy("encounter.cycle_days")
     day = main["game"]["day"]
     pins = main["event"]["node"]
     rows = pins.copy()
@@ -162,7 +162,7 @@ def refresh_encounters(theme, detail):
     }
     due = [
         node for node, info in main["map"]["node"].copy().items() if info["type"] == _ENCOUNTER and not any(
-            _is_encounter(row) and (row["day"] - 1) // _CYCLE == (day - 1) // _CYCLE for row in rows.get(node, ())
+            _is_encounter(row) and (row["day"] - 1) // cycle == (day - 1) // cycle for row in rows.get(node, ())
         )
     ]
     instance = max((row.get("instId", 0) for pinned in rows.values() for row in pinned), default=0)
@@ -265,6 +265,7 @@ def choose_encounter(world, request, choice):
         return economy_error("Not enough Reclamation Algorithm decisions")
     name = choice_id.removeprefix("choice_")
     costs, gains = {**_RESULTS, **_RIFT_RESULTS}.get(name, ({}, {}))
+    gains = economy("encounter.gains").get(name, gains)
     if not pay_costs(world.theme, costs):
         return {"success": False, "items": [], "finish": False}
     if choice["costAction"]:

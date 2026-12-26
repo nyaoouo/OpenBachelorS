@@ -1,0 +1,8 @@
+{
+  "reopen": {"kind": "story", "type": "ENEMY_DUEL", "resources": "delta", "medals": "hidden"},
+  "restoration": {
+    "levelBundle": "anon/3e3e45f0a9cbf7ec610be6436a5b4e9d.bin",
+    "levels": 2,
+    "routes": []
+  }
+}

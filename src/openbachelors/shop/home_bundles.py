@@ -114,7 +114,8 @@ def _home_bundle_goods():
             "priority": priority, "displayName": definition["name"],
             "currencyUnit": "DIAMOND", "availCount": 1, "buyCount": 0,
             "price": 0, "originPrice": 0, "discount": 0,
-            "items": items, "specialItemInfos": {}, "startDateTime": -1, "endDateTime": -1,
+            "items": items, "specialItemInfos": {},
+            "startDateTime": definition.get("startDateTime", -1), "endDateTime": -1,
             "tab": list(tabs), "gpTicketIdList": [], "imgDisplayDataList": [],
         }
     return goods

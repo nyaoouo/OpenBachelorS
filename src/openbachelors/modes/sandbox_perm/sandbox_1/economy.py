@@ -4,6 +4,7 @@ from ....util import run_random as random
 from ....const.filepath import SANDBOX_PERM_TABLE
 from ....mission.missions import add_mission_totals
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from .progress import (
     RECIPE_COUNT, _record_v2_craft_units, record_v2_achievement, record_v2_economy_activity, record_v2_keepsakes,
     v2_recipe_count,
@@ -13,7 +14,6 @@ from .runes import refresh_v2_runes
 
 
 _COOK_NOTES = "sandbox_1_craft_10"
-_COOK_REFUND_CHANCE = 2
 
 
 def economy_error(message):
@@ -211,7 +211,7 @@ def cook_food(world, request):
     book = cook["book"]
     new_book = item not in book
     # 《在阿尔萨兰烹饪的一百个小诀窍》 may save all ingredients.
-    if _COOK_NOTES not in world.theme["bag"]["craft"].copy() or random.random() * 100 >= _COOK_REFUND_CHANCE:
+    if _COOK_NOTES not in world.theme["bag"]["craft"].copy() or random.random() * 100 >= economy("cook.refund_percent"):
         debit(bag, costs)
     inst_id, food = add_food_stack(cook["food"], item, sub, count)
     if new_book:

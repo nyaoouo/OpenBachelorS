@@ -6,6 +6,7 @@
     "levels": 19,
     "stageActivityId": "act24side",
     "routes": ["ZONE_MAP", "BATTLE_FINISH", "SQUAD_HOME_PLUGIN", "STAGE_PREVIEW_PLUGIN"],
-    "backgroundBundle": "avg/bg/avg_bkg_h1_36_0.ab"
+    "backgroundBundle": "avg/bg/avg_bkg_h1_36_0.ab",
+    "audioBundles": ["audio/sound_beta_2/general_1.ab"]
   }
 }

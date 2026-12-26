@@ -155,6 +155,20 @@
       }
     },
     {
+      "name": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "file": "local_history_act53side_audio_sound_beta_2_general_11.dat",
+      "memberSha256": "cb36d60c221eb8b89f7cce450738a13a58f24babd5e6870694c4e5e9bb5468f1",
+      "metadata": {
+        "hash": "fe5c7c73ce1eb4f690108f677d387eef",
+        "md5": "fe5c7c73ce1eb4f690108f677d387eef"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "local/history/act53side/scenes/lightingsettings/lighting_settings.ab",
       "file": "local_history_act53side_scenes_lightingsettings_lighting_settings.dat",
       "memberSha256": "0d2e226b5e6f31f7c8514baa243decbd16f2d2547a10a9014d43be61c62e59df",
@@ -1804,6 +1818,84 @@
       "bundle": "audio/custom_se/act53side.ab",
       "asset": "act53side_g_ui_switchskymirror",
       "path": "dyn/audio/sound_beta_2/customse/act53side/act53side_g_ui_switchskymirror.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rchatbubble_normal",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rchatbubble_normal",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rchatbubble_normal.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rchatbubble_shock",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rchatbubble_shock",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rchatbubble_shock.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rchatbubble_think",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rchatbubble_think",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rchatbubble_think.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rdialogpopup",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rdialogpopup",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rdialogpopup.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rload1",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rload1",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rload1.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rload2",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rload2",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rload2.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rmissioncomplete",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rmissioncomplete",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rmissioncomplete.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rmissionstart",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rmissionstart",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rmissionstart.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_ropentreasure",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_ropentreasure",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_ropentreasure.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rpanelenter",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rpanelenter",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rpanelenter.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rscenepopup",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rscenepopup",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rscenepopup.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rtargetcomplete",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rtargetcomplete",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rtargetcomplete.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_rtargetrefresh",
+      "bundle": "local/history/act53side/audio/sound_beta_2/general_11.ab",
+      "asset": "g_ui_rtargetrefresh",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_rtargetrefresh.wav"
     },
     {
       "address": "audio/sound_beta_2/music/act53side/m_bat2_act53side_intro",

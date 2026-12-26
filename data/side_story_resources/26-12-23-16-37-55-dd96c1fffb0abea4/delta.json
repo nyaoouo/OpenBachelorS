@@ -143,6 +143,20 @@
       }
     },
     {
+      "name": "local/history/act54side/audio/sound_beta_2/enmy_snd_atk_16.ab",
+      "file": "local_history_act54side_audio_sound_beta_2_enmy_snd_atk_16.dat",
+      "memberSha256": "106adaa3c54dfa63c16d49fcea4ac0399df7182fb2a98d0545af1ac9ff146772",
+      "metadata": {
+        "hash": "b7249fe6a7f350a698bc1d174fb6cc5e",
+        "md5": "b7249fe6a7f350a698bc1d174fb6cc5e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "local/history/act54side/scenes/lightingsettings/lighting_settings.ab",
       "file": "local_history_act54side_scenes_lightingsettings_lighting_settings.dat",
       "memberSha256": "02b58ec25338641ea3ac8c7d51b27b4819ba0e3844f88cf8a678300d4f4d2070",
@@ -1525,6 +1539,12 @@
       "bundle": "audio/custom_se/act54side.ab",
       "asset": "act54side_g_ui_switchmode",
       "path": "dyn/audio/sound_beta_2/customse/act54side/act54side_g_ui_switchmode.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/enemy/e_atk/e_atk_shdwlrthl",
+      "bundle": "local/history/act54side/audio/sound_beta_2/enmy_snd_atk_16.ab",
+      "asset": "e_atk_shdwlrthl",
+      "path": "dyn/audio/sound_beta_2/enemy/e_atk/e_atk_shdwlrthl.wav"
     },
     {
       "address": "audio/sound_beta_2/music/act54side/m_bat2_act54side_intro",

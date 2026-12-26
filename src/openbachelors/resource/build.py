@@ -601,7 +601,7 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
         return ApplyResources(cached, effective)
 
     candidate = await run_file_operation(
-        compose, stock.manifest_bytes, stock.raw_index, patches, read_member=members.__getitem__,
+        compose, stock.manifest_bytes, stock.raw_index, patches, parsed_index=plan.graph, read_member=members.__getitem__,
         compilers=compilers, field_member_digests=digests, on_compile=progress.compile if progress is not None else None,
     )
     if progress is not None:

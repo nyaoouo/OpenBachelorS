@@ -2,6 +2,7 @@ from collections import Counter
 
 from ....util import run_random as random
 from ....mission.missions import copy_mission_state
+from ...run_economy import economy
 from .base_animal import (
     HOME, HOME_STAGE, LARGE_PEN, PEN, PEN_KEY, _livestock, animal_rooms, livestock_products,
     place_animal, placement_available, reported_rooms_match, resolve_repeated_placements,
@@ -24,7 +25,6 @@ FORWARD_CAMP_STAGE = "sandbox_1_32"
 HOME_TYPES = (1, OUTPOST, FORWARD_CAMP)
 PLANTER = "sandbox_1_building_1"
 WHEAT = "sandbox_1_wheat"
-_DAILY_OUTPUT = 2
 _OUTPUTS = {
     PLANTER: WHEAT, "sandbox_1_building_38": "sandbox_1_wood",
     "sandbox_1_building_39": "sandbox_1_stone", "sandbox_1_building_40": "sandbox_1_iron",
@@ -94,12 +94,14 @@ def refresh_repair_discount(theme):
         base["repairDiscount"] = discount
 
 
-def facility_products(theme, buildings, planter_output=_DAILY_OUTPUT):
+def facility_products(theme, buildings, planter_output=None):
     """Roll one day's output of the working facilities."""
     chance = _tech_percent(theme, _DOUBLE_OUTPUT)
+    daily = economy("facility.daily_output")
+    planted = daily if planter_output is None else planter_output
     outputs = Counter()
     for row in buildings:
-        amount = planter_output if row["key"] == PLANTER else _DAILY_OUTPUT
+        amount = planted if row["key"] == PLANTER else daily
         if row["key"] in _OUTPUTS and row["hpRatio"] > 0 and amount:
             outputs[_OUTPUTS[row["key"]]] += amount * (2 if random.random() * 100 < chance else 1)
     return [{"itemId": item, "count": count} for item, count in outputs.items()]
@@ -125,7 +127,7 @@ def advance_v2_base(world, detail, day, interval):
         return
     stage = stages[home]
     dry = main["map"]["season"]["type"] == DRY
-    products = facility_products(world, stage["building"], 0 if dry else _DAILY_OUTPUT)
+    products = facility_products(world, stage["building"], 0 if dry else None)
     if home == HOME and world.get(PEN_KEY):
         products.extend(
             {"itemId": item, "count": count}

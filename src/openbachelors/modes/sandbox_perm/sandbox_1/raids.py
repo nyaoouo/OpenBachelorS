@@ -1,6 +1,7 @@
 from collections import deque
 
 from ....util import run_random as random
+from ...run_economy import economy
 from .upgrades import block_upgrades
 
 
@@ -33,18 +34,14 @@ _SCHEDULE = {
     60: ("BOSS", "dva_group", 4),
     100: ("BOSS", "slwazd_group", 7),
 }
-_LAST_GUIDE_DAY = 15
 _FOREST = "z_1_1"
 _ELITE = 1
 _LEADER = 2
 _BANDIT = 3
-_BANDIT_CHANCE = 15
 _BANDIT_DISTANCE = 3
 _BOAR_GROUP, _BOAR_LAIR = "event_2", "nF586"
-# Effects of 战争与和平: "slightly more likely" and "slightly fewer enemies".
+# Effects of 战争与和平.
 _RAIDS_MORE_LIKELY, _FEWER_ENEMIES = "event_effect_rushup", "event_effect_rushscale"
-_ADDED_CHANCE = 10
-_ENEMY_SHARE = 80
 _IMPASSABLE = {1, 12, 13}  # The home camp, story gates and the camp's rear.
 
 
@@ -97,12 +94,12 @@ def _has_effect(main, effect):
 
 
 def raid_happens(main, chance):
-    chance += _ADDED_CHANCE if _has_effect(main, _RAIDS_MORE_LIKELY) else 0
+    chance += economy("raid.added_percent") if _has_effect(main, _RAIDS_MORE_LIKELY) else 0
     return random.random() * 100 < chance
 
 
 def new_raid_share(main, count):
-    return max(1, count * _ENEMY_SHARE // 100) if _has_effect(main, _FEWER_ENEMIES) else count
+    return max(1, count * economy("raid.enemy_percent") // 100) if _has_effect(main, _FEWER_ENEMIES) else count
 
 
 def thin_raid(main, raid):
@@ -141,7 +138,7 @@ def _spawn_bandits(world, raids, detail):
         raid["enemyRushType"] == _BANDIT and any(row[0] > 0 for row in raid["enemy"]) for raid in raids.values()
     )
     main = world["main"]
-    if active or not raid_happens(main, _BANDIT_CHANCE):
+    if active or not raid_happens(main, economy("raid.bandit_percent")):
         return
     nodes = main["map"]["node"]
     routes = [
@@ -223,13 +220,13 @@ def _advance_raids(world, detail, raids):
     const = detail["gameConst"]
     due = (day - 1) % const["daysBetweenAssessment"] == 0
     if not status.get("isChallenge"):
-        more = _has_effect(main, _RAIDS_MORE_LIKELY) and random.random() * 100 < _ADDED_CHANCE
+        more = _has_effect(main, _RAIDS_MORE_LIKELY) and random.random() * 100 < economy("raid.added_percent")
         due = not natural_active and (due or more)
     if not due:
         return
     if any(raid.get("src", {}).get("id") == NATURAL_SOURCE and raid["day"] == day for raid in raids.values()):
         return
-    if not status.get("isChallenge") and day <= _LAST_GUIDE_DAY:
+    if not status.get("isChallenge") and day <= economy("raid.last_guide_day"):
         return
     groups = [
         group for _, group in detail["rushEnemyData"]["rushEnemyGroupConfigs"]["NORMAL"]

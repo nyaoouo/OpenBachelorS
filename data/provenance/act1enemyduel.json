@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act1enemyduel (isReplicate false, ENEMY_DUEL, ungroupedMedalIds), resource delta required for the historical event page and stages", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "生成", "source": "restoration kit events/act1enemyduel/event.json from 25-05-12-15-21-03_779171, four stages and the isolated entry music bundle", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "推断", "source": "Local choice for the restored mode_banner_hub. The May 2025 table has no titlePicId. Alias pic_default_act1enemyduel to the first solo picture pic_solooperation_1 (soloOperation.entryPicId).", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "生成", "source": "entry_video_view rank numbers use Novecentowide-Bold in both act2enemyduel (25-09-09-12-07-28_54e22e) and act3enemyduel (26-04-28-16-18-19_ca4c26). Use that name for the nine matching Gilroy-ExtraBold loaders in the restored prefab.", "recorded": "2026-12-27"}
+]

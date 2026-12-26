@@ -1,0 +1,9 @@
+{
+  "reopen": {"kind": "story", "type": "ENEMY_DUEL", "resources": "delta", "medals": "hidden"},
+  "restoration": {
+    "levelBundle": "anon/7b1a01fe406e6cfd969cf0e1b1e58041.bin",
+    "levels": 4,
+    "routes": [],
+    "audioBundles": ["audio/sound_beta_2/music/act1enemyduel/m_sys_act1enemyduel.ab"]
+  }
+}

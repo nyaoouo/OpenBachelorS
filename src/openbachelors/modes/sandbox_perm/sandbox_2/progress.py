@@ -2,6 +2,7 @@ import re
 
 from ....const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from .manager import DEFAULT_BAND, ReclamationExpeditionError, _dispatched_ids
 from .achievements import project_achievements
 from .settlement import node_cleared
@@ -33,9 +34,7 @@ _FARMER_FOODS = (
     "sandbox_2_crab", "sandbox_2_wheat", "sandbox_2_venison", "sandbox_2_beef", "sandbox_2_poultry",
 )
 _FARMER_CROPS = ("sandbox_2_wheat", "sandbox_2_flax")
-# The table gives neither the share of the returned material nor the added discount rate.
-_TAILOR_RETURN = ("sandbox_2_recipe_producer_5", 50)
-_MERCHANT_DISCOUNT_RATE = 20
+_TAILOR_RECIPE = "sandbox_2_recipe_producer_5"
 NOMADIC_HUNT_TARGET = 100
 TAILOR_FLAX_TARGET = 100
 # Counter and goal shown while the band is locked.
@@ -309,11 +308,10 @@ def apply_band(current, config, band_id, level):
         if level >= 2:
             effect["productAdd"] = {item_id: [{"rate": 10, "add": 1}] for item_id in _FARMER_CROPS}
     elif band_id == "band_tailor" and level >= 2:
-        recipe_id, percent = _TAILOR_RETURN
-        effect["buildReturn"] = {recipe_id: percent}
+        effect["buildReturn"] = {_TAILOR_RECIPE: economy("band.tailor_return_percent")}
     elif band_id == "band_merchant":
         if level >= 2:
-            effect["shopDiscountRate"] += _MERCHANT_DISCOUNT_RATE
+            effect["shopDiscountRate"] += economy("band.merchant_discount_percent")
         _add_to_bag(bag, config["gameConst"]["dayPassRecruitRefreshItemId"], 30)
         current["shop"]["sellPrice"] = merchant_sell_prices(config, current)
     elif band_id == "band_nomadic":

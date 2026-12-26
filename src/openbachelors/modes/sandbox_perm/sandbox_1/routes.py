@@ -10,6 +10,7 @@ from ....const.filepath import SANDBOX_PERM_TABLE
 from ....util.battle_log_logger import log_battle_log_if_necessary
 from ....util.const_json_loader import const_json_loader, ConstJson
 from ....util.faketime import faketime
+from ...run_economy import bind_economy
 from ..topics import (
     reclamation_available,
     reclamation_topics,
@@ -612,6 +613,7 @@ def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
         return {"result": 1, "error": "Unknown Reclamation Algorithm V2 topic"}
     timestamp = int(faketime())
     refresh_opening_reclamation(player_data, timestamp)
+    bind_economy("sandbox_perm", topic_id)  # the refresh may have bound another season
     world = OpeningReclamationV2(player_data, timestamp)
     if not keeps_settlement:
         # Any other action first closes a settlement page that was left open.

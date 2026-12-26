@@ -42,6 +42,7 @@ from .story import project_progress, record_battle_talk, story_messages, story_s
 from .talent import talent_tech_runes
 from .weather import expedition_forecast, weather_tech_runes
 from ....util.run_random import bind_mode, restart_mode, uuid4
+from ...run_economy import bind_economy
 
 
 SELECT_BAND = 0
@@ -89,6 +90,7 @@ def handle_opening_expedition(player, request, action):
         restart_mode(player, topic_id)
     game = None if current is None else current["game"]
     bind_mode(player, topic_id, "base" if game is None else f"{game['idx']}:{game['day']}")
+    bind_economy("sandbox_perm", topic_id)
     before = story_snapshot(theme, config)
     try:
         response = action(player, request, theme, summary, config, metadata)

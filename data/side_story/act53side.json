@@ -62,6 +62,7 @@
     "levelBundle": "anon/f98e23961e5693a6576a6ae6bd3c642e.bin",
     "levels": 25,
     "routes": ["SQUAD_HOME_PLUGIN", "TEMPLATE_MISSION", "TEMPLATE_SHOP", "ZONE_MAP"],
-    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab"
+    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab",
+    "audioBundles": ["audio/sound_beta_2/general_11.ab"]
   }
 }

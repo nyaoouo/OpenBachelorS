@@ -1,4 +1,5 @@
 from ....util import run_random as random
+from ...run_economy import economy
 
 
 _NONE, _DRY, _RAINY, _CHALLENGE = range(4)
@@ -31,8 +32,7 @@ def refresh_weather(main, *, renew=False):
         zone = node["zone"]
         if zone in drawn:
             calm = not zones[zone]["weather"] or node["type"] in _CALM
-            # No source tells how the levels are set.
-            node["weatherLv"] = 0 if calm else WORST_LEVEL if season == _CHALLENGE else random.randint(0, WORST_LEVEL)
+            node["weatherLv"] = 0 if calm else WORST_LEVEL if season == _CHALLENGE else random.randint(*economy("weather.levels"))
 
 
 def set_rift_weather(dungeon, climate, home):
@@ -41,7 +41,7 @@ def set_rift_weather(dungeon, climate, home):
     for row in region["zone"].values():
         row["weather"] = _RIFT_CLIMATES[climate]
     for key, node in region["node"].items():
-        node["weatherLv"] = 0 if key == home or node["type"] in _CALM else random.randint(0, WORST_LEVEL)
+        node["weatherLv"] = 0 if key == home or node["type"] in _CALM else random.randint(*economy("weather.levels"))
 
 
 def month_weather(detail, month):
@@ -60,12 +60,12 @@ def can_improve_weather(region, node_id):
 
 
 def improve_weather(region, node_id):
-    """Lower the level of the whole region by one."""
+    """Lower the level of the whole region."""
     nodes = region["node"]
     zone = nodes[node_id]["zone"]
     for key, node in nodes.copy().items():
         if node["zone"] == zone and node["weatherLv"]:
-            nodes[key]["weatherLv"] = node["weatherLv"] - 1
+            nodes[key]["weatherLv"] = max(0, node["weatherLv"] - economy("weather.wish_levels"))
 
 
 def weather_runes(detail, main, node_id):

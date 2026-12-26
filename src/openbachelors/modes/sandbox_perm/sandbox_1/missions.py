@@ -3,6 +3,7 @@ import re
 from ....util import run_random as random
 from ....const.filepath import CHARACTER_TABLE, SANDBOX_PERM_TABLE
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from .economy import add_balance, add_food, economy_error, material_destination
 from .progress import ASSESSMENT_KEY, record_v2_achievement, record_v2_decisions
 from .story_progress import choose_story_event
@@ -17,30 +18,16 @@ _MISSION_SOURCE = "opening-stone-mission"  # Also recognizes pins saved by the s
 _EXPEDITION = 10
 _BANDIT = 3
 _MINING_GUIDE = "sandbox_1_craft_13"
-# PRTS bounds added by 《采掘技巧要领》. It swaps the names of the stone town and the mixed town.
-_MINING_GUIDE_BONUS = {
-    "n0446": ("sandbox_1_wood", 3, 3),
-    "n9B77": ("sandbox_1_stone", 5, 1),
-    "n42D8": ("sandbox_1_wood", 3, 3),
-    "nCF3F": ("sandbox_1_iron", 3, 1),
-}
-
-
-# Local pools by rarity. Support items follow 《回收利用手册》: below gold, no gathering tools.
+# Item type of the pool behind the words of a reward; no pool holds gathering tools.
 _RANDOM_REWARDS = {
-    "随机食品": ("FOOD", (1, 2)),
-    "品质更好的随机食品": ("FOOD", (3, 4)),
-    "随机支援道具": ("TACTICAL", (1, 3)),
-    "随机设施": ("BUILDING", (1, 3)),
-    "低级支援道具": ("TACTICAL", (1, 2)),
-    "高级支援道具": ("TACTICAL", (3, 3)),
-    "普通设施": ("BUILDING", (1, 2)),
-    "较好的设施": ("BUILDING", (3, 3)),
+    "随机食品": "FOOD", "品质更好的随机食品": "FOOD",
+    "随机支援道具": "TACTICAL", "低级支援道具": "TACTICAL", "高级支援道具": "TACTICAL",
+    "随机设施": "BUILDING", "普通设施": "BUILDING", "较好的设施": "BUILDING",
 }
 
 
 def random_pool(detail, reward):
-    kind, (low, high) = _RANDOM_REWARDS[reward]
+    kind, (low, high) = _RANDOM_REWARDS[reward], economy("reward.rarities")[reward]
     foods, traps = detail["foodData"], detail["itemTrapData"]
     return [
         key for key, item in const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
@@ -76,7 +63,7 @@ def expedition_ranges(detail, expedition_id):
 def _draw_yield(theme, detail, node, expedition_id, rng=random):
     bag = theme["bag"]
     guided = "craft" in bag and _MINING_GUIDE in bag["craft"].copy()
-    bonus = _MINING_GUIDE_BONUS.get(node) if guided else None
+    bonus = economy("expedition.guide_bonus").get(node) if guided else None
     amounts = {}
     for pool, low, high in expedition_ranges(detail, expedition_id) or ():
         item = rng.choice(pool)

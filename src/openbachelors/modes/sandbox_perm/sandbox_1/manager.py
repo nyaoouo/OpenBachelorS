@@ -16,8 +16,8 @@ from .missions import (
 )
 from .progress import (
     ASSESSMENT_KEY,
-    RAID_POINTS,
     begin_v2_progress,
+    raid_points,
     record_v2_assessment,
     record_v2_new_day,
     record_v2_progress,
@@ -149,7 +149,7 @@ def _project_v2_assessment_raids(topic, deleted):
         if isinstance(row, list) and len(row) == 2 and all(type(value) is int for value in row):
             continue
         # Older local reports stored only the weighted points.
-        points_per_raid = RAID_POINTS.get(kind)
+        points_per_raid = raid_points().get(kind)
         if type(row) is int and points_per_raid and row > 0 and row % points_per_raid == 0:
             raids[kind] = [row // points_per_raid, row]
         else:

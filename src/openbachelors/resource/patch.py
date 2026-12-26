@@ -13,7 +13,7 @@ from zlib import error as ZipDataError
 from . import stock_base
 from ..util.helper import get_asset_filename, is_valid_asset_filename, is_valid_res_version
 from .patch_index import (
-    AssetRoute, BundleRoute, ResourceIndexError, read_resource_index, write_resource_index,
+    AssetRoute, BundleRoute, ResourceIndex, ResourceIndexError, read_resource_index, write_resource_index,
 )
 from .state import record_warning
 
@@ -313,7 +313,7 @@ def _wire_name(name):
     return filename
 
 
-def _resources(data):
+def _resources(data, wire_names=None):
     entries, packs = {}, {}
     numbers, filenames = set(), {}
     for group, rows in ((entries, data["abInfos"]), (packs, data.get("packInfos") or ())):
@@ -335,6 +335,8 @@ def _resources(data):
             ):
                 raise ResourcePatchError(f"Invalid resource checksum entry for {name}")
             filenames[key] = name
+            if wire_names is not None:
+                wire_names[name] = filename
             numbers.add(number)
             group[name] = entry
     for name, entry in entries.items():
@@ -343,7 +345,7 @@ def _resources(data):
     return entries, packs
 
 
-def _load_manifest(manifest_bytes, raw_index):
+def _load_manifest(manifest_bytes, raw_index, wire_names=None):
     try:
         data = json.loads(manifest_bytes)
     except (ValueError, UnicodeError) as error:
@@ -353,7 +355,7 @@ def _load_manifest(manifest_bytes, raw_index):
         raise ResourcePatchError("Invalid base resource version")
     if stock_base.manifest_problem(data, version):
         raise ResourcePatchError("Malformed resource manifest")
-    entries, packs = _resources(data)
+    entries, packs = _resources(data, wire_names)
     index_name = data["manifestName"]
     index = entries.get(index_name)
     if (
@@ -494,11 +496,11 @@ def _member_identity(entry):
     return MemberIdentity(entry["name"], checksum if _is_digest(checksum, 32) else None, entry["abSize"])
 
 
-def _downloads(version, entries, packs, generated, hashes=None):
+def _downloads(version, entries, packs, wire_names, generated, hashes=None):
     downloads = {}
     pack_members = defaultdict(list)
     for name, entry in entries.items():
-        filename = _wire_name(name)
+        filename = wire_names[name]
         if name in generated:
             payload, member = generated[name]
             members = (member,)
@@ -509,7 +511,7 @@ def _downloads(version, entries, packs, generated, hashes=None):
         if pack := entry.get("pid"):
             pack_members[pack].extend(members)
     for name, pack in packs.items():
-        downloads[_wire_name(name)] = Download(name, pack["totalSize"], tuple(pack_members[name]), base_version=version)
+        downloads[wire_names[name]] = Download(name, pack["totalSize"], tuple(pack_members[name]), base_version=version)
     return downloads
 
 
@@ -583,11 +585,12 @@ def _warn_logical_duplicates(bundles, assets):
 
 def compose(
     manifest_bytes, raw_index, patches, *, read_member=None, compilers=None, field_member_digests=None,
-    on_compile: Progress | None = None,
+    on_compile: Progress | None = None, parsed_index: ResourceIndex | None = None,
 ):
     """Compose a resource candidate from a pinned base and verified member inputs without publishing it."""
     compilers = compilers if compilers is not None else {}
-    data, entries, packs = _load_manifest(manifest_bytes, raw_index)
+    wire_names = {}
+    data, entries, packs = _load_manifest(manifest_bytes, raw_index, wire_names)
     base_version, old_index_name = data["versionId"], data["manifestName"]
     ordered = _order_patches(patches)
     hashes = {}
@@ -596,7 +599,9 @@ def compose(
     build_key = _build_key(manifest_bytes, raw_index, ordered, compilers, actual_digests, hashes)
 
     try:
-        original = read_resource_index(raw_index)
+        original = parsed_index
+        if original is None or original.raw is not raw_index:
+            original = read_resource_index(raw_index)
         _assert_index(old_index_name, entries, original.bundles)
         generated, removed = _apply_assets(
             entries, packs, old_index_name, assets, fields, compilers=compilers, read_member=read_member,
@@ -630,14 +635,15 @@ def compose(
         generated[index_name] = new_archive, member_identity
 
     if not assets and not fields and new_index == raw_index:
-        downloads = _downloads(base_version, entries, packs, generated, hashes)
+        downloads = _downloads(base_version, entries, packs, wire_names, generated, hashes)
         return Candidate(base_version, base_version, _sha256(manifest_bytes), build_key, manifest_bytes, raw_index, MappingProxyType(downloads))
 
     data["abInfos"] = list(entries.values())
     data["packInfos"] = list(packs.values())
     data["versionId"] = ""
-    entries, packs = _resources(data)
-    downloads = _downloads(base_version, entries, packs, generated, hashes)
+    wire_names.clear()
+    entries, packs = _resources(data, wire_names)
+    downloads = _downloads(base_version, entries, packs, wire_names, generated, hashes)
     digest = _sha256(_json([
         base_version, _sha256(manifest_bytes), data,
         {filename: download.sha256 for filename, download in downloads.items() if download.payload is not None},

@@ -2,6 +2,7 @@ from copy import deepcopy
 from math import ceil
 
 from ....util import run_random as random
+from ...run_economy import economy
 from ....mission.missions import copy_mission_state
 from .hunt_dungeon_1 import HUNT_RIFT_FIRST_GIFT, launcher_supplied, place_hunt_prey
 from .layout import DAY, WEEK, fill_layouts, renew_blocks
@@ -851,9 +852,8 @@ def settle_rift(world, _request, *, final_battle=None):
             if "subTarget" in state:
                 current, target = info["gameInfo"]["subProgress"].copy()
                 if current == target:
-                    reward_key, step = entry.sub_reward
-                    count = min(10, 4 + level) * step
-                    bonus = [{"id": world.detail["riftConst"][reward_key], "count": count}]
+                    count = economy("rift.sub_rewards")[rift_id][level]
+                    bonus = [{"id": world.detail["riftConst"][entry.sub_reward], "count": count}]
                     score += score // 4
             if "completedDifficultyLevel" not in info:
                 info["completedDifficultyLevel"] = {}

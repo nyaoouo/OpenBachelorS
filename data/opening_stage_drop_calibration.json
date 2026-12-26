@@ -1778,7 +1778,7 @@
   },
   "schema": 2,
   "stageGold": {
-    "provenance": "手动值，从 util/opening_quest.py 与 data/opening_stage_gold.json 原样搬入；用户在 A14（2026-12-07）保留了这些数值。",
+    "provenance": "手动值，从 util/opening_quest.py 与 data/opening_stage_gold.json 原样搬入；用户在 A14（2026-12-07）保留了这些数值。2026-12-27 用户裁定加入 16 个 12 理智的常驻别传／插曲关，总额 1644 是本地推断，按同为 12 理智的 TW-4、WR-4、WD-5 类推，PRTS 没有这些关的总额：act22side_03、act25side_04、act26side_04、act28side_04、act30side_04、act33side_05、act34side_04、act35side_06、act37side_06、act38side_04、act39side_05、act41side_04、act43side_04、act44side_05、act46side_04、act47side_05。",
     "source": "https://prts.wiki/w/龙门币#材料掉落",
     "retrievedAt": null,
     "rule": {
@@ -1814,6 +1814,86 @@
         "code": "WD-5",
         "total": 1644,
         "zoneId": "permanent_sub_2_zone1"
+      },
+      "act22side_03": {
+        "code": "FC-3",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_18_zone1"
+      },
+      "act25side_04": {
+        "code": "CW-4",
+        "total": 1644,
+        "zoneId": "permanent_sub_5_zone1"
+      },
+      "act26side_04": {
+        "code": "HE-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_20_zone1"
+      },
+      "act28side_04": {
+        "code": "CV-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_22_zone1"
+      },
+      "act30side_04": {
+        "code": "RS-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_24_zone1"
+      },
+      "act33side_05": {
+        "code": "BB-5",
+        "total": 1644,
+        "zoneId": "permanent_sub_6_zone1"
+      },
+      "act34side_04": {
+        "code": "BP-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_26_zone1"
+      },
+      "act35side_06": {
+        "code": "AS-6",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_27_zone1"
+      },
+      "act37side_06": {
+        "code": "GO-6",
+        "total": 1644,
+        "zoneId": "permanent_sub_7_zone1"
+      },
+      "act38side_04": {
+        "code": "PV-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_28_zone1"
+      },
+      "act39side_05": {
+        "code": "EP-5",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_29_zone1"
+      },
+      "act41side_04": {
+        "code": "EA-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_31_zone1"
+      },
+      "act43side_04": {
+        "code": "AD-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_33_zone1"
+      },
+      "act44side_05": {
+        "code": "AT-5",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_34_zone1"
+      },
+      "act46side_04": {
+        "code": "OS-4",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_35_zone1"
+      },
+      "act47side_05": {
+        "code": "UR-5",
+        "total": 1644,
+        "zoneId": "permanent_sidestory_36_zone1"
       },
       "act5d0_01": {
         "code": "CB-1",

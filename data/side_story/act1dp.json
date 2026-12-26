@@ -5,6 +5,6 @@
     "levels": 15,
     "routes": ["BATTLE_FINISH"],
     "lightingBundle": "scenes/lightingsettings/lighting_settings.ab",
-    "audioBundle": "audio/sound_beta_2/ambience.ab"
+    "audioBundles": ["audio/sound_beta_2/ambience.ab"]
   }
 }

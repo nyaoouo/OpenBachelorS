@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from ....const.filepath import SANDBOX_PERM_TABLE
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy, economy_values
 from ..medals import _valid_count, reclamation_medal_progress
 from .base_animal import saved_livestock
 from .layout import leaders_defeated
@@ -12,14 +13,8 @@ PROSPERITY_ITEM = "sandbox_1_tokencoin"
 PROSPERITY_CAP = 292_900
 ASSESSMENT_KEY = "opening_reclamation_v2"
 PROGRESS_KEY = "opening_reclamation_v2_progress"
-SURVIVAL = ((3, 10), (6, 30), (9, 40), (15, 50), (24, 60), (33, 70),
-            (42, 80), (51, 90), (60, 100))
-RAID_POINTS = {"0": 100, "1": 300, "2": 500, "3": 200, "4": 200, "5": 200}
-EXPLORATION_POINTS = {3: 150, 4: 500, 5: 150, 6: 150, 7: 1000, 8: 500,
-                      9: 150, 10: 150, 12: 500, 16: 150, 17: 150}
-BUILDING_POINTS = {2: 1, 3: 3, 4: 5, 5: 50}
-COOK_POINTS = {2: 2, 3: 5, 4: 10, 5: 20}
-TACTICAL_POINTS = {2: 2, 3: 5, 4: 10}
+# By enemyRushType, the kind of a saved raid.
+_RAID_KINDS = ("NORMAL", "ELITE", "BOSS", "BANDIT", "RALLY", "THIEF")
 _BLOCKS = ((20, "achieve_3_1"), (50, "achieve_3_2"), (100, "achieve_3_3"))
 _COUNTERS = {
     "tactical": ((20, "achieve_2_11"), (60, "achieve_2_12")),
@@ -46,6 +41,12 @@ _COUNTERS = {
 _BASE_LEVELS = ((3, "achieve_2_1"), (6, "achieve_2_2"), (7, "achieve_2_20"))
 RECIPE_COUNT = 43
 _FIXED_RIFTS = 5
+
+
+def raid_points():
+    """The score of a raid by the text of its type; a reply can need it without a run."""
+    points = economy_values("sandbox_perm", "sandbox_1")["score.raids"]
+    return {str(number): points[kind] for number, kind in enumerate(_RAID_KINDS)}
 
 
 def v2_prosperity_balance(player_data, theme):
@@ -125,14 +126,14 @@ def record_v2_new_day(world, products, town_goods):
 def _score_buildings(theme, detail):
     stages = theme["main"]["stage"]["node"] if "stage" in theme["main"] else {}
     items = detail["buildingItemData"]
-    points = {}
+    points, by_rarity = {}, economy("score.buildings")
     for node_id, rule in detail["buildingNodeScoreData"]:
         subtotal = 0
         if node_id in stages:
             for _, entry in stages[node_id]["building"]:
                 item = entry["key"]
                 if entry["hpRatio"] > 0 and item in items:
-                    subtotal += BUILDING_POINTS.get(items[item]["itemRarity"], 0)
+                    subtotal += by_rarity.get(items[item]["itemRarity"], 0)
         points[node_id] = min(rule["limitScore"], subtotal)
     return points
 
@@ -188,7 +189,7 @@ def record_v2_economy_activity(world, kind, item, count, *, recognized_recipe=Fa
     if seasoned:
         record_v2_achievement(world, "achieve_2_13")
     items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
-    points = COOK_POINTS if kind == "food" else TACTICAL_POINTS
+    points = economy("score.food") if kind == "food" else economy("score.tactical")
     score = points.get(items[item]["itemRarity"], 0) * count
     reports = world.checkpoints.setdefault("craft_days", {})
     day = str(world._game()["day"])
@@ -214,8 +215,8 @@ def _assessment_score(world, day):
     nodes = main["map"]["node"] if "node" in main["map"] else {}
     battle_days = world.checkpoints.get("battle_days", {})
     craft_days = world.checkpoints.get("craft_days", {})
-    day_score = max(points for start, points in SURVIVAL if start <= day)
-    ap_score = sum(battle_days.get(str(d), {}).get("decisions", 0) * 50 for d in week)
+    day_score = max(points for start, points in economy("score.survival").items() if start <= day)
+    ap_score = sum(battle_days.get(str(d), {}).get("decisions", 0) * economy("score.decision") for d in week)
     raid_counts = {}
     explored = {}
     for d in week:
@@ -223,9 +224,10 @@ def _assessment_score(world, day):
         explored.update(dict.fromkeys(row.get("firstNodes", ())))
         for key, count in row.get("raids", {}).items():
             raid_counts[key] = raid_counts.get(key, 0) + count
-    raids = {key: [count, count * RAID_POINTS.get(key, 0)] for key, count in raid_counts.items()}
+    per_raid, per_block = raid_points(), economy("score.blocks")
+    raids = {key: [count, count * per_raid.get(key, 0)] for key, count in raid_counts.items()}
     explore_score = sum(
-        EXPLORATION_POINTS.get(nodes[node]["type"], 0) for node in explored if node in nodes
+        per_block.get(nodes[node]["type"], 0) for node in explored if node in nodes
     )
     make = {category: sum(craft_days.get(str(d), {}).get(category, 0) for d in week)
             for category in ("food", "tactical")}

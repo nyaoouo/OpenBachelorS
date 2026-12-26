@@ -128,6 +128,10 @@ def _release_input_path(roots, logical_path):
     return file
 
 
+def local_cab(activity_id, cab):
+    return b"CAB-" + sha256(f"{activity_id}:{cab}".encode()).hexdigest()[:32].encode()
+
+
 class HistoricalAssets:
     def __init__(self, activity_id):
         self.activity_id = activity_id
@@ -226,9 +230,6 @@ class HistoricalAssets:
         self.digests[name] = digest
         return entry, path, raw
 
-    def _local_cab(self, cab):
-        return b"CAB-" + sha256(f"{self.activity_id}:{cab}".encode()).hexdigest()[:32].encode()
-
     def _history_rows(self):
         source_index = self._source(self.manifest.index_name)[2]
         if self.legacy is not None:
@@ -320,14 +321,13 @@ class HistoricalAssets:
         lighting = self.restoration.lighting_bundle
         if lighting:
             old_light_cab = gacha_bundle.bundle_cab(self._source(lighting)[2])
-            old_name, new_name = old_light_cab.encode(), self._local_cab(old_light_cab)
+            old_name, new_name = old_light_cab.encode(), local_cab(self.activity_id, old_light_cab)
             original_light_ref = b"archive:/" + old_name + b"/" + old_name + b"\0"
             local_light_ref = b"archive:/" + new_name + b"/" + new_name + b"\0"
-        audio = self.restoration.audio_bundle if self.restoration.audio_bundle in self.graph else None
-        if audio:
-            audio_cab = gacha_bundle.bundle_cab(self._source(audio)[2])
-            audio_replacements = [(audio_cab.encode(), self._local_cab(audio_cab))]
-            audio_replacements += [(old.lower(), new.lower()) for old, new in audio_replacements]
+        audio = self.restoration.audio_bundles & self.graph.keys()
+        audio_cabs = [gacha_bundle.bundle_cab(self._source(name)[2]) for name in sorted(audio)]
+        audio_replacements = [(cab.encode(), local_cab(self.activity_id, cab)) for cab in audio_cabs]
+        audio_replacements += [(old.lower(), new.lower()) for old, new in audio_replacements]
         shared = {}
         selected = {}
         cab_cache = {}
@@ -336,7 +336,7 @@ class HistoricalAssets:
             present = parent_entries.get(name)
             separate_lighting = name == lighting
             uses_lighting = lighting in self.graph[name]
-            audio_refs = audio and (name == audio or audio in self.graph[name])
+            audio_refs = name in audio or not audio.isdisjoint(self.graph[name])
             isolated = self.isolated_bundles.get(name)
             if present and present["md5"] == entry["md5"] and name in numbers and not addresses[name] and not uses_lighting and not isolated and not audio_refs:
                 continue
@@ -379,7 +379,7 @@ class HistoricalAssets:
                 entry = dict(entry, **metadata)
             elif matches or name in level_bundles or separate_lighting or uses_lighting or audio_refs:
                 entry_art = any(address[0] == self.entry_address for address in new_addresses)
-                if (matches or name in level_bundles) and not separate_lighting and not restore_backgrounds and name != audio and (
+                if (matches or name in level_bundles) and not separate_lighting and not restore_backgrounds and name not in audio and (
                     (not entry_art and name not in level_bundles) or any(name in refs for refs in self.graph.values())
                 ):
                     raise stock.StockError(f"历史资源与父版本共用 CAB 并包含新增资源：{name}。")
@@ -390,8 +390,8 @@ class HistoricalAssets:
                 header, directory, data = gacha_bundle.read_bundle(raw)
                 if self.legacy is None and name == self.restoration.level_bundle:
                     directory, data = _recompiled_level_cab(directory, data, self._compiled_input, self.restoration.levels)
-                if (matches or name in level_bundles or separate_lighting) and name != audio:
-                    own, replacement = cab.encode(), self._local_cab(cab)
+                if (matches or name in level_bundles or separate_lighting) and name not in audio:
+                    own, replacement = cab.encode(), local_cab(self.activity_id, cab)
                     directory, data = directory.replace(own, replacement), data.replace(own, replacement)
                 if uses_lighting:
                     if original_light_ref not in data:

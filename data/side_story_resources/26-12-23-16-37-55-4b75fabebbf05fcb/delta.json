@@ -127,6 +127,34 @@
       }
     },
     {
+      "name": "local/history/act45side/audio/sound_beta_2/battle.ab",
+      "file": "local_history_act45side_audio_sound_beta_2_battle.dat",
+      "memberSha256": "c92d8281e167405a6ca3a355799cd2d50fbc2be3c31ed4f1f894cbd6bc300a27",
+      "metadata": {
+        "hash": "e5efc43b5be29ad9274ed597ac22fc7a",
+        "md5": "e5efc43b5be29ad9274ed597ac22fc7a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act45side/audio/sound_beta_2/enmy_snd_imp_1.ab",
+      "file": "local_history_act45side_audio_sound_beta_2_enmy_snd_imp_1.dat",
+      "memberSha256": "9b719aabaabc3ed34c3ab7063549f112730a91b85031d6b43afe23a5ce834054",
+      "metadata": {
+        "hash": "05d26205c3ce0b9824de08aca73ef60a",
+        "md5": "05d26205c3ce0b9824de08aca73ef60a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "scenes/activities/act45side/level_act45side_01/level_act45side_01.ab",
       "file": "scenes_activities_act45side_level_act45side_01_level_act45side_01.dat",
       "memberSha256": "28359a5e44acc873b181a4a1f93bd88752f730240ccada919e0e6a6d8c4c5d64",
@@ -1660,6 +1688,12 @@
       "path": "dyn/arts/ui/stage/mappreviews/act45side_tr01.png"
     },
     {
+      "address": "audio/sound_beta_2/battle/b_ui/b_ui_mnlghtwrg",
+      "bundle": "local/history/act45side/audio/sound_beta_2/battle.ab",
+      "asset": "b_ui_mnlghtwrg",
+      "path": "dyn/audio/sound_beta_2/battle/b_ui/b_ui_mnlghtwrg.wav"
+    },
+    {
       "address": "audio/sound_beta_2/customse/act45side/act45side_g_ui_cardunlock",
       "bundle": "audio/custom_se/act45side.ab",
       "asset": "act45side_g_ui_cardunlock",
@@ -1712,6 +1746,12 @@
       "bundle": "audio/custom_se/act45side.ab",
       "asset": "act45side_g_ui_transition",
       "path": "dyn/audio/sound_beta_2/customse/act45side/act45side_g_ui_transition.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/enemy/e_imp/e_imp_dmnlnctrlf",
+      "bundle": "local/history/act45side/audio/sound_beta_2/enmy_snd_imp_1.ab",
+      "asset": "e_imp_dmnlnctrlf",
+      "path": "dyn/audio/sound_beta_2/enemy/e_imp/e_imp_dmnlnctrlf.wav"
     },
     {
       "address": "audio/sound_beta_2/music/act45side/m_bat_act45side_intro",

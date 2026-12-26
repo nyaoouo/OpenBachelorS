@@ -49,7 +49,8 @@
   "restoration": {
     "levelBundle": "anon/265b80a6d533b180480b50b7711c67cb.bin",
     "levels": 17,
-    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab"
+    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab",
+    "audioBundles": ["audio/sound_beta_2/enmy_snd_atk_16.ab"]
   },
   "favorOperators": ["char_4217_makoto", "char_4218_aigis", "char_4219_yukari", "char_4220_kormr"]
 }

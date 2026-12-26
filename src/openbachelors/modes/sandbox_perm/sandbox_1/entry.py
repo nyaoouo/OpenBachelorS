@@ -18,6 +18,7 @@ from .recipes import refresh_v2_recipes
 from .rift import close_rift, refresh_v2_rift, settlement_lost, upgrade_hunt_prey
 from .special import refresh_v2_challenge
 from ....util.run_random import bind_mode
+from ...run_economy import bind_economy
 from ..base import Topic
 from .routes import router
 
@@ -215,6 +216,7 @@ def _refresh(player_data, topic_id, timestamp):
     detail = const_json_loader[SANDBOX_PERM_TABLE]["detail"][V2_TEMPLATE][topic_id]
     day = _v2_day(theme)
     bind_mode(player_data, topic_id, str(day))
+    bind_economy("sandbox_perm", topic_id)
     _fill_missing(theme, _initial_v2_theme(detail, day))
     if day == 1:
         recover_v2_starter(theme, detail, player_data.extra_save.save_obj)

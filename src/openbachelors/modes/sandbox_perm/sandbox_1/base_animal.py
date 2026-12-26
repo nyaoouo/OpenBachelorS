@@ -2,6 +2,7 @@ from collections import Counter
 from copy import deepcopy
 
 from ....util import run_random as random
+from ...run_economy import economy
 
 
 HOME = "nB32E"
@@ -225,12 +226,13 @@ def livestock_products(world, detail, stage, *, double=0):
         return {}
     species = _livestock(detail)
     products = Counter()
-    # Keep the local one-unit daily yield per surviving animal, including shiny variants.
+    # Shiny variants give as much as the others.
+    daily = economy("facility.animal_output")
     for resident in occupants:
         info = species[resident["item"]]
         pen = next((row for row in stage["building"] if row["pos"] == resident["pos"]), None)
         if pen and pen["hpRatio"] > 0 and detail["itemTrapData"][pen["key"]]["trapId"] == info["targetFenceId"]:
             number = int(info["livestockItemId"].rsplit("_", 1)[1])
             if number in _PRODUCTS:
-                products["sandbox_1_" + _PRODUCTS[number]] += 2 if random.random() * 100 < double else 1
+                products["sandbox_1_" + _PRODUCTS[number]] += daily * (2 if random.random() * 100 < double else 1)
     return products

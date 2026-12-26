@@ -3,7 +3,7 @@ from functools import partial
 from ....util.helper import client_bool
 from .raids import active_raids, settle_raids
 from .rift_map import build_rift_dungeon, group_counts, rift_raid
-from .rift_registry import Rift, fixed_reservation
+from .rift_registry import Rift, fixed_award, fixed_reservation
 from .special import special_error
 
 
@@ -84,14 +84,7 @@ def fixed_rift2_port_observation(entity_status):
     return observation
 
 
-def fixed_rift2_award(*, core_complete):
-    if not core_complete:
-        return [], 0
-    return [
-        {"id": "sandbox_1_dimensioncoin", "count": 15},
-        {"id": "sandbox_1_condiment", "count": 1},
-        {"id": "sandbox_1_gold", "count": 150},
-    ], 1500
+fixed_rift2_award = partial(fixed_award, FIXED_RIFT2_ID)
 
 
 def _build(detail, state, min_distances):

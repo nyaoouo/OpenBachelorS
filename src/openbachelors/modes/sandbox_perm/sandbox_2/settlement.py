@@ -3,16 +3,11 @@ from decimal import Decimal
 
 from ....const.filepath import SANDBOX_PERM_TABLE
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from .manager import DAY_RESULT, ReclamationExpeditionError, _stage
 
 
-TASK_SCORE = {"EASY": 100, "NORMAL": 200, "HARD": 300}
-ENEMY_SCORE = {"NORMAL": 20, "ELITE": 50, "BOSS": 100}
-SUBSTAGE_LIMITS = {"NORMAL": 1200, "ELITE": 2800, "BOSS": 3000}
-POWER_SCORE = 50
 LUCKY_PLANT = "sandbox_2_building_base_decoration_5"
-# Local rule: a further lucky drop pays the building components of this much score.
-LUCKY_SCORE = 500
 
 
 def value_of(mapping, key):
@@ -50,13 +45,14 @@ def _score(theme, current, config, run, battle, stage, snapshot):
     statis = battle.get("statis")
     if not isinstance(statis, dict):
         statis = {}
+    enemy_score = economy("score.enemies")
     kills = snapshot.get("enemyDeathCountByLevel", statis.get("enemyKillByType"))
     tasks = statis.get("quest")
     if isinstance(kills, dict):
         # EnemyLevelType is serialized as an integer dictionary key by the client.
         kills = {
             kind: kills.get(str(tier), kills.get(tier, kills.get(kind)))
-            for tier, kind in enumerate(ENEMY_SCORE)
+            for tier, kind in enumerate(enemy_score)
         }
     # Validated questComplete IDs survive across days, including cumulative reports.
     if "medalTaskIds" in run:
@@ -67,12 +63,12 @@ def _score(theme, current, config, run, battle, stage, snapshot):
             tasks[config["taskData"][key]["difficulty"]] += 1
     enemy = _score_items(
         kills,
-        ENEMY_SCORE,
-        SUBSTAGE_LIMITS if stage["code"] == "RA-SUB-1" else None,
+        enemy_score,
+        economy("score.enemies_most") if stage["code"] == "RA-SUB-1" else None,
     )
-    quest = _score_items(tasks, TASK_SCORE)
+    quest = _score_items(tasks, economy("score.tasks"))
     power = int(game["power"])
-    power_score = min(power, stage["targetPowerValue"]) * POWER_SCORE
+    power_score = min(power, stage["targetPowerValue"]) * economy("score.power")
     total = power_score + sum(row["score"] for row in [*quest.values(), *enemy.values()])
     return {
         "power": power, "powerScore": power_score, "quest": quest, "enemy": enemy,
@@ -149,7 +145,7 @@ def _lucky_rewards(player, token, theme, config, metadata, drops, count, remaini
         items.append({"id": LUCKY_PLANT, "type": kind, "count": 1})
         count -= 1
     gold = config["gameConst"]["basementGoldItemId"]
-    amount = int(Decimal(str(value_of(drops["rewardNormalItems"], gold))) * LUCKY_SCORE * count)
+    amount = int(Decimal(str(value_of(drops["rewardNormalItems"], gold))) * economy("lucky.score") * count)
     paid, _ = _credit_rewards(player, token, theme, config, [(gold, amount)], remaining)
     return items + paid
 

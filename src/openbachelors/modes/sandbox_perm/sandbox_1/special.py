@@ -12,6 +12,7 @@ from .rare_raids import RALLY_SOURCE, THIEF_SOURCE
 from .layout import DAY, SEASON, WEEK, heal_leaders, renew_blocks
 from .runes import refresh_v2_runes
 from ....util.run_random import uuid4
+from ...run_economy import economy
 
 
 SPECIAL_KEY = "opening_reclamation_v2_special"
@@ -210,7 +211,7 @@ def _produce_challenge_goods(projected, detail):
         return
     home = detail["mapData"][main["game"]["mapId"]]["centerNodeId"]
     buildings = main.get("stage", {}).get("node", {}).get(home, {}).get("building", ())
-    products = facility_products(projected, buildings, planter_output=1)
+    products = facility_products(projected, buildings, planter_output=economy("facility.trial_planter_output"))
     for product in products:
         add_balance(projected["bag"]["material"], product["itemId"], product["count"])
     if products:

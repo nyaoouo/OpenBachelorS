@@ -174,7 +174,7 @@ def _rewards_of(topic_id, part, node_id=None):
         rewards = topic[part][node_id] if part in topic and node_id in topic[part] else None
     if rewards is None:
         log_unsupported(f"mission_archive:{topic_id}/{node_id or part}", "没有有依据的奖励，未发放。")
-        return []
+        return None
     return rewards.copy()
 
 
@@ -183,8 +183,11 @@ def claim_entry_reward(player_data, topic_id):
     entry = _open_topic(player_data, topic_id)
     if entry is None or entry["confirmEnterReward"]:
         return None
+    rewards = _rewards_of(topic_id, "entry")
+    if rewards is None:
+        return None
     entry["confirmEnterReward"] = True
-    return _grant(player_data, _rewards_of(topic_id, "entry"))
+    return _grant(player_data, rewards)
 
 
 def claim_node_reward(player_data, topic_id, node_id):
@@ -194,8 +197,11 @@ def claim_node_reward(player_data, topic_id, node_id):
         return None
     if type(entry["nodes"][node_id]) is not int or entry["nodes"][node_id] != UNLOCKED:
         return None
+    rewards = _rewards_of(topic_id, "nodes", node_id)
+    if rewards is None:
+        return None
     entry["nodes"][node_id] = CLAIMED
-    return _grant(player_data, _rewards_of(topic_id, "nodes", node_id))
+    return _grant(player_data, rewards)
 
 
 router = APIRouter(dependencies=[Depends(require_opening_mode)])

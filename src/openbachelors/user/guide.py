@@ -160,9 +160,11 @@ def repair_newbie_group(player_data, timestamp):
     if checkin["groupId"] != target:
         current = data["checkInData"][checkin["groupId"]] if checkin["groupId"] in data["checkInData"] else None
         history = checkin["history"].copy()
-        # A history longer than the target group would index past its days.
-        fits = len(history) <= len(data["checkInData"][target]["checkInItemList"])
-        if fits and (current is None or history.count(0) < len(current["checkInItemList"])):
+        days = len(data["checkInData"][target]["checkInItemList"])
+        # A retired group cannot serve its remaining days. Keep the claim flags for the days that still exist.
+        if current is None or (len(history) <= days and history.count(0) < len(current["checkInItemList"])):
+            if len(history) > days:
+                checkin["history"] = history[:days]
             checkin["groupId"] = target
             changed = True
 

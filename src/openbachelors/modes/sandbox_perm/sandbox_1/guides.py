@@ -1,9 +1,9 @@
+from ...run_economy import economy_values
 from .rift import fixed_rifts_complete, hunt_rift_open
 
 
 GAME_START_GUIDE = "trig_guide_game_start"
 _NO_ENERGY = "trig_guide_no_energy"
-_EMERGENCY_DRINKS = 4
 _STORY_PREFIX = "Obt/Guide/SANDBOX_PERM/sandbox_1/"
 _HOME, _TOWN = "nB32E", "n0446"
 
@@ -127,7 +127,7 @@ def refresh_v2_tips(world):
 
 
 def finish_reclamation_tip(player_data, story_id):
-    """Close a tip that the player has read; the one about missing drinks brings four bottles."""
+    """Close a tip that the player has read; the one about missing drinks brings some."""
     from .manager import OpeningReclamationV2
 
     tip = story_id.removeprefix(_STORY_PREFIX)
@@ -135,4 +135,4 @@ def finish_reclamation_tip(player_data, story_id):
         return
     world = OpeningReclamationV2(player_data, 0)
     if world._game() is not None and complete_v2_guide(world, tip) and tip == _NO_ENERGY:
-        world.theme["cook"]["drink"] += _EMERGENCY_DRINKS
+        world.theme["cook"]["drink"] += economy_values("sandbox_perm", "sandbox_1")["guide.drinks"]

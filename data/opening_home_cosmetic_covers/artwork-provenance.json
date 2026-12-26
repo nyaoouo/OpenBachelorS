@@ -23,7 +23,7 @@
   },
   "format": "ASTC header 13 AB A1 5C + block x y z + 24-bit width and height + depth 1, then the blocks",
   "minPsnrDb": 32.0,
-  "totalBytes": 7327504,
+  "totalBytes": 7462128,
   "stems": {
     "alloy_models_detail": {
       "kind": "detail",
@@ -289,6 +289,248 @@
       },
       "psnrDb": 39.1,
       "astcSha256": "c79a80dc9ff913ea657e148b312a9fb12d689c33dfc271d067bd84766e78a781",
+      "astcBytes": 57808
+    },
+    "amiya2026_detail": {
+      "kind": "detail",
+      "bundle": "amiya2026",
+      "resourceVersion": "26-12-23-16-37-55-81331393",
+      "sources": [
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_1",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.80b943.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.80b943.dat",
+          "bundleSha256": "35129578ba4fc55a92ae6ac3f02a57c723e53b4907498ff3379c3e76614cc349",
+          "size": [
+            101,
+            101
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_2",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.80b943.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.80b943.dat",
+          "bundleSha256": "35129578ba4fc55a92ae6ac3f02a57c723e53b4907498ff3379c3e76614cc349",
+          "size": [
+            348,
+            90
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_3",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.80b943.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.80b943.dat",
+          "bundleSha256": "35129578ba4fc55a92ae6ac3f02a57c723e53b4907498ff3379c3e76614cc349",
+          "size": [
+            315,
+            129
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "detail",
+        "contentBox": [
+          16,
+          16,
+          462,
+          344
+        ],
+        "backdrop": {
+          "scale": 4.732673,
+          "srcSize": [
+            101,
+            101
+          ],
+          "resized": [
+            478,
+            478
+          ],
+          "sx": 4.732673,
+          "sy": 4.732673,
+          "crop": [
+            0,
+            59,
+            478,
+            360
+          ],
+          "blur": 14,
+          "darken": 0.55,
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_1"
+        },
+        "layers": [
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_amiya2026_1",
+            "srcSize": [
+              101,
+              101
+            ],
+            "placed": [
+              16,
+              151,
+              58,
+              58
+            ],
+            "sx": 0.574257,
+            "sy": 0.574257
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_amiya2026_2",
+            "srcSize": [
+              348,
+              90
+            ],
+            "placed": [
+              84,
+              151,
+              225,
+              58
+            ],
+            "sx": 0.646552,
+            "sy": 0.644444
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_amiya2026_3",
+            "srcSize": [
+              315,
+              129
+            ],
+            "placed": [
+              319,
+              151,
+              142,
+              58
+            ],
+            "sx": 0.450794,
+            "sy": 0.449612
+          }
+        ]
+      },
+      "psnrDb": 45.12,
+      "astcSha256": "4de1177e6380b957155378bf4395fd9bdf994bb23745265392240abca9ece1a3",
+      "astcBytes": 76816
+    },
+    "amiya2026_list": {
+      "kind": "list",
+      "bundle": "amiya2026",
+      "resourceVersion": "26-12-23-16-37-55-81331393",
+      "sources": [
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_1",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.80b943.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.80b943.dat",
+          "bundleSha256": "35129578ba4fc55a92ae6ac3f02a57c723e53b4907498ff3379c3e76614cc349",
+          "size": [
+            101,
+            101
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_2",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.80b943.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.80b943.dat",
+          "bundleSha256": "35129578ba4fc55a92ae6ac3f02a57c723e53b4907498ff3379c3e76614cc349",
+          "size": [
+            348,
+            90
+          ]
+        },
+        {
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_3",
+          "bundle": "spritepack/ui_art_magazine_diy_item_sticker_0.80b943.ab",
+          "bundleFile": "spritepack_ui_art_magazine_diy_item_sticker_0.80b943.dat",
+          "bundleSha256": "35129578ba4fc55a92ae6ac3f02a57c723e53b4907498ff3379c3e76614cc349",
+          "size": [
+            315,
+            129
+          ]
+        }
+      ],
+      "layout": {
+        "kind": "list",
+        "contentBox": [
+          14,
+          14,
+          239,
+          361
+        ],
+        "backdrop": {
+          "scale": 4.950495,
+          "srcSize": [
+            101,
+            101
+          ],
+          "resized": [
+            500,
+            500
+          ],
+          "sx": 4.950495,
+          "sy": 4.950495,
+          "crop": [
+            123,
+            0,
+            253,
+            500
+          ],
+          "blur": 16,
+          "darken": 0.55,
+          "address": "arts/ui/artmagazinesticker/sticker_amiya2026_1"
+        },
+        "layers": [
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_amiya2026_1",
+            "srcSize": [
+              101,
+              101
+            ],
+            "placed": [
+              50,
+              51,
+              152,
+              152
+            ],
+            "sx": 1.50495,
+            "sy": 1.50495
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_amiya2026_2",
+            "srcSize": [
+              348,
+              90
+            ],
+            "placed": [
+              50,
+              213,
+              152,
+              39
+            ],
+            "sx": 0.436782,
+            "sy": 0.433333
+          },
+          {
+            "role": "sticker",
+            "address": "arts/ui/artmagazinesticker/sticker_amiya2026_3",
+            "srcSize": [
+              315,
+              129
+            ],
+            "placed": [
+              50,
+              262,
+              152,
+              62
+            ],
+            "sx": 0.48254,
+            "sy": 0.48062
+          }
+        ]
+      },
+      "psnrDb": 44.33,
+      "astcSha256": "5987151ff7fe2d3b595c56725f1f9da1e1b82cf15dd8d7434848a69094334602",
       "astcBytes": 57808
     },
     "anime_detail": {

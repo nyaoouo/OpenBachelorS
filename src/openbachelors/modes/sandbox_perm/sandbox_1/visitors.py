@@ -1,6 +1,7 @@
 from ....util import run_random as random
 from ....const.filepath import SANDBOX_PERM_TABLE
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from .economy import (
     add_balance, add_food, add_keepsake, can_afford, debit, material_destination, take_dishes,
 )
@@ -29,19 +30,10 @@ _MEDICS = {
 }
 # The two visits that the client tracks as quests.
 _QUESTS = {_PRIEST_GIFT: "bonus_cook_2", _FREE_DRAW: "gacha_line_1"}
-_DROP_IN_CHANCE = 20
 _PRIEST_DISHES = 2
-_RARE_CHANCE = 10
 _DRAWS = 10
-_COMMON_PRIZES = {
-    "sandbox_1_gold": 10,
-    **dict.fromkeys((f"sandbox_1_{name}" for name in (
-        "water", "wood", "stone", "wheat", "crab", "poultry", "venison", "beef",
-    )), 1),
-}
 _RARE_MATERIALS = [f"sandbox_1_{name}" for name in ("iron", "diamond", "supermeat", "ttlmeat", "condiment")]
 _DECORATIONS = [f"sandbox_1_building_{number}" for number in (28, 29, 30)]
-_PRIZE_FOOD_RARITIES = (2, 4)
 
 
 def _owned(theme, item):
@@ -50,14 +42,15 @@ def _owned(theme, item):
 
 def _draw_prizes(detail, count):
     items = const_json_loader[SANDBOX_PERM_TABLE]["itemData"]
-    foods = [key for key, row in detail["foodData"] if row["recipes"] and items[key]["itemRarity"] in _PRIZE_FOOD_RARITIES]
+    rarities, common = economy("lottery.food_rarities"), economy("lottery.common_prizes")
+    foods = [key for key, row in detail["foodData"] if row["recipes"] and items[key]["itemRarity"] in rarities]
     prizes = []
     for _ in range(count):
-        if random.random() * 100 < _RARE_CHANCE:
+        if random.random() * 100 < economy("lottery.rare_percent"):
             item = random.choice(random.choice((_RARE_MATERIALS, foods, _DECORATIONS)))
         else:
-            item = random.choice(list(_COMMON_PRIZES))
-        prizes.append({"id": item, "count": _COMMON_PRIZES.get(item, 1)})
+            item = random.choice(list(common))
+        prizes.append({"id": item, "count": common.get(item, 1)})
     return prizes
 
 
@@ -80,14 +73,14 @@ def _arrivals(theme, extra, detail):
             if theme["base"]["baseLv"] >= level:
                 yield npc, {}
             break
-    if step == "finished" and random.random() * 100 < _DROP_IN_CHANCE:
+    if step == "finished" and random.random() * 100 < economy("visitor.drop_in_percent"):
         yield _PEPE, {}
     if story.get("cook") == "finished":
         failed = sum(row["count"] for row in theme["cook"]["food"].copy().values() if row["id"] == _FAILED_DISH)
         if not visits.get("candy"):
             if failed:
                 yield _PRIEST_GIFT, {}
-        elif failed >= _PRIEST_DISHES and random.random() * 100 < _DROP_IN_CHANCE:
+        elif failed >= _PRIEST_DISHES and random.random() * 100 < economy("visitor.drop_in_percent"):
             yield _PRIEST, {}
 
 

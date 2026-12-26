@@ -200,7 +200,8 @@ def status(player_data, run):
         "diyChessIdentifiers": run["diy"],
     }
     scene = {}
-    if run["game"] is not None:
+    # A nonempty scene in state 8 starts battle automatically, even on a team reconnect after leaving by the door.
+    if run["game"] is not None and run["loadedScene"] is None:
         scene = {
             "sceneId": scene_id(state.saved(player_data)), "address": run["address"], "token": run["token"],
         }

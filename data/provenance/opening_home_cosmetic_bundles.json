@@ -131,5 +131,8 @@
   {"target": "/53/avatars", "class": "推断", "source": "official acquisition, no longer open: web events and a special event without a table source (display_meta_table approach text; PRTS 个人头像一览)", "recorded": "2026-12-25"},
   {"target": "/53/stickers", "class": "推断", "source": "official acquisition, no longer open: web events and a special event without a table source (display_meta_table approach text; PRTS 个人头像一览)", "recorded": "2026-12-25"},
   {"target": "/54", "class": "推断", "source": "local free pack, once per profile (price rule of T3), for the two emoticon themes with an official pack as source; grouping local", "recorded": "2026-12-25"},
-  {"target": "/54/emoticons", "class": "推断", "source": "official acquisition 采购中心 (item_table obtainApproach of emoticon_foolsday_amiya and emoticon_foolsday_wisdel), 活动获得 for emoticon_foolsday_doctor; no local pack of the official shape", "recorded": "2026-12-25"}
+  {"target": "/54/emoticons", "class": "推断", "source": "official acquisition 采购中心 (item_table obtainApproach of emoticon_foolsday_amiya and emoticon_foolsday_wisdel), 活动获得 for emoticon_foolsday_doctor; no local pack of the official shape", "recorded": "2026-12-25"},
+  {"target": "/55", "class": "推断", "source": "Local free package once per profile under T3. Grouping by act10switch, display name and package ID are local.", "recorded": "2026-12-27"},
+  {"target": "/55/stickers", "class": "推断", "source": "CN 26-12-23 activity_table SWITCH_ONLY.act10switch.rewards.act10switch_reward_50W and item_table itemPackInfos.itempack_stickers_amiya2026.content. Only the three STICKER rows are included.", "recorded": "2026-12-27"},
+  {"target": "/55/startDateTime", "class": "推断", "source": "CN 26-12-23 activity_table basicInfo.act10switch.rewardEndTime + 1 second. Local offer starts after the final claim second at 2027-01-02 04:00 UTC+8.", "recorded": "2026-12-27"}
 ]

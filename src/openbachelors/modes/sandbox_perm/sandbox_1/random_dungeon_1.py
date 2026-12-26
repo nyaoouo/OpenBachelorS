@@ -1,4 +1,5 @@
 from ....util import run_random as random
+from ...run_economy import economy
 from .fixed_dungeon_1 import fixed_rift_has_target_witness
 from .progress import record_v2_achievement
 from .rift_registry import UPGRADE_TARGET, Rift
@@ -37,38 +38,27 @@ def random_rift_award(level, *, core_complete, legacy=False):
     if random_rift_runes(level) is None:
         return None
     if not core_complete:
-        items = [{"id": "sandbox_1_gold", "count": min(100, 40 + 10 * level)}]
-        if level >= 3:
-            meat = ("crab", "crab", "venison", "beef", "beef")[level - 3]
-            items.append({"id": "sandbox_1_" + meat, "count": 2})
+        items = [{"id": "sandbox_1_gold", "count": economy("rift.random_failed_gold")[level]}]
+        if meat := economy("rift.random_failed_meats").get(level):
+            items.append({"id": "sandbox_1_" + meat[0], "count": meat[1]})
         return items, 0
 
-    # PRTS 沙洲遗闻/陌域, revision 434001. The table previews groups but omits weights.
-    lo, hi = ((1, 2), (2, 2), (2, 3), (2, 3), (3, 4), (3, 4), (4, 4), (4, 5))[level]
+    lo, hi = economy("rift.random_diamonds")[level]
     diamond = lo if legacy else random.randint(lo, hi)
-    condiment = (1, 2, 3, 3, 3, 3, 4, 4)[level]
-    if level == 0 and not legacy:
-        condiment = random.randint(1, 2)
+    lo, hi = economy("rift.random_condiments")[level]
+    condiment = lo if legacy or lo == hi else random.randint(lo, hi)
     items = [
-        {"id": "sandbox_1_dimensioncoin", "count": min(40, 16 + 4 * level)},
+        {"id": "sandbox_1_dimensioncoin", "count": economy("rift.random_coins")[level]},
         {"id": "sandbox_1_diamond", "count": diamond},
         {"id": "sandbox_1_condiment", "count": condiment},
     ]
-    if level >= 2:
-        meat = ("crab", "venison", "venison", "beef", "supermeat", "supermeat")[level - 2]
-        items.append({"id": "sandbox_1_" + meat, "count": 1 if level >= 6 else 3})
-    if level and diamond != 5:
-        resources = (
-            (("wood", 10), ("stone", 5), ("water", 10)),
-            (("wood", 12), ("water", 12)),
-            (("stone", 7), ("water", 14)),
-            (("iron", 4), ("stone", 8)),
-            (("iron", 5), ("stone", 9)),
-            (("iron", 5), ("stone", 10)),
-        )[min(level, 6) - 1]
-        item, count = resources[0] if legacy else random.choice(resources)
+    if meat := economy("rift.random_meats").get(level):
+        items.append({"id": "sandbox_1_" + meat[0], "count": meat[1]})
+    materials = economy("rift.random_materials").get(level)
+    if materials and diamond != 5:
+        item, count = materials[0] if legacy else random.choice(materials)
         items.append({"id": "sandbox_1_" + item, "count": count})
-    return items, (960, 1200, 1440, 1680, 1920, 2160, 1920, 2400)[level]
+    return items, economy("rift.random_scores")[level]
 
 
 def _raid_group(level):
@@ -99,6 +89,6 @@ ENTRY = Rift(
     order_answers=(("order_rift_random", ("1.1", "1.2")),),
     target_stage=RANDOM_RIFT_TARGET_STAGE, target_type=RANDOM_RIFT_TARGET_TYPE, raid_group=_raid_group,
     prey={RANDOM_RIFT_RAID_GROUP: ("enemy_7020_xbtor", 27)}, sub_targets=_sub_targets, runes=random_rift_runes,
-    award=random_rift_award, sub_reward=("subTargetRewardId", 1), target_cleared=_target_cleared, cleared=_cleared,
+    award=random_rift_award, sub_reward="subTargetRewardId", target_cleared=_target_cleared, cleared=_cleared,
     drink_energy=_drink_energy,
 )

@@ -2,7 +2,7 @@ from functools import partial
 
 from .raids import active_raids
 from .rift_map import build_rift_dungeon, rift_raid
-from .rift_registry import Rift, fixed_reservation
+from .rift_registry import Rift, fixed_award, fixed_reservation
 
 
 FIXED_RIFT_ID = "fixed_dungeon_1"
@@ -48,14 +48,7 @@ def fixed_rift_has_target_witness(drop_counts, *, won, retreat):
     return (won or retreat) and type(amount) is int and amount == 2
 
 
-def fixed_rift_award(*, core_complete):
-    if not core_complete:
-        return [], 0
-    return [
-        {"id": "sandbox_1_dimensioncoin", "count": 10},
-        {"id": "sandbox_1_condiment", "count": 1},
-        {"id": "sandbox_1_gold", "count": 100},
-    ], 1000
+fixed_rift_award = partial(fixed_award, FIXED_RIFT_ID)
 
 
 def _build(detail, state, min_distances):

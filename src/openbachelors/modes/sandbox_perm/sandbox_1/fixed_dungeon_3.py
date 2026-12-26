@@ -2,7 +2,7 @@ from functools import partial
 
 from .raids import active_raids
 from .rift_map import build_rift_dungeon, group_counts, rift_raid
-from .rift_registry import Rift, fixed_reservation
+from .rift_registry import Rift, fixed_award, fixed_reservation
 from .special import special_error
 
 
@@ -81,15 +81,7 @@ def fixed_rift3_raid_report(rows):
     return tuple(counts[index] for index in range(4))
 
 
-def fixed_rift3_award(*, core_complete):
-    if not core_complete:
-        return [], 0
-    return [
-        {"id": "sandbox_1_dimensioncoin", "count": 20},
-        {"id": "sandbox_1_diamond", "count": 1},
-        {"id": "sandbox_1_condiment", "count": 2},
-        {"id": "sandbox_1_gold", "count": 200},
-    ], 2000
+fixed_rift3_award = partial(fixed_award, FIXED_RIFT3_ID)
 
 
 def _build(detail, state, min_distances):

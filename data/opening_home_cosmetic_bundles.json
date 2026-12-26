@@ -53,5 +53,6 @@
     {"id": "limited_tasks", "name": "限时任务装扮组合包", "avatars": ["avatar_activity_RL4_2", "avatar_activity_RL5_2"]},
     {"id": "limited_modes", "name": "限时玩法装扮组合包", "avatars": ["avatar_activity_ARC1", "avatar_activity_dp1", "avatar_activity_HLL", "avatar_activity_RE", "avatar_activity_VEC1"]},
     {"id": "keepsakes", "name": "特别纪念装扮组合包", "avatars": ["avatar_special_01", "avatar_special_39"], "stickers": ["sticker_school_1"]},
-    {"id": "fools_emoticons", "name": "愚人节表情装扮组合包", "emoticons": ["emoticon_foolsday_amiya", "emoticon_foolsday_wisdel", "emoticon_foolsday_doctor"]}
+    {"id": "fools_emoticons", "name": "愚人节表情装扮组合包", "emoticons": ["emoticon_foolsday_amiya", "emoticon_foolsday_wisdel", "emoticon_foolsday_doctor"]},
+    {"id": "amiya2026", "name": "玲珑心愿装扮组合包", "startDateTime": 1798833600, "stickers": ["sticker_amiya2026_1", "sticker_amiya2026_2", "sticker_amiya2026_3"]}
 ]

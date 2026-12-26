@@ -1,4 +1,5 @@
 from ....util import run_random as random
+from ...run_economy import economy
 from .progress import _record_v2_craft_units, record_v2_achievement
 from .rare_animals import PREY, rare_animal
 from .rift_registry import REVEAL_TARGET, Rift
@@ -16,12 +17,6 @@ HUNT_PREY = {
     "xbsmi_prey": ("enemy_7054_xbsmi", 21),
     "xbrok_prey": ("enemy_7057_xbrok", 22),
 }
-# Runes strengthen 游砂兽 from pressure 4 and 香草翼兽 from 6; the rest follows player reports, as no table says
-# which prey a pressure brings.
-_PREY_BY_LEVEL = (
-    ("xbcas_prey",), ("xbcas_prey",), ("xbcas_prey", "xbrok_prey"),
-    *(("xbrok_prey", "xbsmi_prey"),) * 5,
-)
 MAX_DAYS = 5
 
 HUNT_RIFT_FIRST_GIFT = (
@@ -33,16 +28,13 @@ HUNT_RIFT_FIRST_GIFT = (
 )
 
 _LOW_PRESSURE_RUNES = ("sandbox_1_hunt_difficulty_0", "sandbox_1_hunt_difficulty_0a")
-_LEVEL_AWARDS = (
-    ("wood", 10, 1, 1, 25, 960),
-    ("wood", 16, 1, 2, 40, 1200),
-    ("stone", 10, 1, 2, 50, 1440),
-    ("stone", 12, 2, 3, 60, 1680),
-    ("stone", 14, 2, 3, 70, 1920),
-    ("iron", 8, 3, 4, 80, 2160),
-    ("iron", 9, 3, 4, 90, 1920),
-    ("iron", 10, 4, 4, 100, 2400),
-)
+_FOODS = tuple(f"food_{number}" for number in range(45, 53))
+# The groups of items which `rift.hunt_groups` names.
+_GROUPS = {
+    "drop": ("drop",), "flower": ("flower",), "parts": ("beak", "shell", "drop"), "herbs": ("dragon", "snake", "flower"),
+    "essences": ("puree", "alcohol", "mud", "wings"), "foods": _FOODS, "rare_foods": _FOODS[2:],
+    "food_45": ("food_45",), "food_46": ("food_46",),
+}
 
 
 def hunt_rift_reservation():
@@ -55,7 +47,7 @@ def hunt_rift_reservation():
 
 
 def hunt_rift_prey(level):
-    prey = _PREY_BY_LEVEL[level]
+    prey = economy("rift.hunt_prey")[level]
     return random.choice(prey) if len(prey) > 1 else prey[0]
 
 
@@ -118,7 +110,7 @@ def launcher_supplied(state):
 
 
 def hunt_rift_runes(level):
-    if type(level) is not int or not 0 <= level < len(_LEVEL_AWARDS):
+    if type(level) is not int or not 0 <= level <= 7:
         return None
     # n0 and n3 select mutually exclusive spawn groups. 0a adds the launcher and +40% stats.
     if level < 3:
@@ -129,7 +121,7 @@ def hunt_rift_runes(level):
 def hunt_rift_award(level, *, core_complete, legacy=False):
     if hunt_rift_runes(level) is None:
         return None
-    resource, count, low, high, compensation, score = _LEVEL_AWARDS[level]
+    resource, count, low, high, compensation, score = economy("rift.hunt_awards")[level]
     if not core_complete:
         return [{"id": "sandbox_1_gold", "count": compensation}], 0
     items = [
@@ -139,28 +131,10 @@ def hunt_rift_award(level, *, core_complete, legacy=False):
     if legacy:
         return items, score
 
-    # PRTS 沙洲遗闻/陌域, revision 434001. Sample each group once, with local uniform weights.
-    def add(pool, minimum, maximum):
+    for group, minimum, maximum in economy("rift.hunt_groups")[level]:
         amount = random.randint(minimum, maximum)
         if amount:
-            items.append({"id": "sandbox_1_" + random.choice(pool), "count": amount})
-
-    if not level:
-        add(("drop",), 0, 1)
-        add(("flower",), 0, 1)
-    else:
-        minimum = 2 if level == 7 else int(level >= 2)
-        add(("beak", "shell", "drop"), minimum, 2 if level >= 3 else 1)
-        add(("dragon", "snake", "flower"), minimum, 2 if level >= 4 else 1)
-    if level >= 3:
-        add(("puree", "alcohol", "mud", "wings"), int(level >= 6), 1)
-        foods = tuple(f"food_{n}" for n in range(45, 53))
-        if level == 7:
-            add(foods[2:], 1, 1)
-            add(("food_45",), 0, 1)
-            add(("food_46",), 0, 1)
-        else:
-            add(foods, 0, 1)
+            items.append({"id": "sandbox_1_" + random.choice(_GROUPS[group]), "count": amount})
     return items, score
 
 
@@ -205,6 +179,6 @@ ENTRY = Rift(
     order_answers=(("order_rift_hunt", ("1.1", "1.2")), ("order_rift_hunt_temp1", ("1.1", "1.2"))),
     hunting=True, target_stage=HUNT_RIFT_TARGET_STAGE, target_type=HUNT_RIFT_TARGET_TYPE, raid_group=hunt_rift_prey,
     prey=HUNT_PREY, sub_targets=_sub_targets, runes=hunt_rift_runes, award=hunt_rift_award,
-    sub_reward=("preyQuestRewardId", 10), pressed=_pressed, built=_built, target_cleared=_target_cleared,
+    sub_reward="preyQuestRewardId", pressed=_pressed, built=_built, target_cleared=_target_cleared,
     cleared=_cleared,
 )

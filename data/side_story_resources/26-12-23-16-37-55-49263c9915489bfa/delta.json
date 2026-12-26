@@ -156,6 +156,20 @@
       }
     },
     {
+      "name": "local/history/act50side/audio/sound_beta_2/general_1.ab",
+      "file": "local_history_act50side_audio_sound_beta_2_general_1.dat",
+      "memberSha256": "aed920abb7b4e6a9586da8c698ab0479b74693e86dfb7f202a70d7df983f57d3",
+      "metadata": {
+        "hash": "720aeaa767ecd63f0b811f0ac6accbcd",
+        "md5": "720aeaa767ecd63f0b811f0ac6accbcd"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "scenes/activities/act50side/level_act50side_01/level_act50side_01.ab",
       "file": "scenes_activities_act50side_level_act50side_01_level_act50side_01.dat",
       "memberSha256": "4ec1f8054ffce240a8fafb9210e4a4ee3ebb9b2238c4221f5a9e1cdccbbd62cf",
@@ -2438,6 +2452,30 @@
       "bundle": "local/history/act50side/audio/custom_se/act50side.ab",
       "asset": "act50side_pl_wp_caxe_rotate_mode_spark",
       "path": "dyn/audio/sound_beta_2/customse/act50side/act50side_pl_wp_caxe_rotate_mode_spark.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_bowldrop",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_1.ab",
+      "asset": "g_ui_bowldrop",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_bowldrop.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_boxopen",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_1.ab",
+      "asset": "g_ui_boxopen",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_boxopen.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_btn_u",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_1.ab",
+      "asset": "g_ui_btn_u",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_btn_u.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_confirm_h",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_1.ab",
+      "asset": "g_ui_confirm_h",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_confirm_h.wav"
     },
     {
       "address": "audio/sound_beta_2/music/act50side/m_bat_monsterhunter2_intro",

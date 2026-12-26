@@ -42,8 +42,8 @@ class Restoration:
     routes: frozenset[str] = frozenset({"ZONE_MAP", "TEMPLATE_SHOP", "TEMPLATE_MISSION"})
     # Lighting bundle kept apart from the current one of the same name
     lighting_bundle: str | None = None
-    # Sound bundle whose CAB collides with a current one
-    audio_bundle: str | None = None
+    # Sound bundles whose CAB collides with a current one
+    audio_bundles: frozenset[str] = frozenset()
     # Story backgrounds the current bundle with the same CAB lacks
     background_bundle: str | None = None
 
@@ -89,11 +89,11 @@ def _reopen(activity_id, raw):
 def _restoration(raw):
     names = {
         "levelBundle": "level_bundle", "levels": "levels", "unity2017": "unity_2017", "stageActivityId": "stage_activity_id",
-        "routes": "routes", "lightingBundle": "lighting_bundle", "audioBundle": "audio_bundle", "backgroundBundle": "background_bundle",
+        "routes": "routes", "lightingBundle": "lighting_bundle", "audioBundles": "audio_bundles", "backgroundBundle": "background_bundle",
     }
     values = {names[key]: value for key, value in raw.items()}
-    if "routes" in values:
-        values["routes"] = frozenset(values["routes"])
+    for name in {"routes", "audio_bundles"} & values.keys():
+        values[name] = frozenset(values[name])
     return Restoration(**values)
 
 

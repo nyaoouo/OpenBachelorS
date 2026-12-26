@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act3enemyduel (isReplicate false, ENEMY_DUEL, ungroupedMedalIds), resource delta required for the historical event page and stages", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "生成", "source": "restoration kit events/act3enemyduel/event.json from 26-04-28-16-18-19_ca4c26, two stages and no extra route kinds", "recorded": "2026-12-27"}
+]

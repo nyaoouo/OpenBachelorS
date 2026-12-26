@@ -1,7 +1,7 @@
 from functools import partial
 
 from .rift_map import build_rift_dungeon
-from .rift_registry import Rift, fixed_reservation
+from .rift_registry import Rift, fixed_award, fixed_reservation
 from .special import special_error
 from .story_act2 import _entity_defeated
 
@@ -60,15 +60,7 @@ def fixed_rift5_unavailable(used_days, *, day):
     ))
 
 
-def fixed_rift5_award(*, core_complete):
-    if not core_complete:
-        return [], 0
-    return [
-        {"id": "sandbox_1_dimensioncoin", "count": 35},
-        {"id": "sandbox_1_diamond", "count": 3},
-        {"id": "sandbox_1_condiment", "count": 2},
-        {"id": "sandbox_1_gold", "count": 350},
-    ], 2500
+fixed_rift5_award = partial(fixed_award, FIXED_RIFT5_ID)
 
 
 def _build(detail, state, min_distances):

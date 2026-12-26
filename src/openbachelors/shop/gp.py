@@ -438,7 +438,7 @@ def client_bundle_catalog(timestamp, player_data=None):
             for good in catalog["oneTimeGP"]
             if bundle_on_sale(good, timestamp)
         ] + (
-            [_normalize_bundle_tabs(good, timestamp) for good in _available_home_bundles(player_data)]
+            [_normalize_bundle_tabs(good, timestamp) for good in _available_home_bundles(player_data, timestamp)]
             if player_data is not None else []
         ),
         "chooseGroup": [
@@ -510,10 +510,12 @@ def refresh_bundle_shop(profile, extra, timestamp):
     return gp
 
 
-def _available_home_bundles(player_data):
+def _available_home_bundles(player_data, timestamp):
     shop = player_data["shop"]["GP"]["oneTime"]
     available = []
     for good in home_bundle_goods().values():
+        if not bundle_on_sale(good, timestamp):
+            continue
         if good_remaining(shop, good) and (items := missing_home_bundle_items(player_data, good)):
             available.append({**good, "items": items})
     return available
@@ -545,7 +547,7 @@ def bundle_purchase_state(player_data, wanted, timestamp):
                 good_id: row["availCount"] for good_id in (row["goodId"], *(o["goodId"] for o in row["options"]))
                 if good_id in wanted
             })
-    for good in _available_home_bundles(player_data):
+    for good in _available_home_bundles(player_data, timestamp):
         if good["goodId"] in wanted:
             remaining[good["goodId"]] = 1
     return remaining

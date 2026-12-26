@@ -1,4 +1,5 @@
 from ....util import run_random as random
+from ...run_economy import economy
 from .economy import add_balance
 
 
@@ -8,7 +9,6 @@ _ANIMALS = {
     "event_effect_xbtor": (1, "enemy_7020_xbtor", "turtle_god", ("ttlmeat", 2), 27),
 }
 _SOURCE = "opening-rare-animal"
-_STAY_DAYS = 3
 _ROAMED_TYPES = {3, 4, 5, 6}  # Conflict, fortress, resource and hunting blocks.
 _SHINY = 2
 PREY = 3  # The client type of the animal that a hunting rift is after.
@@ -43,7 +43,7 @@ def advance_rare_animals(theme):
         while f"ra_{number}" in animals:
             number += 1
         animals[f"ra_{number}"] = rare_animal(
-            kind, enemy, group, node, days=_STAY_DAYS, source=_SOURCE, found=False,
+            kind, enemy, group, node, days=economy("rare_animal.stay_days"), source=_SOURCE, found=False,
         )
 
 

@@ -7,6 +7,7 @@ from ..util.const_json_loader import ConstJson
 from ..util.extra_save import BasicExtraSave
 from ..gacha.draw_history import DRAW_HISTORY_KEY
 from ..shop.monthly_subscription import MONTHLY_CARD_CLAIM_DAY
+from ..user.checkin import DAILY_CHECKIN_DAY, DAILY_CHECKIN_MONTH
 from ..shop.cash import ORDERS_KEY
 from ..util.profile_store import backup_opening_profile, get_opening_profile_lock, write_opening_profile
 from ..shop.gp import BUNDLE_MONTH
@@ -87,7 +88,11 @@ def graduated_template(profile):
     preserve_counts(template["inventory"], previous["inventory"].copy())
     if "GP" in previous["shop"]:
         template["shop"]["GP"] = previous["shop"]["GP"].copy()
-    package = previous["checkIn"]["newbiePackage"].copy() if "newbiePackage" in previous["checkIn"] else {}
+    checkin = previous["checkIn"].copy()
+    for key in ("checkInGroupId", "checkInHistory", "checkInRewardIndex", "canCheckIn", "showCount"):
+        if key in checkin:
+            template["checkIn"][key] = checkin[key]
+    package = checkin.get("newbiePackage", {})
     if package.get("open") is True:
         template["checkIn"]["newbiePackage"] = package
     # A live batch retains its expiration and slot IDs rather than gaining a duplicate.
@@ -108,7 +113,7 @@ def graduated_extra(previous):
     extra = BasicExtraSave.get_default_save_obj()
     for key in (
         *extra, ADMIN_MAIL_KEY, ADMIN_MAIL_LAST_ID_KEY, SYSTEM_MAIL_KEY, SYSTEM_MAIL_DELIVERED_KEY, ORDERS_KEY,
-        BUNDLE_MONTH, MONTHLY_CARD_CLAIM_DAY, DRAW_HISTORY_KEY, "last_message_ts",
+        BUNDLE_MONTH, MONTHLY_CARD_CLAIM_DAY, DAILY_CHECKIN_DAY, DAILY_CHECKIN_MONTH, DRAW_HISTORY_KEY, "last_message_ts",
     ):
         if key in previous:
             extra[key] = previous[key]

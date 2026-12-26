@@ -19,6 +19,10 @@
       "list": "alloy_models_list",
       "detail": "alloy_models_detail"
     },
+    "amiya2026": {
+      "list": "amiya2026_list",
+      "detail": "amiya2026_detail"
+    },
     "anime": {
       "list": "anime_list",
       "detail": "anime_detail"

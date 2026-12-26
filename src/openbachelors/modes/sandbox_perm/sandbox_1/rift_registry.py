@@ -3,6 +3,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from ....registry import Entry, Registry
+from ...run_economy import economy
 
 
 UPGRADE_TARGET = "sandbox_1_subquest_04"
@@ -66,8 +67,8 @@ class Rift(Entry):
     runes: Callable | None = None
     # it is settled: (level, *, core_complete, legacy) -> (items, score)
     award: Callable | None = None
-    # what a met sub objective adds: (key of riftConst that names the item, count per step)
-    sub_reward: tuple[str, int] | None = None
+    # what a met sub objective adds: key of riftConst that names the item
+    sub_reward: str | None = None
     # it is laid out: (level) -> (days fewer, stage ids of the resource blocks)
     pressed: Callable | None = None
     # it is laid out, before the stages are checked: (dungeon, detail)
@@ -92,6 +93,14 @@ def fixed_reservation(rift_id, map_id, main_target, *, climate="sandbox_1_climat
         "map": map_id, "enemy": "sandbox_1_enemy_none", "effect": effect,
         "difficulty": "", "team": "",
     }
+
+
+def fixed_award(rift_id, *, core_complete):
+    """Items and score of a fixed rift; nothing without a first clear."""
+    if not core_complete:
+        return [], 0
+    items = [{"id": f"sandbox_1_{item}", "count": count} for item, count in economy("rift.fixed_awards")[rift_id].items()]
+    return items, economy("rift.fixed_scores")[rift_id]
 
 
 def _rifts():

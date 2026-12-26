@@ -1,0 +1,9 @@
+{
+  "band.merchant_discount_percent": {"value": 20, "source": "local; the official text only says that the chance grows", "about": "percentage points which 筹划经营 from level 2 adds to the chance of discounts"},
+  "band.tailor_return_percent": {"value": 50, "source": "local; the official text only says 返还部分材料", "about": "share of the materials of 亚麻幼苗 which 工艺制材 from level 2 returns"},
+  "flax.task_credit": {"value": 2, "source": "local, for reports without item counts", "about": "干亚麻 which the flax task of RA-14 counts towards 工艺制材"},
+  "score.tasks": {"value": {"EASY": 100, "NORMAL": 200, "HARD": 300}, "source": "local, as found upstream", "about": "score of a completed task, by difficulty"},
+  "score.enemies": {"value": {"NORMAL": 20, "ELITE": 50, "BOSS": 100}, "source": "local, as found upstream", "about": "score of a beaten enemy, by kind, in the order of the client's EnemyLevelType"},
+  "score.enemies_most": {"value": {"NORMAL": 1200, "ELITE": 2800, "BOSS": 3000}, "source": "local, as found upstream", "about": "highest score of the beaten enemies in RA-SUB-1, by kind"},
+  "score.power": {"value": 50, "source": "local, as found upstream", "about": "score of one unit of 建设值, up to the target of the stage"}
+}

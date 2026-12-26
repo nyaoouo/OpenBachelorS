@@ -7,7 +7,7 @@ from functools import cache, cached_property
 from fastapi import APIRouter, Request
 
 from ...const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
-from ...mission.missions import OPENING_COUNTERS, mission_progress
+from ...mission.missions import MISSION_TABLE, OPENING_COUNTERS, mission_progress
 from ...registry import Entry, Registry
 from ...resource.stock_base import log_unsupported
 from ...util.const_json_loader import const_json_loader
@@ -304,6 +304,33 @@ def _credit_daily(player_data, state, rows):
             del inventory[token]
 
 
+@cache
+def _mission_ladder(activity_id):
+    """(token, points) of the last tier when no daily reward in the tables pays its token, else None."""
+    last = max(table_row(ACTIVITY_TYPE, activity_id)["collections"], key=lambda row: row["pointCnt"])
+    for _, row in const_json_loader[MISSION_TABLE]["periodicalRewards"]:
+        if any(item["id"] == last["pointId"] for _, item in row["rewards"]):
+            return None
+    return last["pointId"], last["pointCnt"]
+
+
+def _complete_points(player_data, activity_id):
+    """Raise the points to the last tier once every mission is claimed, and return the items added."""
+    ladder = _mission_ladder(activity_id)
+    bucket = player_data["mission"]["missions"]["ACTIVITY"]
+    if ladder is None or any(
+        key not in bucket or bucket[key]["state"] != CLAIMED for key in _missions(activity_id)
+    ):
+        return []
+    token, target = ladder
+    points = player_data["activity"][ACTIVITY_TYPE][activity_id]["point"]
+    missing = target - points[token]
+    if missing <= 0:
+        return []
+    points[token] = target
+    return [{"id": token, "count": missing, "type": "ACTIVITY_ITEM"}]
+
+
 def refresh(player_data, activity_id: str, timestamp: int) -> None:
     state = saved_state(player_data, ACTIVITY_TYPE, activity_id)
     rows = table_row(ACTIVITY_TYPE, activity_id)["collections"]
@@ -338,6 +365,7 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
             value = current - baseline.setdefault(key, current)
         if key not in bucket or previous < min(target, value):
             bucket[key] = mission_progress(OPEN, target, max(previous, value))
+    _complete_points(player_data, activity_id)
 
 
 def claim(player_data, activity_id, mission_ids, timestamp):
@@ -359,7 +387,7 @@ def claim(player_data, activity_id, mission_ids, timestamp):
             points[reward["id"]] += reward["count"]
             items.append(reward.copy())
         bucket[key]["state"] = CLAIMED
-    return items
+    return items + _complete_points(player_data, activity_id)
 
 
 def _claim_rewards(player_data, activity_id, index=None):
