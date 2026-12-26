@@ -1,6 +1,7 @@
 import logging
 from random import Random
 
+from ...run_economy import economy
 from ..game import (
     NORMAL_ENDING_TIMES,
     RUN_PROGRESS,
@@ -1259,7 +1260,7 @@ class RulesRoute(NodeHooks):
         terms = {"ticket_changes": coin_ticket_changes(current), "prepare_earn": prepare_memory_battle_earn}
         if stage_id.startswith("ro5_sv_"):
             # LOCAL: 祸乱 always drops a relic, as an emergency battle does.
-            terms["relic_rule"] = default_relic_rule(self.theme_id, ELITE)
+            terms["relic_rule"] = default_relic_rule(ELITE)
         return terms
 
     def rlv2_finishBattleReward(self):
@@ -1300,9 +1301,10 @@ class RulesRoute(NodeHooks):
         candle = route.get("candle") if route is not None else None
         if candle is not None and self.floor_number() == 1 and not candle.get("smokeOffered"):
             candle["smokeOffered"] = True
+            price = economy("shop.smoke_price")
             goods.append({
                 "index": str(len(goods)), "itemId": SMOKE, "count": 1, "priceId": "rogue_5_gold",
-                "priceCount": 8, "origCost": 8, "displayPriceChg": False, "_retainDiscount": 1,
+                "priceCount": price, "origCost": price, "displayPriceChg": False, "_retainDiscount": 1,
             })
         if self.procedural_seed() is not None:
             current = self.player_data["rlv2"]["current"]

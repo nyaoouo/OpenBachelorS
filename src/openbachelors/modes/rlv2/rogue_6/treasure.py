@@ -9,7 +9,6 @@ from ....util.run_random import weighted_sample
 
 BLACKFLOW_TREASURE = "blackflowTreasure"
 BLACKFLOW_TREASURE_RELIC = "rogue_6_relic_cargo_4"
-BLACKFLOW_TREASURE_PRICE = 12
 BLACKFLOW_TREASURE_MARK = "rogue_6_bubble_07"
 
 

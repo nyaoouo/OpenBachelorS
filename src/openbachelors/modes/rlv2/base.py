@@ -38,19 +38,12 @@ class ThemeModule(Entry):
 
 @dataclass(frozen=True, kw_only=True)
 class BattlePay:
-    """Base battle rewards and experience talent rules supplied by a theme."""
+    """What a theme's battle pay needs beside its numbers, which are rows of data."""
 
-    floors: tuple[tuple[tuple[int, int], tuple[int, int]], ...]
-    bosses: tuple[tuple[int, int], ...]
-    ticket_options: Mapping[str, tuple[int, ...]]
-    compound_talents: bool
-    boss_tickets: Mapping[str, int]
-    relic_rows: Mapping[str, tuple[int, Mapping[str, int], int]]
-    stages: Mapping[str, tuple[int, int]] = field(default_factory=dict)
+    # experience talents multiply one by one, not as a sum
+    compound_talents: bool = True
+    # bosses absent from the floor table which stand outside floor III
     boss_floors: Mapping[str, int] = field(default_factory=dict)
-    stage_ticket_options: Mapping[str, int] = field(default_factory=dict)
-    # At battle rewards: squad drop pool id -> chance of an extra relic.
-    extra_drop_chances: Mapping[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -111,8 +104,6 @@ class Sacrifice:
 
     # enter scene id -> event, in offer order
     events: Mapping[str, dict] = field(default_factory=dict)
-    # floors where a sacrifice takes the variable cell before the ordinary draw
-    fixed_floors: tuple[int, ...] = ()
     # minimum collapse level for offers with a collapse gate
     collapse_gate: int | None = None
 
@@ -127,12 +118,11 @@ class WishDice:
 
 @dataclass(frozen=True, kw_only=True)
 class Wish:
-    """The scenes, options and placement floors of an ordinary wish, or a bespoke handler."""
+    """The scenes and options of an ordinary wish, or a bespoke handler."""
 
     enter: str | None = None
     result: str | None = None
     options: tuple[str, ...] = ()
-    floors: tuple[int, ...] = ()
     # this option omits NORMAL relics from its draw
     rare_option: str | None = None
     # option id -> minimum exclusive vision value or set of alternative held relic ids
@@ -194,8 +184,8 @@ class Theme(Entry):
     router: APIRouter | None = None
     # what the tables do not say about its month squads and month tasks
     monthly: Monthly = field(default_factory=Monthly)
-    # before battle rewards and experience talents are evaluated: the theme's base rows
-    battle_pay: BattlePay | None = None
+    # before battle rewards and experience talents are evaluated: the theme's rules of them
+    battle_pay: BattlePay = field(default_factory=BattlePay)
     # when placing and resolving the hosted nodes of this theme
     nodes: NodeData = field(default_factory=NodeData)
     # settlement: the theme's part of 查看数据回溯

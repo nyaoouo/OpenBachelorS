@@ -1,5 +1,6 @@
 import re
 
+from ...run_economy import economy
 from .expedition import EXPEDITION_RELIC
 
 
@@ -31,14 +32,7 @@ SUN_SCENES = {
     "scene_ro6_end5_2": ("choice_ro6_end5_4",),
     "scene_ro6_end5_3": ("choice_leave",),
 }
-# observed counts, lubiao.wiki, not official weights: the relics of 制图桌
-CHART_RELIC_WEIGHTS = {
-    f"rogue_6_relic_{suffix}": count for suffix, count in (
-        ("artifact_6", 2), ("artifact_7", 10), ("cargo_19", 8), ("cargo_21", 10), ("cargo_5", 4), ("cargo_6", 3),
-        ("fight_23", 6), ("legacy_17", 8), ("legacy_20", 6), ("legacy_35", 8), ("legacy_4", 6), ("legacy_44", 6),
-        ("legacy_57", 4), ("legacy_60", 7), ("legacy_83", 13), ("legacy_88", 7),
-    )
-}
+
 _ISLAND_EXPLORERS = ((ISLAND_EXPLORER, None), ("trap_348_shadvr2", None))
 _PIT_EXPLORERS = ((ASH_PIT_EXPLORER, EXCAVATION_SKILL), ("trap_349_shadvt2", "sktok_shadvt2"))
 
@@ -71,7 +65,8 @@ def offer_sun_route(game, ending_times, *, enroll_time):
 
 def chart_relic_weights(relics):
     """{relic id: weight} which 制图桌 can give of the (id, rarity) a run may offer."""
-    listed = {item_id: CHART_RELIC_WEIGHTS[item_id] for item_id, _ in relics if item_id in CHART_RELIC_WEIGHTS}
+    weights = economy("chart.relic_weights")
+    listed = {item_id: weights[item_id] for item_id, _ in relics if item_id in weights}
     # Without any of them, any precious relic; the choice must not turn empty.
     return listed or {item_id: 1 for item_id, rarity in relics if rarity == "SUPER_RARE"}
 

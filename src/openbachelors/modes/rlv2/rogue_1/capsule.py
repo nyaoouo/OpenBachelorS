@@ -6,14 +6,15 @@ stage. No route: the client claims one as a battle reward. Waiting medals: medal
 from random import Random
 
 from ....util.faketime import faketime
+from ...run_economy import economy
 from ..base import ThemeModule
-from ..battle_report import report_events
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..medals import record_archive_item
+from ..relic_draw import draw_relics
 from ..relics import BATTLE_NODES
 from ..shop import shop_content
 from .buffs import NON_LEADERS, battle_buffs, global_row
-from .chests import CHEST_GOLD, chest_groups, chest_places, kept_chests
+from .chests import chest_places
 from .relics import relic_candidates
 
 
@@ -22,8 +23,6 @@ ORDINARY = range(1, 14)
 RED = range(14, 27)
 # NORMAL grade from which the drop is a 猩红 one.
 RED_GRADE = 6
-# Chance that 猩红《初晓》 or 《金羽兽》 pays; ours.
-RED_INCIDENT_CHANCE = 0.5
 # Ingots which 猩红《湖中至宝》 adds to each 无主的财富 kept.
 MORE_CHEST_GOLD = 5
 # 罗德岛精英干员, as the table lists them for the squad rogue_5_band_23_5.
@@ -117,8 +116,9 @@ class CapsuleRoute:
         return Random(f"{self.procedural_seed()}:{purpose}:{cursor['zone']}:{self.get_current_node()['index']}")
 
     def give_capsule_relic(self, current, rng, *, rarity=None, troop=None):
-        if pool := relic_candidates(self.theme_id, current, rarity=rarity, troop=troop):
-            self.give_relic(rng.choice(pool))
+        pool = relic_candidates(self.theme_id, current, rarity=rarity, troop=troop)
+        for item_id, _ in draw_relics(rng, pool, weights=economy("free.relic_rarity")):
+            self.give_relic(item_id)
 
     def pay_capsule_cost(self, current, kind, count):
         item_id = f"{self.theme_id}_{kind.lower()}"
@@ -162,8 +162,9 @@ class CapsuleRoute:
         rows = list(super().battle_drops(current, stage_id))
         number = self.capsule_number(current)
         if number == 20 or number == 16 and self.capsule_life_lost:
-            if pool := relic_candidates(self.theme_id, current, troop=current["troop"]):
-                rows.append([self.capsule_rng(current, "capsule-relic").choice(pool)])
+            pool = relic_candidates(self.theme_id, current, troop=current["troop"])
+            rng = self.capsule_rng(current, "capsule-relic")
+            rows.extend([item_id] for item_id, _ in draw_relics(rng, pool, weights=economy("free.relic_rarity")))
         if capsule_id := self.draw_capsule(current, stage_id):
             rows.append([capsule_id])
         return rows
@@ -177,31 +178,29 @@ class CapsuleRoute:
                 self.pay_capsule_cost(current, "HP", 5)
         super().start_battle_pending(bound_stage_id=bound_stage_id)
         if self.player_data.is_opening:
-            self.prepare_capsule_battle(current, stage)
+            self.prepare_capsule_battle(current)
 
-    def prepare_capsule_battle(self, current, stage):
+    def prepare_capsule_battle(self, current):
         """What the held 剧目 changes in the battle which has just been opened, besides its buffs."""
-        number = self.capsule_number(current)
-        if number not in (7, 15):
+        if self.capsule_number(current) != 7:
             return
         pending = current["player"]["pending"].copy()
         battle = pending[0]["content"]["battle"]
-        if number == 7:
-            battle["tmpChar"] = self.elite_support(
-                current, self.capsule_rng(current, "capsule-operator"), ELITE_OPERATORS,
-            )
-        else:
-            battle["goldTrapCnt"] = chest_places(stage)
+        battle["tmpChar"] = self.elite_support(
+            current, self.capsule_rng(current, "capsule-operator"), ELITE_OPERATORS,
+        )
         current["player"]["pending"] = pending
 
-    def accepted_battle_route_reward(self, current, stage_id, result, reward):
-        if result[0] and self.capsule_number(current) == 15:
-            theme = roguelike_theme(self.theme_id)
-            events = report_events(self.player_data, self.request_json, stage_id, True)
-            kept = kept_chests(theme, chest_places(theme["stages"][stage_id]), events)
-            gold = self.floor_gain(current, "GOLD", CHEST_GOLD + MORE_CHEST_GOLD)
-            reward["rewards"].extend(chest_groups(theme, kept, gold, len(reward["rewards"])))
-        return super().accepted_battle_route_reward(current, stage_id, result, reward)
+    def place_chests(self, current, stage_id):
+        if self.capsule_number(current) == 15:
+            return {"goldTrapCnt": chest_places(roguelike_theme(self.theme_id)["stages"][stage_id])}
+        return super().place_chests(current, stage_id)
+
+    def chest_gains(self, current, stage_id, battle):
+        golds, stolen = super().chest_gains(current, stage_id, battle)
+        if self.capsule_number(current) == 15:
+            golds = [gold + self.floor_gain(current, "GOLD", MORE_CHEST_GOLD) for gold in golds]
+        return golds, stolen
 
     def get_unkeep_buff(self):
         buffs = super().get_unkeep_buff()
@@ -269,7 +268,7 @@ class CapsuleRoute:
 
     def red_incident_capsule(self, current, pay):
         rng = self.capsule_rng(current, "capsule-incident")
-        if rng.random() >= RED_INCIDENT_CHANCE:
+        if rng.random() >= economy("capsule.red_incident_chance"):
             self.pay_capsule_cost(current, "HP", 1)
             # It is kept for the next 不期而遇.
             current["buff"]["capsule"]["active"] = False

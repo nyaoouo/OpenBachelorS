@@ -1,12 +1,16 @@
 from . import chaos as collapse
 from .totem_buff import supported_pool
 from ..route import (
+    MAX_ROWS,
     STORY,
     add_route_exit,
+    column_cells,
+    end_column,
     has_route_relic,
     put_route_finale,
     put_scene,
     route_scene,
+    side_source,
     theme_module,
 )
 from ....util.run_random import choices
@@ -57,32 +61,24 @@ REWARDS = {
 
 def shape_floor(zone, floor, node_index, boss_type, available):
     if floor == 2 and available:
-        put_scene(zone["nodes"][node_index(2, 0)], SACRIFICE, MARKET)
+        put_scene(side_source(zone["nodes"], boss_type), SACRIFICE, MARKET)
     elif floor == 5:
-        put_route_finale(zone, node_index, boss_type, WINTER, DEFAULT_STAGE)
+        put_route_finale(
+            zone, node_index, boss_type, WINTER, DEFAULT_STAGE, end_column(zone["nodes"], boss_type),
+        )
 
 
-def add_abyss_scout(zone, node_index, scene_id):
+def add_side_story(zone, node_index, boss_type, scene_id):
+    """Put a story of a route beside the end of a floor; it leads into a copy of that end."""
     nodes = zone["nodes"]
-    source = nodes[node_index(2, 0)]
-    position = {"x": 3, "y": 1}
-    index = node_index(3, 1)
-    scout = {"index": index, "pos": position, "next": []}
-    put_scene(scout, STORY, scene_id)
-    nodes[index] = scout
-    add_route_exit(zone, node_index, scout, source["next"][0])
-    source["next"].append(position)
-
-
-def add_eternity_change(zone, node_index, plan):
-    nodes = zone["nodes"]
-    source = nodes[node_index(2, 0)]
-    position = plan["pos"]
+    source, column = side_source(nodes, boss_type), end_column(nodes, boss_type)
+    end = column_cells(nodes, column)[0]
+    position = {"x": column, "y": next(y for y in range(MAX_ROWS) if node_index(column, y) not in nodes)}
     index = node_index(position["x"], position["y"])
     node = {"index": index, "pos": position, "next": []}
-    put_scene(node, STORY, plan["scene"])
+    put_scene(node, STORY, scene_id)
     nodes[index] = node
-    add_route_exit(zone, node_index, node, plan["next"][0])
+    add_route_exit(zone, node_index, node, end["pos"])
     source["next"].append(position)
 
 

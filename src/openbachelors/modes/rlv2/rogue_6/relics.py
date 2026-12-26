@@ -1,6 +1,7 @@
 """The held relics of 黑流树海 whose effects the server applies on the route."""
 from random import Random
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
 from .scrap import (
     add_scrap, scrap_progress, current_scrap, discard_part,
@@ -14,12 +15,11 @@ from ..relics import (
     add_relic_layers, due_layer_rewards, relic_fields, relic_layers, set_relic_layers,
 )
 from ..recruit import mark_relic_spent
+from ..relic_draw import draw_relics
 
 
 BLACKFLOW_RELIC_SHOPS = "blackflowRelicShops"
 BLACKFLOW_LAYER_REWARDS = "blackflowLayerRewards"
-# Local chance per layer of 黑流树海笔记; no source gives it.
-NOTEBOOK_PERCENT = 2
 
 
 class RelicMixin:
@@ -153,14 +153,15 @@ class RelicMixin:
         theme = roguelike_theme(self.theme_id)
         layer = sum(layer for layer, _ in relic_layers(theme, current["inventory"], "drop_extra_pool"))
         rng = Random(f"{self.incident_seed(current)}:notebook")
-        if rng.randrange(100) >= layer * NOTEBOOK_PERCENT:
+        if rng.randrange(100) >= layer * economy("notebook.layer_percent"):
             return
         groups = reward["rewards"]
         offered = {item["id"] for group in groups for item in group["items"]}
-        candidates = [item_id for item_id, _ in self.relic_candidates(current) if item_id not in offered]
+        candidates = [relic for relic in self.relic_candidates(current) if relic[0] not in offered]
         if candidates:
+            item_id = draw_relics(rng, candidates, 1, economy("free.relic_rarity"))[0][0]
             groups.append({
-                "index": len(groups), "done": False, "items": [{"sub": 0, "id": rng.choice(candidates), "count": 1}],
+                "index": len(groups), "done": False, "items": [{"sub": 0, "id": item_id, "count": 1}],
             })
 
     def survive_defeat(self, current, stage):

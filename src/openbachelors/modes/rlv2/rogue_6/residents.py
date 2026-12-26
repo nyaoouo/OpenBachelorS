@@ -1,9 +1,10 @@
 from collections import deque
 from random import Random
 
+from ...run_economy import economy
+from ..battle_pay import NORMAL
 from ..game import RUN_PROGRESS
 from ..map import GRID_EMPTY
-from .battle_pay import RELIC_RARITY
 from .grid_zone import BLACKFLOW_LAYOUTS, grid_links, zone_start
 
 
@@ -12,8 +13,6 @@ BLACKFLOW_RESIDENTS = "blackflowResidents"
 SAVAGE_NODE = 134217728
 RESIDENT_STRONGHOLD_CLEAR = "resident_stronghold_clear"
 RESIDENT_MIN_GRADE = 4
-# LOCAL, for 据点 on 25, 70 and 80 % of floors II, IV and V: a quarter of floors II have no cell far enough.
-RESIDENT_CHANCES = {2: 0.34, 4: 0.7, 5: 0.8}
 
 # Base experience and Originium Ingots from the Blackflow special-battle table.
 # https://prts.wiki/w/沉沦者的黑流树海
@@ -21,20 +20,6 @@ _STRONGHOLDS = {"ro6_t_10": (25, 5), "ro6_t_11": (30, 5)}
 _ROAMING = {"ro6_t_8": (15, 3), "ro6_t_9": (18, 5)}
 STRONGHOLD_STAGES, ROAMING_STAGES = tuple(_STRONGHOLDS), tuple(_ROAMING)
 RESIDENT_STAGES = (*_STRONGHOLDS, *_ROAMING)
-# observed counts, lubiao.wiki, not official weights: the ticket of a 据点 and of a roaming resident.
-_STRONGHOLD_TICKETS = {
-    "pioneer": 755, "warrior": 733, "tank": 711, "sniper": 709, "caster": 735, "support": 688, "medic": 719,
-    "special": 728, "double_1": 239, "double_2": 252, "double_3": 254, "double_4": 247, "double_1_vip": 23,
-    "double_2_vip": 27, "double_3_vip": 18, "double_4_vip": 27,
-}
-_ROAMING_TICKETS = {
-    "pioneer": 280, "warrior": 268, "tank": 285, "sniper": 277, "caster": 292, "support": 298, "medic": 282,
-    "special": 280, "double_1": 104, "double_2": 87, "double_3": 72, "double_4": 98, "double_1_vip": 11,
-    "double_2_vip": 15, "double_3_vip": 14, "double_4_vip": 8,
-}
-# observed, lubiao.wiki: (share of the wins in percent, rarity weights, options) of their relic row.
-_STRONGHOLD_RELICS = (100, {"NORMAL": 12, "RARE": 53, "SUPER_RARE": 35}, 1)
-_ROAMING_RELICS = (32, RELIC_RARITY, 1)
 
 
 def initialize_residents(run, game):
@@ -83,7 +68,8 @@ def draw_residents(run, *, floor, zone_index, seed, links, start, exits, empty_n
     """
     residents = run.get(BLACKFLOW_RESIDENTS)
     rng = Random(f"{seed}:{zone_index}:residents")
-    if residents is None or floor not in RESIDENT_CHANCES or rng.random() >= RESIDENT_CHANCES[floor]:
+    chances = economy("resident.floor_chance")
+    if residents is None or floor not in chances or rng.random() >= chances[floor]:
         return {}
     distances = _distances(links, start)
     # Nothing can be walked past an exit.
@@ -95,7 +81,8 @@ def draw_residents(run, *, floor, zone_index, seed, links, start, exits, empty_n
     placed = {hold: _new_resident(rng.choice(tuple(_STRONGHOLDS)))}
     nearby = _distances(links, hold)
     choices = sorted(cell for cell in empty_nodes if cell in on_foot and cell != hold and nearby[cell] <= 5)
-    _place_roamers(rng, placed, choices, rng.randrange(4), links=links, start=start)
+    count = rng.randrange(economy("resident.roamers_most") + 1)
+    _place_roamers(rng, placed, choices, count, links=links, start=start)
     residents["zones"][str(zone_index)] = placed
     return {cell: resident["stageId"] for cell, resident in placed.items()}
 
@@ -192,9 +179,14 @@ def resident_battle_rewards(run, *, zone_index, node_id, stage_id):
 
 def resident_terms(stage_id):
     """The ticket kinds and the relic row of a resident, as keywords of battle_rewards."""
+    percent, options = economy("resident.relic_percent"), economy("resident.relic_options")
     if stage_id in _STRONGHOLDS:
-        return {"ticket_weights": (_STRONGHOLD_TICKETS,), "relic_rule": _STRONGHOLD_RELICS}
-    return {"ticket_weights": (_ROAMING_TICKETS,), "relic_rule": _ROAMING_RELICS}
+        rarity = economy("resident.stronghold_relic_rarity")
+        relic_rule = (percent["stronghold"], rarity, options["stronghold"])
+        return {"ticket_weights": (economy("resident.stronghold_ticket_weights"),), "relic_rule": relic_rule}
+    # The rarity weights of a roaming resident are those of an ordinary battle.
+    relic_rule = (percent["roaming"], economy("battle.relic_rarity")[NORMAL], options["roaming"])
+    return {"ticket_weights": (economy("resident.roaming_ticket_weights"),), "relic_rule": relic_rule}
 
 
 def accept_resident_battle(run, *, zone_index, node_id, stage_id, won, report_id):

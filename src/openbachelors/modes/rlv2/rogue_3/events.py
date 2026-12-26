@@ -1,9 +1,11 @@
 """rogue_3 探索者的银凇止境: its 不期而遇 events without a battle, and what their random rewards draw from."""
 from random import Random
 
+from ...run_economy import economy
 from ..game import roguelike_theme
 from ..incident_events import ALL, option
 from ..items import available_run_relics
+from ..relic_draw import draw_relics
 from .rules import totem_definitions
 from .totem_buff import supported_pool
 
@@ -143,7 +145,6 @@ INCIDENTS = {
             option("choice_ro3_pick2_4"),
         )},
     },
-    # Floor I only; no event is placed there yet.
     "scene_ro3_normal1_enter": {
         "floors": (1,),
         "scenes": {"scene_ro3_normal1_enter": (option("choice_ro3_normal1_1", (("pool_all_totem", 1),)),)},
@@ -190,7 +191,7 @@ def resolve_event_pool(run, pool_id, key):
     current = run.player_data["rlv2"]["current"]
     relics = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
     rarity = _RELIC_POOLS[pool_id]
-    pool = [item_id for item_id, own in relics if rarity is None or own == rarity]
+    pool = [relic for relic in relics if rarity is None or relic[1] == rarity]
     # One order per option, so that two draws of it differ.
     base, number = key.rsplit(":", 1)
-    return Random(base).sample(pool, len(pool))[int(number)]
+    return draw_relics(Random(base), pool, len(pool), economy("event.relic_rarity"))[int(number)][0]

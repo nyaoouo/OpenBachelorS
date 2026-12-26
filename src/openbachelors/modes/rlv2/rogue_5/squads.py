@@ -1,7 +1,9 @@
 from random import Random
 
+from ...run_economy import economy
 from ..game import roguelike_theme
 from ..items import available_run_relics, immediate_reward_tickets
+from ..relic_draw import draw_relics
 
 
 THEME = "rogue_5"
@@ -32,8 +34,10 @@ def squad_relic(current, pool_id, key):
         if not immediate_reward_tickets(theme, item_id)
     ]
     matching = [item_id for item_id, rarity in pool if rarity == SQUAD_RELIC_POOLS.get(pool_id)]
-    matching = matching or [item_id for item_id, _ in pool]
-    return Random(key).choice(matching) if matching else None
+    if matching:
+        return Random(key).choice(matching)
+    drawn = draw_relics(Random(key), pool, weights=economy("free.relic_rarity"))
+    return drawn[0][0] if drawn else None
 
 
 def apply_merchant_discount(current, goods, coin_rows, *, rounded=int):

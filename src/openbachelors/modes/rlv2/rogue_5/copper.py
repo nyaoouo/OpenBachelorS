@@ -3,6 +3,7 @@ from random import Random
 from ....const.filepath import RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
+from ...run_economy import economy
 from ..base import ThemeModule
 from ..game import roguelike_theme
 from ..relics import relic_fields
@@ -19,8 +20,6 @@ INVESTIGATION_BAG = tuple(
 )
 DRAW_SIZE = 3
 DRAW_MORE = "drawMore"  # on module.copper: coins a throw of this run takes on top, by 不速之客
-# Most coins one throw holds with the ones that join it, by player statistics.
-THROW_MAX = 9
 HIT_NORMAL, HIT_EXTRA, HIT_FROZEN = 0, 1, 2
 # The coins whose text says they are never thrown.
 NEVER_THROWN = ("rogue_5_copper_E_23", "rogue_5_copper_E_28")
@@ -99,7 +98,7 @@ def throw_keys(bag, rng_key, pool, count, *, pop_out, joining=()):
     rng = Random(rng_key)
     reasons = dict.fromkeys(rng.sample(pool, min(len(pool), count)), HIT_NORMAL)
     for key in pool if pop_out else ():
-        if key in reasons or len(reasons) >= THROW_MAX:
+        if key in reasons or len(reasons) >= economy("coin.throw_most"):
             continue
         own = [fields["prob"]["value"] for fields in copper_effects(bag[key]["id"], "copper_pop_out_prob", "TAKE_OUT")]
         for odds in (*own, *joining):

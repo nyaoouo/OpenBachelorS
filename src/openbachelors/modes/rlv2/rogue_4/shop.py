@@ -1,10 +1,13 @@
-"""rogue_4 萨卡兹的无终奇语: what 印象固化 changes at 诡意行商: a refresh, selling 思绪 and the bank."""
+"""rogue_4 萨卡兹的无终奇语: what 印象固化 changes at 诡意行商: a refresh, selling 思绪 and the bank; the 思绪 he sells."""
 from random import Random
 
-from ....util.run_random import weighted_sample
+from ....util.run_random import sample, weighted_sample
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, record_roguelike_fact, roguelike_pending, roguelike_theme
+from ..route import theme_module
 from ..shop import as_battle_shop, is_shop_event, shop_content
 from .node_upgrade import upgraded
+from .nodes import thought_pool
 
 
 REFRESH_STEP, SALE_STEP, WITHDRAW_STEP, FEE_STEP = (
@@ -21,9 +24,6 @@ HEAVY, LIGHT_PRICE, HEAVY_PRICE = 4, 1, 2
 # PRTS: withdrawals at each shop and the highest cost of one, before and after their steps.
 WITHDRAWALS, RAISED_WITHDRAWALS = 12, 20
 HIGHEST_COST, LOWERED_COST = 12, 7
-# Local: no source has the odds of a refreshed shelf.
-RARE_WEIGHT = 2
-DISCOUNT_CHANCE, DISCOUNT_RATE = 0.4, 0.8
 
 
 def bank_terms(current):
@@ -48,8 +48,15 @@ def sale_goods(fragments, gold_id):
     ]
 
 
+def thought_offers():
+    """(思绪, price) rows of a new shelf."""
+    data, prices = theme_module("rogue_4", "fragment")["fragmentData"], economy("shop.thought_price")
+    drawn = sample(thought_pool(("WISH", "INSPIRATION")), economy("shop.theme_slots"))
+    return [(item_id, prices[data[item_id]["value"]]) for item_id in drawn]
+
+
 class ShopMixin:
-    """What a rogue_4 run does for the steps of 诡意行商."""
+    """What a rogue_4 run does at 诡意行商."""
 
     # The shelf being drawn is a refreshed one.
     renewing = False
@@ -88,16 +95,30 @@ class ShopMixin:
         shelf = super().settle_shop_shelf(current, theme, relics, shelf)
         if not self.renewing or not upgraded(current, RARE_STEP):
             return shelf
-        weights = {row: RARE_WEIGHT if row[1] == "SUPER_RARE" else 1 for row in map(tuple, relics)}
+        by_rarity = economy("shop.refreshed_relic_weights")
+        weights = {row: by_rarity.get(row[1], 1) for row in map(tuple, relics)}
         return weighted_sample(self.shelf_rng(current, "rare-shelf"), weights, len(shelf))
+
+    def add_shop_offers(self, current, offers):
+        sold = super().add_shop_offers(current, offers)
+        offers += thought_offers()
+        return sold
+
+    def shop_good_bought(self, current, item_id, order):
+        super().shop_good_bought(current, item_id, order)
+        theme = roguelike_theme(self.theme_id)
+        if theme["items"][item_id]["type"] == "FRAGMENT":
+            self.grant_band_item(current, theme, item_id, 1)
 
     def add_shop_goods(self, current, theme, goods):
         super().add_shop_goods(current, theme, goods)
         if self.renewing and upgraded(current, DISCOUNT_STEP):
             rng = self.shelf_rng(current, "discount-shelf")
+            chance = economy("shop.refreshed_discount_chance")
+            rate = economy("shop.refreshed_discount_rate")
             for good in goods:
-                if rng.random() < DISCOUNT_CHANCE:
-                    good["priceCount"] = int(good["origCost"] * DISCOUNT_RATE)
+                if rng.random() < chance:
+                    good["priceCount"] = int(good["origCost"] * rate)
                     good["displayPriceChg"] = good["priceCount"] != good["origCost"]
 
     def merchant_fields(self, current):

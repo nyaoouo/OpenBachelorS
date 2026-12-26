@@ -3,9 +3,11 @@
 Amounts follow the choice table, floors PRTS 事件一览. See incident_events.py for the form of a row.
 """
 from ....util.run_random import Random
+from ...run_economy import economy
 from ..game import roguelike_theme
 from ..incident_events import option
 from ..items import available_run_relics
+from ..relic_draw import draw_relics
 from .curses import curse_candidates
 
 
@@ -14,7 +16,6 @@ RELIC_POOL = "pool_ro2_relic"
 CURSE_POOL = "pool_ro2_curse"
 # 海嗣学者 hands out a relic which "may not be a good one".
 SCHOLAR_POOL = "pool_ro2_scholar"
-SCHOLAR_CURSE_CHANCE = 0.5
 # Pools of fixed candidates.
 POOL_ROWS = {
     # The four two-profession tickets.
@@ -33,15 +34,14 @@ def draw_event_pool(route, pool_id, key):
     theme = roguelike_theme(route.theme_id)
     rng = Random(key)
     if pool_id == SCHOLAR_POOL:
-        pool_id = CURSE_POOL if rng.random() < SCHOLAR_CURSE_CHANCE else RELIC_POOL
+        pool_id = CURSE_POOL if rng.random() < economy("incident.scholar_curse_chance") else RELIC_POOL
     if pool_id == CURSE_POOL:
         return rng.choice(curse_candidates(theme, current))
     if pool_id == RELIC_POOL:
-        return rng.choice([
-            item_id for item_id, _ in available_run_relics(
-                theme, current["inventory"], troop=current["troop"], grade=current["game"]["modeGrade"],
-            )
-        ])
+        pool = available_run_relics(
+            theme, current["inventory"], troop=current["troop"], grade=current["game"]["modeGrade"],
+        )
+        return draw_relics(rng, pool, weights=economy("event.relic_rarity"))[0][0]
     held = {relic["id"] for _, relic in current["inventory"]["relic"]}
     return rng.choice([item_id for item_id in POOL_ROWS[pool_id] if item_id not in held] or POOL_ROWS[pool_id])
 

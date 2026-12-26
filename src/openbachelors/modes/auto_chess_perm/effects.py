@@ -118,6 +118,7 @@ class Fight(Entry):
     # The fight starts, or its server came back: (run) -> an object kept in memory while it goes on. The
     # server calls its `step()` -> replies each bossStepSeconds and `receive(message_id, body)` -> replies for the
     # messages in `scene.STEP_MESSAGES`, until its `over` is true. `receive` above gets the other messages.
+    # `KEPT` names the attributes saved with the fight. `broken` is set when its client was away.
     live: Callable
     # It is over before the client said so: (run, that object, timestamp). Ends the round by `rounds.end_fight`.
     finish: Callable

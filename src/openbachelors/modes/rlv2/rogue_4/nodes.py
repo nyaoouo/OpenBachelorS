@@ -19,7 +19,6 @@ REST_FIRST = {
 
 REST_CORNER = {
     "enter": "scene_ro4_rest1_enter",
-    "count": 3,
     "free": True,
     "first": REST_FIRST,
     # 5, 6, 8, 10 and rest3_11 follow the options which 印象固化 adds.
@@ -82,14 +81,13 @@ WISH = Wish(
     enter="scene_ro4_chest_enter",
     result="scene_ro4_chest_1",
     options=tuple(f"choice_ro4_chest_{number}" for number in range(1, 5)),
-    floors=(4,),
     relic_gates={"choice_ro4_chest_2": frozenset((CLOVER,)), "choice_ro4_chest_3": frozenset((BELL,))},
 )
 
 
 NODES = NodeData(
     incidents=INCIDENTS, rest=REST_CORNER, expedition=EXPEDITION,
-    sacrifice=Sacrifice(events=SACRIFICE_EVENTS, fixed_floors=(3,)),
+    sacrifice=Sacrifice(events=SACRIFICE_EVENTS),
     wish=WISH,
 )
 

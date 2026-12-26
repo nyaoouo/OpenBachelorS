@@ -1,10 +1,15 @@
 """season_admin 赛季: what the admin page lists and saves for the season choice of each mode."""
+from ..campaign_v2 import rotation as campaign_rotation
 from ..crisis_v2 import season as crisis_season
 from ..tower import seasons as tower_seasons
 from .season_choice import save_season_choice, season_choice
 
 
-SEASON_LISTS = {"tower": tower_seasons.season_choices, "crisis_v2": crisis_season.season_choices}
+SEASON_LISTS = {
+    "tower": tower_seasons.season_choices,
+    "crisis_v2": crisis_season.season_choices,
+    "campaign_v2": campaign_rotation.season_choices,
+}
 
 
 def season_settings():

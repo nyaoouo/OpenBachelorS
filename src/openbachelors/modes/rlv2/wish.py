@@ -2,6 +2,7 @@ from random import Random
 
 from ...const.filepath import ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
+from ..run_economy import economy
 from . import theme_of
 from .game import (
     RUN_PROGRESS,
@@ -10,7 +11,8 @@ from .game import (
     record_roguelike_fact,
 )
 from .items import available_run_relics
-from .nodes import HOSTED_DICE, NODE_KINDS, node_scene, normal_run
+from .nodes import HOSTED_DICE, NODE_KINDS, DrawnNodes, node_scene, normal_run
+from .relic_draw import draw_relics
 from ...util.run_random import randint
 
 
@@ -30,7 +32,7 @@ def wish_event(roll, theme_id, dice_group):
     )
 
 
-class WishNodes:
+class WishNodes(DrawnNodes):
     """WISH content: grant the chosen relic immediately or roll for it."""
 
     kind = "WISH"
@@ -66,7 +68,7 @@ class WishNodes:
         if handler is not None:
             return handler.place(route, zone, floor)
         content = self.content(route)
-        if content is None or floor not in content.floors or zone["id"] != f"zone_{floor}":
+        if content is None or floor not in economy("wish.floors") or zone["id"] != f"zone_{floor}":
             return []
         node = route.place_wish_node(zone, NODE_KINDS["WISH"], content.enter)
         return [node["index"]] if node is not None else []
@@ -85,9 +87,9 @@ class WishNodes:
         picks = {}
         wish = theme_of(theme).nodes.wish
         for choice in wish.options:
-            candidates = [item for item, rarity in pool if choice != wish.rare_option or rarity != "NORMAL"]
+            candidates = [pair for pair in pool if choice != wish.rare_option or pair[1] != "NORMAL"]
             if candidates:
-                picks[choice] = rng.choice(candidates)
+                picks[choice] = draw_relics(rng, candidates, 1, economy("wish.rarity"))[0][0]
                 pool = [(item, rarity) for item, rarity in pool if item != picks[choice]]
         route.node_record(self, create=True)["picks"] = picks
         return picks
@@ -177,17 +179,18 @@ class WishNodes:
         wished = record["picks"][state["choice"]]
         floor, node_id = state["key"].split(":")
         rng = Random(f"{route.procedural_seed()}:wish-roll:{floor}:{node_id}:{result['diceRoll']}")
-        pool = [item for item, _ in available_run_relics(
+        pool = available_run_relics(
             roguelike_theme(route.theme_id), current["inventory"], grade=current["game"]["modeGrade"],
-        )]
-        extra = [item for item in pool if item != wished]
+        )
+        extra = [pair for pair in pool if pair[0] != wished]
+        weights = economy("wish.rarity")
         gained = []
         if event["diceResultClass"] == "BAD":
-            gained = [rng.choice(extra)] if extra else []
+            gained = [item for item, _ in draw_relics(rng, extra, 1, weights)]
         else:
             gained = [wished]
-            if event["diceResultClass"] == "BEST" and extra:
-                gained.append(rng.choice(extra))
+            if event["diceResultClass"] == "BEST":
+                gained += [item for item, _ in draw_relics(rng, extra, 1, weights)]
         for relic in gained:
             route.add_run_relic(relic)
             record_roguelike_fact(route.player_data, "item_gain", itemId=relic, count=1, source="scene")

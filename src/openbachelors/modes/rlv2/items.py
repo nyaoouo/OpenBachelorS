@@ -3,13 +3,15 @@ from functools import cache, partial
 
 from ...const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
-from ...util.run_random import choice, random
+from ...util import run_random
+from ...util.run_random import random
+from ..run_economy import economy
 from . import THEMES, theme_of
 from .battle_pay import (
-    default_relic_rule, default_ticket_weights, extra_drop_chances, relic_row, reward_kind, stage_pay,
-    ticket_options, ticket_rows,
+    default_relic_rule, default_ticket_weights, relic_row, reward_kind, stage_pay, ticket_options, ticket_rows,
 )
 from .effects import RELIC_EFFECTS, RELICS, RelicEffect
+from .relic_draw import draw_relics
 from .relic_unlock import run_unlocked
 from .relics import level_rewards, raised_battle_earning
 from .meta import roguelike_experience_gain
@@ -345,7 +347,7 @@ def battle_rewards(
     """Prepare any route's earn adjustment from (game, inventory, stage_id) before paying battle rewards."""
     game, inventory = current["game"], current["inventory"]
     kind = reward_kind(theme, stage_id, battle_type)
-    default_experience, amount = resident_rewards or stage_pay(game["theme"], stage_id, kind)
+    default_experience, amount = resident_rewards or stage_pay(stage_id, kind)
     adjust_earn = prepare_earn(game, inventory, stage_id) if prepare_earn is not None else None
     if experience is None:
         experience = roguelike_experience_gain(player_data, default_experience)
@@ -392,15 +394,15 @@ def battle_rewards(
     seed = _battle_seed(player_data, current, stage_id)
     # A stage with its own pay has no relic row unless the route gives it a rule.
     if relic_rule is None and resident_rewards is None:
-        relic_rule = default_relic_rule(game["theme"], kind)
+        relic_rule = default_relic_rule(kind)
     relics = []
     if relic_rule is not None:
         pool = available_run_relics(theme, inventory, troop=troop, grade=grade, run_progress=run_progress)
         relics = relic_row(theme, inventory, pool, relic_rule, seed)
     if ticket_weights is None:
-        ticket_weights = (default_ticket_weights(game["theme"], kind),)
+        ticket_weights = (default_ticket_weights(kind),)
     tickets = ticket_rows(
-        theme, game["theme"], inventory, ticket_weights, ticket_options(game["theme"], stage_id, kind),
+        theme, game["theme"], inventory, ticket_weights, ticket_options(stage_id, kind),
         seed, ticket_changes or {},
     )
     for offered in (*tickets, relics, *drops):
@@ -414,13 +416,14 @@ def battle_rewards(
 
 def extra_battle_relic(theme, current, groups):
     pool_id = next((fields["id"]["valueStr"] for fields in squad_buff_fields(theme, current, "drop_extra_pool")), None)
-    chance = extra_drop_chances().get(pool_id)
+    chance = economy("extra_drop.chance").get(pool_id)
     if chance is None or random() >= chance:
         return None
     shown = {item["id"] for group in groups for item in group["items"]}
     relics = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
-    pool = [item_id for item_id, _ in relics if item_id not in shown]
-    return choice(pool) if pool else None
+    pool = [relic for relic in relics if relic[0] not in shown]
+    picked = draw_relics(run_random, pool, weights=economy("free.relic_rarity"))
+    return picked[0][0] if picked else None
 
 
 def unsupported_relic_effects(theme_id, theme):

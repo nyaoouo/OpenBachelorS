@@ -23,7 +23,6 @@ INITIAL_TICKET_POOLS = {
     "pool_init_recruit_random_sp": "_sp",
     "pool_init_recruit_random_vip": "_vip",
 }
-EXTRA_SHOP_POOLS = ("pool_shop_upgrade", "pool_shop_upgrade_1")
 TEMPORARY_TICKET_KINDS = ("TEMP_TICKET", "SINGLE_RAND_FREE")
 ALL_DIRECT_TICKET = r"_double_\d+_vip$"
 HELD_COST_KEYS = (
@@ -194,30 +193,25 @@ def squad_shop_members(theme, item_id, destination, available_professions, tempo
     return [member for member in members if member in tickets]
 
 
-def extra_shop_pools(theme, bank):
-    """Pool names of the shelf positions added by unlocked ADD_SHOP_POS bank rewards, cheapest reward first."""
-    rewards = sorted(
-        (reward.copy() for _, reward in theme["bankRewards"] if reward["rewardType"] == "ADD_SHOP_POS"),
-        key=lambda reward: reward["unlockGoldCnt"],
+def extra_shop_goods(theme, bank):
+    """How many goods the unlocked ADD_SHOP_POS rewards of the bank add to a shelf."""
+    return sum(
+        reward["rewardType"] == "ADD_SHOP_POS"
+        and reward["rewardId"] in bank["reward"] and bool(bank["reward"][reward["rewardId"]])
+        for _, reward in theme["bankRewards"]
     )
-    unlocked = [
-        reward for reward in rewards
-        if reward["rewardId"] in bank["reward"] and bank["reward"][reward["rewardId"]]
-    ]
-    return list(EXTRA_SHOP_POOLS[:len(unlocked)])
 
 
 def squad_shop_ticket(
-    theme, inventory, candidate_count, available_professions, shelf_ids=(), *,
-    temporary_available=True, pool="pool_recruit_2",
+    theme, inventory, candidate_count, available_professions, shelf_ids=(), *, temporary_available=True,
 ):
-    """Ticket a squad's mapping puts into the shelf position of `pool`, or None to keep its default."""
+    """The ticket a squad's mapping puts into the second ticket position of a shelf, or None to keep its default."""
     if candidate_count < 1:
         return None
     item_ids = (item["id"] for _, item in inventory["relic"])
     for item_id, _, _, values in squad_buffs(theme, item_ids, ("change_shop_slot_pool",)):
         source, _, destination = values["mapping"].partition(":")
-        if source != pool:
+        if source != "pool_recruit_2":
             continue
         members = squad_shop_members(theme, item_id, destination, available_professions, temporary_available)
         if members:

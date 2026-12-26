@@ -3,6 +3,7 @@ from random import Random
 
 from ....const.filepath import OPENING_BLACKFLOW_LAYOUTS
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from ..base import ThemeModule
 from .rules import BLACKFLOW_STEPS
 from .ending_4 import on_island
@@ -11,36 +12,6 @@ from .ending_3 import CEREMONY_SCENE
 
 BLACKFLOW_LAYOUTS = "blackflowLayouts"
 _ANY = 99
-# floor: (mean count, nearest, farthest, excluded steps), 6 and 7 being the layouts of VI; placed in this order.
-_RULES = {
-    "duel": {3: (0.9, 2, 4), 4: (0.9, 2, _ANY), 5: (0.8, 2, 4)},
-    "employ": {2: (0.55, 2, 5), 3: (0.95, 4, _ANY), 4: (0.4, 2, 3), 5: (0.8, 3, 5)},
-    "scout": {2: (0.9, 2, 4), 3: (0.9, 2, 4), 4: (0.9, 2, 4)},
-    "sacrifice": {2: (0.55, 3, 5), 3: (0.95, 3, 6), 4: (0.7, 2, 4), 5: (1, 2, _ANY)},
-    "portal": {3: (0.45, 5, 6), 4: (0.75, 5, 8), 5: (0.95, 3, 8)},
-    "light": {2: (0.75, 3, 6), 3: (1, 4, 7), 4: (1, 3, 8), 5: (1, 5, 8)},
-    "evacuate": {1: (0.25, 4, 4), 2: (0.1, 4, 7), 4: (0.6, 5, _ANY)},
-    "scrap_shop": {1: (0.1, 3, 4), 2: (0.95, 2, 6), 3: (1, 3, 6), 4: (0.95, 2, 6), 5: (1, 2, _ANY, 5)},
-    "shop": {2: (0.35, 3, 6), 3: (1, 3, 6), 4: (0.95, 2, _ANY), 5: (1.1, 1, _ANY, 3, 4)},
-    "rest": {2: (0.35, 2, 5), 3: (0.9, 3, 6), 4: (0.9, 2, _ANY), 5: (1.1, 2, _ANY), 7: (1, 1, _ANY)},
-    # Only wanted rows: the three sandboxes, LOCAL within the 8 points of floor V.
-    "story": {5: (0, 3, 8)},
-    # A pair or none.
-    "door": {3: (1.8, 1, _ANY), 4: (1.8, 1, _ANY), 5: (1.8, 1, _ANY)},
-    "elite": {1: (0.65, 3, 4), 2: (0.7, 3, 7), 3: (1.9, 3, _ANY), 4: (1.9, 3, _ANY), 5: (2.3, 3, _ANY),
-              6: (2, 1, _ANY)},
-    "wish": {1: (0.6, 2, 4), 2: (0.75, 4, 7), 3: (1.2, 4, _ANY), 4: (1, 4, _ANY), 5: (2, 1, _ANY), 6: (1, 1, _ANY)},
-    "incident": {1: (0.85, 2, 4), 2: (1.8, 2, 7), 3: (2.4, 1, _ANY, 2), 4: (2.2, 1, _ANY, 3), 5: (3.3, 1, _ANY),
-                 6: (1, 1, _ANY), 7: (1, 1, _ANY)},
-    "battle": {1: (0.65, 3, 4), 2: (0.8, 3, 7), 3: (3.2, 1, _ANY, 3), 4: (2.6, 1, _ANY, 3), 5: (3.5, 1, _ANY, 3),
-               6: (1, 1, _ANY)},
-}
-# The nodes of 熄日余径 besides its 命运所指.
-_ISLAND_KINDS = {
-    3: ("battle", "elite", "incident", "rest", "wish"),
-    4: ("battle", "battle", "elite", "incident", "rest", "wish"),
-    5: ("battle", "elite", "elite", "incident", "wish", "sacrifice", "shop", "duel"),
-}
 
 
 def _layouts(section, floor):
@@ -127,7 +98,7 @@ def _place_wanted(wanted, table, floor_seed, free, distances, placed, contents, 
     for row in wanted:
         cells = [cell for cell in free if cell not in placed]
         cells = [cell for cell in cells if cell in near] or cells
-        rule = _RULES.get(row["kind"], {}).get(table)
+        rule = economy("grid.nodes").get(row["kind"], {}).get(table)
         cells = [cell for cell in cells if _in_band(rule, distances[cell])] or cells
         if not cells:
             continue
@@ -137,16 +108,18 @@ def _place_wanted(wanted, table, floor_seed, free, distances, placed, contents, 
 
 
 def _place_kinds(table, floor_seed, cells, distances, placed, wanted):
-    taken = Counter(row["kind"] for row in wanted)
-    for kind, floors in _RULES.items():
+    taken, factor = Counter(row["kind"] for row in wanted), economy("floor.kind_factor")
+    for kind, floors in economy("grid.nodes").items():
         if table not in floors:
             continue
         rule = floors[table]
         rng = Random(f"{floor_seed}:cells:{kind}")
         if kind == "door":
+            # A pair or none.
             count = 2 * (rng.random() < rule[0] / 2)
         else:
-            count = int(rule[0]) + (rng.random() < rule[0] % 1)
+            mean = rule[0] * factor.get(kind, 1)
+            count = int(mean) + (rng.random() < mean % 1)
         free = [cell for cell in cells if cell not in placed and _in_band(rule, distances[cell])]
         for cell in rng.sample(free, min(max(count - taken[kind], 0), len(free))):
             placed[cell] = kind
@@ -212,7 +185,8 @@ def build_grid_floor(
         placed[fate] = "story"
         contents[fate] = {"realContent": {"scene": island["scene"]}}
         others = sorted(cell for cell in following if cell[0] >= column and cell != fate)
-        placed.update(zip(rng.sample(others, len(_ISLAND_KINDS[floor])), _ISLAND_KINDS[floor]))
+        kinds_there = economy("grid.island_nodes")[floor]
+        placed.update(zip(rng.sample(others, len(kinds_there)), kinds_there))
 
     cells = sorted(following)
     for cell in cells:

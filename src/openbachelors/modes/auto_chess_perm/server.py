@@ -21,7 +21,7 @@ from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.player_data import PlayerData
 from ...util.profile_store import get_opening_profile_lock, get_opening_profile_path
-from . import scene, state, team, wire
+from . import fight_save, scene, state, team, wire
 from .wire import TeamState
 
 
@@ -32,8 +32,10 @@ JOIN_REFUSED = {scene: 102, team: 602}
 # struct linger {on, 0 seconds}
 RESET_ON_CLOSE = struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0)
 # A client sends a heartbeat every 3 seconds. A fight waits for a silent one, since the client goes on where it was
-# when it comes back; one that stays away is forgotten.
-SILENT_SECONDS, AWAY_SECONDS = 10, 3600
+# when it comes back.
+SILENT_SECONDS = 10
+# A server that is killed loses at most this much of a fight.
+SAVE_SECONDS = 2
 logger = logging.getLogger(__name__)
 _server = None
 _writers = set()
@@ -59,11 +61,24 @@ class _Link:
 
 class _Lockstep:
     """A running fight: a leader round advances by the steps of the server, an ordinary one has a time limit. It stands
-    still while its client is away."""
+    still while its client is away, on disk once the connection is gone."""
 
-    def __init__(self, entry, run, key):
-        self.key, self.finish, self.fight = key, entry.finish, entry.live(run)
-        self.link = self.task = None
+    def __init__(self, entry, run, account, key):
+        self.account, self.key, self.finish, self.fight = account, key, entry.finish, entry.live(run)
+        self.link = self.task = self.saved = None
+        fight_save.restore(account, key, self.fight)
+
+    def unsaved(self):
+        """What to write, None when nothing changed since the last time."""
+        data = fight_save.content(self.key, self.fight)
+        if data == self.saved:
+            return None
+        self.saved = data
+        return data
+
+    def save(self):
+        if (data := self.unsaved()) is not None:
+            fight_save.write(self.account, data)
 
 
 def _phase(run):
@@ -123,6 +138,8 @@ async def _join(link, body):
     await link.send([(wire.JOIN_DOWN, {"time": int(faketime()), "code": code}), *replies])
     if code == JOIN_OK:
         _watch(link, run)
+        if link.side is scene and account in _lockstep:
+            _lockstep[account].fight.broken = True
 
 
 async def _receive(link, message_id, data):
@@ -179,30 +196,35 @@ def _watch_lockstep(link, run):
         if running is not None:
             running.task.cancel()
         return
-    key = link.room, run["game"]["round"]
+    key = [link.room, run["game"]["round"]]
     if running is None or running.key != key:
         if running is not None:
             running.task.cancel()
-        running = _lockstep[link.account] = _Lockstep(entry, run, key)
-        running.task = _start_task(_run_lockstep(link.account, running))
+        running = _lockstep[link.account] = _Lockstep(entry, run, link.account, key)
+        running.task = _start_task(_run_lockstep(running))
     running.link = link
 
 
-async def _run_lockstep(account, running):
-    pause, last = state.rules()["bossStepSeconds"], time.monotonic()
+async def _run_lockstep(running):
+    account, pause, saved = running.account, state.rules()["bossStepSeconds"], time.monotonic()
     try:
         while not running.fight.over:
             await asyncio.sleep(pause)
             now = time.monotonic()
             if running.link is None:
-                if now - last > AWAY_SECONDS:
-                    return
-            elif now - running.link.heard < SILENT_SECONDS:
-                last = now
+                running.save()
+                return
+            if now - running.link.heard < SILENT_SECONDS:
                 try:
                     await running.link.send(running.fight.step())
                 except ConnectionError:
                     running.link = None
+            else:
+                running.fight.broken = True
+            if now - saved >= SAVE_SECONDS:
+                saved = now
+                if (data := running.unsaved()) is not None:
+                    _start_task(asyncio.to_thread(fight_save.write, account, data))
         async with _profile(account) as player_data:
             run = state.saved(player_data).get("run")
             replies = [] if scene.lockstep(run) is None else scene.end_lockstep(run, running.finish, running.fight)
@@ -295,6 +317,8 @@ async def stop_server():
     if server is None:
         return
     server.close()
+    for running in _lockstep.values():
+        running.save()
     for task in _tasks:
         task.cancel()
     for writer in _writers:

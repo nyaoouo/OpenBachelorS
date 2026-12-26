@@ -2,6 +2,7 @@ from ..const.filepath import MAIL_JSON
 from ..util.const_json_loader import const_json_loader
 from ..admin.mail import expire_player_mail, list_player_admin_mail
 from ..mail.system_mail import deliver_opening_system_mail
+from . import hints
 
 
 # Static birthday mails are not listed in opening mode; /user/bindBirthday is not implemented.
@@ -44,5 +45,8 @@ def get_player_mailbox(player_data):
 
 
 def refresh_mail_flag(player_data):
-    _, pending_mail_set = get_player_mailbox(player_data)
+    mail_json_obj, pending_mail_set = get_player_mailbox(player_data)
     player_data["pushFlags"]["hasGifts"] = int(bool(pending_mail_set))
+    hints.mail_waiting(player_data, {
+        mail["mailId"]: mail["subject"] for mail in mail_json_obj["mailList"] if mail["mailId"] in pending_mail_set
+    })

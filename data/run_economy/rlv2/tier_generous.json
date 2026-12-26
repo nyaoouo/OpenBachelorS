@@ -1,0 +1,21 @@
+{
+  "shared": {
+    "shop.relic_slots": [6],
+    "shop.relic_rarity": {"NORMAL": 22, "RARE": 40, "SUPER_RARE": 38},
+    "wish.rarity": {"NORMAL": 25, "RARE": 52, "SUPER_RARE": 23},
+    "battle.relic_percent": {"cntBattleNormal": 25, "cntBattleElite": 100, "cntBattleBoss": 100},
+    "battle.relic_rarity": {"cntBattleNormal": {"NORMAL": 33, "RARE": 55, "SUPER_RARE": 12}, "cntBattleElite": {"NORMAL": 33, "RARE": 55, "SUPER_RARE": 12}, "cntBattleBoss": {"SUPER_RARE": 1}},
+    "battle.chest_weights": {"norm": 45, "rare": 30, "bad": 25},
+    "floor.kind_factor": {"wish": 1.6, "rest": 1.3, "shop": 1.3, "elite": 0.8}
+  },
+  "seasons": {
+    "rogue_4": {
+      "battle.chest_weights": {"norm": 30, "rare": 35, "bad": 35}
+    },
+    "rogue_6": {
+      "battle.chest_weights": {"norm": 70, "rare": 46, "bad": 39, "tool": 35},
+      "wish.refreshed_rarity": {"NORMAL": 0, "RARE": 35, "SUPER_RARE": 65},
+      "floor.kind_factor": {"wish": 1.3, "rest": 1.2, "shop": 1.15, "elite": 0.9}
+    }
+  }
+}

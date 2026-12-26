@@ -22,12 +22,14 @@ from ..util.player_data import (
 )
 from ..util import item_audit
 from ..util.mail_helper import refresh_mail_flag
+from ..util import hints
 from ..util.helper import get_username_by_token
 from ..util.faketime import faketime
 from ..medals.activity import refresh_opening_activity_medal_progress
 from ..user.ap import refresh_expired_ap_supplies
 from ..medals.building import refresh_opening_building_medals
 from ..campaign_v2.battle import reconcile_opening_campaign_medals
+from ..campaign_v2.rotation import adopt_campaign_choice
 from ..char_build.char_template import repair_unlocked_patch_forms
 from ..building.clue import refresh_opening_clue_flag
 from ..user.cosmetic_progress import refresh_opening_retro_backgrounds
@@ -114,6 +116,7 @@ async def account_syncData(request: Request):
     t = int(faketime())
     refresh_expired_ap_supplies(player_data, t)
     if player_data.is_opening:
+        adopt_campaign_choice(player_data)
         refresh_opening_training_event(player_data, t)
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, t)
@@ -161,6 +164,7 @@ async def account_syncData(request: Request):
     for stage_id in battle_replay_lst:
         player_data["dungeon"]["stages"][stage_id]["hasBattleReplay"] = 1
 
+    hints.forget(player_data)
     refresh_mail_flag(player_data)
 
     delta_response = player_data.build_delta_response()

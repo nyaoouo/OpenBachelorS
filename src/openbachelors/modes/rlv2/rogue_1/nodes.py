@@ -14,7 +14,6 @@ REST_FIRST = {
 
 REST_CORNER = {
     "enter": "scene_rest_enter",
-    "count": 3,
     "first": REST_FIRST,
     "scenes": {"scene_rest_enter", *(f"scene_rest_{number}" for number in range(1, 5))},
 }

@@ -1,7 +1,10 @@
 """rogue_2 水月与深蓝之树: 诡意行商, whose shelf a die renews (dicegroup_5)."""
+from ....util import run_random
 from ....util.run_random import random, sample
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
 from ..meta import roguelike_talent_ids
+from ..relic_draw import draw_relics
 from ..shop import is_shop_event, shop_content
 from ..shop_refresh import shop_refresh_fields, shop_refresh_goods
 from .battle import DICE_ITEM
@@ -15,11 +18,8 @@ SHOP_REFRESH = "mizukiShopRefresh"
 REFRESH_RULE = {"limit": 99, "base": 1, "step": 0}
 # PRTS: below the GOOD result two slots are renewed.
 FEW_SLOTS = 2
-# The talents 交涉: (talent, price rate), the best first; each good takes it with TALENT_DISCOUNT_CHANCE.
+# The talents 交涉: (talent, price rate), the best first; each good takes it by `shop.talent_discount_chance`.
 TALENT_DISCOUNTS = (("rogue_2_outbuff_54", 0.4), ("rogue_2_outbuff_12", 0.6), ("rogue_2_outbuff_9", 0.8))
-TALENT_DISCOUNT_CHANCE = 0.4
-# The BEST result: this many relics of the new shelf at this price rate.
-BEST_DISCOUNTS = (2, 0.5)
 
 
 def die_shop_site(route, current):
@@ -82,7 +82,7 @@ def discount(good, rate):
 def better_shelf(relics, shelf):
     """The shelf of the BEST result: no relic of the lowest rarity."""
     rare = [row for row in relics if row[1] != "NORMAL"]
-    return sample(rare, min(len(shelf), len(rare)))
+    return draw_relics(run_random, rare, len(shelf), economy("shop.relic_rarity"))
 
 
 def renewed_goods(route, current, shop, result_class, bought):
@@ -97,12 +97,13 @@ def renewed_goods(route, current, shop, result_class, bought):
     if result_class == "BEST":
         items = roguelike_theme(route.theme_id)["items"]
         relics = [good for good in new if items[good["itemId"]]["type"] == "RELIC"]
-        for good in sample(relics, min(BEST_DISCOUNTS[0], len(relics))):
-            discount(good, BEST_DISCOUNTS[1])
+        count, price_rate = economy("shop.best_discount")
+        for good in sample(relics, min(count, len(relics))):
+            discount(good, price_rate)
     talents = roguelike_talent_ids(route.player_data, route.theme_id, current["game"])
     if rate := next((rate for talent, rate in TALENT_DISCOUNTS if talent in talents), None):
         for good in new:
-            if random() < TALENT_DISCOUNT_CHANCE:
+            if random() < economy("shop.talent_discount_chance"):
                 discount(good, rate)
     return goods
 

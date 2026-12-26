@@ -3,6 +3,7 @@ from random import Random
 
 from ....const.filepath import CHARACTER_TABLE
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from ..game import roguelike_theme
 from ..incident import LEAVE, held_amount
 from ..incident_events import option
@@ -15,7 +16,6 @@ from .sky_nodes import SkyNode
 
 
 BOARD = "scene_ro5_bosslokk_enter"
-BOARD_FIRST = 0.99  # 执棋 is the first gate opened, else the second [player model]
 CAMP = "scene_ro5_lokksp_enter"  # 只为明日
 SCOUTS = 3  # number of its choice which sends an operator into the scroll
 
@@ -89,10 +89,11 @@ LUCK_SIGNS = {"16": 11, "26": 24, "36": 28, "46": 32, "56": 36}  # the first of 
 
 def _lose_candle(route, key):
     """The throw failed: a candle for the try, though the node stays open."""
-    from .sky import STEP_COST, spend_candles
+    from .sky import spend_candles
 
-    spend_candles(route.player_data["rlv2"]["current"], STEP_COST)
-    route.record_item("item_spend", SKY_CANDLE, STEP_COST, "yan_sky")
+    cost = economy("sky.step_candles")
+    spend_candles(route.player_data["rlv2"]["current"], cost)
+    route.record_item("item_spend", SKY_CANDLE, cost, "yan_sky")
 
 
 def _scratch(route, key):
@@ -172,7 +173,9 @@ def _open(route, current, node_id, record):
     if "scene" not in record:
         sky = route.sky_progress()
         sky["gates"] += 1
-        board = 1 if Random(f"{route.procedural_seed()}:yan-sky-board").random() < BOARD_FIRST else 2
+        # 执棋 is the first gate opened, else the second.
+        first = Random(f"{route.procedural_seed()}:yan-sky-board").random() < economy("sky.board_first_chance")
+        board = 1 if first else 2
         record["scene"] = BOARD if sky["gates"] == board else record["trial"]
     show_scene(route, current, node_id, record)
 

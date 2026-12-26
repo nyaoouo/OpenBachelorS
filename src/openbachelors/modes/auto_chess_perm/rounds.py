@@ -13,8 +13,9 @@ from .wire import GameState
 # The client shows the end of a rest phase or a team state; nothing happens then.
 FAR_SECONDS = 86400
 BATTLE_GRACE_SECONDS = 5
-# What a client may still have to report when the time of a fight is up, or after a break.
-LATE_REPORT_SECONDS = 3
+# How long a client may still report when the time of a fight is up. What it killed while its connection was gone
+# comes only with its report of the end, when no enemy is left.
+LATE_REPORT_SECONDS, BREAK_REPORT_SECONDS = 3, 60
 EXTRA_CHOICES = 3
 # The client draws the enemies of all rounds once, and the operators in play never change: no copy of them is needed.
 UNCHANGED = frozenset({"enemies"})
@@ -364,15 +365,17 @@ def finish(run, won):
 class TimedFight:
     """An ordinary fight in memory: its kills, and whether its time is up."""
 
+    KEPT = ("killed", "late")
+
     def __init__(self, run):
-        self.end = run["game"]["forceEndTs"] + LATE_REPORT_SECONDS
-        self.killed, self.over, self.last = set(), False, 0
+        self.end, self.late = run["game"]["forceEndTs"], LATE_REPORT_SECONDS
+        self.killed, self.over, self.broken = set(), False, False
 
     def step(self):
         now = faketime()
-        if now - self.last > 1:
-            self.end = max(self.end, now + LATE_REPORT_SECONDS)
-        self.last, self.over = now, now >= self.end
+        if self.broken:
+            self.end, self.late, self.broken = max(self.end, now), BREAK_REPORT_SECONDS, False
+        self.over = now >= self.end + self.late
         return []
 
     def receive(self, message_id, body):

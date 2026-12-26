@@ -1,17 +1,20 @@
 from functools import cache
 from random import Random
 
+from ..run_economy import economy
 from . import THEMES, theme_of
 from .game import roguelike_theme, record_roguelike_fact
 from .items import available_run_relics
 from .nodes import (
     NODE_KINDS,
+    DrawnNodes,
     node_scene,
     normal_run,
     place_variable_cell,
     talent_unlocked,
     variable_cell_kind,
 )
+from .relic_draw import draw_relics
 
 
 SACRIFICE_RECORDS = "sacrificeNodes"
@@ -20,7 +23,6 @@ LEAVE = "choice_leave"
 TIER_OF_RARITY = {"NORMAL": "low", "RARE": "mid", "SUPER_RARE": "high"}
 RARITY_OF_TIER = {value: key for key, value in TIER_OF_RARITY.items()}
 SWAPPABLE_TYPES = ("RELIC", "FEATURE")
-FLOORS = (2, 3, 4)
 
 
 def sacrifice_task_open(talent):
@@ -76,7 +78,7 @@ def gate_open(current, gate, collapse_gate):
     return gate is None or collapse_level(current) >= collapse_gate
 
 
-class SacrificeNodes:
+class SacrificeNodes(DrawnNodes):
     """SACRIFICE content: hand over one relic through /rlv2/sacrificeChoice and take a reward by its rarity."""
 
     kind = "SACRIFICE"
@@ -87,15 +89,22 @@ class SacrificeNodes:
             return None
         return route.theme_id
 
-    def offers(self, route, floor):
-        theme = self.content(route)
-        if theme is None or floor not in FLOORS:
-            return False
+    def unlocked(self, route, theme):
         talent = next(iter(theme_of(theme).nodes.sacrifice.events.values()))["talent"]
         return talent is None or talent_unlocked(route, talent)
 
+    def room(self, route, floor):
+        theme = self.content(route)
+        return super().room(route, floor) if theme is not None and self.unlocked(route, theme) else 0
+
+    def offers(self, route, floor):
+        theme = self.content(route)
+        if theme is None or floor not in economy("sacrifice.floors"):
+            return False
+        return self.unlocked(route, theme)
+
     def fixed(self, route, floor):
-        return floor in theme_of(route.theme_id).nodes.sacrifice.fixed_floors
+        return floor in economy("sacrifice.fixed_floors")
 
     def event(self, route, scene_id):
         events, _ = _events()
@@ -225,12 +234,12 @@ class SacrificeNodes:
             for spec in specs:
                 if spec[0] == "relic":
                     wanted = RARITY_OF_TIER.get(spec[1])
-                    candidates = [item_id for item_id, rarity in pool if item_id not in taken and rarity == wanted]
-                    candidates = candidates or [item_id for item_id, _ in pool if item_id not in taken]
+                    left = [pair for pair in pool if pair[0] not in taken]
+                    candidates = [pair for pair in left if pair[1] == wanted] or left
                     if not candidates:
                         complete = False
                         break
-                    picked = rng.choice(candidates)
+                    picked = draw_relics(rng, candidates, 1, economy("event.relic_rarity"))[0][0]
                     taken.add(picked)
                     entry["shown"].append([picked, 1])
                 elif spec[0] == "item":

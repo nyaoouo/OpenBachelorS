@@ -1,7 +1,9 @@
 """The ordinary 不期而遇 of 黑流树海: their floors, scenes, trades and battles."""
 from random import Random
 
+from ...run_economy import economy
 from ..map import available_stages, stage_choices
+from ..relic_draw import draw_relics
 from ....util.run_random import weighted_sample
 
 
@@ -17,20 +19,6 @@ INCIDENT_FLOORS = {
 _REPEATABLE = {"res2", "res3", "res5"}
 # The kind of node an event leads to; without one on the floor it stays away.
 _LEADS_TO = {"task2": "employ", "task1": "savage"}
-# observed counts, lubiao.wiki, not official weights (per mille of 敲动杠杆); 0 was never seen on that floor
-INCIDENT_WEIGHTS = {
-    1: {"res1": 1480, "res2": 720, "res5": 1000, "bat1": 2420},
-    2: {"res1": 451, "res2": 113, "res3": 0, "res4": 426, "res5": 1000, "relic1": 401, "hire1": 790,
-        "bat1": 400, "bat2": 953, "normal4": 0, "task2": 377},
-    3: {"res3": 1081, "res4": 1144, "res5": 1000, "relic1": 614, "relic2": 347, "hire1": 1162,
-        "bat2": 519, "bat3": 1049, "bat5": 464, "normal2": 0, "bat6": 915, "normal4": 887, "task2": 408},
-    4: {"res3": 282, "res4": 1014, "res5": 1000, "relic1": 568, "relic2": 476, "hire1": 555,
-        "bat3": 441, "bat4": 800, "bat5": 1448, "normal2": 1853, "bat6": 670, "normal4": 1189, "task2": 324,
-        "normal5": 1037, "task1": 746},
-    5: {"res3": 120, "res4": 896, "res5": 1000, "relic1": 0, "relic2": 268, "hire1": 0,
-        "bat4": 973, "bat5": 827, "normal2": 858, "normal4": 855, "task1": 580},
-    6: {"res3": 1364, "res5": 1000, "relic2": 434, "bat4": 558, "normal4": 1166},
-}
 _HOLES = ("bat6", "bat6b")
 _HOLE_CHOICES = {
     "enter": (1, 2), 6: (7, 8), 12: (13, 8), 17: (18, 8),
@@ -191,10 +179,13 @@ def incident_family(scene):
 
 
 def draw_incidents(floor, count, seen, seed, kinds=()):
-    """The entry scenes of a floor with these node kinds; a visited family stays out, or comes at half weight."""
+    """The entry scenes of a floor with these node kinds; a visited family stays out, or comes at the repeat factor."""
+    # The repeat factor as two whole weights, which weighted_sample needs.
+    seen_times, new_times = economy("incident.repeat_factor").as_integer_ratio()
     weights = {
-        family: weight * (1 if family in seen else 2)
-        for family, weight in INCIDENT_WEIGHTS[floor].items() if (family not in seen or family in _REPEATABLE)
+        family: weight * (seen_times if family in seen else new_times)
+        for family, weight in economy("incident.weights")[floor].items()
+        if (family not in seen or family in _REPEATABLE)
         and (family not in _LEADS_TO or _LEADS_TO[family] in kinds)
     }
     return [f"scene_ro6_{family}_enter" for family in weighted_sample(Random(seed), weights, count)]
@@ -240,8 +231,9 @@ def hidden_incident_choices(scene, seed, *, prop, held_parts, held_relics, sap_o
 
 def lake_answer(seed, *, precious):
     """The scene after the last coin: a battle or, while one is left, a precious relic."""
-    # observed share per thousand, lubiao.wiki, not an official weight.
-    return Random(f"{seed}:lake").choices((_LAKE_BATTLE, _LAKE_GIFT), (803, 197))[0] if precious else _LAKE_BATTLE
+    if not precious:
+        return _LAKE_BATTLE
+    return Random(f"{seed}:lake").choices((_LAKE_BATTLE, _LAKE_GIFT), economy("incident.lake_weights"))[0]
 
 
 def drawn_scene(choice, seed):
@@ -268,6 +260,7 @@ def incident_battle_pay(stage, seed):
 def incident_battle_relics(stage, seed, relics):
     """The relic groups of an event battle, each with two different relics to pick from."""
     _, _, count, pool = _BATTLE_PAY[stage]
-    candidates = [item for item, rarity in relics if pool == ANY_RELIC or rarity == pool]
-    picked = Random(f"{seed}:relics").sample(candidates, min(2 * count, len(candidates)))
+    candidates = [relic for relic in relics if pool == ANY_RELIC or relic[1] == pool]
+    drawn = draw_relics(Random(f"{seed}:relics"), candidates, 2 * count, economy("event.relic_rarity"))
+    picked = [item for item, _ in drawn]
     return [picked[place::count] for place in range(min(count, len(picked)))]

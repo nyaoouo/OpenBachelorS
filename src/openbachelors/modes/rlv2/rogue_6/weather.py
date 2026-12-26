@@ -17,8 +17,10 @@ from .scrap import (
     scrap_catalogue,
 )
 from .fog import VISIBLE, fog_visibility
+from ...run_economy import economy
 from ..items import apply_run_resource
 from ..map import GRID_EMPTY
+from ..relic_draw import draw_relics
 
 
 BLACKFLOW_WEATHER = "blackflowWeather"
@@ -123,11 +125,12 @@ def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes,
         return None
     main_id = rng.choice(mains)
     new_land = f"{WEATHER_NEW_LAND}_{tier}"
-    # The official rate is unknown. Use a separate local 1-in-1000 roll
-    # so selecting this family cannot change the existing policy draw.
+    # A separate roll, so selecting this family cannot change the existing policy draw.
     if (
         has_eyes and natural and new_land in catalogue["mainWeatherData"]
-        and random.Random(f"{map_seed}:{floor}:weather:beautiful-new-land").randrange(1000) == 0
+        and random.Random(f"{map_seed}:{floor}:weather:beautiful-new-land").randrange(
+            economy("weather.new_land_one_in"),
+        ) == 0
     ):
         main_id = new_land
     sub_id = ""
@@ -422,10 +425,11 @@ def weather_clear(state, *, zone_index, node_id, won):
     )
 
 
-def weather_relics(candidate_ids, count, map_seed, zone_index):
+def weather_relics(candidates, count, map_seed, zone_index):
+    """Ids of the relics of a cleared weather; `candidates` holds (id, rarity) pairs."""
     rng = random.Random(f"{map_seed}:{zone_index}:treasure")
-    pool = sorted(candidate_ids)
-    return rng.sample(pool, min(count, len(pool)))
+    picked = draw_relics(rng, sorted(candidates), count, economy("free.relic_rarity"))
+    return [item_id for item_id, _ in picked]
 
 
 def warehouse_shop_stock(goods, ordinary_relic_ids, ordinary_ticket_ids, removed):

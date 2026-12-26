@@ -1,4 +1,5 @@
 from ....util import run_random as random
+from ...run_economy import economy
 from ..base import ThemeModule
 from ..route import theme_module
 
@@ -8,7 +9,6 @@ MODEL_MARKER = "samiChaosModel"
 MODEL = 2
 AUTO_MODES = ("NORMAL", "EASY", "MONTH_TEAM")
 INTERLAYER_ZONES = frozenset(f"zone_{index}" for index in range(2, 7))
-BASES = tuple(f"rogue_3_chaos_{index}" for index in range(1, 9))
 
 
 def _chaos_module():
@@ -57,7 +57,7 @@ def _base(paradigm):
 def _gain_options(active):
     present = {_base(item): item for item in active}
     options = []
-    for base in BASES:
+    for base in economy("paradigm.candidates"):
         if base not in present:
             if len(active) < max_slots():
                 options.append(base)

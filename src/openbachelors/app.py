@@ -74,6 +74,7 @@ from .activities import ACTIVITIES
 from .const.filepath import CONFIG_JSON
 from .modes.auto_chess_perm import routes as auto_chess_routes
 from .modes.auto_chess_perm import server as auto_chess_server
+from .modes.run_economy import check_economies
 from .modes.sandbox_perm import TOPICS
 from .modes.sandbox_perm import routes as sandbox_perm_routes
 from .registry import check_registries
@@ -232,6 +233,7 @@ for entry in (*content.REGISTRY, *ACTIVITIES):
         app.include_router(entry.router)
 bp_pc_client.include_pc_routers(app, const_json_loader[CONFIG_JSON])
 check_registries()
+check_economies()
 
 if not is_android():
     import truststore

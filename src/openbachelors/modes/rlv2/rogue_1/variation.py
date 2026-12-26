@@ -1,10 +1,11 @@
 """rogue_1 傀影与猩红孤钻: 幻觉 and 融合, the ones which change battles and resources.
 
-Numbers from PRTS 猩红珍藏, chances ours; the ids of a floor are its zone's `variation`.
+Numbers from PRTS 猩红珍藏, chances ours (`variation.*` rows); the ids of a floor are its zone's `variation`.
 Not drawn: the map kinds 1, 2, 3, 13 and their fusions, 4 孤独 (needs hope prices by floor) and 11 痴愚.
 """
 from random import Random
 
+from ...run_economy import economy, floor_value
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..items import apply_run_resource
 from ..month_team import MONTH_TEAM
@@ -28,9 +29,10 @@ FUSIONS = {
     frozenset({PARANOID, SENSITIVE}): ANGST,
 }
 FUSION_GRADE = 11
-# Floor I to VI: chance of one; then, given one, of a second below and from grade 8.
-FIRST_CHANCE = (0.15, 0.25, 0.35, 0.45, 0.5, 0.4)
-SECOND_GRADE, SECOND_CHANCE, LATE_GRADE, LATE_SECOND_CHANCE = 2, 0.2, 8, 0.4
+# Deeper floors count as floor VI.
+LAST_FLOOR = 6
+# The grades from which a second one can come, and from which it comes more often.
+SECOND_GRADE, LATE_GRADE = 2, 8
 MONTH_TEAM_GRADE = 2
 FLOOR_GOLD = "floorGold"
 
@@ -72,13 +74,14 @@ def variation_buffs(variation, *, boss_stage):
 
 
 def draw_variations(seed, grade, floor):
-    floor = min(floor, len(FIRST_CHANCE))
+    floor = min(floor, LAST_FLOOR)
     rng = Random(f"{seed}:variation:{floor}")
-    if grade < 1 or rng.random() >= FIRST_CHANCE[floor - 1]:
+    if grade < 1 or rng.random() >= floor_value(economy("variation.first_chance"), floor):
         return []
     pool = [key for key, (minimum, closed) in KINDS.items() if grade >= minimum and floor not in closed]
     drawn = [rng.choice(pool)]
-    second = LATE_SECOND_CHANCE if grade >= LATE_GRADE else SECOND_CHANCE
+    early, late = economy("variation.second_chance")
+    second = late if grade >= LATE_GRADE else early
     if grade >= SECOND_GRADE and rng.random() < second:
         drawn.append(rng.choice([key for key in pool if key not in drawn]))
         fused = FUSIONS.get(frozenset(drawn))

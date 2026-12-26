@@ -36,12 +36,13 @@ from . import totem_buff as totem_rules
 from .merchant import (
     SAMI_MERCHANT_WISH,
     merchant_chest_gold,
+    merchant_chests,
     merchant_floor,
     merchant_wish_relic,
 )
 from .paradigm import mark_paradigm_run, mark_up_goods, paradigm_buffs
 from . import talents as talent_rules
-from .shop import add_theme_goods, buy_theme_good
+from .shop import add_theme_goods, buy_theme_good, sells_theme_goods
 from .traveler import SAMI_TRAVELER_START_GROUP, SAMI_TRAVELER_TICKET, traveler_floor
 from .vision import lose_vision, pay_floor_cost
 from . import ending_4 as eternity_route
@@ -221,6 +222,9 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
     def shop_relic_slots(self):
         current = self.player_data["rlv2"]["current"]
         return super().shop_relic_slots() + talent_rules.extra_shop_slots(self, current)
+
+    def shop_theme_slots(self, current):
+        return super().shop_theme_slots(current) if sells_theme_goods(self, current) else 0
 
     def refresh_site(self, current):
         return talent_rules.shop_refresh_site(self, current)
@@ -550,11 +554,15 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         node_type = self.node_type_name(target)
         if node_type == "SHOP":
             node_type = "BATTLE_SHOP"
+        hosted = self.hosted_kind(target) is not None
+        # Without the boss that ends the run it would have no end.
+        last_boss = not target["next"] and "zone_end" not in target
         if (
-            "zone_end" in target or "realContent" in target
+            last_boss or "realContent" in target and not hosted
             or not sami_route.valid_target(source, target, node_type)
         ):
             return self.unavailable_theme_action()
+        refresh_route.release_host(self, cursor["zone"], target)
         for piece in chosen:
             piece["used"] = True
         current["module"]["totem"]["totemPiece"] = pieces
@@ -703,7 +711,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         return eternity_route.offer_eternity_invitation(
             route, node={
                 "role": "shop", "nodeId": node["index"], "floor": self.logical_floor(cursor["zone"]),
-                "zoneId": zone["id"], "pos": node["pos"].copy(),
+                "zoneId": zone["id"],
             },
             relic_ids=(item["id"] for _, item in current["inventory"]["relic"]),
         )
@@ -773,8 +781,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         if destination_floor:
             finale_scene = eternity["scene"] if eternity and "stageId" in eternity else None
             sami_route.put_route_finale(zone, self.get_node_idx, types["boss"], finale_scene, destination["stageId"])
-        if eternity and "pos" in eternity:
-            sami_route.add_eternity_change(zone, self.get_node_idx, eternity)
+        if eternity and "stageId" not in eternity:
+            sami_route.add_side_story(zone, self.get_node_idx, types["boss"], eternity["scene"])
         if destination_floor:
             return zone
         route = endings["abyss"]
@@ -784,16 +792,43 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         if plan is None:
             return zone
         if not plan.get("requiresUrgent"):
-            sami_route.add_abyss_scout(zone, self.get_node_idx, plan["scene"])
+            sami_route.add_side_story(zone, self.get_node_idx, types["boss"], plan["scene"])
         else:
-            for node in zone["nodes"].values():
-                if (
-                    node["pos"]["x"] == 2 and node["pos"]["y"] > 0
-                    and abyss_roadnet_group(floor=floor, stage_id=node.get("stage"), has_roadnet=True)
-                ):
-                    route["urgent"] = {"nodeId": node["index"], "stageId": node["stage"]}
-                    break
+            self.hold_urgent_battle(zone, floor, types)
         return zone
+
+    def hold_urgent_battle(self, zone, floor, types):
+        """The route needs an emergency battle on this floor: turn a cell before the end into one if none was drawn."""
+        if any(node["type"] == types["elite"] for node in zone["nodes"].values()):
+            return
+        end = sami_route.end_column(zone["nodes"], types["boss"])
+        node = max(
+            (node for node in zone["nodes"].values() if 0 < node["pos"]["x"] < end),
+            key=lambda node: ("stage" in node, node["pos"]["x"]),
+        )
+        battles, _, _ = stage_choices(self.theme_id)
+        rng = Random(f"{self.procedural_seed()}:abyss-urgent:{floor}")
+        node.update(type=types["elite"], stage=rng.choice(available_stages(battles, floor, "e")))
+
+    def move_cursor(self, position):
+        if not super().move_cursor(position):
+            return False
+        self.bind_urgent_battle()
+        return True
+
+    def bind_urgent_battle(self):
+        """With the 路网 any emergency battle of the floor may lead to the captive: bind the one just entered."""
+        endings = self.current_endings()
+        route = endings["abyss"] if endings is not None else None
+        if route is None or route["phase"] != "roadnet":
+            return
+        current = self.player_data["rlv2"]["current"]
+        stage_id = self.node_stage(self.get_current_node())
+        if abyss_roadnet_group(
+            floor=self.logical_floor(current["player"]["cursor"]["zone"]), stage_id=stage_id,
+            has_roadnet=has_route_relic(current, sami_route.ABYSS_ROADNET),
+        ):
+            route["urgent"] = {"nodeId": self.get_current_node()["index"], "stageId": stage_id}
 
     def abyss_scene_choices(self, scene_id):
         endings = self.current_endings()
@@ -1049,18 +1084,24 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         reward["isPerfect"] = int(damage == 0)
         self.queue_battle_reward(reward)
 
-    def accepted_battle_route_reward(self, current, stage_id, result, reward):
+    def in_merchant_investigation(self, current):
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        if (
-            result[0] and "battleLog" in self.request_json
-            and challenge_variant(current["game"], progress) == SAMI_MERCHANT
-        ):
-            gold = roguelike_theme(self.theme_id)["gameConst"]["goldItemId"]
-            groups = reward["rewards"]
-            for count in merchant_chest_gold(stage_id, has_route_relic(current, SAMI_MERCHANT_LANCE)):
-                groups.append({"index": len(groups), "done": False, "items": [
-                    {"sub": 0, "id": gold, "count": count},
-                ]})
+        return challenge_variant(current["game"], progress) == SAMI_MERCHANT
+
+    def place_chests(self, current, stage_id):
+        if self.in_merchant_investigation(current):
+            return {"boxInfo": merchant_chests(roguelike_theme(self.theme_id), stage_id)}
+        return super().place_chests(current, stage_id)
+
+    def chest_gains(self, current, stage_id, battle):
+        if not self.in_merchant_investigation(current):
+            return super().chest_gains(current, stage_id, battle)
+        if "battleLog" not in self.request_json:
+            return (), 0
+        # LOCAL: the investigation pays its two chests of a battle without asking whether they were opened.
+        return merchant_chest_gold(stage_id, has_route_relic(current, SAMI_MERCHANT_LANCE)), 0
+
+    def accepted_battle_route_reward(self, current, stage_id, result, reward):
         node = self.get_current_node()
         for group in reward["rewards"]:
             for item in group["items"]:
@@ -1190,12 +1231,15 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
             self.finish_story_scene()
             return
         endings = self.current_endings()
+        if self.player_data.is_opening and roguelike_pending(current, "BATTLE_REWARD") is None:
+            if endings is not None:
+                self.replay_continuation(current, endings)
+            if self.replay_delta is None:
+                self.replay_exit_arrival(current)
+            return
         if endings is None:
             return super().rlv2_finishBattleReward()
         player = current["player"]
-        if roguelike_pending(current, "BATTLE_REWARD") is None:
-            self.replay_continuation(current, endings)
-            return
 
         node = self.get_current_node()
         cursor = player["cursor"]

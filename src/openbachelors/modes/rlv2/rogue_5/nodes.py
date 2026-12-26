@@ -1,12 +1,14 @@
 """rogue_5 岁的界园志异: hosted nodes."""
 from random import Random
 
+from ...run_economy import economy
 from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic
 from ..incident_events import option
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..items import available_run_relics
 from ..nodes import NODE_KINDS, node_scene, normal_run, place_end_column_node
+from ..relic_draw import draw_relics
 from ..wish import LEAVE, WISH_NODES, owned_relics
 from .copper import (
     DRAW_DIVINATIONS,
@@ -117,7 +119,6 @@ REST_FIRST = {
 REST_LIGHT, REST_LIT = "choice_ro5_rest1_8", "scene_ro5_rest1_8"  # 布下阵法 of 天师府分队 and its scene
 REST_CORNER = {
     "enter": "scene_ro5_rest1_enter",
-    "count": 3,
     "free": True,
     "first": REST_FIRST,
     "scenes": {"scene_ro5_rest1_enter", *(f"scene_ro5_rest1_{number}" for number in (1, 2, 3, 5, 6, 7, 8, 9, 10))},
@@ -130,12 +131,12 @@ REST_CORNER = {
 
 # The choices of the scout scene in the topic table.
 # Extra table choices belong to the route.
-# PRTS 事件节点 describes the return reward. Its amounts are local defaults (O4).
+# PRTS 事件节点 describes the return reward. Its amounts are local and stand in `scout.return`.
 EXPEDITION = {
     "enter": "scene_ro5_scout_enter", "talent": "rogue_5_outbuff_7",
     "depart": "choice_ro5_scout_1", "stay": ("choice_ro5_scout_2", "rogue_5_population", 2),
     "scenes": ("scene_ro5_scout_enter", "scene_ro5_scout_1", "scene_ro5_scout_2"),
-    "return_fixed": (("rogue_5_gold", 6), ("rogue_5_divinationkit", 1)),
+    "return_fixed": (),
 }
 
 
@@ -158,7 +159,6 @@ WISH_ENTER = "scene_ro5_chest_enter"
 WISH_TRY = "choice_ro5_chest_3"
 WISH_LOSS = "scene_ro5_chest_6"
 WISH_GOLD = ("rogue_5_gold", 8)
-WISH_FLOOR = 2
 CLOVER = "rogue_5_relic_return_8"
 # Per 相会 branch: the coin that wins, the gamble option, the picks (left, right, hidden) and where they lead.
 WISH_BRANCHES = {
@@ -325,7 +325,7 @@ class SignWish:
         return WISH_ENTER if self.content(route) else None
 
     def place(self, route, zone, floor):
-        if not self.content(route) or floor != WISH_FLOOR or zone["id"] != f"zone_{floor}":
+        if not self.content(route) or floor not in economy("wish.floors") or zone["id"] != f"zone_{floor}":
             return []
         node = place_end_column_node(zone, route.get_node_idx, NODE_KINDS["WISH"], WISH_ENTER)
         return [node["index"]] if node is not None else []
@@ -343,11 +343,9 @@ class SignWish:
         )
         picks = {}
         for slot in ("left", "right", "hidden", "rare"):
-            candidates = [item for item, rarity in pool if slot != "rare" or rarity != "NORMAL"] or [
-                item for item, _ in pool
-            ]
+            candidates = [pair for pair in pool if slot != "rare" or pair[1] != "NORMAL"] or pool
             if candidates:
-                picks[slot] = rng.choice(candidates)
+                picks[slot] = draw_relics(rng, candidates, 1, economy("wish.rarity"))[0][0]
                 pool = [(item, rarity) for item, rarity in pool if item != picks[slot]]
         offered = [picks[slot] for slot in ("left", "right") if slot in picks]
         if "hidden" in picks and CLOVER in owned_relics(current):

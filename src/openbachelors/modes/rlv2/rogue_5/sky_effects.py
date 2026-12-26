@@ -1,9 +1,11 @@
 """rogue_5 岁的界园志异, module SKY: what relics, coins and squads do in 岁兽残识 and on the ways into it."""
 from random import Random
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..items import immediate_reward_tickets
 from ..recruit import candle_recruit_delta, squad_buffs
+from ..relic_draw import draw_relics
 from ..relics import add_relic_layers
 from ..shop import is_shop_event, shop_content
 from .coin_effects import SKY_OPENERS
@@ -28,7 +30,6 @@ SYSTEM, FREE_REFRESH = "unlock_system", "SPECIAL_ZONE_SHOP_REFRESH_FREE_ON_EMPTY
 REST_PARAM = "ro5_rest_band"  # of set_choice_dynamic_param, on the forms of 天师府分队
 ELITE_BAND = "rogue_5_band_23_5"  # the squad which lists the 罗德岛精英干员
 WHISTLE = "rogue_5_relic_explore_13"  # 镇陵哨
-WHISTLE_PRICE = 16  # ingots of the highest rarity [PRTS 珍玩集册 457489]
 # pool_boss of 天师府分队: what 险路恶敌 can drop [PRTS 珍玩集册 457489, bossdrop].
 BOSS_RELICS = frozenset(f"rogue_5_relic_{name}" for name in (
     "blockg_2", "explore_3", "speg_1", "speg_2", "speg_3", "speg_6", "cardg_4", "raidian_1", "return_1", "return_7",
@@ -157,12 +158,14 @@ class SkyEffectRoute:
     def draw_sky_relics(self, current, pool_id, count, place):
         """Take relics of a pool of 天师府分队; one which opens a ticket needs a scene and is left out."""
         theme = roguelike_theme(THEME)
-        found = [item_id for item_id, _ in self.sky_relics(current) if not immediate_reward_tickets(theme, item_id)]
-        # Any relic stands for the other pools and for a boss pool which is used up.
-        first = [item_id for item_id in found if pool_id == "pool_boss" and item_id in BOSS_RELICS]
+        found = [relic for relic in self.sky_relics(current) if not immediate_reward_tickets(theme, relic[0])]
+        first = [item_id for item_id, _ in found if pool_id == "pool_boss" and item_id in BOSS_RELICS]
         rng = Random(place)
-        order = [*rng.sample(first, len(first)), *rng.sample(found, len(found))]
-        drawn = [*dict.fromkeys(order)][:count]
+        drawn = rng.sample(first, min(count, len(first)))
+        # Any relic stands for the other pools and for a boss pool which is used up.
+        rest = [relic for relic in found if relic[0] not in drawn]
+        more = draw_relics(rng, rest, count - len(drawn), economy("free.relic_rarity"))
+        drawn += [item_id for item_id, _ in more]
         for item_id in drawn:
             self.add_run_relic(item_id)
         return [self.item_entry(item_id, 1) for item_id in drawn]
@@ -216,9 +219,10 @@ class SkyEffectRoute:
         if not self.run_has_sky() or self.floor_number() < 2 or "whistle" in (sky := self.sky_progress()):
             return
         sky["whistle"] = True
+        price = economy("sky.whistle_price")
         goods.append({
             "index": str(len(goods)), "itemId": WHISTLE, "count": 1, "priceId": theme["gameConst"]["goldItemId"],
-            "priceCount": WHISTLE_PRICE, "origCost": WHISTLE_PRICE, "displayPriceChg": False, "_retainDiscount": 1,
+            "priceCount": price, "origCost": price, "displayPriceChg": False, "_retainDiscount": 1,
         })
 
     def rlv2_shopAction(self):

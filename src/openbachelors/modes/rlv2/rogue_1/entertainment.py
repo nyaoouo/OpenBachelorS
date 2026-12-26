@@ -1,9 +1,11 @@
 """rogue_1 傀影与猩红孤钻: the nodes of 幕间余兴 and their four scenes.
 
-Amounts from the choice descriptions of the topic table, results from PRTS 事件一览; place and odds are ours.
+Amounts from the choice descriptions of the topic table, results from PRTS 事件一览; place and odds are ours,
+as `entertainment.*` rows.
 """
 from random import Random
 
+from ...run_economy import economy
 from ..incident import LEAVE, IncidentNodes
 from ..incident_events import option
 from ..nodes import NODE_KINDS, place_node, register_node_content
@@ -11,15 +13,18 @@ from .incidents import RELIC_POOL, SINGLE_TICKET_POOL
 
 
 KIND = "ENTERTAINMENT"
-FLOORS = (1, 2, 3, 4, 5)
-# Chance of a node on a floor which has room for it.
-NODE_CHANCE = 0.5
 GOLD, LIFE, HOPE = "rogue_1_gold", "rogue_1_hp", "rogue_1_population"
 
 
-def _results(name, *weighted):
-    """((weight, scene number), ...) in the form of an event row's outcomes."""
-    return tuple((weight, {"next": f"scene_{name}_{number}"}) for weight, number in weighted)
+class _Results:
+    """The results of one choice in the form of an event row's outcomes, with the weights of the run at each draw."""
+
+    def __init__(self, choice_id):
+        self.choice_id = choice_id
+
+    def __iter__(self):
+        weights = economy("entertainment.result_weights")[self.choice_id]
+        return ((weight, {"next": scene_id}) for scene_id, weight in weights.items())
 
 
 def _scenes(name, enter, **scenes):
@@ -44,7 +49,7 @@ ENTERTAINMENTS = {
             _4=(option("choice_ent1_4", ((LIFE, 1),)),), _5=(option("choice_ent1_5", ((RELIC_POOL, 1),)),),
             _6=(option("choice_ent1_6"),), _7=(option("choice_ent1_7", ((GOLD, 5),)),),
         ),
-        "outcomes": {"choice_ent1_1": _results("ent1", (25, 2), (20, 3), (15, 4), (10, 5), (20, 6), (10, 7))},
+        "outcomes": {"choice_ent1_1": _Results("choice_ent1_1")},
     },
     "scene_ent2_enter": {
         "floors": (),
@@ -52,7 +57,7 @@ ENTERTAINMENTS = {
             "ent2", _STORY, _1=_STORY,
             _2=(option("choice_ent2_2", ((RELIC_POOL, 1),)),), _3=(option("choice_ent2_3"),),
         ),
-        "outcomes": {"choice_ent2_1": _results("ent2", (35, 2), (65, 3))},
+        "outcomes": {"choice_ent2_1": _Results("choice_ent2_1")},
     },
     "scene_ent3_enter": {
         "floors": (),
@@ -74,10 +79,7 @@ ENTERTAINMENTS = {
             _4=(option("choice_ent4_5", ((GOLD, 7),)),), _5=(option("choice_ent4_6", ((LIFE, 2),)),),
             _6=(option("choice_ent4_7", ((GOLD, 2),)),), _7=(option("choice_ent4_8"),),
         ),
-        "outcomes": {
-            "choice_ent4_1": _results("ent4", (1, 2), (1, 3), (1, 4)),
-            "choice_ent4_2": _results("ent4", (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7)),
-        },
+        "outcomes": {"choice_ent4_1": _Results("choice_ent4_1"), "choice_ent4_2": _Results("choice_ent4_2")},
     },
 }
 # last scene -> the option which gives back what the node took
@@ -114,10 +116,11 @@ class EntertainmentNodes(IncidentNodes):
         return rng.choice(list(ENTERTAINMENTS)) if self.content(route) is not None else None
 
     def place(self, route, zone, floor):
-        if floor not in FLOORS or zone["id"] != f"zone_{floor}" or self.content(route) is None:
+        # This content is asked for every season, so the season's own rows are read after its check.
+        if self.content(route) is None or zone["id"] != f"zone_{floor}" or floor not in economy("entertainment.floors"):
             return []
         rng = Random(f"{route.procedural_seed()}:entertainment:{floor}")
-        if rng.random() >= NODE_CHANCE:
+        if rng.random() >= economy("entertainment.chance"):
             return []
         node = place_in_second_column(zone, route.get_node_idx, self.enter_scene(route, rng))
         return [node["index"]] if node is not None else []

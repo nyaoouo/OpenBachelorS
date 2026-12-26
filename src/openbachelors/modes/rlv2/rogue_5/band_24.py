@@ -5,6 +5,7 @@ Scenes and options are keyed by their garden (spband) number; the sky series (sp
 
 from random import Random
 
+from ...run_economy import economy
 from ..game import (
     RUN_PROGRESS,
     roguelike_pending,
@@ -15,6 +16,7 @@ from ..expedition import EXPEDITION_NODES, EXPEDITION_RUN
 from ..items import available_run_relics
 from ..nodes import NODE_CONTENT
 from ..recruit import candle_recruit_delta
+from ..relic_draw import draw_relics
 from ..sacrifice import SACRIFICE_NODES
 from ..scene import client_reward_preview
 from .coin_gain import exchanged_coins
@@ -100,11 +102,6 @@ EFFECTS = {
     65: ((), (("rogue_5_population", 2),)),
     66: ((), (("rogue_5_population", 5),)),
     67: ((), (("rogue_5_population", 8),)),
-}
-# Drawn box amounts: (option shown, PRTS weight).
-BOX_DRAWS = {
-    31: ((52, 7.19), (59, 21.23), (60, 42.81), (61, 16.44), (62, 11.30), (63, 1.03)),
-    58: ((64, 8.57), (65, 18.57), (66, 50.00), (67, 22.86)),
 }
 BOX_SCENE = 35
 THROWS = (7, 11, 32, 48, 53, 56)
@@ -384,8 +381,8 @@ class AgentRoute:
             self.agent_reroll_relics(current, key)
 
         next_scene = definition["nextSceneId"]
-        if number in BOX_DRAWS:
-            options, weights = zip(*BOX_DRAWS[number])
+        if number in (boxes := economy("agent.box_weights")):
+            options, weights = zip(*boxes[number].items())
             return self.agent_show(agent_scene(series, BOX_SCENE), Random(key).choices(options, weights))
         if number == 19:
             draw = self.player_data.extra_save.save_obj[RUN_PROGRESS][HOSTED_DRAW]
@@ -426,13 +423,14 @@ class AgentRoute:
 
     def agent_draw_relic(self, current, key, excluded=()):
         pool = [
-            item_id for item_id, _ in available_run_relics(
+            relic for relic in available_run_relics(
                 roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
                 run_progress=self.player_data.extra_save.save_obj[RUN_PROGRESS],
             )
-            if item_id not in excluded
+            if relic[0] not in excluded
         ]
-        return Random(key).choice(pool) if pool else None
+        drawn = draw_relics(Random(key), pool, weights=economy("event.relic_rarity"))
+        return drawn[0][0] if drawn else None
 
     def agent_reroll_relics(self, current, key):
         """Give up every relic a node could take and draw as many others."""

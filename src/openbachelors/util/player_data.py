@@ -65,7 +65,7 @@ from ..medals.award import has_earned_medal
 from ..modes.sandbox_perm.archive import project_reclamation_archive
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
 from ..admin import battle_reports
-from . import item_audit
+from . import hints, item_audit
 from .extra_save import BasicExtraSave, ExtraSave, DBExtraSave
 from .faketime import faketime
 from .helper import (
@@ -1624,6 +1624,7 @@ def player_data_decorator(func):
                 publish_opening_medal_progress(player_data, int(faketime()), stale_writers)
         handle_message(player_data, json_response)
         handle_opening_medal_message(player_data, json_response, previous_pending_awards)
+        hints.push(player_data, json_response)
 
         delta_response = player_data.build_delta_response()
         if player_data.is_opening:

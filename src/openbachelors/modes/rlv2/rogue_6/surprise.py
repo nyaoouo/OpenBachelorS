@@ -1,11 +1,12 @@
 """安眠一隅: an event beside the map which only 小八界 can reach."""
 from random import Random
 
+from ...run_economy import economy
 from .ending_3 import MASTER_KEY
 
 
-# lubiao.wiki saw it in 0.79 % of 4706 uses. Past floor IV the next floor needs a beaten boss.
-QUIET_ODDS, QUIET_LAST_FLOOR = 100, 4
+# Past floor IV the next floor needs a beaten boss.
+QUIET_LAST_FLOOR = 4
 _SCENE, _CHOICE = "scene_ro6_surprise_", "choice_ro6_surprise_"
 QUIET_ENTRY, QUIET_END = _SCENE + "enter", _SCENE + "8"
 KEY_CHOICE, GOLD_CHOICE = _CHOICE + "1", _CHOICE + "12"
@@ -28,7 +29,8 @@ _PLACES = {_CHOICE + "5": (2, 3, 4), _CHOICE + "6": (6, 7), _CHOICE + "9": (7, 1
 
 
 def finds_quiet_corner(seed, zone_index, inst_id):
-    return Random(f"{seed}:{zone_index}:{inst_id}:quiet-corner").randrange(QUIET_ODDS) == 0
+    rng = Random(f"{seed}:{zone_index}:{inst_id}:quiet-corner")
+    return rng.randrange(economy("quiet_corner.one_in")) == 0
 
 
 def next_quiet_scene(choice, seed, zone_index):

@@ -1,6 +1,7 @@
 """rogue_5 岁的界园志异, module SKY: 故肆, the trades of 点睛 in both zones."""
 from random import Random
 
+from ...run_economy import economy
 from ..incident_events import option
 from ..items import apply_run_resource
 from .copper import DIVINATION_KIT
@@ -27,7 +28,6 @@ TRADES = (
     (5, 6, 13, 9, (LIFE, 5), (SHIELD, 6)),
     (6, 7, 14, 15, (LIFE, 5), (GOLD, 15)),
 )
-TRADES_SHOWN = 3  # of them at a visit [PRTS]
 # The ways of 未建尺, each once a run: its choice at the counter, the one which follows the way before it at once and
 # its candles, the scene after it, the way out there. A visit goes on where the last one stopped (PRTS 进度继承).
 RULER_WAYS = (
@@ -118,7 +118,7 @@ def open_market(route, current, node_id, record):
     record["visits"] = record.get("visits", 0) + 1
     place = f"{current['player']['cursor']['zone']}:{node_id}:{record['visits']}"
     rng = Random(f"{route.procedural_seed()}:yan-sky-market:{place}")
-    hidden = [trade[0] for trade in rng.sample(TRADES, len(TRADES) - TRADES_SHOWN)]
+    hidden = [trade[0] for trade in rng.sample(TRADES, len(TRADES) - economy("sky.market_trades"))]
     hidden += [way[0] for number, way in enumerate(RULER_WAYS) if number != sky.get(RULER_STEPS, 0)]
     record["hidden"] = [f"choice_ro5_market_{number}" for number in hidden]
     if not scope_offered(route):

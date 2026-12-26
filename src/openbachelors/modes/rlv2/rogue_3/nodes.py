@@ -19,7 +19,6 @@ REST_FIRST = {
 
 REST_CORNER = {
     "enter": "scene_ro3_rest1_enter",
-    "count": 3,
     "free": True,
     "first": REST_FIRST,
     "scenes": {"scene_ro3_rest1_enter", *(f"scene_ro3_rest1_{number}" for number in range(1, 7))},
@@ -91,7 +90,6 @@ WISH = Wish(
     enter="scene_ro3_chest_enter",
     result="scene_ro3_chest_1",
     options=tuple(f"choice_ro3_chest_{number}" for number in range(1, 5)),
-    floors=(2, 4),
     vision_gates={"choice_ro3_chest_2": 1, "choice_ro3_chest_3": 3},
     relic_gates={"choice_ro3_chest_4": frozenset((CLOVER,))},
 )

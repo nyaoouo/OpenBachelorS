@@ -1,9 +1,11 @@
 """rogue_1 傀影与猩红孤钻: relics of its own, its curses, and what a run is given by its grade."""
 from random import Random
 
+from ...run_economy import economy
 from ..effects import Relic, RelicEffect
 from ..game import roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
+from ..relic_draw import draw_relics
 from ..relics import BATTLE_NODES, add_relic_layers, relic_fields, relic_layers, set_relic_layers
 from .scene import DANCE, FIRST_ACT, STAND_IN
 
@@ -31,10 +33,10 @@ EFFECTS = tuple(RelicEffect(id=key, pooled=False) for key in ("node_into_cost", 
 
 
 def relic_candidates(theme_id, current, *, rarity=None, troop=None):
-    """Ids of the ordinary relic pool; a relic which gives tickets only with a troop."""
+    """The ordinary relic pool as (id, rarity) pairs; a relic which gives tickets only with a troop."""
     theme = roguelike_theme(theme_id)
     pool = available_run_relics(theme, current["inventory"], troop=troop, grade=current["game"]["modeGrade"])
-    return [item_id for item_id, item_rarity in pool if rarity in (None, item_rarity)]
+    return [relic for relic in pool if rarity in (None, relic[1])]
 
 
 class CurseRoute:
@@ -45,8 +47,11 @@ class CurseRoute:
         self.add_run_relic(item_id)
         record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="relic")
 
+    def gift_rng(self, place):
+        return Random(f"{self.procedural_seed()}:grade-gift:{place}")
+
     def gain_gift(self, pool, place):
-        self.give_relic(Random(f"{self.procedural_seed()}:grade-gift:{place}").choice(pool))
+        self.give_relic(self.gift_rng(place).choice(pool))
 
     def enter_map(self, current, progress):
         super().enter_map(current, progress)
@@ -57,7 +62,9 @@ class CurseRoute:
             curses = next((pool for grade, pool in START_CURSES if game["modeGrade"] >= grade), None)
             if curses is not None:
                 self.gain_gift(curses, "start:curse")
-                self.gain_gift(relic_candidates(self.theme_id, current), "start:relic")
+                pool = relic_candidates(self.theme_id, current)
+                [(item_id, _)] = draw_relics(self.gift_rng("start:relic"), pool, weights=economy("free.relic_rarity"))
+                self.give_relic(item_id)
 
     def floor_entered(self, current):
         super().floor_entered(current)
@@ -75,7 +82,7 @@ class CurseRoute:
             if pool_id in FLOOR_CURSES:
                 self.gain_gift(FLOOR_CURSES[pool_id], f"{zone_id}:{number}")
             elif pool_id == BOSS_GIFT_POOL and (pool := relic_candidates(self.theme_id, current, rarity="SUPER_RARE")):
-                self.gain_gift(pool, f"{zone_id}:{number}")
+                self.gain_gift([item_id for item_id, _ in pool], f"{zone_id}:{number}")
 
     def add_run_relic(self, item_id):
         slot = super().add_run_relic(item_id)

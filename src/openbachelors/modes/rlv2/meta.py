@@ -3,6 +3,7 @@ from collections import Counter
 from ...const.filepath import RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
+from ..run_economy import economy_values
 from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
 from .relics import raised_battle_experience
@@ -12,7 +13,6 @@ from . import THEMES, theme_of
 
 RUN_TALENTS = "opening_roguelike_talents"
 BANK_WITHDRAWN = "opening_roguelike_bank_withdrawn"
-MAX_SHOP_WITHDRAW_COST = 7
 BATTLE_ATTRIBUTES = {
     "display_bat_attack": "atk",
     "display_bat_def": "def",
@@ -107,7 +107,8 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     game = current["game"]
     config = _theme_config(theme)
     constants = config["gameConst"]
-    limit, highest_cost = constants["bankDrawLimit"], MAX_SHOP_WITHDRAW_COST
+    # Read by season: the bank is also refreshed outside a run's requests.
+    limit, highest_cost = constants["bankDrawLimit"], economy_values("rlv2", theme)["bank.withdraw_cost_most"]
     if (terms := theme_of(theme).bank_terms) is not None:
         limit, highest_cost = terms(current)
     cost = min(withdrawn + 1, highest_cost) if shop_key is not None else 1

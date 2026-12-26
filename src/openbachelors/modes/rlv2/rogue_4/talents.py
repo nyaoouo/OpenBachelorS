@@ -11,12 +11,17 @@ from .rules import IDEA, LOTUS_DUEL_SCENE, add_fragment
 PERFECT_THOUGHT_TALENT = "rogue_4_outbuff_50"
 EXPEDITION_HOPE_TALENT = "rogue_4_outbuff_66"
 DUEL_IDEA_TALENT = "rogue_4_outbuff_67"
+SHOP_TALENT = "rogue_4_difficulty_2"
 
 
 class TalentMixin:
     """What a rogue_4 run pays for its talents."""
 
     perfect_win = False
+
+    def shop_relic_slots(self):
+        talents = roguelike_talent_ids(self.player_data, self.theme_id, self.player_data["rlv2"]["current"]["game"])
+        return super().shop_relic_slots() + (2 if SHOP_TALENT in talents else 0)
 
     def grant_start_talent_ideas(self, rlv2_obj):
         values = self.player_data.extra_save.save_obj.get(RUN_TALENTS, {})

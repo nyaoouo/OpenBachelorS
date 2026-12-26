@@ -12,6 +12,7 @@ from ..const.filepath import (
 )
 from ..util.const_json_loader import ConstJson, ConstJsonLike, const_json_loader
 from ..util.faketime import faketime
+from ..util import hints
 from ..util.helper import get_char_num_id
 from ..medals.activity import (
     record_opening_side_story_medal_claim,
@@ -51,6 +52,7 @@ MISSION_TABLE = RES_EXCEL_DIRPATH + "mission_table.json"
 ITEM_TABLE = RES_EXCEL_DIRPATH + "item_table.json"
 DAY_SECONDS = 86400
 MISSION_PERIODS = ("DAILY", "WEEKLY")
+HINTED_MISSION_KINDS = ("WEEKLY", "ACTIVITY")
 STAGE_MISSION_TEMPLATES = {"CompleteAnyStage", "CompleteStageAct"}
 UNREADABLE_MISSION = (AttributeError, IndexError, KeyError, TypeError, ValueError)
 MISSION_TEMPLATE_REASON = "当前活动任务含不支持的条件。"
@@ -630,6 +632,37 @@ def refresh_opening_mission_medals(player_data, timestamp, counters=None):
     refresh_opening_medals(player_data, timestamp, counters, excluded_medal_ids=excluded)
 
 
+def _claimable(node):
+    return all(row["value"] >= row["target"] for row in node["progress"])
+
+
+def _open_unfinished_missions(missions):
+    return [
+        (kind, mission_id) for kind in HINTED_MISSION_KINDS for mission_id, node in missions.get(kind, {}).items()
+        if node["state"] == 2 and not _claimable(node)
+    ]
+
+
+def _hint_finished_missions(player_data, unfinished, missions):
+    for kind, mission_id in unfinished:
+        node = missions[kind].get(mission_id)
+        if node is None or node["state"] != 2 or not _claimable(node):
+            continue
+        if kind == "ACTIVITY":
+            rules = {row["id"]: row for _, row in const_json_loader[ACTIVITY_TABLE]["missionData"]}
+            rule = rules[mission_id]
+            # Nearly every first clear of an event finishes one: the first that waits speaks for all.
+            if any(
+                other["state"] == 2 and _claimable(other) and (kind, other_id) not in unfinished
+                and other_id in rules and rules[other_id]["missionGroup"] == rule["missionGroup"]
+                for other_id, other in missions[kind].items()
+            ):
+                continue
+        else:
+            rule = const_json_loader[MISSION_TABLE]["missions"][mission_id]
+        hints.mission_claimable(player_data, kind, mission_id, rule["description"])
+
+
 def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
     from ..modes.refresh import refresh_opening_modes
     from ..special_operator.missions import refresh_weekly
@@ -651,8 +684,11 @@ def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
         for target in targets:
             for event, amount in events.items():
                 target[event] = target.get(event, 0) + amount
+    # Taken after the period reset, and only of open missions: neither a reset nor an unlock is told.
+    unfinished = _open_unfinished_missions(mission["missions"])
     update_opening_missions(player_data, mission, timestamp, counters)
     refresh_weekly(player_data, mission["missions"], timestamp)
+    _hint_finished_missions(player_data, unfinished, mission["missions"])
     if mission != previous:
         apply_mission_changes(player_data["mission"], previous, mission)
     if evaluate_medals:

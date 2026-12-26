@@ -1,7 +1,7 @@
 """rogue_3 探索者的银凇止境: which runs have its ending routes, and their settlement."""
 from ..challenge import challenge_variant
 from ..game import RUN_PROGRESS
-from ..route import THEME_ROUTE, put_route_finale
+from ..route import THEME_ROUTE, end_column, put_route_finale
 from .boss_forms import base_form
 from .challenge import SAMI_GUARD, SAMI_MERCHANT, SAMI_TRAVELER
 from .rules import DEFAULT_STAGE
@@ -40,7 +40,9 @@ def shape_single_finale(run, zone, floor, types):
         floor == 5 and progress.get(SAMI_ONE_FINALE)
         and challenge_variant(current["game"], progress) not in _OWN_FLOORS
     ):
-        put_route_finale(zone, run.get_node_idx, types["boss"], None, DEFAULT_STAGE)
+        put_route_finale(
+            zone, run.get_node_idx, types["boss"], None, DEFAULT_STAGE, end_column(zone["nodes"], types["boss"]),
+        )
 
 
 def eternity_eligible(ending_times, *, enroll_time) -> bool:
