@@ -51,7 +51,8 @@
   "scoped_totals": [
     "xdturt_weak", "locate_in_magic_circuit", "eradio_fire", "burn_by_player", "char_get_equip", "summon_dragon",
     "ftprg_viewed", "character_deploy_sleep_tile", "cr_camera", "pckstp_manual_active", "trap_boxnma_killed",
-    "use_xdmac", "character_balloon_manual_build", "rdrepairFixWoodrd", "gravity_change", "SENDAGPACK"
+    "use_xdmac", "character_balloon_manual_build", "rdrepairFixWoodrd", "gravity_change", "SENDAGPACK",
+    "etouch_abnormal_hit", "misery_retreat"
   ],
   "scoped_totals_excluded_aliases": {
     "medal_activity_30side_09": {"act30sre_tr01": "act30side_tr01"}

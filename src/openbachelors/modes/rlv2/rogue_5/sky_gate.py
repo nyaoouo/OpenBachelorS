@@ -11,13 +11,13 @@ GAZE = ("all", ("relic", YAN_SCOPE), ("at_most", YAN_MOJI, 0))
 BOSS = "portalboss"  # 古今交汇, the gate of 明灭顶
 
 
-def _gate(number):
+def _gate(number, candle_source=None):
     """The scenes of portalN as the table links them; portal1 takes no stored ticket. PRTS: any shows 凝视仪器."""
     scene, choice = f"scene_ro5_portal{number}", f"choice_ro5_portal{number}"
-    candles = f"rogue_5_feature_ap_portal{number}"
+    candles = f"rogue_5_feature_ap_portal{candle_source or number}"
     ticket = number != 1
     enter, turn_down, back = (3, 5, 6) if ticket else (2, 3, 4)
-    hope = 4 if number >= 5 else 1  # by the choice's text
+    hope = 4 if number in (5, 6) else 1  # by the choice's text
     sit = option(f"{choice}_1", ((candles, 1),))
     leave = option(f"{choice}_{turn_down}", (("rogue_5_population", hope),))
     gaze = option(f"{choice}_{back + 1}", gate=GAZE)
@@ -49,6 +49,8 @@ def _boss_gate():
 # Rows of the hosted scenes; no floor draws them as 不期而遇.
 GATE_SCENES = {
     **{f"scene_ro5_portal{number}_enter": _gate(number) for number in range(1, 7)},
+    # The copper gate has no feature of its own. Its two choices give the same candles as portal3.
+    "scene_ro5_portalcopper_enter": _gate("copper", candle_source=3),
     f"scene_ro5_{BOSS}_enter": _boss_gate(),
 }
 

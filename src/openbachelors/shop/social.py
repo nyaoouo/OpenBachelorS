@@ -187,5 +187,5 @@ def buy_opening_credit_good(player_data, good_id, count, timestamp):
         char_id = good["item"]["id"]
         purchased = shop["charPurchase"]
         purchased[char_id] = catalog["charPurchase"].get(char_id, 0) + count
-    refresh_opening_missions(player_data, {"BuyShopItem": count, CREDIT_SHOP_PURCHASE: count})
+    refresh_opening_missions(player_data, {"BuyShopItem": count, CREDIT_SHOP_PURCHASE: count, "CreditSpent": price})
     return {"items": items}

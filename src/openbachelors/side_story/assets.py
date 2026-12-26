@@ -41,6 +41,8 @@ class _Windows:
     stages: dict[str, tuple[int, int]]
     # windows the event keeps in its own rows of the activity table
     parts: dict[str, tuple[int, int]]
+    # windows of a bonus inside such a row, which the reopening keeps open to its end
+    bonuses: dict[str, tuple[int, int]]
 
 
 def _windows(activity_id):
@@ -67,11 +69,15 @@ def _windows(activity_id):
             if key in rows and rows[key] is not None and rows[key]["endTs"] == battle_end
         }
 
-    parts = {}
+    parts, bonuses = {}, {}
     for _, section in json_field(json_field(activity["activity"], basic["type"]), activity_id) or ():
         if isinstance(section, ConstJson) and section.is_dict:
             rows = {key: row for key, row in section if json_field(row, "endTs") is not None}
             parts.update(shared_ends(rows, rows))
+            for key, row in section:
+                for _, value in row if isinstance(row, ConstJson) and row.is_dict else ():
+                    if json_field(value, "endTs") is not None:
+                        bonuses[key] = value["startTs"], value["endTs"]
     zones = shared_ends(zone_ids, zone_table["zoneValidInfo"])
     stages = shared_ends(
         (key for key, row in stage_table["stages"] if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY"),
@@ -84,7 +90,7 @@ def _windows(activity_id):
     return _Windows(
         activity_id, basic["startTime"], battle_end, reward_end, basic["templateShopId"],
         mission["startTs"] if mission else None, tuple(value for _, value in mission["missionIds"]) if mission else (),
-        theme["id"], theme["startTs"], theme["itemId"], sync_points, zones, stages, parts,
+        theme["id"], theme["startTs"], theme["itemId"], sync_points, zones, stages, parts, bonuses,
     )
 
 
@@ -158,6 +164,18 @@ def _activity_row(data, refs, key, times, *, strings=(), mission_ids=()):
     return stock.only(rows, f"{key} 的活动窗口")
 
 
+def _bonus_end(data, refs, key, start, end):
+    ends = set()
+    for table, slots in _keyed_tables(data, refs, key).items():
+        for offset in slots:
+            child = stock.target(data, table + offset) if table + offset <= len(data) - 4 else len(data)
+            if child <= len(data) - 4 and (inner := _slots(data, child)):
+                found = stock.int64_slots(data, child, inner, end)
+                if len(found) == len(stock.int64_slots(data, child, inner, start)) == 1:
+                    ends.update(found)
+    return stock.only(sorted(ends), f"{key} 的限时奖励窗口")
+
+
 def _dict_value(data, table, key):
     key_slot = stock.field(data, table, 0)
     if _text_at(data, key_slot, key):
@@ -197,7 +215,7 @@ def _valid_until(data, refs, key, start, end):
 
 def _activity_updates(data, plan, window):
     activity_id = plan.activity_id
-    refs = _references(data, tuple(key for key in (activity_id, plan.theme_id, plan.shop_id, *plan.parts) if key))
+    refs = _references(data, tuple(key for key in (activity_id, plan.theme_id, plan.shop_id, *plan.parts, *plan.bonuses) if key))
     _, end, reward = _activity_row(
         data, refs, plan.shop_id or activity_id, (plan.start, plan.battle_end, plan.reward_end),
         strings=(activity_id,) if plan.shop_id else (),
@@ -212,6 +230,8 @@ def _activity_updates(data, plan, window):
     for key, (start, part_end) in plan.parts.items():
         _, slot = _activity_row(data, refs, key, (start, part_end))
         changes.append((slot, max(start, window.battle_end)))
+    for key, (start, bonus_end) in plan.bonuses.items():
+        changes.append((_bonus_end(data, refs, key, start, bonus_end), window.battle_end))
     return changes
 
 
@@ -314,9 +334,10 @@ def _write_publication(parent_version, window, roots, plan):
     if plan.activity_id == ACTIVITY_ID:
         # Keep resource versions for existing Stars reopen settings stable.
         del plan_data["activity_id"]
-    if not plan.parts:
-        # The same for every event without windows of its own.
-        del plan_data["parts"]
+    for part in ("parts", "bonuses"):
+        if not plan_data[part]:
+            # The same for every event without windows of its own.
+            del plan_data[part]
     if record is not None and record.resources == "base":
         from ..resource.patch_history import ENTRY_MISSING, hub_has_entry
 

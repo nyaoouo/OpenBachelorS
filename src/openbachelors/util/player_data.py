@@ -22,7 +22,6 @@ from ..const.filepath import (
     RLV2_TMPL_JSON,
     SANDBOX_TMPL_JSON,
     CRISIS_V2_TMPL_JSON,
-    MESSAGE_JSON,
     SKIN_TABLE,
     CHARWORD_TABLE,
     UNIEQUIP_TABLE,
@@ -61,11 +60,11 @@ from ..medals.progress import (
     medal_progress_marker,
     publish_opening_medal_progress,
 )
-from ..medals.award import has_earned_medal
+from ..push_message import delivery
 from ..modes.sandbox_perm.archive import project_reclamation_archive
 from .battle_replay_manager import BattleReplayManager, DBBattleReplayManager
 from ..admin import battle_reports
-from . import hints, item_audit
+from . import item_audit
 from .extra_save import BasicExtraSave, ExtraSave, DBExtraSave
 from .faketime import faketime
 from .helper import (
@@ -1486,68 +1485,6 @@ async def migrate_opening_profiles(*, strict=False):
     return report
 
 
-MESSAGE_COOLDOWN = 60
-
-
-def handle_message(player_data, json_response):
-    cur_ts = time.time()
-    last_message_ts = player_data.extra_save.save_obj.get("last_message_ts", 0)
-
-    if cur_ts - last_message_ts < MESSAGE_COOLDOWN:
-        return
-
-    message_json = const_json_loader[MESSAGE_JSON]
-
-    received_message_lst = player_data.extra_save.save_obj["received_message_lst"]
-
-    for message_idx, message_obj in message_json["message_lst"]:
-        message_id = message_obj["message_id"]
-        if message_id not in received_message_lst:
-            received_message_lst.append(message_id)
-
-            message_str = message_obj["message_str"]
-            payload_obj = {
-                "content": message_str,
-                "loop": 3,
-                "majorVersion": "369",
-            }
-
-            json_response.setdefault("pushMessage", []).append(
-                {
-                    "path": "flushAlerts",
-                    "payload": {"data": json.dumps(payload_obj)},
-                }
-            )
-
-            player_data.extra_save.save_obj["last_message_ts"] = cur_ts
-
-            break
-
-
-def pending_opening_medal_awards(player_data):
-    if not player_data.is_opening:
-        return []
-    pending_medals = player_data.sav_pending_delta_json.modified_dict.get("medal", {}).get("medals", {})
-    return [medal_id for medal_id, record in pending_medals.items() if record.get("fts", -1) > 0]
-
-
-def handle_opening_medal_message(player_data, json_response, previous_pending_awards):
-    if "errorCode" in json_response:
-        return
-    pending_awards = [
-        medal_id for medal_id in pending_opening_medal_awards(player_data) if medal_id not in previous_pending_awards
-    ]
-    if not pending_awards:
-        return
-    # The saved layer does not contain this request's pending medal writes.
-    saved_medals = player_data.json_with_delta["medal"]["medals"]
-    medal_ids = [medal_id for medal_id in pending_awards if not has_earned_medal(saved_medals, medal_id)]
-    if medal_ids:
-        json_response.setdefault("pushMessage", []).append(
-            {"path": "medalFinish", "payload": {"idList": medal_ids}}
-        )
-
-
 def serialize_opening_player_request(func):
     @wraps(func)
     async def wrapper(*args, **kwargs):
@@ -1598,7 +1535,7 @@ def player_data_decorator(func):
         request = kwargs.get("request")
         player_data = await PlayerData.create(request=request)
         # Migrated awards can already be pending when the handler starts.
-        previous_pending_awards = set(pending_opening_medal_awards(player_data))
+        previous_pending_awards = set(delivery.pending_medals(player_data))
         previous_furniture = furniture_stock_increases(player_data)
         previous_progress = medal_progress_marker(player_data) if player_data.is_opening else None
         battle = battle_reports.prepare(request, player_data)
@@ -1615,16 +1552,12 @@ def player_data_decorator(func):
 
         # Receipt-bearing handlers can reuse their stored return value on retry.
         json_response = json_response.copy()
-        if "pushMessage" in json_response:
-            json_response["pushMessage"] = json_response["pushMessage"].copy()
         if player_data.is_opening:
             refresh_opening_furniture_acquisition_medals(player_data, int(faketime()), previous_furniture)
             stale_writers = medal_progress_changed(player_data, previous_progress)
             if stale_writers:
                 publish_opening_medal_progress(player_data, int(faketime()), stale_writers)
-        handle_message(player_data, json_response)
-        handle_opening_medal_message(player_data, json_response, previous_pending_awards)
-        hints.push(player_data, json_response)
+        delivery.deliver(player_data, json_response, previous_pending_awards, time.time())
 
         delta_response = player_data.build_delta_response()
         if player_data.is_opening:

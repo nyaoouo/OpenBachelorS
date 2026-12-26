@@ -15,7 +15,7 @@ async def rlv2_rerollNode(player_data, request: Request):
     if not player_data.is_opening or missing_roguelike_run(player_data):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     manager = get_rlv2_manager(player_data, await request.json(), {})
-    if manager.theme_id != "rogue_4":
+    if not hasattr(manager, "rlv2_rerollNode"):
         return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
     replay = manager.rlv2_rerollNode()
     return replay if replay is not None else manager.movement_response()

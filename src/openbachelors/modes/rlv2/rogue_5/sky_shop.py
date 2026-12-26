@@ -118,7 +118,7 @@ class SkyShopRoute:
 
     def sky_relics(self, current):
         """(relic id, rarity) of what the run may still find; what a shelf shows is found nowhere else [P]."""
-        shown = shelf_items(self.sky_progress())
+        shown = shelf_items(self.sky_progress()) if self.run_has_sky() else ()
         relics = available_run_relics(
             roguelike_theme(THEME), current["inventory"], troop=current["troop"], grade=current["game"]["modeGrade"],
             run_progress=self.player_data.extra_save.save_obj[RUN_PROGRESS],

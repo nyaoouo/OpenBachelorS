@@ -22,7 +22,7 @@ from ..util.player_data import (
 )
 from ..util import item_audit
 from ..util.mail_helper import refresh_mail_flag
-from ..util import hints
+from ..push_message import delivery, hints
 from ..util.helper import get_username_by_token
 from ..util.faketime import faketime
 from ..medals.activity import refresh_opening_activity_medal_progress
@@ -73,6 +73,7 @@ router = APIRouter()
 # The 2026 Thank-You Celebration uses a half-open window in China time.
 CELEBRATION_BACKGROUND_START = 1_793_505_600
 CELEBRATION_BACKGROUND_END = 1_795_896_000
+# Bits of the modules a status sync asks for.
 SYNC_MEDAL = 1024
 
 
@@ -201,8 +202,10 @@ async def account_syncData(request: Request):
 @player_data_decorator
 async def account_syncStatus(player_data, request: Request):
     request_json = await request.json()
-    timestamp = int(faketime())
+    timestamp, result = int(faketime()), {}
     status = player_data["status"]
+    modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0
+    delivery.sync_announcement(modules, result)
     refresh_expired_ap_supplies(player_data, timestamp)
     if player_data.is_opening:
         refresh_player_opening_ap(player_data, timestamp)
@@ -213,7 +216,6 @@ async def account_syncStatus(player_data, request: Request):
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, timestamp)
         refresh_mail_flag(player_data)
-        modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0
         sync_medals = type(modules) is int and modules >= 0 and bool(modules & SYNC_MEDAL)
         crossed_day = mission_day(status["lastRefreshTs"]) < mission_day(timestamp)
         if crossed_day or sync_medals:
@@ -224,7 +226,7 @@ async def account_syncStatus(player_data, request: Request):
             refresh_saved_mode_medals(player_data, timestamp, include_progress=True)
     # The client checks lastRefreshTs again after applying the status delta.
     status["lastRefreshTs"] = timestamp
-    return {"ts": timestamp, "result": {}}
+    return {"ts": timestamp, "result": result}
 
 
 @router.post("/account/syncPushMessage")

@@ -9,10 +9,11 @@ from ..const.filepath import (
     RES_EXCEL_DIRPATH,
     STAGE_TABLE,
     UNIEQUIP_TABLE,
+    ZONE_TABLE,
 )
 from ..util.const_json_loader import ConstJson, ConstJsonLike, const_json_loader
 from ..util.faketime import faketime
-from ..util import hints
+from ..push_message import hints
 from ..util.helper import get_char_num_id
 from ..medals.activity import (
     record_opening_side_story_medal_claim,
@@ -660,10 +661,11 @@ def _hint_finished_missions(player_data, unfinished, missions):
                 continue
         else:
             rule = const_json_loader[MISSION_TABLE]["missions"][mission_id]
-        hints.mission_claimable(player_data, kind, mission_id, rule["description"])
+        hints.enqueue(player_data, kind, mission_id, rule["description"])
 
 
 def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
+    from ..activities import refresh_activity_missions
     from ..modes.refresh import refresh_opening_modes
     from ..special_operator.missions import refresh_weekly
 
@@ -691,6 +693,7 @@ def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
     _hint_finished_missions(player_data, unfinished, mission["missions"])
     if mission != previous:
         apply_mission_changes(player_data["mission"], previous, mission)
+    refresh_activity_missions(player_data, timestamp)
     if evaluate_medals:
         refresh_opening_mission_medals(player_data, timestamp, counters.get("total"))
 
@@ -719,6 +722,11 @@ def record_opening_battle_missions(player_data, attempt):
     if attempt.get("sideStoryBattleEnd") is not None or is_side_story_stage(attempt["stageId"]):
         record_opening_side_story_medal_clear(player_data, attempt, int(faketime()))
     stage = const_json_loader[STAGE_TABLE]["stages"][attempt["stageId"]]
+    if stage["stageType"] == "MAIN" and stage["apCost"] > 0:
+        events["CompleteMainStage"] = battle_times
+    if stage["stageType"] == "DAILY":
+        category = const_json_loader[ZONE_TABLE]["weeklyAdditionInfo"][stage["zoneId"]]["type"]
+        events[f"CompleteDailyStage:{category}"] = battle_times
     if stage["bossMark"] and attempt["killCnt"]:
         events["StageWithEnemyKill"] = battle_times
     if attempt["usedAssist"]:

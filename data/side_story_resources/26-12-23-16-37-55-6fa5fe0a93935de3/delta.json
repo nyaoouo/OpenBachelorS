@@ -1,0 +1,1706 @@
+{
+  "format": 1,
+  "activity": "act5bossrush",
+  "bundles": [
+    {
+      "name": "activity/[uc]act5bossrush.ab",
+      "file": "activity_[uc]act5bossrush.dat",
+      "memberSha256": "874d7a3d2c1df2c11d1bcd7a40268a9a6a02c0628d507a384570d49ca5b6ccc7",
+      "metadata": {
+        "hash": "4dae9248cd1ece40a6b84cbe9201d0f6",
+        "md5": "f51331f91df66662a73647840d58bc7a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "activity/commonassets.6b4de3.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "file": "anon_51f3b347a28780046af67fb8b674c29d.dat",
+      "memberSha256": "2334a31f14ff8c94ff88512d434ef710208024399b5ea73f8de9defcf60ba738",
+      "metadata": {
+        "meta": 1,
+        "hash": "cb064824c596264a8d22833620d43446",
+        "md5": "cb064824c596264a8d22833620d43446"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush.ab",
+      "file": "audio_sound_beta_2_music_act1bossrush_m_sys_act1bossrush.dat",
+      "memberSha256": "35566337cf64f26a5c447dc1e7c0a4a491c28dacabcad9e00b7307e2f322d170",
+      "metadata": {
+        "hash": "7b44a30fba2d6414a48c3108aed2b8b9",
+        "md5": "8ad1280300b4f7ca5c3fe30a73690097"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act5bossrush/arts/ui/stage/[uc]homeentry.ab",
+      "file": "local_history_act5bossrush_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "f39a2dfe2a11533477fdf2a4292870844c2bb0db88563e947126f5679b240aa8",
+      "metadata": {
+        "hash": "89fbe1585356fe4f9d56699efbcbc6ff",
+        "md5": "89fbe1585356fe4f9d56699efbcbc6ff"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_01_level_bossrush5_01.dat",
+      "memberSha256": "b3b2bc4f93864bf3cd834f22b658d30a174d4dc2c173ccbd4349e27cffa8d4ef",
+      "metadata": {
+        "hash": "cfc10c94c93dde5b6b35765c1fc84d60",
+        "md5": "c34f5941e2b38940c5b3c9b0299f363e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_rlcemetery/background_mesh/bg_rlcemetery.62a94d.ab",
+          "arts/maps/map_rlcemetery/res.0ea501.ab",
+          "arts/maps/map_rlhall/res.1ab0e7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01_lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_01_level_bossrush5_01_lightingdata.dat",
+      "memberSha256": "9b5b9a8edefc807bdf51ae2c9429cd79432a93d5b39a24a8c109fbc6581d3f1f",
+      "metadata": {
+        "hash": "ad41cc058d5c1cdf03d1e0ef8f9b105b",
+        "md5": "bd75c8ecda04a6653d476a8ca2908c5e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_01_level_bossrush5_01_lighting_settings.dat",
+      "memberSha256": "657880be56d1baa6bc8732c9861814b20eb712a8e60105a754443ff05a1bfa2b",
+      "metadata": {
+        "hash": "f106eedd4e96a8c628f96ed5e6fc1b43",
+        "md5": "e9484282f59d24dcfc89090c4a13f567"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_02_level_bossrush5_02.dat",
+      "memberSha256": "a3728462c3803e7a9cf7dac1358f43f41b3443f8a10dd62c95502f2102eb5b30",
+      "metadata": {
+        "hash": "cabef61aac076425a1d2afaa99f7f073",
+        "md5": "bf6592a106329f867c08e2346347bc53"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/shadow_01.889fef.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_deepsea/background_mesh/bg_deepsea.941d36.ab",
+          "arts/maps/map_deepsea/res.8ca400.ab",
+          "arts/maps/map_musicstreet/res.f8b124.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/watereffectprofile.85c6f2.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/standardwater.666cc7.ab",
+          "shaders/stylizedwaterdepth.09a64c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_02_level_bossrush5_02_lightingdata.dat",
+      "memberSha256": "fd1e2f65c72a2cae697f066960e9cdc36c1fe38c3f92bcc50fb17d0d2a20fe94",
+      "metadata": {
+        "hash": "8cd365038a631a90bbc69933ddd172d7",
+        "md5": "21df3e3cec5ead6d680b5cad5454b5ec"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_02_level_bossrush5_02_lighting_settings.dat",
+      "memberSha256": "1ecfeaa8210602f2a704d617492f2095c36762f6c6f1423858a0b59e1e86d536",
+      "metadata": {
+        "hash": "325aaca7211e933e0033e884c6d650ea",
+        "md5": "7b151302ec177fe909eecdb318c6fd13"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_03_level_bossrush5_03.dat",
+      "memberSha256": "d733578a184c59ecb13ecadf03ba8834e0c2a0a1c7043137a710a008f2a325bd",
+      "metadata": {
+        "hash": "e64d2d5f5ac93cec27b92bcae07827bd",
+        "md5": "8e3c41505be8096f042aa0875c0517a7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_rlhall/background_mesh/bg_rlhall.681424.ab",
+          "arts/maps/map_rlhall/res.1ab0e7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03_lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_03_level_bossrush5_03_lightingdata.dat",
+      "memberSha256": "cc02ebbf7bbeb8b1768ffe06760c0b8ce407b2ea39b0d583fa9bb9a42a75c313",
+      "metadata": {
+        "hash": "7e7c76833d09667b3bf13f915d7ea970",
+        "md5": "dd99e19d74fb3aa7c64e3e9e84f263d9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_03_level_bossrush5_03_lighting_settings.dat",
+      "memberSha256": "f511446ed347bcb2168da4bf10afdb32f7fd7e547a4fe1fc075e1baf4b03dcd5",
+      "metadata": {
+        "hash": "f50c51e699381c3a7e26c73af573fe30",
+        "md5": "d4dddd7fdf49537d141175b9ae73981c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_04_level_bossrush5_04.dat",
+      "memberSha256": "0c73615f416eb3847474d20ec00025d71ed83c6a9c2ea86642de6ec4b5dd9bba",
+      "metadata": {
+        "hash": "8f48ffa0c7660c2959627032cff595a6",
+        "md5": "90aba44624146af3cf800fad9b9f6f43"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/shadow_01.889fef.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_deepsea/res.8ca400.ab",
+          "arts/maps/map_musicstreet/res.f8b124.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/standardwater.666cc7.ab",
+          "shaders/stylizedwaterdepth.09a64c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_04_level_bossrush5_04_lightingdata.dat",
+      "memberSha256": "a2524af2663b638f178177f6090857ae9ddcae686f292db170d9b76af777a517",
+      "metadata": {
+        "hash": "48484e08755fd792567abd6a45544473",
+        "md5": "c3e5382bc1d2f8fce18a54d97ccd2b42"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_04_level_bossrush5_04_lighting_settings.dat",
+      "memberSha256": "4acdd43565a8354ee4212c358e5746015320e6665e87d9ddd6ee0abaaee877a2",
+      "metadata": {
+        "hash": "a057e4ef3677a6fd982806df3d507dd4",
+        "md5": "ec63a2eb78c2c947d01812d3f65c8e89"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex01_level_bossrush5_ex01.dat",
+      "memberSha256": "a86b1b1536ef5cfa055147f46050002fa416c09a25619c5ee7c6f995288ccc91",
+      "metadata": {
+        "hash": "7c6935887f8779573ef4fdb3dc782ec0",
+        "md5": "0e74791e75fc48a913a58a97a931ac89"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_rlcemetery/background_mesh/bg_rlcemetery.62a94d.ab",
+          "arts/maps/map_rlcemetery/res.0ea501.ab",
+          "arts/maps/map_rlhall/res.1ab0e7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01_lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex01_level_bossrush5_ex01_lightingdata.dat",
+      "memberSha256": "a2032bf4d3f69d14157d13ae5d4869553e9e7613f17f13225931da89d16a2882",
+      "metadata": {
+        "hash": "c6eca7ab669041b5043969fd855c02d2",
+        "md5": "483a8e186f464f1495e9ddd6727d4eab"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex01_level_bossrush5_ex01_lighting_settings.dat",
+      "memberSha256": "31f6b164f54aa422ddbb0889b0662cd76c984d9e0651705bd85bf67dea30724e",
+      "metadata": {
+        "hash": "4edef7fc6142d31c10266ccde68d7de6",
+        "md5": "a9ab9f806e395c3cb8ec010d00b64a58"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex02_level_bossrush5_ex02.dat",
+      "memberSha256": "b6c73cc0c664c5cb80c372eedf6e5248e63bc6808d14e95b8cacf2aa0142c823",
+      "metadata": {
+        "hash": "bd3dcf25b770d3d9e733c9dd15716e25",
+        "md5": "9300c2157a93173033c11bcb985a9422"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/shadow_01.889fef.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_deepsea/background_mesh/bg_deepsea.941d36.ab",
+          "arts/maps/map_deepsea/res.8ca400.ab",
+          "arts/maps/map_musicstreet/res.f8b124.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/watereffectprofile.85c6f2.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/standardwater.666cc7.ab",
+          "shaders/stylizedwaterdepth.09a64c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex02_level_bossrush5_ex02_lightingdata.dat",
+      "memberSha256": "5a8eaa277a9e3ddd7c0264a0daf847f5347caaa5dfdf98e2a3ae89c68cd07a2a",
+      "metadata": {
+        "hash": "a149f270ef9c97a0423a8fa13dc81222",
+        "md5": "75cc3e25cc309e1662ea4218ec1f60ba"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex02_level_bossrush5_ex02_lighting_settings.dat",
+      "memberSha256": "a4d4c25e055e5549fa66917679fd3135e836d7bb9d835df49608c0a587dd392c",
+      "metadata": {
+        "hash": "80be9680286ccfd37aec749894c44802",
+        "md5": "16f64992b3d2bc5dad3083b0a4443108"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex03_level_bossrush5_ex03.dat",
+      "memberSha256": "604780c0293cb3d9d8ee6e1f6eee8ed3a865895a15eb39040e6cc22026eda8f7",
+      "metadata": {
+        "hash": "b127b43882451432854905c51488ca63",
+        "md5": "e655de9fe7c5fdd3323a4cb036bdf3ba"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_rlhall/background_mesh/bg_rlhall.681424.ab",
+          "arts/maps/map_rlhall/res.1ab0e7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03_lighting_settings.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex03_level_bossrush5_ex03_lightingdata.dat",
+      "memberSha256": "3a82e4406f85970733bc0c371a026e7e0b0d6dcf3c5b879b901b7935ef76984e",
+      "metadata": {
+        "hash": "ee50be12bd9078d782bb9d2f6950a0ff",
+        "md5": "49a22675b54bf04f1aae2eaf49867e32"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex03_level_bossrush5_ex03_lighting_settings.dat",
+      "memberSha256": "f4216a42a09bda98d8be644afb2d9eb6ee0cdc7cdac6a07d87dd445444eff6e9",
+      "metadata": {
+        "hash": "315f5e69b730b67e8175614a48129705",
+        "md5": "40029ddfbacbf6dc72cb467f6c318080"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex04_level_bossrush5_ex04.dat",
+      "memberSha256": "088d6db177d3bc0167f55ae15aad5238f74ea0802406372d17d05f3a133c0faa",
+      "metadata": {
+        "hash": "6209701ec57da23451b568db1b1538aa",
+        "md5": "9d8f599468cf580e90ac3037c40d9a44"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/shadow_01.889fef.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_deepsea/res.8ca400.ab",
+          "arts/maps/map_musicstreet/res.f8b124.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/standardwater.666cc7.ab",
+          "shaders/stylizedwaterdepth.09a64c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex04_level_bossrush5_ex04_lightingdata.dat",
+      "memberSha256": "54e7950786294670b997ad4067b0228044e1a16e059dd2f4a890c1e4300d5293",
+      "metadata": {
+        "hash": "e164757f0f37d4022db9f547ea5eeaa8",
+        "md5": "493987e87a706863bbee1e2710d7985f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_ex04_level_bossrush5_ex04_lighting_settings.dat",
+      "memberSha256": "a51461705b3af7ecaa6167a544a4416c61d4ab95845cde924078810c86e6426a",
+      "metadata": {
+        "hash": "d85bae07addf742301b9d77fd29701db",
+        "md5": "3bfb62c751d8936bad994a9ba96a01dc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_fin04_level_bossrush5_fin04.dat",
+      "memberSha256": "d2a2f81cce76a89a0b10610d40206b13dd63b643c481fb718788bfc2f226d6e2",
+      "metadata": {
+        "hash": "67f8f4bde7d57ab81914c30cf4cd7440",
+        "md5": "61625503adc4b5e14d06ad6e272ba62f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/shadow_01.889fef.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_deepsea/res.8ca400.ab",
+          "arts/maps/map_musicstreet/res.f8b124.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+          "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/standardwater.666cc7.ab",
+          "shaders/stylizedwaterdepth.09a64c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_fin04_level_bossrush5_fin04_lightingdata.dat",
+      "memberSha256": "dfcd9cc4634bf3bda623afe3c74f9c9e5a5cbea42270dbbf329af521038b1023",
+      "metadata": {
+        "hash": "4b633f3d1720688d9ff090cb72209038",
+        "md5": "fc9f07b422c246059c7ea2fe9372e699"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04_lighting_settings.ab",
+      "file": "scenes_activities_act5bossrush_level_bossrush5_fin04_level_bossrush5_fin04_lighting_settings.dat",
+      "memberSha256": "230f1d4e217bf1b7a92b9ec784d09a187cce54280b062811df83b436f7ebd0d6",
+      "metadata": {
+        "hash": "2e838f9a4a7aabc3925ca59521956d52",
+        "md5": "9f7a92a242c2d6296ee0b2dfc06e769c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_act5bossrush.ab",
+      "file": "spritepack_ui_zone_home_theme_act5bossrush.dat",
+      "memberSha256": "2bc1039ac1529bce300efacc561cbeeea1391dcac4f095f5978e9104a35f31da",
+      "metadata": {
+        "hash": "d9fb5e23f4242ed05711761c4888e36f",
+        "md5": "8a161f19c053fac7bef0effccaf196f1"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group01_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group01_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group01_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group01_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group01_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group01_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group02_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group02_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group02_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group02_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group02_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group02_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group02_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group02_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group02_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group03_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group03_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group03_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group03_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group03_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group03_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group03_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group03_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group03_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group04_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group04_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group04_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group04_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group04_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group04_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group04_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_act5bossrush_group04_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_act5bossrush_group04_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/mappreviews/map_preview_hub",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "map_preview_hub",
+      "path": "dyn/activity/[uc]act5bossrush/arts/mappreviews/map_preview_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_relic_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_relic_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_relic_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_04",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_relic_04",
+      "path": "dyn/activity/[uc]act5bossrush/arts/relicicon/act5bossrush_relic_04.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/relicicon/relic_icon_hub",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "relic_icon_hub",
+      "path": "dyn/activity/[uc]act5bossrush/arts/relicicon/relic_icon_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/rewards/reward",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "reward",
+      "path": "dyn/activity/[uc]act5bossrush/arts/rewards/reward.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group01_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group01_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group01_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group01_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group01_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group01_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group02_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group02_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group02_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group02_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group02_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group02_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group02_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group02_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group02_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group03_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group03_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group03_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group03_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group03_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group03_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group03_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group03_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group03_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group04_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group04_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group04_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group04_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group04_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group04_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group04_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_act5bossrush_group04_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_act5bossrush_group04_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/stagemappreviews/stage_map_preview_hub",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "stage_map_preview_hub",
+      "path": "dyn/activity/[uc]act5bossrush/arts/stagemappreviews/stage_map_preview_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teambuff/act5bossrush_team01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_team01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teambuff/act5bossrush_team01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teambuff/act5bossrush_team02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_team02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teambuff/act5bossrush_team02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teambuff/act5bossrush_team03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_team03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teambuff/act5bossrush_team03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teambuff/team_buff_hub",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "team_buff_hub",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teambuff/team_buff_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teamicon/img_team_icon_01",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "img_team_icon_01",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teamicon/img_team_icon_01.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teamicon/img_team_icon_02",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "img_team_icon_02",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teamicon/img_team_icon_02.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teamicon/img_team_icon_03",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "img_team_icon_03",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teamicon/img_team_icon_03.png"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/arts/teamicon/team_icon_hub",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "team_icon_hub",
+      "path": "dyn/activity/[uc]act5bossrush/arts/teamicon/team_icon_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/prefabs/act5bossrush_activity_stage",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_activity_stage",
+      "path": "dyn/activity/[uc]act5bossrush/prefabs/act5bossrush_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/prefabs/act5bossrush_milestone_state",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_milestone_state",
+      "path": "dyn/activity/[uc]act5bossrush/prefabs/act5bossrush_milestone_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/prefabs/act5bossrush_squad_plugin_view",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "act5bossrush_squad_plugin_view",
+      "path": "dyn/activity/[uc]act5bossrush/prefabs/act5bossrush_squad_plugin_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act5bossrush/prefabs/res_holder",
+      "bundle": "activity/[uc]act5bossrush.ab",
+      "asset": "res_holder",
+      "path": "dyn/activity/[uc]act5bossrush/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act5bossrush",
+      "bundle": "local/history/act5bossrush/arts/ui/stage/[uc]homeentry.ab",
+      "asset": "act5bossrush",
+      "path": "dyn/arts/ui/stage/[uc]homeentry/act5bossrush.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act5bossrush",
+      "bundle": "spritepack/ui_zone_home_theme_act5bossrush.ab",
+      "asset": "act5bossrush",
+      "path": "dyn/arts/ui/stage/hometheme/act5bossrush.png"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_intro",
+      "bundle": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush.ab",
+      "asset": "m_sys_act1bossrush_intro",
+      "path": "dyn/audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_loop",
+      "bundle": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush.ab",
+      "asset": "m_sys_act1bossrush_loop",
+      "path": "dyn/audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_loop.ogg"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_01",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_01",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_02",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_02",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_03",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_03",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_04",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_04",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_05",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_05",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_06",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_06",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_07",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_07",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_08",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_08",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_09",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_09",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_09.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_10",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_10",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_10.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_11",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_11",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_11.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_12",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_12",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_12.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_13",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_13",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_13.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_14",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_14",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_14.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_15",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_15",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_15.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_16",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_16",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_16.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp01",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp01",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp02",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp02",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp03",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp03",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp04",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp04",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp05",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp05",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp06",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp06",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp07",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp07",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp08",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp08",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp09",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp09",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp09.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp10",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp10",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp10.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp11",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp11",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp11.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp12",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp12",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp12.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp13",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp13",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp13.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp14",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp14",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp14.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp15",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp15",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp15.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1break/level_act1break_sp16",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_act1break_sp16",
+      "path": "dyn/gamedata/levels/activities/act1break/level_act1break_sp16.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_01",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_01",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_02",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_02",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_03",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_03",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_04",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_04",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_ex01",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_ex01",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_ex01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_ex02",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_ex02",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_ex02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_ex03",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_ex03",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_ex03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_ex04",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_ex04",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_ex04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5bossrush/level_bossrush5_fin04",
+      "bundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+      "asset": "level_bossrush5_fin04",
+      "path": "dyn/gamedata/levels/activities/act5bossrush/level_bossrush5_fin04.bytes"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01.ab",
+      "asset": "level_bossrush5_01",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01_lighting_settings.ab",
+      "asset": "level_bossrush5_01_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_01/level_bossrush5_01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02.ab",
+      "asset": "level_bossrush5_02",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02_lighting_settings.ab",
+      "asset": "level_bossrush5_02_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_02/level_bossrush5_02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03.ab",
+      "asset": "level_bossrush5_03",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03_lighting_settings.ab",
+      "asset": "level_bossrush5_03_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_03/level_bossrush5_03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04.ab",
+      "asset": "level_bossrush5_04",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04_lighting_settings.ab",
+      "asset": "level_bossrush5_04_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_04/level_bossrush5_04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01.ab",
+      "asset": "level_bossrush5_ex01",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01_lighting_settings.ab",
+      "asset": "level_bossrush5_ex01_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex01/level_bossrush5_ex01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02.ab",
+      "asset": "level_bossrush5_ex02",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02_lighting_settings.ab",
+      "asset": "level_bossrush5_ex02_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex02/level_bossrush5_ex02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03.ab",
+      "asset": "level_bossrush5_ex03",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03_lighting_settings.ab",
+      "asset": "level_bossrush5_ex03_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex03/level_bossrush5_ex03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04.ab",
+      "asset": "level_bossrush5_ex04",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04_lighting_settings.ab",
+      "asset": "level_bossrush5_ex04_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_ex04/level_bossrush5_ex04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04.ab",
+      "asset": "level_bossrush5_fin04",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04.unity"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/reflectionprobe-0",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/reflectionprobe-1",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04_lighting_settings",
+      "bundle": "scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04_lighting_settings.ab",
+      "asset": "level_bossrush5_fin04_lighting_settings",
+      "path": "dyn/scenes/activities/act5bossrush/level_bossrush5_fin04/level_bossrush5_fin04_lighting_settings.asset"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act5bossrush",
+    "theme": "arts/ui/stage/hometheme/act5bossrush"
+  },
+  "monoScripts": [
+    {
+      "pathId": -7890787901315672432,
+      "record": "1900000041637431426f7373527573684d696c6553746f6e655669657700000000000000fc4b9b2d25674902c22764a9cbb293691900000041637431426f7373527573684d696c6553746f6e65566965770000001d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -7576129627610648932,
+      "record": "2900000041637431426f7373527573684d696c6553746f6e65526577617264536b696e496e666f506c7567696e000000000000006789bd9662f7e95bdc1f7d2a22df49ce2900000041637431426f7373527573684d696c6553746f6e65526577617264536b696e496e666f506c7567696e0000001d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -7520514966173343957,
+      "record": "1e00000041637431426f7373527573684163746976697479436f6e74726f6c6c6572000000000000a7bdcb552f5a8c022bf7c428d745579b1e00000041637431426f7373527573684163746976697479436f6e74726f6c6c657200001d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -6648033297625113750,
+      "record": "2400000041637431426f737352757368456e7472794d697373696f6e427574746f6e506c7567696e00000000a546b9599e863c1bec1d2eeb603b4f142400000041637431426f737352757368456e7472794d697373696f6e427574746f6e506c7567696e1d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -2244111532829944347,
+      "record": "2400000041637431426f7373527573684d696c6553746f6e654974656d477269644164617074657200000000743fd9318076db080e504f8c8554be102400000041637431426f7373527573684d696c6553746f6e654974656d47726964416461707465721d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -1934444772060532682,
+      "record": "2000000041637431426f737352757368456e7472794d696c6553746f6e65506c7567696e0000000087f550453b0a6434a95acb891f93515b2000000041637431426f737352757368456e7472794d696c6553746f6e65506c7567696e1d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -1043532930182381181,
+      "record": "1a00000041637431426f7373527573684d696c6553746f6e6553746174650000000000004613c5cf95d00157f28238c01653b2db1a00000041637431426f7373527573684d696c6553746f6e65537461746500001d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 2197426164929445160,
+      "record": "1b000000426f7373527573685371756164486f6d65506c7567696e5669657700000000002e4f59b3f5b2df5e25cc60ff28a55f721b000000426f7373527573685371756164486f6d65506c7567696e566965770013000000546f72617070752e55492e426f7373527573680013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 4717912056979014518,
+      "record": "2100000041637431426f737352757368456e7472794c696665436972636c65506c7567696e00000000000000a9344cc556f22e1b952fc644e75e79d82100000041637431426f737352757368456e7472794c696665436972636c65506c7567696e0000001d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 8031564096899909325,
+      "record": "2200000041637431426f737352757368456e74727952656c6963427574746f6e506c7567696e000000000000ccdeadd9fc83eeddd94ec5fae002b2562200000041637431426f737352757368456e74727952656c6963427574746f6e506c7567696e00001d000000546f72617070752e41637469766974792e41637431426f73735275736800000013000000417373656d626c792d4353686172702e646c6c00"
+    }
+  ],
+  "assetMap": [
+    {
+      "aspect": "SQUAD_HOME_PLUGIN",
+      "key": "act5bossrush",
+      "value": {
+        "resPath": "Activity/[UC]act5BossRush/Prefabs/act5bossrush_squad_plugin_view",
+        "activity": "act5bossrush"
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ def _battle_rules():
     # Imported at call time: the rules import medals.award, which imports this package.
     from .battle_rules import (
         battle_heal, deep_sea_components, device_state, enemy_kills, same_battle_at_most, same_battle_positive,
-        scoped_totals,
+        scoped_totals, vec_break_v2,
     )
 
     return (
@@ -19,6 +19,7 @@ def _battle_rules():
         same_battle_at_most.ENTRY,
         device_state.ENTRY,
         battle_heal.ENTRY,
+        vec_break_v2.ENTRY,
     )
 
 

@@ -518,7 +518,18 @@ def _read(path):
     return body, encoded
 
 
-def _capture_start(battle, path, body, response, outcome):
+def _tower_cards(player_data):
+    """Tower instance numbers belong to the current deck and are reused on the next run."""
+    identities = {}
+    for key, card in player_data["tower"]["current"]["cards"]:
+        identity = {"charId": card["charId"]}
+        if "currentTmpl" in card and card["currentTmpl"] and card["currentTmpl"] != card["charId"]:
+            identity["formId"] = card["currentTmpl"]
+        identities[key] = identity
+    return identities
+
+
+def _capture_start(battle, path, body, response, outcome, tower_cards):
     if outcome != "ok" or not isinstance(response, dict) or body is None:
         return
     battle_id = _text(response.get("battleId"))
@@ -531,6 +542,10 @@ def _capture_start(battle, path, body, response, outcome):
         "stageId": _text(body.get("stageId")),
         "request": body,
     }
+    if tower_cards:
+        slots = _dict(body, "squad").get("slots") or []
+        used = {str(slot["charInstId"]) for slot in slots if isinstance(slot, dict) and "charInstId" in slot}
+        record["towerCards"] = {key: identity for key, identity in tower_cards.items() if key in used}
     encoded = orjson.dumps(record)
     if len(encoded) > MAX_REPORT_BYTES:
         record["request"] = _omission(len(orjson.dumps(body)))
@@ -575,10 +590,13 @@ def _matched_start(path, battle_id, stage_id, outcome, finish_route, settled):
         and stage_id and stage_id == start_stage
     ):
         return None
-    return {
+    matched = {
         "route": start_route, "recordedAt": start["recordedAt"], "request": start["request"],
         "matchedBy": matched_by,
     }
+    if "towerCards" in start:
+        matched["towerCards"] = start["towerCards"]
+    return matched
 
 
 def _files(directory):
@@ -623,7 +641,7 @@ def _bounded_report(record):
     return encoded
 
 
-def _record(battle, response, error, settled):
+def _record(battle, response, error, settled, tower_cards):
     if not battle.profile.is_file():
         return
     body, body_error = _request_payload(battle)
@@ -634,7 +652,7 @@ def _record(battle, response, error, settled):
     else:
         payload, response_body, outcome = None, None, "error"
     if battle.route != battle.finish_route:
-        _capture_start(battle, pending, body, response_body, outcome)
+        _capture_start(battle, pending, body, response_body, outcome, tower_cards)
         return
 
     finish, decoded, decode_error = _finish_payload(battle, body, body_error)
@@ -683,7 +701,8 @@ async def record(battle, player_data, response=None, error=None):
     try:
         failure = {"type": type(error).__name__, "message": str(error)[:2000]} if error is not None else None
         settled = _settlement_marker(battle.route, player_data) != battle.settlement_before
-        await run_file_operation(_record, battle, response, failure, settled)
+        cards = _tower_cards(player_data) if battle.route == "/tower/battleStart" else None
+        await run_file_operation(_record, battle, response, failure, settled, cards)
     except Exception as failure:
         logger.warning("Could not archive %s for %s: %s", battle.route, battle.profile, type(failure).__name__)
 

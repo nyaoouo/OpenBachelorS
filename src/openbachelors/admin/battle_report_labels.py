@@ -113,7 +113,13 @@ def _references(report, deployments, stats, journal):
         refs.add_member(assist_member)
     # Only these routes tie their battle squad to the save roster. Other modes can reindex it.
     from_save_roster = report["route"] in SAVE_ROSTER_ROUTES
-    for slot in _rows(_dict(start, "squad").get("slots")):
+    slots = _dict(start, "squad").get("slots")
+    for index, slot in enumerate(slots if isinstance(slots, list) else ()):
+        if not isinstance(slot, dict):
+            continue
+        # Training operators all have instance zero. Resolve their modules independently by slot.
+        if report["route"] == "/tower/battleFinish" and slot.get("charInstId") == 0:
+            slot = {**slot, "charInstId": f"slot:{index}"}
         refs.add_member(slot, from_save_roster=from_save_roster)
     for row in _rows(journal.get("squad")):
         refs.add_member(row)
@@ -310,6 +316,7 @@ async def enrich_report(profile, report):
     journal = _dict(_object(request.get("battleLog")), "journal")
     refs = _references(report, deployments, stats, journal)
     archived, needed = await run_file_operation(_slot_identities, refs)
+    archived.update(_dict(_dict(report, "start"), "towerCards"))
     fallback = await _slot_fallback(profile, needed)
     labels = await run_file_operation(_labels, refs, archived, fallback)
     return dict(report, labels=labels) if labels else report

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 
-from ..activities import claim_activity_missions
+from ..activities import claim_activity_missions, refresh_activity_missions
 from ..content.requests import require_opening_missions
 from ..util.faketime import faketime
 from ..mission.missions import (
@@ -19,11 +19,17 @@ from ..util.player_data import player_data_decorator
 router = APIRouter(dependencies=[Depends(require_opening_missions)])
 
 
+def _claim_activity(player_data, activity_id, mission_ids):
+    items = claim_opening_side_story_missions(player_data, activity_id, mission_ids)
+    items.extend(claim_activity_missions(player_data, mission_ids, activity_id))
+    return {"items": items}
+
+
 @router.post("/activity/confirmActivityMission")
 @player_data_decorator
 async def activity_confirmActivityMission(player_data, request: Request):
     payload = await request.json()
-    return {"items": claim_opening_side_story_missions(player_data, payload.get("activityId"), [payload.get("missionId")])}
+    return _claim_activity(player_data, payload.get("activityId"), [payload.get("missionId")])
 
 
 @router.post("/activity/confirmActivityMissionList")
@@ -33,7 +39,7 @@ async def activity_confirmActivityMissionList(player_data, request: Request):
     mission_ids = payload.get("missionIds")
     if not isinstance(mission_ids, list):
         return {"items": []}
-    return {"items": claim_opening_side_story_missions(player_data, payload.get("activityId"), mission_ids)}
+    return _claim_activity(player_data, payload.get("activityId"), mission_ids)
 
 
 @router.post("/mission/confirmMultiGroupMissionList")
@@ -93,6 +99,7 @@ async def mission_autoConfirmMissions(player_data, request: Request):
     items = claim_opening_missions(player_data, ids)
     if kind in MISSION_PERIODS:
         items.extend(exchange_opening_mission_rewards(player_data, kind, []))
+        refresh_activity_missions(player_data, int(faketime()))
     return {"result": 0, "items": items}
 
 
@@ -111,4 +118,5 @@ async def mission_exchangeMissionRewards(player_data, request: Request):
             for reward in wanted
         ) else "DAILY"
     items = exchange_opening_mission_rewards(player_data, kind, wanted)
+    refresh_activity_missions(player_data, int(faketime()))
     return {"result": 0, "items": items}

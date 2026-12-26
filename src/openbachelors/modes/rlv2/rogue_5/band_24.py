@@ -19,8 +19,9 @@ from ..recruit import candle_recruit_delta
 from ..relic_draw import draw_relics
 from ..sacrifice import SACRIFICE_NODES
 from ..scene import client_reward_preview
+from .coin_effects import exchange_coin
 from .coin_gain import exchanged_coins
-from .copper import change_coin, copper_data, initialize_squad_copper, divination
+from .copper import copper_data, initialize_squad_copper, divination
 from .nodes import HOSTED_DRAW
 from .squads import squad_fields
 from .stash import stash_use_event
@@ -454,7 +455,7 @@ class AgentRoute:
         bag = current["module"]["copper"]["bag"]
         levels = {coin_key: level for coin_key, _ in bag}
         for coin_key, coin_id in exchanged_coins(bag, levels, key, locked).items():
-            change_coin(bag[coin_key], coin_id)
+            exchange_coin(bag[coin_key], coin_id)
         self.box_changed(current)
         self.sync_redraw_cost(current)
         self.record_node_fact("copper_reroll", coinIds=[coin["id"] for _, coin in bag])

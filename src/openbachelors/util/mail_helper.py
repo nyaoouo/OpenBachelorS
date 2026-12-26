@@ -2,7 +2,7 @@ from ..const.filepath import MAIL_JSON
 from ..util.const_json_loader import const_json_loader
 from ..admin.mail import expire_player_mail, list_player_admin_mail
 from ..mail.system_mail import deliver_opening_system_mail
-from . import hints
+from ..push_message import hints
 
 
 # Static birthday mails are not listed in opening mode; /user/bindBirthday is not implemented.

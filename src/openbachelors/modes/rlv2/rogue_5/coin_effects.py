@@ -6,7 +6,7 @@ from ....registry import Entry, Registry
 from ..game import roguelike_theme
 from ..items import apply_run_resource
 from ..relics import level_rewards
-from .copper import copper_data, change_coin, count_level
+from .copper import copper_data, change_coin, copper_effects, count_level
 from .relics import SKY_CANDLE
 from .squads import squad_relic
 
@@ -82,13 +82,25 @@ def _wait_for_sky(route, current, coin, fields, place):
     return []
 
 
+def _set_count_down(route, current, coin, fields, place):
+    coin["countDown"] = int(fields["count"]["value"])
+    return []
+
+
+def exchange_coin(coin, coin_id):
+    """A replacement joins the box with its own refresh count."""
+    change_coin(coin, coin_id)
+    for fields in copper_effects(coin_id, "copper_gain_count_down", "GAIN"):
+        coin["countDown"] = int(fields["count"]["value"])
+
+
 def _change_unthrown(route, current, coin, fields, place):
     from .coin_gain import exchanged_coins
 
     bag, level = current["module"]["copper"]["bag"], COIN_POOLS[fields["id"]["valueStr"]]
     unthrown = {key: level for key, other in bag if not other["isDrawn"]}
     for key, coin_id in exchanged_coins(bag, unthrown, place).items():
-        change_coin(bag[key], coin_id)
+        exchange_coin(bag[key], coin_id)
     return []
 
 
@@ -137,6 +149,13 @@ _ENTRIES = (
     CoinEffect(id="convert_a_to_b", triggers=("TAKE_OUT", "COST"), paid=_trade),
     CoinEffect(id="copper_layer_reward", triggers=("COST",), paid=_give_layers),
     CoinEffect(id="player_level_up", triggers=("TAKE_OUT",), paid=_raise_level),
+    CoinEffect(id="copper_gain_count_down", triggers=("GAIN", "TAKE_OUT"), paid=_set_count_down),
+    CoinEffect(id="copper_clear_count_down", triggers=("PUT_BACK",)),
+    CoinEffect(id="expedition_extra_pool_reward", triggers=("GAIN",)),
+    CoinEffect(
+        id="set_force_reroll_type_copper", triggers=("TAKE_OUT",),
+        served=lambda fields: fields["node_type"]["valueStr"] in ("EXPEDITION", "BATTLE_SHOP", "PORTAL"),
+    ),
     CoinEffect(
         id="secret_into_reward_once", triggers=("GAIN", "TAKE_OUT"), paid=_wait_for_sky,
         served=lambda fields: fields["id"]["valueStr"] in (SKY_CANDLE, NODE_OPENER),

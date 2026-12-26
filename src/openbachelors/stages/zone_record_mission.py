@@ -3,6 +3,7 @@ import re
 
 from ..const.filepath import ZONE_TABLE
 from ..content.base import Content
+from ..push_message import message, push
 from ..quest.stage import COMPLETE
 from ..resource.stock_base import log_unsupported
 from ..util.const_json_loader import const_json_loader
@@ -37,8 +38,7 @@ def record_zone_record_mission(player_data, attempt: dict, summary: dict, respon
         return
     mainline["additionalMission"][stage_id] = {"state": 1, "process": {"target": target, "value": target}}
     # The client's push name, its own spelling.
-    push = {"path": "additionalMissionComplate", "payload": {"stageId": stage_id}}
-    response.setdefault("pushMessage", []).append(push)
+    push(response, message("additionalMissionComplate", {"stageId": stage_id}))
 
 
 ENTRY = Content(id="zone_record_mission", battle_counted=record_zone_record_mission)

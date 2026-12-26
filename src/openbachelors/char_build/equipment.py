@@ -6,7 +6,7 @@ from math import isfinite
 from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, STAGE_TABLE, UNIEQUIP_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import encode_stage_id
-from ..util import hints
+from ..push_message import hints
 from .upgrade import spend_upgrade_cost
 from .upgrade_cost import active_growth_cost
 from ..side_story.events import side_story_battle_activity, side_story_local_rewards, side_story_stage_is_open
@@ -334,7 +334,7 @@ def add_module_mission_count(player_data, mission_id, delta, target, *, hint=Tru
             "value": value, "target": target,
         }
         if hint and value >= target:
-            hints.module_mission_reached(player_data, mission_id)
+            hints.enqueue(player_data, hints.MODULE, mission_id)
 
 
 def battle_counter(stats, field, **expected):

@@ -13,7 +13,7 @@ from .visit import (
 )
 from .rooms import building_error, building_available
 from .clue import publish_opening_clue, reconcile_opening_clue_transfers, take_opening_clues
-from ..mission.missions import copy_mission_state, mission_day
+from ..mission.missions import copy_mission_state, mission_day, record_opening_mission_progress
 from ..util.profile_store import profile_id
 from ..social.friends import get_opening_public_uid
 from .workforce import MAX_MORALE
@@ -448,6 +448,7 @@ def start_opening_info_share(player_data, timestamp):
     info["ts"] = timestamp + info_share_duration()
     info["reward"] = 0
     sync_opening_meeting(player_data, timestamp)
+    record_opening_mission_progress(player_data, "StartInfoShare")
     return {}
 
 

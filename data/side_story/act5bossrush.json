@@ -1,0 +1,8 @@
+{
+  "reopen": {"kind": "story", "type": "BOSS_RUSH", "resources": "delta", "medals": "hidden"},
+  "restoration": {
+    "levelBundle": "anon/51f3b347a28780046af67fb8b674c29d.bin",
+    "levels": 9,
+    "routes": ["SQUAD_HOME_PLUGIN"]
+  }
+}
