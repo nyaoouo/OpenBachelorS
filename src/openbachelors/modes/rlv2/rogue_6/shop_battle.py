@@ -1,5 +1,6 @@
 from random import Random
 
+from ...run_economy import economy
 from ..shop import shop_content
 
 
@@ -45,6 +46,7 @@ def unsold_goods(shop):
 
 def free_goods(goods, count, seed):
     """A seeded choice of the unsold goods; the official choice is not known."""
+    count *= economy("merchant.goods_per_safe")
     picked = sorted(Random(seed).sample(range(len(goods)), min(count, len(goods))))
     return [{**goods[index], "priceCount": 0, "displayPriceChg": True} for index in picked]
 

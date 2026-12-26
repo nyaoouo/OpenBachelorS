@@ -5,16 +5,17 @@ from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util import run_random
 from ....util.const_json_loader import const_json_loader
 from ....resource.stock_base import log_unsupported
+from ...run_economy import economy
 from ..game import roguelike_theme
 from ..meta import roguelike_talent_ids
 from .coin_effects import copper_supported
-from .copper import coin_name, copper_data
+from .copper import change_target, coin_name, copper_data, count_level
+from .squads import squad_fields
 
 
 THEME = "rogue_5"
-# PRTS: base price in ingots by rarity; coins of other rarities are never won or bought.
-COIN_PRICES = {"NORMAL": 4, "RARE": 8, "SUPER_RARE": 12}
-ANY_RARITY = tuple(COIN_PRICES)
+# PRTS: coins of other rarities are never won or bought.
+ANY_RARITY = ("NORMAL", "RARE", "SUPER_RARE")
 # PRTS: a change into any 厉钱 can also give the two coins without a rarity.
 LOW_RARITIES = (*ANY_RARITY, "NONE")
 # PRTS: the coins the box starts with, and those which only an event or a 筹谋 upgrade gives.
@@ -25,14 +26,7 @@ NOT_WON = frozenset(
 )
 # PRTS: dropped, but not on a shelf.
 NOT_SOLD = frozenset(("rogue_5_copper_R_08", "rogue_5_copper_R_09"))
-# LOCAL: the rates of a drop, of a 品相 per 难度, and how many coins a shop offers.
-DROP_RATE = 0.4
-GILD_RATE_PER_GRADE = 0.03
-SHOP_COINS = (1, 2)
-# PRTS: ordinary battles of the first floors drop 普通 coins only; emergency battles always drop one.
-PLAIN_FLOORS = 2
 EXTRA_DROP_TALENT = "rogue_5_outbuff_56"
-EXTRA_DROP_RATE = 0.25
 CHOICE_TALENT = "rogue_5_outbuff_27"
 
 
@@ -101,31 +95,32 @@ def gilded_coins(coin_id):
 
 def offered_coin(coin_id, grade, rng):
     """The change item which offers the coin, at times with a 品相."""
-    if rng.random() < GILD_RATE_PER_GRADE * grade and (forms := gilded_coins(coin_id)):
+    if rng.random() < economy("coin.gild_chance") * grade and (forms := gilded_coins(coin_id)):
         coin_id = rng.choice(forms)
     change_map = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"][THEME]["copper"]["changeCopperMap"]
     return next(change for change, target in change_map if target == coin_id)
 
 
 def coin_drops(grade, *, elite, floor, talents, rng, held=()):
-    """The reward rows of a won battle, each a list of change items to pick one from."""
-    count = int(elite or rng.random() < DROP_RATE)
+    """The reward rows of a won battle, each a list of change items to pick one from; an elite one always drops."""
+    count = int(elite or rng.random() < economy("coin.drop_chance"))
     if EXTRA_DROP_TALENT in talents:
-        count += rng.random() < EXTRA_DROP_RATE
+        count += rng.random() < economy("coin.extra_chance")
     if not count:
         return []
-    pool = unlike_held(coin_pool(COIN_PRICES if elite or floor > PLAIN_FLOORS else ("NORMAL",)), held)
+    rarities = ANY_RARITY if elite or floor > economy("coin.common_floors") else ("NORMAL",)
+    pool = unlike_held(coin_pool(rarities), held)
     choices = 2 if CHOICE_TALENT in talents else 1
     return [[offered_coin(coin_id, grade, rng) for coin_id in rng.sample(pool, choices)] for _ in range(count)]
 
 
-def shop_coins(grade, held):
+def shop_coins(grade, held, count):
     """(change item, price) of the coins a shelf offers."""
-    items = roguelike_theme(THEME)["items"]
-    pool = unlike_held(coin_pool(COIN_PRICES, NOT_SOLD), held)
-    picked = run_random.sample(pool, run_random.randint(*SHOP_COINS))
+    items, prices = roguelike_theme(THEME)["items"], economy("coin.price")
+    pool = unlike_held(coin_pool(ANY_RARITY, NOT_SOLD), held)
+    picked = run_random.sample(pool, count)
     offered = [offered_coin(coin_id, grade, run_random) for coin_id in picked]
-    return [(change, COIN_PRICES[items[change]["rarity"]]) for change in offered]
+    return [(change, prices[items[change]["rarity"]]) for change in offered]
 
 
 class CoinRoute:
@@ -160,10 +155,24 @@ class CoinRoute:
         super().rlv2_chooseBattleReward()
         self.offer_coins()
 
+    def more_chests(self, current):
+        """棋行险着分队: more 宝箱 while enough coins of a kind are cast."""
+        return sum(
+            fields["prob"]["value"] for fields in squad_fields(current, "box_prob_up_cond_copper")
+            if count_level(current, fields["lucky_level"]["valueStr"], drawn=True) >= fields["min"]["value"]
+        )
+
+    def shop_theme_slots(self, current):
+        return super().shop_theme_slots(current) if self.takes_coins(current) else 0
+
     def add_shop_offers(self, current, offers):
         sold = super().add_shop_offers(current, offers)
-        if self.takes_coins(current):
-            offers += shop_coins(current["game"]["modeGrade"], self.held_coins(current))
+        if count := self.shop_theme_slots(current):
+            held = self.held_coins(current)
+            if current["player"]["cursor"]["position"] is not None:
+                # A renewed shelf drops what was bought at this node.
+                held += [coin for item_id in self.shop_bought_items(current) if (coin := change_target(item_id))]
+            offers += shop_coins(current["game"]["modeGrade"], held, count)
         return sold
 
     def shop_good_bought(self, current, item_id, order):

@@ -3,6 +3,7 @@ import logging
 import re
 from random import Random
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_battle_result, roguelike_theme
 from ..battle_pay import PROFESSIONS
 from .report import duel_result
@@ -18,24 +19,9 @@ DUEL_NODE = 262144
 DUEL_BATTLES = {"choice_ro6_sala1_3": ("ro6_duel_1",), "choice_ro6_sala2_3": ("ro6_duel_2",)}
 # Base experience and Originium Ingots from https://prts.wiki/w/沉沦者的黑流树海
 _PAY = {"ro6_duel_1": (13, 3), "ro6_duel_2": (18, 3)}
-# (搏杀, 共斗) by floor, after the observed duels of lubiao.wiki.
-_SCENE_WEIGHTS = {3: (1, 0), 4: (1, 1), 5: (0, 1)}
 _WON = 3
-# observed, lubiao.wiki: the parts of the left and the middle enemy and how many are offered; the right one gives a relic.
-_PART_DRAWS = {1: ("duel_left", 1), 2: ("duel_middle", 2)}
-# observed counts, lubiao.wiki, not official weights: the relics of the right enemy, without their grade variant.
-_RELIC_WEIGHTS = {
-    f"rogue_6_relic_{suffix}": count for suffix, count in (
-        ("cargo_16", 9), ("cargo_18", 6), ("cargo_2", 14), ("cargo_21", 14), ("fight_12", 13), ("fight_24", 13),
-        ("fight_27", 14), ("fight_3", 21), ("fight_4", 10), ("fight_5", 16), ("fight_6", 15), ("fight_7", 12),
-        ("fight_8", 20), ("legacy_100", 10), ("legacy_101", 13), ("legacy_106", 18), ("legacy_115", 8),
-        ("legacy_126", 13), ("legacy_13", 15), ("legacy_139", 7), ("legacy_16", 7), ("legacy_19", 9),
-        ("legacy_21", 14), ("legacy_25", 3), ("legacy_26", 2), ("legacy_3", 24), ("legacy_30", 2), ("legacy_31", 1),
-        ("legacy_32", 9), ("legacy_34", 18), ("legacy_51", 9), ("legacy_53", 13), ("legacy_54", 17),
-        ("legacy_59", 13), ("legacy_6", 19), ("legacy_61", 16), ("legacy_82", 13), ("legacy_85", 12),
-        ("legacy_89", 7), ("legacy_9", 9), ("legacy_91", 12), ("legacy_96", 13), ("legacy_98", 19),
-    )
-}
+# The draw of the parts of the left and the middle enemy; the right one gives a relic.
+_PART_DRAWS = {1: "duel_left", 2: "duel_middle"}
 _TICKET_KINDS = {
     "single": PROFESSIONS,
     "double": ("double_1", "double_2", "double_3", "double_4"),
@@ -54,22 +40,14 @@ def _mix(**shares):
     }
 
 
-_SINGLE = _mix(single=1)
-# observed counts, lubiao.wiki, not official weights: the ticket kinds of the two rows, by (enemy, duel).
-_TICKETS = {
-    (1, "ro6_duel_1"): (_SINGLE, _SINGLE),
-    (1, "ro6_duel_2"): (_mix(single=265, double=42, vip=1), _SINGLE),
-    (2, "ro6_duel_1"): (_SINGLE, _mix(single=747, double=128, vip=7)),
-    (2, "ro6_duel_2"): (_mix(single=594, double=97, vip=11), _mix(single=597, double=99, vip=6)),
-    (3, "ro6_duel_1"): (_SINGLE, _mix(double=226, quad=37, senior_quad=51, all=14, senior_all=13)),
-    (3, "ro6_duel_2"): (
-        _mix(single=240, double=39, vip=4), _mix(double=175, quad=43, senior_quad=40, all=12, senior_all=13),
-    ),
-}
+def _duel_tickets(enemy, stage_id):
+    """The ticket kinds of the rows of a won duel."""
+    return tuple(_mix(**shares) for shares in economy("duel.ticket_weights")[enemy][stage_id])
 
 
-def duel_scene(floor, seed, weights=_SCENE_WEIGHTS):
+def duel_scene(floor, seed, weights=None):
     """The entry scene of a duel node: 原始娱乐 leads to 搏杀, 掠夺成性 to 共斗."""
+    weights = weights or economy("duel.scene_weights")
     shares = dict(zip(("scene_ro6_sala1_enter", "scene_ro6_sala2_enter"), weights[floor]))
     return weighted_sample(Random(seed), shares)[0]
 
@@ -78,9 +56,10 @@ def duel_drops(group, seed, start, relics, more):
     """The group of a won duel after its tickets: parts to pick from, `more` than usual, or one rare relic."""
     rng = Random(f"{seed}:prize")
     if group in _PART_DRAWS:
-        draw, count = _PART_DRAWS[group]
-        return [weighted_sample(rng, draw_weights(draw, start), count + more)]
-    listed = {item: _RELIC_WEIGHTS.get(re.sub(r"_[abc]$", "", item), 0) for item, _ in relics}
+        count = economy("duel.part_options")[group] + more
+        return [weighted_sample(rng, draw_weights(_PART_DRAWS[group], start), count)]
+    by_relic = economy("duel.relic_weights")
+    listed = {item: by_relic.get(re.sub(r"_[abc]$", "", item), 0) for item, _ in relics}
     weights = {item: count for item, count in listed.items() if count} or dict.fromkeys(listed, 1)
     return [weighted_sample(rng, weights)] if weights else []
 
@@ -116,7 +95,7 @@ class DuelMixin:
         run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         reward = battle_rewards(
             self.player_data, roguelike_theme(self.theme_id), current, "cntBattleNormal",
-            stage_id=stage_id, resident_rewards=_PAY[stage_id], ticket_weights=_TICKETS[duel["group"], stage_id],
+            stage_id=stage_id, resident_rewards=_PAY[stage_id], ticket_weights=_duel_tickets(duel["group"], stage_id),
             drops=duel_drops(
                 duel["group"], f"{self.incident_seed(current)}:duel", current["game"]["start"],
                 self.relic_candidates(current), has_life_game_node(run, MORE_PARTS),

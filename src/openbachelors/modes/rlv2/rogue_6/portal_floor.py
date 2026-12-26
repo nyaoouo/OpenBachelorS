@@ -1,6 +1,7 @@
 """未萌生的摇篮: the shapes of the side floor behind 误入奇境 and what stands on their cells."""
 from random import Random
 
+from ...run_economy import economy
 from .duel import duel_scene
 from .grid_zone import load_portal_layout, place_stages
 from .rules import PORTAL_ZONE_BASE
@@ -8,28 +9,13 @@ from ....util.run_random import weighted_sample
 
 
 PORTAL_SCENE = "scene_ro6_portal"
-# Shape: layout, entrance floors in the order of the zone ids, cells as (kind, count or all, nearest, farthest);
-# a cell without a row is drawn.
+# The layout of each shape. `portal.shape_floors` holds its entrance floors and `portal.shape_nodes` its cells.
 _SHAPES = {
-    1: ("treehole-01", (3,), (("elite", None, 3, 3), ("battle", None, 1, 2))),
-    2: ("treehole-02", (4, 5), (("elite", 2, 3, 3), ("battle", None, 1, 3))),
-    3: ("treehole-04", (3, 4), (
-        ("wish", None, 4, 4), ("elite", None, 3, 3), ("battle", None, 2, 2), ("empty", None, 1, 1),
-    )),
-    4: ("treehole-03", (5,), (("incident", 2, 1, 2), ("battle", 3, 1, 2), ("elite", None, 1, 2))),
-    5: ("treehole-05", (3, 4, 5), ()),
-    6: ("treehole-06", (3, 4, 5), (
-        ("shop", None, 8, 8), ("incident", 2, 1, 3), ("wish", 4, 1, 7), ("empty", None, 1, 7),
-    )),
-    7: ("treehole-07", (4, 5), (("shop", None, 6, 6), ("elite", 3, 2, 4), ("battle", None, 1, 5))),
-    8: ("treehole-08", (4, 5), (("employ", None, 3, 3), ("duel", None, 1, 5))),
-    9: ("treehole-09", (3,), (("wish", 1, 1, 1), ("sacrifice", None, 1, 3))),
+    1: "treehole-01", 2: "treehole-02", 3: "treehole-04", 4: "treehole-03", 5: "treehole-05",
+    6: "treehole-06", 7: "treehole-07", 8: "treehole-08", 9: "treehole-09",
 }
 # The shapes of the red mist share its four 乌托邦; every other shape has the one of its own number.
 _RED_SHAPES = (1, 2, 3, 4)
-_DRAWN_KINDS = {"battle": 5, "elite": 3, "shop": 1, "incident": 3, "wish": 2}
-# observed counts, lubiao.wiki, not official weights: (搏杀, 共斗) of shape 8 by entrance floor.
-_DUEL_WEIGHTS = {4: (710, 257), 5: (335, 1070)}
 # The shape with a 据点, which only a run with “居民” gets.
 _RESIDENT_SHAPE = 6
 # The ids of this shape name no entrance floor.
@@ -38,16 +24,16 @@ _UNMARKED_SHAPE = 9
 
 def portal_scene(floor, seed, *, residents):
     """The entry scene of the shape drawn for a floor; residents = the run has “居民”."""
+    floors = economy("portal.shape_floors")
     shape = Random(f"{seed}:{floor}:portal").choice([
-        number for number, (_, floors, _) in _SHAPES.items()
-        if floor in floors and (residents or number != _RESIDENT_SHAPE)
+        number for number in _SHAPES if floor in floors[number] and (residents or number != _RESIDENT_SHAPE)
     ])
-    mark = "" if shape == _UNMARKED_SHAPE else "abc"[_SHAPES[shape][1].index(floor)]
+    mark = "" if shape == _UNMARKED_SHAPE else "abc"[floors[shape].index(floor)]
     return f"{PORTAL_SCENE}{shape}{mark}_enter"
 
 
 def _zone_id(shape, floor):
-    mark = "" if shape == _UNMARKED_SHAPE else f"_{_SHAPES[shape][1].index(floor) + 1}"
+    mark = "" if shape == _UNMARKED_SHAPE else f"_{economy('portal.shape_floors')[shape].index(floor) + 1}"
     return f"zone_portal_normal_{shape}{mark}"
 
 
@@ -58,7 +44,7 @@ def _variation(shape, seed):
 
 def draw_portal_kinds(cells, seed):
     rng = Random(f"{seed}:kinds")
-    return {cell: weighted_sample(rng, _DRAWN_KINDS)[0] for cell in cells}
+    return {cell: weighted_sample(rng, economy("portal.kind_weights"))[0] for cell in cells}
 
 
 def draw_portal_scenes(placed, seed, incidents):
@@ -72,19 +58,19 @@ def draw_portal_scenes(placed, seed, incidents):
 
 def build_portal_zone(shape, floor, seed, *, node_index, types, stages, incidents):
     """The side floor of a shape and its layout record; incidents(count, seed) returns the entry scenes."""
-    layout_id, _, rows = _SHAPES[shape]
+    layout_id = _SHAPES[shape]
     layout, following, links, distances = load_portal_layout(layout_id)
     floor_seed = f"{seed}:{floor}:portal"
     start = tuple(layout["start"])
     placed = {start: "empty", **{(x, y): kind for x, y, kind in layout.get("fixed", ())}}
     rng = Random(f"{floor_seed}:cells")
-    for kind, count, nearest, farthest in rows:
+    for kind, count, nearest, farthest in economy("portal.shape_nodes")[shape]:
         free = sorted(cell for cell in following if cell not in placed and nearest <= distances[cell] <= farthest)
-        placed.update(dict.fromkeys(free if count is None else rng.sample(free, count), kind))
+        placed.update(dict.fromkeys(free if count == "all" else rng.sample(free, count), kind))
     placed.update(draw_portal_kinds(sorted(cell for cell in following if cell not in placed), floor_seed))
     scenes = draw_portal_scenes(placed, floor_seed, incidents)
     scenes.update({
-        cell: duel_scene(floor, f"{floor_seed}:{node_index(*cell)}:duel", _DUEL_WEIGHTS)
+        cell: duel_scene(floor, f"{floor_seed}:{node_index(*cell)}:duel", economy("portal.duel_weights"))
         for cell, kind in placed.items() if kind == "duel"
     })
 

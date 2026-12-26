@@ -1,5 +1,7 @@
+from math import inf
 from random import Random
 
+from ..run_economy import economy
 from .game import RUN_PROGRESS, roguelike_theme
 from .challenge_map import REST, SACRIFICE
 from .route import MAX_ROWS, STORY, put_scene
@@ -20,12 +22,23 @@ NODE_KINDS = {
     "PORTAL": 8192,
     "MISSION": 16384,
 }
-# Kinds sharing the extra cell of floors 2-4; a content says through offers(route, floor) whether it can take it
-# and through fixed(route, floor) whether it must.
+# Kinds sharing the extra cell of the `floor.variable` floors; a content says through offers(route, floor) whether it
+# can take it and through fixed(route, floor) whether it must.
 VARIABLE_KINDS = ("SACRIFICE", "EXPEDITION", "INCIDENT")
-VARIABLE_FLOORS = (2, 3, 4)
 # Retyping never turns these into events (PRTS cipher-tablet rules: story nodes stay as they are).
 PROTECTED_TYPES = frozenset({STORY})
+
+
+class DrawnNodes:
+    """Content whose kind a floor of drawn kinds may hold; needs content(route) and enter_scene(route, rng)."""
+
+    def room(self, route, floor):
+        """How many cells of the floor it can fill."""
+        return inf if self.content(route) is not None else 0
+
+    def floor_scene(self, route, floor, rng):
+        """The scene of a cell of the floor being built."""
+        return self.enter_scene(route, rng)
 
 
 def host_kind(progress, zone_index, node_id):
@@ -117,9 +130,9 @@ def talent_unlocked(route, talent_id):
 
 
 def variable_cell_kind(route, floor):
-    """Kind taking the extra cell of floors 2-4, drawn evenly among the contents that offer one."""
+    """Kind taking the extra cell of a floor, drawn evenly among the contents that offer one."""
     seed = route.procedural_seed()
-    if seed is None or floor not in VARIABLE_FLOORS:
+    if seed is None or floor not in economy("floor.variable"):
         return None
     kinds = [kind for kind in VARIABLE_KINDS if kind in NODE_CONTENT and NODE_CONTENT[kind].offers(route, floor)]
     fixed = [kind for kind in kinds if NODE_CONTENT[kind].fixed(route, floor)]
@@ -164,7 +177,8 @@ def retype_zone_node(zone, node_id, node_type, scene, *, protected=()):
 # may ask it what a kind would show), owns(route, scene_id), scene(route, scene_id, record) -> pending, rewards and
 # costs (route, scene_id, choice_id, record) -> [(item_id, count)] and chosen(route, record, scene_id, choice_id),
 # which may return a pending event to show instead of the choice's next scene. A kind in VARIABLE_KINDS also provides
-# offers(route, floor) and fixed(route, floor).
+# offers(route, floor) and fixed(route, floor). A DrawnNodes fills the cells which a floor of drawn kinds holds of it and
+# places none of its own there.
 NODE_CONTENT = {}
 # The order in which a floor places the contents; seeded draws depend on it, so it must not follow the imports.
 PLACEMENT_ORDER = (
@@ -193,15 +207,42 @@ class NodeHost:
     def node_type_name(self, node):
         return self.hosted_kind(node) or super().node_type_name(node)
 
+    def draws_kinds(self, floor):
+        """Whether a new floor has the length of `floor.length` and drawn kinds; without node content it stays short."""
+        return floor <= len(economy("floor.length")) and normal_run(self)
+
+    def hosted_kinds(self, floor):
+        if not self.draws_kinds(floor):
+            return None
+        return {
+            kind.lower(): (NODE_KINDS[kind], cells) for kind, content in NODE_CONTENT.items()
+            if isinstance(content, DrawnNodes) and (cells := content.room(self, floor))
+        }
+
+    def fill_drawn_cells(self, zone, floor):
+        """Give every drawn cell of a hosted kind its scene; cells a route took already have one."""
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        kinds = {NODE_KINDS[kind]: kind for kind, content in NODE_CONTENT.items() if isinstance(content, DrawnNodes)}
+        for node_id, node in zone["nodes"].items():
+            if node["type"] in kinds and "realContent" not in node:
+                kind = kinds[node["type"]]
+                rng = Random(f"{self.procedural_seed()}:floor-node:{floor}:{node_id}")
+                put_scene(node, node["type"], NODE_CONTENT[kind].floor_scene(self, floor, rng))
+                register_host(progress, zone["index"], node_id, kind)
+
     def allows_floor_nodes(self, zone, floor):
         """Whether new nodes may be added to this floor; a theme overrides it for floors whose links are bound."""
         return True
 
     def place_floor_nodes(self, zone, floor):
+        if drawn := self.draws_kinds(floor):
+            self.fill_drawn_cells(zone, floor)
         if not self.allows_floor_nodes(zone, floor):
             return
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         for kind, content in NODE_CONTENT.items():
+            if drawn and isinstance(content, DrawnNodes):
+                continue
             for node_id in content.place(self, zone, floor):
                 register_host(progress, zone["index"], node_id, kind)
         self.place_side_routes(zone, floor)

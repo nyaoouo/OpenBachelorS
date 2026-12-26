@@ -5,7 +5,6 @@ from .memory import YAN_MOJI, YAN_SCOPE
 
 GATE_NODE = 1048576  # RoguelikeEventType SPECIAL_ZONE
 GATE_NAME = "SPECIAL_ZONE"  # its key of the table's nodeTypeData
-GATES = {1: (1, 1), 4: (4, 2)}  # floor -> (scenes portalN, gates), PRTS
 TICKET_EFFECT = "sky_candle"  # 焚香点烛: the choice opens a stored ticket
 GAZE_EFFECT = "sky_gaze"  # 直面祂: the choice starts 录忆
 GAZE = ("all", ("relic", YAN_SCOPE), ("at_most", YAN_MOJI, 0))
@@ -59,8 +58,11 @@ def zone_behind(choice_id):
     return "zone_sky_2" if BOSS in choice_id else "zone_sky_1"
 
 
-def place_gates(zone, floor, node_index, gates=GATES):
-    """Put the gates of a floor in a new last column which its exits now lead to; returns their ids."""
+def place_gates(zone, floor, node_index, gates):
+    """Put the gates of a floor in a new last column which its exits now lead to; returns their ids.
+
+    gates: floor -> (number of its scenes portalN, how many gates).
+    """
     nodes = zone["nodes"]
     exits = [node for node in nodes.values() if "zone_end" in node]
     if floor not in gates or zone["id"] != f"zone_{floor}" or not exits:

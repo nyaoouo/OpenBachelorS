@@ -1,8 +1,9 @@
 from random import Random
 
+from ..run_economy import economy
 from . import theme_of
 from .challenge_map import REST
-from .nodes import node_scene, normal_run, place_node
+from .nodes import DrawnNodes, node_scene, normal_run, place_node
 
 
 SAFE_CORNER = "safeCorner"
@@ -32,7 +33,7 @@ def safe_corner_offer(corner, seed, floor, node_id):
     return sorted([first[0], *rng.sample(first[1:], corner["count"] - 1)], key=option_number)
 
 
-class SafeCornerNodes:
+class SafeCornerNodes(DrawnNodes):
     """REST content for the node scene engine: a first pick, optionally a second one."""
 
     kind = "REST"
@@ -44,7 +45,7 @@ class SafeCornerNodes:
             return None
         if "second" in corner and "dice" not in route.player_data["rlv2"]["current"]["module"]:
             return None
-        return corner
+        return {**corner, "count": economy("rest.offered")}
 
     def owns(self, route, scene_id):
         corner = self.content(route)

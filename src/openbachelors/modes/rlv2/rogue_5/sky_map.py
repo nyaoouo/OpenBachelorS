@@ -1,6 +1,7 @@
 """rogue_5 岁的界园志异, module SKY: how a zone of 岁兽残识 is drawn."""
 from random import Random
 
+from ...run_economy import economy
 from .sky_nodes import SKY_NODES
 
 
@@ -8,32 +9,17 @@ from .sky_nodes import SKY_NODES
 LOCK, UNLOCK, FINISH, CLOSE = range(4)
 
 # Sources: [P] PRTS 岁的界园志异 458419, [S] player model (lubiao.wiki garden.js), [B] rogue_5 buff rows of
-# data/rlv2_data.json, [LOCAL] our value. The row order of the counts is part of the draw.
+# data/rlv2_data.json, [LOCAL] our value. How many nodes and lines a zone has: rows `sky.*` of the run economy.
 ZONE_INDEXES = {"zone_sky_1": 2001, "zone_sky_2": 2002}  # zone of the map, any free number [LOCAL]
 ORIGINS = {"zone_sky_1": (3, 2), "zone_sky_2": (0, 2)}  # [P]
 CENTRE_COLUMNS = {"zone_sky_1": range(1, 6), "zone_sky_2": range(5)}  # the 5 x 5 which is always full [P]
 ROWS = range(5)  # [P]
 MAP_PADS = {"zone_sky_1": 0, "zone_sky_2": 1}  # mapExPad on each side, of the 7 columns the client draws [LOCAL]
-# 是非境: kind, fewest and most among the 24 centre cells besides the origin [S, limits P]
-COUNTS = (
-    ("BATTLE", 5, 9), ("INCIDENT", 4, 6), ("TRIAL_GATE", 3, 6), ("TREASURE", 1, 4), ("SHOP", 2, 4),
-    ("ENTERTAINMENT", 1, 3), ("SACRIFICE", 1, 1), ("MARKET", 1, 1), ("INCIDENT_BOSS_ONLY", 1, 1),
-)
 FILL_KINDS = ("BATTLE", "INCIDENT", "TRIAL_GATE", "SHOP")  # raised while the drawn counts are short [S]
 MORE_BATTLES_GRADE = 9  # from this 难度 on at least one more BATTLE [B delta_battle_nodes_surround_ftt]
-HARD_BATTLES = (1, 2)  # how many of the BATTLE count are the special BATTLE_HARD [P]
-BOSS_INCIDENTS = 1  # how many of the INCIDENT count are INCIDENT_BOSS [P]
 NEAR_ORIGIN = ("INCIDENT", "TREASURE", "SHOP")  # the only kinds beside its origin [B origin_adjacent_no_battle, P]
-# 今昔境: kind and count [P]
-PAST_COUNTS = (("TRIAL_GATE", 12), ("BATTLE", 7), ("MARKET", 1), ("INCIDENT", 2), ("SACRIFICE", 1), ("SHOP", 1))
-PAST_ALL_GATES_CHANCE = 0.1098  # of three TRIAL_GATE and no MARKET beside its origin [S]
-CENTRE_LINES = 27  # lines between centre cells [S, for 今昔境 LOCAL]
-MORE_LINE_CHANCE = 0.03  # of one line more [S]
 LINES_EACH_WAY = 10  # fewest horizontal and fewest vertical centre lines [S]
 OUTER_COLUMNS = {0: 1, 6: 5}  # 是非境 only: a column of 拾遗 -> the centre column beside it [P]
-OUTER_CHANCE = 0.6  # of each cell of those columns [S]
-OUTER_COUNT = (2, 6)  # fewest and most of them [S]
-OUTER_LINK_CHANCE = 0.5  # of a line between two of them, one above the other [S]
 
 
 def _adjacent(a, b):
@@ -46,18 +32,19 @@ def _listed(counts):
 
 def _sky_kinds(rng, grade, near_cells, cells, without):
     """是非境: the kinds beside the origin and those of the other centre cells."""
-    low = {kind: fewest for kind, fewest, _ in COUNTS if kind not in without}
-    high = {kind: most for kind, _, most in COUNTS}
+    limits = economy("sky.node_counts")
+    low = {kind: fewest for kind, (fewest, _) in limits.items() if kind not in without}
+    high = {kind: most for kind, (_, most) in limits.items()}
     low["BATTLE"] += grade >= MORE_BATTLES_GRADE
     counts = {kind: rng.randint(low[kind], high[kind]) for kind in low}
     while sum(counts.values()) > cells:
         counts[max((kind for kind in counts if counts[kind] > low[kind]), key=counts.get)] -= 1
     while sum(counts.values()) < cells:
         counts[rng.choice([kind for kind in FILL_KINDS if counts[kind] < high[kind]])] += 1
-    hard = rng.randint(*HARD_BATTLES)
+    hard, bosses = rng.randint(*economy("sky.hard_battles")), economy("sky.boss_incidents")
     counts["BATTLE"] -= hard
-    counts["INCIDENT"] -= BOSS_INCIDENTS
-    bag = _listed([*counts.items(), ("BATTLE_HARD", hard), ("INCIDENT_BOSS", BOSS_INCIDENTS)])
+    counts["INCIDENT"] -= bosses
+    bag = _listed([*counts.items(), ("BATTLE_HARD", hard), ("INCIDENT_BOSS", bosses)])
     near = rng.sample([index for index, kind in enumerate(bag) if kind in NEAR_ORIGIN], near_cells)
     rest = [kind for index, kind in enumerate(bag) if index not in near]
     rng.shuffle(rest)
@@ -66,10 +53,10 @@ def _sky_kinds(rng, grade, near_cells, cells, without):
 
 def _past_kinds(rng):
     """今昔境: the kinds beside the origin and those of the other cells."""
-    all_gates = rng.random() < PAST_ALL_GATES_CHANCE
+    all_gates = rng.random() < economy("sky.past_gates_chance")
     near = ["TRIAL_GATE" if all_gates else "MARKET", "TRIAL_GATE", "TRIAL_GATE"]
     rng.shuffle(near)
-    rest = _listed(PAST_COUNTS)
+    rest = _listed(economy("sky.past_node_counts").items())
     for kind in near:
         rest.remove(kind)
     rng.shuffle(rest)
@@ -79,7 +66,7 @@ def _past_kinds(rng):
 def _centre_lines(rng, cells, origin):
     """Lines of the centre: all of the origin's, a tree over every cell, then more."""
     pairs = [(a, b) for a in cells for b in cells if a < b and _adjacent(a, b)]
-    total = CENTRE_LINES + (rng.random() < MORE_LINE_CHANCE)
+    total = economy("sky.lines") + (rng.random() < economy("sky.more_line_chance"))
     while True:
         rng.shuffle(pairs)
         group = {cell: cell for cell in cells}
@@ -97,8 +84,9 @@ def _centre_lines(rng, cells, origin):
 def _outer_cells(rng, full):
     """The 拾遗 outside the centre of 是非境 and their lines."""
     spots = [(x, y) for x in OUTER_COLUMNS for y in ROWS]
-    picked = [spot for spot in spots if rng.random() < OUTER_CHANCE]
-    fewest, most = OUTER_COUNT
+    chance, link_chance = economy("sky.outer_chance"), economy("sky.outer_link_chance")
+    picked = [spot for spot in spots if rng.random() < chance]
+    fewest, most = economy("sky.outer_count")
     if full:
         picked = spots
     elif len(picked) > most:
@@ -107,7 +95,7 @@ def _outer_cells(rng, full):
         picked += rng.sample([spot for spot in spots if spot not in picked], fewest - len(picked))
     picked.sort()
     lines = [tuple(sorted(((x, y), (OUTER_COLUMNS[x], y)))) for x, y in picked]
-    lines += [((x, y), (x, y + 1)) for x, y in picked if (x, y + 1) in picked and rng.random() < OUTER_LINK_CHANCE]
+    lines += [((x, y), (x, y + 1)) for x, y in picked if (x, y + 1) in picked and rng.random() < link_chance]
     return picked, lines
 
 

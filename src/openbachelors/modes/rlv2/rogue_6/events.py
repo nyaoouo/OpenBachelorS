@@ -1,5 +1,6 @@
 from random import Random
 
+from ...run_economy import economy
 from ..game import (
     RUN_PROGRESS,
     roguelike_pending,
@@ -14,7 +15,6 @@ from .rules import (
 from .duel import DUEL_NODE, duel_scene
 from .employ import EMPLOY, EMPLOY_NODES
 from .exits import EVACUATE_SCENES
-from .expedition import EXPEDITION_FLOORS
 from .goods_scrap import GOODS
 from .incidents import (
     ANY_RELIC, BLACKFLOW_INCIDENTS, DANCE_GOODS, DANCE_MOVE, GOLD, INCIDENT_TRADES, LIFE, PRECIOUS_RELIC,
@@ -40,6 +40,7 @@ from ..items import apply_run_resource
 from .talents import rest_life, has_life_game_node
 from ..map import GRID_EMPTY, INCIDENT, available_stages, stage_choices
 from ..nodes import NODE_KINDS, node_scene
+from ..relic_draw import draw_relics
 from ..rogue_5.stash import STASH_KEY, stash_use_event
 from ....util.run_random import weighted_sample
 
@@ -138,7 +139,7 @@ class EventMixin:
                 for place in (1, 2, 3)
             ]
         if (
-            floor in EXPEDITION_FLOORS and expedition is not None and expedition["phase"] == "offered"
+            floor in economy("scout.floors") and expedition is not None and expedition["phase"] == "offered"
             and not self.has_sun_prayer(current)
         ):
             rows.append(_event("scout", BLACKFLOW_SCOUT))
@@ -155,9 +156,12 @@ class EventMixin:
             )
         ]
         if BLACKFLOW_WEATHER in progress:
-            if floor == 2:
-                rows.append(_event("incident", "scene_ro6_normal1_enter"))
-            elif rules.get("houseSeen") and floor == Random(f"{seed}:red-moss").choice((3, 4)):
+            house = weighted_sample(Random(f"{seed}:house"), economy("incident.house_floor_weights"))[0]
+            behind = {at: weight for at, weight in economy("incident.red_moss_weights").items() if at > house}
+            if not rules.get("houseSeen"):
+                if floor == house:
+                    rows.append(_event("incident", "scene_ro6_normal1_enter"))
+            elif weighted_sample(Random(f"{seed}:red-moss"), behind) == [floor]:
                 rows.append(_event("incident", "scene_ro6_normal3_enter"))
         return rows
 
@@ -261,16 +265,12 @@ class EventMixin:
         # The small map had one rest and one wish node per floor and drew them under a fixed number.
         return key if self.layout_start(zone) is not None else f"{zone}:199"
 
-    def wish_offers(self, current, key, refreshed):
-        pool = sorted(self.relic_candidates(current))
+    def wish_offers(self, current, key, refreshed, shown=()):
+        pool = sorted(relic for relic in self.relic_candidates(current) if relic[0] not in shown)
         rng = Random(f"{self.procedural_seed()}:{self.draw_name(key)}:wish:{refreshed}")
-        normal = [item for item, rarity in pool if rarity == "NORMAL"]
-        high = [item for item, rarity in pool if rarity in RARITIES[1:]]
-        if refreshed:
-            picks = rng.sample(high, min(2, len(high)))
-            return dict(zip((4, 5), picks + rng.sample(normal, min(2 - len(picks), len(normal)))))
-        pool = normal if len(normal) >= 2 else normal + high
-        return dict(zip((1, 2), rng.sample(pool, min(2, len(pool)))))
+        weights = economy("wish.refreshed_rarity") if refreshed else economy("wish.rarity")
+        picks = draw_relics(rng, pool, 2, weights)
+        return {number: item for number, (item, _) in zip((4, 5) if refreshed else (1, 2), picks)}
 
     def show_event(self, current, scene, options=(), rewards=None, costs=None, *, locked=()):
         if self.event_entry(self.get_current_node()) == CULTURE_SCENE:
@@ -286,13 +286,15 @@ class EventMixin:
         player["pending"] = [pending]
 
     def show_wish(self, current, key, record, refreshed):
-        picks = self.wish_offers(current, key, refreshed)
+        shown = [item for rows in record["rewards"].values() for item, _ in rows] if refreshed else ()
+        picks = self.wish_offers(current, key, refreshed, shown)
         rewards = {f"choice_ro6_wish_{number}": [[item, 1]] for number, item in picks.items()}
         record["rewards"] = rewards
-        can_refresh = not refreshed and current["player"]["property"]["gold"] >= 4 and any(
+        price = economy("wish.refresh_price")
+        can_refresh = not refreshed and current["player"]["property"]["gold"] >= price and any(
             rarity in RARITIES[1:] for _, rarity in self.relic_candidates(current)
         )
-        costs = {REFRESH: [(GOLD, 4)]} if can_refresh else {}
+        costs = {REFRESH: [(GOLD, price)]} if can_refresh else {}
         self.show_event(current, WISH + ("2" if refreshed else "enter"), [*rewards, *costs], rewards, costs)
 
     def enter_event(self, current, node):
@@ -306,8 +308,9 @@ class EventMixin:
             self.show_wish(current, key, record, False)
         elif scene == REST + "enter":
             rng = Random(f"{self.procedural_seed()}:{self.draw_name(key)}:rest")
-            # PRTS: two of the other five, then 坐下休息, then the call for help of 血管.
-            numbers = [*rng.sample([number for number in REST_REWARDS if number != SIT_DOWN], 2), SIT_DOWN]
+            # PRTS: some of the other five, then 坐下休息, then the call for help of 血管.
+            others = [number for number in REST_REWARDS if number != SIT_DOWN]
+            numbers = [*rng.sample(others, economy("rest.offered") - 1), SIT_DOWN]
             rewards = {f"choice_ro6_rest_{number}": [REST_REWARDS[number]] for number in numbers}
             record["rewards"] = rewards
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
@@ -411,9 +414,9 @@ class EventMixin:
             if item in (*PART_KINDS, DANCE_GOODS, DANCE_MOVE):
                 drawn = [(weighted_sample(rng, draw_weights(item, current["game"]["start"]))[0], count)]
             elif item in (ANY_RELIC, PRECIOUS_RELIC):
-                relics = self.relic_candidates(current)
-                pool = [relic for relic, rarity in relics if item in (ANY_RELIC, rarity)]
-                drawn = [(relic, 1) for relic in rng.sample(pool, min(count, len(pool)))]
+                pool = [relic for relic in self.relic_candidates(current) if item in (ANY_RELIC, relic[1])]
+                picked = draw_relics(rng, pool, count, economy("event.relic_rarity"))
+                drawn = [(relic, 1) for relic, _ in picked]
             self.response["items"] += [self.grant_event_reward(current, *gain) for gain in drawn]
         return receipt
 
@@ -456,14 +459,14 @@ class EventMixin:
             record["rewards"] = {TAKE_CULTURE: [[CULTURE_RELIC, 1]]}
             self.show_event(current, "scene_ro6_sacrifice2_20", [TAKE_CULTURE], record["rewards"])
         elif choice_id == REFRESH:
-            prop = player["property"]
-            if prop["gold"] < 4 or record.get("refreshed"):
+            prop, price = player["property"], economy("wish.refresh_price")
+            if prop["gold"] < price or record.get("refreshed"):
                 self.refuse_event()
                 return True
             self.show_wish(current, key, record, True)
-            prop["gold"] -= 4
+            prop["gold"] -= price
             record["refreshed"] = True
-            fact["goldCost"] = 4
+            fact["goldCost"] = price
         elif choice_id in (PAY_RELIC, PAY_RELIC_AGAIN, PAY_SCRAP, PAY_SCRAP_AGAIN):
             kind = "SCRAP" if choice_id in (PAY_SCRAP, PAY_SCRAP_AGAIN) else "RELIC"
             player["pending"] = [{

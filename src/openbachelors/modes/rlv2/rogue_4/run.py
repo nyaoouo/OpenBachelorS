@@ -3,6 +3,7 @@ from ....const.json_const import true
 from ....const.filepath import CHARACTER_TABLE
 from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
+from ...run_economy import economy
 from ..game import (
     NORMAL_ENDING_TIMES,
     RUN_PROGRESS,
@@ -57,7 +58,9 @@ from ..route import has_route_relic
 from .endings import SARKAZ_ANGEL, SARKAZ_IMPECCABLE, SARKAZ_LOTUS
 from ..meta import RUN_TALENTS, roguelike_talent_ids
 from functools import reduce
-from ....util.run_random import choice, sample
+from ....util import run_random
+from ....util.run_random import choice
+from ..relic_draw import draw_relics
 from ..run import LEFT_BATTLE, Rlv2BasicManager
 
 
@@ -720,7 +723,7 @@ class Rlv2Theme4BasicManager(
             theme = roguelike_theme(self.theme_id)
             candidates = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
             if candidates:
-                relic_ids = [sample(candidates, 1)[0][0]]
+                relic_ids = [draw_relics(run_random, candidates, 1, economy("event.relic_rarity"))[0][0]]
 
         items = []
         for item_id in relic_ids:

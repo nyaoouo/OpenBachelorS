@@ -38,7 +38,6 @@ from .relics import RelicMixin
 from .treasure import (
     BLACKFLOW_TREASURE,
     BLACKFLOW_TREASURE_MARK,
-    BLACKFLOW_TREASURE_PRICE,
     BLACKFLOW_TREASURE_RELIC,
     treasure_enabled,
     place_treasure,
@@ -50,6 +49,7 @@ from .move_scrap import VEHICLES, is_local_vehicle, jumps_at_random
 from .passive_scrap import passive_battle_reward, passive_landing, passive_sale
 from .seeds import BLACKFLOW_SCRAP_SHOP, apply_goods, consume_legacy
 from .shop import (
+    merchant_parts,
     scrap_shop_event,
     save_scrap_shop,
 )
@@ -59,8 +59,6 @@ from .scrap import (
     BLACKFLOW_STARTING_SCRAP,
     BLACKFLOW_TRADE_CAPACITY,
     BLACKFLOW_TRADE_GIFT_BANDS,
-    BLACKFLOW_WHEEL,
-    BLACKFLOW_WHEEL_PRICE,
     MORE_PARTS,
     PIONEER_BANDS,
     PIONEER_START_ITEMS,
@@ -96,8 +94,8 @@ from .surprise import (
     finds_quiet_corner, next_quiet_scene,
 )
 from .ending_3 import (
-    AUTOPSY_RELICS, AUTOPSY_STAGE, BLACKFLOW_TUNING, CEREMONY_OFFERS, GODDESS_RELIC, LIGHT_RELIC, MASTER_KEY,
-    TUNING_BOSS_STAGE, VILLAGE_CHOICE, VILLAGE_SCENE,
+    AUTOPSY_STAGE, BLACKFLOW_TUNING, CEREMONY_OFFERS, GODDESS_RELIC, LIGHT_RELIC, MASTER_KEY,
+    TUNING_BOSS_STAGE, VILLAGE_CHOICE, VILLAGE_SCENE, autopsy_relic_rule,
 )
 from .shop_battle import (
     BLACKFLOW_EMPTIED_SHOPS,
@@ -205,12 +203,10 @@ from ..items import (
 )
 from .relic_pool import (
     BLACKFLOW_BAND_RELICS_UNLOCKED,
-    BLACKFLOW_BANK_CUP,
     BLACKFLOW_BANK_CUP_UNLOCKED,
     BLACKFLOW_GROUND_ARMOR_UNLOCKED,
     BLACKFLOW_SMALL_GIFT,
     BLACKFLOW_SMALL_GIFT_DRAW_COUNT,
-    BLACKFLOW_SMALL_GIFT_PRICE,
     BLACKFLOW_SMALL_GIFT_UNLOCKED,
     BLACKFLOW_UNLOCKED_RELICS,
     band_relics_eligible,
@@ -235,6 +231,8 @@ from .endings import (
     select_ending_marker,
 )
 from ....mission.missions import copy_mission_state
+from ...run_economy import economy
+from ..relic_draw import draw_relics
 from ..map import GRID_EMPTY, grid_floor_states
 from ..battle_report import battle_journal
 from .employ import EMPLOY, EmployRoute
@@ -281,7 +279,8 @@ from ....util.helper import (
     get_friend_uid_from_assist_lst_idx,
 )
 from ....util.assist_ext import build_assist_char_obj, profession_assist_lst_dict
-from ....util.run_random import choice, random, sample, weighted_sample
+from ....util import run_random
+from ....util.run_random import choice, weighted_sample
 from ..run import BATTLE_ID, Rlv2BasicManager
 
 
@@ -290,20 +289,6 @@ BLACKFLOW_RANDOM_RECRUIT_POOLS = (
     ("pioneer", "warrior", "tank", "special"),
     ("sniper", "caster", "medic", "support"),
 )
-ACTIVE_TOOL_SHELVES = "activeToolShelves"
-ACTIVE_TOOL_PRICE = 8
-# Local approximation of observed first-shelf averages: floor 1 holds one support item plus a second at this
-# chance, floors 2-3 hold one at the other chance, deeper floors none.
-ACTIVE_TOOL_SECOND_CHANCE = 0.16
-ACTIVE_TOOL_SPARSE_CHANCE = 0.21
-ACTIVE_TOOL_SPARSE_FLOORS = (2, 3)
-
-
-def active_tool_count(floor, roll):
-    """How many support items a merchant shelf of this floor holds; roll() returns a float in [0, 1)."""
-    if floor == 1:
-        return 1 + (roll() < ACTIVE_TOOL_SECOND_CHANCE)
-    return int(floor in ACTIVE_TOOL_SPARSE_FLOORS and roll() < ACTIVE_TOOL_SPARSE_CHANCE)
 
 
 class Rlv2Theme6BasicManager(
@@ -311,11 +296,6 @@ class Rlv2Theme6BasicManager(
     PortalMixin, ResidentMixin, PeacekeeperMixin, PuppyMixin, GuideMixin,
     MasterMixin, EmployRoute, Rlv2BasicManager,
 ):
-    shop_relic_prices = {
-        BLACKFLOW_BANK_CUP: 16, BLACKFLOW_TREASURE_RELIC: BLACKFLOW_TREASURE_PRICE,
-        BLACKFLOW_SMALL_GIFT: BLACKFLOW_SMALL_GIFT_PRICE,
-    }
-
     def __init__(self, player_data, theme_id, request_json, response):
         super().__init__(player_data, theme_id, request_json, response)
         self.vehicle_landing = None
@@ -457,17 +437,31 @@ class Rlv2Theme6BasicManager(
             return shelf
         shelf = [(item_id, rarity) for item_id, rarity in shelf if item_id != BLACKFLOW_SMALL_GIFT]
         remaining = [offer for offer in relics if offer not in shelf and offer[0] != BLACKFLOW_SMALL_GIFT]
-        return shelf + sample(remaining, min(1, len(remaining)))
+        return shelf + draw_relics(run_random, remaining, 1, economy("shop.relic_rarity"))
+
+    def beta_offered(self, current):
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        return (
+            bool(progress.get(BLACKFLOW_RULES, {}).get("betaUnlocked"))
+            and self.logical_floor(current["player"]["cursor"]["zone"]) <= 3
+            and not has_beta_relic(current["inventory"])
+        )
+
+    def sells_parts(self, current):
+        return scrap_progress(self.player_data) is not None and current["player"]["cursor"]["position"] is not None
+
+    def shop_theme_slots(self, current):
+        parts = super().shop_theme_slots(current) if self.sells_parts(current) else 0
+        return parts + self.beta_offered(current)
 
     def add_shop_offers(self, current, offers):
-        """The truth relic and the merchant's vehicle part."""
+        """The truth relic and a part, the one the way to the island needs before a drawn one."""
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         floor = self.logical_floor(current["player"]["cursor"]["zone"])
-        rules = progress.get(BLACKFLOW_RULES, {})
-        if rules.get("betaUnlocked") and floor <= 3 and not has_beta_relic(
-            current["inventory"]
-        ):
+        if self.beta_offered(current):
             offers.append((BLACKFLOW_BETA, 1))
+        if not self.sells_parts(current):
+            return ()
         cursor = current["player"]["cursor"]["position"]
         # A floor built before the layouts sells the part at its central shop only.
         record = progress.get(BLACKFLOW_LAYOUTS, {}).get(str(current["player"]["cursor"]["zone"]))
@@ -477,30 +471,26 @@ class Rlv2Theme6BasicManager(
             and has_route_relic(current, sun_route.PRAYER_RELIC)
             and not has_route_relic(current, sun_route.PACT_RELIC)
             and (not layout or record["island"] is not None)
-        )
-        if not (
-            scrap_progress(self.player_data) is not None and (floor == 1 or spare_wheel)
-            and cursor is not None
             and ("zone_end" not in self.get_current_node() if layout else cursor.copy() == {"x": 2, "y": 0})
-        ):
-            return ()
-        part, price = (
-            (sun_route.ISLAND_VEHICLE, sun_route.ISLAND_VEHICLE_PRICE) if spare_wheel
-            else (BLACKFLOW_WHEEL, BLACKFLOW_WHEEL_PRICE)
         )
-        offers.append((part, price))
-        # One part for each floor, whichever 诡意行商 sold it.
-        nodes = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"]
-        sold = any(
-            fact["kind"] == "shop_purchase" and fact["itemId"] == part and fact["floor"] == floor
-            and nodes[fact["nodeId"]]["type"] != BLACKFLOW_SCRAP_SHOP
-            for fact in progress.get("facts", ())
-        )
-        return (len(offers) - 1,) if sold else ()
-
-    def add_shop_goods(self, current, theme, goods):
-        if self.active_tool_shelf_enabled(current):
-            goods.extend(self.active_tool_goods(current, theme, len(goods)))
+        first = len(offers)
+        if spare_wheel:
+            offers.append((sun_route.ISLAND_VEHICLE, sun_route.ISLAND_VEHICLE_PRICE))
+            # One for each floor, whichever 诡意行商 sold it.
+            nodes = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"]
+            bought = {
+                fact["itemId"] for fact in progress.get("facts", ())
+                if fact["kind"] == "shop_purchase" and fact["floor"] == floor
+                and nodes[fact["nodeId"]]["type"] != BLACKFLOW_SCRAP_SHOP
+            }
+        else:
+            key = f"{current['player']['cursor']['zone']}:{self.get_current_node()['index']}"
+            refreshes = self.refresh_state({"state_key": BLACKFLOW_REFRESH, "key": key})["done"]
+            offers += merchant_parts(
+                f"{self.procedural_seed()}:merchant-part:{key}:{refreshes}", current["game"]["start"],
+            )
+            bought = self.shop_bought_items(current)
+        return [index for index in range(first, len(offers)) if offers[index][0] in bought]
 
     def small_gift_shop_candidates(self, current, theme, *, excluded=()):
         if current["game"]["mode"] != "NORMAL":
@@ -514,39 +504,6 @@ class Rlv2Theme6BasicManager(
         ):
             return ()
         return small_gift_candidates(theme, current["inventory"], unlock, excluded=excluded)
-
-    def active_tool_shelf_enabled(self, current):
-        game = current["game"]
-        if game["mode"] != "NORMAL" or game["predefined"] is not None:
-            return False
-        return (
-            current["player"]["cursor"]["position"] is not None
-            and self.node_type_name(self.get_current_node()) == "SHOP"
-        )
-
-    def active_tool_goods(self, current, theme, start):
-        """The support items of this merchant shelf, drawn on first generation and kept for the node."""
-        run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        zone = current["player"]["cursor"]["zone"]
-        key = f"{zone}:{self.get_current_node()['index']}"
-        shelves = run.setdefault(ACTIVE_TOOL_SHELVES, {})
-        if key not in shelves:
-            trap = current["inventory"]["trap"]
-            held = trap["id"] if trap is not None and "id" in trap else None
-            count = active_tool_count(self.logical_floor(zone), random)
-            shelves[key] = sample([
-                item_id for item_id, item in theme["items"] if item["type"] == "ACTIVE_TOOL" and item_id != held
-            ], count)
-        goods = []
-        bought = self.shop_bought_items(current)
-        unsold = [item_id for item_id in shelves[key] if item_id not in bought]
-        for index, item_id in enumerate(unsold, start):
-            goods.append({
-                "index": str(index), "itemId": item_id, "count": 1, "priceId": theme["gameConst"]["goldItemId"],
-                "priceCount": ACTIVE_TOOL_PRICE, "origCost": ACTIVE_TOOL_PRICE, "displayPriceChg": False,
-                "_retainDiscount": 1,
-            })
-        return goods
 
     def prepare_shop_purchase(self, current, shop, goods):
         order = {}
@@ -1017,10 +974,7 @@ class Rlv2Theme6BasicManager(
         grid["stepRemain"] += WEATHER_CLEAR_STEPS
         grid["needConfirmStepZero"] = false
         offered = {item["id"] for group in reward["rewards"] for item in group["items"]}
-        candidates = [
-            item_id for item_id, _ in self.relic_candidates(current)
-            if item_id not in offered
-        ]
+        candidates = [relic for relic in self.relic_candidates(current) if relic[0] not in offered]
         for item_id in weather_relics(candidates, count, self.procedural_seed(), cursor["zone"]):
             self.add_run_relic(item_id)
             record_roguelike_fact(
@@ -1074,7 +1028,7 @@ class Rlv2Theme6BasicManager(
         items = roguelike_theme(self.theme_id)["items"]
         kinds = {
             good["itemId"]: items[good["itemId"]]["type"]
-            for good in goods if good["itemId"] not in (BLACKFLOW_BETA, BLACKFLOW_WHEEL, sun_route.ISLAND_VEHICLE)
+            for good in goods if good["itemId"] != BLACKFLOW_BETA
         }
         return warehouse_shop_stock(
             goods,
@@ -1722,11 +1676,11 @@ class Rlv2Theme6BasicManager(
         if not count:
             return
         candidates = [
-            item_id for item_id, rarity in self.relic_candidates(current)
-            if not rare or rarity in ("RARE", "SUPER_RARE")
+            relic for relic in self.relic_candidates(current)
+            if not rare or relic[1] in ("RARE", "SUPER_RARE")
         ]
         rng = Random(f"{run['map_seed']}:passive:{len(run.get('facts', ()))}")
-        for item_id in rng.sample(candidates, min(count, len(candidates))):
+        for item_id, _ in draw_relics(rng, candidates, count, economy("free.relic_rarity")):
             self.add_run_relic(item_id)
             record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="scrap")
 
@@ -2327,7 +2281,7 @@ class Rlv2Theme6BasicManager(
             receipt["goldCost"] = 50
         elif choice == "choice_ro6_end1_2":
             candidates = self.relic_candidates(current)
-            relic_id = rng.choice(candidates)[0]
+            relic_id = draw_relics(rng, candidates, 1, economy("event.relic_rarity"))[0][0]
         elif choice in ("choice_ro6_normal1_1", "choice_ro6_normal1_2"):
             if choice.endswith("_1"):
                 prop["hp"]["current"] -= 2
@@ -2740,11 +2694,26 @@ class Rlv2Theme6BasicManager(
             # LOCAL: a resident offers the parts of an emergency battle.
             parts = battle_part_draw(
                 f"{seed}:part", current["game"]["start"], certain=certain, elite=elite or resident, boss=boss,
-                parts=2 + has_life_game_node(run, MORE_PARTS),
+                parts=economy("parts.battle_options") + has_life_game_node(run, MORE_PARTS),
             )
             if parts:
                 drops.append(parts)
         return drops
+
+    def guest_relics(self, stage_id, guests):
+        # The relic rows of an event battle, incident_battle_relics, are those of its guests.
+        if self.ordinary_run() and incident_battle_pay(stage_id, "") is not None:
+            return 0
+        return super().guest_relics(stage_id, guests)
+
+    def tool_parts(self, current, stage_id, number):
+        if "scrap" not in current["module"]:
+            return ()
+        return battle_part_draw(
+            f"{self.incident_seed(current)}:{stage_id}:tool:{number}", current["game"]["start"], certain=True,
+            parts=economy("parts.battle_options")
+            + has_life_game_node(self.player_data.extra_save.save_obj[RUN_PROGRESS], MORE_PARTS),
+        )
 
     def battle_terms(self, current, stage_id):
         """The stage pay of a resident, of the battle against the merchant and of an event battle."""
@@ -2754,7 +2723,7 @@ class Rlv2Theme6BasicManager(
             if pay := resident_battle_rewards(progress, **location):
                 return {"resident_rewards": pay, **resident_terms(stage_id)}
         if stage_id == AUTOPSY_STAGE:
-            return {"relic_rule": AUTOPSY_RELICS}
+            return {"relic_rule": autopsy_relic_rule()}
         return {"resident_rewards": SHOP_BATTLE_REWARDS.get(stage_id) or incident_battle_pay(
             stage_id, self.incident_seed(current),
         )}
@@ -2772,12 +2741,13 @@ class Rlv2Theme6BasicManager(
     def add_unearthed_relic(self, current, binding, reward):
         groups = reward["rewards"]
         offered = {item["id"] for group in groups for item in group["items"]}
-        candidates = [item_id for item_id, _ in self.relic_candidates(current) if item_id not in offered]
+        candidates = [relic for relic in self.relic_candidates(current) if relic[0] not in offered]
         if candidates:
             rng = Random(f"{self.procedural_seed()}:{binding['floor']}:{binding['nodeId']}:unearthed")
+            item_id = draw_relics(rng, candidates, 1, economy("free.relic_rarity"))[0][0]
             groups.append({
                 "index": len(groups), "done": False, "exDrop": False, "exDropSrc": "ADVENTURER_EXTRA",
-                "items": [{"sub": 0, "id": rng.choice(candidates), "count": 1}],
+                "items": [{"sub": 0, "id": item_id, "count": 1}],
             })
 
     def accept_battle_reward(self, current, reward):

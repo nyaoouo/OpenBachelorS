@@ -17,6 +17,7 @@ from pydantic import (
 )
 
 from .. import activities, features
+from ..modes.run_economy_choice import choose_tiers, tier_settings
 from ..modes.season_admin import choose_seasons, season_settings
 from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
@@ -28,7 +29,7 @@ from ..resource import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_s
 from ..gacha import schedule as gacha_schedule
 from ..stages import explore_rules
 from ..admin import lan_admin
-from ..util import obc_assist
+from ..util import hints, obc_assist
 from ..resource import runtime_assets, stock_base
 from ..quest import weekly_supply
 from ..util.faketime import faketime
@@ -149,6 +150,11 @@ class PoolDraft(BaseModel):
 class SeasonChoiceDraft(BaseModel):
     crisis_v2: str | None = None
     tower: str | None = None
+    campaign_v2: str | None = None
+
+
+class RunEconomyDraft(BaseModel):
+    rlv2: str | None = None
 
 
 class PoolScheduleDraft(BaseModel):
@@ -188,6 +194,10 @@ class RecruitSettingsDraft(BaseModel):
 
 class ShopOrderDraft(BaseModel):
     newestFirst: StrictBool
+
+
+class HintDraft(BaseModel):
+    enabled: StrictBool
 
 
 class WeeklySupplyDraft(BaseModel):
@@ -434,6 +444,24 @@ async def update_shop_order_settings(draft: ShopOrderDraft):
     return {"newestFirst": draft.newestFirst, "default": True}
 
 
+@router.get("/api/hints")
+async def hint_settings():
+    return {"enabled": hints.load_hints_enabled(), "default": True}
+
+
+@router.put("/api/hints")
+async def update_hint_settings(draft: HintDraft):
+    settings = draft.model_dump()
+    try:
+        await asyncio.to_thread(
+            gacha_schedule.write_atomic, hints.HINT_SETTINGS_PATH, json.dumps(settings).encode()
+        )
+    except OSError as error:
+        logger.warning("Could not save hint settings: %s", error)
+        raise HTTPException(status_code=500, detail="保存游戏内提示设置失败。") from error
+    return settings
+
+
 @router.get("/api/weekly-supply")
 async def weekly_supply_settings():
     return _with_resource_revision({
@@ -579,6 +607,26 @@ async def update_season_choice(draft: SeasonChoiceDraft):
         logger.warning("Could not save the season choice: %s", error)
         raise HTTPException(status_code=500, detail="保存赛季失败。") from error
     return await season_choice_settings()
+
+
+@router.get("/api/run-economy")
+async def run_economy_settings():
+    return await asyncio.to_thread(tier_settings)
+
+
+@router.put("/api/run-economy")
+async def update_run_economy(draft: RunEconomyDraft):
+    changes = draft.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="请选择档位。")
+    try:
+        await asyncio.to_thread(choose_tiers, changes)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.warning("Could not save the run economy choice: %s", error)
+        raise HTTPException(status_code=500, detail="保存数值档位失败。") from error
+    return await run_economy_settings()
 
 
 @router.put("/api/assist")

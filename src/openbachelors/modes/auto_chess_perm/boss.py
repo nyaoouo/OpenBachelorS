@@ -62,6 +62,8 @@ def _receive(run, message_id, body, timestamp):
 class BossFight:
     """A leader round in memory: the client reports damage and enemies, the steps carry the results."""
 
+    KEPT = ("hp", "boss_hp", "killed", "escaped", "layers", "damage", "steps", "actions", "costs")
+
     def __init__(self, run):
         game = run["game"]
         self.pieces = {char["instId"]: char["chessIdentifier"] for char in game["chars"]}
@@ -69,7 +71,6 @@ class BossFight:
         self.hp, self.boss_hp = game["hp"], _boss_hp(run)
         self.killed, self.escaped, self.layers, self.damage = set(), set(), [], {}
         self.steps, self.actions, self.costs = [], [], []
-        self.heard = -1
         pause = rules()["bossStepSeconds"]
         self.duration, self.second = round(pause * 1000), round(1 / pause)
         self.last_step = FIRST_STEP + _seconds() * self.second
@@ -107,12 +108,9 @@ class BossFight:
             return [(wire.HISTORY_STEPS, {"steps": self.steps[body["seq"]:]})]
         if message_id != wire.ACTIONS:
             return []
-        # A client that lost its connection plays the steps again and repeats its reports; after a restart of the
-        # server the last ones of the old fight name steps the new one has not sent.
-        if self.heard < body["seq"] < len(self.steps):
-            self.heard = body["seq"]
-            for action in body["actions"]:
-                self._report(action["kind"], action["params"], body["seq"])
+        # After a new connection the client counts from the first step again, but fights on and repeats no report.
+        for action in body["actions"]:
+            self._report(action["kind"], action["params"], body["seq"])
         return []
 
     def _report(self, kind, params, seq):

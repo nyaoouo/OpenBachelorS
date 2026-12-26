@@ -29,13 +29,15 @@ from .scene import (
 from ....util.run_random import choice
 from ..run import Rlv2BasicManager
 from .capsule import CapsuleRoute
+from .chests import KeptChestRoute
 from .incidents import EventRoute
 from .relics import CurseRoute
 from .variation import VariationRoute
 
 
 class Rlv2Theme1BasicManager(
-    WaitingBattleRoute, CapsuleRoute, VariationRoute, CurseRoute, EventRoute, NodeSceneRoute, Rlv2BasicManager,
+    WaitingBattleRoute, CapsuleRoute, VariationRoute, CurseRoute, EventRoute, KeptChestRoute, NodeSceneRoute,
+    Rlv2BasicManager,
 ):
     life_capped = False
 

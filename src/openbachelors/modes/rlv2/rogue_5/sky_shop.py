@@ -3,8 +3,10 @@ from functools import partial
 from math import ceil
 
 from ....util import run_random
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..items import apply_run_resource, available_run_relics, gold_relic
+from ..relic_draw import draw_relics
 from ..relics import discount_goods
 from ..shop import shop_content
 from .coin_gain import shop_coins
@@ -20,15 +22,7 @@ from .stash import PROFESSIONS, TICKET_PREFIX
 THEME = "rogue_5"
 LIFE = "rogue_5_hp"
 BOX = "rogue_5_relic_final_5"
-# Sources: [P] PRTS 岁的界园志异 458419, [B] rogue_5 buff rows of data/rlv2_data.json, [LOCAL] our value.
-# Prices in life before discounts.
-BOX_PRICE = 5  # [P]
-KIT_PRICE = 2  # [P]
-COIN_PRICES = {"NORMAL": 2, "RARE": 3, "SUPER_RARE": 4}  # [P]
-RELIC_PRICES = {"NORMAL": 3, "RARE": 4, "SUPER_RARE": 5}  # [P 珍玩集册 457489]
-TICKET_PRICE = 2  # [LOCAL]
-RELIC_SLOTS = 3  # [LOCAL]; 无封长盒 takes the first one of the first shop [B shop_force_sell_once]
-KIT_CHANCE = 0.5  # [LOCAL]
+BOX_PRICE = 5  # life, PRTS 岁的界园志异 458419
 REFRESH_TALENT = "rogue_5_outbuff_29"  # 纺锤篇
 REFRESH_STATE = "skyRefresh"  # key of the run progress
 CANDLE_TYPE = "SPECIAL_ZONE_AP"
@@ -140,22 +134,24 @@ class SkyShopRoute:
         return pending
 
     def sky_goods(self, current, record):
-        """A new shelf of 易与; the first shop of a run offers 无封长盒 until it is bought."""
+        """A new shelf of 易与; until it is bought, 无封长盒 takes the place of a relic in the first shop of a run."""
         theme = roguelike_theme(THEME)
         offers = [(BOX, BOX_PRICE)] if record["first"] and not self.has_relic(BOX) and self.ending_open("box") else []
         relics = [row for row in self.sky_relics(current) if not gold_relic(theme, row[0])]
-        offers += [
-            (item_id, RELIC_PRICES[rarity]) for item_id, rarity in run_random.sample(relics, RELIC_SLOTS - len(offers))
-        ]
-        offers.append((f"{TICKET_PREFIX}{run_random.choice(PROFESSIONS)}", TICKET_PRICE))
+        slots, prices = economy("sky.relic_slots") - len(offers), economy("sky.relic_price")
+        shelf = draw_relics(run_random, relics, slots, economy("shop.relic_rarity"))
+        offers += [(item_id, prices[rarity]) for item_id, rarity in shelf]
+        offers.append((f"{TICKET_PREFIX}{run_random.choice(PROFESSIONS)}", economy("sky.ticket_price")))
         if self.takes_coins(current):
             known = [*self.held_coins(current), *shelf_coins(self.sky_progress())]
             offers += [
-                (item_id, COIN_PRICES[theme["items"][item_id]["rarity"]])
-                for item_id, _ in shop_coins(current["game"]["modeGrade"], known)
+                (item_id, economy("sky.coin_price")[theme["items"][item_id]["rarity"]])
+                for item_id, _ in shop_coins(
+                    current["game"]["modeGrade"], known, run_random.randint(*economy("sky.coin_slots")),
+                )
             ]
-        if run_random.random() < KIT_CHANCE:
-            offers.append((DIVINATION_KIT, KIT_PRICE))
+        if run_random.random() < economy("sky.kit_chance"):
+            offers.append((DIVINATION_KIT, economy("sky.kit_price")))
         goods = [
             {
                 "index": str(index), "itemId": item_id, "count": 1, "priceId": LIFE, "priceCount": price,

@@ -91,7 +91,6 @@ REST_REUSE_BANDS = frozenset({"rogue_2_band_20", "rogue_2_band_21", "rogue_2_ban
 
 REST_CORNER = {
     "enter": "scene_ro2_rest_enter",
-    "count": 4,
     "first": REST_FIRST,
     "second": REST_SECOND,
     "scenes": {"scene_ro2_rest_enter", *(f"scene_ro2_rest_{number}" for number in range(1, 14))},
@@ -102,12 +101,12 @@ REST_CORNER = {
 }
 
 # The choices of the scout scene in the topic table.
-# PRTS 事件节点 describes the return reward. Its amounts are local defaults (O4).
+# PRTS 事件节点 describes the return reward. Its amounts are local and stand in `scout.return`.
 EXPEDITION = {
     "enter": "scene_ro2_expedition_enter", "talent": "rogue_2_outbuff_4",
     "depart": "choice_ro2_expedition_1", "stay": ("choice_ro2_expedition_2", "rogue_2_population", 3),
     "scenes": ("scene_ro2_expedition_enter", "scene_ro2_expedition_1", "scene_ro2_expedition_2"),
-    "return_fixed": (("rogue_2_gold", 10),),
+    "return_fixed": (),
 }
 
 
@@ -135,7 +134,6 @@ WISH = Wish(
     enter="scene_ro2_wish_enter",
     result="scene_ro2_wish_1",
     options=("choice_ro2_wish_1", "choice_ro2_wish_2", "choice_ro2_wish_4"),
-    floors=(2, 4),
     rare_option="choice_ro2_wish_1",
     relic_gates={"choice_ro2_wish_4": frozenset(f"rogue_2_band_{number}" for number in range(15, 19))},
     dice=WishDice(group="rogue_2_dicegroup_8", reroll_talent="rogue_2_outbuff_45"),

@@ -6,6 +6,7 @@ from math import isfinite
 from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, STAGE_TABLE, UNIEQUIP_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import encode_stage_id
+from ..util import hints
 from .upgrade import spend_upgrade_cost
 from .upgrade_cost import active_growth_cost
 from ..side_story.events import side_story_battle_activity, side_story_local_rewards, side_story_stage_is_open
@@ -321,7 +322,7 @@ def refresh_opening_module_missions(player_data):
             missions[mission_id] = wire
 
 
-def add_module_mission_count(player_data, mission_id, delta, target):
+def add_module_mission_count(player_data, mission_id, delta, target, *, hint=True):
     previous = module_mission_count(player_data, mission_id)
     if delta > 0 and previous < target:
         value = min(previous + delta, target)
@@ -332,6 +333,8 @@ def add_module_mission_count(player_data, mission_id, delta, target):
         player_data["equipment"]["missions"][mission_id] = {
             "value": value, "target": target,
         }
+        if hint and value >= target:
+            hints.module_mission_reached(player_data, mission_id)
 
 
 def battle_counter(stats, field, **expected):
@@ -720,4 +723,5 @@ def backfill_ordered_module_replays(player_data):
     # The saved replay represents at most one verified clear per stage.
     for mission_id, count in recovered.items():
         previous = module_mission_count(player_data, mission_id)
-        add_module_mission_count(player_data, mission_id, count - previous, module_mission_target(rules[mission_id]))
+        target = module_mission_target(rules[mission_id])
+        add_module_mission_count(player_data, mission_id, count - previous, target, hint=False)

@@ -1,0 +1,20 @@
+{
+  "rest.offered": {"value": 4, "source": "prts"},
+  "scout.return": {"value": {"rogue_2_gold": 10}, "source": "local"},
+  "battle.pay": {"value": [[[10, 2], [12, 3]], [[12, 2], [18, 3]], [[14, 2], [24, 4]], [[16, 3], [30, 4]], [[20, 3], [36, 5]], [[20, 3], [36, 5]]], "source": "prts, base values"},
+  "battle.boss_pay": {"value": [[32, 5], [36, 6], [50, 7], [50, 6]], "source": "prts, base values"},
+  "battle.stage_pay": {"value": {"ro2_t_1": [3, 1], "ro2_t_2": [5, 2], "ro2_t_3": [7, 3], "ro2_t_4": [9, 4], "ro2_t_5": [15, 6], "ro2_ev_1": [20, 7], "ro2_ev_2": [14, 3], "ro2_ev_3": [16, 3], "ro2_ev_4": [14, 1], "ro2_ev_5": [20, 1]}, "source": "prts, base values"},
+  "battle.chest_pay": {"value": {"norm": 2, "rare": 4, "bad": 10}, "source": "official, the texts of the skills sktok_* of the chests"},
+  "battle.chest_mimic": {"value": "enemy_2035_sybox", "source": "official level files"},
+  "battle.guest_chance": {"value": 0.19, "source": "local, after the official level files: spawn weights 5, 5, 5, 5 of 105"},
+  "battle.stage_guest_chance": {"value": {"ro2_t_1": [1]}, "source": "local, after the official level files: its group holds guests only"},
+  "extra_drop.chance": {"value": {"deepsea_1": 0.3, "deepsea_2": 0.45}, "source": "local, the squad texts name no rate; the chances follow `has` and `higher` in them"},
+  "shop.talent_discount_chance": {"value": 0.4, "source": "local, as found upstream", "about": "chance of each renewed good of 诡意行商 to take the price rate of a 交涉 talent"},
+  "shop.best_discount": {"value": [2, 0.5], "source": "local, PRTS names several discounts without numbers", "about": "relics of a shelf renewed by the BEST roll which cost less, and the price rate they cost"},
+  "mission.floors": {"value": [1, 2, 3], "source": "local", "about": "floors the node of 地区委托 is first tried on, one drawn evenly for each run"},
+  "mission.offered": {"value": 3, "source": "local", "about": "rewards of a finished 地区委托 to choose from"},
+  "incident.scholar_curse_chance": {"value": 0.5, "source": "local, PRTS only warns that it may", "about": "chance that the relic of 海嗣学者 is a cursed one"},
+  "battle.ticket_options": {"value": {"cntBattleNormal": [1, 1, 2, 1, 2, 2], "cntBattleElite": [1, 1, 2, 1, 2, 2]}, "source": "observed guide values of IS Central, n unknown"},
+  "shop.ticket_slots": {"value": [2], "source": "observed guide values of IS Central, n unknown"},
+  "shop.ticket_classes": {"value": [["pioneer", "caster", "medic"], []], "source": "prts, the pages of rogue_1 to rogue_3"}
+}

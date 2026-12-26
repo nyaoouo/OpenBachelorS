@@ -2,6 +2,7 @@
 from random import Random
 
 from ....util.faketime import faketime
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
 from ..items import apply_run_resource
 from .rules import add_fragment
@@ -16,8 +17,6 @@ RETURNS = f"{PREFIX}07"
 COPIES = f"{PREFIX}08"
 PAYS_WHEN_LOST = f"{PREFIX}09"
 LOST_GOLD = 3
-# Local: the range of the new value of D_04, that of the table's 遗愿.
-RANDOM_VALUES = (1, 4)
 # Run progress: lost 遗愿 which come back on the next floor.
 LOST_WISHES = "sarkazLost"
 
@@ -31,7 +30,8 @@ def enter_floor(current, *, seed, zone_index, returning, timestamp):
         if item_id in VALUE_GAINS:
             piece["value"] += VALUE_GAINS[item_id]
         elif item_id == RANDOM_VALUE:
-            piece["value"] = Random(f"{seed}:wish-value:{zone_index}:{index}").randint(*RANDOM_VALUES)
+            rng = Random(f"{seed}:wish-value:{zone_index}:{index}")
+            piece["value"] = rng.randint(*economy("wish.random_value"))
         elif item_id == LIGHTENS and piece["weight"] > 0:
             piece["weight"] -= 1
             fragment["totalWeight"] -= 1

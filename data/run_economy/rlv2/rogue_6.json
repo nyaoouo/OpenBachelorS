@@ -1,0 +1,338 @@
+{
+  "shop.special_prices": {"value": {"rogue_6_relic_legacy_60": 16, "rogue_6_relic_cargo_4": 12, "rogue_6_relic_legacy_50": 12}, "source": "local, as found upstream"},
+  "shop.ticket_slots": {"value": [2], "source": "observed lubiao.wiki n=8227"},
+  "shop.theme_slots": {"value": 1, "source": "observed lubiao.wiki n=8227"},
+  "battle.ticket_options": {"value": {"cntBattleNormal": [1, 1, 1, 1, 1, 1], "cntBattleElite": [1, 1, 1, 1, 1, 1]}, "source": "local, one option was observed on floor I (lubiao.wiki); LOCAL above it"},
+  "battle.stage_pay": {"value": {"ro6_t_12": [36, 3], "ro6_s_1": [15, 2]}, "source": "local: 无效验尸 has the PRTS experience of an elite battle of floor V and no printed ingots; PRTS prints nothing for 灰坑, it pays as an ordinary battle of floor IV"},
+  "battle.chest_theft": {"value": 10, "source": "prts"},
+  "battle.chest_mimic": {"value": "enemy_2152_shezlc", "source": "official level files"},
+  "battle.chest_weights": {"value": {"norm": 105, "rare": 35, "bad": 15, "tool": 35}, "source": "local, after the official level files and the table of PRTS: the spawn weights of the chest groups; the draw of the official server is not known", "note": "tool is 丰饶树冢, which gives a part"},
+  "battle.stage_guest_chance": {"value": {"ro6_t_2": [0.33]}, "source": "local, after the official level files: one of three enemies of the group is a guest"},
+  "scout.floors": {"value": [2, 3, 4], "source": "prts"},
+  "scout.return": {"value": {"rogue_6_population": 2}, "source": "local, as found upstream"},
+  "wish.refresh_price": {"value": 4, "source": "official table (choices choice_ro6_wish_3)", "about": "ingots for the second offer of a 得偿所愿, once per node"},
+  "wish.refreshed_rarity": {"value": {"NORMAL": 3, "RARE": 45, "SUPER_RARE": 52}, "source": "observed lubiao.wiki n=33966", "about": "whole weights of the rarities of the relics after the refresh of a 得偿所愿"},
+  "grid.nodes": {"value": {
+    "duel": {"3": [0.9, 2, 4], "4": [0.9, 2, 99], "5": [0.8, 2, 4]},
+    "employ": {"2": [0.55, 2, 5], "3": [0.95, 4, 99], "4": [0.4, 2, 3], "5": [0.8, 3, 5]},
+    "scout": {"2": [0.9, 2, 4], "3": [0.9, 2, 4], "4": [0.9, 2, 4]},
+    "sacrifice": {"2": [0.55, 3, 5], "3": [0.95, 3, 6], "4": [0.7, 2, 4], "5": [1, 2, 99]},
+    "portal": {"3": [0.45, 5, 6], "4": [0.75, 5, 8], "5": [0.95, 3, 8]},
+    "light": {"2": [0.75, 3, 6], "3": [1, 4, 7], "4": [1, 3, 8], "5": [1, 5, 8]},
+    "evacuate": {"1": [0.25, 4, 4], "2": [0.1, 4, 7], "4": [0.6, 5, 99]},
+    "scrap_shop": {"1": [0.1, 3, 4], "2": [0.95, 2, 6], "3": [1, 3, 6], "4": [0.95, 2, 6], "5": [1, 2, 99, 5]},
+    "shop": {"2": [0.35, 3, 6], "3": [1, 3, 6], "4": [0.95, 2, 99], "5": [1.1, 1, 99, 3, 4]},
+    "rest": {"2": [0.35, 2, 5], "3": [0.9, 3, 6], "4": [0.9, 2, 99], "5": [1.1, 2, 99], "7": [1, 1, 99]},
+    "story": {"5": [0, 3, 8]},
+    "door": {"3": [1.8, 1, 99], "4": [1.8, 1, 99], "5": [1.8, 1, 99]},
+    "elite": {"1": [0.65, 3, 4], "2": [0.7, 3, 7], "3": [1.9, 3, 99], "4": [1.9, 3, 99], "5": [2.3, 3, 99], "6": [2, 1, 99]},
+    "wish": {"1": [0.6, 2, 4], "2": [0.75, 4, 7], "3": [1.2, 4, 99], "4": [1, 4, 99], "5": [2, 1, 99], "6": [1, 1, 99]},
+    "incident": {
+      "1": [0.85, 2, 4],
+      "2": [1.8, 2, 7],
+      "3": [2.4, 1, 99, 2],
+      "4": [2.2, 1, 99, 3],
+      "5": [3.3, 1, 99],
+      "6": [1, 1, 99],
+      "7": [1, 1, 99]
+    },
+    "battle": {
+      "1": [0.65, 3, 4],
+      "2": [0.8, 3, 7],
+      "3": [3.2, 1, 99, 3],
+      "4": [2.6, 1, 99, 3],
+      "5": [3.5, 1, 99, 3],
+      "6": [1, 1, 99]
+    }
+  }, "source": "observed lubiao.wiki n=3676 to 4315 starts per floor; the story row is local, within the 8 points of floor V", "about": "nodes of the floor layouts, {kind: {floor: [mean count, nearest, farthest, left out steps...]}}; 99 is any distance, floors 6 and 7 are the layouts of VI; kinds are placed in this order, 'story' only where wanted"},
+  "grid.island_nodes": {"value": {
+    "3": ["battle", "elite", "incident", "rest", "wish"],
+    "4": ["battle", "battle", "elite", "incident", "rest", "wish"],
+    "5": ["battle", "elite", "elite", "incident", "wish", "sacrifice", "shop", "duel"]
+  }, "source": "observed lubiao.wiki n=12 templates", "about": "kinds of the nodes of 熄日余径 besides its 命运所指, by floor"},
+  "portal.shape_floors": {"value": {"1": [3], "2": [4, 5], "3": [3, 4], "4": [5], "5": [3, 4, 5], "6": [3, 4, 5], "7": [4, 5], "8": [4, 5], "9": [3]}, "source": "local", "about": "entrance floors of each shape of side floor behind 误入奇境, in the order of its zone ids in the client table"},
+  "portal.shape_nodes": {"value": {
+    "1": [["elite", "all", 3, 3], ["battle", "all", 1, 2]],
+    "2": [["elite", 2, 3, 3], ["battle", "all", 1, 3]],
+    "3": [["wish", "all", 4, 4], ["elite", "all", 3, 3], ["battle", "all", 2, 2], ["empty", "all", 1, 1]],
+    "4": [["incident", 2, 1, 2], ["battle", 3, 1, 2], ["elite", "all", 1, 2]],
+    "5": [],
+    "6": [["shop", "all", 8, 8], ["incident", 2, 1, 3], ["wish", 4, 1, 7], ["empty", "all", 1, 7]],
+    "7": [["shop", "all", 6, 6], ["elite", 3, 2, 4], ["battle", "all", 1, 5]],
+    "8": [["employ", "all", 3, 3], ["duel", "all", 1, 5]],
+    "9": [["wish", 1, 1, 1], ["sacrifice", "all", 1, 3]]
+  }, "source": "local: kinds and bands from lubiao.wiki, the counts of shapes 2, 4, 6, 7 and 9 are local", "about": "cells of each shape of side floor, [kind, count or 'all', nearest, farthest]; the other cells are drawn"},
+  "portal.kind_weights": {"value": {"battle": 5, "elite": 3, "shop": 1, "incident": 3, "wish": 2}, "source": "local", "about": "weights of the kinds of a drawn cell of a side floor, also when 全知者盲区 draws it anew"},
+  "portal.duel_weights": {"value": {"4": [710, 257], "5": [335, 1070]}, "source": "observed lubiao.wiki n=967 and 1405", "about": "weights of (搏杀, 共斗) of the 狭路相逢 of shape 8, by entrance floor"},
+  "duel.scene_weights": {"value": {"3": [1, 0], "4": [1, 1], "5": [0, 1]}, "source": "observed lubiao.wiki n=13710", "about": "weights of (搏杀, 共斗) of a 狭路相逢, by floor"},
+  "duel.part_options": {"value": {"1": 1, "2": 2}, "source": "observed lubiao.wiki n=117 left, 1009 middle", "about": "parts offered after a won duel against the left (1) and the middle (2) enemy, before 牙齿"},
+  "duel.relic_weights": {"value": {
+    "rogue_6_relic_cargo_16": 9, "rogue_6_relic_cargo_18": 6, "rogue_6_relic_cargo_2": 14,
+    "rogue_6_relic_cargo_21": 14, "rogue_6_relic_fight_12": 13, "rogue_6_relic_fight_24": 13,
+    "rogue_6_relic_fight_27": 14, "rogue_6_relic_fight_3": 21, "rogue_6_relic_fight_4": 10,
+    "rogue_6_relic_fight_5": 16, "rogue_6_relic_fight_6": 15, "rogue_6_relic_fight_7": 12,
+    "rogue_6_relic_fight_8": 20, "rogue_6_relic_legacy_100": 10, "rogue_6_relic_legacy_101": 13,
+    "rogue_6_relic_legacy_106": 18, "rogue_6_relic_legacy_115": 8, "rogue_6_relic_legacy_126": 13,
+    "rogue_6_relic_legacy_13": 15, "rogue_6_relic_legacy_139": 7, "rogue_6_relic_legacy_16": 7,
+    "rogue_6_relic_legacy_19": 9, "rogue_6_relic_legacy_21": 14, "rogue_6_relic_legacy_25": 3,
+    "rogue_6_relic_legacy_26": 2, "rogue_6_relic_legacy_3": 24, "rogue_6_relic_legacy_30": 2,
+    "rogue_6_relic_legacy_31": 1, "rogue_6_relic_legacy_32": 9, "rogue_6_relic_legacy_34": 18,
+    "rogue_6_relic_legacy_51": 9, "rogue_6_relic_legacy_53": 13, "rogue_6_relic_legacy_54": 17,
+    "rogue_6_relic_legacy_59": 13, "rogue_6_relic_legacy_6": 19, "rogue_6_relic_legacy_61": 16,
+    "rogue_6_relic_legacy_82": 13, "rogue_6_relic_legacy_85": 12, "rogue_6_relic_legacy_89": 7,
+    "rogue_6_relic_legacy_9": 9, "rogue_6_relic_legacy_91": 12, "rogue_6_relic_legacy_96": 13,
+    "rogue_6_relic_legacy_98": 19
+  }, "source": "observed lubiao.wiki n=522, not official weights", "about": "weights of the relics of the right enemy of a duel, without their grade variant"},
+  "duel.ticket_weights": {"value": {
+    "1": {
+      "ro6_duel_1": [{"single": 1}, {"single": 1}],
+      "ro6_duel_2": [{"single": 265, "double": 42, "vip": 1}, {"single": 1}]
+    },
+    "2": {
+      "ro6_duel_1": [{"single": 1}, {"single": 747, "double": 128, "vip": 7}],
+      "ro6_duel_2": [{"single": 594, "double": 97, "vip": 11}, {"single": 597, "double": 99, "vip": 6}]
+    },
+    "3": {
+      "ro6_duel_1": [{"single": 1}, {"double": 226, "quad": 37, "senior_quad": 51, "all": 14, "senior_all": 13}],
+      "ro6_duel_2": [
+        {"single": 240, "double": 39, "vip": 4},
+        {"double": 175, "quad": 43, "senior_quad": 40, "all": 12, "senior_all": 13}
+      ]
+    }
+  }, "source": "observed lubiao.wiki n=2828, not official weights", "about": "weights of the groups of recruit tickets of the two rows of a won duel, {enemy: {stage: [row, row]}}; a group is split equally among its tickets"},
+  "resident.floor_chance": {"value": {"2": 0.37, "4": 0.8, "5": 0.9}, "source": "local: for 据点 on 27, 80 and 90 % of floors II, IV and V, between two readings of lubiao.wiki; a quarter of floors II have no cell far enough", "about": "chance of 居民 on a floor, by floor; other floors have none"},
+  "resident.roamers_most": {"value": 3, "source": "observed, n unknown: range 0 to 3 of real-maps; the equal chance is local", "about": "流窜居民 around a 据点 at most; every number from 0 on is as likely"},
+  "resident.stronghold_ticket_weights": {"value": {
+    "pioneer": 755, "warrior": 733, "tank": 711, "sniper": 709, "caster": 735, "support": 688, "medic": 719,
+    "special": 728, "double_1": 239, "double_2": 252, "double_3": 254, "double_4": 247, "double_1_vip": 23,
+    "double_2_vip": 27, "double_3_vip": 18, "double_4_vip": 27
+  }, "source": "observed lubiao.wiki n=6865, not official weights", "about": "weights of the kinds of the recruit ticket of a 据点"},
+  "resident.roaming_ticket_weights": {"value": {
+    "pioneer": 280, "warrior": 268, "tank": 285, "sniper": 277, "caster": 292, "support": 298, "medic": 282,
+    "special": 280, "double_1": 104, "double_2": 87, "double_3": 72, "double_4": 98, "double_1_vip": 11,
+    "double_2_vip": 15, "double_3_vip": 14, "double_4_vip": 8
+  }, "source": "observed lubiao.wiki n=2671, not official weights", "about": "weights of the kinds of the recruit ticket of a roaming resident"},
+  "resident.relic_percent": {"value": {"stronghold": 100, "roaming": 32}, "source": "observed lubiao.wiki n=6955 stronghold, 2740 roaming", "about": "share of the wins over 居民 which drop a relic"},
+  "resident.stronghold_relic_rarity": {"value": {"NORMAL": 12, "RARE": 53, "SUPER_RARE": 35}, "source": "observed lubiao.wiki n=6955", "about": "whole weights of the rarities of the relic of a 据点; a roaming resident has those of an ordinary battle"},
+  "resident.relic_options": {"value": {"stronghold": 1, "roaming": 1}, "source": "observed lubiao.wiki n=6955 stronghold, 2740 roaming", "about": "relics to pick one from after a win over 居民"},
+  "autopsy.relic_percent": {"value": 100, "source": "local", "about": "share of the wins of 无效验尸 which drop a relic"},
+  "autopsy.relic_rarity": {"value": {"RARE": 19, "SUPER_RARE": 15}, "source": "local: lubiao.wiki lists 19 rare and 15 super rare relics for this stage, without counts", "about": "whole weights of the rarities of the relic of 无效验尸"},
+  "autopsy.relic_options": {"value": 1, "source": "local", "about": "relics to pick one from after 无效验尸"},
+  "chart.relic_weights": {"value": {
+    "rogue_6_relic_artifact_6": 2, "rogue_6_relic_artifact_7": 10, "rogue_6_relic_cargo_19": 8,
+    "rogue_6_relic_cargo_21": 10, "rogue_6_relic_cargo_5": 4, "rogue_6_relic_cargo_6": 3,
+    "rogue_6_relic_fight_23": 6, "rogue_6_relic_legacy_17": 8, "rogue_6_relic_legacy_20": 6,
+    "rogue_6_relic_legacy_35": 8, "rogue_6_relic_legacy_4": 6, "rogue_6_relic_legacy_44": 6,
+    "rogue_6_relic_legacy_57": 4, "rogue_6_relic_legacy_60": 7, "rogue_6_relic_legacy_83": 13,
+    "rogue_6_relic_legacy_88": 7
+  }, "source": "observed lubiao.wiki n=108, not official weights", "about": "weights of the relics of 制图桌"},
+  "parts.pool_weights": {"value": {
+    "pool_scrap_3": {
+      "rogue_6_scrap_M_01": 743, "rogue_6_scrap_M_02": 733, "rogue_6_scrap_M_03": 812, "rogue_6_scrap_M_04": 198,
+      "rogue_6_scrap_M_05": 374, "rogue_6_scrap_M_06": 181, "rogue_6_scrap_M_07": 185, "rogue_6_scrap_M_08": 83,
+      "rogue_6_scrap_M_09": 89, "rogue_6_scrap_M_10": 89, "rogue_6_scrap_M_11": 14
+    },
+    "pool_scrap_6": {
+      "rogue_6_scrap_M_01": 132, "rogue_6_scrap_M_02": 122, "rogue_6_scrap_M_03": 139, "rogue_6_scrap_M_04": 24,
+      "rogue_6_scrap_M_05": 39, "rogue_6_scrap_M_06": 33, "rogue_6_scrap_M_07": 52, "rogue_6_scrap_M_08": 23,
+      "rogue_6_scrap_M_09": 39, "rogue_6_scrap_M_10": 54, "rogue_6_scrap_M_11": 5, "rogue_6_scrap_M_12": 6,
+      "rogue_6_scrap_P_01": 105, "rogue_6_scrap_P_02": 100, "rogue_6_scrap_P_03": 105, "rogue_6_scrap_P_04": 20,
+      "rogue_6_scrap_P_05": 26, "rogue_6_scrap_P_06": 24
+    },
+    "pool_scrap_7": {"rogue_6_scrap_G_09": 596, "rogue_6_scrap_G_10": 701, "rogue_6_scrap_G_11": 306},
+    "pool_scrap_8": {
+      "rogue_6_scrap_M_01": 648, "rogue_6_scrap_M_02": 590, "rogue_6_scrap_M_03": 659, "rogue_6_scrap_M_04": 163,
+      "rogue_6_scrap_M_05": 137, "rogue_6_scrap_M_06": 142, "rogue_6_scrap_M_07": 142
+    },
+    "pool_scrap_9": {
+      "rogue_6_scrap_G_02": 556, "rogue_6_scrap_G_03": 281, "rogue_6_scrap_G_04": 273, "rogue_6_scrap_G_05": 601,
+      "rogue_6_scrap_G_06": 306, "rogue_6_scrap_G_07": 566
+    },
+    "pool_scrap_18": {
+      "rogue_6_scrap_M_08": 931, "rogue_6_scrap_M_09": 924, "rogue_6_scrap_M_10": 923, "rogue_6_scrap_M_11": 237,
+      "rogue_6_scrap_M_12": 50, "rogue_6_scrap_M_13": 456, "rogue_6_scrap_M_14": 253, "rogue_6_scrap_M_16": 217
+    },
+    "first_step": {
+      "rogue_6_scrap_M_01": 722, "rogue_6_scrap_M_02": 690, "rogue_6_scrap_M_03": 723, "rogue_6_scrap_M_04": 175,
+      "rogue_6_scrap_M_05": 374, "rogue_6_scrap_M_06": 178, "rogue_6_scrap_M_07": 189, "rogue_6_scrap_M_08": 95,
+      "rogue_6_scrap_M_09": 78, "rogue_6_scrap_M_10": 85, "rogue_6_scrap_M_11": 14
+    },
+    "battle": {
+      "rogue_6_scrap_G_01": 802, "rogue_6_scrap_G_02": 41, "rogue_6_scrap_G_03": 22, "rogue_6_scrap_G_04": 21,
+      "rogue_6_scrap_G_05": 85, "rogue_6_scrap_G_06": 50, "rogue_6_scrap_G_07": 42, "rogue_6_scrap_G_08": 677,
+      "rogue_6_scrap_M_01": 482, "rogue_6_scrap_M_02": 478, "rogue_6_scrap_M_03": 299, "rogue_6_scrap_M_04": 38,
+      "rogue_6_scrap_M_05": 27, "rogue_6_scrap_M_06": 26, "rogue_6_scrap_M_07": 118, "rogue_6_scrap_M_08": 48,
+      "rogue_6_scrap_M_09": 82, "rogue_6_scrap_M_10": 79, "rogue_6_scrap_M_11": 4, "rogue_6_scrap_P_01": 664,
+      "rogue_6_scrap_P_02": 636, "rogue_6_scrap_P_03": 668, "rogue_6_scrap_P_04": 143, "rogue_6_scrap_P_05": 124,
+      "rogue_6_scrap_P_06": 142
+    },
+    "battle_elite": {
+      "rogue_6_scrap_G_01": 799, "rogue_6_scrap_G_08": 614, "rogue_6_scrap_M_01": 444, "rogue_6_scrap_M_02": 424,
+      "rogue_6_scrap_M_03": 282, "rogue_6_scrap_M_04": 60, "rogue_6_scrap_M_07": 89, "rogue_6_scrap_M_08": 56,
+      "rogue_6_scrap_M_09": 117, "rogue_6_scrap_M_10": 118, "rogue_6_scrap_M_11": 2, "rogue_6_scrap_P_01": 671,
+      "rogue_6_scrap_P_02": 673, "rogue_6_scrap_P_03": 698, "rogue_6_scrap_P_04": 216, "rogue_6_scrap_P_05": 198,
+      "rogue_6_scrap_P_06": 195
+    },
+    "battle_boss": {
+      "rogue_6_scrap_M_01": 2635, "rogue_6_scrap_M_02": 2651, "rogue_6_scrap_M_03": 1862, "rogue_6_scrap_M_05": 1926,
+      "rogue_6_scrap_M_06": 1878
+    },
+    "final": {
+      "rogue_6_scrap_M_01": 300, "rogue_6_scrap_M_02": 297, "rogue_6_scrap_M_03": 198, "rogue_6_scrap_M_05": 197,
+      "rogue_6_scrap_M_06": 227
+    },
+    "evacuate": {
+      "rogue_6_scrap_M_08": 72, "rogue_6_scrap_M_09": 83, "rogue_6_scrap_M_10": 78, "rogue_6_scrap_M_11": 24,
+      "rogue_6_scrap_M_12": 4
+    },
+    "informant": {
+      "rogue_6_scrap_M_04": 1363, "rogue_6_scrap_M_08": 1403, "rogue_6_scrap_M_09": 1384, "rogue_6_scrap_M_10": 1338,
+      "rogue_6_scrap_M_11": 163, "rogue_6_scrap_M_12": 25
+    },
+    "MOVE": {
+      "rogue_6_scrap_M_03": 128, "rogue_6_scrap_M_05": 56, "rogue_6_scrap_M_06": 51, "rogue_6_scrap_M_09": 15,
+      "rogue_6_scrap_M_10": 11, "rogue_6_scrap_M_11": 5
+    },
+    "PASSIVE": {
+      "rogue_6_scrap_P_01": 75, "rogue_6_scrap_P_02": 64, "rogue_6_scrap_P_03": 77, "rogue_6_scrap_P_04": 14,
+      "rogue_6_scrap_P_05": 9, "rogue_6_scrap_P_06": 7
+    },
+    "GOODS": {
+      "rogue_6_scrap_G_02": 50, "rogue_6_scrap_G_03": 50, "rogue_6_scrap_G_04": 21, "rogue_6_scrap_G_05": 41,
+      "rogue_6_scrap_G_06": 43, "rogue_6_scrap_G_07": 20, "rogue_6_scrap_G_09": 12, "rogue_6_scrap_G_10": 13
+    },
+    "dance_goods": {
+      "rogue_6_scrap_G_01": 200, "rogue_6_scrap_G_02": 112, "rogue_6_scrap_G_03": 55, "rogue_6_scrap_G_04": 55,
+      "rogue_6_scrap_G_05": 205, "rogue_6_scrap_G_06": 115, "rogue_6_scrap_G_07": 108, "rogue_6_scrap_G_09": 34,
+      "rogue_6_scrap_G_10": 27
+    },
+    "dance_move": {
+      "rogue_6_scrap_M_01": 114, "rogue_6_scrap_M_02": 106, "rogue_6_scrap_M_03": 120, "rogue_6_scrap_M_04": 36,
+      "rogue_6_scrap_M_05": 62, "rogue_6_scrap_M_06": 27, "rogue_6_scrap_M_07": 24, "rogue_6_scrap_M_08": 14,
+      "rogue_6_scrap_M_09": 20, "rogue_6_scrap_M_10": 7, "rogue_6_scrap_M_11": 5
+    },
+    "duel_left": {
+      "rogue_6_scrap_G_01": 12, "rogue_6_scrap_G_02": 11, "rogue_6_scrap_G_03": 2, "rogue_6_scrap_G_04": 2,
+      "rogue_6_scrap_G_05": 16, "rogue_6_scrap_G_06": 11, "rogue_6_scrap_G_07": 6, "rogue_6_scrap_M_01": 11,
+      "rogue_6_scrap_M_02": 13, "rogue_6_scrap_M_03": 5, "rogue_6_scrap_M_04": 5, "rogue_6_scrap_M_05": 1,
+      "rogue_6_scrap_M_06": 3, "rogue_6_scrap_M_07": 2, "rogue_6_scrap_M_08": 2, "rogue_6_scrap_M_09": 4,
+      "rogue_6_scrap_M_10": 2, "rogue_6_scrap_P_01": 2, "rogue_6_scrap_P_02": 4, "rogue_6_scrap_P_03": 3
+    },
+    "duel_middle": {
+      "rogue_6_scrap_G_03": 379, "rogue_6_scrap_G_04": 380, "rogue_6_scrap_G_05": 100, "rogue_6_scrap_G_06": 304,
+      "rogue_6_scrap_G_09": 87, "rogue_6_scrap_G_10": 98, "rogue_6_scrap_M_07": 61, "rogue_6_scrap_M_08": 191,
+      "rogue_6_scrap_M_09": 214, "rogue_6_scrap_M_10": 190, "rogue_6_scrap_M_11": 8, "rogue_6_scrap_M_12": 6
+    }
+  }, "source": "observed lubiao.wiki n unknown, not official weights: the numbers are the counts seen, draw by draw", "about": "weights of the parts of each draw, the set without the add-on; first_step is 先行一步, MOVE to GOODS are the kinds of 货从口出, final 险路尽头, evacuate 险路小径, duel_left and duel_middle the parts of 狭路相逢"},
+  "parts.addon_weights": {"value": {
+    "pool_scrap_3": {
+      "rogue_6_scrap_M_01": 252, "rogue_6_scrap_M_02": 265, "rogue_6_scrap_M_03": 260, "rogue_6_scrap_M_04": 61,
+      "rogue_6_scrap_M_05": 126, "rogue_6_scrap_M_06": 59, "rogue_6_scrap_M_07": 65, "rogue_6_scrap_M_08": 28,
+      "rogue_6_scrap_M_09": 29, "rogue_6_scrap_M_10": 29, "rogue_6_scrap_M_11": 10, "rogue_6_scrap_M_13": 80,
+      "rogue_6_scrap_M_14": 40, "rogue_6_scrap_M_15": 123
+    },
+    "pool_scrap_6": {
+      "rogue_6_scrap_M_01": 143, "rogue_6_scrap_M_02": 191, "rogue_6_scrap_M_03": 154, "rogue_6_scrap_M_04": 22,
+      "rogue_6_scrap_M_05": 43, "rogue_6_scrap_M_06": 40, "rogue_6_scrap_M_07": 47, "rogue_6_scrap_M_08": 22,
+      "rogue_6_scrap_M_09": 55, "rogue_6_scrap_M_10": 36, "rogue_6_scrap_M_11": 2, "rogue_6_scrap_M_12": 7,
+      "rogue_6_scrap_M_13": 30, "rogue_6_scrap_M_14": 9, "rogue_6_scrap_M_15": 89, "rogue_6_scrap_M_16": 7,
+      "rogue_6_scrap_P_01": 127, "rogue_6_scrap_P_02": 103, "rogue_6_scrap_P_03": 95, "rogue_6_scrap_P_04": 31,
+      "rogue_6_scrap_P_05": 21, "rogue_6_scrap_P_06": 28, "rogue_6_scrap_P_07": 21, "rogue_6_scrap_P_08": 21,
+      "rogue_6_scrap_P_09": 83
+    },
+    "duel_left": {
+      "rogue_6_scrap_G_01": 101, "rogue_6_scrap_G_02": 38, "rogue_6_scrap_G_03": 29, "rogue_6_scrap_G_04": 32,
+      "rogue_6_scrap_G_05": 102, "rogue_6_scrap_G_06": 46, "rogue_6_scrap_G_07": 36, "rogue_6_scrap_G_13": 47,
+      "rogue_6_scrap_G_14": 24, "rogue_6_scrap_G_15": 91, "rogue_6_scrap_G_17": 24, "rogue_6_scrap_G_19": 38,
+      "rogue_6_scrap_M_01": 104, "rogue_6_scrap_M_02": 98, "rogue_6_scrap_M_03": 40, "rogue_6_scrap_M_04": 21,
+      "rogue_6_scrap_M_05": 23, "rogue_6_scrap_M_06": 24, "rogue_6_scrap_M_07": 23, "rogue_6_scrap_M_08": 12,
+      "rogue_6_scrap_M_09": 16, "rogue_6_scrap_M_10": 10, "rogue_6_scrap_M_15": 50, "rogue_6_scrap_P_01": 37,
+      "rogue_6_scrap_P_02": 22, "rogue_6_scrap_P_03": 17, "rogue_6_scrap_P_07": 17, "rogue_6_scrap_P_08": 12
+    },
+    "duel_middle": {
+      "rogue_6_scrap_G_03": 169, "rogue_6_scrap_G_04": 197, "rogue_6_scrap_G_05": 44, "rogue_6_scrap_G_06": 110,
+      "rogue_6_scrap_G_09": 42, "rogue_6_scrap_G_10": 54, "rogue_6_scrap_G_16": 53, "rogue_6_scrap_G_17": 127,
+      "rogue_6_scrap_G_18": 59, "rogue_6_scrap_M_07": 31, "rogue_6_scrap_M_08": 99, "rogue_6_scrap_M_09": 81,
+      "rogue_6_scrap_M_10": 98, "rogue_6_scrap_M_11": 5, "rogue_6_scrap_M_12": 3, "rogue_6_scrap_M_13": 61,
+      "rogue_6_scrap_M_14": 25, "rogue_6_scrap_M_16": 6
+    }
+  }, "source": "observed lubiao.wiki n unknown, not official weights: under 1000 draws, the add-on parts are scaled onto the older counts", "about": "weights of the draws which the set with the add-on holds in full"},
+  "parts.addon_extra_weights": {"value": {
+    "pool_scrap_7": {"rogue_6_scrap_G_16": 344, "rogue_6_scrap_G_18": 200},
+    "pool_scrap_8": {"rogue_6_scrap_M_15": 187},
+    "pool_scrap_9": {"rogue_6_scrap_G_13": 285, "rogue_6_scrap_G_15": 214},
+    "first_step": {"rogue_6_scrap_M_13": 172, "rogue_6_scrap_M_14": 80, "rogue_6_scrap_M_15": 332},
+    "battle": {"rogue_6_scrap_G_13": 417, "rogue_6_scrap_M_13": 15, "rogue_6_scrap_M_15": 618, "rogue_6_scrap_P_09": 201},
+    "battle_elite": {
+      "rogue_6_scrap_G_13": 407, "rogue_6_scrap_M_13": 15, "rogue_6_scrap_M_14": 30, "rogue_6_scrap_M_15": 603,
+      "rogue_6_scrap_M_16": 15, "rogue_6_scrap_P_07": 30, "rogue_6_scrap_P_08": 15, "rogue_6_scrap_P_09": 196
+    },
+    "final": {"rogue_6_scrap_M_13": 7},
+    "evacuate": {"rogue_6_scrap_M_13": 42, "rogue_6_scrap_M_14": 13, "rogue_6_scrap_M_16": 18},
+    "informant": {"rogue_6_scrap_M_13": 711, "rogue_6_scrap_M_14": 155, "rogue_6_scrap_M_16": 207},
+    "MOVE": {"rogue_6_scrap_M_14": 28, "rogue_6_scrap_M_15": 28},
+    "PASSIVE": {"rogue_6_scrap_P_09": 27},
+    "GOODS": {
+      "rogue_6_scrap_G_13": 23, "rogue_6_scrap_G_14": 23, "rogue_6_scrap_G_15": 11, "rogue_6_scrap_G_16": 23,
+      "rogue_6_scrap_G_19": 45
+    }
+  }, "source": "observed lubiao.wiki n unknown, not official weights: ordinary battles take those of emergency battles", "about": "weights which the add-on adds to parts.pool_weights; a draw in neither table is the same in both sets"},
+  "parts.shop_weights": {"value": {
+    "rogue_6_scrap_M_01": 1273, "rogue_6_scrap_M_02": 1330, "rogue_6_scrap_M_03": 1305, "rogue_6_scrap_M_04": 333,
+    "rogue_6_scrap_M_05": 465, "rogue_6_scrap_M_06": 448, "rogue_6_scrap_M_07": 429, "rogue_6_scrap_M_08": 346,
+    "rogue_6_scrap_M_09": 364, "rogue_6_scrap_M_10": 329, "rogue_6_scrap_M_13": 277, "rogue_6_scrap_M_14": 9,
+    "rogue_6_scrap_M_15": 801, "rogue_6_scrap_M_16": 7, "rogue_6_scrap_P_01": 750, "rogue_6_scrap_P_02": 757,
+    "rogue_6_scrap_P_03": 766, "rogue_6_scrap_P_04": 477, "rogue_6_scrap_P_05": 445, "rogue_6_scrap_P_06": 440,
+    "rogue_6_scrap_P_08": 234, "rogue_6_scrap_P_09": 427, "rogue_6_scrap_G_01": 242, "rogue_6_scrap_G_02": 385,
+    "rogue_6_scrap_G_03": 728, "rogue_6_scrap_G_04": 477, "rogue_6_scrap_G_05": 455, "rogue_6_scrap_G_06": 442,
+    "rogue_6_scrap_G_07": 296, "rogue_6_scrap_G_14": 297, "rogue_6_scrap_G_15": 439, "rogue_6_scrap_G_17": 483,
+    "rogue_6_scrap_G_19": 232
+  }, "source": "observed lubiao.wiki n=7843 shelves, seen with the add-on, not official weights", "about": "weights of the parts on the shelf of 秘境行商; a part never seen there is not sold"},
+  "parts.merchant_weights": {"value": {"rogue_6_scrap_G_01": 1025, "rogue_6_scrap_G_02": 193, "rogue_6_scrap_G_03": 199, "rogue_6_scrap_G_04": 254, "rogue_6_scrap_G_05": 1039, "rogue_6_scrap_G_06": 441, "rogue_6_scrap_G_07": 450, "rogue_6_scrap_M_01": 1056, "rogue_6_scrap_M_02": 1033, "rogue_6_scrap_M_03": 535, "rogue_6_scrap_M_04": 283, "rogue_6_scrap_M_05": 246, "rogue_6_scrap_M_06": 197, "rogue_6_scrap_M_07": 239, "rogue_6_scrap_M_08": 113, "rogue_6_scrap_M_09": 112, "rogue_6_scrap_M_10": 96, "rogue_6_scrap_P_01": 148, "rogue_6_scrap_P_02": 295, "rogue_6_scrap_P_03": 273}, "source": "observed lubiao.wiki n=8227 shelves, not official weights", "about": "weights of the part on the shelf of 诡意行商; a part never seen there is not sold"},
+  "parts.shop_slots": {"value": 6, "source": "observed lubiao.wiki n=17579", "about": "parts on the shelf of 秘境行商 before storage weather takes some"},
+  "parts.seed_weights": {"value": {
+    "rogue_6_scrap_G_03": 2982, "rogue_6_scrap_G_04": 2901, "rogue_6_scrap_G_05": 699, "rogue_6_scrap_G_06": 2166,
+    "rogue_6_scrap_G_09": 734, "rogue_6_scrap_G_10": 741, "rogue_6_scrap_M_07": 334, "rogue_6_scrap_M_08": 1432,
+    "rogue_6_scrap_M_09": 1487, "rogue_6_scrap_M_10": 1506, "rogue_6_scrap_M_11": 68, "rogue_6_scrap_M_12": 63,
+    "rogue_6_legacy_01_2": 3241, "rogue_6_legacy_02_2": 1767, "rogue_6_legacy_03": 223, "rogue_6_legacy_09": 1440
+  }, "source": "observed lubiao.wiki n=21784, not official weights", "about": "weights of what 种子培育 gives, parts and legacies together, without the add-on"},
+  "parts.seed_addon_weights": {"value": {
+    "rogue_6_scrap_G_03": 205, "rogue_6_scrap_G_04": 177, "rogue_6_scrap_G_05": 39, "rogue_6_scrap_G_06": 132,
+    "rogue_6_scrap_G_09": 45, "rogue_6_scrap_G_10": 41, "rogue_6_scrap_G_16": 39, "rogue_6_scrap_G_17": 120,
+    "rogue_6_scrap_G_18": 45, "rogue_6_scrap_M_07": 31, "rogue_6_scrap_M_08": 88, "rogue_6_scrap_M_09": 105,
+    "rogue_6_scrap_M_10": 93, "rogue_6_scrap_M_11": 1, "rogue_6_scrap_M_12": 5, "rogue_6_scrap_M_13": 44,
+    "rogue_6_scrap_M_14": 25, "rogue_6_scrap_M_16": 7, "rogue_6_legacy_01_2": 253, "rogue_6_legacy_02_2": 148,
+    "rogue_6_legacy_03": 31, "rogue_6_legacy_09": 130
+  }, "source": "observed lubiao.wiki n=1804, not official weights", "about": "weights of what 种子培育 gives, parts and legacies together, with the add-on"},
+  "parts.battle_percent": {"value": 34, "source": "observed lubiao.wiki n=9107", "about": "share of the ordinary wins which offer a part; every harder battle does"},
+  "parts.battle_options": {"value": 2, "source": "observed lubiao.wiki n=9107", "about": "parts to pick one from after a battle, before 牙齿"},
+  "parts.wave_gain": {"value": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8], "source": "observed lubiao.wiki n=3520 moves, even over the 15 numbers", "about": "值 which G_05 loses or gains with a move, one of these at equal chance"},
+  "incident.weights": {"value": {
+    "1": {"res1": 1480, "res2": 720, "res5": 1000, "bat1": 2420},
+    "2": {
+      "res1": 451, "res2": 113, "res3": 0, "res4": 426, "res5": 1000, "relic1": 401, "hire1": 790, "bat1": 400,
+      "bat2": 953, "normal4": 0, "task2": 377
+    },
+    "3": {
+      "res3": 1081, "res4": 1144, "res5": 1000, "relic1": 614, "relic2": 347, "hire1": 1162, "bat2": 519,
+      "bat3": 1049, "bat5": 464, "normal2": 0, "bat6": 915, "normal4": 887, "task2": 408
+    },
+    "4": {
+      "res3": 282, "res4": 1014, "res5": 1000, "relic1": 568, "relic2": 476, "hire1": 555, "bat3": 441, "bat4": 800,
+      "bat5": 1448, "normal2": 1853, "bat6": 670, "normal4": 1189, "task2": 324, "normal5": 1037, "task1": 746
+    },
+    "5": {
+      "res3": 120, "res4": 896, "res5": 1000, "relic1": 0, "relic2": 268, "hire1": 0, "bat4": 973, "bat5": 827,
+      "normal2": 858, "normal4": 855, "task1": 580
+    },
+    "6": {"res3": 1364, "res5": 1000, "relic2": 434, "bat4": 558, "normal4": 1166}
+  }, "source": "observed lubiao.wiki n=3836, not official weights (per mille of 敲动杠杆); 0 was never seen on that floor", "about": "weights of the events of a 不期而遇, by floor"},
+  "incident.repeat_factor": {"value": 0.5, "source": "local", "about": "weight of a repeatable event already met, times its weight"},
+  "incident.lake_weights": {"value": [803, 197], "source": "observed lubiao.wiki n=1439, not official weights", "about": "weights of (battle, precious relic) after the last coin"},
+  "incident.house_floor_weights": {"value": {"1": 314, "2": 127, "3": 225}, "source": "observed lubiao.wiki n=338, not official weights", "about": "weights of the floor of 沉寂之屋"},
+  "incident.red_moss_weights": {"value": {"2": 127, "3": 2063, "4": 4778}, "source": "observed lubiao.wiki, n unknown, not official weights", "about": "weights of the floor of 呼吸的红苔 once 沉寂之屋 was met, among the floors behind it"},
+  "quiet_corner.one_in": {"value": 100, "source": "observed lubiao.wiki n=4706 (0.79 %)", "about": "one in this many uses of 小八界 leads to 安眠一隅"},
+  "merchant.goods_per_safe": {"value": 1, "source": "local", "about": "unsold goods which become free for each safe taken from the merchant"},
+  "weather.new_land_one_in": {"value": 1000, "source": "local: the official rate is unknown", "about": "one in this many natural 实托邦 with a 理想源 is the new land"},
+  "notebook.layer_percent": {"value": 2, "source": "local: no source gives it", "about": "chance of one more relic after a battle, for each layer of 黑流树海笔记"}
+}

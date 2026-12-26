@@ -1,6 +1,7 @@
 """rogue_3 探索者的银凇止境: what the active 坍缩范式 do (modules.rogue_3.chaos.chaosDatas)."""
 from math import ceil
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS
 from ..items import apply_run_resource
 
@@ -26,7 +27,6 @@ _BUFFS = {
 }
 # 诡意行商: the price factor, and that of rarer goods.
 _PRICES = {"rogue_3_chaos_5": (1.25, 1.25), "rogue_3_chaos_5_a": (1.5, 2.0)}
-_RARE_PRICE = 16
 # Life maximum lost each time 抗干扰 falls.
 _VISION_FALL = {"rogue_3_chaos_8": 1, "rogue_3_chaos_8_a": 2}
 
@@ -62,7 +62,7 @@ def mark_up_goods(run, goods):
     """Raise the prices of a new shelf, before any discount."""
     for plain, rare in _active(run, _PRICES):
         for good in goods:
-            price = ceil(good["origCost"] * (rare if good["origCost"] >= _RARE_PRICE else plain))
+            price = ceil(good["origCost"] * (rare if good["origCost"] >= economy("paradigm.rare_price") else plain))
             good["origCost"] = good["priceCount"] = price
 
 

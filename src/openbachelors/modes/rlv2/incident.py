@@ -1,6 +1,7 @@
 from functools import cache
 from random import Random
 
+from ..run_economy import economy
 from . import THEMES, theme_of
 from .event_battle import drawn_stage, node_battle
 from .game import RUN_PROGRESS, roguelike_theme
@@ -8,6 +9,7 @@ from .incident_events import ALL, POOL_PREFIX, WISH_POOL, option
 from .items import DIRECT_RESOURCES
 from .nodes import (
     NODE_KINDS,
+    DrawnNodes,
     node_scene,
     normal_run,
     place_node,
@@ -20,10 +22,10 @@ from .relics import relic_fields
 INCIDENT_RECORDS = "incidentNodes"
 # Run progress: enter scenes already placed or entered; an event shows at most once per run.
 INCIDENT_USED = "incidentUsed"
+# Run progress: [floor, enter scenes] of the newest floor of drawn kinds, whose events are used only once entered.
+INCIDENT_DRAWN = "incidentDrawn"
 LEAVE = "choice_leave"
 NEXT_SCENE = "NEXT_SCENE"
-FLOORS = (2, 3, 4, 5)
-VARIABLE_FLOORS = (2, 3, 4)
 
 
 @cache
@@ -88,7 +90,7 @@ def place_second_column(zone, node_index, node_type, scene):
     return place_node(zone, node_index, 2, row, node_type, scene, first, siblings[0])
 
 
-class IncidentNodes:
+class IncidentNodes(DrawnNodes):
     """INCIDENT content: the events of INCIDENT_EVENTS, each at most once per run."""
 
     kind = "INCIDENT"
@@ -108,9 +110,25 @@ class IncidentNodes:
         if enter not in used:
             progress[INCIDENT_USED] = [*used, enter]
 
+    def drawn(self, route, floor):
+        """Events which stand on the newest floor of drawn kinds, none if that is not `floor`."""
+        progress = route.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+        number, scenes = progress[INCIDENT_DRAWN] if INCIDENT_DRAWN in progress else (None, [])
+        return scenes if floor in (None, number) else []
+
+    def room(self, route, floor):
+        return len(self.candidates(route, floor)) if self.content(route) is not None else 0
+
+    def floor_scene(self, route, floor, rng):
+        scene = rng.choice(self.candidates(route, floor))
+        route.player_data.extra_save.save_obj[RUN_PROGRESS][INCIDENT_DRAWN] = [
+            floor, [*self.drawn(route, floor), scene],
+        ]
+        return scene
+
     def candidates(self, route, floor):
         incidents = self.content(route)
-        taken = self.used(route)
+        taken = {*self.used(route), *self.drawn(route, floor)}
         return [
             enter for enter, row in incidents.items()
             if enter not in taken and (floor in row["floors"] if floor is not None else row["floors"])
@@ -118,7 +136,7 @@ class IncidentNodes:
 
     def offers(self, route, floor):
         incidents = self.content(route)
-        return incidents is not None and floor in VARIABLE_FLOORS and any(
+        return incidents is not None and floor in economy("floor.variable") and any(
             floor in row["floors"] for row in incidents.values()
         )
 
@@ -139,7 +157,7 @@ class IncidentNodes:
     def place(self, route, zone, floor):
         if self.content(route) is None or zone["id"] != f"zone_{floor}":
             return []
-        slots = [place_second_column] if floor in FLOORS else []
+        slots = [place_second_column] if floor in economy("incident.floors") else []
         if variable_cell_kind(route, floor) == self.kind:
             slots.append(place_variable_cell)
         placed = []

@@ -2,6 +2,7 @@ from random import Random
 
 from ....const.filepath import CHARACTER_TABLE
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from ..game import (
     RUN_PROGRESS,
     roguelike_pending,
@@ -9,6 +10,7 @@ from ..game import (
     record_roguelike_fact,
 )
 from ..items import available_run_relics
+from ..relic_draw import draw_relics
 from ..battle_report import battle_journal
 from .battle import DICE_ITEM
 from ..nodes import NODE_CONTENT, NODE_KINDS, place_node, register_node_content
@@ -104,7 +106,7 @@ def offered_tasks(seed, floor, node_id, route):
 
 
 def mission_floor(seed):
-    return Random(f"{seed}:mission-floor").choice((1, 2, 3))
+    return Random(f"{seed}:mission-floor").choice(economy("mission.floors"))
 
 
 def place_mission(zone, floor, node_index, scene):
@@ -356,11 +358,11 @@ class MissionRoute:
                 options[number] = [wire_item(spec[1], spec[2])]
             elif spec[0] == "relic":
                 pool = sorted(
-                    item_id for item_id, rarity in available_run_relics(theme, current["inventory"])
+                    (item_id, rarity) for item_id, rarity in available_run_relics(theme, current["inventory"])
                     if spec[1] is None or rarity == spec[1]
                 )
-                if pool:
-                    options[number] = [wire_item(rng.choice(pool), 1)]
+                for item_id, _ in draw_relics(rng, pool, weights=economy("event.relic_rarity")):
+                    options[number] = [wire_item(item_id, 1)]
             elif spec[0] == "pair_ticket":
                 options[number] = [wire_item(f"rogue_2_recruit_ticket_double_{rng.randint(1, 4)}", 1)]
             else:
@@ -379,7 +381,7 @@ class MissionRoute:
         if scene_id == f"scene_ro2_taskreward{tier}_enter":
             if "offer" not in record:
                 rng = Random(f"{self.procedural_seed()}:mission-offer:{tier}")
-                record["offer"] = sorted(rng.sample(sorted(options), min(3, len(options))))
+                record["offer"] = sorted(rng.sample(sorted(options), min(economy("mission.offered"), len(options))))
             choices = [f"{prefix}{number}" for number in record["offer"]]
             rewards = {f"{prefix}{number}": options[number] for number in record["offer"] if number in options}
         elif scene_id == f"scene_ro2_taskreward{tier}_2":

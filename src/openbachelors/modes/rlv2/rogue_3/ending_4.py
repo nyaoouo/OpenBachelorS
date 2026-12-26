@@ -60,7 +60,7 @@ def offer_eternity_invitation(route, *, node, relic_ids) -> dict | None:
     if (
         _phase(route) != "offered" or not node or not node.get("nodeId")
         or node.get("role") != "shop" or node.get("floor") != 1
-        or node.get("zoneId") != "zone_1" or node.get("pos") != {"x": 2, "y": 0}
+        or node.get("zoneId") != "zone_1"
         or {ETERNITY_INVITATION, ETERNITY_FLUID}.intersection(relic_ids)
     ):
         return None
@@ -93,7 +93,7 @@ def _reconstruction_floor(floor, zone_id, destination):
 def eternity_floor(route, *, floor, zone_id, destination, relic_ids) -> dict | None:
     held = set(relic_ids)
     if _change_available(route, floor=floor, zone_id=zone_id, destination=destination, held=held):
-        return {"scene": ETERNITY_CHANGE, "pos": {"x": 3, "y": 1}, "next": [{"x": 3, "y": 0}]}
+        return {"scene": ETERNITY_CHANGE}
     if _reconstruction_floor(floor, zone_id, destination) and eternity_ready(route, held):
         return {"scene": ETERNITY_RECONSTRUCTION, "stageId": ETERNITY_BOSS}
     return None

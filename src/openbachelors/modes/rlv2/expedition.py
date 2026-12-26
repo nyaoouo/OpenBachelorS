@@ -1,5 +1,6 @@
 from random import Random
 
+from ..run_economy import economy
 from . import theme_of
 from .game import (
     RUN_PROGRESS,
@@ -9,6 +10,7 @@ from .game import (
 )
 from .nodes import (
     NODE_KINDS,
+    DrawnNodes,
     node_scene,
     normal_run,
     place_variable_cell,
@@ -23,7 +25,6 @@ HOSTED_EXPEDITION = "hostedExpedition"
 EXPEDITION_RUN = "expedition"
 EXPEDITION_UNCONFIRMED = "expeditionUnconfirmed"
 LEAVE = "choice_leave"
-FLOORS = (2, 3, 4)
 # The client reads the returned chars from troop.expeditionReturn.char.
 RETURN_CHARS = "char"
 SENDABLE_TYPES = ("NORMAL", "FREE")
@@ -46,7 +47,7 @@ def merged_return_report(report, entries, rewards):
     return {RETURN_CHARS: [*chars, *entries], "rewards": [*owed, *rewards]}
 
 
-class ExpeditionNodes:
+class ExpeditionNodes(DrawnNodes):
     """EXPEDITION content: send one recruited char ahead and take the return at the start of the next floor."""
 
     kind = "EXPEDITION"
@@ -56,9 +57,13 @@ class ExpeditionNodes:
         event = theme_of(route.theme_id).nodes.expedition
         return event if event is not None and normal_run(route) else None
 
+    def room(self, route, floor):
+        event = self.content(route)
+        return super().room(route, floor) if event is not None and talent_unlocked(route, event["talent"]) else 0
+
     def offers(self, route, floor):
         event = self.content(route)
-        return event is not None and floor in FLOORS and talent_unlocked(route, event["talent"])
+        return event is not None and floor in economy("scout.floors") and talent_unlocked(route, event["talent"])
 
     def fixed(self, route, floor):
         return False
@@ -149,7 +154,7 @@ class ExpeditionNodes:
         event = theme_of(theme).nodes.expedition
         if event is None:
             raise KeyError(theme)
-        wanted = [list(pair) for pair in event["return_fixed"]]
+        wanted = [list(pair) for pair in (*economy("scout.return").items(), *event["return_fixed"])]
         if "thought_return" in event:
             rng = Random(f"{route.procedural_seed()}:expedition-return:{floor}:{inst_id}")
             wanted.append([rng.choice(route.expedition_thought_pool()), 1])

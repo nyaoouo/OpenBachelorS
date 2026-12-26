@@ -7,7 +7,9 @@ from math import isfinite
 from zipfile import BadZipFile, ZipFile
 
 from ...util.helper import decode_battle_log
-from ...char_build.equipment import NON_OPERATOR_PROFESSIONS, battle_member_definition, battle_stats
+from ...char_build.equipment import (
+    NON_OPERATOR_PROFESSIONS, battle_counter, battle_member_definition, battle_stats,
+)
 from ...special_operator import watched_events
 
 
@@ -119,6 +121,11 @@ def unit_deaths(stats, char_id):
         count for key, counter, count in _counters(stats.get("charStats"))
         if counter in ("DEAD", 1) and key.get("charId") == char_id
     )
+
+
+def skill_uses(stats, char_id):
+    """How often a unit of the player's side, such as a trap, started a skill."""
+    return battle_counter(stats, "skillTrigStats", charId=char_id)
 
 
 def common_battle_facts(player_data, payload, stage_id, *, won, damage):

@@ -62,9 +62,23 @@ def put_scene(node, node_type, scene):
         del node["stage"]
 
 
-def put_route_finale(zone, node_index, boss_type, story, stage):
+def end_column(nodes, boss_type):
+    """Number of the column which ends a floor: that of its boss or its first exit."""
+    return min(node["pos"]["x"] for node in nodes.values() if "zone_end" in node or node["type"] == boss_type)
+
+
+def column_cells(nodes, column):
+    return sorted((node for node in nodes.values() if node["pos"]["x"] == column), key=lambda node: node["pos"]["y"])
+
+
+def side_source(nodes, boss_type):
+    """The cell before the end column for a side route: the last one without a battle, else the last one."""
+    cells = column_cells(nodes, end_column(nodes, boss_type) - 1)
+    return next((node for node in reversed(cells) if "stage" not in node), cells[-1])
+
+
+def put_route_finale(zone, node_index, boss_type, story, stage, terminal_column=3):
     nodes = zone["nodes"]
-    terminal_column = 3
     boss_column = terminal_column + (story is not None)
     boss = {
         "index": node_index(boss_column, 0), "pos": {"x": boss_column, "y": 0}, "next": [],

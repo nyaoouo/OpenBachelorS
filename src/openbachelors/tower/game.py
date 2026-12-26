@@ -263,7 +263,9 @@ def start_opening_tower_layer(player_data, stage_id, season, *, squad=None):
     if prior and prior["coord"] == coord and prior.get("runId") == run_id:
         return {"battleId": prior["battleId"]}
 
-    if squad is not None:
+    # A training is fought with the operators of its level, which are no cards of the run.
+    training = const_json_loader[CLIMB_TOWER_TABLE]["towers"][status["tower"]]["towerType"] == "TRAINING"
+    if squad is not None and not training:
         if not isinstance(squad, dict):
             return tower_error("Tower squad is unavailable")
         slots = squad.get("slots")

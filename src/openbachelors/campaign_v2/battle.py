@@ -7,6 +7,7 @@ from ..quest.drops import load_stage_drop_multiplier, scaled_drop_count
 from ..char_build.equipment import add_opening_squad_trust, record_opening_module_battle, remember_opening_battle_squad
 from ..medals.award import award_opening_medal
 from ..quest.stage import add_battle_exp, has_cleared_opening_stage, refresh_player_opening_ap
+from .rotation import chosen_campaign_map
 from .sweep import campaign_week_start
 from ..special_operator.missions import record_sanity
 from ..util.schedule_inertia import EverySeconds, anchor, repeat
@@ -179,6 +180,10 @@ def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
     training = all_open = None
     rotation = config["campaignRotateStageOpenTimes"]
     rotate = _campaign_event(config, "campaignRotateStageOpenTimes", timestamp, _repeat_rotation)
+    chosen = chosen_campaign_map(player_data, timestamp)
+    if rotate and chosen:
+        # The group stays the calendar's: the client takes the world map and the countdown from it.
+        rotate = {"stageId": chosen, "groupId": rotate["groupId"]}
     if has_cleared_opening_stage(player_data, conditions["rotatePreposedStage"]):
         training = _campaign_event(
             config, "campaignTrainingStageOpenTimes", timestamp, _repeat_training, rotation=rotation,

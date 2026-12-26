@@ -45,6 +45,14 @@ def merchant_floor(floor, node_index, types):
     return nodes
 
 
+def merchant_chests(theme, stage_id):
+    """The boxInfo of a battle: the two chests merchant_chest_gold pays."""
+    if stage_id not in _CHEST_STAGES:
+        return {}
+    kind = "rare" if stage_id == _SPIKED_CHEST_STAGE else "norm"
+    return {theme["gameConst"][f"{kind}BoxTrapId"]: 2}
+
+
 def merchant_chest_gold(stage_id, has_lance):
     if stage_id not in _CHEST_STAGES:
         return ()

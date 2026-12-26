@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from ....registry import Entry, Registry
+from ...run_economy import economy
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -46,7 +47,7 @@ def _break_or_gain(perfect, frostcrystal_defeat):
 
 def _wave(run, player, slot, distance):
     rng = random.Random(f"{run['map_seed']}:{slot}:{len(player['trace'])}:wave")
-    return rng.choice((-6, 8))
+    return rng.choice(economy("parts.wave_gain"))
 
 
 def _leak(run, player, slot, distance):

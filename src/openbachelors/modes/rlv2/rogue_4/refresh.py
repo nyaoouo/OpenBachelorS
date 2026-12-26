@@ -1,5 +1,6 @@
 from random import Random
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS
 from ..nodes import NODE_CONTENT, NODE_HOSTS, host_kind, register_host, talent_unlocked
 from .rules import held_fields
@@ -13,11 +14,6 @@ BATTLE_KINDS = ("BATTLE_NORMAL", "BATTLE_ELITE")
 # Hosted node kinds a refresh may produce, and the talent a kind needs before it shows up.
 HOSTED_KINDS = ("INCIDENT", "REST", "WISH", "SACRIFICE", "EXPEDITION")
 KIND_TALENTS = {"SACRIFICE": "rogue_4_outbuff_9", "EXPEDITION": "rogue_4_outbuff_8"}
-# IS Central observed odds; 得偿所愿 appears only through a relic weight.
-BASE_WEIGHTS = {
-    "BATTLE_NORMAL": 30, "BATTLE_ELITE": 23, "INCIDENT": 24, "REST": 18, "EXPEDITION": 18, "SACRIFICE": 18.5,
-    "WISH": 0,
-}
 # A refresh makes no 先行一步 from this floor on.
 EXPEDITION_END_FLOOR = 5
 REFRESH_BUFFS = {
@@ -60,7 +56,8 @@ def force_reroll_type(theme, inventory):
 def refresh_candidates(theme, zone_id, from_kind, inventory, offered=()):
     rows = theme["rollNodeData"]
     groups = rows[zone_id]["groups"] if zone_id in rows else {}
-    weights = {kind: BASE_WEIGHTS[kind] for kind in (*BATTLE_KINDS, *offered)}
+    base = economy("refresh.weights")
+    weights = {kind: base[kind] for kind in (*BATTLE_KINDS, *offered)}
     for fields in held_fields(theme, inventory, "set_node_refresh_weight"):
         kind = fields["node_type"]["valueStr"]
         if kind in weights:

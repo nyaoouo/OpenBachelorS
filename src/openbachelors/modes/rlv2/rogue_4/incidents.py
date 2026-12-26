@@ -1,10 +1,12 @@
 """rogue_4 萨卡兹的无终奇语: 不期而遇 events without a battle: their rows, prices and reward pools."""
 from random import Random
 
+from ...run_economy import economy
 from ..game import roguelike_theme
 from ..incident import INCIDENT_NODES, IncidentNodes
 from ..incident_events import ALL, WISH_POOL, option
 from ..items import available_run_relics
+from ..relic_draw import draw_relics
 from .rules import IDEA, inspiration_items
 
 
@@ -208,11 +210,20 @@ INCIDENTS = {
 
 
 def _relics(route, rarity=None):
-    """The relics the run may still draw, of the rarity while one is left."""
+    """The (id, rarity) pairs the run may still draw, of the rarity while one is left."""
     current = route.player_data["rlv2"]["current"]
     theme = roguelike_theme(route.theme_id)
     found = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
-    return [item_id for item_id, kind in found if kind == rarity] or [item_id for item_id, _ in found]
+    return [relic for relic in found if relic[1] == rarity] or found
+
+
+def _shuffled(rng, items):
+    return rng.sample(items, len(items))
+
+
+def _drawn(rng, relics):
+    """The ids of the relics in the order of their draw."""
+    return [item_id for item_id, _ in draw_relics(rng, relics, len(relics), economy("event.relic_rarity"))]
 
 
 def _held(route):
@@ -224,17 +235,17 @@ def _rare_thoughts(route):
     return [item_id for item_id, item in items if item["type"] == "FRAGMENT" and item["rarity"] == "RARE"]
 
 
-# Reward pools of the rows above; each gives its candidates, then what fills up when they run out.
+# Reward pools of the rows above; each gives its picks in drawn order, then what fills up when they run out.
 REWARD_POOLS = {
-    "pool_relic": lambda route: (_relics(route),),
-    "pool_relic_rare": lambda route: (_relics(route, "RARE"),),
-    "pool_relic_king": lambda route: (
-        [item_id for item_id in KING_RELICS if item_id not in _held(route)],
-        [item_id for item_id in _relics(route) if item_id not in KING_RELICS],
+    "pool_relic": lambda route, rng: _drawn(rng, _relics(route)),
+    "pool_relic_rare": lambda route, rng: _drawn(rng, _relics(route, "RARE")),
+    "pool_relic_king": lambda route, rng: (
+        _shuffled(rng, [item_id for item_id in KING_RELICS if item_id not in _held(route)])
+        + _drawn(rng, [relic for relic in _relics(route) if relic[0] not in KING_RELICS])
     ),
-    "pool_inspiration": lambda route: (inspiration_items(),),
-    "pool_thought_rare": lambda route: (_rare_thoughts(route),),
-    "pool_recruit_pair": lambda route: (PAIR_TICKETS,),
+    "pool_inspiration": lambda route, rng: _shuffled(rng, inspiration_items()),
+    "pool_thought_rare": lambda route, rng: _shuffled(rng, _rare_thoughts(route)),
+    "pool_recruit_pair": lambda route, rng: _shuffled(rng, PAIR_TICKETS),
 }
 
 
@@ -278,6 +289,4 @@ class IncidentsMixin:
             return super().resolve_node_pool(pool_id, key)
         # The picks of one option share a draw, so that they do not repeat.
         draw, _, number = key.rpartition(":")
-        rng = Random(draw)
-        picks = [item_id for pool in REWARD_POOLS[pool_id](self) for item_id in rng.sample(pool, len(pool))]
-        return picks[int(number)]
+        return REWARD_POOLS[pool_id](self, Random(draw))[int(number)]

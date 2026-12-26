@@ -3,6 +3,7 @@ from functools import cache
 from random import Random
 
 from ....util.faketime import faketime
+from ...run_economy import economy
 from ..game import roguelike_pending, roguelike_theme
 from ..incident import LEAVE, next_scene
 from ..nodes import node_scene
@@ -40,8 +41,6 @@ ALSO = {
     "NORMAL": REPEATED, "RARE": ("F_09", "F_12", "F_13", "F_14", "R_10"),
     "SUPER_RARE": ("F_10", "F_11", "R_09", "R_14", "R_15"),
 }
-# LOCAL: PRTS only says that the options for the whole box appear "with a chance".
-WHOLE_BOX_RATE = 0.1
 # The options which swap the whole box, with the lucky level they draw from.
 SWAP_BOX = {"swpp_124": None, "swpp_125": "HIGH", "swpp_126": "LOW"}
 SWAP_BOX_LIFE = 5
@@ -207,7 +206,7 @@ class SkySwapRoute:
         return f"{self.procedural_seed()}:sky-swap:{zone}:{node_id}:{record['visits']}:{record['swaps']}"
 
     def whole_box_offered(self, what):
-        return Random(f"{self.swap_place()}:whole-{what}").random() < WHOLE_BOX_RATE
+        return Random(f"{self.swap_place()}:whole-{what}").random() < economy("sky.whole_box_chance")
 
     def next_swap(self):
         """(option, life) of the next swap of this visit."""

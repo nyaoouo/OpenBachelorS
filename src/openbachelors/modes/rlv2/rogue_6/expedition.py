@@ -1,5 +1,7 @@
+from ...run_economy import economy
+
+
 EXPEDITION_CHOICE = "choice_ro6_scout_3"
-EXPEDITION_FLOORS = (2, 3, 4)
 EXPEDITION_RELIC = "rogue_6_relic_final_3"
 
 
@@ -23,7 +25,7 @@ def expedition_pending():
 
 def expedition_depart(route, *, floor, node_id, choice, leave, recruited_ids, away_ids):
     if (
-        not route or route.get("phase") != "offered" or floor not in EXPEDITION_FLOORS
+        not route or route.get("phase") != "offered" or floor not in economy("scout.floors")
         or not isinstance(node_id, str) or not node_id
         or leave or not isinstance(choice, str) or choice not in recruited_ids or choice in away_ids
     ):
@@ -36,4 +38,5 @@ def expedition_depart(route, *, floor, node_id, choice, leave, recruited_ids, aw
 def expedition_return(route, *, floor):
     if not route or route.get("phase") != "away" or floor != route["departureFloor"] + 1:
         return None
-    return {"phase": "returned", "charInstId": route["charInstId"], "hope": 2, "relicId": EXPEDITION_RELIC}
+    hope = economy("scout.return").get("rogue_6_population", 0)
+    return {"phase": "returned", "charInstId": route["charInstId"], "hope": hope, "relicId": EXPEDITION_RELIC}

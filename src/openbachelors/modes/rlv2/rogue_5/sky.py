@@ -2,12 +2,14 @@
 from functools import partial
 from random import Random
 
+from ...run_economy import economy
 from .. import theme_of
 from ..base import ThemeModule
 from ..game import RUN_PROGRESS, record_roguelike_visit, roguelike_pending, roguelike_theme
 from ..incident import IncidentNodes, event_of
 from ..nodes import register_host
 from ..recruit import candle_recruit_delta
+from ..relic_draw import draw_relics
 from ..relics import node_rewards
 from ..route import theme_module
 from .candle import YAN_CANDLE_BUFF
@@ -15,7 +17,7 @@ from .challenge import KEPT_CANDLES, SKY_GATES, SKY_SHAPES
 from .coin_effects import SKY_CANDLES
 from .relics import SKY_CANDLE, sky_candles
 from .sky_gate import (
-    GATES, GATE_NAME, GATE_NODE, GAZE_EFFECT, TICKET_EFFECT, place_gates, zone_behind,
+    GATE_NAME, GATE_NODE, GAZE_EFFECT, TICKET_EFFECT, place_gates, zone_behind,
 )
 from .sky_map import CLOSE, FINISH, LOCK, ORIGINS, UNLOCK, ZONE_INDEXES, build_sky
 from .sky_nodes import SKY_NODES
@@ -30,7 +32,6 @@ BATTLES = ("BATTLE", "BATTLE_HARD")
 RANDOM_RELIC, RARER_RELIC, SMALL_RELIC = "pool_relic_rdm", "pool_relic_rarer", "pool_small_relic"
 # LOCAL: no table defines 小玩意; read as a relic of the lowest rarity, as in rogue_3 and rogue_4.
 SCENE_RELICS = {RANDOM_RELIC: (), RARER_RELIC: ("RARE", "SUPER_RARE"), SMALL_RELIC: ("NORMAL",)}
-STEP_COST = 1  # candles of a step, or of passing a kind which takes none on the step [PRTS]
 # Whether a new run gets a Sky. A run without one keeps the detours of rules.py to its end.
 SKY_OPEN = True
 
@@ -137,7 +138,9 @@ def enter_zone(sky, current, brought, *, seed, floor, node_index, zone_id="zone_
 def may_step(current, node_id):
     """Whether the run in the Sky may step to this node, adjacent or not."""
     nodes = module_zone(current)["nodes"]
-    if current["player"]["state"] != "WAIT_MOVE" or node_id not in nodes or candles(current) < STEP_COST:
+    if current["player"]["state"] != "WAIT_MOVE" or node_id not in nodes:
+        return False
+    if candles(current) < economy("sky.step_candles"):
         return False
     node = nodes[node_id]
     return node["state"] in (UNLOCK, FINISH) and (not at_node(current, node_id) or repeats(node))
@@ -155,7 +158,7 @@ def take_step(sky, current, node_id):
     """Take the candle of an allowed step, before the cursor moves; returns how many it took."""
     kind = sky_kind(module_zone(current)["nodes"][node_id])
     retry = kind.id in BATTLES and at_node(current, node_id)
-    cost = STEP_COST if kind.pays_step and not retry else 0
+    cost = economy("sky.step_candles") if kind.pays_step and not retry else 0
     spend_candles(current, cost)
     sky["trip"]["last"] = node_id
     return cost
@@ -168,7 +171,7 @@ def mark_passed(sky, current, node_id):
     if node["state"] != UNLOCK:
         return 0
     kind = sky_kind(node)
-    cost = 0 if kind.pays_step else STEP_COST
+    cost = 0 if kind.pays_step else economy("sky.step_candles")
     spend_candles(current, cost)
     node["state"] = FINISH if stays_open(kind) else CLOSE
     nodes = map_nodes(current)
@@ -291,7 +294,8 @@ class SkyRoute:
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         if has_sky(progress):
             preset = self.player_data["rlv2"]["current"]["game"]["predefined"]
-            for node_id in place_gates(zone, floor, self.get_node_idx, SKY_GATES.get(preset, GATES)):
+            gates = SKY_GATES.get(preset, economy("sky.gates"))
+            for node_id in place_gates(zone, floor, self.get_node_idx, gates):
                 register_host(progress, zone["index"], node_id, SCENES)
 
     def logical_floor(self, zone_index):
@@ -366,10 +370,10 @@ class SkyRoute:
             return super().resolve_node_pool(pool_id, key)
         current, rarities = self.player_data["rlv2"]["current"], SCENE_RELICS[pool_id]
         found = self.sky_relics(current)
-        pool = [item_id for item_id, rarity in found if rarity in rarities] or [item_id for item_id, _ in found]
+        pool = [relic for relic in found if relic[1] in rarities] or found
         # The picks of one option share a draw, so that they do not repeat.
         draw, _, number = key.rpartition(":")
-        return Random(draw).sample(pool, len(pool))[int(number)]
+        return draw_relics(Random(draw), pool, len(pool), economy("event.relic_rarity"))[int(number)][0]
 
     def node_effect(self, effect, key):
         current = self.player_data["rlv2"]["current"]

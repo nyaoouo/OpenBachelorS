@@ -1,8 +1,10 @@
 """rogue_4 萨卡兹的无终奇语: 去伪存真, part of module FRAGMENT (alchemyData and alchemyFormulaData)."""
 from random import Random
 
+from ...run_economy import economy
 from ..game import roguelike_pending, roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
+from ..relic_draw import draw_relics
 from ..relic_gifts import gifts
 from ..route import theme_module
 from . import node_upgrade
@@ -14,11 +16,7 @@ THEME = "rogue_4"
 # 去伪存真 is a fixed node of these floors.
 ALCHEMY_FLOORS = (2, 3, 4, 5, 6)
 FAIL_ITEM = "rogue_4_fragment_D_15"
-# Local: no source gives these odds. 杂念横生 without and with §3; 灵光乍现 with §1 alone and with §5.
-FAIL_CHANCE, LOWERED_FAIL_CHANCE = 0.2, 0.1
-RARE_CHANCE, RAISED_RARE_CHANCE = 0.05, 0.1
 FAIL_STEP, RARE_STEP, RAISED_STEP = "node_update_13", "node_update_11", "node_update_15"
-AMOUNTS = {"NORMAL": 1, "RARE": 2, "SUPER_RARE": 3}
 
 
 def ingredients(current, indices):
@@ -58,22 +56,22 @@ def recipe(piece_ids, values, held):
 
 def random_result(row, rng, current, relics):
     """Outcome of a recipe without fixed product; relics are (id, rarity) the run may still get."""
-    if rng.random() < (LOWERED_FAIL_CHANCE if node_upgrade.upgraded(current, FAIL_STEP) else FAIL_CHANCE):
+    if rng.random() < economy("alchemy.fail_chance")[node_upgrade.upgraded(current, FAIL_STEP)]:
         return {"items": [{"id": FAIL_ITEM, "count": 1}], "isSSR": False, "isFail": True}
     rare = node_upgrade.upgraded(current, RARE_STEP) and rng.random() < (
-        RAISED_RARE_CHANCE if node_upgrade.upgraded(current, RAISED_STEP) else RARE_CHANCE
+        economy("alchemy.rare_chance")[node_upgrade.upgraded(current, RAISED_STEP)]
     )
     kind = rng.choices(
         ("RELIC", "SHIELD", "POPULATION"), (row["relicProp"], row["shieldProp"], row["populationProp"]),
     )[0]
     rarity = "SUPER_RARE" if rare else row["poolRarity"]
     if rare or kind == "RELIC":
-        pool = [item_id for item_id, found in relics if found == rarity] or [item_id for item_id, _ in relics]
+        pool = [relic for relic in relics if relic[1] == rarity] or relics
         if pool:
-            picked = rng.sample(pool, min(2 if kind == "RELIC" else 1, len(pool)))
-            return {"items": [{"id": item_id, "count": 1} for item_id in picked], "isSSR": rare, "isFail": False}
+            picked = draw_relics(rng, pool, 2 if kind == "RELIC" else 1, economy("event.relic_rarity"))
+            return {"items": [{"id": item_id, "count": 1} for item_id, _ in picked], "isSSR": rare, "isFail": False}
         kind = "POPULATION"
-    item = {"id": f"{THEME}_{kind.lower()}", "count": AMOUNTS[row["poolRarity"]]}
+    item = {"id": f"{THEME}_{kind.lower()}", "count": economy("alchemy.amounts")[row["poolRarity"]]}
     return {"items": [item], "isSSR": False, "isFail": False}
 
 

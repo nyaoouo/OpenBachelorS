@@ -1,9 +1,11 @@
 """rogue_1 傀影与猩红孤钻: the 不期而遇 without a battle, a weighted result or a condition on the event itself."""
 from random import Random
 
+from ...run_economy import economy
 from ..effects import RELIC_EFFECTS
 from ..game import roguelike_theme
 from ..incident_events import option
+from ..relic_draw import draw_relics
 from .capsule import TICKETS
 from .relics import FEATHERS, relic_candidates
 
@@ -153,7 +155,8 @@ class EventRoute:
         if pool_id in POOLS:
             return Random(key).choice(POOLS[pool_id])
         if pool_id == RELIC_POOL:
-            return Random(key).choice(relic_candidates(self.theme_id, self.player_data["rlv2"]["current"]))
+            pool = relic_candidates(self.theme_id, self.player_data["rlv2"]["current"])
+            return draw_relics(Random(key), pool, weights=economy("event.relic_rarity"))[0][0]
         return super().resolve_node_pool(pool_id, key)
 
     def node_effect(self, effect, key):

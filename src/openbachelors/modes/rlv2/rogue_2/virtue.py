@@ -1,7 +1,9 @@
 """rogue_2 水月与深蓝之树: 启示 (squadBuffData), held in buff.squadBuff as a list of ids."""
 from ....util.run_random import Random, sample
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
 from ..items import available_run_relics
+from ..relic_draw import draw_relics
 
 
 # The "+" forms of the table belong to investigations 5 to 8.
@@ -42,13 +44,11 @@ def draw_virtue_relics(theme, current, virtue_id, seed):
     count = sum(_amounts(theme, virtue_id, "immediate_reward"))
     if not count:
         return []
-    pool = [
-        item_id for item_id, _ in available_run_relics(
-            theme, current["inventory"], troop=current["troop"], grade=current["game"]["modeGrade"],
-        )
-    ]
-    zone = current["player"]["cursor"]["zone"]
-    return Random(f"{seed}:virtue-relic:{zone}").sample(pool, min(count, len(pool)))
+    pool = available_run_relics(
+        theme, current["inventory"], troop=current["troop"], grade=current["game"]["modeGrade"],
+    )
+    rng = Random(f"{seed}:virtue-relic:{current['player']['cursor']['zone']}")
+    return [item_id for item_id, _ in draw_relics(rng, pool, count, economy("free.relic_rarity"))]
 
 
 def gain_virtue(route, current, virtue_id):

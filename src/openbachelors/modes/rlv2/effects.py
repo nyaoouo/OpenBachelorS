@@ -77,7 +77,7 @@ ENTRIES = (
 
 
 def _effects():
-    from . import extra_drop, fail_protect, items, relic_gifts, relics
+    from . import chests, extra_drop, fail_protect, items, relic_gifts, relics
     from .rogue_1 import relics as rogue_1
     from .rogue_4 import relics as rogue_4
     from .rogue_5 import relics as rogue_5
@@ -85,6 +85,7 @@ def _effects():
 
     return (
         *ENTRIES, *items.EFFECTS, *relics.EFFECTS, *fail_protect.EFFECTS, *extra_drop.EFFECTS, *relic_gifts.EFFECTS,
+        *chests.EFFECTS,
         *rogue_1.EFFECTS, *rogue_4.EFFECTS, *rogue_5.EFFECTS, *rogue_6.EFFECTS,
     )
 

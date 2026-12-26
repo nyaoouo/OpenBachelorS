@@ -2,6 +2,7 @@
 from functools import partial
 from random import Random
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..incident_events import ALL, option
 from .candle import YAN_CANDLE_BUFF
@@ -68,6 +69,21 @@ def event(family, scenes, *, effects=(), conditions=None, outcomes=None, unpasse
 def leads_to(family, *scenes):
     """The outcomes of a choice which goes on in one of these scenes."""
     return tuple((1, {"next": f"scene_ro5_{family}_{scene}"}) for scene in scenes)
+
+
+class Outcomes:
+    """The outcomes of a choice which goes on in one of these scenes, by the weights of the run at each draw."""
+
+    def __init__(self, scenes, weights):
+        self.scenes, self.weights = scenes, weights  # weights: () -> one for each scene
+
+    def __iter__(self):
+        return ((weight, {"next": scene}) for scene, weight in zip(self.scenes, self.weights()))
+
+
+def odds(chance):
+    """The weights of a chance and of its failure."""
+    return chance, 1 - chance
 
 
 def lit_operators(count):
@@ -306,7 +322,7 @@ INCIDENT_SCENES = {
 }
 BOSS_SCENES = {
     **event("double4b", {"enter": (1, 3, 2), 3: (4,), 4: (5,)}, effects=_numbered("double4b")),
-    # Each sip after the first finds the next thing, or nothing and the start again [LOCAL: evenly].
+    # Each sip after the first finds the next thing, or nothing and the start again.
     **event("double6b", {
         "enter": ((1, (), ((LIFE, 1),)), 2), 4: ((1, (), ((LIFE, 1),)), 2), 2: (4,),
         1: ((3, ((GOLD, 4),)),), 3: ((5, (), ((LIFE, 1),)), 9),
@@ -314,16 +330,20 @@ BOSS_SCENES = {
         8: ((10, ((KIT, 2),)), (16, ((KIT, 1), (LIFE, 1)))), 9: ((11, (), ((LIFE, 2),)), 12),
         10: ((13, ((BRUSH, 1),)), (14, ((RANDOM_RELIC, 1),))),
     }, outcomes={
-        5: leads_to("double6b", 5, 2), 8: leads_to("double6b", 8, 2), 11: leads_to("double6b", 10, 2),
+        choice: Outcomes(
+            (f"scene_ro5_double6b_{found}", "scene_ro5_double6b_2"), lambda: odds(economy("sky.sip_chance")),
+        ) for choice, found in ((5, 5), (8, 8), (11, 10))
     }),
 }
-# 榆蝶; with 先带她回去 she gives in as often as not [LOCAL].
+# 榆蝶; with 先带她回去 she may give in.
 MOTH_SCENES = event("heaven3", {
     "enter": ((1, ((INK, 1),), ((GOLD, 30),)), 2, (5, (), (), ("relic", POT)), (4, ((RANDOM_RELIC, 1),))),
     2: ((3, ((INK, 1),)),), 5: ((6, ((INK, 1),)),),
 }, effects=_numbered("heaven3"), conditions={
     1: for_ending("body"), 2: for_ending("body"), 5: for_ending("body", _coins("HIGH", 1)),
-}, outcomes={2: leads_to("heaven3", 2, 3)})
+}, outcomes={
+    2: Outcomes(("scene_ro5_heaven3_2", "scene_ro5_heaven3_3"), lambda: odds(economy("sky.moth_chance"))),
+})
 
 
 def drawn_event(families):

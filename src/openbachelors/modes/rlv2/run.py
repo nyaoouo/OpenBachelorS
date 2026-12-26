@@ -3,6 +3,7 @@ import logging
 from enum import Enum
 from copy import deepcopy
 from functools import partial
+from random import Random
 
 from fastapi.responses import JSONResponse
 
@@ -22,8 +23,9 @@ from .game import (
     record_roguelike_visit,
 )
 from .medals import roguelike_medal_squad
-from .shop import as_battle_shop, is_shop_event, shop_content
+from .shop import ACTIVE_TOOL_SHELVES, active_tool_count, as_battle_shop, is_shop_event, shelf_ticket, shop_content
 from .shop_refresh import shop_refresh_fields, shop_refresh_goods, shop_refresh_quote
+from .chests import ChestRoute
 from .challenge import (
     investigation,
     investigation_marker,
@@ -53,11 +55,12 @@ from .items import (
 )
 from .squad_unlock import roguelike_band_unlocked
 from .battle_pay import ticket_changes
+from .relic_draw import draw_relics
 from .recruit import (
     char_form_professions,
     extra_temp_rarities,
     mark_relic_spent,
-    extra_shop_pools,
+    extra_shop_goods,
     initial_recruit,
     is_obtainable,
     recruit_char_buffs,
@@ -75,6 +78,8 @@ from .recruit import (
     spend_recruit_once_relics,
 )
 from ...mission.missions import copy_mission_state
+from ..run_economy import bind_economy, economy, floor_value
+from ..run_economy_choice import new_run_tier
 from . import theme_of
 from .map import GRID_EMPTY, build_map_floor
 from .battle_report import common_battle_facts, reported_counter
@@ -121,6 +126,7 @@ from .meta import (
 from .progress import roguelike_band, roguelike_init
 from ...util.helper import get_char_num_id
 from ...util.assist_ext import profession_lst
+from ...util import run_random
 from ...util.run_random import bind_run, choice, new_run_seed, randint, sample
 
 
@@ -147,16 +153,13 @@ def build_profession_char_id_lst_dict():
 
 profession_char_id_lst_dict = build_profession_char_id_lst_dict()
 TICKET_PENDINGS = ("GAME_INIT_RECRUIT", "SHOP", "BATTLE_SHOP", "BATTLE_REWARD")
-RELIC_PRICE = {"NORMAL": 8, "RARE": 12, "SUPER_RARE": 16}
-class Rlv2BasicManager:
+class Rlv2BasicManager(ChestRoute):
     # The side route of the theme: a module with DEFAULT_ENDING, SCENES, ALT_CHOICE, initialize(), scene(),
     # shape_floor() and the other names the run asks of an active route.
     theme_route = None
     # Whether a reward may not raise life above its maximum.
     life_capped = True
     # Scene ids which an opening run answers itself without a side route.
-    # Price of a merchant relic by its id, where its rarity does not set it.
-    shop_relic_prices = {}
     # Whether the theme can take a run to the zone a protecting relic leads to (enter_fail_protect_zone).
     fail_protect_zones = False
 
@@ -168,7 +171,13 @@ class Rlv2BasicManager:
         self.grid_path = ()
         self.replay_delta = None
         bind_run(self.run_draw_place)
+        bind_economy("rlv2", theme_id, self.run_tier)
         relic_unlock.bind_run_relics(player_data)
+
+    def run_tier(self):
+        """The tier of numbers the current run took at its start, None for a run without one."""
+        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS) if self.player_data.is_opening else None
+        return progress.get("economyTier") if progress else None
 
     def run_draw_place(self):
         """The progress that holds the seed of the current run and the player's place in it."""
@@ -309,6 +318,7 @@ class Rlv2BasicManager:
             game = rlv2_obj["game"]
             game["predefined"] = predefined_id
             progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
+            progress["economyTier"] = new_run_tier("rlv2")
             if mode == "CHALLENGE" and (marker := investigation_marker(predefined_id)) is not None:
                 key, version = marker
                 progress[key] = version
@@ -656,9 +666,14 @@ class Rlv2BasicManager:
     def floor_built(self, current, zone, index, floor, seed):
         """After a procedural floor is on the map, as the zone of that index."""
 
+    def hosted_kinds(self, floor):
+        """Before a floor is built: the `hosted` of build_map_floor for a floor of drawn kinds, None for a short one."""
+        return None
+
     def build_floor(self, index, floor, seed, types, *, finale, route):
         return build_map_floor(
             self.theme_id, index, floor, seed, self.get_node_idx, types, finale=finale, route=route,
+            hosted=self.hosted_kinds(floor),
         )
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):
@@ -730,8 +745,31 @@ class Rlv2BasicManager:
         """Before the relic shelf of a shop is drawn: offers only play adds, as (item id, rarity)."""
 
     def shop_relic_slots(self):
-        """When the relic shelf of a shop is drawn: how many relics it holds."""
-        return 4
+        """When the relic shelf of a shop is drawn: its places beside the tickets, before those which others take."""
+        floor = self.logical_floor(self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
+        return floor_value(economy("shop.relic_slots"), floor)
+
+    def shop_theme_slots(self, current):
+        """When the relic shelf of a shop is drawn: how many of its places the goods of the season take."""
+        return economy("shop.theme_slots")
+
+    def shelf_tools(self, current, theme, progress, floor):
+        """The 支援道具 of a merchant in an ordinary run, drawn at the first visit and kept for the node."""
+        game, cursor = current["game"], current["player"]["cursor"]
+        if (
+            game["mode"] != "NORMAL" or game["predefined"] is not None or cursor["position"] is None
+            or self.node_type_name(self.get_current_node()) != "SHOP"
+        ):
+            return []
+        key = f"{cursor['zone']}:{self.get_current_node()['index']}"
+        shelves = progress.setdefault(ACTIVE_TOOL_SHELVES, {})
+        if key not in shelves:
+            trap = current["inventory"]["trap"]
+            held = trap["id"] if trap is not None and "id" in trap else None
+            rng = Random(f"{self.procedural_seed()}:shelf-tools:{key}")
+            tools = [item_id for item_id, item in theme["items"] if item["type"] == "ACTIVE_TOOL" and item_id != held]
+            shelves[key] = rng.sample(tools, active_tool_count(floor, rng.random))
+        return list(shelves[key])
 
     def settle_shop_shelf(self, current, theme, relics, shelf):
         """After the relic shelf is drawn from `relics`: the shelf to sell."""
@@ -749,10 +787,11 @@ class Rlv2BasicManager:
             current = self.player_data["rlv2"]["current"]
             theme = roguelike_theme(self.theme_id)
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+            floor = self.logical_floor(current["player"]["cursor"]["zone"])
             relics = available_run_relics(
                 theme, current["inventory"], troop=current["troop"],
                 grade=current["game"]["modeGrade"],
-                first_floor_shop=self.logical_floor(current["player"]["cursor"]["zone"]) == 1,
+                first_floor_shop=floor == 1,
                 run_progress=progress,
             )
             relics = [row for row in relics if not gold_relic(theme, row[0])]
@@ -762,45 +801,45 @@ class Rlv2BasicManager:
                 characters[char["charId"]]["profession"].lower()
                 for _, char in self.player_data["troop"]["chars"] if char["charId"] not in recruited
             }
+            # A renewed shelf drops what was bought at this node, so its tickets are drawn without them.
+            bought = self.shop_bought_items(current) if current["player"]["cursor"]["position"] is not None else ()
+            classes = floor_value(economy("shop.ticket_classes"), floor)
             tickets = [
-                (f"{self.theme_id}_recruit_ticket_{profession}", 3)
-                for profession in sorted(available_professions)
+                ticket for profession in sorted(available_professions.intersection(classes) or available_professions)
+                if (ticket := shelf_ticket(theme, f"{self.theme_id}_recruit_ticket_{profession}"))[0] not in bought
             ]
-            offers = sample(tickets, min(3, len(tickets)))
+            ticket_slots = floor_value(economy("shop.ticket_slots"), floor)
+            offers = sample(tickets, min(ticket_slots, len(tickets)))
             template = player_data_template["troop"]["chars"]
             temporary_available = any(
                 characters[char_id]["rarity"] == "TIER_6" and char_id not in recruited
                 and is_obtainable(char_id) and str(get_char_num_id(char_id)) in template
                 for _, char_id in char_id_lst
             )
-            replaced = min(1, len(offers) - 1)
-            shelf_args = (theme, current["inventory"], len(offers), available_professions)
             squad_ticket = squad_shop_ticket(
-                *shelf_args, [item_id for index, (item_id, _) in enumerate(offers) if index != replaced],
+                theme, current["inventory"], len(offers), available_professions,
+                [*bought, *(item_id for index, (item_id, _) in enumerate(offers) if index != 1)],
                 temporary_available=temporary_available,
             )
             if squad_ticket is not None:
-                offers[replaced] = (squad_ticket, 3)
+                # On a shelf with a single ticket the one of the squad takes the place of a relic.
+                offers[1:2] = [shelf_ticket(theme, squad_ticket)]
             changes = ticket_changes(theme, current["inventory"], "shop")
             offers = [(changes.get(item_id, item_id), price) for item_id, price in offers]
             outer = self.player_data["rlv2"]["outer"][self.theme_id]
-            default_extra = f"{self.theme_id}_upgrade_ticket_all"
-            for pool in extra_shop_pools(theme, outer["bank"]) if "bank" in outer else ():
-                extra_ticket = squad_shop_ticket(
-                    theme, current["inventory"], 1, available_professions, [item_id for item_id, _ in offers],
-                    temporary_available=temporary_available, pool=pool,
-                )
-                if extra_ticket is None and default_extra in theme["upgradeTickets"]:
-                    extra_ticket = default_extra
-                if extra_ticket is not None:
-                    offers.append((extra_ticket, 3))
+            extra = extra_shop_goods(theme, outer["bank"]) if "bank" in outer else 0
+            tools = [item_id for item_id in self.shelf_tools(current, theme, progress, floor) if item_id not in bought]
+            slots = self.shop_relic_slots() + extra + ticket_slots - len(offers)
+            slots -= len(tools) + self.shop_theme_slots(current)
             self.add_shop_relics(current, theme, relics)
-            shelf = sample(relics, min(self.shop_relic_slots(), len(relics)))
+            shelf = draw_relics(run_random, relics, slots, economy("shop.relic_rarity"))
             shelf = self.settle_shop_shelf(current, theme, relics, shelf)
+            special_prices, relic_price = economy("shop.special_prices"), economy("shop.relic_price")
             offers += [
-                (item_id, self.shop_relic_prices.get(item_id, RELIC_PRICE[rarity])) for item_id, rarity in shelf
+                (item_id, special_prices.get(item_id, relic_price[rarity])) for item_id, rarity in shelf
             ]
             sold = self.add_shop_offers(current, offers)
+            offers += [(item_id, economy("shop.tool_price")) for item_id in tools]
             goods = [
                 {
                     "index": str(index), "itemId": item_id, "count": 1,
@@ -984,7 +1023,8 @@ class Rlv2BasicManager:
             return True
         edge = move_edge(nodes, self.get_node_idx, source, position)
         if edge is None:
-            return self.movement_error()
+            # A floor may be entered at any cell of its first column.
+            return (cursor["position"] is None and position["x"] == 0) or self.movement_error()
         if any(
             step["zone"] == cursor["zone"] and step["position"] == {"x": position["x"], "y": position["y"]}
             for step in player["trace"].copy()
@@ -2345,6 +2385,10 @@ class Rlv2BasicManager:
             "boxInfo": box_info, "tmpChar": [], "sanity": sanity, "unKeepBuff": unkeep_buff,
             "seed": battle_seed, "enemyHpInfo": {},
         }
+        if self.player_data.is_opening:
+            stage_id = bound_stage_id or self.node_stage(self.get_current_node())
+            if stage_id is not None:
+                battle.update(self.place_chests(current, stage_id), chestCnt=self.place_guests(current, stage_id))
         if bound_stage_id is not None:
             battle["stageId"] = bound_stage_id
         player = current["player"]
@@ -2531,6 +2575,9 @@ class Rlv2BasicManager:
             if not won:
                 # The page of the client is titled by it: 0 won, else retreated.
                 reward.update(state=1, rewards=[])
+            else:
+                self.pay_chests(current, stage_id, pending["content"]["battle"], reward)
+                self.pay_guests(current, stage_id, reward)
             route_reward = self.accepted_battle_route_reward(current, stage_id, result, reward)
             if route_reward is not None:
                 reward["rewards"].append({

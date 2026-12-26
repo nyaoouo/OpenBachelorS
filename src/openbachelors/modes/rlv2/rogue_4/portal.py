@@ -3,6 +3,7 @@ import re
 from random import Random
 
 from ....mission.missions import copy_mission_state
+from ...run_economy import economy
 from ..challenge_map import REST
 from ..game import RUN_PROGRESS
 from ..incident import place_second_column
@@ -13,7 +14,6 @@ from .ending_3 import IDEA
 
 THEME = "rogue_4"
 TALENT = "rogue_4_outbuff_7"
-FLOORS = (3, 4, 5)
 LEAVE = "choice_leave"
 PORTAL_RECORDS = "portalRecords"
 PORTAL_PLACED = "portalPlaced"
@@ -78,14 +78,14 @@ class PortalNodes:
         if not self.content(route):
             return None
         floor = route.logical_floor(route.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
-        return enter_scene_of(floor) if floor in FLOORS and talent_unlocked(route, TALENT) else None
+        return enter_scene_of(floor) if floor in economy("portal.floors") and talent_unlocked(route, TALENT) else None
 
     def place(self, route, zone, floor):
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         if (
-            not self.content(route) or PORTAL_PLACED in progress or floor not in FLOORS
+            not self.content(route) or PORTAL_PLACED in progress or floor not in economy("portal.floors")
             or zone["id"] != f"zone_{floor}" or not talent_unlocked(route, TALENT)
-            or floor < Random(f"{route.procedural_seed()}:portal-floor").choice(FLOORS)
+            or floor < Random(f"{route.procedural_seed()}:portal-floor").choice(economy("portal.floors"))
         ):
             return []
         node = place_second_column(zone, route.get_node_idx, NODE_KINDS["PORTAL"], enter_scene_of(floor))

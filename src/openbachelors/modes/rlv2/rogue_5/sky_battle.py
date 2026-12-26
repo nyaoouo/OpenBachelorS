@@ -4,7 +4,12 @@ from collections import Counter
 from random import Random
 
 from ....util.helper import decode_battle_replay, encode_battle_replay
+from ...run_economy import economy
+from ..battle_pay import ELITE
+from ..battle_report import report_stats
+from ..chests import beaten_guests
 from ..game import roguelike_pending, roguelike_theme
+from ..relic_draw import draw_relics
 from .copper import DIVINATION_KIT
 from .relics import SKY_CANDLE
 from .sky import candles, in_sky, module_zone, sky_kind, spend_candles
@@ -26,7 +31,6 @@ ENEMIES = {f"ro5_sv_{stage}": count for stage, count in (
     ("8_b_dlc1", 5), ("9_dlc1", 6), ("10_dlc1", 3), ("10_b_dlc1", 8),
 )}
 LOSS_COST = 1  # candles of a lost battle: spzone_battle_fail_cost_ap of the run's start buffs
-RELIC_FOR_KIT_RATE = 0.1  # LOCAL: PRTS says one of the two 票券 is "with a small chance" a relic
 
 
 def stage_drawn(numbers):
@@ -112,10 +116,20 @@ class SkyBattleRoute:
             rows = [[*action, count] for action, count in killed.items()]
             record["snapshot"] = encode_battle_replay({"actionKill": rows})
             node["battleProgress"] = [min(killed.total(), total - 1), total]
+            # A guest which fell does not come again at the next try, so his relic waits for the win.
+            stats = report_stats(self.player_data, self.request_json, special["stageId"], False)
+            if fallen := beaten_guests(roguelike_theme("rogue_5"), stats):
+                record["guests"] = record.get("guests", 0) + fallen
         if cost := min(LOSS_COST, candles(current)):
             spend_candles(current, cost)
             self.record_item("item_spend", SKY_CANDLE, cost, "yan_sky")
         self.queue_battle_reward(reward)
+
+    def guest_relics(self, stage_id, guests):
+        current = self.player_data["rlv2"]["current"]
+        if in_sky(current):
+            guests += self.battle_node(current)[1].get("guests", 0)
+        return super().guest_relics(stage_id, guests)
 
     def battle_drops(self, current, stage_id):
         drops = super().battle_drops(current, stage_id)
@@ -128,11 +142,12 @@ class SkyBattleRoute:
         self.battle_node(current)[0]["battleProgress"] = []
         cursor = current["player"]["cursor"]
         rng = Random(f"{self.procedural_seed()}:sky-battle:{cursor['zone']}:{self.get_current_node()['index']}")
-        if rng.random() >= RELIC_FOR_KIT_RATE:
+        if rng.random() >= economy("sky.battle_relic_chance"):
             return DIVINATION_KIT
         shown = {item["id"] for group in reward["rewards"] for item in group["items"]}
-        pool = [item_id for item_id, _ in self.sky_relics(current) if item_id not in shown]
-        return rng.choice(pool) if pool else DIVINATION_KIT
+        pool = [relic for relic in self.sky_relics(current) if relic[0] not in shown]
+        drawn = draw_relics(rng, pool, weights=economy("battle.relic_rarity")[ELITE])
+        return drawn[0][0] if drawn else DIVINATION_KIT
 
     def rlv2_finishBattleReward(self):
         current = self.player_data["rlv2"]["current"]

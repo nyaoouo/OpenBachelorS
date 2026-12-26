@@ -1,4 +1,5 @@
 from ..base import ThemeModule
+from ..route import column_cells
 
 
 PREFIX = "rogue_3_totem_"
@@ -97,8 +98,6 @@ def node_kind(node, types, hosted=None):
 
     `hosted` is the kind the node host registered for the node, if any.
     """
-    if "zone_end" in node:
-        return None
     if hosted is not None:
         return hosted
     if "realContent" in node:
@@ -111,11 +110,10 @@ def node_kind(node, types, hosted=None):
 
 
 def origin_node(nodes, position):
-    """Current node, or a virtual one leading into the entry node on a fresh floor."""
+    """Current node, or a virtual one leading into the first column on a fresh floor."""
     if position is not None:
         return next(node for node in nodes.values() if node["pos"] == position)
-    entry = next(node for node in nodes.values() if node["pos"] == {"x": 0, "y": 0})
-    return {"pos": {"x": -1, "y": 0}, "next": [entry["pos"]]}
+    return {"pos": {"x": -1, "y": 0}, "next": [node["pos"] for node in column_cells(nodes, 0)]}
 
 
 def _sorted(nodes, ids):
@@ -144,6 +142,7 @@ def candidates(layout, effect, nodes, kinds, origin):
     allowed = set(spec["kinds"])
     if EFFECTS[effect]["retype"]:
         allowed.discard("BATTLE_BOSS")
+        ids = [key for key in ids if "zone_end" not in nodes[key]]
     return [key for key in ids if kinds[key] in allowed]
 
 

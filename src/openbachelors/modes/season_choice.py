@@ -1,4 +1,4 @@
-"""season_choice 赛季: stores and reads which season of 危机合约 and 保全派驻 was chosen."""
+"""season_choice 赛季: stores and reads what was chosen of 危机合约, 保全派驻 and 剿灭 (its rotating map)."""
 import json
 from pathlib import Path
 from threading import RLock
@@ -10,7 +10,7 @@ from ..resource.stock_base import log_off
 
 
 SEASON_CHOICE_PATH = Path("admin_data/season_choice.json")
-MODES = ("crisis_v2", "tower")
+MODES = ("crisis_v2", "tower", "campaign_v2")
 _lock = RLock()
 
 
@@ -44,7 +44,7 @@ def _chosen_at(data, mode):
 
 
 def season_choice(mode) -> str | None:
-    """The season chosen for "crisis_v2" or "tower", None to follow the official one."""
+    """The season or map chosen for a mode of MODES, None to follow the official one."""
     if mode not in MODES:
         raise ValueError(f"Unknown season mode: {mode}")
     return _choice(_read_settings(), mode)

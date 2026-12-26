@@ -1,0 +1,16 @@
+{
+  "battle.pay": {"value": [[[10, 3], [12, 4]], [[12, 3], [18, 4]], [[16, 3], [24, 5]], [[20, 4], [30, 5]], [[25, 4], [38, 6]], [[25, 4], [45, 6]]], "source": "prts, base values"},
+  "battle.boss_pay": {"value": [[32, 6], [32, 6], [50, 7], [50, 7]], "source": "prts, base values"},
+  "battle.stage_pay": {"value": {"ro1_t_1": [3, 1], "ro1_t_2": [6, 2], "ro1_t_3": [7, 3], "ro1_t_4": [9, 5], "ro1_ev_1": [40, 10], "ro1_ev_2": [24, 5], "ro1_ev_3": [32, 7], "ro1_ev_4": [24, 5], "ro1_ev_5": [32, 7]}, "source": "prts, base values"},
+  "battle.ticket_options": {"value": {"cntBattleNormal": [1, 1, 2, 1, 2, 2], "cntBattleElite": [1, 1, 2, 1, 2, 2]}, "source": "observed guide values of IS Central, n unknown"},
+  "shop.ticket_slots": {"value": [2], "source": "observed guide values of IS Central, n unknown"},
+  "shop.ticket_classes": {"value": [["pioneer", "caster", "medic"], []], "source": "prts, the pages of rogue_1 to rogue_3"},
+  "capsule.red_incident_chance": {"value": 0.5, "source": "local, the texts say 有概率 without a number", "about": "chance that 猩红《初晓》 or 猩红《金羽兽》 pays at a 不期而遇; else it takes 1 life and stays"},
+  "variation.first_chance": {"value": [0.15, 0.25, 0.35, 0.45, 0.5, 0.4], "source": "local", "about": "chance of a 幻觉 on a floor from difficulty 1, by floor; the last number holds for deeper floors"},
+  "variation.second_chance": {"value": [0.2, 0.4], "source": "local; the difficulties 2 and 8 are those of the topic table", "about": "chance of a second 幻觉 where there is a first: from difficulty 2, and from difficulty 8"},
+  "entertainment.floors": {"value": [1, 2, 3, 4, 5], "source": "local", "about": "floors which may have a node of 幕间余兴"},
+  "entertainment.chance": {"value": 0.5, "source": "local, no odds published", "about": "chance of a node of 幕间余兴 on each of these floors"},
+  "entertainment.result_weights": {"value": {"choice_ent1_1": {"scene_ent1_2": 25, "scene_ent1_3": 20, "scene_ent1_4": 15, "scene_ent1_5": 10, "scene_ent1_6": 20, "scene_ent1_7": 10}, "choice_ent2_1": {"scene_ent2_2": 35, "scene_ent2_3": 65}, "choice_ent4_1": {"scene_ent4_2": 1, "scene_ent4_3": 1, "scene_ent4_4": 1}, "choice_ent4_2": {"scene_ent4_2": 1, "scene_ent4_3": 1, "scene_ent4_4": 1, "scene_ent4_5": 1, "scene_ent4_6": 1, "scene_ent4_7": 1}}, "source": "local, a research proposal; the draws of choice_ent4_1 and 2 are even, their results from PRTS", "about": "weights of the scenes a choice of 幕间余兴 can lead to, by choice id and scene id"},
+  "battle.guest_chance": {"value": 0.1, "source": "local, after the official level files: spawn weights 5, 5 of 100"},
+  "battle.stage_guest_chance": {"value": {"ro1_t_1": [1], "ro1_t_2": [1], "ro1_t_4": [1]}, "source": "local, after the official level files: their groups hold guests only"}
+}

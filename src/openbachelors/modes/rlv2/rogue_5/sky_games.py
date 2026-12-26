@@ -1,11 +1,13 @@
 """rogue_5 岁的界园志异, module SKY: 常乐, the games 三缺一, 种因得果 and 掷地有声."""
 from functools import partial
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS
 from ..incident_events import option
 from .copper import DIVINATION_KIT, coin_levels, draw_event
 from .relics import SKY_CANDLE
 from .sky import RANDOM_RELIC, RARER_RELIC, SKY_SCENES, module_zone
+from .sky_events import Outcomes, odds
 from .sky_nodes import SkyNode
 
 
@@ -17,29 +19,27 @@ WHEEL = "rogue_5_relic_explore_9"  # 申铸轮
 # sceneSubType of the node -> its first scene [T subTypeData]; which one is even [LOCAL].
 GAMES = {1: "scene_ro5_ent2_enter", 2: "scene_ro5_ent3_enter", 3: "scene_ro5_ent1_enter"}
 
-# A round: the choices which pay it, its price, the observed counts of its results [S lubiao.wiki], their scenes,
-# their choices (the special relic has one to take it and one to raise it) and the scene which offers the next round.
+# A round: the choices which pay it, its price, the scenes of its results, their choices (the special relic has one to
+# take it and one to raise it) and the scene which offers the next round. The weights of the results are rows.
 # Results of 三缺一: 源石锭, 护盾, 希望, 收藏品, 母鼎, loss. The price rises with every round.
 MAHJONG = (
-    ((1,), 3, (65, 55, 71, 8, 1, 41), (1, 3, 2, 5, 10, 6), (3, 4, 8, 2, 11, 12, 5), 18),
-    ((13,), 4, (52, 43, 33, 25, 11, 25), (12, 14, 13, 15, 20, 19), (14, 16, 15, 17, 19, 20, 18), 16),
-    ((21,), 5, (27, 34, 33, 23, 8, 15), (21, 25, 24, 26, 28, 27), (22, 24, 23, 25, 27, 28, 26), 23),
-    ((29,), 6, (134, 139, 148, 81, 30, 68), (29, 32, 31, 33, 35, 34), (30, 32, 31, 33, 35, 36, 34), 30),
+    ((1,), 3, (1, 3, 2, 5, 10, 6), (3, 4, 8, 2, 11, 12, 5), 18),
+    ((13,), 4, (12, 14, 13, 15, 20, 19), (14, 16, 15, 17, 19, 20, 18), 16),
+    ((21,), 5, (21, 25, 24, 26, 28, 27), (22, 24, 23, 25, 27, 28, 26), 23),
+    ((29,), 6, (29, 32, 31, 33, 35, 34), (30, 32, 31, 33, 35, 36, 34), 30),
 )
 MAHJONG_PRIZES = (((GOLD, 3),), ((SHIELD, 2),), ((HOPE, 2),), ((RANDOM_RELIC, 1),))
-# 年急了 pays all prizes and ends the visit [LOCAL].
-UPSET_CHANCE = 0.02
 # Results of 种因得果: 源石锭, 护盾, 希望, 收藏品, 嫰竹, nothing.
 FARMING = (
-    ((2,), 1, (147, 54, 33, 0, 0, 17), (7, 6, 4, 2, 12, 8), (9, 8, 6, 4, 13, 14, 10), 3),
-    ((1, 37), 2, (144, 102, 69, 16, 93, 44), (14, 11, 10, 9, 16, 15), (17, 16, 12, 11, 19, 20, 18), 31),
-    ((15,), 3, (101, 66, 67, 17, 67, 38), (20, 19, 18, 17, 24, 21), (24, 23, 22, 21, 26, 27, 25), 22),
-    ((29,), 4, (27, 21, 19, 5, 22, 11), (28, 27, 26, 25, 30, 29), (33, 32, 31, 30, 35, 36, 34), 23),
+    ((2,), 1, (7, 6, 4, 2, 12, 8), (9, 8, 6, 4, 13, 14, 10), 3),
+    ((1, 37), 2, (14, 11, 10, 9, 16, 15), (17, 16, 12, 11, 19, 20, 18), 31),
+    ((15,), 3, (20, 19, 18, 17, 24, 21), (24, 23, 22, 21, 26, 27, 25), 22),
+    ((29,), 4, (28, 27, 26, 25, 30, 29), (33, 32, 31, 30, 35, 36, 34), 23),
 )
 FARMING_PRIZES = (((GOLD, 7),), ((SHIELD, 3),), ((HOPE, 4),), ((RARER_RELIC, 1),))
 # With 申铸轮: also 票券 and 丰收 before the last two, and the price stays.
 WHEEL_FARMING = (
-    ((41, 50), 2, (9, 1, 3, 5, 3, 8, 4, 4), (40, 39, 38, 37, 36, 35, 42, 41), (46, 45, 44, 43, 51, 42, 47, 48, 49), 43),
+    ((41, 50), 2, (40, 39, 38, 37, 36, 35, 42, 41), (46, 45, 44, 43, 51, 42, 47, 48, 49), 43),
 )
 WHEEL_PRIZES = (
     *FARMING_PRIZES, ((DIVINATION_KIT, 3),),
@@ -68,7 +68,6 @@ TOSSES = (
 # What each guess needs: 衡钱, 厉钱, 花钱 [T].
 GUESSES = (("MID", 1), ("LOW", 2), ("HIGH", 2))
 WHEEL_GUESS = ("MID", 2)
-AGAIN_CHANCE = 0.5  # of another round after a lost guess [LOCAL]
 
 
 def _scene(game, number):
@@ -83,12 +82,29 @@ def _row(scenes, outcomes, effects):
     return {"floors": (), "bespoke": True, "scenes": scenes, "outcomes": outcomes, "effects": effects}
 
 
-def _play(game, rounds, prizes, relic, stake, way_out, loss=(), more=()):
-    """The scenes and drawn results of rounds which follow each other; the last one repeats."""
+def _mahjong_weights(number):
+    """The results of a round of 三缺一, and 年急了, which pays all prizes and ends the visit."""
+    weights, upset = economy("sky.mahjong_weights")[number], economy("sky.upset_chance")
+    return *(weight * (1 - upset) for weight in weights), sum(weights) * upset
+
+
+def _farming_weights(number):
+    return economy("sky.farming_weights")[number]
+
+
+def _wheel_weights(number):
+    return economy("sky.wheel_weights")
+
+
+def _play(game, rounds, weights, prizes, relic, stake, way_out, loss=(), more=()):
+    """The scenes and drawn results of rounds which follow each other; the last one repeats.
+
+    weights: (number of the round) -> one for each result and for each scene of `more`.
+    """
     scenes, outcomes = {}, {}
-    for (pays, _, counts, results, choices, again), (onward, price, *_) in zip(rounds, (*rounds[1:], rounds[-1])):
-        ends = tuple((share * sum(counts), {"next": scene}) for share, scene in more)
-        drawn = (*((count, {"next": _scene(game, scene)}) for count, scene in zip(counts, results)), *ends)
+    for number, (row, (onward, price, *_)) in enumerate(zip(rounds, (*rounds[1:], rounds[-1]))):
+        pays, _, results, choices, again = row
+        drawn = Outcomes([_scene(game, scene) for scene in (*results, *more)], partial(weights, number))
         outcomes.update((_choice(game, pay), drawn) for pay in pays)
         *plain, take, lift, lost = (_choice(game, number) for number in choices)
         options = [*((option(choice, prize),) for choice, prize in zip(plain, prizes)), (
@@ -103,8 +119,8 @@ def _play(game, rounds, prizes, relic, stake, way_out, loss=(), more=()):
 
 
 def _mahjong():
-    upset = (UPSET_CHANCE / (1 - UPSET_CHANCE), _scene(1, 9))
-    scenes, outcomes = _play(1, MAHJONG, MAHJONG_PRIZES, POT, GOLD, 6, ((LIFE, 1), (LIFE_LIMIT, 1)), (upset,))
+    loss = ((LIFE, 1), (LIFE_LIMIT, 1))
+    scenes, outcomes = _play(1, MAHJONG, _mahjong_weights, MAHJONG_PRIZES, POT, GOLD, 6, loss, (9,))
     scenes[_scene(1, "enter")] = option(_choice(1, 1), costs=((GOLD, MAHJONG[0][1]),)), option(_choice(1, 6))
     escape = _choice(1, 9)
     for *_, results, _, _ in MAHJONG:
@@ -115,8 +131,8 @@ def _mahjong():
 
 
 def _farming():
-    scenes, outcomes = _play(2, FARMING, FARMING_PRIZES, BAMBOO, HOPE, 38)
-    wheel_scenes, wheel_outcomes = _play(2, WHEEL_FARMING, WHEEL_PRIZES, BAMBOO, HOPE, 40)
+    scenes, outcomes = _play(2, FARMING, _farming_weights, FARMING_PRIZES, BAMBOO, HOPE, 38)
+    wheel_scenes, wheel_outcomes = _play(2, WHEEL_FARMING, _wheel_weights, WHEEL_PRIZES, BAMBOO, HOPE, 40)
     scenes[_scene(2, "enter")] = (
         option(_choice(2, 1), costs=((HOPE, 2),)), option(_choice(2, 2), costs=((HOPE, 1),)),
         option(_choice(2, 41), costs=((HOPE, 2),), gate=("relic", WHEEL)), option(_choice(2, 3)),
@@ -144,8 +160,8 @@ def _tosses():
         scenes[_scene(3, lost)] = option(_choice(3, leave)), option(_choice(3, retry), gate=("relic", WHEEL))
         # PRTS leaves open which scene a throw won with 申铸轮 shows; its prize is that of the 花钱 guess.
         throws[_choice(3, retry)] = (*WHEEL_GUESS, wheel, _scene(3, won[-1][0]), over)
-        outcomes[_choice(3, leave)] = (
-            (AGAIN_CHANCE, {"next": _scene(3, again)}), (1 - AGAIN_CHANCE, {"next": _scene(3, 1)}),
+        outcomes[_choice(3, leave)] = Outcomes(
+            (_scene(3, again), _scene(3, 1)), lambda: odds(economy("sky.toss_again_chance")),
         )
         scenes[_scene(3, again)] = option(_choice(3, repay), costs=((GOLD, price),)), option(_choice(3, way_out))
     scenes[_scene(3, "enter")] = (*enter, option(_choice(3, 2)))

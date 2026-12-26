@@ -1,3 +1,4 @@
+from ...run_economy import economy
 from .expedition import EXPEDITION_RELIC
 
 
@@ -13,8 +14,6 @@ MASTER_KEY = "rogue_6_relic_cargo_13"
 VILLAGE_SCENE, VILLAGE_MARK = "scene_ro6_chimera2_enter", "rogue_6_bubble_05"
 VILLAGE_CHOICE = "choice_ro6_chimera2_1"
 AUTOPSY_STAGE, AUTOPSY_MARK = "ro6_t_12", "rogue_6_bubble_04"
-# LOCAL: lubiao.wiki lists 19 rare and 15 super rare relics for this stage, without counts.
-AUTOPSY_RELICS = (100, {"RARE": 19, "SUPER_RARE": 15}, 1)
 CULTURE_SCENE, CULTURE_MARK = "scene_ro6_sacrifice2_enter", "rogue_6_bubble_06"
 
 # Choice of the ceremony: (relic handed over, effect on the boss).
@@ -37,6 +36,11 @@ TUNING_SCENES = {
     "scene_ro6_end3_4": ("choice_ro6_end3_9", "choice_ro6_end3_10", "choice_ro6_end3_11"),
     "scene_ro6_end3_5": ("choice_leave",),
 }
+
+
+def autopsy_relic_rule():
+    """(share of the wins in percent, rarity weights, options) of the relic row of the autopsy."""
+    return economy("autopsy.relic_percent"), economy("autopsy.relic_rarity"), economy("autopsy.relic_options")
 
 
 def missing_tuning_relics(expedition, relic_ids, *, floor):

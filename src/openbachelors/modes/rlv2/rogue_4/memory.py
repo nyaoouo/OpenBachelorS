@@ -1,6 +1,7 @@
 """rogue_4 萨卡兹的无终奇语: 无主的回忆, the 思绪 a lost run leaves to the next one."""
 from random import Random
 
+from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_pending
 from ..progress import ORDINARY_MODES
 
@@ -13,8 +14,6 @@ OFFERED_THOUGHTS = "sarkazOfferedThoughts"
 FROM_FLOOR = 4
 NEVER_LEFT = ("rogue_4_fragment_D_01", "rogue_4_fragment_D_02")
 MOST = 5
-# Local: no source has the odds of the drop after a won battle.
-DROP_CHANCE = 0.2
 
 
 def left_thoughts(module):
@@ -62,7 +61,8 @@ class MemoryMixin:
         if OFFERED_THOUGHTS not in progress or self.logical_floor(zone) < FROM_FLOOR:
             return drops
         place = f"{self.procedural_seed()}:memory:{zone}:{self.get_current_node()['index']}"
-        return (*drops, (MEMORY_RELIC,)) if Random(place).random() < DROP_CHANCE else drops
+        chance = economy("memory.drop_chance")
+        return (*drops, (MEMORY_RELIC,)) if Random(place).random() < chance else drops
 
     def add_run_relic(self, item_id):
         slot = super().add_run_relic(item_id)
