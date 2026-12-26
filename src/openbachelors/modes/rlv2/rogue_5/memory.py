@@ -72,12 +72,17 @@ def memory_choice(state, *, at, scene_id, choice_id, held_ids, resources):
     return None
 
 
-def _bound_recording(state, at):
-    return _bound(state, at, 5, "gazeNodeId") and at.get("stageId") == YAN_RECORDING
+def recording_bound(state, at):
+    """Whether the run is where its recording is fought; a run with a Sky keeps the gate it gazed at."""
+    if "gaze" in state:
+        here = [at["floor"], at["zoneId"], at["nodeId"]] == state["gaze"]
+    else:
+        here = _bound(state, at, 5, "gazeNodeId")
+    return here and at.get("stageId") == YAN_RECORDING
 
 
 def memory_recording_reward(state, *, at, accepted_battle, held_ids):
-    if state is None or state.get("phase") != "recording" or not _bound_recording(state, at):
+    if state is None or state.get("phase") != "recording" or not recording_bound(state, at):
         return None
     if accepted_battle is None or accepted_battle.get("won") is not True:
         return None
@@ -94,7 +99,7 @@ def memory_recording_reward(state, *, at, accepted_battle, held_ids):
 
 
 def memory_claim(state, *, at, accepted_claim):
-    if state is None or state.get("phase") != "reward" or not _bound_recording(state, at):
+    if state is None or state.get("phase") != "reward" or not recording_bound(state, at):
         return None
     if accepted_claim is None or state.get("rewardIndex") is None or state.get("rewardSub") is None:
         return None

@@ -60,9 +60,9 @@ class Floor:
     stops: list = field(default_factory=list)
 
 
-def record_start(progress, current):
+def record_start(progress, relic_ids):
     """The setup is over: the relics the run starts with."""
-    progress[START_RELICS] = [relic["id"] for relic in current.copy()["inventory"]["relic"].values()]
+    progress[START_RELICS] = relic_ids
 
 
 def record_deposit(progress):

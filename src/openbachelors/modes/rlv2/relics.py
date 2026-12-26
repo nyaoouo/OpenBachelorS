@@ -20,9 +20,15 @@ def _held_buffs(theme, inventory, types=("RELIC",)):
             yield slot, buff["key"], {field["key"]: field for _, field in buff["blackboard"]}
 
 
-def relic_fields(theme, inventory, key, *, squad=False):
+def listed_relics(theme, inventory):
+    """Ids of the held items without the FEATURE ones, which only carry an effect and which the client never lists."""
+    items = theme["items"]
+    return [held["id"] for _, held in inventory["relic"] if items[held["id"]]["type"] != "FEATURE"]
+
+
+def relic_fields(theme, inventory, key, *, squad=False, types=("RELIC",)):
     """Parameters of every buff with this key on a held relic; `squad` adds those of the squad."""
-    types = ("RELIC", "BAND") if squad else ("RELIC",)
+    types = (*types, "BAND") if squad else types
     return (fields for _, buff_key, fields in _held_buffs(theme, inventory, types) if buff_key == key)
 
 
@@ -79,7 +85,7 @@ def level_rewards(theme, inventory, level_before, level):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
-def discount_goods(theme, inventory, goods):
+def discount_goods(theme, inventory, goods, *, rounded=int):
     """Lower the prices of a new shelf by the best discount of the held relics; discounts do not add up."""
     rules = [
         (effect.price, fields) for _, key, fields in _held_buffs(theme, inventory)
@@ -94,30 +100,34 @@ def discount_goods(theme, inventory, goods):
             and ("rarity" not in fields or fields["rarity"]["valueStr"] == item["rarity"])
         ]
         if ratios:
-            good["priceCount"] = min(good["priceCount"], int(good["origCost"] * min(ratios)))
+            good["priceCount"] = min(good["priceCount"], rounded(good["origCost"] * min(ratios)))
             good["displayPriceChg"] = good["priceCount"] != good["origCost"]
 
 
-def node_rewards(theme, current, node_type, place, condition_values):
+def node_rewards(theme, current, node_type, place, condition_values, *, listed=None):
     """(item id, count) the held relics and the squad pay for entering a node of this type.
 
     A squad entry with odds is drawn from `place`; other squad entries are paid by their own routes.
+    listed(fields) replaces the test whether a row names the type.
     """
     kinds = {node_type} if node_type in BATTLE_NODES.values() else {node_type, "NOBAT"}
+    if listed is None:
+        def listed(fields):
+            return fields["node"]["valueStr"] in kinds
     inventory, module = current["inventory"], current["module"]
     for fields in relic_fields(theme, inventory, "node_into_reward"):
-        if fields["node"]["valueStr"] in kinds and "prob" not in fields:
+        if listed(fields) and "prob" not in fields:
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
     for fields in relic_fields(theme, inventory, "node_into_reward", squad=True):
         if (
-            fields["node"]["valueStr"] in kinds and "prob" in fields
+            listed(fields) and "prob" in fields
             and Random(f"{place}:{fields['id']['valueStr']}").random() < fields["prob"]["value"]
         ):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
     values = condition_values(module)
     for fields in relic_fields(theme, inventory, "condition_node_into_reward"):
         if (
-            fields["node"]["valueStr"] in kinds and "condition_id" in fields
+            listed(fields) and "condition_id" in fields
             and (condition := fields["condition_id"]["valueStr"]) in values
             and values[condition] >= fields["condition_count"]["value"]
         ):

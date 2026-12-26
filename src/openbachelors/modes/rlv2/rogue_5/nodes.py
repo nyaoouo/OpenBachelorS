@@ -16,7 +16,11 @@ from .copper import (
     throw_levels,
     throw_record,
 )
+from .masters import RADIAN
 from .relics import throw_rewards
+from .sky import SMALL_RELIC
+from .sky_gate import GATE_SCENES
+from .sky_nodes import SKY_NODES
 from .stash import (
     POOL_TICKETS,
     STASH_KEY,
@@ -74,11 +78,33 @@ INCIDENTS = {
             "scene_ro5_ticket_7": (option("choice_ro5_ticket_9"),),
         },
     },
+    # 同心; 后备精通 I of 电弧 opens 请电弧探路, its second level also 请电弧交涉.
+    "scene_ro5_double5_enter": {
+        "floors": (3, 4, 5),
+        "battle": {"choice_ro5_double5_5": "ro5_e_t_8", "choice_ro5_double5_6": "ro5_t_8"},
+        "scenes": {
+            "scene_ro5_double5_enter": (option("choice_ro5_double5_2"),),
+            "scene_ro5_double5_2": (
+                option("choice_ro5_double5_1", (("rogue_5_shield", 2),)),
+                option("choice_ro5_double5_4"),
+                option(
+                    "choice_ro5_double5_3", gate=("all", ("char", RADIAN), ("param", "ro5_double5_sounlock_1")),
+                ),
+                option(
+                    "choice_ro5_double5_7", (("rogue_5_shield", 3), (SMALL_RELIC, 1)),
+                    gate=("all", ("char", RADIAN), ("param", "ro5_double5_sounlock_2")),
+                ),
+                option("choice_ro5_double5_8"),
+            ),
+            "scene_ro5_double5_3": (option("choice_ro5_double5_5"),),
+            "scene_ro5_double5_4": (option("choice_ro5_double5_6"),),
+        },
+    },
 }
 
 # Counts come from the choice descriptions in the topic table.
 # The option list is PRTS 事件一览 (安全的角落), version 1 of this scene.
-# Candle and Tianshifu options need the stash and route flows that this node does not own.
+# The candle option needs the stash flow that this node does not own; sky_effects.py adds the one of 天师府分队.
 REST_FIRST = {
     "choice_ro5_rest1_1": ("rogue_5_hpmax", 3),
     "choice_ro5_rest1_3": ("rogue_5_squad_capacity", 1),
@@ -88,12 +114,18 @@ REST_FIRST = {
     "choice_ro5_rest1_11": ("rogue_5_feature_rest_levelcharlimit", 1),
 }
 
+REST_LIGHT, REST_LIT = "choice_ro5_rest1_8", "scene_ro5_rest1_8"  # 布下阵法 of 天师府分队 and its scene
 REST_CORNER = {
     "enter": "scene_ro5_rest1_enter",
     "count": 3,
     "free": True,
     "first": REST_FIRST,
-    "scenes": {"scene_ro5_rest1_enter", *(f"scene_ro5_rest1_{number}" for number in (1, 2, 3, 5, 6, 7, 10))},
+    "scenes": {"scene_ro5_rest1_enter", *(f"scene_ro5_rest1_{number}" for number in (1, 2, 3, 5, 6, 7, 8, 9, 10))},
+    # scene behind an option -> its options with their rewards; the last one enters 岁兽残识
+    "onward": {
+        REST_LIT: {"choice_ro5_rest1_9": (("rogue_5_feature_ap_rest1_1", 1),)},
+        "scene_ro5_rest1_9": {"choice_ro5_rest1_10": ()},
+    },
 }
 
 # The choices of the scout scene in the topic table.
@@ -307,6 +339,7 @@ class SignWish:
         rng = Random(f"{route.procedural_seed()}:wish:{floor}:{node_id}:yan")
         pool = available_run_relics(
             roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
+            run_progress=route.player_data.extra_save.save_obj[RUN_PROGRESS],
         )
         picks = {}
         for slot in ("left", "right", "hidden", "rare"):
@@ -406,8 +439,10 @@ SACRIFICE_EVENTS = {
 YAN_WISH = SignWish()
 
 
+# The rows of 岁兽残识 name no floor, so only its own scenes find them.
+SKY_ROWS = {**GATE_SCENES, **{enter: row for kind in SKY_NODES for enter, row in kind.scenes.items()}}
 NODES = NodeData(
-    incidents=INCIDENTS, rest=REST_CORNER, expedition=EXPEDITION,
+    incidents={**INCIDENTS, **SKY_ROWS}, rest=REST_CORNER, expedition=EXPEDITION,
     sacrifice=Sacrifice(events=SACRIFICE_EVENTS),
     wish=Wish(handler=YAN_WISH),
 )

@@ -4,6 +4,7 @@ from ...const.filepath import CHARACTER_TABLE, CONFIG_JSON, ROGUELIKE_TOPIC_TABL
 from ...util.const_json_loader import const_json_loader
 from ...util.helper import get_char_num_id
 from .progress import ORDINARY_MODES, roguelike_init
+from .relics import listed_relics
 from . import theme_of
 
 
@@ -236,5 +237,5 @@ def band_run_totals(player_data, detail, current):
         "gold": sum(fact["count"] for fact in facts if fact["kind"] == "item_gain" and fact["itemId"] == gold_id),
         "spent": sum(fact.get("goldCost", 0) for fact in facts if fact["kind"] == "shop_purchase"),
         "exp": sum(levels[str(level)]["exp"] for level in range(2, prop["level"] + 1)) + prop["exp"],
-        "relics": max(0, len(current["inventory"]["relic"]) - 1),
+        "relics": max(0, len(listed_relics(detail, current["inventory"])) - 1),
     }

@@ -18,6 +18,8 @@ COIN_POOLS = {"pool_reroll_copper": None, "pool_reroll_copper_high": "HIGH", "po
 RELIC_POOLS = frozenset(("pool_relic_rdm", "pool_battle_1", "pool_sacrifice_rdm"))
 # Run progress in the stash state: candles which wait for the next way into 岁兽残识.
 SKY_CANDLES = "skyCandles"
+SKY_OPENERS = "skyOpeners"  # likewise the items which open nodes of it
+NODE_OPENER = "rogue_5_copper_buff_U_6_sp"  # 载道远
 REST_MEAL = "ro5_rest_update_lv"
 NO_EXPERIENCE, VERTICAL_PATH = "BATTLE_NO_EXP", "MOVE_ADD_VERTICAL_PATH"
 
@@ -72,8 +74,11 @@ def _give_layers(route, current, coin, fields, place):
 
 
 def _wait_for_sky(route, current, coin, fields, place):
-    state = route.stash_state()
-    state[SKY_CANDLES] = state.get(SKY_CANDLES, 0) + int(fields["count"]["value"])
+    state, item_id, count = route.stash_state(), fields["id"]["valueStr"], int(fields["count"]["value"])
+    if item_id == SKY_CANDLE:
+        state[SKY_CANDLES] = state.get(SKY_CANDLES, 0) + count
+    else:
+        state.setdefault(SKY_OPENERS, []).extend([item_id] * count)
     return []
 
 
@@ -133,8 +138,8 @@ _ENTRIES = (
     CoinEffect(id="copper_layer_reward", triggers=("COST",), paid=_give_layers),
     CoinEffect(id="player_level_up", triggers=("TAKE_OUT",), paid=_raise_level),
     CoinEffect(
-        id="secret_into_reward_once", triggers=("GAIN",), paid=_wait_for_sky,
-        served=lambda fields: fields["id"]["valueStr"] == SKY_CANDLE,
+        id="secret_into_reward_once", triggers=("GAIN", "TAKE_OUT"), paid=_wait_for_sky,
+        served=lambda fields: fields["id"]["valueStr"] in (SKY_CANDLE, NODE_OPENER),
     ),
     # Thrown it changes the coins left in the box here; the put back of CoinMoments asks for the other trigger.
     CoinEffect(

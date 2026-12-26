@@ -37,6 +37,7 @@ from .month_team import (
     refresh_month_teams,
     settle_month_team,
 )
+from .relics import listed_relics
 from .progress import (
     restore_roguelike_band,
     settle_roguelike_progress,
@@ -183,7 +184,7 @@ def queue_roguelike_settlement(player_data, ending=None):
         }
         for inst_id, char in current["troop"]["chars"]
     ]
-    relics = [relic["id"] for _, relic in current["inventory"]["relic"]]
+    relics = listed_relics(roguelike_theme(game["theme"]), current["inventory"])
     normal_battles = progress.get("cntBattleNormal", 0)
     elite_battles = progress.get("cntBattleElite", 0)
     boss_battles = progress.get("cntBattleBoss", 0)

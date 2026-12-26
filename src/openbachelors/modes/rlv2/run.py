@@ -78,12 +78,15 @@ from ...mission.missions import copy_mission_state
 from . import theme_of
 from .map import GRID_EMPTY, build_map_floor
 from .battle_report import common_battle_facts, reported_counter
-from ...special_operator.in_run import squad_source, untrained_buffs
+from ...special_operator.in_run import (
+    record_masters, run_masters, set_own_masters, squad_source, untrained_buffs,
+)
 from . import course, extra_drop, relic_unlock
 from .fail_protect import survive_by_relic
 from .event_battle import start_offered_battle
 from .relics import (
-    add_relic_layers, count_battle_layers, discount_goods, node_rewards, sync_relic_layers, won_battle_rewards,
+    add_relic_layers, count_battle_layers, discount_goods, listed_relics, node_rewards, sync_relic_layers,
+    won_battle_rewards,
 )
 from .side_route import (
     move_edge,
@@ -330,6 +333,7 @@ class Rlv2BasicManager:
             relic_unlock.run_started(
                 self.player_data, self.theme_id, detail, progress, mode=mode, predefined=predefined_id,
             )
+            record_masters(self.player_data, progress)
             self.start_run(rlv2_obj, progress, detail, init_recruit_group_lst)
 
         self.player_data["rlv2"]["current"] = rlv2_obj
@@ -413,6 +417,11 @@ class Rlv2BasicManager:
                 for ticket in (*month_team_tickets(self.theme_id), *extra)
             ]
         current["player"]["pending"] = pending_lst
+        if self.player_data.is_opening:
+            self.squad_chosen(current)
+
+    def squad_chosen(self, current):
+        """After an opening run has its squad and the operators it brings, before the first tickets."""
 
     def initial_tickets(self, current, group, progress):
         """When an initial recruit set is chosen: its tickets where they are not the ordinary ones, else None."""
@@ -676,7 +685,8 @@ class Rlv2BasicManager:
                 self.response.update(result=1, error="Finish the investigation setup first")
                 return False
         if seed := self.procedural_seed():
-            course.record_start(self.player_data.extra_save.save_obj[RUN_PROGRESS], current)
+            relics = listed_relics(roguelike_theme(self.theme_id), current["inventory"])
+            course.record_start(self.player_data.extra_save.save_obj[RUN_PROGRESS], relics)
             self.enter_map(current, self.player_data.extra_save.save_obj[RUN_PROGRESS])
             self.add_procedural_floor(1, seed)
         else:
@@ -1619,11 +1629,24 @@ class Rlv2BasicManager:
     def run_recruit_option(self, char, option_id, *, limited):
         if limited:
             self.degrade_char_obj_if_necessary(char)
+        set_own_masters(self.player_data, char)
         char.update(
             instId=option_id, type="NORMAL", upgradeLimited=limited, upgradePhase=int(not limited),
             isUpgrade=false, isCure=false, population=0, charBuff=[], troopInstId="0",
         )
         return char
+
+    def elite_support(self, current, rng, operators):
+        """One of these operators whom the run does not have, for the `tmpChar` of a battle; none when it has all."""
+        held = {char["charId"] for _, char in current["troop"]["chars"]}
+        pool = [char_id for char_id in operators if char_id not in held]
+        if not pool:
+            return []
+        inst_id = self.get_next_char_inst_id()
+        source = player_data_template["troop"]["chars"][str(get_char_num_id(rng.choice(pool)))].copy()
+        char = self.run_recruit_option(source, inst_id, limited=False)
+        char.update(type="FREE", troopInstId=inst_id)
+        return [char]
 
     def add_squad_characters(self, theme, band_id):
         troop = self.player_data["rlv2"]["current"]["troop"]["chars"]
@@ -1801,7 +1824,11 @@ class Rlv2BasicManager:
         template = player_data_template["troop"]["chars"]
         characters = const_json_loader[CHARACTER_TABLE]
         rarities = ticket["rarityList"].copy()
-        promotions = troop_promotions(theme, current, self.player_data["troop"]["chars"], template, ticket)
+        # A run from before the record keeps the promotion it was offered.
+        promotions = troop_promotions(
+            theme, current, self.player_data["troop"]["chars"], template, ticket,
+            own_special=run_masters(self.player_data) is not None,
+        )
         for category in ticket["professionList"].copy():
             promotions += [
                 promotion for promotion in month_team_promotions(current, template, category)
@@ -1809,6 +1836,7 @@ class Rlv2BasicManager:
             ]
         for promotion in promotions:
             promotion["instId"] = str(len(options))
+            set_own_masters(self.player_data, promotion)
             options.append(promotion)
 
     def offer_squad_direct_upgrade(self, rules, progress, ticket_id, option_id, char, *, limited):

@@ -6,12 +6,18 @@ from ..map import available_stages, stage_choices
 from ..shop import shop_content
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
-from .challenge import YAN_COPPERS
+from .challenge import KEPT_CANDLES, YAN_COPPERS
 from .coin_gain import CoinRoute
 from .coin_moments import CoinMoments
-from .copper import INVESTIGATION_BAG, initialize_copper_bag
+from .copper import BASE_BAG, INVESTIGATION_BAG, initialize_copper_bag
+from .masters import MasterRoute
 from .relics import bank_share
 from .rules import SKY_SHOP, SMOKE, RulesRoute
+from .sky import SkyRoute, in_sky
+from .sky_battle import SkyBattleRoute
+from .sky_effects import SkyEffectRoute
+from .sky_shop import SkyShopRoute
+from .sky_swap import SkySwapRoute
 from .band_24 import AgentRoute
 from .refresh import (
     YAN_REFRESH,
@@ -25,15 +31,18 @@ from .refresh import (
 from .talents import BANK_SHARE, TalentRoute
 from .throws import ThrowRoute
 from ..run import Rlv2BasicManager
+from ....special_operator.in_run import run_masters
 
 
 class Rlv2Theme5BasicManager(
-    WaitingBattleRoute, AgentRoute, TalentRoute, CoinMoments, CoinRoute, ThrowRoute, RulesRoute, NodeSceneRoute,
-    Rlv2BasicManager,
+    SkyEffectRoute, SkyBattleRoute, SkyShopRoute, SkySwapRoute, SkyRoute, MasterRoute, WaitingBattleRoute, AgentRoute,
+    TalentRoute, CoinMoments, CoinRoute, ThrowRoute, RulesRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
     def investigation_started(self, current, preset):
         if preset == YAN_COPPERS:
             initialize_copper_bag(current, INVESTIGATION_BAG)
+        elif preset == KEPT_CANDLES:
+            initialize_copper_bag(current, (*BASE_BAG, "rogue_5_copper_U_6_a"))
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):
         if preset != YAN_COPPERS:
@@ -74,6 +83,8 @@ class Rlv2Theme5BasicManager(
         return goods
 
     def refresh_site(self, current):
+        if in_sky(current):
+            return super().refresh_site(current)
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         cursor = current["player"]["cursor"]
         event = roguelike_pending(current, "SHOP")
@@ -86,9 +97,9 @@ class Rlv2Theme5BasicManager(
         consumable = current["inventory"]["consumable"]
         return {
             "key": f"{cursor['zone']}:{self.get_current_node()['index']}", "state_key": YAN_REFRESH,
-            "rule": {
+            "rule": self.shop_refresh_rule(current, {
                 **YAN_REFRESH_RULE, "surcharge": refresh_surcharge(current["game"]["modeGrade"]), "discount": 0,
-            },
+            }),
             "regenerate": self.regenerate_shelf, "bought": self.shop_bought_items(current),
             "funds": lambda: kit_count(consumable), "pay": lambda cost: spend_kit(consumable, cost),
         }
@@ -158,6 +169,9 @@ class Rlv2Theme5BasicManager(
 
     def get_unkeep_buff(self):
         unkeep_buff = super().get_unkeep_buff()
+        if run_masters(self.player_data) is not None:
+            # The levels of 电弧 give the run their own rows of these.
+            return unkeep_buff
 
         stage_id = self.request_json["stageId"]
         stage_floor = self.get_stage_floor(stage_id)

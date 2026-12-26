@@ -286,12 +286,11 @@ class EmployRoute(NodeHost):
             return super().buy_goods()
         self.hire_employed(current)
 
-    def hire_operator(self, current, char_id):
-        """Add an employed operator to the squad and return its instance id."""
+    def hire_operator(self, current, char_id, source=None):
+        """Add an employed operator, from the maxed account without a source, and return its instance id."""
         inst_id = self.get_next_char_inst_id()
-        char = self.run_recruit_option(
-            player_data_template["troop"]["chars"][str(get_char_num_id(char_id))].copy(), inst_id, limited=False,
-        )
+        source = source or player_data_template["troop"]["chars"][str(get_char_num_id(char_id))].copy()
+        char = self.run_recruit_option(source, inst_id, limited=False)
         char.update(type=EMPLOY_CHAR_TYPE, troopInstId=inst_id)
         current["troop"]["chars"][inst_id] = char
         return inst_id

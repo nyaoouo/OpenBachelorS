@@ -29,6 +29,7 @@ from .events import INFORMANT_MET, INFORMANT_SCENE, EventMixin
 from .exits import BLACKFLOW_HOPE, BLACKFLOW_PASSAGES, ExitMixin
 from .dance import danced_with_sap, note_dance
 from .guide import GuideMixin
+from .masters import MasterMixin
 from .memory import MemoryMixin, memory_floors
 from .portal import PORTAL_NODE, PortalMixin
 from .peacekeepers import PeacekeeperMixin
@@ -308,7 +309,7 @@ def active_tool_count(floor, roll):
 class Rlv2Theme6BasicManager(
     RelicMixin, MemoryMixin, EventMixin, ExitMixin, DuelMixin,
     PortalMixin, ResidentMixin, PeacekeeperMixin, PuppyMixin, GuideMixin,
-    EmployRoute, Rlv2BasicManager,
+    MasterMixin, EmployRoute, Rlv2BasicManager,
 ):
     shop_relic_prices = {
         BLACKFLOW_BANK_CUP: 16, BLACKFLOW_TREASURE_RELIC: BLACKFLOW_TREASURE_PRICE,
@@ -630,6 +631,7 @@ class Rlv2Theme6BasicManager(
     def recruited(self, current, promoted):
         if not promoted:
             apply_goods(current, self.player_data.extra_save.save_obj[RUN_PROGRESS], "recruit")
+        self.pay_master_rewards(current)
 
     def close_initial_support_offer(self, ticket):
         if "needAssist" not in ticket or not ticket["needAssist"]:
@@ -799,6 +801,8 @@ class Rlv2Theme6BasicManager(
         self.sync_weather(current)
         self.reveal_vision(current)
         self.grant_zone_employed(current)
+        self.pay_master_rewards(current)
+        self.hire_master_support(current)
 
     def build_floor(self, index, floor, seed, types, *, finale, route):
         if floor < BLACKFLOW_ENDING_FLOOR:

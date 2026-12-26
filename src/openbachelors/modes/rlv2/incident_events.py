@@ -10,6 +10,7 @@ Two more keys of an event row map a choice to what it starts: "battle" to a stag
 "outcomes" to ((weight, result), ...), one drawn each time; a result may have "rewards", "costs" (a loss, taken as far
 as the run holds it), "next" (a scene in place of the table's), "battle" and "effect".
 Gates: ("lamp>=", n), ("lamp<", n), ("vision>", n), ("relic", item id), ("char", char id),
+("param", key) which a held item sets by `set_choice_dynamic_param`,
 ("at_least" or "at_most", item id, n) of a resource or held item, and ("all", gate, ...).
 """
 

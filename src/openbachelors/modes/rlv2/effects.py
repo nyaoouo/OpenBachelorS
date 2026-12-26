@@ -48,14 +48,15 @@ class Relic(Entry):
 ENTRIES = (
     # The client reads these off held RELIC and BAND items in battle; those of other items come from the server.
     *(RelicEffect(id=key, sent=True) for key in (
-        "char_ability_new", "char_attribute_add", "char_attribute_mul", "char_skill", "global_buff_normal",
+        "char_ability_new", "char_ability_new_at_root", "char_attribute_add", "char_attribute_mul",
+        "char_skill", "deck_card_buff", "global_buff_normal",
         "global_buff_stack", "level_char_limit_add", "squad_attribute_add", "squad_attribute_mul", "zone_into_buff",
     )),
     # The client's RoguelikeBattleManager applies these by itself for a held relic.
     *(RelicEffect(id=key) for key in (
-        "char_ability_new_at_root", "char_attribute_final_scaler", "char_random_target_attribute",
+        "char_attribute_final_scaler", "char_random_target_attribute",
         "char_random_target_attribute_random_multi", "char_skill_cost_mul", "char_specific_target_attribute_cost",
-        "char_squad_attribute_add", "char_squad_attribute_mul", "char_squad_attribute_mul_ex", "deck_card_buff",
+        "char_squad_attribute_add", "char_squad_attribute_mul", "char_squad_attribute_mul_ex",
         "enemy_attribute_add", "enemy_attribute_mul", "global_buff_override_blackboard", "global_buff_stack_base_one",
         "global_buff_with_condition", "level_hidden_group_enable", "level_init_cost_add", "level_init_cost_add_by_squad",
         "level_life_point_add", "level_max_cost_add", "misc_insert_token_card", "misc_random_insert_token_card",

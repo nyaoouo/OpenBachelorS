@@ -67,7 +67,7 @@ def challenge_definition(theme, challenge_id):
 def _supported_task(task):
     kind = task["completionClass"]
     params = task["completionParams"].copy()
-    if kind in ("ZONE_ENTER", "LEVEL_REACH"):
+    if kind in ("ZONE_ENTER", "LEVEL_REACH", "SPZONE_NODE_UNLOCK"):
         return len(params) == 1
     if len(params) != 2:
         return False
@@ -158,6 +158,9 @@ def _task_progress(theme, task, facts, level, *, battle_gold_only):
     if kind == "ZONE_ENTER":
         floor = max((fact["floor"] for fact in facts if fact["kind"] == "floor_enter"), default=0)
         return min(floor, required), required
+    if kind == "SPZONE_NODE_UNLOCK":
+        found = sum(fact["count"] for fact in facts if fact["kind"] == "spzone_node_unlock")
+        return min(found, required), required
 
     target = params[1]
     if kind == "CERTAIN_ZONE_ENTER":

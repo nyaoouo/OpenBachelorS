@@ -63,6 +63,8 @@ class SafeCornerNodes:
         floor, node_id = route.node_record_key().split(":")
         if scene_id == corner["enter"]:
             return safe_corner_offer(corner, route.procedural_seed(), floor, node_id)
+        if scene_id in corner.get("onward", {}):
+            return list(corner["onward"][scene_id])
         if "second" not in corner:
             return [LEAVE]
         if scene_id == corner["reuse_scene"]:
@@ -80,7 +82,7 @@ class SafeCornerNodes:
             (name for name, second in corner.get("second", {}).items() if second == choice_id), None,
         )
         if first is None:
-            return []
+            return list(corner.get("onward", {}).get(scene_id, {}).get(choice_id, ()))
         floor, node_id = route.node_record_key().split(":")
         item_id, count = corner["first"][first]
         return [(route.resolve_node_pool(item_id, f"{route.procedural_seed()}:rest-pool:{floor}:{node_id}"), count)]

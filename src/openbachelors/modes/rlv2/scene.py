@@ -7,7 +7,7 @@ INCIDENT = 32
 REWARD_PREVIEW_TYPES = ("NONE", "ITEM", "MISSION")
 # The client has no picture for these items: a preview or price would put a red placeholder over the icon of the option.
 UNPICTURED_TYPES = (
-    "HP", "HPMAX", "MAX_WEIGHT", "POPULATION", "SHIELD", "SPECIAL_ZONE_AP", "SQUAD_CAPACITY",
+    "FEATURE", "HP", "HPMAX", "MAX_WEIGHT", "POPULATION", "SHIELD", "SPECIAL_ZONE_AP", "SQUAD_CAPACITY",
 )
 
 

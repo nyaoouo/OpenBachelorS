@@ -27,10 +27,10 @@ class ThrowRoute:
         event["content"]["drawCopper"]["exchangeInfo"] = exchanged
         return event
 
-    def show_throw(self, current):
-        """The throw of a new floor, shown before anything else is pending."""
+    def show_throw(self, current, moment="yan-floor"):
+        """The throw of a new floor or of a way through 岁兽残识, shown before anything else is pending."""
         player = current["player"]
-        player["pending"] = [self.new_throw(current, "yan-floor"), *player["pending"].copy()]
+        player["pending"] = [self.new_throw(current, moment), *player["pending"].copy()]
         player["state"] = "PENDING"
         self.stash_state()[FLOOR_THROW] = True
 
