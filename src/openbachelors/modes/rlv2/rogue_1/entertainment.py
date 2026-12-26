@@ -1,15 +1,14 @@
 """rogue_1 傀影与猩红孤钻: the nodes of 幕间余兴 and their four scenes.
 
-Amounts from the choice descriptions of the topic table, results from PRTS 事件一览; place and odds are ours,
-as `entertainment.*` rows.
+Amounts from the choice descriptions of the topic table, results from PRTS 事件一览; the odds are ours,
+as `entertainment.result_weights`.
 """
-from random import Random
-
 from ...run_economy import economy
-from ..incident import LEAVE, IncidentNodes
+from ..incident import LEAVE
 from ..incident_events import option
-from ..nodes import NODE_KINDS, place_node, register_node_content
+from ..nodes import register_node_content
 from .incidents import RELIC_POOL, SINGLE_TICKET_POOL
+from .own_events import OwnEventNodes
 
 
 KIND = "ENTERTAINMENT"
@@ -89,41 +88,12 @@ REFUNDS = {
 }
 
 
-def place_in_second_column(zone, node_index, scene):
-    """Add the node in column 2 on its first free row, reached from the lower battle lane."""
-    nodes = zone["nodes"]
-    lanes = [node for node in nodes.values() if node["pos"]["x"] == 1 and "stage" in node]
-    siblings = [node for node in nodes.values() if node["pos"]["x"] == 2 and node["next"]]
-    row = next((y for y in range(1, 4) if node_index(2, y) not in nodes), None)
-    if len(lanes) != 2 or not siblings or row is None:
-        return None
-    lower = max(lanes, key=lambda node: node["pos"]["y"])
-    sibling = min(siblings, key=lambda node: node["pos"]["y"])
-    return place_node(zone, node_index, 2, row, NODE_KINDS[KIND], scene, lower, sibling)
-
-
-class EntertainmentNodes(IncidentNodes):
+class EntertainmentNodes(OwnEventNodes):
     """ENTERTAINMENT content; the held 剧目 says whether a cost is waived or given back."""
 
     kind = KIND
     bucket = "entertainmentNodes"
-
-    def content(self, route):
-        rows = super().content(route)
-        return rows if rows is not None and "scene_ent1_enter" in rows else None
-
-    def enter_scene(self, route, rng):
-        return rng.choice(list(ENTERTAINMENTS)) if self.content(route) is not None else None
-
-    def place(self, route, zone, floor):
-        # This content is asked for every season, so the season's own rows are read after its check.
-        if self.content(route) is None or zone["id"] != f"zone_{floor}" or floor not in economy("entertainment.floors"):
-            return []
-        rng = Random(f"{route.procedural_seed()}:entertainment:{floor}")
-        if rng.random() >= economy("entertainment.chance"):
-            return []
-        node = place_in_second_column(zone, route.get_node_idx, self.enter_scene(route, rng))
-        return [node["index"]] if node is not None else []
+    events = tuple(ENTERTAINMENTS)
 
     def options(self, route, scene_id, record):
         if scene_id not in REFUNDS:

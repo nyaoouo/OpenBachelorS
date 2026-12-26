@@ -1,4 +1,5 @@
 {
+  "floor.length": {"value": [5, 5, 6, 6, 7], "source": "local, after the floor table of wiki.gg"},
   "rest.offered": {"value": 4, "source": "prts"},
   "scout.return": {"value": {"rogue_2_gold": 10}, "source": "local"},
   "battle.pay": {"value": [[[10, 2], [12, 3]], [[12, 2], [18, 3]], [[14, 2], [24, 4]], [[16, 3], [30, 4]], [[20, 3], [36, 5]], [[20, 3], [36, 5]]], "source": "prts, base values"},

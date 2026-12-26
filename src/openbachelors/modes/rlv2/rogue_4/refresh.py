@@ -68,9 +68,15 @@ def refresh_candidates(theme, zone_id, from_kind, inventory, offered=()):
     ]
 
 
-def refreshable(node, hosted=()):
+def entry_cell(nodes):
+    """Id of the one cell a floor begins with, None on a floor whose first column is a choice."""
+    first = [node["index"] for node in nodes if node["pos"]["x"] == 0]
+    return first[0] if len(first) == 1 else None
+
+
+def refreshable(node, entry, hosted=()):
     """hosted maps node IDs to the kind registered for them; only those cells may carry a scene."""
-    if "zone_end" in node or node["pos"]["x"] == 0 or not node["next"]:
+    if "zone_end" in node or node["index"] == entry or not node["next"]:
         return False
     if "realContent" in node:
         return node["index"] in hosted
@@ -83,26 +89,25 @@ def node_kind(node, hosted=()):
 
 def refresh_targets(nodes, origin, visited, *, blocked_stages=(), hosted=()):
     """Plain node dict in, IDs out: forward-reachable, unvisited cells a refresh may change."""
-    start = (origin["x"], origin["y"]) if origin is not None else (0, 0)
     by_pos = {(node["pos"]["x"], node["pos"]["y"]): node for node in nodes.values()}
-    seen, pending, targets = {start}, [start], set()
+    entry = entry_cell(nodes.values())
+    here = (origin["x"], origin["y"]) if origin is not None else None
+    seen = {here} if here is not None else {position for position in by_pos if position[0] == 0}
+    pending = list(seen)
     while pending:
         source = by_pos.get(pending.pop())
         if source is None:
             continue
         for edge in source["next"]:
             position = (edge["x"], edge["y"])
-            if position in seen or position not in by_pos:
-                continue
-            seen.add(position)
-            pending.append(position)
-            node = by_pos[position]
-            if (
-                position not in visited and refreshable(node, hosted)
-                and ("stage" not in node or node["stage"] not in blocked_stages)
-            ):
-                targets.add(node["index"])
-    return targets
+            if position not in seen and position in by_pos:
+                seen.add(position)
+                pending.append(position)
+    return {
+        node["index"] for position, node in by_pos.items()
+        if position in seen and position != here and position not in visited
+        and refreshable(node, entry, hosted) and ("stage" not in node or node["stage"] not in blocked_stages)
+    }
 
 
 def stamp_refresh(
@@ -112,9 +117,10 @@ def stamp_refresh(
     """Write each refreshable cell's remaining count and next cost; drop the field from the rest."""
     capacity = refresh_capacity(theme, inventory)
     override = zone_refresh_cost(theme, inventory) if zone_override else None
+    entry = entry_cell(nodes)
     for node in nodes:
         if (
-            refused or not refreshable(node, hosted) or ("stage" in node and node["stage"] in blocked_stages)
+            refused or not refreshable(node, entry, hosted) or ("stage" in node and node["stage"] in blocked_stages)
             or (kinds is not None and node_kind(node, hosted) not in kinds)
         ):
             if "refresh" in node:

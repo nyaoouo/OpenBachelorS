@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act1break (isReplicate false, VEC_BREAK_V2, medalGroupId medalGroupActivityAct1break), resource delta required for the historical page, scenes and 32 levels absent from the base", "recorded": "2026-12-26"},
+  {"target": "/restoration", "class": "生成", "source": "restoration kit event.json for act1break from resource version 25-06-03-16-31-44_719db4: the bundle holding its 32 levels and the only route kind in act_asset_map", "recorded": "2026-12-26"}
+]

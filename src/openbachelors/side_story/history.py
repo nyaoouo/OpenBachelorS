@@ -284,12 +284,13 @@ class HistoricalAssets:
     def extend(self, parent_index, parent_entries, read_parent):
         history = self._history_rows()
         base, count, bundles, assets, numbers = _read_index(parent_index)
-        occupied = {path for _, (path, _, _) in _addresses(base, assets)}
+        parent_names = list(numbers)
+        occupied = {path: parent_names[number] for number, (path, _, _) in _addresses(base, assets)}
         addresses = {
             name: [address for address in row["addresses"] if address[0] not in occupied]
             for name, row in history.items()
         }
-        if missing := self.required - occupied - {row[0] for rows in addresses.values() for row in rows}:
+        if missing := self.required - occupied.keys() - {row[0] for rows in addresses.values() for row in rows}:
             raise stock.StockError(f"历史活动索引缺少资源地址：{min(missing)}。")
 
         logical = defaultdict(list)
@@ -342,6 +343,8 @@ class HistoricalAssets:
             candidates = logical[stock.logical_name(name)]
             if name.startswith("anon/") and name not in candidates:
                 candidates = [*candidates, current.scripts_name(), current.common_name()]
+                if "config/config" in occupied and any(row[0] == "config/config" for row in history[name]["addresses"]):
+                    candidates.append(occupied["config/config"])
             cab = gacha_bundle.bundle_cab(raw) if candidates or name in level_bundles or separate_lighting else None
             matches = []
             for candidate in candidates:

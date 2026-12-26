@@ -71,6 +71,19 @@ def column_cells(nodes, column):
     return sorted((node for node in nodes.values() if node["pos"]["x"] == column), key=lambda node: node["pos"]["y"])
 
 
+def foot_cell(nodes, node_index, column):
+    """A cell at the foot of a random column, joined to the feet beside it; a full column gives up its last cell."""
+    cells = column_cells(nodes, column)
+    if len(cells) == MAX_ROWS:
+        return cells[-1]
+    before, after = column_cells(nodes, column - 1)[-1], column_cells(nodes, column + 1)[-1]
+    position = {"x": column, "y": cells[-1]["pos"]["y"] + 1}
+    node = {"index": node_index(position["x"], position["y"]), "pos": position, "next": [after["pos"].copy()]}
+    before["next"].append(position.copy())
+    nodes[node["index"]] = node
+    return node
+
+
 def side_source(nodes, boss_type):
     """The cell before the end column for a side route: the last one without a battle, else the last one."""
     cells = column_cells(nodes, end_column(nodes, boss_type) - 1)

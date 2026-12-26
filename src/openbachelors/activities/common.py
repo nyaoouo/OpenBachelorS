@@ -1,3 +1,5 @@
+from functools import wraps
+
 from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, DISPLAY_META_TABLE, GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import (
@@ -25,6 +27,17 @@ TICKET_TABLES = ("limitTenGachaItem", "linkageGachaItem")
 # Status of one claim in the client's sign-in histories.
 CLAIMED, CLAIMABLE = 0, 1
 COUNTED_DAYS = "opening_activity_checkin_day"
+
+
+def support_probe(probe):
+    """Keep an activity closed when its table data cannot be read."""
+    @wraps(probe)
+    def supported(activity_id: str) -> bool:
+        try:
+            return probe(activity_id)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return False
+    return supported
 
 
 def table_row(activity_type: str, activity_id: str) -> dict:

@@ -81,7 +81,7 @@ from ...mission.missions import copy_mission_state
 from ..run_economy import bind_economy, economy, floor_value
 from ..run_economy_choice import new_run_tier
 from . import theme_of
-from .map import GRID_EMPTY, build_map_floor
+from .map import GRID_EMPTY, build_map_floor, column_weights
 from .battle_report import common_battle_facts, reported_counter
 from ...special_operator.in_run import (
     record_masters, run_masters, set_own_masters, squad_source, untrained_buffs,
@@ -336,7 +336,7 @@ class Rlv2BasicManager(ChestRoute):
                 rlv2_obj["player"]["pending"] = month_team_pending(
                     self.theme_id, team, init_obj, init_band_relic_dict
                 )
-            if self.theme_route is not None and mode == "NORMAL" and mode_grade == 0 and not game["predefined"]:
+            if self.theme_route is not None and mode == "NORMAL" and not game["predefined"]:
                 outer = self.player_data["rlv2"]["outer"][self.theme_id]
                 progress[THEME_ROUTE] = self.theme_route_open(outer)
                 self.theme_route.initialize(rlv2_obj)
@@ -364,7 +364,7 @@ class Rlv2BasicManager(ChestRoute):
         """
 
     def theme_route_open(self, outer):
-        """Whether a new ordinary run of grade 0 gets the side route; outer is the theme's archive."""
+        """Whether a new ordinary run gets the side route; outer is the theme's archive."""
         record = outer["record"]
         endings = record["endingCnt"] if "endingCnt" in record else {}
         normal = endings["NORMAL"] if "NORMAL" in endings else {}
@@ -670,10 +670,14 @@ class Rlv2BasicManager(ChestRoute):
         """Before a floor is built: the `hosted` of build_map_floor for a floor of drawn kinds, None for a short one."""
         return None
 
+    def column_weights(self, floor):
+        """When a floor of drawn kinds is built: the weights of the kinds of each of its random columns."""
+        return column_weights(floor)
+
     def build_floor(self, index, floor, seed, types, *, finale, route):
         return build_map_floor(
             self.theme_id, index, floor, seed, self.get_node_idx, types, finale=finale, route=route,
-            hosted=self.hosted_kinds(floor),
+            hosted=self.hosted_kinds(floor), random_weights=self.column_weights,
         )
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):

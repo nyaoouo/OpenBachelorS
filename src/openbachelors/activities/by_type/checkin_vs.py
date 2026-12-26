@@ -7,7 +7,7 @@ from ...mission.missions import mission_day
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity, table_rows
-from ..common import COUNTED_DAYS, grant, open_state, rewards_supported, saved_state, table_row
+from ..common import COUNTED_DAYS, grant, open_state, rewards_supported, saved_state, support_probe, table_row
 
 
 ACTIVITY_TYPE = "CHECKIN_VS"
@@ -32,6 +32,7 @@ def _taste(row, sweet, salty):
     return row["tasteInfoDict"][str(taste)]["tasteType"]
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
     try:
         row = table_row(ACTIVITY_TYPE, activity_id)
@@ -43,7 +44,7 @@ def supported(activity_id: str) -> bool:
                 if sweet or salty:
                     _taste(row, sweet, salty)
         return bool(days) and all(rewards_supported(entry) for entry in rewards)
-    except (AttributeError, KeyError, StopIteration, TypeError, ValueError):
+    except StopIteration:
         return False
 
 

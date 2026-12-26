@@ -86,6 +86,8 @@ def update_operator_skills_and_skin(char, old_phase=None, *, module_missions=Non
 
 
 def upgrade_opening_operator(player_data, char, exp_mats):
+    from ..mission.missions import add_mission_totals
+
     level, exp, phase = char["level"], char["exp"], char["evolvePhase"]
     definition = const_json_loader[CHARACTER_TABLE][char["charId"]]
     max_level = definition["phases"][phase]["maxLevel"]
@@ -118,6 +120,7 @@ def upgrade_opening_operator(player_data, char, exp_mats):
         gold += gold_per_level[level - 1]
         level += 1
     if level == max_level:
+        exp_gain = max(0, exp_gain - exp)
         exp = 0
     else:
         need = exp_per_level[level - 1]
@@ -127,6 +130,7 @@ def upgrade_opening_operator(player_data, char, exp_mats):
     gold = max(gold, 0)
     if not spend_upgrade_cost(player_data, materials, gold):
         return "not_enough_upgrade_materials_or_gold"
+    add_mission_totals(player_data, OperatorExp=exp_gain, CostGoldPlus=gold)
     char["level"] = level
     char["exp"] = exp
     update_operator_skills_and_skin(char)
@@ -151,6 +155,8 @@ def upgrade_opening_skill(player_data, char, target_level):
 
 
 def evolve_opening_operator(player_data, char, target_phase):
+    from ..mission.missions import add_mission_totals
+
     definition = const_json_loader[CHARACTER_TABLE][char["charId"]]
     phases = definition["phases"]
     phase = char["evolvePhase"]
@@ -166,6 +172,7 @@ def evolve_opening_operator(player_data, char, target_phase):
     materials = cost.materials(phases[target_phase]["evolveCost"].copy())
     if not spend_upgrade_cost(player_data, materials, gold):
         return "not_enough_evolve_materials_or_gold"
+    add_mission_totals(player_data, CostGoldPlus=gold)
     promote_opening_operator(player_data, char, target_phase)
     return None
 

@@ -9,7 +9,6 @@ from ...mission.missions import grant_mission_reward, mission_progress, refresh_
 from ...registry import Entry, Registry
 from ...resource.stock_base import log_unsupported
 from ...util.const_json_loader import const_json_loader
-from ...util.faketime import faketime
 from . import board
 from .settle import Booking, clears
 from .shops import pay_coins
@@ -91,7 +90,7 @@ def _count(player_data, run, data, timestamp):
             rows[mission_id] = mission_progress(OPEN, template.target(param), reached)
 
 
-def claim(player_data, mission_ids):
+def claim(player_data, activity_id, mission_ids, timestamp):
     """Turn finished missions into points and return what those points pay by themselves."""
     rows, table, items = _rows(player_data), _rules(), []
     points = season_state(player_data)["missionPoint"]
@@ -108,7 +107,7 @@ def claim(player_data, mission_ids):
             else:
                 grant_mission_reward(player_data, reward, items)
     _pay_points(player_data, points, items)
-    refresh_opening_mission_medals(player_data, int(faketime()))
+    refresh_opening_mission_medals(player_data, timestamp)
     return items
 
 

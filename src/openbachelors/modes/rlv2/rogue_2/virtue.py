@@ -1,4 +1,5 @@
 """rogue_2 水月与深蓝之树: 启示 (squadBuffData), held in buff.squadBuff as a list of ids."""
+from ....push_message import message, push
 from ....util.run_random import Random, sample
 from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
@@ -64,7 +65,7 @@ def gain_virtue(route, current, virtue_id):
     for item_id in picked:
         route.add_run_relic(item_id)
         record_roguelike_fact(route.player_data, "item_gain", itemId=item_id, count=1, source="dice")
-    route.response.setdefault("pushMessage", []).append({"path": "rlv2GotRandRelic", "payload": {"idList": picked}})
+    push(route.response, message("rlv2GotRandRelic", {"idList": picked}))
 
 
 def virtue_battle_buffs(current, theme):

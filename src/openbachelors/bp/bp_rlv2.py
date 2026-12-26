@@ -3,6 +3,8 @@ from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 
 from ..const.json_const import false
+from ..activities import refresh_activity_missions
+from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from ..modes.refresh import initialize_opening_roguelike, roguelike_available
 from ..modes.rlv2.game import (
@@ -125,7 +127,13 @@ async def rlv2_gameSettle(player_data, request: Request):
     if not roguelike_available(player_data):
         return {"result": 1, "error": "Integrated Strategies is locked"}
     initialize_opening_roguelike(player_data)
-    return settle_roguelike(player_data)
+    extra = player_data.extra_save.save_obj
+    run = extra.get(RUN_PROGRESS)
+    response = settle_roguelike(player_data)
+    if run is not None and RUN_PROGRESS not in extra:
+        settled = response["game"]["brief"], run.get("facts", [])
+        refresh_activity_missions(player_data, int(faketime()), settled_run=settled)
+    return response
 
 
 @router.post("/rlv2/battlePass/getReward")

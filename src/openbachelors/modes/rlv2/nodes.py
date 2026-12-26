@@ -15,6 +15,7 @@ HOSTED_DICE = "hostedDice"
 NODE_KINDS = {
     "REST": REST,
     "INCIDENT": INCIDENT,
+    "TREASURE": 64,
     "ENTERTAINMENT": 128,
     "WISH": 512,
     "SACRIFICE": SACRIFICE,
@@ -183,6 +184,7 @@ NODE_CONTENT = {}
 # The order in which a floor places the contents; seeded draws depend on it, so it must not follow the imports.
 PLACEMENT_ORDER = (
     "EMPLOY", "MISSION", "REST", "WISH", "SACRIFICE", "EXPEDITION", "INCIDENT", "ENTERTAINMENT", "PORTAL",
+    "TREASURE",
 )
 
 
@@ -230,15 +232,9 @@ class NodeHost:
                 put_scene(node, node["type"], NODE_CONTENT[kind].floor_scene(self, floor, rng))
                 register_host(progress, zone["index"], node_id, kind)
 
-    def allows_floor_nodes(self, zone, floor):
-        """Whether new nodes may be added to this floor; a theme overrides it for floors whose links are bound."""
-        return True
-
     def place_floor_nodes(self, zone, floor):
         if drawn := self.draws_kinds(floor):
             self.fill_drawn_cells(zone, floor)
-        if not self.allows_floor_nodes(zone, floor):
-            return
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         for kind, content in NODE_CONTENT.items():
             if drawn and isinstance(content, DrawnNodes):

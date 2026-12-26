@@ -11,5 +11,6 @@
   {"target": "/scoped_totals/15", "class": "推断", "source": "one event token; came from the code (commit 39f1d54c), whose message only says it is verified; it cites no page", "recorded": "2026-12-25"},
   {"target": "/scoped_totals/16", "class": "生成", "source": "config/buff_template_holder of 26-12-23-16-37-55-81331393: the buff that watches the listed states of the enemy etouch logs it once per event as SIMPLE; the medal medal_activity_act3break_07 names it", "recorded": "2026-12-26"},
   {"target": "/scoped_totals/17", "class": "生成", "source": "config/buff_template_holder of 26-12-23-16-37-55-81331393: the buff enemy_misery_s_retreat[log] logs it once per event as SIMPLE; the medal medal_activity_act2break_07 names it", "recorded": "2026-12-26"},
+  {"target": "/scoped_totals/18", "class": "生成", "source": "config/buff_template_holder.47171a.ab of 26-12-23-16-37-55-81331393: enemy_mcnist_shield and enemy_mcnist_shield_advance log shield_break as SIMPLE with additionValue 1, named by medal_activity_act1break_07", "recorded": "2026-12-26"},
   {"target": "/scoped_totals_excluded_aliases", "class": "推断", "source": "the table names act30sre_tr01, which is no stage anywhere, and the suite's own tutorial is act30side_tr01; came from the code (commit 7354b665), which cites no page", "recorded": "2026-12-25"}
 ]

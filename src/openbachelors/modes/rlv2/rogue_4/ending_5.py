@@ -22,7 +22,7 @@ _INTERMEDIATE_BOSSES = {destination[1:] for destination in _PREDECESSORS.values(
 
 def offer_impeccable_route(game, *, successful_ending_ts):
     if (
-        game["theme"] != "rogue_4" or game["mode"] != "NORMAL" or game["modeGrade"] != 0
+        game["theme"] != "rogue_4" or game["mode"] != "NORMAL"
         or game["predefined"] is not None
         or successful_ending_ts is None or successful_ending_ts < IMPECCABLE_ENROLL_TS
     ):

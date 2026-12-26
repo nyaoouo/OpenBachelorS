@@ -10,6 +10,7 @@ from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
 from ..util.helper import decode_battle_log
 from ..building.visit import record_opening_assist_clear
+from ..activities import refresh_activity_missions
 from ..campaign_v2.battle import (
     CAMPAIGN_ATTEMPT,
     claim_opening_campaign_break,
@@ -33,6 +34,8 @@ async def campaignV2_battleSweep(player_data, request: Request):
     payload = await request.json()
     refresh_opening_campaign(player_data, int(faketime()))
     response = sweep_opening_campaign(player_data, payload)
+    if not response["result"]:
+        refresh_activity_missions(player_data, int(faketime()))
     return JSONResponse(response) if response["result"] else response
 
 

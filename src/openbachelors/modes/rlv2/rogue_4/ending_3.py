@@ -34,7 +34,7 @@ SCENE_REWARDS = {
 
 def offer_angel_route(game, *, cleared_default, has_reality):
     if (
-        game["theme"] != "rogue_4" or game["mode"] != "NORMAL" or game["modeGrade"] != 0
+        game["theme"] != "rogue_4" or game["mode"] != "NORMAL"
         or game["predefined"] is not None or not cleared_default or not has_reality
     ):
         return None

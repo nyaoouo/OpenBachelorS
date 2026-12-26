@@ -107,7 +107,7 @@ def scope_offered(route):
     """Whether 追忆仪 waits for this run; the old detour asks the same record."""
     state = route.route_state()
     memory = state.get("memory") if state is not None else None
-    return memory is not None and memory["phase"] == "offered"
+    return memory is not None and memory["phase"] == "offered" and not route.behind_last_gate()
 
 
 def open_market(route, current, node_id, record):

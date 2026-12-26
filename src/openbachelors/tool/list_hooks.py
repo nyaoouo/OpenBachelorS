@@ -1,4 +1,4 @@
-"""List every kind of registered content: its fields with their comments, who sets them and where they are called."""
+"""List registered fields, who sets them and the observed calls to hooks()."""
 import argparse
 import ast
 import inspect
@@ -27,16 +27,16 @@ def field_comments(kind):
 
 
 def call_sites():
-    """{field: files} of every REGISTRY.hooks("field") call in the package."""
-    sites = defaultdict(list)
-    for path in sorted(ROOT.rglob("*.py")):
+    """Distinct receiver, field and file triples for literal hooks() calls."""
+    sites = set()
+    for path in ROOT.rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text("utf-8"))):
             if (
                 isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "hooks"
                 and node.args and isinstance(node.args[0], ast.Constant)
             ):
-                sites[node.args[0].value].append(path.relative_to(ROOT).as_posix())
-    return sites
+                sites.add((ast.unparse(node.func.value), node.args[0].value, path.relative_to(ROOT).as_posix()))
+    return sorted(sites)
 
 
 def names(ids):
@@ -49,7 +49,6 @@ def main():
     from openbachelors import app, registry  # noqa: F401  (the app imports everything that registers)
 
     registry.check_registries()
-    sites = call_sites()
     entries = defaultdict(list)
     for one in registry._registries:
         for entry in one:
@@ -66,7 +65,10 @@ def main():
                 print("    required")
                 continue
             users = [entry.id for entry in members if getattr(entry, name) is not None]
-            print(f"    set by {names(users) or 'nobody'}; called in {', '.join(sites[name]) or 'no hooks() call, read from the entry'}")
+            print(f"    set by {names(users) or 'nobody'}")
+    print("Observed hooks() calls:")
+    for receiver, field, path in call_sites():
+        print(f"  {receiver}.hooks({field!r}) in {path}")
 
 
 if __name__ == "__main__":

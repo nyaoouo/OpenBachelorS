@@ -57,11 +57,18 @@ def _mission_pages():
     )
 
 
-def refresh_activity_missions(player_data, timestamp: int) -> None:
+def refresh_activity_missions(player_data, timestamp: int, *, settled_run=None) -> None:
     """Refresh only pages with their own mission counters and claims."""
+    from ..mission.missions import hint_activity_missions
+
     for activity, activity_id, row in _mission_pages():
         if in_window(row, timestamp) and activity.refresh is not None and activity.supported(activity_id):
+            missions = player_data["mission"]["missions"]
+            before = missions["ACTIVITY"].copy() if "ACTIVITY" in missions else {}
+            if settled_run is not None and activity.roguelike_settled is not None:
+                activity.roguelike_settled(player_data, activity_id, *settled_run)
             activity.refresh(player_data, activity_id, timestamp)
+            hint_activity_missions(player_data, before, missions["ACTIVITY"].copy())
 
 
 def claim_activity_missions(player_data, mission_ids, activity_id=None) -> list:
@@ -71,7 +78,7 @@ def claim_activity_missions(player_data, mission_ids, activity_id=None) -> list:
         if activity_id is not None and owner != activity_id:
             continue
         if in_window(row, timestamp) and activity.supported(owner):
-            items += activity.claim_missions(player_data, mission_ids)
+            items += activity.claim_missions(player_data, owner, mission_ids, timestamp)
     return items
 
 

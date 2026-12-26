@@ -4,7 +4,7 @@ from ..gacha.professions import special_operator_ids
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.helper import get_char_num_id
-from ..mission.missions import MISSION_TABLE, OPENING_COUNTERS, mission_day, mission_progress
+from ..mission.missions import MISSION_TABLE, add_mission_totals, mission_day, mission_progress
 from ..user.guide import mapping_items
 from . import NODE_MISSIONS, table
 from .experience import add_experience, is_full, pinned_operator
@@ -156,8 +156,7 @@ def record_weekly(player_data, events):
 def record_sanity(player_data, amount):
     """Count sanity a settled battle, a sweep or drone charging kept."""
     if amount > 0:
-        total = player_data.extra_save.save_obj.setdefault(OPENING_COUNTERS, {}).setdefault("total", {})
-        total["CostAp"] = total.get("CostAp", 0) + amount
+        add_mission_totals(player_data, CostAp=amount)
         record_weekly(player_data, {"CostAp": amount})
 
 

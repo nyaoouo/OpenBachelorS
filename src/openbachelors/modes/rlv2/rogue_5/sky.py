@@ -2,6 +2,7 @@
 from functools import partial
 from random import Random
 
+from ....push_message import message, push
 from ...run_economy import economy
 from .. import theme_of
 from ..base import ThemeModule
@@ -289,6 +290,14 @@ class SkyRoute:
         super().start_run(rlv2_obj, progress, detail, recruit_groups)
         open_sky(self.player_data.extra_save.save_obj[RUN_PROGRESS])
 
+    def hosted_kinds(self, floor):
+        kinds = super().hosted_kinds(floor)
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        if kinds is None or not has_sky(progress) or floor not in economy("sky.gates"):
+            return kinds
+        # LOCAL: one at most among the random columns; the end of a floor holds what floor.end says.
+        return {**kinds, "gate": (GATE_NODE, 1)}
+
     def place_floor_nodes(self, zone, floor):
         super().place_floor_nodes(zone, floor)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
@@ -451,7 +460,7 @@ class SkyRoute:
         sky = self.sky_progress()
         leave_zone(sky, current, keep_candles=current["game"]["predefined"] == KEPT_CANDLES)
         if burnt_out:
-            self.response.setdefault("pushMessage", []).append({"path": "rlv2LeaveSkyZone", "payload": {}})
+            push(self.response, message("rlv2LeaveSkyZone", {}))
         cursor = current["player"]["cursor"]
         zone = cursor["zone"]
         self.gate_recorded = True

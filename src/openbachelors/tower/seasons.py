@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from ..const.filepath import CLIMB_TOWER_TABLE, VERSION_JSON
-from ..modes.season_choice import season_choice, season_chosen_at
+from ..modes.season_choice import season_selection
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.faketime import faketime
 from .game import TOWER_SEASON_DISPATCH, tower_run, refresh_opening_tower_period
@@ -99,7 +99,7 @@ def adopt_tower_choice(player_data, timestamp):
     """At login: play the season chosen in the admin page, but finish a run under way in its own season first."""
     if not player_data.is_opening or player_data["tower"]["current"]["status"]["state"] != "NONE":
         return
-    choice = {"season": season_choice("tower"), "chosenAt": season_chosen_at("tower")}
+    choice = season_selection("tower")
     extra = player_data.extra_save.save_obj
     if extra.get(TOWER_CHOICE, {"season": None, "chosenAt": 0}) == choice:
         return

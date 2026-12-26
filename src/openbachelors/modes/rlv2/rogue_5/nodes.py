@@ -7,7 +7,7 @@ from ..sacrifice import item, offer, relic
 from ..incident_events import option
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..items import available_run_relics
-from ..nodes import NODE_KINDS, node_scene, normal_run, place_end_column_node
+from ..nodes import node_scene, normal_run
 from ..relic_draw import draw_relics
 from ..wish import LEAVE, WISH_NODES, owned_relics
 from .copper import (
@@ -70,7 +70,7 @@ INCIDENTS = {
         },
     },
     "scene_ro5_normal1_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro5_normal1_enter": (
             option("choice_ro5_normal1_1", (("rogue_5_shield", 2),)),
             option("choice_ro5_normal1_2", (("rogue_5_divinationkit", 2),)),
@@ -78,7 +78,7 @@ INCIDENTS = {
         )},
     },
     "scene_ro5_res1_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro5_res1_enter": (
             option("choice_ro5_res1_1", (("rogue_5_divinationkit", 2),)),
             option(
@@ -375,10 +375,8 @@ class SignWish:
         return WISH_ENTER if self.content(route) else None
 
     def place(self, route, zone, floor):
-        if not self.content(route) or floor not in economy("wish.floors") or zone["id"] != f"zone_{floor}":
-            return []
-        node = place_end_column_node(zone, route.get_node_idx, NODE_KINDS["WISH"], WISH_ENTER)
-        return [node["index"]] if node is not None else []
+        """Short floors hold none; those of drawn kinds have their cells already."""
+        return []
 
     def picks(self, route, record):
         """Left, right, hidden and rarer relics, fixed when the node first needs them."""
@@ -492,5 +490,5 @@ SKY_ROWS = {**GATE_SCENES, **{enter: row for kind in SKY_NODES for enter, row in
 NODES = NodeData(
     incidents={**INCIDENTS, **SKY_ROWS}, rest=REST_CORNER, expedition=EXPEDITION,
     sacrifice=Sacrifice(events=SACRIFICE_EVENTS),
-    wish=Wish(handler=YAN_WISH),
+    wish=Wish(enter=WISH_ENTER, handler=YAN_WISH),
 )

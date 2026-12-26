@@ -1,6 +1,10 @@
 {
-  "wish.floors": {"value": [4], "source": "local"},
-  "sacrifice.fixed_floors": {"value": [3], "source": "local"},
+  "floor.length": {"value": [4, 5, 6, 6, 7], "source": "local, after the floor table of wiki.gg, whose floor V has eight columns with 命运所指"},
+  "floor.first_cells": {"value": [2, 3, 3, 3, 3], "source": "local, after the floor table of wiki.gg"},
+  "floor.kind_weights": {"value": [{"battle": 38, "elite": 8, "incident": 34, "rest": 4, "wish": 6, "shop": 10}, {"battle": 30, "elite": 14, "incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "expedition": 6, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 18, "incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10}], "source": "local, the shared estimate; floor IV without 得偿所愿, which has a column of its own there"},
+  "floor.before_end": {"value": [[], [], [["alchemy"]], [["wish"]], [["alchemy"]]], "source": "local, after the floor tables of wiki.gg and PRTS"},
+  "floor.end": {"value": [["shop"], ["alchemy"], [], ["alchemy"], []], "source": "local, after the floor table of wiki.gg"},
+  "sacrifice.fixed_floors": {"value": [3], "source": "prts, floor III has at least one 失与得"},
   "battle.pay": {"value": [[[10, 1], [12, 2]], [[12, 2], [18, 2]], [[13, 2], [25, 3]], [[15, 3], [30, 3]], [[20, 3], [36, 5]], [[20, 5], [36, 5]]], "source": "prts, base values"},
   "battle.boss_pay": {"value": [[32, 5], [36, 5], [50, 6], [70, 5]], "source": "prts, base values"},
   "battle.stage_pay": {"value": {"ro4_t_1": [5, 3], "ro4_t_2": [10, 2], "ro4_e_t_2": [25, 2], "ro4_t_3": [15, 2], "ro4_e_t_3": [25, 2], "ro4_t_4": [25, 5], "ro4_e_t_4": [36, 5], "ro4_t_5": [25, 2], "ro4_e_t_5": [25, 2], "ro4_t_6": [18, 2], "ro4_e_t_6": [25, 3], "ro4_t_7": [33, 3], "ro4_t_8": [20, 2], "ro4_e_t_8": [20, 2], "ro4_ev_1": [10, 2], "ro4_ev_2": [15, 2], "ro4_duel_1": [13, 3], "ro4_duel_2": [16, 3], "ro4_duel_3": [22, 3], "ro4_duel_b": [5, 1], "ro4_n_2_6": [16, 3], "ro4_e_2_6": [20, 5], "ro4_n_3_7": [18, 3], "ro4_e_3_7": [28, 5], "ro4_n_4_8": [20, 5], "ro4_e_4_8": [33, 5], "ro4_n_4_9": [20, 5], "ro4_e_4_9": [33, 5], "ro4_n_5_8": [25, 5], "ro4_e_5_8": [39, 6]}, "source": "prts, base values"},

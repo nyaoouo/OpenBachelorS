@@ -3,6 +3,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ....const.json_const import false
+from ....push_message import message, push
 from ....registry import Entry, Registry
 from ..game import RUN_PROGRESS
 from ..items import apply_run_resource
@@ -27,7 +28,7 @@ class Vehicle(Entry):
 
 
 def _announce_jump(manager, current):
-    manager.response.setdefault("pushMessage", []).append({"path": "rlv2VehicleRandMove", "payload": {}})
+    push(manager.response, message("rlv2VehicleRandMove", {}))
 
 
 def _gain_hope(manager, current):

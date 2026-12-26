@@ -4,7 +4,7 @@ from fastapi import APIRouter, Request
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
-from ..common import grant, open_state, rewards_supported, saved_state, table_row
+from ..common import grant, open_state, rewards_supported, saved_state, support_probe, table_row
 
 
 ACTIVITY_TYPE = "LOGIN_ONLY"
@@ -12,11 +12,9 @@ ACTIVITY_TYPE = "LOGIN_ONLY"
 router = APIRouter()
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
-    try:
-        return rewards_supported(table_row(ACTIVITY_TYPE, activity_id)["itemList"])
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    return rewards_supported(table_row(ACTIVITY_TYPE, activity_id)["itemList"])
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

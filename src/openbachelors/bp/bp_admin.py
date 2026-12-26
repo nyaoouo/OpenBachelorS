@@ -18,7 +18,7 @@ from pydantic import (
 
 from .. import activities, features
 from ..modes.run_economy_choice import choose_tiers, tier_settings
-from ..modes.season_admin import choose_seasons, season_settings
+from ..modes.season_admin import season_settings
 from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
     backup as admin_backup, gacha, graduation, mail as admin_mail, players as admin_players, shop_bundles,
@@ -601,13 +601,12 @@ async def update_season_choice(draft: SeasonChoiceDraft):
     if not changes:
         raise HTTPException(status_code=422, detail="请选择赛季。")
     try:
-        await asyncio.to_thread(choose_seasons, changes)
+        return await asyncio.to_thread(season_settings, changes)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except OSError as error:
         logger.warning("Could not save the season choice: %s", error)
         raise HTTPException(status_code=500, detail="保存赛季失败。") from error
-    return await season_choice_settings()
 
 
 @router.get("/api/run-economy")
