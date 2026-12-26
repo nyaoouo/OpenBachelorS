@@ -5,7 +5,7 @@ from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
-from ..common import grant, open_state, rewards_supported, saved_state
+from ..common import grant, open_state, rewards_supported, saved_state, support_probe
 
 
 ACTIVITY_TYPE = "SWITCH_ONLY"
@@ -20,18 +20,16 @@ def _row(activity_id):
     return const_json_loader[ACTIVITY_TABLE]["activity"][ACTIVITY_TYPE][activity_id].copy()
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
     """Tiers the page shows, with no field beyond the known ones that could hold an unlock condition."""
-    try:
-        row = _row(activity_id)
-        rewards = row["rewards"]
-        return (
-            not any(value for key, value in row.items() if key not in ROW_KEYS)
-            and bool(rewards) and rewards.keys() == row["rewardShowDatas"].keys()
-            and all(rewards_supported(tier) for tier in rewards.values())
-        )
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    row = _row(activity_id)
+    rewards = row["rewards"]
+    return (
+        not any(value for key, value in row.items() if key not in ROW_KEYS)
+        and bool(rewards) and rewards.keys() == row["rewardShowDatas"].keys()
+        and all(rewards_supported(tier) for tier in rewards.values())
+    )
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

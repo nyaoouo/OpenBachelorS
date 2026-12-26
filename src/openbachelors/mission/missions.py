@@ -664,6 +664,19 @@ def _hint_finished_missions(player_data, unfinished, missions):
         hints.enqueue(player_data, kind, mission_id, rule["description"])
 
 
+def hint_activity_missions(player_data, before, after):
+    """Announce transitions of the pages that update their own mission rows."""
+    unfinished = _open_unfinished_missions({"ACTIVITY": before})
+    _hint_finished_missions(player_data, unfinished, {"ACTIVITY": after})
+
+
+def add_mission_totals(player_data, **events):
+    """Accumulate account totals independently of the daily and weekly periods."""
+    total = player_data.extra_save.save_obj.setdefault(OPENING_COUNTERS, {}).setdefault("total", {})
+    for key, amount in events.items():
+        total[key] = total.get(key, 0) + amount
+
+
 def refresh_opening_missions(player_data, events=None, *, evaluate_medals=True):
     from ..activities import refresh_activity_missions
     from ..modes.refresh import refresh_opening_modes
@@ -722,6 +735,11 @@ def record_opening_battle_missions(player_data, attempt):
     if attempt.get("sideStoryBattleEnd") is not None or is_side_story_stage(attempt["stageId"]):
         record_opening_side_story_medal_clear(player_data, attempt, int(faketime()))
     stage = const_json_loader[STAGE_TABLE]["stages"][attempt["stageId"]]
+    if stage["stageType"] in ("MAIN", "SUB", "DAILY"):
+        squad = set(attempt.get("moduleSquad", {}).values())
+        if assist := attempt.get("moduleAssist"):
+            squad.add(assist)
+        add_mission_totals(player_data, **{f"BattleFinishWithChar:{key}": battle_times for key in squad})
     if stage["stageType"] == "MAIN" and stage["apCost"] > 0:
         events["CompleteMainStage"] = battle_times
     if stage["stageType"] == "DAILY":

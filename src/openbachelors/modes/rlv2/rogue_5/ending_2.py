@@ -1,8 +1,7 @@
 _INK = "rogue_5_relic_final_3"
 _TABLET = "rogue_5_relic_final_4"
 _INK_PRICE = 30
-_NORMAL_STAGES = frozenset(f"ro5_n_5_{index}" for index in range(1, 8))
-_ELITE_STAGES = frozenset(f"ro5_e_5_{index}" for index in range(1, 8))
+_STAGES = frozenset(f"ro5_{kind}_5_{index}" for kind in "ne" for index in range(1, 8))
 
 
 def offer_body_route(game, record):
@@ -40,24 +39,8 @@ def body_choice(route, *, scene_id, choice_id, gold, has_tablet, e4_committed):
 def body_hidden_group(route, *, floor, node_id, stage_id, has_ink):
     if route is None or route.get("phase") != "ink" or not has_ink or floor != 5:
         return None
-    encounters = route.get("encounters", ())
-    if len(encounters) != 2:
-        return None
-    normal, elite = encounters
-    if (
-        normal.get("stageId") not in _NORMAL_STAGES or elite.get("stageId") not in _ELITE_STAGES
-        or not normal.get("nodeId") or not elite.get("nodeId") or normal["nodeId"] == elite["nodeId"]
-    ):
-        return None
-
-    remaining = route.get("remaining")
-    if remaining == 100:
-        active = normal
-    elif remaining == 74:
-        active = elite
-    else:
-        return None
-    if (active["nodeId"], active["stageId"]) == (node_id, stage_id):
+    # Any two battles of the floor count, as the client does not show which ones would.
+    if node_id and stage_id in _STAGES and route.get("remaining") in (100, 74):
         return "copper_b"
 
 

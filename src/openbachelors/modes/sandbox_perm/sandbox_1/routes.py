@@ -592,11 +592,14 @@ class SandboxBasicManager:
         self.execute_buff_op(self.BuffOp.REMOVE, "season_rainy")
 
 
-def get_sandbox_manager(player_data, topic_id, request_json, response):
-    return SandboxBasicManager(player_data, topic_id, request_json, response)
+def _legacy_action(player_data, body, action):
+    response = {}
+    action(SandboxBasicManager(player_data, body["topicId"], body, response))
+    return response
 
 
 def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
+    from ....activities import refresh_activity_missions
     from ..medals import refresh_opening_reclamation_medals
     from .recipes import refresh_v2_recipes
 
@@ -620,12 +623,13 @@ def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
             refresh_v2_supply(world.theme, world.detail)
             refresh_v2_tips(world)
         refresh_opening_reclamation_medals(player_data, timestamp, topic_id=topic_id)
+        refresh_activity_missions(player_data, timestamp)
     return response
 
 
 def _v2_battle_action(player_data, request_json, action, *, keeps_settlement=False):
     def perform(world, body):
-        manager = get_sandbox_manager(player_data, body["topicId"], body, {})
+        manager = SandboxBasicManager(player_data, body["topicId"], body, {})
         return action(world, manager)
 
     return _v2_action(player_data, request_json, perform, keeps_settlement=keeps_settlement)
@@ -687,15 +691,7 @@ async def sandboxPerm_sandboxV2_setSquad(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_battle_action(player_data, request_json, set_reclamation_squad)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_setSquad()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_setSquad)
 
 
 @router.post("/sandboxPerm/sandboxV2/battleStart")
@@ -704,15 +700,7 @@ async def sandboxPerm_sandboxV2_battleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_battle_action(player_data, request_json, start_reclamation_battle)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_battleStart()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_battleStart)
 
 
 @router.post("/sandboxPerm/sandboxV2/battleFinish")
@@ -722,17 +710,8 @@ async def sandboxPerm_sandboxV2_battleFinish(player_data, request: Request):
     if player_data.is_opening:
         # A resent report of a rift's last battle must leave its settlement page open.
         return _v2_battle_action(player_data, request_json, finish_reclamation_battle, keeps_settlement=True)
-    response = {}
-
     log_battle_log_if_necessary(player_data, request_json["data"])
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_battleFinish()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_battleFinish)
 
 
 @router.post("/sandboxPerm/sandboxV2/eatFood")
@@ -741,15 +720,7 @@ async def sandboxPerm_sandboxV2_eatFood(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_battle_action(player_data, request_json, eat_food)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_eatFood()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_eatFood)
 
 
 @router.post("/sandboxPerm/sandboxV2/homeBuildSave")
@@ -758,15 +729,7 @@ async def sandboxPerm_sandboxV2_homeBuildSave(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_economy_action(player_data, request_json, save_home_buildings, challenge=True, rift=True)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_homeBuildSave()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_homeBuildSave)
 
 
 @router.post("/sandboxPerm/sandboxV2/extract")
@@ -841,15 +804,7 @@ async def sandboxPerm_sandboxV2_switchMode(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_action(player_data, request_json, OpeningReclamationV2.switch_mode)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_switchMode()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_switchMode)
 
 
 @router.post("/sandboxPerm/sandboxV2/monthBattleStart")
@@ -858,15 +813,7 @@ async def sandboxPerm_sandboxV2_monthBattleStart(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_battle_action(player_data, request_json, opening_v2_special.start_month_battle)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_monthBattleStart()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_monthBattleStart)
 
 
 @router.post("/sandboxPerm/sandboxV2/monthBattleFinish")
@@ -875,17 +822,8 @@ async def sandboxPerm_sandboxV2_monthBattleFinish(player_data, request: Request)
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_action(player_data, request_json, opening_v2_special.finish_month_battle)
-    response = {}
-
     log_battle_log_if_necessary(player_data, request_json["data"])
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_monthBattleFinish()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_monthBattleFinish)
 
 
 @router.post("/sandboxPerm/sandboxV2/racing/battleStart")
@@ -894,15 +832,7 @@ async def sandboxPerm_sandboxV2_racing_battleStart(player_data, request: Request
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_action(player_data, request_json, opening_v2_racing.start_race)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_racing_battleStart()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_racing_battleStart)
 
 
 @router.post("/sandboxPerm/sandboxV2/racing/battleFinish")
@@ -911,17 +841,8 @@ async def sandboxPerm_sandboxV2_racing_battleFinish(player_data, request: Reques
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_action(player_data, request_json, opening_v2_racing.finish_race)
-    response = {}
-
     log_battle_log_if_necessary(player_data, request_json["data"])
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_racing_battleFinish()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_racing_battleFinish)
 
 
 @router.post("/sandboxPerm/sandboxV2/racing/register")
@@ -954,15 +875,7 @@ async def sandboxPerm_sandboxV2_enterChallenge(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_action(player_data, request_json, opening_v2_special.enter_challenge)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_enterChallenge()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_enterChallenge)
 
 
 @router.post("/sandboxPerm/sandboxV2/settleChallenge")
@@ -971,15 +884,7 @@ async def sandboxPerm_sandboxV2_settleChallenge(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_action(player_data, request_json, opening_v2_special.settle_challenge)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_settleChallenge()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_settleChallenge)
 
 
 @router.post("/sandboxPerm/sandboxV2/exitChallenge")
@@ -988,15 +893,7 @@ async def sandboxPerm_sandboxV2_exitChallenge(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
         return _v2_action(player_data, request_json, opening_v2_special.exit_challenge)
-    response = {}
-
-    topic_id = request_json["topicId"]
-
-    sandbox_manager = get_sandbox_manager(player_data, topic_id, request_json, response)
-
-    sandbox_manager.sandboxPerm_sandboxV2_exitChallenge()
-
-    return response
+    return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_exitChallenge)
 
 
 @router.post("/sandboxPerm/sandboxV2/getChallengeReward")

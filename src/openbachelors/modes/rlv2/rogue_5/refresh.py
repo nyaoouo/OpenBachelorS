@@ -69,13 +69,16 @@ def show_refresh_nodes(route, current):
     if zone["id"] not in rows:
         return
     groups = rows[zone["id"]]["groups"]
-    # The second ending needs the two battles of 岁躯 where the floor put them.
+    # The second ending needs two battles of floor V, which may hold no more on one way.
     body = (route.route_state() or {}).get("body") or {}
-    kept = {battle["stageId"] for battle in body.get("encounters", ())}
+    keeps_battles = zone["id"] == "zone_5" and body.get("phase") == "ink"
+    passed = [step["position"] for step in current["player"]["trace"].copy() if step["zone"] == index]
     for _, node in zone["nodes"]:
+        if node["pos"].copy() in passed:
+            continue
         if "refresh" in node or "zone_end" in node or not len(node["next"]):
             continue
-        if "stage" in node and node["stage"] in kept:
+        if keeps_battles and "stage" in node:
             continue
         if "realContent" in node and route.hosted_kind(node) is None:
             continue

@@ -73,17 +73,31 @@ def draw_kinds(count, weights, room, rng):
     return kinds
 
 
-def draw_columns(floor, room, rng):
-    """Kinds of the first and the random columns of a floor of drawn kinds."""
-    weights, factor = floor_value(economy("floor.kind_weights"), floor), economy("floor.kind_factor")
-    weights = {kind: weight * factor.get(kind, 1) for kind, weight in weights.items()}
+def random_columns(floor):
+    """Numbers of the columns whose kinds are drawn, on a floor of `floor.length`."""
+    return range(1, economy("floor.length")[floor - 1] - 1 - len(floor_value(economy("floor.before_end"), floor)))
+
+
+def column_weights(floor):
+    """Weights of the kinds of each random column of a floor of `floor.length`."""
+    return [floor_value(economy("floor.kind_weights"), floor)] * len(random_columns(floor))
+
+
+def draw_columns(floor, column_weights, room, rng):
+    """Kinds of all columns before the end of a floor of drawn kinds; column_weights: those of its random ones."""
+    factor = economy("floor.kind_factor")
     sizes = floor_value(economy("floor.cells_weights"), floor)
+    fixed = [
+        [draw_kinds(1, {kind: 1}, room, rng)[0] for kind in kinds]
+        for kinds in floor_value(economy("floor.before_end"), floor)
+    ]
     first = floor_value(economy("floor.first_cells"), floor)
     columns = [draw_kinds(first, floor_value(economy("floor.first_weights"), floor), room, rng)]
-    for _ in range(economy("floor.length")[floor - 1] - 2):
+    for weights in column_weights:
         count = rng.choices(list(sizes), list(sizes.values()))[0]
+        weights = {kind: weight * factor.get(kind, 1) for kind, weight in weights.items()}
         columns.append(draw_kinds(count, weights, room, rng))
-    return columns
+    return [*columns, *fixed]
 
 
 def add_columns(columns, rng, stages, add, *, branching=False):
@@ -109,9 +123,12 @@ def add_columns(columns, rng, stages, add, *, branching=False):
 
 def build_map_floor(
     theme, index, floor, seed, node_index, types, *, finale=None, alternative_finales=(), extra_scene=None, route=None,
-    hosted=None,
+    hosted=None, random_weights=column_weights,
 ):
-    """A new floor; with `hosted`, {kind: (node type, cells it can fill)}, its kinds are drawn and it has no entry."""
+    """A new floor; with `hosted`, {kind: (node type, cells it can fill)}, its kinds are drawn and it has no entry.
+
+    random_weights: (floor) -> the weights of the kinds of each random column.
+    """
     battles, middle, endings = stage_choices(theme)
     drawn = hosted is not None
     rng = random.Random(f"{seed}:drawn-floor:{floor}" if drawn else f"{seed}:{floor}")
@@ -133,7 +150,10 @@ def build_map_floor(
     stages = {"battle": available_stages(battles, floor, "n"), "elite": available_stages(battles, floor, "e")}
     if drawn:
         room = {**dict.fromkeys(types, inf), **{kind: cells for kind, (_, cells) in hosted.items()}}
-        columns = add_columns(draw_columns(floor, room, rng), rng, stages, add, branching=True)
+        kinds = draw_columns(floor, random_weights(floor), room, rng)
+        if route is not None and route.get("extra_scene"):
+            kinds[-1] = kinds[-1][:EXTRA_SCENE_ROW]
+        columns = add_columns(kinds, rng, stages, add, branching=True)
     else:
         entry = add(0, 0, "shop")
         columns = add_columns(floor_value(economy("floor.columns"), floor), rng, stages, add)
@@ -141,6 +161,8 @@ def build_map_floor(
         columns.insert(0, [entry])
 
     end_column = len(columns)
+    ends = (drawn and floor_value(economy("floor.end"), floor)) or ("shop",)
+    ends = [kind if kind in node_types else "shop" for kind in ends]
     last = []
     if floor == 3 and middle:
         boss = add(end_column, 0, "boss", stage=rng.choice(middle), end=drawn)
@@ -158,18 +180,24 @@ def build_map_floor(
                 stage for stage in final_stages
                 if stage == finale or stage not in alternative_finales
             ]
+        if route_stages is None:
+            # Without a route the default ending of the floor is the only way on.
+            final_stages = final_stages[:1]
         last.extend(add(end_column, y, "boss", stage=stage) for y, stage in enumerate(final_stages))
         if route is not None and route["extra_floor"]:
             for boss in last:
+                if drawn:
+                    boss["zone_end"] = True
+                    continue
                 exit_node = add(end_column + 1, boss["pos"]["y"], "shop", end=True)
                 boss["next"] = [exit_node["pos"]]
-        elif route_stages is None and floor < max(endings.values()):
-            for kind in (drawn and floor_value(economy("floor.end"), floor)) or ("shop",):
-                last.append(add(end_column, len(last), kind if kind in node_types else "shop", end=True))
+        elif not final_stages:
+            for kind in ends:
+                last.append(add(end_column, len(last), kind, end=True))
         if route is None and extra_scene is not None:
             incident = add(end_column, len(last), "incident")
             incident["realContent"] = {"scene": extra_scene}
-            exit_node = add(end_column + 1, incident["pos"]["y"], "shop", end=True)
+            exit_node = add(end_column + 1, incident["pos"]["y"], ends[0], end=True)
             incident["next"] = [exit_node["pos"]]
             last.append(incident)
 
@@ -180,12 +208,12 @@ def build_map_floor(
         position = incident["pos"]
         target = last[0]
         if "stage" in target:
-            following = add(end_column + 1, position["y"], "boss", stage=target["stage"])
+            following = add(end_column + 1, position["y"], "boss", stage=target["stage"], end="zone_end" in target)
             if target["next"]:
                 exit_node = add(end_column + 2, position["y"], "shop", end=True)
                 following["next"] = [exit_node["pos"]]
         else:
-            following = add(end_column + 1, position["y"], "shop", end=True)
+            following = add(end_column + 1, position["y"], ends[0], end=True)
         incident["next"] = [following["pos"]]
         last.append(incident)
 

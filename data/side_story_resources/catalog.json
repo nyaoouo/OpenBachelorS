@@ -538,10 +538,6 @@
           "path": "26-11-27-15-06-12-efc79de24ad9a513/anon_265b80a6d533b180480b50b7711c67cb.dat"
         },
         {
-          "name": "anon/c2ab6e5fae08361daff5bfef0464b6da.bin",
-          "path": "26-11-27-15-06-12-efc79de24ad9a513/anon_c2ab6e5fae08361daff5bfef0464b6da.dat"
-        },
-        {
           "name": "arts/guidebookpages/activity/[pack]act54side.ab",
           "path": "26-11-27-15-06-12-efc79de24ad9a513/arts_guidebookpages_activity_[pack]act54side.dat"
         },
@@ -3389,10 +3385,6 @@
           "path": "26-12-23-16-37-55-744f8226ee9df71e/anon_08c806cc5bd9be116bd6edc50ef4f8cb.dat"
         },
         {
-          "name": "anon/5db6044af225b0921e03165714900788.bin",
-          "path": "26-12-23-16-37-55-744f8226ee9df71e/anon_5db6044af225b0921e03165714900788.dat"
-        },
-        {
           "name": "arts/ui/stage_mappreview_h2_act52side_1_0.ab",
           "path": "26-12-23-16-37-55-744f8226ee9df71e/arts_ui_stage_mappreview_h2_act52side_1_0.dat"
         },
@@ -5976,10 +5968,6 @@
           "path": "26-12-23-16-37-55-ee84068e4999d1ed/anon_08c806cc5bd9be116bd6edc50ef4f8cb.dat"
         },
         {
-          "name": "anon/5db6044af225b0921e03165714900788.bin",
-          "path": "26-12-23-16-37-55-ee84068e4999d1ed/anon_5db6044af225b0921e03165714900788.dat"
-        },
-        {
           "name": "arts/ui/stage_mappreview_h2_act3break_1_0.ab",
           "path": "26-12-23-16-37-55-ee84068e4999d1ed/arts_ui_stage_mappreview_h2_act3break_1_0.dat"
         },
@@ -6937,6 +6925,669 @@
         {
           "name": "spritepack/ui_zone_home_theme_act2break.ab",
           "path": "26-12-23-16-37-55-bdd1513b3f4ac04e/spritepack_ui_zone_home_theme_act2break.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act1break": {
+      "directory": "26-12-23-16-37-55-8357a34235f083a6",
+      "delta": "26-12-23-16-37-55-8357a34235f083a6/delta.json",
+      "levelBundle": "anon/a5c4fa292c53c421d1a3e46921ab63a6.bin",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "asset": "level_act1break_01",
+          "signedSourceSha256": "0cec870b010858acd2917a6fce35b2abb96024c5822e764bec4d893e2af7f3ee",
+          "v080FlatbufferSha256": "99691b884b3eae61209450d73896d6c8748d0763f579a50677f9dd8990dfc988",
+          "v080Size": 7572,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "asset": "level_act1break_02",
+          "signedSourceSha256": "5bd647571aaa16eda5902be858c08d67fb607a12e7700f685f0f80abbc4c1108",
+          "v080FlatbufferSha256": "40f54f989a5a9f1ba7f0669a8253880bed42d2b97c103e7be43b7a6dd444c18f",
+          "v080Size": 9728,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "asset": "level_act1break_03",
+          "signedSourceSha256": "b5742148b1ddee7b5438cadaf589c1edb2aa70e2674064d75ec1679af87bbd1b",
+          "v080FlatbufferSha256": "51aedf1d4731ede1fe9a0eac6bfa61e0eeb5de0ecd7b7e6a174bd43cab00be30",
+          "v080Size": 10636,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "asset": "level_act1break_04",
+          "signedSourceSha256": "0b583d8544ed5f88e7c359bf3ce81d777135e8522f1a667152510faa71207520",
+          "v080FlatbufferSha256": "5837f8cfbae3d711efdde44eea925152b5e1f8e9f814f9253b32d53f953e7e92",
+          "v080Size": 7964,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_05",
+          "signedSourceSha256": "a559d54b2682c4832fd3927b63abad1ff2e7e3f374076bd226b6498a74d82a58",
+          "v080FlatbufferSha256": "13df87ed98c68ac7d6f3657487e4de8176d3bbd3e205299665b747bb5b1fa14b",
+          "v080Size": 13844,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "asset": "level_act1break_06",
+          "signedSourceSha256": "dede8768364f0895933044cfdb4d1709744344e94d1f98ac5c7a07e6796e47e0",
+          "v080FlatbufferSha256": "35beb1779ff6dd94d7562369aea05f79573ed67ec7f83c7c046cb91c13a9bb7e",
+          "v080Size": 12520,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "asset": "level_act1break_07",
+          "signedSourceSha256": "d4bffbfe9d9a9f6f0759ca1aa3f5911dd19f3705b058a74aa200940e183af12e",
+          "v080FlatbufferSha256": "68ffe464886480032d6ed28f063295085ba3c284c03c10ccff5c3712d52545e2",
+          "v080Size": 14696,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "asset": "level_act1break_08",
+          "signedSourceSha256": "93c690abadde28a4d5341c79069c201ad4ca234a0f277ca791fb1bdbe35fd5c2",
+          "v080FlatbufferSha256": "e757d8b6b31a1f268fa8e40657228cf3a25ade35b8ca97048e3c01874b9a016b",
+          "v080Size": 8872,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_09",
+          "signedSourceSha256": "e9e49834b656891e9cd2141de60c4e125b6b1f0421f38c569b062981cb672a40",
+          "v080FlatbufferSha256": "fc26bd7c1aa6d5f7c4e626f1e83543bce3ae54d47f526c2fc2604241fb9d0bc4",
+          "v080Size": 11184,
+          "verifiedEnemyAttributeTables": 4
+        },
+        {
+          "asset": "level_act1break_10",
+          "signedSourceSha256": "37c0f07bc4dd7fde75036962a8edc365b39ad2baa84c661f84e1ff74fdf8d72d",
+          "v080FlatbufferSha256": "9b0a994a5038a8e6d5b80e5c18028e81f6446bc54c10ba6c260f0467e823e2cd",
+          "v080Size": 13400,
+          "verifiedEnemyAttributeTables": 5
+        },
+        {
+          "asset": "level_act1break_11",
+          "signedSourceSha256": "9b359736a498afde2df910e39f0a0121e39e5258b5bdb747fe57def55b0634c8",
+          "v080FlatbufferSha256": "9acac922bfd72ff006654e889d3527414b35b52a79eb2e00b5f52ac0726039d6",
+          "v080Size": 13128,
+          "verifiedEnemyAttributeTables": 4
+        },
+        {
+          "asset": "level_act1break_12",
+          "signedSourceSha256": "5d742b13fec771989ac54be7f17a88c700821d116ddf141f91157d1b602f255c",
+          "v080FlatbufferSha256": "17f7f229356ee7951b4c8bb421d8a95394ce25d54229eda26295419899e5f7dc",
+          "v080Size": 12200,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "asset": "level_act1break_13",
+          "signedSourceSha256": "48c07ba70bb81f84f7137d8f5b591930d2324485a2d71262f3093ee5b185bdbf",
+          "v080FlatbufferSha256": "02576143dd24b2aaee9b1f4bae574ec2b122952cea607fbe341fdb35e0039a14",
+          "v080Size": 12876,
+          "verifiedEnemyAttributeTables": 6
+        },
+        {
+          "asset": "level_act1break_14",
+          "signedSourceSha256": "6434a7bbaee23256cd0889b03bf784445ad5a004d36bdcd85a060cd401abf99b",
+          "v080FlatbufferSha256": "223f71e3da1c21f68110e6f4ab473881623d48483b72a3f8222f2a6d98e53902",
+          "v080Size": 13480,
+          "verifiedEnemyAttributeTables": 7
+        },
+        {
+          "asset": "level_act1break_15",
+          "signedSourceSha256": "28ef2ce9eedf74961198417566d2ad397cd5e3f6fc2fc382d51927f57fc4dfdb",
+          "v080FlatbufferSha256": "7f0623352073379731a9c7c4dc15297301a7c50179b81f08c0e03cfa55a449a7",
+          "v080Size": 14196,
+          "verifiedEnemyAttributeTables": 7
+        },
+        {
+          "asset": "level_act1break_16",
+          "signedSourceSha256": "2510fb4f354a8081fed2077348f64b72259086e692f8aa17712867e7f7653d26",
+          "v080FlatbufferSha256": "30e208c35beca1f4f62db55fc7d7c770f400430d4d859d34f69ba2075d886fcf",
+          "v080Size": 13296,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "asset": "level_act1break_sp01",
+          "signedSourceSha256": "cb801df4f44144399d85710582a9e44132d57724f230ee946f22112866c84a8e",
+          "v080FlatbufferSha256": "aaa06ee3ba4598623f9318a6b71af02730b5584760e265b7031823293c4d2568",
+          "v080Size": 3020,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp02",
+          "signedSourceSha256": "bded29917c82a4dfdf4f3c2375e5724a56426e7c35691c01a37c7453bbc541c8",
+          "v080FlatbufferSha256": "dffb42a9d2bc490f3018e98bff2a0eaf74ad352ec1028a368a0a32dadd20e2a1",
+          "v080Size": 3700,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp03",
+          "signedSourceSha256": "6f096435b475ac77f7378862f1ca267923318da0743f2eeae0b44d37f7a67cde",
+          "v080FlatbufferSha256": "035a50a8bab9e8aee12b9f6287431c32ffd540bf209bbe07d3597507f9235cab",
+          "v080Size": 3988,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp04",
+          "signedSourceSha256": "e17a70693bd52d09ee71097077e0bc632185309d9b1b2a33eda6cd7393ca65dc",
+          "v080FlatbufferSha256": "7143ca472339d5e64cc10a4ab119d728d665e7fb7971e43182a2bc091b6aa346",
+          "v080Size": 9672,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp05",
+          "signedSourceSha256": "9c92b28c74fb71623110f2e293b0358f93b35b326c176b4653982877db8b22aa",
+          "v080FlatbufferSha256": "02a91c071f7d6a0d20100eaa89e9012c8dae84d1e4aa1735af962ab70c60ddc9",
+          "v080Size": 9692,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp06",
+          "signedSourceSha256": "b092a71557a72649b74a3ba74f2723d3c5f105e7c157d78e6b7eba731f97d9cb",
+          "v080FlatbufferSha256": "cefe0ccd22a6a6b7f68e612a40b4f158f8e0ca6dd52145d2dae4f9165948bc5a",
+          "v080Size": 4700,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp07",
+          "signedSourceSha256": "102d119b3249068472dbc6827decccd60e3d86450de030e5e868e5b97cc043bf",
+          "v080FlatbufferSha256": "3f61371e0e6fdab5cfc2dcd6b0f9c67992981d0cb2837b7a5ae8934f459d949e",
+          "v080Size": 4788,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp08",
+          "signedSourceSha256": "9b3c354641fb0c3be846faf30da4b37c8174430fc57f1cfd7c3bc5b5edb8703f",
+          "v080FlatbufferSha256": "8ead8d69e911c87ef75ddd048010e09ec210a6b013b26b0d95aa1ea9256a34fa",
+          "v080Size": 4992,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp09",
+          "signedSourceSha256": "cbb99dbd7fce908bf2001eb91a512865f46bc25b492c9484dfb42252396b4416",
+          "v080FlatbufferSha256": "1082c9742fe74f5e4d6022b20c3f2d7826386d3b547c0f74ff94870de84c808b",
+          "v080Size": 6652,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp10",
+          "signedSourceSha256": "f9ccd8786fbf795997cb41c4bda59f90639d5a3224026cd811a141c1a04a2435",
+          "v080FlatbufferSha256": "6db8294ba48b6a28706b981df4f6ab57654daa88f137d1f5e6f4af25af3907a3",
+          "v080Size": 4552,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp11",
+          "signedSourceSha256": "69f7de130d82bd0454f3878dd67a6c84d3b49ef60e8ab9d96faa5ac4af6cf372",
+          "v080FlatbufferSha256": "79c52ff0f9c8a121a2bdf8cd1a056ef3baa3dce7589e6bb0760d29e95bc82a1f",
+          "v080Size": 5184,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp12",
+          "signedSourceSha256": "2d686d873ca9019f44088e4b421286da97a0a276554cb6f9469fdc2419a3314e",
+          "v080FlatbufferSha256": "ecf09d10b7faeb1e2d9e75623c5e561c80634e57691a0b289f96040a630b10cf",
+          "v080Size": 8856,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp13",
+          "signedSourceSha256": "23a93c5be21f53b27d8a0616167e7aed9c81dd105fd3e33d30a7bcdf90850e27",
+          "v080FlatbufferSha256": "68e18319e997d9c00aa2fafee12ea25dda5eb050884ecbc3629528957f7ca6cf",
+          "v080Size": 7788,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp14",
+          "signedSourceSha256": "51056c7697c6a612e96eccff379f7b8df2fea98161c2e707285c2b96c06d2985",
+          "v080FlatbufferSha256": "65c9d7f5511bc19960b949dc5b26ea89dab774594121584deef4f535d9924432",
+          "v080Size": 6060,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp15",
+          "signedSourceSha256": "142313292c63c6e6e3d4ca628d20ab0c76a1362b3170a1d9533893b2ff21a5b5",
+          "v080FlatbufferSha256": "7bc4e6e129396e366148bc20c7d55f7361d28f6ca417551a65d1511252965b50",
+          "v080Size": 6328,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act1break_sp16",
+          "signedSourceSha256": "d16a0edaa929a4ab77ead06d302648613cd6f50793630d90afed8a38b396377d",
+          "v080FlatbufferSha256": "8af2fe77279f6a8ef40d74b5b229a27bfbf72379dae2d608e72788b32b6e9f41",
+          "v080Size": 6392,
+          "verifiedEnemyAttributeTables": 0
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act1break.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/activity_[uc]act1break.dat"
+        },
+        {
+          "name": "anon/a5c4fa292c53c421d1a3e46921ab63a6.bin",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/anon_a5c4fa292c53c421d1a3e46921ab63a6.dat"
+        },
+        {
+          "name": "arts/maps/map_doss_shore/animation/s_outworld_water.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/arts_maps_map_doss_shore_animation_s_outworld_water.dat"
+        },
+        {
+          "name": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act1break_1_0.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/arts_ui_stage_mappreview_h2_act1break_1_0.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act1break_a_0.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/arts_ui_stage_mappreview_h2_act1break_a_0.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act1break/m_bat2_vectorbreak2.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/audio_sound_beta_2_music_act1break_m_bat2_vectorbreak2.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act1vecb/m_bat_rosmontis.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/audio_sound_beta_2_music_act1vecb_m_bat_rosmontis.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/audio_sound_beta_2_music_act1vecb_m_vectorbreak0_sys.dat"
+        },
+        {
+          "name": "local/history/act1break/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/local_history_act1break_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_01/level_act1break_01.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_01_level_act1break_01.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_01/level_act1break_01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_01_level_act1break_01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_01/level_act1break_01_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_01_level_act1break_01_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_02/level_act1break_02.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_02_level_act1break_02.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_02/level_act1break_02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_02_level_act1break_02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_02/level_act1break_02_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_02_level_act1break_02_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_03/level_act1break_03.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_03_level_act1break_03.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_03/level_act1break_03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_03_level_act1break_03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_03/level_act1break_03_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_03_level_act1break_03_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_04/level_act1break_04.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_04_level_act1break_04.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_04/level_act1break_04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_04_level_act1break_04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_04/level_act1break_04_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_04_level_act1break_04_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_05/level_act1break_05.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_05_level_act1break_05.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_05/level_act1break_05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_05_level_act1break_05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_05/level_act1break_05_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_05_level_act1break_05_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_06/level_act1break_06.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_06_level_act1break_06.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_06/level_act1break_06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_06_level_act1break_06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_06/level_act1break_06_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_06_level_act1break_06_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_07/level_act1break_07.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_07_level_act1break_07.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_07/level_act1break_07/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_07_level_act1break_07_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_07/level_act1break_07_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_07_level_act1break_07_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_08/level_act1break_08.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_08_level_act1break_08.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_08/level_act1break_08/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_08_level_act1break_08_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_08/level_act1break_08_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_08_level_act1break_08_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_09/level_act1break_09.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_09_level_act1break_09.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_09/level_act1break_09/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_09_level_act1break_09_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_09/level_act1break_09_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_09_level_act1break_09_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_10/level_act1break_10.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_10_level_act1break_10.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_10/level_act1break_10/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_10_level_act1break_10_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_10/level_act1break_10_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_10_level_act1break_10_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_11/level_act1break_11.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_11_level_act1break_11.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_11/level_act1break_11/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_11_level_act1break_11_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_11/level_act1break_11_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_11_level_act1break_11_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_12/level_act1break_12.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_12_level_act1break_12.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_12/level_act1break_12/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_12_level_act1break_12_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_12/level_act1break_12_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_12_level_act1break_12_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_13/level_act1break_13.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_13_level_act1break_13.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_13/level_act1break_13/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_13_level_act1break_13_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_13/level_act1break_13_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_13_level_act1break_13_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_14/level_act1break_14.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_14_level_act1break_14.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_14/level_act1break_14/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_14_level_act1break_14_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_14/level_act1break_14_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_14_level_act1break_14_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_15/level_act1break_15.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_15_level_act1break_15.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_15/level_act1break_15/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_15_level_act1break_15_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_15/level_act1break_15_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_15_level_act1break_15_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_16/level_act1break_16.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_16_level_act1break_16.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_16/level_act1break_16/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_16_level_act1break_16_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_16/level_act1break_16_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_16_level_act1break_16_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp01/level_act1break_sp01.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp01_level_act1break_sp01.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp01/level_act1break_sp01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp01_level_act1break_sp01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp01/level_act1break_sp01_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp01_level_act1break_sp01_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp02/level_act1break_sp02.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp02_level_act1break_sp02.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp02/level_act1break_sp02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp02_level_act1break_sp02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp02/level_act1break_sp02_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp02_level_act1break_sp02_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp03/level_act1break_sp03.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp03_level_act1break_sp03.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp03/level_act1break_sp03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp03_level_act1break_sp03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp03/level_act1break_sp03_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp03_level_act1break_sp03_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp04/level_act1break_sp04.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp04_level_act1break_sp04.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp04/level_act1break_sp04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp04_level_act1break_sp04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp04/level_act1break_sp04_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp04_level_act1break_sp04_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp05/level_act1break_sp05.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp05_level_act1break_sp05.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp05/level_act1break_sp05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp05_level_act1break_sp05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp05/level_act1break_sp05_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp05_level_act1break_sp05_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp06/level_act1break_sp06.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp06_level_act1break_sp06.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp06/level_act1break_sp06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp06_level_act1break_sp06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp06/level_act1break_sp06_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp06_level_act1break_sp06_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp07/level_act1break_sp07.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp07_level_act1break_sp07.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp07/level_act1break_sp07/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp07_level_act1break_sp07_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp07/level_act1break_sp07_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp07_level_act1break_sp07_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp08/level_act1break_sp08.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp08_level_act1break_sp08.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp08/level_act1break_sp08/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp08_level_act1break_sp08_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp08/level_act1break_sp08_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp08_level_act1break_sp08_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp09/level_act1break_sp09.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp09_level_act1break_sp09.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp09/level_act1break_sp09/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp09_level_act1break_sp09_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp09/level_act1break_sp09_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp09_level_act1break_sp09_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp10/level_act1break_sp10.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp10_level_act1break_sp10.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp10/level_act1break_sp10/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp10_level_act1break_sp10_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp10/level_act1break_sp10_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp10_level_act1break_sp10_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp11/level_act1break_sp11.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp11_level_act1break_sp11.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp11/level_act1break_sp11/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp11_level_act1break_sp11_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp11/level_act1break_sp11_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp11_level_act1break_sp11_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp12/level_act1break_sp12.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp12_level_act1break_sp12.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp12/level_act1break_sp12/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp12_level_act1break_sp12_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp12/level_act1break_sp12_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp12_level_act1break_sp12_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp13/level_act1break_sp13.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp13_level_act1break_sp13.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp13/level_act1break_sp13/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp13_level_act1break_sp13_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp13/level_act1break_sp13_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp13_level_act1break_sp13_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp14/level_act1break_sp14.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp14_level_act1break_sp14.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp14/level_act1break_sp14/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp14_level_act1break_sp14_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp14/level_act1break_sp14_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp14_level_act1break_sp14_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp15/level_act1break_sp15.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp15_level_act1break_sp15.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp15/level_act1break_sp15/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp15_level_act1break_sp15_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp15/level_act1break_sp15_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp15_level_act1break_sp15_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp16/level_act1break_sp16.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp16_level_act1break_sp16.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp16/level_act1break_sp16/lightingdata.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp16_level_act1break_sp16_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1break/level_act1break_sp16/level_act1break_sp16_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp16_level_act1break_sp16_lighting_settings.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act1break.ab",
+          "path": "26-12-23-16-37-55-8357a34235f083a6/spritepack_ui_zone_home_theme_act1break.dat"
         }
       ],
       "dynamicModels": []
@@ -8385,15 +9036,6 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-11-27-15-06-12-efc79de24ad9a513/anon_c2ab6e5fae08361daff5bfef0464b6da.dat",
-      "bytes": 2378,
-      "sha256": "c6eda2b3c5ac93b4507bf0bf61e5ee33a216537cd64459a725bfedb87b9d009f",
-      "cdnVersion": "26-09-09-07-16-57_d4e461",
-      "member": "anon/c2ab6e5fae08361daff5bfef0464b6da.bin",
-      "memberSha256": "ff466136bb4165e89a59c7a786392e61789a995e65fd3660f8a97ca0ccd7fbbe",
-      "memberBytes": 2846
-    },
-    {
       "path": "26-11-27-15-06-12-efc79de24ad9a513/arts_guidebookpages_activity_[pack]act54side.dat",
       "bytes": 173968,
       "sha256": "5e5de04a965fa953b068af9c6683bc2f0a9985fdc67a691e464d56ca0f548659",
@@ -8465,8 +9107,8 @@
     },
     {
       "path": "26-11-27-15-06-12-efc79de24ad9a513/delta.json",
-      "bytes": 145595,
-      "sha256": "9a8508184e378e49e0d6b57a9bb141e8e2fd39bedda98e8b83329af997acbcb0"
+      "bytes": 145103,
+      "sha256": "cbc2a34ea5d8dab6f367442fbc711030b408a0e8f66bf619fdc77a3b9ba2f73b"
     },
     {
       "path": "26-11-27-15-06-12-efc79de24ad9a513/local_history_act54side_scenes_lightingsettings_lighting_settings.dat",
@@ -12505,15 +13147,6 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-744f8226ee9df71e/anon_5db6044af225b0921e03165714900788.dat",
-      "bytes": 2386,
-      "sha256": "fddea76a307e1d52b3f04c740c63ae8e0f4d69bdd29a5705559d1c1f969b89ae",
-      "cdnVersion": "26-10-22-14-02-11-51447808",
-      "member": "anon/5db6044af225b0921e03165714900788.bin",
-      "memberSha256": "4eb6c3064ae938d01a7613b41c1a052020dc1ba26dbebd87990369dfdac04fe7",
-      "memberBytes": 2854
-    },
-    {
       "path": "26-12-23-16-37-55-744f8226ee9df71e/arts_ui_stage_mappreview_h2_act52side_1_0.dat",
       "bytes": 524686,
       "sha256": "4920743c6e6a0351e63735ef04041684d9b20881d4c56117e86f77ef72185513",
@@ -12551,8 +13184,8 @@
     },
     {
       "path": "26-12-23-16-37-55-744f8226ee9df71e/delta.json",
-      "bytes": 126946,
-      "sha256": "4e302c4ca50dc68c146a83ae628e13eb27d3bcb29a2928695378aa96a2410333"
+      "bytes": 126454,
+      "sha256": "14cb81aa492102b84f6bf9c8a6a1e74fb8aea0927ed85fcfcbc803270304215a"
     },
     {
       "path": "26-12-23-16-37-55-744f8226ee9df71e/local_history_act52side_arts_ui_stage_[uc]homeentry.dat",
@@ -16930,15 +17563,6 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-ee84068e4999d1ed/anon_5db6044af225b0921e03165714900788.dat",
-      "bytes": 2386,
-      "sha256": "fddea76a307e1d52b3f04c740c63ae8e0f4d69bdd29a5705559d1c1f969b89ae",
-      "cdnVersion": "26-10-22-14-02-11-51447808",
-      "member": "anon/5db6044af225b0921e03165714900788.bin",
-      "memberSha256": "4eb6c3064ae938d01a7613b41c1a052020dc1ba26dbebd87990369dfdac04fe7",
-      "memberBytes": 2854
-    },
-    {
       "path": "26-12-23-16-37-55-ee84068e4999d1ed/arts_ui_stage_mappreview_h2_act3break_1_0.dat",
       "bytes": 770857,
       "sha256": "3e573373c35505ea87a831e9480f29db40dbc61c5665e5767c0a73e35bdbb74b",
@@ -17003,8 +17627,8 @@
     },
     {
       "path": "26-12-23-16-37-55-ee84068e4999d1ed/delta.json",
-      "bytes": 189169,
-      "sha256": "cceb45733fefa0df47cd8e516b79fbd17cdaf082c9b5aa2dbc1fd0868a64e9dd"
+      "bytes": 188677,
+      "sha256": "76a26da3bab0d6a4556ec6d3aa5b9709c31298c10c3a61634dc1b528e626c43d"
     },
     {
       "path": "26-12-23-16-37-55-ee84068e4999d1ed/local_history_act3break_arts_ui_stage_[uc]homeentry.dat",
@@ -18838,6 +19462,993 @@
       "member": "spritepack/ui_zone_home_theme_act2break.ab",
       "memberSha256": "5b18b48acf225e07e3161a13cb321f46be71b7d3ea9b52243b5e9e43681e3d65",
       "memberBytes": 271197
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/activity_[uc]act1break.dat",
+      "bytes": 852776,
+      "sha256": "fce1ab07b7f1181111d0f5bbb07faa83796d1a980fab99957a42dd0228b44333",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "activity/[uc]act1break.ab",
+      "memberSha256": "ea058620ea13f8b0cace05c98a0f54c687e9426da4c5b27f519fb3de0bbf20ae",
+      "memberBytes": 953546
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/anon_a5c4fa292c53c421d1a3e46921ab63a6.dat",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "anon/a5c4fa292c53c421d1a3e46921ab63a6.bin",
+      "memberSha256": "7d4eff0a82fa7c1c7cba2baf7ea1650fc83b9ed8a985b9248672fcd3881888d1",
+      "memberBytes": 3807785,
+      "original": {
+        "file": "anon_a5c4fa292c53c421d1a3e46921ab63a6.dat",
+        "bytes": 2530523,
+        "sha256": "b17190d993076d07711fe5ed268e6056210cac40a6c1c5c0165c5df25b399e3f",
+        "member": "anon/a5c4fa292c53c421d1a3e46921ab63a6.bin",
+        "memberSha256": "e9e67f3a905dbe1beecd96db8b6aa16822b7a5bf5ff128d446260eea56696c65",
+        "memberBytes": 3440016
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/arts_maps_map_doss_shore_animation_s_outworld_water.dat",
+      "bytes": 8934,
+      "sha256": "b99cbea1caf738a4263a3476fa01caf769cbd30d06a979550001a395ec371aa3",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "arts/maps/map_doss_shore/animation/s_outworld_water.ab",
+      "memberSha256": "38c639a592741ae8f06bda49eed854fbb8483a2a5898c0c4d4d36a856def73e6",
+      "memberBytes": 13398
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat",
+      "bytes": 5577,
+      "sha256": "c534e9e7e6a873ed1f496528dd1e5bc99c1bcdb205dacc8f2e711cdc2177bc0d",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+      "memberSha256": "9d031c59a9c53b121eb51cf6cff68ac6cb0bf8a1454cefd2aa4f41b863799863",
+      "memberBytes": 7414
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/arts_ui_stage_mappreview_h2_act1break_1_0.dat",
+      "bytes": 770609,
+      "sha256": "5b2c1fa534b271bba77a03377bfb2ce86aebcf5b0fce895de549b52c29a7c9b3",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "arts/ui/stage_mappreview_h2_act1break_1_0.ab",
+      "memberSha256": "2766fb554eaf6e9a8934c5ac8448a5bedbd4ada1ab461ab7574bcedecd6397ba",
+      "memberBytes": 792464
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/arts_ui_stage_mappreview_h2_act1break_a_0.dat",
+      "bytes": 1255861,
+      "sha256": "e455e38302cb69c2769c3cea95df847afb399ed0e66ac90d01f0f40619650fa2",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "arts/ui/stage_mappreview_h2_act1break_a_0.ab",
+      "memberSha256": "6f82a8785766008df4c3bbbd785bd099d6e29ecd2d001aa5eecd5a0aab31da3d",
+      "memberBytes": 1301070
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/audio_sound_beta_2_music_act1break_m_bat2_vectorbreak2.dat",
+      "bytes": 2471234,
+      "sha256": "c3691f909c84517f13322878d91742cde1eff4123f2eb1620f7b1c4a96e309b8",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "audio/sound_beta_2/music/act1break/m_bat2_vectorbreak2.ab",
+      "memberSha256": "e00892c25400dc5d0473fe438e983e2b5917707e84097d4d137e82d3790b619f",
+      "memberBytes": 2472912
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/audio_sound_beta_2_music_act1vecb_m_bat_rosmontis.dat",
+      "bytes": 2603037,
+      "sha256": "eb20a6b3153ef5281766fcb5065acb6b82ba3c1ab8acff2bc75ceb1ff4b61b22",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "audio/sound_beta_2/music/act1vecb/m_bat_rosmontis.ab",
+      "memberSha256": "9f5a97f50d210d480579c49f63d7200d143dd2920afad8b04d022c30b9e4cab6",
+      "memberBytes": 2604195
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/audio_sound_beta_2_music_act1vecb_m_vectorbreak0_sys.dat",
+      "bytes": 1565914,
+      "sha256": "a438c0d75b7366ce5e56cb1094f8c1686c91aebcd90db8edf362cfa0325f9ce3",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "audio/sound_beta_2/music/act1vecb/m_vectorbreak0_sys.ab",
+      "memberSha256": "6f9f2f4507babbeeb27b27c085e72a5321700ccb8236301c312b380c8242d6b5",
+      "memberBytes": 1567265
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/delta.json",
+      "bytes": 186947,
+      "sha256": "c9b87d596c2aa6d501c9644b89569d6fb4717aa754c7ad91b27c1df54edb7adb"
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/local_history_act1break_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "local/history/act1break/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "231c5de41a285c97e6dd23f5137d80d2312e3831fa216d0b9f2888817f2bad52",
+      "memberBytes": 435843,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 397732,
+        "sha256": "57836767392ba79810eedf44781311e3aded44cb5d4489c0576b86a090f721c0",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "33e435e89afa51b1891af14f0e52a3f2cd4970ca1b2b8575871473255d0026f3",
+        "memberBytes": 409842
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/patches.zip",
+      "bytes": 59471,
+      "sha256": "0530f2e27b5db1ef656c3799c56ad15444ba22a912b4de6ba0ec7f75a2c81c0c"
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_01_level_act1break_01.dat",
+      "bytes": 880444,
+      "sha256": "02891ee1e19d114e492aef974b46c81fa8ebbd2705a5c253d6144f9d3dd81d52",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_01/level_act1break_01.ab",
+      "memberSha256": "8d6f5123f6277fb32de26ec1cc64d6af7af6e7964084a329cb3dc36a731dc7a5",
+      "memberBytes": 1166692
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_01_level_act1break_01_lighting_settings.dat",
+      "bytes": 1627,
+      "sha256": "cecdc6c3b2f36a9d5954233a7ed252fbdca615d654f7db8807b5f9cf1b48885a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_01/level_act1break_01_lighting_settings.ab",
+      "memberSha256": "3c14664af96cf7a7293c44ba47a5d72bd57869858171e58506bc3341357210f8",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_01_level_act1break_01_lightingdata.dat",
+      "bytes": 441300,
+      "sha256": "2efb229a4d442c2a33980e4be20a08e3437b904f5f4a67f1bda4babf7395caf9",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_01/level_act1break_01/lightingdata.ab",
+      "memberSha256": "113be262859fbc2c37daf8d8be7a38c0b5b97704e5576c7fd685c328e59ebce7",
+      "memberBytes": 505083
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_02_level_act1break_02.dat",
+      "bytes": 427781,
+      "sha256": "e2538b82cd0e981f1132c8a0aeea529aa00e873467e605bf0b39bb406d104226",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_02/level_act1break_02.ab",
+      "memberSha256": "5a4399d07ba8f524a029c89967d167040ecc5f75a5f603eb13a5be19f34e93c4",
+      "memberBytes": 553952
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_02_level_act1break_02_lighting_settings.dat",
+      "bytes": 1649,
+      "sha256": "c8da0a559b53b4ce797bebdee77ac369cad57e61747524237029c357a9fbe3ee",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_02/level_act1break_02_lighting_settings.ab",
+      "memberSha256": "eb1172334bf2d3b2a01502bb9f608cfe02c83e21f63836a80b8d5893803885ef",
+      "memberBytes": 1750
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_02_level_act1break_02_lightingdata.dat",
+      "bytes": 374938,
+      "sha256": "b12f4f42a95e76d5fbf8eaa688d3682c9d04eb56f442e84b52947ae591812334",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_02/level_act1break_02/lightingdata.ab",
+      "memberSha256": "0934fce15e342b44c8889182c44e988e5dc31284ba9187ce6043682ec2af6dd6",
+      "memberBytes": 418767
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_03_level_act1break_03.dat",
+      "bytes": 691234,
+      "sha256": "576da222e696e6df8bded6f4f4ff792e269cccb3d0b2e0930e8b41eedadae537",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_03/level_act1break_03.ab",
+      "memberSha256": "9012129b12342cbf2ab271b7ba1420b81f0d85213a0f71e63aa933a150256881",
+      "memberBytes": 899950
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_03_level_act1break_03_lighting_settings.dat",
+      "bytes": 1629,
+      "sha256": "b7ccb67807a4e3a0bf8596562ddc989b0c5a314fde291f0da9ced8daadb3dd35",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_03/level_act1break_03_lighting_settings.ab",
+      "memberSha256": "d7b59c2b1ec0b23a599a91da23e5ac3bf87bd75e3350b773a60a4fa93048c0c3",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_03_level_act1break_03_lightingdata.dat",
+      "bytes": 396947,
+      "sha256": "49fd127098f46e0aa196114d66c8a1da76cf22f4fd5d22b5afc442a4f96043c3",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_03/level_act1break_03/lightingdata.ab",
+      "memberSha256": "b7bc6e405f195fa1a1f6557e9497e543fb53c263cc7db22620c5b5273efdd069",
+      "memberBytes": 445502
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_04_level_act1break_04.dat",
+      "bytes": 656580,
+      "sha256": "795c20737b2f1a335869dad8b7ac35453257048fad59aba331355d917593f87e",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_04/level_act1break_04.ab",
+      "memberSha256": "395a90de362a5f632172a2b3c2b07a843ce631c787483cff2888c38e7b450b63",
+      "memberBytes": 836944
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_04_level_act1break_04_lighting_settings.dat",
+      "bytes": 1628,
+      "sha256": "4e6bdf86a84932f2df2ad37f4b0d595d09f2ff160ab060fb4769358ce6eaa4c4",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_04/level_act1break_04_lighting_settings.ab",
+      "memberSha256": "71ad4d4e8f61bf6c6a0d57852ae5f6a50c314a819bd02d03855291e6b57807f9",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_04_level_act1break_04_lightingdata.dat",
+      "bytes": 363278,
+      "sha256": "34a1b2533c4a7b3eee32a28a9b61fe855ee058eaa3de21413e721c4ccfccb53a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_04/level_act1break_04/lightingdata.ab",
+      "memberSha256": "fe67f6907a54b75e3150c0a65b44c5d6049ce32ce68a4b7f10e79ddc7fcaf02c",
+      "memberBytes": 409202
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_05_level_act1break_05.dat",
+      "bytes": 725925,
+      "sha256": "d696f04ba5ae9a802873d27fe8dfb30039da761402f3d2d72f97995fa6503a44",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_05/level_act1break_05.ab",
+      "memberSha256": "f597390448ea45f646e066a01ae255d8de1f492e0c6e61b0b90ee7241f4d7856",
+      "memberBytes": 934830
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_05_level_act1break_05_lighting_settings.dat",
+      "bytes": 1628,
+      "sha256": "73d395868aa7f8fc79d6101bfaa8c60d34ff9094fff3ecb1241f6e7e20ef5186",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_05/level_act1break_05_lighting_settings.ab",
+      "memberSha256": "c3cc373705c5018fdd78b0ee448f16a3e4375cca9ff49cba7a694221a5b66aa3",
+      "memberBytes": 1724
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_05_level_act1break_05_lightingdata.dat",
+      "bytes": 360274,
+      "sha256": "95b118db84bccefec7846a4f16e997fc87175894478232931b9b9952785f4717",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_05/level_act1break_05/lightingdata.ab",
+      "memberSha256": "48c6746b3c50d4b46b60ba09bb3c7a330c3eee358b4536a5c6d45a5efc8183a1",
+      "memberBytes": 414275
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_06_level_act1break_06.dat",
+      "bytes": 759786,
+      "sha256": "b3879adea1c99d99bdb19630c56baa4ea3b43994e61db4c0f61435b93720b342",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_06/level_act1break_06.ab",
+      "memberSha256": "4e118f113278ee73131b15493d353dcf680443f2d75a755bf65082aa4daeacc2",
+      "memberBytes": 997540
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_06_level_act1break_06_lighting_settings.dat",
+      "bytes": 1647,
+      "sha256": "fa5a1fc8ceb22348ca7a9759efdbbe98509542c9ecbead15ba937127672612e6",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_06/level_act1break_06_lighting_settings.ab",
+      "memberSha256": "edc6912a258ab14d5997e38bf6237078638ae61fc87b6e029d2c18857b8008aa",
+      "memberBytes": 1749
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_06_level_act1break_06_lightingdata.dat",
+      "bytes": 371159,
+      "sha256": "cab6b24cf2afff355a1baa9c6c2fe82b3913294248dd584faa4d522ee2d4f7f3",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_06/level_act1break_06/lightingdata.ab",
+      "memberSha256": "083245c8d7442210a014e63bbfcfc68965f865a11786f4f5752d7d02470f1d32",
+      "memberBytes": 427514
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_07_level_act1break_07.dat",
+      "bytes": 515575,
+      "sha256": "f7ff5f72eb77f86b787b6bcfb8da2b80bde8a43ed9aa23ec539ec3b99d4800ef",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_07/level_act1break_07.ab",
+      "memberSha256": "312165fced937c30f6cf7a3ed4a1e47eb1877333e4824b3f17b8b63b3cf712f5",
+      "memberBytes": 669690
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_07_level_act1break_07_lighting_settings.dat",
+      "bytes": 1628,
+      "sha256": "49b5622ac4e0b401255e94b6dbb9aafb0aba0e5220011f07f5becb3343ec48a4",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_07/level_act1break_07_lighting_settings.ab",
+      "memberSha256": "a033d9029960ef3f7ff1b6335e2e7a90d54c152ca34ed309ea91f940d03be002",
+      "memberBytes": 1724
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_07_level_act1break_07_lightingdata.dat",
+      "bytes": 326678,
+      "sha256": "7d0e8fe9d7c99a0388836a20d16c9ce5e554256dfb7836dcaabe31b809c40f03",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_07/level_act1break_07/lightingdata.ab",
+      "memberSha256": "4709ee74a0fedf9cd1dc1ef40ae5ae0a2e5916c024a7375a6f5d4531d692835a",
+      "memberBytes": 373018
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_08_level_act1break_08.dat",
+      "bytes": 678768,
+      "sha256": "857c615f642e02499f86e0c25c5c60b599241fc0e2066ffd1820a3f577f1438f",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_08/level_act1break_08.ab",
+      "memberSha256": "41c4be9f04e842b61636d011d3ceb96134cb4b09f1d54e9315cdac45748de786",
+      "memberBytes": 870634
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_08_level_act1break_08_lighting_settings.dat",
+      "bytes": 1625,
+      "sha256": "e2907a16fa806d9f036d20d3f1229cf3a7f3da1b4234a22b78677b50f468594a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_08/level_act1break_08_lighting_settings.ab",
+      "memberSha256": "f2106b0ec090935d94ede7889839c53614718d244a9f40a811fe900035ef9203",
+      "memberBytes": 1724
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_08_level_act1break_08_lightingdata.dat",
+      "bytes": 341043,
+      "sha256": "ae8cecf64adbfd64d1c7beecd6228ac641ef3a874462c324c467069894b9647b",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_08/level_act1break_08/lightingdata.ab",
+      "memberSha256": "d696168ec5bfe82448e1114bf246c97e68d325dd3746fc39f11e131b24a8b8ee",
+      "memberBytes": 387871
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_09_level_act1break_09.dat",
+      "bytes": 664952,
+      "sha256": "a060acbf64279e9f8973ae203f875320dc6a79c394bf4dc3cb253a80fd87bbef",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_09/level_act1break_09.ab",
+      "memberSha256": "50fa03ab2375ebbdc5604a39581a4eb8868056ff95a95c42a1099628846ada70",
+      "memberBytes": 858752
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_09_level_act1break_09_lighting_settings.dat",
+      "bytes": 1632,
+      "sha256": "66d0601d3a9f325ecbe281e8d096c1b7f420b2ffcf34046e2390a8d20984a08a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_09/level_act1break_09_lighting_settings.ab",
+      "memberSha256": "3c40fb1b360d97da297d05da247954cf5628fad6a80db54e13a4bfa686a3feb2",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_09_level_act1break_09_lightingdata.dat",
+      "bytes": 416648,
+      "sha256": "b87e59a6e146d33b9451f68b55526c8814aeeb3f1e520b7c925c959056db3c6a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_09/level_act1break_09/lightingdata.ab",
+      "memberSha256": "b63190fe9d4b52dcbc22c5a0315c1b22e87ba2b6e6ac9cae59ee22b69924e5ac",
+      "memberBytes": 467035
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_10_level_act1break_10.dat",
+      "bytes": 617499,
+      "sha256": "70098c3ccfeba401a116012177615dda1cdcae74ae2ddd0a36cc344603178d21",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_10/level_act1break_10.ab",
+      "memberSha256": "762191132dc4eee635ffe8ecc9fc16314dc303c4ac9fdf1bd7be44702ec2c96d",
+      "memberBytes": 799457
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_10_level_act1break_10_lighting_settings.dat",
+      "bytes": 1649,
+      "sha256": "4482ea8a8faec057f7ca05b9f4e2dc5b246917ed3f6f21f93832d6e883119754",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_10/level_act1break_10_lighting_settings.ab",
+      "memberSha256": "6d5404018b6d733514306eb9d6ad18a2762630e9c83e7d54ebca9cc0a276c0f4",
+      "memberBytes": 1750
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_10_level_act1break_10_lightingdata.dat",
+      "bytes": 398853,
+      "sha256": "408ea484db6853e74400435fc7ed029e76b83b64c9401868c4ed6de965680d12",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_10/level_act1break_10/lightingdata.ab",
+      "memberSha256": "93a034466ed82ccf8899e5447a9644b6674f902a7b33b0a29b7793968ff504e3",
+      "memberBytes": 446516
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_11_level_act1break_11.dat",
+      "bytes": 757343,
+      "sha256": "9ad19f130789cccdda897d9b366e369a4f42846e804780418097255ce936c861",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_11/level_act1break_11.ab",
+      "memberSha256": "d84c287678421b24721503c15c3fbb50068ff5d9866c4d5c1022dc0a40d99adf",
+      "memberBytes": 1002394
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_11_level_act1break_11_lighting_settings.dat",
+      "bytes": 1632,
+      "sha256": "9a70b3e156dc159de2994218a1a400b71bdf4b989f416c826617cfd92edb4799",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_11/level_act1break_11_lighting_settings.ab",
+      "memberSha256": "c5e86b54086156c98c53f96baea6af7f2567799f5787624b4e9b779138e0a3da",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_11_level_act1break_11_lightingdata.dat",
+      "bytes": 423385,
+      "sha256": "aab5dc8a26ea0751e20edea4c43fe4e1c73c3a57448c2fb4eb37967d1238487d",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_11/level_act1break_11/lightingdata.ab",
+      "memberSha256": "721055cd7f12dd80913b7b855bfd4b56fbe2ca68a987c64d3524466fce0eb037",
+      "memberBytes": 472531
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_12_level_act1break_12.dat",
+      "bytes": 667799,
+      "sha256": "b62e09c0de2ec7f8a2431f5ae201f959ceb33118002db1387c008c15a7c3b775",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_12/level_act1break_12.ab",
+      "memberSha256": "223de12d4a3c63fe7a0430cfe6ea1611245dd88e9930df1a7e36fa9276300142",
+      "memberBytes": 849311
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_12_level_act1break_12_lighting_settings.dat",
+      "bytes": 1647,
+      "sha256": "51ba354e49a993d95eaf9565e2275d1760de07e09c6a48eeecd819a07ec77235",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_12/level_act1break_12_lighting_settings.ab",
+      "memberSha256": "760f16b95a4fa44adfd7b411d2863939f114368e576de98de0692f33261f1edc",
+      "memberBytes": 1750
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_12_level_act1break_12_lightingdata.dat",
+      "bytes": 394557,
+      "sha256": "6a0f0ffd237d0fb1d7321ceff991de6fa6e2703c5f00a189c03988f2c54cce8d",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_12/level_act1break_12/lightingdata.ab",
+      "memberSha256": "8561f38239af2e60c1d12bc93a5843763d677ea1e4b8ff97d762312e4b1ceffb",
+      "memberBytes": 443073
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_13_level_act1break_13.dat",
+      "bytes": 725036,
+      "sha256": "813460ffffb9b5f9123333ee85ce22fd09f106033b5cc5881b2153886c50177a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_13/level_act1break_13.ab",
+      "memberSha256": "fc82200945f66e7db9d2005e1003612e2d3caebe347c534c3ec8a931c52cab34",
+      "memberBytes": 937730
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_13_level_act1break_13_lighting_settings.dat",
+      "bytes": 1648,
+      "sha256": "9ad71eab72a28985597d58b3a43c8d08a55f032778ec11411b125bb6f81748d7",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_13/level_act1break_13_lighting_settings.ab",
+      "memberSha256": "2687ea325fa219f85ede98977e9cffe2664c2baeb6f333e1f46cdc5b09d3009a",
+      "memberBytes": 1748
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_13_level_act1break_13_lightingdata.dat",
+      "bytes": 353055,
+      "sha256": "2304a67e8c20a41b9e99e470737aa5355002ef12cd4a1997f96a3cc163062892",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_13/level_act1break_13/lightingdata.ab",
+      "memberSha256": "ba80f744bccf9cb4ac9edf0c025425c627daae39dc2498ea03632b51c0e034c2",
+      "memberBytes": 406681
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_14_level_act1break_14.dat",
+      "bytes": 708958,
+      "sha256": "f307230aebceeccdac66856d8669643efb886b117c5abea1dc7496297b62592a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_14/level_act1break_14.ab",
+      "memberSha256": "8f7688fa9ecf0faab696133f149a2ab6ade93a67b26ad11c3675b2537444c2f0",
+      "memberBytes": 912679
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_14_level_act1break_14_lighting_settings.dat",
+      "bytes": 1630,
+      "sha256": "703c104e3efd873f6a013cb2612e716073ae6cdc9a3616efa4797f52c6786461",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_14/level_act1break_14_lighting_settings.ab",
+      "memberSha256": "881694ecbbd0f7d0e63b17cddf8a3850ba323c6a343c6829ee8db88e76df6156",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_14_level_act1break_14_lightingdata.dat",
+      "bytes": 421593,
+      "sha256": "80c1e0b84c77cd0fa694727c7ab14b12c8b88c7620801cca6cdc88f78d780234",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_14/level_act1break_14/lightingdata.ab",
+      "memberSha256": "b912779d754bfc82192526bc61b1631a671302b42b5881d21d132c5318c29aec",
+      "memberBytes": 472367
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_15_level_act1break_15.dat",
+      "bytes": 290307,
+      "sha256": "53f6b92c1a050a1e85098bdfbaef3bf981242c1974983285a1a5c69d72df8ff3",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_15/level_act1break_15.ab",
+      "memberSha256": "d538a5aab051f503f92a35955395b18904e92e881f1f8cb4cd3739064016734b",
+      "memberBytes": 410386
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_15_level_act1break_15_lighting_settings.dat",
+      "bytes": 1628,
+      "sha256": "aa62ddb65dce0c8b9d1e570b40f31e932a1ae09e665920b8a17f60a289a89cbd",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_15/level_act1break_15_lighting_settings.ab",
+      "memberSha256": "c4778c1c128d8bd8eeddfb6ce115b7a6f04c1719e9e6cdc8c8a7cc6c3fa080ff",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_15_level_act1break_15_lightingdata.dat",
+      "bytes": 437352,
+      "sha256": "31872280c96fd64f3ab823ba0ee3e7d3d9e982d93a7a3159782adb768f2dfac2",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_15/level_act1break_15/lightingdata.ab",
+      "memberSha256": "675af607ecadd97cfac8846180b3903317fd21fe03ccaa78998f4449034effd0",
+      "memberBytes": 483681
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_16_level_act1break_16.dat",
+      "bytes": 1138951,
+      "sha256": "a5cb871072cd856f4ea3344f56c851da3e36dfcf5f117ec2a975f348b8b1a54e",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_16/level_act1break_16.ab",
+      "memberSha256": "3cf299466358efc76e74a3aeebe3689bc3e0f490c6cae324a47789ac6d322d9c",
+      "memberBytes": 1509893
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_16_level_act1break_16_lighting_settings.dat",
+      "bytes": 1647,
+      "sha256": "5d3d0f35085ddb54d010e0341113791bb59141a337ad26923c137dc9b1157b66",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_16/level_act1break_16_lighting_settings.ab",
+      "memberSha256": "bfe851db0e34cb03ac97dd0e2359bd4c5f8ca9348407520df7581ad82e27c8c0",
+      "memberBytes": 1750
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_16_level_act1break_16_lightingdata.dat",
+      "bytes": 419972,
+      "sha256": "3ab65733bbfe94dc0a1275cb5cf5fc58e3a83a06a895c8a32998999ffcd9977a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_16/level_act1break_16/lightingdata.ab",
+      "memberSha256": "f41f17e992ceb60e33b77838d5fae5d3318f1c58556f0f4b4970975780edaed9",
+      "memberBytes": 479845
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp01_level_act1break_sp01.dat",
+      "bytes": 412765,
+      "sha256": "055bb8f4be373e38936e42cabfeb534c4a838c67176dc8567ab1bdf4102e8a6d",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp01/level_act1break_sp01.ab",
+      "memberSha256": "235964863c1de38a760278003dcce1c8541b6b87d5d14b4306cbb5d80871d639",
+      "memberBytes": 520788
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp01_level_act1break_sp01_lighting_settings.dat",
+      "bytes": 1665,
+      "sha256": "811307224fb8c610276abdc46691223dadef42b6f82646b8021c94167f72eae2",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp01/level_act1break_sp01_lighting_settings.ab",
+      "memberSha256": "c6030e310f42f3379be43fc131d711402de921ccd2c8ebaab53ec3738b8a90fb",
+      "memberBytes": 1758
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp01_level_act1break_sp01_lightingdata.dat",
+      "bytes": 523794,
+      "sha256": "091bce481c2e83ab2f0f55fc4d267dfe9855cebf4034f36a36723418e7791cf1",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp01/level_act1break_sp01/lightingdata.ab",
+      "memberSha256": "072c08e9bc7ad674fb4caf17f6e4eb66697143c8dbbe22f29f9df2abd7aa818b",
+      "memberBytes": 581627
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp02_level_act1break_sp02.dat",
+      "bytes": 809426,
+      "sha256": "69daacecc25a5232ee9e986d1a006e99d7a51106ad96ebe00e1c4ef59758fd7e",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp02/level_act1break_sp02.ab",
+      "memberSha256": "0fdc8af71de423824a4b22737f19cbe05578f5e06432ce62e0eed8a26f64ec67",
+      "memberBytes": 1102831
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp02_level_act1break_sp02_lighting_settings.dat",
+      "bytes": 1642,
+      "sha256": "970df6ca5e151a29741b44c971ddd9c190dac5fe8ed72cac4622b02b50b3d43e",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp02/level_act1break_sp02_lighting_settings.ab",
+      "memberSha256": "545cdbcb5ab2ad04402d961da0e1e0ff0d68896199181ec1df42137d1145013e",
+      "memberBytes": 1731
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp02_level_act1break_sp02_lightingdata.dat",
+      "bytes": 387114,
+      "sha256": "47bd28faf49c0dee6c16edc649da568f5a14ebf96c612ec7af6da4b5bf66275b",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp02/level_act1break_sp02/lightingdata.ab",
+      "memberSha256": "5c6b302a6922bd358c0e9f67ac980d8a6ee5a06e165298dda7969cf257cbd627",
+      "memberBytes": 439176
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp03_level_act1break_sp03.dat",
+      "bytes": 557431,
+      "sha256": "eeeb4946854b4ae85703d9d9e2a2149243f9eab04f3eba06bb9bf2905fda6624",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp03/level_act1break_sp03.ab",
+      "memberSha256": "d3838e35ab6dfa26109d71d29dfcc82904b8293dc095313e6f887114cf6df424",
+      "memberBytes": 783648
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp03_level_act1break_sp03_lighting_settings.dat",
+      "bytes": 1639,
+      "sha256": "424c666b95ec9cada1651b00153c657feb66bc0373528e626a5821a567a8acdc",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp03/level_act1break_sp03_lighting_settings.ab",
+      "memberSha256": "e9f3340e89a112e781cdae4e251b03d5a91fe81ec3ff088bf384a3663d3e62af",
+      "memberBytes": 1727
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp03_level_act1break_sp03_lightingdata.dat",
+      "bytes": 436541,
+      "sha256": "66c3bc8d98365217f5be9c624ca52db1d577ecc19d270baefc87da1949cd86ab",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp03/level_act1break_sp03/lightingdata.ab",
+      "memberSha256": "25944f8d542a914a7bb6ab064411c1805839214fe8c3a2a7f7f09232ec885bab",
+      "memberBytes": 498284
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp04_level_act1break_sp04.dat",
+      "bytes": 625695,
+      "sha256": "c7348c90c20854d585f1aac2f0b80b2fba6f65977edda8c227ec48402e5f450a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp04/level_act1break_sp04.ab",
+      "memberSha256": "015ba5c223fa97dc11ea9ec5b5ad33031477f13b44cf5b41cd41e0374485924c",
+      "memberBytes": 836317
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp04_level_act1break_sp04_lighting_settings.dat",
+      "bytes": 1639,
+      "sha256": "24819770666715c74ee24d4b076e7fd2187bd9fbfa905d25873e7dc907505a3a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp04/level_act1break_sp04_lighting_settings.ab",
+      "memberSha256": "3907b2a9e347e0a41aa608140aadbe3c25743d378d6bb709d08e07009104697a",
+      "memberBytes": 1728
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp04_level_act1break_sp04_lightingdata.dat",
+      "bytes": 749648,
+      "sha256": "b8bce5025c4c203b388b9ffd2af4081f07bcff7728bcb8f2fdf66f94505d46fe",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp04/level_act1break_sp04/lightingdata.ab",
+      "memberSha256": "273633cd9cb748f7fd384d48d5897446e0bf6f07182f74abf90ca1d0fbd5be97",
+      "memberBytes": 822324
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp05_level_act1break_sp05.dat",
+      "bytes": 650292,
+      "sha256": "2511cfa4db58fbea5cd3bc50c0eaf10356309c53d5cf7d132168149863ea920a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp05/level_act1break_sp05.ab",
+      "memberSha256": "201a1849a0d14899f105e395839f5fc47ffef0e1ac33c9c9758a9bae944a03ce",
+      "memberBytes": 887429
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp05_level_act1break_sp05_lighting_settings.dat",
+      "bytes": 1663,
+      "sha256": "50051eb29de724761ca436ffb49206fc01748d2e7c897155975b529aaa01bf0d",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp05/level_act1break_sp05_lighting_settings.ab",
+      "memberSha256": "340d5e099a27bee65328f5ef32181eafa6617a9c64f11d41529fd6319601624f",
+      "memberBytes": 1758
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp05_level_act1break_sp05_lightingdata.dat",
+      "bytes": 785673,
+      "sha256": "9d2ab496994940ceb1faed07bd9b88591fccc5d9211606be42be0482397e07b2",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp05/level_act1break_sp05/lightingdata.ab",
+      "memberSha256": "610b8f88e5d445d6a405548ed68cbea1c546fc6e19aeee32e4e53da95c369a91",
+      "memberBytes": 858466
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp06_level_act1break_sp06.dat",
+      "bytes": 1742638,
+      "sha256": "9dad3fa6dbea52ce5c96196117457384ce644d39a8d95aeb85db8939ac8df720",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp06/level_act1break_sp06.ab",
+      "memberSha256": "b08aa198bcfbdbd41cc56ad75bb6c60f9fe88bac65ec81b3da51c008fb5782cc",
+      "memberBytes": 2419859
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp06_level_act1break_sp06_lighting_settings.dat",
+      "bytes": 1641,
+      "sha256": "3a6be65e948a24d4c0031104eba4803deac45fca04a5e883dcfd880496290d7f",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp06/level_act1break_sp06_lighting_settings.ab",
+      "memberSha256": "8847fb9cedc41d4e4402413402d94564604c9575b452ad2113a72594899c1923",
+      "memberBytes": 1728
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp06_level_act1break_sp06_lightingdata.dat",
+      "bytes": 348911,
+      "sha256": "1b982db37817c84f60dafb616dbddb503c5ad3e84dc4bc594260201bd48f6759",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp06/level_act1break_sp06/lightingdata.ab",
+      "memberSha256": "f02e03431edcfb1b461b786e094719eae8a1fbb74b4fe4b83469ecefc04b7fb1",
+      "memberBytes": 398118
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp07_level_act1break_sp07.dat",
+      "bytes": 1305769,
+      "sha256": "e8c4bdfbe5b54dd9db48087073f84c85cac096a7ea74fc77cd5fee48bfd5ff51",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp07/level_act1break_sp07.ab",
+      "memberSha256": "412b3c1180fcdb4a69f9aa421833ef11c81d42b3a9b2cc4a564699d8b3b48931",
+      "memberBytes": 1694612
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp07_level_act1break_sp07_lighting_settings.dat",
+      "bytes": 1641,
+      "sha256": "4e2ec345bf487de36df56cf9b6997cb5a1c4f4bc735ec6c65c9fd83c8950ed54",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp07/level_act1break_sp07_lighting_settings.ab",
+      "memberSha256": "dcf8c3f9a64cfb32faf4f677337ade9dcea05fb27f81f931d9fa191d5db32a52",
+      "memberBytes": 1728
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp07_level_act1break_sp07_lightingdata.dat",
+      "bytes": 484078,
+      "sha256": "b99bd091d0f36117a739a74da0cc27796bc85d0475a93ad8992dcb11a1e47967",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp07/level_act1break_sp07/lightingdata.ab",
+      "memberSha256": "1551b7a05e8c3bbfeee6cb500b3656ac0bf2738475d03e758170195650b378ec",
+      "memberBytes": 553387
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp08_level_act1break_sp08.dat",
+      "bytes": 1416878,
+      "sha256": "b193778b84bb30595a28c7d6374a9799a550658ec2436cd262ea5ca322c4f18a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp08/level_act1break_sp08.ab",
+      "memberSha256": "1f40adfe0f815cbbc3f7fbf5708c0249c83b8a39f2cf5e643594256516bd9438",
+      "memberBytes": 1831539
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp08_level_act1break_sp08_lighting_settings.dat",
+      "bytes": 1643,
+      "sha256": "190b5f3901d660b1923190f8dd6b70ecef17b00b8dd46b0ff7729e497b6e76bd",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp08/level_act1break_sp08_lighting_settings.ab",
+      "memberSha256": "a3eb5a3b1a78c3a15b3d7fe40d4db7d341006f643337eafb3b913489619ea720",
+      "memberBytes": 1728
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp08_level_act1break_sp08_lightingdata.dat",
+      "bytes": 477168,
+      "sha256": "3b0be5404118aab976c3780b9a0bf48093e657322675d49962add61e1f59d639",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp08/level_act1break_sp08/lightingdata.ab",
+      "memberSha256": "330dfdef60d633e3fa047abef58ec0345fbafe61412a8a038383729869fce6fc",
+      "memberBytes": 539415
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp09_level_act1break_sp09.dat",
+      "bytes": 453516,
+      "sha256": "17c40c37e864858368fb1bd9d84e0961c31a0058eb65fb5caa747d93d924d88e",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp09/level_act1break_sp09.ab",
+      "memberSha256": "df0cd2642bc09074359529b33a3af854f60f83453e26232249d648cfd68bde61",
+      "memberBytes": 600562
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp09_level_act1break_sp09_lighting_settings.dat",
+      "bytes": 1660,
+      "sha256": "969e2c873787c97c7568e6cf8c03f9dd78891717108db989263e8df55f74dd1c",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp09/level_act1break_sp09_lighting_settings.ab",
+      "memberSha256": "71c2fffa0d9b5ffca19edc8fc741ca615f65c80326b6ccd9e1c2bc48b1e9e7cc",
+      "memberBytes": 1756
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp09_level_act1break_sp09_lightingdata.dat",
+      "bytes": 304928,
+      "sha256": "d93c06cac33f56e9aa87d107eda96f6a13c936629166d42d9099e81f38340a3a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp09/level_act1break_sp09/lightingdata.ab",
+      "memberSha256": "ba7d7538a4fb6ddae3604b1e9d0fcf774189fb6223997bd031fce08d918ea1ef",
+      "memberBytes": 338377
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp10_level_act1break_sp10.dat",
+      "bytes": 786436,
+      "sha256": "9c05ea5e03f5d16b099755deb5a0e5bffdf5f931bb62dde964a68dbd923d1299",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp10/level_act1break_sp10.ab",
+      "memberSha256": "e43c35e2791f61355d03ad0af6247b716bc1841f841a5eb803045fd15230cdb2",
+      "memberBytes": 1035069
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp10_level_act1break_sp10_lighting_settings.dat",
+      "bytes": 1660,
+      "sha256": "5a31d5217d3c31615311979665fafa23b7fb568436d7ccf669ba84cceec3da64",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp10/level_act1break_sp10_lighting_settings.ab",
+      "memberSha256": "6b71e032a661349f2db727278f1020847e9d6b43689f7a530170437eb7879250",
+      "memberBytes": 1756
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp10_level_act1break_sp10_lightingdata.dat",
+      "bytes": 180811,
+      "sha256": "d98e2317e67d8ee27506b8914bf91bd2c7e96b6122995e34cfa62d2d23546f5e",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp10/level_act1break_sp10/lightingdata.ab",
+      "memberSha256": "48076b0c6cb2b97bf4fb09ed05e15c14a5a6bc827af7ce616db957af8ecb2ddc",
+      "memberBytes": 206361
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp11_level_act1break_sp11.dat",
+      "bytes": 475085,
+      "sha256": "968a9d194852aa77825047dc941629f27d010ed25a5e8f2746662569c8ff515a",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp11/level_act1break_sp11.ab",
+      "memberSha256": "f3c5b6ace5bc58ac07086825e90da670116cdba389900a2fd681bda9aee4b8f5",
+      "memberBytes": 645928
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp11_level_act1break_sp11_lighting_settings.dat",
+      "bytes": 1660,
+      "sha256": "26c7b0cca962ce378c6bf98d0599700e73d6d1daec6effca7d679201a0869ea0",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp11/level_act1break_sp11_lighting_settings.ab",
+      "memberSha256": "776097d9a2d864c792c704b4f3611965b33a18aa758964fa34cfe89f18f6435f",
+      "memberBytes": 1758
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp11_level_act1break_sp11_lightingdata.dat",
+      "bytes": 311269,
+      "sha256": "78a352f93f05abc51254699b5bd07d006c4b868d0f09b7b6058decb5f4b30f6b",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp11/level_act1break_sp11/lightingdata.ab",
+      "memberSha256": "79ae5daa81f6fbe0ad7add3b25c54321c1b419769e154761936b8e8d88aea867",
+      "memberBytes": 356596
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp12_level_act1break_sp12.dat",
+      "bytes": 570370,
+      "sha256": "a605d93aba01de8c691d90740d6935d385e27801f5d052cc2d42b62e5523fc40",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp12/level_act1break_sp12.ab",
+      "memberSha256": "e0940420a819c84c7b2743158052e0c5b3817f94104bc360356d28b1e60a78f4",
+      "memberBytes": 792699
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp12_level_act1break_sp12_lighting_settings.dat",
+      "bytes": 1639,
+      "sha256": "c234c7b4bf048e1b2b45003fe49e0c6821f11e36306b5aecf853b989ed789370",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp12/level_act1break_sp12_lighting_settings.ab",
+      "memberSha256": "f991cf0e1c4fbccafc9f95454ee397cc255cea6a4393ea55132b70fcc2850c41",
+      "memberBytes": 1728
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp12_level_act1break_sp12_lightingdata.dat",
+      "bytes": 797850,
+      "sha256": "e671e5eb2e0f0041e34a8be1abae6d0687f8be75527e1cae103407db23309c29",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp12/level_act1break_sp12/lightingdata.ab",
+      "memberSha256": "48ab942adc91c11350fb420dbfa7fa813bb0b4eb2476cb62684c1ff0f46b4f63",
+      "memberBytes": 874571
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp13_level_act1break_sp13.dat",
+      "bytes": 679558,
+      "sha256": "86fca02a25ba94bad5058fdf29dd2360d840c1899b80a57f5060bd549d4f0913",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp13/level_act1break_sp13.ab",
+      "memberSha256": "6d82fc96ef582e743f3d5ece592f987db7178c4e36d51c8a760cd7e2f084f0c1",
+      "memberBytes": 951306
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp13_level_act1break_sp13_lighting_settings.dat",
+      "bytes": 1664,
+      "sha256": "d3c24cf856137330237da1f7fad87d6c73c4146d27bd7018ed1edf28832272d2",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp13/level_act1break_sp13_lighting_settings.ab",
+      "memberSha256": "02b8a1947fb401dfabef756c12e04c3b289e2a1f5c1f3479eb51ae763229ade2",
+      "memberBytes": 1758
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp13_level_act1break_sp13_lightingdata.dat",
+      "bytes": 760860,
+      "sha256": "42b8f4715e04ce9fa8b1c6ae1efdb6706a681d157b871edca63eb7a89f4668a0",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp13/level_act1break_sp13/lightingdata.ab",
+      "memberSha256": "983981561773908a06b5409953ca8c985ce5d5da77648d6184d94fc41f9fcb81",
+      "memberBytes": 833339
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp14_level_act1break_sp14.dat",
+      "bytes": 1643607,
+      "sha256": "84366bdf6845917e46d413f2a9699a1ec83d006020958406ef7a4a31665bd444",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp14/level_act1break_sp14.ab",
+      "memberSha256": "33f06e4c8575d6c2324d5332400c3497c6fbda6f57090ae37114ddd0a1bc7940",
+      "memberBytes": 1985798
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp14_level_act1break_sp14_lighting_settings.dat",
+      "bytes": 1645,
+      "sha256": "4f40e2844214adfc96537dd7ed8c3b6386172b464375306bddaf50c06b630473",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp14/level_act1break_sp14_lighting_settings.ab",
+      "memberSha256": "2d6cd01d69e49adaee3798c43a3b0989803cc50f6084184b6fde6eb018e9e623",
+      "memberBytes": 1731
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp14_level_act1break_sp14_lightingdata.dat",
+      "bytes": 394495,
+      "sha256": "23ccb3cef6c2ef4c111b181ec4da889e219f8d1783f17c0c181f66c6558b9b40",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp14/level_act1break_sp14/lightingdata.ab",
+      "memberSha256": "5801931253b7beefefd18e5c1f23375819d25588da70e0928cdd85c1792dbde9",
+      "memberBytes": 443672
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp15_level_act1break_sp15.dat",
+      "bytes": 566032,
+      "sha256": "eb4953af45075b0a43df63dc3342335203768d4acaaeeaadfa7c9b3f414eed35",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp15/level_act1break_sp15.ab",
+      "memberSha256": "323544a0774609141293607ca55a9f8c4493aa8ba552f27cc0cfd15363197274",
+      "memberBytes": 710117
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp15_level_act1break_sp15_lighting_settings.dat",
+      "bytes": 1639,
+      "sha256": "b1c5eaeb09e09682b23331e1634e758bf874f00f5e381ed4f929b7e73d6443ba",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp15/level_act1break_sp15_lighting_settings.ab",
+      "memberSha256": "702f179c60ac0ae56b6cc3e8a4c7bbac8281b34f21504586103f92ecca7f5f11",
+      "memberBytes": 1727
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp15_level_act1break_sp15_lightingdata.dat",
+      "bytes": 259181,
+      "sha256": "77c626bb528336b0b4c82076466ac56903b1314e850c50aaefddded575eaf1b7",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp15/level_act1break_sp15/lightingdata.ab",
+      "memberSha256": "f5fbcb00cd252293383a335d120a10fe0ad6acb6324ac1e1ed31a3795c62753f",
+      "memberBytes": 298569
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp16_level_act1break_sp16.dat",
+      "bytes": 559804,
+      "sha256": "a35df144ac2aac8707d3f0623299b304ce4a1e26e8f814fb756be0be0f1620c1",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp16/level_act1break_sp16.ab",
+      "memberSha256": "4e72b153831c0a1c9b799a9a79f54831d6641fa976f4b6be151884fd2e52c7a7",
+      "memberBytes": 708107
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp16_level_act1break_sp16_lighting_settings.dat",
+      "bytes": 1638,
+      "sha256": "b50a5e201cac9e0b6f781b9d772d5bbaf61650f182ead46d5e40c9829a9b0df8",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp16/level_act1break_sp16_lighting_settings.ab",
+      "memberSha256": "825515be774d2e69650c718358352514086f5bebb14125d5994452e9f4abc494",
+      "memberBytes": 1727
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/scenes_activities_act1break_level_act1break_sp16_level_act1break_sp16_lightingdata.dat",
+      "bytes": 277982,
+      "sha256": "d0a6c4e15e50ea34c29389bba06d6f1a7b94da7981feccaf70fc498039cb15e7",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "scenes/activities/act1break/level_act1break_sp16/level_act1break_sp16/lightingdata.ab",
+      "memberSha256": "0d4ec86ce9612237a3ec54ea1a1960c04d7a774947751734b0b2cab3c08c32a4",
+      "memberBytes": 318618
+    },
+    {
+      "path": "26-12-23-16-37-55-8357a34235f083a6/spritepack_ui_zone_home_theme_act1break.dat",
+      "bytes": 252935,
+      "sha256": "e4fbaa2627ef474afb318ca9ed1469165c1dbd209f8830c90f3e8551ad890b1b",
+      "cdnVersion": "25-06-03-16-31-44_719db4",
+      "member": "spritepack/ui_zone_home_theme_act1break.ab",
+      "memberSha256": "fa2ffb3715539183b60c121632bd6d0d1193c802bc380312b147dd95ddf02480",
+      "memberBytes": 277961
     }
   ]
 }

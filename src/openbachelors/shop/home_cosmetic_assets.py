@@ -26,59 +26,16 @@ _lock = Lock()
 _last_publication = None
 
 
-def _background(item):
-    return (
-        f"arts/ui/homebackground/previewitem/{item}",
-        (f"arts/ui/homebackground/itemicon/{item}", f"arts/ui/homebackground/artmagazinediyitem/{item}"),
-        (f"arts/ui/homebackground/wrapper/{item}",),
-    )
-
-
-def _theme(item):
-    return (
-        f"arts/ui/hometheme/previewitem/{item}",
-        (f"arts/items/icons/{item}", f"arts/ui/hometheme/artmagazinediyitem/{item}"),
-        (f"arts/ui/hometheme/{item}",),
-    )
-
-
-def _avatar(item):
-    icon = f"arts/ui/playeravatar/{item}"
-    return icon, (icon,), (icon,)
-
-
-def _name_card(item):
-    icon = f"arts/items/icons/{item}"
-    preview = f"arts/ui/namecardskin/artmagazinediyitem/{item}_0"
-    return preview, (icon,), (icon, f"arts/ui/namecardskin/[uc]{item}/skin_style")
-
-
-def _sticker(item):
-    icon, preview = f"arts/items/icons/{item}", f"arts/ui/artmagazinesticker/{item}"
-    return preview, (icon,), (icon, preview)
-
-
-def _emoticon(item):
-    icon = f"arts/items/icons/{item}"
-    return icon, (icon,), (icon, f"ui/emoticon/theme/[uc]{item}/res_holder")
-
-
-# Index addresses are lower-case whatever the item id's case.
-_ADDRESSES = {
-    "backgrounds": _background, "themes": _theme, "avatars": _avatar, "nameCards": _name_card, "stickers": _sticker,
-    "emoticons": _emoticon,
-}
-
-
 def _selection(definition):
-    field = [field for field, _ in HOME_BUNDLE_FIELDS if definition.get(field)][0]
-    return _ADDRESSES[field](definition[field][0].lower())[:2]
+    field = [field for field in HOME_BUNDLE_FIELDS if definition.get(field.id)][0]
+    item = definition[field.id][0].lower()
+    return field.preview.format(item), tuple(path.format(item) for path in field.icons)
 
 
 def _required_addresses(definition):
     return {
-        address for field, _ in HOME_BUNDLE_FIELDS for item in definition.get(field, ())
-        for address in _ADDRESSES[field](item.lower())[2]
+        path.format(item.lower()) for field in HOME_BUNDLE_FIELDS
+        for item in definition.get(field.id, ()) for path in field.required
     }
 
 

@@ -5,7 +5,7 @@ from ...util.faketime import faketime
 from ...util.helper import get_char_num_id
 from ...util.player_data import player_data_decorator
 from ..base import Activity
-from ..common import dyn_row, grant, open_state, rewards_supported, saved_state
+from ..common import dyn_row, grant, open_state, rewards_supported, saved_state, support_probe
 
 
 ACTIVITY_TYPE = "UNIQUE_ONLY"
@@ -22,15 +22,13 @@ def _owned(player_data, reward):
     return reward["id"] in furniture and furniture[reward["id"]]["count"] > 0
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
-    try:
-        entries = dyn_row(activity_id)["itemList"]
-        return (
-            rewards_supported([entry["rewardItem"] for entry in entries])
-            and all(not entry["needStorageCheck"] or entry["rewardItem"]["type"] in CHECKED_TYPES for entry in entries)
-        )
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    entries = dyn_row(activity_id)["itemList"]
+    return (
+        rewards_supported([entry["rewardItem"] for entry in entries])
+        and all(not entry["needStorageCheck"] or entry["rewardItem"]["type"] in CHECKED_TYPES for entry in entries)
+    )
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

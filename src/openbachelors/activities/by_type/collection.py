@@ -1,11 +1,12 @@
 """COLLECTION 限时任务: mission points unlock rewards at cumulative thresholds."""
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache, cached_property
 
 from fastapi import APIRouter, Request
 
-from ...const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE
+from ...const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from ...mission.missions import OPENING_COUNTERS, mission_progress
 from ...registry import Entry, Registry
 from ...resource.stock_base import log_unsupported
@@ -13,11 +14,12 @@ from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
-from ..common import grant, open_state, rewards_supported, saved_state, table_row
+from ..common import grant, open_state, rewards_supported, saved_state, support_probe, table_row
 
 
 ACTIVITY_TYPE = "COLLECTION"
 BASELINES = "opening_collection_baselines"
+RUN_TOTALS = "opening_collection_runs"
 OPEN, CLAIMED = 2, 3
 router = APIRouter()
 
@@ -34,6 +36,7 @@ def _missions(activity_id):
     return {key: rules[key] for _, key in group["missionIds"]}
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
     try:
         rows = table_row(ACTIVITY_TYPE, activity_id)["collections"]
@@ -46,7 +49,7 @@ def supported(activity_id: str) -> bool:
                 for rule in _missions(activity_id).values() for item in rule["rewards"]
             )
         )
-    except (AttributeError, KeyError, StopIteration, TypeError, ValueError):
+    except StopIteration:
         return False
 
 
@@ -58,18 +61,78 @@ class Condition(Entry):
     read: Callable
 
 
+def _settled(player_data, activity_id, brief, facts):
+    """Retain only counts evidenced by the finished run, before its facts disappear."""
+    from ...modes.rlv2.progress import ORDINARY_MODES
+
+    rules = [
+        row for row in _missions(activity_id).values()
+        if row["template"].startswith("Rlv2") or row["template"] == "BattleFinishWithChar"
+    ]
+    if not rules:
+        return
+    subjects = {param for rule in rules for param in rule["param"]}
+    theme = brief["theme"]
+    detail = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"][theme]
+    if not (
+        brief["mode"] in ORDINARY_MODES and not brief["predefined"]
+        or brief["mode"] == "MONTH_TEAM" and brief["predefined"] in detail["monthSquad"]
+    ):
+        return
+    totals = player_data.extra_save.save_obj.setdefault(RUN_TOTALS, {}).setdefault(activity_id, {})
+    earned = Counter()
+    for fact in facts:
+        kind = fact["kind"]
+        if kind == "battle_finish":
+            if fact["won"]:
+                earned["perfect"] += int(fact.get("perfect") is True)
+                for char_id in subjects.intersection(fact.get("squad", ())):
+                    earned[f"squad:{char_id}"] += 1
+            for enemy, count in fact.get("enemyKills", {}).items():
+                if enemy in subjects:
+                    earned[f"kill:{theme}:{enemy}"] += count
+        elif kind == "node_enter" and fact["nodeType"] in subjects:
+            earned[f"node:{fact['nodeType']}"] += 1
+        elif kind == "recruit" and not fact["isUpgrade"] and fact["charId"] in subjects:
+            earned[f"recruit:{theme}:{fact['charId']}"] += 1
+        elif kind == "yan_copper_redraw" and fact.get("frozen"):
+            earned[f"freeze:{theme}"] += 1
+        elif kind == "item_gain" and fact["itemId"] in detail["items"]:
+            item_type = detail["items"][fact["itemId"]]["type"]
+            if item_type in subjects:
+                earned[f"item:{item_type}"] += 1
+    for key, delta in earned.items():
+        totals[key] = totals.get(key, 0) + delta
+
+
 class Progress:
     """Account counters and a single roster snapshot for the current refresh."""
 
-    def __init__(self, player_data):
+    def __init__(self, player_data, activity_id):
         self.player_data = player_data
-        self.total = player_data.extra_save.save_obj.get(OPENING_COUNTERS, {}).get("total", {})
+        extra = player_data.extra_save.save_obj
+        self.total = extra.get(OPENING_COUNTERS, {}).get("total", {})
+        self.runs = extra.get(RUN_TOTALS, {}).get(activity_id, {})
 
     def regular(self, rule):
         return int(rule["param"][-1]), self.total.get(rule["template"], 0)
 
     def credit(self, rule):
         return int(rule["param"][1]), self.total.get("CreditSpent", 0)
+
+    def experience(self, rule):
+        return int(rule["param"][1]), self.total.get("OperatorExp", 0)
+
+    def campaign(self, rule):
+        return int(rule["param"][1]), self.total.get("CampaignKills", 0)
+
+    def stages(self, rule):
+        return int(rule["param"][1]), self.total.get("CompleteStageAnyType:2", 0) + self.total.get("CampaignClears", 0)
+
+    def squad(self, rule):
+        _, char_id, target, _ = rule["param"]
+        value = self.total.get(f"BattleFinishWithChar:{char_id}", 0) + self.runs.get(f"squad:{char_id}", 0)
+        return int(target), value
 
     def clears(self, rule):
         _, target, *stars = rule["param"]
@@ -128,15 +191,70 @@ class Progress:
         record = progress["record"].copy() if "record" in progress else {}
         return int(target), sum(record.get("endingCnt", {}).get(mode, {}).values())
 
-    def races(self, rule):
+    def perfect(self, rule):
+        return int(rule["param"][1]), self.runs.get("perfect", 0)
+
+    def frozen(self, rule):
+        _, theme, target = rule["param"]
+        return int(target), self.runs.get(f"freeze:{theme}", 0)
+
+    def recruited(self, rule):
+        _, theme, char_id, target = rule["param"]
+        return int(target), self.runs.get(f"recruit:{theme}:{char_id}", 0)
+
+    def enemy(self, rule):
+        _, theme, enemy, target = rule["param"]
+        return int(target), self.runs.get(f"kill:{theme}:{enemy}", 0)
+
+    def nodes(self, rule):
+        _, target, kind = rule["param"]
+        return int(target), self.runs.get(f"node:{kind}", 0)
+
+    def items(self, rule):
+        _, target, kind = rule["param"]
+        return int(target), self.runs.get(f"item:{kind}", 0)
+
+    def days(self, rule):
+        from ...modes.sandbox_perm.sandbox_1.manager import V2_TEMPLATE
+
+        _, topic, target = rule["param"]
+        sandbox = self.player_data["sandboxPerm"]
+        day = 0
+        if "summary" in sandbox and V2_TEMPLATE in sandbox["summary"] and topic in sandbox["summary"][V2_TEMPLATE]:
+            day = sandbox["summary"][V2_TEMPLATE][topic]["day"]
+        return int(target), max(0, day - 1)
+
+    def blocks(self, rule):
+        from ...modes.sandbox_perm.sandbox_1.progress import ASSESSMENT_KEY
+
+        days = self.player_data.extra_save.save_obj.get(ASSESSMENT_KEY, {}).get("battle_days", {})
+        return int(rule["param"][2]), {node for day in days.values() for node in day.get("firstNodes", ())}
+
+    def hunts(self, rule):
+        from ...modes.sandbox_perm.sandbox_1.hunt_dungeon_1 import HUNT_RIFT_ID
+        from ...modes.sandbox_perm.sandbox_1.rift import VARIANT_RIFT_STATE
+
+        visit = self.player_data.extra_save.save_obj.get(VARIANT_RIFT_STATE, {}).get("prepared", {})
+        entered = visit.get("phase") == "active" and visit["rift"] == HUNT_RIFT_ID
+        return int(rule["param"][2]), {visit["id"]} if entered else set()
+
+    def achievements(self, rule):
         from ...modes.sandbox_perm.sandbox_1.progress import PROGRESS_KEY
 
         counters = self.player_data.extra_save.save_obj.get(PROGRESS_KEY, {}).get("crafting", {})
-        return int(rule["param"][2]), counters.get("races", 0)
+        if rule["template"] == "SandboxBuildItemType":
+            return int(rule["param"][2]), counters.get("tactical", 0) + self.total.get("SandboxBuildings", 0)
+        key = "races" if rule["template"] == "SandboxFinishRacing" else "beastsCaught"
+        return int(rule["param"][2]), counters.get(key, 0)
 
 
 CONDITIONS: Registry[Condition] = Registry("collection-conditions", lambda: (
     Condition(id="CostAp:0", read=Progress.regular),
+    Condition(id="UpgradeChar:2", read=Progress.experience),
+    Condition(id="CostGoldPlus:0", read=Progress.regular),
+    Condition(id="CompleteCampaign:1", read=Progress.campaign),
+    Condition(id="CompleteStageOrCampaign:0", read=Progress.stages),
+    Condition(id="BattleFinishWithChar:0", read=Progress.squad),
     Condition(id="NormalGacha:0", read=Progress.regular),
     Condition(id="DeliveryOrder:1", read=Progress.regular),
     Condition(id="RecoverCharBaseAp:0", read=Progress.regular),
@@ -156,7 +274,18 @@ CONDITIONS: Registry[Condition] = Registry("collection-conditions", lambda: (
     Condition(id="Rlv2RecruitChar:0", read=Progress.roguelike),
     Condition(id="Rlv2PassZone:0", read=Progress.roguelike),
     Condition(id="Rlv2PassEnding:0", read=Progress.endings),
-    Condition(id="SandboxFinishRacing:0", read=Progress.races),
+    Condition(id="Rlv2PerfectBattle:0", read=Progress.perfect),
+    Condition(id="Rlv2FreezeCopper:0", read=Progress.frozen),
+    Condition(id="Rlv2RecruitSpecificChar:0", read=Progress.recruited),
+    Condition(id="Rlv2KillCertainEnemy:0", read=Progress.enemy),
+    Condition(id="Rlv2PassNodeType:0", read=Progress.nodes),
+    Condition(id="Rlv2GainItem:0", read=Progress.items),
+    Condition(id="SandboxCrossDay:0", read=Progress.days),
+    Condition(id="SandboxFinishNode:0", read=Progress.blocks),
+    Condition(id="SandboxCreateHuntRift:0", read=Progress.hunts),
+    Condition(id="SandboxBuildItemType:0", read=Progress.achievements),
+    Condition(id="SandboxGainItems:0", read=Progress.achievements),
+    Condition(id="SandboxFinishRacing:0", read=Progress.achievements),
 ))
 
 
@@ -189,7 +318,7 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         missions["ACTIVITY"] = {}
     bucket = missions["ACTIVITY"]
     baseline = player_data.extra_save.save_obj.setdefault(BASELINES, {}).setdefault(activity_id, {})
-    progress = Progress(player_data)
+    progress = Progress(player_data, activity_id)
     for key, rule in _missions(activity_id).items():
         if key in bucket and bucket[key]["state"] == CLAIMED:
             continue
@@ -200,7 +329,7 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         target, current = condition.read(progress, rule)
         previous = bucket[key]["progress"][0]["value"] if key in bucket else 0
         if isinstance(current, set):
-            # Remember each operator even if removed and later obtained again.
+            # Remember each distinct ID even if it disappears and returns.
             seen = baseline.setdefault(key, sorted(current))
             fresh = current.difference(seen)
             seen.extend(sorted(fresh))
@@ -211,29 +340,25 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
             bucket[key] = mission_progress(OPEN, target, max(previous, value))
 
 
-def claim(player_data, mission_ids):
-    from .. import live_activities
-
-    timestamp, items = int(faketime()), []
-    for activity, activity_id in live_activities(timestamp):
-        if activity.id != ACTIVITY_TYPE:
+def claim(player_data, activity_id, mission_ids, timestamp):
+    rules = _missions(activity_id)
+    keys = [key for key in mission_ids if key in rules]
+    if not keys:
+        return []
+    refresh(player_data, activity_id, timestamp)
+    bucket = player_data["mission"]["missions"]["ACTIVITY"]
+    points = player_data["activity"][ACTIVITY_TYPE][activity_id]["point"]
+    items = []
+    for key in keys:
+        if key not in bucket or bucket[key]["state"] != OPEN:
             continue
-        rules = _missions(activity_id)
-        if not any(key in rules for key in mission_ids):
+        progress = bucket[key]["progress"][0]
+        if progress["value"] < progress["target"]:
             continue
-        refresh(player_data, activity_id, timestamp)
-        bucket = player_data["mission"]["missions"]["ACTIVITY"]
-        points = player_data["activity"][ACTIVITY_TYPE][activity_id]["point"]
-        for key in mission_ids:
-            if key not in rules or key not in bucket or bucket[key]["state"] != OPEN:
-                continue
-            progress = bucket[key]["progress"][0]
-            if progress["value"] < progress["target"]:
-                continue
-            for reward in rules[key]["rewards"]:
-                points[reward["id"]] += reward["count"]
-                items.append(reward.copy())
-            bucket[key]["state"] = CLAIMED
+        for reward in rules[key]["rewards"]:
+            points[reward["id"]] += reward["count"]
+            items.append(reward.copy())
+        bucket[key]["state"] = CLAIMED
     return items
 
 
@@ -269,4 +394,6 @@ async def activity_getAllActivityCollectionReward(player_data, request: Request)
     return _claim_rewards(player_data, (await request.json())["activityId"])
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, claim_missions=claim, router=router)
+ENTRY = Activity(
+    id=ACTIVITY_TYPE, supported=supported, refresh=refresh, claim_missions=claim, roguelike_settled=_settled, router=router,
+)

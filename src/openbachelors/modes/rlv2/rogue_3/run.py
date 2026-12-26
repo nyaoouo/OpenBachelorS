@@ -60,11 +60,9 @@ from .boss_forms import base_form, swap_boss_forms
 from .events import resolve_event_pool
 from .endings import (
     SAMI_LATE_ENDINGS,
-    open_ending_routes,
     ending_destination,
     eternity_eligible,
     can_reach_endings,
-    shape_single_finale,
 )
 from ....mission.missions import copy_mission_state
 from ..map import available_stages, stage_choices
@@ -121,7 +119,6 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         return available and sami_route.TALENT in talents and bool(talents[sami_route.TALENT])
 
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
-        open_ending_routes(self, rlv2_obj, progress)
         mark_paradigm_run(progress)
 
     def initial_tickets(self, current, group, progress):
@@ -765,7 +762,6 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         swap_boss_forms(self, current, index)
 
     def prepare_procedural_floor(self, zone, floor, types):
-        shape_single_finale(self, zone, floor, types)
         endings = self.current_endings()
         if endings is None:
             return zone

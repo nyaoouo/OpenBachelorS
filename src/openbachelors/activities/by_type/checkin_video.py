@@ -5,7 +5,7 @@ from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
 from ..common import (
-    CLAIMABLE, CLAIMED, dyn_row, grant, open_state, rewards_supported, saved_state, signed_days,
+    CLAIMABLE, CLAIMED, dyn_row, grant, open_state, rewards_supported, saved_state, signed_days, support_probe,
 )
 
 
@@ -18,12 +18,10 @@ def _days(row):
     return [row["checkInList"][str(index)]["itemList"] for index in range(len(row["checkInList"]))]
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
-    try:
-        days = _days(dyn_row(activity_id))
-        return bool(days) and all(rewards_supported(rewards) for rewards in days)
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    days = _days(dyn_row(activity_id))
+    return bool(days) and all(rewards_supported(rewards) for rewards in days)
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

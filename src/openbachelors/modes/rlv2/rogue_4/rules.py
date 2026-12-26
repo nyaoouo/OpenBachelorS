@@ -1,7 +1,11 @@
 from ....util import run_random as random
+from ..map import random_columns
 from ..route import (
+    MAX_ROWS,
     STORY,
-    add_route_exit,
+    column_cells,
+    end_column,
+    foot_cell,
     has_route_relic,
     put_route_finale,
     put_scene,
@@ -49,11 +53,7 @@ IMPECCABLE_SCENES = {
     IMPECCABLE_OMEN, "scene_ro4_fin3_1", "scene_ro4_fin3_2",
     IMPECCABLE_FORGE, "scene_ro4_fin4_1", "scene_ro4_fin4_2",
 }
-IMPECCABLE_DONORS = {
-    4: ("ro4_n_4_10", {"x": 3, "y": 1}, "battle"),
-    5: ("ro4_e_5_9", {"x": 2, "y": 3}, "elite"),
-}
-BOSS_POS = {"x": 3, "y": 0}
+IMPECCABLE_DONORS = {4: ("ro4_n_4_10", "battle"), 5: ("ro4_e_5_9", "elite")}
 SHADOW_ESCAPE_RELIC = "rogue_4_relic_legacy_75"
 LOTUS_SCENES = {
     "scene_ro4_sacrifice1_14": ("choice_ro4_sacrifice1_12", "choice_leave"),
@@ -164,99 +164,61 @@ def formula():
     return theme_module(THEME, "fragment")["alchemyFormulaData"]["alchemyfomula1"]
 
 
+def spare_cell(nodes, node_index, floor, rng, kept=()):
+    """A cell for a kind the floor must hold: a new one, or a drawn one of no `kept` type where every column is full."""
+    columns = random_columns(floor)
+    if free := [column for column in columns if len(column_cells(nodes, column)) < MAX_ROWS]:
+        return foot_cell(nodes, node_index, rng.choice(free))
+    donors = {stage for stage, _ in IMPECCABLE_DONORS.values()}
+    drawn = [
+        node for column in columns for node in column_cells(nodes, column)
+        if "realContent" not in node and node["type"] not in kept and node.get("stage") not in donors
+    ]
+    return rng.choice(drawn) if drawn else None
+
+
 def shape_floor(zone, floor, node_index, boss_type, available):
     if floor == 2 and available:
-        put_scene(zone["nodes"][node_index(2, 0)], STORY, CROWNING)
-    elif floor == 4 and available:
-        zone["nodes"][node_index(2, 0)]["type"] = ALCHEMY
+        put_scene(foot_cell(zone["nodes"], node_index, random_columns(floor)[-1]), STORY, CROWNING)
     elif floor == 5:
-        put_route_finale(zone, node_index, boss_type, EPILOGUE if available else None, DEFAULT_STAGE)
+        put_epilogue(zone, node_index, boss_type, EPILOGUE if available else None)
 
 
+def put_epilogue(zone, node_index, boss_type, story):
+    put_route_finale(zone, node_index, boss_type, story, DEFAULT_STAGE, end_column(zone["nodes"], boss_type))
+
+
+# The cells of the routes stand at the feet of the columns, so that one way meets all of them in this order.
 def add_angel_sources(zone, node_index):
-    nodes = zone["nodes"]
-    source = nodes[node_index(2, 0)]
-    resource_pos, sacrifice_pos = {"x": 3, "y": 1}, {"x": 4, "y": 1}
-    for scene, pos, following in zip(
-        ANGEL_INPUT_SCENES, (resource_pos, sacrifice_pos), ([sacrifice_pos.copy()], []),
-    ):
-        index = node_index(pos["x"], pos["y"])
-        node = {"index": index, "pos": pos, "next": following}
-        put_scene(node, STORY, scene)
-        nodes[index] = node
-    add_route_exit(zone, node_index, nodes[node_index(4, 1)], BOSS_POS)
-    source["next"].append(resource_pos.copy())
+    for column, scene in zip(random_columns(3)[-2:], ANGEL_INPUT_SCENES):
+        put_scene(foot_cell(zone["nodes"], node_index, column), STORY, scene)
 
 
 def add_lotus_duel(zone, node_index):
-    nodes = zone["nodes"]
-    source = nodes[node_index(2, 0)]
-    position = {"x": 3, "y": 1}
-    index = node_index(3, 1)
-    duel = {"index": index, "pos": position, "next": []}
-    put_scene(duel, STORY, LOTUS_DUEL_SCENE)
-    nodes[index] = duel
-    add_route_exit(zone, node_index, duel, BOSS_POS)
-    source["next"].append(position.copy())
-
-
-def add_column_two_node(zone, node_index, node):
-    """Place node at the free cell of column two, reached from column one and leading where (2,0) does."""
-    nodes = zone["nodes"]
-    node["next"] = [line.copy() for line in nodes[node_index(2, 0)]["next"]]
-    nodes[node["index"]] = node
-    for other in nodes.values():
-        if other["pos"]["x"] == 1:
-            other["next"].append(node["pos"].copy())
+    put_scene(foot_cell(zone["nodes"], node_index, random_columns(5)[-2]), STORY, LOTUS_DUEL_SCENE)
 
 
 def add_impeccable_omen(zone, node_index):
-    position = {"x": 2, "y": 3}
-    omen = {"index": node_index(2, 3), "pos": position}
-    put_scene(omen, STORY, IMPECCABLE_OMEN)
-    add_column_two_node(zone, node_index, omen)
+    put_scene(foot_cell(zone["nodes"], node_index, random_columns(3)[-3]), STORY, IMPECCABLE_OMEN)
 
 
 def add_impeccable_donor(zone, floor, node_index, types, stages):
-    stage_id, position, kind = IMPECCABLE_DONORS[floor]
+    stage_id, kind = IMPECCABLE_DONORS[floor]
     nodes = zone["nodes"]
+    donor = foot_cell(nodes, node_index, random_columns(floor)[-3])
+    donor.update(type=types[kind], stage=stage_id)
     occupied = {node["stage"] for node in nodes.values() if "stage" in node}
     prefix = stage_id.rsplit("_", 1)[0] + "_"
     # Reserve the donor for the downstream branch even if the ordinary map rolled it.
     for node in nodes.values():
-        if node.get("stage") == stage_id:
-            replacement = next(name for name, _ in stages if name.startswith(prefix) and name not in occupied)
-            node["stage"] = replacement
-            occupied.add(replacement)
-    donor = {
-        "index": node_index(position["x"], position["y"]), "pos": position.copy(), "type": types[kind],
-        "stage": stage_id,
-    }
-    if position["x"] == 2:
-        add_column_two_node(zone, node_index, donor)
-        return
-    donor["next"] = []
-    nodes[donor["index"]] = donor
-    for node in nodes.values():
-        if node["pos"]["x"] == 2:
-            node["next"].append(position.copy())
-    add_route_exit(zone, node_index, donor, BOSS_POS)
+        if node is not donor and node.get("stage") == stage_id:
+            others = [name for name, _ in stages if name.startswith(prefix) and name != stage_id]
+            node["stage"] = next((name for name in others if name not in occupied), others[0])
+            occupied.add(node["stage"])
 
 
 def add_impeccable_forge(zone, node_index):
-    nodes = zone["nodes"]
-    position = {"x": 3, "y": 3}
-    index = node_index(3, 3)
-    forge = {"index": index, "pos": position, "next": []}
-    put_scene(forge, STORY, IMPECCABLE_FORGE)
-    nodes[index] = forge
-    add_route_exit(zone, node_index, forge, BOSS_POS)
-    for node in nodes.values():
-        if node["pos"]["x"] == 2:
-            node["next"].append(position.copy())
-    for node in list(nodes.values()):
-        if node.get("realContent", {}).get("scene") == LOTUS_DUEL_SCENE:
-            add_route_exit(zone, node_index, node, position, row=2)
+    put_scene(foot_cell(zone["nodes"], node_index, random_columns(5)[-1]), STORY, IMPECCABLE_FORGE)
 
 
 def scene(current, scene_id):

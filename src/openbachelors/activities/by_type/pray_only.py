@@ -8,7 +8,7 @@ from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
-from ..common import dyn_row, grant, open_state, saved_state
+from ..common import dyn_row, grant, open_state, saved_state, support_probe
 
 
 ACTIVITY_TYPE = "PRAY_ONLY"
@@ -17,13 +17,11 @@ PRAY_RULES = "data/opening_pray_only.json"
 router = APIRouter()
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
-    try:
-        rules = const_json_loader[PRAY_RULES]
-        slots = dyn_row(activity_id)["slotCount"]
-        return type(slots) is int and slots >= rules["dailyPicks"] + rules["bonusPicks"]
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    rules = const_json_loader[PRAY_RULES]
+    slots = dyn_row(activity_id)["slotCount"]
+    return type(slots) is int and slots >= rules["dailyPicks"] + rules["bonusPicks"]
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

@@ -2,6 +2,7 @@ from collections import Counter
 
 from ....util import run_random as random
 from ....const.filepath import SANDBOX_PERM_TABLE
+from ....mission.missions import add_mission_totals
 from ....util.const_json_loader import const_json_loader
 from .progress import (
     RECIPE_COUNT, _record_v2_craft_units, record_v2_achievement, record_v2_economy_activity, record_v2_keepsakes,
@@ -289,6 +290,8 @@ def craft_item(world, request):
     add_balance(theme["build"][category], item, made)
     if category == "tactical":
         record_v2_economy_activity(world, category, item, made)
+    elif world._require_main_world() is None:
+        add_mission_totals(world.player_data, SandboxBuildings=made)
     return {"item": item_result(item, made), "toSquad": False}
 
 

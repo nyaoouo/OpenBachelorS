@@ -18,7 +18,7 @@ def offer_clarity_route(game, record):
 
 def clarity_sky(route, *, floor, node_id, accepted_portal_choice, sky_entered, other_committed):
     if (
-        route and route.get("phase") == "offered" and (floor, node_id) == (4, "302")
+        route and route.get("phase") == "offered" and [floor, node_id] == route.get("portal", [4, "302"])
         and accepted_portal_choice == "choice_ro5_portal1_2" and sky_entered and not other_committed
     ):
         return {"phase": "sky_ready"}
@@ -43,7 +43,7 @@ def clarity_choice(
     if _SCROLL in held:
         return None
     phase = route.get("phase")
-    if (floor, node_id) == (4, "403") and sky_entered and candle_count >= 5:
+    if [floor, node_id] == route.get("board", [4, "403"]) and sky_entered and candle_count >= 5:
         if (phase, scene_id, choice_id) == ("sky_ready", "scene_ro5_bosslokk_enter", "choice_ro5_bosslokk_1"):
             return _choice("board_open", "scene_ro5_bosslokk_1")
         if (phase, scene_id, choice_id) == ("board_open", "scene_ro5_bosslokk_1", "choice_ro5_bosslokk_2"):

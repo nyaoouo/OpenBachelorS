@@ -199,8 +199,6 @@ class EmployRoute(NodeHost):
     """EMPLOY node of a Blackflow manager: placement, the employ shelf, its refresh site, hiring and leaving."""
 
     def place_floor_nodes(self, zone, floor):
-        if not self.allows_floor_nodes(zone, floor):
-            return
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         for node_id in NODE_CONTENT[EMPLOY_KIND].place(self, zone, floor):
             register_host(progress, zone["index"], node_id, EMPLOY_KIND)

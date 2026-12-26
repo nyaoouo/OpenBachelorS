@@ -1,6 +1,9 @@
 """The run of a rogue_4 game."""
+from random import Random
+
 from ....const.json_const import true
 from ....const.filepath import CHARACTER_TABLE
+from ....push_message import message, push
 from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
 from ...run_economy import economy
@@ -49,7 +52,7 @@ from ..relic_gifts import RelicGifts
 from ..relics import add_relic_layers
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
-from ..nodes import place_node
+from ..nodes import NODE_CONTENT
 from ..side_route import move_edge, route_toll, unused_fragments
 # Imported after the shared contents so that they take their placement rows first.
 from . import portal as portal_route
@@ -81,16 +84,6 @@ class Rlv2Theme4BasicManager(
 
     def expedition_thought_pool(self):
         return thought_pool(("WISH", "INSPIRATION"))
-
-    def place_wish_node(self, zone, node_type, scene):
-        nodes = zone["nodes"]
-        column = [node for node in nodes.values() if node["pos"]["x"] == 2 and node["next"]]
-        feeders = sorted((node for node in nodes.values() if node["pos"]["x"] == 1), key=lambda node: node["pos"]["y"])
-        taken = {node["pos"]["y"] for node in nodes.values() if node["pos"]["x"] == 2}
-        row = next((y for y in range(4) if y not in taken), None)
-        if not column or not feeders or row is None:
-            return None
-        return place_node(zone, self.get_node_idx, 2, row, node_type, scene, feeders[0], column[0])
 
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
         self.init_fragment_module(rlv2_obj)
@@ -505,9 +498,8 @@ class Rlv2Theme4BasicManager(
         elif floor == 5 and lotus and lotus["phase"] == "petal":
             current = self.player_data["rlv2"]["current"]
             if has_route_relic(current, lotus_route.PETAL):
-                sarkaz_route.put_route_finale(
-                    zone, self.get_node_idx, types["boss"], sarkaz_route.EPILOGUE, sarkaz_route.DEFAULT_STAGE,
-                )
+                if not any(node["type"] == STORY for node in zone["nodes"].values()):
+                    sarkaz_route.put_epilogue(zone, self.get_node_idx, types["boss"], sarkaz_route.EPILOGUE)
                 sarkaz_route.add_lotus_duel(zone, self.get_node_idx)
         elif floor == 6:
             if lotus and lotus["phase"] == "finale":
@@ -588,8 +580,33 @@ class Rlv2Theme4BasicManager(
         )
 
     def place_floor_nodes(self, zone, floor):
+        if self.draws_kinds(floor) and floor in economy("sacrifice.fixed_floors"):
+            self.hold_sacrifice(zone, floor)
+        angel = self.current_angel_route()
+        if floor == angel_route.PORTAL_FLOOR and angel is not None and angel["phase"] == "offered":
+            self.hold_plain_battle(zone, floor)
         super().place_floor_nodes(zone, floor)
         self.stamp_node_refresh(zone)
+
+    def hold_sacrifice(self, zone, floor):
+        """Add a 失与得 to a floor on which none was drawn; its scene is drawn with those of the other cells."""
+        nodes = zone["nodes"]
+        if NODE_CONTENT["SACRIFICE"].room(self, floor) and all(node["type"] != SACRIFICE for node in nodes.values()):
+            rng = Random(f"{self.procedural_seed()}:fixed-sacrifice:{floor}")
+            node = sarkaz_route.spare_cell(nodes, self.get_node_idx, floor, rng)
+            node.pop("stage", None)
+            node["type"] = SACRIFICE
+
+    def hold_plain_battle(self, zone, floor):
+        """The horn turns an ordinary battle into the door to 天使之城: add one if none was drawn."""
+        nodes, battle = zone["nodes"], self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)
+        donors = {stage for stage, _ in sarkaz_route.IMPECCABLE_DONORS.values()}
+        if any(node["type"] == battle and node["stage"] not in donors for node in nodes.values()):
+            return
+        rng = Random(f"{self.procedural_seed()}:angel-battle:{floor}")
+        battles, _, _ = stage_choices(self.theme_id)
+        stage = rng.choice([stage for stage in available_stages(battles, floor, "n") if stage not in donors])
+        sarkaz_route.spare_cell(nodes, self.get_node_idx, floor, rng).update(type=battle, stage=stage)
 
     def lotus_tail_context(self, current, scene_id):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
@@ -806,7 +823,8 @@ class Rlv2Theme4BasicManager(
         player = current["player"]
         cursor = player["cursor"]
         nodes = current["map"]["zones"][zone_key]["nodes"]
-        if cursor["position"] is None or not super().can_move(nodes[node_id]["pos"].copy()):
+        position = nodes[node_id]["pos"].copy()
+        if cursor["position"] is None and position["x"] > 0 or not super().can_move(position):
             return self.unavailable_theme_action()
 
         target = nodes[node_id]
@@ -1198,9 +1216,6 @@ class Rlv2Theme4BasicManager(
         current = self.player_data["rlv2"]["current"]
         stage_id = self.get_current_node()["stage"]
         context = self.impeccable_battle_context(current, stage_id)
-        donor = sarkaz_route.IMPECCABLE_DONORS.get(context["floor"])
-        if donor is None or self.get_current_node()["pos"].copy() != donor[1]:
-            return
         projection = impeccable_route.impeccable_shadow_start(
             route, floor=context["floor"], zone_id=context["zoneId"], node_id=context["nodeId"], stage_id=stage_id,
             relics=copy_mission_state(current["inventory"]["relic"]),
@@ -1344,7 +1359,7 @@ class Rlv2Theme4BasicManager(
         fragment = current["module"]["fragment"]
         fragment["limitWeight"] += up
         sarkaz_route.sync_over(fragment)
-        self.response.setdefault("pushMessage", []).append({"path": "rlv2LevelUpMaxWeight", "payload": {"count": up}})
+        push(self.response, message("rlv2LevelUpMaxWeight", {"count": up}))
 
     def rlv2_recruitChar(self):
         super().rlv2_recruitChar()
@@ -1404,7 +1419,7 @@ class Rlv2Theme4BasicManager(
             return decoded, special
         game = current["game"]
         if (
-            game["mode"] != "NORMAL" or game["modeGrade"] != 0 or game["predefined"] is not None
+            game["mode"] != "NORMAL" or game["predefined"] is not None
             or route.get("phase") != "duel" or pending["content"]["battle"]["state"] != 1
         ):
             return None, None

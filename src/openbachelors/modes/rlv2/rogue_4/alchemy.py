@@ -1,4 +1,5 @@
 """rogue_4 萨卡兹的无终奇语: 去伪存真, part of module FRAGMENT (alchemyData and alchemyFormulaData)."""
+from math import inf
 from random import Random
 
 from ...run_economy import economy
@@ -13,7 +14,7 @@ from .rules import ALCHEMY
 
 
 THEME = "rogue_4"
-# 去伪存真 is a fixed node of these floors.
+# 去伪存真 is a fixed node of these floors; those of floor.length hold it by their rows.
 ALCHEMY_FLOORS = (2, 3, 4, 5, 6)
 FAIL_ITEM = "rogue_4_fragment_D_15"
 FAIL_STEP, RARE_STEP, RAISED_STEP = "node_update_13", "node_update_11", "node_update_15"
@@ -85,7 +86,7 @@ def reward_pending(result):
 
 
 def place(zone, node_index, node_type):
-    """Add the floor's 去伪存真 on a free row of column two; no other node is taken from the floor."""
+    """Add the 去伪存真 of a short floor on a free row of column two; no other node is taken from the floor."""
     nodes = zone["nodes"]
     row = next((y for y in range(1, 4) if node_index(2, y) not in nodes), None)
     if row is None or node_index(2, 0) not in nodes:
@@ -100,6 +101,10 @@ def place(zone, node_index, node_type):
 
 class AlchemyMixin:
     """What a rogue_4 run does for 去伪存真."""
+
+    def hosted_kinds(self, floor):
+        kinds = super().hosted_kinds(floor)
+        return kinds if kinds is None else {**kinds, "alchemy": (ALCHEMY, inf)}
 
     def place_side_routes(self, zone, floor):
         # The hosted nodes have taken their rows by now.

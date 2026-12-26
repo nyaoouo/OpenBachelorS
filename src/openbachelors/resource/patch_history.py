@@ -34,7 +34,9 @@ COLLISION_ITEM = "resource-publication:history-delta"
 # Anonymous stock bundles the stored routes name, and the StockIndex method that finds each on the current base.
 ANONYMOUS_DEPENDENCIES = {
     "anon/c43f29ece5d302ba5b24e1f1aee81907.bin": "scripts_name",
+    "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin": "scripts_name",
     "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin": "common_name",
+    "anon/508dbc8e5479f0c8b4b24cf1d9c558e8.bin": "config_name",
 }
 DIRECTORY = re.compile(r"[A-Za-z0-9._-]+")
 DELTA_KEYS = {"format", "activity", "bundles", "addresses", "hubs", "monoScripts", "assetMap"}

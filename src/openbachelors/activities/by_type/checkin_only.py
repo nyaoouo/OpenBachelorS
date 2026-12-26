@@ -5,7 +5,7 @@ from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
 from ..common import (
-    CLAIMABLE, CLAIMED, grant, open_state, rewards_supported, saved_state, signed_days, table_row,
+    CLAIMABLE, CLAIMED, grant, open_state, rewards_supported, saved_state, signed_days, support_probe, table_row,
 )
 
 
@@ -24,6 +24,7 @@ def _choice_days(dynamic):
     return {question["showDay"] for question in dynamic["dynCheckInDict"].values()}
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
     """A sign-in list; a chosen reward needs a list for every option, a chosen day a reward to choose."""
     try:
@@ -48,7 +49,7 @@ def supported(activity_id: str) -> bool:
                 return False
             rewards.append(extra["itemList"])
         return bool(days) and all(rewards_supported(entry) for entry in rewards)
-    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+    except IndexError:
         return False
 
 

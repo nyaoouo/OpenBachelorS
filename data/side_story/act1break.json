@@ -1,0 +1,8 @@
+{
+  "reopen": {"kind": "story", "type": "VEC_BREAK_V2", "resources": "delta", "medals": "table"},
+  "restoration": {
+    "levelBundle": "anon/a5c4fa292c53c421d1a3e46921ab63a6.bin",
+    "levels": 32,
+    "routes": ["SQUAD_HOME_PLUGIN"]
+  }
+}

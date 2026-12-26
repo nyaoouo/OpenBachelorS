@@ -1,5 +1,6 @@
 """rogue_5 岁的界园志异: 误入奇境, the gate nodes of a floor into 岁兽残识 and their scenes."""
 from ..incident_events import option
+from ..route import put_scene
 from .memory import YAN_MOJI, YAN_SCOPE
 
 
@@ -61,15 +62,20 @@ def zone_behind(choice_id):
 
 
 def place_gates(zone, floor, node_index, gates):
-    """Put the gates of a floor in a new last column which its exits now lead to; returns their ids.
+    """Put the gates of a short floor in a new last column which its exits now lead to; returns their ids.
 
+    A floor of drawn kinds ends with cells for them already, which only get their scene.
     gates: floor -> (number of its scenes portalN, how many gates).
     """
     nodes = zone["nodes"]
+    if drawn := [node for node in nodes.values() if node["type"] == GATE_NODE and "realContent" not in node]:
+        for node in drawn:
+            put_scene(node, GATE_NODE, f"scene_ro5_portal{gates[floor][0]}_enter")
+        return [node["index"] for node in drawn]
     exits = [node for node in nodes.values() if "zone_end" in node]
-    if floor not in gates or zone["id"] != f"zone_{floor}" or not exits:
+    portal, count = gates.get(floor, (0, 0))
+    if not count or zone["id"] != f"zone_{floor}" or not exits:
         return []
-    portal, count = gates[floor]
     column = max(node["pos"]["x"] for node in nodes.values()) + 1
     placed = [node_index(column, row) for row in range(count)]
     for row, key in enumerate(placed):

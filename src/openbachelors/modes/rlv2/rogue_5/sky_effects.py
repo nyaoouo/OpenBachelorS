@@ -1,6 +1,7 @@
 """rogue_5 岁的界园志异, module SKY: what relics, coins and squads do in 岁兽残识 and on the ways into it."""
 from random import Random
 
+from ....push_message import message, push
 from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..items import immediate_reward_tickets
@@ -147,9 +148,7 @@ class SkyEffectRoute:
                 gained += self.gain_from_coin(current, reward_id, count, "")
             else:
                 gained += self.draw_sky_relics(current, reward_id, count, f"{self.procedural_seed()}:{mark}")
-            self.response.setdefault("pushMessage", []).append(
-                {"path": "rlv2FinishRelicMission", "payload": {"relicId": item_id}},
-            )
+            push(self.response, message("rlv2FinishRelicMission", {"relicId": item_id}))
         if gained:
             self.response["items"] = [*self.response.get("items", ()), *gained]
             for reward in gained:

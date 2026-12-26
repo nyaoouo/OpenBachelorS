@@ -1,17 +1,38 @@
 """season_choice 赛季: stores and reads what was chosen of 危机合约, 保全派驻 and 剿灭 (its rotating map)."""
 import json
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from threading import RLock
 
 from ..util.faketime import faketime
 from ..util.windows_sharing import retry_windows_sharing
 from ..gacha.schedule import write_atomic
+from ..registry import Entry, Registry
 from ..resource.stock_base import log_off
 
 
 SEASON_CHOICE_PATH = Path("admin_data/season_choice.json")
-MODES = ("crisis_v2", "tower", "campaign_v2")
 _lock = RLock()
+
+
+@dataclass(frozen=True, kw_only=True)
+class SeasonMode(Entry):
+    # At admin listing or selection: () -> seasons and their availability.
+    choices: Callable[[], list[dict]]
+
+
+def _modes():
+    from ..campaign_v2 import rotation
+    from ..crisis_v2 import season
+    from ..tower import seasons
+
+    yield SeasonMode(id="tower", choices=seasons.season_choices)
+    yield SeasonMode(id="crisis_v2", choices=season.season_choices)
+    yield SeasonMode(id="campaign_v2", choices=rotation.season_choices)
+
+
+MODES = Registry("season-modes", _modes)
 
 
 def _read_settings():
@@ -43,32 +64,32 @@ def _chosen_at(data, mode):
     return value if type(value) is int else 0
 
 
+def season_selection(mode):
+    """The choice and its change time from the same snapshot."""
+    if MODES.get(mode) is None:
+        raise ValueError(f"Unknown season mode: {mode}")
+    data = _read_settings()
+    return {"season": _choice(data, mode), "chosenAt": _chosen_at(data, mode)}
+
+
 def season_choice(mode) -> str | None:
-    """The season or map chosen for a mode of MODES, None to follow the official one."""
-    if mode not in MODES:
-        raise ValueError(f"Unknown season mode: {mode}")
-    return _choice(_read_settings(), mode)
+    return season_selection(mode)["season"]
 
 
-def season_chosen_at(mode) -> int:
-    """When the choice of a mode last changed, 0 if never."""
-    if mode not in MODES:
-        raise ValueError(f"Unknown season mode: {mode}")
-    return _chosen_at(_read_settings(), mode)
-
-
-def save_season_choice(mode, season_id):
-    """Write the choice of one mode; only a changed choice gets a new time."""
-    if mode not in MODES or not (season_id is None or isinstance(season_id, str) and season_id):
-        raise ValueError(f"Invalid season choice: {mode}={season_id!r}")
+def season_choices(changes=None):
+    """Return one snapshot, applying validated changes together if supplied."""
     with _lock:
         data = _read_settings()
-        if _choice(data, mode) == season_id:
-            return
-        settings = {name: _choice(data, name) for name in MODES}
-        times = {name: _chosen_at(data, name) for name in MODES}
-        settings[mode] = season_id
+        settings = {mode.id: _choice(data, mode.id) for mode in MODES}
+        if not changes or changes.items() <= settings.items():
+            return settings
+        times = {name: _chosen_at(data, name) for name in settings}
         # Callers tell two choices apart by this time, so it moves on even when the clock does not.
-        times[mode] = max(int(faketime()), times[mode] + 1)
+        now = int(faketime())
+        for name, value in changes.items():
+            if value != settings[name]:
+                times[name] = max(now, times[name] + 1)
+        settings.update(changes)
         text = json.dumps({**settings, "chosenAt": times}).encode()
         retry_windows_sharing(write_atomic, SEASON_CHOICE_PATH, text)
+        return settings

@@ -1,4 +1,5 @@
 """全知者盲区: every move draws the nodes anew that the player has not passed."""
+from ....push_message import message, push
 from ..game import RUN_PROGRESS
 from .fog import fog_visibility
 from .grid_zone import grid_links, place_stages
@@ -55,6 +56,4 @@ def redraw_portal_floor(manager, current):
             node["visibility"] = 0 if content["type"] == GRID_EMPTY else fog_visibility(content)
     if drawn:
         # The client plays its change on these nodes.
-        manager.response.setdefault("pushMessage", []).append(
-            {"path": "rlv2NodeChange", "payload": {"nodeList": sorted(drawn)}}
-        )
+        push(manager.response, message("rlv2NodeChange", {"nodeList": sorted(drawn)}))

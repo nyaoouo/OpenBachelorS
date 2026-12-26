@@ -1,4 +1,5 @@
 """rogue_2 水月与深蓝之树: 进化, from 养育者基因种 and the 改良基因 which battles drop."""
+from ....push_message import message, push
 from ....util.run_random import Random
 from ..extra_drop import KEY as EXTRA_DROP
 from ..game import RUN_PROGRESS, roguelike_theme
@@ -45,6 +46,4 @@ def take_pill(route, current, kind):
         place = f"{progress['map_seed']}:pill-take:{zone}:{route.get_current_node()['index']}"
         affected = [Random(place).choice(affected)]
     evolve(current, affected)
-    route.response.setdefault("pushMessage", []).append(
-        {"path": "rlv2GotCharBuff", "payload": {"buffId": EVOLUTION, "charList": affected}}
-    )
+    push(route.response, message("rlv2GotCharBuff", {"buffId": EVOLUTION, "charList": affected}))

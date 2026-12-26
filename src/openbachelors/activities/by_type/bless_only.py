@@ -5,7 +5,7 @@ from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
 from ..common import (
-    CLAIMABLE, CLAIMED, dyn_row, grant, open_state, rewards_supported, saved_state, signed_days,
+    CLAIMABLE, CLAIMED, dyn_row, grant, open_state, rewards_supported, saved_state, signed_days, support_probe,
 )
 
 
@@ -24,19 +24,17 @@ def _festivals(row):
     return sorted(row["festivalInfoList"], key=lambda festival: festival["order"])
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
-    try:
-        row = dyn_row(activity_id)
-        days, festivals = _days(row), _festivals(row)
-        return (
-            bool(days) and all(rewards_supported(entry["itemList"]) for entry in days + festivals)
-            and all(
-                festival["charList"] and type(festival["absoluteTime"]) is int
-                and type(festival["relativeDate"]) is int for festival in festivals
-            )
+    row = dyn_row(activity_id)
+    days, festivals = _days(row), _festivals(row)
+    return (
+        bool(days) and all(rewards_supported(entry["itemList"]) for entry in days + festivals)
+        and all(
+            festival["charList"] and type(festival["absoluteTime"]) is int
+            and type(festival["relativeDate"]) is int for festival in festivals
         )
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    )
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

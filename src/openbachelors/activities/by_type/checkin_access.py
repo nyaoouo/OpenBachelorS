@@ -5,7 +5,7 @@ from ...mission.missions import mission_day
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
-from ..common import COUNTED_DAYS, dyn_row, grant, open_state, rewards_supported, saved_state
+from ..common import COUNTED_DAYS, dyn_row, grant, open_state, rewards_supported, saved_state, support_probe
 
 
 ACTIVITY_TYPE = "CHECKIN_ACCESS"
@@ -13,12 +13,10 @@ ACTIVITY_TYPE = "CHECKIN_ACCESS"
 router = APIRouter()
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
-    try:
-        row = dyn_row(activity_id)
-        return type(row["constData"]["dayCount"]) is int and rewards_supported(row["rewardItemPerDay"])
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    row = dyn_row(activity_id)
+    return type(row["constData"]["dayCount"]) is int and rewards_supported(row["rewardItemPerDay"])
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

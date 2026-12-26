@@ -14,7 +14,7 @@ from ..relic_draw import draw_relics
 from ..battle_report import battle_journal
 from .battle import DICE_ITEM
 from ..nodes import NODE_CONTENT, NODE_KINDS, place_node, register_node_content
-from ..route import route_scene
+from ..route import MAX_ROWS, column_cells, end_column, route_scene
 
 
 MISSION = "nodeMission"
@@ -109,15 +109,17 @@ def mission_floor(seed):
     return Random(f"{seed}:mission-floor").choice(economy("mission.floors"))
 
 
-def place_mission(zone, floor, node_index, scene):
-    """Add the commission terminal in a free second-column row, reachable from the first battle."""
+def place_mission(zone, node_index, boss_type, scene):
+    """Add the commission terminal below the cells of the first random column with a free row."""
     nodes = zone["nodes"]
-    parent, sibling = nodes.get(node_index(1, 0)), nodes.get(node_index(2, 0))
-    used = {node["pos"]["y"] for node in nodes.values() if node["pos"]["x"] == 2}
-    free = next((row for row in (1, 2, 3) if row not in used), None)
-    if zone["id"] != f"zone_{floor}" or parent is None or sibling is None or free is None:
-        return None
-    return place_node(zone, node_index, 2, free, NODE_KINDS["MISSION"], scene, parent, sibling)
+    for column in range(1, end_column(nodes, boss_type)):
+        parent, sibling = column_cells(nodes, column - 1)[-1], column_cells(nodes, column)[-1]
+        if (row := sibling["pos"]["y"] + 1) < MAX_ROWS:
+            node = place_node(zone, node_index, column, row, NODE_KINDS["MISSION"], scene, parent, sibling)
+            # The last line of its neighbour, so that none crosses.
+            node["next"] = node["next"][-1:]
+            return node
+    return None
 
 
 def task_progress(task_id, facts, start):
@@ -215,7 +217,8 @@ class MissionNodes:
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         if not self.available(route) or MISSION_PLACED in progress or not mission_floor(route.procedural_seed()) <= floor <= 4:
             return []
-        node = place_mission(zone, floor, route.get_node_idx, ENTER)
+        boss = route.get_node_type_int(route.theme_id, route.NodeType.BOSS_BATTLE)
+        node = place_mission(zone, route.get_node_idx, boss, ENTER)
         if node is None:
             return []
         progress[MISSION_PLACED] = f"{floor}:{node['index']}"

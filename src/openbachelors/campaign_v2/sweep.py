@@ -6,6 +6,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..quest.drops import grant_battle_item, load_stage_drop_multiplier, scaled_drop_count
 from ..quest.stage import add_battle_exp, battle_error, refresh_player_opening_ap
+from ..mission.missions import add_mission_totals
 from ..special_operator.missions import record_sanity
 
 
@@ -85,6 +86,7 @@ def sweep_opening_campaign(player_data, request_json):
         status["lastApAddTime"] = timestamp
     status["ap"] -= cost
     record_sanity(player_data, cost)
+    add_mission_totals(player_data, CampaignKills=recorded[stage_id], CampaignClears=1)
     card["count"] -= 1
 
     if reset_week:

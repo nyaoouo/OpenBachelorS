@@ -2,6 +2,7 @@
 from ..base import NodeData
 from .entertainment import ENTERTAINMENTS
 from .incidents import INCIDENTS
+from .treasure import TREASURES
 
 
 # Counts come from the choice descriptions in the topic table.
@@ -19,4 +20,4 @@ REST_CORNER = {
 }
 
 
-NODES = NodeData(incidents={**INCIDENTS, **ENTERTAINMENTS}, rest=REST_CORNER)
+NODES = NodeData(incidents={**INCIDENTS, **ENTERTAINMENTS, **TREASURES}, rest=REST_CORNER)

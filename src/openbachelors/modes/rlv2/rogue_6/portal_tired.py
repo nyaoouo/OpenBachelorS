@@ -1,5 +1,6 @@
 """消耗螺旋: who fought in a won 狭路相逢 cannot fight again before the way back."""
 from ....const.filepath import ROGUELIKE_TOPIC_TABLE
+from ....push_message import message, push
 from ....util.const_json_loader import const_json_loader
 from ..battle_report import battle_journal
 from ..game import RUN_PROGRESS
@@ -42,9 +43,7 @@ def tire_duel_squad(manager, current, node):
         char = chars[inst_id]
         char["charBuff"] = [*(char["charBuff"].copy() if "charBuff" in char else ()), _tired_buff()]
     if tired:
-        manager.response.setdefault("pushMessage", []).append(
-            {"path": "rlv2GotCharBuff", "payload": {"charList": tired, "buffId": _tired_buff()}}
-        )
+        push(manager.response, message("rlv2GotCharBuff", {"charList": tired, "buffId": _tired_buff()}))
 
 
 def rest_operators(manager, current):

@@ -64,6 +64,7 @@ class Rlv2Theme1BasicManager(
             self.theme_id, index, floor, seed, self.get_node_idx, types, finale=finale,
             alternative_finales=(PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE),
             extra_scene=DOLL_SCENE if floor == 4 and progress.get(PHANTOM_FINALE, False) else None, route=route,
+            hosted=self.hosted_kinds(floor), random_weights=self.column_weights,
         )
 
     def apply_scene_ending_choice(self, player, choice_id):

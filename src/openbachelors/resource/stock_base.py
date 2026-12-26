@@ -17,7 +17,8 @@ MANIFEST_NAME = "hot_update_list.json"
 PAYLOAD_OFFSET = 128
 BANNER = re.compile(r"ui/gacha/([^/]+?)(?:\.[0-9a-f]{6})?\.ab")
 HASH_SUFFIX = re.compile(r"\.[0-9a-f]{6}(?=\.[a-z]+$)")
-ADDRESS_PREFIXES = ("gamedata/excel/", "arts/ui/stage/")
+CONFIG_ADDRESS = "config/config"
+ADDRESS_PREFIXES = ("gamedata/excel/", "arts/ui/stage/", CONFIG_ADDRESS)
 ASSET_PATTERNS = {
     "activity": r"gamedata/excel/activity_table[0-9a-f]{6}",
     "zone": r"gamedata/excel/zone_table[0-9a-f]{6}",
@@ -383,6 +384,13 @@ class StockIndex:
                 raise StockError("资源索引中找不到唯一的寻访公共依赖资源。")
             self._common = others[0]
         return self._common
+
+    def config_name(self):
+        """The anonymous bundle of the client's start-up config."""
+        found = self.addresses.get(CONFIG_ADDRESS, ())
+        if len(found) != 1:
+            raise StockError("资源索引中找不到唯一的启动配置资源。")
+        return self.names[next(iter(found))]
 
     def cab_of(self, name):
         """Internal CAB of a local base bundle, cached per file signature (a failure too)."""

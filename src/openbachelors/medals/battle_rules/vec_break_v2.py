@@ -1,16 +1,20 @@
 """The battle medals of 矢量突破."""
 from ...activities.by_type.vec_break_v2 import START
-from ...char_build.equipment import battle_stats
+from ...char_build.equipment import battle_counter, battle_stats
 from ...const.filepath import ACTIVITY_TABLE
 from ...features.permanent_side_story_medals.store import NAMESPACE
+from ...quest.stage import PASSED
 from ...util.const_json_loader import const_json_loader
 from ..activity_battle import AT_LEAST_TOKEN_TEMPLATE, same_battle_rule_met, simple_token_count
 from ..base import BattleRule
 from ._levels import EVIDENCE
+from .enemy_kills import enemy_counters, kill_total
 
 
 TOTAL_TEMPLATE = "ActVecBreakV2SimpleEventAtLeast"
 STAGE_TEMPLATE = "ActVecBreakV2LevelSimpleEventAtLeast"
+SKILL_TEMPLATE = "ActVecBreakV2PassStageWithSkillUsed"
+ENEMY_TEMPLATE = "ActVecBreakV2PassStageWithEnemyKilled"
 SUPPLY_TEMPLATE = "ActVecBreakV2PassStageWithBuff"
 FIRST_WEEK_TEMPLATE = "ActVecBreakV2PassStageBeforeTime"
 
@@ -61,7 +65,8 @@ def supported(suite, rules):
 
 
 def qualify(player_data, suite, rules, attempt, summary, timestamp):
-    counters = battle_stats(summary).get("extraBattleInfo")
+    stats = battle_stats(summary)
+    counters = stats.get("extraBattleInfo")
     counters = counters if isinstance(counters, dict) else {}
     known, qualifying = supported(suite, rules), set()
     for rule in rules:
@@ -72,6 +77,16 @@ def qualify(player_data, suite, rules, attempt, summary, timestamp):
         elif rule["template"] == STAGE_TEMPLATE:
             same_battle = {"template": AT_LEAST_TOKEN_TEMPLATE, "unlockParam": rule["unlockParam"].copy()[1:]}
             met = same_battle_rule_met(same_battle, attempt, counters)
+        elif rule["template"] in (SKILL_TEMPLATE, ENEMY_TEMPLATE):
+            stage_id, subject, *params = rule["unlockParam"].copy()
+            if attempt["stageId"] != stage_id or attempt["completeState"] < PASSED:
+                continue
+            if rule["template"] == SKILL_TEMPLATE:
+                count = battle_counter(stats, "skillTrigStats", skillId=subject)
+            else:
+                enemies, _ = enemy_counters(summary)
+                count = kill_total(enemies, (subject,), params[0]) if enemies is not None else 0
+            met = count >= int(params[-1])
         else:
             met = _count_stages(player_data, suite, rule, attempt, timestamp)
         if met:
@@ -85,7 +100,7 @@ def progress(player_data, suite, rules, timestamp):
         params, value = rule["unlockParam"].copy(), stored.get(rule["medalId"])
         if rule["template"] == TOTAL_TEMPLATE:
             values[rule["medalId"]] = value or 0, int(params[3])
-        elif rule["template"] != STAGE_TEMPLATE:
+        elif rule["template"] in (SUPPLY_TEMPLATE, FIRST_WEEK_TEMPLATE):
             stages = params[1] if rule["template"] == SUPPLY_TEMPLATE else params[2]
             values[rule["medalId"]] = len(value or ()), len(stages.split(";"))
     return values
@@ -93,10 +108,10 @@ def progress(player_data, suite, rules, timestamp):
 
 ENTRY = BattleRule(
     id="vec_break_v2",
-    keys=(TOTAL_TEMPLATE, STAGE_TEMPLATE, SUPPLY_TEMPLATE, FIRST_WEEK_TEMPLATE),
+    keys=(TOTAL_TEMPLATE, STAGE_TEMPLATE, SKILL_TEMPLATE, ENEMY_TEMPLATE, SUPPLY_TEMPLATE, FIRST_WEEK_TEMPLATE),
     supported=supported,
     qualify=qualify,
     progress=progress,
-    # The total counts lost battles too.
+    # Some event totals count lost battles.
     every_run=True,
 )

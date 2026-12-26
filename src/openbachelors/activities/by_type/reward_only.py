@@ -10,7 +10,7 @@ from ...util.player_data import player_data_decorator
 from ...quest.stage import PASSED
 from ...user.operator_reward import award_opening_operator
 from ..base import Activity
-from ..common import dyn_row, open_state, saved_state
+from ..common import dyn_row, open_state, saved_state, support_probe
 
 
 ACTIVITY_TYPE = "REWARD_ONLY"
@@ -18,19 +18,17 @@ ACTIVITY_TYPE = "REWARD_ONLY"
 router = APIRouter()
 
 
+@support_probe
 def supported(activity_id: str) -> bool:
-    try:
-        row = dyn_row(activity_id)
-        pools = row["rewardPoolDataDict"]
-        return (
-            type(row["constData"]["claimStartTime"]) is int and bool(pools)
-            and all(
-                pool["charIdList"] and all(char in const_json_loader[CHARACTER_TABLE] for char in pool["charIdList"])
-                for pool in pools.values()
-            )
+    row = dyn_row(activity_id)
+    pools = row["rewardPoolDataDict"]
+    return (
+        type(row["constData"]["claimStartTime"]) is int and bool(pools)
+        and all(
+            pool["charIdList"] and all(char in const_json_loader[CHARACTER_TABLE] for char in pool["charIdList"])
+            for pool in pools.values()
         )
-    except (AttributeError, KeyError, TypeError, ValueError):
-        return False
+    )
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:

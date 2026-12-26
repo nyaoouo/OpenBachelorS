@@ -6,10 +6,11 @@ from ....mission.missions import copy_mission_state
 from ...run_economy import economy
 from ..challenge_map import REST
 from ..game import RUN_PROGRESS
-from ..incident import place_second_column
 from ..map import available_stages, stage_choices
 from ..nodes import NODE_KINDS, node_scene, normal_run, register_host, register_node_content, talent_unlocked
+from ..route import put_scene
 from .ending_3 import IDEA
+from .rules import spare_cell
 
 
 THEME = "rogue_4"
@@ -84,13 +85,16 @@ class PortalNodes:
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         if (
             not self.content(route) or PORTAL_PLACED in progress or floor not in economy("portal.floors")
-            or zone["id"] != f"zone_{floor}" or not talent_unlocked(route, TALENT)
+            or not route.draws_kinds(floor) or not talent_unlocked(route, TALENT)
             or floor < Random(f"{route.procedural_seed()}:portal-floor").choice(economy("portal.floors"))
         ):
             return []
-        node = place_second_column(zone, route.get_node_idx, NODE_KINDS["PORTAL"], enter_scene_of(floor))
+        rng = Random(f"{route.procedural_seed()}:portal-cell:{floor}")
+        battle = route.get_node_type_int(route.theme_id, route.NodeType.BATTLE)
+        node = spare_cell(zone["nodes"], route.get_node_idx, floor, rng, kept=(battle,))
         if node is None:
             return []
+        put_scene(node, NODE_KINDS["PORTAL"], enter_scene_of(floor))
         progress[PORTAL_PLACED] = True
         return [node["index"]]
 
