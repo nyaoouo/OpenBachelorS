@@ -98,7 +98,7 @@ def _new_run(player_data, mode_id):
         const["specialEnemyNumSingle"],
     )
     schedule = [kind for kind in enemy_types for _ in range(kinds[kind]["countSingle"])]
-    schedule += ["SPECIAL"] * (const["maxLevelCnt"] - len(schedule))
+    schedule += ["SPECIAL"] * (max(len(rounds), const["maxLevelCnt"]) - len(schedule))
     rng.shuffle(schedule)
 
     bond_info = common["bondInfoDict"]
@@ -107,7 +107,9 @@ def _new_run(player_data, mode_id):
     first = set(rng.sample(core, len(core) // 2))
     season_bonds, mode = season["bondInfoDict"], season["modeDataDict"][mode_id]
     side = [bond for bond in active if bond not in core and season_bonds[bond]["weight"]]
-    absent = set(rng.sample(side, state.rules()["absentSideBonds"][mode["modeDifficulty"]]))
+    counts = state.rules()["absentSideBonds"]
+    count = counts[mode["modeDifficulty"]] if mode["modeDifficulty"] in counts else 0
+    absent = set(rng.sample(side, min(count, len(side))))
 
     game_id = f"{rng.getrandbits(64):016x}"
     account = profile_id(player_data.opening_profile_path)

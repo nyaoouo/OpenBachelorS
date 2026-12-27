@@ -59,7 +59,9 @@ def clears(player_data, mode_ids=None):
     table, modes = season_table()["modeDataDict"], season_state(player_data)["mode"]
     if mode_ids is None:
         return sum(row["completeCnt"] for _, row in modes)
-    shared = {table[mode_id]["modeDifficulty"] for mode_id in mode_ids if table[mode_id]["modeType"] == "MULTI"}
+    shared = {
+        table[key]["modeDifficulty"] for key in mode_ids if key in table and table[key]["modeType"] == "MULTI"
+    }
     return sum(
         modes[mode_id]["completeCnt"] for mode_id, row in table
         if mode_id in modes and (mode_id in mode_ids or row["modeDifficulty"] in shared)
@@ -68,15 +70,19 @@ def clears(player_data, mode_ids=None):
 
 # Coins
 
-def _pay_coins(player_data, run, data, timestamp):
+def pay_rounds(player_data, run, factor):
     """卫戍认证 for the rounds passed and the final leader, times the factor of the mode."""
     passed, table = run["game"]["stats"]["passed"], rules()["passRoundCoins"]
     coins = table[min(passed, len(table)) - 1] if passed else 0
-    if won(run):
+    if run["game"].get("settleState") == SETTLE_SUCCESS:
         coins += rules()["finalBossCoins"]
+    return pay_coins(player_data, coins * round(factor * 100) // 100, from_game=True)
+
+
+def _pay_coins(player_data, run, data, timestamp):
     factor = season_table()["modeDataDict"][run["modeId"]]["factor"]
     record = data["recordInfos"]
-    record["farmCoinDelta"] = pay_coins(player_data, coins * round(factor * 100) // 100, from_game=True)
+    record["farmCoinDelta"] = pay_rounds(player_data, run, factor)
     record["farmCoin"] = season_state(player_data)["farmCoin"]
 
 
@@ -133,8 +139,9 @@ def _refresh_bands(player_data):
     """Show how far each strategy with a condition is, and unlock those that can be played."""
     bands, progress = player_data["autochessPerm"]["band"], season_state(player_data)["band"]
     targets = rules()["bandUnlocks"]
+    active = season_table()["bandDataListDict"]
     for band_id, row in common_table()["bandDataDict"]:
-        if row["conditionType"] is None or band_id in bands:
+        if row["conditionType"] is None or band_id in bands or band_id not in active:
             continue
         condition = CONDITIONS.get(row["conditionType"])
         if condition is None or band_id not in targets:

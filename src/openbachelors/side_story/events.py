@@ -27,6 +27,7 @@ from .reopen import (
     active_reopen,
     json_field,
     live_reruns,
+    reopen_successor,
     rerun_basic,
     side_story_basic,
     unsupported_events,
@@ -94,9 +95,23 @@ def side_story_stage_activity(stage_id, timestamp=None, *, battle_end=None):
 def side_story_battle_activity(attempt):
     if "openedRetro" in attempt:
         return None
+    if "sideStoryActivityId" in attempt:
+        return attempt["sideStoryActivityId"]
+    if "sideStoryBattleEnd" in attempt:
+        # Older reservations only kept the authorized window.
+        original = attempt["stageId"].partition("_")[0]
+        if successor := reopen_successor(original):
+            rerun = const_json_loader[ACTIVITY_TABLE]["basicInfo"][successor]
+            if attempt["stageConfigTs"] < rerun["startTime"] or attempt["sideStoryBattleEnd"] != rerun["endTime"]:
+                return original
     return side_story_stage_activity(
         attempt.get("stageId"), attempt.get("stageConfigTs"), battle_end=attempt.get("sideStoryBattleEnd"),
     )
+
+
+def transferred_battle(attempt):
+    """The successor's zone windows cannot decide eligibility for an already authorized battle."""
+    return "sideStoryBattleEnd" in attempt and reopen_successor(side_story_battle_activity(attempt)) is not None
 
 
 CURRENT_ACTIVITY = object()
@@ -208,13 +223,16 @@ def side_story_shelves():
 
 
 def is_side_story_token(stage, item, activity_id=CURRENT_ACTIVITY):
+    if item["type"] != "ACTIVITY_ITEM":
+        return False
     if activity_id is CURRENT_ACTIVITY:
         activity_id = side_story_stage_activity(stage["stageId"])
-    return (
-        item["type"] == "ACTIVITY_ITEM"
-        and activity_id is not None
-        and item["id"] == side_story_token_id(activity_id)
-    )
+    if activity_id is None:
+        return False
+    if item["id"] == side_story_token_id(activity_id):
+        return True
+    successor = reopen_successor(activity_id)
+    return successor is not None and item["id"] == side_story_token_id(successor)
 
 
 def _code_number(code):
@@ -328,7 +346,7 @@ def side_story_battle_token(stage, drop_type, activity_id=CURRENT_ACTIVITY):
         return None
     for _, drop in stage["stageDropInfo"]["displayDetailRewards"] or ():
         if drop["dropType"] == drop_type and is_side_story_token(stage, drop, activity_id):
-            return {"type": drop["type"], "id": drop["id"], "count": count}
+            return {"type": drop["type"], "id": side_story_token_id(activity_id), "count": count}
 
 
 def side_story_wallet(player_data, shop_id):

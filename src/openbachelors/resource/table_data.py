@@ -22,37 +22,42 @@ class _Layout:
 
 
 def _layout(logical, revision):
-    if type(revision) is not str or revision not in table_schemas.LAYOUTS:
+    schemas = table_schemas
+    if logical in ("activity", "stage", "zone"):
+        from . import garrison_schemas as schemas
+
+    if type(revision) is not str or revision not in schemas.LAYOUTS:
         raise TableDataError(f"unknown table schema revision {revision!r}")
-    layouts = table_schemas.LAYOUTS[revision]
+    layouts = schemas.LAYOUTS[revision]
     if type(logical) is not str or logical not in layouts:
         raise TableDataError(f"unknown table {logical!r} in revision {revision}")
     layout = _LAYOUTS.get((revision, logical))
     if layout is None:
-        layout = _LAYOUTS[revision, logical] = _compile(logical, layouts[logical])
+        layout = _LAYOUTS[revision, logical] = _compile(logical, layouts[logical], schemas)
     return layout
 
 
-def _compile(logical, spec):
+def _compile(logical, spec, schemas):
     root, table_index, enum_index = spec
     layout = _Layout()
     layout.logical = logical
     layout.tables = {name: Table() for name in table_index}
     enums = {}
     for name, variant in enum_index.items():
-        base, members = table_schemas.ENUMS[name][variant]
+        base, members = schemas.ENUMS[name][variant]
         enums[name] = (base, name.rsplit("_", 1)[-1], {value: member for member, value in members},
                        {member: value for member, value in members})
-    specs = {name: table_schemas.TABLES[name][variant] for name, variant in table_index.items()}
+    specs = {name: schemas.TABLES[name][variant] for name, variant in table_index.items()}
 
     def build(text):
         if text.startswith("["):
             inner = text[1:-1]
-            if inner in specs and _is_dictionary(specs[inner]):
+            # Enum keys can be names or unknown integers. Keep those entries as an ordered vector.
+            if inner in specs and _is_dictionary(specs[inner]) and specs[inner][0][1] not in enums:
                 entry = Type(DICT)
                 entry.table = layout.tables[inner]
                 key = build(specs[inner][0][1])
-                if key.kind not in (STRING, INT) or key.enum:
+                if key.kind not in (STRING, INT):
                     raise TableDataError(f"{inner}: unsupported dictionary key {specs[inner][0][1]}")
                 entry.int_key = key.kind == INT
                 return entry

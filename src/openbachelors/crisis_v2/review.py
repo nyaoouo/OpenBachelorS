@@ -46,7 +46,9 @@ def add_review_entries(info, seasons):
     rows = {}
     for season_id, _ in const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]:
         catalog = crisis_catalog(season_id)
-        if season_id == info["seasonId"] or catalog is None:
+        if season_id == info["seasonId"] or catalog is None or not any(
+            stage["stageType"] == "PERMANENT" for _, stage in catalog["mapStageDataMap"]
+        ):
             continue
         runes, comments = _reached(seasons, season_id, catalog)
         row = _review_entry(season_id)

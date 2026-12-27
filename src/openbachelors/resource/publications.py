@@ -37,9 +37,10 @@ RESOURCE_SETTING_KEYS = {
 APPLIED_RESOURCE_DRAFT = "appliedResourceDraft"
 # Keys the hubs write into publication settings beyond the requested ones; a feature key may not touch them.
 BUILT_IN_EFFECTIVE_KEYS = frozenset((
+    "sideStoryReopenReason",
     "activeCrisisSeason", "cosmeticCovers", "cosmeticReasons", "cosmeticTab", "cosmeticTabReason", "cosmeticCoverReasons",
     "cosmeticCoverState", "gachaPoolIds", "gachaInertiaPoolIds", "roguelikeMonthInertia", "growthCostEffective",
-    "growthCostReason", "classicIcons", "generatorFingerprint", APPLIED_RESOURCE_DRAFT,
+    "growthCostReason", "classicIcons", "generatorFingerprint", "garrisonArchives", "garrisonMissing", APPLIED_RESOURCE_DRAFT,
 ))
 _FEATURE_KEYS = tuple(f.setting.key for f in features.FEATURES if f.setting)
 _RESERVED_KEYS = (

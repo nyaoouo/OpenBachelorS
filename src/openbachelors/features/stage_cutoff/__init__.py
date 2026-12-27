@@ -47,9 +47,9 @@ def _log_once(label, error):
 
 
 def _reopen_id(settings):
-    reopen = settings.get("sideStoryReopen") if isinstance(settings, Mapping) else None
-    activity = reopen.get("activityId") if isinstance(reopen, Mapping) else None
-    return activity if isinstance(activity, str) else None
+    from ...side_story.reopen import effective_reopen_id
+
+    return effective_reopen_id(settings)
 
 
 def _pairs(rows):

@@ -30,6 +30,7 @@ from .jobs import (
     OFFICIAL_FILES, PARALLEL_DOWNLOADS, FetchedFiles, PreparedInputs, ResourceJobConflict, ResourceJobFailure,
     ResourceJobRequest, ResourceJobs,
 )
+from . import garrison
 from .official_files import base_inputs, files_to_cache, missing_files, official_files
 from .patch import ResourcePatchError
 from .patch_crisis import all_crisis_archive_inputs, crisis_archive_inputs
@@ -91,20 +92,25 @@ def _history_blocked(activity_id):
 
 
 def _without_blocked_history(reopen):
-    if reopen is not None and _history_blocked(reopen.get("activityId", side_story_reopen.ACTIVITY_ID)):
-        return None
+    if reopen is not None:
+        activity_id = reopen.get("activityId", side_story_reopen.ACTIVITY_ID)
+        if not side_story_reopen.reopen_successor(activity_id) and _history_blocked(activity_id):
+            return None
     return reopen
 
 
 def _legacy_settings():
-    activity = side_story_reopen.configured_reopen()
     old_reopen = side_story_reopen._read_settings()
-    if activity is None and old_reopen.get("battleEndTime") is not None:
-        raise ResourceJobFailure("当前活动数据无法读取原有重开设置。")
+    activity = None
+    if old_reopen.get("battleEndTime") is not None:
+        activity_id = side_story_reopen._configured_activity(old_reopen)
+        if not side_story_reopen.reopen_successor(activity_id) and side_story_reopen.configured_reopen() is None:
+            raise ResourceJobFailure("当前活动数据无法读取原有重开设置。")
+        activity = {"activityId": activity_id, "battleEndTime": old_reopen["battleEndTime"]}
     return {
         "gachaSchedule": schedule.managed_schedule(schedule.load_configured_schedule()),
         "weeklySupply": weekly_supply.configured(),
-        "sideStoryReopen": {"activityId": activity.activity_id, "battleEndTime": activity.battle_end} if activity else None,
+        "sideStoryReopen": activity,
         "crisis": False,
         "rogueRepair": bool(_blackflow_setting()),
         "growthCost": None,
@@ -195,7 +201,7 @@ class OpeningResourceRuntime:
         # On Android each release has its own generated root, while asset/ is shared by all of them.
         self.sources = ResourceRuntimeSources(
             ResourceCache(Path(ASSET_DIRPATH, "resource-manager", "cache")), base_version=schedule.base_version(),
-            roots=roots, fixed_inputs=all_crisis_archive_inputs(),
+            roots=roots, fixed_inputs=[*all_crisis_archive_inputs(), *garrison.archive_inputs().values()],
         )
         self.jobs = ResourceJobs(self.publications, self.prepare)
         self.ready = False
@@ -684,9 +690,10 @@ class OpeningResourceRuntime:
         def summary(files):
             return {"files": len(files), "bytes": sum(files.values())}
 
-        missing = await run_file_operation(missing_files, self.sources)
+        active = self.publications.current()
+        missing = await run_file_operation(missing_files, self.sources, active)
         return {
-            "total": summary(official_files()), "missing": summary(missing), "job": await self.jobs.latest(OFFICIAL_FILES),
+            "total": summary(official_files(active)), "missing": summary(missing), "job": await self.jobs.latest(OFFICIAL_FILES),
         }
 
     async def _fetch(self, assets, progress, parallel):
@@ -710,7 +717,7 @@ class OpeningResourceRuntime:
 
     async def fetch_official_files(self, active, progress, parallel):
         """Fetch the listed files, then the few base bundles that builds edit, so that features work offline."""
-        wanted = await run_file_operation(files_to_cache, self.sources)
+        wanted = await run_file_operation(files_to_cache, self.sources, active)
         self.sources.cache.root.mkdir(parents=True, exist_ok=True)
         needed, free = sum(wanted.values()), shutil.disk_usage(self.sources.cache.root).free
         if needed > free:
@@ -720,7 +727,7 @@ class OpeningResourceRuntime:
         base = await run_file_operation(base_inputs, self.sources, stock, active.settings["gachaPoolIds"])
         failed += await self._fetch(base, progress, parallel)
         # A file that came with other content than listed counts as failed too.
-        failed += await run_file_operation(files_to_cache, self.sources)
+        failed += await run_file_operation(files_to_cache, self.sources, active)
         if self.generator_error is not None and (self.handoff_task is None or self.handoff_task.done()):
             await self._rebuild_in_background()
         return FetchedFiles(tuple(dict.fromkeys(f"{asset.version}/{asset.filename}" for asset in failed)))
@@ -797,7 +804,10 @@ def resource_overlay_items():
         code, reason = "optional-missing", "可选资源缺失，下次启动重试。"
     else:
         code, reason = "fingerprint-stale", "资源生成指纹已过期，下次启动重建。"
-    return [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason, "code": code}, *warning_items()]
+    items = [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason, "code": code}, *warning_items()]
+    if missing := active.settings.get("garrisonMissing"):
+        items.append({"id": "garrison:assets", "state": "off", "reason": "卫戍协议缺少资源：" + "、".join(missing)})
+    return items
 
 
 def runtime_for_app(app):

@@ -164,7 +164,9 @@ def draws(run, purpose):
 
 
 def supported(effect_id):
-    return all(EFFECTS.get(buff.key) is not None for buff in pieces.buffs(effect_id))
+    return effect_id in season_table()["effectBuffInfoDataDict"] and all(
+        EFFECTS.get(buff.key) is not None for buff in pieces.buffs(effect_id)
+    )
 
 
 def _commands(effect_id):

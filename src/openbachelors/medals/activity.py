@@ -19,6 +19,7 @@ from ..side_story.events import (
     side_story_rewards_open,
     side_story_stage_is_open,
     side_story_token_id,
+    transferred_battle,
 )
 from ..side_story.reopen import json_field, live_reruns, rerun_basic, side_story_basic
 from ..resource.stock_base import log_unsupported
@@ -114,7 +115,9 @@ def _battle_reward_window(activity, attempt, timestamp, *, practice_counts=False
         return None
 
     stages = const_json_loader[STAGE_TABLE]["stages"]
-    if stage_id in stages and side_story_stage_is_open(stages[stage_id], started_at, battle_end=battle_end):
+    if stage_id in stages and (
+        transferred_battle(attempt) or side_story_stage_is_open(stages[stage_id], started_at, battle_end=battle_end)
+    ):
         return reward_window
 
 

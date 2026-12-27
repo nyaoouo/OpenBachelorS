@@ -9,11 +9,11 @@ from .. import features
 from ..crisis_v2 import rune_icon
 from ..features.base import BuildInputs
 from ..gacha import schedule as gacha_schedule
-from . import history_level_reexport, generator_fingerprint
+from . import garrison, history_level_reexport, generator_fingerprint
 from ..util import startup_progress
 from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
 from ..shop.home_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
-from ..side_story.reopen import ReopenWindow, build_reopen_window
+from ..side_story.reopen import ReopenWindow, build_reopen_window, reopen_successor
 from .inputs import AssetInput, InvalidResource, ResourceUnavailable, run_file_operation
 from .jobs import ApplyResources, ResourceJobFailure
 from .patch import (
@@ -32,7 +32,8 @@ from .patch_fields import field_compilers
 from .patch_gacha import HistoryInput, gacha_inputs, gacha_patch_and_inertia, inertia_member_name, supported_local_pools
 from .patch_growth import PATCH_ID as GROWTH_PATCH, growth_cost_patch, growth_member_names
 from .patch_history import (
-    ACTIVITY_ASSET_MAP, ACTIVITY_ASSET_MAP_COMPILER, build_history_patch, history_patch_members, history_remote_inputs,
+    ACTIVITY_ASSET_MAP, ACTIVITY_ASSET_MAP_COMPILER, build_history_patch, check_history_entry, checked_history_members,
+    history_remote_inputs,
 )
 from .patch_hub import hub_compilers
 from .patch_index import ResourceIndex, read_resource_index
@@ -67,6 +68,7 @@ class _BuildPlan:
     icons: dict[str, AssetInput] | None
     rogue: AssetInput | None
     graph: ResourceIndex
+    garrison: garrison.Repair | None
     portrait_hub: tuple[str, AssetInput] | None
     gift_hub: tuple[str, AssetInput] | None
     gift_reason: str | None
@@ -124,6 +126,9 @@ def _requested_settings(settings):
     except (TypeError, ValueError) as error:
         raise ResourceJobFailure("资源设置包含无法保存的值。", status_code=422, retryable=False) from error
 
+    copied.pop("garrisonArchives", None)
+    copied.pop("garrisonMissing", None)
+    copied.pop("sideStoryReopenReason", None)
     for key in ("weeklySupply", "rogueRepair", "crisis"):
         if type(copied.setdefault(key, False)) is not bool:
             raise ResourceJobFailure(f"资源设置 {key} 必须是开关。", status_code=422, retryable=False)
@@ -157,6 +162,9 @@ def _requested_settings(settings):
         return copied, None
     if not isinstance(activity, dict) or not isinstance(activity.get("activityId"), str):
         raise ResourceJobFailure("需要活动 ID 和有效的战斗结束时间。", status_code=422, retryable=False)
+    if reopen_successor(activity["activityId"]):
+        copied["sideStoryReopen"] = None
+        return copied, None
     try:
         window = build_reopen_window(activity.get("battleEndTime"), activity["activityId"])
     except ValueError as error:
@@ -194,7 +202,7 @@ def _shop_input(sources, stock, required):
         return None, None, str(error)
 
 
-def _plan_build(sources, stock, settings, window):
+def _plan_build(sources, stock, settings, window, graph, history_members):
     schedule = settings["gachaSchedule"]
     catalog = gacha_schedule.carried_history_catalog()
     pool_ids = sorted(
@@ -228,9 +236,7 @@ def _plan_build(sources, stock, settings, window):
             names.update(growth_member_names(stock.index))
         except StockError:
             pass
-    if window is not None:
-        names.update(history_patch_members(window, stock.manifest_bytes, stock.raw_index))
-        startup_progress.tick()
+    names.update(history_members)
     crisis = season_art_inputs() if settings["crisis"] else {}
     if settings["crisis"] and not crisis:
         raise ResourceJobFailure("当前客户端没有受支持的危机合约赛季。", status_code=409, retryable=False)
@@ -245,7 +251,7 @@ def _plan_build(sources, stock, settings, window):
             log_off("crisis-rune-icon", str(error))
             icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
-    graph = read_resource_index(stock.raw_index)
+    repair = garrison.plan(stock, sources, graph)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)
     for feature in _active_features(settings):
         if feature.stock_members is not None:
@@ -259,8 +265,8 @@ def _plan_build(sources, stock, settings, window):
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
     return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
-                      rogue_month_name, rogue_month_input, crisis, icons, rogue, graph, portrait_hub, gift_hub, gift_reason,
-                      shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
+                      rogue_month_name, rogue_month_input, crisis, icons, rogue, graph, repair, portrait_hub, gift_hub,
+                      gift_reason, shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
 
 
 async def _try_optional(sources, asset, progress, *, allow_network=False, degraded=None):
@@ -281,8 +287,7 @@ async def _try_optional(sources, asset, progress, *, allow_network=False, degrad
     return acquired, None
 
 
-async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refresh_icons):
-    acquired = {}
+async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refresh_icons, acquired):
     required = [*plan.stock_members.values()]
     if plan.rogue is not None:
         required.append(plan.rogue)
@@ -323,6 +328,19 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refr
         acquired.update(await acquire_season_art({"crisis-rune-icon": plan.icons}, lambda asset: _try_optional(
             sources, asset, progress, allow_network=allow_network or refresh_icons, degraded=degraded,
         )))
+
+    if plan.garrison:
+        for name, asset in {**plan.garrison.inputs, **plan.garrison.archives}.items():
+            if asset in acquired:
+                continue
+            local = garrison.record()["bundles"].get(name, {}).get("localOnly")
+            result, reason = await _try_optional(
+                sources, asset, progress, allow_network=allow_network and not local,
+            )
+            if result is None:
+                log_off("garrison:assets", f"卫戍协议无法补回 {name}：{reason}")
+            else:
+                acquired[asset] = result
 
     gift_reason = plan.gift_reason
     if plan.gift_hub is not None:
@@ -567,6 +585,10 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
                  growthCostEffective=growth_cost is not None and growth_reason is None,
                  growthCostReason=growth_reason, classicIcons=None if plan.icons is None else bool(icons))
+    added.update(garrison.append(patches, plan.garrison, stock, sources, acquired, members, _read_object))
+    for name in added.get("garrisonMissing", ()):
+        if not garrison.record()["bundles"].get(name, {}).get("localOnly"):
+            degraded.append(name)
     _check_built_in_effective(added)
     effective = dict(settings, **added)
     feature_compilers = {}
@@ -595,10 +617,27 @@ async def build_resource_candidate(
         progress.phase("checking")
     callback = progress.resource if progress is not None else None
     stock = await sources.load_stock(allow_network=allow_network, on_progress=callback)
-    plan = await run_file_operation(_plan_build, sources, stock, requested, window)
+    graph = await run_file_operation(read_resource_index, stock.raw_index)
+    acquired, history_members, reason = {}, (), None
+    if window is not None:
+        try:
+            history_members, hub = await run_file_operation(checked_history_members, window, stock, graph)
+            if hub:
+                asset = sources.input_for_member(stock, hub)
+                if progress is not None:
+                    progress.resources((asset,))
+                acquired[asset] = await sources.acquire(asset, allow_network=allow_network, on_progress=callback)
+                member = await run_file_operation(sources.read_member, stock, hub, acquired[asset])
+                await run_file_operation(check_history_entry, window.activity_id, member, graph)
+        except StockError as error:
+            reason = f"活动 {window.activity_id} 暂停重开：{error}"
+            log_off(f"activity-reopen:{window.activity_id}", reason)
+            requested["sideStoryReopen"] = None
+            window, history_members = None, ()
+    plan = await run_file_operation(_plan_build, sources, stock, requested, window, graph, history_members)
     degraded = []
     acquired, remote_files, gift_reason, shop_reason, donor_reason = await _acquire_inputs(
-        sources, plan, allow_network, progress, degraded, refresh_icons,
+        sources, plan, allow_network, progress, degraded, refresh_icons, acquired,
     )
 
     if progress is not None:
@@ -608,6 +647,10 @@ async def build_resource_candidate(
     )
     fingerprint = None if degraded else await run_file_operation(generator_fingerprint.generator_fingerprint)
     effective["generatorFingerprint"] = fingerprint
+    # Retain a displaced choice for later tables, but build every patch without it.
+    effective["sideStoryReopen"] = settings.get("sideStoryReopen")
+    if reason:
+        effective["sideStoryReopenReason"] = reason
     compilers = {
         **field_compilers(), **hub_compilers(), **cosmetic_compilers(), **table_compilers(),
         ACTIVITY_ASSET_MAP: ACTIVITY_ASSET_MAP_COMPILER, SHOP_PORTRAIT_PATCH: PORTRAIT_COMPILER,

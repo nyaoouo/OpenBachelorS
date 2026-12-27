@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from . import classic
 from ..const.filepath import CRISIS_V2_DATA_DIRPATH, CRISIS_V2_TABLE, VERSION_JSON
 from ..modes.season_choice import season_choice
@@ -11,6 +13,7 @@ CRISIS_BEST_SNAPSHOTS = "opening_crisis_best_snapshots"
 CRISIS_LAST_SETTLEMENT = "opening_crisis_last_settlement"
 LOCAL_CATALOG_START = 0
 LOCAL_CATALOG_REWARD_END = 2_147_483_647
+ROTATION_ROWS = 5
 
 
 def official_season_id():
@@ -24,8 +27,38 @@ def crisis_catalog(season_id):
         return None
     path = f"{CRISIS_V2_DATA_DIRPATH}{season_id}.json"
     if path in const_json_loader:
-        return const_json_loader[path]
+        return _playable(const_json_loader[path])[0]
     return None
+
+
+@lru_cache(maxsize=16)
+def _playable(catalog):
+    """Early season catalogs announce rotations before their details arrive."""
+    stages, details = catalog["mapStageDataMap"], catalog["mapDetailDataMap"]
+    missing = [key for key, _ in stages if key not in details or not details[key]]
+    if missing:
+        data = catalog.copy()
+        for key in missing:
+            del data["mapStageDataMap"][key]
+            data["mapDetailDataMap"].pop(key, None)
+        catalog = ConstJson(data)
+    return (catalog if len(catalog["mapStageDataMap"]) else None), missing
+
+
+def map_gaps():
+    for season_id, _ in const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]:
+        path = f"{CRISIS_V2_DATA_DIRPATH}{season_id}.json"
+        if path not in const_json_loader:
+            continue
+        catalog, missing = _playable(const_json_loader[path])
+        if missing:
+            yield f"crisis-maps:{season_id}", "危机合约缺少地图详情，暂不开放：" + "、".join(missing)
+        if catalog and len(crisis_open_rotations(catalog)) > ROTATION_ROWS:
+            yield f"crisis-rows:{season_id}", "轮换行动超过客户端可显示的五行，保留全部已开放地图。"
+
+
+def classic_fits(catalog):
+    return catalog is not None and len(crisis_open_rotations(catalog)) < ROTATION_ROWS
 
 
 def _season_gaps(season_ids):

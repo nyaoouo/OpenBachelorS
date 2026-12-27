@@ -6,8 +6,8 @@ from pathlib import Path
 
 from ..gacha.schedule import carried_history_catalog
 from ..side_story.local_reopen import local_reopen_ids
-from ..side_story.reopen import DEFAULT_BATTLE_END, build_reopen_window
-from . import runtime_assets
+from ..side_story.reopen import DEFAULT_BATTLE_END, build_reopen_window, reopen_successor
+from . import garrison, runtime_assets
 from .gacha_history import archive_dependencies
 from .inputs import AssetInput, request_key
 from .patch import ResourcePatchError
@@ -36,7 +36,7 @@ def _banner_inputs():
 
 
 @cache
-def official_files() -> dict[AssetInput, int]:
+def _common_files() -> dict[AssetInput, int]:
     """Every file with its download size, requested exactly as the feature that reads it does."""
     recorded = {row["path"]: row["bytes"] for row in json.loads(DATA.read_bytes())["files"]}
     packaged = runtime_assets.packaged_assets(runtime_assets.SIDE_STORY_RESOURCES.absolute()).values()
@@ -48,6 +48,13 @@ def official_files() -> dict[AssetInput, int]:
         asset: recorded[f"{asset.version}/{asset.filename}"] if asset.transport_size is None else asset.transport_size
         for asset in assets
     }
+
+
+def official_files(active=None) -> dict[AssetInput, int]:
+    files = _common_files()
+    if active is None or not (names := active.settings.get("garrisonArchives")):
+        return files
+    return files | {asset: asset.transport_size for asset in garrison.preload(names)}
 
 
 def _cached(asset, *caches):
@@ -70,14 +77,14 @@ def _available(sources, asset, size):
     return False
 
 
-def missing_files(sources) -> dict[AssetInput, int]:
+def missing_files(sources, active=None) -> dict[AssetInput, int]:
     """The files that no cache or release directory holds; compares sizes, reads no content."""
-    return {asset: size for asset, size in official_files().items() if not _available(sources, asset, size)}
+    return {asset: size for asset, size in official_files(active).items() if not _available(sources, asset, size)}
 
 
-def files_to_cache(sources) -> dict[AssetInput, int]:
+def files_to_cache(sources, active=None) -> dict[AssetInput, int]:
     """The files that the cache shared by all releases lacks, also those an older release still holds."""
-    return {asset: size for asset, size in official_files().items() if not _cached(asset, sources.cache)}
+    return {asset: size for asset, size in official_files(active).items() if not _cached(asset, sources.cache)}
 
 
 def base_inputs(sources, stock, pool_ids) -> list[AssetInput]:
@@ -90,7 +97,7 @@ def base_inputs(sources, stock, pool_ids) -> list[AssetInput]:
         *(lambda kind=kind: (stock.index.locate(kind),) for kind in ASSET_PATTERNS),
         lambda: (stock.index.by_logical(RUNE_HUB),),
         lambda: gacha_inputs(dict.fromkeys(pool_ids, "open"), stock.manifest, stock.index)[0],
-        *(partial(event_members, activity_id) for activity_id in local_reopen_ids()),
+        *(partial(event_members, key) for key in local_reopen_ids() if not reopen_successor(key)),
     )
     names = set()
     for lookup in lookups:

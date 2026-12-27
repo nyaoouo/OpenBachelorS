@@ -95,6 +95,10 @@ from .resource.state import resource_view
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if is_opening_mode():
+        from .modes.auto_chess_perm.retained import restore_tables
+
+        restore_tables()
     if IS_DB_READY:
         pool = get_db_conn_or_pool()
         await pool.open()

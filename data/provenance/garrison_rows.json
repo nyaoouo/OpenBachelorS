@@ -1,0 +1,5 @@
+[
+  {"target": "/activity", "class": "生成", "source": "Official CN Android 26-12-23-16-37-55-81331393 activity_table, act3autochess V3_1_1 and its common rules, item, mission and display rows.", "recorded": "2026-12-27"},
+  {"target": "/stage", "class": "生成", "source": "Official CN Android 26-12-23-16-37-55-81331393 stage_table, ten V3_1_1 maps and stageValidInfo.", "recorded": "2026-12-27"},
+  {"target": "/zone", "class": "生成", "source": "Official CN Android 26-12-23-16-37-55-81331393 zone_table, act3autochess_zone1 and zoneValidInfo.", "recorded": "2026-12-27"}
+]

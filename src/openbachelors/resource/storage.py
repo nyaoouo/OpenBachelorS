@@ -10,6 +10,7 @@ from threading import Event
 from ..gacha import schedule
 from ..util.helper import get_asset_filename
 from ..util.windows_sharing import retry_windows_sharing
+from . import garrison
 from .inputs import (
     InvalidResource, ObjectRef, ResourceCache, acquisition_lock, lock_file, remove_staging_lease, request_key,
     run_file_operation,
@@ -48,10 +49,6 @@ def _read_receipt(path):
         return ObjectRef(**record["object"]), record.get("version")
     except (FileNotFoundError, KeyError, TypeError, ValueError):
         return None
-
-
-def _official_keys():
-    return {request_key(asset) for asset in official_files()}
 
 
 def _downloads(directory):
@@ -135,16 +132,26 @@ class ResourceStorage:
         old = self._old_versions(stores[0])
         return {row for store in stores for path, rows in store.versions.items() if path not in old for row in rows}
 
+    def _official_keys(self):
+        active = self.publications.current()
+        keys = {request_key(asset) for asset in official_files(active)}
+        # Keep local-only inputs too, including a completed rebuild awaiting activation.
+        for publication in (active, self.runtime.pending_activation):
+            if publication:
+                for name in publication.settings.get("garrisonArchives", ()):
+                    keys.add(request_key(garrison.archive_inputs()[name]))
+        return keys
+
     def _former_inputs(self, store, kept):
         """The receipts of build inputs from a resource version that no kept publication stands on."""
         current = {schedule.base_version(), *(row.base_version for row in kept if row.ref is None)}
         return {
-            key for key in store.receipts.keys() - _official_keys()
+            key for key in store.receipts.keys() - self._official_keys()
             if (version := store.resource_versions[key]) is not None and version not in current
         }
 
     def _usage(self):
-        stores, official = self._stores(), _official_keys()
+        stores, official = self._stores(), self._official_keys()
         kept_rows = self._kept_rows(stores)
         rows = {row for store in stores for rows in store.versions.values() for row in rows}
         files, sizes = Counter(), Counter()
@@ -188,7 +195,7 @@ class ResourceStorage:
     def _take_over(self, store, shared):
         """Move the listed official files of a generation into the shared cache."""
         published = store.published()
-        for asset in official_files():
+        for asset in official_files(self.publications.current()):
             key = request_key(asset)
             ref = store.receipts.get(key)
             if ref is None or self._stopped.is_set():
@@ -219,7 +226,7 @@ class ResourceStorage:
         for store in stores:
             keys = self._game_keys(store, rows)
             if OFFICIAL_FILES in categories:
-                keys |= store.receipts.keys() & _official_keys()
+                keys |= store.receipts.keys() & self._official_keys()
             if OLD_VERSIONS in categories:
                 keys |= self._former_inputs(store, kept)
             for key in keys:

@@ -293,11 +293,60 @@ def history_patch_members(window, manifest_bytes, raw_index, *, template_root=SI
     """Declare which stock members must be verified before compiling one activity patch."""
     _, entries, index = _stock_layout(manifest_bytes, raw_index)
     delta = _load_delta(window.activity_id, template_root)
+    return _members(window, entries, index, delta)
+
+
+def _members(window, entries, index, delta):
     names = list(_shared_bundles(index, delta, window.activity_id).values())
     if delta is not None:
         rows = [row for row in delta.data["bundles"] if row["name"] not in entries and row["name"] not in index.names]
         names.extend(name for found in _stock_siblings(rows, index.names).values() for name in found)
     return tuple(names)
+
+
+def checked_history_members(window, stock, graph):
+    """Check the combined stock and delta routes before requesting any historical downloads."""
+    activity = window.activity_id
+    delta = _load_delta(activity, SIDE_STORY_RESOURCES)
+    entries, index = stock.manifest.entries, stock.index
+    members = _members(window, entries, index, delta)
+    needed = set(side.level_addresses(activity))
+    supplied, added, renamed = set(), {}, {}
+    dependencies = set(members)
+    if delta:
+        data = delta.data
+        supplied = {row["name"] for row in data["bundles"]}
+        added = {row["address"]: row["bundle"] for row in data["addresses"]}
+        renamed = _renamed_dependencies(data["bundles"], data["addresses"], index)
+        for row in data["bundles"]:
+            dependencies.update(row["route"]["direct"])
+            dependencies.update(row["route"]["closure"])
+        needed.update(data["hubs"].values())
+        needed.update(row["value"] for row in _sprite_hubs(data))
+        needed.update(row["value"]["resPath"].lower() for row in data["assetMap"])
+        needed.update(added)
+    else:
+        needed.add("arts/ui/stage/hometheme/" + activity)
+    for address in sorted(needed):
+        if route := graph.addresses.get(address):
+            dependencies.add(route.bundle)
+        elif address in added:
+            dependencies.add(added[address])
+        else:
+            raise stock_base.StockError(f"缺少资源地址 {address}")
+    for name in sorted(dependencies - supplied):
+        actual = renamed.get(name, name)
+        if actual not in graph.bundles or actual not in entries:
+            raise stock_base.StockError(f"缺少依赖资源 {actual}")
+    return members, index.locate("hub") if delta is None else None
+
+
+def check_history_entry(activity, member, graph):
+    address = _hub_values(member, entry_hub.HUB_ADDRESS).get(activity)
+    if not address:
+        raise stock_base.StockError(ENTRY_MISSING.format(activity))
+    if address.lower() not in graph.addresses:
+        raise stock_base.StockError(f"缺少入口地址 {address}")
 
 
 def history_remote_inputs(window, *, template_root=SIDE_STORY_RESOURCES):

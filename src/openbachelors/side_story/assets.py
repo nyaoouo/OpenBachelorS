@@ -46,6 +46,14 @@ class _Windows:
     bonuses: dict[str, tuple[int, int]]
 
 
+def level_addresses(activity_id):
+    """Reruns use the original stage ids, so resolve ownership through the current zones."""
+    zones = {zone for zone, owner in const_json_loader[ACTIVITY_TABLE]["zoneToActivity"] if owner == activity_id}
+    for _, row in const_json_loader[STAGE_TABLE]["stages"]:
+        if row["zoneId"] in zones and row["levelId"]:
+            yield "gamedata/levels/" + row["levelId"].lower()
+
+
 def _windows(activity_id):
     activity = const_json_loader[ACTIVITY_TABLE]
     basic = side_story_basic(activity_id)

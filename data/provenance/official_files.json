@@ -1,4 +1,5 @@
 [
+  {"target": "/files", "class": "生成", "source": "Official CN Android 26-12-23-16-37-55-81331393, garrison rows. Transport hashes from the local archive verified against hot_update_list.json and the pinned member records in garrison_resources.json.", "recorded": "2026-12-27"},
   {"target": "/files/9", "class": "生成", "source": "official CN Android 22-09-19-15-00-59-ae77d7 hot_update_list.json and spritepack/ui_crisis_rune_icon_h1_0.ab, hashes and sorted Sprite names from its CDN transport. Local alias preserves the distinct current global_forbidloc_2.", "recorded": "2026-12-27"},
   {"target": "/files", "class": "生成", "source": "path, sha256 and bytes of the 32 historical pool banners of data/gacha_history_catalog.json and the 2 shared Unity 2017 bundles of 25-01-21-15-29-57-98ea04, copied from assets-release.json of the full release server1225i (commit eee9ac44), whose files came from the official CDN CN Android; the banner and the resource index of LIMITED_79_0_1 (26-11-13-06-37-23-89286612) hashed from the CDN download of 2026-12-25", "recorded": "2026-12-25"}
 ]

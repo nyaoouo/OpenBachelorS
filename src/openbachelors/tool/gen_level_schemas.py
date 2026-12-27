@@ -28,7 +28,7 @@ class SchemaError(Exception):
     pass
 
 
-def parse(text, revision):
+def parse(text, revision, *, unique_enum_shorts=True):
     """Parse one schema text into (root table, tables, enums)."""
     text = COMMENT.sub("", text)
     tables, enums, roots = {}, {}, []
@@ -84,7 +84,7 @@ def parse(text, revision):
         roots.append(match[1])
     if len(roots) != 1 or roots[0] not in tables:
         raise SchemaError(f"{revision}: root_type must name exactly one table")
-    check(revision, tables, enums)
+    check(revision, tables, enums, unique_enum_shorts)
     return roots[0], tables, enums
 
 
@@ -92,10 +92,10 @@ def short_name(name):
     return name.rsplit("_", 1)[-1]
 
 
-def check(revision, tables, enums):
+def check(revision, tables, enums, unique_enum_shorts=True):
     shorts = {}
     for name in enums:
-        if shorts.setdefault(short_name(name), name) != name:
+        if unique_enum_shorts and shorts.setdefault(short_name(name), name) != name:
             raise SchemaError(f"{revision}: enums {shorts[short_name(name)]} and {name} share a short name")
         if name in tables:
             raise SchemaError(f"{revision}: {name} is both a table and an enum")

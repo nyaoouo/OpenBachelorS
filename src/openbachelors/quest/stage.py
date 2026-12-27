@@ -39,6 +39,7 @@ from ..side_story.events import (
     side_story_rewards_open,
     side_story_stage_activity,
     side_story_stage_is_open,
+    transferred_battle,
 )
 from .six_star import (
     finished_rune_levels,
@@ -596,6 +597,7 @@ def start_opening_battle(player_data, request_json):
     if side_story_end is not None:
         # Preserve the authorized battle window when its administrator changes it during a run.
         attempt["sideStoryBattleEnd"] = side_story_end
+        attempt["sideStoryActivityId"] = activity_id
     if retro_id is not None and not practice:
         attempt["openedRetro"] = {"retroId": retro_id, "levelId": stage["levelId"]}
     extra[BATTLE_ATTEMPT_KEY] = attempt
@@ -832,6 +834,8 @@ def settle_opening_battle(player_data, summary):
     if complete_state != FAILED and not attempt["practice"]:
         if "openedRetro" in attempt:
             stage_config = const_json_loader[RETRO_TABLE]["stageList"][stage_id]
+        elif transferred_battle(attempt):
+            stage_config = const_json_loader[STAGE_TABLE]["stages"][stage_id]
         else:
             stage_config = get_opening_stage(
                 player_data, stage_id, attempt.get("stageConfigTs"), side_story_end=attempt.get("sideStoryBattleEnd"),

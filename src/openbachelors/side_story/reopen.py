@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -24,6 +25,7 @@ DEFAULT_BATTLE_END = 4_102_415_999  # 2099-12-31 23:59:59 UTC+8
 ACTIVITY_TYPES = {activity_id: local_reopen_record(activity_id).type for activity_id in local_reopen_ids(kind="story")}
 SETTINGS_PATH = Path("admin_data/side_story_reopen.json")
 HISTORY_UNAVAILABLE = "历史活动资源尚未适配当前资源基线。"
+REOPEN_DISPLACED = "关卡已移交复刻活动 {}，暂停重开原活动。"
 DIRECTORY_NAME = re.compile(r"[A-Za-z0-9._-]+")
 _lock = RLock()
 logger = logging.getLogger(__name__)
@@ -79,7 +81,7 @@ def rerun_basic(activity_id):
     return row if isinstance(token, str) and token else None
 
 
-_owner_cache = (None, None, frozenset())
+_owner_cache = (None, None, frozenset(), {})
 
 
 def _stage_owners():
@@ -90,9 +92,24 @@ def _stage_owners():
         return frozenset()
     if _owner_cache[0] is not activity.json_obj or _owner_cache[1] is not stage_table.json_obj:
         zones = dict(activity["zoneToActivity"])
-        owners = frozenset(zones[row["zoneId"]] for _, row in stage_table["stages"] if row["zoneId"] in zones)
-        _owner_cache = (activity.json_obj, stage_table.json_obj, owners)
+        owners, successors = set(), {}
+        for stage_id, row in stage_table["stages"]:
+            owner = zones.get(row["zoneId"])
+            if owner is None:
+                continue
+            owners.add(owner)
+            original = stage_id.partition("_")[0]
+            if original in ACTIVITY_TYPES and original != owner:
+                if json_field(activity["basicInfo"][owner], "isReplicate"):
+                    successors[original] = owner
+        _owner_cache = (activity.json_obj, stage_table.json_obj, frozenset(owners), successors)
     return _owner_cache[2]
+
+
+def reopen_successor(activity_id):
+    """A rerun holding the original's stage ids after the original lost its last stage."""
+    if activity_id in ACTIVITY_TYPES and activity_id not in _stage_owners():
+        return _owner_cache[3].get(activity_id)
 
 
 def unsupported_events(timestamp):
@@ -116,6 +133,8 @@ def live_reruns(timestamp):
 
 
 def build_reopen_window(battle_end, activity_id=ACTIVITY_ID):
+    if successor := reopen_successor(activity_id):
+        raise ValueError(REOPEN_DISPLACED.format(successor))
     basic = side_story_basic(activity_id)
     if basic is None:
         raise ValueError("当前数据缺少所选活动的活动窗口。")
@@ -200,9 +219,19 @@ def _configured_window(data):
         return None
 
 
+def effective_reopen_id(settings):
+    """The saved choice can outlive the resources that let the current publication serve it."""
+    choice = settings.get("sideStoryReopen") if isinstance(settings, Mapping) else None
+    activity = choice.get("activityId") if isinstance(choice, Mapping) else None
+    if isinstance(activity, str) and not settings.get("sideStoryReopenReason") and not reopen_successor(activity):
+        return activity
+
+
 def configured_reopen():
     if active := active_resources():
-        return _configured_window(active.settings["sideStoryReopen"] or {})
+        if effective_reopen_id(active.settings):
+            return _configured_window(active.settings["sideStoryReopen"])
+        return None
     return _configured_window(_read_settings())
 
 
@@ -241,11 +270,16 @@ def active_reopen_version():
 def reopen_settings():
     active = active_resources()
     settings = (active.settings["sideStoryReopen"] or {}) if active else _read_settings()
-    window = _configured_window(settings)
+    blocked = active.settings.get("sideStoryReopenReason") if active else None
+    window = configured_reopen() if active else _configured_window(settings)
     version = active_reopen_version() if active else _published_version(settings, window)
     reason = None
     if settings.get("battleEndTime") is not None:
-        if window is None:
+        if successor := reopen_successor(_configured_activity(settings)):
+            reason = REOPEN_DISPLACED.format(successor)
+        elif blocked:
+            reason = blocked
+        elif window is None:
             reason = "当前活动数据无法使用保存的重开时间。"
         else:
             from .assets import reopen_publication_problem
@@ -255,6 +289,8 @@ def reopen_settings():
                 reason = "当前资源版本没有经验证的重开发布。"
     activities = []
     for activity_id in local_reopen_ids():
+        if reopen_successor(activity_id) or (blocked and activity_id == _configured_activity(settings)):
+            continue
         basic = side_story_basic(activity_id) if history_available(activity_id) else None
         if basic is None:
             log_off(f"activity-reopen:{activity_id}", HISTORY_UNAVAILABLE)

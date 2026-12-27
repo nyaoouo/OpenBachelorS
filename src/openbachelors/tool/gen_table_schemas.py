@@ -1,4 +1,4 @@
-"""Generate resource/table_schemas.py from OpenArknightsFBS client-table schema revisions."""
+"""Generate client table layouts from OpenArknightsFBS schema revisions."""
 
 import argparse
 from pathlib import Path
@@ -14,6 +14,7 @@ TABLE_FILES = {
     "item": "FBS/item_table.fbs",
 }
 OUTPUT = Path(__file__).resolve().parent.parent / "resource" / "table_schemas.py"
+GARRISON_FILES = {name: f"FBS/{name}_table.fbs" for name in ("activity", "stage", "zone")}
 
 
 def require_zero_defaults(label, tables, enums):
@@ -24,25 +25,25 @@ def require_zero_defaults(label, tables, enums):
                 raise SchemaError(f"{label}: {name}.{field} is enum {kind} without a zero member")
 
 
-def load(checkout):
+def load(checkout, files=TABLE_FILES):
     commits, parsed = {}, {}
     for revision in REVISIONS:
         commit = git_text(checkout, "rev-parse", "--verify", f"{revision}^{{commit}}").decode().strip()
         if not commit.startswith(revision):
             raise SchemaError(f"{revision}: resolves to {commit}")
         commits[revision] = commit
-        for logical, path in TABLE_FILES.items():
+        for logical, path in files.items():
             text = git_text(checkout, "show", f"{revision}:{path}").decode("utf-8")
-            parsed[revision, logical] = parse(text, f"{revision}:{logical}")
+            parsed[revision, logical] = parse(text, f"{revision}:{logical}", unique_enum_shorts=False)
             require_zero_defaults(f"{revision}:{logical}", *parsed[revision, logical][1:])
     return commits, parsed
 
 
-def render(commits, parsed):
+def render(commits, parsed, files=TABLE_FILES):
     tables, enums, layouts = {}, {}, {}
     for revision in REVISIONS:
         layouts[revision] = {}
-        for logical in TABLE_FILES:
+        for logical in files:
             root, revision_tables, revision_enums = parsed[revision, logical]
             table_index, enum_index = {}, {}
             for name, fields in revision_tables.items():
@@ -56,23 +57,24 @@ def render(commits, parsed):
                     variants.append(enum)
                 enum_index[name] = variants.index(enum)
             layouts[revision][logical] = (root, table_index, enum_index)
+    names = "activity, stage and zone" if files == GARRISON_FILES else "retro, medal and item"
     out = [
-        '"""Client table layouts of the vendored retro, medal and item table schema revisions. Generated; never edit.',
+        f'"""Client table layouts of the vendored {names} table schema revisions. Generated; never edit.',
         "",
-        "Derived from " + ", ".join(TABLE_FILES.values()) + " of",
+        "Derived from " + ", ".join(files.values()) + " of",
         "OpenArknightsFBS (" + REPOSITORY + "), at these commits:",
         *(f"  {revision}  {commits[revision]}" for revision in REVISIONS),
         "That repository carries no licence file (its README has no licence section); the layouts are vendored",
         "with attribution, and the licence question is recorded, not resolved.",
         "Regenerate: PYTHONPATH=src python -B -m openbachelors.tool.gen_table_schemas",
-        "  --fbs <OpenArknightsFBS checkout>",
+        "  --fbs <OpenArknightsFBS checkout>" + (" --garrison" if files == GARRISON_FILES else ""),
         '"""',
         "",
         "REVISIONS = (" + " ".join(f'"{revision}",' for revision in REVISIONS) + ")",
         "SOURCE = {",
         f'    "repository": "{REPOSITORY}",',
         '    "paths": {',
-        *(f'        "{logical}": "{path}",' for logical, path in TABLE_FILES.items()),
+        *(f'        "{logical}": "{path}",' for logical, path in files.items()),
         "    },",
         '    "commits": {',
         *(f'        "{revision}": "{commits[revision]}",' for revision in REVISIONS),
@@ -125,11 +127,15 @@ def render(commits, parsed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fbs", type=Path, required=True, help="OpenArknightsFBS git checkout")
-    parser.add_argument("--out", type=Path, default=OUTPUT, help="module to write, or to compare with --check")
+    parser.add_argument("--garrison", action="store_true", help="generate the separate activity, stage and zone layouts")
+    parser.add_argument("--out", type=Path, help="module to write, or to compare with --check")
     parser.add_argument("--check", action="store_true", help="exit 0 when --out equals the regenerated module, else 1")
     args = parser.parse_args()
+    files = GARRISON_FILES if args.garrison else TABLE_FILES
+    if args.out is None:
+        args.out = OUTPUT.with_name("garrison_schemas.py") if args.garrison else OUTPUT
     try:
-        data = render(*load(args.fbs))
+        data = render(*load(args.fbs, files), files)
         current = args.out.read_bytes() if args.check else None
     except (OSError, subprocess.CalledProcessError, UnicodeDecodeError, SchemaError) as error:
         detail = error

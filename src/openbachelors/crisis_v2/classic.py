@@ -152,8 +152,14 @@ def _maps():
 
 
 def season_choices():
+    from .season import classic_fits, crisis_catalog, selected_season
+
+    catalog = crisis_catalog(selected_season())
+    reason = None
+    if not classic_fits(catalog):
+        reason = "当前赛季已占满五行轮换行动，请先切换赛季。" if catalog else "当前没有可用的危机合约赛季。"
     return [
-        {"id": key, "group": group, "name": row["stage"]["name"], "available": True, "reason": None}
+        {"id": key, "group": group, "name": row["stage"]["name"], "available": not reason, "reason": reason}
         for key, (_, group, _, row) in _maps().items()
     ]
 
@@ -179,10 +185,12 @@ def project_progress(player_data, key):
 
 def session_catalog(player_data, catalog, login):
     """Only the current season carries a client copy of the account's classic records."""
+    from .season import classic_fits
+
     extra = player_data.extra_save.save_obj
     if not login and CLASSIC_MAP in extra:
         return with_classic_map(catalog, extra[CLASSIC_MAP])
-    key = season_choice("crisis")
+    key = season_choice("crisis") if classic_fits(catalog) else None
     extra[CLASSIC_MAP] = key
     for season_id, season in player_data["crisisV2"]["seasons"]:
         if "temporary" not in season:

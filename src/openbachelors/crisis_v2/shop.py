@@ -35,7 +35,7 @@ def _permanent_goods(timestamp):
     for ordinal, offer in const_json_loader[CRISIS_SHOP_DATA]["permanent"]:
         season_id = offer["seasonId"]
         catalog = crisis_catalog(season_id)
-        if catalog is None:
+        if catalog is None or offer["mapId"] not in catalog["mapDetailDataMap"]:
             continue
         supply_time = seasons[season_id]["endTs"] + 1
         if timestamp < supply_time:

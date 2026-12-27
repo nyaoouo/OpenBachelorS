@@ -1,8 +1,10 @@
 """act3autochess 卫戍协议:规程: the season's synced state, its unlocks and its tables."""
+from functools import lru_cache
+
 from ...const.filepath import ACTIVITY_TABLE
 from ...push_message import message
 from ...quest.stage import has_cleared_opening_stage
-from ...resource.stock_base import log_unsupported
+from ...resource.stock_base import base_version
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 
@@ -17,26 +19,40 @@ def common_table():
 
 def current_version():
     """The season's version of this moment, None while the served tables do not run it."""
-    if SEASON not in const_json_loader[ACTIVITY_TABLE]["basicInfo"]:
+    activities = const_json_loader[ACTIVITY_TABLE]["activity"]["AUTOCHESS"]
+    if SEASON not in activities:
         return None
     now = int(faketime())
-    for version_id, row in common_table()["versionInfoDict"]:
-        if row["activityId"] == SEASON and row["startTime"] <= now <= row["endTime"]:
-            return version_id
-    return None
+    # The local solo season stays open after its official window.
+    versions = (
+        (row["startTime"], key) for key, row in common_table()["versionInfoDict"]
+        if row["activityId"] == SEASON and row["startTime"] <= now and key in activities[SEASON]
+    )
+    return max(versions, default=(0, None))[1]
+
+
+@lru_cache(maxsize=2)
+def _tables(resources, version):
+    from .versions import adapt
+
+    seasons = const_json_loader[ACTIVITY_TABLE]["activity"]["AUTOCHESS"][SEASON]
+    known = const_json_loader[RULES_DATA]
+    if version in known:
+        return seasons[version], known[version]
+    return adapt(common_table(), seasons, known, version)
 
 
 def served():
-    """Whether the season runs in a version we have numbers for."""
-    return current_version() in const_json_loader[RULES_DATA]
+    """Whether the current version has a playable season."""
+    return current_version() is not None and season_table() is not None
 
 
 def season_table():
-    return const_json_loader[ACTIVITY_TABLE]["activity"]["AUTOCHESS"][SEASON][current_version()]
+    return _tables(base_version(), current_version())[0]
 
 
 def rules():
-    return const_json_loader[RULES_DATA][current_version()]
+    return _tables(base_version(), current_version())[1]
 
 
 def saved(player_data):
@@ -64,10 +80,7 @@ def _fill(node, defaults):
 def refresh_state(player_data):
     """Make or complete autochessPerm, the operator slots apart; False while the season is not served."""
     version = current_version()
-    if version is None:
-        return False
-    if version not in const_json_loader[RULES_DATA]:
-        log_unsupported(f"auto-chess-version:{version}", "卫戍协议当前版本没有本地数值")
+    if version is None or season_table() is None:
         return False
     common = common_table()
     skin = common["skinConsts"]["defaultAutoChessSkinId"]
@@ -77,8 +90,11 @@ def refresh_state(player_data):
         "skins": {skin: {"unlockTs": 0, "voiceLan": "NONE"}}, "globalBan": False,
         "shop": {"permShop": {"coin": 0, "info": [], "progressInfo": {}}, "seasonShop": {}}, "seasons": {},
     })
-    _fill(perm["shop"]["seasonShop"], {season_table()["seasonShop"]["shopId"]: {
-        "coin": 0, "info": [], "progressInfo": {}, "coinUsed": 0, "mainRewardRecv": [],
+    shop_id = season_table()["seasonShop"]["shopId"]
+    shops = perm["shop"]["seasonShop"]
+    balance = perm["shop"]["permShop"]["coin"] if shop_id not in shops else 0
+    _fill(shops, {shop_id: {
+        "coin": balance, "info": [], "progressInfo": {}, "coinUsed": 0, "mainRewardRecv": [],
     }})
     state = _fill(perm["seasons"], {SEASON: {}})[SEASON]
     _fill(state, {
@@ -88,9 +104,14 @@ def refresh_state(player_data):
     if perm["latestVersion"] != version:
         perm["latestVersion"] = version
     if state["versionId"] != version:
+        from .versions import migrate
+
+        migrate(player_data, state)
         state["versionId"] = version
+    bands = season_table()["bandDataListDict"]
     for band_id, _ in common["bandDataDict"]:
-        _fill(state["band"], {band_id: {"progress": {"value": 0, "target": 0}, "passCnt": 0}})
+        if band_id in bands:
+            _fill(state["band"], {band_id: {"progress": {"value": 0, "target": 0}, "passCnt": 0}})
     stickers = player_data["gallery"]["stickerMap"]
     for skin_id, sticker_id in rules()["skinWithSticker"]:
         if sticker_id in stickers:
