@@ -3,11 +3,15 @@ from random import Random
 
 from ....const.filepath import RLV2_DATA
 from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from ..expedition import merged_return_report
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..meta import roguelike_talent_ids
+from ..nodes import normal_run
+from .explore import exploring
 from .rules import add_vision, totem_definitions
 from .totem_buff import supported_pool
+from .vision import note_vision
 
 
 # The init_buff_lst row a talent stands for: its key, and its uniq_id where several rows share the key.
@@ -55,6 +59,7 @@ def enter_floor(run, current, zone_id):
     for fields in _rows(run, current, "zone_into_reward"):
         if fields["zone"]["valueStr"] == zone_id and fields["id"]["valueStr"] == "rogue_3_vision":
             add_vision(current, int(fields["count"]["value"]))
+            note_vision(run, current)
 
 
 def enter_node(run, current, node_type):
@@ -108,7 +113,9 @@ def shop_refresh_site(run, current):
     cursor = current["player"]["cursor"]
     if cursor["position"] is None or current["player"]["state"] != "PENDING":
         return None
-    limit = _count(run, current, "add_shop_refresh_cnt")
+    limit = (
+        economy("explore.shop_refreshes") if exploring(current) else _count(run, current, "add_shop_refresh_cnt")
+    )
     if (
         not limit or roguelike_pending(current, "SHOP") is None
         or run.node_type_name(run.get_current_node()) != "SHOP"
@@ -126,6 +133,6 @@ def widen_totem_choice(run, current, dropped, rng):
     """One more 密文板 to choose from when a battle drops some."""
     if not dropped or _TOTEM_CHOICE not in _talents(run, current):
         return dropped
-    pool = supported_pool(roguelike_theme(run.theme_id), totem_definitions())
+    pool = supported_pool(roguelike_theme(run.theme_id), totem_definitions(), normal_run(run))
     rest = [item_id for item_id in pool if item_id not in dropped]
     return dropped + rng.sample(rest, min(1, len(rest)))

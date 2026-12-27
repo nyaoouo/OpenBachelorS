@@ -1,0 +1,42 @@
+{
+  "rogue_2_challenge_01": {
+    "lamp.start": {"value": 70, "source": "prts"},
+    "lamp.hit_loss": {"value": 10, "source": "prts"}
+  },
+  "rogue_2_challenge_02": {
+    "lamp.start": {"value": 70, "source": "prts"},
+    "lamp.hit_loss": {"value": 10, "source": "prts"}
+  },
+  "rogue_2_challenge_03": {
+    "lamp.start": {"value": 70, "source": "prts"},
+    "lamp.hit_loss": {"value": 10, "source": "prts"}
+  },
+  "rogue_2_challenge_04": {
+    "lamp.start": {"value": 70, "source": "prts"},
+    "lamp.hit_loss": {"value": 10, "source": "prts"}
+  },
+  "rogue_2_challenge_09": {
+    "variation.chance": {"value": {"100": [0, 0.5, 0.55, 0.6, 0.65], "99": [0, 0.6, 0.65, 0.7, 0.75], "49": [0, 0.7, 0.75, 0.8, 0.85], "0": [0, 0.8, 0.85, 0.9, 0.95]}, "source": "local, the text says 触发概率增加 without a number"},
+    "variation.second_chance": {"value": 0.4, "source": "local, the text says 触发概率增加 without a number"},
+    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, the text says 临时招募概率增加 without a number"}
+  },
+  "rogue_2_challenge_10": {
+    "variation.chance": {"value": {"100": [0, 0.5, 0.55, 0.6, 0.65], "99": [0, 0.6, 0.65, 0.7, 0.75], "49": [0, 0.7, 0.75, 0.8, 0.85], "0": [0, 0.8, 0.85, 0.9, 0.95]}, "source": "local, the text says 触发概率增加 without a number"},
+    "variation.second_chance": {"value": 0.4, "source": "local, the text says 触发概率增加 without a number"},
+    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, the text says 临时招募概率增加 without a number"}
+  },
+  "rogue_2_challenge_11": {
+    "variation.chance": {"value": {"100": [0, 0.5, 0.55, 0.6, 0.65], "99": [0, 0.6, 0.65, 0.7, 0.75], "49": [0, 0.7, 0.75, 0.8, 0.85], "0": [0, 0.8, 0.85, 0.9, 0.95]}, "source": "local, the text says 触发概率增加 without a number"},
+    "variation.second_chance": {"value": 0.4, "source": "local, the text says 触发概率增加 without a number"},
+    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, the text says 临时招募概率增加 without a number"},
+    "battle.ticket_weights": {"value": {"pioneer": 1, "warrior": 1, "tank": 1, "sniper": 1, "caster": 1, "support": 1, "medic": 1, "special": 9}, "source": "local, the text says 特种招募券出现概率大幅提升 without a number"},
+    "battle.boss_ticket_weights": {"value": {"double_1": 825, "double_2": 782, "double_3": 793, "double_4": 2500, "quad_melee": 1100, "quad_ranged": 386, "quad_melee_discount": 1300, "quad_ranged_discount": 397, "all": 189, "all_discount": 171}, "source": "local, the text says 特种招募券出现概率大幅提升 without a number; the weights of the season with more for the tickets which hold the class"}
+  },
+  "rogue_2_challenge_12": {
+    "variation.chance": {"value": {"100": [0, 0.5, 0.55, 0.6, 0.65], "99": [0, 0.6, 0.65, 0.7, 0.75], "49": [0, 0.7, 0.75, 0.8, 0.85], "0": [0, 0.8, 0.85, 0.9, 0.95]}, "source": "local, the text says 触发概率增加 without a number"},
+    "variation.second_chance": {"value": 0.4, "source": "local, the text says 触发概率增加 without a number"},
+    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, the text says 临时招募概率增加 without a number"},
+    "battle.ticket_weights": {"value": {"pioneer": 1, "warrior": 1, "tank": 1, "sniper": 1, "caster": 1, "support": 9, "medic": 1, "special": 1}, "source": "local, the text says 辅助招募券出现概率大幅提升 without a number"},
+    "battle.boss_ticket_weights": {"value": {"double_1": 825, "double_2": 2500, "double_3": 793, "double_4": 829, "quad_melee": 382, "quad_ranged": 1100, "quad_melee_discount": 431, "quad_ranged_discount": 1300, "all": 189, "all_discount": 171}, "source": "local, the text says 辅助招募券出现概率大幅提升 without a number; the weights of the season with more for the tickets which hold the class"}
+  }
+}

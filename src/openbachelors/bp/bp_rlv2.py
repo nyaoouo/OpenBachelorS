@@ -15,7 +15,6 @@ from ..modes.rlv2.game import (
     settle_roguelike,
 )
 from ..modes.rlv2.challenge import (
-    investigation_marker,
     challenge_init,
     challenge_is_unlocked,
 )
@@ -65,8 +64,6 @@ async def rlv2_createGame(player_data, request: Request):
         theme = roguelike_theme(theme_id)
         grade = request_json["modeGrade"]
         predefined_id = request_json.get("predefinedId")
-        if mode != "CHALLENGE" and investigation_marker(predefined_id) is not None:
-            return {"result": 1, "error": "Unknown or unsupported Integrated Strategies investigation"}
         if mode == "CHALLENGE":
             if theme is None or challenge_init(theme, grade, predefined_id) is None:
                 return {"result": 1, "error": "Unknown or unsupported Integrated Strategies investigation"}

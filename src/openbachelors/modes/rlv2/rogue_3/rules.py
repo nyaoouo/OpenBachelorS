@@ -35,6 +35,7 @@ WINTER = "scene_ro3_story1_enter"
 ALT_CHOICE = "choice_ro3_story1_2"
 SIGILS = ("rogue_3_totem_boss2_a", "rogue_3_totem_boss2_b")
 COLLAPSE = "rogue_3_chaos"
+REST_SCENE, WISH_SCENE = "scene_ro3_rest1_enter", "scene_ro3_chest_enter"
 VISION_UNCAPPED = "vision_limitation_up"
 ABYSS_TALENT = "rogue_3_outbuff_7"
 ABYSS_ROADNET = "rogue_3_relic_boss_2b"
@@ -110,7 +111,7 @@ def initialize(current):
     if "totem" not in module:
         module["totem"] = {"totemPiece": [], "predictTotemId": None}
     if "chaos" not in module:
-        module["chaos"] = collapse.initial_chaos()
+        module["chaos"] = collapse.initial_chaos(collapse.rule_name(current["game"]))
 
 
 def totem_definitions():

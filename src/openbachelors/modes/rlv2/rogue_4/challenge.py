@@ -25,6 +25,8 @@ class SarkazInvestigation(Investigation):
     thoughts: tuple[str, ...] = ()
     # added to the 临界点 at the start
     more_limit: int = 0
+    # percent of defence the enemies gain per region, beside `enemy_grade`
+    defence_grade: int = 0
 
 
 def relics(*names):
@@ -37,6 +39,10 @@ def buff(effect, **fields):
     ]}
 
 
+def enemy_buff(key, **fields):
+    return buff("global_buff_normal", key=key, **fields)
+
+
 def leader_buff(key, **fields):
     return buff("global_buff_normal", key=key, **fields, **{"selector.enemy_level_type": "BOSS"})
 
@@ -45,6 +51,12 @@ def leader_buff(key, **fields):
 INVESTIGATIONS = {
     "rogue_4_challenge_01": SarkazInvestigation(
         starting_relics=relics("legacy_54", "legacy_53", "legacy_173"),
+        enemy_grade=100,
+        defence_grade=20,
+        battle_buffs=(
+            enemy_buff("enemy_max_hp_down", max_hp=0.25), enemy_buff("enemy_atk_down", atk=0.25),
+            enemy_buff("enemy_def_down", **{"def": 0.5}),
+        ),
     ),
     "rogue_4_challenge_02": SarkazInvestigation(
         starting_relics=relics("fight_4", "legacy_26"),
@@ -61,6 +73,10 @@ INVESTIGATIONS = {
         starting_relics=relics("fight_22"),
         thoughts=("rogue_4_fragment_D_08",) * 2,
         more_limit=77,  # 80 instead of 3
+        prerequisites=IDEAS,
+    ),
+    "rogue_4_challenge_05": SarkazInvestigation(
+        starting_relics=relics("fight_16"),
         prerequisites=IDEAS,
     ),
     "rogue_4_challenge_06": SarkazInvestigation(
@@ -89,9 +105,9 @@ INVESTIGATIONS = {
         starting_relics=relics("legacy_158", "res_6", "legacy_153"),
         prerequisites=TURNS,
         battle_buffs=(
-            buff("global_buff_normal", key="enemy_def_down", **{"def": 3}),
+            enemy_buff("enemy_def_down", **{"def": 3}),
             buff("enemy_attribute_add", magic_resistance=30),
-            buff("global_buff_normal", key="enemy_move_speed_down", move_speed=1.5),
+            enemy_buff("enemy_move_speed_down", move_speed=1.5),
         ),
     ),
     "rogue_4_challenge_12": SarkazInvestigation(

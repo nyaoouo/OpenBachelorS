@@ -9,15 +9,17 @@ from ..game import (
 )
 from ..relics import relic_fields
 from .battle import DICE_ITEM
-from .challenge import WATER_PERCEPTION
+from .challenge import DEEP_REJECTION
 from .mutation import apply_water_mutation, run_kind, water_mutation
 from .san_check import WATER_RULES, lamp_range
-from .virtue import draw_virtue, gain_virtue
+from .virtue import GAINED, draw_virtue, gain_virtue
 
 
 WATER_REROLL_AVAILABLE = "waterSanRerollAvailable"
 WATER_SELF_REVIEW = "rogue_2_outbuff_36"
 SPENT_GAIN = "gain_on_dice_roll"
+# The groups by which 倾听呼唤 rolls on a new floor, for those of the ranges of 灯火.
+LISTENING_GROUPS = {f"rogue_2_dicegroup_{number}": f"rogue_2_dicegroup_{number + 18}" for number in range(1, 5)}
 
 
 def water_dice_definition(current):
@@ -81,8 +83,10 @@ def upgrade_die(route, current):
             current["module"]["dice"]["id"] = better
 
 
-def water_dice_result(current, theme, mutation_id=None):
+def water_dice_result(current, theme, progress, mutation_id=None):
     group = lamp_range(current)["diceGroupId"]
+    if GAINED in progress:
+        group = LISTENING_GROUPS[group]
     roll, event = roll_die(current, group)
     result = {"diceRoll": roll, "diceEventId": event["diceEventId"], "diceRuleGroupId": group}
     if event["showType"] == "MUTATION":
@@ -92,13 +96,13 @@ def water_dice_result(current, theme, mutation_id=None):
         if affected["chars"]:
             result["mutation"] = affected
     elif event["showType"] == "VIRTUE":
-        result["virtue"] = draw_virtue(current, theme)
+        result["virtue"] = draw_virtue(current, theme, progress)
     return result, event["canReroll"]
 
 
 def die_due(progress, preset):
     """Whether this run rolls on every new floor."""
-    return WATER_RULES in progress or preset == WATER_PERCEPTION
+    return WATER_RULES in progress or preset in DEEP_REJECTION
 
 
 def new_floor_waits(current):
@@ -112,7 +116,7 @@ def new_floor_waits(current):
 def queue_floor_die(route, current):
     progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
     kind = run_kind(progress, challenge_variant(current["game"]))
-    result, can_reroll = water_dice_result(current, roguelike_theme(route.theme_id), kind)
+    result, can_reroll = water_dice_result(current, roguelike_theme(route.theme_id), progress, kind)
     available = (
         can_reroll and progress.get(WATER_REROLL_AVAILABLE, False)
         and current["module"]["dice"]["count"] > 0
@@ -144,15 +148,12 @@ def resolve_floor_die(route, current, pending):
 
     result = die["result"]
     if "mutation" in result:
-        apply_water_mutation(current, result["mutation"])
-    known = route.recruit_slots()
+        apply_water_mutation(route, current, result["mutation"])
     if "virtue" in result:
         for _, virtue_id in result["virtue"]:
             gain_virtue(route, current, virtue_id)
-    # A relic of 慷慨 may grant a ticket, which the client opens only from pending[0].
-    events = route.new_ticket_events(known)
-    current["player"]["state"] = "PENDING" if events else "WAIT_MOVE"
-    current["player"]["pending"] = events
+    current["player"]["state"] = "WAIT_MOVE"
+    current["player"]["pending"] = []
     cursor = current["player"]["cursor"]
     record_roguelike_fact(
         route.player_data, "dice_resolve", floor=cursor["zone"] - route.get_zone_idx(0) + 1,

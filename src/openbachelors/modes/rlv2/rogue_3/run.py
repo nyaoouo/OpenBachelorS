@@ -12,41 +12,33 @@ from ..game import (
     queue_roguelike_settlement,
     record_roguelike_fact,
 )
-from ..challenge import challenge_experience, challenge_variant
+from ..challenge import challenge_variant
 from ..challenge_map import REST
 from .challenge import (
     SAMI_GUARD,
     SAMI_GUARD_BOSS,
     SAMI_INVESTIGATION_ENDING,
-    SAMI_MERCHANT,
-    SAMI_MERCHANT_GOBLET,
-    SAMI_MERCHANT_LANCE,
     SAMI_TRAVELER,
+    SAMI_TRAVELER_START_GROUP,
+    SAMI_TRAVELER_TICKET,
 )
 from ..items import (
     apply_run_resource,
-    available_run_relics,
     life_after_battle,
     battle_rewards,
 )
+from . import explore
 from . import rules as sami_route
 from . import chaos as collapse_rules
 from . import predict as foresight_rules
 from . import totem_buff as totem_rules
-from .merchant import (
-    SAMI_MERCHANT_WISH,
-    merchant_chest_gold,
-    merchant_chests,
-    merchant_floor,
-    merchant_wish_relic,
-)
 from .paradigm import mark_paradigm_run, mark_up_goods, paradigm_buffs
 from . import talents as talent_rules
 from .relics import collapse_experience, extra_totems, pay_change, pay_move
 from .shop import add_theme_goods, buy_theme_good
 from .talks import place_talk
-from .traveler import SAMI_TRAVELER_START_GROUP, SAMI_TRAVELER_TICKET, traveler_floor
-from .vision import lose_vision, pay_floor_cost
+from .portal import KIND as PORTAL, MazeRoute
+from .vision import VISION, lose_vision, note_vision, pay_floor_cost
 from . import ending_4 as eternity_route
 from ..rogue_4 import refresh as refresh_route
 from .ending_3 import (
@@ -71,17 +63,15 @@ from ..node_scenes import NodeSceneRoute
 from ..relic_gifts import RelicGifts
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import (
-    NODE_CONTENT, NODE_HOSTS, NODE_KINDS, host_kind, normal_run, retype_zone_node,
+    NODE_HOSTS, NODE_KINDS, host_kind, node_contents, normal_run, retype_zone_node,
 )
-from ..progress import ordinary_map
+from ..progress import ordinary_map, season_rules
 from ..route import STORY, put_scene, route_scene
 from ..route import has_route_relic
 from ..side_route import route_toll
 from ....util.run_random import choice
+from ...run_economy import economy
 from ..run import Rlv2BasicManager
-
-
-SAMI_MERCHANT_WISH_BINDING = "samiMerchantWish"
 
 
 def guard_floor(theme, floor, seed, node_index, types):
@@ -89,9 +79,9 @@ def guard_floor(theme, floor, seed, node_index, types):
     if floor in (1, 3):
         layout = ((REST, rest), (REST, rest), (types["shop"], None))
     elif floor in (2, 4):
-        battles, _, _ = stage_choices(theme)
+        _, bosses, _ = stage_choices(theme)
         rng = Random(f"{seed}:sami-investigation-guard:{floor}")
-        layout = tuple((types["battle"], stage) for stage in rng.sample(battles[3, "e"], 3))
+        layout = tuple((types["battle"], stage) for stage in rng.sample(bosses, 3))
     else:
         layout = ((types["shop"], None), (REST, rest), (types["boss"], SAMI_GUARD_BOSS))
 
@@ -111,7 +101,7 @@ def guard_floor(theme, floor, seed, node_index, types):
     return nodes
 
 
-class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv2BasicManager):
     theme_route = sami_route
 
     def node_reward_condition_values(self, module):
@@ -127,8 +117,37 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
         mark_paradigm_run(progress)
 
+    def investigation_started(self, current, preset):
+        explore.add_tool_page(current)
+        sami_route.initialize(current)
+        explore.add_start_totems(self, current, hosted=normal_run(self))
+
+    def rlv2_chooseInitialExploreTool(self):
+        current = self.player_data["rlv2"]["current"]
+        if roguelike_pending(current, explore.TOOL_PAGE) is None:
+            return
+        pages = current["player"]["pending"].copy()
+        offered = pages[0]["content"]["initExploreTool"]["items"]
+        select = str(self.request_json["select"])
+        if select not in offered:
+            return self.unavailable_theme_action()
+        explore.add_tool(current, offered[select]["id"])
+        current["player"]["pending"] = pages[1:]
+
+    def rlv2_finishEvent(self):
+        current = self.player_data["rlv2"]["current"]
+        if not self.player_data.is_opening or not explore.exploring(current):
+            return super().rlv2_finishEvent()
+        if roguelike_pending(current, explore.TOOL_PAGE) is not None:
+            self.unavailable_theme_action()
+            return False
+        started = super().rlv2_finishEvent()
+        if started:
+            self.change_collapse(economy("explore.first_collapse"), "start")
+        return started
+
     def initial_tickets(self, current, group, progress):
-        if group == SAMI_TRAVELER_START_GROUP and challenge_variant(current["game"], progress) == SAMI_TRAVELER:
+        if group == SAMI_TRAVELER_START_GROUP and challenge_variant(current["game"]) == SAMI_TRAVELER:
             return SAMI_TRAVELER_TICKET, SAMI_TRAVELER_TICKET
         return super().initial_tickets(current, group, progress)
 
@@ -137,43 +156,43 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
             return
         if preset == SAMI_GUARD:
             zone["nodes"] = guard_floor(self.theme_id, floor, seed, self.get_node_idx, types)
-        elif preset == SAMI_MERCHANT:
-            zone["nodes"] = merchant_floor(floor, self.get_node_idx, types)
-        elif preset == SAMI_TRAVELER:
-            zone["nodes"] = traveler_floor(floor, seed, self.get_node_idx, types)
-
-    def investigation_scene_choice_allowed(self, preset, scene):
-        if preset not in (SAMI_MERCHANT, SAMI_TRAVELER):
-            return True
-        node = self.get_current_node()
-        choice = self.request_json.get("choice")
-        return (
-            node["type"] == REST and "realContent" in node
-            and node["realContent"]["scene"] == scene["id"]
-            and choice in scene["choices"] and bool(scene["choices"][choice])
-        )
+        else:
+            explore.shape_floor(self, zone, floor, seed, types)
 
     def investigation_may_retreat(self, preset, stage):
-        return preset in (SAMI_GUARD, SAMI_MERCHANT, SAMI_TRAVELER) and not stage["isBoss"]
+        return preset is not None and explore.may_retreat(self)
 
     def investigation_battle_experience(self, preset, battle_type, killed):
-        return challenge_experience(battle_type, killed, guard_lane=preset == SAMI_GUARD)
+        return explore.battle_experience(self, battle_type)
 
     def investigation_battle_ending(self, current, preset, stage_id, ending):
-        if preset in (SAMI_MERCHANT, SAMI_TRAVELER):
-            floor = self.logical_floor(current["player"]["cursor"]["zone"])
-            stages = ("ro3_b_4",) if preset == SAMI_MERCHANT else ("ro3_b_4", "ro3_b_5")
-            return SAMI_INVESTIGATION_ENDING if floor == 5 and stage_id in stages else None
-        if stage_id == SAMI_GUARD_BOSS and preset == SAMI_GUARD:
-            return SAMI_INVESTIGATION_ENDING
-        return ending
+        if preset is None:
+            return ending
+        # Floor V is the last one, and its 险路恶敌 always leads to the same ending.
+        node = self.get_current_node()
+        return SAMI_INVESTIGATION_ENDING if (
+            self.logical_floor(current["player"]["cursor"]["zone"]) == 5
+            and self.node_type_name(node) == "BATTLE_BOSS"
+        ) else None
+
+    def investigation_node_rewards(self, theme, current, node_type):
+        count = economy("explore.portal_vision") if node_type == PORTAL else 0
+        return ((VISION, count),) if count else ()
+
+    def take_node_item(self, current, kind, item_id, count):
+        if kind == "VISION":
+            self.grant_theme_reward(current, {"id": item_id, "type": kind, "count": count})
+        else:
+            super().take_node_item(current, kind, item_id, count)
 
     def pay_story_cost(self, current, prop, cost):
         if cost["type"] != "CHAOS" or self.active_theme_route() is None:
             return super().pay_story_cost(current, prop, cost)
         if sami_route.add_collapse(current, cost["count"]) > 0:
             pay_change(self, current, "rogue_3_chaos_purify")
-        self.record_node_fact("chaos_gain", count=cost["count"])
+        change = current["module"]["chaos"]["deltaChaos"].copy()
+        paradigms = change["dChaos"] if change["afterLevel"] > change["preLevel"] else []
+        self.record_node_fact("chaos_gain", count=cost["count"], paradigms=paradigms)
 
     def grant_story_reward(self, current, prop, reward):
         if reward["type"] != "TOTEM" or self.active_theme_route() is None:
@@ -194,6 +213,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
             sami_route.grant_squad_start(
                 roguelike_theme(self.theme_id), current, band, int(faketime()), normal_run(self),
             )
+            note_vision(self, current)
 
     def leave_node(self, *, advance_floor=False):
         if self.procedural_seed() is None:
@@ -207,6 +227,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         talent_rules.pay_expedition_gold(self, current, facts_before)
         if cursor["zone"] != before:
             self.enter_floor(current)
+        self.leave_maze(current)
 
     def pay_relic_node_rewards(self, theme, current, node_type):
         super().pay_relic_node_rewards(theme, current, node_type)
@@ -220,20 +241,23 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
 
     def shop_relic_slots(self):
         current = self.player_data["rlv2"]["current"]
+        if explore.exploring(current):
+            return explore.shop_relic_slots(self, current)
         return super().shop_relic_slots() + talent_rules.extra_shop_slots(self, current)
 
     def shop_theme_slots(self, current):
-        return super().shop_theme_slots(current) if normal_run(self) else 0
+        return super().shop_theme_slots(current) if season_rules(current["game"]) else 0
 
     def refresh_site(self, current):
         return talent_rules.shop_refresh_site(self, current)
 
     theme_reward_types = frozenset({"VISION", "TOTEM", "CHAOS_PURIFY"})
-    theme_cost_types = frozenset({"CHAOS", "CHAOS_PURIFY", "VISION"})
+    theme_cost_types = frozenset({"CHAOS", "CHAOS_PURIFY", "VISION", "SHIELD", "HPMAX"})
 
     def grant_theme_reward(self, current, reward):
         if reward["type"] == "VISION":
             sami_route.add_vision(current, reward["count"])
+            note_vision(self, current)
         elif reward["type"] == "CHAOS_PURIFY":
             self.change_collapse(-reward["count"], "relic")
         else:
@@ -243,6 +267,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
     def pay_theme_cost(self, current, cost):
         if cost["type"] == "VISION":
             return lose_vision(self, current, cost["count"])
+        if cost["type"] in ("SHIELD", "HPMAX"):
+            return apply_run_resource(current["player"]["property"], cost["type"], -cost["count"])
         self.change_collapse(cost["count"], "scene")
         self.record_node_fact("chaos_gain", count=cost["count"])
 
@@ -257,9 +283,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         return scaled
 
     def on_node_finished(self, current, kind):
-        node = self.get_current_node()
         seed = self.player_data.extra_save.save_obj[RUN_PROGRESS]["map_seed"]
-        rng = Random(f"{seed}:event-drop:{self.logical_floor(current['player']['cursor']['zone'])}:{node['index']}")
+        rng = Random(f"{seed}:event-drop:{self.node_record_key()}")
         theme = roguelike_theme(self.theme_id)
         item_id = totem_rules.event_drop(theme, sami_route.totem_definitions(), rng)
         if item_id is None:
@@ -327,6 +352,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
                 item_id, count = fields["id"]["valueStr"], int(fields["count"]["value"])
                 if item_id == "rogue_3_vision":
                     sami_route.add_vision(current, count)
+                    note_vision(self, current)
                 elif item_id in theme["items"]:
                     apply_run_resource(prop, theme["items"][item_id]["type"], count)
                 else:
@@ -342,7 +368,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         theme = roguelike_theme(self.theme_id)
         game = current["game"]
-        accumulates = ordinary_map(game)
+        accumulates = season_rules(game)
         if accumulates:
             sami_route.initialize(current)
         module = current["module"]
@@ -364,6 +390,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         band = progress.get("band")
         if band:
             sami_route.grant_squad_floor(theme, current, band, zone["id"])
+            note_vision(self, current)
         if accumulates:
             self.roll_foresight(current, theme, band)
 
@@ -373,7 +400,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         division = foresight_rules.default_division(theme)
         for fields in sami_route.squad_effects(theme, band, "predict_totem_or_chaos"):
             division = int(fields["division"]["value"])
-        pool = totem_rules.supported_pool(theme, sami_route.totem_definitions())
+        pool = totem_rules.supported_pool(theme, sami_route.totem_definitions(), normal_run(self))
         found = foresight_rules.roll_foresight(
             collapse_rules.read_chaos(current["module"]["chaos"]), division, pool,
             Random(f"{progress['map_seed']}:predict:{floor}"),
@@ -420,7 +447,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
             (fact for fact in progress.get("facts", ())[facts_before:] if fact["kind"] == "battle_finish"), None,
         )
         game = current["game"]
-        if accepted is None or not ordinary_map(game):
+        if accepted is None or not season_rules(game):
             return
         delta = 0
         if not accepted["won"] or accepted["remainingLife"] is not None:
@@ -503,6 +530,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         }
         pool = totem_rules.candidates(
             layout, effect, nodes, kinds, totem_rules.origin_node(nodes, position), passed,
+            maze=self.maze(current)[0] is not None,
         )
         floor = self.logical_floor(cursor["zone"])
         rng = Random(f"{progress['map_seed']}:totem:{floor}:{len(progress.get('facts', ()))}")
@@ -529,7 +557,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
                 if not self.retype_node(cursor["zone"], key, hosted_kind):
                     return self.unavailable_theme_action()
             elif plan["retype"]:
-                self.retype_totem_node(node, plan["retype"], floor, rng)
+                self.retype_totem_node(node, plan["retype"], self.stage_floor(current), rng)
             for kind, count in plan["node"]:
                 apply_run_resource(prop, kind, count)
         for kind, count in plan["once"]:
@@ -581,7 +609,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
 
     def can_retype_targets(self, zone_index, targets, kind):
         """Whether the node host can turn every target into `kind`; checked before anything is spent."""
-        content = NODE_CONTENT.get(kind)
+        content = node_contents(self.theme_id).get(kind)
         if content is None or content.enter_scene(self, Random(0)) is None:
             return False
         current = self.player_data["rlv2"]["current"]
@@ -623,7 +651,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         ):
             return self.unavailable_theme_action()
         zones = current["map"]["zones"]
-        zone_key = str(self.get_zone_idx(fact["floor"] - 1))
+        zone_key = str(fact.get("zoneIndex", self.get_zone_idx(fact["floor"] - 1)))
         delta = {
             "module": {
                 "totem": {"totemPiece": current["module"]["totem"]["totemPiece"].copy()},
@@ -650,56 +678,6 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
 
     def current_endings(self):
         return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(SAMI_LATE_ENDINGS)
-
-    def merchant_wish_location(self, current):
-        cursor = current["player"]["cursor"]
-        if cursor["zone"] != self.get_zone_idx(0) or cursor["position"] is None:
-            return None
-        zone = current["map"]["zones"][str(cursor["zone"])]
-        node = self.get_current_node()
-        if (
-            zone["id"] == "zone_1" and node["type"] == SAMI_MERCHANT_WISH
-            and "zone_end" in node and "stage" not in node
-        ):
-            return {"zoneIndex": cursor["zone"], "nodeId": node["index"]}
-
-    def rlv2_moveTo(self):
-        if not self.player_data.is_opening:
-            return super().rlv2_moveTo()
-        current = self.player_data["rlv2"]["current"]
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        if challenge_variant(current["game"], progress) != SAMI_MERCHANT:
-            return super().rlv2_moveTo()
-
-        player = current["player"]
-        position = player["cursor"]["position"]
-        wish = progress.get(SAMI_MERCHANT_WISH_BINDING)
-        if (
-            wish is not None and position is not None and self.request_json["to"] == position.copy()
-            and roguelike_pending(current, "BATTLE_REWARD") is not None
-            and self.merchant_wish_location(current) == wish
-        ):
-            self.replay_player_pending(player, position.copy())
-            return
-
-        super().rlv2_moveTo()
-        if self.replay_delta is not None or self.response.get("result") == 1:
-            return
-        if (wish := self.merchant_wish_location(current)) is None:
-            return
-        theme = roguelike_theme(self.theme_id)
-        pool = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
-        relic = merchant_wish_relic(pool)
-        rewards = [] if relic is None else [
-            {"index": 0, "done": False, "items": [{"sub": 0, "id": relic, "count": 1}]},
-        ]
-        progress[SAMI_MERCHANT_WISH_BINDING] = wish
-        player["state"] = "PENDING"
-        self.queue_battle_reward({
-            "earn": {"damage": 0, "hp": 0, "shield": 0, "exp": 0,
-                     "populationMax": 0, "squadCapacity": 0, "maxHpUp": 0},
-            "rewards": rewards, "show": "1", "state": 0, "isPerfect": 1,
-        })
 
     def eternity_invitation_offer(self, current):
         endings = self.current_endings()
@@ -747,6 +725,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
                     for good in goods:
                         good["priceCount"] = int(good["origCost"] * 0.5)
                         good["displayPriceChg"] = true
+                self.lower_maze_prices(current, goods)
             if offer := self.eternity_invitation_offer(current):
                 gold_id = roguelike_theme(self.theme_id)["gameConst"]["goldItemId"]
                 goods.append({
@@ -828,6 +807,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         self.bind_urgent_battle()
         if self.player_data.is_opening and self.procedural_seed() is not None:
             pay_move(self, current, vertical=source is not None and source["x"] == position["x"])
+            self.pay_maze_step(current)
         return True
 
     def pay_route(self, current):
@@ -841,6 +821,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         if route is None or route["phase"] != "roadnet":
             return
         current = self.player_data["rlv2"]["current"]
+        if self.maze(current)[0] is not None:
+            return
         stage_id = self.node_stage(self.get_current_node())
         if abyss_roadnet_group(
             floor=self.logical_floor(current["player"]["cursor"]["zone"]), stage_id=stage_id,
@@ -1008,6 +990,9 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
             self.finish_story_scene()
 
     def rlv2_selectChoice(self):
+        if self.procedural_seed() is not None:
+            if replay := self.replay_maze_entry(self.player_data["rlv2"]["current"]):
+                return replay
         endings = self.current_endings()
         if endings is not None and endings.get("eternity"):
             current = self.player_data["rlv2"]["current"]
@@ -1103,39 +1088,46 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         reward["isPerfect"] = int(damage == 0)
         self.queue_battle_reward(reward)
 
-    def in_merchant_investigation(self, current):
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        return challenge_variant(current["game"], progress) == SAMI_MERCHANT
+    def more_chests(self, current):
+        return super().more_chests(current) + economy("battle.more_chest_chance")
 
-    def place_chests(self, current, stage_id):
-        if self.in_merchant_investigation(current):
-            return {"boxInfo": merchant_chests(roguelike_theme(self.theme_id), stage_id)}
-        return super().place_chests(current, stage_id)
-
-    def chest_gains(self, current, stage_id, battle):
-        if not self.in_merchant_investigation(current):
-            return super().chest_gains(current, stage_id, battle)
-        if "battleLog" not in self.request_json:
-            return (), 0
-        # LOCAL: the investigation pays its two chests of a battle without asking whether they were opened.
-        return merchant_chest_gold(stage_id, has_route_relic(current, SAMI_MERCHANT_LANCE)), 0
+    def take_battle_item(self, current, kind, item_id, count):
+        if kind == "EXPLORE_TOOL":
+            explore.add_tool(current, item_id)
+        else:
+            super().take_battle_item(current, kind, item_id, count)
 
     def accepted_battle_route_reward(self, current, stage_id, result, reward):
         node = self.get_current_node()
         for group in reward["rewards"]:
             for item in group["items"]:
                 item["count"] = self.scale_node_gain(current, node, item["id"], item["count"])
-        if result[0] and ordinary_map(current["game"]):
+        if explore.exploring(current):
+            explore.finish_reward(self, current, result[0], reward)
+        if result[0] and season_rules(current["game"]):
             self.add_totem_drop(current, stage_id, reward)
         return super().accepted_battle_route_reward(current, stage_id, result, reward)
 
+    def battle_kind(self, current, stage_id):
+        """The node type a battle pays as; an investigation can put the stage of a boss on an ordinary node."""
+        if explore.exploring(current):
+            return self.node_type_name(self.get_current_node())
+        stage = roguelike_theme(self.theme_id)["stages"][stage_id]
+        return "BATTLE_BOSS" if stage["isBoss"] else "BATTLE_ELITE" if stage["isElite"] else "BATTLE_NORMAL"
+
+    def get_stage_floor(self, stage_id):
+        current = self.player_data["rlv2"]["current"]
+        if explore.exploring(current) or self.maze(current)[0] is not None:
+            # The enemies grow with the floors of the run, whichever stage is met; a 深埋迷境 is none.
+            return self.logical_floor(current["player"]["cursor"]["zone"])
+        return super().get_stage_floor(stage_id)
+
     def add_totem_drop(self, current, stage_id, reward):
-        node = self.get_current_node()
         theme = roguelike_theme(self.theme_id)
         seed = self.player_data.extra_save.save_obj[RUN_PROGRESS]["map_seed"]
-        rng = Random(f"{seed}:drop:{self.logical_floor(current['player']['cursor']['zone'])}:{node['index']}")
+        rng = Random(f"{seed}:drop:{self.node_record_key()}")
         dropped = totem_rules.battle_drop(
-            theme, sami_route.totem_definitions(), theme["stages"][stage_id], rng,
+            theme, sami_route.totem_definitions(), self.battle_kind(current, stage_id), rng, hosted=normal_run(self),
         )
         dropped = talent_rules.widen_totem_choice(self, current, dropped, rng)
         groups = reward["rewards"]
@@ -1146,7 +1138,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
             })
 
     def battle_terms(self, current, stage_id):
-        return {**super().battle_terms(current, stage_id), **collapse_experience(self, current)}
+        terms = {**super().battle_terms(current, stage_id), **collapse_experience(self, current)}
+        return {**terms, **explore.pay_terms()} if explore.exploring(current) else terms
 
     def rlv2_chooseBattleReward(self):
         current = self.player_data["rlv2"]["current"]
@@ -1177,13 +1170,6 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         return super().rlv2_chooseBattleReward()
 
     def accept_battle_reward(self, current, reward):
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        wish = progress.get(SAMI_MERCHANT_WISH_BINDING)
-        if wish is not None:
-            return (
-                challenge_variant(current["game"], progress) == SAMI_MERCHANT
-                and self.merchant_wish_location(current) == wish
-            )
         endings = self.current_endings()
         route = endings.get("eternity") if endings is not None else None
         if route is None or reward["id"] != eternity_route.ETERNITY_FLUID:
@@ -1203,16 +1189,9 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         if self.player_data.is_opening:
             buffs.extend(paradigm_buffs(self))
             current = self.player_data["rlv2"]["current"]
-            progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-            if (
-                challenge_variant(current["game"], progress) == SAMI_MERCHANT
-                and has_route_relic(current, SAMI_MERCHANT_GOBLET)
-            ):
-                theme = roguelike_theme(self.theme_id)
-                buffs.extend(
-                    buff.copy() for _, buff in theme["relics"][SAMI_MERCHANT_GOBLET]["buffs"]
-                    if buff["key"] == "layer_char_attribute_add"
-                )
+            if explore.exploring(current):
+                buffs.extend(explore.battle_buffs(roguelike_theme(self.theme_id), current))
+            buffs.extend(self.maze_buffs(current))
         if self.player_data.is_opening and self.player_data["rlv2"]["current"]["player"]["cursor"]["position"] is not None:
             node = self.get_current_node()
             if "attach" in node:
@@ -1241,17 +1220,6 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
 
     def rlv2_finishBattleReward(self):
         current = self.player_data["rlv2"]["current"]
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        wish = progress.get(SAMI_MERCHANT_WISH_BINDING)
-        if wish is not None and roguelike_pending(current, "BATTLE_REWARD") is not None:
-            if (
-                challenge_variant(current["game"], progress) != SAMI_MERCHANT
-                or self.merchant_wish_location(current) != wish
-            ):
-                return self.unavailable_theme_action()
-            del progress[SAMI_MERCHANT_WISH_BINDING]
-            self.finish_story_scene()
-            return
         endings = self.current_endings()
         if self.player_data.is_opening and roguelike_pending(current, "BATTLE_REWARD") is None:
             if endings is not None:

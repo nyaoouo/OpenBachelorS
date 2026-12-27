@@ -27,7 +27,6 @@ from .shop import ACTIVE_TOOL_SHELVES, active_tool_count, as_battle_shop, is_sho
 from .shop_refresh import shop_refresh_fields, shop_refresh_goods, shop_refresh_quote
 from .chests import ChestRoute
 from .challenge import (
-    investigation_marker,
     investigation_rules,
     challenge_experience,
     challenge_init,
@@ -84,6 +83,7 @@ from ..run_economy_choice import new_run_tier
 from . import theme_of
 from .map import GRID_EMPTY, build_map_floor, column_weights
 from .battle_report import common_battle_facts, reported_counter
+from .endbook import won_chapters
 from ...special_operator.in_run import (
     record_masters, run_masters, set_own_masters, squad_source, untrained_buffs,
 )
@@ -155,6 +155,12 @@ def build_profession_char_id_lst_dict():
 
 profession_char_id_lst_dict = build_profession_char_id_lst_dict()
 TICKET_PENDINGS = ("GAME_INIT_RECRUIT", "SHOP", "BATTLE_SHOP", "BATTLE_REWARD")
+
+
+def _of_relic(ticket):
+    return "from" in ticket and ticket["from"] == "relic"
+
+
 class Rlv2BasicManager(ChestRoute):
     # The side route of the theme: a module with DEFAULT_ENDING, SCENES, ALT_CHOICE, initialize(), scene(),
     # shape_floor() and the other names the run asks of an active route.
@@ -327,12 +333,8 @@ class Rlv2BasicManager(ChestRoute):
             game["predefined"] = predefined_id
             progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
             progress["economyTier"] = new_run_tier("rlv2")
-            if mode == "CHALLENGE" and (marker := investigation_marker(predefined_id)) is not None:
-                key, version = marker
-                progress[key] = version
-            themed_game = {**game, "theme": self.theme_id}
-            levels = predefined_levels(detail, themed_game, progress)
-            rules = investigation_rules(themed_game, progress)
+            levels = predefined_levels(detail, game)
+            rules = investigation_rules(game)
             # The common table also holds the levels which only a squad opens.
             rlv2_obj["player"]["property"] = starting_roguelike_property(init_obj, len(levels) if levels else 10)
             rlv2_obj["buff"]["tmpHP"] = 0
@@ -670,7 +672,7 @@ class Rlv2BasicManager(ChestRoute):
             route.shape_floor(zone, floor, self.get_node_idx, types["boss"], progress[THEME_ROUTE])
         if current["game"]["mode"] == "CHALLENGE":
             types["empty"] = GRID_EMPTY
-            preset = challenge_variant(current["game"], progress)
+            preset = challenge_variant(current["game"])
             self.apply_investigation_floor(zone, floor, seed, types, preset)
         zone = self.prepare_procedural_floor(zone, floor, types)
         self.place_floor_nodes(zone, floor)
@@ -1247,21 +1249,12 @@ class Rlv2BasicManager(ChestRoute):
             elif node_type_int == GRID_EMPTY:
                 self.leave_node()
 
-    def investigation_scene_choice_allowed(self, preset, scene):
-        """Before handling a pending scene choice, check any investigation restrictions on its scene."""
-        return True
-
     def rlv2_selectChoice(self):
         current = self.player_data["rlv2"]["current"]
         if self.player_data.is_opening:
             pending = roguelike_pending(current, "SCENE")
             if pending is not None:
                 scene = pending["content"]["scene"]
-                progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
-                preset = challenge_variant(current["game"], progress)
-                if not self.investigation_scene_choice_allowed(preset, scene):
-                    self.unavailable_theme_action()
-                    return
                 if (content := self.hosted_content(scene["id"])) is not None:
                     self.select_hosted_scene(content, scene["id"])
                     return
@@ -1291,9 +1284,8 @@ class Rlv2BasicManager(ChestRoute):
         route = self.active_theme_route()
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
-            progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
             # A run with a side route plays the ordinary scenes.
-            if route is None and investigation_scene_choices(current["game"], scene_id, progress=progress) is not None:
+            if route is None and investigation_scene_choices(current["game"], scene_id) is not None:
                 return True
             if self.owns_extra_story_scene(current, scene_id):
                 return True
@@ -1306,8 +1298,7 @@ class Rlv2BasicManager(ChestRoute):
         theme = roguelike_theme(self.theme_id)
         if route := self.active_theme_route():
             return route.scene(current, scene_id)
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
-        counts = investigation_scene_choices(current["game"], scene_id, progress=progress)
+        counts = investigation_scene_choices(current["game"], scene_id)
         if counts is not None:
             return investigation_scene(theme, scene_id, counts)
         population = current["player"]["property"]["population"]
@@ -1646,18 +1637,19 @@ class Rlv2BasicManager(ChestRoute):
     def surface_new_tickets(self, known, host):
         """Put an activated RECRUIT above the `host` event for each ticket granted since `known`.
 
-        The client opens a mid-run ticket only from a RECRUIT at pending[0].
+        The client opens a mid-run ticket only from a RECRUIT at pending[0], and not in the reply to a move or on a
+        floor just entered: a ticket which a relic gave there waits for the next page.
         """
         current = self.player_data["rlv2"]["current"]
         if not self.player_data.is_opening:
             return
+        tickets = current["inventory"]["recruit"]
+        fresh = [slot for slot, ticket in tickets if ticket["state"] == 0 and (slot not in known or _of_relic(ticket))]
         if roguelike_pending(current, host) is None:
-            tickets = current["inventory"]["recruit"]
-            stranded = [slot for slot, ticket in tickets if slot not in known and ticket["state"] == 0]
-            if stranded:
+            if stranded := [slot for slot in fresh if slot not in known]:
                 logger.warning("Tickets %s were granted without a %s pending on top", stranded, host)
             return
-        events = self.new_ticket_events(known)
+        events = [self.open_run_ticket(slot) for slot in fresh]
         if events:
             current["player"]["pending"] = [*events, *current["player"]["pending"].copy()]
 
@@ -2333,9 +2325,7 @@ class Rlv2BasicManager(ChestRoute):
         if mode != "CHALLENGE" or theme_of(self.theme_id).investigation_difficulty:
             unkeep_buff += self.get_difficulty_buff_lst(mode_grade)
 
-        rules = investigation_rules(
-            self.player_data["rlv2"]["current"]["game"], self.player_data.extra_save.save_obj.get(RUN_PROGRESS),
-        )
+        rules = investigation_rules(self.player_data["rlv2"]["current"]["game"])
         floor_difficulty = rules.enemy_grade if rules is not None else 0
         floor_difficulty = floor_difficulty or self.get_floor_difficulty(mode, mode_grade)
         if floor_difficulty:
@@ -2509,10 +2499,16 @@ class Rlv2BasicManager(ChestRoute):
     def battle_facts(self, current, progress, stage_id, *, won, remaining_hp, report_id):
         """When a battle report is accepted, before life is lost: more fields of its battle_finish record."""
         before = current["player"]["property"]["hp"]["current"]
-        return common_battle_facts(
+        facts = common_battle_facts(
             self.player_data, self.request_json, stage_id, won=won,
             damage=None if remaining_hp is None else max(0, before - remaining_hp),
         )
+        detail = roguelike_theme(self.theme_id)
+        if won and (chapters := won_chapters(
+            self.player_data, self.request_json, self.theme_id, detail, stage_id, facts,
+        )):
+            facts["endbook"] = chapters
+        return facts
 
     def before_battle_reward(self, current, progress):
         """After a won battle, before its reward is drawn."""
@@ -2564,7 +2560,7 @@ class Rlv2BasicManager(ChestRoute):
                 self.response.update(result=1, error="Integrated Strategies battle report already used")
                 return
             reports.append(report_id)
-            preset = challenge_variant(current["game"], progress)
+            preset = challenge_variant(current["game"])
             remaining_hp = self.investigation_battle_life(current, preset, remaining_hp)
             theme = roguelike_theme(self.theme_id)
             stage = theme["stages"][stage_id]
@@ -2626,7 +2622,7 @@ class Rlv2BasicManager(ChestRoute):
             life_change = hp["current"] - life_before
             if won:
                 self.before_battle_reward(current, progress)
-            challenge_levels = predefined_levels(theme, current["game"], progress)
+            challenge_levels = predefined_levels(theme, current["game"])
             experience = (
                 self.investigation_battle_experience(preset, battle_type, killed)
                 if challenge_levels else None
@@ -2757,7 +2753,7 @@ class Rlv2BasicManager(ChestRoute):
             return None
         ending = roguelike_boss_ending(self.theme_id, stage_id, current["player"]["toEnding"])
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        preset = challenge_variant(current["game"], progress)
+        preset = challenge_variant(current["game"])
         ending = self.investigation_battle_ending(current, preset, stage_id, ending)
         if ending and not self.can_continue_ending(current, progress, stage_id):
             return ending

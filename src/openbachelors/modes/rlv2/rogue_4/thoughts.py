@@ -2,6 +2,7 @@
 from random import Random
 
 from ...run_economy import economy
+from .duel import DUEL_STAGES
 from .nodes import thought_pool
 
 
@@ -10,6 +11,8 @@ class ThoughtMixin:
 
     def battle_drops(self, current, stage_id):
         drops = tuple(super().battle_drops(current, stage_id))
+        if stage_id in DUEL_STAGES:
+            return drops
         place = f"{current['player']['cursor']['zone']}:{self.get_current_node()['index']}"
         rng = Random(f"{self.procedural_seed()}:battle-thought:{place}")
         if rng.random() >= economy("battle.thought_chance"):

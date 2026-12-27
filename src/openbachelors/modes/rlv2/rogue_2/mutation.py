@@ -1,19 +1,24 @@
 """rogue_2 水月与深蓝之树: 排异反应, the charBuff rows of type MUTATION."""
 from ....util.run_random import Random, sample
-from .challenge import WATER_PERCEPTION
+from ..game import record_roguelike_fact
+from .challenge import DEEP_REJECTION
 from .san_check import WATER_RULES
 
 
-WATER_PERCEPTION_MUTATION = "rogue_2_mutation_7"
 EVOLUTION = "rogue_2_mutation_19"
 # (lowest difficulty, numbers of the kinds of which a run takes one)
 MUTATION_KINDS = ((17, range(13, 19)), (16, range(9, 13)), (0, range(1, 5)))
 
 
+def note_buff(route, buff_id):
+    """Keep a 排异反应 or 启示 which appeared, for the archive."""
+    record_roguelike_fact(route.player_data, "buff_gain", buffIds=[buff_id])
+
+
 def draw_run_kind(preset, game, seed):
     """The one kind of 排异反应 of a new run."""
-    if preset == WATER_PERCEPTION:
-        return WATER_PERCEPTION_MUTATION
+    if preset in DEEP_REJECTION:
+        return DEEP_REJECTION[preset]
     grade = game["modeGrade"] if game["mode"] == "NORMAL" else 0
     numbers = next(numbers for lowest, numbers in MUTATION_KINDS if grade >= lowest)
     return f"rogue_2_mutation_{Random(f'{seed}:mutation').choice(numbers)}"
@@ -23,8 +28,7 @@ def run_kind(progress, preset):
     """The kind this run gives; None in an older run, which keeps to the kind it already has."""
     if WATER_RULES in progress:
         return progress[WATER_RULES]["mutation"]
-    if preset == WATER_PERCEPTION:
-        return WATER_PERCEPTION_MUTATION
+    return DEEP_REJECTION.get(preset)
 
 
 def water_mutation(current, count, *, mutation_id=None):
@@ -40,12 +44,13 @@ def water_mutation(current, count, *, mutation_id=None):
     return {"id": mutation, "chars": sample(eligible, min(count, len(eligible)))}
 
 
-def apply_water_mutation(current, mutation):
+def apply_water_mutation(route, current, mutation):
     chars = current["troop"]["chars"]
     mutation_id = mutation["id"]
-    for inst in dict.fromkeys(mutation["chars"].copy()):
-        if inst not in chars:
-            continue
+    affected = [inst for inst in dict.fromkeys(mutation["chars"].copy()) if inst in chars]
+    if affected:
+        note_buff(route, mutation_id)
+    for inst in affected:
         char = chars[inst]
         buffs = char["charBuff"].copy() if "charBuff" in char else []
         if mutation_id not in buffs:

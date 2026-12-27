@@ -83,10 +83,10 @@ def column_weights(floor):
     return [floor_value(economy("floor.kind_weights"), floor)] * len(random_columns(floor))
 
 
-def draw_columns(floor, column_weights, room, rng):
+def draw_columns(floor, column_weights, room, rng, cells_weights=None):
     """Kinds of all columns before the end of a floor of drawn kinds; column_weights: those of its random ones."""
     factor = economy("floor.kind_factor")
-    sizes = floor_value(economy("floor.cells_weights"), floor)
+    sizes = cells_weights or floor_value(economy("floor.cells_weights"), floor)
     fixed = [
         [draw_kinds(1, {kind: 1}, room, rng)[0] for kind in kinds]
         for kinds in floor_value(economy("floor.before_end"), floor)
@@ -134,11 +134,12 @@ def add_columns(columns, rng, stages, add, *, branching=False):
 
 def build_map_floor(
     theme, index, floor, seed, node_index, types, *, finale=None, alternative_finales=(), extra_scene=None, route=None,
-    hosted=None, random_weights=column_weights,
+    hosted=None, random_weights=column_weights, cells_weights=None,
 ):
     """A new floor; with `hosted`, {kind: (node type, cells it can fill)}, its kinds are drawn and it has no entry.
 
     random_weights: (floor) -> the weights of the kinds of each random column.
+    cells_weights: the weights of the cells of a random column, in place of `floor.cells_weights`.
     """
     battles, middle, endings = stage_choices(theme)
     drawn = hosted is not None
@@ -163,7 +164,7 @@ def build_map_floor(
     if drawn:
         room = {**dict.fromkeys(types, inf), **{kind: cells for kind, (_, cells) in hosted.items()}}
         ends = draw_ends(floor, room)
-        kinds = draw_columns(floor, random_weights(floor), room, rng)
+        kinds = draw_columns(floor, random_weights(floor), room, rng, cells_weights)
         if route is not None and route.get("extra_scene"):
             kinds[-1] = kinds[-1][:EXTRA_SCENE_ROW]
         columns = add_columns(kinds, rng, stages, add, branching=True)
@@ -190,7 +191,7 @@ def build_map_floor(
             return add(x, y, kind, stage=target["stage"], end="zone_end" in target)
         return add(x, y, "shop" if ends[0] == "incident" else ends[0], end=True)
 
-    if floor == 3 and middle:
+    if floor == 3 and middle and not floor_value(economy("floor.end"), floor):
         boss = add(end_column, 0, "boss", stage=rng.choice(middle), end=drawn)
         if not drawn:
             boss["next"] = [add(end_column + 1, 0, "shop", end=True)["pos"]]

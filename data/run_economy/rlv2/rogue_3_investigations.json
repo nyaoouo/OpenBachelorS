@@ -1,0 +1,68 @@
+{
+  "rogue_3_challenge_02": {
+    "floor.kind_factor": {"value": {"battle": 3, "elite": 3}, "source": "local, the text says 战斗节点出现的概率提升 without a number"},
+    "explore.battle_tickets": {"value": 1, "source": "official, 战斗后额外掉落一张招募券"},
+    "explore.final_bosses": {"value": ["ro3_b_4"], "source": "official, 将遭遇“萨米的意志”"}
+  },
+  "rogue_3_challenge_03": {
+    "battle.more_chest_chance": {"value": 1, "source": "prts, two chests in every battle: the number of their places"},
+    "floor.kind_factor": {"value": {"shop": 0}, "source": "prts, 不再自然生成诡意行商节点"},
+    "floor.end": {"value": [["wish", "wish"], ["wish", "wish"], [], ["wish", "wish", "wish"], []], "source": "prts, 第1层末尾的诡意行商节点被替换为得偿所愿; the number of cells: that of the season"},
+    "explore.final_bosses": {"value": ["ro3_b_4"], "source": "prts, “萨米的意志”出现在冰原尽头"}
+  },
+  "rogue_3_challenge_04": {
+    "explore.portal_vision": {"value": 1, "source": "official, 每次进入树篱之途节点，抗干扰指数+1"},
+    "explore.final_bosses": {"value": ["ro3_b_5"], "source": "official, 将遭遇“木裂”埃克提尔尼尔"},
+    "portal.per_floor": {"value": 8, "source": "prts, two columns of 树篱之途 on floors III and V"},
+    "floor.length": {"value": [3, 3, 4, 4, 4], "source": "prts, the columns of each floor"},
+    "floor.first_weights": {"value": [{"battle": 1}], "source": "prts, 普通作战 in the first column of every floor"},
+    "floor.kind_weights": {"value": [{"rest": 1}, {"portal": 1}, {"portal": 1}, {"shop": 1}, {"portal": 1}], "source": "prts, 安全的角落 on floor I, 诡意行商 on floor IV, behind the first column"},
+    "floor.before_end": {"value": [[], [["portal", "portal"]], [["portal", "portal"], ["portal", "portal"]], [["portal", "portal"]], [["portal", "portal"], ["portal", "portal"]]], "source": "prts, 树篱之途 before the end of floors II to V, two columns on III and V; the number of cells: local"}
+  },
+  "rogue_3_challenge_05": {
+    "floor.kind_factor": {"value": {"elite": 4, "sacrifice": 4}, "source": "local, the text says 紧急作战出现的概率提升 without a number; more 失与得 is ours, so that its task of three can be reached"},
+    "explore.collapse_rule": {"value": "rule_3", "source": "official, modules.rogue_3.chaos; its thresholds 8, 14, 17 and then every point are those of the page of PRTS"}
+  },
+  "rogue_3_challenge_07": {
+    "floor.first_weights": {"value": [{"battle": 1}, {"battle": 3, "elite": 1}, {"battle": 3, "elite": 1}, {"incident": 2, "rest": 1}, {"battle": 3, "elite": 1}], "source": "prts, 战斗与非战斗节点交替出现, 战斗节点出现的概率提升; which column is which, and the weights: local"},
+    "floor.kind_weights": {"value": [{"incident": 34, "rest": 4, "wish": 6, "shop": 10, "portal": 3}, {"incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8, "portal": 4}, {"incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8, "portal": 4}, {"battle": 28, "elite": 17}, {"incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10, "portal": 4}], "source": "prts, 战斗与非战斗节点交替出现; the weights: those of the season"},
+    "floor.before_end": {"value": [[["battle", "battle"]], [["battle", "elite"]], [["battle", "battle", "elite"], ["incident", "rest", "shop"]], [["incident", "rest", "shop"], ["battle", "battle", "elite"]], [["battle", "battle", "elite"], ["incident", "rest", "shop"]]], "source": "prts, 战斗与非战斗节点交替出现; the cells of a column: local"}
+  },
+  "rogue_3_challenge_08": {
+    "explore.experience_bonus": {"value": 0.2, "source": "official, 调查熟练度获取效率+20%"},
+    "explore.final_bosses": {"value": ["ro3_b_6"], "source": "official, 将遭遇无垠回荡克雷松"},
+    "explore.foreign_battle_chance": {"value": 0.5, "source": "local, the text says 可能遭遇其他区域的战斗 without a number"}
+  },
+  "rogue_3_challenge_09": {
+    "explore.experience_bonus": {"value": 0.2, "source": "official, 调查熟练度获取效率+20%"},
+    "floor.kind_factor": {"value": {"elite": 4}, "source": "local, the text says 紧急作战出现的概率提升 without a number"},
+    "explore.final_bosses": {"value": ["ro3_b_4"], "source": "official, 将遭遇“萨米的意志”"}
+  },
+  "rogue_3_challenge_10": {
+    "explore.experience_bonus": {"value": 0.2, "source": "official, 调查熟练度获取效率+20%"},
+    "explore.final_bosses": {"value": ["ro3_b_5"], "source": "official, 将遭遇“木裂”埃克提尔尼尔"},
+    "floor.length": {"value": [5, 5, 6, 6, 6], "source": "prts, every floor has one column more"},
+    "floor.first_cells": {"value": [1, 1, 2, 2, 2], "source": "local, PRTS says 地图纵向分支出现减少 without a number"},
+    "floor.cells_weights": {"value": [{"1": 1, "2": 2}], "source": "local, PRTS says 地图纵向分支出现减少 without a number"},
+    "floor.side_route_chance": {"value": 0.25, "source": "local, PRTS says 地图纵向分支出现减少 without a number"}
+  },
+  "rogue_3_challenge_11": {
+    "explore.experience_bonus": {"value": 0.5, "source": "official, 调查熟练度获取效率+50%"},
+    "explore.vision_loss": {"value": 2, "source": "official, 进入每层时抗干扰指数-2"}
+  },
+  "rogue_3_challenge_12": {
+    "explore.experience_bonus": {"value": 0.5, "source": "official, 调查熟练度获取效率+50%"},
+    "explore.totem_bonus": {"value": 0.05, "source": "official, 使用密文板时调查熟练度获取效率永久提升5%"},
+    "explore.start_totems": {"value": 3, "source": "prts, 初始额外获得3个随机密文板"},
+    "floor.first_weights": {"value": [{"battle": 1}, {"incident": 2, "rest": 1}, {"battle": 3, "elite": 1}, {"incident": 2, "rest": 1}, {"battle": 3, "elite": 1}], "source": "prts, battles only on odd floors and none on even ones, but for the last column; the weights: local"},
+    "floor.kind_weights": {"value": [{"battle": 38, "elite": 8}, {"incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 14}, {"incident": 23, "rest": 9, "wish": 3, "expedition": 6, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 14}], "source": "prts, battles only on odd floors and none on even ones, but for the last column; the weights: those of the season, elite on III and V local"}
+  },
+  "rogue_3_challenge_13": {
+    "explore.experience_bonus": {"value": 0.5, "source": "official, 调查熟练度获取效率+50%"},
+    "explore.first_collapse": {"value": 12, "source": "prts, 进入第一层时坍缩值+12"},
+    "floor.length": {"value": [3, 3, 4, 4, 10], "source": "prts, the columns of each floor; ten on floor V"},
+    "floor.first_weights": {"value": [{"battle": 1}, {"battle": 2, "elite": 1}, {"battle": 2, "elite": 1}, {"battle": 2, "elite": 1}, {"battle": 2, "incident": 1}], "source": "prts, a column of battles first, on floor I ordinary ones; the weights: local"},
+    "floor.kind_weights": {"value": [{"rest": 1}, {"incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8}, {"incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8}, {"incident": 23, "rest": 9, "wish": 3, "expedition": 6, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 18, "incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10}], "source": "prts, 安全的角落 on floor I and no battles behind the first column up to floor IV; the weights: those of the season"},
+    "floor.end": {"value": [["wish", "wish"], ["wish", "wish"], ["shop", "shop"], ["wish", "wish", "wish"], []], "source": "prts, 得偿所愿 at the end of floors I, II and IV, 诡意行商 at that of III; the number of cells: local"}
+  }
+}

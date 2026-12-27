@@ -8,7 +8,7 @@ BADGE_PREFIX = "node_effect_"
 PAID_MARKER = "samiTotemPaid"
 BATTLE = ("BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS")
 # Nodes of the shared node host.
-HOSTED = ("REST", "INCIDENT", "WISH", "SACRIFICE", "EXPEDITION")
+HOSTED = ("REST", "INCIDENT", "ENTERTAINMENT", "WISH", "SACRIFICE", "EXPEDITION", "PORTAL")
 NON_BATTLE = HOSTED + ("BATTLE_SHOP",)
 ANY = BATTLE + NON_BATTLE
 REWARD_BUFFS = {"totem_effect_reward"}
@@ -18,8 +18,11 @@ HOST_TABLETS = frozenset({"G_L1", "G_E4", "B_E5", "B_E7", "B_L2", "B_L3"})
 COMBAT_BUFFS = {"char_attribute_add", "char_attribute_mul", "level_hidden_group_enable"}
 
 
-def _layout(scope, kinds, *, manual=False, extra=0, count=0):
-    return {"scope": scope, "kinds": kinds, "manual": manual, "extra": extra, "count": count}
+def _layout(scope, kinds, *, manual=False, extra=0, count=0, maze_kinds=None):
+    return {
+        "scope": scope, "kinds": kinds, "manual": manual, "extra": extra, "count": count,
+        "maze_kinds": maze_kinds or kinds,
+    }
 
 
 # The unlock-gated *_L6 stay out.
@@ -28,7 +31,7 @@ LAYOUTS = {
     "R_L2": _layout("reach", BATTLE, manual=True),
     "R_L3": _layout("reach", BATTLE, manual=True, extra=1),
     "R_L4": _layout("reach", BATTLE, manual=True, extra=2),
-    "R_L5": _layout("reach", BATTLE, count=3),
+    "R_L5": _layout("reach", BATTLE, count=3, maze_kinds=ANY),
     "G_L1": _layout("reach", ("INCIDENT",), manual=True),
     "G_L2": _layout("reach", NON_BATTLE, manual=True),
     "G_L3": _layout("next", ANY, manual=True),
@@ -137,8 +140,8 @@ def reachable(nodes, origin, passed):
     return _sorted(nodes, seen)
 
 
-def candidates(layout, effect, nodes, kinds, origin, passed):
-    """Ids of the nodes a declaration may target; passed: the positions the trace holds."""
+def candidates(layout, effect, nodes, kinds, origin, passed, maze=False):
+    """Ids of the nodes a declaration may target; passed: the positions the trace holds; maze: in 深埋迷境."""
     spec = LAYOUTS[layout]
     ids = reachable(nodes, origin, passed)
     if spec["scope"] == "next":
@@ -148,7 +151,7 @@ def candidates(layout, effect, nodes, kinds, origin, passed):
         ids = [key for key in ids if (nodes[key]["pos"]["x"], nodes[key]["pos"]["y"]) in sides]
     elif spec["scope"] == "column":
         ids = [key for key in ids if nodes[key]["pos"]["x"] == origin["pos"]["x"] + 1]
-    allowed = set(spec["kinds"])
+    allowed = set(spec["maze_kinds" if maze else "kinds"])
     if EFFECTS[effect]["retype"]:
         allowed.discard("BATTLE_BOSS")
         ids = [key for key in ids if "zone_end" not in nodes[key]]
@@ -204,13 +207,12 @@ def drop_spec(theme):
     return rates, boss_options
 
 
-def battle_drop(theme, definitions, stage, rng):
-    """Tablet ids dropped by a won battle, empty when none; a boss offers several to choose from."""
+def battle_drop(theme, definitions, kind, rng, *, hosted=True):
+    """Tablet ids dropped by a won battle of this node type, empty when none; a boss offers several to choose from."""
     rates, boss_options = drop_spec(theme)
-    pool = supported_pool(theme, definitions)
-    if stage["isBoss"]:
+    pool = supported_pool(theme, definitions, hosted)
+    if kind == "BATTLE_BOSS":
         return rng.sample(pool, min(boss_options, len(pool)))
-    kind = "BATTLE_ELITE" if stage["isElite"] else "BATTLE_NORMAL"
     return [rng.choice(pool)] if kind in rates and rng.random() < rates[kind] else []
 
 

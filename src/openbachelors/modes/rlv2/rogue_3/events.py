@@ -1,4 +1,4 @@
-"""rogue_3 探索者的银凇止境: its 不期而遇 events without a battle, and what their random rewards draw from."""
+"""rogue_3 探索者的银凇止境: its 不期而遇 events, and what their random rewards draw from."""
 from random import Random
 
 from ...run_economy import economy
@@ -16,8 +16,20 @@ _RELIC_POOLS = {"pool_relic": None, "pool_small_relic": "NORMAL", "pool_rare_rel
 # The 密文板 pools of the events, in the same form.
 _TOTEM_POOLS = {"pool_all_totem": None, "pool_rare_totem": "RARE"}
 
-# PRTS: only in 深埋迷境, which is not built.
-BURIED_MAZE_ONLY = ()
+_NO_VISION = ("vision=", 0)
+
+# PRTS: only in 深埋迷境; a floor of the map never draws them.
+MAZE_EVENTS = (
+    "scene_ro3_pick1_enter", "scene_ro3_pick2_enter", "scene_ro3_res2a_enter", "scene_ro3_res3a_enter",
+    "scene_ro3_res5a_enter",
+)
+
+
+class _ExplainedResult:
+    """解释情况 of 黑色足迹 in the form of an event row's outcomes; its amount is read at each draw."""
+
+    def __iter__(self):
+        yield 1, {"rewards": (("rogue_3_hpmax", economy("event.explained_max_life")),)}
 
 
 INCIDENTS = {
@@ -130,7 +142,7 @@ INCIDENTS = {
         )},
     },
     "scene_ro3_pick1_enter": {
-        "floors": BURIED_MAZE_ONLY,
+        "floors": (),
         "scenes": {"scene_ro3_pick1_enter": (
             option("choice_ro3_pick1_1", (("rogue_3_relic_fight_6", 1),)),
             option("choice_ro3_pick1_3", (("rogue_3_relic_fight_7", 1),)),
@@ -139,7 +151,7 @@ INCIDENTS = {
         )},
     },
     "scene_ro3_pick2_enter": {
-        "floors": BURIED_MAZE_ONLY,
+        "floors": (),
         "scenes": {"scene_ro3_pick2_enter": (
             option("choice_ro3_pick2_1", (("rogue_3_relic_fight_8", 1),)),
             option("choice_ro3_pick2_2", (("rogue_3_relic_fight_9", 1),)),
@@ -159,16 +171,39 @@ INCIDENTS = {
             option("choice_ro3_normal3_3", (("rogue_3_chaos_purify", 2),)),
         )},
     },
-    # Missing: joining at 抗干扰 0 (choice_ro3_res2a_2 and the screen after it).
     "scene_ro3_res2a_enter": {
-        "floors": BURIED_MAZE_ONLY,
-        "scenes": {"scene_ro3_res2a_enter": (
-            option("choice_ro3_res2a_1", (("rogue_3_hpmax", 3),), (("rogue_3_vision", 1),), gate=("vision>", 0)),
-            option("choice_ro3_res2a_3"),
-        )},
+        "floors": (),
+        "scenes": {
+            "scene_ro3_res2a_enter": (
+                option("choice_ro3_res2a_1", (("rogue_3_hpmax", 3),), (("rogue_3_vision", 1),), gate=("vision>", 0)),
+                option("choice_ro3_res2a_2", costs=(("rogue_3_hp", 3),), gate=_NO_VISION),
+                option("choice_ro3_res2a_3"),
+            ),
+            "scene_ro3_res2a_1": (option("choice_ro3_res2a_4", (("pool_relic", 1),)),),
+            "scene_ro3_res2a_2": (option("choice_ro3_res2a_5", (("pool_relic", 1),)),),
+        },
+        "outcomes": {
+            "choice_ro3_res2a_2": ((1, {"next": "scene_ro3_res2a_1"}), (1, {"next": "scene_ro3_res2a_2"})),
+        },
+    },
+    # The battle is one of the emergency battles of floor IV (PRTS).
+    "scene_ro3_res3a_enter": {
+        "floors": (),
+        "scenes": {
+            "scene_ro3_res3a_enter": (
+                option("choice_ro3_res3a_6"),
+                option("choice_ro3_res3a_4", gate=("met", "scene_ro3_height_enter")),
+                option("choice_ro3_res3a_2", gate=_NO_VISION),
+                option("choice_ro3_res3a_3", costs=(("rogue_3_hp", 3),)),
+            ),
+            "scene_ro3_res3a_1": (option("choice_ro3_res3a_5", (("rogue_3_hp", 3),)),),
+            "scene_ro3_res3a_4": (option("choice_ro3_res3a_1"),),
+        },
+        "outcomes": {"choice_ro3_res3a_2": _ExplainedResult()},
+        "battle": {"choice_ro3_res3a_1": tuple(f"ro3_e_4_{number}" for number in range(1, 8))},
     },
     "scene_ro3_res5a_enter": {
-        "floors": BURIED_MAZE_ONLY,
+        "floors": (),
         "scenes": {"scene_ro3_res5a_enter": (
             option("choice_ro3_res5a_1", (("rogue_3_hp", 4),), (("rogue_3_population", 3),)),
             option(

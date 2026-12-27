@@ -100,7 +100,7 @@ def _change_unthrown(route, current, coin, fields, place):
     bag, level = current["module"]["copper"]["bag"], COIN_POOLS[fields["id"]["valueStr"]]
     unthrown = {key: level for key, other in bag if not other["isDrawn"]}
     for key, coin_id in exchanged_coins(bag, unthrown, place).items():
-        exchange_coin(bag[key], coin_id)
+        route.replace_coin(bag[key], coin_id)
     return []
 
 

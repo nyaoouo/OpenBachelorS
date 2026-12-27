@@ -1,14 +1,17 @@
-"""rogue_1 傀影与猩红孤钻: 幻觉 and 融合, the ones which change battles and resources.
+"""rogue_1 傀影与猩红孤钻: 幻觉 and 融合, what they do to the map, the battles and the resources of a floor.
 
 Numbers from PRTS 猩红珍藏, chances ours (`variation.*` rows); the ids of a floor are its zone's `variation`.
-Not drawn: the map kinds 1, 2, 3, 13 and their fusions, 4 孤独 (needs hope prices by floor) and 11 痴愚.
+Not drawn: 11 痴愚, 13 狂乱 and the fusion 20 慎存症.
 """
+from math import ceil
 from random import Random
 
 from ...run_economy import economy, floor_value
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..items import apply_run_resource
 from ..month_team import MONTH_TEAM
+from ..node_fog import FOG, FogRoute
+from ..relics import BATTLE_NODES
 from .buffs import ALL_ENEMIES, NON_LEADERS, PROFESSIONS, battle_buffs, global_row
 
 
@@ -16,17 +19,23 @@ def _variation(number):
     return f"variation_{number}"
 
 
+LOST, BLIND, FURIOUS, LONELY = (_variation(number) for number in range(1, 5))
 PARANOID, SENSITIVE, IMAGINED, SURVIVAL, CAUTIOUS = (_variation(number) for number in (5, 6, 7, 8, 9))
-ANXIOUS, DEJECTED, UNNERVED, SHELTERED, ANGST = (_variation(number) for number in (10, 12, 14, 16, 18))
+ANXIOUS, DEJECTED = (_variation(number) for number in (10, 12))
+UNNERVED, OVERCHARGED, SHELTERED, ENRAGED, ANGST, RECKLESS = (_variation(number) for number in range(14, 20))
 # id -> (lowest grade, floors without it)
 KINDS = {
+    LOST: (1, (6,)), BLIND: (1, ()), FURIOUS: (1, (6,)), LONELY: (1, ()),
     PARANOID: (1, (6,)), SENSITIVE: (1, ()), IMAGINED: (1, ()), SURVIVAL: (1, (6,)), CAUTIOUS: (1, ()),
     ANXIOUS: (8, ()), DEJECTED: (8, ()),
 }
 FUSIONS = {
     frozenset({CAUTIOUS, SENSITIVE}): UNNERVED,
+    frozenset({LOST, PARANOID}): OVERCHARGED,
     frozenset({CAUTIOUS, IMAGINED}): SHELTERED,
+    frozenset({FURIOUS, IMAGINED}): ENRAGED,
     frozenset({PARANOID, SENSITIVE}): ANGST,
+    frozenset({FURIOUS, BLIND}): RECKLESS,
 }
 FUSION_GRADE = 11
 # Deeper floors count as floor VI.
@@ -36,6 +45,12 @@ SECOND_GRADE, LATE_GRADE = 2, 8
 # The modes which count as another grade than their own; an investigation has the surroundings of grade 2 (PRTS).
 MODE_GRADES = {MONTH_TEAM: 2, "CHALLENGE": 2, "EASY": 0}
 FLOOR_GOLD = "floorGold"
+# 孤独: hope added to a recruit of one of these rarities, and to any promotion.
+LONELY_RARITIES = ("TIER_4", "TIER_5", "TIER_6")
+LONELY_RECRUIT, LONELY_PROMOTION = 1, -1
+OVERCHARGE = 1.5
+# 怒盲症: life lost and ingots gained on entering a battle.
+RECKLESS_LIFE, RECKLESS_GOLD = 1, 2
 
 # id -> the buffs it sends into every battle of the floor
 BUFFS = {
@@ -61,26 +76,32 @@ BUFFS = {
     ),),
     SHELTERED: (("char_attribute_mul", {"respawn_time": 1.0, "max_hp": 1.0, "def": 1.0}),),
 }
+# The same for 紧急作战 only. The hidden group of their levels: the enemies which PRTS lists by floor.
+EMERGENCY = {
+    ENRAGED: (("level_hidden_group_enable", {"key": "extra"}),),
+}
 # id -> rows for every enemy but the leaders of 险路恶敌; elsewhere a leader counts as an ordinary enemy.
 SPARING = {
     SURVIVAL: (global_row("enemy_atk_down", atk=1.5), global_row("enemy_attack_speed_down", attack_speed=50.0)),
 }
 
 
-def variation_buffs(variation, *, boss_stage):
+def variation_buffs(variation, stage):
     """The battle buffs of one 幻觉 of the floor."""
-    spared = NON_LEADERS if boss_stage else {}
+    spared = NON_LEADERS if stage["isBoss"] else {}
     rows = [(key, {**blackboard, **spared}) for key, blackboard in SPARING.get(variation, ())]
-    return battle_buffs([*BUFFS.get(variation, ()), *rows])
+    emergency = EMERGENCY.get(variation, ()) if stage["isElite"] else ()
+    return battle_buffs([*BUFFS.get(variation, ()), *emergency, *rows])
 
 
 def draw_variations(seed, grade, floor):
     floor = min(floor, LAST_FLOOR)
     rng = Random(f"{seed}:variation:{floor}")
-    if grade < 1 or rng.random() >= floor_value(economy("variation.first_chance"), floor):
+    fixed = floor_value(economy("variation.fixed"), floor)
+    if not fixed and (grade < 1 or rng.random() >= floor_value(economy("variation.first_chance"), floor)):
         return []
     pool = [key for key, (minimum, closed) in KINDS.items() if grade >= minimum and floor not in closed]
-    drawn = [rng.choice(pool)]
+    drawn = [fixed or rng.choice(pool)]
     early, late = economy("variation.second_chance")
     second = late if grade >= LATE_GRADE else early
     if grade >= SECOND_GRADE and rng.random() < second:
@@ -91,7 +112,28 @@ def draw_variations(seed, grade, floor):
     return drawn
 
 
-class VariationRoute:
+def zone_variations(current, zone_index):
+    zones = current["map"]["zones"]
+    key = str(zone_index)
+    return zones[key]["variation"].copy() if key in zones else []
+
+
+def lonely_hope(current, rarity, upgrade):
+    """What 孤独 on the floor under the cursor adds to the hope of a recruit or promotion."""
+    if LONELY not in zone_variations(current, current["player"]["cursor"]["zone"]):
+        return 0
+    return LONELY_PROMOTION if upgrade else LONELY_RECRUIT * (rarity in LONELY_RARITIES)
+
+
+def longer_columns(columns, weights, rng):
+    """The random columns of a floor under 迷茫: one more, and one of battles where the floor has any."""
+    battles = {kind: weights[kind] for kind in ("battle", "elite") if weights.get(kind, 0) > 0}
+    columns = [*columns, weights]
+    columns.insert(rng.randint(1, len(columns)), battles or weights)
+    return columns
+
+
+class VariationRoute(FogRoute):
     """What the 幻觉 of the floor under the cursor does."""
 
     def floor_variations(self, current, floor):
@@ -99,13 +141,51 @@ class VariationRoute:
         grade = MODE_GRADES[game["mode"]] if game["mode"] in MODE_GRADES else game["modeGrade"]
         return draw_variations(self.procedural_seed(), grade, floor)
 
-    def zone_variations(self, current, zone_index):
-        zones = current["map"]["zones"]
-        key = str(zone_index)
-        return zones[key]["variation"].copy() if key in zones else []
-
     def current_variations(self, current):
-        return self.zone_variations(current, current["player"]["cursor"]["zone"])
+        return zone_variations(current, current["player"]["cursor"]["zone"])
+
+    def new_floor_variations(self, floor):
+        """The 幻觉 of a floor while it is being built."""
+        return self.floor_variations(self.player_data["rlv2"]["current"], floor)
+
+    def column_weights(self, floor):
+        columns, variations = super().column_weights(floor), self.new_floor_variations(floor)
+        if LOST in variations:
+            rng = Random(f"{self.procedural_seed()}:variation-columns:{floor}")
+            columns = longer_columns(columns, floor_value(economy("floor.kind_weights"), floor), rng)
+        if FURIOUS in variations:
+            factor = economy("variation.battle_factor")
+            columns = [
+                {kind: weight * (factor if kind in ("battle", "elite") else 1) for kind, weight in weights.items()}
+                for weights in columns
+            ]
+        return columns
+
+    def cells_weights(self, floor):
+        """The weights of the cells of a random column where the 幻觉 of a new floor change them, else None."""
+        if LOST in self.new_floor_variations(floor):
+            return floor_value(economy("variation.cells_weights"), floor)
+        return None
+
+    def floor_in_fog(self, floor):
+        return BLIND in self.new_floor_variations(floor)
+
+    def zone_stages(self, zone):
+        """The stages of the floor the player has just come to, covered ones too."""
+        fog = self.player_data.extra_save.save_obj[RUN_PROGRESS].get(FOG, {})
+        nodes = [*(node for _, node in zone["nodes"]), *fog.values()]
+        return {node["stage"] for node in nodes if "stage" in node}
+
+    def shelf_rarity(self, current):
+        if OVERCHARGED in self.current_variations(current):
+            return economy("variation.shelf_rarity")
+        return super().shelf_rarity(current)
+
+    def add_shop_goods(self, current, theme, goods):
+        super().add_shop_goods(current, theme, goods)
+        if OVERCHARGED in self.current_variations(current):
+            for good in goods:
+                good["origCost"] = good["priceCount"] = ceil(good["origCost"] * OVERCHARGE)
 
     def floor_built(self, current, zone, index, floor, seed):
         super().floor_built(current, zone, index, floor, seed)
@@ -115,9 +195,9 @@ class VariationRoute:
 
     def floor_entered(self, current):
         zone = current["player"]["cursor"]["zone"]
-        self.end_floor_state(current, self.zone_variations(current, zone - 1))
+        self.end_floor_state(current, zone_variations(current, zone - 1))
         super().floor_entered(current)
-        self.begin_floor_state(current, self.zone_variations(current, zone))
+        self.begin_floor_state(current, zone_variations(current, zone))
 
     def begin_floor_state(self, current, variations):
         prop = current["player"]["property"]
@@ -148,8 +228,13 @@ class VariationRoute:
 
     def pay_relic_node_rewards(self, theme, current, node_type):
         super().pay_relic_node_rewards(theme, current, node_type)
-        if PARANOID in self.current_variations(current):
-            self.pay_relic_items(current, [(theme["gameConst"]["goldItemId"], 1)])
+        const, variations = theme["gameConst"], self.current_variations(current)
+        if PARANOID in variations:
+            self.pay_relic_items(current, [(const["goldItemId"], 1)])
+        if RECKLESS in variations and node_type in BATTLE_NODES.values():
+            if current["player"]["property"]["hp"]["current"] > 1:
+                self.pay_node_cost(current, {"id": const["hpItemId"], "type": "HP", "count": RECKLESS_LIFE})
+            self.pay_relic_items(current, [(const["goldItemId"], RECKLESS_GOLD)])
 
     def credit_node_reward(self, current, reward, source):
         reward["count"] = self.floor_gain(current, reward["type"], reward["count"])
@@ -201,7 +286,7 @@ class VariationRoute:
         if not self.player_data.is_opening or not (variations := self.current_variations(current)):
             return buffs
         stage_id = self.node_stage(self.get_current_node())
-        boss_stage = roguelike_theme(self.theme_id)["stages"][stage_id]["isBoss"]
+        stage = roguelike_theme(self.theme_id)["stages"][stage_id]
         for variation in variations:
-            buffs += variation_buffs(variation, boss_stage=boss_stage)
+            buffs += variation_buffs(variation, stage)
         return buffs

@@ -1,7 +1,9 @@
 """rogue_3 探索者的银凇止境: hosted nodes."""
 from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic, roll
+from .entertainment import ENTERTAINMENTS
 from .events import INCIDENTS
+from .rules import REST_SCENE, WISH_SCENE
 from .talks import TALKS
 
 
@@ -19,7 +21,7 @@ REST_FIRST = {
 }
 
 REST_CORNER = {
-    "enter": "scene_ro3_rest1_enter",
+    "enter": REST_SCENE,
     "free": True,
     "first": REST_FIRST,
     "scenes": {"scene_ro3_rest1_enter", *(f"scene_ro3_rest1_{number}" for number in range(1, 7))},
@@ -88,7 +90,7 @@ SACRIFICE_EVENTS = {
 
 CLOVER = "rogue_3_relic_legacy_60"
 WISH = Wish(
-    enter="scene_ro3_chest_enter",
+    enter=WISH_SCENE,
     result="scene_ro3_chest_1",
     options=tuple(f"choice_ro3_chest_{number}" for number in range(1, 5)),
     vision_gates={"choice_ro3_chest_2": 1, "choice_ro3_chest_3": 3},
@@ -97,7 +99,7 @@ WISH = Wish(
 
 
 NODES = NodeData(
-    incidents={**INCIDENTS, **TALKS}, rest=REST_CORNER, expedition=EXPEDITION,
+    incidents={**INCIDENTS, **ENTERTAINMENTS, **TALKS}, rest=REST_CORNER, expedition=EXPEDITION,
     sacrifice=Sacrifice(events=SACRIFICE_EVENTS, collapse_gate=3),
     wish=WISH,
 )

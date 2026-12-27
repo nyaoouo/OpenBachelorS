@@ -12,7 +12,7 @@ def start_water(route, rlv2_obj, progress):
     preset = challenge_variant(game)
     talents = route.player_data.extra_save.save_obj[RUN_TALENTS]
     progress[WATER_RULES] = {"version": 1, "mutation": draw_run_kind(preset, game, progress["map_seed"])}
-    lamp = start_lamp(preset, route.get_difficulty_buff_lst(game["modeGrade"]))
+    lamp = start_lamp(route.get_difficulty_buff_lst(game["modeGrade"]))
     initialize_water(rlv2_obj, lamp, 1 + talents.get("display_dice_point", 0))
     if keys := talents.get("display_key_point", 0):
         key_item = roguelike_theme(route.theme_id)["gameConst"]["keyItemId"]

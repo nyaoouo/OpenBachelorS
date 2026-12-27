@@ -1,6 +1,7 @@
 """rogue_4 萨卡兹的无终奇语: its record in THEMES."""
 from ..base import Theme
 from ..month_mission import with_common_tasks
+from .archive import ARCHIVE, ENDBOOK, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from .course import COURSE
@@ -24,6 +25,9 @@ ENTRY = Theme(
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     course=COURSE,
+    archive=ARCHIVE,
+    ending_lists=ENDING_LISTS,
+    endbook=ENDBOOK,
     modules=(fragment.ENTRY, disaster.ENTRY, node_upgrade.ENTRY),
     timed_endings=None,
     later_costs=True,

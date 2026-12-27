@@ -10,7 +10,6 @@ from ...run_economy import economy, floor_value
 from ..game import (
     NORMAL_ENDING_TIMES,
     RUN_PROGRESS,
-    roguelike_battle_result,
     roguelike_boss_ending,
     roguelike_pending,
     roguelike_theme,
@@ -18,16 +17,15 @@ from ..game import (
     record_roguelike_fact,
     record_roguelike_visit,
 )
-from ..challenge import BATTLE_NODES, challenge_variant
+from ..challenge import BATTLE_NODES, challenge_variant, investigation_rules
 from ..challenge_map import SACRIFICE
 from .challenge import INVESTIGATIONS, RECRUIT_GROUPS, SARKAZ_CURSES
 from ..items import (
     apply_run_resource,
     available_run_relics,
-    battle_rewards,
 )
 from . import rules as sarkaz_route
-from ..battle_report import duel_result, report_events
+from ..battle_report import report_events
 from .alchemy import AlchemyMixin
 from .difficulty import floor_gifts
 from .incidents import IncidentsMixin
@@ -39,6 +37,7 @@ from .trader import TraderMixin
 from .weights import WeightMixin
 from .wishes import WishMixin
 from .thoughts import ThoughtMixin
+from .duel import DUEL, DUEL_NODES, DuelMixin
 from .talents import TalentMixin
 from .nodes import thought_pool
 from . import ending_3 as angel_route
@@ -54,7 +53,6 @@ from ..relics import add_relic_layers
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import NODE_CONTENT
-from ..progress import ordinary_map
 from ..side_route import route_toll, unused_fragments
 # Imported after the shared contents so that they take their placement rows first.
 from . import portal as portal_route
@@ -63,6 +61,7 @@ from ..route import has_route_relic
 from .endings import SARKAZ_ANGEL, SARKAZ_IMPECCABLE, SARKAZ_LOTUS
 from ..meta import RUN_TALENTS, roguelike_talent_ids
 from functools import reduce
+from itertools import cycle
 from ....util import run_random
 from ....util.run_random import choice
 from ..relic_draw import draw_relics
@@ -70,7 +69,7 @@ from ..run import LEFT_BATTLE, Rlv2BasicManager
 
 
 class Rlv2Theme4BasicManager(
-    WaitingBattleRoute, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
+    WaitingBattleRoute, DuelMixin, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
     ThoughtMixin, TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
     WeightMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
 ):
@@ -123,21 +122,26 @@ class Rlv2Theme4BasicManager(
         sarkaz_route.add_fragment(current, item_id, int(faketime()))
 
     def battle_terms(self, current, stage_id):
+        terms = super().battle_terms(current, stage_id)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        lotus = SARKAZ_LOTUS in progress and has_route_relic(current, lotus_route.PETAL)
+        # The pay of 轻舟共渡 in its row already counts the half of 片瓣.
+        lotus = (
+            SARKAZ_LOTUS in progress and has_route_relic(current, lotus_route.PETAL)
+            and stage_id != lotus_route.DUEL_STAGE
+        )
         rules = [rule for rule in (
             lotus_route.prepare_lotus_battle_earn if lotus else None,
             inspiration_route.prepare_battle_earn(progress.get("inspirationBattle")),
             self.riddle_earn(current),
         ) if rule is not None]
         if not rules:
-            return {}
+            return terms
 
         def prepare_earn(game, inventory, stage_id):
             adjusts = [rule(game, inventory, stage_id) for rule in rules]
             return lambda experience, gold: reduce(lambda pay, adjust: adjust(*pay), adjusts, (experience, gold))
 
-        return {"prepare_earn": prepare_earn}
+        return {**terms, "prepare_earn": prepare_earn}
 
     def grant_story_reward(self, current, prop, reward):
         if reward["type"] != "FRAGMENT" or self.active_theme_route() is None:
@@ -490,7 +494,6 @@ class Rlv2Theme4BasicManager(
                 return True
             return False
         node = self.get_current_node() if cursor["zone"] == trip["zone"] and cursor["position"] is not None else None
-        # The page also follows a lost battle which a relic saved the run from.
         if node is None or node["next"] or roguelike_pending(current, "BATTLE_REWARD") is None:
             return False
         self.player_data.extra_save.save_obj[RUN_PROGRESS][portal_route.PORTAL_TRIP] = {**trip, "phase": "returned"}
@@ -506,12 +509,13 @@ class Rlv2Theme4BasicManager(
             return zone
         if floor == 3 and (angel or lotus):
             sarkaz_route.add_angel_sources(zone, self.get_node_idx)
-        elif floor == 5 and lotus and lotus["phase"] == "petal":
+        elif floor == 5 and (lotus_route.petal_open(lotus) or lotus and lotus["phase"] == "awarded"):
             current = self.player_data["rlv2"]["current"]
             if has_route_relic(current, lotus_route.PETAL):
                 if not any(node["type"] == STORY for node in zone["nodes"].values()):
                     sarkaz_route.put_epilogue(zone, self.get_node_idx, types["boss"], sarkaz_route.EPILOGUE)
-                sarkaz_route.add_lotus_duel(zone, self.get_node_idx)
+                if lotus["phase"] != "awarded":
+                    sarkaz_route.add_lotus_duel(zone, self.get_node_idx, DUEL)
         elif floor == 6:
             if lotus and lotus["phase"] == "finale":
                 zone["id"] = "zone_7"
@@ -596,6 +600,8 @@ class Rlv2Theme4BasicManager(
         angel = self.current_angel_route()
         if floor == angel_route.PORTAL_FLOOR and angel is not None and angel["phase"] == "offered":
             self.hold_plain_battle(zone, floor)
+        if self.draws_kinds(floor):
+            self.hold_duel(zone, floor, kept=(SACRIFICE, self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)))
         super().place_floor_nodes(zone, floor)
         self.stamp_node_refresh(zone)
 
@@ -608,6 +614,35 @@ class Rlv2Theme4BasicManager(
             node.pop("stage", None)
             node["type"] = SACRIFICE
 
+    def hold_duel(self, zone, floor, kept):
+        """Add a 狭路相逢 to a floor on which none was drawn, with the chance of the floor."""
+        nodes = zone["nodes"]
+        rng = Random(f"{self.procedural_seed()}:floor-duel:{floor}")
+        if (
+            DUEL_NODES.room(self, floor) and all(node["type"] != DUEL for node in nodes.values())
+            and rng.random() < floor_value(economy("duel.floor_chance"), floor)
+            and (node := sarkaz_route.spare_cell(nodes, self.get_node_idx, floor, rng, kept=kept)) is not None
+        ):
+            node.pop("stage", None)
+            node["type"] = DUEL
+
+    def apply_investigation_floor(self, zone, floor, seed, types, preset):
+        """Give the battles of a floor the stages of the floor which its rows name."""
+        source = self.stage_source(floor)
+        if source == floor:
+            return
+        battles, _, _ = stage_choices(self.theme_id)
+        rng = Random(f"{seed}:stages-of-floor:{floor}")
+        for kind, letter in (("battle", "n"), ("elite", "e")):
+            stages = available_stages(battles, source, letter)
+            stages = cycle(rng.sample(stages, len(stages)))
+            for node in zone["nodes"].values():
+                if node["type"] == types[kind]:
+                    node["stage"] = next(stages)
+
+    def stage_source(self, floor):
+        return floor_value(economy("battle.stage_floors"), floor)
+
     def hold_plain_battle(self, zone, floor):
         """The horn turns an ordinary battle into the door to 天使之城: add one on a floor with battles which drew none."""
         rows = economy("floor.first_weights"), economy("floor.kind_weights")
@@ -619,7 +654,8 @@ class Rlv2Theme4BasicManager(
             return
         rng = Random(f"{self.procedural_seed()}:angel-battle:{floor}")
         battles, _, _ = stage_choices(self.theme_id)
-        stage = rng.choice([stage for stage in available_stages(battles, floor, "n") if stage not in donors])
+        stages = available_stages(battles, self.stage_source(floor), "n")
+        stage = rng.choice([stage for stage in stages if stage not in donors])
         sarkaz_route.spare_cell(nodes, self.get_node_idx, floor, rng).update(type=battle, stage=stage)
 
     def lotus_tail_context(self, current, scene_id):
@@ -690,6 +726,12 @@ class Rlv2Theme4BasicManager(
             return angel_route.angel_pending(scene_id)
         return super().story_scene(scene_id)
 
+    def show_story_scene(self, scene_id):
+        if scene_id == impeccable_route.FORGE and self.current_impeccable_route() is not None:
+            bag = self.player_data["rlv2"]["current"]["module"]["fragment"]["fragments"]
+            scene_id = impeccable_route.forge_scene(copy_mission_state(bag))
+        super().show_story_scene(scene_id)
+
     def impeccable_location(self, current):
         cursor = current["player"]["cursor"]
         zone = current["map"]["zones"][str(cursor["zone"])]
@@ -700,18 +742,20 @@ class Rlv2Theme4BasicManager(
         if scene_id == sarkaz_route.IMPECCABLE_OMEN:
             choices = ("choice_ro4_fin3_1", "choice_ro4_fin3_2")
             rewards[choices[0]] = ((impeccable_route.PROPHECY, 1),)
-        elif scene_id == sarkaz_route.IMPECCABLE_FORGE:
+        elif scene_id.endswith("_enter"):
             route = self.current_impeccable_route()
+            forge = scene_id.removesuffix("_enter")
+            forge, stop, leave = (impeccable_route.forge_choice(forge, number) for number in (1, 2, 3))
             floor, zone_id = self.impeccable_location(current)
             plan = impeccable_route.impeccable_forge(
-                route, floor=floor, zone_id=zone_id, scene_id=scene_id, choice_id="choice_ro4_fin4_1",
+                route, floor=floor, zone_id=zone_id, scene_id=scene_id, choice_id=forge,
                 fragments=copy_mission_state(current["module"]["fragment"]["fragments"]),
             )
-            choices = ("choice_ro4_fin4_3",)
+            choices = (leave,)
             if plan is not None:
-                choices = ("choice_ro4_fin4_1", "choice_ro4_fin4_2", *choices)
-                costs = {choice: ((impeccable_route.DESPAIR, 1),) for choice in choices[:2]}
-                rewards[choices[0]] = tuple((item_id, 1) for item_id in plan["relicIds"])
+                choices = (forge, stop, leave)
+                costs = {choice: ((plan["thought"], 1),) for choice in (forge, stop)}
+                rewards[forge] = tuple((item_id, 1) for item_id in plan["relicIds"])
         else:
             choices = ("choice_leave",)
         return route_scene(self.theme_id, scene_id, choices, rewards, costs=costs)
@@ -724,12 +768,12 @@ class Rlv2Theme4BasicManager(
         floor, zone_id = self.impeccable_location(current)
         route = self.current_impeccable_route()
         node = self.get_current_node()
-        expected = sarkaz_route.IMPECCABLE_OMEN if scene_id.startswith("scene_ro4_fin3") else sarkaz_route.IMPECCABLE_FORGE
+        expected = sarkaz_route.IMPECCABLE_OMEN if scene_id.startswith("scene_ro4_fin3") else impeccable_route.FORGE
         if "realContent" not in node or node["realContent"]["scene"] != expected:
             return self.unavailable_theme_action()
 
         fragment = current["module"]["fragment"]
-        if choice in ("choice_leave", "choice_ro4_fin4_3"):
+        if choice in ("choice_leave", *impeccable_route.FORGE_LEAVES):
             self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
             self.response["items"] = []
             return self.finish_story_scene()
@@ -774,7 +818,7 @@ class Rlv2Theme4BasicManager(
 
     def replay_impeccable_choice(self, current):
         choice = self.request_json.get("choice")
-        if choice not in ("choice_ro4_fin3_1", "choice_ro4_fin3_2", "choice_ro4_fin4_1", "choice_ro4_fin4_2"):
+        if choice not in ("choice_ro4_fin3_1", "choice_ro4_fin3_2", *impeccable_route.FORGE_CHOICES):
             return
         facts = self.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
         player = current["player"]
@@ -794,7 +838,7 @@ class Rlv2Theme4BasicManager(
         self.replay_player_pending(player, position.copy())
         delta = self.replay_delta["rlv2"]["current"]
         delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
-        if choice in ("choice_ro4_fin4_1", "choice_ro4_fin4_2"):
+        if choice in impeccable_route.FORGE_CHOICES:
             delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
         self.response["items"] = []
         return self.movement_response()
@@ -905,11 +949,14 @@ class Rlv2Theme4BasicManager(
 
         battles, _, _ = stage_choices(self.theme_id)
         floor = self.logical_floor(cursor["zone"])
+        side = cursor["zone"] >= portal_route.ZONE_BASE
+        floor = floor_value(economy("portal.stage_floors"), floor) if side else self.stage_source(floor)
         taken = {node["stage"] for node in nodes.values() if "stage" in node}
-        pools = {
-            kind: [stage for stage in available_stages(battles, floor, letter) if stage not in taken]
-            for kind, letter in (("BATTLE_NORMAL", "n"), ("BATTLE_ELITE", "e"))
-        }
+        pools = {}
+        for kind, letter in (("BATTLE_NORMAL", "n"), ("BATTLE_ELITE", "e")):
+            stages = available_stages(battles, floor, letter)
+            # A stage comes again on a floor only when no other is left.
+            pools[kind] = [stage for stage in stages if stage not in taken] or stages
         # Runs saved before every run had the fragment module lack it until restored; without one nothing can be paid.
         fragment = current["module"]["fragment"] if "fragment" in current["module"] else None
         ledger = progress.get(refresh_route.LEDGER, {}).get(zone_key, {})
@@ -1183,7 +1230,7 @@ class Rlv2Theme4BasicManager(
     def replay_lotus_choice(self, current):
         choice = self.request_json.get("choice")
         next_scene = sarkaz_route.LOTUS_CHOICE_FOLLOWUP.get(choice)
-        if next_scene is None and choice != "choice_ro4_sala1_5":
+        if next_scene is None and choice not in lotus_route.BOAT_CHOICES:
             return
         player = current["player"]
         cursor = player["cursor"]
@@ -1209,15 +1256,16 @@ class Rlv2Theme4BasicManager(
                 or "stage" not in node or node["stage"] != lotus_route.DUEL_STAGE
             ):
                 return
-            deleted = {"rlv2": {"current": {"map": {"zones": {
-                str(cursor["zone"]): {"nodes": {node["index"]: ["realContent"]}},
-            }}}}}
+            if "realContent" not in node:
+                deleted = {"rlv2": {"current": {"map": {"zones": {
+                    str(cursor["zone"]): {"nodes": {node["index"]: ["realContent"]}},
+                }}}}}
         self.replay_angel_zone(current)
         delta = self.replay_delta["rlv2"]["current"]
         if choice == "choice_ro4_sacrifice1_12":
             delta["player"]["property"] = {"gold": player["property"]["gold"]}
             delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
-        elif choice == "choice_ro4_sala1_4":
+        elif choice in lotus_route.PETAL_CHOICES:
             delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
         self.response["items"] = []
         return self.movement_response(deleted=deleted)
@@ -1407,12 +1455,11 @@ class Rlv2Theme4BasicManager(
         route = self.current_impeccable_route()
         if route and route["phase"] == "finale" and self.request_json.get("stageId") == impeccable_route.FINALE_STAGE:
             current = self.player_data["rlv2"]["current"]
-            if has_route_relic(current, impeccable_route.FRAMEWORK):
-                theme = roguelike_theme(self.theme_id)
-                buffs.extend(
-                    buff.copy() for _, buff in theme["relics"][impeccable_route.FRAMEWORK]["buffs"]
-                    if buff["key"] == "level_hidden_group_enable"
-                )
+            theme = roguelike_theme(self.theme_id)
+            buffs.extend(
+                buff.copy() for relic_id in impeccable_route.FORGED_RELICS if has_route_relic(current, relic_id)
+                for _, buff in theme["relics"][relic_id]["buffs"] if buff["key"] == "level_hidden_group_enable"
+            )
         return buffs
 
     def read_shadow(self, current, stage_id, won):
@@ -1429,36 +1476,10 @@ class Rlv2Theme4BasicManager(
         )
 
     def read_battle_result(self, current, pending, stage_id):
-        route = self.current_lotus_route()
-        if route is None or stage_id != lotus_route.DUEL_STAGE:
-            decoded, special = super().read_battle_result(current, pending, stage_id)
-            if decoded is not None:
-                self.shadow_result = self.read_shadow(current, stage_id, decoded[0])
-            return decoded, special
-        game = current["game"]
-        if (
-            not ordinary_map(game) or route.get("phase") != "duel" or pending["content"]["battle"]["state"] != 1
-        ):
-            return None, None
-        decoded = roguelike_battle_result(self.player_data, self.request_json, stage_id)
-        if decoded is None:
-            return None, None
-        player = current["player"]
-        plan = lotus_route.lotus_duel_result(
-            route, floor=self.logical_floor(player["cursor"]["zone"]), node_id=self.get_current_node()["index"],
-            has_petal=has_route_relic(current, lotus_route.PETAL),
-            duel=duel_result(self.player_data, self.request_json, stage_id, decoded[0]),
-        )
-        return (decoded, plan) if plan is not None else (None, None)
-
-    def apply_special_battle(self, plan, reward):
-        self.save_lotus_route(plan["state"])
-        if item := plan["relicId"]:
-            reward = battle_rewards(
-                self.player_data, roguelike_theme(self.theme_id), self.player_data["rlv2"]["current"],
-                "cntBattleNormal", stage_id=lotus_route.DUEL_STAGE, drops=[[item]],
-            )
-        self.queue_battle_reward(reward)
+        decoded, special = super().read_battle_result(current, pending, stage_id)
+        if decoded is not None:
+            self.shadow_result = self.read_shadow(current, stage_id, decoded[0])
+        return decoded, special
 
     def add_thorn_drops(self, current, reward, won):
         if not self.player_data.is_opening or not won:
@@ -1523,12 +1544,9 @@ class Rlv2Theme4BasicManager(
         if route is None or reward["id"] != lotus_route.LOTUS:
             return super().accept_battle_reward(current, reward)
         node = self.get_current_node()
-        cursor = current["player"]["cursor"]
         if "stage" not in node or node["stage"] != lotus_route.DUEL_STAGE:
             return False
-        claimed = lotus_route.lotus_claim_duel(
-            route, floor=self.logical_floor(cursor["zone"]), node_id=node["index"], reward_id=reward["id"],
-        )
+        claimed = lotus_route.lotus_claim_duel(route, node_id=node["index"], reward_id=reward["id"])
         if claimed is None:
             return False
         self.save_lotus_route(claimed)
@@ -1767,7 +1785,7 @@ class Rlv2Theme4BasicManager(
         node = self.get_current_node()
         stage_id = node["stage"]
         if (
-            stage_id == lotus_route.DUEL_STAGE and floor == 5 and route.get("nodeId") == node["index"]
+            stage_id == lotus_route.DUEL_STAGE and route.get("nodeId") == node["index"]
             and route["phase"] in ("duel_done", "duel_reward", "awarded")
         ):
             if route["phase"] == "duel_reward":
@@ -1795,6 +1813,16 @@ class Rlv2Theme4BasicManager(
             player["pending"] = []
             self.leave_node(advance_floor=True)
         return True
+
+    def growing_enemies(self):
+        """The rules of an investigation whose enemies grow with the floors of the run, else None."""
+        rules = investigation_rules(self.player_data["rlv2"]["current"]["game"])
+        return rules if rules is not None and rules.enemy_grade else None
+
+    def get_stage_floor(self, stage_id):
+        if self.growing_enemies() is not None:
+            return self.logical_floor(self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
+        return super().get_stage_floor(stage_id)
 
     def get_stage_buff_lst(self, floor_difficulty):
         stage_id = self.request_json["stageId"]
@@ -1850,5 +1878,23 @@ class Rlv2Theme4BasicManager(
                         {"key": "selector.profession", "valueStr": "none"},
                     ],
                 },
+            ]
+        if (rules := self.growing_enemies()) is not None and rules.defence_grade:
+            defence = {"key": "def", "value": 1 + 0.01 * rules.defence_grade}
+            stage_buff_lst += [
+                {
+                    "key": "zone_into_buff",
+                    "blackboard": [
+                        {"key": "buff", "valueStr": "global_buff_normal"},
+                        {"key": "key", "valueStr": "enemy_def_down"}, dict(defence),
+                    ],
+                },
+                *(
+                    {
+                        "key": "global_buff_normal",
+                        "blackboard": [{"key": "key", "valueStr": "enemy_def_down"}, dict(defence)],
+                    }
+                    for _ in range(stage_floor)
+                ),
             ]
         return stage_buff_lst

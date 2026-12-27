@@ -169,20 +169,23 @@ class ExpeditionNodes(DrawnNodes):
         wanted.extend(route.scout_extras(current, floor, inst_id))
         return [{"id": item_id, "count": count, "type": items[item_id]["type"]} for item_id, count in wanted]
 
-    def return_expeditions(self, route, current):
-        """At the start of a new floor, bring back the chars sent on an earlier one with their rewards."""
+    def return_expeditions(self, route, current, *, everyone=False):
+        """At the start of a new floor, bring back the chars sent on an earlier one with their rewards.
+
+        everyone: those sent on this floor too.
+        """
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         if EXPEDITION_RUN not in progress:
             return
         floor = route.logical_floor(current["player"]["cursor"]["zone"])
         away = progress[EXPEDITION_RUN]["away"].copy()
-        due = [entry for entry in away if floor > entry["floor"]]
+        due = [entry for entry in away if everyone or floor > entry["floor"]]
         if not due:
             return
         troop = current["troop"]
         returned = {entry["charInstId"] for entry in due}
         troop["expedition"] = [inst for inst in troop["expedition"].copy() if inst not in returned]
-        progress[EXPEDITION_RUN]["away"] = [entry for entry in away if entry["floor"] >= floor]
+        progress[EXPEDITION_RUN]["away"] = [entry for entry in away if entry not in due]
         char_list, rewards = [], []
         for entry in due:
             inst_id = entry["charInstId"]

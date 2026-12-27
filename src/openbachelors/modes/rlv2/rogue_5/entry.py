@@ -1,6 +1,7 @@
 """rogue_5 岁的界园志异: its record in THEMES."""
 from ..base import Theme
 from ..month_mission import with_common_tasks
+from .archive import ARCHIVE, ENDBOOK, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from .course import COURSE
@@ -26,6 +27,9 @@ ENTRY = Theme(
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     course=COURSE,
+    archive=ARCHIVE,
+    ending_lists=ENDING_LISTS,
+    endbook=ENDBOOK,
     modules=(copper.ENTRY, wrath.ENTRY, candle.ENTRY, sky.ENTRY),
     timed_endings=("ro5_ending_1", "ro5_ending_2", "ro5_ending_3", "ro5_ending_4", "ro5_ending_5"),
     later_costs=True,

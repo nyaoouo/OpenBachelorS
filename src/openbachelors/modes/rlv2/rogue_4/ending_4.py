@@ -8,8 +8,11 @@ IDEA = "rogue_4_fragment_I_1"
 PETAL = "rogue_4_relic_final_5"
 LOTUS = "rogue_4_relic_final_6"
 DUEL_STAGE = "ro4_duel_b"
-# The right one of the three enemies, and a won duel, as battle_report.duel_result gives them.
-LOTUS_DUEL = (3, 3)
+# The right one of the three enemies, as battle_report.duel_result counts them.
+LOTUS_GROUP = 3
+# 将花瓣掷入故事 and 行船来了 of the three stories of 狭路相逢
+PETAL_CHOICES = frozenset(f"choice_ro4_sala{story}_4" for story in (1, 2, 3))
+BOAT_CHOICES = frozenset(f"choice_ro4_sala{story}_5" for story in (1, 2, 3))
 EPILOGUE = "scene_ro4_end1_enter"
 FINALE_STAGE = "ro4_b_7"
 ENDING = "ro4_ending_4"
@@ -64,6 +67,11 @@ def prepare_lotus_battle_earn(game, inventory, stage_id):
     return lambda experience, gold: lotus_battle_rewards(has_petal=True, experience=experience, gold=gold)
 
 
+def petal_open(route):
+    """Whether 片瓣 can be thrown into a 狭路相逢; after a duel without 阿纳萨羯磨 into a later one again."""
+    return bool(route) and route["phase"] in ("petal", "paid", "duel_done")
+
+
 def lotus_pay_duel(route, *, floor, scene_id, node_id, choice, has_petal, fragments):
     if (
         not route or route.get("phase") != "petal" or floor != 5 or not node_id or not has_petal
@@ -95,25 +103,9 @@ def lotus_open_duel(route, *, floor, scene_id, node_id, choice, has_petal):
     return {"state": {"phase": "duel", "nodeId": node_id}, "stageId": DUEL_STAGE}
 
 
-def lotus_duel_result(route, *, floor, node_id, has_petal, duel):
+def lotus_claim_duel(route, *, node_id, reward_id):
     if (
-        not route or route.get("phase") != "duel" or floor != 5 or route["nodeId"] != node_id
-        or not has_petal
-    ):
-        return None
-    if duel == LOTUS_DUEL:
-        return {
-            "kind": "reward", "state": {"phase": "duel_reward", "nodeId": node_id},
-            "relicId": LOTUS,
-        }
-    return {
-        "kind": "continue", "state": {"phase": "duel_done", "nodeId": node_id}, "relicId": None,
-    }
-
-
-def lotus_claim_duel(route, *, floor, node_id, reward_id):
-    if (
-        not route or route.get("phase") != "duel_reward" or floor != 5
+        not route or route.get("phase") != "duel_reward"
         or route["nodeId"] != node_id or reward_id != LOTUS
     ):
         return None

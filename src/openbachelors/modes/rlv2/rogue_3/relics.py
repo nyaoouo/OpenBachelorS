@@ -94,7 +94,11 @@ EFFECTS = (
     RelicEffect(id="layer_vision", owned_layer=_points_above),
 )
 
-RELICS = tuple(
-    Relic(id=item_id, own_route=True)
-    for item_id in (ABYSS_FLOWER, "rogue_3_relic_curse_2", "rogue_3_relic_curse_3")
+RELICS = (
+    *(
+        Relic(id=item_id, own_route=True)
+        for item_id in (ABYSS_FLOWER, "rogue_3_relic_curse_2", "rogue_3_relic_curse_3")
+    ),
+    # 流浪术师的怀乡: MazeRoute.pay_arrival
+    Relic(id="rogue_3_relic_res_7", on_route=True),
 )

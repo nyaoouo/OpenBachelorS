@@ -1,6 +1,7 @@
 """rogue_1 傀影与猩红孤钻: its record in THEMES."""
 from ..base import Theme
 from ..month_mission import with_common_tasks
+from .archive import ARCHIVE, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from .course import COURSE
@@ -11,6 +12,7 @@ from .nodes import NODES
 from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme1BasicManager
 from .scene import SCENES
+from .variation import lonely_hope
 
 
 ENTRY = Theme(
@@ -22,10 +24,13 @@ ENTRY = Theme(
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     course=COURSE,
+    archive=ARCHIVE,
+    ending_lists=ENDING_LISTS,
     modules=(capsule.ENTRY,),
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 8},
     boss_endings={"boss_csphtm": "ro_ending_1"},
     hope_rules=((9, ("TIER_6",), 1, "from_floor_4"),),
+    floor_hope=lonely_hope,
     direct_recruit_cost_bands=("rogue_1_band_5", "rogue_1_band_6", "rogue_1_band_7", "rogue_1_band_8"),
     talents_from_level=True,
     month_team_talents=False,

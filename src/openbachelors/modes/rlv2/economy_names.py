@@ -13,7 +13,7 @@ FLOOR_KINDS = (
 
 
 def check_investigation_rows():
-    """Stop the start at an unknown investigation, or at an unknown name in its rows of kinds and of weights."""
+    """Find an unknown investigation, or an unknown name in its rows of kinds and of weights."""
     details = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"]
     seasons = [economy_rows("rlv2", season) for season in (SHARED, *economy_seasons()["rlv2"])]
     known = {}

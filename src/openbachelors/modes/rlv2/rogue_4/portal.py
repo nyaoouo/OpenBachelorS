@@ -1,16 +1,17 @@
-"""rogue_4 萨卡兹的无终奇语: 诡谲断章, entered by 思维边界 or by “拱门”与“呼救”."""
+"""rogue_4 萨卡兹的无终奇语: 诡谲断章, entered by 思维边界 or by a relic which saves the run from a lost battle."""
 import re
 from random import Random
 
 from ....mission.missions import copy_mission_state
-from ...run_economy import economy
+from ...run_economy import economy, floor_value
 from ..challenge_map import REST
-from ..game import RUN_PROGRESS
+from ..event_battle import offer_node_battle
+from ..game import RUN_PROGRESS, queue_roguelike_settlement, roguelike_pending
 from ..map import available_stages, stage_choices
 from ..nodes import NODE_KINDS, node_scene, node_unlocked, normal_run, register_host, register_node_content
-from ..route import put_scene
+from ..route import put_scene, route_scene
 from .ending_3 import IDEA
-from .rules import spare_cell
+from .rules import STORY, spare_cell
 
 
 THEME = "rogue_4"
@@ -23,6 +24,14 @@ ZONE_BASE = 2000
 # The zone a protecting relic opens has an index of its own: the floor may have had its 思维边界 already.
 REVIVAL_BASE = 2100
 REVIVAL_ZONE = "zone_portal_revival_"
+# 无终安息, where 终结的实相 leads. PRTS: three 不期而遇 and a 命运所指, whose choice starts a battle nobody can win.
+VOID_BASE = 2200
+VOID_ZONE = "zone_portal_end_3"
+VOID_STAGE = "ro4_b_9"
+VOID_SCENES = {
+    "scene_ro4_egg1_enter": "choice_ro4_egg1_1", "scene_ro4_egg2_enter": "choice_ro4_egg2_1",
+    "scene_ro4_egg3_enter": "choice_ro4_egg3_1", "scene_ro4_end3_enter": "choice_ro4_end3_1",
+}
 # Run progress: the zone id a spent relic leads to, until the page of the lost battle is closed.
 REVIVAL = "revivalZone"
 ACCEPT_COST = 2
@@ -122,10 +131,11 @@ register_node_content("PORTAL", PORTAL_NODES)
 def build_portal_zone(floor, seed, node_index, types, battles):
     """A lane of three cells: the entrance shop, a normal fight and an elite fight of the parent floor."""
     rng = Random(f"{seed}:portal-zone:{floor}")
+    source = floor_value(economy("portal.stage_floors"), floor)
     layout = (
         ("shop", None),
-        ("battle", rng.choice(available_stages(battles, floor, "n"))),
-        ("elite", rng.choice(available_stages(battles, floor, "e"))),
+        ("battle", rng.choice(available_stages(battles, source, "n"))),
+        ("elite", rng.choice(available_stages(battles, source, "e"))),
     )
     nodes = {}
     for x, (kind, stage) in enumerate(layout):
@@ -142,7 +152,7 @@ def build_portal_zone(floor, seed, node_index, types, battles):
 def build_revival_zone(target, floor, seed, node_index, types, battles):
     """PRTS: 安全的角落, 诡意行商, two battles and 温暖余韵 in one lane. Returns the zone and {node id: hosted kind}."""
     rng = Random(f"{seed}:revival-zone:{floor}")
-    stages = available_stages(battles, floor, "n")
+    stages = available_stages(battles, floor_value(economy("portal.stage_floors"), floor), "n")
     # Local: the source does not say whether one of the two is an emergency battle.
     first, second = rng.sample(stages, 2) if len(stages) > 1 else stages * 2
     layout = (
@@ -160,14 +170,28 @@ def build_revival_zone(target, floor, seed, node_index, types, battles):
     return {"id": target, "index": REVIVAL_BASE + floor, "variation": [], "nodes": nodes}, hosts
 
 
+def build_void_zone(floor, node_index):
+    nodes = {}
+    for x, scene in enumerate(VOID_SCENES):
+        key, last = node_index(x, 0), x == len(VOID_SCENES) - 1
+        nodes[key] = {
+            "index": key, "pos": {"x": x, "y": 0}, "next": [] if last else [{"x": x + 1, "y": 0}],
+            "type": STORY if last else NODE_KINDS["INCIDENT"], "realContent": {"scene": scene},
+        }
+    return {"id": VOID_ZONE, "index": VOID_BASE + floor, "variation": [], "nodes": nodes}
+
+
 class RevivalMixin:
-    """What a rogue_4 run does for “拱门”与“呼救”: after the lost battle a special 诡谲断章, then back to its node."""
+    """What a rogue_4 run does for a relic which saved it: a special 诡谲断章 after the lost battle.
+
+    From that of “拱门”与“呼救” the run comes back to its node, in that of 终结的实相 it ends.
+    """
 
     fail_protect_zones = True
 
     def enter_fail_protect_zone(self, current, zone_id):
         """Only where its hosted scenes open, and only to the zones built here; else the run goes on from its node."""
-        if normal_run(self) and zone_id.startswith(REVIVAL_ZONE):
+        if normal_run(self) and (zone_id.startswith(REVIVAL_ZONE) or zone_id == VOID_ZONE):
             self.player_data.extra_save.save_obj[RUN_PROGRESS][REVIVAL] = zone_id
 
     def in_revival_zone(self, current):
@@ -197,13 +221,17 @@ class RevivalMixin:
             "battle": self.get_node_type_int(self.theme_id, self.NodeType.BATTLE),
         }
         battles, _, _ = stage_choices(self.theme_id)
-        zone, hosts = build_revival_zone(target, floor, self.procedural_seed(), self.get_node_idx, types, battles)
+        if target == VOID_ZONE:
+            zone, hosts = build_void_zone(floor, self.get_node_idx), {}
+        else:
+            zone, hosts = build_revival_zone(target, floor, self.procedural_seed(), self.get_node_idx, types, battles)
         for node_id, kind in hosts.items():
             register_host(progress, zone["index"], node_id, kind)
         progress[PORTAL_TRIP] = {
             "floor": floor, "zone": zone["index"], "phase": "in", "parentCursor": copy_mission_state(cursor),
         }
-        self.stamp_node_refresh(zone)
+        if target != VOID_ZONE:
+            self.stamp_node_refresh(zone)
         current["map"]["zones"][str(zone["index"])] = zone
         self.grant_secret_rewards(current)
         self.move_angel_cursor(current["player"], {"zone": zone["index"], "position": None})
@@ -219,3 +247,41 @@ class RevivalMixin:
         progress[PORTAL_TRIP] = {**trip, "phase": "returned"}
         self.move_angel_cursor(current["player"], copy_mission_state(trip["parentCursor"]))
         return True
+
+    def is_story_scene(self, scene_id):
+        return scene_id in VOID_SCENES or super().is_story_scene(scene_id)
+
+    def story_scene(self, scene_id):
+        if scene_id in VOID_SCENES:
+            return route_scene(self.theme_id, scene_id, (VOID_SCENES[scene_id],), {})
+        return super().story_scene(scene_id)
+
+    def survive_defeat(self, current, stage):
+        """PRTS: no relic protects the last battle of a side floor."""
+        trip = self.current_portal_trip()
+        if (
+            trip is not None and trip["phase"] == "in" and current["player"]["cursor"]["zone"] == trip["zone"]
+            and not self.get_current_node()["next"]
+        ):
+            return False
+        return super().survive_defeat(current, stage)
+
+    def finish_story_scene(self):
+        current = self.player_data["rlv2"]["current"]
+        node = self.get_current_node()
+        if current["player"]["cursor"]["zone"] < VOID_BASE or node["next"]:
+            return super().finish_story_scene()
+        node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.BOSS_BATTLE)
+        del node["realContent"]
+        offer_node_battle(self, current, VOID_STAGE)
+
+    def close_last_battle(self):
+        """The run ends with the battle of 无终安息, also when it is reported won."""
+        current = self.player_data["rlv2"]["current"]
+        if (
+            self.player_data.is_opening and current["player"]["cursor"]["zone"] >= VOID_BASE
+            and roguelike_pending(current, "BATTLE_REWARD") is not None
+        ):
+            queue_roguelike_settlement(self.player_data)
+        else:
+            super().close_last_battle()

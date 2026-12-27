@@ -2,4 +2,4 @@
 from ..base import ThemeModule
 
 
-ENTRY = ThemeModule(id="DISASTER")
+ENTRY = ThemeModule(id="DISASTER", missing="年代尚未实现，对局里不会出现。")

@@ -1,6 +1,7 @@
 """rogue_2 水月与深蓝之树: its record in THEMES."""
 from ..base import Theme
 from ..month_mission import with_common_tasks
+from .archive import ARCHIVE, ENDBOOK, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from .course import COURSE
@@ -13,7 +14,8 @@ from .routes import router
 from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme2BasicManager
 from .scene import SCENES
-from .virtue import repair_virtues
+from .variation import TICKET_POOL, draw_ticket
+from .virtue import repair_run
 
 
 ENTRY = Theme(
@@ -26,6 +28,9 @@ ENTRY = Theme(
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     course=COURSE,
+    archive=ARCHIVE,
+    ending_lists=ENDING_LISTS,
+    endbook=ENDBOOK,
     modules=(san_check.ENTRY, dice.ENTRY),
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096},
     hope_rules=((4, ("TIER_3", "TIER_4", "TIER_5", "TIER_6"), 1, None),),
@@ -33,6 +38,7 @@ ENTRY = Theme(
     end_zone=end_zone,
     floor_route=floor_route,
     relic_unlocks=RELIC_UNLOCKS,
-    resume_run=repair_virtues,
+    drop_pools={TICKET_POOL: draw_ticket},
+    resume_run=repair_run,
 )
 """rogue_2 水月与深蓝之树."""

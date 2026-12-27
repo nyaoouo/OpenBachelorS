@@ -6,8 +6,8 @@ from urllib.parse import parse_qs, urlsplit
 from ....util.faketime import faketime
 from ....util.player_data import PlayerData
 from ....util.web_player import WebPlayerError, resolve_web_player
+from ..archive import ATTAINED
 from ..game import roguelike_theme
-from ..medals import ARCHIVE_ATTAINED
 from ..player_summary import RECORDS, review_page
 
 
@@ -25,7 +25,7 @@ def _content(player_data):
     record = outer["record"].copy()
     counts = record["endingCnt"]
     relics = outer["collect"].copy().get("relic", {})
-    found = sum(row["state"] == ARCHIVE_ATTAINED for row in relics.values())
+    found = sum(row["state"] == ATTAINED for row in relics.values())
     lines = [
         "傀影与猩红孤钻 · 本地记录",
         f'常规探索次数　{sum(record["modeCnt"].values())}　　已获得收藏品　{found}',

@@ -1,7 +1,7 @@
 """The record of a roguelike theme, of its official modules and of its monthly content."""
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -10,6 +10,7 @@ from ...registry import Entry
 if TYPE_CHECKING:
     from fastapi import APIRouter
 
+    from .endbook import WonBattle
     from .run import Rlv2BasicManager
 
 
@@ -33,12 +34,8 @@ class Investigation:
     promotion_hope: int = 0
     # {"key", "blackboard"} rows added to every battle
     battle_buffs: tuple[dict, ...] = ()
-    # A grade-zero run must carry this (saved key, version) to use the preset.
-    marker: tuple[str, int] | None = None
     # Scene id -> ordered choice ids and their reward counts.
     scenes: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
-    # The gold task counts only positive battle gold.
-    battle_gold_only: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -95,6 +92,32 @@ class CourseParts:
     zone_values: Callable[[dict], dict] | None = None
     # the page of the theme reads fields of its own: (detail string content, plain copy of current, progress)
     page: Callable[[dict, dict, dict], None] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ArchivePage:
+    """What a settled run adds to one page of the archive (图鉴) of its theme."""
+
+    # the page in archiveComp
+    page: str
+    # settlement: (plain copy of current, run progress) -> the ids the run met
+    met: Callable[[dict, dict], Iterable[str]]
+    # settlement: (detail) -> the ids which the page shows; None = the keys of its first table
+    listed: Callable[[dict], Iterable[str]] | None = None
+    # settlement: (id) -> keys under the progress of the theme where it is saved; None = ("collect", page)
+    place: Callable[[str], tuple[str, ...]] | None = None
+    # tables of a divided page, which the client needs even while they are empty
+    parts: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, kw_only=True)
+class EndbookChapter:
+    """How a run opens a chapter of 结局档案 whose text asks for more than clears of its ending."""
+
+    # the battle of the ending was won: (its WonBattle) -> was it won in the way of the text
+    battle: Callable[[WonBattle], bool] | None = None
+    # settlement of the ending: (plain copy of current, run progress) -> did the run go the way of the text
+    run: Callable[[dict, dict], bool] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -234,6 +257,8 @@ class Theme(Entry):
     later_costs: bool = False
     # ((minimum equivalent grade, rarities, delta, condition), ...) of the difficulty ruleDesc
     hope_rules: tuple = ()
+    # a recruit or promotion is quoted: (current, rarity, upgrade) -> hope which the floor adds
+    floor_hope: Callable[[dict, str, bool], int] | None = None
     # while applying direct upgrades: bands whose recruit_cost entries grant these rules
     direct_recruit_cost_bands: tuple[str, ...] = ()
     # talent points come from the pass level and not from a score of their own
@@ -267,22 +292,26 @@ class Theme(Entry):
     end_zone: Callable[[dict, dict, int, int, str | None], tuple[int, str] | None] | None = None
     # settlement page: (progress) -> side floors left behind, each counting as one more floor
     side_floors_passed: Callable[[dict], int] | None = None
+    # the most floors which these can bring the count to
+    most_floors_passed: int = 6
     # 特勤培训 counts a settled run: "ROAMING" and "STRONGHOLD" -> the stages of these residents
     resident_stages: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     # 特勤培训 counts a settled run: (progress) -> the parts the run handed out
     parts_gained: Callable[[dict], int] | None = None
     # a NORMAL ending was settled, for a run that started with talents: (extra, progress, ending)
     ending_paid: Callable[[dict, dict, str], None] | None = None
-    # during mode progress refresh: (theme, progress, ending_counts) -> unlocks endbook entries
-    refresh_endbooks: Callable[[dict, dict, dict], None] | None = None
+    # a run settles: its pages of the archive beside relics and 战术道具
+    archive: tuple[ArchivePage, ...] = ()
+    # settlement page: list of the record -> (plain copy of current, run progress) -> what it shows
+    ending_lists: Mapping[str, Callable[[dict, dict], list | dict]] = field(default_factory=dict)
+    # chapter id of 结局档案 -> what its text asks for, where clears of endings are not enough
+    endbook: Mapping[str, EndbookChapter] = field(default_factory=dict)
     # a floor is built, for a run with theme routes: (current, progress, floor, finale) -> route
     floor_route: Callable[[dict, dict, int, str | None], dict] | None = None
     # floors draw their stages: (stage_id, stage, stages) -> may this stage be drawn
     stage_rollable: Callable[[str, dict, dict], bool] | None = None
     # a finished ordinary run, before squad unlocks: (extra, detail, current, met) -> appends the conditions it met
     band_conditions_met: Callable[[dict, dict, dict, list], None] | None = None
-    # settlement, in place of the common relic archive: (theme, progress, brief, record, run)
-    collect_run: Callable[[dict, dict, dict, dict, dict], None] | None = None
     # login, before the month boards, whatever theme is being played: (player_data)
     refreshed: Callable[[object], None] | None = None
     # login, last repair of a saved run of this theme before a left battle is offered again: (manager)

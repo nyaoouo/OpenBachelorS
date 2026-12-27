@@ -5,7 +5,7 @@ from ..game import (
     roguelike_theme,
 )
 from ..challenge import challenge_variant
-from .challenge import WATER_PERCEPTION
+from .challenge import DEEP_REJECTION, LISTENING
 from .ending_4 import (
     BISHOP, FIFTH_FLOOR_BOSSES, HEART, MEMORIES, WATER_ASCENSION_SCENES, build_ascension_scene,
     extend_beginning_scene,
@@ -60,11 +60,14 @@ from .san_check import (
 from .scene import WATER_RESEARCH_SCENE
 from .shop import better_shelf, die_shop_site, resolve_shop_die, roll_shop, shop_die_waits
 from .start import start_water
-from .virtue import virtue_battle_buffs, virtue_battle_terms
+from .variation import VariationRoute
+from .virtue import (
+    GAINED, pay_start_virtues, start_virtues, virtue_battle_buffs, virtue_battle_terms, virtue_tickets,
+)
 
 
 class Rlv2Theme2BasicManager(
-    WaitingBattleRoute, PurifyRoute, UpgradeRoute, MissionRoute, NodeSceneRoute, Rlv2BasicManager,
+    WaitingBattleRoute, PurifyRoute, UpgradeRoute, MissionRoute, VariationRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
     battle_dice_spent = 0
     # Set while the goods of a BEST shop roll are drawn.
@@ -72,7 +75,7 @@ class Rlv2Theme2BasicManager(
 
     def enter_map(self, current, progress):
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"].copy()
-        if WATER_RULES not in progress and challenge_variant(current["game"]) != WATER_PERCEPTION:
+        if WATER_RULES not in progress and challenge_variant(current["game"]) not in DEEP_REJECTION:
             initialize_water(current, 100)
         normal = record.get("endingCnt", {}).get("NORMAL", {})
         progress[THEME_ROUTES] = ordinary_map(current["game"]) and normal.get("ro2_ending_2", 0) > 0
@@ -94,14 +97,32 @@ class Rlv2Theme2BasicManager(
             progress[MIZUKI_KNIGHT] = knight
         start_water(self, rlv2_obj, progress)
 
+    def investigation_started(self, current, preset):
+        if preset in LISTENING:
+            start_virtues(self, current, *LISTENING[preset])
+
+    def squad_chosen(self, current):
+        if GAINED in self.player_data.extra_save.save_obj[RUN_PROGRESS]:
+            pay_start_virtues(self, current)
+
+    def rlv2_chooseInitialRecruitSet(self):
+        super().rlv2_chooseInitialRecruitSet()
+        if self.player_data.is_opening and GAINED in self.player_data.extra_save.save_obj[RUN_PROGRESS]:
+            current = self.player_data["rlv2"]["current"]
+            if roguelike_pending(current, "GAME_INIT_RECRUIT") is not None:
+                pending = current["player"]["pending"].copy()
+                recruit = pending[0]["content"]["initRecruit"]
+                recruit["tickets"].extend(slot for slot in virtue_tickets(current) if slot not in recruit["tickets"])
+                current["player"]["pending"] = pending
+
     def investigation_battle_dice_sides(self, current, preset):
-        if preset == WATER_PERCEPTION:
+        if preset in DEEP_REJECTION:
             return water_dice_definition(current)["diceFaceCount"]
         return super().investigation_battle_dice_sides(current, preset)
 
     def investigation_battle_life(self, current, preset, remaining_hp):
-        if preset == WATER_PERCEPTION:
-            return settle_battle_lamp(current, remaining_hp, hit_loss=10)
+        if preset in DEEP_REJECTION:
+            return settle_battle_lamp(current, remaining_hp)
         return super().investigation_battle_life(current, preset, remaining_hp)
 
     def current_ascension(self, current):
@@ -109,6 +130,7 @@ class Rlv2Theme2BasicManager(
         return ascension_state(current, progress)
 
     def floor_entered(self, current):
+        super().floor_entered(current)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         preset = challenge_variant(current["game"])
         if WATER_RULES in progress:
@@ -141,7 +163,7 @@ class Rlv2Theme2BasicManager(
         if item_id in (HEART, MEMORIES):
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
             kind = run_kind(progress, challenge_variant(current["game"]))
-            apply_water_mutation(current, water_mutation(current, 1, mutation_id=kind))
+            apply_water_mutation(self, current, water_mutation(current, 1, mutation_id=kind))
         if item_id == BISHOP:
             self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).pop(MIZUKI_ASCENSION, None)
 
@@ -267,7 +289,7 @@ class Rlv2Theme2BasicManager(
     def start_battle_pending(self, *, bound_stage_id=None):
         super().start_battle_pending(bound_stage_id=bound_stage_id)
         current = self.player_data["rlv2"]["current"]
-        if self.has_battle_dice(current) and challenge_variant(current["game"]) != WATER_PERCEPTION:
+        if self.has_battle_dice(current) and challenge_variant(current["game"]) not in DEEP_REJECTION:
             sides = water_dice_definition(current)["diceFaceCount"]
             if sides != 6:
                 player = current["player"]
@@ -304,6 +326,7 @@ class Rlv2Theme2BasicManager(
         return better_shelf(relics, shelf) if self.best_shelf else shelf
 
     def pay_squad_battle(self, current, progress, earn):
+        super().pay_squad_battle(current, progress, earn)
         pay_perfect_shield(self, current, earn)
 
     def resolve_story_dice(self, current, pending):
@@ -316,7 +339,8 @@ class Rlv2Theme2BasicManager(
 
     def battle_terms(self, current, stage_id):
         theme = roguelike_theme(self.theme_id)
-        return {**super().battle_terms(current, stage_id), **virtue_battle_terms(current, theme)}
+        terms = {**super().battle_terms(current, stage_id), **virtue_battle_terms(current, theme)}
+        return self.variation_terms(current, terms)
 
     def hosted_dice(self):
         current = self.player_data["rlv2"]["current"]

@@ -80,28 +80,3 @@ def ending_paid(extra, progress, ending):
     if bank["current"] < limit:
         bank["current"] = min(limit, bank["current"] + 5 * count)
         bank["record"] = max(bank["record"], bank["current"])
-
-
-def refresh_endbooks(theme, progress, endings):
-    """Unlock endbook chapters earned by the recorded ordinary ending clears."""
-    if "endings" not in theme or "ro6_ending_1" not in theme["endings"] or "NORMAL" not in endings:
-        return
-    counts = endings["NORMAL"]
-    for _, book in theme["archiveComp"]["endbook"]["endbook"]:
-        ending = book["endingId"]
-        if ending not in theme["endings"] or ending not in counts:
-            continue
-        count = counts[ending]
-        if type(count) is not int or count < 1:
-            continue
-        for chapter in book["clientEndbookItemDatas"].copy():
-            # The other chapters name no story that would unlock them, so they come with the first clear.
-            if chapter["unlockDesc"] == f'见证3次“{book["title"]}”' and count < 3:
-                continue
-            collect = progress["collect"]
-            if "endBook" not in collect:
-                collect["endBook"] = {}
-            entries = collect["endBook"]
-            chapter_id = chapter["endBookId"]
-            if chapter_id not in entries or entries[chapter_id]["state"] < 1:
-                entries[chapter_id] = {"state": 1, "progress": None}

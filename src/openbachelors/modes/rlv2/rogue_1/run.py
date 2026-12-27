@@ -83,6 +83,7 @@ class Rlv2Theme1BasicManager(
             alternative_finales=(PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE),
             extra_scene=DOLL_SCENE if floor == 4 and progress.get(PHANTOM_FINALE, False) else None, route=route,
             hosted=self.hosted_kinds(floor), random_weights=self.column_weights,
+            cells_weights=self.cells_weights(floor),
         )
 
     def apply_scene_ending_choice(self, player, choice_id):
@@ -248,7 +249,7 @@ class Rlv2Theme1BasicManager(
                 and (destination := silence_floor(floor, relic_ids))
             ):
                 zone = current["map"]["zones"][str(cursor["zone"])]
-                if any(node["stage"] in destination["stages"] for _, node in zone["nodes"] if "stage" in node):
+                if not self.zone_stages(zone).isdisjoint(destination["stages"]):
                     self.replay_player_pending(player, None)
                     self.replay_delta["rlv2"]["current"]["map"] = {"zones": {str(cursor["zone"]): copy_mission_state(zone)}}
             return

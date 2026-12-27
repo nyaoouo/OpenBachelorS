@@ -130,6 +130,11 @@ class CoinMoments:
         sync_owned_layers(current)
         sync_relic_layers(roguelike_theme(THEME), current)
 
+    def replace_coin(self, coin, coin_id):
+        """A coin of the box turns into another one."""
+        self.record_node_fact("copper_exchange", lostId=coin["id"], coinId=coin_id)
+        exchange_coin(coin, coin_id)
+
     def put_coins_back(self, current, keep=()):
         """Return the thrown coins but `keep` to the box; returns the coins which changed, as exchangeInfo."""
         copper = current["module"]["copper"]
@@ -155,7 +160,7 @@ class CoinMoments:
         targets.update(exchanged_coins(bag, levels, self.coin_place(current, "PUT_BACK", "")))
         exchanged = [{"cost": bag[key]["id"], "gain": target} for key, target in targets.items()]
         for key, target in targets.items():
-            exchange_coin(bag[key], target)
+            self.replace_coin(bag[key], target)
         if not keep:
             copper["redrawCost"] = REDRAW_UNAVAILABLE
         self.box_changed(current)

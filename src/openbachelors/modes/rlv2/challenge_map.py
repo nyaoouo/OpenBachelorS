@@ -5,8 +5,8 @@ REST = 16
 SACRIFICE = 1024
 
 
-def investigation_scene_choices(game, scene, *, progress=None):
-    rules = investigation_rules(game, progress)
+def investigation_scene_choices(game, scene):
+    rules = investigation_rules(game)
     return rules.scenes.get(scene) if rules is not None else None
 
 

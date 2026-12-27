@@ -375,6 +375,7 @@ def quote_recruits(theme, current, options, ticket_item_id=None, *, initial=Fals
     theme_id = current["game"]["theme"]
     characters = const_json_loader[CHARACTER_TABLE]
     forms = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
+    floor_hope = theme_of(theme_id).floor_hope
     candle_delta, least = candle_recruit_hope(current, ticket_item_id)
     free = ticket_item_id is not None and ticket_item_id in theme["upgradeTickets"]
     for option in options:
@@ -392,6 +393,8 @@ def quote_recruits(theme, current, options, ticket_item_id=None, *, initial=Fals
             if promotion == upgrade and rarity in rarities
             and (option["charId"] if field == "charId" else operator[field]) in values
         )
+        if floor_hope is not None:
+            cost += floor_hope(current, rarity, upgrade)
         if upgrade:
             cost += promotion_hope(current["game"])
         else:

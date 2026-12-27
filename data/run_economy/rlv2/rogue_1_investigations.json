@@ -29,12 +29,21 @@
     "shop.ticket_classes": {"value": [["pioneer", "medic"], ["warrior", "tank", "medic"]], "source": "prts, floor I sells one 先锋招募券 and one 医疗招募券; deeper floors: local, 大幅提升 without a number"},
     "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, “影子” raises the chance of a temporary operator without a number"}
   },
+  "rogue_1_challenge_06": {
+    "variation.fixed": {"value": ["variation_2"], "source": "official text, 持续触发“盲目的”幻觉"},
+    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, “影子” raises the chance of a temporary operator without a number"}
+  },
   "rogue_1_challenge_07": {
     "floor.first_weights": {"value": [{"incident": 2, "rest": 1, "entertainment": 1}], "source": "prts, no battles but 险路恶敌 on floors I to V; the weights: local"},
     "floor.kind_weights": {"value": [{"incident": 34, "rest": 4, "treasure": 4, "entertainment": 4}, {"incident": 26, "rest": 9, "entertainment": 5, "shop": 8}, {"incident": 24, "rest": 9, "entertainment": 6, "shop": 8}, {"incident": 24, "rest": 9, "entertainment": 6, "shop": 8}, {"incident": 24, "rest": 9, "entertainment": 5, "shop": 8}], "source": "prts, no battles but 险路恶敌 on floors I to V; the weights: those of the season"}
   },
   "rogue_1_challenge_08": {
     "relic.favoured_weights": {"value": {"hp": 10}, "source": "local, PRTS says 更容易获取目标生命值 without a number"}
+  },
+  "rogue_1_challenge_09": {
+    "floor.kind_weights": {"value": [{"battle": 88, "elite": 16, "incident": 34, "rest": 4, "treasure": 4, "entertainment": 4}, {"battle": 68, "elite": 28, "incident": 26, "rest": 9, "entertainment": 5, "shop": 8}, {"battle": 64, "elite": 34, "incident": 24, "rest": 9, "entertainment": 6, "shop": 8}, {"battle": 64, "elite": 34, "incident": 24, "rest": 9, "entertainment": 6, "shop": 8}, {"battle": 64, "elite": 36, "incident": 24, "rest": 9, "entertainment": 5, "shop": 8}], "source": "local, PRTS says 提升 without a number; the weights of the season with those of battles doubled"},
+    "variation.fixed": {"value": ["variation_1", "variation_1", "variation_1", "variation_1", "variation_1", ""], "source": "official text, 持续触发“迷茫的”幻觉; prts, another one on floor VI"},
+    "variation.first_chance": {"value": [1], "source": "prts, floor VI has one of the other 幻觉 of the grades below 8"}
   },
   "rogue_1_challenge_10": {
     "floor.kind_weights": {"value": [{"battle": 44, "elite": 8, "incident": 34, "rest": 4, "treasure": 4, "entertainment": 4}, {"battle": 34, "elite": 14, "incident": 26, "rest": 9, "entertainment": 5, "shop": 1}, {"battle": 32, "elite": 17, "incident": 24, "rest": 9, "entertainment": 6, "shop": 1}, {"battle": 32, "elite": 17, "incident": 24, "rest": 9, "entertainment": 6, "shop": 1}, {"battle": 32, "elite": 18, "incident": 24, "rest": 9, "entertainment": 5, "shop": 1}], "source": "local, PRTS says 诡意行商出现的概率大幅降低 without a number"},

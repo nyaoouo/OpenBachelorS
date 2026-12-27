@@ -1791,12 +1791,13 @@ class RulesRoute(NodeHooks):
                 self.replay_state(current, grants=True)
                 return self.movement_response(deleted={"rlv2": {"current": {"module": {"copper": {"bag": [str(index)]}}}}})
             return self.denied_copper()
-        if index is None:
+        bag = current["module"]["copper"]["bag"]
+        # The client lists a coin which is never changed like the others; choosing it leaves the box as it is.
+        if index is None or str(index) in bag and bag[str(index)]["id"] in KEPT_COINS:
             closed.append("CHANGE_COPPER")
             return self.close_copper_event(current)
-        bag = current["module"]["copper"]["bag"]
         target = change_target(pending["content"]["changeCopper"]["newCopper"])
-        if str(index) not in bag or target is None or bag[str(index)]["id"] in KEPT_COINS:
+        if str(index) not in bag or target is None:
             return self.denied_copper()
         index = str(index)
         new_key = next_coin_key(bag, spent)
@@ -1842,11 +1843,14 @@ class RulesRoute(NodeHooks):
         if target is None:
             return self.denied_copper()
         apply_run_resource(prop, kind, -gild["cost"])
+        plain = bag[choice]["id"]
         bag[choice]["id"] = target
         self.box_changed(current)
         gilded.append(choice)
         self.record_item("item_spend", gild["priceId"], gild["cost"], "yan_copper_gild")
-        self.record_node_fact("copper_gild", coinKey=choice, coinId=target, gildType=gild["type"])
+        self.record_node_fact(
+            "copper_gild", coinKey=choice, coinId=target, plainId=plain, gildType=gild["type"],
+        )
         self.close_gild_event(current, False)
 
     def redraw_done(self, zone):

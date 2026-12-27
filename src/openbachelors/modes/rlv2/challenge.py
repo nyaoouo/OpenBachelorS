@@ -24,29 +24,14 @@ def investigation(challenge_id):
     return _investigations().get(challenge_id) if isinstance(challenge_id, str) else None
 
 
-def investigation_marker(challenge_id):
-    registration = investigation(challenge_id)
-    return registration[1].marker if registration is not None else None
+def challenge_variant(game):
+    """The id of the run's investigation, None in another run."""
+    return game["predefined"] if game["mode"] == "CHALLENGE" else None
 
 
-def challenge_variant(game, progress=None):
-    if game["mode"] != "CHALLENGE":
-        return None
-    preset = game["predefined"]
-    registration = investigation(preset)
-    if registration is not None and (marker := registration[1].marker) is not None:
-        key, version = marker
-        if (
-            progress is None or progress.get(key) != version
-            or game["theme"] != registration[0] or game["modeGrade"] != 0
-        ):
-            return None
-    return preset
-
-
-def investigation_rules(game, progress=None):
+def investigation_rules(game):
     """The registered rules of the run's investigation, None in another run."""
-    registration = investigation(challenge_variant(game, progress))
+    registration = investigation(challenge_variant(game))
     return registration[1] if registration is not None else None
 
 
@@ -72,8 +57,6 @@ def challenge_definition(theme, challenge_id):
 
 
 def challenge_init(theme, grade, challenge_id):
-    if investigation_marker(challenge_id) is not None and grade != 0:
-        return None
     if challenge_definition(theme, challenge_id) is None:
         return None
     return next(
@@ -122,17 +105,17 @@ def refresh_challenges(theme, outer):
             grades[challenge_id] = UNLOCKED
 
 
-def predefined_levels(theme, game, progress=None):
-    preset = challenge_variant(game, progress)
+def predefined_levels(theme, game):
+    preset = challenge_variant(game)
     if preset not in _investigations():
         return None
     return preset_levels(theme, preset, game["modeGrade"])
 
 
-def challenge_experience(battle_type, kills, *, guard_lane=False):
+def challenge_experience(battle_type, kills):
     # An accepted result provides the total kills. Credit each at the normal
     # enemy rate and use the battle node's multiplier.
-    multiplier = 30 if guard_lane else {
+    multiplier = {
         "cntBattleNormal": 10, "cntBattleElite": 15, "cntBattleBoss": 30,
     }[battle_type]
     return max(0, kills) * multiplier

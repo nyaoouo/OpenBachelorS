@@ -14,6 +14,7 @@ from ..route import (
 )
 from ...run_economy import economy
 from ..items import _supported_relic_effect
+from .ending_5 import FORGE, FORGES
 from .weights import new_weight
 
 
@@ -47,12 +48,12 @@ ANGEL_TALENT = "rogue_4_outbuff_9"
 ANGEL_FINAL_KEY = "rogue_4_relic_final_11"
 ANGEL_INPUT_SCENES = ("scene_ro4_res5_enter", "scene_ro4_sacrifice1_enter")
 SACRIFICE_COMMIT = "sarkazSacrifice"
+# on floors built before a 狭路相逢 took the petal
 LOTUS_DUEL_SCENE = "scene_ro4_sala1_enter"
 IMPECCABLE_OMEN = "scene_ro4_fin3_enter"
-IMPECCABLE_FORGE = "scene_ro4_fin4_enter"
 IMPECCABLE_SCENES = {
     IMPECCABLE_OMEN, "scene_ro4_fin3_1", "scene_ro4_fin3_2",
-    IMPECCABLE_FORGE, "scene_ro4_fin4_1", "scene_ro4_fin4_2",
+    *(f"{scene}_{part}" for scene, _ in FORGES.values() for part in ("enter", 1, 2)),
 }
 IMPECCABLE_DONORS = {4: ("ro4_n_4_10", "battle"), 5: ("ro4_e_5_9", "elite")}
 SHADOW_ESCAPE_RELIC = "rogue_4_relic_legacy_75"
@@ -67,6 +68,8 @@ LOTUS_CHOICE_FOLLOWUP = {
     "choice_ro4_sacrifice1_11": "scene_ro4_sacrifice1_14",
     "choice_ro4_sacrifice1_12": "scene_ro4_sacrifice1_15",
     "choice_ro4_sala1_4": "scene_ro4_sala1_3",
+    "choice_ro4_sala2_4": "scene_ro4_sala2_3",
+    "choice_ro4_sala3_4": "scene_ro4_sala3_3",
     "choice_ro4_end1_5": "scene_ro4_end1_5",
     "choice_ro4_end1_6": "scene_ro4_end1_6",
 }
@@ -186,7 +189,8 @@ def spare_cell(nodes, node_index, floor, rng, kept=()):
 
 def shape_floor(zone, floor, node_index, boss_type, available):
     if floor == 2 and available:
-        put_scene(foot_cell(zone["nodes"], node_index, random_columns(floor)[-1]), STORY, CROWNING)
+        nodes, column = zone["nodes"], range(len(random_columns(floor)) + 1)[economy("floor.crown_column")]
+        put_scene(foot_cell(nodes, node_index, column) if column else column_cells(nodes, 0)[0], STORY, CROWNING)
     elif floor == 5:
         put_epilogue(zone, node_index, boss_type, EPILOGUE if available else None)
 
@@ -201,8 +205,11 @@ def add_angel_sources(zone, node_index):
         put_scene(foot_cell(zone["nodes"], node_index, column), STORY, scene)
 
 
-def add_lotus_duel(zone, node_index):
-    put_scene(foot_cell(zone["nodes"], node_index, random_columns(5)[-2]), STORY, LOTUS_DUEL_SCENE)
+def add_lotus_duel(zone, node_index, duel_type):
+    """A 狭路相逢 for 片瓣; its scene is drawn with those of the other cells."""
+    node = foot_cell(zone["nodes"], node_index, random_columns(5)[-2])
+    node.pop("stage", None)
+    node["type"] = duel_type
 
 
 def add_impeccable_omen(zone, node_index):
@@ -225,7 +232,7 @@ def add_impeccable_donor(zone, floor, node_index, types, stages):
 
 
 def add_impeccable_forge(zone, node_index):
-    put_scene(foot_cell(zone["nodes"], node_index, random_columns(5)[-1]), STORY, IMPECCABLE_FORGE)
+    put_scene(foot_cell(zone["nodes"], node_index, random_columns(5)[-1]), STORY, FORGE)
 
 
 def scene(current, scene_id):

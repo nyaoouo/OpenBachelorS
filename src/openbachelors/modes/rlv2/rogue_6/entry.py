@@ -1,12 +1,12 @@
 """rogue_6 沉沦者的黑流树海: its record in THEMES."""
 from ..base import Theme
+from .archive import ARCHIVE, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
 from .course import COURSE
 from .squad_unlock import record_silver_seal
 from . import grid_zone, scrap, weather
-from .endings import end_zone, ending_paid, refresh_endbooks
+from .endings import end_zone, ending_paid
 from .hunt import repair_hunt
-from .medals import collect_run
 from .memory import memory_floors
 from .monthly import MONTHLY
 from .relic_pool import relic_pool
@@ -25,6 +25,8 @@ ENTRY = Theme(
     monthly=MONTHLY,
     battle_pay=BATTLE_PAY,
     course=COURSE,
+    archive=ARCHIVE,
+    ending_lists=ENDING_LISTS,
     modules=(grid_zone.ENTRY, weather.ENTRY, scrap.ENTRY),
     boss_endings={"boss_cadejo": "ro6_ending_1"},
     floor_two_score=40,
@@ -42,10 +44,8 @@ ENTRY = Theme(
     resident_stages={"ROAMING": ROAMING_STAGES, "STRONGHOLD": STRONGHOLD_STAGES},
     parts_gained=scrap.parts_gained,
     ending_paid=ending_paid,
-    refresh_endbooks=refresh_endbooks,
     stage_rollable=stage_rollable,
     band_conditions_met=record_silver_seal,
-    collect_run=collect_run,
     refreshed=repair_hunt,
 )
 """rogue_6 沉沦者的黑流树海."""

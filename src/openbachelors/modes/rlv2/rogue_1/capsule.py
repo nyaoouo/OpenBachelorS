@@ -9,13 +9,13 @@ from ....util.faketime import faketime
 from ...run_economy import economy
 from ..base import ThemeModule
 from ..game import RUN_PROGRESS, roguelike_theme
-from ..medals import record_archive_item
 from ..relic_draw import draw_relics
 from ..relics import BATTLE_NODES
 from ..shop import shop_content
 from .buffs import NON_LEADERS, battle_buffs, global_row
 from .chests import chest_places
 from .relics import relic_candidates
+from .variation import BLIND
 
 
 KIND = "CAPSULE"
@@ -138,6 +138,9 @@ class CapsuleRoute:
         return types
 
     def draw_capsule(self, current, stage_id):
+        # PRTS: the battles of a floor under 盲目 never leave one.
+        if BLIND in self.current_variations(current):
+            return None
         theme = roguelike_theme(self.theme_id)
         stage, game = theme["stages"][stage_id], current["game"]
         red = game["mode"] == "NORMAL" and game["modeGrade"] >= RED_GRADE
@@ -155,7 +158,6 @@ class CapsuleRoute:
         if kind != KIND:
             return super().take_battle_item(current, kind, item_id, count)
         current["buff"]["capsule"] = {"id": item_id, "ts": int(faketime()), "active": False}
-        record_archive_item(self.player_data["rlv2"]["outer"][self.theme_id]["collect"], "capsule", item_id)
         self.record_node_fact("capsule_gain", itemId=item_id)
 
     def battle_drops(self, current, stage_id):

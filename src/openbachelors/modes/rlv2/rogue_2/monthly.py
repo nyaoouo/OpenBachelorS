@@ -29,6 +29,7 @@ MONTHLY = Monthly(
     ),
     tasks={
         "CompleteNodeMission": lambda row: True,
+        "PassFloorDuringVariation": lambda row: True,
         "PassNodeType": lambda row: row["paramList"][1] in ("SACRIFICE", "MISSION"),
         "UseItem": lambda row: row["paramList"][1] in ("DICE_POINT", "KEY_POINT"),
     },

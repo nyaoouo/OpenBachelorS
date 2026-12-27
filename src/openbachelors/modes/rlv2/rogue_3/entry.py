@@ -1,26 +1,34 @@
 """rogue_3 探索者的银凇止境: its record in THEMES."""
 from ..base import Theme
 from ..month_mission import with_common_tasks
+from .archive import ARCHIVE, ENDBOOK, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
 from .challenge import INVESTIGATIONS
 from .course import COURSE
 from . import chaos, totem_buff, vision
 from .endings import end_zone
+from .explore import repair_own_floors
 from .monthly import MONTHLY
 from .nodes import NODES
 from .relic_unlocks import RELIC_UNLOCKS
+from .portal import mazes_passed
 from .relics import GIFT_POOLS
+from .routes import router
 from .run import Rlv2Theme3BasicManager
 
 
 ENTRY = Theme(
     id="rogue_3",
     manager=Rlv2Theme3BasicManager,
+    router=router,
     investigations=INVESTIGATIONS,
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
     course=COURSE,
+    archive=ARCHIVE,
+    ending_lists=ENDING_LISTS,
+    endbook=ENDBOOK,
     modules=(chaos.ENTRY, totem_buff.ENTRY, vision.ENTRY),
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096},
     timed_endings=("ro3_ending_1", "ro3_ending_2", "ro3_ending_3", "ro3_ending_4"),
@@ -30,5 +38,8 @@ ENTRY = Theme(
     end_zone=end_zone,
     relic_unlocks=RELIC_UNLOCKS,
     gift_pools=GIFT_POOLS,
+    resume_run=repair_own_floors,
+    side_floors_passed=mazes_passed,
+    most_floors_passed=7,
 )
 """rogue_3 探索者的银凇止境."""

@@ -6,7 +6,6 @@ from typing import NamedTuple
 from ...const.filepath import CHARACTER_TABLE
 from ...registry import Entry, Registry
 from ...util.const_json_loader import const_json_loader
-from . import theme_of
 from .recruit import ALL_PROFESSIONS
 
 
@@ -105,15 +104,8 @@ def _items_gained(run, kind):
 
 
 def _gold_gained(run, kind):
-    preset = theme_of(run.theme["gameConst"]["goldItemId"].removesuffix("_gold")).investigations.get(run.preset)
-    if preset is None or not preset.battle_gold_only:
-        return _items_gained(run, kind) + sum(
-            fact["count"] * _given(run, fact["itemId"], kind) for fact in _facts(run, "item_gain") if fact["count"] > 0
-        )
-    gold_id = run.theme["gameConst"]["goldItemId"]
-    return sum(
-        fact["count"] for fact in _facts(run, "item_gain")
-        if fact["itemId"] == gold_id and fact.get("source") == "battle" and fact["count"] > 0
+    return _items_gained(run, kind) + sum(
+        fact["count"] * _given(run, fact["itemId"], kind) for fact in _facts(run, "item_gain") if fact["count"] > 0
     )
 
 

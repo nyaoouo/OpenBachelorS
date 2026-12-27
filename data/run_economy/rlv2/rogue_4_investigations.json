@@ -1,4 +1,8 @@
 {
+  "rogue_4_challenge_01": {
+    "battle.stage_floors": {"value": [5, 4, 3, 2, 1, 6], "source": "prts, floor I has the battles of floor V, floor II those of floor IV and so on"},
+    "portal.stage_floors": {"value": [4, 3, 2, 1, 2, 6], "source": "prts, 诡谲断章 has the battles of the next floor, entered on floor V those of floor II"}
+  },
   "rogue_4_challenge_02": {
     "battle.thought_chance": {"value": 0.6, "source": "local, the text says 巫术的掉落概率大幅提升 without a number"},
     "thought.favoured_weights": {"value": {"rogue_4_fragment_F_08": 60}, "source": "local, the text says 巫术的掉落概率大幅提升 without a number; about two of three 思绪 drawn"}
@@ -13,6 +17,16 @@
     "floor.before_end": {"value": [[], [], [], [], [["battle", "elite", "battle"], ["alchemy"]]], "source": "prts, two columns of battles on floor V, 去伪存真 there only; the cells of a column: local"},
     "floor.end": {"value": [["shop"], ["wish"], [], ["wish"], []], "source": "prts, 得偿所愿 in place of 去伪存真 at the end of floor II, one at the end of floor IV"},
     "alchemy.floors": {"value": [5, 6], "source": "official, 去伪存真节点只在到达虚实疆界后出现"}
+  },
+  "rogue_4_challenge_05": {
+    "floor.length": {"value": [4, 5, 6, 6, 6], "source": "prts, the columns of its fixed floors; a 命运所指 before the last boss comes on top"},
+    "floor.first_cells": {"value": [3, 1, 3, 3, 3], "source": "prts, floor II begins with one 命运所指; the other numbers: local"},
+    "floor.first_weights": {"value": [{"duel": 1}, {"battle": 2, "incident": 1}], "source": "prts, floor I holds 狭路相逢 only; the others: those of the season"},
+    "floor.kind_weights": {"value": [{"battle": 38, "elite": 8, "incident": 34, "rest": 4, "wish": 6, "shop": 10}, {"battle": 30, "elite": 14, "incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8, "duel": 10}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "expedition": 6, "sacrifice": 6, "shop": 8, "duel": 10}, {"battle": 28, "elite": 18, "incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10, "duel": 10}], "source": "prts, a free column can hold a 狭路相逢 too; its weight on floors III to V: local; the other weights: those of the season"},
+    "floor.crown_column": {"value": 0, "source": "prts, floor II begins with the 命运所指 of 戴冠式"},
+    "duel.columns": {"value": [[1, 2], [2, 3], [2, 3], [2, 3], [1, 2, 3]], "source": "prts, the columns of 狭路相逢 of its fixed floors"},
+    "sacrifice.fixed_floors": {"value": [], "source": "prts, its floors name no 失与得"},
+    "refresh.count": {"value": 0, "source": "official, the text says 节点可刷新次数为0"}
   },
   "rogue_4_challenge_06": {
     "floor.first_weights": {"value": [{"incident": 3, "rest": 1}, {"incident": 2, "rest": 1}], "source": "prts, no battles at first; the weights: local"},

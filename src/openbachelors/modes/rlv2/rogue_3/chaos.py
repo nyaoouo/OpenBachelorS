@@ -15,6 +15,8 @@ def _chaos_module():
 
 
 def rule_name(game):
+    if game["mode"] == "CHALLENGE":
+        return economy("explore.collapse_rule")
     return "rule_2" if game["mode"] in ("NORMAL", "EASY") and game["modeGrade"] >= 1 else "rule_1"
 
 
@@ -38,9 +40,9 @@ def locate(rule, value):
     return level, level_range(rule, level)[1]
 
 
-def initial_chaos():
+def initial_chaos(rule):
     return {
-        "value": 0, "level": 0, "curMaxValue": level_range("rule_1", 0)[1],
+        "value": 0, "level": 0, "curMaxValue": level_range(rule, 0)[1],
         "chaosList": [], "predict": None, "deltaChaos": None, "lastBattleGain": 0,
     }
 

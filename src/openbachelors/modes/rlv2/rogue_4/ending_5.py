@@ -6,7 +6,14 @@ IMPECCABLE_ENROLL_TS = 1736409600
 PROPHECY = "rogue_4_relic_final_7"
 DESPAIR = "rogue_4_fragment_D_20"
 FINAL_KEY = "rogue_4_relic_final_11"
-FRAMEWORK = "rogue_4_relic_final_8"
+FORGE = "scene_ro4_fin4_enter"
+# The thought which is forged: (its scene, the relic beside the key). 去伪存真 makes 拯救 of 绝望 and 停止 of 拯救.
+FORGES = {
+    "rogue_4_fragment_D_22": ("scene_ro4_fin6", "rogue_4_relic_final_10"),
+    "rogue_4_fragment_D_21": ("scene_ro4_fin5", "rogue_4_relic_final_9"),
+    DESPAIR: ("scene_ro4_fin4", "rogue_4_relic_final_8"),
+}
+FORGED_RELICS = tuple(relic for _, relic in FORGES.values())
 SHADOW_ENEMY = "enemy_2093_skzams"
 FINALE_STAGE = "ro4_b_8"
 ENDING = "ro4_ending_5"
@@ -109,29 +116,45 @@ def impeccable_claim(route, *, battle, fragment):
         or fragment.get("used") is not False or not fragment.get("index")
     ):
         return None
-    return {"phase": "despair", "despairInstId": fragment["index"]}
+    return {"phase": "despair"}
+
+
+def forge_choice(scene, number):
+    return f"{scene.replace('scene', 'choice')}_{number}"
+
+
+FORGE_CHOICES = tuple(forge_choice(scene, number) for scene, _ in FORGES.values() for number in (1, 2))
+FORGE_LEAVES = tuple(forge_choice(scene, 3) for scene, _ in FORGES.values())
+
+
+def forge_thought(fragments):
+    """The unused thought the run can forge, None without one."""
+    held = {piece["id"]: index for index, piece in fragments.items() if not piece["used"]}
+    return next(((thought, held[thought]) for thought in FORGES if thought in held), None)
+
+
+def forge_scene(fragments):
+    held = forge_thought(fragments)
+    return FORGE if held is None else f"{FORGES[held[0]][0]}_enter"
 
 
 def impeccable_forge(route, *, floor, zone_id, scene_id, choice_id, fragments):
     if (
         not route or route.get("phase") != "despair"
-        or (floor, zone_id, scene_id) != (5, "zone_5", "scene_ro4_fin4_enter")
-        or choice_id not in ("choice_ro4_fin4_1", "choice_ro4_fin4_2")
+        or (floor, zone_id) != (5, "zone_5") or (held := forge_thought(fragments)) is None
     ):
         return None
-    inst_id = route.get("despairInstId")
-    fragment = fragments.get(inst_id)
-    if not fragment or fragment["id"] != DESPAIR or fragment["used"]:
+    thought, inst_id = held
+    scene, relic_id = FORGES[thought]
+    if scene_id != f"{scene}_enter" or choice_id not in (forge_choice(scene, 1), forge_choice(scene, 2)):
         return None
-    if choice_id == "choice_ro4_fin4_1":
+    order = {"thought": thought, "usedIds": [inst_id], "spentWeight": fragments[inst_id]["weight"]}
+    if choice_id == forge_choice(scene, 1):
         return {
-            "state": {"phase": "forged"}, "usedIds": [inst_id], "spentWeight": fragment["weight"],
-            "sceneId": "scene_ro4_fin4_1", "relicIds": [FINAL_KEY, FRAMEWORK], "randomRelic": False,
+            **order, "state": {"phase": "forged"}, "sceneId": f"{scene}_1",
+            "relicIds": [FINAL_KEY, relic_id], "randomRelic": False,
         }
-    return {
-        "state": {"phase": "declined"}, "usedIds": [inst_id], "spentWeight": fragment["weight"],
-        "sceneId": "scene_ro4_fin4_2", "relicIds": [], "randomRelic": True,
-    }
+    return {**order, "state": {"phase": "declined"}, "sceneId": f"{scene}_2", "relicIds": [], "randomRelic": True}
 
 
 def _finale(floor):

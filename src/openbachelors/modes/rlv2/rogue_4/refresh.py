@@ -14,6 +14,8 @@ SHOP_KIND = "BATTLE_SHOP"
 BATTLE_KINDS = ("BATTLE_NORMAL", "BATTLE_ELITE")
 # Hosted node kinds a refresh may produce, and the talent a kind needs before it shows up.
 HOSTED_KINDS = ("INCIDENT", "REST", "WISH", "SACRIFICE", "EXPEDITION")
+# Hosted node kinds a refresh may change; no refresh makes a 狭路相逢.
+REFRESHED_KINDS = (*HOSTED_KINDS, "DUEL")
 KIND_TALENTS = {"SACRIFICE": "rogue_4_outbuff_9", "EXPEDITION": "rogue_4_outbuff_8"}
 # A refresh makes no 先行一步 from this floor on.
 EXPEDITION_END_FLOOR = 5
@@ -31,7 +33,8 @@ def changes_refresh(theme, item_id):
 
 
 def refresh_capacity(theme, inventory):
-    return 1 + sum(int(fields["count"]["value"]) for fields in held_fields(theme, inventory, "add_node_refresh_count"))
+    more = held_fields(theme, inventory, "add_node_refresh_count")
+    return economy("refresh.count") + sum(int(fields["count"]["value"]) for fields in more)
 
 
 def refresh_cost(theme, inventory, used):
@@ -166,7 +169,7 @@ def refresh_hosts(route, zone_index):
     """Node IDs of a zone mapped to their hosted kind, for the kinds a refresh may change."""
     hosts = route.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(NODE_HOSTS, {})
     zone = hosts[str(zone_index)] if str(zone_index) in hosts else {}
-    return {node_id: kind for node_id, kind in zone.items() if kind in HOSTED_KINDS}
+    return {node_id: kind for node_id, kind in zone.items() if kind in REFRESHED_KINDS}
 
 
 def hostable_kinds(route, theme, zone_index, zone_id, node_id):

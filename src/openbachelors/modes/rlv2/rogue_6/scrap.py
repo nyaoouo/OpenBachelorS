@@ -146,10 +146,8 @@ def add_scrap(scrap, progress, item_id):
         "instId": inst_id, "id": item_id, "value": definition["sellPrice"],
         "useCnt": scrap_use_count(item_id), "ts": int(faketime()),
     }
-    acquired = progress.setdefault("acquired", [])
+    progress.setdefault("acquired", []).append(item_id)
     progress.setdefault("gainTypes", []).append(catalogue["scrapItemToType"][item_id])
-    if item_id not in acquired:
-        acquired.append(item_id)
     good = GOODS.get(item_id)
     for byproduct in good.byproducts if good is not None else ():
         add_scrap(scrap, progress, byproduct)

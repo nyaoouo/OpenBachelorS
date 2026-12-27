@@ -1,6 +1,7 @@
 from ...user.guide import mapping_items
-from . import theme_of
+from .archive import copy_tool_marks
 from .challenge import investigation, refresh_challenges
+from .endbook import refresh_endbooks
 from .seed_mode import refresh_seed_modes, typed_seed
 
 
@@ -72,8 +73,8 @@ def refresh_roguelike_mode_progress(theme_id, theme, progress):
 
     mode_counts = record["modeCnt"]
     endings = record["endingCnt"]
-    if (refresh_endbooks := theme_of(theme_id).refresh_endbooks) is not None:
-        refresh_endbooks(theme, progress, endings)
+    refresh_endbooks(theme_id, theme, progress)
+    copy_tool_marks(theme, progress)
     explored = any(mode in mode_counts and mode_counts[mode] > 0 for mode in available_modes)
     cleared = any(
         mode in endings and any(count > 0 for _, count in mapping_items(endings[mode]))

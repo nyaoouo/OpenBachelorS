@@ -211,6 +211,10 @@ class IncidentNodes(DrawnNodes):
             return lamp >= wanted if kind == "lamp>=" else lamp < wanted
         if kind == "vision>":
             return "vision" in module and module["vision"]["value"] > wanted
+        if kind == "vision=":
+            return "vision" in module and module["vision"]["value"] == wanted
+        if kind == "met":
+            return wanted in self.used(route)
         if kind == "relic":
             return any(relic["id"] == wanted for _, relic in current["inventory"]["relic"])
         if kind == "param":

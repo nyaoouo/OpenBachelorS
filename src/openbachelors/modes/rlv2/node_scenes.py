@@ -10,7 +10,9 @@ from .extra_drop import dropped_here
 from .expedition import EXPEDITION_NODES, EXPEDITION_UNCONFIRMED, HOSTED_EXPEDITION
 from .incident import INCIDENT_NODES, NEXT_SCENE
 from .items import apply_run_resource, immediate_costs, immediate_theme_currencies
-from .nodes import HOSTED_DICE, NODE_CONTENT, NodeHost, place_end_column_node, register_node_content
+from .nodes import (
+    HOSTED_DICE, NODE_CONTENT, NodeHost, node_contents, place_end_column_node, register_node_content,
+)
 from .sacrifice import SACRIFICE_NODES
 from .rest import SAFE_CORNER_NODES
 from .side_route import CONSUMABLE_TYPES
@@ -97,7 +99,7 @@ class NodeSceneRoute(NodeHost):
         node = self.get_current_node()
         # Floors generated before the registry carry their safe corners as plain REST nodes.
         kind = self.hosted_kind(node) or ("REST" if node["type"] == REST else None)
-        content = NODE_CONTENT.get(kind)
+        content = node_contents(self.theme_id).get(kind)
         return content if content is not None and content.owns(self, scene_id) else None
 
     def hosted_scene(self, content, scene_id):

@@ -7,13 +7,13 @@ from ...user.guide import mapping_items
 from ...medals.award import award_opening_medal
 from .squad_unlock import roguelike_medal_band_count
 from . import THEMES, theme_of
+from .archive import ATTAINED, archive_page
 from .battle_report import battle_journal
 from .progress import ORDINARY_MODES
 from .seed_mode import typed_seed
 
 
 ROGUELIKE_MEDAL_RECORD = "opening_roguelike_medal_record"
-ARCHIVE_ATTAINED = 2
 COMMON_TEMPLATES = {
     "Rlv2BpLevel", "Rlv2EndingCollect", "Rlv2EndingWithModeGrade", "Rlv2FinishBattleWithSpecChar",
     "Rlv2CollectRelic", "Rlv2GetTeamReward", "Rlv2UnlockBand", "Rlv2PassZone",
@@ -37,10 +37,6 @@ def _mapping(container, key):
     return container[key] if key in container and container[key] is not None else {}
 
 
-def archive_relics(theme):
-    return _mapping(_mapping(_mapping(theme, "archiveComp"), "relic"), "relic")
-
-
 def roguelike_medal_squad(current, payload):
     journal = battle_journal(payload)
     squad = journal.get("squad") if isinstance(journal, dict) else None
@@ -49,25 +45,6 @@ def roguelike_medal_squad(current, payload):
     chars = current["troop"]["chars"]
     inst_ids = {str(slot["charInstId"]) for slot in squad if isinstance(slot, dict) and "charInstId" in slot}
     return sorted({chars[inst_id]["charId"] for inst_id in sorted(inst_ids) if inst_id in chars})
-
-
-def _record_collected_relics(theme, progress, record, facts, *, accepted_reports=(), add_seen=None):
-    """Archive the relics the run held or gained; add_seen(theme, observed, facts, accepted_reports) adds more."""
-    archive = archive_relics(theme)
-    observed = set(record["relicList"])
-    observed.update(fact["itemId"] for fact in facts if fact["kind"] == "item_gain" and fact["count"] > 0)
-    if add_seen is not None:
-        add_seen(theme, observed, facts, accepted_reports)
-    for relic_id in sorted(item_id for item_id in observed if item_id in archive):
-        record_archive_item(progress["collect"], "relic", relic_id)
-
-
-def record_archive_item(collection, kind, item_id):
-    if kind not in collection:
-        collection[kind] = {}
-    entries = collection[kind]
-    if item_id not in entries or entries[item_id]["state"] != ARCHIVE_ATTAINED:
-        entries[item_id] = {"state": ARCHIVE_ATTAINED, "progress": None}
 
 
 def _run_action_counters(theme_id, facts):
@@ -114,7 +91,7 @@ def passed_zones(theme, brief, facts):
     return zones
 
 
-def record_roguelike_medal_run(player_data, theme, progress, brief, record, run):
+def record_roguelike_medal_run(player_data, theme, brief, run):
     mode, preset = brief["mode"], brief["predefined"]
     ordinary = mode in ORDINARY_MODES and not preset
     month_team = mode == "MONTH_TEAM" and preset in theme["monthSquad"]
@@ -124,10 +101,6 @@ def record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
     theme_id = brief["theme"]
     facts = run.get("facts", ())
     own = theme_of(theme_id)
-    if own.collect_run is None:
-        _record_collected_relics(theme, progress, record, facts)
-    else:
-        own.collect_run(theme, progress, brief, record, run)
     if typed_seed(brief):
         return
     stored = player_data.extra_save.save_obj.setdefault(ROGUELIKE_MEDAL_RECORD, {}).setdefault(theme_id, {})
@@ -208,8 +181,8 @@ def _condition_met(player_data, theme_id, template, args, theme, progress, store
         return _ending_grade(progress, stored, args[0].split(",")) >= target
     if template == "Rlv2CollectRelic":
         relics = _mapping(_mapping(progress, "collect"), "relic")
-        archive = archive_relics(theme)
-        return sum(row["state"] == ARCHIVE_ATTAINED and relic_id in archive
+        archive = archive_page(theme, "relic")
+        return sum(row["state"] == ATTAINED and relic_id in archive
                    for relic_id, row in mapping_items(relics)) >= target
     if template == "Rlv2GetTeamReward":
         rewards = _mapping(_mapping(progress, "monthTeam"), "reward")

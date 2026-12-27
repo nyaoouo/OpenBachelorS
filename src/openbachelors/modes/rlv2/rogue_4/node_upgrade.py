@@ -13,6 +13,7 @@ from ..relic_unlock import UNLOCKED_RELICS, parse
 from ..rest import SAFE_CORNER_NODES, SafeCornerNodes
 from ..route import theme_module
 from ..side_route import add_side_route
+from .duel import DUEL
 from .nodes import thought_pool
 
 
@@ -99,11 +100,12 @@ def draw_corner_paths(zone, node_index):
         if node["type"] != REST:
             continue
         x, y = node["pos"]["x"], node["pos"]["y"]
-        rows = [other["pos"]["y"] for other in nodes.values() if other["pos"]["x"] == x]
+        column = {other["pos"]["y"]: other["type"] for other in nodes.values() if other["pos"]["x"] == x}
+        rows = list(column)
         above = max((row for row in rows if row < y), default=None)
         below = min((row for row in rows if row > y), default=None)
         for row in (above, below):
-            if row is not None:
+            if row is not None and column[row] != DUEL:
                 add_side_route(zone, node_index, x, y, row, key=True)
 
 

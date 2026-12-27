@@ -1,5 +1,6 @@
 """rogue_3 探索者的银凇止境: which runs have its ending routes, and their settlement."""
 from .boss_forms import base_form
+from .portal import ZONE_BASE
 
 
 SAMI_LATE_ENDINGS = "samiLateEndings"
@@ -38,6 +39,8 @@ def ending_destination(
 
 
 def end_zone(current, progress, level, zone, ending):
+    if zone >= ZONE_BASE:
+        return (zone - ZONE_BASE) // 10, current["map"]["zones"][str(zone)]["id"]
     destination = progress.get(SAMI_LATE_ENDINGS, {}).get("destination")
     if destination and destination["floor"] == level:
         return level, current["map"]["zones"][str(zone)]["id"]

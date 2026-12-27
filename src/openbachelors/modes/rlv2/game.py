@@ -11,6 +11,7 @@ from ...util.faketime import faketime
 from ...util.helper import decode_battle_log
 from ...quest.drops import grant_battle_item
 from . import theme_of
+from .archive import ending_lists, record_archive
 from .course import settlement_page, zone_values
 from .player_summary import book_summary
 from .shop import is_shop_event
@@ -20,11 +21,11 @@ from .squad_unlock import settle_roguelike_bands
 from . import relic_unlock
 from .challenge import (
     describe_challenge,
-    investigation_marker,
     challenge_tasks,
     challenge_variant,
     settle_roguelike_challenge,
 )
+from .endbook import settle_endbook
 from .meta import (
     settle_roguelike_meta,
     sync_roguelike_talent_points,
@@ -185,7 +186,7 @@ def queue_roguelike_settlement(player_data, ending=None):
     }
     if typed_seed(game):
         brief["activity"] = game["activity"]
-    if preset := challenge_variant(game, progress):
+    if preset := challenge_variant(game):
         theme = roguelike_theme(game["theme"])
         tasks = challenge_tasks(theme, preset, _task_facts(current, progress), prop["level"], ending)
         describe_challenge(brief, theme, tasks)
@@ -200,14 +201,15 @@ def queue_roguelike_settlement(player_data, ending=None):
     normal_battles = progress.get("cntBattleNormal", 0)
     elite_battles = progress.get("cntBattleElite", 0)
     boss_battles = progress.get("cntBattleBoss", 0)
-    # PRTS: every side floor left behind counts as one more floor passed, up to six.
+    # PRTS: every side floor left behind counts as one more floor passed, up to a limit.
     passed = 0 if own.side_floors_passed is None else own.side_floors_passed(progress)
     record = {
-        "cntZone": min(level + passed, 6) if passed else level, "cntArrivedNode": progress.get("cntArrivedNode", 0),
+        "cntZone": max(level, min(level + passed, own.most_floors_passed)), "cntArrivedNode": progress.get("cntArrivedNode", 0),
         "cntBattle": normal_battles + elite_battles + boss_battles,
         "cntBattleNormal": normal_battles, "cntBattleElite": elite_battles, "cntBattleBoss": boss_battles,
         "cntRecruitChar": len(recruits), "cntUpgradeChar": 0, "cntKillEnemy": progress.get("cntKillEnemy", 0),
         "cntPassEnding": int(success), "relicList": relics, "troopChars": recruits, "zones": [],
+        **ending_lists(game["theme"], current, progress),
     }
     detail = settlement_page(game["theme"], roguelike_theme(game["theme"]), current, progress, brief, recruits)
     player["pending"] = [{
@@ -298,16 +300,17 @@ def settle_roguelike(player_data):
     if month_team is None:
         refresh_month_teams(theme_id, theme, progress, timestamp)
     challenge = None
-    if preset := challenge_variant(brief, run):
+    if preset := challenge_variant(brief):
         tasks = challenge_tasks(
             theme, preset, _task_facts(current, run), current["player"]["property"]["level"], brief["ending"] or None,
         )
         describe_challenge(brief, theme, tasks)
         challenge = settle_roguelike_challenge(player_data, theme, progress, brief, tasks)
-    elif brief["mode"] == "CHALLENGE" and investigation_marker(brief["predefined"]) is not None:
-        brief.update(innerMission=False, innerMissionProcess=[0, 1], innerMissionProcessAddition={})
     if started:
-        record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
+        record_archive(theme_id, theme, progress, run, current)
+        if settled_ending is not None:
+            settle_endbook(theme_id, theme, progress, settled_ending, current, run)
+        record_roguelike_medal_run(player_data, theme, brief, run)
     if not typed_seed(brief):
         refresh_roguelike_medals(player_data, timestamp, theme_id)
     sp_operators = special_operator.run_settled(player_data, brief, record, run, score, started=started)

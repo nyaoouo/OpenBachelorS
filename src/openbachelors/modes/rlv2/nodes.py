@@ -25,6 +25,7 @@ NODE_KINDS = {
     "PORTAL": 8192,
     "MISSION": 16384,
     "STORY": STORY,
+    "DUEL": 262144,
 }
 # Kinds sharing the extra cell of the `floor.variable` floors; a content says through offers(route, floor) whether it
 # can take it and through fixed(route, floor) whether it must.
@@ -188,10 +189,12 @@ def retype_zone_node(zone, node_id, node_type, scene, *, protected=()):
 # offers(route, floor) and fixed(route, floor). A DrawnNodes fills the cells which a floor of drawn kinds holds of it and
 # places none of its own there.
 NODE_CONTENT = {}
+# theme id -> {kind: the content which stands for the shared one in that season}
+SEASON_CONTENT = {}
 # The order in which a floor places the contents; seeded draws depend on it, so it must not follow the imports.
 PLACEMENT_ORDER = (
     "EMPLOY", "MISSION", "REST", "WISH", "SACRIFICE", "EXPEDITION", "INCIDENT", "ENTERTAINMENT", "PORTAL",
-    "TREASURE", "STORY",
+    "TREASURE", "STORY", "DUEL",
 )
 
 
@@ -201,6 +204,17 @@ def register_node_content(kind, content):
     NODE_CONTENT[kind] = content
     for name in sorted(NODE_CONTENT, key=PLACEMENT_ORDER.index):
         NODE_CONTENT[name] = NODE_CONTENT.pop(name)
+
+
+def register_season_content(theme_id, kind, content):
+    """A kind whose nodes are another thing in this season; the kind needs a shared content too, for its place."""
+    SEASON_CONTENT.setdefault(theme_id, {})[kind] = content
+
+
+def node_contents(theme_id):
+    """The content of each kind in a run of this season, in the order of placement."""
+    own = SEASON_CONTENT.get(theme_id, {})
+    return {kind: own.get(kind, content) for kind, content in NODE_CONTENT.items()}
 
 
 class NodeHost:
@@ -227,26 +241,27 @@ class NodeHost:
         if not self.draws_kinds(floor):
             return None
         return {
-            kind.lower(): (NODE_KINDS[kind], cells) for kind, content in NODE_CONTENT.items()
+            kind.lower(): (NODE_KINDS[kind], cells) for kind, content in node_contents(self.theme_id).items()
             if isinstance(content, DrawnNodes) and (cells := content.room(self, floor))
         }
 
     def fill_drawn_cells(self, zone, floor):
         """Give every drawn cell of a hosted kind its scene; cells a route took already have one."""
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        kinds = {NODE_KINDS[kind]: kind for kind, content in NODE_CONTENT.items() if isinstance(content, DrawnNodes)}
+        contents = node_contents(self.theme_id)
+        kinds = {NODE_KINDS[kind]: kind for kind, content in contents.items() if isinstance(content, DrawnNodes)}
         for node_id, node in zone["nodes"].items():
             if node["type"] in kinds and "realContent" not in node:
                 kind = kinds[node["type"]]
                 rng = Random(f"{self.procedural_seed()}:floor-node:{floor}:{node_id}")
-                put_scene(node, node["type"], NODE_CONTENT[kind].floor_scene(self, floor, rng))
+                put_scene(node, node["type"], contents[kind].floor_scene(self, floor, rng))
                 register_host(progress, zone["index"], node_id, kind)
 
     def place_floor_nodes(self, zone, floor):
         if drawn := self.draws_kinds(floor):
             self.fill_drawn_cells(zone, floor)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        for kind, content in NODE_CONTENT.items():
+        for kind, content in node_contents(self.theme_id).items():
             if drawn and isinstance(content, DrawnNodes):
                 continue
             for node_id in content.place(self, zone, floor):
@@ -276,7 +291,7 @@ class NodeHost:
     def retype_node(self, zone_index, node_id, kind):
         """Turn a node of a zone that has not been visited into a hosted node of `kind`; False if it must stay."""
         current = self.player_data["rlv2"]["current"]
-        content = NODE_CONTENT.get(kind)
+        content = node_contents(self.theme_id).get(kind)
         zones = current["map"]["zones"]
         seed = self.procedural_seed()
         if content is None or seed is None or str(zone_index) not in zones:

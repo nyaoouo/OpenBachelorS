@@ -296,9 +296,9 @@ class SkySwapRoute:
             coin["isDrawn"] = False
             if (target := gild_target(coin["id"], kind)) is None:
                 continue
-            coin["id"] = target
+            plain, coin["id"] = coin["id"], target
             lit += kind == LIGHT
-            self.record_node_fact("copper_gild", coinKey=key, coinId=coin["id"], gildType=kind)
+            self.record_node_fact("copper_gild", coinKey=key, coinId=target, plainId=plain, gildType=kind)
         self.box_changed(current)
         self.sync_redraw_cost(current)
         self.light_coins(current, lit)
