@@ -60,7 +60,7 @@ def _read_fields(name, member, keys):
 
 
 def _string_vector(values):
-    if not 0 < len(values) < 512 or any(
+    if not 0 < len(values) <= terminal.MAX_HUB_ENTRIES or any(
         not 0 < len(value) < 128 or not all(" " <= char < "\x7f" for char in value) for value in values
     ):
         raise ResourcePatchError("Entry hub records require nonempty vectors of short printable strings")

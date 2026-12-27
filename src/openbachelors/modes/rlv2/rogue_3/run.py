@@ -43,6 +43,7 @@ from .merchant import (
 from .paradigm import mark_paradigm_run, mark_up_goods, paradigm_buffs
 from . import talents as talent_rules
 from .shop import add_theme_goods, buy_theme_good
+from .talks import place_talk
 from .traveler import SAMI_TRAVELER_START_GROUP, SAMI_TRAVELER_TICKET, traveler_floor
 from .vision import lose_vision, pay_floor_cost
 from . import ending_4 as eternity_route
@@ -125,11 +126,6 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         if group == SAMI_TRAVELER_START_GROUP and challenge_variant(current["game"], progress) == SAMI_TRAVELER:
             return SAMI_TRAVELER_TICKET, SAMI_TRAVELER_TICKET
         return super().initial_tickets(current, group, progress)
-
-    def investigation_ticket_available(self, current, ticket_item_id, progress):
-        return ticket_item_id != SAMI_TRAVELER_TICKET or (
-            challenge_variant(current["game"], progress) == SAMI_TRAVELER
-        )
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):
         if floor > 5:
@@ -755,6 +751,10 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
             return False
         self.current_endings()["eternity"] = offer["routeOnPurchase"]
         return True
+
+    def place_floor_nodes(self, zone, floor):
+        place_talk(self, zone, floor)
+        super().place_floor_nodes(zone, floor)
 
     def floor_built(self, current, zone, index, floor, seed):
         pay_floor_cost(self, current, zone["id"])

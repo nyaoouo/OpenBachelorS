@@ -68,6 +68,7 @@ from .recruit import (
     squad_direct_rules,
     squad_initial_tickets,
     squad_random_direct_rules,
+    veteran_ticket_rules,
     squad_shop_ticket,
     ticket_traits,
     troop_promotion_slot,
@@ -1720,10 +1721,6 @@ class Rlv2BasicManager(ChestRoute):
         """Item IDs whose `recruit_extra_temp_prob` buffs apply to a ticket opened now."""
         return []
 
-    def investigation_ticket_available(self, current, ticket_item_id, progress):
-        """Before drawing candidates, check whether an investigation-only ticket can be used in the run."""
-        return True
-
     def get_ticket_char_obj_lst(self, ticket_item_id, *, ticket_id=None):
         profession, upgrade_limited = self.get_ticket_info(ticket_item_id)
         ticket_char_obj_lst = []
@@ -1733,8 +1730,6 @@ class Rlv2BasicManager(ChestRoute):
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
-            if not self.investigation_ticket_available(current, ticket_item_id, progress):
-                return []
             theme = roguelike_theme(self.theme_id)
             ticket_defs = theme["recruitTickets"]
             if ticket_item_id in theme["upgradeTickets"]:
@@ -1794,7 +1789,7 @@ class Rlv2BasicManager(ChestRoute):
         promoted = set()
         if self.player_data.is_opening:
             candidates = [char_id for char_id in candidates if str(get_char_num_id(char_id)) in roster]
-            promoted = self.roll_random_direct_upgrades(theme, current, candidates, roster)
+            promoted = self.roll_random_direct_upgrades(theme, current, candidates, roster, ticket)
         for char_id in candidates:
             char_inst_id = str(get_char_num_id(char_id))
             source = roster[char_inst_id].copy()
@@ -1852,17 +1847,26 @@ class Rlv2BasicManager(ChestRoute):
         current_form = source["currentTmpl"] if "currentTmpl" in source else None
         return current_form if current_form in matching else matching[0]
 
-    def roll_random_direct_upgrades(self, theme, current, candidates, roster):
-        rules = tuple(squad_random_direct_rules(theme, current["inventory"]))
-        if not rules:
+    def roll_random_direct_upgrades(self, theme, current, candidates, roster, ticket):
+        held, own = tuple(squad_random_direct_rules(theme, current["inventory"])), veteran_ticket_rules(ticket)
+        if not held and not own:
             return set()
         characters = const_json_loader[CHARACTER_TABLE]
-        population = [
-            (char_id, characters[char_id]["rarity"],
-             set(char_form_professions(char_id, roster[str(get_char_num_id(char_id))].copy()).values()))
-            for char_id in candidates
+
+        def population(char_ids):
+            return [
+                (char_id, characters[char_id]["rarity"],
+                 set(char_form_professions(char_id, roster[str(get_char_num_id(char_id))].copy()).values()))
+                for char_id in char_ids
+            ]
+
+        promoted = roll_squad_random_direct(held, population(candidates))
+        # The ticket picks among those it can promote, which the published chances of squads do not ask for.
+        ready = [
+            char_id for char_id in candidates
+            if char_id not in promoted and roster[str(get_char_num_id(char_id))]["evolvePhase"] == 2
         ]
-        return roll_squad_random_direct(rules, population)
+        return promoted | roll_squad_random_direct(own, population(ready))
 
     def append_promotions(self, options, theme, current, ticket):
         template = player_data_template["troop"]["chars"]

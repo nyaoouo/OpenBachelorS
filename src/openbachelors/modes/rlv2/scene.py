@@ -5,9 +5,11 @@ from . import THEMES, theme_of
 
 INCIDENT = 32
 REWARD_PREVIEW_TYPES = ("NONE", "ITEM", "MISSION")
-# The client has no picture for these items: a preview or price would put a red placeholder over the icon of the option.
+# Not in the client's itempic/relic_icons: a preview or price would put a red placeholder over the option's icon.
 UNPICTURED_TYPES = (
-    "FEATURE", "HP", "HPMAX", "MAX_WEIGHT", "POPULATION", "SHIELD", "SPECIAL_ZONE_AP", "SQUAD_CAPACITY",
+    "CHAOS", "CHAOS_PURIFY", "COPPER_DRAW_NUM", "CUSTOM_TICKET", "DICE_POINT", "EXP", "FEATURE", "HP", "HPMAX",
+    "MAX_WEIGHT", "POPULATION", "SAN_POINT", "SHIELD", "SPECIAL_ZONE_AP", "SQUAD_CAPACITY", "STASH_RECRUIT_LIMIT",
+    "VISION",
 )
 
 

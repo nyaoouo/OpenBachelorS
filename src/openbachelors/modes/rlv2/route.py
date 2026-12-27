@@ -84,6 +84,29 @@ def foot_cell(nodes, node_index, column):
     return node
 
 
+def insert_cell(nodes, node_index, column):
+    """Open a column of one cell before the cells of this one; every line between the two sides runs through it."""
+    position, laid, behind = {"x": column, "y": 0}, {}, {}
+
+    def moved(place):
+        return {**place, "x": place["x"] + (place["x"] >= column)}
+
+    for node in nodes.values():
+        lines = [moved(line) for line in node["next"]]
+        crossing = {line["y"]: line for line in lines if node["pos"]["x"] < column < line["x"]}
+        if crossing:
+            behind.update(crossing)
+            lines = [line for line in lines if line["x"] < column] + [position.copy()]
+        pos = moved(node["pos"])
+        index = node_index(pos["x"], pos["y"])
+        laid[index] = {**node, "index": index, "pos": pos, "next": lines}
+    index = node_index(column, 0)
+    laid[index] = {"index": index, "pos": position, "next": [behind[row] for row in sorted(behind)]}
+    nodes.clear()
+    nodes.update(laid)
+    return nodes[index]
+
+
 def side_source(nodes, boss_type):
     """The cell before the end column for a side route: the last one without a battle, else the last one."""
     cells = column_cells(nodes, end_column(nodes, boss_type) - 1)

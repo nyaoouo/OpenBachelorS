@@ -89,8 +89,12 @@ def start_opening_crisis_battle(player_data, request, timestamp):
     }
     extra = player_data.extra_save.save_obj
     prior = extra.get(CRISIS_BATTLE)
+    is_classic = classic.is_classic(map_id)
     if _valid_attempt(prior) and all(prior.get(key) == value for key, value in selection.items()):
-        return {"result": 0, "battleId": prior["battleId"]}
+        if not is_classic or prior.get("classicMap", map_id) == extra[classic.CLASSIC_MAP]:
+            return {"result": 0, "battleId": prior["battleId"]}
+    if is_classic:
+        selection["classicMap"] = extra[classic.CLASSIC_MAP]
 
     battle_id = str(uuid4())
     extra[CRISIS_BATTLE] = {
@@ -215,8 +219,10 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
     catalog = crisis_catalog(attempt["seasonId"])
     map_id = attempt["mapId"]
     is_classic = classic.is_classic(map_id)
+    # Battles from before the season split used the level id as their only key.
+    key = attempt.get("classicMap", map_id)
     if is_classic and catalog is not None:
-        catalog = classic.with_classic_map(catalog, map_id)
+        catalog = classic.with_classic_map(catalog, key)
     if (
         catalog is None
         or map_id not in catalog["mapStageDataMap"]
@@ -225,13 +231,13 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         return crisis_battle_error("crisis_battle_catalog_unavailable")
 
     # Resume directly in the season saved at start, even if getInfo now selects another.
-    if not is_classic:
-        initialize_opening_crisis_season(player_data, catalog)
-    progress = crisis_map_progress(player_data, catalog, map_id)
     if is_classic:
+        progress = classic.map_progress(player_data, key)
         maxima = progress["scoreTotal"]
         prior_score = maxima if progress["state"] else None
     else:
+        initialize_opening_crisis_season(player_data, catalog)
+        progress = crisis_map_progress(player_data, catalog, map_id)
         prior = extra.get(CRISIS_BEST_SNAPSHOTS, {}).get(attempt["seasonId"], {}).get(map_id, {})
         prior_score, maxima = crisis_scores(progress, prior)
         if not prior and not progress["state"] and not any(prior_score):
@@ -253,7 +259,7 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score)
         record_opening_crisis_missions(catalog, progress, attempt)
         if is_classic:
-            classic.project_progress(player_data, map_id)
+            classic.project_progress(player_data, key)
         if attempt.get("assistFriend"):
             if not is_classic:
                 record_assist_win(player_data, attempt["seasonId"])

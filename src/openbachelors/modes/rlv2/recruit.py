@@ -6,6 +6,7 @@ from ...special_operator import is_special_operator
 from ...util.helper import get_char_num_id
 from ...util import run_random as random
 from ...util.run_random import choice
+from ..run_economy import economy
 from . import theme_of
 
 
@@ -25,6 +26,7 @@ INITIAL_TICKET_POOLS = {
 }
 TEMPORARY_TICKET_KINDS = ("TEMP_TICKET", "SINGLE_RAND_FREE")
 ALL_DIRECT_TICKET = r"_double_\d+_vip$"
+VETERAN_TICKET = r"_discount(_candle)?$"
 HELD_COST_KEYS = (
     "recruit_cost", "upgrade_cost", "recruit_cost_zone", "upgrade_cost_zone", "recruit_cost_once",
     "recruit_cost_char", "upgrade_cost_char",
@@ -313,6 +315,17 @@ def squad_random_direct_rules(theme, inventory):
         rarity = values["rarity"]
         rarities = rarity.split(",") if isinstance(rarity, str) else (f"TIER_{int(rarity)}",)
         yield f"{item_id}:{index}", rarities, values["profession"].split(","), int(values["count"]), float(values["pr"])
+
+
+def veteran_ticket_rules(ticket):
+    """The rules a 资深招募券 brings by itself, in the form of squad_random_direct_rules."""
+    if search(VETERAN_TICKET, ticket["id"]) is None:
+        return []
+    professions = ticket["professionList"].copy()
+    return [
+        (f"{ticket['id']}:{rarity}", (rarity,), professions, count, 1)
+        for rarity, count in economy("recruit.veteran_direct").items()
+    ]
 
 
 def roll_squad_random_direct(rules, candidates, rng=None):

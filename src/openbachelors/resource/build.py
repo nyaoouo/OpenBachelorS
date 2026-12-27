@@ -6,6 +6,7 @@ import json
 from types import MappingProxyType
 
 from .. import features
+from ..crisis_v2 import rune_icon
 from ..features.base import BuildInputs
 from ..gacha import schedule as gacha_schedule
 from . import history_level_reexport, generator_fingerprint
@@ -24,7 +25,8 @@ from .patch_cosmetics import (
     load_cover_store,
 )
 from .patch_crisis import (
-    acquire_season_art, acquired_seasons, crisis_member_names, crisis_patch, season_art_inputs,
+    RUNE_HUB, acquire_season_art, acquired_seasons, crisis_member_names, crisis_patch, icon_archive_input, icon_patch,
+    season_art_inputs,
 )
 from .patch_fields import field_compilers
 from .patch_gacha import HistoryInput, gacha_inputs, gacha_patch_and_inertia, inertia_member_name, supported_local_pools
@@ -62,6 +64,7 @@ class _BuildPlan:
     rogue_month_name: str | None
     rogue_month_input: AssetInput | None
     crisis: dict[str, AssetInput]
+    icons: dict[str, AssetInput] | None
     rogue: AssetInput | None
     graph: ResourceIndex
     portrait_hub: tuple[str, AssetInput] | None
@@ -233,6 +236,14 @@ def _plan_build(sources, stock, settings, window):
         raise ResourceJobFailure("当前客户端没有受支持的危机合约赛季。", status_code=409, retryable=False)
     if crisis:
         names.update(crisis_member_names(stock.index))
+    icons = None
+    if rune_icon.requested():
+        try:
+            hub = stock.index.by_logical(RUNE_HUB)
+            icons = {hub: sources.input_for_member(stock, hub), rune_icon.archive()["member"]: icon_archive_input()}
+        except OPTIONAL_INPUT_ERRORS as error:
+            log_off("crisis-rune-icon", str(error))
+            icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
     graph = read_resource_index(stock.raw_index)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)
@@ -248,7 +259,7 @@ def _plan_build(sources, stock, settings, window):
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
     return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
-                      rogue_month_name, rogue_month_input, crisis, rogue, graph, portrait_hub, gift_hub, gift_reason,
+                      rogue_month_name, rogue_month_input, crisis, icons, rogue, graph, portrait_hub, gift_hub, gift_reason,
                       shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
 
 
@@ -270,7 +281,7 @@ async def _try_optional(sources, asset, progress, *, allow_network=False, degrad
     return acquired, None
 
 
-async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
+async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refresh_icons):
     acquired = {}
     required = [*plan.stock_members.values()]
     if plan.rogue is not None:
@@ -308,6 +319,10 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded):
     acquired.update(await acquire_season_art(plan.crisis, lambda asset: _try_optional(
         sources, asset, progress, allow_network=allow_network, degraded=degraded,
     )))
+    if plan.icons:
+        acquired.update(await acquire_season_art({"crisis-rune-icon": plan.icons}, lambda asset: _try_optional(
+            sources, asset, progress, allow_network=allow_network or refresh_icons, degraded=degraded,
+        )))
 
     gift_reason = plan.gift_reason
     if plan.gift_hub is not None:
@@ -532,6 +547,11 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     if growth_reason is not None:
         record_warning(GROWTH_PATCH, growth_reason)
     patches = [patch for patch in (gacha, weekly, history, crisis, rogue, rogue_month, growth) if patch is not None]
+    icons = plan.icons and all(asset in acquired for asset in plan.icons.values())
+    if icons:
+        hub = stock.index.by_logical(RUNE_HUB)
+        members[hub] = sources.read_member(stock, hub, acquired[plan.icons[hub]])
+        patches.append(icon_patch(hub, _read_object(acquired[icon_archive_input()])))
     patches.extend(built.patch for _, built in feature_builds if built.patch is not None)
     startup_progress.tick()
     cosmetic = _cosmetic_result(
@@ -546,7 +566,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,
                  gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
                  growthCostEffective=growth_cost is not None and growth_reason is None,
-                 growthCostReason=growth_reason)
+                 growthCostReason=growth_reason, classicIcons=None if plan.icons is None else bool(icons))
     _check_built_in_effective(added)
     effective = dict(settings, **added)
     feature_compilers = {}
@@ -566,7 +586,9 @@ def _build_identity(stock, patches, members, compilers):
     return key, digests
 
 
-async def build_resource_candidate(publications, sources, settings, *, allow_network=False, progress=None) -> ApplyResources:
+async def build_resource_candidate(
+    publications, sources, settings, *, allow_network=False, progress=None, refresh_icons=False,
+) -> ApplyResources:
     """Prepare a verified candidate and its derived settings without changing the active publication."""
     requested, window = _requested_settings(settings)
     if progress is not None:
@@ -576,7 +598,7 @@ async def build_resource_candidate(publications, sources, settings, *, allow_net
     plan = await run_file_operation(_plan_build, sources, stock, requested, window)
     degraded = []
     acquired, remote_files, gift_reason, shop_reason, donor_reason = await _acquire_inputs(
-        sources, plan, allow_network, progress, degraded,
+        sources, plan, allow_network, progress, degraded, refresh_icons,
     )
 
     if progress is not None:

@@ -50,6 +50,8 @@ from .stock_base import StockError, log_off
 STATE_ROOT = Path("admin_data")
 STARTUP_NETWORK_BUDGET_S = 20.0
 STARTUP_REBUILD_WINDOW_S = 40.0
+# The client gives up on its version request after about 30 seconds.
+VERSION_REQUEST_WINDOW_S = 25.0
 TIMED_REFRESH_RETRY_S = 30.0
 GENERATOR_ROW = "resource-publication:generator"
 PROJECT_ERRORS = (ResourceUnavailable, InvalidResource, ResourcePublicationError, ResourcePatchError, ResourceJobFailure, StockError)
@@ -406,7 +408,7 @@ class OpeningResourceRuntime:
                 return None
             self.timed_refresh_retry = (active.revision, now + TIMED_REFRESH_RETRY_S)
             self.timed_refresh_task = task = asyncio.create_task(self._refresh_timed_resources(active))
-        done, _ = await asyncio.wait((task,), timeout=STARTUP_REBUILD_WINDOW_S)
+        done, _ = await asyncio.wait((task,), timeout=VERSION_REQUEST_WINDOW_S)
         if task in done and not task.cancelled():
             task.result()
         return await run_file_operation(self.publications.current)
@@ -414,7 +416,9 @@ class OpeningResourceRuntime:
     async def _refresh_timed_resources(self, active):
         try:
             with resource_view(None, None):
-                candidate = await build_resource_candidate(self.publications, self.sources, active.settings)
+                candidate = await build_resource_candidate(
+                    self.publications, self.sources, active.settings, refresh_icons=True,
+                )
             if _resource_refresh_due(candidate.settings):
                 logger.info("A resource window changed during candidate preparation, retrying on a later version check")
                 return None

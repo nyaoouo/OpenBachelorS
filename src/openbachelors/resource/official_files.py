@@ -12,7 +12,7 @@ from .gacha_history import archive_dependencies
 from .inputs import AssetInput, request_key
 from .patch import ResourcePatchError
 from .patch_cosmetic_covers import donor_input
-from .patch_crisis import all_crisis_archive_inputs
+from .patch_crisis import RUNE_HUB, all_crisis_archive_inputs
 from .patch_gacha import _history_inputs, _legacy_input, gacha_inputs
 from .patch_history import history_patch_members
 from .sources import packaged_cdn_input
@@ -88,6 +88,7 @@ def base_inputs(sources, stock, pool_ids) -> list[AssetInput]:
 
     lookups = (
         *(lambda kind=kind: (stock.index.locate(kind),) for kind in ASSET_PATTERNS),
+        lambda: (stock.index.by_logical(RUNE_HUB),),
         lambda: gacha_inputs(dict.fromkeys(pool_ids, "open"), stock.manifest, stock.index)[0],
         *(partial(event_members, activity_id) for activity_id in local_reopen_ids()),
     )

@@ -60,7 +60,7 @@ def season_choices():
 
 def crisis_map_progress(player_data, catalog, map_id):
     if classic.is_classic(map_id):
-        return classic.map_progress(player_data, map_id)
+        return classic.map_progress(player_data, player_data.extra_save.save_obj[classic.CLASSIC_MAP])
     season = player_data["crisisV2"]["seasons"][catalog["seasonId"]]
     if catalog["mapStageDataMap"][map_id]["stageType"] == "PERMANENT":
         return season["permanent"]

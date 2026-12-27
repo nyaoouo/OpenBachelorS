@@ -127,10 +127,10 @@
     {
       "name": "gamedata/levels/activities/act1bossrush.ab",
       "file": "gamedata_levels_activities_act1bossrush.dat",
-      "memberSha256": "55ed2af46ab93c39388b7eb0f662f6d1b7ed206ba44e72167b56e1565b2b617a",
+      "memberSha256": "affafff53ed12029d0e9817bd066f980647ff1ccfac7c200a9c0b5c1ef58768a",
       "metadata": {
-        "hash": "87f875e41077766bc4ab6ff63cd08eda",
-        "md5": "87f875e41077766bc4ab6ff63cd08eda"
+        "hash": "e51472de55be748e36e7f67a75d47653",
+        "md5": "e51472de55be748e36e7f67a75d47653"
       },
       "route": {
         "cacheable": false,

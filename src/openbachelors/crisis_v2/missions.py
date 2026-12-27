@@ -168,7 +168,7 @@ def claim_opening_crisis_missions(player_data, request):
                     grant_opening_crisis_reward(player_data, reward, items)
             bucket[mission_id] = CLAIMED
     if classic.is_classic(map_id):
-        classic.project_progress(player_data, map_id)
+        classic.project_progress(player_data, player_data.extra_save.save_obj[classic.CLASSIC_MAP])
     else:
         judge_crisis_medals(player_data, int(faketime()))
     return {"rewards": items}

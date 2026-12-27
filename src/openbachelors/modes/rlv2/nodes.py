@@ -23,6 +23,7 @@ NODE_KINDS = {
     "EXPEDITION": 2048,
     "PORTAL": 8192,
     "MISSION": 16384,
+    "STORY": STORY,
 }
 # Kinds sharing the extra cell of the `floor.variable` floors; a content says through offers(route, floor) whether it
 # can take it and through fixed(route, floor) whether it must.
@@ -184,7 +185,7 @@ NODE_CONTENT = {}
 # The order in which a floor places the contents; seeded draws depend on it, so it must not follow the imports.
 PLACEMENT_ORDER = (
     "EMPLOY", "MISSION", "REST", "WISH", "SACRIFICE", "EXPEDITION", "INCIDENT", "ENTERTAINMENT", "PORTAL",
-    "TREASURE",
+    "TREASURE", "STORY",
 )
 
 

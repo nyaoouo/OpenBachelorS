@@ -49,5 +49,6 @@
   "battle.guest_relics": {"value": 1, "source": "prts, the pages of 鸭爵, 高普尼克, 流泪小子 and 圆仔; for 小八界 the same official text 击倒后获得宝物", "about": "relics for each guest beaten in a won battle"},
   "battle.guest_relic_rarity": {"value": {"NORMAL": 43, "RARE": 54, "SUPER_RARE": 3}, "source": "local, after battle.relic_rarity of an ordinary battle; no source names the rarity", "about": "whole weights of the rarities of the relic of a guest"},
   "extra_drop.chance": {"value": {}, "source": "local", "about": "chance of the extra relic of a won battle for a squad with a drop pool, by pool id; a pool without one drops nothing"},
-  "free.relic_rarity": {"value": {"NORMAL": 37, "RARE": 54, "SUPER_RARE": 10}, "source": "local, after 得偿所愿 of rogue_6 at difficulty 6 (lubiao.wiki n=44258); no such gift was counted", "about": "whole weights of the rarities of a relic given for free, such as the extra relic of a squad; {} draws evenly over the pool"}
+  "free.relic_rarity": {"value": {"NORMAL": 37, "RARE": 54, "SUPER_RARE": 10}, "source": "local, after 得偿所愿 of rogue_6 at difficulty 6 (lubiao.wiki n=44258); no such gift was counted", "about": "whole weights of the rarities of a relic given for free, such as the extra relic of a squad; {} draws evenly over the pool"},
+  "recruit.veteran_direct": {"value": {"TIER_4": 1, "TIER_5": 1, "TIER_6": 1}, "source": "local, PRTS 傀影与猩红孤钻 says 多名 without a number", "about": "operators on a 资深招募券 that are already promoted, by rarity"}
 }

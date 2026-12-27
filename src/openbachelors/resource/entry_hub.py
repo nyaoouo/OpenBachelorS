@@ -11,6 +11,7 @@ HUB_ADDRESS = "dyn/arts/ui/stage/[uc]homeentry/entry_hub.asset"
 ASSET_BUNDLE = 142
 ROW_FORMAT = "<qQIi"
 ROW_SIZE = 24
+MAX_HUB_ENTRIES = 1024
 
 
 def entry_name():
@@ -26,7 +27,7 @@ def string_vector(record, pos):
     if pos % 4 or pos + 4 > len(record):
         return None
     count, = unpack_from("<I", record, pos)
-    if not 0 < count < 512:
+    if not 0 < count <= MAX_HUB_ENTRIES:
         return None
     cursor = pos + 4
     for _ in range(count):

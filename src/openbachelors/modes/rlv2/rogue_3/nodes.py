@@ -2,6 +2,7 @@
 from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic, roll
 from .events import INCIDENTS
+from .talks import TALKS
 
 
 # Counts come from the choice descriptions in the topic table.
@@ -96,7 +97,7 @@ WISH = Wish(
 
 
 NODES = NodeData(
-    incidents=INCIDENTS, rest=REST_CORNER, expedition=EXPEDITION,
+    incidents={**INCIDENTS, **TALKS}, rest=REST_CORNER, expedition=EXPEDITION,
     sacrifice=Sacrifice(events=SACRIFICE_EVENTS, collapse_gate=3),
     wish=WISH,
 )

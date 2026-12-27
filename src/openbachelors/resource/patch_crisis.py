@@ -7,6 +7,7 @@ from zipfile import BadZipFile, ZipFile
 from zlib import error as ZipDataError
 
 from ..crisis_v2 import assets as crisis
+from ..crisis_v2 import rune_icon
 from .gacha_bundle import read_bundle
 from .gacha_linkage_asset import check_bundle, mono_script
 from ..util.helper import get_asset_filename
@@ -18,7 +19,33 @@ from .patch import (
 )
 from .patch_hub import ENTRY_HUB_COMPILER
 from .patch_index import AssetRoute, BundleRoute
+from .sources import packaged_cdn_input
 from .stock_base import StockIndex, log_off
+
+
+RUNE_HUB = "arts/ui/[uc]crisisv2.ab"
+RUNE_HUB_ADDRESS = "dyn/arts/ui/[uc]crisisv2/runeicon/rune_icon_hub.asset"
+
+
+def icon_archive_input():
+    row = rune_icon.archive()
+    return packaged_cdn_input({**row, "cdnVersion": row["path"].split("/")[0]})
+
+
+def icon_patch(hub, payload):
+    row = rune_icon.archive()
+    name = row["member"]
+    edits = [
+        AddBundle(name, BundleArchive(payload, row["memberSha256"]), BundleMetadata(hash=row["hash"])),
+        BundleIndexEdit(name, None, BundleRoute(name)),
+    ]
+    keys = rune_icon.icon_keys()
+    for address, asset, path in crisis.resource_addresses(
+        "arts/ui/crisis/runeicon", (f"{key}.png" for key in keys), "assets/torappu/dynamicassets/",
+    ):
+        edits.append(AddressEdit(address, None, AssetRoute(address, name, asset, path)))
+        edits.append(FieldEdit(hub, ENTRY_HUB_COMPILER, (RUNE_HUB_ADDRESS, keys[asset]), None, address))
+    return Patch("crisis-rune-icon", tuple(edits))
 
 
 def crisis_member_names(index: StockIndex) -> tuple[str, str, str]:
@@ -38,7 +65,7 @@ def crisis_archive_inputs(season: crisis.CrisisSeason, platform: str = "Android"
 
 def all_crisis_archive_inputs() -> list[AssetInput]:
     """The art of every defined season, configured or not."""
-    return [asset for season in crisis.SEASONS for asset in crisis_archive_inputs(season).values()]
+    return [asset for season in crisis.SEASONS for asset in crisis_archive_inputs(season).values()] + [icon_archive_input()]
 
 
 def season_art_inputs() -> dict[str, dict[str, AssetInput]]:

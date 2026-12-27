@@ -13,6 +13,8 @@ from .totem_buff import supported_pool
 _DOUBLE_TICKETS = tuple(f"rogue_3_recruit_ticket_double_{number}" for number in range(1, 5))
 # The relic pools of the events: the rarity each is limited to.
 _RELIC_POOLS = {"pool_relic": None, "pool_small_relic": "NORMAL", "pool_rare_relic": "SUPER_RARE"}
+# The 密文板 pools of the events, in the same form.
+_TOTEM_POOLS = {"pool_all_totem": None, "pool_rare_totem": "RARE"}
 
 # PRTS: only in 深埋迷境, which is not built.
 BURIED_MAZE_ONLY = ()
@@ -182,8 +184,12 @@ INCIDENTS = {
 def resolve_event_pool(run, pool_id, key):
     """The item a pool id of an event row stands for; `key` ends with the number of the draw."""
     theme = roguelike_theme(run.theme_id)
-    if pool_id == "pool_all_totem":
-        return Random(key).choice(supported_pool(theme, totem_definitions()))
+    if pool_id in _TOTEM_POOLS:
+        rarity = _TOTEM_POOLS[pool_id]
+        pool = supported_pool(theme, totem_definitions())
+        return Random(key).choice([
+            item_id for item_id in pool if rarity is None or theme["items"][item_id]["rarity"] == rarity
+        ])
     if pool_id == "pool_double_ticket":
         return Random(key).choice(_DOUBLE_TICKETS)
     if pool_id not in _RELIC_POOLS:

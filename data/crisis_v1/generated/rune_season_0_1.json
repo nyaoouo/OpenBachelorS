@@ -1,0 +1,379 @@
+{
+  "level_rune_02-02": {
+    "source": "prts 切尔诺伯格 破碎大道 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_02-02", "code": "切尔诺伯格", "name": "破碎大道", "description": "被战火摧残的街道，路面斑驳，断壁残垣，而造成这一切的罪魁祸首依旧驻扎在这片区域。"},
+    "permanent": true,
+    "contracts": [
+      [
+        {"id": "enemy_hirman_2", "name": "目标：击碎磐石II", "level": 2, "description": "所有「碎岩者」和「碎岩者组长」的生命值提升60%，防御力增加250，攻击力提升40%，且获得隐匿效果", "column": 1, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "enemy_hirman_3", "name": "目标：击碎磐石III", "level": 3, "description": "所有「碎岩者」和「碎岩者组长」的生命值提升100%，防御力增加450，攻击力提升70%，且获得隐匿效果", "column": 1, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "enemy_bslime_1", "name": "源石环境：虫心聚变I", "level": 1, "description": "所有「高能源石虫」的生命值提升40%，且获得隐匿效果", "column": 2, "dates": ["2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "enemy_bslime_2", "name": "源石环境：虫心聚变II", "level": 2, "description": "所有「高能源石虫」的生命值提升80%，攻击力提升35%，且获得隐匿效果", "column": 2, "dates": ["2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "enemy_bslime_3", "name": "源石环境：虫心聚变III", "level": 3, "description": "所有「高能源石虫」的生命值提升150%，攻击力提升80%，获得隐匿效果且自身特殊能力不会失效", "column": 2, "dates": ["2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "enemy_atk_1", "name": "源石环境：刺激I", "level": 1, "description": "所有敌人的攻击力提升15%", "column": 3, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "enemy_atk_2", "name": "源石环境：刺激II", "level": 2, "description": "所有敌人的攻击力提升40%", "effect": "level_rune_02-02.enemy_atk_2", "column": 3, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "enemy_atk_3", "name": "源石环境：刺激III", "level": 3, "description": "所有敌人的攻击力提升80%", "effect": "level_rune_02-02.enemy_atk_3", "column": 3, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "enemy_hp_2", "name": "源石环境：活性II", "level": 2, "description": "所有敌人的生命值提升80%", "effect": "level_rune_02-02.enemy_hp_2", "column": 4, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "enemy_hp_3", "name": "源石环境：活性III", "level": 3, "description": "所有敌人的生命值提升150%", "effect": "level_rune_02-02.enemy_hp_3", "column": 4, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "char_atk_1", "name": "环境：高价值目标I", "level": 1, "description": "所有我方单位的攻击力降低15%", "effect": "level_rune_02-02.char_atk_1", "column": 5, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "char_atk_2", "name": "环境：高价值目标II", "level": 2, "description": "所有我方单位的攻击力降低30%", "effect": "level_rune_02-02.char_atk_2", "column": 5, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "char_atk_3", "name": "环境：高价值目标III", "level": 3, "description": "所有我方单位的攻击力降低50%", "column": 5, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "char_hp_1", "name": "源石环境：侵蚀I", "level": 1, "description": "所有我方单位的生命值上限降低25%", "column": 6, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "char_hp_2", "name": "源石环境：侵蚀II", "level": 2, "description": "所有我方单位的生命值上限降低50%", "effect": "level_rune_02-02.char_hp_2", "column": 6, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "char_cost_guarddefender_1", "name": "目标：应急合约", "level": 1, "description": "近卫和重装干员的部署费用提升至3倍", "column": 7, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "char_exclude_sniperhealer_2", "name": "目标：战略调度", "level": 2, "description": "禁止部署狙击和医疗干员", "column": 7, "dates": ["2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "char_exclude_ranged_3", "name": "环境：低能见度", "level": 3, "description": "禁止部署远程单位", "column": 7, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "char_cost_sniperhealer_1", "name": "目标：应急合约", "level": 1, "description": "狙击和医疗干员的部署费用提升至3倍", "column": 8, "dates": ["2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "global_costrecovery_1", "name": "目标：深度渗透I", "level": 1, "description": "部署费用的自然回复速度降低25%", "column": 9, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "global_costrecovery_2", "name": "目标：深度渗透II", "level": 2, "description": "部署费用的自然回复速度降低50%", "effect": "level_rune_02-02.global_costrecovery_2", "column": 9, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "global_squadnum_1", "name": "目标：隐秘行动I", "level": 1, "description": "最多可编入10名干员进入作战", "effect": "level_rune_02-02.global_squadnum_1", "column": 10, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]},
+        {"id": "global_squadnum_2", "name": "目标：隐秘行动II", "level": 2, "description": "最多可编入7名干员进入作战", "effect": "level_rune_02-02.global_squadnum_2", "column": 10, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "global_forbidloc_1", "name": "环境：险峻地势I", "level": 1, "description": "战场中的4个位置无法部署我方单位", "effect": "level_rune_02-02.global_forbidloc_1", "column": 11, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"], "tiles": [[1, 3], [1, 5], [2, 4], [3, 3]]},
+        {"id": "global_forbidloc_2", "name": "环境：险峻地势II", "level": 2, "description": "战场中的8个位置无法部署我方单位", "effect": "level_rune_02-02.global_forbidloc_2", "column": 11, "dates": ["2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"], "tiles": [[1, 1], [1, 3], [1, 5], [1, 6], [2, 4], [2, 5], [3, 3], [4, 8]]},
+        {"id": "global_forbidloc_3", "name": "环境：险峻地势III", "level": 3, "description": "战场中的12个位置无法部署我方单位", "effect": "level_rune_02-02.global_forbidloc_3", "column": 11, "dates": ["2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"], "tiles": [[1, 1], [1, 3], [1, 4], [1, 5], [1, 6], [2, 3], [2, 4], [2, 5], [3, 3], [4, 8], [5, 7], [6, 3]]}
+      ],
+      [
+        {"id": "global_lifepoint_1", "name": "目标：最后防线", "level": 1, "description": "我方防御点可承受的敌方数量变为1", "column": 12, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "enemy_def_1", "name": "反装甲I", "level": 1, "description": "所有敌人的防御力提升150", "effect": "level_rune_02-02.enemy_def_1", "column": 13, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ],
+      [
+        {"id": "enemy_eagent_1", "name": "目标：渗透反制", "level": 1, "description": "所有「特工」获得隐匿效果", "column": 14, "dates": ["2020-03-17", "2020-03-18", "2020-03-19", "2020-03-20", "2020-03-21", "2020-03-22", "2020-03-23", "2020-03-24", "2020-03-25", "2020-03-26", "2020-03-27", "2020-03-28", "2020-03-29", "2020-03-30"]}
+      ]
+    ]
+  },
+  "level_rune_02-01": {
+    "source": "prts 未知沙漠 荒漠 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_02-01", "code": "未知沙漠", "name": "荒漠", "description": "地处偏远的无名荒漠，贫瘠崎岖的地形为流窜至此的敌人提供了庇护，有必要在敌方进一步深入荒野前阻止他们。"},
+    "permanent": false,
+    "contracts": [
+      [
+        {"id": "enemy_hp_1", "name": "源石环境：活性I", "level": 1, "description": "所有敌人的生命值提升30%", "column": 1, "dates": ["2020-03-17", "2020-03-18"]}
+      ],
+      [
+        {"id": "global_lifepoint_1", "name": "目标：最后防线", "level": 1, "description": "我方防御点可承受的敌方数量变为1", "column": 2, "columns": [2, 2, 1], "dates": ["2020-03-17", "2020-03-18", "2020-03-25"]}
+      ],
+      [
+        {"id": "enemy_def_1", "name": "反装甲I", "level": 1, "description": "所有敌人的防御力提升100", "effect": "level_rune_02-01.enemy_def_1", "column": 3, "dates": ["2020-03-17", "2020-03-18"]}
+      ],
+      [
+        {"id": "enemy_mslime_2", "name": "源石环境：浓酸II", "level": 2, "description": "所有「酸液源石虫」与「酸液源石虫·α」的攻击力提升60%，攻击速度提升60，降低防御力的效果提升两倍", "column": 1, "dates": ["2020-03-17", "2020-03-18"]},
+        {"id": "enemy_mslime_3", "name": "源石环境：浓酸III", "level": 3, "description": "所有「酸液源石虫」与「酸液源石虫·α」的攻击力提升130%，攻击速度提升130，降低防御力的效果提升两倍", "column": 1, "dates": ["2020-03-25"]}
+      ],
+      [
+        {"id": "enemy_atk_2", "name": "源石环境：刺激II", "level": 2, "description": "所有敌人的攻击力提升70%", "effect": "level_rune_02-01.enemy_atk_2", "column": 2, "dates": ["2020-03-17", "2020-03-18"]}
+      ],
+      [
+        {"id": "global_squadnum_2", "name": "目标：隐秘行动II", "level": 2, "description": "最多可编入6名干员进入作战", "effect": "level_rune_02-01.global_squadnum_2", "column": 3, "dates": ["2020-03-17", "2020-03-18"]}
+      ],
+      [
+        {"id": "char_cost_ranged_2", "name": "环境：强制转移", "level": 2, "description": "远程单位的部署费用提升至3倍", "column": 4, "dates": ["2020-03-17", "2020-03-18"]}
+      ],
+      [
+        {"id": "char_hp_2", "name": "源石环境：侵蚀II", "level": 2, "description": "所有我方单位的生命值上限降低60%", "effect": "level_rune_02-01.char_hp_2", "column": 1, "dates": ["2020-03-25"]},
+        {"id": "char_hp_3", "name": "源石环境：侵蚀III", "level": 3, "description": "所有我方单位的生命值上限降低80%", "column": 1, "dates": ["2020-03-17", "2020-03-18"]}
+      ],
+      [
+        {"id": "enemy_movespeed_1", "name": "反机动", "level": 1, "description": "所有敌人的移动速度提升50%", "column": 2, "dates": ["2020-03-25"]}
+      ],
+      [
+        {"id": "global_forbidloc_2", "name": "环境：险峻地势II", "level": 2, "description": "战场中的10个位置无法部署我方单位", "effect": "level_rune_02-01.global_forbidloc_2", "column": 2, "dates": ["2020-03-25"], "tiles": [[1, 1], [1, 2], [2, 1], [2, 2], [3, 1], [3, 2], [4, 1], [4, 2], [5, 1], [5, 2]]}
+      ],
+      [
+        {"id": "char_cost_melee_2", "name": "环境：地表抑制", "level": 2, "description": "近战单位的部署费用提升至3倍", "column": 3, "dates": ["2020-03-25"]}
+      ],
+      [
+        {"id": "enemy_diaman_2", "name": "目标：高密度生物", "level": 2, "description": "所有「磐蟹」的生命值、攻击力与防御力提升25%，重量提升三个等级", "column": 4, "dates": ["2020-03-25"]}
+      ],
+      [
+        {"id": "enemy_attackradius_3", "name": "反狙击III", "level": 3, "description": "所有敌人的攻击范围扩大100%", "column": 2, "dates": ["2020-03-25"]}
+      ]
+    ]
+  },
+  "level_rune_02-03": {
+    "source": "prts 龙门 新街 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_02-03", "code": "龙门", "name": "新街", "description": "龙门最繁华的街道之一，如今只剩下仓促逃难所遗留的一地残骸。有部分敌人在此区域行动，并对附近的普通市民构成了威胁。"},
+    "permanent": false,
+    "contracts": [
+      [
+        {"id": "global_forbidloc_1", "name": "环境：险峻地势I", "level": 1, "description": "战场中的6个位置无法部署我方单位", "effect": "level_rune_02-03.global_forbidloc_1", "column": 1, "dates": ["2020-03-19"], "tiles": [[2, 4], [2, 5], [4, 4], [4, 5], [4, 7], [5, 5]]},
+        {"id": "global_forbidloc_2", "name": "环境：险峻地势II", "level": 2, "description": "战场中的7个位置无法部署我方单位", "effect": "level_rune_02-03.global_forbidloc_2", "column": 2, "dates": ["2020-03-26"], "tiles": [[2, 4], [2, 5], [3, 6], [4, 4], [4, 5], [4, 7], [5, 5]]}
+      ],
+      [
+        {"id": "global_lifepoint_1", "name": "目标：最后防线", "level": 1, "description": "我方防御点可承受的敌方数量变为1", "column": 2, "columns": [2, 3], "dates": ["2020-03-19", "2020-03-26"]}
+      ],
+      [
+        {"id": "enemy_movespeed_1", "name": "反机动", "level": 1, "description": "所有敌人的移动速度提升50%", "column": 3, "dates": ["2020-03-19"]}
+      ],
+      [
+        {"id": "enemy_rageth_2", "name": "源石环境：细胞自愈II", "level": 2, "description": "所有「狂暴宿主投掷手」和「狂暴宿主掷骨手」的攻击速度提升50%，不再自动损失生命", "column": 1, "dates": ["2020-03-19"]}
+      ],
+      [
+        {"id": "enemy_atk_1", "name": "源石环境：刺激I", "level": 1, "description": "所有敌人的攻击力提升15%", "column": 1, "dates": ["2020-03-26"]},
+        {"id": "enemy_atk_2", "name": "源石环境：刺激II", "level": 2, "description": "所有敌人的攻击力提升30%", "effect": "level_rune_02-03.enemy_atk_2", "column": 2, "dates": ["2020-03-19"]}
+      ],
+      [
+        {"id": "global_costrecovery_2", "name": "目标：深度渗透II", "level": 2, "description": "部署费用的自然回复速度降低40%", "effect": "level_rune_02-03.global_costrecovery_2", "column": 3, "dates": ["2020-03-19"]}
+      ],
+      [
+        {"id": "global_tokencnt_2", "name": "环境：建材短缺II", "level": 2, "description": "可部署的障碍物数量减少至3", "effect": "level_rune_02-03.global_tokencnt_2", "column": 4, "dates": ["2020-03-19"]}
+      ],
+      [
+        {"id": "enemy_hp_3", "name": "源石环境：活性III", "level": 3, "description": "所有敌人的生命值提升110%", "effect": "level_rune_02-03.enemy_hp_3", "column": 1, "dates": ["2020-03-19"]}
+      ],
+      [
+        {"id": "char_hp_1", "name": "源石环境：侵蚀I", "level": 1, "description": "所有我方单位的生命值上限降低25%", "column": 2, "dates": ["2020-03-26"]}
+      ],
+      [
+        {"id": "char_atk_2", "name": "环境：高价值目标II", "level": 2, "description": "所有我方单位的攻击力降低25%", "effect": "level_rune_02-03.char_atk_2", "column": 1, "dates": ["2020-03-26"]}
+      ],
+      [
+        {"id": "enemy_attackspeed_2", "name": "反集群", "level": 2, "description": "所有敌人的攻击速度提升50", "column": 3, "dates": ["2020-03-26"]}
+      ],
+      [
+        {"id": "enemy_rager_3", "name": "源石环境：感染增生III", "level": 3, "description": "所有「狂暴宿主士兵」和「狂暴宿主组长」的防御力、生命值和生命损失速度提升200%，攻击力提升75%，移动速度提升20%", "column": 1, "dates": ["2020-03-26"]}
+      ],
+      [
+        {"id": "global_squadnum_3", "name": "目标：隐秘行动III", "level": 3, "description": "最多可编入4名干员进入作战", "column": 2, "dates": ["2020-03-26"]}
+      ]
+    ]
+  },
+  "level_rune_01-01": {
+    "source": "prts 龙门外环 荒芜广场 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_01-01", "code": "龙门外环", "name": "荒芜广场", "description": "位于贫民窟正中间的宽阔空地。除了随意丢弃的垃圾与无家可归的流浪者外，这里还成为了敌人躲藏的最佳窝点。"},
+    "permanent": false,
+    "contracts": [
+      [
+        {"id": "global_squadnum_1", "name": "目标：隐秘行动I", "level": 1, "description": "最多可编入8名干员进入作战", "effect": "level_rune_01-01.global_squadnum_1", "column": 1, "dates": ["2020-03-20"]}
+      ],
+      [
+        {"id": "global_lifepoint_1", "name": "目标：最后防线", "level": 1, "description": "我方防御点可承受的敌方数量变为1", "column": 2, "dates": ["2020-03-20"]}
+      ],
+      [
+        {"id": "char_cost_casterdefender_1", "name": "目标：应急合约", "level": 1, "description": "术师和重装干员的部署费用提升至3倍", "column": 3, "dates": ["2020-03-20"]}
+      ],
+      [
+        {"id": "char_atk_1", "name": "环境：高价值目标I", "level": 1, "description": "所有我方单位的攻击力降低10%", "effect": "level_rune_01-01.char_atk_1", "column": 4, "dates": ["2020-03-20"]},
+        {"id": "char_atk_2", "name": "环境：高价值目标II", "level": 2, "description": "所有我方单位的攻击力降低25%", "effect": "level_rune_01-01.char_atk_2", "column": 2, "dates": ["2020-03-20"]}
+      ],
+      [
+        {"id": "char_hp_2", "name": "源石环境：侵蚀II", "level": 2, "description": "所有我方单位的生命值上限降低50%", "effect": "level_rune_01-01.char_hp_2", "column": 1, "dates": ["2020-03-20"]}
+      ],
+      [
+        {"id": "global_costrecovery_2", "name": "目标：深度渗透II", "level": 2, "description": "部署费用的自然回复速度降低50%", "effect": "level_rune_01-01.global_costrecovery_2", "column": 3, "dates": ["2020-03-20"]}
+      ],
+      [
+        {"id": "enemy_atk_3", "name": "源石环境：刺激III", "level": 3, "description": "所有敌人的攻击力提升100%", "effect": "level_rune_01-01.enemy_atk_3", "column": 1, "dates": ["2020-03-20"]}
+      ],
+      [
+        {"id": "char_exclude_ranged_3", "name": "环境：低能见度", "level": 3, "description": "禁止部署远程单位", "column": 2, "dates": ["2020-03-20"]}
+      ]
+    ]
+  },
+  "level_rune_02-04": {
+    "source": "prts 龙门 中转站 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_02-04", "code": "龙门", "name": "中转站", "description": "龙门赖以生存的物流枢纽，作为重要的战略据点陷入多方的争夺，现在，我们要取回这里的掌控权。"},
+    "permanent": false,
+    "contracts": [
+      [
+        {"id": "enemy_atk_1", "name": "源石环境：刺激I", "level": 1, "description": "所有敌人的攻击力提升15%", "column": 1, "dates": ["2020-03-21"]}
+      ],
+      [
+        {"id": "global_lifepoint_1", "name": "目标：最后防线", "level": 1, "description": "我方防御点可承受的敌方数量变为1", "column": 2, "columns": [2, 3], "dates": ["2020-03-21", "2020-03-28"]}
+      ],
+      [
+        {"id": "char_cost_guarddefender_1", "name": "目标：应急合约", "level": 1, "description": "近卫和重装干员的部署费用提升至3倍", "column": 3, "dates": ["2020-03-21"]},
+        {"id": "char_exclude_defenderguard_3", "name": "目标：战略调度", "level": 3, "description": "禁止部署近卫和重装干员", "column": 2, "dates": ["2020-03-28"]}
+      ],
+      [
+        {"id": "char_hp_2", "name": "源石环境：侵蚀II", "level": 2, "description": "所有我方单位（包括指挥终端）的生命值上限降低50%", "effect": "level_rune_02-04.char_hp_2", "column": 1, "dates": ["2020-03-21"]}
+      ],
+      [
+        {"id": "global_pcharnum_2", "name": "环境：交战区II", "level": 2, "description": "可同时部署的单位数量减少至4", "effect": "level_rune_02-04.global_pcharnum_2", "column": 2, "dates": ["2020-03-21"]}
+      ],
+      [
+        {"id": "enemy_attackspeed_2", "name": "反集群", "level": 2, "description": "所有敌人的攻击速度提升50", "column": 3, "dates": ["2020-03-21"]}
+      ],
+      [
+        {"id": "enemy_buster_3", "name": "目标：破坏分子III", "level": 3, "description": "所有「狂徒」的生命值提升150%，攻击力提高70%，攻击范围提升60%，对指挥终端造成的伤害提升至200%", "column": 1, "dates": ["2020-03-21"]}
+      ],
+      [
+        {"id": "global_costrecovery_3", "name": "目标：深度渗透III", "level": 3, "description": "部署费用的自然回复速度降低75%", "column": 2, "dates": ["2020-03-21"]}
+      ],
+      [
+        {"id": "char_atk_1", "name": "环境：高价值目标I", "level": 1, "description": "所有我方单位的攻击力降低10%", "effect": "level_rune_02-04.char_atk_1", "column": 1, "dates": ["2020-03-28"]}
+      ],
+      [
+        {"id": "enemy_movespeed_1", "name": "反机动", "level": 1, "description": "所有敌人的移动速度提升50%", "column": 2, "dates": ["2020-03-28"]}
+      ],
+      [
+        {"id": "enemy_traink_2", "name": "目标：抵御冲锋II", "level": 2, "description": "所有「欺凌者」的生命值提升100%，攻击力提升40%，法术抗性提升至40，移动速度提升30%", "column": 1, "dates": ["2020-03-28"]}
+      ],
+      [
+        {"id": "enemy_hp_2", "name": "源石环境：活性II", "level": 2, "description": "所有敌人的生命值提升60%", "effect": "level_rune_02-04.enemy_hp_2", "column": 2, "dates": ["2020-03-28"]}
+      ],
+      [
+        {"id": "level_predefines_2", "name": "环境：信号屏蔽II", "level": 2, "description": "将2个指挥终端从战场中移除", "column": 3, "dates": ["2020-03-28"]},
+        {"id": "level_predefines_3", "name": "环境：信号屏蔽III", "level": 3, "description": "将3个指挥终端从战场中移除", "column": 1, "dates": ["2020-03-28"]}
+      ]
+    ]
+  },
+  "level_rune_02-05": {
+    "source": "prts 龙门外环 霜冻废墟 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_02-05", "code": "龙门外环", "name": "霜冻废墟", "description": "在某场战役中被大面积冻结的废墟，依旧有少数敌人及失控的源石生物徘徊。偶尔能看见不合时节的雪花飞舞。"},
+    "permanent": false,
+    "contracts": [
+      [
+        {"id": "char_atk_1", "name": "环境：高价值目标I", "level": 1, "description": "所有我方单位的攻击力降低15%", "effect": "level_rune_02-05.char_atk_1", "column": 1, "dates": ["2020-03-22"]}
+      ],
+      [
+        {"id": "global_costrecovery_1", "name": "目标：深度渗透I", "level": 1, "description": "部署费用的自然回复速度降低25%", "column": 2, "dates": ["2020-03-22"]}
+      ],
+      [
+        {"id": "char_skillcd_1", "name": "源石环境：寒流", "level": 1, "description": "源石冰晶的释放间隔缩短55%", "column": 3, "dates": ["2020-03-22"]}
+      ],
+      [
+        {"id": "enemy_icebrk_2", "name": "目标：融解寒冰II", "level": 2, "description": "所有「破冰者」与「凿冰人」的生命值提升80%，攻击力提升35%", "column": 1, "dates": ["2020-03-22"]},
+        {"id": "enemy_icebrk_3", "name": "目标：融解寒冰III", "level": 3, "description": "所有「破冰者」与「凿冰人」的生命值提升110%，攻击力提升80%，防御力提升150%", "column": 1, "dates": ["2020-03-22"]}
+      ],
+      [
+        {"id": "char_debuff_1", "name": "源石环境：惰性", "level": 1, "description": "我方干员受到的晕眩、寒冷、冰冻状态持续时间提升50%", "column": 1, "dates": ["2020-03-29"]},
+        {"id": "char_debuff_2", "name": "源石环境：惰性", "level": 2, "description": "我方干员受到的晕眩、寒冷、冰冻状态持续时间提升100%", "column": 2, "dates": ["2020-03-22"]}
+      ],
+      [
+        {"id": "global_forbidloc_2", "name": "环境：险峻地势II", "level": 2, "description": "战场中的7个位置无法部署我方单位", "effect": "level_rune_02-05.global_forbidloc_2", "column": 3, "dates": ["2020-03-22"], "tiles": [[1, 1], [1, 2], [1, 7], [1, 8], [2, 2], [2, 9], [3, 10]]},
+        {"id": "global_forbidloc_3", "name": "环境：险峻地势III", "level": 3, "description": "战场中的11个位置无法部署我方单位", "effect": "level_rune_02-05.global_forbidloc_3", "column": 2, "dates": ["2020-03-29"], "tiles": [[1, 1], [1, 2], [1, 7], [1, 8], [1, 9], [2, 2], [2, 7], [2, 9], [2, 10], [3, 10], [6, 9]]}
+      ],
+      [
+        {"id": "enemy_atk_3", "name": "源石环境：刺激III", "level": 3, "description": "所有敌人的攻击力提升90%", "effect": "level_rune_02-05.enemy_atk_3", "column": 2, "dates": ["2020-03-22"]}
+      ],
+      [
+        {"id": "char_exclude_supporter_1", "name": "目标：战略调度", "level": 1, "description": "禁止部署辅助干员", "column": 2, "dates": ["2020-03-29"]}
+      ],
+      [
+        {"id": "enemy_movespeed_1", "name": "反机动", "level": 1, "description": "所有敌人的移动速度提升50%", "column": 3, "dates": ["2020-03-29"]}
+      ],
+      [
+        {"id": "enemy_hammer_2", "name": "目标：攻坚防御II", "level": 2, "description": "所有「粉碎攻坚手」的生命值提升100%，法抗提升至50，攻击速度提升15，获得免疫沉默效果", "column": 1, "dates": ["2020-03-29"]},
+        {"id": "enemy_hammer_3", "name": "目标：攻坚防御III", "level": 3, "description": "所有「粉碎攻坚手」的生命值提升150%，法抗提升至70，防御力提升120%，攻击速度提升30，获得沉默免疫效果", "column": 1, "dates": ["2020-03-29"]}
+      ],
+      [
+        {"id": "enemy_hp_2", "name": "源石环境：活性II", "level": 2, "description": "所有敌人的生命值提升60%", "effect": "level_rune_02-05.enemy_hp_2", "column": 2, "dates": ["2020-03-29"]}
+      ],
+      [
+        {"id": "global_squadnum_2", "name": "目标：隐秘行动II", "level": 2, "description": "最多可编入7名干员进入作战", "effect": "level_rune_02-05.global_squadnum_2", "column": 3, "dates": ["2020-03-29"]}
+      ]
+    ]
+  },
+  "level_rune_01-02": {
+    "source": "prts 龙门外环 无人危楼 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_01-02", "code": "龙门外环", "name": "无人危楼", "description": "此处高楼遭到战火毁坏且无人问津，而敌人占据了这处制高点，并利用视野优势据守一方。我们必须夺回这里。"},
+    "permanent": false,
+    "contracts": [
+      [
+        {"id": "enemy_atk_1", "name": "源石环境：刺激I", "level": 1, "description": "所有敌人的攻击力提升15%", "column": 1, "dates": ["2020-03-23"]},
+        {"id": "enemy_atk_2", "name": "源石环境：刺激II", "level": 2, "description": "所有敌人的攻击力提升35%", "effect": "level_rune_01-02.enemy_atk_2", "column": 1, "dates": ["2020-03-27"]}
+      ],
+      [
+        {"id": "global_lifepoint_1", "name": "目标：最后防线", "level": 1, "description": "我方防御点可承受的敌方数量变为1", "column": 2, "columns": [2, 4], "dates": ["2020-03-23", "2020-03-27"]}
+      ],
+      [
+        {"id": "char_cost_casterdefender_1", "name": "目标：应急合约", "level": 1, "description": "术师和重装干员的部署费用提升至3倍", "column": 3, "dates": ["2020-03-23"]}
+      ],
+      [
+        {"id": "enemy_attackradius_1", "name": "反狙击I", "level": 1, "description": "所有敌人的攻击范围提升50%", "column": 4, "dates": ["2020-03-23"]}
+      ],
+      [
+        {"id": "enemy_ncbow_1", "name": "目标：摧毁弓弩I", "level": 1, "description": "所有「弩手组长」的生命值提升100%，攻击速度提升50", "column": 1, "dates": ["2020-03-27"]},
+        {"id": "enemy_ncbow_2", "name": "目标：摧毁弓弩II", "level": 2, "description": "所有「弩手组长」的生命值提升300%，攻击速度提升100", "column": 1, "dates": ["2020-03-23"]}
+      ],
+      [
+        {"id": "global_forbidloc_2", "name": "环境：险峻地势II", "level": 2, "description": "战场中的5个位置无法部署我方单位", "effect": "level_rune_01-02.global_forbidloc_2", "column": 2, "dates": ["2020-03-23"], "tiles": [[1, 4], [2, 4], [3, 4], [4, 4], [5, 4]]}
+      ],
+      [
+        {"id": "enemy_movespeed_2", "name": "反机动II", "level": 2, "description": "所有敌人的移动速度提升100%", "column": 3, "dates": ["2020-03-23"]}
+      ],
+      [
+        {"id": "enemy_hp_2", "name": "源石环境：活性II", "level": 2, "description": "所有敌人的生命值提升50%", "effect": "level_rune_01-02.enemy_hp_2", "column": 2, "dates": ["2020-03-27"]},
+        {"id": "enemy_hp_3", "name": "源石环境：活性III", "level": 3, "description": "所有敌人的生命值提升120%", "effect": "level_rune_01-02.enemy_hp_3", "column": 1, "dates": ["2020-03-23"]}
+      ],
+      [
+        {"id": "global_pcharnum_1", "name": "环境：交战区I", "level": 1, "description": "可同时部署的单位数量减少至7", "effect": "level_rune_01-02.global_pcharnum_1", "column": 2, "dates": ["2020-03-27"]},
+        {"id": "global_pcharnum_2", "name": "环境：交战区II", "level": 2, "description": "可同时部署的单位数量减少至5", "effect": "level_rune_01-02.global_pcharnum_2", "column": 3, "dates": ["2020-03-27"]},
+        {"id": "global_pcharnum_3", "name": "环境：交战区III", "level": 3, "description": "可同时部署的单位数量减少至4", "effect": "level_rune_01-02.global_pcharnum_3", "column": 1, "dates": ["2020-03-27"]}
+      ],
+      [
+        {"id": "char_exclude_healer_1", "name": "目标：战略调度", "level": 1, "description": "禁止部署医疗干员", "column": 3, "dates": ["2020-03-27"]}
+      ],
+      [
+        {"id": "char_exclude_snipercaster_3", "name": "目标：战略调度", "level": 3, "description": "禁止部署狙击和术师干员", "column": 2, "dates": ["2020-03-27"]}
+      ]
+    ]
+  },
+  "level_rune_01-03": {
+    "source": "prts 切尔诺伯格 59区废墟 via server1227e and /历史合约",
+    "stage": {"levelId": "Obt/Rune/level_rune_01-03", "code": "切尔诺伯格", "name": "59区废墟", "description": "切尔诺伯格分城区，因面积较小、缺乏战略意义而遭到废弃，现已被游荡的敌方单位占据，需阻止敌人穿越我方包围网。"},
+    "permanent": false,
+    "contracts": [
+      [
+        {"id": "enemy_haxe_1", "name": "目标：破坏武装I", "level": 1, "description": "所有「武装人员」的生命值提升50%，攻击力提升25%", "column": 1, "dates": ["2020-03-24"]},
+        {"id": "enemy_haxe_2", "name": "目标：破坏武装II", "level": 2, "description": "所有「武装人员」的生命值提升80%，攻击力提升40%，法术抗性提升至50，重量提升两个等级", "column": 1, "dates": ["2020-03-30"]}
+      ],
+      [
+        {"id": "global_lifepoint_1", "name": "目标：最后防线", "level": 1, "description": "我方防御点可承受的敌方数量变为1", "column": 2, "dates": ["2020-03-24"]}
+      ],
+      [
+        {"id": "global_costrecovery_1", "name": "目标：深度渗透I", "level": 1, "description": "部署费用的自然回复速度降低25%", "column": 3, "dates": ["2020-03-24", "2020-03-30"]},
+        {"id": "global_costrecovery_3", "name": "目标：深度渗透III", "level": 3, "description": "部署费用的自然回复速度降低75%", "column": 1, "dates": ["2020-03-30"]}
+      ],
+      [
+        {"id": "char_hp_2", "name": "源石环境：侵蚀II", "level": 2, "description": "所有我方单位的生命值上限降低50%", "effect": "level_rune_01-03.char_hp_2", "column": 1, "dates": ["2020-03-24"]}
+      ],
+      [
+        {"id": "global_squadnum_2", "name": "目标：隐秘行动II", "level": 2, "description": "最多可编入6名干员进入作战", "effect": "level_rune_01-03.global_squadnum_2", "column": 2, "dates": ["2020-03-24"]},
+        {"id": "global_squadnum_3", "name": "目标：隐秘行动III", "level": 3, "description": "最多可编入4名干员进入作战", "column": 1, "dates": ["2020-03-24"]}
+      ],
+      [
+        {"id": "char_exclude_defenderguard_2", "name": "目标：战略调度", "level": 2, "description": "禁止部署近卫和重装干员", "column": 3, "dates": ["2020-03-24"]}
+      ],
+      [
+        {"id": "char_exclude_casterhealer_2", "name": "目标：战略调度", "level": 2, "description": "禁止部署术师和医疗干员", "column": 4, "dates": ["2020-03-24"]}
+      ],
+      [
+        {"id": "char_exclude_melee_3", "name": "环境：腐蚀气体", "level": 3, "description": "禁止部署近战单位", "column": 2, "dates": ["2020-03-24"]},
+        {"id": "char_exclude_ranged_3", "name": "环境：低能见度", "level": 3, "description": "禁止部署远程单位", "column": 2, "dates": ["2020-03-30"]}
+      ],
+      [
+        {"id": "global_pcharnum_1", "name": "环境：交战区I", "level": 1, "description": "可同时部署的单位数量减少至7", "effect": "level_rune_01-03.global_pcharnum_1", "column": 1, "dates": ["2020-03-30"]},
+        {"id": "global_pcharnum_2", "name": "环境：交战区II", "level": 2, "description": "可同时部署的单位数量减少至5", "effect": "level_rune_01-03.global_pcharnum_2", "column": 3, "dates": ["2020-03-30"]}
+      ],
+      [
+        {"id": "global_forbidloc_1", "name": "环境：险峻地势I", "level": 1, "description": "战场中的2个位置无法部署我方单位", "effect": "level_rune_01-03.global_forbidloc_1", "column": 2, "dates": ["2020-03-30"], "tiles": [[2, 4], [2, 5]]}
+      ],
+      [
+        {"id": "enemy_atk_2", "name": "源石环境：刺激II", "level": 2, "description": "所有敌人的攻击力提升35%", "effect": "level_rune_01-03.enemy_atk_2", "column": 2, "dates": ["2020-03-30"]}
+      ]
+    ]
+  }
+}

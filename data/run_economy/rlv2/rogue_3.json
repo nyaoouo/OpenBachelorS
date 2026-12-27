@@ -12,5 +12,9 @@
   "shop.ticket_classes": {"value": [["pioneer", "caster", "medic"], []], "source": "prts, the pages of rogue_1 to rogue_3"},
   "shop.theme_slots": {"value": 1, "source": "local, after the one good in rogue_6 at difficulty 6 (lubiao.wiki n=8227) and in rogue_4 (IS Central)"},
   "battle.guest_chance": {"value": 0.15, "source": "local, after the official level files: spawn weights 5, 5, 5 of 100"},
-  "battle.stage_guest_chance": {"value": {"ro3_t_1": [1]}, "source": "local, after the official level files: its group holds guests only"}
+  "battle.stage_guest_chance": {"value": {"ro3_t_1": [1]}, "source": "local, after the official level files: its group holds guests only"},
+  "talk.sampling_gold": {"value": 15, "source": "local, PRTS and the text say 大量 without a number", "about": "ingots of 设备坏了，就地点样 in 深渊入口 of 访谈对象 缪尔赛思"},
+  "talk.descent_weights": {"value": {"scene_ro3_month6_3": 1, "scene_ro3_month6_4": 1, "scene_ro3_month6_5": 1, "scene_ro3_month6_6": 1}, "source": "local, PRTS names the four results without chances", "about": "weights of the scenes a descent into 深渊入口 leads to, by scene id"},
+  "talk.device_chance": {"value": 0.5, "source": "local, PRTS says that the options come at random, without chances", "about": "chance that the device of 深渊入口 works on after a descent; else it overheats"},
+  "talk.find_chance": {"value": 0.5, "source": "local, PRTS says that the options come at random, without chances", "about": "chance that the notes of 深渊入口 lead to a relic after the device overheated"}
 }
