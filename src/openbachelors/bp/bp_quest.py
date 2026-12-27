@@ -15,6 +15,7 @@ from ..util.helper import (
     get_assist_lst_idx_from_friend_uid_ext,
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
+from ..util.battle_replay_manager import EXPIRED_REPLAYS
 from ..util.assist_ext import (
     squad_assist,
     profession_lst,
@@ -235,6 +236,7 @@ async def quest_saveBattleReplay(player_data, request: Request):
             return response
 
     await player_data.battle_replay_manager.save_battle_replay(stage_id, battle_replay)
+    player_data.extra_save.save_obj.get(EXPIRED_REPLAYS, {}).pop(stage_id, None)
 
     player_data["dungeon"]["stages"][stage_id]["hasBattleReplay"] = 1
     if player_data.is_opening:

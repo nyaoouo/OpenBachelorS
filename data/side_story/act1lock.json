@@ -1,0 +1,11 @@
+{
+  "reopen": {"kind": "story", "type": "INTERLOCK", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_485_pallas"],
+  "restoration": {
+    "levelBundle": "gamedata/levels/activities/act1lock.ab",
+    "unity2017": true,
+    "routes": ["BATTLE_FINISH"],
+    "homeEntrySuffix": "#1",
+    "hasTheme": false
+  }
+}

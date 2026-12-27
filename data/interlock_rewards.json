@@ -1,0 +1,7 @@
+{
+  "act1lock": {
+    "NORMAL": {"first": 2, "complete": 2, "pass": 1},
+    "INTERLOCK": {"first": 2, "complete": 0, "pass": 0},
+    "FINAL": {"first": 5, "complete": 3, "pass": 1, "perKill": 1}
+  }
+}

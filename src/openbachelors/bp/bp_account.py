@@ -13,6 +13,7 @@ from ..const.json_const import true, false, null
 from ..const.filepath import CONFIG_JSON, VERSION_JSON, TMP_DIRPATH
 from ..modes.sandbox_perm import TOPICS
 from ..util.const_json_loader import const_json_loader
+from ..util.battle_replay_manager import available_battle_replays
 from ..util.player_data import (
     PlayerData,
     is_opening_mode,
@@ -161,9 +162,12 @@ async def account_syncData(request: Request):
     log_in_crisis(player_data, t)
     player_data["status"]["lastRefreshTs"] = t
 
-    battle_replay_lst = await player_data.battle_replay_manager.get_battle_replay_lst()
+    battle_replay_lst = await available_battle_replays(player_data)
+    stages = player_data["dungeon"]["stages"]
     for stage_id in battle_replay_lst:
-        player_data["dungeon"]["stages"][stage_id]["hasBattleReplay"] = 1
+        # An older save put back by hand may lack a stage whose replay is still there.
+        if stage_id in stages:
+            stages[stage_id]["hasBattleReplay"] = 1
 
     hints.forget(player_data)
     notice.login(player_data)

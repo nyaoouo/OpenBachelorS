@@ -1,6 +1,7 @@
 from ..const.filepath import ACTIVITY_TABLE, MEDAL_TABLE, STAGE_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
+from ..side_story.records import RECORDS
 from .award import (
     award_opening_medal,
     has_earned_medal,
@@ -114,6 +115,12 @@ def _battle_reward_window(activity, attempt, timestamp, *, practice_counts=False
     ):
         return None
 
+    record = RECORDS.get(activity["id"])
+    if record is not None and record.level_tables:
+        config = const_json_loader[ACTIVITY_TABLE]["activity"][activity["type"]][activity["id"]]
+        if started_at <= battle_end and any(stage_id in config[table] for table in record.level_tables):
+            return reward_window
+        return None
     stages = const_json_loader[STAGE_TABLE]["stages"]
     if stage_id in stages and (
         transferred_battle(attempt) or side_story_stage_is_open(stages[stage_id], started_at, battle_end=battle_end)

@@ -13,6 +13,21 @@ from .helper import (
 from .db_manager import IS_DB_READY, get_db_conn_or_pool
 
 
+EXPIRED_REPLAYS = "expired_battle_replays"
+
+
+def expire_battle_replay(player_data, stage_id):
+    stages = player_data["dungeon"]["stages"]
+    if stage_id in stages and stages[stage_id]["hasBattleReplay"]:
+        player_data.extra_save.save_obj.setdefault(EXPIRED_REPLAYS, {})[stage_id] = True
+        stages[stage_id]["hasBattleReplay"] = 0
+
+
+async def available_battle_replays(player_data):
+    expired = player_data.extra_save.save_obj.get(EXPIRED_REPLAYS, {})
+    return [key for key in await player_data.battle_replay_manager.get_battle_replay_lst() if key not in expired]
+
+
 class AbstractBattleReplayManager(ABC):
     @abstractmethod
     async def load_battle_replay(self, stage_id: str) -> str:

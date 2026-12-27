@@ -191,7 +191,7 @@ class HistoricalAssets:
                 for row in receipts if row["event"] == activity_id and row["version"] == manifest["versionId"]
             }
         self.manifest = stock.Manifest(manifest)
-        self.entry_address = f"arts/ui/stage/[uc]homeentry/{activity_id}"
+        self.entry_address = self.restoration.hubs(activity_id)["homeentry"]
         self.required.add(self.entry_address)
         self.files = {}
         self.digests = {}

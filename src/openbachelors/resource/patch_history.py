@@ -14,6 +14,7 @@ from ..util import startup_progress
 from . import stock_base
 from ..util.helper import get_asset_filename
 from ..side_story.local_reopen import local_reopen_record
+from ..side_story.records import RECORDS
 from ..side_story.history import _activity_asset_map
 from ..side_story.reopen import build_reopen_window
 from .inputs import member_names
@@ -237,9 +238,7 @@ def _check_delta(activity_id, data, directory, receipts):
         ):
             raise ValueError("address row")
     _sorted_unique([row["address"] for row in addresses], "addresses")
-    if data["hubs"] != {
-        "homeentry": f"arts/ui/stage/[uc]homeentry/{activity_id}", "theme": f"arts/ui/stage/hometheme/{activity_id}",
-    }:
+    if data["hubs"] != RECORDS.get(activity_id).restoration.hubs(activity_id):
         raise ValueError("hubs")
     sprites = _sprite_hubs(data)
     if any(type(value) is not str or not value for row in sprites for value in row.values()):
@@ -279,10 +278,10 @@ def _shared_bundles(index, delta, activity_id):
     if _base_record(activity_id):
         names["hub"] = index.locate("hub")
     if delta is not None:
-        names.update(
-            hub=index.locate("hub"), theme=index.by_logical("arts/ui/stage/hometheme/theme_hub.ab"),
-            config=index.by_logical("config/common.ab"),
-        )
+        names["hub"] = index.locate("hub")
+        if "theme" in delta.data["hubs"]:
+            names["theme"] = index.by_logical("arts/ui/stage/hometheme/theme_hub.ab")
+        names["config"] = index.by_logical("config/common.ab")
         names.update((row["hub"], sprite_hub_bundle(index, row["hub"])) for row in _sprite_hubs(delta.data))
         if delta.data["monoScripts"]:
             names["scripts"] = index.scripts_name()
@@ -621,11 +620,12 @@ def _delta_operations(delta, entries, raw_index, stock, names, members, read_mem
         path = f"{delta.directory.name}/{row['file']}"
         inputs[path] = delta.receipts[path].get("sha256", row["memberSha256"])
     known = index.addresses.keys() | addresses.keys()
-    hub_rows = [
-        ("hub", entry_hub.HUB_ADDRESS, activity, data["hubs"]["homeentry"]),
-        ("theme", THEME_HUB_ADDRESS, activity, data["hubs"]["theme"]),
-        *((row["hub"], f"dyn/{row['hub']}.asset", row["key"], row["value"]) for row in _sprite_hubs(data)),
-    ]
+    hub_rows = [("hub", entry_hub.HUB_ADDRESS, activity, data["hubs"]["homeentry"])]
+    if "theme" in data["hubs"]:
+        hub_rows.append(("theme", THEME_HUB_ADDRESS, activity, data["hubs"]["theme"]))
+    hub_rows.extend(
+        (row["hub"], f"dyn/{row['hub']}.asset", row["key"], row["value"]) for row in _sprite_hubs(data)
+    )
     for kind, address, key, value in hub_rows:
         current = _hub_values(members[names[kind]], address)
         if key not in current:

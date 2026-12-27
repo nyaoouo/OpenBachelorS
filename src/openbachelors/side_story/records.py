@@ -46,6 +46,15 @@ class Restoration:
     audio_bundles: frozenset[str] = frozenset()
     # Story backgrounds the current bundle with the same CAB lacks
     background_bundle: str | None = None
+    # Some early events offered numbered home entries and no stage theme.
+    home_entry_suffix: str = ""
+    has_theme: bool = True
+
+    def hubs(self, activity_id):
+        entries = {"homeentry": f"arts/ui/stage/[uc]homeentry/{activity_id}{self.home_entry_suffix}"}
+        if self.has_theme:
+            entries["theme"] = f"arts/ui/stage/hometheme/{activity_id}"
+        return entries
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -58,6 +67,8 @@ class SideStoryRecord(Entry):
     favor_operators: tuple[str, ...] | None = None
     # Exchange shop shelf: name, source and groups of rows (`shop`)
     shop: ConstJson | None = None
+    # Sections of the activity table that own the levels instead of stage_table.
+    level_tables: tuple[str, ...] = ()
     # How its archived resources are rebuilt (`restoration`)
     restoration: Restoration | None = None
 
@@ -90,6 +101,7 @@ def _restoration(raw):
     names = {
         "levelBundle": "level_bundle", "levels": "levels", "unity2017": "unity_2017", "stageActivityId": "stage_activity_id",
         "routes": "routes", "lightingBundle": "lighting_bundle", "audioBundles": "audio_bundles", "backgroundBundle": "background_bundle",
+        "homeEntrySuffix": "home_entry_suffix", "hasTheme": "has_theme",
     }
     values = {names[key]: value for key, value in raw.items()}
     for name in {"routes", "audio_bundles"} & values.keys():
@@ -101,6 +113,7 @@ def _restoration(raw):
 PARTS = {
     "favorOperators": ("favor_operators", tuple),
     "shop": ("shop", ConstJson),
+    "levelTables": ("level_tables", tuple),
     "restoration": ("restoration", _restoration),
 }
 

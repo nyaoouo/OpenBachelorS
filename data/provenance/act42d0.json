@@ -1,0 +1,5 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "Reopen 纷争演绎 as a solo event. CN announcement 2023095012, activity_table basicInfo and ungroupedMedalIds.", "recorded": "2026-12-27"},
+  {"target": "/levelTables", "class": "生成", "source": "CN activity_table TYPE_ACT42D0. Twelve rated battles and five challenges have their own levelId rows outside stage_table.", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 23-10-08-17-52-18-288259 on 26-12-23-16-37-55-81331393. Legacy index and act_asset_map BATTLE_FINISH. Local repairs for client 2.8.01: avatar container of the result page, and the lava tile as tile_volcano_idle_act42d0 with the material the current prefab lost.", "recorded": "2026-12-27"}
+]

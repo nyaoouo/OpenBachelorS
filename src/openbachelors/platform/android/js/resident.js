@@ -5076,6 +5076,28 @@ ${stackText(stackTrace, Log, error)}`);
         });
         log(`battle_speed_cycle _maxSpeedLevel +0x${offset.toString(16)} -> ${count} at ${address}`);
       }
+    },
+    {
+      name: "act42d0_challenge_result",
+      install() {
+        const view = Il2Cpp.domain.assembly("Assembly-CSharp").image.class("Torappu.Activity.Act42D0.Act42D0BattleFinishView");
+        const init = view.method("OnInit", 0);
+        const render2 = view.method("_RenderSquadView", 0);
+        view.field("m_avatar");
+        view.field("m_displayState");
+        render2.implementation = function() {
+          const page = this;
+          if (!page.field("m_avatar").value.isNull())
+            page.method("_RenderSquadView", 0).invoke();
+        };
+        init.implementation = function() {
+          const page = this;
+          page.method("OnInit", 0).invoke();
+          const state = page.field("m_displayState").value;
+          if (!state.isNull() && state.class.name === "SquadDisplayState")
+            page.method("_RenderSquadView", 0).invoke();
+        };
+      }
     }
   ];
   var added = [];

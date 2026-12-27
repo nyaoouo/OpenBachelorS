@@ -14,6 +14,7 @@ from ..crisis_v2 import assets as crisis_v2_assets
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.helper import get_asset_filename
 from .local_reopen import local_reopen_record
+from .records import RECORDS
 from .reopen import ACTIVITY_ID, json_field, side_story_basic
 from .history import HistoricalAssets
 
@@ -48,6 +49,19 @@ class _Windows:
 
 def level_addresses(activity_id):
     """Reruns use the original stage ids, so resolve ownership through the current zones."""
+    record = RECORDS.get(activity_id)
+    if record is not None and record.level_tables:
+        config = const_json_loader[ACTIVITY_TABLE]["activity"][record.reopen.type][activity_id]
+        for table in record.level_tables:
+            rows = json_field(config, table)
+            if not rows:
+                raise stock.StockError(f"活动 {activity_id} 缺少关卡表 {table}。")
+            for key, row in rows:
+                level = json_field(row, "levelId")
+                if not level:
+                    raise stock.StockError(f"活动 {activity_id} 的关卡 {key} 缺少资源路径。")
+                yield "gamedata/levels/" + level.lower()
+        return
     zones = {zone for zone, owner in const_json_loader[ACTIVITY_TABLE]["zoneToActivity"] if owner == activity_id}
     for _, row in const_json_loader[STAGE_TABLE]["stages"]:
         if row["zoneId"] in zones and row["levelId"]:
@@ -99,7 +113,10 @@ def _windows(activity_id):
         (key for key, row in stage_table["stages"] if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY"),
         stage_table["stageValidInfo"],
     )
-    if not zones or not stages:
+    if RECORDS.get(activity_id).level_tables:
+        if not parts:
+            raise stock.StockError("活动缺少可延长窗口的独立关卡。")
+    elif not zones or not stages:
         raise stock.StockError("活动缺少可延长窗口的区域或关卡。")
     points = activity["syncPoints"]
     sync_points = tuple(value for _, value in points[activity_id]) if activity_id in points else ()
@@ -381,19 +398,21 @@ def _write_publication(parent_version, window, roots, plan):
         hub_archive = entry_hub.build_bundle(
             hub_entry["name"], hub_bundle, plan.activity_id, history.entry_address,
         )
-        theme_name = stock.stock_index().by_logical("arts/ui/stage/hometheme/theme_hub.ab")
-        theme_entry, theme_filename, theme_bundle = parent_asset(theme_name, standalone=True)
-        theme_archive = entry_hub.build_bundle(
-            theme_name, theme_bundle, plan.activity_id, f"arts/ui/stage/hometheme/{plan.activity_id}",
-            hub_address="dyn/arts/ui/stage/hometheme/theme_hub.asset",
-        )
+        theme_archive = None
+        if history.restoration.has_theme:
+            theme_name = stock.stock_index().by_logical("arts/ui/stage/hometheme/theme_hub.ab")
+            theme_entry, theme_filename, theme_bundle = parent_asset(theme_name, standalone=True)
+            theme_archive = entry_hub.build_bundle(
+                theme_name, theme_bundle, plan.activity_id, history.restoration.hubs(plan.activity_id)["theme"],
+                hub_address="dyn/arts/ui/stage/hometheme/theme_hub.asset",
+            )
         route_name = stock.stock_index().by_logical("config/common.ab")
         route_entry, route_filename, route_bundle = parent_asset(route_name, standalone=True)
         route_archive = history.restore_activity_routes(route_name, route_bundle)
         identity_data.extend((
             history.digests, sha256(history_index).hexdigest(), sha256(hub_archive).hexdigest(),
             sha256(history.scripts[1]).hexdigest() if history.scripts else None,
-            sha256(theme_archive).hexdigest(),
+            sha256(theme_archive).hexdigest() if theme_archive is not None else None,
             sha256(route_archive).hexdigest(),
             {name: sha256(asset).hexdigest() for name, (_, asset) in history.files.items() if isinstance(asset, bytes)},
         ))
@@ -416,8 +435,9 @@ def _write_publication(parent_version, window, roots, plan):
     if history is not None:
         hub_entry.pop("pid", None)
         replacements.append((hub_entry, hub_filename, hub_archive))
-        theme_entry.pop("pid", None)
-        replacements.append((theme_entry, theme_filename, theme_archive))
+        if theme_archive is not None:
+            theme_entry.pop("pid", None)
+            replacements.append((theme_entry, theme_filename, theme_archive))
         route_entry.pop("pid", None)
         replacements.append((route_entry, route_filename, route_archive))
         if history.scripts is not None:

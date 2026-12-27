@@ -5,8 +5,8 @@ from ..util.faketime import faketime
 from . import act24side, act36side, act42side, act44side, act45side, act46side, act53side, act54side, act55side
 from .base import Activity, SideStoryPlay, in_window, table_rows
 from .by_type import (
-    act_dp, act_football, arcade, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs,
-    collection, enemy_duel, login_only, ministory, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
+    act42d0, act_dp, act_football, arcade, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs,
+    collection, enemy_duel, interlock, login_only, ministory, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
 )
 
 
@@ -27,7 +27,7 @@ SIDE_STORIES: Registry[SideStoryPlay] = Registry(
     "side-stories",
     lambda: (
         act45side.ENTRY, act46side.ENTRY, act53side.ENTRY, act54side.ENTRY, act55side.ENTRY, act24side.ENTRY,
-        act36side.ENTRY, act42side.ENTRY, act44side.ENTRY,
+        act36side.ENTRY, act42side.ENTRY, act44side.ENTRY, act42d0.ENTRY, interlock.ENTRY,
         ministory.ENTRY, arcade.ENTRY, boss_rush.ENTRY, vec_break_v2.ENTRY, act_dp.ENTRY, enemy_duel.ENTRY, act_football.ENTRY,
     ),
 )

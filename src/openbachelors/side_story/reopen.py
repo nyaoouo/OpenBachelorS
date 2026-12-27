@@ -267,6 +267,14 @@ def active_reopen_version():
     return _published_version(settings, _configured_window(settings))
 
 
+def _display_name(activity_id, name):
+    """The name in the table, told apart from the original event and from other editions of the same name."""
+    if local_reopen_record(activity_id).kind == "rerun" and not name.endswith("复刻"):
+        return f"{name}·复刻"
+    editions = [key for key in reversed(local_reopen_ids()) if (row := side_story_basic(key)) and row["name"] == name]
+    return f"{name} #{editions.index(activity_id) + 1:02}" if len(editions) > 1 else name
+
+
 def reopen_settings():
     active = active_resources()
     settings = (active.settings["sideStoryReopen"] or {}) if active else _read_settings()
@@ -297,7 +305,7 @@ def reopen_settings():
             continue
         activities.append({
             "id": activity_id,
-            "name": basic["name"],
+            "name": _display_name(activity_id, basic["name"]),
             "originalBattleEndTime": basic["endTime"],
             "rewardDuration": basic["rewardEndTime"] - basic["endTime"],
             "bundledBattleEndTime": None,

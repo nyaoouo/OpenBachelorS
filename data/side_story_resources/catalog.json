@@ -9537,6 +9537,742 @@
         }
       ],
       "dynamicModels": []
+    },
+    "act42d0": {
+      "directory": "26-12-23-16-37-55-d7554858778069d9",
+      "delta": "26-12-23-16-37-55-d7554858778069d9/delta.json",
+      "levelBundle": "gamedata/levels/activities.ab",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_01",
+          "asset": "level_act42d0_01",
+          "originalPathId": -5533075808397708031,
+          "signedSourceSha256": "ff6f2348c2917e475947a5b9e934dbf448d443e8476965f6d735cd7234eee3bd",
+          "v080FlatbufferSha256": "35a42ca019f19088250bc571c60353c021225da155c4c2c686138a1871f65867",
+          "v080Size": 6384,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_02",
+          "asset": "level_act42d0_02",
+          "originalPathId": 5379035133192891719,
+          "signedSourceSha256": "cbeb3ae59b8f86e149037bfd5af683490bdbf83ee1f3666de86f9b876e56a37f",
+          "v080FlatbufferSha256": "5279089038d908c379227399ee7f429975b220485fd3d8812d65dd5f68cb1b75",
+          "v080Size": 7420,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_03",
+          "asset": "level_act42d0_03",
+          "originalPathId": 5539725706275325546,
+          "signedSourceSha256": "aa2ab49180be48f356c872d28df394f3f03e981bc3892daabf94b39dc8cbe446",
+          "v080FlatbufferSha256": "8d8ad49975ddc9b9bc726b20b522d58b48800077999a25d309ff357c6fa4ce5e",
+          "v080Size": 7820,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_04",
+          "asset": "level_act42d0_04",
+          "originalPathId": -1927181994778730313,
+          "signedSourceSha256": "e24f9cf8f4bb76b250c1202e9be4eb386b75f40dd844d97e37d618fcb2541e13",
+          "v080FlatbufferSha256": "7d670e56fe1399d2f882406cfe8d13171bbcd3cde85efc8829dab4d710136b84",
+          "v080Size": 11532,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_05",
+          "asset": "level_act42d0_05",
+          "originalPathId": -7891973056619513471,
+          "signedSourceSha256": "065691e477040f66ec338dbf1023885fdf2a62d2c800cdeb9a27ffb7aac57ff3",
+          "v080FlatbufferSha256": "2424b77c49824b67d38096c9dcd072fd1a3b93e8dd356175f5197f88c8f05a2c",
+          "v080Size": 11776,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_06",
+          "asset": "level_act42d0_06",
+          "originalPathId": -6959834052875465246,
+          "signedSourceSha256": "b27d8668d1297b80b240f8bcffcfb69fe08bcdf09b3fe79c45dd85b03a63c270",
+          "v080FlatbufferSha256": "2570d9b550c5732743c7628d389ec0eb3ca21ae6a5bed9205f9f0ba8d2fd3a51",
+          "v080Size": 11904,
+          "verifiedEnemyAttributeTables": 3
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_07",
+          "asset": "level_act42d0_07",
+          "originalPathId": -3973926160590598292,
+          "signedSourceSha256": "e28bd50e4bab5e84f9a40875cc11d29ecfecbdc47c5369c998c68c8e75adb2ad",
+          "v080FlatbufferSha256": "b0b133711eda60ae1028b5f1676fa734cc4dd784fabcf434528003d9cef9ce4f",
+          "v080Size": 9088,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_08",
+          "asset": "level_act42d0_08",
+          "originalPathId": -3242666695633341528,
+          "signedSourceSha256": "261fbe5793bfda610943c97b549e466d44a90a78cfec16f86873838d6ac0d5b4",
+          "v080FlatbufferSha256": "d84eae4d3f2161bd499b2d23fc1f3cf6d3273988e4439ed582565b5cca5df6b2",
+          "v080Size": 9772,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_09",
+          "asset": "level_act42d0_09",
+          "originalPathId": -939103767393075007,
+          "signedSourceSha256": "3a9366593937ec74876dcce3d1e038894d88a31560d01dca842d95b582f42f1b",
+          "v080FlatbufferSha256": "33c2de8a398fee5c3ba9103d6d79534410d63f927db77876f5e70c76dd9cc6eb",
+          "v080Size": 10616,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_10",
+          "asset": "level_act42d0_10",
+          "originalPathId": -7016910744503587028,
+          "signedSourceSha256": "7a98b635e2585471820c1fddab41a547fc1ea34920bf62f60f265e544ddb27ee",
+          "v080FlatbufferSha256": "078d5ce87da15d21a774cb7996625043a7b60c7d01aaae93ba9246bab4fa2fe7",
+          "v080Size": 13488,
+          "verifiedEnemyAttributeTables": 9
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_11",
+          "asset": "level_act42d0_11",
+          "originalPathId": -8693253607072404460,
+          "signedSourceSha256": "ce1d479a7c4452043f588dbb26af3c57e4f285dc254442e460512d53de9431a5",
+          "v080FlatbufferSha256": "efd9779c048e29da9f09e26c9033f37ecc2474ccb556664f1251f0f5681dfb61",
+          "v080Size": 13764,
+          "verifiedEnemyAttributeTables": 9
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_12",
+          "asset": "level_act42d0_12",
+          "originalPathId": 2928683627802303091,
+          "signedSourceSha256": "76dc710f789d90b91718c56c7fa9c28c4a425163e6ede27bd909ecb88d36e952",
+          "v080FlatbufferSha256": "7739e3dd89e987d03c0c38d6ea15c662d069eb1311820e2e77e197c4648b35bc",
+          "v080Size": 14492,
+          "verifiedEnemyAttributeTables": 10
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_sp01",
+          "asset": "level_act42d0_sp01",
+          "originalPathId": -5948806161983907830,
+          "signedSourceSha256": "612d8871917bcf4b61d62f36a9ce69a9868c6f2b367148d4422b3b36112b833f",
+          "v080FlatbufferSha256": "8ab17b3e163d021e3653c9d2cb7c40d1161f0e79ae20d3020d868369bef0e6a0",
+          "v080Size": 23724,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_sp02",
+          "asset": "level_act42d0_sp02",
+          "originalPathId": 5088471624250591894,
+          "signedSourceSha256": "c73eb951dcf37f82ba062f612fec321bd2f6f881a22d281e579d97c00752386f",
+          "v080FlatbufferSha256": "c36ebdb81cfa90e3052d421f5be04b729c9d35585dbe535eb5f4b80a9aceee19",
+          "v080Size": 17096,
+          "verifiedEnemyAttributeTables": 5
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_sp03",
+          "asset": "level_act42d0_sp03",
+          "originalPathId": -309934977676118186,
+          "signedSourceSha256": "1c096ce809071c3561144d13acb12c6d7d84cb5bb27e6039b130838539e15c24",
+          "v080FlatbufferSha256": "b1940c2a969c886839ed7ce462e6973e332002807c8393af8bbfaaa4544775d3",
+          "v080Size": 13648,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_sp04",
+          "asset": "level_act42d0_sp04",
+          "originalPathId": 3141517271854242177,
+          "signedSourceSha256": "0213c367b62c14d49c4908b08b9d95b2016dcc1505987f79e5003e6b388832c5",
+          "v080FlatbufferSha256": "68469b549c13102ec0dea1fa45ec707667b643f872751eac96ab046b42d0a84d",
+          "v080Size": 23972,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "address": "gamedata/levels/activities/act42d0/level_act42d0_sp05",
+          "asset": "level_act42d0_sp05",
+          "originalPathId": 6821196728832118320,
+          "signedSourceSha256": "d068a7ed8906c2ba11190e7fe3afc7b8c466dba1aa45e61895e2d1412f202335",
+          "v080FlatbufferSha256": "e9484433e1172b924ccf3ed69317524587f7af4b8cacc0673d9e237d50163f59",
+          "v080Size": 13636,
+          "verifiedEnemyAttributeTables": 0
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act42d0.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/activity_[uc]act42d0.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act42d0_1_0.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/arts_ui_stage_mappreview_h2_act42d0_1_0.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act42d0_a_0.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/arts_ui_stage_mappreview_h2_act42d0_a_0.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act17d1d0/m_bat_multi2_intro.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/audio_sound_beta_2_music_act17d1d0_m_bat_multi2_intro.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act17d1d0/m_bat_multi2_loop.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/audio_sound_beta_2_music_act17d1d0_m_bat_multi2_loop.dat"
+        },
+        {
+          "name": "audio/sound_beta_2/music/act42d0/m_sys_act42d0_loop.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/audio_sound_beta_2_music_act42d0_m_sys_act42d0_loop.dat"
+        },
+        {
+          "name": "gamedata/levels/activities.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/gamedata_levels_activities.dat"
+        },
+        {
+          "name": "local/history/act42d0/[uc]shaders.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_[uc]shaders.dat"
+        },
+        {
+          "name": "local/history/act42d0/activity_commonassets.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_activity_commonassets.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_[pack]common.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_[pack]common.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_maps_map_cave_background_mesh_bg_cave.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_cave_background_mesh_bg_cave.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_maps_map_cave_background_mesh_light_help.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_cave_background_mesh_light_help.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_maps_map_cave_res.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_cave_res.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_maps_map_volcano_res.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_volcano_res.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_ui_[uc]battlecommon.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_ui_[uc]battlecommon.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_ui_[uc]common.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_ui_[uc]common.dat"
+        },
+        {
+          "name": "local/history/act42d0/arts_ui_stage_[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act42d0/audio_custom_se_act42d0.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_audio_custom_se_act42d0.dat"
+        },
+        {
+          "name": "local/history/act42d0/battle_[pack]common.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_battle_[pack]common.dat"
+        },
+        {
+          "name": "local/history/act42d0/spritepack_ui_equip_type_direction_hub_h2_0.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_spritepack_ui_equip_type_direction_hub_h2_0.dat"
+        },
+        {
+          "name": "local/history/act42d0/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_spritepack_ui_sub_profession_icon_hub_h2_0.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_01/level_act42d0_01.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_01_level_act42d0_01.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_01/level_act42d0_01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_01_level_act42d0_01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_02/level_act42d0_02.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_02_level_act42d0_02.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_02/level_act42d0_02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_02_level_act42d0_02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_03/level_act42d0_03.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_03_level_act42d0_03.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_03/level_act42d0_03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_03_level_act42d0_03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_04/level_act42d0_04.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_04_level_act42d0_04.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_04/level_act42d0_04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_04_level_act42d0_04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_05/level_act42d0_05.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_05_level_act42d0_05.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_05/level_act42d0_05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_05_level_act42d0_05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_06/level_act42d0_06.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_06_level_act42d0_06.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_06/level_act42d0_06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_06_level_act42d0_06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_07/level_act42d0_07.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_07_level_act42d0_07.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_07/level_act42d0_07/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_07_level_act42d0_07_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_08/level_act42d0_08.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_08_level_act42d0_08.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_08/level_act42d0_08/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_08_level_act42d0_08_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_09/level_act42d0_09.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_09_level_act42d0_09.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_09/level_act42d0_09/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_09_level_act42d0_09_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_10/level_act42d0_10.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_10_level_act42d0_10.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_10/level_act42d0_10/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_10_level_act42d0_10_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_11/level_act42d0_11.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_11_level_act42d0_11.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_11/level_act42d0_11/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_11_level_act42d0_11_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_12/level_act42d0_12.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_12_level_act42d0_12.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_12/level_act42d0_12/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_12_level_act42d0_12_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp01/level_act42d0_sp01.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp01_level_act42d0_sp01.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp01/level_act42d0_sp01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp01_level_act42d0_sp01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp02/level_act42d0_sp02.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp02_level_act42d0_sp02.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp02/level_act42d0_sp02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp02_level_act42d0_sp02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp03/level_act42d0_sp03.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp03_level_act42d0_sp03.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp03/level_act42d0_sp03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp03_level_act42d0_sp03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp04/level_act42d0_sp04.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp04_level_act42d0_sp04.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp04/level_act42d0_sp04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp04_level_act42d0_sp04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp05/level_act42d0_sp05.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp05_level_act42d0_sp05.dat"
+        },
+        {
+          "name": "scenes/activities/act42d0/level_act42d0_sp05/level_act42d0_sp05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp05_level_act42d0_sp05_lightingdata.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act42d0.ab",
+          "path": "26-12-23-16-37-55-d7554858778069d9/spritepack_ui_zone_home_theme_act42d0.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act1lock": {
+      "directory": "26-12-23-16-37-55-34215ad780df938b",
+      "delta": "26-12-23-16-37-55-34215ad780df938b/delta.json",
+      "levelBundle": "gamedata/levels/activities/act1lock.ab",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_a-01",
+          "asset": "level_act1lock_a-01",
+          "originalPathId": -2471188920470996787,
+          "signedSourceSha256": "0498db2802823d5968720fe9ac9eb57af8cf25f51dbf7bc4fd00a0f9d92884a5",
+          "v080FlatbufferSha256": "bedb9aaa2ffc905f2aa797ebf5763fb61861e1b447516a23cb63016816150f58",
+          "v080Size": 9824,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_a-02",
+          "asset": "level_act1lock_a-02",
+          "originalPathId": 4937385684367851452,
+          "signedSourceSha256": "25a10bffe1b0cfaa5f5eb9c7041793ab8eb9228a2dccb1d6763db8ff2320330d",
+          "v080FlatbufferSha256": "e0e9bffe8ded2c20995318d6b585f6cd059ac02ce18dfe41bc3312352ff1e711",
+          "v080Size": 14544,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_a-03",
+          "asset": "level_act1lock_a-03",
+          "originalPathId": 7500949029272665501,
+          "signedSourceSha256": "907217a3c64a8e301f90ca0aae9a9710e9d9b741a7a39940a61978c8de3ec90b",
+          "v080FlatbufferSha256": "e7af5bfed6f7aa99f590b86b5b9b5d4221b7a51ba854d51dfe08d15665eff390",
+          "v080Size": 7512,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_a-04",
+          "asset": "level_act1lock_a-04",
+          "originalPathId": -2386161450127602092,
+          "signedSourceSha256": "993f704661258923859b1a27a294d913579ca0669abcc548541556fb67aa14d0",
+          "v080FlatbufferSha256": "7b538169f483789e4671cdae17734332e1d5f8661782ddc1f52f2c7fb3a7572c",
+          "v080Size": 8560,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_b-01",
+          "asset": "level_act1lock_b-01",
+          "originalPathId": -97169353505569699,
+          "signedSourceSha256": "e10a8c468349f8b33703e873cb8a320d5cca4d06859db6bb033f12627bd680bd",
+          "v080FlatbufferSha256": "6f74f394448eb159af374f1c829ab3bb687a892e6ef03d45af20e9b3ea87f3a0",
+          "v080Size": 12044,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_b-02",
+          "asset": "level_act1lock_b-02",
+          "originalPathId": -5615091226342692946,
+          "signedSourceSha256": "ce9cf0859db9d4836eceaf184014f47ab2a6931a3cbee6f0d8aad6cf1e3b2644",
+          "v080FlatbufferSha256": "1e68458a2200d5f94939464f2016f46bb41ca55cc2731edb8f32c49ff60db692",
+          "v080Size": 14624,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_b-03",
+          "asset": "level_act1lock_b-03",
+          "originalPathId": 6796095355826074253,
+          "signedSourceSha256": "759aef15c0acbe6e597fe6ce570ca214a82734238fd7f5ed4c36934f886b0472",
+          "v080FlatbufferSha256": "476501adb01847887706694b9f6d8d35a1b4f1bafaeac928660cc45ac0a937cb",
+          "v080Size": 10440,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_b-04",
+          "asset": "level_act1lock_b-04",
+          "originalPathId": 2812135732425143281,
+          "signedSourceSha256": "52c7c6a36d535eb72b2c379c9ee5919d19336c4a6ce568be24c0fefceec0e3f0",
+          "v080FlatbufferSha256": "064c1cb9f4caf5ee354bd1712a65e59e674623ecb3a20ebfadf397f0afcadd2d",
+          "v080Size": 10892,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "address": "gamedata/levels/activities/act1lock/level_act1lock_c-01",
+          "asset": "level_act1lock_c-01",
+          "originalPathId": -3222199505393199251,
+          "signedSourceSha256": "20d94ae88984cadc0199d6b064733022c50442d4e1e5f9488bff72b68375cc7f",
+          "v080FlatbufferSha256": "479647eebd5c4830932467d9423508dcab974dee25664613b9492f943d4c6171",
+          "v080Size": 17820,
+          "verifiedEnemyAttributeTables": 0
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act1lock.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/activity_[uc]act1lock.dat"
+        },
+        {
+          "name": "arts/guidebookpages/activity/[pack]act1lock.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_guidebookpages_activity_[pack]act1lock.dat"
+        },
+        {
+          "name": "arts/maps/map_chernobog_b/mesh/level_act1lock_a-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_chernobog_b_mesh_level_act1lock_a-01.dat"
+        },
+        {
+          "name": "arts/maps/map_chernobog_b/mesh/level_act1lock_b-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_chernobog_b_mesh_level_act1lock_b-01.dat"
+        },
+        {
+          "name": "arts/maps/map_lm_center/mesh/level_act1lock_a-03.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lm_center_mesh_level_act1lock_a-03.dat"
+        },
+        {
+          "name": "arts/maps/map_lm_center/mesh/level_act1lock_b-03.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lm_center_mesh_level_act1lock_b-03.dat"
+        },
+        {
+          "name": "arts/maps/map_lungmen_ice/mesh/level_act1lock_a-04.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lungmen_ice_mesh_level_act1lock_a-04.dat"
+        },
+        {
+          "name": "arts/maps/map_lungmen_ice/mesh/level_act1lock_b-04.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lungmen_ice_mesh_level_act1lock_b-04.dat"
+        },
+        {
+          "name": "arts/maps/map_qcity_core/mesh/level_act1lock_c-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_qcity_core_mesh_level_act1lock_c-01.dat"
+        },
+        {
+          "name": "arts/maps/map_roof/mesh/level_act1lock_a-02.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_roof_mesh_level_act1lock_a-02.dat"
+        },
+        {
+          "name": "arts/maps/map_roof/mesh/level_act1lock_b-02.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_roof_mesh_level_act1lock_b-02.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_a-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-01.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_a-02.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-02.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_a-03.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-03.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_a-04.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-04.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_b-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-01.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_b-02.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-02.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_b-03.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-03.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_b-04.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-04.dat"
+        },
+        {
+          "name": "arts/ui/stage/mappreviews/act1lock_c-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_c-01.dat"
+        },
+        {
+          "name": "gamedata/levels/activities/act1lock.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/gamedata_levels_activities_act1lock.dat"
+        },
+        {
+          "name": "local/history/act1lock/[uc]shaders.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_[uc]shaders.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_[pack]common.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_[pack]common.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_common_meshes_shadow_01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_common_meshes_shadow_01.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_chernobog_a_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_a_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_chernobog_b_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_b_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_chernobog_ice_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_ice_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lm_center_background_mesh_bg_lmc.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_lm_center_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lm_center_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_background_mesh_bg_lm_n.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_lungmen_ice_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_ice_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_lungmen_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_qcity_core_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_qcity_core_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_roof_background_mesh_bg_lm_roof.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_maps_map_roof_res.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_roof_res.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_ui_[uc]common.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_ui_[uc]common.dat"
+        },
+        {
+          "name": "local/history/act1lock/arts_ui_stage_[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act1lock/battle_[pack]common.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_battle_[pack]common.dat"
+        },
+        {
+          "name": "local/history/act1lock/ui_character_dyn_panel_squad_card.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_panel_squad_card.dat"
+        },
+        {
+          "name": "local/history/act1lock/ui_character_dyn_panel_squad_select_plugin.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_panel_squad_select_plugin.dat"
+        },
+        {
+          "name": "local/history/act1lock/ui_character_dyn_skill_tag_text.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_skill_tag_text.dat"
+        },
+        {
+          "name": "local/history/act1lock/ui_character_dyn_skill_tag_time.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_skill_tag_time.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-01/level_act1lock_a-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-01_level_act1lock_a-01.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-01/level_act1lock_a-01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-01_level_act1lock_a-01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-02/level_act1lock_a-02.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-02_level_act1lock_a-02.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-02/level_act1lock_a-02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-02_level_act1lock_a-02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-03/level_act1lock_a-03.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-03_level_act1lock_a-03.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-03/level_act1lock_a-03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-03_level_act1lock_a-03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-04/level_act1lock_a-04.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-04_level_act1lock_a-04.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_a-04/level_act1lock_a-04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-04_level_act1lock_a-04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-01/level_act1lock_b-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-01_level_act1lock_b-01.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-01/level_act1lock_b-01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-01_level_act1lock_b-01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-02/level_act1lock_b-02.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-02_level_act1lock_b-02.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-02/level_act1lock_b-02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-02_level_act1lock_b-02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-03/level_act1lock_b-03.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-03_level_act1lock_b-03.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-03/level_act1lock_b-03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-03_level_act1lock_b-03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-04/level_act1lock_b-04.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-04_level_act1lock_b-04.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_b-04/level_act1lock_b-04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-04_level_act1lock_b-04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_c-01/level_act1lock_c-01.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_c-01_level_act1lock_c-01.dat"
+        },
+        {
+          "name": "scenes/activities/act1lock/level_act1lock_c-01/level_act1lock_c-01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_c-01_level_act1lock_c-01_lightingdata.dat"
+        },
+        {
+          "name": "ui/character/dyn_char_sort_filter_state.ab",
+          "path": "26-12-23-16-37-55-34215ad780df938b/ui_character_dyn_char_sort_filter_state.dat"
+        }
+      ],
+      "dynamicModels": []
     }
   },
   "files": [
@@ -26543,6 +27279,1645 @@
       "member": "spritepack/ui_zone_home_theme_act44sre.ab",
       "memberSha256": "e5d9ddb6b78ad4024b1e2477e872be48e61aac69c3ddf0721d1f52bbceaf9abd",
       "memberBytes": 629529
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/activity_[uc]act42d0.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "activity/[uc]act42d0.ab",
+      "memberSha256": "bed798f80e84d7157de7ab83162e1aa58b5ef09b0d831da1b1e97ec10cc1ff2d",
+      "memberBytes": 4226797,
+      "original": {
+        "file": "activity_[uc]act42d0.dat",
+        "bytes": 3054517,
+        "sha256": "a0d49f864f3090377fe97b16ca39df3103036c09ae37d658b82a93aa7b389d80",
+        "member": "activity/[uc]act42d0.ab",
+        "memberSha256": "eb38b0321ed79bdeb0f975d39f448084121502b582aba0b844196fb6ca99a848",
+        "memberBytes": 3424886
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/arts_ui_stage_mappreview_h2_act42d0_1_0.dat",
+      "bytes": 1041334,
+      "sha256": "17edc10475303f7ee58a40399e622d4a3073ed8aba1bcab016c8dbf565767f17",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "arts/ui/stage_mappreview_h2_act42d0_1_0.ab",
+      "memberSha256": "27ca0c9a119bd63fc88db31ce4663dc2e23b22e34ce8738440fdf78fb6e269d1",
+      "memberBytes": 1166766
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/arts_ui_stage_mappreview_h2_act42d0_a_0.dat",
+      "bytes": 414354,
+      "sha256": "38c594b291570ecec5c3a761e416c3b1d0a2b7e41efb686b329b115821bd81a7",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "arts/ui/stage_mappreview_h2_act42d0_a_0.ab",
+      "memberSha256": "bcfe32f24e7a0fe9959982b31f2e9bd39da221184448b4bc280e437dae48c261",
+      "memberBytes": 467585
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/audio_sound_beta_2_music_act17d1d0_m_bat_multi2_intro.dat",
+      "bytes": 61491,
+      "sha256": "17118d348d13379bdecfd51f92295f652e5269868f38e8f8e5ff823d6e9b82cc",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "audio/sound_beta_2/music/act17d1d0/m_bat_multi2_intro.ab",
+      "memberSha256": "2b174df68866ff572c0fba3af5c64040e27bfff495bf8c9b31527a18540b28e1",
+      "memberBytes": 61788
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/audio_sound_beta_2_music_act17d1d0_m_bat_multi2_loop.dat",
+      "bytes": 2141244,
+      "sha256": "de4ec469f5e7e91a23cb1c59f6f082a4ae0b1ac7215f0563f145280fc910d7a7",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "audio/sound_beta_2/music/act17d1d0/m_bat_multi2_loop.ab",
+      "memberSha256": "3d8a1ea66488f18c9ac1ae5b6e3e6e50d595e40f60caa8852d5a8814a830dcb3",
+      "memberBytes": 2140958
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/audio_sound_beta_2_music_act42d0_m_sys_act42d0_loop.dat",
+      "bytes": 1620462,
+      "sha256": "5ffa8b4dd8aa209c0fda44108e13cb0c8f59dfde589505a2151a87157f7859a6",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "audio/sound_beta_2/music/act42d0/m_sys_act42d0_loop.ab",
+      "memberSha256": "53b837132fbb25ce9ccfbe9fc0bb4368610ba25d2e625ae799339cab22fa5d13",
+      "memberBytes": 1623216
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/delta.json",
+      "bytes": 136771,
+      "sha256": "322d1ee84ed9cc113e38fe93f0bcce26ed4e07141bc7330f03a993f3f7796c4b"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/gamedata_levels_activities.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "gamedata/levels/activities.ab",
+      "memberSha256": "285d281c7bafa39be39d4d41274d7be4c8ce8443305f8f205ba7ad5114cfc75c",
+      "memberBytes": 3249687,
+      "original": {
+        "file": "gamedata_levels_activities.dat",
+        "bytes": 1334282,
+        "sha256": "22e2917e110454e7c7671228c47f051d655ba0eb025a0eb6dfe5296390e13280",
+        "member": "gamedata/levels/activities.ab",
+        "memberSha256": "8cde7f4cda2e56236a3852df6b683da6b6e64ff9b4b92ca62ea9ffdd9815bea7",
+        "memberBytes": 1703185
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_[uc]shaders.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/[uc]shaders.ab",
+      "memberSha256": "acd6fd360f6360b55cce7104ed6353385d603ff3a81f05a75a4bafbc2b56b9d2",
+      "memberBytes": 647943,
+      "original": {
+        "file": "[uc]shaders.dat",
+        "bytes": 384167,
+        "sha256": "c867c531faad0f00c40e1b7a27559fa63a93fd437bd4afc06d1b18d191b819b2",
+        "member": "[uc]shaders.ab",
+        "memberSha256": "8a8ec4d7c0643e4699849a9951c43f9257dfa85d3ed6f4412035c8d6c97a8e1b",
+        "memberBytes": 464844
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_activity_commonassets.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/activity_commonassets.ab",
+      "memberSha256": "8c0fa9d6a9aa4328e3cf6de4f64dbf7b711b7bcc50f6320d3dfb7e44f2a767ff",
+      "memberBytes": 2443178,
+      "original": {
+        "file": "activity_commonassets.dat",
+        "bytes": 1765905,
+        "sha256": "b85df90f516053b7a66030f5fb56eb367684f1b861143a4b2d28121b7627a8c9",
+        "member": "activity/commonassets.ab",
+        "memberSha256": "728a0215bb5cfec9da850d0936e2697f280e36f580867338cf1199c3a4a18ee9",
+        "memberBytes": 2014741
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_[pack]common.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_[pack]common.ab",
+      "memberSha256": "a07120ecf60d72504cf1a8dc1c47d9824587a2c45b63fbd19e04c78ad74b8a02",
+      "memberBytes": 65923,
+      "original": {
+        "file": "arts_[pack]common.dat",
+        "bytes": 14734,
+        "sha256": "b736bd579d092edfeb6131b6736e5c2f9804fd619b2e3185e532c55d800a5ea3",
+        "member": "arts/[pack]common.ab",
+        "memberSha256": "b5c26ad8a8112e27c1a32da522215d67e8b82ef4f3ad3bcc8e3b9d3d3de32dd2",
+        "memberBytes": 19949
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_cave_background_mesh_bg_cave.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_maps_map_cave_background_mesh_bg_cave.ab",
+      "memberSha256": "5c48806387a5b9e0b302fcf1095f8ca4672437db4f925b039849310888fcbdb6",
+      "memberBytes": 615560,
+      "original": {
+        "file": "arts_maps_map_cave_background_mesh_bg_cave.dat",
+        "bytes": 446501,
+        "sha256": "07b27679e4f5fd3aeed41b37f182dc8088fec2fbe0dd9c25608fb21b62b1b663",
+        "member": "arts/maps/map_cave/background_mesh/bg_cave.ab",
+        "memberSha256": "60bdd4dc76efec1807efe0ef1565bedd4567dcc6e609669f68b5f69403d61407",
+        "memberBytes": 510303
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_cave_background_mesh_light_help.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_maps_map_cave_background_mesh_light_help.ab",
+      "memberSha256": "f35eeeeb49efde0d6df73b7d15075ff86c0f2f8b35329e1e215a23f2e9c3bb30",
+      "memberBytes": 615619,
+      "original": {
+        "file": "arts_maps_map_cave_background_mesh_light_help.dat",
+        "bytes": 445616,
+        "sha256": "56e73d17b1659478b8e20671bc6e804e67633a4fba1716bbe4b9c7632d454f4f",
+        "member": "arts/maps/map_cave/background_mesh/light_help.ab",
+        "memberSha256": "87e223ee3940cf1b5028d632466a737dad0782379792822a0a525f3ff31fbfbb",
+        "memberBytes": 509458
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_cave_res.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_maps_map_cave_res.ab",
+      "memberSha256": "75bf552a008268013a472dd9c282da23cd49ccc250f0d72359cc9992b8d67a88",
+      "memberBytes": 5781186,
+      "original": {
+        "file": "arts_maps_map_cave_res.dat",
+        "bytes": 4695727,
+        "sha256": "8c70c60875db48923945c6d983df5c86ad4b3187e71c3595a4bd2bc399286e5d",
+        "member": "arts/maps/map_cave/res.ab",
+        "memberSha256": "375e7d607324142f3e1fe6cc074b9bf18554b3cb69c65372090b74cb73690e1d",
+        "memberBytes": 5265657
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_maps_map_volcano_res.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_maps_map_volcano_res.ab",
+      "memberSha256": "bc4daf814a0f30e877b54346f0c6dea1f085faaeed62d1fdfa1d51d959e44b4c",
+      "memberBytes": 6684409,
+      "original": {
+        "file": "arts_maps_map_volcano_res.dat",
+        "bytes": 5746941,
+        "sha256": "1ed95ec84080d9c028592ed2ce62ff0279b7a46c5e1fde93ddaa92a43f4ec3b7",
+        "member": "arts/maps/map_volcano/res.ab",
+        "memberSha256": "d4c6d862cffdda26140f08143193c80eb5f5ff8d372f17f7cfa8a439b2e59990",
+        "memberBytes": 6428784
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_ui_[uc]battlecommon.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_ui_[uc]battlecommon.ab",
+      "memberSha256": "fd52bf665e075fc4633442122d5533f4751d090514d4c955bc0d54c924b9dc2f",
+      "memberBytes": 1841488,
+      "original": {
+        "file": "arts_ui_[uc]battlecommon.dat",
+        "bytes": 1292618,
+        "sha256": "af0d76467e72d442ac2a66369de1b1ebeaeb6316ff768b5c63a63e78af9e7f92",
+        "member": "arts/ui/[uc]battlecommon.ab",
+        "memberSha256": "ade88c3588c6b62f8555be74261f77b637f7da83b306f5251b79166aeb117667",
+        "memberBytes": 1566024
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_ui_[uc]common.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_ui_[uc]common.ab",
+      "memberSha256": "2170b664be1211ff94807bb5bacab488c662b3c1a582e417e8521f1d0e9b0ee4",
+      "memberBytes": 570669,
+      "original": {
+        "file": "arts_ui_[uc]common.dat",
+        "bytes": 332416,
+        "sha256": "bb5b6bdc9bb318d5e7b6cb3dfa0ebbd6e9095cab0b94594334739cf87122d068",
+        "member": "arts/ui/[uc]common.ab",
+        "memberSha256": "6e7a1e3e80ba88d21aec916d728f5cbc5faaf1b90e5b5a96a975c0dedef01608",
+        "memberBytes": 394584
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/arts_ui_stage_[uc]homeentry.ab",
+      "memberSha256": "565ef39570b377855c43fd6e6ed75f263173d80160ce483a217ec8912764ba31",
+      "memberBytes": 335687,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 309765,
+        "sha256": "b9f675005e2886fc72141e31e51b9ee7ea5c6992b92f669e113e079e3d2596c8",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "7341446689f286357cc6135460e19bde55c830f3f11a89cf6281a75720a4bafd",
+        "memberBytes": 316224
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_audio_custom_se_act42d0.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/audio_custom_se_act42d0.ab",
+      "memberSha256": "690340fc1263b2fba0a41f42598a76d7db1fc4f2e529d319cc638db88b56103a",
+      "memberBytes": 680990,
+      "original": {
+        "file": "audio_custom_se_act42d0.dat",
+        "bytes": 677473,
+        "sha256": "47c6f9871e59b4dd1413e4e2f922c237c4cf5f570d30a59fe4d002360c295fb5",
+        "member": "audio/custom_se/act42d0.ab",
+        "memberSha256": "9eef1f9844927cf899211e4fd67a0d4c7b40b82081f231a9b9bcebc0b555a215",
+        "memberBytes": 677789
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_battle_[pack]common.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/battle_[pack]common.ab",
+      "memberSha256": "1c70462fc7186c1aefe60531dad16655ee08c363226f60930844347301a91a39",
+      "memberBytes": 1600217,
+      "original": {
+        "file": "battle_[pack]common.dat",
+        "bytes": 696250,
+        "sha256": "3524bbec5fa56bb7b635852be14772f798725a28d33f3a96a3cb19f070cea3f3",
+        "member": "battle/[pack]common.ab",
+        "memberSha256": "0cdea5b55a3d2504489b175ebeae8bfbed9e0bb7a2d793eb012a3f4cd4bb0b5e",
+        "memberBytes": 804924
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_spritepack_ui_equip_type_direction_hub_h2_0.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/spritepack_ui_equip_type_direction_hub_h2_0.ab",
+      "memberSha256": "11b5867a1235844b3412559bc1d7c8b76127e1217e1cfb8b2b3bae0c066803d1",
+      "memberBytes": 205548,
+      "original": {
+        "file": "spritepack_ui_equip_type_direction_hub_h2_0.dat",
+        "bytes": 92740,
+        "sha256": "a5b773f657c7a370649dbf490ec13c1fc1f86262058742db9c4b1781ebc15128",
+        "member": "spritepack/ui_equip_type_direction_hub_h2_0.ab",
+        "memberSha256": "986523f14372c2e94592aa6abb4e0a8542d5c9e55398aa8cf151bf447a9509a3",
+        "memberBytes": 105108
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_spritepack_ui_sub_profession_icon_hub_h2_0.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "local/history/act42d0/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+      "memberSha256": "88e9e705d1378ae028d9de2340b23f889de1435877a910d2b7d919b41cb10d97",
+      "memberBytes": 157003,
+      "original": {
+        "file": "spritepack_ui_sub_profession_icon_hub_h2_0.dat",
+        "bytes": 55129,
+        "sha256": "5f2ffd986ca28d5fef0e9f046ce0d81ad80f21bdd9b11385fa85e76b4ce32097",
+        "member": "spritepack/ui_sub_profession_icon_hub_h2_0.ab",
+        "memberSha256": "cb1f4a450f41f5946084aa8e71ea82fa224bfed851e9b245fad54c9435330dc9",
+        "memberBytes": 64536
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/patches.zip",
+      "bytes": 319068,
+      "sha256": "82441c2bce78380bc65f8be421244acac98d083122544f53368a50845868e98f"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_01_level_act42d0_01.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_01/level_act42d0_01.ab",
+      "memberSha256": "1f9beea4a3d7fe65d10ff0f61ed9ea69e831ee1c15729bf0dad765ea7a370855",
+      "memberBytes": 621769,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_01_level_act42d0_01.dat",
+        "bytes": 381437,
+        "sha256": "a637db81fbb318ab6307420b8ec1d9ce2a3c7befad9aaeed096150c2d564ea78",
+        "member": "scenes/activities/act42d0/level_act42d0_01/level_act42d0_01.ab",
+        "memberSha256": "8ef6c676b029702d6cccac0f2039ff7ea0bd76170d03d82b8c149a3d6b318953",
+        "memberBytes": 491188
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_01_level_act42d0_01_lightingdata.dat",
+      "bytes": 238497,
+      "sha256": "414776c08c838ead420e24781eb19d3349cd91ce4eeb65e1dacf489492e24e9b",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_01/level_act42d0_01/lightingdata.ab",
+      "memberSha256": "19487bb5ad05dae12ac37dcdce3ba84324195be5cc2507978fd01ab8c7233f1c",
+      "memberBytes": 257673
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_02_level_act42d0_02.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_02/level_act42d0_02.ab",
+      "memberSha256": "6a15b8811719496acf8703648f0b020d2c4cf5f914c4d86a6ebb15b00dd9165a",
+      "memberBytes": 667171,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_02_level_act42d0_02.dat",
+        "bytes": 409717,
+        "sha256": "9cb8644b98f213e948617fcffc2f50fc1f85476846ab15c25a02c225b67204c6",
+        "member": "scenes/activities/act42d0/level_act42d0_02/level_act42d0_02.ab",
+        "memberSha256": "6d3c60cdc53d3ec0c51e9b2229e1ff9063021353bcd68473d55a5b99a969a763",
+        "memberBytes": 520127
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_02_level_act42d0_02_lightingdata.dat",
+      "bytes": 237153,
+      "sha256": "ffba79458d71193ecc2ccce8a6c26897a92cab1f1b32af1fd4e729029b89348b",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_02/level_act42d0_02/lightingdata.ab",
+      "memberSha256": "f3e21486f8cd9944f5bcadea0b7e2d8ad96443c70eafccbd98111014c1dba1b6",
+      "memberBytes": 254642
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_03_level_act42d0_03.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_03/level_act42d0_03.ab",
+      "memberSha256": "6c559532f08437385e3cefa4d3b68662886dac60caddce08ac557eaa5931e1ad",
+      "memberBytes": 656269,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_03_level_act42d0_03.dat",
+        "bytes": 402220,
+        "sha256": "2349efebd43bf20b629d46e05403bfc7a71a0e9d337aa4f4f60289b887d1ff55",
+        "member": "scenes/activities/act42d0/level_act42d0_03/level_act42d0_03.ab",
+        "memberSha256": "ecdc33fa38c766b857ef30dd2390588c4e3880ba6ef6baf13d84b1c749aec5aa",
+        "memberBytes": 502932
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_03_level_act42d0_03_lightingdata.dat",
+      "bytes": 237091,
+      "sha256": "b7aacd69c82f7ee7ad8a0777a3095423b04dcfaec32a02c4ac4554041f48ac30",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_03/level_act42d0_03/lightingdata.ab",
+      "memberSha256": "9b7b18f152e04392d2cbe6d4390f0741318f4102e7a5adfdd568ccfea3756f27",
+      "memberBytes": 257279
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_04_level_act42d0_04.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_04/level_act42d0_04.ab",
+      "memberSha256": "993077cbb7fac749370dcf212ad8a9b3e94850d6eee7c22a368b3478fb493983",
+      "memberBytes": 780698,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_04_level_act42d0_04.dat",
+        "bytes": 497624,
+        "sha256": "dc277c1c307b05ce21d322b2d46fe1fa888b793598d22b7ad6955f9518077646",
+        "member": "scenes/activities/act42d0/level_act42d0_04/level_act42d0_04.ab",
+        "memberSha256": "21a46482021c2b9a4db5f6ec036ed5ba40086dce197be2d4f83b52ae0887bc57",
+        "memberBytes": 634109
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_04_level_act42d0_04_lightingdata.dat",
+      "bytes": 252894,
+      "sha256": "d981b77b5e507421dbd0f4b1ad57d490036a90c0cb040be460616e201f4bae63",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_04/level_act42d0_04/lightingdata.ab",
+      "memberSha256": "8ea3826bbf4673f7ec901fc4c59d17ad7ee63954962f1a1eb449eef602e3fa71",
+      "memberBytes": 271346
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_05_level_act42d0_05.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_05/level_act42d0_05.ab",
+      "memberSha256": "d755aea16efa19526d7598c282d7494ae9a76cf80ed3a5ce1929776e2d12f6b0",
+      "memberBytes": 811025,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_05_level_act42d0_05.dat",
+        "bytes": 510972,
+        "sha256": "69c64a2a2bbe814c11d7e2877f115a205d989efadafb4cd30b2b4c0ef18f8e04",
+        "member": "scenes/activities/act42d0/level_act42d0_05/level_act42d0_05.ab",
+        "memberSha256": "248584fa85d43f5d74d26ee89eaeb930fba86d12b16c2d851868b35b62eab458",
+        "memberBytes": 651532
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_05_level_act42d0_05_lightingdata.dat",
+      "bytes": 255108,
+      "sha256": "f62dfba70575611d501ea21ef071b3cb6ced05a3de3c4d4f35c5aff09f115500",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_05/level_act42d0_05/lightingdata.ab",
+      "memberSha256": "6e3edf1b91b4c0520ac7e1d551154b9389374516eafa1dc59589371a6f2ca5cc",
+      "memberBytes": 273762
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_06_level_act42d0_06.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_06/level_act42d0_06.ab",
+      "memberSha256": "26273a2cd3e3190f0b62f3d6bc2a3ef36b062aaec4916a361e3fc9eb5ccd60f3",
+      "memberBytes": 809402,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_06_level_act42d0_06.dat",
+        "bytes": 505133,
+        "sha256": "8b766b525d4c202501303febb244a715589222be68711ba86f15e5013c03e3b5",
+        "member": "scenes/activities/act42d0/level_act42d0_06/level_act42d0_06.ab",
+        "memberSha256": "378396b75d4b19e67ad1a04ebf03891a8353be6f110f1f6753b1f92b9077c5bb",
+        "memberBytes": 650493
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_06_level_act42d0_06_lightingdata.dat",
+      "bytes": 254813,
+      "sha256": "1272f4a214a48356a85b319ebceb32dd2a3d072c0c520964efbea14807cf7e95",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_06/level_act42d0_06/lightingdata.ab",
+      "memberSha256": "b235035cc2a3d419931d1986cf10609e9c6d6f0df536d9f8da98ebdb345f7be4",
+      "memberBytes": 272715
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_07_level_act42d0_07.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_07/level_act42d0_07.ab",
+      "memberSha256": "bb4c567445beb021caebab08cb0d9c15fd5739676d1b6c00d38e4d90dde72e19",
+      "memberBytes": 689507,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_07_level_act42d0_07.dat",
+        "bytes": 427457,
+        "sha256": "3a39ac49b42b33207b1beeb9389df5e4ab867e397b64b8ee78f8214a8b8e9f40",
+        "member": "scenes/activities/act42d0/level_act42d0_07/level_act42d0_07.ab",
+        "memberSha256": "0dc74b00dc2666cbfe1050e44eabb6cc520f7416e1ed18e31b38e8aa1427d7c8",
+        "memberBytes": 547670
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_07_level_act42d0_07_lightingdata.dat",
+      "bytes": 242002,
+      "sha256": "43bdc005c84f24fc493fc0c3d41c043f32216abd1a49b51afbe958b6073a430e",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_07/level_act42d0_07/lightingdata.ab",
+      "memberSha256": "9a15a5af57bdd6689a2bb1671b2d7dee803fa597766e826f29ece45b03606ada",
+      "memberBytes": 260131
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_08_level_act42d0_08.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_08/level_act42d0_08.ab",
+      "memberSha256": "2460454123e8781a15ed0fc96898485922f7a17bea82e3be5e9acd5d7971137c",
+      "memberBytes": 688016,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_08_level_act42d0_08.dat",
+        "bytes": 467464,
+        "sha256": "7452c856aed249215583af0294aa73fa507262f02e8ff0e825f6583d0d6bc323",
+        "member": "scenes/activities/act42d0/level_act42d0_08/level_act42d0_08.ab",
+        "memberSha256": "b00fb6dc420010f1be960bf004b1f9f91a211a2831e271d1b31913cc3d1cbc00",
+        "memberBytes": 596611
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_08_level_act42d0_08_lightingdata.dat",
+      "bytes": 246651,
+      "sha256": "936e83e390eebb8022379e4ac50bed98bf1ee32038ee6aa68f7dc6b1053d03cc",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_08/level_act42d0_08/lightingdata.ab",
+      "memberSha256": "2d6c269a36f635cac76820ea103c53dcea68a1222eb2b5d47cb9ddace2bf71f0",
+      "memberBytes": 265126
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_09_level_act42d0_09.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_09/level_act42d0_09.ab",
+      "memberSha256": "52c5afb9c6b2c9f515b3b34903983e109951d15a4491fa630d03a7b2a19607a0",
+      "memberBytes": 687652,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_09_level_act42d0_09.dat",
+        "bytes": 467733,
+        "sha256": "4cc08e768e60d9e0fd81d95bc3d2d437ce1024d3449d999b78a343ca3f26aef9",
+        "member": "scenes/activities/act42d0/level_act42d0_09/level_act42d0_09.ab",
+        "memberSha256": "bcf85ccb582d78cb6eccdbb76a7301226cea7bc6be3b8bce3559852c41ab2591",
+        "memberBytes": 596231
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_09_level_act42d0_09_lightingdata.dat",
+      "bytes": 247426,
+      "sha256": "377d02105f9f95531449aca07a71c65175f9fae488afefde3771b2cb6d12fab8",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_09/level_act42d0_09/lightingdata.ab",
+      "memberSha256": "281c000c20aae83953f1fc3e1749783ad8d34926e5ae43eb922136b2d1c7b99e",
+      "memberBytes": 267285
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_10_level_act42d0_10.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_10/level_act42d0_10.ab",
+      "memberSha256": "4f08a4890fc6a3ee884148ea435820f86877397b5b6b107bdb4e6a765501089f",
+      "memberBytes": 754193,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_10_level_act42d0_10.dat",
+        "bytes": 494580,
+        "sha256": "c73f98a0dfcb64ee4548bb8ef5774edfffcf5c88763789fe800a31e891177495",
+        "member": "scenes/activities/act42d0/level_act42d0_10/level_act42d0_10.ab",
+        "memberSha256": "03753cf5e0e622d1a0f9335e17d7cf1a9b3f0d2a1d4f7e8646aa7f146636d7e0",
+        "memberBytes": 630615
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_10_level_act42d0_10_lightingdata.dat",
+      "bytes": 240435,
+      "sha256": "839405bcc6c62ab224a62e5a3f9542112676b316406abcef3da2e3afc646b5de",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_10/level_act42d0_10/lightingdata.ab",
+      "memberSha256": "6f3dd784ab328e80ddf684b0a4cb23cf0bcdc5f30f75e4ecca24a427d0873a2a",
+      "memberBytes": 257869
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_11_level_act42d0_11.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_11/level_act42d0_11.ab",
+      "memberSha256": "aaccde633c6283ae1696f084e13467084a95f7f53f4642b730cd4cd72fab7a4c",
+      "memberBytes": 755163,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_11_level_act42d0_11.dat",
+        "bytes": 498379,
+        "sha256": "d45d26d68647d12f04f6f30e3e79437dee9cb1f4b48304aa55a02535d913fc5f",
+        "member": "scenes/activities/act42d0/level_act42d0_11/level_act42d0_11.ab",
+        "memberSha256": "f3c0d132064e5792e5264b26650ce76a36f4a2d0835d2b1195d6e9561259af19",
+        "memberBytes": 631505
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_11_level_act42d0_11_lightingdata.dat",
+      "bytes": 240957,
+      "sha256": "78da7a9361ccb26e2dc121de540ed563c8bd3f92b127d602828d66e2e07e6812",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_11/level_act42d0_11/lightingdata.ab",
+      "memberSha256": "ad6bc48f3a6c3fd23a846b5fc32b99623813e4eeecebe387fbc208a89aaadc56",
+      "memberBytes": 260411
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_12_level_act42d0_12.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_12/level_act42d0_12.ab",
+      "memberSha256": "1ca28f6cc6bdecf0cbb6fbb14eb66ccab4a7b041594ce2512e03791d200d9c07",
+      "memberBytes": 741593,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_12_level_act42d0_12.dat",
+        "bytes": 485895,
+        "sha256": "ea8662abf2d390506e226a99b651c93d42fbc5714189bff1bdc969036112fce9",
+        "member": "scenes/activities/act42d0/level_act42d0_12/level_act42d0_12.ab",
+        "memberSha256": "ba0d2550a4dd37741b86a85746bdb9a19c51241ece2ea2f745ea9c52bf64c6b0",
+        "memberBytes": 618172
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_12_level_act42d0_12_lightingdata.dat",
+      "bytes": 238308,
+      "sha256": "80c6ca83daa42587db09a16d92cf119cab48af7697f0f1e9302e936b4e2797f1",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_12/level_act42d0_12/lightingdata.ab",
+      "memberSha256": "5093567647893deb401450ff9016d18a6049bcee815ed8fcc27f682c45a197c8",
+      "memberBytes": 256160
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp01_level_act42d0_sp01.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp01/level_act42d0_sp01.ab",
+      "memberSha256": "0ae927c9ad8f9c8c08e29ff4d1cec0e547191e0f7f3d54c98b554a5e86d33aa4",
+      "memberBytes": 704887,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_sp01_level_act42d0_sp01.dat",
+        "bytes": 488458,
+        "sha256": "4ba0b1161fbc7e4efd14fd9f6b1317da68e1f393e32170f36cf62fdd1f9fb467",
+        "member": "scenes/activities/act42d0/level_act42d0_sp01/level_act42d0_sp01.ab",
+        "memberSha256": "1984f2066ef7526b533d618f30e46ffae8ebbfce184ebd5f85ebd516cb588498",
+        "memberBytes": 615316
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp01_level_act42d0_sp01_lightingdata.dat",
+      "bytes": 222892,
+      "sha256": "5e09cc412194cea42848ff1a37d6a40d1e4b2fab1d71499ee8c9be79da4b2ed4",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp01/level_act42d0_sp01/lightingdata.ab",
+      "memberSha256": "b127050b7c4fe4112b588c2c68c1b014d2943049428d16a86aca3a040ac6c80e",
+      "memberBytes": 240226
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp02_level_act42d0_sp02.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp02/level_act42d0_sp02.ab",
+      "memberSha256": "1f30e56c73bc2e99f1c0cba9301f5104d15924d44f9e9f34c8122fcf6003a07c",
+      "memberBytes": 660007,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_sp02_level_act42d0_sp02.dat",
+        "bytes": 430509,
+        "sha256": "f09e33af1207391135648883cac6cdc7a472f36ddc1798ccd71f0e4d9033caf3",
+        "member": "scenes/activities/act42d0/level_act42d0_sp02/level_act42d0_sp02.ab",
+        "memberSha256": "cf4a651d6292339173a18a1dcc3fa7f04507536ad3d22d43ce007d5054c969e2",
+        "memberBytes": 545467
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp02_level_act42d0_sp02_lightingdata.dat",
+      "bytes": 225998,
+      "sha256": "0cff05f38b7d207a8f07abfc2c970352cd587f1a090ff75f7cc2bfc420446af9",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp02/level_act42d0_sp02/lightingdata.ab",
+      "memberSha256": "472947515e54696fda6bbe4b002114b57cc31529c6d80a5e6feb4142a4f6ac56",
+      "memberBytes": 243720
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp03_level_act42d0_sp03.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp03/level_act42d0_sp03.ab",
+      "memberSha256": "b03383e6b0b4fd58261af0902cb92ad94b814027e10d642c1dab825f0da9c323",
+      "memberBytes": 701980,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_sp03_level_act42d0_sp03.dat",
+        "bytes": 446175,
+        "sha256": "2959e261969e0f2dded5916bc06c09987c7a993efa9de5ddddf5bed90d04c9c2",
+        "member": "scenes/activities/act42d0/level_act42d0_sp03/level_act42d0_sp03.ab",
+        "memberSha256": "c71606925445fa9f5bd963bc82873799a7e380cb3d3fedd7f02f94f56efdb6f5",
+        "memberBytes": 568944
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp03_level_act42d0_sp03_lightingdata.dat",
+      "bytes": 261427,
+      "sha256": "23872cebc442ee7d2259b0728db532a68091914054eebacab1b21a4d3f86205e",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp03/level_act42d0_sp03/lightingdata.ab",
+      "memberSha256": "8439c9b43498874d0bf5113cf4a1782a6f4909598190729c5396e25e843fc2f7",
+      "memberBytes": 281455
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp04_level_act42d0_sp04.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp04/level_act42d0_sp04.ab",
+      "memberSha256": "2a543762f9122a654ad9a4a274f16da01e7195f4fb4234ae4bcf8481fe98e206",
+      "memberBytes": 671449,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_sp04_level_act42d0_sp04.dat",
+        "bytes": 460852,
+        "sha256": "798ddde5fbb84cb8c00a3591c197ef0a052a12525eb62dd56f5a1256c57f786f",
+        "member": "scenes/activities/act42d0/level_act42d0_sp04/level_act42d0_sp04.ab",
+        "memberSha256": "3bf93305261d92bd7d0dda0cdf4b9313acce7e4e2dc92f3b701905675b24c621",
+        "memberBytes": 590223
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp04_level_act42d0_sp04_lightingdata.dat",
+      "bytes": 225426,
+      "sha256": "39a9d03691cc84f87bb1e50de0cfeaa47d7e3af7c1c55ba5997b6acb7c5c7d69",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp04/level_act42d0_sp04/lightingdata.ab",
+      "memberSha256": "b8641a5c7b47bfe18fd7b81e1b17c919494e695be8c72f4e520b4d3ee211ff00",
+      "memberBytes": 243756
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp05_level_act42d0_sp05.dat",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp05/level_act42d0_sp05.ab",
+      "memberSha256": "94103d562c3f9cb5f87d50c84ca2ff49d288f46f9f790910e7f1ff779d86c1cf",
+      "memberBytes": 620923,
+      "original": {
+        "file": "scenes_activities_act42d0_level_act42d0_sp05_level_act42d0_sp05.dat",
+        "bytes": 419641,
+        "sha256": "216838d18ccee4ca0c19763384ecc9e7f83b94952818a81d3bf636bc24ba6ebf",
+        "member": "scenes/activities/act42d0/level_act42d0_sp05/level_act42d0_sp05.ab",
+        "memberSha256": "12ea415edbf46cd273c38f4bb411e5c4d59799fa1994d447ae2618dfa747f54c",
+        "memberBytes": 526904
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_sp05_level_act42d0_sp05_lightingdata.dat",
+      "bytes": 218340,
+      "sha256": "3406be893987d5ab6406128fbbeb4a4f00781fa707d454ad1406c4096c97088e",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "scenes/activities/act42d0/level_act42d0_sp05/level_act42d0_sp05/lightingdata.ab",
+      "memberSha256": "3e015f58c16b18e81e45b10814470c5a47fc3413b8fc58618a20d6ea0c66dfc6",
+      "memberBytes": 235592
+    },
+    {
+      "path": "26-12-23-16-37-55-d7554858778069d9/spritepack_ui_zone_home_theme_act42d0.dat",
+      "bytes": 216512,
+      "sha256": "86ac85297df2f2f2cbbaea8f32326672d6737bef20f2cff4efd9133f466c01ee",
+      "cdnVersion": "23-10-08-17-52-18-288259",
+      "member": "spritepack/ui_zone_home_theme_act42d0.ab",
+      "memberSha256": "6d5f59bccf9d852b3499d7246864b4904d74a92090b9fd0a88402301b902cf8d",
+      "memberBytes": 226808
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/activity_[uc]act1lock.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "activity/[uc]act1lock.ab",
+      "memberSha256": "b4d620847b7cf49a79bdbccc627d025cef444209497e8b3ea58dda550ae0e9f8",
+      "memberBytes": 4290221,
+      "original": {
+        "file": "activity_[uc]act1lock.dat",
+        "bytes": 2817070,
+        "sha256": "6e5ac54e2f0814c43360619f611332d84b588bc6963c52b605e6adfa1939812d",
+        "member": "activity/[uc]act1lock.ab",
+        "memberSha256": "5aa753aaa9805c584640b240bd36eee33b49c6f55c2a1044fa8a24bcf555377a",
+        "memberBytes": 3259434
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_guidebookpages_activity_[pack]act1lock.dat",
+      "bytes": 484167,
+      "sha256": "ac1b700d41da39fab4defb956d7f327b459032069f53f62574fbc4d59d9ed38f",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/guidebookpages/activity/[pack]act1lock.ab",
+      "memberSha256": "bd2893029efce1f17ae8293e5a6e83510b8fb8363a851f0597734fc233b375e8",
+      "memberBytes": 557675
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_chernobog_b_mesh_level_act1lock_a-01.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_chernobog_b/mesh/level_act1lock_a-01.ab",
+      "memberSha256": "8dbd91db43ff6573704e8ff44265c6e543e1e8c158d0696bca914a8922fd16ec",
+      "memberBytes": 677152,
+      "original": {
+        "file": "arts_maps_map_chernobog_b_mesh_level_act1lock_a-01.dat",
+        "bytes": 490504,
+        "sha256": "e58cb55c891c53e05d9355d1a856ddaf7160c0d600e4fdac144071335fb6293d",
+        "member": "arts/maps/map_chernobog_b/mesh/level_act1lock_a-01.ab",
+        "memberSha256": "fbde4254a92098c4aadbac424c7f8a08cdb45fb61380b52d7212e68ddd4f7a59",
+        "memberBytes": 570376
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_chernobog_b_mesh_level_act1lock_b-01.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_chernobog_b/mesh/level_act1lock_b-01.ab",
+      "memberSha256": "7342b3c1d2fe98dfcf6ec58851577ce5a211ae193234b1659016e5a2b0a598b7",
+      "memberBytes": 545297,
+      "original": {
+        "file": "arts_maps_map_chernobog_b_mesh_level_act1lock_b-01.dat",
+        "bytes": 312359,
+        "sha256": "4043779c317bf670a3d3bdb7ed836f3f8347abf5d3bbe0c93cbc885b133aa1a3",
+        "member": "arts/maps/map_chernobog_b/mesh/level_act1lock_b-01.ab",
+        "memberSha256": "998559d16e728674ebf78a6abdfecbeb3683572ae052b70a5643dcc5a795dacc",
+        "memberBytes": 388102
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lm_center_mesh_level_act1lock_a-03.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_lm_center/mesh/level_act1lock_a-03.ab",
+      "memberSha256": "034248cc3a284417fd22b2707752e727a0bf402cef2b1cdffa976dd0e1e0054c",
+      "memberBytes": 516865,
+      "original": {
+        "file": "arts_maps_map_lm_center_mesh_level_act1lock_a-03.dat",
+        "bytes": 308527,
+        "sha256": "d80c5fe5ca030bbd8013a27d55eb96ab4b9d01785fd9299800a33b2b615e9e82",
+        "member": "arts/maps/map_lm_center/mesh/level_act1lock_a-03.ab",
+        "memberSha256": "dd67767c93082e87403c89cc70027e4faad4eafc8454ef5ddb3854a7abc10d72",
+        "memberBytes": 375274
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lm_center_mesh_level_act1lock_b-03.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_lm_center/mesh/level_act1lock_b-03.ab",
+      "memberSha256": "873dbfd4c5a5facde9b4c6e8529873ed321b22d0bee3fb09a40155e03f729aae",
+      "memberBytes": 489646,
+      "original": {
+        "file": "arts_maps_map_lm_center_mesh_level_act1lock_b-03.dat",
+        "bytes": 261696,
+        "sha256": "8f5a9726ff6766a105dca7b0eabc171074970f495152888bcb97de87267ac151",
+        "member": "arts/maps/map_lm_center/mesh/level_act1lock_b-03.ab",
+        "memberSha256": "122345594c59989875585f60a03c4eac45f65ce205f34ebdd8d17f707f36b38b",
+        "memberBytes": 324089
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lungmen_ice_mesh_level_act1lock_a-04.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_lungmen_ice/mesh/level_act1lock_a-04.ab",
+      "memberSha256": "0e6688928d0b0e89ad90bc4ee49ae4931b3d452cd26f87aa30316d5ea3932fb3",
+      "memberBytes": 544976,
+      "original": {
+        "file": "arts_maps_map_lungmen_ice_mesh_level_act1lock_a-04.dat",
+        "bytes": 318028,
+        "sha256": "899dd5a5c7bb5495815b9017b488853b12a4ef554175bb84ffcb3cff114a824a",
+        "member": "arts/maps/map_lungmen_ice/mesh/level_act1lock_a-04.ab",
+        "memberSha256": "34c4c6983a89f7148f5b7178a164425d570af4f4642dbaa9bf3f024d3a907c28",
+        "memberBytes": 403526
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_lungmen_ice_mesh_level_act1lock_b-04.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_lungmen_ice/mesh/level_act1lock_b-04.ab",
+      "memberSha256": "223474ad15508342fdf88f8c413799f24490f34fc35ce370d4a466cc291704b2",
+      "memberBytes": 690347,
+      "original": {
+        "file": "arts_maps_map_lungmen_ice_mesh_level_act1lock_b-04.dat",
+        "bytes": 457415,
+        "sha256": "fb6ff0f92ad1f5ab6a803b550cf480fa8a7c56a5742b6ac7630a4f85c8076372",
+        "member": "arts/maps/map_lungmen_ice/mesh/level_act1lock_b-04.ab",
+        "memberSha256": "3de57ef7773a93832c6af5cb49b26b267f8b6fe8272924aaec65e1b14e1ca912",
+        "memberBytes": 537420
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_qcity_core_mesh_level_act1lock_c-01.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_qcity_core/mesh/level_act1lock_c-01.ab",
+      "memberSha256": "af7112c7629390a7f3661f31f7433aa0c880b4b2aed3f4a8aa14a2af41b03500",
+      "memberBytes": 1107589,
+      "original": {
+        "file": "arts_maps_map_qcity_core_mesh_level_act1lock_c-01.dat",
+        "bytes": 801986,
+        "sha256": "0106527af8318052216b9296f3959fc6df793bf80ac91f0c9883090f796e29f9",
+        "member": "arts/maps/map_qcity_core/mesh/level_act1lock_c-01.ab",
+        "memberSha256": "2c8f8477e514592afb0ce3def9685be9dbea28d8465f16d29509166814baa76b",
+        "memberBytes": 960946
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_roof_mesh_level_act1lock_a-02.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_roof/mesh/level_act1lock_a-02.ab",
+      "memberSha256": "459cd5f0af1898644455684c79a5d1e3174dcbbc46b8ce21578162cc4bcae5c7",
+      "memberBytes": 574257,
+      "original": {
+        "file": "arts_maps_map_roof_mesh_level_act1lock_a-02.dat",
+        "bytes": 255878,
+        "sha256": "64c161f893f1d069734456554a8473d900ed99e4ffc2d9026ed5e80dcffcee19",
+        "member": "arts/maps/map_roof/mesh/level_act1lock_a-02.ab",
+        "memberSha256": "a67d5643072cf8358beae44d05e57b6d5a06292fda9e348227b9ab550503e3c2",
+        "memberBytes": 401910
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_maps_map_roof_mesh_level_act1lock_b-02.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/maps/map_roof/mesh/level_act1lock_b-02.ab",
+      "memberSha256": "28c8386add327a766b5a1c1e5337c3744e1aaba36b82bd3bfe0e91738b862c02",
+      "memberBytes": 595086,
+      "original": {
+        "file": "arts_maps_map_roof_mesh_level_act1lock_b-02.dat",
+        "bytes": 306376,
+        "sha256": "70d8468376a11b03930274429e5fe801db1393c57be6d25d756cd57eae66fa39",
+        "member": "arts/maps/map_roof/mesh/level_act1lock_b-02.ab",
+        "memberSha256": "dcfdf302a555c63a2cb8de02c500453e8eb0a04927bd3f224c03f465b4d7a05c",
+        "memberBytes": 404204
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-01.dat",
+      "bytes": 80764,
+      "sha256": "1fd6375d55eefb3d671385eb9ca03aa4fd53e68b09d4a115e749a5eaf31c1213",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_a-01.ab",
+      "memberSha256": "14a32c22f59817eb142953df9e79aabd77ed336662bbaae379f72a7185fa3b9f",
+      "memberBytes": 90056
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-02.dat",
+      "bytes": 88207,
+      "sha256": "75ed430b6a33a8fdb813748ea3b738f310e63355d72ff89e1d22a19699d576f3",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_a-02.ab",
+      "memberSha256": "62f337b67239779d86aa85752562f1455e4ee1b03dfd970f847afb512295cf6f",
+      "memberBytes": 98319
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-03.dat",
+      "bytes": 101701,
+      "sha256": "0d1af039706a49373def1a13b5f773b164a4400329ac46bbcd2b6d3afd9a79fa",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_a-03.ab",
+      "memberSha256": "9586e2ff84c53640f64074ba88189eb0ca47ceb5706d35f09fdafe5da4256873",
+      "memberBytes": 111636
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_a-04.dat",
+      "bytes": 112792,
+      "sha256": "339dfbe4c9fce31933bc0fb6db0e1c0e1995b40595dc575d4f02de9c10e2919e",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_a-04.ab",
+      "memberSha256": "30686e997b569d58dc47b370ac4e9100b7c4987acba816b703ee9b652ef1a558",
+      "memberBytes": 122088
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-01.dat",
+      "bytes": 85142,
+      "sha256": "871faf1fe87fefd615a0c688c79a246b6d31fefda10450594f0a87787030ad6d",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_b-01.ab",
+      "memberSha256": "a31f61b02dc0188dec38ccece10c6432a4b5c1ee49f96b92f138a56c33afccd6",
+      "memberBytes": 94548
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-02.dat",
+      "bytes": 83716,
+      "sha256": "0818c5b77f88f1c01624c7a7c957caf65727c178eb35715a79552228e2ececb5",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_b-02.ab",
+      "memberSha256": "46c0eb626565155b116530f61597508d7d5a3410ea0a495edfbf28eb75bea6d4",
+      "memberBytes": 93257
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-03.dat",
+      "bytes": 102116,
+      "sha256": "8d889e8485164403d6994c009a49a8e024cb176c31f605b8dedf4e064010b628",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_b-03.ab",
+      "memberSha256": "7d038cde1da733e3e4dbf86427efaa6ed79d893076eefd2d60e6299b16d950f0",
+      "memberBytes": 111285
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_b-04.dat",
+      "bytes": 118089,
+      "sha256": "d21f58ce8e6d44bef859a7d275858338e6cc710601de9e566409e0fc0e03a4c4",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_b-04.ab",
+      "memberSha256": "aebfe599251908c770e2f9d1ee1d01101c31b08ebab26010fa9b8bd1f481d557",
+      "memberBytes": 126352
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/arts_ui_stage_mappreviews_act1lock_c-01.dat",
+      "bytes": 95898,
+      "sha256": "edd887a9ae9a3261bb343b34f2a21cb5d83b1747d285573afc1c545129c8e83e",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "arts/ui/stage/mappreviews/act1lock_c-01.ab",
+      "memberSha256": "0d7ae0e1cc3c94e13e0119e0369aa2132c94b3933f5c9c14a6eaf8d2318b0466",
+      "memberBytes": 105171
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/delta.json",
+      "bytes": 84795,
+      "sha256": "12d25720fd4ba1c79aab21cd51e5f3b4e28d48c3f22f6746ef26c0764893aab0"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/gamedata_levels_activities_act1lock.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "gamedata/levels/activities/act1lock.ab",
+      "memberSha256": "4bd27eeaf8116a21e06f6da5cf39f181a1e04d4bbf0586b8be7421749f66f2df",
+      "memberBytes": 111301,
+      "original": {
+        "file": "gamedata_levels_activities_act1lock.dat",
+        "bytes": 772959,
+        "sha256": "a02eb1a3547267bfb78613f3759265dc6b3122d4a9907433ea2f153c87aacb3b",
+        "member": "gamedata/levels/activities/act1lock.ab",
+        "memberSha256": "1b739da8b1e7ce3f1fd3ce63467f72d60e25a3b253d6c10f8f585686a528250f",
+        "memberBytes": 773367
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_[uc]shaders.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/[uc]shaders.ab",
+      "memberSha256": "24067c768d4130af64c3effb8cc9095fbed9eea2f51025524358f84f0c6ce2db",
+      "memberBytes": 366828,
+      "original": {
+        "file": "[uc]shaders.dat",
+        "bytes": 142903,
+        "sha256": "a4bd25664b4ec8ab44fbf559a121821079614d6663a3061e645ac6ff92d90c77",
+        "member": "[uc]shaders.ab",
+        "memberSha256": "1e36d5dbd6b1cf5e902655218451fdd2ab15cda5954c2cf39e899681c28f26b4",
+        "memberBytes": 183598
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_[pack]common.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_[pack]common.ab",
+      "memberSha256": "2f529a75699bb14a8decc736bd6529d02c9d63b33a5cc263df30e65d61d90987",
+      "memberBytes": 18707,
+      "original": {
+        "file": "arts_[pack]common.dat",
+        "bytes": 5289,
+        "sha256": "24b0c0dc117852bcad2790121e81f58844f9cdb60ba5b667a9d402dba7b87326",
+        "member": "arts/[pack]common.ab",
+        "memberSha256": "493bf59f52a0cbb14428bef143c53f442b015d5dc823de4490e55bbc74f7e872",
+        "memberBytes": 6227
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_common_meshes_shadow_01.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_common_meshes_shadow_01.ab",
+      "memberSha256": "687140f2de67bbc8b484ed978b7121d471af0790a28199514d2f99f8b11acaee",
+      "memberBytes": 615605,
+      "original": {
+        "file": "arts_maps_common_meshes_shadow_01.dat",
+        "bytes": 445020,
+        "sha256": "3655971608dd9801551461c78d5bfb0f46ebe1dde254ac50ec5b915741d3babc",
+        "member": "arts/maps/common/meshes/shadow_01.ab",
+        "memberSha256": "f558a7902a6ae68ed370a06dcb08969f8de806af62834321ba744a5afb1e135f",
+        "memberBytes": 508811
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_a_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_chernobog_a_res.ab",
+      "memberSha256": "f1b7c24a7aee5c861a84d13cccc999c8cfd8d6157b3c7b695cf2105a036376ac",
+      "memberBytes": 6001747,
+      "original": {
+        "file": "arts_maps_map_chernobog_a_res.dat",
+        "bytes": 5239619,
+        "sha256": "18997deaab8e8e7b85478d48a03a99393d985117a1b3d07af3cd894d8cd26bfb",
+        "member": "arts/maps/map_chernobog_a/res.ab",
+        "memberSha256": "6f557784e1d2c023bf557c8734422826edadffb2d676c8dd0e05c92ddafe0db6",
+        "memberBytes": 5895168
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+      "memberSha256": "1edf2f57218d560a694712839fa7998e08ba56dc934c8e6bd39f0522861cf134",
+      "memberBytes": 615898,
+      "original": {
+        "file": "arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
+        "bytes": 444738,
+        "sha256": "df3c1e37e79905387550016904a684ef326edd2400b57193ef9cff30e7e5877d",
+        "member": "arts/maps/map_chernobog_b/background_mesh/s_background_chernobog_b.ab",
+        "memberSha256": "14cc60c1e84cba66a75f039c46e06cc47bdd67bf4f899e7fe0f79760879894cf",
+        "memberBytes": 508623
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_b_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_chernobog_b_res.ab",
+      "memberSha256": "1b5ccdc5bd59334c8d81c7d48c9702027179505a51dda1955196051f90e6f5bc",
+      "memberBytes": 7047595,
+      "original": {
+        "file": "arts_maps_map_chernobog_b_res.dat",
+        "bytes": 6062571,
+        "sha256": "cad06a24162fd01cd1001b25e21e84a75566a449ac7aa9fdfc4daa9daa1832ae",
+        "member": "arts/maps/map_chernobog_b/res.ab",
+        "memberSha256": "5768b632614ae0f6ff2ce8b38833cc2595b5d1992bd54197b300ffd2bb13639c",
+        "memberBytes": 6901224
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_chernobog_ice_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_chernobog_ice_res.ab",
+      "memberSha256": "bba16aa227110997718d2f4478e9db1ef6986c6b1e7d728f2907e43db4b8399a",
+      "memberBytes": 10128286,
+      "original": {
+        "file": "arts_maps_map_chernobog_ice_res.dat",
+        "bytes": 8639624,
+        "sha256": "b4dd13f8df6274172df80c29a7b2ca42e3b732451cde9e0bbc3ad49206907e4c",
+        "member": "arts/maps/map_chernobog_ice/res.ab",
+        "memberSha256": "8bf4bd3f1e158851a20ff438fe382f42e278841380f8ff6beaa5d647851fecf8",
+        "memberBytes": 9722580
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
+      "memberSha256": "f4063866b6b67ece45265b1e8d88685a8b016b6e8250f971a6e486590cbb46bd",
+      "memberBytes": 615797,
+      "original": {
+        "file": "arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
+        "bytes": 444620,
+        "sha256": "3b9ba3515e83c42db2eb81b580d950315bbd9fab026c8c39e2e811862da51609",
+        "member": "arts/maps/map_lm_center/background_mesh/bg_lmc.ab",
+        "memberSha256": "f90083e159fdae98dd0a9f7116285101c933b8a007772625d953cde6ff3a584d",
+        "memberBytes": 508544
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lm_center_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_lm_center_res.ab",
+      "memberSha256": "f4cdfbd61c88d1a0decc8a9a86f907fd07c11b823e11b2823183efd848cf9c64",
+      "memberBytes": 7669408,
+      "original": {
+        "file": "arts_maps_map_lm_center_res.dat",
+        "bytes": 6523722,
+        "sha256": "532e7828770d84177804d05a9a55da7654882fc0357ec43094b5fa73a0bfc420",
+        "member": "arts/maps/map_lm_center/res.ab",
+        "memberSha256": "65230afa2b6ee67e65bca9a7d8991c8dd2b0ef76318d5a9498a5a54109f183d1",
+        "memberBytes": 7329082
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
+      "memberSha256": "9fc0bbfb6e34ff809fec80f8a78c41c482a22e9fbf66fd33d7bf4aeee0070e9d",
+      "memberBytes": 619673,
+      "original": {
+        "file": "arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
+        "bytes": 448143,
+        "sha256": "66c064f4eaa7e4799f3267ac3af93d7cbded15e93f0b8e6c5d848cf320a34a6d",
+        "member": "arts/maps/map_lungmen/background_mesh/bg_lm_n.ab",
+        "memberSha256": "e11026715efe9ff655eb2219bc4d581c2764ec4a161a9f1ac4fb01bcd0fbc0ee",
+        "memberBytes": 512805
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.ab",
+      "memberSha256": "8e21b505d4d3dcee9b5dcad726e04ad697e1f441fc9da9d0b57dd732897e25d7",
+      "memberBytes": 615896,
+      "original": {
+        "file": "arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.dat",
+        "bytes": 444643,
+        "sha256": "487252d1f1af33c059c162d52d359a0a002ded7a26b667c6b8b4d504cc869c64",
+        "member": "arts/maps/map_lungmen_ice/background_mesh/bg_lm_ice.ab",
+        "memberSha256": "55828d132c060b34b80adfd9d7512229bef9e6ac6cdf19d5bf94e3c35cb4b92e",
+        "memberBytes": 508544
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_ice_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_lungmen_ice_res.ab",
+      "memberSha256": "e7aabb157fd19c5640fb84d045fdd2ba768d95fd5e7f8cb1f191313fd042cc3f",
+      "memberBytes": 8265933,
+      "original": {
+        "file": "arts_maps_map_lungmen_ice_res.dat",
+        "bytes": 7273161,
+        "sha256": "c42b97c654c0d3105f8fc09bb1a99bfdef4c44ccbe3355ecfcb73a16fd3e36f7",
+        "member": "arts/maps/map_lungmen_ice/res.ab",
+        "memberSha256": "54d3ea1d36ff18ab0d7c832a018e36ac0054c0f79651315efc5b2c4cc9066b7c",
+        "memberBytes": 8136764
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_lungmen_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_lungmen_res.ab",
+      "memberSha256": "69859d7c2d2d8838157a2ccd64a5dd7862d2d2c860fbb0a476e9f98211365cf1",
+      "memberBytes": 7303570,
+      "original": {
+        "file": "arts_maps_map_lungmen_res.dat",
+        "bytes": 6361064,
+        "sha256": "39b124514db2a606aa95149a1a7287042c58ba1295d1106f06691eb904f47c7c",
+        "member": "arts/maps/map_lungmen/res.ab",
+        "memberSha256": "10f34f3b6b9283e079f40b6ecb343ca1d8482d947d2fdca91a6e946427456c2a",
+        "memberBytes": 7138502
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+      "memberSha256": "33a6299299bcf3a5c276a076212e78b94d5addf093224fda16164d644951ba92",
+      "memberBytes": 615863,
+      "original": {
+        "file": "arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat",
+        "bytes": 444631,
+        "sha256": "627e4254ca08856db92eae395fd93d467c38181cb972d5784e0562953f375b33",
+        "member": "arts/maps/map_qcity_core/background_mesh/bg_qcity_core.ab",
+        "memberSha256": "d4c8a504ac3d4a8af17646236c77872c2606c51a693840601dacd4507261ab01",
+        "memberBytes": 508549
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_qcity_core_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_qcity_core_res.ab",
+      "memberSha256": "a586e75f794d28e2aad4e6c5ec5f6600ddc281766339fa778ab723452ca24b70",
+      "memberBytes": 6221665,
+      "original": {
+        "file": "arts_maps_map_qcity_core_res.dat",
+        "bytes": 5366153,
+        "sha256": "356e43f7f3f5e80041421678e96b586c5093121e8b348fddbafbc811796ec5f9",
+        "member": "arts/maps/map_qcity_core/res.ab",
+        "memberSha256": "6bb331dba5076523a46076eb5a9614f41760ce91d15ecbd57a9a662982fa9650",
+        "memberBytes": 6060538
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
+      "memberSha256": "4b37489987c15dc7d420b401d937f20044eded6bfbc81f202055bc3853d59f7c",
+      "memberBytes": 615483,
+      "original": {
+        "file": "arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
+        "bytes": 444341,
+        "sha256": "45908b9847311024f7ad81f20b9c72d04b898f3f3863ef455a5146f2a7db2e1e",
+        "member": "arts/maps/map_roof/background_mesh/bg_lm_roof.ab",
+        "memberSha256": "35822561ab9b6ec854db3038e2e9c3fbd5a34d1fe5b264a6d1cf7d5f5d826f1d",
+        "memberBytes": 508211
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_maps_map_roof_res.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_maps_map_roof_res.ab",
+      "memberSha256": "5248a2f9d636dff752cd2ba3b0e1693a1071d5190cf11d1008f3b335af33df36",
+      "memberBytes": 7405740,
+      "original": {
+        "file": "arts_maps_map_roof_res.dat",
+        "bytes": 6494172,
+        "sha256": "a7775d4d8cd53981f005822a6537efc492775b5a7d7b462cb2a044427c72d022",
+        "member": "arts/maps/map_roof/res.ab",
+        "memberSha256": "fb4f80db6facb506c876acadf5ec953eea431720fc3502b568e26577ba0800dd",
+        "memberBytes": 7272131
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_ui_[uc]common.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_ui_[uc]common.ab",
+      "memberSha256": "f99dfb2e71f7a816fbdf9e838ee406c6ea7e1985ef4d31f9f1871690493445a4",
+      "memberBytes": 286076,
+      "original": {
+        "file": "arts_ui_[uc]common.dat",
+        "bytes": 155810,
+        "sha256": "bdedf1a7405cfec0f5191a5a1cd25a6b92d0d1c5c53fdb348972317c2fc010eb",
+        "member": "arts/ui/[uc]common.ab",
+        "memberSha256": "eca8d7d80ecf0528f5f4ecaa9ebf14d9ece551f41f305be8bd734d1f0772054e",
+        "memberBytes": 189027
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/arts_ui_stage_[uc]homeentry.ab",
+      "memberSha256": "2aa61014fbf277aeebfe51f3218060b285cc771b2ae95b84ef5395e25f84ee67",
+      "memberBytes": 1163785,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 1031378,
+        "sha256": "a09411fd992d51a4e8036f51874c76e468142ed4e7f63f6a12ba978c03f42765",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "8f7542f3958255ffb1705ddff97e993502bafac1fe354884941f7afe0ca23ec8",
+        "memberBytes": 1120750
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_battle_[pack]common.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/battle_[pack]common.ab",
+      "memberSha256": "80246e5f0ad0e16c37e933e8d536eec56cfa552ca22a06e85dff83ce79a8e030",
+      "memberBytes": 2489950,
+      "original": {
+        "file": "battle_[pack]common.dat",
+        "bytes": 1401209,
+        "sha256": "a3d93ae092f607596c9d9696eb6bbe54cc259c78608c0818c81ace201e8d1406",
+        "member": "battle/[pack]common.ab",
+        "memberSha256": "c5b4bf5e56333ffc0d747fb0d933f6dec84ea890e6b713a573503524f18cec46",
+        "memberBytes": 1678442
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_panel_squad_card.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/ui_character_dyn_panel_squad_card.ab",
+      "memberSha256": "2b823abed0933e8862c6a813c81013d246ee9ef54e71e57b5ad7c4ba2d47eaeb",
+      "memberBytes": 17445,
+      "original": {
+        "file": "ui_character_dyn_panel_squad_card.dat",
+        "bytes": 5141,
+        "sha256": "5ed4ce00c6a8a780d34ee6ff22415f11bdcc68514362abe679a41b038a6cba09",
+        "member": "ui/character/dyn_panel_squad_card.ab",
+        "memberSha256": "5419a376fcaff43c559ebfdf8e2fbaac1ef6a170f5bba4b87ea3c10700878b07",
+        "memberBytes": 6011
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_panel_squad_select_plugin.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/ui_character_dyn_panel_squad_select_plugin.ab",
+      "memberSha256": "a94016cdfa46bdf0d7ab145b49ba6bca8b1e1fa9dcb6d92d8612c5c5f3528a36",
+      "memberBytes": 71515,
+      "original": {
+        "file": "ui_character_dyn_panel_squad_select_plugin.dat",
+        "bytes": 10135,
+        "sha256": "859d3cd8e5c4dbffeb5c9fbf9b042c9f22bedca21f294fab7b45e6920c7bf853",
+        "member": "ui/character/dyn_panel_squad_select_plugin.ab",
+        "memberSha256": "19cdc1c8c4af5a814483dedc5e47d34577b01066c8e7a7603118c3fd98cc3a97",
+        "memberBytes": 11672
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_skill_tag_text.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/ui_character_dyn_skill_tag_text.ab",
+      "memberSha256": "934a2d7575949ab6c6c0e3b043fb202fd67971ebd18232907684f806c409862c",
+      "memberBytes": 27347,
+      "original": {
+        "file": "ui_character_dyn_skill_tag_text.dat",
+        "bytes": 6559,
+        "sha256": "c219f4a685063ed323147df9f0d4cb63ad9756b94bdb154c7dfaacbf531ab5a8",
+        "member": "ui/character/dyn_skill_tag_text.ab",
+        "memberSha256": "e53108a616b7c430f3d9dc62bc43c1075bd50182cdf1b92716fc6a3170a200a5",
+        "memberBytes": 7598
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_ui_character_dyn_skill_tag_time.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "local/history/act1lock/ui_character_dyn_skill_tag_time.ab",
+      "memberSha256": "6edb9516794a31b219cbf279dab37b6622b3cf42448d2ffbbe1c6284b452cbc4",
+      "memberBytes": 27363,
+      "original": {
+        "file": "ui_character_dyn_skill_tag_time.dat",
+        "bytes": 6617,
+        "sha256": "fb50d74670a04e875352fc2159cdd459fa79f5a01aff4f71b2c589e14ff35fab",
+        "member": "ui/character/dyn_skill_tag_time.ab",
+        "memberSha256": "cb5cd6cd927b4805a1266ad5bf29b3331709f217a208a0bc2102692d069f3fd1",
+        "memberBytes": 7677
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/patches.zip",
+      "bytes": 239373,
+      "sha256": "377fd2ddd4e8e2e09ecb482a3f9ca9ba353be4d633dd1ab773afd02ce12bc264"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-01_level_act1lock_a-01.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-01/level_act1lock_a-01.ab",
+      "memberSha256": "cff26afce29f24bb1ad2e4f08e909c1b679b59a301b9896801cb858f270735a2",
+      "memberBytes": 604857,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_a-01_level_act1lock_a-01.dat",
+        "bytes": 366736,
+        "sha256": "0c1905ccaf40c922b27051dac52819319bb672228bc1b7abcf4cf63c70656e3d",
+        "member": "scenes/activities/act1lock/level_act1lock_a-01/level_act1lock_a-01.ab",
+        "memberSha256": "d919b23e8094cfb6315d044591b9f952300d8690cab35478822fad28698c9e07",
+        "memberBytes": 464672
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-01_level_act1lock_a-01_lightingdata.dat",
+      "bytes": 348867,
+      "sha256": "d5d2a47a49f70f43b7367c2a024e4542b625d1ae01f829ae367cb2ef2878b614",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-01/level_act1lock_a-01/lightingdata.ab",
+      "memberSha256": "0e772d07d6ca5cc8baadf8d4ad8dd382abb9a5c1ebe19c218fdc63cdec0b1439",
+      "memberBytes": 392883
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-02_level_act1lock_a-02.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-02/level_act1lock_a-02.ab",
+      "memberSha256": "157ff64c09d3cedf801acdaa7cb9c289fecc932a39102c6365b1c4a9480ceeb5",
+      "memberBytes": 564463,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_a-02_level_act1lock_a-02.dat",
+        "bytes": 286617,
+        "sha256": "643c7a968ce2099f0084a93b6697fc8f375e53dc99f068b07d9a9c5860524b89",
+        "member": "scenes/activities/act1lock/level_act1lock_a-02/level_act1lock_a-02.ab",
+        "memberSha256": "15a0252b80f655eaf37dbb80c99f90fc2f8c6dde6ec1fb0a32562608100f74af",
+        "memberBytes": 410560
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-02_level_act1lock_a-02_lightingdata.dat",
+      "bytes": 333064,
+      "sha256": "c8f2fe7c7b290e1719f5e298619ac6c1b6abc6adfa75d50b8c69dd90d7e6ba2a",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-02/level_act1lock_a-02/lightingdata.ab",
+      "memberSha256": "83be321e4b38cef99eefdc9da938f7a418687d189a51d65807235dcc1cea3035",
+      "memberBytes": 379570
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-03_level_act1lock_a-03.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-03/level_act1lock_a-03.ab",
+      "memberSha256": "a67f396447c61172a42bd2308d953c93bc218a9e1b01f402ea8b465b1f257704",
+      "memberBytes": 450156,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_a-03_level_act1lock_a-03.dat",
+        "bytes": 243425,
+        "sha256": "13819745f04cad94cb2072a465bbd98d3473f5b269d9595dcc7ce8c54d5fcd70",
+        "member": "scenes/activities/act1lock/level_act1lock_a-03/level_act1lock_a-03.ab",
+        "memberSha256": "5551f1737f5279825cb745f78682043818c8f016bfe9fe185d8970346b8e3339",
+        "memberBytes": 326024
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-03_level_act1lock_a-03_lightingdata.dat",
+      "bytes": 321492,
+      "sha256": "b8876fed195c59596a06403c5f460dc67a1427597370c60cce6696aa0570e7a2",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-03/level_act1lock_a-03/lightingdata.ab",
+      "memberSha256": "6d95f65f7fc929a94a17db53438af974fbab2e9d955321e462aa97f854ef761d",
+      "memberBytes": 361779
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-04_level_act1lock_a-04.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-04/level_act1lock_a-04.ab",
+      "memberSha256": "c52ca49214c7bc221669764764a103ec9aca549a7fb26e97998cf46708497bf2",
+      "memberBytes": 436559,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_a-04_level_act1lock_a-04.dat",
+        "bytes": 273215,
+        "sha256": "4ce24d2192502a1b744d9f20339c9554f579ac99df21d3b7316899ebf56df8f5",
+        "member": "scenes/activities/act1lock/level_act1lock_a-04/level_act1lock_a-04.ab",
+        "memberSha256": "f2f882e30a0b39f44ef34692c9365b5dc56a0a660c0ea0c964eca24b8a6fb817",
+        "memberBytes": 352216
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-04_level_act1lock_a-04_lightingdata.dat",
+      "bytes": 329297,
+      "sha256": "76e9b4f5a9fc7ddf13ee19fae0631f10e3da3cfb377cb95f6383eb656004060e",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_a-04/level_act1lock_a-04/lightingdata.ab",
+      "memberSha256": "d789750743d0c6cce605303ff1edb602133b24576e219a5cce1a238fd9ab6f8f",
+      "memberBytes": 375751
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-01_level_act1lock_b-01.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-01/level_act1lock_b-01.ab",
+      "memberSha256": "693b8d2124d76fa498bade883839b69f9e9879655035da5c7c99f78b59d65f27",
+      "memberBytes": 411267,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_b-01_level_act1lock_b-01.dat",
+        "bytes": 235762,
+        "sha256": "cc9c664d2e3d27f06604be2f00256cb4026628c225bc42d8adfc3652f990a3e4",
+        "member": "scenes/activities/act1lock/level_act1lock_b-01/level_act1lock_b-01.ab",
+        "memberSha256": "fe9a8a28db82fb7b1ae03f900a1670cc02ad03776d902eb430660ca2bb179b06",
+        "memberBytes": 316818
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-01_level_act1lock_b-01_lightingdata.dat",
+      "bytes": 291000,
+      "sha256": "4d814fe8c0e35102a7047da8eec3fae741e1d37c689c96b41a975f6ca71f0e0d",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-01/level_act1lock_b-01/lightingdata.ab",
+      "memberSha256": "00a3a82f73584e7327c0c79fe31732830dc94476d5e0db91c8fc4b3932c6d66b",
+      "memberBytes": 328577
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-02_level_act1lock_b-02.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-02/level_act1lock_b-02.ab",
+      "memberSha256": "eddff0bee2a39f6a2ac3a27c93f683794df2c122681a7cde662d3cc624b208c5",
+      "memberBytes": 527372,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_b-02_level_act1lock_b-02.dat",
+        "bytes": 274017,
+        "sha256": "501e22f04c207875547f89c00442fb2bc8be7c8a48de2da6042553e70de76636",
+        "member": "scenes/activities/act1lock/level_act1lock_b-02/level_act1lock_b-02.ab",
+        "memberSha256": "11447f019064f0bf3d1c0a3b2ac701f094a04f54d92a61016cb26676d47aab3b",
+        "memberBytes": 386254
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-02_level_act1lock_b-02_lightingdata.dat",
+      "bytes": 327521,
+      "sha256": "5c121107adec4e7870798e71bbedac2b92b9d8bc894bdd678065024774a67ae8",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-02/level_act1lock_b-02/lightingdata.ab",
+      "memberSha256": "0572abd7357659b396fd05b90c41edfb67c9af4d38b0da1dca444fd35d53b708",
+      "memberBytes": 372019
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-03_level_act1lock_b-03.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-03/level_act1lock_b-03.ab",
+      "memberSha256": "0c2be37afea175491c084ff6274dcb4915f0f44e45b1b83f427b3b1f98b2642b",
+      "memberBytes": 369809,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_b-03_level_act1lock_b-03.dat",
+        "bytes": 212990,
+        "sha256": "2aa81375fadb361434c6d969192ab8886493cbd899d42d7cd9da7d274ee5a396",
+        "member": "scenes/activities/act1lock/level_act1lock_b-03/level_act1lock_b-03.ab",
+        "memberSha256": "5592f1ac69a34cbf5952f8b9c535bd9a655f5f8105f977992b797e27859f8a17",
+        "memberBytes": 290322
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-03_level_act1lock_b-03_lightingdata.dat",
+      "bytes": 312466,
+      "sha256": "53025878ce8dd3d918d6041d47f42ad05b6b7268ce68309c31341eb7d0363b7d",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-03/level_act1lock_b-03/lightingdata.ab",
+      "memberSha256": "df41dddb3aac0c48f62c06888ad3ba3bf3efe6d9de12d22c7b8d7d2f47b66e0a",
+      "memberBytes": 356649
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-04_level_act1lock_b-04.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-04/level_act1lock_b-04.ab",
+      "memberSha256": "b13d054f820fe0b16a9d5c6739bb9f6ea89784a9b83415736c78e31d439fd322",
+      "memberBytes": 544839,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_b-04_level_act1lock_b-04.dat",
+        "bytes": 321791,
+        "sha256": "127bb67a9da06b0a8cc0ec8a6807be5279279032c6431afc8d9a84978bea00b7",
+        "member": "scenes/activities/act1lock/level_act1lock_b-04/level_act1lock_b-04.ab",
+        "memberSha256": "50eb78a9ab7f981fd55eaea6991e8d17732213721552866f2353e77d8f7c072c",
+        "memberBytes": 419965
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_b-04_level_act1lock_b-04_lightingdata.dat",
+      "bytes": 1204664,
+      "sha256": "4cfd0a848f2ac557249fac92dc416b150088194dbc539dbf81fe4d5a10ed980c",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_b-04/level_act1lock_b-04/lightingdata.ab",
+      "memberSha256": "811799a22ffb99555aba45e0b4c88fcfef10c851b6f1c0120f319974b5316f91",
+      "memberBytes": 1395963
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_c-01_level_act1lock_c-01.dat",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_c-01/level_act1lock_c-01.ab",
+      "memberSha256": "d56da4ebe97edb6737fbdee9fe9bc531d02721136b0914672bee669159f7c705",
+      "memberBytes": 958806,
+      "original": {
+        "file": "scenes_activities_act1lock_level_act1lock_c-01_level_act1lock_c-01.dat",
+        "bytes": 640907,
+        "sha256": "aa091cd65e821965b04e81b2fd9c2c9a80faee46ad25dba9ebb3080f9d9f1e30",
+        "member": "scenes/activities/act1lock/level_act1lock_c-01/level_act1lock_c-01.ab",
+        "memberSha256": "2d7c570fb1e7d27b4ce38f4e8533e3059ec108d4ac131f61e56d4cb9b484e167",
+        "memberBytes": 816438
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_c-01_level_act1lock_c-01_lightingdata.dat",
+      "bytes": 1542429,
+      "sha256": "c4b9b5990a75ab1e1a55937da7ecf01de878523f56530c4517c0f46214410a87",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "scenes/activities/act1lock/level_act1lock_c-01/level_act1lock_c-01/lightingdata.ab",
+      "memberSha256": "42f9d30ddc1ca3dc183bc035acee4c17e8a6e0dc4bb485c42ddc5050bff882f0",
+      "memberBytes": 1699490
+    },
+    {
+      "path": "26-12-23-16-37-55-34215ad780df938b/ui_character_dyn_char_sort_filter_state.dat",
+      "bytes": 34278,
+      "sha256": "aaa1161bcee3ed8c8e478b12be718e84b75caec35366ec4b471880c76305e0ad",
+      "cdnVersion": "21-07-05-15-41-17-98c6e2",
+      "member": "ui/character/dyn_char_sort_filter_state.ab",
+      "memberSha256": "4b77765d41fa9d931a94d0ff6c5a33910702190b4dd64de6032d408c0f97713f",
+      "memberBytes": 39118
     }
   ]
 }

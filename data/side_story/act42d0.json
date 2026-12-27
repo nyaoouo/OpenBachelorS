@@ -1,0 +1,9 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT42D0", "resources": "delta", "medals": "hidden"},
+  "levelTables": ["stageInfoData", "challengeInfoData"],
+  "restoration": {
+    "levelBundle": "gamedata/levels/activities.ab",
+    "unity2017": true,
+    "routes": ["BATTLE_FINISH"]
+  }
+}
