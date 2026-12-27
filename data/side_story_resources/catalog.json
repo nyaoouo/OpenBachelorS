@@ -10273,6 +10273,58 @@
         }
       ],
       "dynamicModels": []
+    },
+    "act38sre": {
+      "directory": "26-12-23-16-37-55-a7f015c7ff264bbe",
+      "delta": "26-12-23-16-37-55-a7f015c7ff264bbe/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act38sre.ab",
+          "path": "26-12-23-16-37-55-a7f015c7ff264bbe/activity_[uc]act38sre.dat"
+        },
+        {
+          "name": "local/history/act38sre/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-a7f015c7ff264bbe/local_history_act38sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "raw/video/act38side/pv01.usm",
+          "path": "26-12-23-16-37-55-a7f015c7ff264bbe/raw_video_act38side_pv01.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act38sre.ab",
+          "path": "26-12-23-16-37-55-a7f015c7ff264bbe/spritepack_ui_zone_home_theme_act38sre.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act35sre": {
+      "directory": "26-12-23-16-37-55-67e175199550d565",
+      "delta": "26-12-23-16-37-55-67e175199550d565/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act35sre.ab",
+          "path": "26-12-23-16-37-55-67e175199550d565/activity_[uc]act35sre.dat"
+        },
+        {
+          "name": "local/history/act35sre/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-67e175199550d565/local_history_act35sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "raw/video/act35side/as01.usm",
+          "path": "26-12-23-16-37-55-67e175199550d565/raw_video_act35side_as01.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act35sre.ab",
+          "path": "26-12-23-16-37-55-67e175199550d565/spritepack_ui_zone_home_theme_act35sre.dat"
+        }
+      ],
+      "dynamicModels": []
     }
   },
   "files": [
@@ -28918,6 +28970,112 @@
       "member": "ui/character/dyn_char_sort_filter_state.ab",
       "memberSha256": "4b77765d41fa9d931a94d0ff6c5a33910702190b4dd64de6032d408c0f97713f",
       "memberBytes": 39118
+    },
+    {
+      "path": "26-12-23-16-37-55-a7f015c7ff264bbe/activity_[uc]act38sre.dat",
+      "bytes": 5176967,
+      "sha256": "73a9f01a40aa6ae1794f28d8ef561d6558d0d8fcb2964e33e6c5df6c57a9c0a8",
+      "cdnVersion": "25-12-05-13-55-22_6878ef",
+      "member": "activity/[uc]act38sre.ab",
+      "memberSha256": "4c1cbfe4da65f9a9918cad2243db684b15fda8d3a12fad97529dae047fa8554e",
+      "memberBytes": 5898648
+    },
+    {
+      "path": "26-12-23-16-37-55-a7f015c7ff264bbe/delta.json",
+      "bytes": 12939,
+      "sha256": "032f65cd9a23d7365ec09f054cedc105290cbe14add2042fedc19675955076ef"
+    },
+    {
+      "path": "26-12-23-16-37-55-a7f015c7ff264bbe/local_history_act38sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "25-12-05-13-55-22_6878ef",
+      "member": "local/history/act38sre/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "f71b6759f03e68b82c05d3e2777faca1899941e41ea7321a3028bf6332348910",
+      "memberBytes": 502169,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 464992,
+        "sha256": "9d1c9e96fdb05f6450ace77057dceaf4d2bb9d8c48318501259e0f14453f8fed",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "d02eb19fa06df255df8f58fd51e18e31689933ce9713bfec66e62d8c27e2c641",
+        "memberBytes": 478893
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-a7f015c7ff264bbe/patches.zip",
+      "bytes": 347,
+      "sha256": "99c9d07ab2a6fedcee4d49fec8ff295a2091b5a94c8455da399b96e5cd5a76fe"
+    },
+    {
+      "path": "26-12-23-16-37-55-a7f015c7ff264bbe/raw_video_act38side_pv01.dat",
+      "bytes": 59343312,
+      "sha256": "69e99b71533e19a140025f8689ecbd53d0b7385828af45f7e72c799eb5cc05c5",
+      "cdnVersion": "25-12-05-13-55-22_6878ef",
+      "member": "raw/video/act38side/pv01.usm",
+      "memberSha256": "9c8d2be448aaa64bbfbf40680e4b92794fe1b6737ca0a3e674f0f0d04c7bc8ec",
+      "memberBytes": 60047296
+    },
+    {
+      "path": "26-12-23-16-37-55-a7f015c7ff264bbe/spritepack_ui_zone_home_theme_act38sre.dat",
+      "bytes": 502050,
+      "sha256": "918d5ae9713bf9b8277dfad196e969c024ddcc8aa86d4b0e7c2a48d44a6e1c2a",
+      "cdnVersion": "25-12-05-13-55-22_6878ef",
+      "member": "spritepack/ui_zone_home_theme_act38sre.ab",
+      "memberSha256": "e4140f40a65ff1331137bc816261eccfe0a338a9da33ac4c45d3cd9a30755432",
+      "memberBytes": 534187
+    },
+    {
+      "path": "26-12-23-16-37-55-67e175199550d565/activity_[uc]act35sre.dat",
+      "bytes": 4356398,
+      "sha256": "95242b82d4bd4b2c0a2fa1148366df490878b5655a349c1ae62e4266bd70d86e",
+      "cdnVersion": "25-09-02-13-38-25_e2b043",
+      "member": "activity/[uc]act35sre.ab",
+      "memberSha256": "e3e87ee5e18980559e3beba544cd941a1b46d31651198f845743ef9b38e64e83",
+      "memberBytes": 4844700
+    },
+    {
+      "path": "26-12-23-16-37-55-67e175199550d565/delta.json",
+      "bytes": 12536,
+      "sha256": "860ed8052a57c04943295fa08fe56ae3d053b38141b60c28c431f8e506865219"
+    },
+    {
+      "path": "26-12-23-16-37-55-67e175199550d565/local_history_act35sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "25-09-02-13-38-25_e2b043",
+      "member": "local/history/act35sre/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "3f07b23901c4c3627a91164ba910077fcb19417928026e43bf446193aba913ef",
+      "memberBytes": 523588,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 485433,
+        "sha256": "0e4039e739abe2ab3d0e2e1faf81ce1620b4450f789aafa95564d434ca309d20",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "9e41f12bb02f244aba21d36ca48f80731a1552a7ef98f742a5264795c45e6d26",
+        "memberBytes": 500311
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-67e175199550d565/patches.zip",
+      "bytes": 351,
+      "sha256": "5209abb93664104dae860a0dfa567ede5baa92bd859bcbc117400453927c32f1"
+    },
+    {
+      "path": "26-12-23-16-37-55-67e175199550d565/raw_video_act35side_as01.dat",
+      "bytes": 47699807,
+      "sha256": "33a27e2e759ce1c93217ad9eb36b079e5836b5c77591b9930ba337e35e7076c5",
+      "cdnVersion": "25-09-02-13-38-25_e2b043",
+      "member": "raw/video/act35side/as01.usm",
+      "memberSha256": "691893ff11793fa30314b282b80551c252c33d826750073347dfc9f49fb3af1c",
+      "memberBytes": 48267872
+    },
+    {
+      "path": "26-12-23-16-37-55-67e175199550d565/spritepack_ui_zone_home_theme_act35sre.dat",
+      "bytes": 497634,
+      "sha256": "df17f166dcf4e2617f07af1ec0a9affbd58222b257b1231bb61d333d2ef23d8a",
+      "cdnVersion": "25-09-02-13-38-25_e2b043",
+      "member": "spritepack/ui_zone_home_theme_act35sre.ab",
+      "memberSha256": "4c24ee696d236db94dbf45306a4dc6a1840b10074d6a4817f8be403a0772e7fd",
+      "memberBytes": 531465
     }
   ]
 }

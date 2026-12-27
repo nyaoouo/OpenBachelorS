@@ -2,7 +2,7 @@
 
 `app/` is the clean build of `obs-admin-web`, a local repository with no remote.
 
-commit: 907fe1abb40b207eed323416f17405d553137fb1
+commit: 6d24e8b06eee6b4a97b62408260574ab859fb326
 
 Build: `corepack pnpm@12.9.0 run build` on a clean checkout of that commit, then copy `dist/` to `app/`.
 

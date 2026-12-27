@@ -35,7 +35,7 @@ TASK_CHOICES = {
     1: ("rogue_2_task_001", "rogue_2_task_002", "rogue_2_task_003", "rogue_2_task_004", "rogue_2_task_005"),
     2: (
         "rogue_2_task_006", "rogue_2_task_007", "rogue_2_task_008", "rogue_2_task_009",
-        "rogue_2_task_010", "rogue_2_task_011", "rogue_2_task_012",
+        "rogue_2_task_010", "rogue_2_task_011", "rogue_2_task_012", "rogue_2_task_013",
     ),
     3: (
         "rogue_2_task_014", "rogue_2_task_015", "rogue_2_task_016", "rogue_2_task_017",
@@ -43,7 +43,6 @@ TASK_CHOICES = {
     ),
 }
 TIER_OF_CHOICE = {1: 3, 2: 2, 3: 1}
-# Left out: 013 (battle reports do not break kills down by enemy type).
 TASKS = {
     "rogue_2_task_001": {"kind": "battles", "target": 4, "deploy": -2},
     "rogue_2_task_002": {"kind": "battles", "target": 4, "enemy": 1.3},
@@ -57,6 +56,7 @@ TASKS = {
     "rogue_2_task_010": {"kind": "kills", "target": 50},
     "rogue_2_task_011": {"kind": "upgrades", "target": 3},
     "rogue_2_task_012": {"kind": "dice_roll", "target": 1, "min": 6},
+    "rogue_2_task_013": {"kind": "seamonster", "target": 20},
     "rogue_2_task_014": {"kind": "gold_cost", "target": 10},
     "rogue_2_task_015": {"kind": "enter", "target": 1, "nodes": BATTLE_NODES},
     "rogue_2_task_016": {"kind": "enter", "target": 2, "nodes": frozenset({"INCIDENT"}), "needs": "INCIDENT"},
@@ -148,6 +148,12 @@ def task_progress(task_id, facts, start):
         )
     elif kind == "kills":
         done = sum(max(0, fact["kills"]) for fact in recent if fact["kind"] == "battle_finish")
+    elif kind == "seamonster":
+        enemies = economy("mission.seamonster")
+        done = sum(
+            count for fact in recent if fact["kind"] == "battle_finish"
+            for enemy_id, count in fact.get("enemyKills", {}).items() if enemy_id in enemies
+        )
     elif kind == "upgrades":
         done = sum(1 for fact in recent if fact["kind"] == "recruit" and fact["isUpgrade"])
     elif kind == "recruits":
@@ -248,9 +254,10 @@ class MissionNodes:
     def chosen(self, route, record, scene_id, choice_id):
         if scene_id != ENTER or choice_id == CLOSED:
             return
-        floor, node_id = route.node_record_key().split(":")
         number = int(choice_id.rpartition("_")[2])
-        task_id = offered_tasks(route.procedural_seed(), floor, node_id, route)[number - 1]
+        # The task pool can change while a saved offer is on screen.
+        scene = roguelike_pending(route.player_data["rlv2"]["current"], "SCENE")["content"]["scene"]
+        task_id = scene["choiceAdditional"][choice_id]["rewards"][0]["id"]
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         record["first"] = choice_id
         progress[MISSION] = {

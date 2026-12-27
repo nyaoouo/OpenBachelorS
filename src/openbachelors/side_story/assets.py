@@ -80,7 +80,7 @@ def _windows(activity_id):
     theme = stock.only(themes, "活动入口主题") if themes else None
     battle_end, reward_end = basic["endTime"], basic["rewardEndTime"]
     if (mission is not None and mission["endTs"] != reward_end) or (
-        theme is not None and theme["endTs"] not in (battle_end, reward_end)
+        theme is not None and theme["endTs"] > battle_end and theme["endTs"] != reward_end
     ):
         raise stock.StockError("活动入口或任务组窗口与活动基础窗口不一致。")
     stage_table = const_json_loader[STAGE_TABLE]
@@ -264,7 +264,7 @@ def _activity_updates(data, plan, window):
             data, refs, plan.theme_id, (plan.theme_start, plan.theme_end),
             strings=(activity_id, plan.token_id) if plan.token_id else (activity_id,),
         )
-        entry_end = window.battle_end if plan.theme_end == plan.battle_end else window.reward_end
+        entry_end = window.battle_end if plan.theme_end <= plan.battle_end else window.reward_end
         changes.append((theme_end, entry_end))
     if plan.mission_start is not None:
         _, mission_end = _activity_row(data, refs, activity_id, (plan.mission_start, plan.reward_end), mission_ids=plan.mission_ids)

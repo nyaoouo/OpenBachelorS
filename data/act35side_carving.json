@@ -1,0 +1,40 @@
+{
+  "roundPoints": [50, 50, 75, 75, 75, 75, 100, 100, 75, 75, 75, 75, 15],
+  "tasks": {
+    "task_3_1": [2, 4], "task_4_1": [2, 4], "task_5_1": [2, 4], "task_6_1": [2, 4],
+    "task_7_1": [15, 16], "task_7_2": [19, 20], "task_7_3": [23, 24]
+  },
+  "shop": {
+    "firstPrice": 3, "premium": 1, "fixedRefresh": 99,
+    "slotPrices": [3, 5, 7, 9], "refreshPrice": 1,
+    "rankWeights": [4, 3, 2, 1],
+    "rawMaterials": {"material_fire_1": 1, "material_leaf_1": 1, "material_clst_1": 1, "material_sand": 1},
+    "rawCount": 100,
+    "fixed": {
+      "challenge_1_r1": ["card_fire_1", "card_fire_2"],
+      "challenge_1_r2": ["card_fire_2"],
+      "challenge_3_r1": ["card_fire_1", "card_fire_2"],
+      "challenge_3_r2": ["card_fire_1", "card_fire_3"],
+      "challenge_3_r3": ["card_fire_2", "card_fire_4"],
+      "challenge_3_r4": ["card_fire_2", "card_fire_3"],
+      "challenge_3_r5": ["card_fire_1", "card_fire_3", "card_fire_4"],
+      "challenge_4_r1": ["card_leaf_1", "card_leaf_2"],
+      "challenge_4_r2": ["card_leaf_3", "card_leaf_1", "card_leaf_2"],
+      "challenge_5_r1": ["card_sand_1", "card_sand_2"],
+      "challenge_5_r2": ["card_leaf_1", "card_sand_1", "card_sand_2"],
+      "challenge_5_r5": ["card_sand_3", "card_sand_1", "card_sand_2"],
+      "challenge_6_r1": ["card_clst_1"],
+      "challenge_6_r2": ["card_leaf_1", "card_clst_2", "card_clst_1"],
+      "challenge_9_r1": ["card_fire_1", "card_fire_2"],
+      "challenge_9_r2": ["card_leaf_1", "card_leaf_2", "card_leaf_3"]
+    },
+    "free": {
+      "challenge_1": [2, 1], "challenge_3": [2, 2, 2, 2, 3],
+      "challenge_4": [2, 1], "challenge_5": [2, 1], "challenge_6": [1, 1],
+      "challenge_7": [2], "challenge_9": [2, 3], "challenge_10": [3]
+    },
+    "consume": ["challenge_9", "challenge_10"],
+    "allMax": "challenge_8",
+    "restricted": {"challenge": "challenge_7", "card": "card_sand_3", "slots": 5}
+  }
+}

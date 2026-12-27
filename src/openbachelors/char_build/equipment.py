@@ -480,6 +480,15 @@ def module_mission_delta(rule, attempt, stats, char_id, other_members, char_row=
             return deployment_count(stats, params[1])
         case "EquipmentDeployCharOrder" if params[2] == char_id and params[1] == "1":
             return int(attempt.get("moduleFirstDeployed") == char_id)
+        case "EquipmentDeployOneNoEvac" if params[2] == char_id and attempt.get("moduleAssist") != char_id:
+            if not deployment_count(stats, char_id) or any(
+                battle_counter(stats, "charStats", charId=char_id, counterType=event)
+                for event in ("DEAD", "WITHDRAW")
+            ):
+                return 0
+            if params[3] == "1" and "moduleFirstDeployed" in attempt:
+                return int(attempt["moduleFirstDeployed"] == char_id)
+            attempt.setdefault("moduleNoEvac", []).append(rule["uniEquipMissionId"])
         case "EquipmentDamageTotal" if params[0] == char_id:
             return element_damage_count(stats, char_id, params[2], char_row)
         case "EquipmentDamageTypeTotal" if params[0] == char_id:
@@ -580,15 +589,6 @@ def record_opening_module_battle(player_data, attempt, summary):
                     continue
                 rule = table["missionList"][mission_id]
                 try:
-                    params = rule["paramList"]
-                    if (
-                        rule["template"] == "EquipmentDeployOneNoEvac"
-                        and attempt["stageId"] == params[1] and attempt["completeState"] >= int(params[0])
-                        and params[2] == char_id and deployment_count(stats, char_id)
-                        and not any(battle_counter(stats, "charStats", charId=char_id, counterType=event)
-                                    for event in ("DEAD", "WITHDRAW"))
-                    ):
-                        attempt.setdefault("moduleNoEvac", []).append(mission_id)
                     delta = module_mission_delta(rule, attempt, stats, char_id, others, deployments.get(inst_id))
                     target = module_mission_target(rule)
                 except (IndexError, ValueError):

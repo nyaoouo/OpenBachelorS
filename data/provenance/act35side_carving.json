@@ -1,0 +1,5 @@
+[
+  {"target": "/roundPoints", "class": "官方公告", "source": "PRTS https://prts.wiki/w/太阳甩在身后2025 结业进度, highest round improvement only. The last entry repeats from round 13.", "recorded": "2026-12-27"},
+  {"target": "/tasks", "class": "生成", "source": "PRTS https://prts.wiki/w/太阳甩在身后 课程一览表 placement and task deadlines, joined to CN activity_table.act35sre taskDataMap.", "recorded": "2026-12-27"},
+  {"target": "/shop", "class": "推断", "source": "PRTS https://prts.wiki/w/太阳甩在身后 课程体验流程 and 课程一览表 give special rules, free periods and 3+1 prices. Local choices: exact fixed card lists and free counts within all-free rounds, uniform draws of 100 raw stones, rank weights 4:3:2:1, slot prices 3/5/7/9 and refresh price 1. The first offer of a random course favors usable recipes.", "recorded": "2026-12-27"}
+]

@@ -1,0 +1,48 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT35SIDE", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "米城大巴扎",
+    "source": "https://prts.wiki/w/太阳甩在身后2025#米城大巴扎",
+    "groups": [
+      [
+        {"id": "p_char_4139_papyrs", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30145", "price": 100, "limit": 1},
+        {"id": "30014", "price": 25, "limit": 3},
+        {"id": "30094", "price": 35, "limit": 3},
+        {"id": "31014", "price": 30, "limit": 3},
+        {"id": "furni_citizengarden_flowerdeco_01", "price": 60, "limit": 1},
+        {"id": "furni_citizengarden_fense_01", "price": 60, "limit": 1},
+        {"id": "furni_citizengarden_shelf_01", "price": 80, "limit": 1},
+        {"id": "furni_citizengarden_bigvase_01", "price": 80, "limit": 1},
+        {"id": "furni_citizengarden_plantwall_01", "price": 110, "limit": 1}
+      ],
+      [
+        {"id": "30023", "price": 8, "limit": 5},
+        {"id": "31053", "price": 12, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 8},
+        {"id": "30032", "price": 3, "limit": 8},
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "3261", "price": 6, "limit": 5}
+      ],
+      [
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_4058_pepe", "char_4138_narant", "char_4140_lasher", "char_4139_papyrs"],
+  "restoration": {
+    "levelBundle": null,
+    "stageActivityId": "act35side"
+  }
+}

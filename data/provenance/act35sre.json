@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "Reopen 太阳甩在身后 as its rerun act35sre, approved in unit 67. CN notice 4954 and activity_table TYPE_ACT35SIDE.", "recorded": "2026-12-27"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 太阳甩在身后2025 https://prts.wiki/w/太阳甩在身后2025#米城大巴扎 EventShopList in page order, 26 goods in four groups with five price steps for 莎草. All 15 furniture caps and per-copy rates match replicate_table.act35sre.", "recorded": "2026-12-27"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 4954 https://ak.hypergryph.com/news/4954 via PRTS 太阳甩在身后2025/活动公告. 佩佩, 娜仁图亚, 衡沙 and 莎草 resolved against character_table.", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 25-09-02-13-38-25_e2b043. All 23 distinct act35side levels are in the base per the unit 64 level comparison.", "recorded": "2026-12-27"}
+]
