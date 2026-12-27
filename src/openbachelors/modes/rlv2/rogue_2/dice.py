@@ -7,6 +7,8 @@ from ..challenge import challenge_variant
 from ..game import (
     RUN_PROGRESS, roguelike_pending, roguelike_theme, record_roguelike_fact,
 )
+from ..relics import relic_fields
+from .battle import DICE_ITEM
 from .challenge import WATER_PERCEPTION
 from .mutation import apply_water_mutation, run_kind, water_mutation
 from .san_check import WATER_RULES, lamp_range
@@ -15,6 +17,7 @@ from .virtue import draw_virtue, gain_virtue
 
 WATER_REROLL_AVAILABLE = "waterSanRerollAvailable"
 WATER_SELF_REVIEW = "rogue_2_outbuff_36"
+SPENT_GAIN = "gain_on_dice_roll"
 
 
 def water_dice_definition(current):
@@ -56,8 +59,26 @@ def die_event(result, rerolls=0):
     return {"index": "e_10", "type": "DICE", "content": {"dice": {"result": result, "rerollCount": rerolls}}}
 
 
-def spend_die(current):
+def dice_spent(route, current, count, source):
+    """Record dice which are gone and pay what the held relics give for each."""
+    record_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=count, source=source)
+    route.pay_relic_items(current, [
+        (fields["id"]["valueStr"], int(fields["count"]["value"]) * count)
+        for fields in relic_fields(roguelike_theme(route.theme_id), current["inventory"], SPENT_GAIN)
+    ])
+
+
+def spend_die(route, current, source):
     current["module"]["dice"]["count"] -= 1
+    dice_spent(route, current, 1, source)
+
+
+def upgrade_die(route, current):
+    """Turn the die of the run into its better form, once; the dice table names it."""
+    if "dice" in current["module"]:
+        route.apply_squad_dice(roguelike_theme(route.theme_id), current)
+        if (better := water_dice_definition(current)["upgradeDiceId"]) is not None:
+            current["module"]["dice"]["id"] = better
 
 
 def water_dice_result(current, theme, mutation_id=None):
@@ -106,7 +127,7 @@ def reroll_floor_die(route, current, die):
     if not die["rerollCount"] or not stash["count"] or not progress.get(WATER_REROLL_AVAILABLE):
         route.response.update(result=1, error="Unavailable Integrated Strategies reroll")
         return
-    spend_die(current)
+    spend_die(route, current, "reroll")
     progress[WATER_REROLL_AVAILABLE] = False
     queue_floor_die(route, current)
 

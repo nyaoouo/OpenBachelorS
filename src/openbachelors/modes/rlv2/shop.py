@@ -15,6 +15,14 @@ def shop_content(event):
     return event["content"][SHOP_CONTENT_KEYS[event["type"]]]
 
 
+def on_sale(current):
+    """The item ids an open shop still sells, also one below another page."""
+    return {
+        good["itemId"] for event in current["player"]["pending"].copy() if is_shop_event(event)
+        for good in shop_content(event)["goods"] if good["count"] > 0 and not good.get("_sold")
+    }
+
+
 def as_battle_shop(event):
     """The same shelf as a BATTLE_SHOP event, the only type whose refresh the 2.7.91 client sends."""
     return {**event, "type": "BATTLE_SHOP", "content": {"battleShop": shop_content(event)}}

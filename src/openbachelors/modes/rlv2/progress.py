@@ -1,6 +1,7 @@
 from ...user.guide import mapping_items
 from . import theme_of
 from .challenge import refresh_challenges
+from .seed_mode import refresh_seed_modes, typed_seed
 
 
 ORDINARY_MODES = ("NORMAL", "EASY")
@@ -82,6 +83,7 @@ def refresh_roguelike_mode_progress(theme_id, theme, progress):
             mode_grades = _nested(grades, mode)
             if "0" not in mode_grades:
                 mode_grades["0"] = {"state": 2, "progress": None}
+    refresh_seed_modes(theme, progress)
 
 
 def roguelike_band(theme, relic_id):
@@ -118,7 +120,7 @@ def settle_roguelike_progress(theme, progress, brief, cleared_stages, *, started
         _increment(record["stageCnt"], stage, count)
 
     ending = brief["ending"]
-    won = brief["success"] and ending in theme["endings"]
+    won = brief["success"] and ending in theme["endings"] and not typed_seed(brief)
     if won:
         _increment(_nested(record["endingCnt"], mode), ending)
         band = brief["band"]

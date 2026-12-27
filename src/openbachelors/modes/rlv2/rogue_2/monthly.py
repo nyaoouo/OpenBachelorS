@@ -1,7 +1,7 @@
 """rogue_2 水月与深蓝之树: month squads and month tasks."""
 from ..base import Monthly
 from ..sacrifice import sacrifice_task_open
-from .battle import DICE_ITEM
+from .battle import DICE_ITEM, KEY_ITEM
 from .dice import dice_table
 from .ending_2 import KNIGHT_CALL_CHOICE
 from .shop import SHOP_DICE_GROUP
@@ -16,7 +16,11 @@ def _dice_rolls(facts):
 
 
 def _task_count(row, facts, detail):
-    return _dice_rolls(facts) if row["template"] == "UseItem" else None
+    if row["template"] != "UseItem":
+        return None
+    if row["paramList"][1] == "KEY_POINT":
+        return sum(fact["count"] for fact in facts if fact["kind"] == "item_cost" and fact["itemId"] == KEY_ITEM)
+    return _dice_rolls(facts)
 
 
 MONTHLY = Monthly(
@@ -26,7 +30,7 @@ MONTHLY = Monthly(
     tasks={
         "CompleteNodeMission": lambda row: True,
         "PassNodeType": lambda row: row["paramList"][1] in ("SACRIFICE", "MISSION"),
-        "UseItem": lambda row: row["paramList"][1] == "DICE_POINT",
+        "UseItem": lambda row: row["paramList"][1] in ("DICE_POINT", "KEY_POINT"),
     },
     task_open=sacrifice_task_open("rogue_2_outbuff_3"),
     task_count=_task_count,

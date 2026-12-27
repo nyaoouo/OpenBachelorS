@@ -1,7 +1,7 @@
 """rogue_3 探索者的银凇止境: 坍缩, 抗干扰 and 密文板 in the course of a run."""
 from ..base import CourseParts
 from ..route import theme_module
-from .rules import THEME
+from .rules import THEME, max_vision
 
 
 def _values(current):
@@ -31,8 +31,10 @@ def _vision(run, floor, facts):
             fact.get("vision") for fact in run.progress["facts"]
             if fact["kind"] == "zone_exit" and fact["zoneId"] == zone_id
         ), None)
-    data = theme_module(THEME, "vision")["visionDatas"]
-    return {"value": value, "level": data[str(value)]["level"]} if str(value) in data else None
+    if value is None:
+        return None
+    row = theme_module(THEME, "vision")["visionDatas"][str(min(value, max_vision()))]
+    return {"value": value, "level": row["level"]}
 
 
 def _zone(run, row, floor, facts):

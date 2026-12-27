@@ -12,7 +12,7 @@ from ..game import (
 from ..items import available_run_relics
 from ..relic_draw import draw_relics
 from ..battle_report import battle_journal
-from .battle import DICE_ITEM
+from .battle import DICE_ITEM, KEY_ITEM
 from ..nodes import NODE_CONTENT, NODE_KINDS, place_node, register_node_content
 from ..progress import ordinary_map
 from ..route import MAX_ROWS, column_cells, end_column, route_scene
@@ -32,7 +32,7 @@ REUSE_NUMBER = 6
 
 # Task choice k of scene_ro2_task_enter -> reward tier t of scene_ro2_taskreward<t>_enter (PRTS 地区委托 tables).
 TASK_CHOICES = {
-    1: ("rogue_2_task_001", "rogue_2_task_002", "rogue_2_task_003", "rogue_2_task_005"),
+    1: ("rogue_2_task_001", "rogue_2_task_002", "rogue_2_task_003", "rogue_2_task_004", "rogue_2_task_005"),
     2: (
         "rogue_2_task_006", "rogue_2_task_007", "rogue_2_task_008", "rogue_2_task_009",
         "rogue_2_task_010", "rogue_2_task_011", "rogue_2_task_012",
@@ -43,12 +43,13 @@ TASK_CHOICES = {
     ),
 }
 TIER_OF_CHOICE = {1: 3, 2: 2, 3: 1}
-# Left out: 004 (keys have no stock yet) and 013 (battle reports do not break kills down by enemy type).
+# Left out: 013 (battle reports do not break kills down by enemy type).
 TASKS = {
     "rogue_2_task_001": {"kind": "battles", "target": 4, "deploy": -2},
     "rogue_2_task_002": {"kind": "battles", "target": 4, "enemy": 1.3},
     "rogue_2_task_003": {"kind": "lamp", "target": 15},
-    "rogue_2_task_005": {"kind": "dice_cost", "target": 6},
+    "rogue_2_task_004": {"kind": "item_cost", "target": 3, "item": KEY_ITEM},
+    "rogue_2_task_005": {"kind": "item_cost", "target": 6, "item": DICE_ITEM},
     "rogue_2_task_006": {"kind": "squad", "target": 2, "banned": frozenset({"TANK", "WARRIOR"})},
     "rogue_2_task_007": {"kind": "squad", "target": 2, "banned": frozenset({"CASTER", "SNIPER"})},
     "rogue_2_task_008": {"kind": "squad", "target": 2, "banned": frozenset({"MEDIC", "SUPPORT"})},
@@ -64,12 +65,11 @@ TASKS = {
     "rogue_2_task_019": {"kind": "dice_use", "target": 1},
 }
 
-# Reward options by tier; numbers are the choice_ro2_taskreward<t>_<n> ids. The key rewards (tier 1 and 3 option 5)
-# are left out until keys have a stock.
+# Reward options by tier; numbers are the choice_ro2_taskreward<t>_<n> ids.
 REWARD_OPTIONS = {
     1: {
         1: ("relic", None), 2: ("item", "rogue_2_dice", 2), 3: ("item", "rogue_2_shield", 3),
-        4: ("item", "rogue_2_gold", 5),
+        4: ("item", "rogue_2_gold", 5), 5: ("item", KEY_ITEM, 1),
     },
     2: {
         1: ("relic", None), 2: ("pair_ticket",), 3: ("item", "rogue_2_hpmax", 4),
@@ -77,13 +77,13 @@ REWARD_OPTIONS = {
     },
     3: {
         1: ("relic", "SUPER_RARE"), 2: ("item", "rogue_2_relic_grace_79", 1), 3: ("hope_ticket",),
-        4: ("item", "rogue_2_shield", 12),
+        4: ("item", "rogue_2_shield", 12), 5: ("item", "rogue_2_gold", 8, KEY_ITEM, 2),
     },
 }
 SECOND_NUMBER = {
-    1: {1: 8, 2: 9, 3: 10, 4: 11},
+    1: {1: 8, 2: 9, 3: 10, 4: 11, 5: 12},
     2: {1: 8, 2: 9, 3: 10, 4: 11, 5: 12},
-    3: {1: 8, 3: 9, 4: 10},
+    3: {1: 8, 3: 9, 4: 10, 5: 11},
 }
 REWARD_SCENES = frozenset(
     f"scene_ro2_taskreward{tier}_{suffix}" for tier in (1, 2, 3) for suffix in ("enter", "1", "2", "3")
@@ -139,8 +139,8 @@ def task_progress(task_id, facts, start):
         done = sum(1 for fact in recent if fact["kind"] == "battle_finish" and fact["won"])
     elif kind == "lamp":
         done = sum(fact["count"] for fact in recent if fact["kind"] == "item_gain" and fact["itemId"] == LAMP and fact["count"] > 0)
-    elif kind == "dice_cost":
-        done = total("item_cost", "count", itemId=DICE_ITEM)
+    elif kind == "item_cost":
+        done = total("item_cost", "count", itemId=spec["item"])
     elif kind == "squad":
         done = sum(
             1 for fact in recent if fact["kind"] == "mission_squad"
@@ -358,7 +358,7 @@ class MissionRoute:
             if spec[0] == "item":
                 if spec[1] in owned:
                     continue
-                options[number] = [wire_item(spec[1], spec[2])]
+                options[number] = [wire_item(item_id, count) for item_id, count in zip(spec[1::2], spec[2::2])]
             elif spec[0] == "relic":
                 pool = sorted(
                     (item_id, rarity) for item_id, rarity in available_run_relics(theme, current["inventory"])

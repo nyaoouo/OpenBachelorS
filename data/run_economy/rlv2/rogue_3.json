@@ -3,6 +3,7 @@
   "battle.boss_pay": {"value": [[32, 5], [36, 6], [50, 7], [70, 8]], "source": "prts, base values"},
   "battle.stage_pay": {"value": {"ro3_t_1": [10, 1], "ro3_t_2": [15, 2], "ro3_t_3": [20, 3], "ro3_t_4": [30, 5], "ro3_ev_1": [24, 1], "ro3_ev_2": [16, 4], "ro3_ev_3": [18, 3], "ro3_ev_4": [24, 1], "ro3_ev_5": [16, 3], "ro3_ev_6": [12, 5], "ro3_ev_7": [20, 5], "ro3_ev_8": [16, 4], "ro3_ev_9": [24, 1]}, "source": "prts, base values"},
   "floor.length": {"value": [4, 4, 5, 5, 5], "source": "local, after the floor table of wiki.gg, whose floor V has six columns with 命运所指"},
+  "floor.side_route_chance": {"value": 0.5, "source": "local, an estimate above the shared one: PRTS says 有更多的节点拥有纵向通路 and names no number"},
   "paradigm.candidates": {"value": ["rogue_3_chaos_1", "rogue_3_chaos_2", "rogue_3_chaos_3", "rogue_3_chaos_4", "rogue_3_chaos_5", "rogue_3_chaos_6", "rogue_3_chaos_7", "rogue_3_chaos_8"], "source": "local, PRTS contradicts itself", "about": "坍缩范式 which a new 坍缩等级 adds or deepens, drawn evenly; their order is part of the draw"},
   "paradigm.rare_price": {"value": 16, "source": "local, no official list", "about": "price in ingots from which 泛社会悖论 counts a good as a rarer one"},
   "battle.chest_pay": {"value": {"norm": 2, "rare": 4, "bad": 10}, "source": "official, the texts of the skills sktok_* of the chests"},

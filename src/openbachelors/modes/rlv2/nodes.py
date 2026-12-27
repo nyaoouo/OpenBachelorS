@@ -5,8 +5,9 @@ from ..run_economy import economy
 from .game import RUN_PROGRESS, roguelike_theme
 from .challenge_map import REST, SACRIFICE
 from .progress import ordinary_map
-from .route import MAX_ROWS, STORY, put_scene
+from .route import MAX_ROWS, STORY, end_column, put_scene
 from .scene import INCIDENT, UNPICTURED_TYPES
+from .side_route import draw_side_routes, lock_lines
 
 
 NODE_HOSTS = "nodeHosts"
@@ -200,6 +201,9 @@ def register_node_content(kind, content):
 class NodeHost:
     """Map side of the node line for a theme manager: placement, registry lookup, retyping, type names."""
 
+    # Types of the nodes which no drawn side route joins.
+    pathless_types = frozenset({STORY})
+
     def hosted_kind(self, node):
         if not self.player_data.is_opening:
             return None
@@ -245,7 +249,24 @@ class NodeHost:
         self.place_side_routes(zone, floor)
 
     def place_side_routes(self, zone, floor):
-        """Add same-column edges to a floor being generated, with add_side_route; no theme draws them by default."""
+        """Draw the side routes and locked lines of an ordinary floor, in a theme with an item to pay them."""
+        if (
+            not roguelike_theme(self.theme_id)["gameConst"]["unlockRouteItemId"]
+            or not self.draws_kinds(floor) or zone["id"] != f"zone_{floor}"
+        ):
+            return
+        nodes = zone["nodes"]
+        end = end_column(nodes, self.get_node_type_int(self.theme_id, self.NodeType.BOSS_BATTLE))
+        rng = Random(f"{self.procedural_seed()}:side-routes:{floor}")
+        draw_side_routes(
+            zone, self.get_node_idx, end, rng, economy("floor.side_route_chance"), self.pathless_types,
+        )
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        route_nodes = {
+            key for key, node in nodes.items()
+            if "realContent" in node and host_kind(progress, zone["index"], key) is None
+        }
+        lock_lines(nodes, self.get_node_idx, end, rng, economy("floor.locked_line_chance"), route_nodes)
 
     def retype_node(self, zone_index, node_id, kind):
         """Turn a node of a zone that has not been visited into a hosted node of `kind`; False if it must stay."""

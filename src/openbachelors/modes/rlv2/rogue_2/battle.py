@@ -5,7 +5,7 @@ from zipfile import BadZipFile, ZipFile
 
 
 BATTLE_DICE_TOKENS = frozenset({"trap_067_dice", "trap_088_dice2", "trap_089_dice3"})
-DICE_ITEM = "rogue_2_dice"
+DICE_ITEM, KEY_ITEM = "rogue_2_dice", "rogue_2_key"
 
 
 def issued_battle_dice(battle):

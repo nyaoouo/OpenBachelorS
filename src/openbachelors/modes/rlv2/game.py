@@ -42,6 +42,7 @@ from .progress import (
     restore_roguelike_band,
     settle_roguelike_progress,
 )
+from .seed_mode import seed_text, settle_seed, typed_seed
 from ...user.operator_reward import award_opening_operator
 from ...user.skin_reward import grant_opening_skin, player_owns_skin
 from ...special_operator import settlement as special_operator
@@ -160,11 +161,13 @@ def queue_roguelike_settlement(player_data, ending=None):
     band = progress.get("band")
     if band is None:
         band = restore_roguelike_band(roguelike_theme(game["theme"]), current)
+    # A run given up before its map offers no text.
+    seed = seed_text(game, progress.get("map_seed")) if len(current["map"]["zones"]) else ""
     brief = {
         "level": level, "over": True, "success": int(success),
         "ending": ending or "",
         "theme": game["theme"], "mode": game["mode"], "modeGrade": game["modeGrade"],
-        "predefined": game["predefined"], "band": band, "seed": "",
+        "predefined": game["predefined"], "band": band, "seed": seed,
         "startTs": game["start"], "endTs": int(faketime()), "endZoneId": end_zone_id,
         "innerMission": False, "innerMissionProcess": [0, 1], "innerMissionProcessAddition": {},
         "endProperty": {
@@ -173,6 +176,8 @@ def queue_roguelike_settlement(player_data, ending=None):
             "vision": 0, "chaos": [],
         },
     }
+    if typed_seed(game):
+        brief["activity"] = game["activity"]
     if preset := challenge_variant(game, progress):
         theme = roguelike_theme(game["theme"])
         tasks = challenge_tasks(theme, preset, progress.get("facts", ()), prop["level"])
@@ -266,6 +271,7 @@ def settle_roguelike(player_data):
         started=started,
     )
     theme_id = brief["theme"]
+    settle_seed(player_data, progress, brief, started=started)
     settle_roguelike_bands(player_data, theme_id, theme, brief, record, current, started=started)
     relic_unlock.run_settled(player_data, theme_id, theme, brief, record, current, run, started=started)
     timed = theme_of(theme_id).timed_endings
@@ -294,7 +300,8 @@ def settle_roguelike(player_data):
         brief.update(innerMission=False, innerMissionProcess=[0, 1], innerMissionProcessAddition={})
     if started:
         record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
-    refresh_roguelike_medals(player_data, timestamp, theme_id)
+    if not typed_seed(brief):
+        refresh_roguelike_medals(player_data, timestamp, theme_id)
     sp_operators = special_operator.run_settled(player_data, brief, record, run, score, started=started)
     summary = {
         "game": {

@@ -246,6 +246,16 @@ def _gold_gained(run, what):
     return sum(fact["count"] for fact in _facts(run, "item_gain") if fact["itemId"] == gold_id and fact["count"] > 0)
 
 
+def _resource_gained(run, what):
+    """Gains of every item type which has an item of this name; what squads and talents give is not recorded."""
+    items = run.detail["items"]
+    kinds = {item["type"] for _, item in items if item["name"] == what}
+    return sum(
+        fact["count"] for fact in _facts(run, "item_gain")
+        if fact["itemId"] in items and items[fact["itemId"]]["type"] in kinds
+    )
+
+
 def _lines_left(left, what):
     characters = const_json_loader[CHARACTER_TABLE]
     positions = [
@@ -392,9 +402,11 @@ CONDITIONS = (
         id="event_tosses", pattern=r"累计在事件【(?P<what>.+?)】中投硬币不小于(?P<need>\d+)次",
         settled=lambda run, what: _tries(run, what).total(),
     ),
+    UnlockCondition(
+        id="resource_gained", pattern=r"累计获得(?P<need>\d+)(?P<what>.+)", settled=_resource_gained,
+    ),
     # Only the theme can count these, once it has the content.
     UnlockCondition(id="node_upgrades", pattern=r"在“.+?”中固化【(?P<what>.+?)】节点(?P<need>\d+)次"),
-    UnlockCondition(id="resource_gained", pattern=r"累计获得(?P<need>\d+)(?P<what>.+)"),
 )
 UNLOCK_CONDITIONS: Registry[UnlockCondition] = Registry("rlv2-unlock-conditions", lambda: CONDITIONS)
 

@@ -2,11 +2,14 @@
 from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ..base import ThemeModule
+from ..game import roguelike_theme
+from ..relics import relic_fields
 from .challenge import WATER_PERCEPTION
 
 
 # Run progress: {"version", "mutation"}; only a run which has it follows the lamp and die rules of every floor.
 WATER_RULES = "mizukiWater"
+BATTLE_LOSS = "battle_san_scale"
 
 
 def initialize_water(current, sanity, dice=1):
@@ -40,12 +43,18 @@ def change_water_lamp(current, amount):
     return lamp["sanity"] - before
 
 
+def _battle_loss(current, loss):
+    """The loss after the held 灯油; local: two of them add up, as other shares of the table do."""
+    scales = relic_fields(roguelike_theme("rogue_2"), current["inventory"], BATTLE_LOSS)
+    return round(loss * max(0, 1 + sum(fields["scale"]["value"] for fields in scales)))
+
+
 def settle_battle_lamp(current, life, *, hit_loss):
     """Lower the lamp after a battle by the life it left, shield not counted."""
     if type(life) not in (int, float) or not 0 <= life < float("inf"):
         return None
     hp = current["player"]["property"]["hp"]
-    loss = hit_loss * (life < hp["current"]) + 5 * (life * 2 < hp["max"])
+    loss = _battle_loss(current, hit_loss * (life < hp["current"]) + 5 * (life * 2 < hp["max"]))
     if loss:
         change_water_lamp(current, -loss)
     return life

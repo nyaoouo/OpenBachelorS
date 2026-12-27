@@ -6,6 +6,7 @@ from ....util.const_json_loader import const_json_loader
 from ..challenge_map import REST
 from ..game import RUN_PROGRESS, record_roguelike_fact
 from ..meta import RUN_TALENTS, roguelike_talent_ids
+from ..nodes import NodeHost
 from ..route import column_cells, put_scene
 from ..side_route import add_side_route
 from .copper import DIVINATION_KIT, grant_divination_kit
@@ -52,7 +53,7 @@ def open_vertical_paths(route, zone, node):
     above = min((row for row in rows if row > y), default=None)
     for row in (below, above):
         if row is not None:
-            add_side_route(zone, route.get_node_idx, x, y, row)
+            add_side_route(zone, route.get_node_idx, x, y, row, key=True)
 
 
 def garden_tomb(nodes, types):
@@ -69,6 +70,9 @@ def garden_tomb(nodes, types):
 
 
 class TalentRoute:
+    # PRTS: 指点迷津 and 误入奇境 have no side route of their own.
+    pathless_types = NodeHost.pathless_types | {STASH_NODE, GATE_NODE}
+
     def has_talent(self, talent_id):
         game = self.player_data["rlv2"]["current"]["game"]
         return talent_id in roguelike_talent_ids(self.player_data, THEME, game)
@@ -112,7 +116,6 @@ class TalentRoute:
                     node["type"] in (STASH_NODE, GATE_NODE) or ("scene" in content and content["scene"] == PORTAL)
                 ):
                     open_vertical_paths(self, zone, node)
-        # A path which is open already needs no key of the squad.
         super().place_side_routes(zone, floor)
 
     def settle_sky_draw(self, current, route, pending):

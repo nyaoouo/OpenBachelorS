@@ -3,6 +3,7 @@ from random import Random
 from ...run_economy import economy
 from ..game import RUN_PROGRESS
 from ..nodes import NODE_CONTENT, NODE_HOSTS, host_kind, register_host, talent_unlocked
+from ..side_route import side_steps
 from .rules import held_fields
 from .ending_3 import _spend_ideas
 
@@ -93,14 +94,14 @@ def refresh_targets(nodes, origin, visited, *, blocked_stages=(), hosted=()):
     entry = entry_cell(nodes.values())
     here = (origin["x"], origin["y"]) if origin is not None else None
     seen = {here} if here is not None else {position for position in by_pos if position[0] == 0}
-    pending = list(seen)
+    pending, sides = list(seen), side_steps(nodes)
     while pending:
-        source = by_pos.get(pending.pop())
+        place = pending.pop()
+        source = by_pos.get(place)
         if source is None:
             continue
-        for edge in source["next"]:
-            position = (edge["x"], edge["y"])
-            if position not in seen and position in by_pos:
+        for position in [(edge["x"], edge["y"]) for edge in source["next"]] + sides.get(place, []):
+            if position not in seen and position in by_pos and position not in visited:
                 seen.add(position)
                 pending.append(position)
     return {

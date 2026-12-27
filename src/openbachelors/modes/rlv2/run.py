@@ -125,6 +125,7 @@ from .meta import (
     roguelike_talent_buffs,
 )
 from .progress import ordinary_map, roguelike_band, roguelike_init
+from .seed_mode import start_typed_run
 from ...util.helper import get_char_num_id
 from ...util.assist_ext import profession_lst
 from ...util import run_random
@@ -328,7 +329,11 @@ class Rlv2BasicManager(ChestRoute):
             rlv2_obj["player"]["property"] = starting_roguelike_property(init_obj, len(levels) if levels else 10)
             rlv2_obj["buff"]["tmpHP"] = 0
             apply_roguelike_talents(self.player_data, self.theme_id, rlv2_obj)
-            seed = new_run_seed()
+            if activity_id := self.request_json.get("activityId"):
+                game["activity"] = activity_id
+                seed = start_typed_run(self.player_data, self.theme_id, activity_id)
+            else:
+                seed = new_run_seed()
             if mode == "CHALLENGE":
                 seed = f"{seed}:{predefined_id}:{init_obj['predefinedStyle'] or ''}"
             progress["map_seed"] = seed
@@ -1000,6 +1005,15 @@ class Rlv2BasicManager(ChestRoute):
     def node_requires_battle(self, node):
         return self.node_stage(node) is not None
 
+    def move_line(self, current, position):
+        """The line a move travels, or None; entering a floor at its first column travels none."""
+        cursor = current["player"]["cursor"]
+        source = cursor["position"]
+        if source is None and position["x"] == 0:
+            return None
+        nodes = current["map"]["zones"][str(cursor["zone"])]["nodes"]
+        return move_edge(nodes, self.get_node_idx, source.copy() if source is not None else {"x": 0, "y": 0}, position)
+
     def can_move(self, position, stage_id=None):
         if self.procedural_seed() is None:
             return True
@@ -1026,7 +1040,7 @@ class Rlv2BasicManager(ChestRoute):
             return cursor["position"] is None or self.movement_error()
         if self.grid_path:
             return True
-        edge = move_edge(nodes, self.get_node_idx, source, position)
+        edge = self.move_line(current, position)
         if edge is None:
             # A floor may be entered at any cell of its first column.
             return (cursor["position"] is None and position["x"] == 0) or self.movement_error()
@@ -1080,11 +1094,13 @@ class Rlv2BasicManager(ChestRoute):
             if not moved:
                 return False
             if not self.grid_path:
-                nodes = current["map"]["zones"][str(cursor["zone"])]["nodes"]
-                origin = source.copy() if source is not None else {"x": 0, "y": 0}
-                edge = move_edge(nodes, self.get_node_idx, origin, position)
+                edge = self.move_line(current, position)
                 if edge is not None and edge.get("key"):
                     self.pay_route(current)
+                    item_id, count = route_toll(self.theme_id, current)
+                    record_roguelike_fact(
+                        self.player_data, "item_cost", itemId=item_id, count=count, source="route",
+                    )
             trace = player["trace"].copy()
             trace.append({"zone": cursor["zone"], "position": position})
             player["trace"] = trace

@@ -7,17 +7,21 @@ import os
 import random as unseeded
 from contextvars import ContextVar
 from random import Random  # noqa: F401
-from uuid import UUID, uuid4 as unseeded_uuid4
+from uuid import UUID
 
 
 # Development only: every new run takes this seed.
 RUN_SEED_ENV = "OBS_RUN_SEED"
 MODE_DRAWS = "mode_draws"
+# Every official seed is 18 of these.
+SEED_CHARS = "0123456789AEIOUaeiou"
+SEED_LENGTH = 18
 _RUN = ContextVar("run_draws", default=None)
 
 
 def new_run_seed():
-    return os.environ.get(RUN_SEED_ENV) or unseeded_uuid4().hex
+    """A seed in the form of the official texts, so that a player can copy it and type it in again."""
+    return os.environ.get(RUN_SEED_ENV) or "".join(unseeded.choices(SEED_CHARS, k=SEED_LENGTH))
 
 
 def draws_outside_run(purpose):

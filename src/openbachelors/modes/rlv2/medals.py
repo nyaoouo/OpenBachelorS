@@ -9,6 +9,7 @@ from .squad_unlock import roguelike_medal_band_count
 from . import THEMES, theme_of
 from .battle_report import battle_journal
 from .progress import ORDINARY_MODES
+from .seed_mode import typed_seed
 
 
 ROGUELIKE_MEDAL_RECORD = "opening_roguelike_medal_record"
@@ -102,6 +103,17 @@ def _run_action_counters(theme_id, facts):
     return counters
 
 
+def recruited(facts):
+    return sum(fact["kind"] == "recruit" and not fact["isUpgrade"] for fact in facts)
+
+
+def passed_zones(theme, brief, facts):
+    zones = {fact["zoneId"] for fact in facts if fact["kind"] == "zone_exit"}
+    if brief["success"] and brief["ending"] in theme["endings"]:
+        zones.add(brief["endZoneId"])
+    return zones
+
+
 def record_roguelike_medal_run(player_data, theme, progress, brief, record, run):
     mode, preset = brief["mode"], brief["predefined"]
     ordinary = mode in ORDINARY_MODES and not preset
@@ -116,6 +128,8 @@ def record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
         _record_collected_relics(theme, progress, record, facts)
     else:
         own.collect_run(theme, progress, brief, record, run)
+    if typed_seed(brief):
+        return
     stored = player_data.extra_save.save_obj.setdefault(ROGUELIKE_MEDAL_RECORD, {}).setdefault(theme_id, {})
     counters = stored.setdefault("counts", {})
     for template, count in _run_action_counters(theme_id, facts).items():
@@ -135,10 +149,8 @@ def record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
         if selected:
             battle_wins[selected] = battle_wins.get(selected, 0) + 1
 
-    cleared_zones = {fact["zoneId"] for fact in facts if fact["kind"] == "zone_exit"}
     ending = brief["ending"]
     if brief["success"] and ending in theme["endings"]:
-        cleared_zones.add(brief["endZoneId"])
         if ordinary:
             grades = stored.setdefault("grades", {})
             grades[mode] = max(grades.get(mode, -1), brief["modeGrade"])
@@ -147,7 +159,7 @@ def record_roguelike_medal_run(player_data, theme, progress, brief, record, run)
             if ending not in monthly:
                 monthly.append(ending)
     zones = stored.setdefault("zones", {})
-    for zone_id in cleared_zones:
+    for zone_id in passed_zones(theme, brief, facts):
         zones[zone_id] = zones.get(zone_id, 0) + 1
 
 

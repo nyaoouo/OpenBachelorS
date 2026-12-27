@@ -1,6 +1,7 @@
 from random import Random
 
 from ....const.filepath import CHARACTER_TABLE
+from ....push_message import message, push
 from ....util.const_json_loader import const_json_loader
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from .rules import BLACKFLOW_RULES, PORTAL_ZONE_BASE
@@ -322,6 +323,7 @@ class EmployRoute(NodeHost):
             insts.append(inst_id)
             self.record_node_fact("employ_hire", charId=char_id, charInstId=inst_id, source=ZONE_GRANT_KEY)
         progress[ZONE_GRANTS][zone_key] = insts
+        push(self.response, message("rlv2MercenaryJoin", {"charIdList": picked}))
 
     def hire_employed(self, current):
         player = current["player"]

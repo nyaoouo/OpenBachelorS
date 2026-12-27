@@ -54,7 +54,7 @@ from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import NODE_CONTENT
 from ..progress import ordinary_map
-from ..side_route import move_edge, route_toll, unused_fragments
+from ..side_route import route_toll, unused_fragments
 # Imported after the shared contents so that they take their placement rows first.
 from . import portal as portal_route
 from ..route import STORY, put_scene, route_scene
@@ -368,8 +368,7 @@ class Rlv2Theme4BasicManager(
         source = cursor["position"]
         if source is not None and source.copy() == position:
             return True
-        nodes = current["map"]["zones"][str(cursor["zone"])]["nodes"]
-        edge = move_edge(nodes, self.get_node_idx, source.copy() if source is not None else {"x": 0, "y": 0}, position)
+        edge = self.move_line(current, position)
         toll = self.toll_weight(current) if edge is not None and edge.get("key") else 0
         if self.bag_status(current, toll) == "OVERWEIGHT":
             return self.movement_error()

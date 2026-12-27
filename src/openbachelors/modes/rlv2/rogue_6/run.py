@@ -212,7 +212,6 @@ from .relic_pool import (
     BLACKFLOW_UNLOCKED_RELICS,
     band_relics_eligible,
     ground_armor_eligible,
-    small_gift_candidates,
     small_gift_unlock,
     history_unlocked_relics,
 )
@@ -418,8 +417,6 @@ class Rlv2Theme6BasicManager(
             and all(item_id != BLACKFLOW_TREASURE_RELIC for item_id, _ in relics)
         ):
             relics.append((BLACKFLOW_TREASURE_RELIC, "RARE"))
-        if len(self.small_gift_shop_candidates(current, theme)) >= BLACKFLOW_SMALL_GIFT_DRAW_COUNT:
-            relics.append((BLACKFLOW_SMALL_GIFT, theme["items"][BLACKFLOW_SMALL_GIFT]["rarity"]))
 
     def shop_relic_slots(self):
         extra = extra_shop_slots(self.player_data.extra_save.save_obj[RUN_PROGRESS])
@@ -429,7 +426,7 @@ class Rlv2Theme6BasicManager(
         """The small gifts leave the shelf when what is left cannot fill them."""
         if not any(item_id == BLACKFLOW_SMALL_GIFT for item_id, _ in shelf):
             return shelf
-        available = self.small_gift_shop_candidates(current, theme, excluded={item_id for item_id, _ in shelf})
+        available = self.small_gifts_left(current, excluded={item_id for item_id, _ in shelf})
         if len(available) >= BLACKFLOW_SMALL_GIFT_DRAW_COUNT:
             return shelf
         shelf = [(item_id, rarity) for item_id, rarity in shelf if item_id != BLACKFLOW_SMALL_GIFT]
@@ -489,19 +486,6 @@ class Rlv2Theme6BasicManager(
             bought = self.shop_bought_items(current)
         return [index for index in range(first, len(offers)) if offers[index][0] in bought]
 
-    def small_gift_shop_candidates(self, current, theme, *, excluded=()):
-        if not ordinary_map(current["game"]):
-            return ()
-        run = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        unlock = run.get(BLACKFLOW_RULES, {}).get(BLACKFLOW_SMALL_GIFT_UNLOCKED)
-        if (
-            unlock is None
-            or self.node_type_name(self.get_current_node()) != "SHOP"
-            or has_route_relic(current, BLACKFLOW_SMALL_GIFT)
-        ):
-            return ()
-        return small_gift_candidates(theme, current["inventory"], unlock, excluded=excluded)
-
     def prepare_shop_purchase(self, current, shop, goods):
         order = {}
         if any(good["itemId"].startswith("rogue_6_scrap_") for good in goods):
@@ -510,30 +494,10 @@ class Rlv2Theme6BasicManager(
                 self.response.update(result=1, error="Unavailable Blackflow scrap")
                 return None
             order.update(scrap=current["module"]["scrap"], scrapProgress=progress)
-        if any(good["itemId"] == BLACKFLOW_SMALL_GIFT for good in goods):
-            candidates = self.small_gift_shop_candidates(
-                current, roguelike_theme(self.theme_id), excluded={
-                    good["itemId"] for good in shop["goods"] if good["count"] > 0 and not good.get("_sold")
-                },
-            )
-            if len(candidates) < BLACKFLOW_SMALL_GIFT_DRAW_COUNT:
-                self.response.update(result=1, error="Unavailable Blackflow small gifts")
-                return None
-            route = current["player"]["cursor"]
-            node = self.get_current_node()
-            seed = f"small-gift:{self.procedural_seed()}:{route['zone']}:{node['index']}"
-            # Use a shelf-specific draw so a save failure cannot reroll the same purchase.
-            order["gifts"] = Random(seed).sample(candidates, BLACKFLOW_SMALL_GIFT_DRAW_COUNT)
         return order
 
     def shop_good_bought(self, current, item_id, order):
-        if item_id == BLACKFLOW_SMALL_GIFT:
-            for relic in order["gifts"]:
-                self.add_run_relic(relic)
-                record_roguelike_fact(
-                    self.player_data, "item_gain", itemId=relic, count=1, source="shop",
-                )
-        elif item_id.startswith("rogue_6_scrap_"):
+        if item_id.startswith("rogue_6_scrap_"):
             add_scrap(order["scrap"], order["scrapProgress"], item_id)
 
     def save_shop(self, current, event, shop):

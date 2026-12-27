@@ -14,6 +14,8 @@ from ..route import (
     theme_module,
 )
 from ....util.run_random import choices
+from ..game import roguelike_theme
+from ..relics import relic_fields, sync_relic_layers
 
 
 THEME = "rogue_3"
@@ -33,6 +35,7 @@ WINTER = "scene_ro3_story1_enter"
 ALT_CHOICE = "choice_ro3_story1_2"
 SIGILS = ("rogue_3_totem_boss2_a", "rogue_3_totem_boss2_b")
 COLLAPSE = "rogue_3_chaos"
+VISION_UNCAPPED = "vision_limitation_up"
 ABYSS_TALENT = "rogue_3_outbuff_7"
 ABYSS_ROADNET = "rogue_3_relic_boss_2b"
 ABYSS_FLOWER = "rogue_3_relic_boss_2"
@@ -122,12 +125,19 @@ def squad_effects(theme, band, effect):
                 yield {field["key"]: field for _, field in buff["blackboard"]}
 
 
+def max_vision():
+    return theme_module(THEME, "vision")["moduleConsts"]["maxVision"]
+
+
 def add_vision(current, count):
-    module = current["module"]
-    maximum = theme_module(THEME, "vision")["moduleConsts"]["maxVision"]
-    current_value = module["vision"]["value"] if "vision" in module else 0
-    value = min(maximum, current_value + count)
-    module["vision"] = {"value": value, "isMax": value == maximum}
+    """Change the index; it rises past its maximum only while a held relic lifts that."""
+    module, theme = current["module"], roguelike_theme(THEME)
+    before = module["vision"]["value"] if "vision" in module else 0
+    value = before + count
+    if next(relic_fields(theme, current["inventory"], VISION_UNCAPPED), None) is None:
+        value = min(max(before, max_vision()), value)
+    module["vision"] = {"value": value, "isMax": value >= max_vision()}
+    sync_relic_layers(theme, current)
 
 
 def grant_squad_start(theme, current, band, timestamp, hosted=True):

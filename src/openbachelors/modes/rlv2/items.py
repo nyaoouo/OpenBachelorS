@@ -36,7 +36,7 @@ DIRECT_RESOURCES = {
 }
 TICKET_KINDS = ("RECRUIT_TICKET", "UPGRADE_TICKET")
 # Item types only the theme managers can credit.
-THEME_CURRENCIES = ("CHAOS_PURIFY", "DICE_POINT", "FRAGMENT", "SAN_POINT", "VISION")
+THEME_CURRENCIES = ("CHAOS_PURIFY", "DICE_POINT", "FRAGMENT", "KEY_POINT", "SAN_POINT", "VISION")
 PICKUP_KINDS = ("GOLD", "HP", "HPMAX", "POPULATION", "SHIELD", "SQUAD_CAPACITY")
 # Relics of endings and of other relics never drop at random.
 SPECIAL_RELIC = re.compile(r"_relic_(artifact|boss|encounter|final)_")
@@ -262,6 +262,18 @@ def immediate_theme_currencies(theme, item_id):
                 yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
+def immediate_costs(theme, item_id):
+    """(item id, count) a relic takes on pickup; the route which hands out an own_route relic charges it itself."""
+    relics, items, relic = theme["relics"], theme["items"], RELICS.get(item_id)
+    if item_id not in relics or item_id not in items or items[item_id]["type"] != "RELIC":
+        return
+    if relic is not None and relic.own_route:
+        return
+    for _, buff in relics[item_id]["buffs"]:
+        if buff["key"] == "immediate_cost" and (cost := _reward_parts(theme, buff)) is not None:
+            yield cost
+
+
 def immediate_reward_tickets(theme, item_id):
     """Recruit and upgrade ticket IDs a relic grants on pickup, one entry per ticket."""
     relics, items = theme["relics"], theme["items"]
@@ -446,6 +458,7 @@ def unsupported_relic_effects(theme_id, theme):
 
 EFFECTS = (
     RelicEffect(id="immediate_reward", droppable=partial(_reward_drops, tickets=True), picked_up=_pick_up_reward),
+    RelicEffect(id="immediate_cost", droppable=_reward_drops),
     RelicEffect(id="battle_extra_reward", droppable=_reward_drops),
     RelicEffect(id="gain_on_perfect", droppable=_reward_drops),
     RelicEffect(id="item_cover_set", picked_up=_pick_up_cover),

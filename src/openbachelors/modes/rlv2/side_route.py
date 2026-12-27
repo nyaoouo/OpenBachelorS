@@ -1,5 +1,6 @@
 from . import theme_of
 from .game import roguelike_theme
+from .route import column_cells
 
 
 # Item types counted in inventory.consumable (string -> int on the 2.7.91 client).
@@ -49,6 +50,51 @@ def add_side_route(zone, node_index, x, y_a, y_b, *, key=False):
     line = {"x": x, "y": high, **({"key": True} if key else {})}
     nodes[start]["next"] = [*nodes[start]["next"].copy(), line]
     return True
+
+
+def side_steps(nodes):
+    """{(x, y): the positions its side routes lead to}; both ends of a route know it."""
+    steps = {}
+    for node in nodes.values():
+        x, y = node["pos"]["x"], node["pos"]["y"]
+        for line in node["next"]:
+            if line["x"] == x and line["y"] > y:
+                steps.setdefault((x, y), []).append((x, line["y"]))
+                steps.setdefault((x, line["y"]), []).append((x, y))
+    return steps
+
+
+def draw_side_routes(zone, node_index, end, rng, chance, closed):
+    """Draw side routes between neighbours of the columns behind the first and before column `end`.
+
+    closed: node types which never have one.
+    """
+    for column in range(1, end):
+        cells = column_cells(zone["nodes"], column)
+        for upper, lower in zip(cells, cells[1:]):
+            if rng.random() < chance and closed.isdisjoint((upper["type"], lower["type"])):
+                add_side_route(zone, node_index, column, upper["pos"]["y"], lower["pos"]["y"], key=True)
+
+
+def lock_lines(nodes, node_index, end, rng, chance, spared):
+    """Lock lines before column `end`; every cell keeps an open line ahead and one from the column behind it.
+
+    spared: ids of the nodes no locked line leads to.
+    """
+    for column in range(end - 1):
+        cells = column_cells(nodes, column)
+        for node in cells:
+            for number, line in enumerate(node["next"]):
+                if line["x"] != column + 1 or node_index(line["x"], line["y"]) in spared:
+                    continue
+                target = (line["x"], line["y"])
+                ahead = [other for other in node["next"] if other["x"] > column and not other.get("key")]
+                ways_in = [
+                    other for source in cells for other in source["next"]
+                    if (other["x"], other["y"]) == target and not other.get("key")
+                ]
+                if len(ahead) > 1 and len(ways_in) > 1 and rng.random() < chance:
+                    node["next"] = [*node["next"][:number], {**line, "key": True}, *node["next"][number + 1:]]
 
 
 def route_cost_delta(game, theme_id):

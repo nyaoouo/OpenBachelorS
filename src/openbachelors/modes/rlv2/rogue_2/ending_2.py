@@ -1,7 +1,8 @@
 """rogue_2 水月与深蓝之树: ending 2 静谧时代 and its knight."""
-from ..game import RUN_PROGRESS, record_roguelike_fact
+from ..battle_report import report_stats, unit_deaths
+from ..game import RUN_PROGRESS, record_roguelike_fact, roguelike_theme
 from ..progress import ordinary_map
-from ..route import route_scene
+from ..route import has_route_relic, route_scene
 from .battle import DICE_ITEM
 from .dice import dice_table, die_event, roll_die, spend_die
 
@@ -129,8 +130,7 @@ def bind_knight(route, current, choice):
 
 def call_knight(route, current, bound):
     """呼号: spend a die and roll whether he answers."""
-    spend_die(current)
-    record_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=1, source="scene")
+    spend_die(route, current, "scene")
     route.record_node_fact("choice_resolve", sceneId=KNIGHT_SCENE, choiceId=KNIGHT_CALL_CHOICE)
     route.player_data.extra_save.save_obj[RUN_PROGRESS][MIZUKI_KNIGHT] = {**bound, "phase": "called"}
     group = dice_table()["diceChoices"][KNIGHT_CALL_CHOICE]
@@ -138,6 +138,20 @@ def call_knight(route, current, bound):
     result = {"diceRoll": roll, "diceEventId": event["diceEventId"], "diceRuleGroupId": group}
     # The client opens the die of an event only while its scene is still pending below.
     current["player"]["pending"] = [die_event(result), *current["player"]["pending"].copy()]
+
+
+def knight_falls(route, current, stage_id, won):
+    """PRTS: whoever holds 海潮的气息 when the knight dies gets 退行的罗辛南特, and he is gone for the run."""
+    const = roguelike_theme(route.theme_id)["gameConst"]
+    keepsake = const["trapRewardRelicId"]
+    if not has_route_relic(current, GRACE83) or has_route_relic(current, keepsake):
+        return
+    stats = report_stats(route.player_data, route.request_json, stage_id, won)
+    if not unit_deaths(stats, const["specialTrapId"]):
+        return
+    route.player_data.extra_save.save_obj[RUN_PROGRESS][MIZUKI_KNIGHT] = {"phase": "fallen"}
+    route.add_run_relic(keepsake)
+    record_roguelike_fact(route.player_data, "item_gain", itemId=keepsake, count=1, source="battle")
 
 
 def resolve_knight_die(route, current, pending):

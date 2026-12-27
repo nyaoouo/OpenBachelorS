@@ -7,6 +7,8 @@ from .scrap import (
     add_scrap, scrap_progress, current_scrap, discard_part,
     pioneer_scrap_draw,
 )
+from .relic_pool import BLACKFLOW_SMALL_GIFT, BLACKFLOW_SMALL_GIFT_UNLOCKED, small_gift_candidates
+from .rules import BLACKFLOW_RULES
 from .seeds import apply_goods
 from .ending_4 import BLACKFLOW_SUN
 from .residents import is_stronghold
@@ -16,6 +18,7 @@ from ..relics import (
 )
 from ..recruit import mark_relic_spent
 from ..relic_draw import draw_relics
+from ..shop import on_sale
 
 
 BLACKFLOW_RELIC_SHOPS = "blackflowRelicShops"
@@ -47,6 +50,8 @@ class RelicMixin:
                     for number in range(count):
                         item = pioneer_scrap_draw(resource, f"{seed}:{index}:{number}", start=current["game"]["start"])
                         add_scrap(scrap, progress, item)
+                elif resource == "pool_small_gift":
+                    self.give_small_gift(current, f"{seed}:{index}")
                 elif resource in theme["items"] and theme["items"][resource]["type"] == "MAX_WEIGHT":
                     scrap["limit"] += count
             elif buff["key"] == "scrap_fill_up":
@@ -54,6 +59,20 @@ class RelicMixin:
                     add_scrap(scrap, progress, fields["id"]["valueStr"])
             elif buff["key"] == "rand_gain_char_buff":
                 self.give_random_char_buff(current, fields, seed)
+
+    def small_gifts_left(self, current, *, excluded=()):
+        rules = self.player_data.extra_save.save_obj[RUN_PROGRESS].get(BLACKFLOW_RULES, {})
+        return small_gift_candidates(
+            roguelike_theme(self.theme_id), current["inventory"], rules.get(BLACKFLOW_SMALL_GIFT_UNLOCKED, 1),
+            excluded=excluded,
+        )
+
+    def give_small_gift(self, current, seed):
+        """One 小玩意 which neither the run nor an open shelf holds."""
+        if candidates := self.small_gifts_left(current, excluded=on_sale(current)):
+            item_id = Random(seed).choice(candidates)
+            self.add_run_relic(item_id)
+            record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="relic")
 
     def give_random_char_buff(self, current, fields, seed):
         buff_id = fields["char_buff_list"]["valueStr"]
@@ -242,6 +261,12 @@ EFFECTS = (
 # On the route: relics only an ordinary run serves, the artifacts which drop at random among them.
 RELICS = (
     Relic(id="rogue_6_relic_cargo_13", handed_out=True),
+    # PRTS: 黑流树海笔记, 《去踏足》 and 似曾相识棋盒 come with their squads only, 探测先锋 from 追猎 only.
+    *(
+        Relic(id=f"rogue_6_relic_{suffix}", handed_out=True)
+        for suffix in ("cargo_14", "cargo_20", "cargo_22", "fight_30")
+    ),
+    Relic(id=BLACKFLOW_SMALL_GIFT, on_route=True),
     *(
         Relic(id=f"rogue_6_relic_{suffix}", on_route=True)
         for suffix in (

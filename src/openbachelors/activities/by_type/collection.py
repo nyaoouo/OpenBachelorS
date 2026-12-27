@@ -57,13 +57,15 @@ def supported(activity_id: str) -> bool:
 class Condition(Entry):
     """A collection mission template and its source in the account."""
 
-    # At mission refresh: (progress, rule) -> target and cumulative value or matching operator IDs.
+    # At mission refresh: (progress, rule) -> target and cumulative value or matching operator IDs, None to hide it.
     read: Callable
 
 
 def _settled(player_data, activity_id, brief, facts):
     """Retain only counts evidenced by the finished run, before its facts disappear."""
+    from ...modes.rlv2.medals import passed_zones, recruited
     from ...modes.rlv2.progress import ORDINARY_MODES
+    from ...modes.rlv2.seed_mode import typed_seed
 
     rules = [
         row for row in _missions(activity_id).values()
@@ -101,6 +103,10 @@ def _settled(player_data, activity_id, brief, facts):
             item_type = detail["items"][fact["itemId"]]["type"]
             if item_type in subjects:
                 earned[f"item:{item_type}"] += 1
+    if typed_seed(brief):
+        # The record of the medals, which counts these for every other run, leaves such a run out.
+        earned["typed:recruits"] += recruited(facts)
+        earned["typed:zones"] += len(passed_zones(detail, brief, facts))
     for key, delta in earned.items():
         totals[key] = totals.get(key, 0) + delta
 
@@ -177,9 +183,9 @@ class Progress:
 
         runs = self.player_data.extra_save.save_obj.get(ROGUELIKE_MEDAL_RECORD, {}).values()
         if rule["template"] == "Rlv2RecruitChar":
-            value = sum(run.get("counts", {}).get("Rlv2Recruit", 0) for run in runs)
+            value = sum(run.get("counts", {}).get("Rlv2Recruit", 0) for run in runs) + self.runs.get("typed:recruits", 0)
         else:
-            value = sum(sum(run.get("zones", {}).values()) for run in runs)
+            value = sum(sum(run.get("zones", {}).values()) for run in runs) + self.runs.get("typed:zones", 0)
         return int(rule["param"][1]), value
 
     def endings(self, rule):
@@ -205,6 +211,14 @@ class Progress:
     def enemy(self, rule):
         _, theme, enemy, target = rule["param"]
         return int(target), self.runs.get(f"kill:{theme}:{enemy}", 0)
+
+    def seed_mode(self, rule):
+        from ...modes.rlv2.seed_mode import has_seed_mode
+
+        _, theme, target, activity_id = rule["param"]
+        if not has_seed_mode(theme, activity_id):
+            return None
+        return int(target), self.total.get(f"{rule['template']}:{activity_id}", 0)
 
     def nodes(self, rule):
         _, target, kind = rule["param"]
@@ -280,6 +294,8 @@ CONDITIONS: Registry[Condition] = Registry("collection-conditions", lambda: (
     Condition(id="Rlv2KillCertainEnemy:0", read=Progress.enemy),
     Condition(id="Rlv2PassNodeType:0", read=Progress.nodes),
     Condition(id="Rlv2GainItem:0", read=Progress.items),
+    Condition(id="Rlv2CreateWithAct:0", read=Progress.seed_mode),
+    Condition(id="Rlv2SettleWithAct:0", read=Progress.seed_mode),
     Condition(id="SandboxCrossDay:0", read=Progress.days),
     Condition(id="SandboxFinishNode:0", read=Progress.blocks),
     Condition(id="SandboxCreateHuntRift:0", read=Progress.hunts),
@@ -350,10 +366,11 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         if key in bucket and bucket[key]["state"] == CLAIMED:
             continue
         condition = _condition(rule)
-        if condition is None:
+        counted = None if condition is None else condition.read(progress, rule)
+        if counted is None:
             log_unsupported(f"activity-mission:{key}", f"限时任务「{rule['description']}」缺少可用的进度记录。")
             continue
-        target, current = condition.read(progress, rule)
+        target, current = counted
         previous = bucket[key]["progress"][0]["value"] if key in bucket else 0
         if isinstance(current, set):
             # Remember each distinct ID even if it disappears and returns.

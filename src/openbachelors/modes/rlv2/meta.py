@@ -8,6 +8,7 @@ from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
 from .progress import ordinary_map
 from .relics import raised_battle_experience
+from .seed_mode import typed_seed
 from .shop import is_shop_event, shop_content
 from . import THEMES, theme_of
 
@@ -187,7 +188,12 @@ def refresh_roguelike_shop_bank(player_data):
         _write_shop_bank(current["player"], fields)
 
 
-def transfer_roguelike_gold(player_data, deposit):
+def transfer_roguelike_gold(player_data, deposit, count=1):
+    """Move ingots between the run and the bank; count: those of a withdrawal which costs a `bankCostId`."""
+    # These modules import this one.
+    from .game import record_roguelike_fact
+    from .side_route import route_item_count, spend_route_item
+
     rogue = player_data["rlv2"]
     current = rogue["current"]
     player = current["player"]
@@ -213,8 +219,20 @@ def transfer_roguelike_gold(player_data, deposit):
     else:
         if not fields["canWithdraw"]:
             return {"result": 1, "error": "Integrated Strategies bank cannot make a withdrawal"}
-        bank["current"] -= fields["cost"]
-        prop["gold"] += 1
+        constants = _theme_config(theme)["gameConst"]
+        if cost_id := constants["bankCostId"]:
+            if (
+                type(count) is not int or not 0 < count <= min(constants["bankDrawCount"], bank["current"])
+                or route_item_count(theme, current, cost_id) < 1
+            ):
+                return {"result": 1, "error": "Integrated Strategies bank cannot make this withdrawal"}
+            spend_route_item(theme, current, cost_id, 1)
+            record_roguelike_fact(player_data, "item_cost", itemId=cost_id, count=1, source="bank")
+            bank["current"] -= count
+            prop["gold"] += count
+        else:
+            bank["current"] -= fields["cost"]
+            prop["gold"] += 1
         withdrawn, shop_key = withdrawal
         withdrawn += 1
         extra = player_data.extra_save.save_obj
@@ -410,6 +428,8 @@ def settle_roguelike_meta(player_data, brief, score):
         ending_paid = theme_of(theme).ending_paid
         if ending_paid is not None and had_talent_snapshot:
             ending_paid(extra, progress, brief["ending"])
+        if typed_seed(brief):
+            return buff["pointOwned"] - points_before, [score_before, buff["score"]]
         grade = brief["modeGrade"]
         grades = progress["collect"]["modeGrade"]["NORMAL"]
         grade_id = str(grade)

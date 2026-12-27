@@ -9,7 +9,7 @@ from .event_battle import NODE_BATTLE, offer_node_battle
 from .extra_drop import dropped_here
 from .expedition import EXPEDITION_NODES, EXPEDITION_UNCONFIRMED, HOSTED_EXPEDITION
 from .incident import INCIDENT_NODES, NEXT_SCENE
-from .items import apply_run_resource, immediate_theme_currencies
+from .items import apply_run_resource, immediate_costs, immediate_theme_currencies
 from .nodes import HOSTED_DICE, NODE_CONTENT, NodeHost, place_end_column_node, register_node_content
 from .sacrifice import SACRIFICE_NODES
 from .rest import SAFE_CORNER_NODES
@@ -236,7 +236,10 @@ class NodeSceneRoute(NodeHost):
         slot = super().add_run_relic(item_id)
         if self.player_data.is_opening:
             theme = roguelike_theme(self.theme_id)
-            self.pay_relic_items(self.player_data["rlv2"]["current"], immediate_theme_currencies(theme, item_id))
+            current = self.player_data["rlv2"]["current"]
+            self.pay_relic_items(current, immediate_theme_currencies(theme, item_id))
+            for cost in self.node_items(immediate_costs(theme, item_id)):
+                self.pay_node_cost(current, cost)
         return slot
 
     def pay_relic_items(self, current, paid):

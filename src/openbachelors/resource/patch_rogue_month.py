@@ -3,7 +3,9 @@ from struct import unpack_from
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from . import gacha_bundle, stock_base as stock
 from ..util.const_json_loader import const_json_loader
+from ..gacha.schedule import OPEN_WINDOW
 from ..modes.rlv2.month_team import month_inertia
+from ..modes.rlv2.seed_mode import seed_modes
 from .patch import FieldEdit, Patch
 
 
@@ -14,8 +16,14 @@ def _themes():
             yield theme_id, detail, month_inertia(theme_id, table["topics"][theme_id], detail)
 
 
+def _seed_modes():
+    """The rows of the preset mode 预设模式, which stays open after its official window."""
+    for _, detail in const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"]:
+        yield from seed_modes(detail).items()
+
+
 def rogue_month_member_name(index):
-    if any(next(occurrences, None) is not None for _, _, occurrences in _themes()):
+    if next(_seed_modes(), None) or any(next(occurrences, None) is not None for _, _, occurrences in _themes()):
         return index.locate("roguelike")
     return None
 
@@ -135,6 +143,25 @@ def _theme_edits(name, data, refs, theme_id, detail, occurrences):
     return edits, starts
 
 
+def _seed_mode_edits(name, data, refs):
+    # RoguelikeActivityBasicData: slot 0 id, 2 startTime, 3 endTime.
+    edits = []
+    for activity_id, row in _seed_modes():
+        window = row["startTime"], row["endTime"]
+        try:
+            entry = stock.only([
+                entry for entry in stock.string_tables(data, refs, activity_id)
+                if stock.string(data, stock.field(data, entry, 0)) == activity_id
+                and stock.field(data, entry, 2) is not None and stock.field(data, entry, 3) is not None
+            ], f"{activity_id} 预设模式档期")
+            edits.extend(_window_edits(name, data, entry, activity_id, (2, 3), window, (window[0], OPEN_WINDOW[1])))
+        except stock.StockError as error:
+            stock.log_off("roguelike-seed-mode", str(error))
+        except stock.PARSE_ERRORS:
+            stock.log_off("roguelike-seed-mode", f"{activity_id} 缺少有效的客户端档期。")
+    return edits
+
+
 def rogue_month_patch(name, member):
     try:
         _, _, data = gacha_bundle.read_bundle(member)
@@ -142,7 +169,7 @@ def rogue_month_patch(name, member):
         stock.log_off("inertia-roguelike", str(error))
         return None, {}
     refs = stock.references(data)
-    edits, delivered = [], {}
+    edits, delivered = _seed_mode_edits(name, data, refs), {}
     for theme_id, detail, occurrences in _themes():
         occurrences = tuple(occurrences)
         if not occurrences:

@@ -105,6 +105,7 @@ def relic_pool(run_progress):
             (BLACKFLOW_BANK_CUP, bank_cup),
             (BLACKFLOW_GROUND_ARMOR, ground_armor),
             (BLACKFLOW_SILVER_SEAL, silver_seal),
+            (BLACKFLOW_SMALL_GIFT, BLACKFLOW_SMALL_GIFT_UNLOCKED in rules),
         ) if available
     )
     unlocked.update(item_id for item_id in BLACKFLOW_BAND_RELICS.values() if item_id in band_relics)

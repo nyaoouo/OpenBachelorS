@@ -24,11 +24,11 @@ def _initialize_meta(player_data):
     return None
 
 
-def _bank_transfer(player_data, deposit):
+def _bank_transfer(player_data, deposit, count=1):
     blocked = _initialize_meta(player_data)
     if blocked is not None:
         return blocked
-    result = transfer_roguelike_gold(player_data, deposit=deposit)
+    result = transfer_roguelike_gold(player_data, deposit=deposit, count=count)
     if deposit and not result:
         record_deposit(player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {}))
     return result
@@ -43,7 +43,8 @@ async def rlv2_bank_put(player_data, request: Request):
 @router.post("/bankWithdraw")
 @player_data_decorator
 async def rlv2_bank_withdraw(player_data, request: Request):
-    return _bank_transfer(player_data, False)
+    payload = await request.json() if await request.body() else None
+    return _bank_transfer(player_data, False, payload.get("count", 1) if isinstance(payload, dict) else 1)
 
 
 @router.post("/normal/unlockBuff")

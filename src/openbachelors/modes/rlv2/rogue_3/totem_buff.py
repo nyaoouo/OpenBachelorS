@@ -1,5 +1,6 @@
 from ..base import ThemeModule
 from ..route import column_cells
+from ..side_route import side_steps
 
 
 PREFIX = "rogue_3_totem_"
@@ -12,8 +13,8 @@ NON_BATTLE = HOSTED + ("BATTLE_SHOP",)
 ANY = BATTLE + NON_BATTLE
 REWARD_BUFFS = {"totem_effect_reward"}
 SCALE_BUFFS = {"produce_scale"}
-# Tablets that act on node-host nodes; a run without host content (monthly squad) cannot use them.
-HOST_TABLETS = frozenset({"G_L1", "G_E4", "B_E5", "B_E7"})
+# Tablets that act on node-host nodes or side routes; a run without them (an investigation) cannot use these.
+HOST_TABLETS = frozenset({"G_L1", "G_E4", "B_E5", "B_E7", "B_L2", "B_L3"})
 COMBAT_BUFFS = {"char_attribute_add", "char_attribute_mul", "level_hidden_group_enable"}
 
 
@@ -21,7 +22,7 @@ def _layout(scope, kinds, *, manual=False, extra=0, count=0):
     return {"scope": scope, "kinds": kinds, "manual": manual, "extra": extra, "count": count}
 
 
-# Layouts without a map counterpart (B_L2, B_L3) and the unlock-gated *_L6 stay out.
+# The unlock-gated *_L6 stay out.
 LAYOUTS = {
     "R_L1": _layout("next", BATTLE),
     "R_L2": _layout("reach", BATTLE, manual=True),
@@ -34,6 +35,8 @@ LAYOUTS = {
     "G_L4": _layout("reach", NON_BATTLE, manual=True, extra=2),
     "G_L5": _layout("reach", NON_BATTLE, count=3),
     "B_L1": _layout("reach", ANY, manual=True),
+    "B_L2": _layout("side", ANY, manual=True),
+    "B_L3": _layout("side", ANY, count=2),
     "B_L4": _layout("column", ANY),
     "B_L5": _layout("reach", ANY, manual=True, extra=2),
     "A_L1": _layout("reach", ANY, manual=True),
@@ -120,23 +123,29 @@ def _sorted(nodes, ids):
     return sorted(ids, key=lambda key: (nodes[key]["pos"]["x"], nodes[key]["pos"]["y"]))
 
 
-def reachable(nodes, origin):
+def reachable(nodes, origin, passed):
     by_pos = {(node["pos"]["x"], node["pos"]["y"]): key for key, node in nodes.items()}
+    sides = side_steps(nodes)
     seen, queue = set(), [origin]
     while queue:
-        for pos in queue.pop(0)["next"]:
-            key = by_pos.get((pos["x"], pos["y"]))
-            if key is not None and key not in seen:
+        node = queue.pop(0)
+        for pos in [(pos["x"], pos["y"]) for pos in node["next"]] + sides.get((node["pos"]["x"], node["pos"]["y"]), []):
+            key = by_pos.get(pos)
+            if key is not None and key not in seen and pos not in passed:
                 seen.add(key)
                 queue.append(nodes[key])
     return _sorted(nodes, seen)
 
 
-def candidates(layout, effect, nodes, kinds, origin):
+def candidates(layout, effect, nodes, kinds, origin, passed):
+    """Ids of the nodes a declaration may target; passed: the positions the trace holds."""
     spec = LAYOUTS[layout]
-    ids = reachable(nodes, origin)
+    ids = reachable(nodes, origin, passed)
     if spec["scope"] == "next":
         ids = [key for key in ids if nodes[key]["pos"] in origin["next"]]
+    elif spec["scope"] == "side":
+        sides = side_steps(nodes)
+        ids = [key for key in ids if (nodes[key]["pos"]["x"], nodes[key]["pos"]["y"]) in sides]
     elif spec["scope"] == "column":
         ids = [key for key in ids if nodes[key]["pos"]["x"] == origin["pos"]["x"] + 1]
     allowed = set(spec["kinds"])

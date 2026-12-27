@@ -42,6 +42,7 @@ from .merchant import (
 )
 from .paradigm import mark_paradigm_run, mark_up_goods, paradigm_buffs
 from . import talents as talent_rules
+from .relics import collapse_experience, extra_totems, pay_change, pay_move
 from .shop import add_theme_goods, buy_theme_good
 from .talks import place_talk
 from .traveler import SAMI_TRAVELER_START_GROUP, SAMI_TRAVELER_TICKET, traveler_floor
@@ -67,6 +68,7 @@ from .endings import (
 from ....mission.missions import copy_mission_state
 from ..map import available_stages, stage_choices
 from ..node_scenes import NodeSceneRoute
+from ..relic_gifts import RelicGifts
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import (
     NODE_CONTENT, NODE_HOSTS, NODE_KINDS, host_kind, normal_run, retype_zone_node,
@@ -74,6 +76,7 @@ from ..nodes import (
 from ..progress import ordinary_map
 from ..route import STORY, put_scene, route_scene
 from ..route import has_route_relic
+from ..side_route import route_toll
 from ....util.run_random import choice
 from ..run import Rlv2BasicManager
 
@@ -108,7 +111,7 @@ def guard_floor(theme, floor, seed, node_index, types):
     return nodes
 
 
-class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv2BasicManager):
     theme_route = sami_route
 
     def node_reward_condition_values(self, module):
@@ -166,7 +169,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
     def pay_story_cost(self, current, prop, cost):
         if cost["type"] != "CHAOS" or self.active_theme_route() is None:
             return super().pay_story_cost(current, prop, cost)
-        sami_route.add_collapse(current, cost["count"])
+        if sami_route.add_collapse(current, cost["count"]) > 0:
+            pay_change(self, current, "rogue_3_chaos_purify")
         self.record_node_fact("chaos_gain", count=cost["count"])
 
     def grant_story_reward(self, current, prop, reward):
@@ -223,7 +227,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         return talent_rules.shop_refresh_site(self, current)
 
     theme_reward_types = frozenset({"VISION", "TOTEM", "CHAOS_PURIFY"})
-    theme_cost_types = frozenset({"CHAOS", "VISION"})
+    theme_cost_types = frozenset({"CHAOS", "CHAOS_PURIFY", "VISION"})
 
     def grant_theme_reward(self, current, reward):
         if reward["type"] == "VISION":
@@ -288,6 +292,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
                 value=result["value"], preLevel=before["level"], afterLevel=result["level"],
                 gained=result["gained"], lost=result["lost"], paradigms=result["deltaChaos"]["dChaos"],
             )
+        if change > 0:
+            pay_change(self, current, "rogue_3_chaos_purify")
         return change
 
     def named_node_types(self):
@@ -489,8 +495,12 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         hosts = progress[NODE_HOSTS][zone_key] if NODE_HOSTS in progress and zone_key in progress[NODE_HOSTS] else {}
         kinds = {key: totem_rules.node_kind(node, types, hosts.get(key)) for key, node in nodes.items()}
         position = cursor["position"].copy() if cursor["position"] is not None else None
+        passed = {
+            (step["position"]["x"], step["position"]["y"]) for step in player["trace"].copy()
+            if step["zone"] == cursor["zone"]
+        }
         pool = totem_rules.candidates(
-            layout, effect, nodes, kinds, totem_rules.origin_node(nodes, position),
+            layout, effect, nodes, kinds, totem_rules.origin_node(nodes, position), passed,
         )
         floor = self.logical_floor(cursor["zone"])
         rng = Random(f"{progress['map_seed']}:totem:{floor}:{len(progress.get('facts', ()))}")
@@ -723,6 +733,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
 
     def shop_good_bought(self, current, item_id, order):
         buy_theme_good(self, current, item_id)
+        super().shop_good_bought(current, item_id, order)
 
     def get_good_lst(self):
         goods = super().get_good_lst()
@@ -807,10 +818,19 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         node.update(type=types["elite"], stage=rng.choice(available_stages(battles, floor, "e")))
 
     def move_cursor(self, position):
+        current = self.player_data["rlv2"]["current"]
+        source = current["player"]["cursor"]["position"]
+        source = source.copy() if source is not None else None
         if not super().move_cursor(position):
             return False
         self.bind_urgent_battle()
+        if self.player_data.is_opening and self.procedural_seed() is not None:
+            pay_move(self, current, vertical=source is not None and source["x"] == position["x"])
         return True
+
+    def pay_route(self, current):
+        _, need = route_toll(self.theme_id, current)
+        lose_vision(self, current, need)
 
     def bind_urgent_battle(self):
         """With the 路网 any emergency battle of the floor may lead to the captive: bind the one just entered."""
@@ -1073,6 +1093,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         reward = battle_rewards(
             self.player_data, roguelike_theme(self.theme_id), current, "cntBattleNormal",
             stage_id=eternity_route.ETERNITY_SPECIAL_STAGE, drops=[[item_id]],
+            **self.battle_terms(current, eternity_route.ETERNITY_SPECIAL_STAGE),
         )
         reward["earn"]["damage"] = damage
         reward["earn"]["hp"] -= damage
@@ -1115,12 +1136,15 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
             theme, sami_route.totem_definitions(), theme["stages"][stage_id], rng,
         )
         dropped = talent_rules.widen_totem_choice(self, current, dropped, rng)
-        if dropped:
-            groups = reward["rewards"]
+        groups = reward["rewards"]
+        for offered in filter(None, (dropped, *extra_totems(self, current))):
             groups.append({
                 "index": len(groups), "done": False, "exDrop": False, "exDropSrc": "TOTEM_EXTRA",
-                "items": [{"sub": sub, "id": item_id, "count": 1} for sub, item_id in enumerate(dropped)],
+                "items": [{"sub": sub, "id": item_id, "count": 1} for sub, item_id in enumerate(offered)],
             })
+
+    def battle_terms(self, current, stage_id):
+        return {**super().battle_terms(current, stage_id), **collapse_experience(self, current)}
 
     def rlv2_chooseBattleReward(self):
         current = self.player_data["rlv2"]["current"]

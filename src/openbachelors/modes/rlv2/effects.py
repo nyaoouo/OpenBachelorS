@@ -58,9 +58,9 @@ ENTRIES = (
         "char_random_target_attribute_random_multi", "char_skill_cost_mul", "char_specific_target_attribute_cost",
         "char_squad_attribute_add", "char_squad_attribute_mul", "char_squad_attribute_mul_ex",
         "enemy_attribute_add", "enemy_attribute_mul", "global_buff_override_blackboard", "global_buff_stack_base_one",
-        "global_buff_with_condition", "level_hidden_group_enable", "level_init_cost_add", "level_init_cost_add_by_squad",
-        "level_life_point_add", "level_max_cost_add", "misc_insert_token_card", "misc_random_insert_token_card",
-        "misc_shuffle_deck_cost",
+        "global_buff_with_condition", "level_hidden_group_disable", "level_hidden_group_enable", "level_init_cost_add",
+        "level_init_cost_add_by_squad", "level_life_point_add", "level_max_cost_add", "misc_insert_token_card",
+        "misc_random_insert_token_card", "misc_shuffle_deck_cost",
     )),
     # The client multiplies these by a resource of the run or by the layer the server keeps for the relic.
     *(RelicEffect(id=key) for key in (
@@ -79,6 +79,8 @@ ENTRIES = (
 def _effects():
     from . import chests, extra_drop, fail_protect, items, relic_gifts, relics
     from .rogue_1 import relics as rogue_1
+    from .rogue_2 import relics as rogue_2
+    from .rogue_3 import relics as rogue_3
     from .rogue_4 import relics as rogue_4
     from .rogue_5 import relics as rogue_5
     from .rogue_6 import relics as rogue_6
@@ -86,18 +88,21 @@ def _effects():
     return (
         *ENTRIES, *items.EFFECTS, *relics.EFFECTS, *fail_protect.EFFECTS, *extra_drop.EFFECTS, *relic_gifts.EFFECTS,
         *chests.EFFECTS,
-        *rogue_1.EFFECTS, *rogue_4.EFFECTS, *rogue_5.EFFECTS, *rogue_6.EFFECTS,
+        *rogue_1.EFFECTS, *rogue_2.EFFECTS, *rogue_3.EFFECTS, *rogue_4.EFFECTS, *rogue_5.EFFECTS, *rogue_6.EFFECTS,
     )
 
 
 def _relics():
     from .rogue_1 import relics as rogue_1
     from .rogue_2 import relics as rogue_2
+    from .rogue_3 import relics as rogue_3
     from .rogue_4 import relics as rogue_4
     from .rogue_5 import relics as rogue_5
     from .rogue_6 import relics as rogue_6
 
-    return (*rogue_1.RELICS, *rogue_2.RELICS, *rogue_4.RELICS, *rogue_5.RELICS, *rogue_6.RELICS)
+    return (
+        *rogue_1.RELICS, *rogue_2.RELICS, *rogue_3.RELICS, *rogue_4.RELICS, *rogue_5.RELICS, *rogue_6.RELICS,
+    )
 
 
 RELIC_EFFECTS: Registry[RelicEffect] = Registry("rlv2-relic-effects", _effects)

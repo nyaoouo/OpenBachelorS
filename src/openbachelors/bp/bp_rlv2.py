@@ -28,6 +28,7 @@ from ..modes.rlv2.progress import (
     roguelike_grade_available,
     roguelike_init,
 )
+from ..modes.rlv2.seed_mode import FUNCTION_CLOSE, can_start, set_seed
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..modes.rlv2 import THEMES, get_rlv2_manager
 from ..modes.rlv2.saved_run import missing_roguelike_run
@@ -86,6 +87,9 @@ async def rlv2_createGame(player_data, request: Request):
         if mode == MONTH_TEAM:
             if predefined_id not in progress["monthTeam"]["valid"].copy():
                 return {"result": 1, "error": "Integrated Strategies monthly team is not open"}
+        activity_id = request_json.get("activityId")
+        if activity_id and not can_start(player_data, theme_id, activity_id, mode, predefined_id):
+            return {"result": 1, "error": "No seed is set for this Integrated Strategies run"}
         begin_roguelike_progress(player_data)
     player_data["rlv2"]["current"]["game"] = {"theme": theme_id}
 
@@ -98,8 +102,22 @@ async def rlv2_createGame(player_data, request: Request):
             player_data["rlv2"]["current"]["game"],
             player_data.extra_save.save_obj[RUN_PROGRESS],
         )
+        if activity_id:
+            refresh_activity_missions(player_data, int(faketime()))
 
     return response
+
+
+@router.post("/rlv2/setSeed")
+@player_data_decorator
+async def rlv2_setSeed(player_data, request: Request):
+    if not player_data.is_opening:
+        return Response(status_code=404)
+    if not roguelike_available(player_data):
+        return {"result": FUNCTION_CLOSE}
+    initialize_opening_roguelike(player_data)
+    payload = await request.json()
+    return {"result": set_seed(player_data, payload["theme"], payload["activityId"], payload["seed"])}
 
 
 @router.post("/rlv2/giveUpGame")

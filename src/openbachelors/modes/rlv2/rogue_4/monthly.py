@@ -5,6 +5,8 @@ from ..sacrifice import sacrifice_task_open
 
 
 def _task_count(row, facts, detail):
+    if row["template"] == "OpenRoad":
+        return sum(fact["kind"] == "item_cost" and fact["source"] == "route" for fact in facts)
     if row["template"] != "KillBoss":
         return None
     # 在险路恶敌中: its list also names enemies of the duels.
@@ -15,6 +17,7 @@ def _task_count(row, facts, detail):
 MONTHLY = Monthly(
     squad_relics=("fight_11", "fight_5", "fight_2", "legacy_149", "legacy_76", "fight_19", "fight_3", "fight_15"),
     tasks={
+        "OpenRoad": lambda row: True,
         "UseAlchemy": lambda row: True,
         "TempUpgrade": lambda row: True,
         "PassNodeType": lambda row: row["paramList"][1] == "SACRIFICE",

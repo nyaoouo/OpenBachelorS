@@ -4,7 +4,9 @@ from random import Random
 from . import theme_of
 from .effects import RelicEffect
 from .game import roguelike_theme
+from .items import available_run_relics
 from .relics import relic_fields
+from .shop import on_sale
 
 
 BOUGHT, SACRIFICED = "gift_on_buy", "gift_on_sacrifice"
@@ -33,6 +35,16 @@ def pickup_pools(theme, item_id, pools):
         fields = {field["key"]: field for _, field in buff["blackboard"]}
         if buff["key"] == "immediate_reward" and fields["id"]["valueStr"] in pools:
             yield from [fields["id"]["valueStr"]] * int(fields["count"]["value"])
+
+
+def small_relic(run, rng):
+    """Local: the table does not define 小玩意; read as an ordinary relic the run may still get and no open shop sells."""
+    current = run.player_data["rlv2"]["current"]
+    theme = roguelike_theme(run.theme_id)
+    relics = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
+    shelf = on_sale(current)
+    pool = [item_id for item_id, rarity in relics if rarity == "NORMAL" and item_id not in shelf]
+    return rng.choice(pool) if pool else None
 
 
 class RelicGifts:

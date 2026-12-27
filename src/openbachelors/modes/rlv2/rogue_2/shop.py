@@ -7,7 +7,6 @@ from ..meta import roguelike_talent_ids
 from ..relic_draw import draw_relics
 from ..shop import is_shop_event, shop_content
 from ..shop_refresh import shop_refresh_fields, shop_refresh_goods
-from .battle import DICE_ITEM
 from .dice import dice_table, die_event, roll_die, spend_die
 from .san_check import WATER_RULES
 
@@ -46,8 +45,7 @@ def roll_shop(route):
     if site is None or current["module"]["dice"]["count"] < 1:
         route.response.update(result=1, error="Unavailable shop refresh")
         return
-    spend_die(current)
-    record_roguelike_fact(route.player_data, "item_cost", itemId=DICE_ITEM, count=1, source="shop")
+    spend_die(route, current, "shop")
     done = route.refresh_state(site)["done"] + 1
     run = route.player_data.extra_save.save_obj[RUN_PROGRESS]
     run.setdefault(SHOP_REFRESH, {"version": 1, "nodes": {}})["nodes"][site["key"]] = {"done": done}

@@ -93,7 +93,7 @@ def opened_relics(infos):
 
 
 def draw_corner_paths(zone, node_index):
-    """§5: lines without a toll between a 安全的角落 and the nodes above and below it."""
+    """§5: side routes between a 安全的角落 and the nodes above and below it."""
     nodes = zone["nodes"] if isinstance(zone["nodes"], dict) else zone["nodes"].copy()
     for node in list(nodes.values()):
         if node["type"] != REST:
@@ -104,7 +104,7 @@ def draw_corner_paths(zone, node_index):
         below = min((row for row in rows if row > y), default=None)
         for row in (above, below):
             if row is not None:
-                add_side_route(zone, node_index, x, y, row)
+                add_side_route(zone, node_index, x, y, row, key=True)
 
 
 class UpgradedCorner(SafeCornerNodes):

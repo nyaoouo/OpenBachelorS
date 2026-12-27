@@ -1,9 +1,11 @@
 """rogue_3 探索者的银凇止境, module VISION: 抗干扰指数 (modules.rogue_3.vision)."""
 from ..base import ThemeModule
 from .paradigm import vision_fell
+from .relics import pay_change
 from .rules import add_vision
 
 
+VISION = "rogue_3_vision"
 ENTRY = ThemeModule(id="VISION")
 
 
@@ -13,6 +15,7 @@ def lose_vision(run, current, count):
     if "vision" in module and module["vision"]["value"] > 0:
         add_vision(current, -min(count, module["vision"]["value"]))
         vision_fell(run, current)
+        pay_change(run, current, VISION)
 
 
 def pay_floor_cost(run, current, zone_id):
@@ -21,5 +24,5 @@ def pay_floor_cost(run, current, zone_id):
         if buff["key"] != "zone_into_cost":
             continue
         fields = {field["key"]: field for field in buff["blackboard"]}
-        if fields["id"]["valueStr"] == "rogue_3_vision" and fields["zone"]["valueStr"] == zone_id:
+        if fields["id"]["valueStr"] == VISION and fields["zone"]["valueStr"] == zone_id:
             lose_vision(run, current, int(fields["count"]["value"]))

@@ -3,7 +3,6 @@ from ..game import (
     RUN_PROGRESS,
     roguelike_pending,
     roguelike_theme,
-    record_roguelike_fact,
 )
 from ..challenge import challenge_variant
 from .challenge import WATER_PERCEPTION
@@ -25,6 +24,7 @@ from .ending_2 import (
     MIZUKI_KNIGHT,
     bind_knight,
     call_knight,
+    knight_falls,
     knight_scene,
     knight_acknowledge,
     knight_activation,
@@ -32,7 +32,6 @@ from .ending_2 import (
     resolve_knight_die,
 )
 from .battle import (
-    DICE_ITEM,
     issued_battle_dice,
     spent_battle_dice,
 )
@@ -45,8 +44,8 @@ from ..route import THEME_ROUTES, has_route_relic
 from ....util.run_random import randint
 from ..run import Rlv2BasicManager
 from .dice import (
-    WATER_REROLL_AVAILABLE, WATER_SELF_REVIEW, die_due, new_floor_waits, queue_floor_die, resolve_floor_die,
-    water_battle_dice_buffs, water_dice_definition,
+    WATER_REROLL_AVAILABLE, WATER_SELF_REVIEW, dice_spent, die_due, new_floor_waits, queue_floor_die,
+    resolve_floor_die, water_battle_dice_buffs, water_dice_definition,
 )
 from .curses import curse_on_floor
 from .events import apply_event_effect, draw_event_pool
@@ -54,6 +53,7 @@ from .mutation import apply_water_mutation, run_kind, water_mutation
 from .perfect_shield import pay_perfect_shield
 from .pills import BIG_PILL, PILL, grant_gene_seed, pill_rows, take_pill
 from .purify import PurifyRoute
+from .relics import UpgradeRoute
 from .san_check import (
     WATER_RULES, change_water_lamp, initialize_water, settle_battle_lamp, settle_ordinary_lamp,
 )
@@ -63,7 +63,9 @@ from .start import start_water
 from .virtue import virtue_battle_buffs, virtue_battle_terms
 
 
-class Rlv2Theme2BasicManager(WaitingBattleRoute, PurifyRoute, MissionRoute, NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme2BasicManager(
+    WaitingBattleRoute, PurifyRoute, UpgradeRoute, MissionRoute, NodeSceneRoute, Rlv2BasicManager,
+):
     battle_dice_spent = 0
     # Set while the goods of a BEST shop roll are drawn.
     best_shelf = False
@@ -156,9 +158,7 @@ class Rlv2Theme2BasicManager(WaitingBattleRoute, PurifyRoute, MissionRoute, Node
         """The dice thrown in a battle are gone, whether it was won or lost."""
         if self.battle_dice_spent:
             current["module"]["dice"]["count"] -= self.battle_dice_spent
-            record_roguelike_fact(
-                self.player_data, "item_cost", itemId=DICE_ITEM, count=self.battle_dice_spent, source="battle",
-            )
+            dice_spent(self, current, self.battle_dice_spent, "battle")
 
     def apply_route_battle_life(self, current, won, hp, remaining_hp):
         self.pay_battle_dice(current)
@@ -318,14 +318,20 @@ class Rlv2Theme2BasicManager(WaitingBattleRoute, PurifyRoute, MissionRoute, Node
         theme = roguelike_theme(self.theme_id)
         return {**super().battle_terms(current, stage_id), **virtue_battle_terms(current, theme)}
 
-    def rlv2_diceChoice(self):
-        module = self.player_data["rlv2"]["current"]["module"]
+    def hosted_dice(self):
+        current = self.player_data["rlv2"]["current"]
+        module = current["module"]
         before = module["dice"]["count"] if "dice" in module else 0
-        super().rlv2_diceChoice()
+        hosted = super().hosted_dice()
         if (spent := before - (module["dice"]["count"] if "dice" in module else 0)) > 0:
-            record_roguelike_fact(
-                self.player_data, "item_cost", itemId=DICE_ITEM, count=spent, source="reroll",
-            )
+            dice_spent(self, current, spent, "reroll")
+        return hosted
+
+    def battle_facts(self, current, progress, stage_id, *, won, remaining_hp, report_id):
+        knight_falls(self, current, stage_id, won)
+        return super().battle_facts(
+            current, progress, stage_id, won=won, remaining_hp=remaining_hp, report_id=report_id,
+        )
 
     def knight_battle_context(self, current):
         node = self.get_current_node()
