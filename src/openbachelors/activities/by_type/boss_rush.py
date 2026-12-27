@@ -116,34 +116,61 @@ def _finished_waves(config, attempt, battle):
 class Condition(Entry):
     """What a mission counts in a battle; `id` is its template and templateType."""
 
-    # after a battle that fits the mission's stages, clear state and relic: (battle, name in the mission's parameters)
-    count: Callable[[Battle, str | None], int]
+    # After a qualifying battle, pass the remaining condition parameters in table order.
+    count: Callable[..., int]
+    # A limit is met by one qualifying clear, even when the allowed count is zero.
+    at_most: bool = False
 
 
 def _operator_total(rows):
     return sum(count for char_id, count in rows if char_id.startswith("char_"))
 
 
-def _skills(battle, name):
+def _skills(battle, name=None):
     rows = battle.stats.get("skillTrigStats")
+    allowed = set(name.split("^")) if name and name != "ALL" else None
     return _operator_total(
         (row["Key"]["charId"], row["Value"]) for row in (rows if isinstance(rows, list) else ())
         if isinstance(row, dict) and isinstance(row.get("Key"), dict) and isinstance(row["Key"].get("charId"), str)
+        and (allowed is None or row["Key"].get("skillId") in allowed)
         and type(row.get("Value")) is int and row["Value"] > 0
     )
 
 
-def _deployments(battle, name):
+def _deployments(battle):
     return _operator_total((unit, count) for (unit, counter), count in battle.chars.items() if counter == "SPAWN")
 
 
-def _kills(battle, name):
+def _kills(battle):
     count = battle.summary.get("killCnt")
     return count if type(count) is int and count > 0 else 0
 
 
 def _unit_deployments(battle, name):
     return battle.chars[(name, "SPAWN")]
+
+
+def _in_faction(unit, factions):
+    row = battle_member_definition(unit)
+    if not row or not unit.startswith("char_"):
+        return False
+    powers = [row, *(row["subPower"].copy() if row["subPower"] else ())]
+    return any(power[key] in factions for power in powers for key in ("nationId", "groupId", "teamId"))
+
+
+def _faction_deployments(battle, name):
+    factions = name.split("^")
+    return sum(count for (unit, counter), count in battle.chars.items()
+               if counter == "SPAWN" and _in_faction(unit, factions))
+
+
+def _profession_kills(battle, name):
+    professions = name.split("^")
+    return sum(
+        count for key, count in battle.extra().items()
+        if key.startswith("KILL_COUNT,char_") and type(count) is int and count > 0
+        and (row := battle_member_definition(key.split(",", 1)[1])) and row["profession"] in professions
+    )
 
 
 def _profession_deployments(battle, name):
@@ -155,6 +182,23 @@ def _profession_deployments(battle, name):
 
 def _events(battle, name):
     return simple_token_count(battle.extra(), name, missing=0) or 0
+
+
+def _operator_events(battle, event):
+    for key, count in battle.extra().items():
+        parts = key.split(",")
+        if len(parts) == 3 and parts[0] == "SIMPLE" and parts[1].startswith("char_") and parts[2] == event:
+            if type(count) is int and count > 0:
+                yield parts[1], count
+
+
+def _faction_events(battle, name, event):
+    factions = name.split("^")
+    return sum(count for unit, count in _operator_events(battle, event) if _in_faction(unit, factions))
+
+
+def _members_reaching_count(battle, event, minimum):
+    return sum(count >= int(minimum) for _, count in _operator_events(battle, event))
 
 
 def _definitions(char_ids):
@@ -170,18 +214,28 @@ def _profession_members(battle, name):
     return sum(row["profession"] in name.split("^") for row in _definitions(squad["chosen"] + squad["fixed"]))
 
 
-def _absent_members(battle, name):
-    """Operators the report does not show in every wave; it logs `<type>,<operator>,<wave>,CURRENT_BOSS_WAVE`."""
-    entries = (key.split(",") for key in battle.extra())
-    seen = {(entry[1], entry[2]) for entry in entries if len(entry) == 4 and entry[3] == WAVE_PRESENCE}
+def _professions(battle):
+    squad = battle.attempt["bossRush"]
+    return len({row["profession"] for row in _definitions(squad["chosen"] + squad["fixed"])})
+
+
+def _wave_presence(battle, *, every):
+    """A deployed operator also counts when carried over to the next wave."""
+    seen = {
+        (parts[1], parts[2]) for key, count in battle.extra().items()
+        if len(parts := key.split(",")) == 4 and parts[3] == WAVE_PRESENCE and type(count) is int and count > 0
+    }
     if not seen:
         return 0
     config, squad = _config(side_story_battle_activity(battle.attempt)), battle.attempt["bossRush"]
     waves = range(1, _total_waves(config, battle.attempt["stageId"]) + 1)
-    return sum(any((char_id, str(wave)) not in seen for wave in waves) for char_id in squad["chosen"] + squad["fixed"])
+    return sum(
+        all((char_id, str(wave)) in seen for wave in waves) == every
+        for char_id in squad["chosen"] + squad["fixed"]
+    )
 
 
-def _one_life_left(battle, name):
+def _one_life_left(battle):
     left = battle.summary["leftHp"] if "leftHp" in battle.summary else battle.stats.get("leftHp")
     return int(str(left) == "1")
 
@@ -190,14 +244,23 @@ CONDITIONS: Registry[Condition] = Registry("boss-rush-conditions", lambda: (
     Condition(id="StageWithCondition:1", count=_skills),
     Condition(id="StageWithCondition:2", count=_deployments),
     Condition(id="StageWithEnemyKill:5", count=_kills),
+    Condition(id="CompleteStageCondition:0", count=_skills),
     Condition(id="CompleteStageCondition:2", count=_unit_deployments),
     Condition(id="CompleteStageCondition:10", count=_events),
+    Condition(id="CompleteStageCondition:16", count=_faction_deployments),
     Condition(id="CompleteStageCondition:17", count=_tagged_members),
+    Condition(id="CompleteStageCondition:18", count=_faction_events),
+    Condition(id="CompleteStageWithRelic:0", count=_deployments),
+    Condition(id="CompleteStageWithRelic:1", count=_profession_kills),
     Condition(id="CompleteStageWithRelic:2", count=_events),
+    Condition(id="CompleteStageWithRelic:3", count=_professions),
     Condition(id="CompleteStageWithRelic:4", count=_profession_members),
+    Condition(id="CompleteStageWithRelic:5", count=lambda battle: _wave_presence(battle, every=True)),
+    Condition(id="CompleteStageWithRelic:6", count=_members_reaching_count),
     Condition(id="CompleteStageWithRelic:7", count=_skills),
+    Condition(id="CompleteStageWithRelic:8", count=_profession_members, at_most=True),
     Condition(id="CompleteStageWithRelic:9", count=_profession_deployments),
-    Condition(id="CompleteStageWithRelic:10", count=_absent_members),
+    Condition(id="CompleteStageWithRelic:10", count=lambda battle: _wave_presence(battle, every=False)),
     Condition(id="CompleteStageWithRelic:11", count=_one_life_left),
 ))
 # The other templates ask for one battle that reaches the target.
@@ -209,10 +272,10 @@ def _condition(rule):
 
 
 def _mission_params(rule):
-    """(stage ids, lowest clear state, relic, name, target) of a mission with a condition."""
+    """Stage ids, lowest clear state, relic, counter arguments and target of a mission."""
     template, (_, *params) = rule["template"], rule["param"].copy()
     state, relic_id = FAILED, None
-    if template == "StageWithEnemyKill":
+    if template == "StageWithEnemyKill" and len(params) > 2:
         stages, *rest, state = params
     elif template == "CompleteStageCondition":
         state, stages, *rest = params
@@ -220,8 +283,10 @@ def _mission_params(rule):
         state, (stages, relic_id, *rest) = PASSED, params
     else:
         stages, *rest = params
-    target, = (int(value) for value in rest if value.isdigit())
-    return stages.split("^"), int(state), relic_id, next((value for value in rest if not value.isdigit()), None), target
+    # The first number is the target. A later number can be a per-operator threshold.
+    target = next(value for value in rest if value.isdigit())
+    rest.remove(target)
+    return stages.split("^"), int(state), relic_id, rest, int(target)
 
 
 def _count_missions(player_data, activity_id, battle):
@@ -230,21 +295,24 @@ def _count_missions(player_data, activity_id, battle):
     for _, rule in const_json_loader[ACTIVITY_TABLE]["missionData"]:
         if rule["missionGroup"] != activity_id or (condition := _condition(rule)) is None:
             continue
-        stages, state, relic_id, name, _ = _mission_params(rule)
+        stages, state, relic_id, args, target = _mission_params(rule)
         if (
             attempt["stageId"] not in stages or attempt["completeState"] < state
             or (relic_id is not None and attempt["bossRush"]["relicId"] != relic_id)
         ):
             continue
-        count, before = condition.count(battle, name), progress.get(rule["id"], 0)
+        count, before = condition.count(battle, *args), progress.get(rule["id"], 0)
+        if condition.at_most:
+            count = int(count <= target)
         progress[rule["id"]] = before + count if rule["template"] in SUMMED_TEMPLATES else max(before, count)
 
 
 def _mission_progress(player_data, rule, activity_id, stages):
-    if _condition(rule) is None:
+    if (condition := _condition(rule)) is None:
         return None
     progress = player_data.extra_save.save_obj.get(MISSION_PROGRESS, {}).get(activity_id, {})
-    return _mission_params(rule)[-1], progress.get(rule["id"], 0)
+    target = 1 if condition.at_most else _mission_params(rule)[-1]
+    return target, progress.get(rule["id"], 0)
 
 
 def _award_medals(player_data, activity_id, timestamp, attempt=None):

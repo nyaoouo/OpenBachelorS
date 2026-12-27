@@ -27,7 +27,13 @@ EXPEDITION_UNCONFIRMED = "expeditionUnconfirmed"
 LEAVE = "choice_leave"
 # The client reads the returned chars from troop.expeditionReturn.char.
 RETURN_CHARS = "char"
-SENDABLE_TYPES = ("NORMAL", "FREE")
+HIRED_TYPE = "MERCENARY"
+
+
+def sendable_operators(troop):
+    """The operators the client lets the player send ahead: all but the hired ones and those away."""
+    away = set(troop["expedition"].copy())
+    return [inst for inst, char in troop["chars"] if char["type"] != HIRED_TYPE and inst not in away]
 
 
 def return_report_chars(report):
@@ -84,9 +90,7 @@ class ExpeditionNodes(DrawnNodes):
         return [node["index"]] if node is not None else []
 
     def sendable(self, route):
-        troop = route.player_data["rlv2"]["current"]["troop"]
-        away = set(troop["expedition"].copy())
-        return [inst for inst, char in troop["chars"] if char["type"] in SENDABLE_TYPES and inst not in away]
+        return sendable_operators(route.player_data["rlv2"]["current"]["troop"])
 
     def scene(self, route, scene_id, record):
         event = self.content(route)

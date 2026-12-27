@@ -1,4 +1,5 @@
 from ...run_economy import economy
+from ..progress import ordinary_map
 
 
 EXPEDITION_CHOICE = "choice_ro6_scout_3"
@@ -6,10 +7,7 @@ EXPEDITION_RELIC = "rogue_6_relic_final_3"
 
 
 def offer_expedition_route(game, *, cleared_default, has_eye):
-    if (
-        game["mode"] != "NORMAL"
-        or game["predefined"] is not None or not cleared_default or not has_eye
-    ):
+    if not ordinary_map(game) or not cleared_default or not has_eye:
         return None
     return {"phase": "offered"}
 

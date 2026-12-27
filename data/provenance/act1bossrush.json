@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act1bossrush (BOSS_RUSH, isReplicate false, ungroupedMedalIds), historical page, scenes and levels from a resource delta", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "推断", "source": "Kit events/act1bossrush/event.json from Android 22-08-23-16-31-51-49ef1f. Adapt transitions to the current BossRushGameMode and the third edition, move the third boss marker to the combat wave in 02 and ex02, use current map shaders for cave, qcity_core and volcano, and list the original mission reward sprites in act_item_hub.", "recorded": "2026-12-27"}
+]

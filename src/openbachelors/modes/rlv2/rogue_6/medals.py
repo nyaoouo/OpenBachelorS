@@ -2,6 +2,7 @@
 from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ..medals import _record_collected_relics, archive_relics, record_archive_item
+from ..progress import ordinary_map
 from .portal_utopia import utopias_met
 from .rules import BLACKFLOW_PORTAL, BLACKFLOW_RULES, MEMORY_ZONE
 from .scrap import BLACKFLOW_SCRAP
@@ -64,9 +65,9 @@ def _record_utopias(theme, collect, run):
 
 
 def collect_run(theme, progress, brief, record, run):
-    """An ordinary run archives relic variants as one entry each and has scrap and weather pages."""
+    """A run on the ordinary map archives relic variants as one entry each and has scrap and weather pages."""
     facts = run.get("facts", ())
-    ordinary = brief["mode"] == "NORMAL" and not brief["predefined"] and BLACKFLOW_RULES in run
+    ordinary = ordinary_map(brief) and BLACKFLOW_RULES in run
     _record_collected_relics(
         theme, progress, record, facts, accepted_reports=run.get("acceptedBattleReports", ()),
         add_seen=_add_grouped_relics if ordinary else None,

@@ -7,11 +7,6 @@ _NORMAL_ENDINGS = ("ro3_ending_1", "ro3_ending_2", "ro3_ending_3", "ro3_ending_4
 _FIFTH_FLOOR_BOSSES = ("ro3_b_4", "ro3_b_5")
 
 
-def can_reach_endings(game):
-    """Whether the run can reach endings 2 to 4: an ordinary run of any grade."""
-    return game["mode"] == "NORMAL" and not game["predefined"]
-
-
 def eternity_eligible(ending_times, *, enroll_time) -> bool:
     if not ending_times:
         return False

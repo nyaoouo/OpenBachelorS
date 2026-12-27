@@ -6,6 +6,13 @@ from .challenge import refresh_challenges
 ORDINARY_MODES = ("NORMAL", "EASY")
 
 
+def ordinary_map(game):
+    """Whether a run plays the ordinary map of its theme: an ordinary run or a month squad, never an investigation."""
+    return game["mode"] == "MONTH_TEAM" or game["mode"] in ORDINARY_MODES and not (
+        "predefined" in game and game["predefined"]
+    )
+
+
 def roguelike_init(theme, mode, grade):
     if mode not in ORDINARY_MODES:
         return None

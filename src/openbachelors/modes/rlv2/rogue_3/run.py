@@ -42,7 +42,7 @@ from .merchant import (
 )
 from .paradigm import mark_paradigm_run, mark_up_goods, paradigm_buffs
 from . import talents as talent_rules
-from .shop import add_theme_goods, buy_theme_good, sells_theme_goods
+from .shop import add_theme_goods, buy_theme_good
 from .traveler import SAMI_TRAVELER_START_GROUP, SAMI_TRAVELER_TICKET, traveler_floor
 from .vision import lose_vision, pay_floor_cost
 from . import ending_4 as eternity_route
@@ -62,7 +62,6 @@ from .endings import (
     SAMI_LATE_ENDINGS,
     ending_destination,
     eternity_eligible,
-    can_reach_endings,
 )
 from ....mission.missions import copy_mission_state
 from ..map import available_stages, stage_choices
@@ -71,6 +70,7 @@ from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import (
     NODE_CONTENT, NODE_HOSTS, NODE_KINDS, host_kind, normal_run, retype_zone_node,
 )
+from ..progress import ordinary_map
 from ..route import STORY, put_scene, route_scene
 from ..route import has_route_relic
 from ....util.run_random import choice
@@ -221,7 +221,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         return super().shop_relic_slots() + talent_rules.extra_shop_slots(self, current)
 
     def shop_theme_slots(self, current):
-        return super().shop_theme_slots(current) if sells_theme_goods(self, current) else 0
+        return super().shop_theme_slots(current) if normal_run(self) else 0
 
     def refresh_site(self, current):
         return talent_rules.shop_refresh_site(self, current)
@@ -338,7 +338,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         theme = roguelike_theme(self.theme_id)
         game = current["game"]
-        accumulates = collapse_rules.accumulates(game)
+        accumulates = ordinary_map(game)
         if accumulates:
             sami_route.initialize(current)
         module = current["module"]
@@ -369,7 +369,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         division = foresight_rules.default_division(theme)
         for fields in sami_route.squad_effects(theme, band, "predict_totem_or_chaos"):
             division = int(fields["division"]["value"])
-        pool = totem_rules.supported_pool(theme, sami_route.totem_definitions(), normal_run(self))
+        pool = totem_rules.supported_pool(theme, sami_route.totem_definitions())
         found = foresight_rules.roll_foresight(
             collapse_rules.read_chaos(current["module"]["chaos"]), division, pool,
             Random(f"{progress['map_seed']}:predict:{floor}"),
@@ -416,7 +416,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
             (fact for fact in progress.get("facts", ())[facts_before:] if fact["kind"] == "battle_finish"), None,
         )
         game = current["game"]
-        if accepted is None or not collapse_rules.accumulates(game):
+        if accepted is None or not ordinary_map(game):
             return
         delta = 0
         if not accepted["won"] or accepted["remainingLife"] is not None:
@@ -438,7 +438,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         game = current["game"]
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         progress[collapse_rules.MODEL_MARKER] = collapse_rules.MODEL
-        if not can_reach_endings(game):
+        if not ordinary_map(game):
             return
         outer = self.player_data["rlv2"]["outer"][self.theme_id]
         talents = outer["buff"]["unlocked"]
@@ -1102,7 +1102,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         for group in reward["rewards"]:
             for item in group["items"]:
                 item["count"] = self.scale_node_gain(current, node, item["id"], item["count"])
-        if result[0] and collapse_rules.accumulates(current["game"]):
+        if result[0] and ordinary_map(current["game"]):
             self.add_totem_drop(current, stage_id, reward)
         return super().accepted_battle_route_reward(current, stage_id, result, reward)
 
@@ -1112,7 +1112,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, NodeSceneRoute, Rlv2BasicManage
         seed = self.player_data.extra_save.save_obj[RUN_PROGRESS]["map_seed"]
         rng = Random(f"{seed}:drop:{self.logical_floor(current['player']['cursor']['zone'])}:{node['index']}")
         dropped = totem_rules.battle_drop(
-            theme, sami_route.totem_definitions(), theme["stages"][stage_id], rng, normal_run(self),
+            theme, sami_route.totem_definitions(), theme["stages"][stage_id], rng,
         )
         dropped = talent_rules.widen_totem_choice(self, current, dropped, rng)
         if dropped:

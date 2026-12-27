@@ -139,6 +139,7 @@ from .weather import (
     weather_buffs,
     weather_clear,
     weather_effect,
+    weather_grade,
     weather_module,
     weather_plan,
     weather_reveal,
@@ -235,6 +236,7 @@ from ...run_economy import economy
 from ..relic_draw import draw_relics
 from ..map import GRID_EMPTY, grid_floor_states
 from ..battle_report import battle_journal
+from ..expedition import sendable_operators
 from .employ import EMPLOY, EmployRoute
 from .grid_zone import (
     BLACKFLOW_LAYOUTS, grid_links, is_island_cell, zone_start,
@@ -244,6 +246,7 @@ from ..nodes import NODE_HOSTS
 from ..route import route_scene
 from ..scene import INCIDENT
 from ..month_team import MONTH_TEAM, record_month_team_battle
+from ..progress import ordinary_map
 from ..route import has_route_relic
 from .talents import (
     BLACKFLOW_BEAK,
@@ -302,11 +305,7 @@ class Rlv2Theme6BasicManager(
 
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
         game = rlv2_obj["game"]
-        mode, mode_grade, predefined_id = game["mode"], game["modeGrade"], game["predefined"]
-        if mode == MONTH_TEAM:
-            progress[BLACKFLOW_RULES] = {"betaUnlocked": False}
-            progress[BLACKFLOW_HUNT] = {}
-        if mode == "NORMAL" and predefined_id is None:
+        if ordinary_map(game):
             game["theme"] = self.theme_id
             progress[BLACKFLOW_RULES] = {}
             initialize_residents(progress, game)
@@ -329,9 +328,7 @@ class Rlv2Theme6BasicManager(
             progress[BLACKFLOW_RULES][BLACKFLOW_SILVER_SEAL_UNLOCKED] = silver_seal_recorded(
                 self.player_data.extra_save.save_obj, detail,
             )
-            progress[BLACKFLOW_LIFE_GAME] = life_game_snapshot(
-                outer["buff"]["unlocked"], mode_grade,
-            )
+            progress[BLACKFLOW_LIFE_GAME] = life_game_snapshot(self.player_data, game)
             record = outer["record"]
             mode_counts = record["modeCnt"] if "modeCnt" in record else {}
             endings = record["endingCnt"] if "endingCnt" in record else {}
@@ -493,12 +490,12 @@ class Rlv2Theme6BasicManager(
         return [index for index in range(first, len(offers)) if offers[index][0] in bought]
 
     def small_gift_shop_candidates(self, current, theme, *, excluded=()):
-        if current["game"]["mode"] != "NORMAL":
+        if not ordinary_map(current["game"]):
             return ()
         run = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         unlock = run.get(BLACKFLOW_RULES, {}).get(BLACKFLOW_SMALL_GIFT_UNLOCKED)
         if (
-            unlock is None or current["game"]["predefined"] is not None
+            unlock is None
             or self.node_type_name(self.get_current_node()) != "SHOP"
             or has_route_relic(current, BLACKFLOW_SMALL_GIFT)
         ):
@@ -693,13 +690,13 @@ class Rlv2Theme6BasicManager(
         current = self.player_data["rlv2"]["current"]
         if (
             self.procedural_seed() is not None and not len(current["map"]["zones"])
-            and current["game"]["mode"] == "NORMAL"
+            and ordinary_map(current["game"])
         ):
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
             record = self.player_data["rlv2"]["outer"][self.theme_id]["record"].copy()
             rules = progress.setdefault(BLACKFLOW_RULES, {})
             rules["betaUnlocked"] = route_unlocked(record)
-            if current["game"]["modeGrade"] >= WEATHER_MIN_GRADE and current["game"]["predefined"] is None:
+            if weather_grade(current["game"]) >= WEATHER_MIN_GRADE:
                 progress[BLACKFLOW_WEATHER] = {"floors": {}, "shops": {}, "clears": []}
         if self.procedural_seed() is not None and not len(current["map"]["zones"]):
             # A run without this record began before every squad played in fog and stays open.
@@ -707,8 +704,7 @@ class Rlv2Theme6BasicManager(
         if not super().rlv2_finishEvent():
             return
 
-        monthly = current["game"]["mode"] == MONTH_TEAM
-        if self.has_route_rules() and (monthly or current["game"]["predefined"] is None):
+        if self.has_route_rules():
             band = selected_band(current)
             run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
             current["module"]["scrap"] = new_scrap(
@@ -740,7 +736,7 @@ class Rlv2Theme6BasicManager(
         if self.has_route_rules():
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
             wings = has_life_game_node(progress, BLACKFLOW_WINGS)
-            steps = BLACKFLOW_STEPS[1] + int(monthly or wings)
+            steps = BLACKFLOW_STEPS[1] + int(wings)
         grid_zone_obj = {"zones": {}, "stepRemain": steps, "needConfirmStepZero": false}
         map_obj = self.player_data["rlv2"]["current"]["map"]["zones"]
 
@@ -775,7 +771,7 @@ class Rlv2Theme6BasicManager(
         if self.has_route_rules():
             current = self.player_data["rlv2"]["current"]
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-            if floor == 1 and current["game"]["mode"] == "NORMAL" and not current["game"]["predefined"]:
+            if floor == 1 and ordinary_map(current["game"]):
                 progress[BLACKFLOW_ENDINGS] = None
             # Both ending maps start fully visible.
             if floor == BLACKFLOW_ENDING_FLOOR and ending_destination(progress):
@@ -805,7 +801,7 @@ class Rlv2Theme6BasicManager(
         left_now = hunt.get("zoneIndex") == current["player"]["cursor"]["zone"]
         escaped = hunt.get("phase") == "escaped" and left_now and bool(hunt.get("reportId"))
         plan = weather_plan(
-            zone, grade=current["game"]["modeGrade"], floor=floor, map_seed=self.procedural_seed(),
+            zone, grade=weather_grade(current["game"]), floor=floor, map_seed=self.procedural_seed(),
             elite_type=self.get_node_type_int(self.theme_id, self.NodeType.ELITE_BATTLE),
             band=selected_band(current), hunted=escaped,
             force_id=weather.pop("nextWeather", None), start=zone_start(progress, zone["index"]),
@@ -825,8 +821,7 @@ class Rlv2Theme6BasicManager(
             return
         count = 0
         for key in light_nodes(
-            zone, grade=current["game"]["modeGrade"], visited=visited,
-            split=has_life_game_node(progress, "rogue_6_difficulty_1"),
+            zone, visited=visited, split=has_life_game_node(progress, "rogue_6_difficulty_1"),
         ):
             node = zone["nodes"][key]
             if is_island_cell(progress, zone["index"], node["pos"]):
@@ -1305,7 +1300,7 @@ class Rlv2Theme6BasicManager(
         cursor = player["cursor"]
         run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         if (
-            not self.has_route_rules() or game["mode"] != "NORMAL" or game["predefined"] is not None
+            not self.has_route_rules() or not ordinary_map(game)
             or not has_life_game_node(run, BLACKFLOW_FOREHEAD)
             or cursor["position"] is None or player["state"] != "PENDING"
             or (head and roguelike_pending(current, "SHOP") is None)
@@ -1346,14 +1341,10 @@ class Rlv2Theme6BasicManager(
                     "index": inst_id, "itemId": item["id"], "count": 1, "priceId": "rogue_6_gold",
                     "priceCount": adjusted, "origCost": price, "displayPriceChg": adjusted != price,
                 })
-        node_id = self.get_current_node()["index"]
-        sold = sum(
-            len(receipt["instIds"]) for receipt in scrap_progress(self.player_data).get("saleReceipts", ())
-            if receipt["zone"] == current["player"]["cursor"]["zone"] and receipt["nodeId"] == node_id
-        )
-        if shop.get("recycleGoods") != goods or shop.get("recycleCount") != sold:
+        # The client reads recycleCount as how many more it may sell; this theme has no limit.
+        if shop.get("recycleGoods") != goods or shop.get("recycleCount") != len(goods):
             shop["recycleGoods"] = goods
-            shop["recycleCount"] = sold
+            shop["recycleCount"] = len(goods)
             player["pending"] = pending
         return pending
 
@@ -2024,7 +2015,7 @@ class Rlv2Theme6BasicManager(
         game, player = current["game"], current["player"]
         cursor = player["cursor"]
         if (
-            game["mode"] not in ("NORMAL", MONTH_TEAM)
+            not ordinary_map(game)
             or player["state"] != "WAIT_MOVE" or len(player["pending"])
             or cursor["position"] is None or cursor["position"].copy() != start
             or self.player_data.extra_save.save_obj[RUN_PROGRESS].get("awaiting_battle")
@@ -2541,11 +2532,10 @@ class Rlv2Theme6BasicManager(
         if "realContent" not in node or node["realContent"]["scene"] != BLACKFLOW_SCOUT:
             self.response.update(result=1, error="Unavailable Integrated Strategies expedition")
             return
-        recruited = {inst for inst, char in troop["chars"] if char["type"] in ("NORMAL", "FREE")}
         away = troop["expedition"].copy()
         departure = expedition_depart(
             route, floor=floor, node_id=node["index"], choice=choice, leave=leave,
-            recruited_ids=recruited, away_ids=away,
+            recruited_ids=sendable_operators(troop), away_ids=away,
         )
         if departure is None:
             self.response.update(result=1, error="Unavailable Integrated Strategies expedition")

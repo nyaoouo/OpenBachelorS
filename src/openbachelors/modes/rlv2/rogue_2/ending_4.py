@@ -1,6 +1,8 @@
 """rogue_2 水月与深蓝之树: the ascension route for ending 4."""
 from math import inf
 
+from ..progress import ordinary_map
+
 
 MIZUKI_ASCENSION = "mizukiAscension"
 BISHOP = "rogue_2_relic_curse_7"
@@ -33,7 +35,7 @@ CHOICE_EFFECTS = {
 
 
 def offer_ascension_route(game, record):
-    if game["theme"] != "rogue_2" or game["mode"] != "NORMAL" or game["predefined"]:
+    if game["theme"] != "rogue_2" or not ordinary_map(game) or game["mode"] == "EASY":
         return None
 
     endings = record["endingCnt"].copy() if "endingCnt" in record else {}

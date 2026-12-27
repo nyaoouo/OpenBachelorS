@@ -1,5 +1,6 @@
 """rogue_2 水月与深蓝之树: ending 2 静谧时代 and its knight."""
 from ..game import RUN_PROGRESS, record_roguelike_fact
+from ..progress import ordinary_map
 from ..route import route_scene
 from .battle import DICE_ITEM
 from .dice import dice_table, die_event, roll_die, spend_die
@@ -28,7 +29,7 @@ FOURTH_FLOOR_STAGES = frozenset(
 
 
 def offer_knight_route(game, record):
-    if game["theme"] != "rogue_2" or game["mode"] != "NORMAL" or game["predefined"]:
+    if game["theme"] != "rogue_2" or not ordinary_map(game) or game["mode"] == "EASY":
         return None
 
     endings = record["endingCnt"] if "endingCnt" in record else {}

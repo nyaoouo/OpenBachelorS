@@ -6,7 +6,6 @@ from ....util.const_json_loader import const_json_loader
 from ..expedition import merged_return_report
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..meta import roguelike_talent_ids
-from ..nodes import normal_run
 from .rules import add_vision, totem_definitions
 from .totem_buff import supported_pool
 
@@ -127,6 +126,6 @@ def widen_totem_choice(run, current, dropped, rng):
     """One more 密文板 to choose from when a battle drops some."""
     if not dropped or _TOTEM_CHOICE not in _talents(run, current):
         return dropped
-    pool = supported_pool(roguelike_theme(run.theme_id), totem_definitions(), normal_run(run))
+    pool = supported_pool(roguelike_theme(run.theme_id), totem_definitions())
     rest = [item_id for item_id in pool if item_id not in dropped]
     return dropped + rng.sample(rest, min(1, len(rest)))

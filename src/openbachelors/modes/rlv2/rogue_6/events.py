@@ -40,6 +40,7 @@ from ..items import apply_run_resource
 from .talents import rest_life, has_life_game_node
 from ..map import GRID_EMPTY, INCIDENT, available_stages, stage_choices
 from ..nodes import NODE_KINDS, node_scene
+from ..progress import ordinary_map
 from ..relic_draw import draw_relics
 from ..rogue_5.stash import STASH_KEY, stash_use_event
 from ....util.run_random import weighted_sample
@@ -112,7 +113,7 @@ ORDINARY_CHOICES = {
 
 class EventMixin:
     def ordinary_run(self):
-        return self.has_route_rules() and self.player_data["rlv2"]["current"]["game"]["mode"] == "NORMAL"
+        return self.has_route_rules() and ordinary_map(self.player_data["rlv2"]["current"]["game"])
 
     def wanted_contents(self, floor):
         """The special contents of a new floor, in the order they are placed."""

@@ -120,12 +120,12 @@ def mark_truth(zone):
     return node["index"]
 
 
-def light_nodes(zone, *, grade, split, visited):
+def light_nodes(zone, *, split, visited):
     light = next((node["pos"] for _, node in _node_items(zone) if node["type"] == BLACKFLOW_LIGHT), None)
     if light is None:
         return []
     # The r-1, r-3 and r-5 diamonds include the center and 4, 12 or 24 surrounding cells.
-    radius = 1 + int(grade >= 3 and split) + int(visited)
+    radius = 1 + int(split) + int(visited)
     return [
         key for key, node in _node_items(zone)
         if abs(node["pos"]["x"] - light["x"]) + abs(node["pos"]["y"] - light["y"]) <= radius

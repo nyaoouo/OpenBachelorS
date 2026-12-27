@@ -22,6 +22,7 @@ from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..route import THEME_ROUTES, has_route_relic, route_scene
 from ..map import build_map_floor
+from ..progress import ordinary_map
 from .scene import (
     DOLL_CHOICE, DOLL_SCENE, INSIGHT, INVITATION, PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE,
     PHANTOM_FINALE, STAND_IN,
@@ -89,7 +90,7 @@ class Rlv2Theme1BasicManager(
             challenge_variant(current["game"]) != PHANTOM_ENCOUNTERS
             and normal.get("ro_ending_1", 0) > 0
         )
-        progress[THEME_ROUTES] = current["game"]["mode"] in ("NORMAL", "EASY") and normal.get("ro_ending_2", 0) > 0
+        progress[THEME_ROUTES] = ordinary_map(current["game"]) and normal.get("ro_ending_2", 0) > 0
         super().enter_map(current, progress)
 
     def can_continue_ending(self, current, progress, stage_id):

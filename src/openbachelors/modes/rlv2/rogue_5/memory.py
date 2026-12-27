@@ -1,3 +1,6 @@
+from ..progress import ordinary_map
+
+
 YAN_SCOPE = "rogue_5_relic_final_7"
 YAN_MOJI = "rogue_5_relic_final_8"
 YAN_RECORDING = "ro5_b_8"
@@ -8,7 +11,7 @@ _COST_CAP = 99999
 
 
 def offer_memory_route(game, ending_times):
-    if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined") is not None:
+    if game.get("theme") != "rogue_5" or not ordinary_map(game):
         return None
 
     if any(ending_times.get(ending, 0) >= _EXPANSION_TIME for ending in _NORMAL_ENDINGS):
@@ -117,7 +120,7 @@ def memory_battle_earn(*, exp, gold, held_ids):
 
 
 def prepare_memory_battle_earn(game, inventory, stage_id):
-    if stage_id is None or game["mode"] != "NORMAL" or ("predefined" in game and game["predefined"] is not None):
+    if stage_id is None or not ordinary_map(game):
         return None
     held_ids = tuple(item["id"] for _, item in inventory["relic"])
     if YAN_SCOPE in held_ids:

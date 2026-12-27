@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act3bossrush (BOSS_RUSH, isReplicate false, ungroupedMedalIds), historical page, scenes and levels from a resource delta", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "推断", "source": "Kit events/act3bossrush/event.json from Android 23-08-25-11-36-41-12f55f. Use current DynamicWaterTile, Unlit Texture and StandardWater shaders for the four scenes and list the original mission reward sprites in act_item_hub.", "recorded": "2026-12-27"}
+]

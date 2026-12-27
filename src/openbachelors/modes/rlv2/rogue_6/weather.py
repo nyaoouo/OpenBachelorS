@@ -65,6 +65,11 @@ WEATHER_CLEAR_RELICS = {"rogue_6_band_15": 1, "rogue_6_band_16": 2, "rogue_6_ban
 WEATHER_CLEAR_STEPS = 2
 
 
+def weather_grade(game):
+    """The difficulty whose weather a run has; leftWeatherDesc gives month squads that of the first one with any."""
+    return WEATHER_MIN_GRADE if game["mode"] == "MONTH_TEAM" else game["modeGrade"]
+
+
 def weather_chance(grade, floor):
     for minimum, chances in WEATHER_CHANCES:
         if grade >= minimum:

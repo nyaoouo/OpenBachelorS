@@ -150,6 +150,7 @@ class PoolDraft(BaseModel):
 
 class SeasonChoiceDraft(BaseModel):
     crisis_v2: str | None = None
+    crisis: str | None = None
     tower: str | None = None
     campaign_v2: str | None = None
 

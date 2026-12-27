@@ -1,0 +1,1344 @@
+{
+  "format": 1,
+  "activity": "act1bossrush",
+  "bundles": [
+    {
+      "name": "activity/[uc]act1bossrush.ab",
+      "file": "activity_[uc]act1bossrush.dat",
+      "memberSha256": "a3a26d654520455b529c35e1536ddb1f7c5876b1ccce0740a4ff9f34a498ebd6",
+      "metadata": {
+        "hash": "b73c89807e98a416757fb23dc20b1954",
+        "md5": "b73c89807e98a416757fb23dc20b1954"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/activity_commonassets.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/activity_commonassets.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_chernobog_ice/mesh/level_bossrush1_02.ab",
+      "file": "arts_maps_map_chernobog_ice_mesh_level_bossrush1_02.dat",
+      "memberSha256": "51679c04d4f949ca831b95d49e71463264ce7dff2731f0d9bdbacbb72bcbcc44",
+      "metadata": {
+        "hash": "69194ecc9209febc572be3cfa708515e",
+        "md5": "69194ecc9209febc572be3cfa708515e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_chernobog_ice_res.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_chernobog_ice_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_kxmr/mesh/level_bossrush1_03.ab",
+      "file": "arts_maps_map_kxmr_mesh_level_bossrush1_03.dat",
+      "memberSha256": "79e26f6fd35f2fae46886836cbfd7bc977ae071804bd7d9a375de5b3d52bf6e3",
+      "metadata": {
+        "hash": "f1a40b0a8ac8a2ee993fd75a0da6df4e",
+        "md5": "f1a40b0a8ac8a2ee993fd75a0da6df4e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_jungle_res.ab",
+          "local/history/act1bossrush/arts_maps_map_kxmr_res.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_jungle_res.ab",
+          "local/history/act1bossrush/arts_maps_map_kxmr_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_qcity_core/mesh/level_bossrush1_04.ab",
+      "file": "arts_maps_map_qcity_core_mesh_level_bossrush1_04.dat",
+      "memberSha256": "e3ad251edc6e78b8e44fc00402fdead93085fe5cb2527ca3871843ff504fcc7b",
+      "metadata": {
+        "hash": "91c419fdcd4228c5af63a3e0f07270f8",
+        "md5": "91c419fdcd4228c5af63a3e0f07270f8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_qcity_core_res.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_qcity_core_res.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_volcano/mesh/level_bossrush1_01.ab",
+      "file": "arts_maps_map_volcano_mesh_level_bossrush1_01.dat",
+      "memberSha256": "9904906b170f604d3cccbf97f81a7bde72230d4f4a32de27aa9d204a3a6b72c4",
+      "metadata": {
+        "hash": "82f88d0ef9f54bc44147d815483076b6",
+        "md5": "82f88d0ef9f54bc44147d815483076b6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_volcano_res.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_volcano_res.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_intro.ab",
+      "file": "audio_sound_beta_2_music_act1bossrush_m_sys_act1bossrush_intro.dat",
+      "memberSha256": "a92c963223a818c63ad7335486dbe38149311af349fb054d28cd6e70e252ac55",
+      "metadata": {
+        "hash": "64e539303c0aa9e1ffeda21a8c320971",
+        "md5": "31afc7d64b8078929acfe3efc4a8c53a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_loop.ab",
+      "file": "audio_sound_beta_2_music_act1bossrush_m_sys_act1bossrush_loop.dat",
+      "memberSha256": "cbfa6556c8769aedf437b49b048b063b59ff2a5d264722140df4d9caf91cfb5c",
+      "metadata": {
+        "hash": "54735aa0ae7df9a7e12cf7553380fc99",
+        "md5": "26ecd70715733e55724e6780b45879c5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "gamedata/levels/activities/act1bossrush.ab",
+      "file": "gamedata_levels_activities_act1bossrush.dat",
+      "memberSha256": "55ed2af46ab93c39388b7eb0f662f6d1b7ed206ba44e72167b56e1565b2b617a",
+      "metadata": {
+        "hash": "87f875e41077766bc4ab6ff63cd08eda",
+        "md5": "87f875e41077766bc4ab6ff63cd08eda"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/[uc]shaders.ab",
+      "file": "local_history_act1bossrush_[uc]shaders.dat",
+      "memberSha256": "dea6d88c0dc757779f82d61602e0a7c01c379880f7312f2bc1909a4a58cdbffe",
+      "metadata": {
+        "hash": "c2c8b27f56ee9e244394ca874be41516",
+        "md5": "c2c8b27f56ee9e244394ca874be41516"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/activity_commonassets.ab",
+      "file": "local_history_act1bossrush_activity_commonassets.dat",
+      "memberSha256": "36cb54d9ca6615ae58301e8a8b9144b8e4ae1ea5e7848748f86dcf2bea247e46",
+      "metadata": {
+        "hash": "bd87d48e08c96433c4fdd161435ef083",
+        "md5": "bd87d48e08c96433c4fdd161435ef083"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_[pack]common.ab",
+      "file": "local_history_act1bossrush_arts_[pack]common.dat",
+      "memberSha256": "879d9a4aa197944588c05b4fd98d893588ec9a8cc33086b44154c9bfbf709266",
+      "metadata": {
+        "hash": "dcc7c8af2a3c177c21eb1c2f549a8a21",
+        "md5": "dcc7c8af2a3c177c21eb1c2f549a8a21"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_common_meshes_shadow_01.ab",
+      "file": "local_history_act1bossrush_arts_maps_common_meshes_shadow_01.dat",
+      "memberSha256": "0b6dac98d2fedc9713338b8b54d554532d3afaf138ff46e692aedcf0ef1dde25",
+      "metadata": {
+        "hash": "dd8adc0619acf0e8dfe22d7126902a3d",
+        "md5": "dd8adc0619acf0e8dfe22d7126902a3d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_effect.ab",
+      "file": "local_history_act1bossrush_arts_maps_effect.dat",
+      "memberSha256": "3f52f0445b90ecf0cb64a0730dfe5015af967d27745334b5733874564d0ddb45",
+      "metadata": {
+        "hash": "09672f670368b38a18824ec3c8711fd9",
+        "md5": "09672f670368b38a18824ec3c8711fd9"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_playmodeprofile.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_playmodeprofile.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_cave_background_mesh_bg_cave.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_cave_background_mesh_bg_cave.dat",
+      "memberSha256": "69a07b31f5ebb90fd725a67347d7dd83a84acc0a6b2bd6e29854cd93239d882b",
+      "metadata": {
+        "hash": "2cb34ebc96a8405f4c23c9fadf943f39",
+        "md5": "2cb34ebc96a8405f4c23c9fadf943f39"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_cave_background_mesh_light_help.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_cave_background_mesh_light_help.dat",
+      "memberSha256": "482272f42bb03e8693a8fc528d77b41ef6aec68ad149ce4f1dbed10d3a0150fe",
+      "metadata": {
+        "hash": "e94d4f8ee74114fab4664580a7428a9c",
+        "md5": "e94d4f8ee74114fab4664580a7428a9c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_cave_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_cave_res.dat",
+      "memberSha256": "2102fb5e1a203c0106f922333e9bc93f994a6ff3143cbd00df9c2e32fa035510",
+      "metadata": {
+        "hash": "ab0cc48a665a43d43fa28807781a26da",
+        "md5": "ab0cc48a665a43d43fa28807781a26da"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
+      "memberSha256": "a3bed0d0b2de9df8d9d522d3a29b6322e62db921dca4a7adc01917dd8152dee1",
+      "metadata": {
+        "hash": "969cc3207dfaf998da50ddced9212706",
+        "md5": "969cc3207dfaf998da50ddced9212706"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_chernobog_a_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_chernobog_a_res.dat",
+      "memberSha256": "9bdbf14b328d2c9e375260ec001de459a522dad63191ff2455430d5d4a945011",
+      "metadata": {
+        "hash": "ad9e27bdf8e7b0275623b05434c99b6a",
+        "md5": "ad9e27bdf8e7b0275623b05434c99b6a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_chernobog_ice_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_chernobog_ice_res.dat",
+      "memberSha256": "a7564ca0c20b99a9075be4badf46053db003d5c8a839a242ab8e5218a2a7704d",
+      "metadata": {
+        "hash": "50971116182a64969d3b867787cc876a",
+        "md5": "50971116182a64969d3b867787cc876a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_jungle_background_mesh_bg_jungle.dat",
+      "memberSha256": "48e21826f8051db6d97fcc5c2148fc7ca8530e2a6b1dd1da382075c32b739b48",
+      "metadata": {
+        "hash": "081e295b9e67402069ebf3d534ebe7d5",
+        "md5": "081e295b9e67402069ebf3d534ebe7d5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_jungle_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_jungle_res.dat",
+      "memberSha256": "99aac12811bcf6fc9255638f1bd6b4f8ac10694a9162ee68c67d6c75f50b8da7",
+      "metadata": {
+        "hash": "40f5f916380f7e035903726f9b1b26d0",
+        "md5": "40f5f916380f7e035903726f9b1b26d0"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
+      "memberSha256": "4b6862c02866de9b19d612296d8e482254525966d183697ed117ef1b7a9db392",
+      "metadata": {
+        "hash": "8a0d96869c021147bac44604bc0f90ea",
+        "md5": "8a0d96869c021147bac44604bc0f90ea"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_kxmr_res.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_kxmr_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_kxmr_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_kxmr_res.dat",
+      "memberSha256": "6331c2c580200455cd33b245ffc655b3e795f7dd9b3d35eede5e1a7aa0d4e443",
+      "metadata": {
+        "hash": "199fc81c375608a8cadbb78ccca9deba",
+        "md5": "199fc81c375608a8cadbb78ccca9deba"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_lm_center_res.ab",
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_lm_center_res.ab",
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_lm_center_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_lm_center_res.dat",
+      "memberSha256": "369a3f71fe3f0073f76c02c6ab18b6606af4248aa15e2f4f44a76944f00548ba",
+      "metadata": {
+        "hash": "e9802724cb3d3745e6ca7709df5b3a34",
+        "md5": "e9802724cb3d3745e6ca7709df5b3a34"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat",
+      "memberSha256": "f1c0de4feeeeb79dea00c91d2667337e7c9ed57812a11f9dd55a47eb1b5e1d57",
+      "metadata": {
+        "hash": "c76530fab8b265630db8c5d351cb7002",
+        "md5": "c76530fab8b265630db8c5d351cb7002"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_qcity_core_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_qcity_core_res.dat",
+      "memberSha256": "2cc0168f355a3ced85167fed27563d2571ad3fdfcd918494d645c79982001057",
+      "metadata": {
+        "hash": "bfa49103a37ef4e62e2bf4c58115501a",
+        "md5": "bfa49103a37ef4e62e2bf4c58115501a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_map_volcano_res.ab",
+      "file": "local_history_act1bossrush_arts_maps_map_volcano_res.dat",
+      "memberSha256": "420ba1f2a6ce8ac4d8dd1272dab302d7b320ec73f7715adb76ae1ef3b5b94db4",
+      "metadata": {
+        "hash": "4804119b3e9f4550745ee8a9bd34307a",
+        "md5": "4804119b3e9f4550745ee8a9bd34307a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_playmodeprofile.ab",
+      "file": "local_history_act1bossrush_arts_maps_playmodeprofile.dat",
+      "memberSha256": "b08f2457afc97d843fc465c2fc90224e95745e311a227a9cfdec25bd03edba0f",
+      "metadata": {
+        "hash": "c4fb95b6b807e8332e20134ce39f7eaa",
+        "md5": "c4fb95b6b807e8332e20134ce39f7eaa"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_maps_sceneeffectprofile.ab",
+      "file": "local_history_act1bossrush_arts_maps_sceneeffectprofile.dat",
+      "memberSha256": "588847badb8bef308a05df348cd63629d94d45ec8fe6a09389a475209cb1d6ed",
+      "metadata": {
+        "hash": "2b32b20f49e6682c604ddfe93b691fb8",
+        "md5": "2b32b20f49e6682c604ddfe93b691fb8"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_effect.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_effect.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_ui_[uc]battlecommon.ab",
+      "file": "local_history_act1bossrush_arts_ui_[uc]battlecommon.dat",
+      "memberSha256": "b39a7a880e71a1a2ce4c1e0d904aaad427256e3e6e4d336d85478cd57676d669",
+      "metadata": {
+        "hash": "fb92e89f1f06e4b24468ee2098c25986",
+        "md5": "fb92e89f1f06e4b24468ee2098c25986"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/arts_ui_stage_[uc]homeentry.ab",
+      "file": "local_history_act1bossrush_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "c802bc95913c1c6012cf8e7457f1565017110c9f44a098d96c23aa5014c0ab94",
+      "metadata": {
+        "hash": "03ac3862858a385edaa411e05d0541b1",
+        "md5": "03ac3862858a385edaa411e05d0541b1"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/battle_[pack]common.ab",
+      "file": "local_history_act1bossrush_battle_[pack]common.dat",
+      "memberSha256": "99a1a4df10361228fc909536e94bebfa5f0614aa852ce0f05e924eb5948131b3",
+      "metadata": {
+        "hash": "a852f699e8cf03d2c14c4cd32a6f2fbf",
+        "md5": "a852f699e8cf03d2c14c4cd32a6f2fbf"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+          "local/history/act1bossrush/spritepack_ui_equip_type_direction_hub_h2_0.ab",
+          "local/history/act1bossrush/arts_ui_[uc]battlecommon.ab",
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+          "local/history/act1bossrush/spritepack_ui_equip_type_direction_hub_h2_0.ab",
+          "local/history/act1bossrush/arts_ui_[uc]battlecommon.ab",
+          "local/history/act1bossrush/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/spritepack_ui_equip_type_direction_hub_h2_0.ab",
+      "file": "local_history_act1bossrush_spritepack_ui_equip_type_direction_hub_h2_0.dat",
+      "memberSha256": "02b271c28b80f9ec6233bb8dff067e56204c02e57c91f011a0aaa028f6d65e44",
+      "metadata": {
+        "hash": "1e932f3e2adcb83015c460b0622e8ab4",
+        "md5": "1e932f3e2adcb83015c460b0622e8ab4"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1bossrush/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+      "file": "local_history_act1bossrush_spritepack_ui_sub_profession_icon_hub_h2_0.dat",
+      "memberSha256": "39eacdf77ddc508edec407f2a329a543d2f5b83379fc65592e976a33a4e95fc1",
+      "metadata": {
+        "hash": "6cef795be7ecd28ed67fadd25280977e",
+        "md5": "6cef795be7ecd28ed67fadd25280977e"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_01_level_bossrush1_01.dat",
+      "memberSha256": "26a3e2a9a1cff765780bd3980fa36d45957af79c40e5064f86d4b5a4e954f579",
+      "metadata": {
+        "hash": "627d3a040270e6817022ca81a9f15ead",
+        "md5": "627d3a040270e6817022ca81a9f15ead"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_cave_background_mesh_bg_cave.ab",
+          "local/history/act1bossrush/arts_maps_map_cave_background_mesh_light_help.ab",
+          "local/history/act1bossrush/arts_maps_map_cave_res.ab",
+          "arts/maps/map_volcano/mesh/level_bossrush1_01.ab",
+          "local/history/act1bossrush/arts_maps_map_volcano_res.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_cave_background_mesh_bg_cave.ab",
+          "local/history/act1bossrush/arts_maps_map_cave_background_mesh_light_help.ab",
+          "local/history/act1bossrush/arts_maps_map_cave_res.ab",
+          "arts/maps/map_volcano/mesh/level_bossrush1_01.ab",
+          "local/history/act1bossrush/arts_maps_map_volcano_res.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_01_level_bossrush1_01_lightingdata.dat",
+      "memberSha256": "39dba6dfd36bfdbf27d6c731e7c552cdfcb9c80987dbbbf8b9042a6fc19ce43d",
+      "metadata": {
+        "hash": "b57ca2ddbbe0d6628219986c5f6a8bf8",
+        "md5": "a321edbb58348487ae97049ad3b8c8b5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_02_level_bossrush1_02.dat",
+      "memberSha256": "1a7ab1e9f94886b5692bcf88cee4ffc1d306cfc3403560a2e30e8fbb2a440309",
+      "metadata": {
+        "hash": "32dec587471be316dba81ed8fc626c1a",
+        "md5": "32dec587471be316dba81ed8fc626c1a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act1bossrush/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
+          "arts/maps/map_chernobog_ice/mesh/level_bossrush1_02.ab",
+          "local/history/act1bossrush/arts_maps_map_chernobog_ice_res.ab",
+          "local/history/act1bossrush/arts_maps_sceneeffectprofile.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act1bossrush/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
+          "arts/maps/map_chernobog_ice/mesh/level_bossrush1_02.ab",
+          "local/history/act1bossrush/arts_maps_map_chernobog_ice_res.ab",
+          "local/history/act1bossrush/arts_maps_sceneeffectprofile.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_02_level_bossrush1_02_lightingdata.dat",
+      "memberSha256": "85e58e7d48cd3e9329ee52b15fabd278aca01f3f20d20753579d280e5c50170f",
+      "metadata": {
+        "hash": "7228ad1cee3fec849e880b2721960bd1",
+        "md5": "b626de99d4f0cb41a9aae00e88f61fbf"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_03_level_bossrush1_03.dat",
+      "memberSha256": "04ca48ab0d6b354098f4948cd2b34d32fb17175124441a696921bb71327fba7f",
+      "metadata": {
+        "hash": "e21ce8b448f7640a5f12f894a0c7bc75",
+        "md5": "e21ce8b448f7640a5f12f894a0c7bc75"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+          "local/history/act1bossrush/arts_maps_map_jungle_res.ab",
+          "local/history/act1bossrush/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
+          "arts/maps/map_kxmr/mesh/level_bossrush1_03.ab",
+          "local/history/act1bossrush/arts_maps_map_kxmr_res.ab",
+          "local/history/act1bossrush/arts_maps_sceneeffectprofile.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+          "local/history/act1bossrush/arts_maps_map_jungle_res.ab",
+          "local/history/act1bossrush/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
+          "arts/maps/map_kxmr/mesh/level_bossrush1_03.ab",
+          "local/history/act1bossrush/arts_maps_map_kxmr_res.ab",
+          "local/history/act1bossrush/arts_maps_sceneeffectprofile.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_03_level_bossrush1_03_lightingdata.dat",
+      "memberSha256": "c32e6974dc319837c0a840910c5819bace4f80784896a0bf829a610eecd65ff2",
+      "metadata": {
+        "hash": "4a3b728cfe0939c5f9a31e180daed1bb",
+        "md5": "cc614d43dc820a18dd2db9d191b36629"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_04_level_bossrush1_04.dat",
+      "memberSha256": "5ce32538946dd1d8d929410dbc53a51c4c94b5a9cffc573b3378bde3d886843e",
+      "metadata": {
+        "hash": "055a9f11cd50e2a3d291ca8aecc09376",
+        "md5": "055a9f11cd50e2a3d291ca8aecc09376"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1bossrush/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act1bossrush/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+          "arts/maps/map_qcity_core/mesh/level_bossrush1_04.ab",
+          "local/history/act1bossrush/arts_maps_map_qcity_core_res.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act1bossrush/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act1bossrush/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+          "arts/maps/map_qcity_core/mesh/level_bossrush1_04.ab",
+          "local/history/act1bossrush/arts_maps_map_qcity_core_res.ab",
+          "local/history/act1bossrush/arts_[pack]common.ab",
+          "local/history/act1bossrush/battle_[pack]common.ab",
+          "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+      "file": "scenes_activities_act1bossrush_level_bossrush1_04_level_bossrush1_04_lightingdata.dat",
+      "memberSha256": "dcdfaebc979a540c4fc13174ce4c1757e0a0081b6ce16abf7306ebb59abbd354",
+      "metadata": {
+        "hash": "7faed191733050b244ad97cdbc8d6b3b",
+        "md5": "ed16b729ac49e626a8709739216a0b3d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_h1_act1bossrush_0.ab",
+      "file": "spritepack_ui_zone_home_theme_h1_act1bossrush_0.dat",
+      "memberSha256": "9d34bc21f2caf822479aba83106c841f2253e1ff8b42de5f4a7228c4c8ad28cc",
+      "metadata": {
+        "hash": "b72052ede403039291951e43fb60c999",
+        "md5": "a6c508940c2e3543e225837d86c85e7a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group01_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group01_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group01_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group01_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group01_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group01_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group02_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group02_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group02_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group02_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group02_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group02_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group02_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group02_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group02_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group03_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group03_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group03_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group03_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group03_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group03_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group03_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group03_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group03_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group04_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group04_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group04_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_04",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_act1bossrush_group04_04",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_act1bossrush_group04_04.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/mappreviews/map_preview_hub",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "map_preview_hub",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/mappreviews/map_preview_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_relic_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_relic_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_relic_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_04",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_relic_04",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_04.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/relicicon/relic_icon_hub",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "relic_icon_hub",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/relicicon/relic_icon_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/rewards/reward",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "reward",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/rewards/reward.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group01_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group01_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group01_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group01_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group01_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group01_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group02_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group02_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group02_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group02_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group02_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group02_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group02_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group02_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group02_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group03_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group03_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group03_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group03_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group03_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group03_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group03_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group03_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group03_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group04_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group04_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group04_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_04",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_act1bossrush_group04_04",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_act1bossrush_group04_04.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/stagemappreviews/stage_map_preview_hub",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "stage_map_preview_hub",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/stagemappreviews/stage_map_preview_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teambuff/act1bossrush_team01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_team01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teambuff/act1bossrush_team01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teambuff/act1bossrush_team02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_team02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teambuff/act1bossrush_team02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teambuff/act1bossrush_team03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_team03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teambuff/act1bossrush_team03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teambuff/team_buff_hub",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "team_buff_hub",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teambuff/team_buff_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teamicon/img_team_icon_01",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "img_team_icon_01",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teamicon/img_team_icon_01.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teamicon/img_team_icon_02",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "img_team_icon_02",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teamicon/img_team_icon_02.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teamicon/img_team_icon_03",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "img_team_icon_03",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teamicon/img_team_icon_03.png"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/arts/teamicon/team_icon_hub",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "team_icon_hub",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/arts/teamicon/team_icon_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/act1bossrush_activity_stage",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_activity_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/act1bossrush_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/act1bossrush_entry_trackpoint",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_entry_trackpoint",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/act1bossrush_entry_trackpoint.prefab"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/act1bossrush_milestone_item",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_milestone_item",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/act1bossrush_milestone_item.prefab"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/act1bossrush_milestone_state",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_milestone_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/act1bossrush_milestone_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/act1bossrush_mission_obj_view",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_mission_obj_view",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/act1bossrush_mission_obj_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/act1bossrush_mission_state",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_mission_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/act1bossrush_mission_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/act1bossrush_squad_plugin_view",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "act1bossrush_squad_plugin_view",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/act1bossrush_squad_plugin_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act1bossrush/prefabs/res_holder",
+      "bundle": "activity/[uc]act1bossrush.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1bossrush/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act1bossrush",
+      "bundle": "local/history/act1bossrush/arts_ui_stage_[uc]homeentry.ab",
+      "asset": "act1bossrush",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/[uc]homeentry/act1bossrush.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act1bossrush",
+      "bundle": "spritepack/ui_zone_home_theme_h1_act1bossrush_0.ab",
+      "asset": "act1bossrush",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/hometheme/act1bossrush.png"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_intro",
+      "bundle": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_intro.ab",
+      "asset": "m_sys_act1bossrush_intro",
+      "path": "assets/torappu/dynamicassets/audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_loop",
+      "bundle": "audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_loop.ab",
+      "asset": "m_sys_act1bossrush_loop",
+      "path": "assets/torappu/dynamicassets/audio/sound_beta_2/music/act1bossrush/m_sys_act1bossrush_loop.ogg"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_01",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_01",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_02",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_02",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_03",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_03",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_04",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_04",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_ex01",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_ex01",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_ex01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_ex02",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_ex02",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_ex02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_ex03",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_ex03",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_ex03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_ex04",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_ex04",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_ex04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act1bossrush/level_bossrush1_fin04",
+      "bundle": "gamedata/levels/activities/act1bossrush.ab",
+      "asset": "level_bossrush1_fin04",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act1bossrush/level_bossrush1_fin04.bytes"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01.ab",
+      "asset": "level_bossrush1_01",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT1BOSSRUSH/level_bossrush1_01/level_bossrush1_01.unity"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_01/level_bossrush1_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02.ab",
+      "asset": "level_bossrush1_02",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT1BOSSRUSH/level_bossrush1_02/level_bossrush1_02.unity"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_02/level_bossrush1_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03.ab",
+      "asset": "level_bossrush1_03",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT1BOSSRUSH/level_bossrush1_03/level_bossrush1_03.unity"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_03/level_bossrush1_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04.ab",
+      "asset": "level_bossrush1_04",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT1BOSSRUSH/level_bossrush1_04/level_bossrush1_04.unity"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-1_comp_light",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+      "asset": "lightmap-1_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-1_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-1_comp_shadowmask",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+      "asset": "lightmap-1_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightmap-1_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/reflectionprobe-1",
+      "bundle": "scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act1bossrush/level_bossrush1_04/level_bossrush1_04/reflectionprobe-1.exr"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act1bossrush",
+    "theme": "arts/ui/stage/hometheme/act1bossrush"
+  },
+  "monoScripts": [],
+  "assetMap": [
+    {
+      "aspect": "SQUAD_HOME_PLUGIN",
+      "key": "act1bossrush",
+      "value": {
+        "resPath": "Activity/[UC]act1BossRush/Prefabs/act1bossrush_squad_plugin_view",
+        "activity": "act1bossrush"
+      }
+    }
+  ],
+  "spriteHubs": [
+    {
+      "hub": "activity/commonassets/[uc]items/act_item_hub",
+      "key": "act1bossrush_relic_01",
+      "value": "activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_01"
+    },
+    {
+      "hub": "activity/commonassets/[uc]items/act_item_hub",
+      "key": "act1bossrush_relic_03",
+      "value": "activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_03"
+    },
+    {
+      "hub": "activity/commonassets/[uc]items/act_item_hub",
+      "key": "act1bossrush_relic_04",
+      "value": "activity/[uc]act1bossrush/arts/relicicon/act1bossrush_relic_04"
+    }
+  ]
+}

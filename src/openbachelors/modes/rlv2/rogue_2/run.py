@@ -36,6 +36,7 @@ from .battle import (
     issued_battle_dice,
     spent_battle_dice,
 )
+from ..progress import ordinary_map
 from ..squads import squad_buff_fields
 from .node_mission import MissionRoute, install_mission_refresh
 from ..node_scenes import NodeSceneRoute
@@ -72,7 +73,7 @@ class Rlv2Theme2BasicManager(WaitingBattleRoute, PurifyRoute, MissionRoute, Node
         if WATER_RULES not in progress and challenge_variant(current["game"]) != WATER_PERCEPTION:
             initialize_water(current, 100)
         normal = record.get("endingCnt", {}).get("NORMAL", {})
-        progress[THEME_ROUTES] = current["game"]["mode"] in ("NORMAL", "EASY") and normal.get("ro2_ending_2", 0) > 0
+        progress[THEME_ROUTES] = ordinary_map(current["game"]) and normal.get("ro2_ending_2", 0) > 0
 
     def can_continue_ending(self, current, progress, stage_id):
         if ascension_continues(self.current_ascension(current), stage_id=stage_id):
@@ -204,8 +205,7 @@ class Rlv2Theme2BasicManager(WaitingBattleRoute, PurifyRoute, MissionRoute, Node
         return self.procedural_seed() is not None and "dice" in current["module"]
 
     def has_normal_squad_levels(self, current):
-        game = current["game"]
-        return self.has_squad_dice(current) and game["mode"] in ("NORMAL", "EASY") and game["predefined"] is None
+        return self.has_squad_dice(current) and ordinary_map(current["game"])
 
     def prepare_procedural_floor(self, zone, floor, types):
         current = self.player_data["rlv2"]["current"]

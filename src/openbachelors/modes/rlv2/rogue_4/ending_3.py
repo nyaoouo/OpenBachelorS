@@ -1,6 +1,8 @@
 from copy import deepcopy
 from itertools import islice
 
+from ..progress import ordinary_map
+
 
 IDEA = "rogue_4_fragment_I_1"
 HORN = "rogue_4_relic_final_2"
@@ -33,10 +35,7 @@ SCENE_REWARDS = {
 
 
 def offer_angel_route(game, *, cleared_default, has_reality):
-    if (
-        game["theme"] != "rogue_4" or game["mode"] != "NORMAL"
-        or game["predefined"] is not None or not cleared_default or not has_reality
-    ):
+    if game["theme"] != "rogue_4" or not ordinary_map(game) or not cleared_default or not has_reality:
         return None
     return {"phase": "offered"}
 

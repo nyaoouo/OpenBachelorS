@@ -1,3 +1,4 @@
+from ..progress import ordinary_map
 from .scene import DANCE, FIRST_ACT
 
 
@@ -29,7 +30,7 @@ _BATTLE_REWARDS = {_PRISON_STAGE: DANCE, _OBSERVATION_STAGE: FIRST_ACT}
 
 
 def silence_eligible(game, record):
-    if game["theme"] != "rogue_1" or game["mode"] != "NORMAL" or game["predefined"]:
+    if game["theme"] != "rogue_1" or not ordinary_map(game) or game["mode"] == "EASY":
         return False
     endings = record.get("endingCnt", {}).get("NORMAL", {})
     return any(endings.get(f"ro_ending_{number}", 0) > 0 for number in range(1, 5))

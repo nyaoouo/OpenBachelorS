@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act4bossrush (BOSS_RUSH, isReplicate false, ungroupedMedalIds), historical page, scenes and levels from a resource delta", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "推断", "source": "Kit events/act4bossrush/event.json from Android 24-03-18-14-54-31-f08f85. Use the current StandardWater shader for reedfield to match the third edition repair and list the original mission reward sprites in act_item_hub.", "recorded": "2026-12-27"}
+]

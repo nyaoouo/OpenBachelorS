@@ -4,6 +4,7 @@ from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..map import available_stages, stage_choices
 from ..nodes import NODE_CONTENT, NODE_HOSTS, NODE_KINDS, host_kind, register_host
+from ..progress import ordinary_map
 from ..route import put_scene
 from .copper import DIVINATION_KIT, copper_data, copper_effects
 from .sky import SCENES, has_sky, in_sky
@@ -13,7 +14,6 @@ from .sky_gate import GATE_NODE
 YAN_REFRESH = "yanRefresh"
 YAN_REFRESH_RULE = {"base": 1, "step": 1, "limit": 3}
 YAN_REFRESH_TALENT = "rogue_5_outbuff_5"
-YAN_REFRESH_MODES = ("NORMAL", "EASY")
 YAN_REFRESH_SURCHARGE = 1
 YAN_REFRESH_SURCHARGE_GRADE = 12
 
@@ -23,9 +23,8 @@ def refresh_surcharge(grade):
 
 
 def refresh_enabled(game, owned):
-    """Whether the 《绸缎篇》 talent was owned when a run began: ordinary runs, and monthly squads, which always carry a preset."""
-    mode = game["mode"]
-    return owned and (mode == "MONTH_TEAM" or (mode in YAN_REFRESH_MODES and not game["predefined"]))
+    """Whether the 《绸缎篇》 talent was owned when a run on the ordinary map began."""
+    return owned and ordinary_map(game)
 
 
 def kit_count(consumable):

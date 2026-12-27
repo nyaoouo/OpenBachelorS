@@ -24,11 +24,12 @@ class SeasonMode(Entry):
 
 def _modes():
     from ..campaign_v2 import rotation
-    from ..crisis_v2 import season
+    from ..crisis_v2 import classic, season
     from ..tower import seasons
 
     yield SeasonMode(id="tower", choices=seasons.season_choices)
     yield SeasonMode(id="crisis_v2", choices=season.season_choices)
+    yield SeasonMode(id="crisis", choices=classic.season_choices)
     yield SeasonMode(id="campaign_v2", choices=rotation.season_choices)
 
 

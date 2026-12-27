@@ -14,6 +14,7 @@ from ..relic_draw import draw_relics
 from ..battle_report import battle_journal
 from .battle import DICE_ITEM
 from ..nodes import NODE_CONTENT, NODE_KINDS, place_node, register_node_content
+from ..progress import ordinary_map
 from ..route import MAX_ROWS, column_cells, end_column, route_scene
 
 
@@ -204,8 +205,7 @@ class MissionNodes:
     def available(self, route):
         if route.theme_id != "rogue_2" or not route.player_data.is_opening or route.procedural_seed() is None:
             return False
-        game = route.player_data["rlv2"]["current"]["game"]
-        return game["mode"] in ("NORMAL", "EASY") and ("predefined" not in game or game["predefined"] is None)
+        return ordinary_map(route.player_data["rlv2"]["current"]["game"])
 
     def owns(self, route, scene_id):
         return scene_id in TASK_SCENES and self.available(route)

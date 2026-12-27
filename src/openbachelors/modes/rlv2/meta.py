@@ -6,6 +6,7 @@ from ...util.faketime import faketime
 from ..run_economy import economy_values
 from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
+from .progress import ordinary_map
 from .relics import raised_battle_experience
 from .shop import is_shop_event, shop_content
 from . import THEMES, theme_of
@@ -290,12 +291,18 @@ def _add_difficulty_talent(values, theme, minimum):
             values["display_grow_point"] += data["value"]["value"]
 
 
+def _month_team_nodes(theme):
+    """The talents of a difficulty which the table gives to month squads."""
+    return next(
+        (row["buffs"].copy() for _, row in _topic_table()["customizeData"][theme]["difficulties"]
+         if row["modeDifficulty"] == "MONTH_TEAM" and row["buffs"]), (),
+    )
+
+
 def _applied_talents(player_data, theme, game):
     """(id, definition, difficulty gate or None) of each unlocked talent in force for this run."""
-    if game["mode"] == "MONTH_TEAM":
-        if not theme_of(theme).month_team_talents:
-            return
-    elif game["mode"] not in ("NORMAL", "EASY") or game["predefined"]:
+    month_team = game["mode"] == "MONTH_TEAM"
+    if not ordinary_map(game) or month_team and not theme_of(theme).month_team_talents:
         return
     progress = player_data["rlv2"]["outer"][theme]
     config = _talent_config(theme)
@@ -307,7 +314,7 @@ def _applied_talents(player_data, theme, game):
         minimum = None
         if talent["nodeType"] == "DIFFICULTY":
             minimum = config["developmentsDifficultyNodeInfos"][talent_id]["enableGrade"]
-            if game["modeGrade"] < minimum:
+            if talent_id not in _month_team_nodes(theme) if month_team else game["modeGrade"] < minimum:
                 continue
         yield talent_id, talent, minimum
 

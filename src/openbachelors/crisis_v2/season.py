@@ -1,8 +1,10 @@
+from . import classic
 from ..const.filepath import CRISIS_V2_DATA_DIRPATH, CRISIS_V2_TABLE, VERSION_JSON
 from ..modes.season_choice import season_choice
 from ..resource.stock_base import log_off
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..quest.stage import has_cleared_opening_stage
+from ..user.guide import mapping_items
 
 
 CRISIS_BEST_SNAPSHOTS = "opening_crisis_best_snapshots"
@@ -57,6 +59,8 @@ def season_choices():
 
 
 def crisis_map_progress(player_data, catalog, map_id):
+    if classic.is_classic(map_id):
+        return classic.map_progress(player_data, map_id)
     season = player_data["crisisV2"]["seasons"][catalog["seasonId"]]
     if catalog["mapStageDataMap"][map_id]["stageType"] == "PERMANENT":
         return season["permanent"]
@@ -69,7 +73,7 @@ def completed_nodes(progress):
         node_id
         for key in ("rune", "exRunes")
         if key in progress
-        for node_id, state in progress[key]
+        for node_id, state in mapping_items(progress[key])
         if state == 3
     }
 
@@ -217,7 +221,7 @@ def refresh_opening_crisis(player_data, *, login=False):
     crisis = player_data["crisisV2"]
     if "current" not in crisis or crisis["current"] != season_id:
         crisis["current"] = season_id
-    return catalog
+    return classic.session_catalog(player_data, catalog, login)
 
 
 def switch_crisis_season(player_data):

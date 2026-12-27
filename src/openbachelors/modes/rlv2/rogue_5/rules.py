@@ -19,6 +19,7 @@ from ..relics import discount_goods
 from ..items import DIRECT_RESOURCES, apply_run_resource
 from ..map import available_stages, random_columns, stage_choices
 from ..nodes import register_host
+from ..progress import ordinary_map
 from ..recruit import candle_recruit_delta
 from ..route import add_route_exit, column_cells, end_column, foot_cell, put_scene
 from ..scene import INCIDENT, client_reward_preview
@@ -119,7 +120,6 @@ from .stash import (
     stash_entry,
     stash_limit,
     stash_node_hope,
-    stash_talents_apply,
     stash_use_event,
 )
 
@@ -546,7 +546,7 @@ class RulesRoute(NodeHooks):
     def rlv2_chooseInitialRelic(self):
         current = self.player_data["rlv2"]["current"]
         selecting_squad = (
-            self.procedural_seed() is not None and current["game"]["mode"] in ("NORMAL", "MONTH_TEAM")
+            self.procedural_seed() is not None and ordinary_map(current["game"])
             and roguelike_pending(current, "GAME_INIT_RELIC") is not None
         )
         if selecting_squad:
@@ -571,7 +571,7 @@ class RulesRoute(NodeHooks):
             return False
         if (
             self.procedural_seed() is not None and not len(current["map"]["zones"])
-            and current["game"]["mode"] == "NORMAL" and current["game"]["predefined"] is None
+            and ordinary_map(current["game"])
         ):
             record = self.player_data["rlv2"]["outer"][THEME]["record"].copy()
             history = record.get("endingCnt", {}).get("NORMAL", {})
@@ -1448,7 +1448,7 @@ class RulesRoute(NodeHooks):
 
     def live_talents(self, current):
         outer = self.player_data["rlv2"]["outer"]
-        if stash_talents_apply(current["game"]) and THEME in outer and "unlocked" in outer[THEME]["buff"]:
+        if ordinary_map(current["game"]) and THEME in outer and "unlocked" in outer[THEME]["buff"]:
             return {talent for talent, owned in outer[THEME]["buff"]["unlocked"] if owned}
         return set()
 

@@ -1,6 +1,7 @@
 import re
 
 from ...run_economy import economy
+from ..progress import ordinary_map
 from .expedition import EXPEDITION_RELIC
 
 
@@ -50,10 +51,7 @@ _MIDDLE_BOSSES = {f"ro6_b_{number}": f"ro6_b_{number}_dlc1" for number in range(
 
 
 def offer_sun_route(game, ending_times, *, enroll_time):
-    if (
-        game["mode"] != "NORMAL"
-        or ("predefined" in game and game["predefined"] is not None) or not ending_times
-    ):
+    if not ordinary_map(game) or not ending_times:
         return None
     if any(
         ending in _ENDINGS and type(timestamp) is int and timestamp >= enroll_time

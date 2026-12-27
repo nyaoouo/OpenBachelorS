@@ -1,6 +1,7 @@
 from collections import deque
 from random import Random
 
+from ..progress import ordinary_map
 from .rules import BLACKFLOW_RULES
 from .grid_zone import grid_links
 from .scrap import draw_weights
@@ -13,11 +14,7 @@ BLACKFLOW_TREASURE_MARK = "rogue_6_bubble_07"
 
 
 def treasure_enabled(current, progress):
-    game = current["game"]
-    return (
-        BLACKFLOW_RULES in progress
-        and game["mode"] == "NORMAL" and game["predefined"] is None
-    )
+    return BLACKFLOW_RULES in progress and ordinary_map(current["game"])
 
 
 def _steps(links, sources, exits):

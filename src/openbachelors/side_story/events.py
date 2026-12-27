@@ -434,9 +434,12 @@ def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
     if end is None or not _within(timestamp, basic["startTime"], end):
         return False
     windows = _stage_windows(stage, activity_id)
-    return windows is not None and all(
-        _within(timestamp, window["startTs"], end if window["endTs"] == original_end else window["endTs"])
-        for window in windows
+    if windows is None:
+        return False
+    level, zone = windows
+    return (
+        _within(timestamp, level["startTs"], end if level["endTs"] == original_end else level["endTs"])
+        and _within(timestamp, zone["startTs"], end if zone["endTs"] >= original_end else zone["endTs"])
     )
 
 

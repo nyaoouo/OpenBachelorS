@@ -4,7 +4,6 @@ from ....util.faketime import faketime
 from ....util.run_random import sample
 from ...run_economy import economy
 from ..game import roguelike_theme
-from ..month_team import MONTH_TEAM
 from ..nodes import normal_run
 from .rules import add_sigil, add_vision, initialize, totem_definitions
 from .totem_buff import supported_pool
@@ -16,16 +15,11 @@ _VISION_PRICE = 12
 _VISION_FROM_FLOOR = 2
 
 
-def sells_theme_goods(run, current):
-    """Whether the run is an ordinary one or a month squad."""
-    return normal_run(run) or run.procedural_seed() is not None and current["game"]["mode"] == MONTH_TEAM
-
-
 def add_theme_goods(run, current, theme, goods):
     """Append the theme's goods to a new shelf."""
-    if not sells_theme_goods(run, current):
+    if not normal_run(run):
         return
-    pool = supported_pool(theme, totem_definitions(), normal_run(run))
+    pool = supported_pool(theme, totem_definitions())
     slots = economy("shop.theme_slots")
     offers = [
         (item_id, _TOTEM_PRICES[theme["items"][item_id]["rarity"]])

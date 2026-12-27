@@ -1,3 +1,4 @@
+from . import classic
 from .season import (
     crisis_catalog,
     crisis_map_progress,
@@ -166,5 +167,8 @@ def claim_opening_crisis_missions(player_data, request):
                 for _, reward in definition["slotPackRewards"]:
                     grant_opening_crisis_reward(player_data, reward, items)
             bucket[mission_id] = CLAIMED
-    judge_crisis_medals(player_data, int(faketime()))
+    if classic.is_classic(map_id):
+        classic.project_progress(player_data, map_id)
+    else:
+        judge_crisis_medals(player_data, int(faketime()))
     return {"rewards": items}

@@ -1,0 +1,8 @@
+{
+  "reopen": {"kind": "story", "type": "BOSS_RUSH", "resources": "delta", "medals": "hidden"},
+  "restoration": {
+    "levelBundle": "gamedata/levels/activities.ab",
+    "unity2017": true,
+    "routes": ["SQUAD_HOME_PLUGIN"]
+  }
+}

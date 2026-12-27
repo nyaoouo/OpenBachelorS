@@ -1,3 +1,6 @@
+from ..progress import ordinary_map
+
+
 _BOARD = "rogue_5_relic_final_2"
 _CLOUD_AND_PAINT = "rogue_5_relic_final_1"
 _SCROLL = "rogue_5_relic_final_6"
@@ -8,7 +11,7 @@ _FINALE_STAGE = "ro5_b_6"
 
 
 def offer_clarity_route(game, record):
-    if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined") is not None:
+    if game.get("theme") != "rogue_5" or not ordinary_map(game):
         return None
     normal_endings = record.get("endingCnt", {}).get("NORMAL", {})
     if normal_endings.get("ro5_ending_2", 0) > 0:

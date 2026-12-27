@@ -202,6 +202,12 @@ def _sprite_hubs(data):
     return _rows(data, "spriteHubs", {"hub", "key", "value"}) if "spriteHubs" in data else []
 
 
+def sprite_hub_bundle(index, hub):
+    """Activity items share one bundle while story pictures have a bundle per hub."""
+    logical = "activity/commonassets.ab" if hub.startswith("activity/commonassets/") else f"{hub}.ab"
+    return index.by_logical(logical)
+
+
 def _sorted_unique(values, what):
     if values != sorted(set(values)):
         raise ValueError(f"{what} out of order or repeated")
@@ -277,7 +283,7 @@ def _shared_bundles(index, delta, activity_id):
             hub=index.locate("hub"), theme=index.by_logical("arts/ui/stage/hometheme/theme_hub.ab"),
             config=index.by_logical("config/common.ab"),
         )
-        names.update((row["hub"], index.by_logical(f"{row['hub']}.ab")) for row in _sprite_hubs(delta.data))
+        names.update((row["hub"], sprite_hub_bundle(index, row["hub"])) for row in _sprite_hubs(delta.data))
         if delta.data["monoScripts"]:
             names["scripts"] = index.scripts_name()
     return names

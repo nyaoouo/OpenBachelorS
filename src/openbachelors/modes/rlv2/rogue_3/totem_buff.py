@@ -195,10 +195,10 @@ def drop_spec(theme):
     return rates, boss_options
 
 
-def battle_drop(theme, definitions, stage, rng, hosted=True):
+def battle_drop(theme, definitions, stage, rng):
     """Tablet ids dropped by a won battle, empty when none; a boss offers several to choose from."""
     rates, boss_options = drop_spec(theme)
-    pool = supported_pool(theme, definitions, hosted)
+    pool = supported_pool(theme, definitions)
     if stage["isBoss"]:
         return rng.sample(pool, min(boss_options, len(pool)))
     kind = "BATTLE_ELITE" if stage["isElite"] else "BATTLE_NORMAL"

@@ -1,3 +1,6 @@
+from ..progress import ordinary_map
+
+
 _INK = "rogue_5_relic_final_3"
 _TABLET = "rogue_5_relic_final_4"
 _INK_PRICE = 30
@@ -5,7 +8,7 @@ _STAGES = frozenset(f"ro5_{kind}_5_{index}" for kind in "ne" for index in range(
 
 
 def offer_body_route(game, record):
-    if game.get("theme") != "rogue_5" or game.get("mode") != "NORMAL" or game.get("predefined"):
+    if game.get("theme") != "rogue_5" or not ordinary_map(game):
         return None
 
     normal_endings = record.get("endingCnt", {}).get("NORMAL", {})

@@ -24,15 +24,16 @@ def _theme_operator(player_data, theme_id):
 
 
 def _count_tasks(player_data, run):
+    """Count the node tasks, whose texts all ask for 常规行动."""
     brief = run.brief
+    if brief["mode"] != "NORMAL" or brief["predefined"]:
+        return
     for mission_id, row in node_rows(run.char_id):
         entry = NODE_MISSIONS.get(row["template"])
         if entry is None:
             continue
         params = row["param"].copy()
-        if entry.grade is not None and not (
-            brief["mode"] == "NORMAL" and not brief["predefined"] and brief["modeGrade"] >= entry.grade(params)
-        ):
+        if entry.grade is not None and brief["modeGrade"] < entry.grade(params):
             continue
         add_node_progress(player_data, mission_id, entry.settled(run, params))
 

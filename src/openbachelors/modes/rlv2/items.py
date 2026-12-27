@@ -16,6 +16,7 @@ from .relic_unlock import run_unlocked
 from .relics import level_rewards, raised_battle_earning
 from .meta import roguelike_experience_gain
 from .recruit import is_obtainable, ticket_traits
+from .progress import ordinary_map
 from .squads import squad_buff_fields
 
 
@@ -387,7 +388,7 @@ def battle_rewards(
     troop = current["troop"] if "troop" in current else None
     grade = game["modeGrade"]
     run_progress = None
-    if player_data is not None and theme_of(game["theme"]).relic_pool is not None and game["mode"] == "NORMAL":
+    if player_data is not None and theme_of(game["theme"]).relic_pool is not None and ordinary_map(game):
         from .game import RUN_PROGRESS
 
         run_progress = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})

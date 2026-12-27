@@ -12,7 +12,6 @@ LIMIT_ITEM_TYPE = "STASH_RECRUIT_LIMIT"
 REMIX_BAND = "rogue_5_band_23"
 REMIX_BAND_LIMIT = 2
 OUTER_LIMIT_BUFFS = ("rogue_5_outbuff_28", "rogue_5_outbuff_58")
-TALENT_MODES = ("NORMAL", "EASY", "MONTH_TEAM")
 
 
 def _limit_gain(items, buffs):
@@ -39,10 +38,6 @@ def stash_limit(theme, relic_ids, run_buffs, unlocked_ids, bonus=0):
     total += sum(talent in unlocked_ids for talent in OUTER_LIMIT_BUFFS) + bonus
     constants = theme["gameConst"]
     return max(constants["recruitStashMinNum"], min(constants["recruitStashMaxNum"], total))
-
-
-def stash_talents_apply(game):
-    return game["mode"] in TALENT_MODES and not game["predefined"]
 
 
 def stash_entry(theme, ticket):

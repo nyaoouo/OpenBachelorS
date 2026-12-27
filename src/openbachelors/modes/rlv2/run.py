@@ -123,7 +123,7 @@ from .meta import (
     roguelike_shop_bank,
     roguelike_talent_buffs,
 )
-from .progress import roguelike_band, roguelike_init
+from .progress import ordinary_map, roguelike_band, roguelike_init
 from ...util.helper import get_char_num_id
 from ...util.assist_ext import profession_lst
 from ...util import run_random
@@ -336,12 +336,12 @@ class Rlv2BasicManager(ChestRoute):
                 rlv2_obj["player"]["pending"] = month_team_pending(
                     self.theme_id, team, init_obj, init_band_relic_dict
                 )
-            if self.theme_route is not None and mode == "NORMAL" and not game["predefined"]:
+            if self.theme_route is not None and ordinary_map(game):
                 outer = self.player_data["rlv2"]["outer"][self.theme_id]
                 progress[THEME_ROUTE] = self.theme_route_open(outer)
                 self.theme_route.initialize(rlv2_obj)
             relic_unlock.run_started(
-                self.player_data, self.theme_id, detail, progress, mode=mode, predefined=predefined_id,
+                self.player_data, self.theme_id, detail, progress, game,
             )
             record_masters(self.player_data, progress)
             self.start_run(rlv2_obj, progress, detail, init_recruit_group_lst)
@@ -364,7 +364,7 @@ class Rlv2BasicManager(ChestRoute):
         """
 
     def theme_route_open(self, outer):
-        """Whether a new ordinary run gets the side route; outer is the theme's archive."""
+        """Whether a new run on the ordinary map gets the side route; outer is the theme's archive."""
         record = outer["record"]
         endings = record["endingCnt"] if "endingCnt" in record else {}
         normal = endings["NORMAL"] if "NORMAL" in endings else {}
@@ -758,10 +758,10 @@ class Rlv2BasicManager(ChestRoute):
         return economy("shop.theme_slots")
 
     def shelf_tools(self, current, theme, progress, floor):
-        """The 支援道具 of a merchant in an ordinary run, drawn at the first visit and kept for the node."""
+        """The 支援道具 of a merchant on the ordinary map, drawn at the first visit and kept for the node."""
         game, cursor = current["game"], current["player"]["cursor"]
         if (
-            game["mode"] != "NORMAL" or game["predefined"] is not None or cursor["position"] is None
+            not ordinary_map(game) or game["mode"] == "EASY" or cursor["position"] is None
             or self.node_type_name(self.get_current_node()) != "SHOP"
         ):
             return []
@@ -2528,6 +2528,8 @@ class Rlv2BasicManager(ChestRoute):
             hp = current["player"]["property"]["hp"]
             perfect = won and remaining_hp is not None and remaining_hp >= hp["current"]
             self.count_relic_battle(current, battle_type, won=won, perfect=perfect)
+            if current["game"]["mode"] == MONTH_TEAM:
+                record_month_team_battle(current, theme, progress, stage_id, self.request_json)
             if special is not None:
                 if won:
                     cleared = progress.setdefault("clearedStages", {})
@@ -2536,9 +2538,6 @@ class Rlv2BasicManager(ChestRoute):
                     reward.update(state=1, isPerfect=0)
                 self.apply_special_battle(special, reward)
                 return
-            if current["game"]["mode"] == MONTH_TEAM:
-                progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-                record_month_team_battle(current, theme, progress, stage_id, self.request_json)
             self.apply_route_battle_life(current, won, hp, remaining_hp)
             life_before = hp["current"]
             damage = max(0, hp["current"] - remaining_hp) if remaining_hp is not None else 0

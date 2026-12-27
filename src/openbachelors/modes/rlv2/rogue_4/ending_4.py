@@ -1,5 +1,7 @@
 from itertools import islice
 
+from ..progress import ordinary_map
+
 
 LOTUS_ENROLL_TS = 1729670400
 IDEA = "rogue_4_fragment_I_1"
@@ -22,8 +24,7 @@ HARD_TAIL = {
 
 def offer_lotus_route(game, *, successful_ending_ts, has_reality):
     if (
-        game["theme"] != "rogue_4" or game["mode"] != "NORMAL"
-        or game["predefined"] is not None or not has_reality
+        game["theme"] != "rogue_4" or not ordinary_map(game) or not has_reality
         or successful_ending_ts is None or successful_ending_ts < LOTUS_ENROLL_TS
     ):
         return None

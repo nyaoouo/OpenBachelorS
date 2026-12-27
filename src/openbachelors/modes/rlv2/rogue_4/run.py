@@ -53,6 +53,7 @@ from ..relics import add_relic_layers
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import NODE_CONTENT
+from ..progress import ordinary_map
 from ..side_route import move_edge, route_toll, unused_fragments
 # Imported after the shared contents so that they take their placement rows first.
 from . import portal as portal_route
@@ -1419,8 +1420,7 @@ class Rlv2Theme4BasicManager(
             return decoded, special
         game = current["game"]
         if (
-            game["mode"] != "NORMAL" or game["predefined"] is not None
-            or route.get("phase") != "duel" or pending["content"]["battle"]["state"] != 1
+            not ordinary_map(game) or route.get("phase") != "duel" or pending["content"]["battle"]["state"] != 1
         ):
             return None, None
         decoded = roguelike_battle_result(self.player_data, self.request_json, stage_id)

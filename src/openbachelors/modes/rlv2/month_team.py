@@ -215,9 +215,9 @@ def month_team_promotions(current, template_roster, profession):
         return []
     characters = const_json_loader[CHARACTER_TABLE]
     patches = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
-    promotions = []
+    promotions, away = [], current["troop"]["expedition"].copy()
     for inst_id, owned in current["troop"]["chars"]:
-        if owned["type"] != "MONTHLY" or not owned["upgradeLimited"]:
+        if owned["type"] != "MONTHLY" or not owned["upgradeLimited"] or inst_id in away:
             continue
         char_id = owned["charId"]
         template_id = owned["currentTmpl"] if "currentTmpl" in owned else char_id
@@ -247,7 +247,7 @@ def month_team_promotion_slot(current, selection):
         return None
     inst_id = selection["troopInstId"]
     troop = current["troop"]["chars"]
-    if inst_id not in troop:
+    if inst_id not in troop or inst_id in current["troop"]["expedition"].copy():
         return None
     owned = troop[inst_id]
     if (

@@ -1,5 +1,6 @@
 """rogue_6 沉沦者的黑流树海: life-game talents and squad payouts."""
-from ..meta import _talent_config, _theme_config
+from ..meta import _talent_config, _theme_config, roguelike_talent_ids
+from ..progress import ordinary_map
 from ..squads import squad_buff_fields
 from .rules import BLACKFLOW_RULES
 
@@ -15,13 +16,11 @@ BLACKFLOW_BLOOD = "rogue_6_outbuff_31"
 BLOOD_LIFE = 3
 
 
-def life_game_snapshot(unlocked, grade=0):
-    config = _talent_config("rogue_6")
-    gates = config["developmentsDifficultyNodeInfos"]
+def life_game_snapshot(player_data, game):
+    talents = roguelike_talent_ids(player_data, "rogue_6", game)
     return [
-        node_id for node_id, node in config["developments"]
-        if node_id in unlocked and unlocked[node_id] and node["nodeType"] in ("KEY", "DIFFICULTY")
-        and (node["nodeType"] != "DIFFICULTY" or grade >= gates[node_id]["enableGrade"])
+        node_id for node_id, node in _talent_config("rogue_6")["developments"]
+        if node_id in talents and node["nodeType"] in ("KEY", "DIFFICULTY")
     ]
 
 
@@ -46,7 +45,7 @@ def starting_seeds(run):
 
 
 def apply_zone_change(current, run, previous_zone, *, via_exit):
-    if BLACKFLOW_RULES not in run or current["game"]["mode"] != "NORMAL":
+    if BLACKFLOW_RULES not in run or not ordinary_map(current["game"]):
         return
     rules = run[BLACKFLOW_RULES]
     player = current["player"]

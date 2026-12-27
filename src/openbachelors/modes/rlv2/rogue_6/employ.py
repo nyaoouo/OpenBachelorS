@@ -11,6 +11,7 @@ from ..meta import roguelike_shop_bank
 from .talents import BLACKFLOW_TONGUE, has_life_game_node
 from ..battle_report import battle_journal
 from ..nodes import NODE_CONTENT, NodeHost, register_host, register_node_content
+from ..progress import ordinary_map
 from ..recruit import squad_buffs
 from ..shop import shop_content
 from ....util.player_data import player_data_template
@@ -169,8 +170,7 @@ class EmployNodes:
     def available(self, route):
         if route.theme_id != "rogue_6" or not route.player_data.is_opening or not route.has_route_rules():
             return False
-        game = route.player_data["rlv2"]["current"]["game"]
-        return game["mode"] == "NORMAL" and game["predefined"] is None
+        return ordinary_map(route.player_data["rlv2"]["current"]["game"])
 
     def owns(self, route, scene_id):
         return False

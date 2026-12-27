@@ -33,9 +33,9 @@ class _Windows:
     shop_id: str | None
     mission_start: int | None
     mission_ids: tuple[str, ...]
-    theme_id: str
-    theme_start: int
-    theme_end: int
+    theme_id: str | None
+    theme_start: int | None
+    theme_end: int | None
     token_id: str | None
     sync_points: tuple[int, ...]
     zones: dict[str, tuple[int, int]]
@@ -55,9 +55,11 @@ def _windows(activity_id):
     themes = [row for _, row in activity["actThemes"] if row["type"] == "ACTIVITY" and row["funcId"] == activity_id]
     has_missions = any(row["missionGroup"] == activity_id for _, row in activity["missionData"])
     mission = stock.only(missions, "活动任务组") if missions or has_missions else None
-    theme = stock.only(themes, "活动入口主题")
+    theme = stock.only(themes, "活动入口主题") if themes else None
     battle_end, reward_end = basic["endTime"], basic["rewardEndTime"]
-    if (mission is not None and mission["endTs"] != reward_end) or theme["endTs"] not in (battle_end, reward_end):
+    if (mission is not None and mission["endTs"] != reward_end) or (
+        theme is not None and theme["endTs"] not in (battle_end, reward_end)
+    ):
         raise stock.StockError("活动入口或任务组窗口与活动基础窗口不一致。")
     stage_table = const_json_loader[STAGE_TABLE]
     zone_table = const_json_loader[ZONE_TABLE]
@@ -79,7 +81,12 @@ def _windows(activity_id):
                 for _, value in row if isinstance(row, ConstJson) and row.is_dict else ():
                     if json_field(value, "endTs") is not None:
                         bonuses[key] = value["startTs"], value["endTs"]
-    zones = shared_ends(zone_ids, zone_table["zoneValidInfo"])
+    # A zone may outlast its event. Match its actual end in the client table.
+    zone_rows = zone_table["zoneValidInfo"]
+    zones = {
+        key: (row["startTs"], row["endTs"]) for key in sorted(zone_ids)
+        if key in zone_rows and (row := zone_rows[key]) is not None and row["endTs"] >= battle_end
+    }
     stages = shared_ends(
         (key for key, row in stage_table["stages"] if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY"),
         stage_table["stageValidInfo"],
@@ -91,7 +98,9 @@ def _windows(activity_id):
     return _Windows(
         activity_id, basic["startTime"], battle_end, reward_end, basic["templateShopId"],
         mission["startTs"] if mission else None, tuple(value for _, value in mission["missionIds"]) if mission else (),
-        theme["id"], theme["startTs"], theme["endTs"], theme["itemId"], sync_points, zones, stages, parts, bonuses,
+        theme["id"] if theme else None, theme["startTs"] if theme else None,
+        theme["endTs"] if theme else None, theme["itemId"] if theme else None,
+        sync_points, zones, stages, parts, bonuses,
     )
 
 
@@ -224,12 +233,14 @@ def _activity_updates(data, plan, window):
         data, refs, plan.shop_id or activity_id, (plan.start, plan.battle_end, plan.reward_end),
         strings=(activity_id,) if plan.shop_id else (),
     )
-    _, theme_end = _activity_row(
-        data, refs, plan.theme_id, (plan.theme_start, plan.theme_end),
-        strings=(activity_id, plan.token_id) if plan.token_id else (activity_id,),
-    )
-    entry_end = window.battle_end if plan.theme_end == plan.battle_end else window.reward_end
-    changes = [(end, window.battle_end), (reward, window.reward_end), (theme_end, entry_end)]
+    changes = [(end, window.battle_end), (reward, window.reward_end)]
+    if plan.theme_id is not None:
+        _, theme_end = _activity_row(
+            data, refs, plan.theme_id, (plan.theme_start, plan.theme_end),
+            strings=(activity_id, plan.token_id) if plan.token_id else (activity_id,),
+        )
+        entry_end = window.battle_end if plan.theme_end == plan.battle_end else window.reward_end
+        changes.append((theme_end, entry_end))
     if plan.mission_start is not None:
         _, mission_end = _activity_row(data, refs, activity_id, (plan.mission_start, plan.reward_end), mission_ids=plan.mission_ids)
         changes.append((mission_end, window.reward_end))

@@ -10,6 +10,7 @@ from .battle_report import enemy_totals, report_stats, skill_uses, unit_deaths
 from .effects import RelicEffect
 from .game import RUN_PROGRESS, roguelike_theme
 from .items import _battle_seed, available_run_relics
+from .progress import ordinary_map
 from .relic_draw import draw_relics
 from .relics import relic_fields
 
@@ -153,7 +154,7 @@ class ChestRoute:
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
             pool = available_run_relics(
                 theme, current["inventory"], troop=current["troop"], grade=current["game"]["modeGrade"],
-                run_progress=progress if current["game"]["mode"] == "NORMAL" else None,
+                run_progress=progress if ordinary_map(current["game"]) else None,
             )
             rng = Random(f"{_battle_seed(self.player_data, current, stage_id)}:guest-relics")
             drawn = draw_relics(

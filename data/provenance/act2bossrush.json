@@ -1,0 +1,5 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act2bossrush (BOSS_RUSH, isReplicate false, ungroupedMedalIds), historical page, scenes and levels from a resource delta", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "推断", "source": "Kit events/act2bossrush/event.json from Android 23-01-14-20-33-13-7a23c9, nine signed BSON levels. Adapt transitions to the current BossRushGameMode and the third edition, mark the second bonus in 03 and ex03, use current qcity_core and DynamicWaterTile shaders and list the original mission reward sprites in act_item_hub.", "recorded": "2026-12-27"},
+  {"target": "/restoration/routes", "class": "推断", "source": "The original act_asset_map lacks a squad route. The act2bossrush_squad_plugin_view prefab uses the same BossRushSquadHomePluginView and SquadHomePluginActivityViewLoadHelper scripts as editions 1, 3 and 4. CN 2.8.01 StageDataUtil at 0x4911c34 looks up SQUAD_HOME_PLUGIN by activity id.", "recorded": "2026-12-27"}
+]

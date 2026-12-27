@@ -7,7 +7,6 @@ from ..route import theme_module
 THEME = "rogue_3"
 MODEL_MARKER = "samiChaosModel"
 MODEL = 2
-AUTO_MODES = ("NORMAL", "EASY", "MONTH_TEAM")
 INTERLAYER_ZONES = frozenset(f"zone_{index}" for index in range(2, 7))
 
 
@@ -17,10 +16,6 @@ def _chaos_module():
 
 def rule_name(game):
     return "rule_2" if game["mode"] in ("NORMAL", "EASY") and game["modeGrade"] >= 1 else "rule_1"
-
-
-def accumulates(game):
-    return game["mode"] in AUTO_MODES
 
 
 def level_range(rule, level):

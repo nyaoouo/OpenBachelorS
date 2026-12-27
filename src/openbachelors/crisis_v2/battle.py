@@ -1,5 +1,6 @@
 from uuid import uuid4
 
+from . import classic
 from .season import (
     CRISIS_LAST_SETTLEMENT,
     completed_nodes,
@@ -72,7 +73,7 @@ def start_opening_crisis_battle(player_data, request, timestamp):
             map_id,
             selected,
             unlocked_keypoints=_completed_keypoints(progress, detail),
-            completed_rotation_maps=_completed_rotations(player_data, catalog),
+            completed_rotation_maps=_completed_rotations(player_data, crisis_catalog(catalog["seasonId"])),
         )
     except ValueError as error:
         return crisis_battle_error(str(error))
@@ -129,7 +130,12 @@ def _matches_battle(attempt, summary):
 
 def _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score):
     selection = attempt["score"]
-    maxima = [max(old, new) for old, new in zip(response["scoreRecord"], selection)]
+    new_best = prior_score is None or sum(selection) > sum(prior_score)
+    is_classic = classic.is_classic(attempt["mapId"])
+    if is_classic:
+        maxima = selection if new_best else prior_score
+    else:
+        maxima = [max(old, new) for old, new in zip(response["scoreRecord"], selection)]
     maxima_changed = maxima != response["scoreRecord"]
     if maxima != progress["scoreTotal"].copy():
         progress["scoreTotal"] = maxima
@@ -147,8 +153,10 @@ def _record_victory(player_data, catalog, progress, attempt, summary, response, 
 
     if not progress["state"]:
         progress["state"] = 1
+    if is_classic:
+        response["isNewRecord"] = new_best
+        return
     permanent = "scoreSingle" in progress
-    new_best = prior_score is None or sum(selection) > sum(prior_score)
     crisis = player_data["crisisV2"]
     if permanent and (maxima_changed or new_best):
         # The client validates its cached snapshot against this marker, independently of battle time.
@@ -206,6 +214,9 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
 
     catalog = crisis_catalog(attempt["seasonId"])
     map_id = attempt["mapId"]
+    is_classic = classic.is_classic(map_id)
+    if is_classic and catalog is not None:
+        catalog = classic.with_classic_map(catalog, map_id)
     if (
         catalog is None
         or map_id not in catalog["mapStageDataMap"]
@@ -214,12 +225,17 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         return crisis_battle_error("crisis_battle_catalog_unavailable")
 
     # Resume directly in the season saved at start, even if getInfo now selects another.
-    initialize_opening_crisis_season(player_data, catalog)
+    if not is_classic:
+        initialize_opening_crisis_season(player_data, catalog)
     progress = crisis_map_progress(player_data, catalog, map_id)
-    prior = extra.get(CRISIS_BEST_SNAPSHOTS, {}).get(attempt["seasonId"], {}).get(map_id, {})
-    prior_score, maxima = crisis_scores(progress, prior)
-    if not prior and not progress["state"] and not any(prior_score):
-        prior_score = None
+    if is_classic:
+        maxima = progress["scoreTotal"]
+        prior_score = maxima if progress["state"] else None
+    else:
+        prior = extra.get(CRISIS_BEST_SNAPSHOTS, {}).get(attempt["seasonId"], {}).get(map_id, {})
+        prior_score, maxima = crisis_scores(progress, prior)
+        if not prior and not progress["state"] and not any(prior_score):
+            prior_score = None
     count = len(completed_nodes(progress))
     response = {
         "result": 0,
@@ -236,8 +252,11 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
     if outcome != FAILED:
         _record_victory(player_data, catalog, progress, attempt, summary, response, prior_score)
         record_opening_crisis_missions(catalog, progress, attempt)
+        if is_classic:
+            classic.project_progress(player_data, map_id)
         if attempt.get("assistFriend"):
-            record_assist_win(player_data, attempt["seasonId"])
+            if not is_classic:
+                record_assist_win(player_data, attempt["seasonId"])
             record_opening_assist_clear(player_data, {"usedAssist": True}, outcome)
 
     extra[CRISIS_LAST_SETTLEMENT] = {
@@ -249,5 +268,6 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
         "response": response.copy(),
     }
     del extra[CRISIS_BATTLE]
-    judge_crisis_medals(player_data, timestamp)
+    if not is_classic:
+        judge_crisis_medals(player_data, timestamp)
     return response

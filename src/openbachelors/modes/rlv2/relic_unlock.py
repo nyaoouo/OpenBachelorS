@@ -16,7 +16,7 @@ from ...util.const_json_loader import ConstJson, const_json_loader
 from . import theme_of
 from .base import RelicUnlocks
 from .battle_report import deployments, enemy_totals, report_stats
-from .progress import ORDINARY_MODES
+from .progress import ordinary_map
 from .relics import listed_relics
 from .squad_unlock import PROFESSIONS, _talent_ids
 
@@ -480,9 +480,9 @@ def run_unlocked():
     return frozenset(progress.get(UNLOCKED_RELICS, ())) if progress else frozenset()
 
 
-def run_started(player_data, theme_id, detail, progress, *, mode, predefined):
-    """A new ordinary run keeps the locked ids which are open to it."""
-    if theme_of(theme_id).relic_unlocks is not None and mode in ORDINARY_MODES and not predefined:
+def run_started(player_data, theme_id, detail, progress, game):
+    """A new run on the ordinary map keeps the locked ids which are open to it."""
+    if theme_of(theme_id).relic_unlocks is not None and ordinary_map(game):
         progress[UNLOCKED_RELICS] = unlocked_relics(player_data, theme_id, detail)
 
 

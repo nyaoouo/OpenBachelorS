@@ -4,6 +4,7 @@ from random import Random
 from ..run_economy import economy
 from .game import RUN_PROGRESS, roguelike_theme
 from .challenge_map import REST, SACRIFICE
+from .progress import ordinary_map
 from .route import MAX_ROWS, STORY, put_scene
 from .scene import INCIDENT, UNPICTURED_TYPES
 
@@ -154,11 +155,10 @@ def place_variable_cell(zone, node_index, node_type, scene):
 
 
 def normal_run(route):
-    """Whether this is a plain procedural NORMAL/EASY run without a preset, where new nodes are placed."""
+    """Whether this is a procedural run on the ordinary map, where new nodes are placed."""
     if not route.player_data.is_opening or route.procedural_seed() is None:
         return False
-    game = route.player_data["rlv2"]["current"]["game"]
-    return game["mode"] in ("NORMAL", "EASY") and ("predefined" not in game or game["predefined"] is None)
+    return ordinary_map(route.player_data["rlv2"]["current"]["game"])
 
 
 def retype_zone_node(zone, node_id, node_type, scene, *, protected=()):

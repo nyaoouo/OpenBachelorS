@@ -1,3 +1,6 @@
+from ..progress import ordinary_map
+
+
 _SCOUT = "scene_ro3_scout_enter"
 _CAPTIVE = "scene_ro3_story3_enter"
 _TAKE_ROADNET = "choice_ro3_scout_3"
@@ -16,10 +19,7 @@ _FOLLOWUP_PHASES = {
 
 
 def abyss_eligible(game, record, *, has_talent) -> bool:
-    if (
-        not has_talent or game["theme"] != "rogue_3" or game["mode"] != "NORMAL"
-        or ("predefined" in game and game["predefined"])
-    ):
+    if not has_talent or game["theme"] != "rogue_3" or not ordinary_map(game):
         return False
     if "endingCnt" not in record or "NORMAL" not in record["endingCnt"]:
         return False
