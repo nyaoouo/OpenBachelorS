@@ -10,6 +10,7 @@ from ..util.const_json_loader import const_json_loader
 from ..gacha.professions import special_operator_ids
 from ..gacha.schedule import load_schedule, pool_is_live, schedule_supported
 from ..util.helper import is_char_id
+from .search import pool_fields
 
 
 GACHA_OVERRIDES_PATH = Path("admin_data/gacha.json")
@@ -67,6 +68,7 @@ def list_admin_pools():
             "active": pool_is_live(pool, schedule.get(pool["gachaPoolId"], "default")),
             "customized": pool["gachaPoolId"] in overrides,
             "openTime": pool["openTime"],
+            **pool_fields(pool.copy(), overrides.get(pool["gachaPoolId"], ())),
         }
         for pool in pools
     ]

@@ -23,7 +23,7 @@ from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
     backup as admin_backup, gacha, graduation, mail as admin_mail, players as admin_players, shop_bundles,
 )
-from ..admin import battle_report_labels, operator_edit
+from ..admin import battle_report_labels, operator_edit, search
 from ..admin import battle_reports
 from ..resource import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_shop_bundle
 from ..gacha import schedule as gacha_schedule
@@ -555,7 +555,9 @@ async def assist_settings():
 
 @router.get("/api/side-story-reopen")
 async def side_story_reopen_settings():
-    return _with_resource_revision(await asyncio.to_thread(reopen_settings))
+    settings = await asyncio.to_thread(reopen_settings)
+    search.add_activity_fields(settings["activities"])
+    return _with_resource_revision(settings)
 
 
 @router.put("/api/side-story-reopen")
@@ -958,7 +960,9 @@ async def pools():
 
 
 def pool_schedule_response(schedule):
-    pools = gacha_schedule.list_schedule_pools(schedule, gacha.load_pool_overrides())
+    overrides = gacha.load_pool_overrides()
+    pools = gacha_schedule.list_schedule_pools(schedule, overrides)
+    search.add_schedule_fields(pools, overrides)
     return _with_resource_revision({"pools": pools})
 
 
