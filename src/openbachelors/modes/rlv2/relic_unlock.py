@@ -16,7 +16,7 @@ from ...util.const_json_loader import ConstJson, const_json_loader
 from . import theme_of
 from .base import RelicUnlocks
 from .battle_report import deployments, enemy_totals, report_stats
-from .progress import ordinary_map
+from .progress import season_rules
 from .relics import listed_relics
 from .squad_unlock import PROFESSIONS, _talent_ids
 
@@ -493,9 +493,12 @@ def run_unlocked():
 
 
 def run_started(player_data, theme_id, detail, progress, game):
-    """A new run on the ordinary map keeps the locked ids which are open to it."""
-    if theme_of(theme_id).relic_unlocks is not None and ordinary_map(game):
-        progress[UNLOCKED_RELICS] = unlocked_relics(player_data, theme_id, detail)
+    """A new run by the rules of its season keeps the locked ids which are open to it: every one in an investigation."""
+    if theme_of(theme_id).relic_unlocks is not None and season_rules(game):
+        progress[UNLOCKED_RELICS] = (
+            sorted(_theme_conditions(theme_id)) if game["mode"] == "CHALLENGE"
+            else unlocked_relics(player_data, theme_id, detail)
+        )
 
 
 def _tally(progress):

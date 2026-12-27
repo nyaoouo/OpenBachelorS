@@ -5,6 +5,7 @@ from ....const.filepath import SANDBOX_PERM_TABLE
 from ....util.const_json_loader import const_json_loader
 from ...run_economy import economy, economy_values
 from ..medals import _valid_count, reclamation_medal_progress
+from ..player_summary import count_item
 from .base_animal import saved_livestock
 from .layout import leaders_defeated
 
@@ -185,6 +186,7 @@ def record_v2_economy_activity(world, kind, item, count, *, recognized_recipe=Fa
     elif world.detail["foodData"][item]["duration"] < 0:
         _record_v2_craft_units(world, "preservedFood", count)
     if recognized_recipe:
+        count_item(_ledger(world), "food", item, count)
         _record_v2_craft_units(world, "cookingActions", 1)
     if seasoned:
         record_v2_achievement(world, "achieve_2_13")

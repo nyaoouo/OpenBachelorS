@@ -12,6 +12,8 @@ OFFICIAL_CDN = "https://web.hycdn.cn"
 ASSETS = "/webview/assets"
 # The address the scripts send Sentry reports to; an empty one turns them off.
 ERROR_REPORTS = re.compile(rb"https://\w+@sentry\.hypergryph\.com/\d+")
+# The inline load timer posts the full page address, including the login token.
+ANALYTICS = re.compile(rb'<script>const timingStart=[^<]*"/analytics/collect"[^<]*</script>')
 NO_STORE = {"Cache-Control": "no-store"}
 PLAIN_PAGE = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -59,4 +61,4 @@ def plain_page(title, text):
 def rewrite_urls(content):
     """Point the official addresses in a page, a script or a reply at this server; error reports go nowhere."""
     content = content.replace(OFFICIAL_WEBVIEW.encode(), b"").replace(OFFICIAL_CDN.encode(), ASSETS.encode())
-    return ERROR_REPORTS.sub(b"", content)
+    return ERROR_REPORTS.sub(b"", ANALYTICS.sub(b"", content))

@@ -33,7 +33,8 @@ FUSION_GRADE = 11
 LAST_FLOOR = 6
 # The grades from which a second one can come, and from which it comes more often.
 SECOND_GRADE, LATE_GRADE = 2, 8
-MONTH_TEAM_GRADE = 2
+# The modes which count as another grade than their own; an investigation has the surroundings of grade 2 (PRTS).
+MODE_GRADES = {MONTH_TEAM: 2, "CHALLENGE": 2, "EASY": 0}
 FLOOR_GOLD = "floorGold"
 
 # id -> the buffs it sends into every battle of the floor
@@ -95,7 +96,7 @@ class VariationRoute:
 
     def floor_variations(self, current, floor):
         game = current["game"]
-        grade = game["modeGrade"] if game["mode"] == "NORMAL" else MONTH_TEAM_GRADE if game["mode"] == MONTH_TEAM else 0
+        grade = MODE_GRADES[game["mode"]] if game["mode"] in MODE_GRADES else game["modeGrade"]
         return draw_variations(self.procedural_seed(), grade, floor)
 
     def zone_variations(self, current, zone_index):

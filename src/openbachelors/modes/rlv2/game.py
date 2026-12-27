@@ -11,7 +11,8 @@ from ...util.faketime import faketime
 from ...util.helper import decode_battle_log
 from ...quest.drops import grant_battle_item
 from . import theme_of
-from .course import settlement_page
+from .course import settlement_page, zone_values
+from .player_summary import book_summary
 from .shop import is_shop_event
 from ...mission.missions import grant_mission_reward
 from ...user.profile_cosmetics import CosmeticGrantResult, grant_opening_cosmetic
@@ -137,6 +138,12 @@ def roguelike_pending(current, kind):
     return pending[0] if pending[0]["type"] == kind or (kind == "SHOP" and is_shop_event(pending[0])) else None
 
 
+def _task_facts(current, progress):
+    """The facts an investigation is judged by; the last one is the state the run ends in, as a floor left has it."""
+    state = {"kind": "run_end", **zone_values(current["game"]["theme"], current)}
+    return [*progress.get("facts", ()), state]
+
+
 def queue_roguelike_settlement(player_data, ending=None):
     current = player_data["rlv2"]["current"]
     if roguelike_pending(current, "GAME_SETTLE") is not None:
@@ -180,7 +187,7 @@ def queue_roguelike_settlement(player_data, ending=None):
         brief["activity"] = game["activity"]
     if preset := challenge_variant(game, progress):
         theme = roguelike_theme(game["theme"])
-        tasks = challenge_tasks(theme, preset, progress.get("facts", ()), prop["level"])
+        tasks = challenge_tasks(theme, preset, _task_facts(current, progress), prop["level"], ending)
         describe_challenge(brief, theme, tasks)
     recruits = [
         {
@@ -272,6 +279,7 @@ def settle_roguelike(player_data):
     )
     theme_id = brief["theme"]
     settle_seed(player_data, progress, brief, started=started)
+    book_summary(player_data, theme_id, theme, record, run, settled_ending, started=started)
     settle_roguelike_bands(player_data, theme_id, theme, brief, record, current, started=started)
     relic_unlock.run_settled(player_data, theme_id, theme, brief, record, current, run, started=started)
     timed = theme_of(theme_id).timed_endings
@@ -292,7 +300,7 @@ def settle_roguelike(player_data):
     challenge = None
     if preset := challenge_variant(brief, run):
         tasks = challenge_tasks(
-            theme, preset, run.get("facts", ()), current["player"]["property"]["level"],
+            theme, preset, _task_facts(current, run), current["player"]["property"]["level"], brief["ending"] or None,
         )
         describe_challenge(brief, theme, tasks)
         challenge = settle_roguelike_challenge(player_data, theme, progress, brief, tasks)

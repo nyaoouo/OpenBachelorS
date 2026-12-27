@@ -5,6 +5,8 @@ from ..game import (
     roguelike_theme,
 )
 from ....mission.missions import copy_mission_state
+from ...run_economy import economy, floor_value
+from .challenge import START_TICKETS
 from .endings import (
     PHANTOM_SILENCE,
     PHANTOM_SILENCE_STAGE_FLOORS,
@@ -15,9 +17,6 @@ from .endings import (
     silence_floor,
     silence_reward,
 )
-from ..challenge import challenge_variant
-from ..challenge_map import REST
-from .challenge import PHANTOM_ENCOUNTERS
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..route import THEME_ROUTES, has_route_relic, route_scene
@@ -59,6 +58,24 @@ class Rlv2Theme1BasicManager(
                 return PHANTOM_DOLL_STAGE
         return PHANTOM_DEFAULT_STAGE
 
+    def initial_tickets(self, current, group, progress):
+        if group in START_TICKETS:
+            return tuple(f"{self.theme_id}_recruit_ticket_{kind}" for kind in START_TICKETS[group])
+        return super().initial_tickets(current, group, progress)
+
+    def add_shop_relics(self, current, theme, relics):
+        super().add_shop_relics(current, theme, relics)
+        held = {item["id"] for _, item in current["inventory"]["relic"]}
+        relics += [
+            (item_id, theme["items"][item_id]["rarity"]) for item_id in economy("shop.extra_relics")
+            if item_id not in held
+        ]
+
+    def column_weights(self, floor):
+        columns = super().column_weights(floor)
+        second = floor_value(economy("floor.second_weights"), floor)
+        return [second, *columns[1:]] if second and columns else columns
+
     def build_floor(self, index, floor, seed, types, *, finale, route):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         return build_map_floor(
@@ -86,10 +103,7 @@ class Rlv2Theme1BasicManager(
     def enter_map(self, current, progress):
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"].copy()
         normal = record.get("endingCnt", {}).get("NORMAL", {})
-        progress[PHANTOM_FINALE] = (
-            challenge_variant(current["game"]) != PHANTOM_ENCOUNTERS
-            and normal.get("ro_ending_1", 0) > 0
-        )
+        progress[PHANTOM_FINALE] = normal.get("ro_ending_1", 0) > 0
         progress[THEME_ROUTES] = ordinary_map(current["game"]) and normal.get("ro_ending_2", 0) > 0
         super().enter_map(current, progress)
 
@@ -103,13 +117,6 @@ class Rlv2Theme1BasicManager(
             bool(progress.get(THEME_ROUTES)) and stage_id in (PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE)
             and all(has_route_relic(current, relic) for relic in (INVITATION, STAND_IN, INSIGHT))
         )
-
-    def apply_investigation_floor(self, zone, floor, seed, types, preset):
-        if preset == PHANTOM_ENCOUNTERS and floor < 6:
-            for node in zone["nodes"].values():
-                if node["type"] in (types["battle"], types["elite"]):
-                    node.pop("stage")
-                    node.update(type=REST, realContent={"scene": "scene_rest_enter"})
 
     def accepted_battle_route_reward(self, current, stage_id, result, reward):
         route_reward = super().accepted_battle_route_reward(current, stage_id, result, reward)

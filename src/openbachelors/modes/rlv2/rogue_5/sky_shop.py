@@ -139,7 +139,7 @@ class SkyShopRoute:
         offers = [(BOX, BOX_PRICE)] if record["first"] and not self.has_relic(BOX) and self.ending_open("box") else []
         relics = [row for row in self.sky_relics(current) if not gold_relic(theme, row[0])]
         slots, prices = economy("sky.relic_slots") - len(offers), economy("sky.relic_price")
-        shelf = draw_relics(run_random, relics, slots, economy("shop.relic_rarity"))
+        shelf = draw_relics(run_random, relics, slots, self.shelf_rarity(current))
         offers += [(item_id, prices[rarity]) for item_id, rarity in shelf]
         offers.append((f"{TICKET_PREFIX}{run_random.choice(PROFESSIONS)}", economy("sky.ticket_price")))
         if self.takes_coins(current):

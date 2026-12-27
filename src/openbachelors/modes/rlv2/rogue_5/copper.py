@@ -12,12 +12,10 @@ from .squads import squad_fields
 
 THEME = "rogue_5"
 BASE_COPPER = "rogue_5_copper_B_01_a"
-BASE_BAG = (BASE_COPPER,) * 3 + tuple(
-    f"rogue_5_copper_B_{number:02}_a" for number in range(6, 10)
-)
-INVESTIGATION_BAG = tuple(
-    f"rogue_5_copper_F_{number:02}_a" for number in (12, 15, 16, 17, 18, 19, 20, 22, 24, 27)
-)
+# PRTS: every squad starts with these beside its own coins.
+BASE_BAG = (BASE_COPPER, *(f"rogue_5_copper_B_{number:02}_a" for number in range(6, 11)))
+# 鸭爵金币·改 and 圣诏封神·改 of the investigations. PRTS: always thrown, never changed nor given for another coin.
+KEPT_COINS = ("rogue_5_copper_S_1_l", "rogue_5_copper_S_4_l")
 DRAW_SIZE = 3
 DRAW_MORE = "drawMore"  # on module.copper: coins a throw of this run takes on top, by 不速之客
 HIT_NORMAL, HIT_EXTRA, HIT_FROZEN = 0, 1, 2
@@ -49,7 +47,8 @@ def initialize_copper_bag(current, coin_ids):
     now = int(faketime())
     bag = {
         f"c_{number}": {
-            "id": data[coin_id]["id"], "isDrawn": False, "layer": first_layer(coin_id), "countDown": 0, "ts": now,
+            "id": data[coin_id]["id"], "isDrawn": False, "layer": first_layer(coin_id),
+            "countDown": first_count_down(coin_id), "ts": now,
         }
         for number, coin_id in enumerate(coin_ids, 1)
     }
@@ -78,7 +77,9 @@ def initialize_squad_copper(current):
         item_id = fields["id"]["valueStr"]
         if item_id in data:
             coins.extend([item_id] * int(fields["count"]["value"]))
-    bag = [*BASE_BAG[:-1], *coins] if coins else list(BASE_BAG)
+    if box := economy("coin.box"):
+        return initialize_copper_bag(current, [*(f"{THEME}_copper_{name}" for name in box), *coins])
+    bag = [*BASE_BAG, *coins]
     grade = current["game"]["modeGrade"]
     if grade >= MORE_COINS_GRADE:
         bag += [BASE_COPPER] * 3
@@ -228,6 +229,13 @@ def first_layer(coin_id):
     return next((int(fields["init"]["value"]) for _, fields in layer_rules(coin_id)), 0)
 
 
+def first_count_down(coin_id):
+    """How often a coin which joins the box can still refresh a node."""
+    return next((
+        int(fields["count"]["value"]) for fields in copper_effects(coin_id, "copper_gain_count_down", "GAIN")
+    ), 0)
+
+
 def set_coin_layer(coin, fields, layer):
     least = int(fields["min"]["value"]) if "min" in fields else 0
     layer = max(least, min(int(fields["max"]["value"]), layer))
@@ -303,6 +311,8 @@ def coin_name(coin_id):
 
 def gild_target(coin_id, gild_type):
     """The coin with this 品相, which takes the place of the one it has; None when there is no such form."""
+    if coin_id in KEPT_COINS:
+        return None
     return next((
         key for key, entry in copper_data()
         if coin_name(key) == coin_name(coin_id) and entry["gildTypeId"] == gild_type
@@ -347,7 +357,4 @@ def throw_zone(route):
     return "SPZONE" if route is not None and route["skyEntered"] else "NORMAL"
 
 
-ENTRY = ThemeModule(
-    id="COPPER",
-    missing="诡意代币不会使稀有商品更易出现。",
-)
+ENTRY = ThemeModule(id="COPPER")

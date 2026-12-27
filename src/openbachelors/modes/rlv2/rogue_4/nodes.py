@@ -4,6 +4,7 @@ from ..sacrifice import item, offer, relic
 from ..game import roguelike_theme
 from ..route import theme_module
 from .incidents import INCIDENTS
+from .rules import leaning
 
 
 # Counts come from the choice descriptions in the topic table.
@@ -96,4 +97,6 @@ def thought_pool(kinds):
     """Plain fragments of the requested kinds for a Sarkaz incident or expedition."""
     items = roguelike_theme("rogue_4")["items"]
     data = theme_module("rogue_4", "fragment")["fragmentData"]
-    return sorted(key for key, entry in data if entry["type"] in kinds and items[key]["rarity"] == "NORMAL")
+    return leaning(sorted(
+        key for key, entry in data if entry["type"] in kinds and items[key]["rarity"] == "NORMAL"
+    ))

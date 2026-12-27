@@ -76,6 +76,7 @@ from .copper import (
     active_coins,
     DIVINATION_KIT,
     FREEZE_TALENT,
+    KEPT_COINS,
     enable_redraw_freeze,
     grant_divination_kit,
     initialize_squad_copper,
@@ -1795,7 +1796,7 @@ class RulesRoute(NodeHooks):
             return self.close_copper_event(current)
         bag = current["module"]["copper"]["bag"]
         target = change_target(pending["content"]["changeCopper"]["newCopper"])
-        if str(index) not in bag or target is None:
+        if str(index) not in bag or target is None or bag[str(index)]["id"] in KEPT_COINS:
             return self.denied_copper()
         index = str(index)
         new_key = next_coin_key(bag, spent)

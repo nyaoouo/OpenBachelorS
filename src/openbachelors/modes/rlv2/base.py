@@ -18,8 +18,21 @@ class Investigation:
     """Preset values that the investigation table does not provide."""
 
     starting_relics: tuple[str, ...]
-    # Any one of these investigations unlocks this preset. None means no registered prerequisite.
+    # one of these joins the starting relics
+    random_relics: tuple[str, ...] = ()
+    # these join as elite operators; no recruit group is offered
+    operators: tuple[str, ...] = ()
+    # This many of these investigations unlock this preset. None means no registered prerequisite.
     prerequisites: tuple[str, ...] | None = None
+    prerequisite_count: int = 1
+    # floors from the theme's apply_investigation_floor, no rules of the ordinary map
+    own_map: bool = False
+    # percent of attack and life the enemies gain per region, instead of the difficulty's bossValue
+    enemy_grade: int = 0
+    # hope which every promotion costs on top
+    promotion_hope: int = 0
+    # {"key", "blackboard"} rows added to every battle
+    battle_buffs: tuple[dict, ...] = ()
     # A grade-zero run must carry this (saved key, version) to use the preset.
     marker: tuple[str, int] | None = None
     # Scene id -> ordered choice ids and their reward counts.
@@ -227,6 +240,10 @@ class Theme(Entry):
     talents_from_level: bool = False
     # talents also apply to a month squad run
     month_team_talents: bool = True
+    # talents also apply to an investigation on the ordinary map
+    investigation_talents: bool = True
+    # the battle rows of the lowest difficulty also act in an investigation
+    investigation_difficulty: bool = True
     # the bank counts withdrawals per shop, not per run
     bank_per_shop: bool = False
     # when building the bank status: (current) -> (withdrawal limit, highest cost of one); None = the common ones

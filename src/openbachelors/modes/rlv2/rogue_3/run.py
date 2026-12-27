@@ -118,6 +118,8 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         return {"rogue_3_vision": module["vision"]["value"] if "vision" in module else 0}
 
     def theme_route_open(self, outer):
+        if self.request_json["mode"] == "CHALLENGE":
+            return False  # floor V is the last one of every investigation
         available = super().theme_route_open(outer)
         talents = outer["buff"]["unlocked"]
         return available and sami_route.TALENT in talents and bool(talents[sami_route.TALENT])
@@ -440,7 +442,7 @@ class Rlv2Theme3BasicManager(WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv
         game = current["game"]
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         progress[collapse_rules.MODEL_MARKER] = collapse_rules.MODEL
-        if not ordinary_map(game):
+        if not ordinary_map(game) or game["mode"] == "CHALLENGE":
             return
         outer = self.player_data["rlv2"]["outer"][self.theme_id]
         talents = outer["buff"]["unlocked"]

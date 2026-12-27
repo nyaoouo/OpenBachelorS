@@ -29,6 +29,7 @@ ENTRY = Theme(
     direct_recruit_cost_bands=("rogue_1_band_5", "rogue_1_band_6", "rogue_1_band_7", "rogue_1_band_8"),
     talents_from_level=True,
     month_team_talents=False,
+    investigation_talents=False,
     floor_route=floor_route,
     relic_unlocks=RELIC_UNLOCKS,
     medal_facts={"capsule_gain": "Rlv2GainCapsule"},

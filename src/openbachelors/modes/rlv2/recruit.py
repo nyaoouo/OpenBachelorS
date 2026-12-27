@@ -6,7 +6,7 @@ from ...special_operator import is_special_operator
 from ...util.helper import get_char_num_id
 from ...util import run_random as random
 from ...util.run_random import choice
-from ..run_economy import economy
+from ..run_economy import economy, economy_values
 from . import theme_of
 
 
@@ -71,6 +71,14 @@ def difficulty_hope(theme, current, rarity, *, initial):
         and (condition != "from_floor_4" or floor >= 4)
         and (condition != "non_initial" or not initial)
     )
+
+
+def promotion_hope(game):
+    """What the investigation of the run adds to the hope of a promotion."""
+    if game["mode"] != "CHALLENGE":
+        return 0
+    rules = theme_of(game["theme"]).investigations.get(game["predefined"])
+    return rules.promotion_hope if rules is not None else 0
 
 
 def squad_buffs(theme, item_ids, keys, *, kinds=("BAND",)):
@@ -246,23 +254,32 @@ def stashed_ticket_origin(theme, ticket_item_id):
 
 def candle_recruit_delta(current, ticket_item_id):
     """Hope change for tickets whose recruit becomes a candle holder; 0 for any other ticket."""
-    theme_id = current["game"]["theme"]
+    return candle_recruit_hope(current, ticket_item_id)[0]
+
+
+def candle_recruit_hope(current, ticket_item_id):
+    """(hope change, fewest hope) of such a ticket. The login asks too, before a run is bound."""
+    game = current["game"]
+    theme_id = game["theme"]
     modules = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]
     if ticket_item_id is None or theme_id not in modules or "candle" not in modules[theme_id]:
-        return 0
+        return 0, 0
     candle = modules[theme_id]["candle"]
     if candle is None or all(ticket_item_id != listed for _, listed in candle["candleTicketIdList"]):
-        return 0
-    if current["game"]["modeGrade"] >= REDUCED_CANDLE_COST_GRADE:
-        return REDUCED_CANDLE_COST_DELTA
+        return 0, 0
+    preset = game["predefined"] if game["mode"] == "CHALLENGE" else None
+    if hope := economy_values("rlv2", theme_id, preset=preset)["recruit.candle_hope"]:
+        return hope
+    if game["modeGrade"] >= REDUCED_CANDLE_COST_GRADE:
+        return REDUCED_CANDLE_COST_DELTA, 0
     init_buffs = const_json_loader[RLV2_DATA]["init_buff_lst"]
     if theme_id not in init_buffs:
-        return 0
+        return 0, 0
     return sum(
         param["value"]
         for _, buff in init_buffs[theme_id] if buff["key"] == "candle_recruit_cost"
         for _, param in buff["blackboard"] if param["key"] == "delta"
-    )
+    ), 0
 
 
 def ticket_traits(theme, item_id):
@@ -274,7 +291,7 @@ def ticket_traits(theme, item_id):
 
 
 def extra_temp_rarities(theme, relic_ids):
-    """Rarities of the extra temporary recruit a ticket must offer, from `recruit_extra_temp_prob` buffs of `relic_ids`."""
+    """Rarities of the extra temporary recruit a ticket offers, by `recruit_extra_temp_prob` of relics or by chance."""
     relics = theme["relics"]
     tiers = []
     for item_id in dict.fromkeys(relic_ids):
@@ -287,6 +304,12 @@ def extra_temp_rarities(theme, relic_ids):
                 tier = f"TIER_{int(param['value']) + 1}"
                 if param["key"] == "rarity" and tier not in tiers:
                     tiers.append(tier)
+    if chances := economy("recruit.temp_chance"):
+        roll = random.random()
+        for tier, chance in chances.items():
+            roll -= chance
+            if roll < 0:
+                return tiers if tier in tiers else [*tiers, tier]
     return tiers
 
 
@@ -352,7 +375,7 @@ def quote_recruits(theme, current, options, ticket_item_id=None, *, initial=Fals
     theme_id = current["game"]["theme"]
     characters = const_json_loader[CHARACTER_TABLE]
     forms = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
-    candle_delta = candle_recruit_delta(current, ticket_item_id)
+    candle_delta, least = candle_recruit_hope(current, ticket_item_id)
     free = ticket_item_id is not None and ticket_item_id in theme["upgradeTickets"]
     for option in options:
         if free or option.get("isFree", False):
@@ -369,9 +392,11 @@ def quote_recruits(theme, current, options, ticket_item_id=None, *, initial=Fals
             if promotion == upgrade and rarity in rarities
             and (option["charId"] if field == "charId" else operator[field]) in values
         )
-        if not upgrade:
+        if upgrade:
+            cost += promotion_hope(current["game"])
+        else:
             cost += difficulty_hope(theme, current, rarity, initial=initial)
-        option["population"] = max(0, cost + candle_delta)
+        option["population"] = max(least, cost + candle_delta)
     return options
 
 

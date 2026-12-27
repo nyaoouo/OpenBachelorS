@@ -10,7 +10,7 @@ from .coin_effects import (
 )
 from .coin_gain import exchanged_coins
 from .copper import (
-    DIVINATION_KIT, HIT_FROZEN, REDRAW_UNAVAILABLE, active_coins, coin_rows, copper_effects, divination,
+    DIVINATION_KIT, HIT_FROZEN, KEPT_COINS, REDRAW_UNAVAILABLE, active_coins, coin_rows, copper_effects, divination,
     draw_event, drawn_keys, grant_divination_kit, joining_odds, step_coin_layer, sync_owned_layers, throw_keys,
     throw_size, throw_zone,
 )
@@ -149,7 +149,7 @@ class CoinMoments:
             target = next((
                 fields["id"]["valueStr"] for fields in copper_effects(coin["id"], "copper_exchange", "PUT_BACK")
             ), rest)
-            if target is not None:
+            if target is not None and coin["id"] not in KEPT_COINS:
                 targets[key] = target
         levels = {key: COIN_POOLS[target] for key, target in targets.items() if target in COIN_POOLS}
         targets.update(exchanged_coins(bag, levels, self.coin_place(current, "PUT_BACK", "")))

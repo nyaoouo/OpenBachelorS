@@ -27,6 +27,8 @@ ENTRY = Theme(
     modules=(fragment.ENTRY, disaster.ENTRY, node_upgrade.ENTRY),
     timed_endings=None,
     later_costs=True,
+    # PRTS: they play on the lowest difficulty without its weaker enemies.
+    investigation_difficulty=False,
     extra_pickup_items=("rogue_4_max_weight",),
     hope_rules=((13, ("TIER_5",), 1, None), (15, ("TIER_6",), 1, None)),
     # difficulties.rogue_4 ruleDesc: every key edge costs one more idea from this grade.

@@ -2,7 +2,7 @@ from random import Random
 
 from ...run_economy import economy
 from ..game import RUN_PROGRESS
-from ..nodes import NODE_CONTENT, NODE_HOSTS, host_kind, register_host, talent_unlocked
+from ..nodes import NODE_CONTENT, NODE_HOSTS, host_kind, node_unlocked, register_host
 from ..side_route import side_steps
 from .rules import held_fields
 from .ending_3 import _spend_ideas
@@ -177,7 +177,7 @@ def hostable_kinds(route, theme, zone_index, zone_id, node_id):
     floor = route.logical_floor(zone_index)
     return tuple(
         kind for kind in HOSTED_KINDS
-        if kind in NODE_CONTENT and (kind not in KIND_TALENTS or talent_unlocked(route, KIND_TALENTS[kind]))
+        if kind in NODE_CONTENT and (kind not in KIND_TALENTS or node_unlocked(route, KIND_TALENTS[kind]))
         and NODE_CONTENT[kind].enter_scene(route, Random(f"{seed}:retype:{zone_index}:{node_id}")) is not None
         and (kind != "INCIDENT" or NODE_CONTENT[kind].candidates(route, floor))
         and (kind != "EXPEDITION" or floor < EXPEDITION_END_FLOOR)

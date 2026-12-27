@@ -50,7 +50,9 @@ def apply_event_effect(route, effect):
     """Whether the effect is one of these events, which it then applies."""
     if effect != SPEND_ALL_GOLD:
         return False
-    route.player_data["rlv2"]["current"]["player"]["property"]["gold"] = 0
+    prop = route.player_data["rlv2"]["current"]["player"]["property"]
+    route.record_node_fact("item_spend", itemId="rogue_2_gold", count=prop["gold"], source="scene")
+    prop["gold"] = 0
     return True
 
 

@@ -30,10 +30,10 @@ def _listed(counts):
     return [kind for kind, count in counts for _ in range(count)]
 
 
-def _sky_kinds(rng, grade, near_cells, cells, without):
+def _sky_kinds(rng, grade, near_cells, cells, replaced):
     """是非境: the kinds beside the origin and those of the other centre cells."""
     limits = economy("sky.node_counts")
-    low = {kind: fewest for kind, (fewest, _) in limits.items() if kind not in without}
+    low = {kind: fewest for kind, (fewest, _) in limits.items()}
     high = {kind: most for kind, (_, most) in limits.items()}
     low["BATTLE"] += grade >= MORE_BATTLES_GRADE
     counts = {kind: rng.randint(low[kind], high[kind]) for kind in low}
@@ -45,6 +45,7 @@ def _sky_kinds(rng, grade, near_cells, cells, without):
     counts["BATTLE"] -= hard
     counts["INCIDENT"] -= bosses
     bag = _listed([*counts.items(), ("BATTLE_HARD", hard), ("INCIDENT_BOSS", bosses)])
+    bag = ["TREASURE" if kind in replaced else kind for kind in bag]
     near = rng.sample([index for index, kind in enumerate(bag) if kind in NEAR_ORIGIN], near_cells)
     rest = [kind for index, kind in enumerate(bag) if index not in near]
     rng.shuffle(rest)
@@ -81,14 +82,14 @@ def _centre_lines(rng, cells, origin):
             return lines
 
 
-def _outer_cells(rng, full):
+def _outer_cells(rng, outer):
     """The 拾遗 outside the centre of 是非境 and their lines."""
     spots = [(x, y) for x in OUTER_COLUMNS for y in ROWS]
     chance, link_chance = economy("sky.outer_chance"), economy("sky.outer_link_chance")
     picked = [spot for spot in spots if rng.random() < chance]
     fewest, most = economy("sky.outer_count")
-    if full:
-        picked = spots
+    if outer is not None:
+        picked = spots if outer == "full" else []
     elif len(picked) > most:
         picked = rng.sample(picked, most)
     elif len(picked) < fewest:
@@ -99,11 +100,11 @@ def _outer_cells(rng, full):
     return picked, lines
 
 
-def build_sky(zone_id, seed, grade, node_index, shown=(), *, without=(), full=False):
+def build_sky(zone_id, seed, grade, node_index, shown=(), *, replaced=(), outer=None):
     """A zone as (its map.zones row, its module.sky row, the saved record of each node); grade is the 难度.
 
     shown: the enter scenes of the run's other zone, whose events do not come again.
-    An investigation may leave kinds out of 是非境 or fill its outer columns.
+    replaced: kinds of 是非境 which an investigation turns into 拾遗; outer: "full" or "none" of its outer columns.
     """
     rng = Random(f"{seed}:yan-sky-map:{zone_id}")
     past = zone_id == "zone_sky_2"
@@ -111,12 +112,12 @@ def build_sky(zone_id, seed, grade, node_index, shown=(), *, without=(), full=Fa
     cells = [(x, y) for x in CENTRE_COLUMNS[zone_id] for y in ROWS]
     beside = [cell for cell in cells if _adjacent(cell, origin)]
     others = [cell for cell in cells if cell != origin and cell not in beside]
-    near, rest = _past_kinds(rng) if past else _sky_kinds(rng, grade, len(beside), len(cells) - 1, without)
+    near, rest = _past_kinds(rng) if past else _sky_kinds(rng, grade, len(beside), len(cells) - 1, replaced)
     kinds = {origin: "ORIGIN", **dict(zip(beside, near)), **dict(zip(others, rest))}
     lines = _centre_lines(rng, cells, origin)
     if not past:
-        outer, outer_lines = _outer_cells(rng, full)
-        kinds.update(dict.fromkeys(outer, "TREASURE"))
+        finds, outer_lines = _outer_cells(rng, outer)
+        kinds.update(dict.fromkeys(finds, "TREASURE"))
         lines += outer_lines
 
     ids = {cell: node_index(*cell) for cell in sorted(kinds)}

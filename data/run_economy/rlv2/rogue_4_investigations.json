@@ -1,0 +1,45 @@
+{
+  "rogue_4_challenge_02": {
+    "battle.thought_chance": {"value": 0.6, "source": "local, the text says 巫术的掉落概率大幅提升 without a number"},
+    "thought.favoured_weights": {"value": {"rogue_4_fragment_F_08": 60}, "source": "local, the text says 巫术的掉落概率大幅提升 without a number; about two of three 思绪 drawn"}
+  },
+  "rogue_4_challenge_03": {
+    "floor.kind_weights": {"value": [{"battle": 38, "elite": 8, "incident": 34, "rest": 4, "wish": 6, "shop": 10}, {"battle": 30, "elite": 14, "incident": 25, "rest": 9, "expedition": 8, "sacrifice": 9, "shop": 8}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 8, "shop": 8}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "expedition": 6, "sacrifice": 9, "shop": 8}, {"battle": 28, "elite": 18, "incident": 23, "rest": 10, "wish": 6, "sacrifice": 8, "shop": 10}], "source": "local, the text says 失与得出现的概率小幅提升 without a number"}
+  },
+  "rogue_4_challenge_04": {
+    "floor.length": {"value": [4, 5, 5, 5, 7], "source": "prts, floors III and IV lose the column of 去伪存真"},
+    "floor.first_weights": {"value": [{"battle": 1}, {"battle": 2, "incident": 1}, {"battle": 3, "elite": 1}, {"battle": 2, "incident": 1}, {"battle": 3, "elite": 1}], "source": "prts, one column of battles on floor III and two on floor V; that the first is one of them, and the weights: local"},
+    "floor.kind_weights": {"value": [{"battle": 38, "elite": 8, "incident": 34, "rest": 4, "wish": 6, "shop": 10}, {"battle": 30, "elite": 14, "incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8}, {"incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "expedition": 6, "sacrifice": 6, "shop": 8}, {"incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10}], "source": "prts, no battles beside the one column of floor III and the two of floor V; the weights: those of the season"},
+    "floor.before_end": {"value": [[], [], [], [], [["battle", "elite", "battle"], ["alchemy"]]], "source": "prts, two columns of battles on floor V, 去伪存真 there only; the cells of a column: local"},
+    "floor.end": {"value": [["shop"], ["wish"], [], ["wish"], []], "source": "prts, 得偿所愿 in place of 去伪存真 at the end of floor II, one at the end of floor IV"},
+    "alchemy.floors": {"value": [5, 6], "source": "official, 去伪存真节点只在到达虚实疆界后出现"}
+  },
+  "rogue_4_challenge_06": {
+    "floor.first_weights": {"value": [{"incident": 3, "rest": 1}, {"incident": 2, "rest": 1}], "source": "prts, no battles at first; the weights: local"},
+    "floor.kind_weights": {"value": [{"incident": 34, "rest": 4, "wish": 6, "shop": 10}, {"incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8}, {"incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8}, {"incident": 23, "rest": 9, "expedition": 6, "sacrifice": 6, "shop": 8}, {"incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10}], "source": "prts, no battles at first; the weights: those of the season"}
+  },
+  "rogue_4_challenge_07": {
+    "battle.thought_chance": {"value": 0.6, "source": "local, the text says 淬刃和折磨的掉落概率大幅提升 without a number"},
+    "thought.favoured_weights": {"value": {"rogue_4_fragment_F_30": 30, "rogue_4_fragment_F_31": 30}, "source": "local, the text says 淬刃和折磨的掉落概率大幅提升 without a number; about two of three 思绪 drawn"}
+  },
+  "rogue_4_challenge_09": {
+    "battle.ticket_weights": {"value": {"pioneer": 1, "warrior": 8, "tank": 8, "sniper": 1, "caster": 1, "support": 1, "medic": 1, "special": 1}, "source": "local, the text says 更容易获得近卫、重装相关的招募券和收藏品 without a number"},
+    "battle.boss_ticket_weights": {"value": {"double_1": 2475, "double_2": 2346, "double_3": 793, "double_4": 829, "quad_melee": 1146, "quad_ranged": 386, "quad_melee_discount": 1293, "quad_ranged_discount": 397, "all": 189, "all_discount": 171}, "source": "local, the text says 更容易获得近卫、重装相关的招募券和收藏品 without a number"},
+    "relic.favoured_weights": {"value": {"warrior": 10, "tank": 10}, "source": "local, the text says 更容易获得近卫、重装相关的招募券和收藏品 without a number"},
+    "shop.ticket_classes": {"value": [["warrior", "tank"], [], ["warrior", "tank"], []], "source": "local, the text says 更容易获得近卫、重装相关的招募券和收藏品 without a number; the shelves of floors I and III hold these only"}
+  },
+  "rogue_4_challenge_10": {
+    "battle.ticket_weights": {"value": {"pioneer": 0, "warrior": 0, "tank": 0, "sniper": 1, "caster": 1, "support": 8, "medic": 8, "special": 0}, "source": "prts, no tickets of 先锋, 近卫, 重装, 特种 and 突击协议 from battles; the weights: the text says 更容易获得辅助、医疗相关的招募券和收藏品 without a number"},
+    "battle.boss_ticket_weights": {"value": {"double_1": 0, "double_2": 2346, "double_3": 2379, "double_4": 829, "quad_melee": 382, "quad_ranged": 1158, "quad_melee_discount": 431, "quad_ranged_discount": 1191, "all": 189, "all_discount": 171}, "source": "prts, no tickets of 先锋, 近卫, 重装, 特种 and 突击协议 from battles; the weights: the text says 更容易获得辅助、医疗相关的招募券和收藏品 without a number"},
+    "relic.favoured_weights": {"value": {"support": 10, "medic": 10}, "source": "local, the text says 更容易获得辅助、医疗相关的招募券和收藏品 without a number"},
+    "shop.ticket_classes": {"value": [["support", "medic"], [], ["support", "medic"], []], "source": "local, the text says 更容易获得辅助、医疗相关的招募券和收藏品 without a number; the shelves of floors I and III hold these only"}
+  },
+  "rogue_4_challenge_11": {
+    "alchemy.shield_factor": {"value": 3, "source": "prts"}
+  },
+  "rogue_4_challenge_12": {
+    "battle.more_chest_chance": {"value": 1, "source": "prts, two chests in every battle: the number of their places"},
+    "battle.thought_chance": {"value": 0.6, "source": "local, the text says 机器的掉落概率大幅提升 without a number"},
+    "thought.favoured_weights": {"value": {"rogue_4_fragment_F_27": 60}, "source": "local, the text says 机器的掉落概率大幅提升 without a number; about two of three 思绪 drawn"}
+  }
+}

@@ -162,7 +162,9 @@ class EventRoute:
     def node_effect(self, effect, key):
         if effect != "spend_all_gold":
             return super().node_effect(effect, key)
-        self.player_data["rlv2"]["current"]["player"]["property"]["gold"] = 0
+        prop = self.player_data["rlv2"]["current"]["player"]["property"]
+        self.record_node_fact("item_spend", itemId="rogue_1_gold", count=prop["gold"], source="scene")
+        prop["gold"] = 0
         return None
 
     def hosted_scene(self, content, scene_id):

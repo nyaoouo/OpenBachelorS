@@ -104,12 +104,14 @@ def main():
     parser.add_argument("--tier", help="the values of this tier in place of the default ones, in every mode with tiers")
     args = parser.parse_args()
     season = args.season
+    from openbachelors.modes.rlv2.economy_names import check_investigation_rows
     from openbachelors.modes.run_economy import (
-        SHARED, check_economies, economy_rows, economy_seasons, tier_changes, tier_choices,
+        SHARED, check_economies, economy_rows, economy_seasons, preset_rows, tier_changes, tier_choices,
     )
     from openbachelors.util.const_json_loader import const_json_loader
 
     check_economies()
+    check_investigation_rows()
     seasons = economy_seasons()
     # The id of a season without a file does not tell its mode.
     for mode in [mode for mode, ids in seasons.items() if season in ids] or seasons:
@@ -124,6 +126,10 @@ def main():
                 if season or row.layer.split("/")[-1] == one:
                     value = json.dumps(row.value, default=dict, ensure_ascii=False)
                     print(f"  {key} = {value}  [{row.layer}; {row.source}]")
+            for preset, rows in preset_rows(mode, one).items():
+                print(f"{mode} {one} {preset}")
+                for key, row in rows.items():
+                    print(f"  {key} = {json.dumps(row.value, default=dict, ensure_ascii=False)}  [{row.source}]")
     reads, problems = find_reads()
     problems += mismatches(reads, seasons)
     for mode in seasons:

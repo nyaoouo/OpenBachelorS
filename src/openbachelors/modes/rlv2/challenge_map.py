@@ -1,4 +1,4 @@
-from .challenge import _investigations, challenge_variant
+from .challenge import investigation_rules
 
 
 REST = 16
@@ -6,9 +6,8 @@ SACRIFICE = 1024
 
 
 def investigation_scene_choices(game, scene, *, progress=None):
-    registration = _investigations().get(challenge_variant(game, progress))
-    scenes = registration[1].scenes if registration is not None else {}
-    return scenes.get(scene)
+    rules = investigation_rules(game, progress)
+    return rules.scenes.get(scene) if rules is not None else None
 
 
 def investigation_scene(theme, scene, option_counts):

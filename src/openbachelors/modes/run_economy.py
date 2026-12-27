@@ -1,6 +1,7 @@
 """The numbers of a play mode as rows of data: those all seasons share, replaced row by row by those of one season.
 
-A tier (档位) changes single values of either layer, never one from an official text or PRTS.
+A tier (档位) changes single values of either layer, never one from an official text or PRTS. The rows of an
+investigation (深入调查) replace those of its season and of the tier.
 """
 import json
 import re
@@ -19,6 +20,7 @@ RUN_ECONOMY_DIR = "data/run_economy/"
 SHARED = "shared"
 TIERS = "tiers"
 TIER_FILE = "tier_"
+PRESET_FILE = "_investigations"
 FIELDS = ("value", "source", "about", "note")
 _SOURCE = re.compile(r"official\b|prts\b|local\b|observed\b.*\bn(=\d| unknown\b)")
 # The highest number a key may hold, by its last word; none of these goes below 0.
@@ -33,12 +35,12 @@ class EconomyError(ValueError):
 class Row(NamedTuple):
     value: object
     source: str
-    layer: str  # "shared" or the id of the season; "tier_<id>/" stands before it for a value of a tier
+    layer: str  # "shared", the id of the season or investigation; "tier_<id>/" stands before it for a value of a tier
 
 
-def bind_economy(mode: str, season: str, find_tier=lambda: None) -> None:
-    """Serve the numbers of this request; find_tier() gives the tier of the run or None, asked at each read."""
-    _BOUND.set((mode, season, find_tier))
+def bind_economy(mode: str, season: str, find_tier=lambda: None, find_preset=lambda: None) -> None:
+    """Serve the numbers of this request; the two give its tier and its investigation or None at each read."""
+    _BOUND.set((mode, season, find_tier, find_preset))
 
 
 def economy(key: str):
@@ -46,14 +48,14 @@ def economy(key: str):
     bound = _BOUND.get()
     if bound is None or not bound[1]:
         raise LookupError(f"{key} read without a run; use economy_values(mode, season) there")
-    mode, season, find_tier = bound
-    return economy_values(mode, season, find_tier())[key]
+    mode, season, find_tier, find_preset = bound
+    return economy_values(mode, season, find_tier(), find_preset())[key]
 
 
 @cache
-def economy_values(mode: str, season: str, tier: str | None = None) -> Mapping[str, object]:
+def economy_values(mode: str, season: str, tier: str | None = None, preset: str | None = None) -> Mapping[str, object]:
     """All values of a season, for code reached without a run; an unavailable tier gives the default ones."""
-    return MappingProxyType({key: row.value for key, row in economy_rows(mode, season, tier).items()})
+    return MappingProxyType({key: row.value for key, row in economy_rows(mode, season, tier, preset).items()})
 
 
 def floor_value(row: Sequence, floor: int):
@@ -71,6 +73,8 @@ def check_economies() -> None:
             raise EconomyError(f"{_path(mode, SHARED)}: -: missing")
         for season in (SHARED, *ids):
             economy_values(mode, season)
+        for season in preset_seasons(mode):
+            preset_rows(mode, season)
         tier_choices(mode)
 
 
@@ -81,14 +85,25 @@ def economy_seasons() -> dict[str, list[str]]:
         if path.startswith(RUN_ECONOMY_DIR):
             mode, _, layer = path.removeprefix(RUN_ECONOMY_DIR).removesuffix(".json").partition("/")
             ids = seasons.setdefault(mode, [])
-            if layer not in (SHARED, TIERS) and not layer.startswith(TIER_FILE):
+            if layer not in (SHARED, TIERS) and not layer.startswith(TIER_FILE) and not layer.endswith(PRESET_FILE):
                 ids.append(layer)
     return seasons
 
 
+def preset_seasons(mode: str) -> list[str]:
+    """The seasons with rows of investigations."""
+    folder, ending = f"{RUN_ECONOMY_DIR}{mode}/", f"{PRESET_FILE}.json"
+    return [
+        path.removeprefix(folder).removesuffix(ending)
+        for path in sorted(const_json_loader.const_json_dict) if path.startswith(folder) and path.endswith(ending)
+    ]
+
+
 @cache
-def economy_rows(mode: str, season: str, tier: str | None = None) -> Mapping[str, Row]:
+def economy_rows(mode: str, season: str, tier: str | None = None, preset: str | None = None) -> Mapping[str, Row]:
     """The rows of a season, the shared ones first; those of "shared" alone for SHARED."""
+    if preset is not None:
+        return MappingProxyType({**economy_rows(mode, season, tier), **preset_rows(mode, season).get(preset, {})})
     if tier is not None:
         rows, changes = economy_rows(mode, season), tier_changes(mode, tier)[0] or {}
         # The shared part of a tier never reaches a row which the season has for itself.
@@ -100,6 +115,33 @@ def economy_rows(mode: str, season: str, tier: str | None = None) -> Mapping[str
     shared, path = economy_rows(mode, SHARED), _path(mode, season)
     own = {key: _read_row(path, key, row, season, shared) for key, row in _read(path).items()}
     return MappingProxyType({**shared, **own})
+
+
+@cache
+def preset_rows(mode: str, season: str) -> Mapping[str, Mapping[str, Row]]:
+    """{investigation: the rows it replaces} of a season."""
+    path = _path(mode, season + PRESET_FILE)
+    presets = _read(path)
+    rows, shared, found = economy_rows(mode, season), economy_rows(mode, SHARED), {}
+    for preset, changes in presets.items():
+        if not isinstance(changes, dict):
+            raise EconomyError(f"{path}: {preset}: not a table of rows")
+        for key, row in changes.items():
+            if problem := _preset_problem(key, row, rows, shared):
+                raise EconomyError(f"{path}: {preset}: {key}: {problem}")
+        found[preset] = {key: Row(_freeze(row["value"]), row["source"], preset) for key, row in changes.items()}
+    return MappingProxyType(found)
+
+
+def _preset_problem(key, row, rows, shared):
+    """What is wrong with a row an investigation puts in place of the one in `rows`, None when nothing is."""
+    if key not in rows:
+        return "unknown key: neither shared.json nor the season has it"
+    if isinstance(row, dict) and "about" in row:
+        return "`about` belongs to the row which defines the key"
+    if problem := _row_problem(key, row, rows):
+        return problem
+    return value_problem(key, _freeze(row["value"]), *(layer[key].value for layer in (rows, shared) if key in layer))
 
 
 def tier_choices(mode: str) -> list[dict]:

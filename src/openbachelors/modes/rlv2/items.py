@@ -26,8 +26,6 @@ STARTING_PROFESSIONS = {
     "recruit_group_3": ("warrior", "support", "medic"),
     "recruit_group_4": ("pioneer", "support", "special"),
     "recruit_group_5": ("tank", "caster", "medic"),
-    "recruit_group_c4": ("sniper", "sniper", "caster", "caster"),
-    "recruit_group_c5": ("warrior", "warrior", "tank", "tank"),
 }
 DIRECT_RESOURCES = {
     "GOLD": "gold",

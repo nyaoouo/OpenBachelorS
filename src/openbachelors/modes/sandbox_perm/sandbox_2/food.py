@@ -5,6 +5,8 @@ from .base import debit
 
 
 def eat_food(player, request, theme, summary, config, metadata):
+    from ..player_summary import count_item
+
     current = _current(theme)
     _preparing(theme, daily=current["game"]["day"] > 1)
     run = metadata["run"]
@@ -46,4 +48,5 @@ def eat_food(player, request, theme, summary, config, metadata):
     current["bag"]["material"] = material
     meals[char_key] = {"id": cookbook, "sub": spices}
     run["meals"] = run.get("meals", 0) + 1
+    count_item(run, "food", cookbook, 1)
     return {}

@@ -14,8 +14,6 @@ from .rules import ALCHEMY
 
 
 THEME = "rogue_4"
-# 去伪存真 is a fixed node of these floors; those of floor.length hold it by their rows.
-ALCHEMY_FLOORS = (2, 3, 4, 5, 6)
 FAIL_ITEM = "rogue_4_fragment_D_15"
 FAIL_STEP, RARE_STEP, RAISED_STEP = "node_update_13", "node_update_11", "node_update_15"
 
@@ -109,7 +107,7 @@ class AlchemyMixin:
     def place_side_routes(self, zone, floor):
         # The hosted nodes have taken their rows by now.
         if (
-            floor in ALCHEMY_FLOORS and zone["id"] == f"zone_{floor}"
+            floor in economy("alchemy.floors") and zone["id"] == f"zone_{floor}"
             and all(node["type"] != ALCHEMY for node in zone["nodes"].values())
         ):
             place(zone, self.get_node_idx, ALCHEMY)
@@ -143,6 +141,9 @@ class AlchemyMixin:
         result = fixed_result(piece_ids) or self.random_alchemy(current, indices, selected)
         if result is None:
             return self.unavailable_theme_action()
+        for item in result["items"]:
+            if item["id"] == f"{THEME}_shield":
+                item["count"] *= economy("alchemy.shield_factor")
         self.spend_fragments(
             current["module"]["fragment"],
             {"usedIds": indices, "spentWeight": sum(piece["weight"] for piece in selected)},

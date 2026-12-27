@@ -95,6 +95,13 @@ def enemy_totals(stats, *counters):
     return totals
 
 
+def escaped(stats):
+    """How many enemies reached the goal; an enemy ends in one of the two ways only."""
+    return sum(
+        sum(enemy_totals(stats, *names).values()) for names in (("REACH_EXIT", 2), ("DEADLIKE_REACH_EXIT", 4))
+    )
+
+
 def _operator(char_id):
     actor = battle_member_definition(char_id)
     return actor is not None and actor["profession"] not in NON_OPERATOR_PROFESSIONS
@@ -129,7 +136,7 @@ def skill_uses(stats, char_id):
 
 
 def common_battle_facts(player_data, payload, stage_id, *, won, damage):
-    """perfect, deployments and enemyKills of an accepted battle, as far as its report says them."""
+    """perfect, deployments, enemyKills and escaped of an accepted battle, as far as its report says them."""
     facts, stats = {}, report_stats(player_data, payload, stage_id, won)
     journal = battle_journal(payload) if "battleLog" in payload else None
     metadata = journal.get("metadata") if isinstance(journal, dict) else None
@@ -143,6 +150,8 @@ def common_battle_facts(player_data, payload, stage_id, *, won, damage):
         facts["deployments"] = count
     if kills := enemy_totals(stats, "HP_ZERO", "FALLDOWN", 0, 1):
         facts["enemyKills"] = kills
+    if left := escaped(stats):
+        facts["escaped"] = left
     if events := named_events(player_data, payload, stage_id, won, watched_events(stage_id)):
         facts["events"] = events
     return facts

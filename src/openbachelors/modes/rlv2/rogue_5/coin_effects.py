@@ -6,7 +6,7 @@ from ....registry import Entry, Registry
 from ..game import roguelike_theme
 from ..items import apply_run_resource
 from ..relics import level_rewards
-from .copper import copper_data, change_coin, copper_effects, count_level
+from .copper import copper_data, change_coin, count_level, first_count_down
 from .relics import SKY_CANDLE
 from .squads import squad_relic
 
@@ -22,6 +22,7 @@ SKY_OPENERS = "skyOpeners"  # likewise the items which open nodes of it
 NODE_OPENER = "rogue_5_copper_buff_U_6_sp"  # 载道远
 REST_MEAL = "ro5_rest_update_lv"
 NO_EXPERIENCE, VERTICAL_PATH = "BATTLE_NO_EXP", "MOVE_ADD_VERTICAL_PATH"
+RARE_SHELVES = "SHOP_REFRESH_UPGRADE"  # 诡意代币
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -90,8 +91,7 @@ def _set_count_down(route, current, coin, fields, place):
 def exchange_coin(coin, coin_id):
     """A replacement joins the box with its own refresh count."""
     change_coin(coin, coin_id)
-    for fields in copper_effects(coin_id, "copper_gain_count_down", "GAIN"):
-        coin["countDown"] = int(fields["count"]["value"])
+    coin["countDown"] = first_count_down(coin_id)
 
 
 def _change_unthrown(route, current, coin, fields, place):
@@ -131,7 +131,7 @@ def _known_target(fields):
 
 
 def _known_system(fields):
-    return fields["type"]["valueStr"] in (NO_EXPERIENCE, VERTICAL_PATH)
+    return fields["type"]["valueStr"] in (NO_EXPERIENCE, VERTICAL_PATH, RARE_SHELVES)
 
 
 _ENTRIES = (
@@ -166,7 +166,7 @@ _ENTRIES = (
     ),
     # The moments of these ask for the key among the coins in force.
     CoinEffect(id="copper_exchange", triggers=("PUT_BACK",), served=_known_target),
-    CoinEffect(id="unlock_system", triggers=("GAIN",), served=_known_system),
+    CoinEffect(id="unlock_system", triggers=("GAIN", "TAKE_OUT"), served=_known_system),
     CoinEffect(
         id="set_choice_dynamic_param", triggers=("TAKE_OUT", "PUT_BACK", "COST"),
         served=lambda fields: fields["key"]["valueStr"] == REST_MEAL,

@@ -14,6 +14,7 @@ from .nodes import (
     node_scene,
     normal_run,
     place_variable_cell,
+    node_unlocked,
     talent_unlocked,
     variable_cell_kind,
 )
@@ -65,11 +66,11 @@ class ExpeditionNodes(DrawnNodes):
 
     def room(self, route, floor):
         event = self.content(route)
-        return super().room(route, floor) if event is not None and talent_unlocked(route, event["talent"]) else 0
+        return super().room(route, floor) if event is not None and node_unlocked(route, event["talent"]) else 0
 
     def offers(self, route, floor):
         event = self.content(route)
-        return event is not None and floor in economy("scout.floors") and talent_unlocked(route, event["talent"])
+        return event is not None and floor in economy("scout.floors") and node_unlocked(route, event["talent"])
 
     def fixed(self, route, floor):
         return False

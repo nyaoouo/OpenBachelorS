@@ -133,6 +133,11 @@ def talent_unlocked(route, talent_id):
     return talent_id in unlocked and bool(unlocked[talent_id])
 
 
+def node_unlocked(route, talent_id):
+    """Whether the run holds the nodes which a talent opens; an investigation holds them without it."""
+    return route.player_data["rlv2"]["current"]["game"]["mode"] == "CHALLENGE" or talent_unlocked(route, talent_id)
+
+
 def variable_cell_kind(route, floor):
     """Kind taking the extra cell of a floor, drawn evenly among the contents that offer one."""
     seed = route.procedural_seed()

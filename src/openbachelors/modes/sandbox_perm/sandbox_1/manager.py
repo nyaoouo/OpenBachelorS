@@ -728,7 +728,11 @@ class OpeningReclamationV2:
         else:
             self._save_daily(world)
         self._record_ordinary_survival(day)
-        record_v2_new_day(self, world["main"]["report"]["daily"]["baseProduct"], self.town_goods)
+        from .player_summary import record_mission
+
+        daily = world["main"]["report"]["daily"]
+        record_v2_new_day(self, daily["baseProduct"], self.town_goods)
+        record_mission(self, daily["mission"])
         return {}
 
     def load(self, request):
@@ -800,6 +804,8 @@ class OpeningReclamationV2:
         return {}
 
     def settle_game(self, _request):
+        from .player_summary import record_world
+
         if self._game() is None:
             return {}
         error = self._require_main_world()
@@ -826,6 +832,7 @@ class OpeningReclamationV2:
             },
             "tech": {"token": refund, "cent": 0, "unlock": []},
         }
+        record_world(self)
         self._restore_world(reset)
         self.archive["save"] = []
         self.archive["daily"] = None

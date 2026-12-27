@@ -16,7 +16,7 @@ from .official import ASSETS, NO_STORE, plain_page, rewrite_urls
 
 logger = logging.getLogger(__name__)
 router = APIRouter(include_in_schema=False)
-ASSET = re.compile(r"(?:arknights|static/js|webview/static/fonts)/[\w@.#/-]+", re.ASCII)
+ASSET = re.compile(r"(?:(?:_(?:dev|staging)/)?arknights|static/js|webview/static/fonts)/[\w@.#/-]+", re.ASCII)
 # The scripts and styles a page names; without one of them it stays blank and never sends `ready`.
 PARTS = re.compile(rb'"https://web\.hycdn\.cn/([\w@./-]+\.(?:css|js))"')
 MEDIA_TYPES = {

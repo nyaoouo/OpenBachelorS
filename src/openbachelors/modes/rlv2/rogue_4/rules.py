@@ -12,6 +12,7 @@ from ..route import (
     route_scene,
     theme_module,
 )
+from ...run_economy import economy
 from ..items import _supported_relic_effect
 from .weights import new_weight
 
@@ -91,10 +92,16 @@ def band_rewards(theme, band_id, buff_key, zone_id=None):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
+def leaning(thoughts):
+    """The 思绪 of a pool in its order, each as many times as the run favours it."""
+    favoured = economy("thought.favoured_weights")
+    return [item_id for item_id in thoughts for _ in range(favoured.get(item_id, 1))]
+
+
 def inspiration_items():
     # The table exposes the reward pool ID and the inspiration catalog, but omits pool weights.
     fragments = theme_module(THEME, "fragment")["fragmentData"]
-    return tuple(item_id for item_id, item in fragments if item["type"] == "INSPIRATION")
+    return leaning(item_id for item_id, item in fragments if item["type"] == "INSPIRATION")
 
 
 def squad_pool_pick(pool_id, rng, *, relics=()):

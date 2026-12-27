@@ -7,7 +7,7 @@ from ...run_economy import economy
 from ..challenge_map import REST
 from ..game import RUN_PROGRESS
 from ..map import available_stages, stage_choices
-from ..nodes import NODE_KINDS, node_scene, normal_run, register_host, register_node_content, talent_unlocked
+from ..nodes import NODE_KINDS, node_scene, node_unlocked, normal_run, register_host, register_node_content
 from ..route import put_scene
 from .ending_3 import IDEA
 from .rules import spare_cell
@@ -79,13 +79,13 @@ class PortalNodes:
         if not self.content(route):
             return None
         floor = route.logical_floor(route.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
-        return enter_scene_of(floor) if floor in economy("portal.floors") and talent_unlocked(route, TALENT) else None
+        return enter_scene_of(floor) if floor in economy("portal.floors") and node_unlocked(route, TALENT) else None
 
     def place(self, route, zone, floor):
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         if (
             not self.content(route) or PORTAL_PLACED in progress or floor not in economy("portal.floors")
-            or not route.draws_kinds(floor) or not talent_unlocked(route, TALENT)
+            or not route.draws_kinds(floor) or not node_unlocked(route, TALENT)
             or floor < Random(f"{route.procedural_seed()}:portal-floor").choice(economy("portal.floors"))
         ):
             return []

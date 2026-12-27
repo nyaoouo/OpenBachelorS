@@ -186,6 +186,7 @@ def settle_game(player, request, theme, summary, config, metadata):
     from ..shop import reclamation_shop_issuance_remaining, reclamation_wallet
     from .achievements import project_achievements, record_expedition_achievements
     from .progress import project_base_progress, record_expedition
+    from .player_summary import record_summary
 
     current = theme["current"]
     if current is None and "settlement" in metadata:
@@ -241,6 +242,7 @@ def settle_game(player, request, theme, summary, config, metadata):
         theme["map"]["node"][node_id]["state"] = 2
         project_world(theme, config)
     record_expedition(theme, config, metadata, current, battle, stage)
+    record_summary(metadata, config, current, battle, stage, score)
     project_base_progress(theme, config)
     project_achievements(theme, config)
     record_expedition_achievements(theme, config, metadata, current, stage, battle, score)

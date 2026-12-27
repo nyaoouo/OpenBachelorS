@@ -6,7 +6,7 @@ from ...util.faketime import faketime
 from ..run_economy import economy_values
 from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
-from .progress import ordinary_map
+from .progress import season_rules
 from .relics import raised_battle_experience
 from .seed_mode import typed_seed
 from .shop import is_shop_event, shop_content
@@ -320,7 +320,10 @@ def _month_team_nodes(theme):
 def _applied_talents(player_data, theme, game):
     """(id, definition, difficulty gate or None) of each unlocked talent in force for this run."""
     month_team = game["mode"] == "MONTH_TEAM"
-    if not ordinary_map(game) or month_team and not theme_of(theme).month_team_talents:
+    if (
+        not season_rules(game) or month_team and not theme_of(theme).month_team_talents
+        or game["mode"] == "CHALLENGE" and not theme_of(theme).investigation_talents
+    ):
         return
     progress = player_data["rlv2"]["outer"][theme]
     config = _talent_config(theme)

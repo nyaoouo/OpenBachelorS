@@ -305,6 +305,11 @@ class NodeSceneRoute(NodeHost):
             record_roguelike_fact(
                 self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="scene",
             )
+        for cost in costs:
+            if cost["type"] == "HP":
+                record_roguelike_fact(
+                    self.player_data, "item_cost", itemId=cost["id"], count=cost["count"], source="scene",
+                )
         paid = sum(cost["count"] for cost in costs if cost["type"] == "GOLD")
         self.record_node_fact(
             "choice_resolve", sceneId=scene_id, choiceId=choice_id, **({"goldCost": paid} if paid else {}),

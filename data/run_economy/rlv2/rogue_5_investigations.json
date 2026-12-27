@@ -1,0 +1,43 @@
+{
+  "rogue_5_challenge_01": {
+    "coin.box": {"value": ["S_3_a", "B_06_a", "B_06_a", "B_06_a", "B_06_a", "R_04_a", "R_11_a", "S_8_a", "R_08_a"], "source": "prts, 初始通宝 of the entry"}
+  },
+  "rogue_5_challenge_02": {
+    "coin.box": {"value": ["F_12_a", "F_15_a", "F_16_a", "F_17_a", "F_18_a", "F_19_a", "F_20_a", "F_22_a", "F_24_a", "F_27_a"], "source": "prts, 初始通宝 of the entry"},
+    "floor.kind_weights": {"value": [{"battle": 45, "elite": 15, "incident": 35, "wish": 15}, {"battle": 30, "elite": 28, "incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8, "gate": 30}, {"battle": 28, "elite": 34, "incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8, "gate": 25}, {"battle": 28, "elite": 34, "incident": 23, "rest": 9, "wish": 3, "expedition": 6, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 36, "incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10, "gate": 25}], "source": "local, the text says 紧急作战出现的频率提升 without a number"}
+  },
+  "rogue_5_challenge_03": {
+    "coin.box": {"value": ["R_14_f", "S_7_f", "R_06_f", "E_28_f", "R_05_f"], "source": "prts, 初始通宝 of the entry, all with the 品相 巡游"},
+    "floor.kind_weights": {"value": [{"battle": 28, "elite": 3, "incident": 35, "wish": 15, "shop": 20}, {"battle": 15, "elite": 7, "incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 30, "gate": 30}, {"battle": 14, "elite": 8, "incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 30, "gate": 25}, {"battle": 14, "elite": 8, "incident": 23, "rest": 9, "wish": 3, "expedition": 6, "sacrifice": 6, "shop": 30}, {"battle": 14, "elite": 9, "incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 35, "gate": 25}], "source": "local, the text says 诡意行商出现的频率提升，战斗节点出现的频率降低 without a number"}
+  },
+  "rogue_5_challenge_04": {
+    "coin.box": {"value": ["B_09_a", "B_09_a", "B_09_a", "B_09_a", "B_09_a", "B_09_a", "B_09_a", "U_8_a", "U_9_a"], "source": "prts, 初始通宝 of the entry"},
+    "floor.before_end": {"value": [[["shop", "shop"]], [], [["gate", "battle"]], []], "source": "local, the text says that the structure has changed, and PRTS names only that of 是非境: here a 误入奇境 on each of the floors I to IV leads there"},
+    "floor.end": {"value": [["gate"], ["gate", "wish"], [], ["gate", "gate"], []], "source": "local, the text says that the structure has changed, and PRTS names only that of 是非境: here a 误入奇境 on each of the floors I to IV leads there"}
+  },
+  "rogue_5_challenge_05": {
+    "coin.box": {"value": ["B_06_i", "B_07_i", "B_08_i", "B_09_i", "B_01_i", "B_01_i", "B_01_i", "B_01_i", "B_10_i"], "source": "prts, 初始通宝 of the entry, the box of 请君入园·3 to 6 with the 品相 易花"},
+    "coin.sure_gild": {"value": "rogue_5_gild_8", "source": "prts, 常规获得的通宝必定附带品相【易花】"}
+  },
+  "rogue_5_challenge_06": {
+    "coin.box": {"value": ["B_06_j", "B_07_j", "B_08_j", "B_09_j", "B_01_i", "B_01_j", "B_01_j", "B_01_j", "B_10_j"], "source": "prts, 初始通宝 of the entry, the box of 请君入园·3 to 6 with the 品相 易厉, one 大炎通宝 with 易花"},
+    "coin.sure_gild": {"value": "rogue_5_gild_9", "source": "prts, 常规获得的通宝必定附带品相【易厉】"}
+  },
+  "rogue_5_challenge_07": {
+    "coin.box": {"value": ["B_06_a", "B_07_a", "B_08_a", "B_09_a", "B_10_a", "S_1_l"], "source": "prts, 初始通宝 of the entry"}
+  },
+  "rogue_5_challenge_08": {
+    "coin.box": {"value": ["B_06_a", "B_07_a", "B_08_a", "B_09_a", "B_10_a", "S_4_l"], "source": "prts, 初始通宝 of the entry"},
+    "recruit.candle_hope": {"value": [2, 2], "source": "prts, 燃烛时，招募与进阶干员需要的希望+2且不低于2"},
+    "floor.before_end": {"value": [[["shop", "shop"]], [], [["gate", "battle"]], []], "source": "local, the text says that the structure has changed and not how: here a 误入奇境 on each of the floors I to IV"},
+    "floor.end": {"value": [["gate"], ["gate", "wish"], [], ["gate", "gate"], []], "source": "local, the text says that the structure has changed and not how: here a 误入奇境 on each of the floors I to IV"}
+  },
+  "rogue_5_challenge_09": {
+    "coin.box": {"value": ["B_06_a", "B_07_a", "B_08_a", "B_09_a", "B_10_a", "U_6_a"], "source": "prts, 初始通宝 of the entry"},
+    "floor.before_end": {"value": [[["shop", "shop"]], [], [["gate", "battle"]], []], "source": "local, the text says that the structure has changed and not how: here a 误入奇境 on each of the floors I to IV"},
+    "floor.end": {"value": [["gate"], ["gate", "wish"], [], ["gate", "gate"], []], "source": "local, the text says that the structure has changed and not how: here a 误入奇境 on each of the floors I to IV"}
+  },
+  "rogue_5_challenge_10": {
+    "coin.box": {"value": ["F_14_a", "B_07_a", "B_07_a", "B_07_a", "B_07_a", "B_07_a", "B_07_a", "R_02_a", "R_10_a"], "source": "prts, 初始通宝 of the entry"}
+  }
+}

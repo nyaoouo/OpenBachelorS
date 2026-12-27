@@ -1,6 +1,6 @@
 from ...user.guide import mapping_items
 from . import theme_of
-from .challenge import refresh_challenges
+from .challenge import investigation, refresh_challenges
 from .seed_mode import refresh_seed_modes, typed_seed
 
 
@@ -8,10 +8,18 @@ ORDINARY_MODES = ("NORMAL", "EASY")
 
 
 def ordinary_map(game):
-    """Whether a run plays the ordinary map of its theme: an ordinary run or a month squad, never an investigation."""
+    """Whether a run plays the ordinary map of its theme; of the investigations those without a map of their own."""
+    if game["mode"] == "CHALLENGE":
+        registration = investigation(game["predefined"])
+        return registration is not None and not registration[1].own_map
     return game["mode"] == "MONTH_TEAM" or game["mode"] in ORDINARY_MODES and not (
         "predefined" in game and game["predefined"]
     )
+
+
+def season_rules(game):
+    """Whether the talents and the opened relics of its season count in a run, whatever map it plays."""
+    return ordinary_map(game) or game["mode"] == "CHALLENGE" and investigation(game["predefined"]) is not None
 
 
 def roguelike_init(theme, mode, grade):

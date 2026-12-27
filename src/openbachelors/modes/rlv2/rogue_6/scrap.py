@@ -147,6 +147,7 @@ def add_scrap(scrap, progress, item_id):
         "useCnt": scrap_use_count(item_id), "ts": int(faketime()),
     }
     acquired = progress.setdefault("acquired", [])
+    progress.setdefault("gainTypes", []).append(catalogue["scrapItemToType"][item_id])
     if item_id not in acquired:
         acquired.append(item_id)
     good = GOODS.get(item_id)

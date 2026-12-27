@@ -8,8 +8,8 @@ from ....resource.stock_base import log_unsupported
 from ...run_economy import economy
 from ..game import roguelike_theme
 from ..meta import roguelike_talent_ids
-from .coin_effects import copper_supported
-from .copper import change_target, coin_name, copper_data, count_level
+from .coin_effects import RARE_SHELVES, copper_supported
+from .copper import KEPT_COINS, change_target, coin_name, copper_data, count_level, gild_target
 from .squads import squad_fields
 
 
@@ -67,6 +67,7 @@ def exchanged_coins(bag, levels, place, locked=()):
     locked: coins which count as held, those on the shelves of 易与.
     """
     data, rng = copper_data(), Random(place)
+    levels = {key: level for key, level in levels.items() if bag[key]["id"] not in KEPT_COINS}
     held = [*locked, *(coin["id"] for key, coin in bag if key not in levels)]
     drawn = {}
     for key, level in levels.items():
@@ -95,7 +96,9 @@ def gilded_coins(coin_id):
 
 def offered_coin(coin_id, grade, rng):
     """The change item which offers the coin, at times with a 品相."""
-    if rng.random() < economy("coin.gild_chance") * grade and (forms := gilded_coins(coin_id)):
+    if sure := economy("coin.sure_gild"):
+        coin_id = gild_target(coin_id, sure)
+    elif rng.random() < economy("coin.gild_chance") * grade and (forms := gilded_coins(coin_id)):
         coin_id = rng.choice(forms)
     change_map = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"][THEME]["copper"]["changeCopperMap"]
     return next(change for change, target in change_map if target == coin_id)
@@ -164,6 +167,10 @@ class CoinRoute:
 
     def shop_theme_slots(self, current):
         return super().shop_theme_slots(current) if self.takes_coins(current) else 0
+
+    def shelf_rarity(self, current):
+        thrown = self.takes_coins(current) and self.coin_system_open(current, RARE_SHELVES)
+        return economy("coin.shelf_rarity") if thrown else super().shelf_rarity(current)
 
     def add_shop_offers(self, current, offers):
         sold = super().add_shop_offers(current, offers)

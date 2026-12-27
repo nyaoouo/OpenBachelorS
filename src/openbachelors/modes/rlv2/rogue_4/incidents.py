@@ -243,7 +243,7 @@ REWARD_POOLS = {
         _shuffled(rng, [item_id for item_id in KING_RELICS if item_id not in _held(route)])
         + _drawn(rng, [relic for relic in _relics(route) if relic[0] not in KING_RELICS])
     ),
-    "pool_inspiration": lambda route, rng: _shuffled(rng, inspiration_items()),
+    "pool_inspiration": lambda route, rng: list(dict.fromkeys(_shuffled(rng, inspiration_items()))),
     "pool_thought_rare": lambda route, rng: _shuffled(rng, _rare_thoughts(route)),
     "pool_recruit_pair": lambda route, rng: _shuffled(rng, PAIR_TICKETS),
 }

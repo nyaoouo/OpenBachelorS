@@ -18,6 +18,7 @@ INVESTIGATIONS = {
     SAMI_MERCHANT: Investigation(
         starting_relics=(SAMI_MERCHANT_GOBLET, SAMI_MERCHANT_LANCE),
         prerequisites=("rogue_3_challenge_01",),
+        own_map=True,
         marker=("samiMerchantInvestigation", 1),
         scenes={"scene_ro3_rest1_enter": {"choice_leave": 0}},
         battle_gold_only=True,
@@ -25,6 +26,7 @@ INVESTIGATIONS = {
     SAMI_GUARD: Investigation(
         starting_relics=(),
         prerequisites=("rogue_3_challenge_01",),
+        own_map=True,
         scenes={
             "scene_ro3_rest1_enter": {"choice_ro3_rest1_1": 3, "choice_ro3_rest1_3": 3, "choice_leave": 0},
             "scene_ro3_rest1_1": {"choice_leave": 0},
@@ -34,6 +36,7 @@ INVESTIGATIONS = {
     SAMI_TRAVELER: Investigation(
         starting_relics=("rogue_3_relic_legacy_75", "rogue_3_relic_legacy_78", "rogue_3_relic_legacy_81"),
         prerequisites=("rogue_3_challenge_01",),
+        own_map=True,
         marker=(SAMI_TRAVELER_RUN, SAMI_TRAVELER_VERSION),
         scenes={"scene_ro3_rest1_enter": {"choice_leave": 0}},
     ),

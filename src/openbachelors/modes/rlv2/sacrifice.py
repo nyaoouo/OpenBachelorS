@@ -11,7 +11,7 @@ from .nodes import (
     node_scene,
     normal_run,
     place_variable_cell,
-    talent_unlocked,
+    node_unlocked,
     variable_cell_kind,
 )
 from .relic_draw import draw_relics
@@ -91,7 +91,7 @@ class SacrificeNodes(DrawnNodes):
 
     def unlocked(self, route, theme):
         talent = next(iter(theme_of(theme).nodes.sacrifice.events.values()))["talent"]
-        return talent is None or talent_unlocked(route, talent)
+        return talent is None or node_unlocked(route, talent)
 
     def room(self, route, floor):
         theme = self.content(route)

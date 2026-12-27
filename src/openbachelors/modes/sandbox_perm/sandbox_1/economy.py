@@ -291,6 +291,10 @@ def craft_item(world, request):
     if category == "tactical":
         record_v2_economy_activity(world, category, item, made)
     elif world._require_main_world() is None:
+        from .progress import _ledger
+
+        totals = _ledger(world).setdefault("playerSummary", {})
+        totals["build"] = totals.get("build", 0) + made
         add_mission_totals(world.player_data, SandboxBuildings=made)
     return {"item": item_result(item, made), "toSquad": False}
 

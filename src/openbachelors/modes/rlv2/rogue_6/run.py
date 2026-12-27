@@ -1543,6 +1543,7 @@ class Rlv2Theme6BasicManager(
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
             path = self.grid_path if self.vehicle_landing is None and self.grid_path else [self.get_current_node()["index"]]
             distance = len(path) if origin is None else sum(abs(position[axis] - origin[axis]) for axis in ("x", "y"))
+            progress["walks"] = progress.get("walks", 0) + int(origin is None)
             apply_goods(current, progress, "move", distance=distance)
             node = self.get_current_node()
             target = self.entered_node_type()

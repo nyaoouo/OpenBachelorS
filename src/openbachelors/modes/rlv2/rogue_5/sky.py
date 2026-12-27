@@ -14,7 +14,7 @@ from ..relic_draw import draw_relics
 from ..relics import node_rewards
 from ..route import theme_module
 from .candle import YAN_CANDLE_BUFF
-from .challenge import KEPT_CANDLES, SKY_GATES, SKY_SHAPES
+from .challenge import KEPT_CANDLES, SKY_SHAPES
 from .coin_effects import SKY_CANDLES
 from .relics import SKY_CANDLE, sky_candles
 from .sky_gate import (
@@ -302,9 +302,7 @@ class SkyRoute:
         super().place_floor_nodes(zone, floor)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         if has_sky(progress):
-            preset = self.player_data["rlv2"]["current"]["game"]["predefined"]
-            gates = SKY_GATES.get(preset, economy("sky.gates"))
-            for node_id in place_gates(zone, floor, self.get_node_idx, gates):
+            for node_id in place_gates(zone, floor, self.get_node_idx, economy("sky.gates")):
                 register_host(progress, zone["index"], node_id, SCENES)
 
     def logical_floor(self, zone_index):

@@ -6,7 +6,7 @@ from ....const.filepath import CHARACTER_TABLE
 from ....push_message import message, push
 from ....util.const_json_loader import const_json_loader
 from ....util.faketime import faketime
-from ...run_economy import economy
+from ...run_economy import economy, floor_value
 from ..game import (
     NORMAL_ENDING_TIMES,
     RUN_PROGRESS,
@@ -20,7 +20,7 @@ from ..game import (
 )
 from ..challenge import BATTLE_NODES, challenge_variant
 from ..challenge_map import SACRIFICE
-from .challenge import SARKAZ_CURSES, SARKAZ_SACRIFICE_SCENE
+from .challenge import INVESTIGATIONS, RECRUIT_GROUPS, SARKAZ_CURSES
 from ..items import (
     apply_run_resource,
     available_run_relics,
@@ -38,6 +38,7 @@ from .shop import ShopMixin
 from .trader import TraderMixin
 from .weights import WeightMixin
 from .wishes import WishMixin
+from .thoughts import ThoughtMixin
 from .talents import TalentMixin
 from .nodes import thought_pool
 from . import ending_3 as angel_route
@@ -70,7 +71,7 @@ from ..run import LEFT_BATTLE, Rlv2BasicManager
 
 class Rlv2Theme4BasicManager(
     WaitingBattleRoute, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
-    TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
+    ThoughtMixin, TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
     WeightMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
 ):
     theme_route = sarkaz_route
@@ -92,10 +93,20 @@ class Rlv2Theme4BasicManager(
         self.start_node_upgrade(rlv2_obj, progress)
         self.recall_last_run(rlv2_obj["game"], progress)
 
-    def apply_investigation_floor(self, zone, floor, seed, types, preset):
-        if preset == SARKAZ_CURSES and floor in (2, 3, 4):
-            node = zone["nodes"][self.get_node_idx(2, 0)]
-            node.update(type=SACRIFICE, realContent={"scene": SARKAZ_SACRIFICE_SCENE})
+    def investigation_started(self, current, preset):
+        rules, theme = INVESTIGATIONS[preset], roguelike_theme(self.theme_id)
+        for thought in rules.thoughts:
+            self.grant_band_item(current, theme, thought, 1)
+        if rules.more_limit:
+            self.grant_band_item(current, theme, "rogue_4_max_weight", rules.more_limit)
+
+    def initial_tickets(self, current, group, progress):
+        if group in RECRUIT_GROUPS:
+            return tuple(f"{self.theme_id}_recruit_ticket_{kind}" for kind in RECRUIT_GROUPS[group])
+        return super().initial_tickets(current, group, progress)
+
+    def more_chests(self, current):
+        return super().more_chests(current) + economy("battle.more_chest_chance")
 
     def investigation_node_rewards(self, theme, current, node_type):
         if node_type == "SACRIFICE" and challenge_variant(current["game"]) == SARKAZ_CURSES:
@@ -598,7 +609,10 @@ class Rlv2Theme4BasicManager(
             node["type"] = SACRIFICE
 
     def hold_plain_battle(self, zone, floor):
-        """The horn turns an ordinary battle into the door to 天使之城: add one if none was drawn."""
+        """The horn turns an ordinary battle into the door to 天使之城: add one on a floor with battles which drew none."""
+        rows = economy("floor.first_weights"), economy("floor.kind_weights")
+        if not any(floor_value(row, floor).get("battle") for row in rows):
+            return
         nodes, battle = zone["nodes"], self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)
         donors = {stage for stage, _ in sarkaz_route.IMPECCABLE_DONORS.values()}
         if any(node["type"] == battle and node["stage"] not in donors for node in nodes.values()):
@@ -1112,6 +1126,10 @@ class Rlv2Theme4BasicManager(
             progress[sarkaz_route.SACRIFICE_COMMIT] = "lotus"
             self.save_lotus_route(plan["state"])
             prop["gold"] -= plan["goldCost"]
+            if plan["goldCost"]:
+                self.record_node_fact(
+                    "item_spend", itemId=f"{self.theme_id}_gold", count=plan["goldCost"], source="scene",
+                )
             if item_id := plan["relicId"]:
                 self.add_run_relic(item_id)
                 items.append({"id": item_id, "count": 1, "type": "RELIC"})

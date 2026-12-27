@@ -641,6 +641,8 @@ def _battle_snapshot(request, day):
 
 
 def battle_finish(player, request, theme, summary, config, metadata):
+    from .player_summary import record_buildings
+
     current = _current(theme)
     run = metadata["run"]
     try:
@@ -762,6 +764,7 @@ def battle_finish(player, request, theme, summary, config, metadata):
         and stage["stageId"] in config["exploreStageData"]
     ):
         totals = run.get("processedGoods", {}).copy()
+        record_buildings(run, config, built)
         for item_id in PROCESSED_GOODS:
             count = built.get(item_id)
             if type(count) is int and count > 0:
@@ -893,9 +896,12 @@ def event_choice(player, request, theme, summary, config, metadata):
 
     items = offer["rewardItemList"].copy()
     if items:
+        from ..player_summary import count_item
+
         bag = current["bag"].copy()
         for item in items:
             _add_to_bag(bag, item["id"], item["count"])
+            count_item(run, "resources", item["id"], item["count"])
         current["bag"] = bag
     reply = {"items": items, "finish": True}
     if choice["charInstIds"]:

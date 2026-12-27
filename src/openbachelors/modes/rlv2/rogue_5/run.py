@@ -1,15 +1,10 @@
 """The run of a rogue_5 game."""
-from random import Random
-
 from ..game import RUN_PROGRESS, roguelike_pending
-from ..map import available_stages, stage_choices
 from ..shop import shop_content
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
-from .challenge import KEPT_CANDLES, YAN_COPPERS
 from .coin_gain import CoinRoute
 from .coin_moments import CoinMoments
-from .copper import BASE_BAG, INVESTIGATION_BAG, initialize_copper_bag
 from .masters import MasterRoute
 from .relics import bank_share
 from .rules import SKY_SHOP, SMOKE, RulesRoute
@@ -38,22 +33,6 @@ class Rlv2Theme5BasicManager(
     SkyEffectRoute, SkyBattleRoute, SkyShopRoute, SkySwapRoute, SkyRoute, MasterRoute, WaitingBattleRoute, AgentRoute,
     TalentRoute, CoinMoments, CoinRoute, ThrowRoute, RulesRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
-    def investigation_started(self, current, preset):
-        if preset == YAN_COPPERS:
-            initialize_copper_bag(current, INVESTIGATION_BAG)
-        elif preset == KEPT_CANDLES:
-            initialize_copper_bag(current, (*BASE_BAG, "rogue_5_copper_U_6_a"))
-
-    def apply_investigation_floor(self, zone, floor, seed, types, preset):
-        if preset != YAN_COPPERS:
-            return
-        battles, _, _ = stage_choices(self.theme_id)
-        used_stages = {node.get("stage") for node in zone["nodes"].values()}
-        elite = [stage for stage in available_stages(battles, floor, "e") if stage not in used_stages]
-        rng = Random(f"{seed}:yan-investigation-elite:{floor}")
-        first = zone["nodes"][self.get_node_idx(1, 0)]
-        first.update(type=types["elite"], stage=rng.choice(elite))
-
     def rlv2_createGame(self):
         super().rlv2_createGame()
         if not self.player_data.is_opening:

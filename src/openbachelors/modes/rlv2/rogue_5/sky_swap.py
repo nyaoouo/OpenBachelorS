@@ -293,8 +293,10 @@ class SkySwapRoute:
         lit = 0
         for key, coin in current["module"]["copper"]["bag"]:
             kind = gild or rng.choice([*GILD_BOX.values()])
-            coin["id"] = gild_target(coin["id"], kind)
             coin["isDrawn"] = False
+            if (target := gild_target(coin["id"], kind)) is None:
+                continue
+            coin["id"] = target
             lit += kind == LIGHT
             self.record_node_fact("copper_gild", coinKey=key, coinId=coin["id"], gildType=kind)
         self.box_changed(current)

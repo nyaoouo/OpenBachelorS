@@ -27,8 +27,8 @@ from .shop import ACTIVE_TOOL_SHELVES, active_tool_count, as_battle_shop, is_sho
 from .shop_refresh import shop_refresh_fields, shop_refresh_goods, shop_refresh_quote
 from .chests import ChestRoute
 from .challenge import (
-    investigation,
     investigation_marker,
+    investigation_rules,
     challenge_experience,
     challenge_init,
     predefined_levels,
@@ -173,13 +173,18 @@ class Rlv2BasicManager(ChestRoute):
         self.grid_path = ()
         self.replay_delta = None
         bind_run(self.run_draw_place)
-        bind_economy("rlv2", theme_id, self.run_tier)
+        bind_economy("rlv2", theme_id, self.run_tier, self.run_preset)
         relic_unlock.bind_run_relics(player_data)
 
     def run_tier(self):
         """The tier of numbers the current run took at its start, None for a run without one."""
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS) if self.player_data.is_opening else None
         return progress.get("economyTier") if progress else None
+
+    def run_preset(self):
+        """The investigation whose rows hold in the current run, None in another run."""
+        game = self.player_data["rlv2"]["current"]["game"] if self.player_data.is_opening else None
+        return game["predefined"] if game is not None and "mode" in game and game["mode"] == "CHALLENGE" else None
 
     def run_draw_place(self):
         """The progress that holds the seed of the current run and the player's place in it."""
@@ -208,6 +213,7 @@ class Rlv2BasicManager(ChestRoute):
                 init_obj = month_team_init(detail, predefined_id, mode_grade)
             elif mode == "CHALLENGE":
                 init_obj = challenge_init(detail, mode_grade, predefined_id)
+                bind_economy("rlv2", self.theme_id, self.run_tier, lambda: predefined_id)
             else:
                 init_obj = roguelike_init(detail, mode, mode_grade)
         else:
@@ -324,7 +330,9 @@ class Rlv2BasicManager(ChestRoute):
             if mode == "CHALLENGE" and (marker := investigation_marker(predefined_id)) is not None:
                 key, version = marker
                 progress[key] = version
-            levels = predefined_levels(detail, {**game, "theme": self.theme_id}, progress)
+            themed_game = {**game, "theme": self.theme_id}
+            levels = predefined_levels(detail, themed_game, progress)
+            rules = investigation_rules(themed_game, progress)
             # The common table also holds the levels which only a squad opens.
             rlv2_obj["player"]["property"] = starting_roguelike_property(init_obj, len(levels) if levels else 10)
             rlv2_obj["buff"]["tmpHP"] = 0
@@ -342,6 +350,10 @@ class Rlv2BasicManager(ChestRoute):
                 rlv2_obj["player"]["pending"] = month_team_pending(
                     self.theme_id, team, init_obj, init_band_relic_dict
                 )
+            if rules is not None and (rules.operators or init_groups is None):
+                first = rlv2_obj["player"]["pending"][0]
+                first["content"]["initRelic"]["step"] = [1, 1]
+                rlv2_obj["player"]["pending"] = [first]
             if self.theme_route is not None and ordinary_map(game):
                 outer = self.player_data["rlv2"]["outer"][self.theme_id]
                 progress[THEME_ROUTE] = self.theme_route_open(outer)
@@ -355,13 +367,15 @@ class Rlv2BasicManager(ChestRoute):
         self.player_data["rlv2"]["current"] = rlv2_obj
         if self.player_data.is_opening and mode == "CHALLENGE":
             current = self.player_data["rlv2"]["current"]
-            _, preset = investigation(predefined_id)
-            for relic_id in preset.starting_relics:
+            for relic_id in rules.starting_relics:
                 self.add_run_relic(relic_id)
+            if rules.random_relics:
+                self.add_run_relic(Random(f"{seed}:start-relic").choice(rules.random_relics))
+            self.add_operators(rules.operators)
             self.investigation_started(current, predefined_id)
 
     def investigation_started(self, current, preset):
-        """After the new investigation's current run and starting relics are stored."""
+        """After the new investigation's current run, starting relics and operators are stored."""
 
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
         """Once in an opening createGame, before the new run is stored.
@@ -435,6 +449,9 @@ class Rlv2BasicManager(ChestRoute):
         current["player"]["pending"] = pending_lst
         if self.player_data.is_opening:
             self.squad_chosen(current)
+            if not pending_lst:
+                # Without recruit pages the client asks for nothing before it shows the map.
+                self.rlv2_finishEvent()
 
     def squad_chosen(self, current):
         """After an opening run has its squad and the operators it brings, before the first tickets."""
@@ -759,6 +776,10 @@ class Rlv2BasicManager(ChestRoute):
         floor = self.logical_floor(self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
         return floor_value(economy("shop.relic_slots"), floor)
 
+    def shelf_rarity(self, current):
+        """When the relic shelf of a shop is drawn: the weights of the rarities."""
+        return economy("shop.relic_rarity")
+
     def shop_theme_slots(self, current):
         """When the relic shelf of a shop is drawn: how many of its places the goods of the season take."""
         return economy("shop.theme_slots")
@@ -837,12 +858,13 @@ class Rlv2BasicManager(ChestRoute):
             changes = ticket_changes(theme, current["inventory"], "shop")
             offers = [(changes.get(item_id, item_id), price) for item_id, price in offers]
             outer = self.player_data["rlv2"]["outer"][self.theme_id]
-            extra = extra_shop_goods(theme, outer["bank"]) if "bank" in outer else 0
+            challenge = current["game"]["mode"] == "CHALLENGE"  # without the bank and what it opened
+            extra = extra_shop_goods(theme, outer["bank"]) if "bank" in outer and not challenge else 0
             tools = [item_id for item_id in self.shelf_tools(current, theme, progress, floor) if item_id not in bought]
             slots = self.shop_relic_slots() + extra + ticket_slots - len(offers)
             slots -= len(tools) + self.shop_theme_slots(current)
             self.add_shop_relics(current, theme, relics)
-            shelf = draw_relics(run_random, relics, slots, economy("shop.relic_rarity"))
+            shelf = draw_relics(run_random, relics, slots, self.shelf_rarity(current))
             shelf = self.settle_shop_shelf(current, theme, relics, shelf)
             special_prices, relic_price = economy("shop.special_prices"), economy("shop.relic_price")
             offers += [
@@ -1266,26 +1288,28 @@ class Rlv2BasicManager(ChestRoute):
         return False
 
     def is_story_scene(self, scene_id):
+        route = self.active_theme_route()
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
-            if investigation_scene_choices(current["game"], scene_id, progress=progress) is not None:
+            # A run with a side route plays the ordinary scenes.
+            if route is None and investigation_scene_choices(current["game"], scene_id, progress=progress) is not None:
                 return True
             if self.owns_extra_story_scene(current, scene_id):
                 return True
-        if route := self.active_theme_route():
+        if route:
             return scene_id in route.SCENES
         return self.player_data.is_opening and is_configured_scene(self.theme_id, scene_id)
 
     def story_scene(self, scene_id):
         current = self.player_data["rlv2"]["current"]
         theme = roguelike_theme(self.theme_id)
+        if route := self.active_theme_route():
+            return route.scene(current, scene_id)
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS)
         counts = investigation_scene_choices(current["game"], scene_id, progress=progress)
         if counts is not None:
             return investigation_scene(theme, scene_id, counts)
-        if route := self.active_theme_route():
-            return route.scene(current, scene_id)
         population = current["player"]["property"]["population"]
         module = current["module"]
         lamp = module["san"]["sanity"] if "san" in module else 0
@@ -1708,6 +1732,17 @@ class Rlv2BasicManager(ChestRoute):
         char = self.run_recruit_option(source, inst_id, limited=False)
         char.update(type="FREE", troopInstId=inst_id)
         return [char]
+
+    def add_operators(self, char_ids):
+        """The elite operators an investigation starts with, fully promoted."""
+        troop = self.player_data["rlv2"]["current"]["troop"]["chars"]
+        presets = const_json_loader[ROGUELIKE_TOPIC_TABLE]["constant"]["predefinedChars"]
+        for char_id in char_ids:
+            inst_id = self.get_next_char_inst_id()
+            source = player_data_template["troop"]["chars"][str(get_char_num_id(char_id))].copy()
+            char = self.run_recruit_option(source, inst_id, limited=False)
+            char.update(type=presets[char_id]["recruitType"], troopInstId=inst_id)
+            troop[inst_id] = char
 
     def add_squad_characters(self, theme, band_id):
         troop = self.player_data["rlv2"]["current"]["troop"]["chars"]
@@ -2295,13 +2330,19 @@ class Rlv2BasicManager(ChestRoute):
             ][active_tool_id]["buffs"].copy()
             unkeep_buff += active_tool_buff_lst
 
-        difficulty_buff_lst = self.get_difficulty_buff_lst(mode_grade)
-        unkeep_buff += difficulty_buff_lst
+        if mode != "CHALLENGE" or theme_of(self.theme_id).investigation_difficulty:
+            unkeep_buff += self.get_difficulty_buff_lst(mode_grade)
 
-        floor_difficulty = self.get_floor_difficulty(mode, mode_grade)
+        rules = investigation_rules(
+            self.player_data["rlv2"]["current"]["game"], self.player_data.extra_save.save_obj.get(RUN_PROGRESS),
+        )
+        floor_difficulty = rules.enemy_grade if rules is not None else 0
+        floor_difficulty = floor_difficulty or self.get_floor_difficulty(mode, mode_grade)
         if floor_difficulty:
             stage_buff_lst = self.get_stage_buff_lst(floor_difficulty)
             unkeep_buff += stage_buff_lst
+        if rules is not None:
+            unkeep_buff += deepcopy(list(rules.battle_buffs))
 
         return unkeep_buff
 
@@ -2687,16 +2728,22 @@ class Rlv2BasicManager(ChestRoute):
             return self.unavailable_theme_action()
         theme = roguelike_theme(self.theme_id)
         kind = theme["items"][reward["id"]]["type"]
+        count = reward["count"]
         if kind == "RELIC":
             self.add_run_relic(reward["id"])
         elif kind in ("UPGRADE_TICKET", "RECRUIT_TICKET"):
             self.add_run_tickets([reward["id"]] * reward["count"], "battle")
+        elif kind == "GOLD":
+            # An effect of the season may add ingots.
+            before = current["player"]["property"]["gold"]
+            self.take_battle_item(current, kind, reward["id"], count)
+            count = current["player"]["property"]["gold"] - before
         else:
-            self.take_battle_item(current, kind, reward["id"], reward["count"])
+            self.take_battle_item(current, kind, reward["id"], count)
         group["done"] = true
         current["player"]["pending"] = pending
         record_roguelike_fact(
-            self.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="battle",
+            self.player_data, "item_gain", itemId=reward["id"], count=count, source="battle",
         )
 
     def investigation_battle_ending(self, current, preset, stage_id, ending):

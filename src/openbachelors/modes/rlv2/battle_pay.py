@@ -17,7 +17,6 @@ _FLOOR_STAGE = re.compile(r"ro\d+_[ne]_(\d+)_\d+")
 _BOSS_STAGE = re.compile(r"ro\d+_b_\d+(_[a-e])?(_dlc1)?")
 _VARIANT = re.compile(r"(_[a-c])?(_dlc1)?$")
 PROFESSIONS = ("pioneer", "warrior", "tank", "sniper", "caster", "support", "medic", "special")
-PROFESSION_TICKETS = dict.fromkeys(PROFESSIONS, 1)
 
 
 @cache
@@ -84,7 +83,7 @@ def ticket_options(stage_id, kind):
 
 
 def default_ticket_weights(kind):
-    return economy("battle.boss_ticket_weights") if kind == BOSS else PROFESSION_TICKETS
+    return economy("battle.boss_ticket_weights") if kind == BOSS else economy("battle.ticket_weights")
 
 
 def _relic_sum(theme, inventory, key):

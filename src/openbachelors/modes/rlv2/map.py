@@ -100,6 +100,17 @@ def draw_columns(floor, column_weights, room, rng):
     return [*columns, *fixed]
 
 
+def draw_ends(floor, room):
+    """Kinds of the end cells of a floor of drawn kinds; those which come once a run are taken from the room."""
+    ends = []
+    for kind in floor_value(economy("floor.end"), floor):
+        if kind == "incident":
+            kind = kind if room.get(kind, 0) > 0 else "shop"
+            room[kind] -= 1
+        ends.append(kind)
+    return ends
+
+
 def add_columns(columns, rng, stages, add, *, branching=False):
     """Add and link the columns before the end column; the order of its draws decides the floor."""
     lane = rng.choice((1, 2))
@@ -148,8 +159,10 @@ def build_map_floor(
         return entry
 
     stages = {"battle": available_stages(battles, floor, "n"), "elite": available_stages(battles, floor, "e")}
+    ends = []
     if drawn:
         room = {**dict.fromkeys(types, inf), **{kind: cells for kind, (_, cells) in hosted.items()}}
+        ends = draw_ends(floor, room)
         kinds = draw_columns(floor, random_weights(floor), room, rng)
         if route is not None and route.get("extra_scene"):
             kinds[-1] = kinds[-1][:EXTRA_SCENE_ROW]
@@ -161,9 +174,22 @@ def build_map_floor(
         columns.insert(0, [entry])
 
     end_column = len(columns)
-    ends = (drawn and floor_value(economy("floor.end"), floor)) or ("shop",)
-    ends = [kind if kind in node_types else "shop" for kind in ends]
+    ends = [kind if kind in node_types else "shop" for kind in ends] or ["shop"]
+    used, end_stages = {node.get("stage") for node in nodes.values()}, {}
+    for kind, pool in (*stages.items(), ("boss", middle)):
+        if kind in ends:
+            pool = [stage for stage in pool if stage not in used] or pool
+            end_stages[kind] = cycle(rng.sample(pool, len(pool)))
     last = []
+
+    def add_behind(scene_node):
+        """The cell behind a scene in the end column: the battle which stands beside the scene, else an exit."""
+        x, y, target = end_column + 1, scene_node["pos"]["y"], last[0]
+        if "stage" in target:
+            kind = next(kind for kind, number in types.items() if number == target["type"])
+            return add(x, y, kind, stage=target["stage"], end="zone_end" in target)
+        return add(x, y, "shop" if ends[0] == "incident" else ends[0], end=True)
+
     if floor == 3 and middle:
         boss = add(end_column, 0, "boss", stage=rng.choice(middle), end=drawn)
         if not drawn:
@@ -193,27 +219,22 @@ def build_map_floor(
                 boss["next"] = [exit_node["pos"]]
         elif not final_stages:
             for kind in ends:
-                last.append(add(end_column, len(last), kind, end=True))
+                stage = next(end_stages[kind]) if kind in end_stages else None
+                last.append(add(end_column, len(last), kind, stage=stage, end=True))
         if route is None and extra_scene is not None:
             incident = add(end_column, len(last), "incident")
             incident["realContent"] = {"scene": extra_scene}
-            exit_node = add(end_column + 1, incident["pos"]["y"], ends[0], end=True)
-            incident["next"] = [exit_node["pos"]]
+            incident["next"] = [add_behind(incident)["pos"]]
             last.append(incident)
 
     scenes = (route["scene"],) if route is not None else ()
     for scene in filter(None, scenes):
         incident = add(end_column, len(last), "incident")
         incident["realContent"] = {"scene": scene}
-        position = incident["pos"]
-        target = last[0]
-        if "stage" in target:
-            following = add(end_column + 1, position["y"], "boss", stage=target["stage"], end="zone_end" in target)
-            if target["next"]:
-                exit_node = add(end_column + 2, position["y"], "shop", end=True)
-                following["next"] = [exit_node["pos"]]
-        else:
-            following = add(end_column + 1, position["y"], ends[0], end=True)
+        following = add_behind(incident)
+        if last[0]["next"]:
+            exit_node = add(end_column + 2, incident["pos"]["y"], "shop", end=True)
+            following["next"] = [exit_node["pos"]]
         incident["next"] = [following["pos"]]
         last.append(incident)
 

@@ -6,7 +6,7 @@ from ...run_economy import economy
 from ....mission.missions import copy_mission_state
 from .hunt_dungeon_1 import HUNT_RIFT_FIRST_GIFT, launcher_supplied, place_hunt_prey
 from .layout import DAY, WEEK, fill_layouts, renew_blocks
-from .progress import record_v2_achievement
+from .progress import _ledger, record_v2_achievement
 from .rift_map import group_counts
 from .rift_registry import REVEAL_TARGET, RIFTS, UPGRADE_TARGET, rift_on_map, variant_rift
 from .runes import refresh_event_runes
@@ -757,6 +757,8 @@ def create_rift(world, _request):
         }
     info["settleInfo"] = None
     world.extra.pop(BATTLE_ATTEMPT_KEY, None)
+    totals = _ledger(world).setdefault("playerSummary", {})
+    totals["createRift"] = totals.get("createRift", 0) + 1
     return {}
 
 

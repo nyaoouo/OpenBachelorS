@@ -4,6 +4,7 @@ from dataclasses import replace
 from ...const.filepath import CHARACTER_TABLE, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from . import theme_of
+from .challenge_tasks import gold_spent
 from .meta import sync_roguelike_talent_points
 from .month_team import MONTH_TEAM, delivered_month, start_month_team
 from .progress import ORDINARY_MODES
@@ -340,10 +341,7 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
             for fact in facts
         )
     if template == "UseGold":
-        return sum(
-            fact["cost"] if fact["kind"] == "shop_refresh" else fact.get("goldCost", 0)
-            for fact in facts if fact["kind"] in ("shop_purchase", "shop_refresh", "choice_resolve")
-        )
+        return gold_spent(facts, detail)
     if template == "PassBattleStage":
         # Several eligible bosses also appear outside a hunt.
         stages = set(row["paramList"][1].split(","))
