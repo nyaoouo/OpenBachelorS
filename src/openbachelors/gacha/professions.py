@@ -1,7 +1,9 @@
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
-from ..const.filepath import CHARACTER_TABLE, RES_EXCEL_DIRPATH
+from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RES_EXCEL_DIRPATH
+from ..side_story.local_reopen import local_reopen_ids
 from ..util.const_json_loader import const_json_loader
 
 
@@ -14,6 +16,7 @@ COLLABORATION_SERIES = ("MH",)
 PROGRESSION_COLLABORATIONS = {"char_4019_ncdeer", "char_4067_lolxh"}
 SPECIAL_OPERATOR_TABLE = RES_EXCEL_DIRPATH + "special_operator_table.json"
 NON_GACHA_OPERATORS = "data/non_gacha_channel_operators.json"
+SHOP_APPROACHES = ("凭证交易所", "信用交易所")
 
 
 def special_operator_ids():
@@ -23,9 +26,19 @@ def special_operator_ids():
     return frozenset(key for key, _ in const_json_loader[SPECIAL_OPERATOR_TABLE]["operatorBasicData"])
 
 
+@cache
+def _reopened_event_operators():
+    """The operators given by the missions of the events which can be reopened."""
+    events = set(local_reopen_ids())
+    return frozenset(
+        reward["id"] for _, mission in const_json_loader[ACTIVITY_TABLE]["missionData"]
+        if mission["missionGroup"] in events for _, reward in mission["rewards"] or () if reward["type"] == "CHAR"
+    )
+
+
 def non_gacha_operator_ids():
     """The character ids with a non-gacha channel, which no local pool offers."""
-    return frozenset(key for key, _ in const_json_loader[NON_GACHA_OPERATORS])
+    return _reopened_event_operators().union(key for key, _ in const_json_loader[NON_GACHA_OPERATORS])
 
 
 def is_collaboration_operator(row):
@@ -84,6 +97,7 @@ class ProfessionPool:
                 and row["profession"] not in ("TOKEN", "TRAP")
                 and (self.profession is None or row["profession"] == self.profession)
                 and char_id not in excluded
+                and (self.profession is not None or row["itemObtainApproach"] not in SHOP_APPROACHES)
                 and (char_id in allowed_collaborations or not is_collaboration_operator(row))
             ):
                 rank = int(row["rarity"].removeprefix("TIER_")) - 1
