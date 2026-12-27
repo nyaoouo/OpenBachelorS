@@ -1,0 +1,305 @@
+{
+  "format": 1,
+  "activity": "act44sre",
+  "bundles": [
+    {
+      "name": "activity/[uc]act44sre.ab",
+      "file": "activity_[uc]act44sre.dat",
+      "memberSha256": "b289b0f6144ee091e79ec6541b0a54466c2e5426ee0bb7ea864d2d9199ea8cf9",
+      "metadata": {
+        "hash": "668bb50a5b96b7640c103e6e2722cc9a",
+        "md5": "5d586ac8377cc96ab6b895c5a88a7388"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "activity/commonassets.6b4de3.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "ui/[uc]stage.21c1d9.ab",
+          "ui/[uc]templatemission.52c695.ab",
+          "ui/skinselect/skin_preview_panel.98eb53.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act44sre/arts/ui/stage/[uc]homeentry.ab",
+      "file": "local_history_act44sre_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "86141dedfef2ce3e1e81307bd5eb3401dabd8f34e6e011a551d66bb3deb43725",
+      "metadata": {
+        "hash": "8e903704374fe71c0e1c90c10b854fc0",
+        "md5": "8e903704374fe71c0e1c90c10b854fc0"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act44sre/audio/sound_beta_2/music/act44side/m_sys_act44side_theme2.ab",
+      "file": "local_history_act44sre_audio_sound_beta_2_music_act44side_m_sys_act44side_theme2.dat",
+      "memberSha256": "2ff4d60588d97ade437f24a86cc146dbac6303b5ca47d74fce791e2cd5a5c7fd",
+      "metadata": {
+        "hash": "7a8b5bc2699503a321bed643221bd44e",
+        "md5": "7a8b5bc2699503a321bed643221bd44e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "raw/video/act44side/at01.usm",
+      "file": "raw_video_act44side_at01.dat",
+      "memberSha256": "32fc871a8cb6823ceb3f8dcf7d8d7a65e999916901f8440b9a48c1f8859f8f83",
+      "metadata": {
+        "hash": "3273e0f933428cd11ab2dd531d3c4993",
+        "md5": "3273e0f933428cd11ab2dd531d3c4993"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_act44sre.ab",
+      "file": "spritepack_ui_zone_home_theme_act44sre.dat",
+      "memberSha256": "e5d9ddb6b78ad4024b1e2477e872be48e61aac69c3ddf0721d1f52bbceaf9abd",
+      "metadata": {
+        "hash": "bef0d96bbd30742fdb30f3346b9c6f4a",
+        "md5": "9dd16e84e34e16202f05668785632718"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act44sre/prefabs/act44sre_activity_stage",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_activity_stage",
+      "path": "dyn/activity/[uc]act44sre/prefabs/act44sre_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/act44sre_map_decor_trackpoint",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_map_decor_trackpoint",
+      "path": "dyn/activity/[uc]act44sre/prefabs/act44sre_map_decor_trackpoint.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/act44sre_mission_view_holder",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_mission_view_holder",
+      "path": "dyn/activity/[uc]act44sre/prefabs/act44sre_mission_view_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/act44sre_template_shop",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_template_shop",
+      "path": "dyn/activity/[uc]act44sre/prefabs/act44sre_template_shop.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/act44sre_trackpoint",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_trackpoint",
+      "path": "dyn/activity/[uc]act44sre/prefabs/act44sre_trackpoint.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/mission/act44sre_custom_mission_res_holder",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_custom_mission_res_holder",
+      "path": "dyn/activity/[uc]act44sre/prefabs/mission/act44sre_custom_mission_res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/mission/act44sre_custom_mission_view_holder",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_custom_mission_view_holder",
+      "path": "dyn/activity/[uc]act44sre/prefabs/mission/act44sre_custom_mission_view_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/mission/act44sre_mission_claim_all_btn_view",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_mission_claim_all_btn_view",
+      "path": "dyn/activity/[uc]act44sre/prefabs/mission/act44sre_mission_claim_all_btn_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/mission/act44sre_mission_item_view",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_mission_item_view",
+      "path": "dyn/activity/[uc]act44sre/prefabs/mission/act44sre_mission_item_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/panel_act44sre_entry_01",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "panel_act44sre_entry_01",
+      "path": "dyn/activity/[uc]act44sre/prefabs/panel_act44sre_entry_01.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/panel_act44sre_entry_02",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "panel_act44sre_entry_02",
+      "path": "dyn/activity/[uc]act44sre/prefabs/panel_act44sre_entry_02.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/res_holder",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "res_holder",
+      "path": "dyn/activity/[uc]act44sre/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/shop/templateshop_shop_act44sre",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "templateshop_shop_act44sre",
+      "path": "dyn/activity/[uc]act44sre/prefabs/shop/templateshop_shop_act44sre.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/prefabs/shop/title_shop_act44sre",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "title_shop_act44sre",
+      "path": "dyn/activity/[uc]act44sre/prefabs/shop/title_shop_act44sre.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/zonemaps/act44sre_s_btn",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_s_btn",
+      "path": "dyn/activity/[uc]act44sre/zonemaps/act44sre_s_btn.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/zonemaps/act44sre_zone1_sp_stage_btn",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "act44sre_zone1_sp_stage_btn",
+      "path": "dyn/activity/[uc]act44sre/zonemaps/act44sre_zone1_sp_stage_btn.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/zonemaps/zone_map_act44sre_zone1",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "zone_map_act44sre_zone1",
+      "path": "dyn/activity/[uc]act44sre/zonemaps/zone_map_act44sre_zone1.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/zonemaps/zone_map_act44sre_zone2",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "zone_map_act44sre_zone2",
+      "path": "dyn/activity/[uc]act44sre/zonemaps/zone_map_act44sre_zone2.prefab"
+    },
+    {
+      "address": "activity/[uc]act44sre/zonemaps/zone_map_act44sre_zone3",
+      "bundle": "activity/[uc]act44sre.ab",
+      "asset": "zone_map_act44sre_zone3",
+      "path": "dyn/activity/[uc]act44sre/zonemaps/zone_map_act44sre_zone3.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act44sre",
+      "bundle": "local/history/act44sre/arts/ui/stage/[uc]homeentry.ab",
+      "asset": "act44sre",
+      "path": "dyn/arts/ui/stage/[uc]homeentry/act44sre.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act44sre",
+      "bundle": "spritepack/ui_zone_home_theme_act44sre.ab",
+      "asset": "act44sre",
+      "path": "dyn/arts/ui/stage/hometheme/act44sre.png"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act44side/m_sys_act44side_theme2_intro",
+      "bundle": "local/history/act44sre/audio/sound_beta_2/music/act44side/m_sys_act44side_theme2.ab",
+      "asset": "m_sys_act44side_theme2_intro",
+      "path": "dyn/audio/sound_beta_2/music/act44side/m_sys_act44side_theme2_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act44side/m_sys_act44side_theme2_loop",
+      "bundle": "local/history/act44sre/audio/sound_beta_2/music/act44side/m_sys_act44side_theme2.ab",
+      "asset": "m_sys_act44side_theme2_loop",
+      "path": "dyn/audio/sound_beta_2/music/act44side/m_sys_act44side_theme2_loop.ogg"
+    },
+    {
+      "address": "video/act44side/at01",
+      "bundle": "raw/video/act44side/at01.usm",
+      "asset": null,
+      "path": null
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act44sre",
+    "theme": "arts/ui/stage/hometheme/act44sre"
+  },
+  "monoScripts": [
+    {
+      "pathId": -2429691044919484072,
+      "record": "1d000000416374343453696465456e747279496e666f726d616e74506c7567696e00000000000000c94caa20201261ba1950169b28344e1c1d000000416374343453696465456e747279496e666f726d616e74506c7567696e0000001a000000546f72617070752e41637469766974792e416374343473696465000013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 5954546450882112452,
+      "record": "1b0000004163743434736964654163746976697479436f6e74726f6c6c65720000000000b1fd09db3ff7d77be05cf58c804e33671b0000004163743434736964654163746976697479436f6e74726f6c6c6572001a000000546f72617070752e41637469766974792e416374343473696465000013000000417373656d626c792d4353686172702e646c6c00"
+    }
+  ],
+  "assetMap": [
+    {
+      "aspect": "TEMPLATE_MISSION",
+      "key": "act44sre_custom_mission_res_holder",
+      "value": {
+        "resPath": "Activity/[UC]act44sre/Prefabs/act44sre_mission_view_holder",
+        "activity": "act44sre"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_MISSION",
+      "key": "act44sre_custom_mission_view_holder",
+      "value": {
+        "resPath": "Activity/[UC]act44sre/Prefabs/act44sre_mission_view_holder",
+        "activity": "act44sre"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "templateshop_shop_act44sre",
+      "value": {
+        "resPath": "Activity/[UC]act44sre/Prefabs/act44sre_template_shop",
+        "activity": "act44sre"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "title_shop_act44sre",
+      "value": {
+        "resPath": "Activity/[UC]act44sre/Prefabs/act44sre_template_shop",
+        "activity": "act44sre"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act44sre_zone1",
+      "value": {
+        "resPath": "Activity/[UC]act44sre/ZoneMaps/zone_map_act44sre_zone1",
+        "activity": "act44sre"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act44sre_zone2",
+      "value": {
+        "resPath": "Activity/[UC]act44sre/ZoneMaps/zone_map_act44sre_zone2",
+        "activity": "act44sre"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act44sre_zone3",
+      "value": {
+        "resPath": "Activity/[UC]act44sre/ZoneMaps/zone_map_act44sre_zone3",
+        "activity": "act44sre"
+      }
+    }
+  ]
+}

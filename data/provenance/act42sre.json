@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "User request to reopen 众生行记 as its official rerun act42sre. Opening notice 3044 on 2026-05-17, CN activity_table TYPE_ACT42SIDE.", "recorded": "2026-12-27"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 众生行记2026 https://prts.wiki/w/众生行记2026 section 甜梦会堂, EventShopList parsed in page order, 28 rows in four groups.", "recorded": "2026-12-27"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "CN announcement 3044 and PRTS 众生行记 2026 活动信赖获取提升干员, five names resolved against character_table.", "recorded": "2026-12-27"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 26-05-27-13-32-37_d44f28 vs 26-12-23-16-37-55-81331393, all 24 act42side levels remain in stock.", "recorded": "2026-12-27"}
+]

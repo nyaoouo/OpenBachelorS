@@ -9481,6 +9481,62 @@
         }
       ],
       "dynamicModels": []
+    },
+    "act42sre": {
+      "directory": "26-12-23-16-37-55-8b78ea146d1c636d",
+      "delta": "26-12-23-16-37-55-8b78ea146d1c636d/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act42sre.ab",
+          "path": "26-12-23-16-37-55-8b78ea146d1c636d/activity_[uc]act42sre.dat"
+        },
+        {
+          "name": "local/history/act42sre/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-8b78ea146d1c636d/local_history_act42sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "raw/video/act42side/mt01.usm",
+          "path": "26-12-23-16-37-55-8b78ea146d1c636d/raw_video_act42side_mt01.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act42sre.ab",
+          "path": "26-12-23-16-37-55-8b78ea146d1c636d/spritepack_ui_zone_home_theme_act42sre.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act44sre": {
+      "directory": "26-12-23-16-37-55-4340dbc3e0e9cca4",
+      "delta": "26-12-23-16-37-55-4340dbc3e0e9cca4/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act44sre.ab",
+          "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/activity_[uc]act44sre.dat"
+        },
+        {
+          "name": "local/history/act44sre/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/local_history_act44sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act44sre/audio/sound_beta_2/music/act44side/m_sys_act44side_theme2.ab",
+          "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/local_history_act44sre_audio_sound_beta_2_music_act44side_m_sys_act44side_theme2.dat"
+        },
+        {
+          "name": "raw/video/act44side/at01.usm",
+          "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/raw_video_act44side_at01.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act44sre.ab",
+          "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/spritepack_ui_zone_home_theme_act44sre.dat"
+        }
+      ],
+      "dynamicModels": []
     }
   },
   "files": [
@@ -26365,6 +26421,128 @@
       "member": "spritepack/ui_zone_home_theme_h1_act2bossrush_0.ab",
       "memberSha256": "0ec4d24e9be86fa7b7651887d05f598c4467a7b82efbd85e80e816b0cf4f862c",
       "memberBytes": 142628
+    },
+    {
+      "path": "26-12-23-16-37-55-8b78ea146d1c636d/activity_[uc]act42sre.dat",
+      "bytes": 6700036,
+      "sha256": "495bf2e16dad8be20b907b285fa05dd6164eba40579105e6aa344a59c0967f2e",
+      "cdnVersion": "26-05-27-13-32-37_d44f28",
+      "member": "activity/[uc]act42sre.ab",
+      "memberSha256": "7bd4e1e6f5dd211a69eeb13d2ecbe2e2ee79ec79f552e53f3815e4f8749e15c5",
+      "memberBytes": 7463588
+    },
+    {
+      "path": "26-12-23-16-37-55-8b78ea146d1c636d/delta.json",
+      "bytes": 9560,
+      "sha256": "f9610421ed5553b59d05cdf62eb15e3d888f4d008fcd5625ad93c577e43ca451"
+    },
+    {
+      "path": "26-12-23-16-37-55-8b78ea146d1c636d/local_history_act42sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-05-27-13-32-37_d44f28",
+      "member": "local/history/act42sre/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "49ea4cc3c3ebe23a1c4b1c4a8491460e5e01d2a452f2c909b2439367297fe66b",
+      "memberBytes": 528291,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 488629,
+        "sha256": "c87b350472e81d3d36105db9e5231bcedf3c1de75e0b6f3504b42464b8f41d16",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "1d9cbb1087a3942c8c10e29ccd17440d268406556db845d40bc85b18627eb8d0",
+        "memberBytes": 503203
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-8b78ea146d1c636d/patches.zip",
+      "bytes": 345,
+      "sha256": "d2d288432d1a059bc6ba67f1a31b54832856b76b129c7340c97baf497aec17fd"
+    },
+    {
+      "path": "26-12-23-16-37-55-8b78ea146d1c636d/raw_video_act42side_mt01.dat",
+      "bytes": 71201686,
+      "sha256": "5454581edea805ed168a66a1b796f52b19acc9d30aa065b2b0535cce939d6782",
+      "cdnVersion": "26-05-27-13-32-37_d44f28",
+      "member": "raw/video/act42side/mt01.usm",
+      "memberSha256": "4b46ade757914d07c9ad3b7da8dc2f69462e8e1d9e93b0aa4feb60ce3ab465d0",
+      "memberBytes": 72098080
+    },
+    {
+      "path": "26-12-23-16-37-55-8b78ea146d1c636d/spritepack_ui_zone_home_theme_act42sre.dat",
+      "bytes": 425190,
+      "sha256": "ab702ca25ca7b870257c6411a90d4d7488e3fd8df5f38fb7c9574d8ecc546c46",
+      "cdnVersion": "26-05-27-13-32-37_d44f28",
+      "member": "spritepack/ui_zone_home_theme_act42sre.ab",
+      "memberSha256": "aa6693c27fc52abd7c11e38418bd1d05f3a5acfe05fc13a53d03fbb0bd02ecc4",
+      "memberBytes": 447756
+    },
+    {
+      "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/activity_[uc]act44sre.dat",
+      "bytes": 7116640,
+      "sha256": "f08a72f0e13692b24f4dde199f7e19e54250f4b08f59a5ad0c0e7f876af34d46",
+      "cdnVersion": "26-09-03-04-06-00_ed95a2",
+      "member": "activity/[uc]act44sre.ab",
+      "memberSha256": "b289b0f6144ee091e79ec6541b0a54466c2e5426ee0bb7ea864d2d9199ea8cf9",
+      "memberBytes": 7958610
+    },
+    {
+      "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/delta.json",
+      "bytes": 11472,
+      "sha256": "4340dbc3e0e9cca417b087c33f3b5dc6b51654f5faba6c6e008256c71e3e01da"
+    },
+    {
+      "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/local_history_act44sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-09-03-04-06-00_ed95a2",
+      "member": "local/history/act44sre/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "86141dedfef2ce3e1e81307bd5eb3401dabd8f34e6e011a551d66bb3deb43725",
+      "memberBytes": 589260,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 540246,
+        "sha256": "503ae8f9f574edee1913ad630aae9652cfa83c60c07f8360801b53fbdd1a4953",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "9b77b969fda1f696c735dd7910fafaa7de61105d8d6b6406dc0bc69b324cdd32",
+        "memberBytes": 562614
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/local_history_act44sre_audio_sound_beta_2_music_act44side_m_sys_act44side_theme2.dat",
+      "cdnVersion": "26-09-03-04-06-00_ed95a2",
+      "member": "local/history/act44sre/audio/sound_beta_2/music/act44side/m_sys_act44side_theme2.ab",
+      "memberSha256": "2ff4d60588d97ade437f24a86cc146dbac6303b5ca47d74fce791e2cd5a5c7fd",
+      "memberBytes": 2591004,
+      "original": {
+        "file": "audio_sound_beta_2_music_act44side_m_sys_act44side_theme2.dat",
+        "bytes": 2587008,
+        "sha256": "cf62df339f4dfc45b6d0ec51543741ceef14acbbc1f1c82f5230848f084b582f",
+        "member": "audio/sound_beta_2/music/act44side/m_sys_act44side_theme2.ab",
+        "memberSha256": "1b81b49635f003b8671d29f1c5f032787c5501b86a2a5135cdcc17708ba7f3cc",
+        "memberBytes": 2588209
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/patches.zip",
+      "bytes": 696,
+      "sha256": "f81177e00562da32f2b7e40e3906ede348c368e5a4331ba9e4e2bce1b4125c5b"
+    },
+    {
+      "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/raw_video_act44side_at01.dat",
+      "bytes": 47386717,
+      "sha256": "b8aa81dc94a03a771889145717e9738ce5a20565ecb417c661b970052ed76468",
+      "cdnVersion": "26-09-03-04-06-00_ed95a2",
+      "member": "raw/video/act44side/at01.usm",
+      "memberSha256": "32fc871a8cb6823ceb3f8dcf7d8d7a65e999916901f8440b9a48c1f8859f8f83",
+      "memberBytes": 47926784
+    },
+    {
+      "path": "26-12-23-16-37-55-4340dbc3e0e9cca4/spritepack_ui_zone_home_theme_act44sre.dat",
+      "bytes": 598396,
+      "sha256": "3e07c27ece88f5a57e5e55b6704d5106fc1bfff09c403b42fb12cf42add390d3",
+      "cdnVersion": "26-09-03-04-06-00_ed95a2",
+      "member": "spritepack/ui_zone_home_theme_act44sre.ab",
+      "memberSha256": "e5d9ddb6b78ad4024b1e2477e872be48e61aac69c3ddf0721d1f52bbceaf9abd",
+      "memberBytes": 629529
     }
   ]
 }

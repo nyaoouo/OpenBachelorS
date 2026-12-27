@@ -152,9 +152,13 @@ def _action(kind, *params):
 
 
 def _finish(run, fight, timestamp):
-    game = run["game"]
+    game, health = run["game"], _boss_hp(run)
     rounds.add_reported_layers(run, fight.layers)
     rounds.pay_kills(run, fight.killed)
+    game["stats"]["kills"] += fight.boss_hp <= 0
+    game["stats"]["bossDamage"] = max(
+        game["stats"].get("bossDamage", 0), (health - fight.boss_hp) * 100 // health,
+    )
     # `end_fight` takes off what the last result shows, 10 at most; more is taken off here.
     left = min(game["hp"] - fight.hp, season_table()["constData"]["costPlayerHpLimit"])
     game["hp"] = fight.hp + left

@@ -5,6 +5,7 @@ from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import grant_mission_reward
 from ..side_story.events import (
     refresh_side_story_entry,
+    replicate_reward,
     side_story_activity_type,
     side_story_can_enter,
     side_story_rewards_open,
@@ -32,7 +33,8 @@ def _claim(player_data, activity_id, milestone_ids=None):
         if milestone_id in got or track["point"] < points or (milestone_ids is not None and milestone_id not in milestone_ids):
             continue
         for reward in rewards:
-            grant_mission_reward(player_data, reward, items)
+            for grant in replicate_reward(player_data, activity_id, reward):
+                grant_mission_reward(player_data, grant, items)
         paid.append(milestone_id)
     if paid:
         track["got"] = got + paid

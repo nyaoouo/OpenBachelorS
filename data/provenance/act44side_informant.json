@@ -1,0 +1,8 @@
+[
+  {"target": "/customers", "class": "推断", "source": "PRTS 墟/PRTS御影手记 player measurements. Deposit, irritation round, starting trust and starting interest. Female variants share the same values.", "recorded": "2026-12-27"},
+  {"target": "/tags", "class": "推断", "source": "PRTS 墟/PRTS御影手记 modifiers in the same order as customers. Special customers use only their own values.", "recorded": "2026-12-27"},
+  {"target": "/news", "class": "推断", "source": "CN act44sre newsDataMap and PRTS 墟/PRTS御影手记 additive changes and positive gains rounded down.", "recorded": "2026-12-27"},
+  {"target": "/trade", "class": "推断", "source": "https://prts.wiki/w/墟/PRTS御影手记 and 墟2026. Observed interest thresholds and multipliers in tenths, marks, three customers and insights per day, two choices per round.", "recorded": "2026-12-27"},
+  {"target": "/draw", "class": "推断", "source": "Local probabilities. Uniform news, ordinary types, gender variants, tags, distinct choices and specials, doubled advertised type. Ten percent special per slot, no repeats within one day and unseen first.", "recorded": "2026-12-27"},
+  {"target": "/tutorial", "class": "推断", "source": "Local values for citizen_beginner to match the two guide_informant_select_choice scripts. Interest passes its first mark after choice one, trust stays below it, choice two exhausts patience.", "recorded": "2026-12-27"}
+]

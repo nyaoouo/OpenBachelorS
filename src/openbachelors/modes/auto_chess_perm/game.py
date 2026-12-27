@@ -55,9 +55,11 @@ def new_game(run, operators):
         "settleState": None, "bossRecords": [],
         # The state at the end of the rest phase, to which a fight that is left goes back.
         "ready": None,
-        # For the settlement: "passed" rounds, "gained" {identifier}, "bondFights" {bond: fights it was active in}.
+        # For the settlement: "passed" rounds, "gained" {identifier}, "bondFights" {bond: fights it was active in},
+        # "bossDamage" the best percentage of a leader's hit points.
         "stats": {
             "passed": 0, "coinCost": 0, "refreshes": 0, "upgrades": 0, "sold": 0, "equipped": 0, "merges": 0,
+            "kills": 0, "bossDamage": 0,
             "choices": 0, "gained": {}, "maxLayers": {}, "bondFights": {},
         },
     }

@@ -1,0 +1,56 @@
+{
+  "customers": {
+    "punk": [450, 8, 30, 10],
+    "businessmen": [1200, 9, -20, -5],
+    "fans": [450, 10, 0, 10],
+    "yakuza": [900, 10, -10, 10],
+    "citizen": [300, 11, 0, 0],
+    "yakuzaheiress": [1000, 8, 0, -10],
+    "policeman": [600, 9, 0, 10],
+    "haruka": [800, 10, 10, 10],
+    "hoshiguma": [700, 11, 20, -10]
+  },
+  "tags": {
+    "busy": [60, -2, 0, 0],
+    "shy": [30, -1, 15, 0],
+    "sly": [-30, 0, -10, 20],
+    "passionate": [60, 0, 0, 10],
+    "picky": [30, 1, 0, -10],
+    "calm": [-60, 1, -10, -10],
+    "friendly": [0, 2, 0, 0],
+    "special": [0, 0, 0, 0]
+  },
+  "news": {
+    "news_01": {"trustPercent": 110, "attentionPercent": 110},
+    "news_02": {"rounds": 1},
+    "news_03": {"trust": 10},
+    "news_04": {"attention": 10},
+    "news_05": {"attentionPercent": 120},
+    "news_06": {"trustPercent": 120},
+    "news_07": {"customer": "fans"},
+    "news_08": {"customer": "yakuza"},
+    "news_09": {"customer": "punk"},
+    "news_10": {"customer": "businessmen"}
+  },
+  "trade": {
+    "slots": 3, "insights": 3, "choices": 2,
+    "trustRE": 68, "trustMAX": 100, "attentionRE": 50, "attentionMAX": 114,
+    "incomeTenths": [[0, 10], [1, 13], [2, 14], [3, 15], [4, 16], [6, 17], [8, 18], [10, 19], [12, 20], [14, 21],
+      [17, 22], [20, 23], [23, 24], [27, 25], [31, 26], [35, 27], [39, 28], [43, 29], [48, 30], [53, 31], [58, 32],
+      [64, 33], [70, 34], [76, 35], [82, 36], [88, 37], [94, 38], [102, 39], [109, 40], [117, 41], [125, 42],
+      [133, 43], [141, 44], [149, 45], [158, 46], [167, 47], [176, 48], [186, 49], [196, 50]]
+  },
+  "draw": {
+    "specialPercent": 10, "boostWeight": 2, "preferUnseen": true,
+    "news": {"news_01": 1, "news_02": 1, "news_03": 1, "news_04": 1, "news_05": 1, "news_06": 1, "news_07": 1, "news_08": 1, "news_09": 1, "news_10": 1},
+    "customers": {"punk": 1, "businessmen": 1, "fans": 1, "yakuza": 1, "citizen": 1},
+    "femalePercent": 50,
+    "special": {"yakuzaheiress": 1, "policeman": 1, "haruka": 1, "hoshiguma": 1},
+    "tags": {"busy": 1, "shy": 1, "sly": 1, "passionate": 1, "picky": 1, "calm": 1, "friendly": 1},
+    "choices": {"dialogue_a": 1, "dialogue_b": 1, "dialogue_c": 1, "dialogue_d": 1, "dialogue_e": 1}
+  },
+  "tutorial": {
+    "customer": "citizen_beginner", "stats": [300, 2, 0, 40], "tag": "friendly", "news": "news_07",
+    "pairs": [["dialogue_a", "dialogue_c"], ["dialogue_b", "dialogue_d"]]
+  }
+}

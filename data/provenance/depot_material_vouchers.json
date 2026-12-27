@@ -1,4 +1,5 @@
 [
+  {"target": "/randomMaterial_act42side", "class": "推断", "source": "PRTS 铳械工坊赠品盒, 19 listed tier-three materials, one per opening. Equal weights are a local estimate matching the existing material vouchers.", "recorded": "2026-12-27"},
   {"target": "/randomMaterial_message2", "class": "推断", "source": ".obs-lan/item-use-iue1/random-pools.md (IU-E1/IU-22): LocalArknights 5cd68ae detail capture, original weights unknown; commit 2238d30e (2026-11-29)", "recorded": "2026-12-07"},
   {"target": "/randomMaterial_message4", "class": "推断", "source": ".obs-lan/item-use-iue1/random-pools.md (IU-E1/IU-22): LocalArknights 5cd68ae detail capture, original weights unknown; commit 2238d30e (2026-11-29)", "recorded": "2026-12-07"},
   {"target": "/randomMaterial_11", "class": "推断", "source": ".obs-lan/item-use-iue1/random-pools.md (IU-E1/IU-22): LocalArknights 5cd68ae detail capture, original weights unknown; commit 2238d30e (2026-11-29)", "recorded": "2026-12-07"},

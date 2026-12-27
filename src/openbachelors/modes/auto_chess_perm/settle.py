@@ -189,9 +189,9 @@ ENTRIES = (
 
 
 def _bookings():
-    from . import missions
+    from . import missions, player_summary
 
-    return (*ENTRIES, *missions.ENTRIES)
+    return (*ENTRIES, *missions.ENTRIES, player_summary.BOOKING)
 
 
 BOOKINGS: Registry[Booking] = Registry("auto-chess-bookings", _bookings)

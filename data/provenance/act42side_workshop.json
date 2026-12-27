@@ -1,0 +1,10 @@
+[
+  {"target": "/mission_1_3", "class": "生成", "source": "CN act42sre taskData, MT-7 five sleeping actors woken; key read in a battle report of client 2.8.01.", "recorded": "2026-12-27"},
+  {"target": "/mission_4_3", "class": "生成", "source": "CN act42sre taskData, MT-9 one sleeping actor woken; key read in a battle report of client 2.8.01.", "recorded": "2026-12-27"},
+  {"target": "/mission_2_1", "class": "生成", "source": "CN activity_table TYPE_ACT42SIDE act42sre taskData, MT-4 sniper deployment.", "recorded": "2026-12-27"},
+  {"target": "/mission_2_3", "class": "生成", "source": "CN act42sre MT-8 sleep tile condition, medal_activity_42side_06 and medal_battle_evidence.", "recorded": "2026-12-27"},
+  {"target": "/mission_3_2", "class": "生成", "source": "CN act42sre taskData, MT-7 specialist deployment.", "recorded": "2026-12-27"},
+  {"target": "/mission_3_3", "class": "生成", "source": "CN act42sre taskData, MT-9 defender deployment.", "recorded": "2026-12-27"},
+  {"target": "/mission_4_1", "class": "生成", "source": "CN act42sre MT-4 sleep tile condition, medal_activity_42side_06 and medal_battle_evidence.", "recorded": "2026-12-27"},
+  {"target": "/mission_4_2", "class": "生成", "source": "CN act42sre taskData, MT-8 guard deployment.", "recorded": "2026-12-27"}
+]

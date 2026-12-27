@@ -16,8 +16,8 @@ from ..communication_channel import likes, notice, official
 from ..admin import lan_admin
 from ..admin.players import get_player_snapshot
 from ..gacha.schedule import write_atomic
-from ..util.helper import get_httpx_client
 from ..util.web_player import WebPlayerError, resolve_web_player
+from ..webview.official import fetch_official_static, plain_page
 
 
 logger = logging.getLogger(__name__)
@@ -75,13 +75,6 @@ LAST_EMOJIS = {}
 NEWEST_POST_TTL = 60
 NEWEST_POST = {"id": None, "expires": 0.0}
 NEWEST_POST_LOCK = asyncio.Lock()
-
-
-async def fetch_official_static(method, url, *, range_headers=None, stream=False):
-    # The native page URL carries a local token. Build a fresh request to the public URL.
-    headers = {"Accept-Encoding": "identity", **(range_headers or {})}
-    request = httpx.Request(method, url, headers=headers)
-    return await get_httpx_client().send(request, stream=stream, follow_redirects=False)
 
 
 def rewrite_official_urls(content):
@@ -176,30 +169,7 @@ async def communication_channel_page():
             )
         logger.warning("Unexpected communication channel page: HTTP %d (%s)", upstream.status_code, media_type)
 
-    return HTMLResponse("""<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>罗德岛动态频道</title>
-    <style>
-        :root { color-scheme: light dark; }
-        body { margin: 2rem 1rem; font: 1rem/1.6 system-ui, sans-serif; text-align: center; }
-        h1 { font-size: 1.25rem; }
-    </style>
-</head>
-<body>
-    <main>
-        <h1>罗德岛动态频道</h1>
-        <p>暂无动态。</p>
-    </main>
-    <script>
-        if (window.__JSBridge__ && typeof window.__JSBridge__.postMessage === "function") {
-            window.__JSBridge__.postMessage(JSON.stringify({type: "ready"}));
-        }
-    </script>
-</body>
-</html>""", headers=NO_STORE)
+    return HTMLResponse(plain_page("罗德岛动态频道", "暂无动态。"), headers=NO_STORE)
 
 
 @router.get(ASSETS + "{name:path}", include_in_schema=False)
@@ -215,7 +185,7 @@ async def communication_channel_asset(name: str, request: Request):
     stream = request.method == "GET" and not rewrite
     try:
         upstream = await fetch_official_static(
-            request.method, OFFICIAL_CDN + name, range_headers=range_headers, stream=stream,
+            request.method, OFFICIAL_CDN + name, headers=range_headers, stream=stream,
         )
     except httpx.RequestError as exc:
         logger.warning("Communication channel asset unavailable (%s): %s", name, exc)

@@ -297,8 +297,10 @@ def battle_end(run, timestamp):
 
 
 def pay_kills(run, killed):
-    """Pay for the enemies of effects among the ids `killed`; called once at the end of a fight."""
+    """Count the ids `killed` and pay for the enemies of effects among them; called once at the end of a fight."""
     game = run["game"]
+    # Older games started without the count.
+    game["stats"]["kills"] = game["stats"].get("kills", 0) + len(killed)
     sources = {row["effectInstId"]: row for row in game["effectEnemies"] if not row["onWin"]}
     for row in game["selfBattle"]:
         source = sources.get(row.get("effectInstId"))

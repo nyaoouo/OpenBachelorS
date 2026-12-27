@@ -9,13 +9,13 @@ import httpx
 
 from ..gacha.schedule import write_atomic
 from ..util.helper import get_httpx_client
+from ..webview.official import OFFICIAL_WEBVIEW
 
 
 logger = logging.getLogger(__name__)
 ACCOUNT_ORIGIN = "https://as.hypergryph.com"
 BINDING_API = "https://binding-api-account-prod.hypergryph.com/account/binding/v1"
 USER_CENTER_APP_CODE = "be36d44aa36bfb5b"
-OFFICIAL_WEBVIEW = "https://ak-webview.hypergryph.com"
 CHANNEL_ROOT = "/sub-server/communication-channel"
 CHANNEL_API = OFFICIAL_WEBVIEW + CHANNEL_ROOT + "/api"
 CHANNEL_HEADERS = {"Origin": OFFICIAL_WEBVIEW, "Referer": OFFICIAL_WEBVIEW + "/page/communication-channel"}

@@ -91,6 +91,7 @@ from .util.player_data import is_opening_mode, migrate_opening_profiles
 from .util.request_diagnostics import add_request_diagnostics
 from .resource.runtime import require_resource_jobs, runtime_for_app
 from .resource.state import resource_view
+from .webview import routes as webview_routes
 
 
 @asynccontextmanager
@@ -235,6 +236,7 @@ app.include_router(bp_opening_minimal.router)
 for entry in (*content.REGISTRY, *ACTIVITIES):
     if entry.router is not None:
         app.include_router(entry.router)
+webview_routes.mount(app)
 bp_pc_client.include_pc_routers(app, const_json_loader[CONFIG_JSON])
 check_registries()
 check_economies()

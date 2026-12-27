@@ -1,0 +1,10 @@
+{
+  "mission_1_3": {"unit": "trap_236_hlnpcs", "token": "trap_awake_sleep_tile", "count": 5},
+  "mission_2_1": {"profession": "SNIPER"},
+  "mission_2_3": {"token": "character_deploy_sleep_tile", "count": 2},
+  "mission_3_2": {"profession": "SPECIAL"},
+  "mission_3_3": {"profession": "TANK"},
+  "mission_4_1": {"token": "character_deploy_sleep_tile", "count": 2},
+  "mission_4_2": {"profession": "WARRIOR"},
+  "mission_4_3": {"unit": "trap_237_hlnpcb", "token": "trap_awake_sleep_tile", "count": 1}
+}
