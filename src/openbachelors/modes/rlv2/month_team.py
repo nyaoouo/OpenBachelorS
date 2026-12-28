@@ -2,12 +2,12 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from re import search
-from zipfile import BadZipFile
 
 from ...const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, RES_EXCEL_DIRPATH, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
-from ...util.helper import decode_battle_replay, get_char_num_id
+from ...util.helper import get_char_num_id
 from ...mission.missions import grant_mission_reward
+from .battle_report import DEPLOYED, SKILL_USED, battle_journal, logged_characters
 from .meta import sync_roguelike_talent_points
 from .recruit import base_recruit_hope
 from . import theme_of
@@ -303,7 +303,7 @@ def record_month_team_battle(current, theme, progress, stage_id, payload):
         return
 
     try:
-        journal = decode_battle_replay(replay)["journal"]
+        journal = battle_journal(payload)
         if journal["metadata"].get("stageId") != stage_id:
             return
         char_id = team["teamChars"][0]["teamCharId"]
@@ -333,17 +333,13 @@ def record_month_team_battle(current, theme, progress, stage_id, payload):
             actor_ids = {char_id}
             if current_template:
                 actor_ids.add(current_template)
-            operations = (2, "SKILL")
+            operation = SKILL_USED
         else:
             actor_ids = deploy_ids
-            operations = (0, "SPAWN")
+            operation = DEPLOYED
         # The native client appends these operations after a successful manual action.
-        count = sum(
-            1 for entry in journal["logs"]
-            if entry["op"] in operations
-            and entry["signiture"]["charId"] in actor_ids
-        )
-    except (BadZipFile, IndexError, KeyError, TypeError, ValueError):
+        count = sum(actor in actor_ids for actor in logged_characters(journal, operation))
+    except (KeyError, TypeError, ValueError):
         return
     if count:
         progress.setdefault("monthTeamBattleLogs", []).append(digest)

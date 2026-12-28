@@ -33,6 +33,9 @@ MORE_OPTIONS_STEP, MORE_OPTIONS = "temp_update_2", 5
 HELPER_STEP = "temp_update_3"
 HELPER_CHOICE, HELPER_REWARD = "choice_ro4_rest3_11", ("rogue_4_recruit_ticket_all", 1)
 PATHS_STEP = "node_update_5"
+# 予人安眠, for the 灌铅胸牌 of the bag.
+MOURN_CHOICE, BADGE = "choice_ro4_rest4_11", "rogue_4_fragment_D_09"
+MOURN_REWARDS = (("rogue_4_population", 3), ("rogue_4_max_weight", 3), ("rogue_4_upgrade_ticket_all", 1))
 # §1 of 安全的角落 also ends the 年代.
 CLEARING_CHOICE = "choice_ro4_rest1_5"
 # §1 to §4 of 安全的角落 put a better option in the place of one of the usual ones.
@@ -129,14 +132,21 @@ class UpgradedCorner(SafeCornerNodes):
 
     def choices(self, route, corner, scene_id, record):
         offer = super().choices(route, corner, scene_id, record)
-        if scene_id == corner["enter"] and upgraded(route.player_data["rlv2"]["current"], HELPER_STEP):
-            return [*offer, HELPER_CHOICE]
-        return offer
+        if scene_id != corner["enter"]:
+            return offer
+        if upgraded(route.player_data["rlv2"]["current"], HELPER_STEP):
+            offer = [*offer, HELPER_CHOICE]
+        return [*offer, MOURN_CHOICE] if BADGE in route.held_thoughts() else offer
 
     def rewards(self, route, scene_id, choice_id, record):
         if choice_id == HELPER_CHOICE:
             return [HELPER_REWARD]
+        if choice_id == MOURN_CHOICE:
+            return list(MOURN_REWARDS)
         return super().rewards(route, scene_id, choice_id, record)
+
+    def costs(self, route, scene_id, choice_id, record):
+        return [(BADGE, 1)] if choice_id == MOURN_CHOICE else []
 
     def chosen(self, route, record, scene_id, choice_id):
         if choice_id == CLEARING_CHOICE:

@@ -5,10 +5,11 @@ from .dice import SPENT_GAIN, upgrade_die
 from .ending_4 import HEART, MEMORIES, TREE
 from .pills import GENE_SEED
 from .san_check import BATTLE_LOSS
+from .virtue import GIVES_VIRTUE
 
 
 BETTER_DIE = "upgrade_dice"
-KEEPSAKE = "rogue_2_relic_grace_84"
+KEEPSAKE, SCRIPTURE = "rogue_2_relic_grace_84", "rogue_2_relic_grace_60"
 
 
 class UpgradeRoute:
@@ -27,12 +28,14 @@ EFFECTS = (
     RelicEffect(id=BETTER_DIE),
     RelicEffect(id=SPENT_GAIN),
     RelicEffect(id=BATTLE_LOSS),
+    RelicEffect(id=GIVES_VIRTUE),
     # floor_route: the boss of floor V once the knight of ending 2 is dead
     RelicEffect(id="default_boss_set"),
 )
 
 RELICS = (
     *(Relic(id=item_id, own_route=True) for item_id in (TREE, HEART, MEMORIES)),
-    # PRTS: 养育者基因种 comes with 难度 16 only, 退行的罗辛南特 from the death of the knight only.
-    *(Relic(id=item_id, handed_out=True) for item_id in (GENE_SEED, KEEPSAKE)),
+    # PRTS: 养育者基因种 comes with 难度 16 only, 退行的罗辛南特 from the death of the knight only,
+    # 便携经书 from 医者之志 only.
+    *(Relic(id=item_id, handed_out=True) for item_id in (GENE_SEED, KEEPSAKE, SCRIPTURE)),
 )

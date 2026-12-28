@@ -28,6 +28,15 @@ def battle_journal(payload):
         return None
 
 
+# The operations of a journal, by the number or the name the client writes.
+DEPLOYED, SKILL_USED = (0, "SPAWN"), (2, "SKILL")
+
+
+def logged_characters(journal, operation):
+    """The character ids of the logged actions of one operation, in order."""
+    return [entry["signiture"]["charId"] for entry in journal["logs"] if entry["op"] in operation]
+
+
 def reported_counter(player_data, payload, suffix):
     """Sum of the battle counters `SIMPLE,<operator>,<suffix>` in the encrypted report; 0 when it is unreadable."""
     if "data" not in payload:

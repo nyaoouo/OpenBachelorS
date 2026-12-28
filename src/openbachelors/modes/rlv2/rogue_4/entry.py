@@ -10,6 +10,7 @@ from . import disaster, fragment, node_upgrade
 from .endings import end_zone
 from .monthly import MONTHLY
 from .nodes import NODES
+from .portal import portals_passed
 from .routes import router
 from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme4BasicManager
@@ -39,6 +40,8 @@ ENTRY = Theme(
     key_edge_grade=16,
     medal_facts={"alchemy_complete": "UseAlchemy", "perm_upgrade": "PermUpgrade"},
     end_zone=end_zone,
+    side_floors_passed=portals_passed,
+    most_floors_passed=7,
     resume_run=Rlv2Theme4BasicManager.restore_modules,
     relic_unlocks=RELIC_UNLOCKS,
     drop_pools=DROP_POOLS,

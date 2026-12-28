@@ -3,6 +3,7 @@ from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic
 from ..game import roguelike_theme
 from ..route import theme_module
+from .entertainment import ENTERTAINMENTS
 from .incidents import INCIDENTS
 from .rules import leaning
 
@@ -24,7 +25,8 @@ REST_CORNER = {
     "first": REST_FIRST,
     # 5, 6, 8, 10 and rest3_11 follow the options which 印象固化 adds.
     "scenes": {
-        "scene_ro4_rest1_enter", "scene_ro4_rest3_11", *(f"scene_ro4_rest1_{number}" for number in range(1, 11)),
+        "scene_ro4_rest1_enter", "scene_ro4_rest3_11", "scene_ro4_rest4_11",
+        *(f"scene_ro4_rest1_{number}" for number in range(1, 11)),
     },
 }
 
@@ -87,7 +89,7 @@ WISH = Wish(
 
 
 NODES = NodeData(
-    incidents=INCIDENTS, rest=REST_CORNER, expedition=EXPEDITION,
+    incidents={**INCIDENTS, **ENTERTAINMENTS}, rest=REST_CORNER, expedition=EXPEDITION,
     sacrifice=Sacrifice(events=SACRIFICE_EVENTS),
     wish=WISH,
 )

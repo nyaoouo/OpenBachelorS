@@ -3,10 +3,13 @@ from random import Random
 
 from ...run_economy import economy
 from ..game import roguelike_theme
+from ..incident import IncidentNodes
 from ..incident_events import ALL, option
 from ..items import available_run_relics
+from ..nodes import register_season_content
 from ..relic_draw import draw_relics
-from .rules import totem_definitions
+from ..sacrifice import collapse_level
+from .rules import THEME, totem_definitions
 from .totem_buff import supported_pool
 
 
@@ -34,28 +37,28 @@ class _ExplainedResult:
 
 INCIDENTS = {
     "scene_ro3_res1_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro3_res1_enter": (
             option("choice_ro3_res1_1", (("rogue_3_gold", 4),)),
             option("choice_ro3_res1_2", (("rogue_3_population", 2),)),
         )},
     },
     "scene_ro3_res2_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro3_res2_enter": (
             option("choice_ro3_res2_1", (("rogue_3_vision", 1),)),
             option("choice_ro3_res2_2", (("rogue_3_shield", 3),)),
         )},
     },
     "scene_ro3_res3_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro3_res3_enter": (
             option("choice_ro3_res3_1", (("rogue_3_hp", 3),)),
             option("choice_ro3_res3_2", (("rogue_3_hpmax", 3),), gate=("vision>", 3)),
         )},
     },
     "scene_ro3_res4_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro3_res4_enter": (
             option("choice_ro3_res4_1", (("rogue_3_population", 2),)),
             option("choice_ro3_res4_2", (("rogue_3_population", 4),), gate=("vision>", 4)),
@@ -66,11 +69,11 @@ INCIDENTS = {
         )},
     },
     "scene_ro3_spring_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro3_spring_enter": (option("choice_ro3_spring_1", (("rogue_3_hp", ALL),)),)},
     },
     "scene_ro3_height_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro3_height_enter": (
             option("choice_ro3_height_1", (("rogue_3_vision", 1),)),
             option("choice_ro3_height_2", (("rogue_3_vision", 2),), (("rogue_3_chaos", 3),)),
@@ -213,7 +216,136 @@ INCIDENTS = {
             option("choice_ro3_res5a_3", costs=(("rogue_3_chaos", 4),)),
         )},
     },
+    "scene_ro3_bat1_enter": {
+        "floors": (1,),
+        "scenes": {
+            "scene_ro3_bat1_enter": (
+                option("choice_ro3_bat1_1"),
+                option("choice_ro3_bat1_2", (("rogue_3_shield", 2),), (("rogue_3_gold", 5),)),
+                option("choice_ro3_bat1_3"),
+            ),
+            "scene_ro3_bat1_1": (option("choice_ro3_bat1_4"),),
+        },
+        "battle": {"choice_ro3_bat1_4": "ro3_t_1"},
+    },
+    "scene_ro3_bat2_enter": {
+        "floors": (2, 3),
+        "scenes": {
+            "scene_ro3_bat2_enter": (
+                option("choice_ro3_bat2_1"),
+                option("choice_ro3_bat2_2", (("rogue_3_gold", 7),), gate=("vision>", 3)),
+                option("choice_ro3_bat2_3"),
+            ),
+            "scene_ro3_bat2_1": (option("choice_ro3_bat2_4"),),
+        },
+        "battle": {"choice_ro3_bat2_4": "ro3_t_2"},
+    },
+    "scene_ro3_bat3_enter": {
+        "floors": (3, 4),
+        "scenes": {
+            "scene_ro3_bat3_enter": (
+                option("choice_ro3_bat3_1"),
+                option(
+                    "choice_ro3_bat3_2", (("rogue_3_population", 3),), (("rogue_3_hp", 3),), gate=("vision>", 1),
+                ),
+                option("choice_ro3_bat3_3"),
+            ),
+            "scene_ro3_bat3_1": (option("choice_ro3_bat3_4"),),
+        },
+        "battle": {"choice_ro3_bat3_4": "ro3_t_3"},
+    },
+    "scene_ro3_bat4_enter": {
+        "floors": (5, 6, 7),
+        "scenes": {
+            "scene_ro3_bat4_enter": (
+                option("choice_ro3_bat4_1"),
+                option("choice_ro3_bat4_2", (("pool_relic", 1),), gate=("collapse>=", 3)),
+                option("choice_ro3_bat4_3"),
+            ),
+            "scene_ro3_bat4_1": (option("choice_ro3_bat4_4"),),
+        },
+        "battle": {"choice_ro3_bat4_4": "ro3_t_4"},
+    },
+    "scene_ro3_bat5_enter": {
+        "floors": (3, 4),
+        "scenes": {
+            "scene_ro3_bat5_enter": (
+                option("choice_ro3_bat5_1", costs=(("rogue_3_hp", 3),)),
+                option("choice_ro3_bat5_2", gate=("vision>", 1)),
+                option("choice_ro3_bat5_3"),
+            ),
+            "scene_ro3_bat5_1": (option("choice_ro3_bat5_4"), option("choice_ro3_bat5_5")),
+        },
+        "battle": {"choice_ro3_bat5_4": "ro3_ev_1"},
+    },
+    "scene_ro3_bat6_enter": {
+        "floors": (3, 4),
+        "scenes": {
+            "scene_ro3_bat6_enter": (
+                option("choice_ro3_bat6_1"),
+                option("choice_ro3_bat6_2", (("pool_rare_totem", 1),), (("rogue_3_gold", 12),)),
+                option("choice_ro3_bat6_3"),
+            ),
+            "scene_ro3_bat6_1": (option("choice_ro3_bat6_4"),),
+        },
+        "battle": {"choice_ro3_bat6_4": "ro3_ev_2"},
+    },
+    "scene_ro3_bat7_enter": {
+        "floors": (4, 5),
+        "scenes": {
+            "scene_ro3_bat7_enter": (
+                option("choice_ro3_bat7_1"),
+                option(
+                    "choice_ro3_bat7_2", (("rogue_3_gold", 6), ("rogue_3_population", 3)), gate=("vision>", 5),
+                ),
+                option("choice_ro3_bat7_3"),
+            ),
+            "scene_ro3_bat7_1": (option("choice_ro3_bat7_4"),),
+        },
+        "battle": {"choice_ro3_bat7_4": "ro3_ev_3"},
+    },
+    "scene_ro3_bat8_enter": {
+        "floors": (5, 6, 7),
+        "scenes": {
+            "scene_ro3_bat8_enter": (option("choice_ro3_bat8_1"), option("choice_ro3_bat8_2")),
+            "scene_ro3_bat8_1": (option("choice_ro3_bat8_3"),),
+        },
+        "battle": {"choice_ro3_bat8_3": "ro3_ev_4"},
+    },
+    "scene_ro3_bat9_enter": {
+        "floors": (5, 6, 7),
+        "scenes": {
+            "scene_ro3_bat9_enter": (
+                option("choice_ro3_bat9_1", (("rogue_3_shield", 1),)),
+                option("choice_ro3_bat9_2", (("rogue_3_shield", 3),), gate=("vision>", 3)),
+                option("choice_ro3_bat9_3"),
+            ),
+            "scene_ro3_bat9_1": (option("choice_ro3_bat9_4"),),
+            "scene_ro3_bat9_3": (option("choice_ro3_bat9_5"),),
+        },
+        "battle": {"choice_ro3_bat9_4": "ro3_ev_5", "choice_ro3_bat9_5": "ro3_ev_5"},
+    },
 }
+
+
+class SamiIncidents(IncidentNodes):
+    """The events of a rogue_3 run."""
+
+    def enter_scene(self, route, rng):
+        """A node which 密文板 turn into an event gets one of its floor while one is left."""
+        if self.content(route) is None:
+            return None
+        floor = route.logical_floor(route.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
+        pool = self.candidates(route, floor)
+        return rng.choice(pool) if pool else super().enter_scene(route, rng)
+
+    def gate_open(self, route, gate):
+        if gate is not None and gate[0] == "collapse>=":
+            return collapse_level(route.player_data["rlv2"]["current"]) >= gate[1]
+        return super().gate_open(route, gate)
+
+
+register_season_content(THEME, "INCIDENT", SamiIncidents())
 
 
 def resolve_event_pool(run, pool_id, key):

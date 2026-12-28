@@ -23,9 +23,9 @@ def _lamp_floors(detail, current, facts):
         if fact["kind"] == "zone_exit" and "san" in fact
     ]
     _, floors = walk(facts, current)
-    zones = current["map"]["zones"]
-    if floors and str(floors[-1].index) in zones:
-        rows.append({"zoneId": zones[str(floors[-1].index)]["id"], **_lamp(current)})
+    zones, zone = current["map"]["zones"], str(current["player"]["cursor"]["zone"])
+    if floors and zone in zones:
+        rows.append({"zoneId": zones[zone]["id"], **_lamp(current)})
     return [row for row in rows if row["zoneId"] in detail["zones"]][-LAMP_FLOORS:]
 
 

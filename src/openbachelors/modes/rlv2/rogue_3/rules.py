@@ -34,7 +34,7 @@ HELMET = "rogue_3_relic_boss_1"
 WINTER = "scene_ro3_story1_enter"
 ALT_CHOICE = "choice_ro3_story1_2"
 SIGILS = ("rogue_3_totem_boss2_a", "rogue_3_totem_boss2_b")
-COLLAPSE = "rogue_3_chaos"
+COLLAPSE, HOPE, SHIELD = "rogue_3_chaos", "rogue_3_population", "rogue_3_shield"
 REST_SCENE, WISH_SCENE = "scene_ro3_rest1_enter", "scene_ro3_chest_enter"
 VISION_UNCAPPED = "vision_limitation_up"
 ABYSS_TALENT = "rogue_3_outbuff_7"
@@ -98,10 +98,18 @@ def abyss_scene(scene_id, choices):
     )
 
 
+def sigils_found(current):
+    """Whether 伤痕 or 空无 came into this run, spent or not."""
+    module = current["module"]
+    pieces = module["totem"]["totemPiece"].copy() if "totem" in module else ()
+    return any(piece["id"] in SIGILS for piece in pieces)
+
+
 def scene(current, scene_id):
     blocked = ALT_CHOICE if not has_route_relic(current, HELMET) else None
+    choices = [choice for choice in SCENES[scene_id] if choice != MARKET_CHOICE or not sigils_found(current)]
     return route_scene(
-        THEME, scene_id, SCENES[scene_id], REWARDS, blocked,
+        THEME, scene_id, choices, REWARDS, blocked,
         costs={MARKET_CHOICE: ((COLLAPSE, 4),)},
     )
 

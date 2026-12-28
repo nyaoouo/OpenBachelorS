@@ -3,7 +3,7 @@
 Amounts from the choice descriptions of the topic table; floors, places and results from PRTS 探索者档案 and 事件一览.
 """
 from ..event_battle import NODE_BATTLE
-from ..game import RUN_PROGRESS
+from ..game import RUN_PROGRESS, roguelike_theme
 from ..incident import IncidentNodes
 from ..incident_events import ALL, option
 from ..month_team import MONTH_TEAM
@@ -144,8 +144,9 @@ class TalkNodes(IncidentNodes):
     def chosen(self, route, record, scene_id, choice_id):
         follow = super().chosen(route, record, scene_id, choice_id)
         if follow is not None and follow["type"] == NODE_BATTLE:
-            node = route.get_current_node()
-            node["type"] = route.get_node_type_int(route.theme_id, route.NodeType.ELITE_BATTLE)
+            node, stage = route.get_current_node(), roguelike_theme(route.theme_id)["stages"][follow["stageId"]]
+            kind = route.NodeType.ELITE_BATTLE if stage["isElite"] else route.NodeType.BATTLE
+            node["type"] = route.get_node_type_int(route.theme_id, kind)
             del node["realContent"]
         return follow
 

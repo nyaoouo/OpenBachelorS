@@ -716,10 +716,13 @@ def change_deep_sea_branches(player_data, branches) -> dict:
 
 
 def _grant_treasure_reward(player_data, treasure_id, reward, items, timestamp):
+    from ...building.rooms import furniture_room
     from ...retro.rewards import grant_retro_reward
 
     if reward["type"] == "ACTIVITY_ITEM":
         log_off(f"deep_sea:{reward['id']}", "the token has no local consumer and is not paid")
+        return
+    if reward["type"] == "FURN" and furniture_room(player_data["building"]["furniture"], reward["id"]) == 0:
         return
     before = len(items)
     grant_retro_reward(player_data, reward, items, timestamp)

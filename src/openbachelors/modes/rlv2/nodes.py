@@ -88,6 +88,16 @@ def node_scene(theme_id, scene_id, choices, rewards=None, costs=None):
     }
 
 
+def show_closed(theme_id, pending, listed):
+    """Add the listed options which the scene leaves out, closed, where the table covers them with their condition."""
+    scene, choices = pending["content"]["scene"], roguelike_theme(theme_id)["choices"]
+    closed = [choice for choice in listed if choice not in scene["choices"] and choices[choice]["lockedCoverDesc"]]
+    shown = {**scene["choices"], **dict.fromkeys(closed, 0)}
+    scene["choices"] = {choice: shown[choice] for choice in sorted(shown, key=[*listed, *shown].index)}
+    scene["choiceAdditional"].update((choice, {"costs": [], "rewards": []}) for choice in closed)
+    return pending
+
+
 def place_node(zone, node_index, x, y, node_type, scene, parent, sibling):
     """Add a scene node on an empty cell, reachable from parent and leading where sibling leads.
 
@@ -189,7 +199,7 @@ def retype_zone_node(zone, node_id, node_type, scene, *, protected=()):
 # offers(route, floor) and fixed(route, floor). A DrawnNodes fills the cells which a floor of drawn kinds holds of it and
 # places none of its own there.
 NODE_CONTENT = {}
-# theme id -> {kind: the content which stands for the shared one in that season}
+# theme id -> {kind: the content of that season, in place of a shared one if there is one}
 SEASON_CONTENT = {}
 # The order in which a floor places the contents; seeded draws depend on it, so it must not follow the imports.
 PLACEMENT_ORDER = (
@@ -207,14 +217,14 @@ def register_node_content(kind, content):
 
 
 def register_season_content(theme_id, kind, content):
-    """A kind whose nodes are another thing in this season; the kind needs a shared content too, for its place."""
+    """A kind which only this season has, or whose nodes are another thing in it."""
     SEASON_CONTENT.setdefault(theme_id, {})[kind] = content
 
 
 def node_contents(theme_id):
     """The content of each kind in a run of this season, in the order of placement."""
-    own = SEASON_CONTENT.get(theme_id, {})
-    return {kind: own.get(kind, content) for kind, content in NODE_CONTENT.items()}
+    contents = {**NODE_CONTENT, **SEASON_CONTENT.get(theme_id, {})}
+    return {kind: contents[kind] for kind in sorted(contents, key=PLACEMENT_ORDER.index)}
 
 
 class NodeHost:

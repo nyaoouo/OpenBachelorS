@@ -13,11 +13,25 @@ Gates: ("lamp>=", n), ("lamp<", n), ("vision>", n), ("vision=", n), ("relic", it
 ("met", enter scene) of an event which the run has seen,
 ("param", key) which a held item sets by `set_choice_dynamic_param`,
 ("at_least" or "at_most", item id, n) of a resource or held item, and ("all", gate, ...).
+An option whose gate is not met is left out, or shown closed where the table has a text for that (lockedCoverDesc).
 """
 
 WISH_POOL = "@wish"
 POOL_PREFIX = "pool_"
 ALL = "all"
+
+
+class DrawnResults:
+    """The scenes an option may lead to in the form of a row's "outcomes".
+
+    weights: () -> {scene: weight}, asked at each draw, so that they are those of the run.
+    """
+
+    def __init__(self, weights):
+        self.weights = weights
+
+    def __iter__(self):
+        return ((weight, {"next": scene_id}) for scene_id, weight in self.weights().items())
 
 
 def option(choice, rewards=(), costs=(), gate=None):

@@ -49,9 +49,11 @@ from .dice import (
 )
 from .curses import curse_on_floor
 from .events import apply_event_effect, draw_event_pool
+from .incidents import EventRoute
 from .mutation import apply_water_mutation, run_kind, water_mutation
 from .perfect_shield import pay_perfect_shield
 from .pills import BIG_PILL, PILL, grant_gene_seed, pill_rows, take_pill
+from .portal import CradleRoute
 from .purify import PurifyRoute
 from .relics import UpgradeRoute
 from .san_check import (
@@ -62,12 +64,13 @@ from .shop import better_shelf, die_shop_site, resolve_shop_die, roll_shop, shop
 from .start import start_water
 from .variation import VariationRoute
 from .virtue import (
-    GAINED, pay_start_virtues, start_virtues, virtue_battle_buffs, virtue_battle_terms, virtue_tickets,
+    GAINED, VirtueRoute, pay_start_virtues, start_virtues, virtue_battle_buffs, virtue_battle_terms, virtue_tickets,
 )
 
 
 class Rlv2Theme2BasicManager(
-    WaitingBattleRoute, PurifyRoute, UpgradeRoute, MissionRoute, VariationRoute, NodeSceneRoute, Rlv2BasicManager,
+    CradleRoute, WaitingBattleRoute, PurifyRoute, UpgradeRoute, VirtueRoute, MissionRoute, VariationRoute, EventRoute,
+    NodeSceneRoute, Rlv2BasicManager,
 ):
     battle_dice_spent = 0
     # Set while the goods of a BEST shop roll are drawn.
@@ -229,18 +232,21 @@ class Rlv2Theme2BasicManager(
     def has_normal_squad_levels(self, current):
         return self.has_squad_dice(current) and ordinary_map(current["game"])
 
+    def pay_floor_dice(self, current):
+        """The dice which the squad gives on every new floor."""
+        current["module"]["dice"]["count"] += sum(
+            int(fields["count"]["value"])
+            for fields in squad_buff_fields(roguelike_theme(self.theme_id), current, "zone_into_reward")
+            if fields["id"]["valueStr"] == "rogue_2_dice"
+        )
+
     def prepare_procedural_floor(self, zone, floor, types):
         current = self.player_data["rlv2"]["current"]
         if self.has_squad_dice(current):
             theme = roguelike_theme(self.theme_id)
-            stash = current["module"]["dice"]
             self.apply_squad_dice(theme, current)
             if floor > 1:
-                stash["count"] += sum(
-                    int(fields["count"]["value"])
-                    for fields in squad_buff_fields(theme, current, "zone_into_reward")
-                    if fields["id"]["valueStr"] == "rogue_2_dice"
-                )
+                self.pay_floor_dice(current)
             elif self.has_normal_squad_levels(current):
                 limit = next((
                     int(fields["up"]["value"])
@@ -397,7 +403,8 @@ class Rlv2Theme2BasicManager(
                     delta = self.replay_delta["rlv2"]["current"]
                     delta["player"].update(toEnding=player["toEnding"], chgEnding=player["chgEnding"])
                     delta["map"] = {"zones": {str(cursor["zone"]): zone.copy()}}
-            return
+                    return
+            return super().rlv2_finishBattleReward()
 
         if floor == 5:
             node = self.get_current_node()

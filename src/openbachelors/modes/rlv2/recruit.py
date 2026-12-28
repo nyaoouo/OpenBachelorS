@@ -440,7 +440,7 @@ def troop_promotions(theme, current, roster, template_roster, ticket_def, *, own
     away = current["troop"]["expedition"].copy()
     item_ids = [item["id"] for _, item in current["inventory"]["relic"]]
     granted = {
-        char_id for _, _, _, values in squad_buffs(theme, item_ids, ("immediate_recruit",))
+        char_id for _, _, _, values in squad_buffs(theme, item_ids, ("immediate_recruit",), kinds=("BAND", "RELIC"))
         for char_id in values["char_list"].split(",") if not (own_special and is_special_operator(char_id))
     }
     promotions = []

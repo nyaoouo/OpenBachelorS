@@ -3,6 +3,7 @@ from ..base import NodeData, Sacrifice, Wish
 from ..sacrifice import item, offer, relic, roll
 from .entertainment import ENTERTAINMENTS
 from .events import INCIDENTS
+from .first_step import SMALL_STEP
 from .rules import REST_SCENE, WISH_SCENE
 from .talks import TALKS
 
@@ -41,6 +42,8 @@ EXPEDITION = {
 # V079 choice amounts and PRTS rarity tiers for 低地市集 / 雪与木的笆篱. See N-N12 for scene pairings.
 SAMI = "choice_ro3_sacrifice1_"
 SAMI_A = "choice_ro3_sacrifice1a_"
+# 安玛塔卢; its 密文板 are drawn by sacrifice.py.
+SAMI_GROVE = "choice_ro3_sacrifice2_"
 SACRIFICE_EVENTS = {
     "scene_ro3_sacrifice1_enter": {
         "talent": "rogue_3_outbuff_5", "pay": SAMI + "1", "enter": {SAMI + "5": ()},
@@ -59,7 +62,7 @@ SACRIFICE_EVENTS = {
             )),
         },
         "swaps": {},
-        "scenes": ("scene_ro3_sacrifice1_enter", *(f"scene_ro3_sacrifice1_{number}" for number in (1, 2, 3, 4, 5))),
+        "scenes": ("scene_ro3_sacrifice1_enter", *(f"scene_ro3_sacrifice1_{number}" for number in range(1, 9))),
     },
     "scene_ro3_sacrifice1a_enter": {
         "talent": "rogue_3_outbuff_5", "pay": SAMI_A + "1", "enter": {SAMI_A + "5": ()},
@@ -82,8 +85,27 @@ SACRIFICE_EVENTS = {
         },
         "swaps": {},
         "scenes": (
-            "scene_ro3_sacrifice1a_enter", *(f"scene_ro3_sacrifice1a_{number}" for number in (1, 2, 3, 4, 5)),
+            "scene_ro3_sacrifice1a_enter", *(f"scene_ro3_sacrifice1a_{number}" for number in range(1, 9)),
         ),
+    },
+    "scene_ro3_sacrifice2_enter": {
+        "talent": "rogue_3_outbuff_5", "pay": SAMI_GROVE + "1", "enter": {SAMI_GROVE + "5": ()},
+        "tiers": {
+            "low": ("scene_ro3_sacrifice2_1", (
+                offer(2, SAMI_GROVE, ("totem",)), offer(3, SAMI_GROVE, item("rogue_3_population", 2), gate="chaos"),
+                offer(4, SAMI_GROVE, item("rogue_3_shield", 2), gate="chaos"),
+            )),
+            "mid": ("scene_ro3_sacrifice2_2", (
+                offer(6, SAMI_GROVE, ("totem",)), offer(7, SAMI_GROVE, item("rogue_3_population", 3), gate="chaos"),
+                offer(8, SAMI_GROVE, item("rogue_3_shield", 3), gate="chaos"),
+            )),
+            "high": ("scene_ro3_sacrifice2_3", (
+                offer(9, SAMI_GROVE, ("totem",)), offer(10, SAMI_GROVE, item("rogue_3_population", 4), gate="chaos"),
+                offer(11, SAMI_GROVE, item("rogue_3_shield", 4), gate="chaos"),
+            )),
+        },
+        "swaps": {},
+        "scenes": tuple(f"scene_ro3_sacrifice2_{number}" for number in range(1, 9)),
     },
 }
 
@@ -99,7 +121,7 @@ WISH = Wish(
 
 
 NODES = NodeData(
-    incidents={**INCIDENTS, **ENTERTAINMENTS, **TALKS}, rest=REST_CORNER, expedition=EXPEDITION,
+    incidents={**INCIDENTS, **ENTERTAINMENTS, **TALKS, **SMALL_STEP}, rest=REST_CORNER, expedition=EXPEDITION,
     sacrifice=Sacrifice(events=SACRIFICE_EVENTS, collapse_gate=3),
     wish=WISH,
 )

@@ -229,6 +229,8 @@ class SkyScenes(IncidentNodes):
 
     kind = SCENES
     bucket = "skyGates"
+    # The cover texts of these scenes name what "conditions" asks, never a gate.
+    covers_gates = False
 
     def content(self, route):
         return theme_of(route.theme_id).nodes.incidents

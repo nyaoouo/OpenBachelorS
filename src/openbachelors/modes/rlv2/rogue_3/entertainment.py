@@ -4,7 +4,7 @@ Amounts from the choice descriptions of the topic table; the odds are ours, as `
 """
 from ...run_economy import economy
 from ..incident import IncidentNodes
-from ..incident_events import option
+from ..incident_events import DrawnResults, option
 from ..nodes import register_season_content
 from .depths import GOLD, HOPE, LIFE, VISION, Depths
 from .rules import THEME
@@ -18,15 +18,8 @@ _LOST, _LOST_FIVE = "scene_ro3_ent1_5", "choice_ro3_ent1_10"
 _HAS_SHIELD, _NO_SHIELD = ("at_least", SHIELD, 1), ("at_most", SHIELD, 0)
 
 
-class _Results:
-    """The results of one choice in the form of an event row's outcomes, with the weights of the run at each draw."""
-
-    def __init__(self, choice_id):
-        self.choice_id = choice_id
-
-    def __iter__(self):
-        weights = economy("entertainment.result_weights")[self.choice_id]
-        return ((weight, {"next": scene_id}) for scene_id, weight in weights.items())
+def _drawn(choice_id):
+    return DrawnResults(lambda: economy("entertainment.result_weights")[choice_id])
 
 
 _JOIN, _DRINK = "choice_ro3_ent2_2", "choice_ro3_ent2_8"
@@ -46,7 +39,7 @@ ENTERTAINMENTS = {
             "scene_ro3_ent1_6": (option(_BET_AGAIN, costs=((GOLD, 3),)), option("choice_ro3_ent1_3")),
             "scene_ro3_ent1_8": (option("choice_ro3_ent1_11"),),
         },
-        "outcomes": {choice: _Results(_BET) for choice in (_BET, _BET_AGAIN)},
+        "outcomes": {choice: _drawn(_BET) for choice in (_BET, _BET_AGAIN)},
     },
     "scene_ro3_ent2_enter": {
         "floors": (),
@@ -66,7 +59,7 @@ ENTERTAINMENTS = {
             "scene_ro3_ent2_6": (option("choice_ro3_ent2_11", ((HOPE, 2), _RELIC), ((COLLAPSE, 2),)),),
             "scene_ro3_ent2_7": (option(_DRINK, costs=((LIFE, 3),)), _LEAVE_THEM),
         },
-        "outcomes": {choice: _Results(_JOIN) for choice in (_JOIN, _DRINK)},
+        "outcomes": {choice: _drawn(_JOIN) for choice in (_JOIN, _DRINK)},
     },
     "scene_ro3_ent3_enter": _DEPTHS.event,
 }

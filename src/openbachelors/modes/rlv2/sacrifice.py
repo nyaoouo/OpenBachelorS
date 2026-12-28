@@ -12,6 +12,7 @@ from .nodes import (
     normal_run,
     place_variable_cell,
     node_unlocked,
+    show_closed,
     variable_cell_kind,
 )
 from .relic_draw import draw_relics
@@ -128,18 +129,32 @@ class SacrificeNodes(DrawnNodes):
         return [node["index"]] if node is not None else []
 
     def scene(self, route, scene_id, record):
-        current = route.player_data["rlv2"]["current"]
         event = self.event(route, scene_id)
         if scene_id == _enter(scene_id):
             leaves = list(event["enter"])
             choices = [event["pay"], *leaves]
             previews = {choice: fixed_items(event["enter"][choice]) for choice in leaves}
         elif "result" in record and scene_id == record["result"]:
-            choices = list(record["offers"])
-            previews = {choice: self.picked(record, choice, False) for choice in choices}
+            choices = list(record["offers"]) or [LEAVE]
+            previews = {choice: self.picked(record, choice, False) for choice in record["offers"]}
         else:
             choices, previews = [LEAVE], {}
-        return node_scene(route.theme_id, scene_id, choices, previews)
+        return show_closed(
+            route.theme_id, node_scene(route.theme_id, scene_id, choices, previews),
+            self.listed(route, event, scene_id, choices),
+        )
+
+    @staticmethod
+    def listed(route, event, scene_id, offered):
+        """The options of a result page: those offered, and those whose collapse gate is not met."""
+        current = route.player_data["rlv2"]["current"]
+        collapse_gate = theme_of(route.theme_id).nodes.sacrifice.collapse_gate
+        results = (*event["swaps"].values(), *event["tiers"].values())
+        offers = next((offers for result, offers in results if result == scene_id), ())
+        return [
+            choice for choice, _, gate in offers
+            if choice in offered or not gate_open(current, gate, collapse_gate)
+        ]
 
     @staticmethod
     def picked(record, choice, with_rolls):

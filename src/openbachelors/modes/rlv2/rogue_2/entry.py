@@ -10,6 +10,7 @@ from .endings import end_zone
 from .floors import floor_route
 from .monthly import MONTHLY
 from .nodes import NODES
+from .portal import cradles_passed
 from .routes import router
 from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme2BasicManager
@@ -36,6 +37,9 @@ ENTRY = Theme(
     hope_rules=((4, ("TIER_3", "TIER_4", "TIER_5", "TIER_6"), 1, None),),
     run_medals={"Rlv2CompleteNodeMission": lambda run: run.get("nodeMission", {}).get("phase") == "claimed"},
     end_zone=end_zone,
+    side_floors_passed=cradles_passed,
+    # The score table of PRTS goes beyond the six floors of the season.
+    most_floors_passed=7,
     floor_route=floor_route,
     relic_unlocks=RELIC_UNLOCKS,
     drop_pools={TICKET_POOL: draw_ticket},

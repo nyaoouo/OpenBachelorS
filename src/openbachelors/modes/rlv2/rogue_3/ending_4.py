@@ -1,5 +1,7 @@
 from copy import deepcopy
 
+from ..incident_events import option
+
 
 ETERNITY_INVITATION = "rogue_3_relic_boss_4a"
 ETERNITY_FLUID = "rogue_3_relic_boss_4b"
@@ -21,34 +23,56 @@ _CHANGE_CHOICES = {
     "scene_ro3_ex1_1": (_START_BATTLE,),
     "scene_ro3_ex1_2": (_LEAVE,),
 }
+_LOVE, _HELMET, _BOON = "rogue_3_relic_explore_6", "rogue_3_relic_boss_1", "rogue_3_relic_boss_2"
+_CURSE_1, _CURSE_2, _CURSE_3 = (f"rogue_3_relic_curse_{number}" for number in range(1, 4))
+
+
+def _relic_for(choice, relic_id):
+    """An option which takes a held relic."""
+    return option(choice, costs=((relic_id, 1),), gate=("relic", relic_id))
+
+
+# Each stage takes a curse or one of the payments of its scene (PRTS 探索者的银凇止境, 重构).
 _RECONSTRUCTION_STEPS = {
     ETERNITY_RECONSTRUCTION: {
-        "phase": "claimed", "choiceId": "choice_ro3_ex2_1",
-        "effect": {
-            "route": {"phase": "reconstructing_1"},
-            "sceneId": "scene_ro3_ex2_1", "relicId": "rogue_3_relic_curse_1",
-        },
+        "phase": "claimed",
+        "effect": {"route": {"phase": "reconstructing_1"}, "sceneId": "scene_ro3_ex2_1"},
+        "options": (
+            option("choice_ro3_ex2_1", ((_CURSE_1, 1),)),
+            option("choice_ro3_ex2_2", costs=(("rogue_3_vision", 3),), gate=("vision>", 2)),
+            _relic_for("choice_ro3_ex2_3", _LOVE),
+        ),
     },
     "scene_ro3_ex2_1": {
-        "phase": "reconstructing_1", "choiceId": "choice_ro3_ex2_4",
-        "effect": {
-            "route": {"phase": "reconstructing_2"},
-            "sceneId": "scene_ro3_ex2_2", "relicId": "rogue_3_relic_curse_2",
-            "resourceDelta": {"kind": "SQUAD_CAPACITY", "count": -4},
-        },
+        "phase": "reconstructing_1",
+        "effect": {"route": {"phase": "reconstructing_2"}, "sceneId": "scene_ro3_ex2_2"},
+        "options": (
+            option("choice_ro3_ex2_4", ((_CURSE_2, 1),)),
+            option("choice_ro3_ex2_5", costs=(("rogue_3_gold", 50),)),
+            _relic_for("choice_ro3_ex2_6", _HELMET),
+            _relic_for("choice_ro3_ex2_7", _LOVE),
+        ),
     },
     "scene_ro3_ex2_2": {
-        "phase": "reconstructing_2", "choiceId": "choice_ro3_ex2_8",
-        "effect": {
-            "route": {"phase": "reconstructing_3"},
-            "sceneId": "scene_ro3_ex2_3", "relicId": "rogue_3_relic_curse_3",
-            "resourceDelta": {"kind": "HPMAX", "count": -12},
-        },
+        "phase": "reconstructing_2",
+        "effect": {"route": {"phase": "reconstructing_3"}, "sceneId": "scene_ro3_ex2_3"},
+        "options": (
+            option("choice_ro3_ex2_8", ((_CURSE_3, 1),)),
+            option("choice_ro3_ex2_9", costs=(("rogue_3_population", 20),)),
+            _relic_for("choice_ro3_ex2_10", _BOON),
+            _relic_for("choice_ro3_ex2_11", _LOVE),
+        ),
     },
     "scene_ro3_ex2_3": {
-        "phase": "reconstructing_3", "choiceId": _LEAVE,
+        "phase": "reconstructing_3",
         "effect": {"route": {"phase": "reconstructed"}, "leaveNode": True},
+        "options": (option(_LEAVE),),
     },
+}
+# The shared relic code leaves what these curses take to this route.
+_CURSE_TOLLS = {
+    _CURSE_2: {"kind": "SQUAD_CAPACITY", "count": -4},
+    _CURSE_3: {"kind": "HPMAX", "count": -12},
 }
 
 
@@ -111,7 +135,7 @@ def eternity_choices(route, *, node, scene_id, destination, relic_ids) -> dict[s
     if role == "reconstruction" and _reconstruction_floor(floor, zone_id, destination):
         step = _RECONSTRUCTION_STEPS.get(scene_id)
         if step is not None and _phase(route) == step["phase"] and ETERNITY_FLUID in relic_ids:
-            return {step["choiceId"]: True}
+            return {row[0]: True for row in step["options"]}
     return None
 
 
@@ -122,7 +146,13 @@ def eternity_choice(route, *, node, scene_id, choice_id, destination, relic_ids)
     if choices is None or not choices.get(choice_id):
         return None
     if node["role"] == "reconstruction":
-        return deepcopy(_RECONSTRUCTION_STEPS[scene_id]["effect"])
+        step = _RECONSTRUCTION_STEPS[scene_id]
+        _, costs, rewards, gate = next(row for row in step["options"] if row[0] == choice_id)
+        effect = {**deepcopy(step["effect"]), "costs": costs, "rewards": rewards, "gate": gate}
+        for item_id, _ in rewards:
+            if item_id in _CURSE_TOLLS:
+                effect["resourceDelta"] = dict(_CURSE_TOLLS[item_id])
+        return effect
     if choice_id in _CHANGE_FOLLOWUPS:
         return {"sceneId": _CHANGE_FOLLOWUPS[choice_id]}
     if choice_id == _LEAVE:

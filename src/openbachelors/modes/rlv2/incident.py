@@ -14,6 +14,7 @@ from .nodes import (
     normal_run,
     place_node,
     place_variable_cell,
+    show_closed,
     variable_cell_kind,
 )
 from .relics import relic_fields
@@ -95,6 +96,8 @@ class IncidentNodes(DrawnNodes):
 
     kind = "INCIDENT"
     bucket = INCIDENT_RECORDS
+    # Whether the cover text of an option names its gate, so that the option shows closed until the gate is met.
+    covers_gates = True
 
     def content(self, route):
         incidents = theme_of(route.theme_id).nodes.incidents
@@ -258,7 +261,10 @@ class IncidentNodes(DrawnNodes):
             for entry in entries
         }
         costs = {entry[0]: list(entry[1]) for entry in entries}
-        return node_scene(route.theme_id, scene_id, choices, rewards, costs)
+        pending = node_scene(route.theme_id, scene_id, choices, rewards, costs)
+        if not self.covers_gates:
+            return pending
+        return show_closed(route.theme_id, pending, [entry[0] for entry in self.options(route, scene_id, record)])
 
     def outcome(self, route, scene_id, choice_id, record):
         """The drawn result of an option with weighted results; {} for any other option."""
@@ -317,6 +323,20 @@ class IncidentNodes(DrawnNodes):
             if follow := route.node_effect(effect, key):
                 return follow
         return next_scene(outcome["next"]) if "next" in outcome else None
+
+
+class OwnEventNodes(IncidentNodes):
+    """A kind which draws from its own `events`, each as often as it comes; their rows stand among the incidents."""
+
+    events = ()
+    room = DrawnNodes.room
+    floor_scene = DrawnNodes.floor_scene
+
+    def enter_scene(self, route, rng):
+        return rng.choice(self.events) if self.content(route) is not None else None
+
+    def place(self, route, zone, floor):
+        return []
 
 
 INCIDENT_NODES = IncidentNodes()

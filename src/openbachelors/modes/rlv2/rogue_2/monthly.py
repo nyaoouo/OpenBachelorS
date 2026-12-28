@@ -12,7 +12,9 @@ def _dice_rolls(facts):
     paid = {SHOP_DICE_GROUP, dice_table()["diceChoices"][KNIGHT_CALL_CHOICE]}
     return sum(
         fact["count"] for fact in facts if fact["kind"] == "item_cost" and fact["itemId"] == DICE_ITEM
-    ) + sum(fact["kind"] == "dice_resolve" and fact["groupId"] not in paid for fact in facts)
+    ) + sum(
+        fact["kind"] == "dice_resolve" and fact["groupId"] not in paid and not fact.get("paid") for fact in facts
+    )
 
 
 def _task_count(row, facts, detail):
@@ -30,7 +32,7 @@ MONTHLY = Monthly(
     tasks={
         "CompleteNodeMission": lambda row: True,
         "PassFloorDuringVariation": lambda row: True,
-        "PassNodeType": lambda row: row["paramList"][1] in ("SACRIFICE", "MISSION"),
+        "PassNodeType": lambda row: row["paramList"][1] in ("ENTERTAINMENT", "SACRIFICE", "MISSION"),
         "UseItem": lambda row: row["paramList"][1] in ("DICE_POINT", "KEY_POINT"),
     },
     task_open=sacrifice_task_open("rogue_2_outbuff_3"),

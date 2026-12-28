@@ -1,8 +1,8 @@
 """rogue_1 傀影与猩红孤钻: the nodes of 古堡馈赠 and their two scenes, from the topic table."""
+from ..incident import OwnEventNodes
 from ..incident_events import option
-from ..nodes import register_node_content
+from ..nodes import register_season_content
 from .incidents import RELIC_POOL
-from .own_events import OwnEventNodes
 
 
 # LOCAL: the table hints that choice_treasure2_1 may give a special relic without naming one; it draws like the other.
@@ -25,4 +25,4 @@ class TreasureNodes(OwnEventNodes):
     events = tuple(TREASURES)
 
 
-register_node_content("TREASURE", TreasureNodes())
+register_season_content("rogue_1", "TREASURE", TreasureNodes())

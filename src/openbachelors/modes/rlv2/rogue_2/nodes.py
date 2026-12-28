@@ -2,6 +2,7 @@
 from ..base import IncidentExchange, NodeData, Sacrifice, Wish, WishDice
 from ..sacrifice import item, offer, relic
 from ..incident_events import option
+from .entertainment import ENTERTAINMENTS
 from .events import EVENTS
 
 
@@ -69,7 +70,7 @@ INCIDENTS = {
         "scenes": exchange_scenes(),
     },
     "scene_ro2_hp2_enter": {
-        "floors": (2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5),
         "scenes": {"scene_ro2_hp2_enter": (option("choice_ro2_hp2_1", (("rogue_2_shield", 3),)),)},
     },
 }
@@ -143,7 +144,7 @@ WISH = Wish(
 NODES = NodeData(
     rest=REST_CORNER,
     expedition=EXPEDITION,
-    incidents={**INCIDENTS, **EVENTS},
+    incidents={**INCIDENTS, **EVENTS, **ENTERTAINMENTS},
     incident_exchange=IncidentExchange(
         choice_prefix="choice_ro2_exchange_",
         trades=MIZUKI_EXCHANGE,

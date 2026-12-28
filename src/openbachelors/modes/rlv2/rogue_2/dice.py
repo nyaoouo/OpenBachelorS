@@ -156,7 +156,7 @@ def resolve_floor_die(route, current, pending):
     current["player"]["pending"] = []
     cursor = current["player"]["cursor"]
     record_roguelike_fact(
-        route.player_data, "dice_resolve", floor=cursor["zone"] - route.get_zone_idx(0) + 1,
+        route.player_data, "dice_resolve", floor=route.logical_floor(cursor["zone"]),
         roll=result["diceRoll"], groupId=result["diceRuleGroupId"], eventId=result["diceEventId"],
     )
 

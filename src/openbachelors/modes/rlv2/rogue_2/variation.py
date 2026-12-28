@@ -59,13 +59,28 @@ def battle_buffs(variation, *, boss_node):
     return []
 
 
+def _echoes(rng, kinds):
+    return rng.sample(kinds, 2 if rng.random() < economy("variation.second_chance") else 1)
+
+
 def draw_variations(seed, floor, lamp, kinds):
     """The 回响 of a new floor, by the lamp with which it is entered."""
     chances = economy("variation.chance")
     rng = Random(f"{seed}:variation:{floor}")
     if rng.random() >= floor_value(chances[min(top for top in chances if lamp <= top)], floor):
         return []
-    return rng.sample(kinds, 2 if rng.random() < economy("variation.second_chance") else 1)
+    return _echoes(rng, kinds)
+
+
+def side_floor_variations(run, floor):
+    """The 回响 of the side floor entered from this one: always some, by the wikis of Fandom and GamePress.
+
+    LOCAL: never 探索, for whose longer floor the fixed columns have no room.
+    """
+    if WATER_RULES not in run.player_data.extra_save.save_obj[RUN_PROGRESS]:
+        return []
+    kinds = [kind for kind in KINDS if kind != EXPLORATION]
+    return _echoes(Random(f"{run.procedural_seed()}:side-variation:{floor}"), kinds)
 
 
 def draw_ticket(rng):
@@ -106,11 +121,15 @@ class VariationRoute(FogRoute):
         if floor == 1:
             self.begin_floor(current, zone["variation"])
 
-    def floor_entered(self, current):
+    def end_floor(self, current):
+        """A floor is left: 改造 takes back what was gained on it."""
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         if FLOOR_GOLD in progress:
             prop = current["player"]["property"]
             prop["gold"] = min(prop["gold"], progress.pop(FLOOR_GOLD))
+
+    def floor_entered(self, current):
+        self.end_floor(current)
         super().floor_entered(current)
 
     def leave_node(self, *, advance_floor=False):

@@ -1731,7 +1731,7 @@ class Rlv2BasicManager(ChestRoute):
         troop = self.player_data["rlv2"]["current"]["troop"]["chars"]
         recruited = {char["charId"] for _, char in troop}
         template = player_data_template["troop"]["chars"]
-        for _, _, _, values in squad_buffs(theme, (band_id,), ("immediate_recruit",)):
+        for _, _, _, values in squad_buffs(theme, (band_id,), ("immediate_recruit",), kinds=("BAND", "RELIC")):
             for char_id in values["char_list"].split(","):
                 if char_id in recruited:
                     continue

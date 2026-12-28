@@ -1,4 +1,4 @@
-"""rogue_1 傀影与猩红孤钻: the 不期而遇 without a battle, a weighted result or a condition on the event itself."""
+"""rogue_1 傀影与猩红孤钻: the 不期而遇, but for those of the ending routes."""
 from random import Random
 
 from ...run_economy import economy
@@ -20,8 +20,6 @@ POOLS = {
 }
 # Scene id -> how many of its options one visit shows, and the one which is always there besides.
 OFFERS = {"scene_exchange_enter": (3, "choice_exchange_6"), "scene_6_1": (3, None)}
-# A second relic an option asks for, beside its gate.
-ALSO_NEEDS = {"choice_bottle4_1": "rogue_1_relic_m14"}
 # Options which end in a relic the server may not support yet: offered only once every effect of it is.
 ENDS_IN = {"choice_6_2": "rogue_1_relic_m12", "choice_bottle4_1": "rogue_1_relic_m15"}
 
@@ -29,14 +27,21 @@ FIRST_FLOORS, LATER_FLOORS = (2, 3, 4, 5), (3, 4, 5)
 EVERY_FLOOR = (1, 2, 3, 4, 5)
 
 
-def _event(name, floors, *options, effects=None, **scenes):
+def _event(name, floors, *options, effects=None, battle=None, outcomes=None, **scenes):
     """An event row; `scenes` maps the number of a later scene to its options."""
     enter = f"scene_{name}_enter"
     row = {"floors": floors, "scenes": {enter: options}}
     row["scenes"].update({f"scene_{name}_{number[1:]}": entries for number, entries in scenes.items()})
-    if effects:
-        row["effects"] = effects
+    row.update((key, spec) for key, spec in (("effects", effects), ("battle", battle), ("outcomes", outcomes)) if spec)
     return enter, row
+
+
+def _battle_event(name, floors, stages):
+    """An event whose first option leads to a battle on one of these stages, its second one away."""
+    return _event(
+        name, floors, option(f"choice_{name}_1"), option(f"choice_{name}_2"),
+        battle={f"choice_{name}_3": stages}, _1=(option(f"choice_{name}_3"),),
+    )
 
 
 def _relic(number):
@@ -55,7 +60,13 @@ def _hope(count):
     return ("rogue_1_population", count)
 
 
-# Floors from PRTS 事件一览, amounts from the choice descriptions of the topic table.
+def _song(number):
+    """The results of a request of 音乐挑战: each failed one makes the next likelier by 20 percent."""
+    gift, silence = {"next": "scene_3_5"}, {"next": f"scene_3_{number}"}
+    return ((20 * number, gift), (100 - 20 * number, silence)) if number < 5 else ((100, gift),)
+
+
+# Floors and stages from PRTS 事件一览, amounts and chances from the choice descriptions of the topic table.
 INCIDENTS = dict((
     _event("hp", EVERY_FLOOR, option("choice_hp_1", (_life(3),))),
     _event("gold", EVERY_FLOOR, option("choice_gold_1", (_gold(5),))),
@@ -96,6 +107,16 @@ INCIDENTS = dict((
     ),
     _event("1", LATER_FLOORS, option("choice_1_1", ((FEATHER_POOL, 1),), (_life(1),)), option("choice_1_2")),
     _event("2", LATER_FLOORS, option("choice_2_1", ((SHOE_POOL, 1),), (_gold(3),)), option("choice_2_2")),
+    _event(
+        "3", LATER_FLOORS,
+        option("choice_3_1", costs=(_gold(3),)), option("choice_3_7"),
+        outcomes={f"choice_3_{number}": _song(number) for number in range(1, 6)},
+        **{
+            f"_{number}": (option(f"choice_3_{number + 1}", costs=(_gold(3),)), option("choice_3_8"))
+            for number in range(1, 5)
+        },
+        _5=(option("choice_3_6", (_relic("m03"),)),),
+    ),
     _event(
         "4", LATER_FLOORS,
         option("choice_4_1", (_relic("m05"),)), option("choice_4_2", (_relic("m04"),)), option("choice_4_3"),
@@ -140,11 +161,22 @@ INCIDENTS = dict((
     ),
     _event(
         "bottle4", (5,),
-        option("choice_bottle4_1", (_relic("m15"),), gate=("relic", "rogue_1_relic_m13")),
+        option(
+            "choice_bottle4_1", (_relic("m15"),),
+            gate=("all", ("relic", "rogue_1_relic_m13"), ("relic", "rogue_1_relic_m14")),
+        ),
         option("choice_bottle4_2", (_hope(3),), gate=("relic", "rogue_1_relic_m13")),
         option("choice_bottle4_3", (_gold(5),), gate=("relic", "rogue_1_relic_m14")),
         option("choice_bottle4_4"),
     ),
+    _battle_event("bat1", (2,), tuple(f"ro1_e_1_{number}" for number in range(1, 5))),
+    _battle_event("bat2", (3, 4), "ro1_ev_2"),
+    _battle_event("bat3", (4,), "ro1_ev_1"),
+    _battle_event("bat4", (4, 5), "ro1_ev_3"),
+    _battle_event("t1", (1, 2), "ro1_t_1"),
+    _battle_event("t2", (3,), "ro1_t_2"),
+    _battle_event("t3", (4,), "ro1_t_3"),
+    _battle_event("t4", (5,), "ro1_t_4"),
 ))
 
 
@@ -178,15 +210,12 @@ class EventRoute:
         return pending
 
     def shown_choices(self, scene_id, choices):
-        current = self.player_data["rlv2"]["current"]
         relics = roguelike_theme(self.theme_id)["relics"]
-        owned = {item["id"] for _, item in current["inventory"]["relic"]}
         shown = [
             choice for choice in choices
-            if (choice not in ALSO_NEEDS or ALSO_NEEDS[choice] in owned)
-            and (choice not in ENDS_IN or all(
+            if choice not in ENDS_IN or all(
                 RELIC_EFFECTS.get(buff["key"]) is not None for _, buff in relics[ENDS_IN[choice]]["buffs"]
-            ))
+            )
         ]
         if scene_id not in OFFERS:
             return shown

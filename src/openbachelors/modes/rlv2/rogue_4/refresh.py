@@ -14,8 +14,8 @@ SHOP_KIND = "BATTLE_SHOP"
 BATTLE_KINDS = ("BATTLE_NORMAL", "BATTLE_ELITE")
 # Hosted node kinds a refresh may produce, and the talent a kind needs before it shows up.
 HOSTED_KINDS = ("INCIDENT", "REST", "WISH", "SACRIFICE", "EXPEDITION")
-# Hosted node kinds a refresh may change; no refresh makes a 狭路相逢.
-REFRESHED_KINDS = (*HOSTED_KINDS, "DUEL")
+# Hosted node kinds a refresh may change; no refresh makes a 狭路相逢 or a 兴致盎然.
+REFRESHED_KINDS = (*HOSTED_KINDS, "DUEL", "ENTERTAINMENT")
 KIND_TALENTS = {"SACRIFICE": "rogue_4_outbuff_9", "EXPEDITION": "rogue_4_outbuff_8"}
 # A refresh makes no 先行一步 from this floor on.
 EXPEDITION_END_FLOOR = 5

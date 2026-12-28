@@ -105,11 +105,14 @@ class NodeSceneRoute(NodeHost):
     def hosted_scene(self, content, scene_id):
         """The scene of a hosted node; an option the run cannot pay is shown closed."""
         pending = content.scene(self, scene_id, self.node_record(content))
-        scene, current = pending["content"]["scene"], self.player_data["rlv2"]["current"]
+        self.close_unpayable(self.player_data["rlv2"]["current"], pending)
+        return pending
+
+    def close_unpayable(self, current, pending):
+        scene = pending["content"]["scene"]
         for choice, extra in scene["choiceAdditional"].items():
             if not all(self.can_pay(current, cost) for cost in extra["costs"]):
                 scene["choices"][choice] = 0
-        return pending
 
     def select_hosted_choice(self):
         """Handle selectChoice for the scene of a hosted node; False when the pending scene is not one."""
@@ -143,7 +146,7 @@ class NodeSceneRoute(NodeHost):
         current = self.player_data["rlv2"]["current"]
         pending = roguelike_pending(current, "SACRIFICE")
         node = self.get_current_node() if current["player"]["cursor"]["position"] is not None else None
-        content = NODE_CONTENT.get("SACRIFICE")
+        content = node_contents(self.theme_id).get("SACRIFICE")
         if pending is None or node is None or content is None or self.hosted_kind(node) != "SACRIFICE":
             return self.refuse_node_choice()
         content.sacrifice(self, pending, self.request_json.get("choice"), bool(self.request_json.get("leave")))

@@ -20,6 +20,8 @@ LEAVE = "choice_leave"
 PORTAL_RECORDS = "portalRecords"
 PORTAL_PLACED = "portalPlaced"
 PORTAL_TRIP = "portalTrip"
+# Run progress: how often a 诡谲断章 was left behind.
+PASSED = "portalZonesPassed"
 ZONE_BASE = 2000
 # The zone a protecting relic opens has an index of its own: the floor may have had its 思维边界 already.
 REVIVAL_BASE = 2100
@@ -37,6 +39,14 @@ REVIVAL = "revivalZone"
 ACCEPT_COST = 2
 DECLINE_REWARD = 1
 SCENE = re.compile(r"scene_ro4_nportal(\d)_(enter|\d)")
+
+
+def portals_passed(progress):
+    return progress.get(PASSED, 0)
+
+
+def count_portal(progress):
+    progress[PASSED] = portals_passed(progress) + 1
 
 
 def portal_zone_index(floor):
@@ -245,6 +255,7 @@ class RevivalMixin:
         trip = progress[PORTAL_TRIP]
         self.record_node_complete()
         progress[PORTAL_TRIP] = {**trip, "phase": "returned"}
+        count_portal(progress)
         self.move_angel_cursor(current["player"], copy_mission_state(trip["parentCursor"]))
         return True
 

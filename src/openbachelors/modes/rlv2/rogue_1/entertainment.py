@@ -4,26 +4,18 @@ Amounts from the choice descriptions of the topic table, results from PRTS äº‹ä»
 as `entertainment.result_weights`.
 """
 from ...run_economy import economy
-from ..incident import LEAVE
-from ..incident_events import option
-from ..nodes import register_node_content
+from ..incident import LEAVE, OwnEventNodes
+from ..incident_events import DrawnResults, option
+from ..nodes import register_season_content
 from .incidents import RELIC_POOL, SINGLE_TICKET_POOL
-from .own_events import OwnEventNodes
 
 
 KIND = "ENTERTAINMENT"
 GOLD, LIFE, HOPE = "rogue_1_gold", "rogue_1_hp", "rogue_1_population"
 
 
-class _Results:
-    """The results of one choice in the form of an event row's outcomes, with the weights of the run at each draw."""
-
-    def __init__(self, choice_id):
-        self.choice_id = choice_id
-
-    def __iter__(self):
-        weights = economy("entertainment.result_weights")[self.choice_id]
-        return ((weight, {"next": scene_id}) for scene_id, weight in weights.items())
+def _drawn(choice_id):
+    return DrawnResults(lambda: economy("entertainment.result_weights")[choice_id])
 
 
 def _scenes(name, enter, **scenes):
@@ -48,7 +40,7 @@ ENTERTAINMENTS = {
             _4=(option("choice_ent1_4", ((LIFE, 1),)),), _5=(option("choice_ent1_5", ((RELIC_POOL, 1),)),),
             _6=(option("choice_ent1_6"),), _7=(option("choice_ent1_7", ((GOLD, 5),)),),
         ),
-        "outcomes": {"choice_ent1_1": _Results("choice_ent1_1")},
+        "outcomes": {"choice_ent1_1": _drawn("choice_ent1_1")},
     },
     "scene_ent2_enter": {
         "floors": (),
@@ -56,7 +48,7 @@ ENTERTAINMENTS = {
             "ent2", _STORY, _1=_STORY,
             _2=(option("choice_ent2_2", ((RELIC_POOL, 1),)),), _3=(option("choice_ent2_3"),),
         ),
-        "outcomes": {"choice_ent2_1": _Results("choice_ent2_1")},
+        "outcomes": {"choice_ent2_1": _drawn("choice_ent2_1")},
     },
     "scene_ent3_enter": {
         "floors": (),
@@ -78,7 +70,7 @@ ENTERTAINMENTS = {
             _4=(option("choice_ent4_5", ((GOLD, 7),)),), _5=(option("choice_ent4_6", ((LIFE, 2),)),),
             _6=(option("choice_ent4_7", ((GOLD, 2),)),), _7=(option("choice_ent4_8"),),
         ),
-        "outcomes": {"choice_ent4_1": _Results("choice_ent4_1"), "choice_ent4_2": _Results("choice_ent4_2")},
+        "outcomes": {"choice_ent4_1": _drawn("choice_ent4_1"), "choice_ent4_2": _drawn("choice_ent4_2")},
     },
 }
 # last scene -> the option which gives back what the node took
@@ -125,4 +117,4 @@ class EntertainmentNodes(OwnEventNodes):
         return follow
 
 
-register_node_content(KIND, EntertainmentNodes())
+register_season_content("rogue_1", KIND, EntertainmentNodes())

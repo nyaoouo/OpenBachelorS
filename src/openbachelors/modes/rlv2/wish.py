@@ -11,7 +11,7 @@ from .game import (
     record_roguelike_fact,
 )
 from .items import available_run_relics
-from .nodes import HOSTED_DICE, NODE_KINDS, DrawnNodes, node_scene, normal_run
+from .nodes import HOSTED_DICE, NODE_KINDS, DrawnNodes, node_scene, normal_run, show_closed
 from .relic_draw import draw_relics
 from ...util.run_random import randint
 
@@ -114,7 +114,9 @@ class WishNodes(DrawnNodes):
         picks = self.picks(route, record) if scene_id == wish.enter else {}
         choices = (self.offer(route, picks) or [LEAVE]) if scene_id == wish.enter else [LEAVE]
         previews = {choice: [(picks[choice], 1)] for choice in choices if choice in picks}
-        return node_scene(theme, scene_id, choices, previews)
+        return show_closed(theme, node_scene(theme, scene_id, choices, previews), [
+            choice for choice in wish.options if choice in picks
+        ])
 
     def rewards(self, route, scene_id, choice_id, record):
         wish = theme_of(route.theme_id).nodes.wish

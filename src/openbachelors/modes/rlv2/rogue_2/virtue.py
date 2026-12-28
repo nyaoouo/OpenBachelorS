@@ -13,6 +13,8 @@ VIRTUES = tuple(f"rogue_2_virtue_{number}" for number in range(1, 8))
 BETTER_VIRTUES = tuple(f"rogue_2_virtue_{number}" for number in range(8, 15))
 # Run progress of 倾听呼唤: every 启示 the run has gained, used up or not.
 GAINED = "mizukiVirtues"
+# The effect of a relic which gives 启示 when it is gained.
+GIVES_VIRTUE = "immediate_virtue"
 # The effects of a 启示 which act in battle.
 BATTLE_EFFECTS = ("global_buff_normal", "char_ability_new", "char_attribute_add")
 
@@ -113,6 +115,23 @@ def gain_virtue(route, current, virtue_id):
         route.add_run_relic(item_id)
         record_roguelike_fact(route.player_data, "item_gain", itemId=item_id, count=1, source="dice")
     push(route.response, message("rlv2GotRandRelic", {"idList": picked}))
+
+
+class VirtueRoute:
+    def add_run_relic(self, item_id):
+        """大教堂拼图 and “绝唱” give 启示 when they are gained."""
+        slot = super().add_run_relic(item_id)
+        relics = roguelike_theme(self.theme_id)["relics"]
+        if self.procedural_seed() is None or item_id not in relics:
+            return slot
+        current = self.player_data["rlv2"]["current"]
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        for _, buff in relics[item_id]["buffs"]:
+            count = next((int(row["value"]) for _, row in buff["blackboard"] if row["key"] == "count"), 0)
+            for _ in range(count if buff["key"] == GIVES_VIRTUE else 0):
+                for virtue_id in draw_virtue(current, roguelike_theme(self.theme_id), progress):
+                    gain_virtue(self, current, virtue_id)
+        return slot
 
 
 def virtue_battle_buffs(current, theme):

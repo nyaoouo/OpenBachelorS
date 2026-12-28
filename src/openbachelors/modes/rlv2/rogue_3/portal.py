@@ -13,7 +13,6 @@ from ....util import run_random
 from ...run_economy import economy
 from ..expedition import EXPEDITION_NODES
 from ..game import RUN_PROGRESS, record_roguelike_visit, roguelike_pending, roguelike_theme
-from ..incident import INCIDENT_NODES
 from ..map import add_columns, available_stages, draw_kinds, stage_choices
 from ..nodes import (
     NODE_KINDS,
@@ -195,8 +194,9 @@ def _environments(layout):
 
 def _maze_event(run, floor, taken, rng):
     """An event of the mazes or of this floor which the run has not seen; with none left one of the mazes again."""
-    incidents = INCIDENT_NODES.content(run)
-    seen = {*taken, *INCIDENT_NODES.used(run), *INCIDENT_NODES.drawn(run, None)}
+    content = node_contents(THEME)["INCIDENT"]
+    incidents = content.content(run)
+    seen = {*taken, *content.used(run), *content.drawn(run, None)}
     pool = [enter for enter, row in incidents.items() if enter in MAZE_EVENTS or floor in row["floors"]]
     return rng.choice([enter for enter in pool if enter not in seen] or list(MAZE_EVENTS))
 

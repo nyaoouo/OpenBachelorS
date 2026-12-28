@@ -1,4 +1,4 @@
-"""rogue_4 萨卡兹的无终奇语: 不期而遇 events without a battle: their rows, prices and reward pools."""
+"""rogue_4 萨卡兹的无终奇语: 不期而遇 events: their rows, prices and reward pools."""
 from random import Random
 
 from ...run_economy import economy
@@ -15,6 +15,10 @@ LIFE = "rogue_4_hp"
 HOPE_GRAFFITI = "rogue_4_relic_explore_2"
 HATRED_GRAFFITI = "rogue_4_relic_explore_3"
 BELL = "rogue_4_relic_explore_5"
+# 罗德之门; 无话可说, the 遗愿 which serves as a ticket.
+GATE_OF_RHODES, SPEECHLESS = "rogue_4_relic_explore_8", "rogue_4_fragment_D_16"
+# PRTS: the emergency battles of floor V, one of which an event starts.
+EMERGENCIES = tuple(f"ro4_e_5_{number}" for number in range(1, 8))
 # 国王的新枪, 国王的铠甲, 国王的延伸.
 KING_RELICS = ("rogue_4_relic_legacy_150", "rogue_4_relic_fight_7", "rogue_4_relic_fight_8")
 # The tickets of two professions each.
@@ -217,6 +221,134 @@ INCIDENTS = {
             option("choice_ro4_rec1_4"),
         )},
     },
+    # The amounts and stages of these from the topic table, their floors and conditions from PRTS.
+    "scene_ro4_normal4_enter": {
+        "floors": (2, 3),
+        "scenes": {
+            "scene_ro4_normal4_enter": (
+                option("choice_ro4_normal4_1", ((SPEECHLESS, 1),), (("rogue_4_gold", 5),)),
+                option("choice_ro4_normal4_2", ((SPEECHLESS, 1),), gate=("relic", BELL)),
+                option("choice_ro4_normal4_3"),
+                option("choice_ro4_normal4_4"),
+            ),
+            "scene_ro4_normal4_3": (option("choice_ro4_normal4_5"),),
+        },
+        "battle": {"choice_ro4_normal4_5": tuple(f"ro4_n_3_{number}" for number in range(1, 7))},
+    },
+    "scene_ro4_normal5_enter": {
+        "floors": (4, 5, 6),
+        "scenes": {
+            "scene_ro4_normal5_enter": (
+                option("choice_ro4_normal5_1", (("pool_relic", 1),), ((SPEECHLESS, 1),), gate=("thought", SPEECHLESS)),
+                option("choice_ro4_normal5_2"),
+                option("choice_ro4_normal5_3"),
+            ),
+            "scene_ro4_normal5_1": (option("choice_ro4_normal5_4"), option("choice_ro4_normal5_5")),
+            "scene_ro4_normal5_3": (option("choice_ro4_normal5_6"),),
+        },
+        "battle": {"choice_ro4_normal5_6": EMERGENCIES},
+    },
+    # Missing: 尝试理解城市 (choice_ro4_normal8_1), whose 诡谲断章 is a floor IV of its own.
+    "scene_ro4_normal8_enter": {
+        "floors": (4,),
+        "scenes": {"scene_ro4_normal8_enter": (
+            option("choice_ro4_normal8_2", (("rogue_4_gold", 10),), ((IDEA, 1),)),
+            option("choice_ro4_normal8_4"),
+        )},
+    },
+    "scene_ro4_normal9_enter": {
+        "floors": (4, 5, 6),
+        "scenes": {
+            "scene_ro4_normal9_enter": (
+                option("choice_ro4_normal9_1"),
+                option(
+                    "choice_ro4_normal9_2", (("rogue_4_hpmax", 8),), ((HOPE_GRAFFITI, 1),),
+                    gate=("relic", HOPE_GRAFFITI),
+                ),
+                option(
+                    "choice_ro4_normal9_3", (("rogue_4_upgrade_ticket_all", 1),), ((HATRED_GRAFFITI, 1),),
+                    gate=("relic", HATRED_GRAFFITI),
+                ),
+                option("choice_ro4_normal9_4"),
+            ),
+            "scene_ro4_normal9_1": (option("choice_ro4_normal9_5"),),
+        },
+        "battle": {"choice_ro4_normal9_5": EMERGENCIES},
+    },
+    "scene_ro4_normal10_enter": {
+        "floors": (3, 4),
+        "scenes": {
+            "scene_ro4_normal10_enter": (
+                option("choice_ro4_normal10_1"),
+                option("choice_ro4_normal10_2", gate=("relic", HATRED_GRAFFITI)),
+                option("choice_ro4_normal10_6", (("rogue_4_fragment_F_08", 2),)),
+                option("choice_ro4_normal10_4"),
+            ),
+            "scene_ro4_normal10_1": (option("choice_ro4_normal10_3"),),
+            "scene_ro4_normal10_2": (option("choice_ro4_normal10_5"),),
+        },
+        "battle": {"choice_ro4_normal10_3": "ro4_t_6", "choice_ro4_normal10_5": "ro4_e_t_6"},
+    },
+    "scene_ro4_relic3_enter": {
+        "floors": (1, 2, 3, 4),
+        "scenes": {"scene_ro4_relic3_enter": (
+            option("choice_ro4_relic3_1", ((GATE_OF_RHODES, 1),)),
+            option("choice_ro4_relic3_3", (("rogue_4_recruit_ticket_temp_6", 1),)),
+            option("choice_ro4_relic3_2"),
+        )},
+    },
+    "scene_ro4_bat1_enter": {
+        "floors": (1, 2),
+        "scenes": {
+            "scene_ro4_bat1_enter": (option("choice_ro4_bat1_1"), option("choice_ro4_bat1_2")),
+            "scene_ro4_bat1_1": (option("choice_ro4_bat1_3"),),
+        },
+        "battle": {"choice_ro4_bat1_3": "ro4_t_1"},
+    },
+    "scene_ro4_bat2_enter": {
+        "floors": (2, 3),
+        "scenes": {
+            "scene_ro4_bat2_enter": (option("choice_ro4_bat2_1"), option("choice_ro4_bat2_2")),
+            "scene_ro4_bat2_1": (option("choice_ro4_bat2_3"),),
+        },
+        "battle": {"choice_ro4_bat2_3": "ro4_t_2"},
+    },
+    "scene_ro4_bat3_enter": {
+        "floors": (3,),
+        "scenes": {
+            "scene_ro4_bat3_enter": (
+                option("choice_ro4_bat3_1"), option("choice_ro4_bat3_2", gate=("relic", HATRED_GRAFFITI)),
+                option("choice_ro4_bat3_4"),
+            ),
+            "scene_ro4_bat3_1": (option("choice_ro4_bat3_3"),),
+            "scene_ro4_bat3_2": (option("choice_ro4_bat3_5"),),
+        },
+        "battle": {"choice_ro4_bat3_3": "ro4_t_3", "choice_ro4_bat3_5": "ro4_e_t_3"},
+    },
+    "scene_ro4_bat4_enter": {
+        "floors": (4, 5, 6),
+        "scenes": {
+            "scene_ro4_bat4_enter": (
+                option("choice_ro4_bat4_1"), option("choice_ro4_bat4_2", gate=("relic", HATRED_GRAFFITI)),
+                option("choice_ro4_bat4_4"),
+            ),
+            "scene_ro4_bat4_1": (option("choice_ro4_bat4_3"),),
+            "scene_ro4_bat4_2": (option("choice_ro4_bat4_5"),),
+        },
+        "battle": {"choice_ro4_bat4_3": "ro4_t_4", "choice_ro4_bat4_5": "ro4_e_t_4"},
+    },
+    "scene_ro4_bat5_enter": {
+        "floors": (3, 4, 5),
+        "scenes": {
+            "scene_ro4_bat5_enter": (
+                option("choice_ro4_bat5_1"), option("choice_ro4_bat5_2", gate=("relic", HATRED_GRAFFITI)),
+                option("choice_ro4_bat5_4"),
+            ),
+            "scene_ro4_bat5_1": (option("choice_ro4_bat5_3"),),
+            "scene_ro4_bat5_2": (option("choice_ro4_bat5_5"),),
+        },
+        "battle": {"choice_ro4_bat5_3": "ro4_t_5", "choice_ro4_bat5_5": "ro4_e_t_5"},
+    },
 }
 
 
@@ -256,6 +388,7 @@ REWARD_POOLS = {
     ),
     "pool_inspiration": lambda route, rng: list(dict.fromkeys(_shuffled(rng, inspiration_items()))),
     "pool_thought_rare": lambda route, rng: _shuffled(rng, _rare_thoughts(route)),
+    "pool_thought": lambda route, rng: _shuffled(rng, sorted(set(route.expedition_thought_pool()))),
     "pool_recruit_pair": lambda route, rng: _shuffled(rng, PAIR_TICKETS),
 }
 
@@ -266,6 +399,8 @@ class ThemeIncidents(IncidentNodes):
     def gate_open(self, route, gate):
         if gate is not None and gate[0] == "life==":
             return route.player_data["rlv2"]["current"]["player"]["property"]["hp"]["current"] == gate[1]
+        if gate is not None and gate[0] == "thought":
+            return gate[1] in route.held_thoughts()
         return super().gate_open(route, gate)
 
     def price(self, prop, item_id, count):

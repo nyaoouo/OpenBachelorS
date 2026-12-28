@@ -32,8 +32,12 @@ from . import rules as sami_route
 from . import chaos as collapse_rules
 from . import predict as foresight_rules
 from . import totem_buff as totem_rules
+from .first_step import lay_last_zone
 from .paradigm import mark_paradigm_run, mark_up_goods, paradigm_buffs
 from . import talents as talent_rules
+from .rest import STATIONS_OPEN
+# Imported for the content they register.
+from . import sacrifice as _sacrifice
 from .relics import collapse_experience, extra_totems, pay_change, pay_move
 from .shop import add_theme_goods, buy_theme_good
 from .talks import place_talk
@@ -59,14 +63,15 @@ from .endings import (
 )
 from ....mission.missions import copy_mission_state
 from ..map import available_stages, stage_choices
+from ..incident import INCIDENT_NODES
 from ..node_scenes import NodeSceneRoute
 from ..relic_gifts import RelicGifts
 from ..event_battle import WaitingBattleRoute, offer_node_battle
 from ..nodes import (
-    NODE_HOSTS, NODE_KINDS, host_kind, node_contents, normal_run, retype_zone_node,
+    NODE_HOSTS, NODE_KINDS, host_kind, node_contents, node_scene, normal_run, retype_zone_node, show_closed,
 )
 from ..progress import ordinary_map, season_rules
-from ..route import STORY, put_scene, route_scene
+from ..route import STORY, put_scene
 from ..route import has_route_relic
 from ..side_route import route_toll
 from ....util.run_random import choice
@@ -116,6 +121,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
 
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
         mark_paradigm_run(progress)
+        progress[STATIONS_OPEN] = True
 
     def investigation_started(self, current, preset):
         explore.add_tool_page(current)
@@ -767,8 +773,11 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
             relic_ids=(item["id"] for _, item in current["inventory"]["relic"]),
         )
         if destination_floor:
-            finale_scene = eternity["scene"] if eternity and "stageId" in eternity else None
-            sami_route.put_route_finale(zone, self.get_node_idx, types["boss"], finale_scene, destination["stageId"])
+            if eternity and "stageId" in eternity:
+                progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+                lay_last_zone(self, zone, progress, types, destination["stageId"])
+            else:
+                sami_route.put_route_finale(zone, self.get_node_idx, types["boss"], None, destination["stageId"])
         if eternity and "stageId" not in eternity:
             sami_route.add_side_story(zone, self.get_node_idx, types["boss"], eternity["scene"])
         if destination_floor:
@@ -870,12 +879,20 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         route = self.current_endings()["eternity"]
         if (choices := eternity_route.eternity_choices(route, **context)) is None:
             return None
-        rewards = {}
-        for choice in choices:
-            effect = eternity_route.eternity_choice(route, choice_id=choice, **context)
-            if item_id := effect.get("relicId"):
-                rewards[choice] = ((item_id, 1),)
-        return route_scene(self.theme_id, scene_id, choices, rewards)
+        effects = {
+            choice: eternity_route.eternity_choice(route, choice_id=choice, **context) for choice in choices
+        }
+        offered = {
+            choice: effect for choice, effect in effects.items()
+            if INCIDENT_NODES.gate_open(self, effect.get("gate"))
+        }
+        pending = node_scene(
+            self.theme_id, scene_id, offered,
+            {choice: effect.get("rewards", ()) for choice, effect in offered.items()},
+            {choice: effect.get("costs", ()) for choice, effect in offered.items()},
+        )
+        self.close_unpayable(current, pending)
+        return show_closed(self.theme_id, pending, list(effects))
 
     def is_story_scene(self, scene_id):
         if scene_id in sami_route.ETERNITY_SCENES:
@@ -957,27 +974,39 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
     def select_eternity_scene(self, current, scene_id):
         choice = self.request_json.get("choice")
         pending = roguelike_pending(current, "SCENE")["content"]["scene"]["choices"]
-        context = self.eternity_scene_context(current, scene_id)
-        endings = self.current_endings()
-        effect = (
-            eternity_route.eternity_choice(endings["eternity"], choice_id=choice, **context)
-            if context and choice in pending and pending[choice] else None
-        )
-        if effect is None:
+        shown = self.eternity_scene(current, scene_id)
+        open_now = shown["content"]["scene"]["choices"] if shown else {}
+        if choice not in pending or not pending[choice] or not open_now.get(choice):
             return self.unavailable_theme_action()
+        endings = self.current_endings()
+        effect = eternity_route.eternity_choice(
+            endings["eternity"], choice_id=choice, **self.eternity_scene_context(current, scene_id),
+        )
         if "route" in effect:
             endings["eternity"] = effect["route"]
         player = current["player"]
         items = []
-        if item_id := effect.get("relicId"):
+        costs = self.node_items(effect.get("costs", ()))
+        paid = {}
+        lost = [
+            slot for cost in costs if cost["type"] == "RELIC"
+            for slot in self.relic_slots(current, cost["id"])[: cost["count"]]
+        ]
+        if lost:
+            paid["lostRelics"] = lost
+        if gold := sum(cost["count"] for cost in costs if cost["type"] == "GOLD"):
+            paid["goldCost"] = gold
+        for cost in costs:
+            self.pay_node_cost(current, cost)
+        for item_id, count in effect.get("rewards", ()):
             self.add_run_relic(item_id)
-            items.append({"id": item_id, "count": 1, "type": "RELIC"})
+            items.append({"id": item_id, "count": count, "type": "RELIC"})
             record_roguelike_fact(
-                self.player_data, "item_gain", itemId=item_id, count=1, source="scene",
+                self.player_data, "item_gain", itemId=item_id, count=count, source="scene",
             )
         if delta := effect.get("resourceDelta"):
             apply_run_resource(player["property"], delta["kind"], delta["count"])
-        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
+        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice, **paid)
         self.response["items"] = items
         if following := effect.get("sceneId"):
             self.show_story_scene(following)
@@ -1023,9 +1052,9 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
                 return
             self.replay_player_pending(player, cursor["position"].copy())
             if last["sceneId"].startswith("scene_ro3_ex2"):
-                delta = self.replay_delta["rlv2"]["current"]
-                delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
-                delta["player"]["property"] = {"capacity": player["property"]["capacity"], "hp": player["property"]["hp"].copy()}
+                self.replay_entry_grants(current)
+                if "lostRelics" in last:
+                    deleted = {"rlv2": {"current": {"inventory": {"relic": list(last["lostRelics"])}}}}
         elif choice == "choice_ro3_ex1_3" and roguelike_pending(current, "BATTLE") is not None:
             zone_key, node_id = str(cursor["zone"]), node["index"]
             self.replay_player_pending(player, cursor["position"].copy())

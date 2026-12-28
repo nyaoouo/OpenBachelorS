@@ -29,6 +29,7 @@ from ..battle_report import report_events
 from .alchemy import AlchemyMixin
 from .difficulty import floor_gifts
 from .disaster import DisasterMixin
+from .battle_expedition import BattleExpeditionMixin
 from .incidents import IncidentsMixin
 from .memory import MemoryMixin
 from .node_upgrade import NodeUpgradeMixin
@@ -53,10 +54,11 @@ from ..relic_gifts import RelicGifts
 from ..relics import add_relic_layers
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
-from ..nodes import NODE_CONTENT
+from ..nodes import NODE_CONTENT, NODE_KINDS
 from ..side_route import route_toll, unused_fragments
 # Imported after the shared contents so that they take their placement rows first.
 from . import portal as portal_route
+from . import wish as _wish
 from ..route import STORY, put_scene, route_scene
 from ..route import has_route_relic
 from .endings import SARKAZ_ANGEL, SARKAZ_IMPECCABLE, SARKAZ_LOTUS
@@ -72,7 +74,7 @@ from ..run import LEFT_BATTLE, Rlv2BasicManager
 class Rlv2Theme4BasicManager(
     WaitingBattleRoute, DuelMixin, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
     ThoughtMixin, TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
-    DisasterMixin, WeightMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
+    DisasterMixin, WeightMixin, BattleExpeditionMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
 ):
     theme_route = sarkaz_route
 
@@ -288,13 +290,31 @@ class Rlv2Theme4BasicManager(
             return None
         return angel_route._spend_ideas(copy_mission_state(fragment["fragments"]), count)
 
+    def held_thoughts(self):
+        """{item id: index of its first unused piece} of the 思绪 in the bag."""
+        module = self.player_data["rlv2"]["current"]["module"]
+        held = {}
+        pieces = copy_mission_state(module["fragment"]["fragments"]) if "fragment" in module else {}
+        for index, piece in pieces.items():
+            if not piece["used"]:
+                held.setdefault(piece["id"], index)
+        return held
+
+    def thought_payment(self, current, cost):
+        """The pieces which pay a price in 构想, or the one 思绪 a price names; None when the bag lacks them."""
+        if cost["id"] == angel_route.IDEA:
+            return self.idea_payment(current, cost["count"])
+        index = self.held_thoughts().get(cost["id"])
+        pieces = copy_mission_state(current["module"]["fragment"]["fragments"])
+        return None if index is None else sarkaz_route.drop_order(pieces, index)
+
     def can_pay(self, current, cost):
         if cost["type"] == "FRAGMENT":
-            return cost["id"] == angel_route.IDEA and self.idea_payment(current, cost["count"]) is not None
+            return self.thought_payment(current, cost) is not None
         return super().can_pay(current, cost)
 
     def pay_theme_cost(self, current, cost):
-        self.spend_fragments(current["module"]["fragment"], self.idea_payment(current, cost["count"]))
+        self.spend_fragments(current["module"]["fragment"], self.thought_payment(current, cost))
 
     def grant_theme_reward(self, current, reward):
         theme = roguelike_theme(self.theme_id)
@@ -499,7 +519,9 @@ class Rlv2Theme4BasicManager(
         node = self.get_current_node() if cursor["zone"] == trip["zone"] and cursor["position"] is not None else None
         if node is None or node["next"] or roguelike_pending(current, "BATTLE_REWARD") is None:
             return False
-        self.player_data.extra_save.save_obj[RUN_PROGRESS][portal_route.PORTAL_TRIP] = {**trip, "phase": "returned"}
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        progress[portal_route.PORTAL_TRIP] = {**trip, "phase": "returned"}
+        portal_route.count_portal(progress)
         self.move_angel_cursor(player, copy_mission_state(trip["parentCursor"]))
         return True
 
@@ -604,7 +626,9 @@ class Rlv2Theme4BasicManager(
         if floor == angel_route.PORTAL_FLOOR and angel is not None and angel["phase"] == "offered":
             self.hold_plain_battle(zone, floor)
         if self.draws_kinds(floor):
-            self.hold_duel(zone, floor, kept=(SACRIFICE, self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)))
+            kept = (SACRIFICE, self.get_node_type_int(self.theme_id, self.NodeType.BATTLE))
+            self.hold_duel(zone, floor, kept=kept)
+            self.hold_entertainment(zone, floor, kept=(*kept, DUEL))
         super().place_floor_nodes(zone, floor)
         self.stamp_node_refresh(zone)
 
@@ -628,6 +652,16 @@ class Rlv2Theme4BasicManager(
         ):
             node.pop("stage", None)
             node["type"] = DUEL
+
+    def hold_entertainment(self, zone, floor, kept):
+        """Add a 兴致盎然 to a floor, with the chance of the floor."""
+        rng = Random(f"{self.procedural_seed()}:floor-entertainment:{floor}")
+        if (
+            rng.random() < floor_value(economy("entertainment.floor_chance"), floor)
+            and (node := sarkaz_route.spare_cell(zone["nodes"], self.get_node_idx, floor, rng, kept=kept)) is not None
+        ):
+            node.pop("stage", None)
+            node["type"] = NODE_KINDS["ENTERTAINMENT"]
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):
         """Give the battles of a floor the stages of the floor which its rows name."""
@@ -1566,6 +1600,7 @@ class Rlv2Theme4BasicManager(
         # The step out of the zone counts on its floor, which only the open route knows.
         self.move_angel_cursor(player, plan["cursor"])
         self.save_angel_route({**plan["state"], "parentCursor": plan["cursor"]})
+        portal_route.count_portal(self.player_data.extra_save.save_obj[RUN_PROGRESS])
 
     def replay_angel_zone(self, current):
         player = current["player"]

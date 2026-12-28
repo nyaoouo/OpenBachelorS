@@ -140,18 +140,22 @@ class ExpeditionNodes(DrawnNodes):
         if not isinstance(choice, str) or choice not in self.sendable(route):
             return route.refuse_node_choice()
 
-        troop = current["troop"]
-        floor, node_id = state["key"].split(":")
-        troop["expedition"] = [*troop["expedition"].copy(), choice]
-        progress.setdefault(EXPEDITION_RUN, {}).setdefault("away", [])
-        progress[EXPEDITION_RUN]["away"] = [
-            *progress[EXPEDITION_RUN]["away"], {"charInstId": choice, "floor": int(floor), "nodeId": node_id},
-        ]
         route.node_record(self, create=True)["sent"] = choice
-        route.record_node_fact("expedition_depart", charInstId=choice)
+        self.send(route, current, choice)
         del progress[HOSTED_EXPEDITION]
         route.show_story_scene(roguelike_theme(route.theme_id)["choices"][state["choice"]]["nextSceneId"])
         return None
+
+    def send(self, route, current, inst_id):
+        """The operator leaves the node the player is on, to be back at the start of the next floor."""
+        troop, progress = current["troop"], route.player_data.extra_save.save_obj[RUN_PROGRESS]
+        floor, node_id = route.node_record_key().split(":")
+        troop["expedition"] = [*troop["expedition"].copy(), inst_id]
+        progress.setdefault(EXPEDITION_RUN, {}).setdefault("away", [])
+        progress[EXPEDITION_RUN]["away"] = [
+            *progress[EXPEDITION_RUN]["away"], {"charInstId": inst_id, "floor": int(floor), "nodeId": node_id},
+        ]
+        route.record_node_fact("expedition_depart", charInstId=inst_id)
 
     def return_rewards(self, route, current, inst_id, floor):
         theme = route.theme_id
