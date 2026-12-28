@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act14mini and activity.MINISTORY.act14mini, ungrouped medals and timed story window. https://prts.wiki/w/春分", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/春分 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 c2fd39290664ce779dda9dab9064720da0c85e7aa2d41f04883ae430f2cf2309.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/春分#移山庙 EventShopList, 21 rows in page order. Local snapshot SHA-256 c2fd39290664ce779dda9dab9064720da0c85e7aa2d41f04883ae430f2cf2309.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 23-02-16-12-49-26-689c0c client 1.9.62 with level format json, 10 levels and four route kinds. See local kit events/act14mini/inspect.json.", "recorded": "2026-12-28"}
+]

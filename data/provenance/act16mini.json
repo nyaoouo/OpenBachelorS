@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act16mini and activity.MINISTORY.act16mini, ungrouped medals and timed story window. https://prts.wiki/w/去咧嘴谷", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/去咧嘴谷 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 5127b554bb54a346191c1f1dbee77e05d434116af0cbec6df859eb19cfd86e55.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/去咧嘴谷#沙地兽洞 EventShopList, 21 rows in page order. Local snapshot SHA-256 5127b554bb54a346191c1f1dbee77e05d434116af0cbec6df859eb19cfd86e55.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 24-01-12-07-52-32-80033a client 2.1.41 with level format 2d269a6, 10 levels and four route kinds. See local kit events/act16mini/inspect.json.", "recorded": "2026-12-28"}
+]

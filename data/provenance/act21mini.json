@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act21mini and activity.MINISTORY.act21mini, ungrouped medals and timed story window. https://prts.wiki/w/丛林症结", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/丛林症结 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 f12e411bf91a219c6dec2dd58503f740ef071e84e80657f842880a0ee4450af4.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/丛林症结#全息修复仪 EventShopList, 25 rows in page order. Local snapshot SHA-256 f12e411bf91a219c6dec2dd58503f740ef071e84e80657f842880a0ee4450af4.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 26-07-16-07-20-24_daf69e client 2.7.51 with level format b251597, 10 levels and four route kinds. See local kit events/act21mini/inspect.json.", "recorded": "2026-12-28"}
+]

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act18mini and activity.MINISTORY.act18mini, ungrouped medals and timed story window. https://prts.wiki/w/我们明日见", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/我们明日见 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 1950166b9b50d45e3cf2c3f272ce005601e2f5032549a4fadffa69c3077a31bd.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/我们明日见#空渡口 EventShopList, 22 rows in page order. Local snapshot SHA-256 1950166b9b50d45e3cf2c3f272ce005601e2f5032549a4fadffa69c3077a31bd.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 25-02-19-09-21-28-ba1f4e client 2.4.41 with level format 146b7eb, 10 levels and four route kinds. See local kit events/act18mini/inspect.json.", "recorded": "2026-12-28"}
+]

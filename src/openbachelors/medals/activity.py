@@ -179,7 +179,7 @@ def _historical_medal_rule(activity_id, suffix, template):
     if activity_id in HISTORICAL_MEDAL_ACTIVITIES:
         medal_id = f"medal_hidden_{activity_id[3:]}_{suffix}"
         activity = _activity_basic(activity_id)
-        configured = {value for _, value in activity["ungroupedMedalIds"]} if activity and "ungroupedMedalIds" in activity else set()
+        configured = {value for _, value in json_field(activity, "ungroupedMedalIds") or ()}
         return next((
             rule for _, rule in const_json_loader[MEDAL_TABLE]["medalList"]
             if rule["medalId"] in configured | {medal_id} and rule["template"] == template

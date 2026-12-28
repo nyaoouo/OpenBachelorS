@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act15mini and activity.MINISTORY.act15mini, ungrouped medals and timed story window. https://prts.wiki/w/眠于树影之中", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/眠于树影之中 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 a97f630b5779d188a93034f7497bb5f6336d77aed138a2a562483e8605a2425e.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/眠于树影之中#树中仓储 EventShopList, 21 rows in page order. Local snapshot SHA-256 a97f630b5779d188a93034f7497bb5f6336d77aed138a2a562483e8605a2425e.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 23-07-11-14-36-04-2be8b5 client 2.0.40 with level format 13709af, 10 levels and four route kinds. See local kit events/act15mini/inspect.json.", "recorded": "2026-12-28"}
+]

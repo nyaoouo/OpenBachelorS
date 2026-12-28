@@ -1,0 +1,38 @@
+{
+  "reopen": {"kind": "story", "type": "MINISTORY", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_2012_typhon", "char_341_sntlla"],
+  "shop": {
+    "name": "树中仓储",
+    "source": "https://prts.wiki/w/眠于树影之中#树中仓储",
+    "groups": [
+      [
+        {"id": "char_302_glaze@summer#11", "price": 350, "limit": 1},
+        {"id": "STORY_REVIEW_COIN", "price": 10, "limit": 7},
+        {"id": "mod_unlock_token", "price": 100, "limit": 2},
+        {"id": "mod_update_token_2", "price": 30, "limit": 8},
+        {"id": "mod_update_token_1", "price": 10, "limit": 40},
+        {"id": "30135", "price": 200, "limit": 1},
+        {"id": "32001", "price": 65, "limit": 1},
+        {"id": "30094", "price": 60, "limit": 2}
+      ],
+      [
+        {"id": "30083", "price": 20, "limit": 4},
+        {"id": "30103", "price": 25, "limit": 4},
+        {"id": "4001", "price": 5, "limit": 10, "count": 2000},
+        {"id": "2004", "price": 5, "limit": 5},
+        {"id": "2003", "price": 5, "limit": 5, "count": 2},
+        {"id": "3303", "price": 6, "limit": 5},
+        {"id": "3302", "price": 6, "limit": 5, "count": 2},
+        {"id": "3003", "price": 4, "limit": 5, "count": 4},
+        {"id": "30062", "price": 8, "limit": 5},
+        {"id": "7001", "price": 30, "limit": 5},
+        {"id": "3401", "price": 4, "limit": 10, "count": 10}
+      ],
+      [
+        {"id": "STORY_REVIEW_COIN", "price": 50, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 10}
+      ]
+    ]
+  },
+  "restoration": {"levelBundle": "gamedata/levels/activities.ab", "unity2017": true, "routes": ["TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"]}
+}

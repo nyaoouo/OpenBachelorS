@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act17mini and activity.MINISTORY.act17mini, ungrouped medals and timed story window. https://prts.wiki/w/熔炉“还魂”记", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/熔炉“还魂”记 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 f23fb276d62be8cc1f363515119da1372062433ce37d3f201c167a5b970cf0fb.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/熔炉“还魂”记#节点炉 EventShopList, 21 rows in page order. Local snapshot SHA-256 f23fb276d62be8cc1f363515119da1372062433ce37d3f201c167a5b970cf0fb.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 24-07-15-10-57-16-e6a8d4 client 2.3.01 with level format 8693819, 10 levels and four route kinds. See local kit events/act17mini/inspect.json.", "recorded": "2026-12-28"}
+]
