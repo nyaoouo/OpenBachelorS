@@ -8,6 +8,7 @@ from ..bp import bp_admin, bp_config
 from ..resource import gacha_bundle, runtime_assets, stock_base
 from ..gacha import schedule as gacha_schedule
 from . import startup_progress
+from .const_json_loader import const_json_loader
 from .state_epoch import (
     LEGACY_OPENING_STATE_EPOCH, OPENING_STATE_EPOCH, complete_opening_state_upgrade, read_opening_state_epoch,
 )
@@ -114,6 +115,13 @@ async def prepare_embedded_startup(app):
         elif target != LEGACY_OPENING_STATE_EPOCH or epoch != LEGACY_OPENING_STATE_EPOCH:
             raise ValueError("The selected state epoch does not match this runtime")
 
+        # Select the published roster before migrating profiles that may own a local operator.
+        select_roster = target == OPENING_STATE_EPOCH and bool(const_json_loader.local_operator.configured)
+        if select_roster:
+            stage = "assets"
+            await asyncio.to_thread(runtime_assets.validate_release_identity, runtime_assets.active_roots())
+            await runtime.start()
+
         stage = "profiles"
         startup_progress.report("profiles")
         migrations = await migrate_opening_profiles(strict=True)
@@ -124,8 +132,9 @@ async def prepare_embedded_startup(app):
 
         stage = "assets"
         if target == OPENING_STATE_EPOCH:
-            await asyncio.to_thread(runtime_assets.validate_release_identity, runtime_assets.active_roots())
-            await runtime.start()
+            if not select_roster:
+                await asyncio.to_thread(runtime_assets.validate_release_identity, runtime_assets.active_roots())
+                await runtime.start()
             current = runtime.publications.current()
             result["resources"] = {"resVersion": current.version, "poolSchedulePending": bool(current.settings.get("gachaPending"))}
             stage = "state"

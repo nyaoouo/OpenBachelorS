@@ -1,6 +1,7 @@
 import logging
 from copy import deepcopy
 
+from .local_operator import sync_owned
 from .cosmetic_progress import (
     grant_default_opening_cosmetics,
     refresh_opening_cosmetic_progress,
@@ -416,8 +417,9 @@ def apply_opening_migrations(player_data, timestamp):
     version = extra.get(OPENING_MIGRATION_VERSION_KEY, 0)
     if type(version) is not int or version < 0:
         raise ValueError(f"Invalid opening migration version: {version!r}")
+    changed = sync_owned(player_data, timestamp)
     if version >= len(OPENING_PROFILE_MIGRATIONS):
-        return False
+        return changed
 
     for migration in OPENING_PROFILE_MIGRATIONS[version:]:
         migration(player_data, timestamp)

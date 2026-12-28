@@ -250,13 +250,16 @@ INCIDENTS = {
         },
         "battle": {"choice_ro4_normal5_6": EMERGENCIES},
     },
-    # Missing: 尝试理解城市 (choice_ro4_normal8_1), whose 诡谲断章 is a floor IV of its own.
     "scene_ro4_normal8_enter": {
         "floors": (4,),
-        "scenes": {"scene_ro4_normal8_enter": (
-            option("choice_ro4_normal8_2", (("rogue_4_gold", 10),), ((IDEA, 1),)),
-            option("choice_ro4_normal8_4"),
-        )},
+        "scenes": {
+            "scene_ro4_normal8_enter": (
+                option("choice_ro4_normal8_1", (), ((IDEA, 2),)),
+                option("choice_ro4_normal8_2", (("rogue_4_gold", 10),), ((IDEA, 1),)),
+                option("choice_ro4_normal8_4"),
+            ),
+            "scene_ro4_normal8_1": (option("choice_ro4_normal8_3"),),
+        },
     },
     "scene_ro4_normal9_enter": {
         "floors": (4, 5, 6),

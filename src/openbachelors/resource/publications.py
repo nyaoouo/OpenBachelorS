@@ -41,6 +41,7 @@ BUILT_IN_EFFECTIVE_KEYS = frozenset((
     "activeCrisisSeason", "cosmeticCovers", "cosmeticReasons", "cosmeticTab", "cosmeticTabReason", "cosmeticCoverReasons",
     "cosmeticCoverState", "gachaPoolIds", "gachaInertiaPoolIds", "roguelikeMonthInertia", "growthCostEffective",
     "growthCostReason", "classicIcons", "generatorFingerprint", "garrisonArchives", "garrisonMissing", APPLIED_RESOURCE_DRAFT,
+    "customOperatorReason", "customOperatorIds",
 ))
 _FEATURE_KEYS = tuple(f.setting.key for f in features.FEATURES if f.setting)
 _RESERVED_KEYS = (

@@ -9,7 +9,7 @@ from .. import features
 from ..crisis_v2 import rune_icon
 from ..features.base import BuildInputs
 from ..gacha import schedule as gacha_schedule
-from . import garrison, history_level_reexport, generator_fingerprint
+from . import garrison, history_level_reexport, generator_fingerprint, local_operator
 from ..util import startup_progress
 from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
 from ..shop.home_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
@@ -69,6 +69,7 @@ class _BuildPlan:
     rogue: AssetInput | None
     graph: ResourceIndex
     garrison: garrison.Repair | None
+    operator: local_operator.Repair | None
     portrait_hub: tuple[str, AssetInput] | None
     gift_hub: tuple[str, AssetInput] | None
     gift_reason: str | None
@@ -129,6 +130,8 @@ def _requested_settings(settings):
     copied.pop("garrisonArchives", None)
     copied.pop("garrisonMissing", None)
     copied.pop("sideStoryReopenReason", None)
+    copied.pop("customOperatorReason", None)
+    copied.pop("customOperatorIds", None)
     for key in ("weeklySupply", "rogueRepair", "crisis"):
         if type(copied.setdefault(key, False)) is not bool:
             raise ResourceJobFailure(f"资源设置 {key} 必须是开关。", status_code=422, retryable=False)
@@ -252,6 +255,7 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
             icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
     repair = garrison.plan(stock, sources, graph)
+    operator = local_operator.plan(stock, sources, graph)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)
     for feature in _active_features(settings):
         if feature.stock_members is not None:
@@ -265,8 +269,9 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
     return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
-                      rogue_month_name, rogue_month_input, crisis, icons, rogue, graph, repair, portrait_hub, gift_hub,
-                      gift_reason, shop_name, shop_input, shop_reason, covers, donor_input() if covers.usable else None)
+                      rogue_month_name, rogue_month_input, crisis, icons, rogue, graph, repair, operator, portrait_hub,
+                      gift_hub, gift_reason, shop_name, shop_input, shop_reason, covers,
+                      donor_input() if covers.usable else None)
 
 
 async def _try_optional(sources, asset, progress, *, allow_network=False, degraded=None):
@@ -341,6 +346,15 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refr
                 log_off("garrison:assets", f"卫戍协议无法补回 {name}：{reason}")
             else:
                 acquired[asset] = result
+
+    if plan.operator:
+        for asset in plan.operator.inputs.values():
+            if asset not in acquired:
+                found, _ = await _try_optional(
+                    sources, asset, progress, allow_network=allow_network, degraded=degraded,
+                )
+                if found is not None:
+                    acquired[asset] = found
 
     gift_reason = plan.gift_reason
     if plan.gift_hub is not None:
@@ -589,6 +603,8 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     for name in added.get("garrisonMissing", ()):
         if not garrison.record()["bundles"].get(name, {}).get("localOnly"):
             degraded.append(name)
+    added.update(local_operator.append(patches, plan.operator, stock, sources, acquired, members,
+                                       growth_cost if growth_reason is None else None))
     _check_built_in_effective(added)
     effective = dict(settings, **added)
     feature_compilers = {}

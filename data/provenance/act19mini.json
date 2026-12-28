@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "https://ak.hypergryph.com/news/0723 and activity_table.basicInfo.act19mini, MINISTORY with two ungrouped medals and no activity missions.", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://ak.hypergryph.com/news/0723 section 3 and https://prts.wiki/w/镜中集 活动信赖获取提升干员, IDs from character_table", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/镜中集#置锥学塾 EventShopList, 23 rows in page order. Local source SHA-256 4603fa8f64b4a7340223a81c05d118ab100d4c7fe98b4ca85b4e87b3de0c1fef. Exchange confirmed by https://ak.hypergryph.com/news/0723.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 25-07-14-07-56-43_dc5c5d, 10 levels using 7179e14 and four act_asset_map aspects. Local side-story-kit events/act19mini/inspect.json.", "recorded": "2026-12-28"}
+]

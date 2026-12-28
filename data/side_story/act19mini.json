@@ -1,0 +1,40 @@
+{
+  "reopen": {"kind": "story", "type": "MINISTORY", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_1043_leizi2", "char_4196_reckpr"],
+  "shop": {
+    "name": "置锥学塾",
+    "source": "https://prts.wiki/w/镜中集#置锥学塾",
+    "groups": [
+      [
+        {"id": "char_325_bison@yun#7", "price": 350, "limit": 1},
+        {"id": "STORY_REVIEW_COIN", "price": 10, "limit": 7},
+        {"id": "mod_unlock_token", "price": 100, "limit": 2},
+        {"id": "mod_update_token_2", "price": 30, "limit": 8},
+        {"id": "mod_update_token_1", "price": 10, "limit": 40},
+        {"id": "30165", "price": 200, "limit": 1},
+        {"id": "32001", "price": 65, "limit": 1},
+        {"id": "31094", "price": 60, "limit": 2}
+      ],
+      [
+        {"id": "30043", "price": 20, "limit": 4},
+        {"id": "31083", "price": 25, "limit": 4},
+        {"id": "4001", "price": 5, "limit": 10, "count": 2000},
+        {"id": "2004", "price": 5, "limit": 5},
+        {"id": "2003", "price": 5, "limit": 5, "count": 2},
+        {"id": "3303", "price": 6, "limit": 5},
+        {"id": "3302", "price": 6, "limit": 5, "count": 2},
+        {"id": "3003", "price": 4, "limit": 5, "count": 4},
+        {"id": "30052", "price": 6, "limit": 5},
+        {"id": "7001", "price": 30, "limit": 5},
+        {"id": "3401", "price": 4, "limit": 10, "count": 10}
+      ],
+      [
+        {"id": "30083", "price": 60, "limit": -1},
+        {"id": "30073", "price": 50, "limit": -1},
+        {"id": "STORY_REVIEW_COIN", "price": 50, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 10}
+      ]
+    ]
+  },
+  "restoration": {"levelBundle": "anon/45076a0e6dbaed2f165b19e48b539b7a.bin", "levels": 10, "routes": ["TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"]}
+}

@@ -1,4 +1,4 @@
-"""rogue_4 萨卡兹的无终奇语: 诡谲断章, entered by 思维边界 or by a relic which saves the run from a lost battle."""
+"""rogue_4 萨卡兹的无终奇语: 诡谲断章, entered by 思维边界, 变幻之城 or a relic which saves the run from a lost battle."""
 import re
 from random import Random
 
@@ -6,7 +6,8 @@ from ....mission.missions import copy_mission_state
 from ...run_economy import economy, floor_value
 from ..challenge_map import REST
 from ..event_battle import offer_node_battle
-from ..game import RUN_PROGRESS, queue_roguelike_settlement, roguelike_pending
+from ..game import RUN_PROGRESS, queue_roguelike_settlement, record_roguelike_fact, roguelike_pending
+from ..incident import INCIDENT_DRAWN
 from ..map import available_stages, stage_choices
 from ..nodes import NODE_KINDS, node_scene, node_unlocked, normal_run, register_host, register_node_content
 from ..route import put_scene, route_scene
@@ -23,6 +24,10 @@ PORTAL_TRIP = "portalTrip"
 # Run progress: how often a 诡谲断章 was left behind.
 PASSED = "portalZonesPassed"
 ZONE_BASE = 2000
+# The one 变幻之城 leads to. PRTS: a floor IV without side routes of its own; behind it comes floor V.
+TRAVEL_BASE = 2050
+TRAVEL_ZONE = "zone_portal_travel_1"
+TRAVEL_SCENE, TRAVEL_PAID, TRAVEL_CHOICE = "scene_ro4_normal8_1", "choice_ro4_normal8_1", "choice_ro4_normal8_3"
 # The zone a protecting relic opens has an index of its own: the floor may have had its 思维边界 already.
 REVIVAL_BASE = 2100
 REVIVAL_ZONE = "zone_portal_revival_"
@@ -66,10 +71,26 @@ def parse_scene(scene_id):
     return (int(match[1]), match[2]) if match else (None, None)
 
 
-def teleport_choice(scene_id):
-    """The choice that leaves for the portal zone, shown only after the ideas were paid."""
+def door(scene_id):
+    """(the choice that paid for the scene, the one that leaves for the portal zone), or Nones for any other scene."""
+    if scene_id == TRAVEL_SCENE:
+        return TRAVEL_PAID, TRAVEL_CHOICE
     floor, part = parse_scene(scene_id)
-    return choice_of(floor, 3) if part == "1" else None
+    return (choice_of(floor, 1), choice_of(floor, 3)) if part == "1" else (None, None)
+
+
+def entry_choice(trip):
+    """The choice that led into the side floor of 思维边界 or 变幻之城."""
+    return TRAVEL_CHOICE if is_travel(trip["zone"]) else choice_of(trip["floor"], 3)
+
+
+def is_travel(zone_index):
+    return TRAVEL_BASE <= zone_index < REVIVAL_BASE
+
+
+def draw_name(zone, floor):
+    """What a floor is called in the seeds of its draws."""
+    return zone["index"] if is_travel(zone["index"]) else floor
 
 
 def scene_choices(scene_id):
@@ -103,7 +124,8 @@ class PortalNodes:
     def place(self, route, zone, floor):
         progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
         if (
-            not self.content(route) or PORTAL_PLACED in progress or floor not in economy("portal.floors")
+            not self.content(route) or PORTAL_PLACED in progress or zone["id"] != f"zone_{floor}"
+            or floor not in economy("portal.floors")
             or not route.draws_kinds(floor) or not node_unlocked(route, TALENT)
             or floor < Random(f"{route.procedural_seed()}:portal-floor").choice(economy("portal.floors"))
         ):
@@ -189,6 +211,47 @@ def build_void_zone(floor, node_index):
             "type": STORY if last else NODE_KINDS["INCIDENT"], "realContent": {"scene": scene},
         }
     return {"id": VOID_ZONE, "index": VOID_BASE + floor, "variation": [], "nodes": nodes}
+
+
+class TravelMixin:
+    """What a rogue_4 run does for 变幻之城: a floor like the one it leaves, built and left as an ordinary one."""
+
+    def build_travel_zone(self, floor):
+        current = self.player_data["rlv2"]["current"]
+        # The events of the floor left behind are free again.
+        self.player_data.extra_save.save_obj[RUN_PROGRESS].pop(INCIDENT_DRAWN, None)
+        index = TRAVEL_BASE + floor
+        self.add_procedural_floor(floor, f"{self.procedural_seed()}:travel", index)
+        return current["map"]["zones"][str(index)].copy()
+
+    def build_floor(self, index, floor, seed, types, *, finale, route):
+        zone = super().build_floor(index, floor, seed, types, finale=finale, route=route)
+        if is_travel(index):
+            zone["id"] = TRAVEL_ZONE
+        return zone
+
+    def node_record_key(self):
+        zone = self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"]
+        if is_travel(zone):
+            return f"{self.logical_floor(zone)}:{zone}-{self.get_current_node()['index']}"
+        return super().node_record_key()
+
+    def next_zone(self, zone_index):
+        if is_travel(zone_index):
+            zone_index = self.get_zone_idx(self.logical_floor(zone_index) - 1)
+        return super().next_zone(zone_index)
+
+    def floor_entered(self, current):
+        super().floor_entered(current)
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        trip = self.current_portal_trip()
+        if trip is None or trip["phase"] != "in" or not is_travel(trip["zone"]):
+            return
+        progress[PORTAL_TRIP] = {**trip, "phase": "returned"}
+        count_portal(progress)
+        # The floor it stands for is passed with it.
+        record_roguelike_fact(self.player_data, "zone_exit", zoneId=f"zone_{trip['floor']}")
+        self.sync_riddles(current)
 
 
 class RevivalMixin:

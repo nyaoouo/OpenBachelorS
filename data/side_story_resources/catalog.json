@@ -10455,6 +10455,464 @@
         }
       ],
       "dynamicModels": []
+    },
+    "act19mini": {
+      "directory": "26-12-23-16-37-55-abb1e338568917aa",
+      "delta": "26-12-23-16-37-55-abb1e338568917aa/delta.json",
+      "levelBundle": "anon/45076a0e6dbaed2f165b19e48b539b7a.bin",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "asset": "level_act19mini_01",
+          "signedSourceSha256": "b82c280302ad4e5f51d2dc738c017298425b91767ef39dc7989c4ccec62b7fb7",
+          "v080FlatbufferSha256": "0e3064f7f5834a4d037f4029310e4ba8799ef639aa8f0e8a6c2ffa9a4c1ea749",
+          "v080Size": 9464,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act19mini_02",
+          "signedSourceSha256": "2a8d831c54f0bf0b96fed8ccf75e3e1d4424440a6f7900db7bb8149c76b66063",
+          "v080FlatbufferSha256": "a07d2c2c3dad70e531bc131a08d052a8d99d069706af25a736a03c490fd0ea4b",
+          "v080Size": 8412,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act19mini_03",
+          "signedSourceSha256": "9e13fc9ba28872febf0ec94a3af63cc7819a80bd55c3dcee8681c1280229ea72",
+          "v080FlatbufferSha256": "4b73708092304453ad8c64e40665d1a2775733e6505a4da4857eecf0e2826a6a",
+          "v080Size": 16812,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act19mini_04",
+          "signedSourceSha256": "71297350116fbb2a3f2e2852d4004a3124c43d7361847118243364607223526e",
+          "v080FlatbufferSha256": "a284f83476b0f4d65ffbe8426bdf707af0bafd1608d93a46d0244521c378d65b",
+          "v080Size": 13336,
+          "verifiedEnemyAttributeTables": 1
+        },
+        {
+          "asset": "level_act19mini_05",
+          "signedSourceSha256": "ec4637e50d6d78cfe681abe86c28a80831ba964d182615731b488d5dd327c303",
+          "v080FlatbufferSha256": "913582e483aa5cb1cc1f99cf699d41da98dd9126c37d3f1cc99fd91b8d6e6a99",
+          "v080Size": 17268,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act19mini_06",
+          "signedSourceSha256": "2bc6e619d92bfde5b3a3d80eb0b20b17969d75adc9ed09575489009a6e26abf3",
+          "v080FlatbufferSha256": "24f4915707e2612850718b956de9fdae98368db2bf9b457553e8255ce91042d0",
+          "v080Size": 11432,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act19mini_07",
+          "signedSourceSha256": "22150c314588345a58e01eef06bab13c7cdbe1dd29f7f6304dbd4d392bfc5ecf",
+          "v080FlatbufferSha256": "30d98a16f40055089964669944c4e6eb7eef6ff3e864a48911672ffdeb937030",
+          "v080Size": 11244,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act19mini_08",
+          "signedSourceSha256": "cdbab45cc82dc04c16ed50f0ffdfd22fdc9ec70d9b2c3bb2fd934a4a9b654076",
+          "v080FlatbufferSha256": "3094992ad7231ac1ba36443a2c6c90fd1215d96847564dd5b7ce3367bc951d9e",
+          "v080Size": 17480,
+          "verifiedEnemyAttributeTables": 2
+        },
+        {
+          "asset": "level_act19mini_sub-1-1",
+          "signedSourceSha256": "65e29b079004655360908f7724661fdbd7801f68dd630c5098ab7078f1e6eec0",
+          "v080FlatbufferSha256": "041b5d43cf585246b3a767ca21acd95e8c3922065bc65fb31d3c3a5eac9d95cc",
+          "v080Size": 26964,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act19mini_sub-2-1",
+          "signedSourceSha256": "cec7c5343b160634f7bd614cd389a1e3eb6727edb48dfd5d01abb393fccb8f43",
+          "v080FlatbufferSha256": "1efcde35f0741380c293acaa690fa853e7df387dfa5003c995cb8597ddca7b67",
+          "v080Size": 10772,
+          "verifiedEnemyAttributeTables": 0
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act19mini.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/activity_[uc]act19mini.dat"
+        },
+        {
+          "name": "anon/45076a0e6dbaed2f165b19e48b539b7a.bin",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/anon_45076a0e6dbaed2f165b19e48b539b7a.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act19mini_1_0.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/arts_ui_stage_mappreview_h2_act19mini_1_0.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act19mini_a_0.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/arts_ui_stage_mappreview_h2_act19mini_a_0.dat"
+        },
+        {
+          "name": "local/history/act19mini/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/local_history_act19mini_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_01/level_act19mini_01.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_01_level_act19mini_01.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_01/level_act19mini_01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_01_level_act19mini_01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_01/level_act19mini_01_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_01_level_act19mini_01_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_02/level_act19mini_02.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_02_level_act19mini_02.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_02/level_act19mini_02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_02_level_act19mini_02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_02/level_act19mini_02_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_02_level_act19mini_02_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_03/level_act19mini_03.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_03_level_act19mini_03.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_03/level_act19mini_03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_03_level_act19mini_03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_03/level_act19mini_03_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_03_level_act19mini_03_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_04/level_act19mini_04.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_04_level_act19mini_04.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_04/level_act19mini_04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_04_level_act19mini_04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_04/level_act19mini_04_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_04_level_act19mini_04_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_05/level_act19mini_05.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_05_level_act19mini_05.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_05/level_act19mini_05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_05_level_act19mini_05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_05/level_act19mini_05_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_05_level_act19mini_05_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_06/level_act19mini_06.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_06_level_act19mini_06.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_06/level_act19mini_06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_06_level_act19mini_06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_06/level_act19mini_06_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_06_level_act19mini_06_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_07/level_act19mini_07.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_07_level_act19mini_07.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_07/level_act19mini_07/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_07_level_act19mini_07_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_07/level_act19mini_07_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_07_level_act19mini_07_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_08/level_act19mini_08.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_08_level_act19mini_08.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_08/level_act19mini_08/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_08_level_act19mini_08_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_08/level_act19mini_08_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_08_level_act19mini_08_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_sub-1-1/level_act19mini_sub-1-1.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-1-1_level_act19mini_sub-1-1.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_sub-1-1/level_act19mini_sub-1-1/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-1-1_level_act19mini_sub-1-1_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_sub-1-1/level_act19mini_sub-1-1_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-1-1_level_act19mini_sub-1-1_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_sub-2-1/level_act19mini_sub-2-1.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-2-1_level_act19mini_sub-2-1.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_sub-2-1/level_act19mini_sub-2-1/lightingdata.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-2-1_level_act19mini_sub-2-1_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act19mini/level_act19mini_sub-2-1/level_act19mini_sub-2-1_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-2-1_level_act19mini_sub-2-1_lighting_settings.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act19mini.ab",
+          "path": "26-12-23-16-37-55-abb1e338568917aa/spritepack_ui_zone_home_theme_act19mini.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act20mini": {
+      "directory": "26-12-23-16-37-55-78044339bf7df7ab",
+      "delta": "26-12-23-16-37-55-78044339bf7df7ab/delta.json",
+      "levelBundle": "anon/8eb557e213a6bdab20d16d5c5675f51f.bin",
+      "levelSchema": "f05471a",
+      "levels": [
+        {
+          "asset": "level_act20mini_01",
+          "signedSourceSha256": "12ab01a09c941a901b0af5975c27095b690f9fed3b10b9a330ea627ee050cfdf",
+          "v080FlatbufferSha256": "dddcd1e2050ca2c04bcfc7cf129516943d093428dad8d4ecfe98b5e45869434d",
+          "v080Size": 7332,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_02",
+          "signedSourceSha256": "09d6db32db6e1795234e0dce90ce2ffd3942de31ce4acdd2cefdc7222862ea9f",
+          "v080FlatbufferSha256": "4a3dc503b3dfcefd112a67611e03795f6d9d2443974ca7df2f57f0324f5d7e08",
+          "v080Size": 15400,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_03",
+          "signedSourceSha256": "8a06309d4507e9afabf2a42ef860d1da8877c49858c7534027b433803128ca8e",
+          "v080FlatbufferSha256": "34c87b240fa7a5e1893a108ad459f67395887569129377193af63b7dc7794ef4",
+          "v080Size": 13872,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_04",
+          "signedSourceSha256": "db6b1611e05c3b9c9cbc296110d740b0a1918355da0a29df78fe26e641d509aa",
+          "v080FlatbufferSha256": "f202994f360b702bf7cf1cbf349e94f37ecf0770141826fc345d7a58364ebdb0",
+          "v080Size": 8772,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_05",
+          "signedSourceSha256": "ff965aec06dec27673af3639eb57901198f475d8cc25b149772e4033efcbda7d",
+          "v080FlatbufferSha256": "3a735f35e08d33f48c98117c1c0e2ccfc860bc091fb33c98fc1d988fa65311a6",
+          "v080Size": 14860,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_06",
+          "signedSourceSha256": "40bb74d1eaa7d3b555044170b5bd2c465792825c6187fbd6fb3ea3e4ecb66c56",
+          "v080FlatbufferSha256": "8499d29ddea76a5f85878f14e162b0d202ff09792f16add2e81110e7756a6732",
+          "v080Size": 12056,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_07",
+          "signedSourceSha256": "25507f8b7dbcfa8d09dbc8cd682d2fb4877f584809c88cff2a9fbc5f1091d788",
+          "v080FlatbufferSha256": "b0812a94b25ec387d6e7df8f374116d9759230ddb0903617d1aaa199ae6d1213",
+          "v080Size": 19680,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_08",
+          "signedSourceSha256": "d673b053e693979829e5daefea4488ed0d7fbc2993bed3eb7e82f23b6d34be53",
+          "v080FlatbufferSha256": "3391e9bd76674f0c7a621c503c1faa61480cdc4c8f8a2b499cd6c07062d5e7a1",
+          "v080Size": 34544,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_sub-1-1",
+          "signedSourceSha256": "5e5a8b185aed581aac09923ee0a245ca90070914c30b0e974f6abfe8b3a46add",
+          "v080FlatbufferSha256": "ea133cc61ed1386ec8f26f169624f183a9915272f3494ecb0642145cf30f7e11",
+          "v080Size": 10072,
+          "verifiedEnemyAttributeTables": 0
+        },
+        {
+          "asset": "level_act20mini_sub-2-1",
+          "signedSourceSha256": "98bd7d399c2417e16cc69507bcea943f30ea68a4a623d67022ce9b48b8b306c9",
+          "v080FlatbufferSha256": "1c7593bec3283647d37b0e2c6422ebf8f08567b38dce53b8fd959b37f285c0ee",
+          "v080Size": 13316,
+          "verifiedEnemyAttributeTables": 0
+        }
+      ],
+      "required": [
+        {
+          "name": "activity/[uc]act20mini.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/activity_[uc]act20mini.dat"
+        },
+        {
+          "name": "anon/8eb557e213a6bdab20d16d5c5675f51f.bin",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/anon_8eb557e213a6bdab20d16d5c5675f51f.dat"
+        },
+        {
+          "name": "arts/maps/map_doss_shore/animation/s_outworld_water.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_maps_map_doss_shore_animation_s_outworld_water.dat"
+        },
+        {
+          "name": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act20mini_1_0.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_ui_stage_mappreview_h2_act20mini_1_0.dat"
+        },
+        {
+          "name": "arts/ui/stage_mappreview_h2_act20mini_a_0.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_ui_stage_mappreview_h2_act20mini_a_0.dat"
+        },
+        {
+          "name": "local/history/act20mini/arts/ui/stage/[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/local_history_act20mini_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_01/level_act20mini_01.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_01_level_act20mini_01.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_01/level_act20mini_01/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_01_level_act20mini_01_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_01/level_act20mini_01_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_01_level_act20mini_01_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_02/level_act20mini_02.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_02_level_act20mini_02.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_02/level_act20mini_02/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_02_level_act20mini_02_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_02/level_act20mini_02_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_02_level_act20mini_02_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_03/level_act20mini_03.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_03_level_act20mini_03.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_03/level_act20mini_03/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_03_level_act20mini_03_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_03/level_act20mini_03_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_03_level_act20mini_03_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_04/level_act20mini_04.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_04_level_act20mini_04.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_04/level_act20mini_04/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_04_level_act20mini_04_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_04/level_act20mini_04_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_04_level_act20mini_04_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_05/level_act20mini_05.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_05_level_act20mini_05.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_05/level_act20mini_05/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_05_level_act20mini_05_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_05/level_act20mini_05_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_05_level_act20mini_05_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_06/level_act20mini_06.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_06_level_act20mini_06.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_06/level_act20mini_06/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_06_level_act20mini_06_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_06/level_act20mini_06_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_06_level_act20mini_06_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_07/level_act20mini_07.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_07_level_act20mini_07.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_07/level_act20mini_07/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_07_level_act20mini_07_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_07/level_act20mini_07_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_07_level_act20mini_07_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_08/level_act20mini_08.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_08_level_act20mini_08.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_08/level_act20mini_08/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_08_level_act20mini_08_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_08/level_act20mini_08_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_08_level_act20mini_08_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_sub-1-1/level_act20mini_sub-1-1.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-1-1_level_act20mini_sub-1-1.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_sub-1-1/level_act20mini_sub-1-1/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-1-1_level_act20mini_sub-1-1_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_sub-1-1/level_act20mini_sub-1-1_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-1-1_level_act20mini_sub-1-1_lighting_settings.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_sub-2-1/level_act20mini_sub-2-1.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-2-1_level_act20mini_sub-2-1.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_sub-2-1/level_act20mini_sub-2-1/lightingdata.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-2-1_level_act20mini_sub-2-1_lightingdata.dat"
+        },
+        {
+          "name": "scenes/activities/act20mini/level_act20mini_sub-2-1/level_act20mini_sub-2-1_lighting_settings.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-2-1_level_act20mini_sub-2-1_lighting_settings.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act20mini.ab",
+          "path": "26-12-23-16-37-55-78044339bf7df7ab/spritepack_ui_zone_home_theme_act20mini.dat"
+        }
+      ],
+      "dynamicModels": []
     }
   },
   "files": [
@@ -29615,6 +30073,720 @@
       "member": "spritepack/ui_zone_home_theme_h1_act17sre_0.ab",
       "memberSha256": "1e45c27f4d097da0fa5a085c392d3fb57d8a4d718d0eddeae27bf03ccf669bc6",
       "memberBytes": 285960
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/activity_[uc]act19mini.dat",
+      "bytes": 3237274,
+      "sha256": "af63e4d973f51e91e9e1a5b3f3605405d194e8b5949375b1387d8b7a620bb5f5",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "activity/[uc]act19mini.ab",
+      "memberSha256": "91ef6606cf1d4f2ad3fe90908de4a4fed319ef9dbbc93bb54fcade6d27606206",
+      "memberBytes": 3499806
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/anon_45076a0e6dbaed2f165b19e48b539b7a.dat",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "anon/45076a0e6dbaed2f165b19e48b539b7a.bin",
+      "memberSha256": "80a432bed5d4ee5d4fa8cb6e4d54f95b477e914efbb1fde07e88dba9a20b3811",
+      "memberBytes": 3788502,
+      "original": {
+        "file": "anon_45076a0e6dbaed2f165b19e48b539b7a.dat",
+        "bytes": 2619459,
+        "sha256": "5427d7ed56bf6db689f0e5c4cb07912b6f805c4c7a43cb4e4c7059409907789e",
+        "member": "anon/45076a0e6dbaed2f165b19e48b539b7a.bin",
+        "memberSha256": "8d33d9bf713402e7c5a1519f5aee683082af616786e8b140aff85f95c8da6a23",
+        "memberBytes": 3566999
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/arts_ui_stage_mappreview_h2_act19mini_1_0.dat",
+      "bytes": 520768,
+      "sha256": "babaa87c26c9f1e3cbeb7dc874a669bf9fcb935df562db9333766b51a06c71c5",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "arts/ui/stage_mappreview_h2_act19mini_1_0.ab",
+      "memberSha256": "f69c4f62ea582d2d5429caa8d18d6db947fcf999d5607f44a7ad936f5200742e",
+      "memberBytes": 530444
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/arts_ui_stage_mappreview_h2_act19mini_a_0.dat",
+      "bytes": 132729,
+      "sha256": "ad913762e2b2c02ad19facdf4116ff1c98924cdeca9ef056d5f02866f1801722",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "arts/ui/stage_mappreview_h2_act19mini_a_0.ab",
+      "memberSha256": "8fc332f786e71d9d6ef5ba229df506a4fff1bbbf04894253b49777f8154eb94b",
+      "memberBytes": 136520
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/delta.json",
+      "bytes": 70065,
+      "sha256": "62ceca5fc6f0a73d032c118034eadb81f0e933cb2632952b8f75c715c11b39e1"
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/local_history_act19mini_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "local/history/act19mini/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "3874bcae3ef19014c8a88d46300e0aec4c67ade4f743c554f3dcd22a3aadb0b6",
+      "memberBytes": 463004,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 428681,
+        "sha256": "4a043f0c8fe6842b195434c3a694d0a4c0985e9bd57a5bec84cd77676448a230",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "51c5dbcbe60015a0837e1e97a0cb85556ea7db21bd560261181df7292bd15c81",
+        "memberBytes": 440925
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/patches.zip",
+      "bytes": 34156,
+      "sha256": "c1821845f7df7ebc63d25a9129744387266dfb0b93c19b682ee5d8f542257684"
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_01_level_act19mini_01.dat",
+      "bytes": 1036740,
+      "sha256": "25ec4ab4533f36a66dd3aca5f45b83f329fb2be7e72dcccc609c3ed165a48fae",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_01/level_act19mini_01.ab",
+      "memberSha256": "b8a03e9957f6b179286bef1a7beef0a21c3ecc3335cc563c7ac41b3d92d2d0c6",
+      "memberBytes": 1408578
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_01_level_act19mini_01_lighting_settings.dat",
+      "bytes": 1630,
+      "sha256": "138bd5b55d5c2fcee3a9722c0ed17fbbd8428666e3049c8235177a58de91d162",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_01/level_act19mini_01_lighting_settings.ab",
+      "memberSha256": "49bb53b563e6b9871c5791f07d2e3c29baa8afac60da8532203840d8711826bf",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_01_level_act19mini_01_lightingdata.dat",
+      "bytes": 239512,
+      "sha256": "ac5b8abb7b1dec3ce48c7d5b543ee6557da5e48e346a2b8ba609bcbcdd86cc02",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_01/level_act19mini_01/lightingdata.ab",
+      "memberSha256": "24fb67f3847c31e4b6bc9826e6070beb119cdfa2fbf457f4f953737e1228456d",
+      "memberBytes": 263874
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_02_level_act19mini_02.dat",
+      "bytes": 1096399,
+      "sha256": "b4d4b58508dde6fd2cbfef0c74ff8e0cd2a1824a1a5ec02141512fbcc9f32865",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_02/level_act19mini_02.ab",
+      "memberSha256": "243551eb321b7b2cc06cf0d3d92160d7bb417059d636243724e55293c3fc3efc",
+      "memberBytes": 1476920
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_02_level_act19mini_02_lighting_settings.dat",
+      "bytes": 1631,
+      "sha256": "46ccc7acd2b0ec3c49a3042c569ac72d90441ee2f114a86b9fe096a6d410b25e",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_02/level_act19mini_02_lighting_settings.ab",
+      "memberSha256": "3bb4c58860f7a4bc6cf86e376ccfcdd7642915dc5b255cd5f3f49daafe690a3a",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_02_level_act19mini_02_lightingdata.dat",
+      "bytes": 228095,
+      "sha256": "50bd9eaddbb5bf48bd75d60053cae8557f23771b9a3ed9110065db9f4d5f7f37",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_02/level_act19mini_02/lightingdata.ab",
+      "memberSha256": "8add7288ff180f8cf235180164b000ac24d1081ed0ddad5ce8499cd9ccd1e327",
+      "memberBytes": 251708
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_03_level_act19mini_03.dat",
+      "bytes": 1179062,
+      "sha256": "db013ef0abae7498ec1bb89a5a45c31d173f430ef6e49f8f67bdab2dd171afc7",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_03/level_act19mini_03.ab",
+      "memberSha256": "a5d7230f07e9678b392ba07566ff207360e5ce4922d24b2bd92ddc8f178fe928",
+      "memberBytes": 1656588
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_03_level_act19mini_03_lighting_settings.dat",
+      "bytes": 1632,
+      "sha256": "4f71c0c2e3c96d21f2a5af98cde9e9c03297d7e99695a1cc8a05d4d859e7d80e",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_03/level_act19mini_03_lighting_settings.ab",
+      "memberSha256": "f22015ae41f0a3779c443370c85480dca47dc32a89db5351da51091a73be38cd",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_03_level_act19mini_03_lightingdata.dat",
+      "bytes": 525682,
+      "sha256": "2e1142d99c231de29d6251781fa04ac29f4ecfcb99f83e0e020eafdde102b87d",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_03/level_act19mini_03/lightingdata.ab",
+      "memberSha256": "f1ab224a64d4fb8a155b3ae64dc8a949a216c36aaf516e57bed139122c7097c9",
+      "memberBytes": 597621
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_04_level_act19mini_04.dat",
+      "bytes": 985331,
+      "sha256": "b451ca039170bd9fdf232cf8dfc748b09011e0756462a53637810f820fdf863f",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_04/level_act19mini_04.ab",
+      "memberSha256": "734f4cb4db4810b61a32ecfe32aee1e458fc8f6ddaa4314163ab2bd6e2079618",
+      "memberBytes": 1375859
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_04_level_act19mini_04_lighting_settings.dat",
+      "bytes": 1632,
+      "sha256": "1458b17d9a1d3048cd0195f0a6ada3402318d4e0c127be8f7d87f17dfef87725",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_04/level_act19mini_04_lighting_settings.ab",
+      "memberSha256": "ea0f5220b61a8bc7fa1c18ca58f5f5163a80d5515862153fe36120d3748d9d8d",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_04_level_act19mini_04_lightingdata.dat",
+      "bytes": 506077,
+      "sha256": "4f75a2d2bab363ce81b9ba6a175c83ce04223c2d30de84da4fdd7281e2231329",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_04/level_act19mini_04/lightingdata.ab",
+      "memberSha256": "6137afd5aa629bd425a92a44bb1a6625c9c14b7bbe29355b39e4df55f7be1053",
+      "memberBytes": 572649
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_05_level_act19mini_05.dat",
+      "bytes": 963398,
+      "sha256": "1b42c90cc2678c8fe8440e0b9e044c4508e7a7da8976c541cad39c5f06138de0",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_05/level_act19mini_05.ab",
+      "memberSha256": "668630239957e8a822eb8e904ababe37af771296d486fcc23d7eaf8b9e4da52d",
+      "memberBytes": 1374191
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_05_level_act19mini_05_lighting_settings.dat",
+      "bytes": 1650,
+      "sha256": "8e56bfdb906fa4382f3da28d216e6caa5c84753393447ed1720da69da4c89277",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_05/level_act19mini_05_lighting_settings.ab",
+      "memberSha256": "39108863103e1f4f7a3c1a21385a45b8b99fab7b18b7295cf7b3a5d8b0886eb1",
+      "memberBytes": 1753
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_05_level_act19mini_05_lightingdata.dat",
+      "bytes": 417658,
+      "sha256": "0b6ae54821e8d13ac043e990d2421b5a13d3e2ffb577a70632d3639c8e10bc4e",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_05/level_act19mini_05/lightingdata.ab",
+      "memberSha256": "fb3ccbc98c8c0b4229b34454cfdbcbf1a3aef586ea38f2835953baf02aacadab",
+      "memberBytes": 464965
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_06_level_act19mini_06.dat",
+      "bytes": 1104101,
+      "sha256": "aa1f1f7ebf92ae092de79fcb7c4f84e13c839b3dfb418f5031618e70238b99a0",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_06/level_act19mini_06.ab",
+      "memberSha256": "0926b0392e3f9b2d974b48c997aee326e5de5c13d51420710796c22fe6bd1b45",
+      "memberBytes": 1572406
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_06_level_act19mini_06_lighting_settings.dat",
+      "bytes": 1647,
+      "sha256": "a4fc92e2d93069066641f2f558bdce758f08359bdd809418ea701266d57e7c37",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_06/level_act19mini_06_lighting_settings.ab",
+      "memberSha256": "41f49c5b23976317e7a71f3c818163572bf9b9e22732a880120eed22193f6761",
+      "memberBytes": 1753
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_06_level_act19mini_06_lightingdata.dat",
+      "bytes": 456463,
+      "sha256": "3524f68fad388536227276bcf0a7b863aeee69e047ef1c7ddacb003c9989ca40",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_06/level_act19mini_06/lightingdata.ab",
+      "memberSha256": "c931e49e432575d9eec5313b91ea045bde71d7875b8473435b9f58f7780049d7",
+      "memberBytes": 505679
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_07_level_act19mini_07.dat",
+      "bytes": 1124077,
+      "sha256": "1f4196ccde94f7cf5abacdee8ea0cb0367e48b02d2e7995396cda2728873ad9e",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_07/level_act19mini_07.ab",
+      "memberSha256": "f8bf0947670bcec6e3cc52526555c6b10f4c048b297e0d1b7f410b660989fe5d",
+      "memberBytes": 1595005
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_07_level_act19mini_07_lighting_settings.dat",
+      "bytes": 1631,
+      "sha256": "f0c27d57969da7523bac08a9f057f9495fdaf8eaab6113ccf4d2012bca64a45f",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_07/level_act19mini_07_lighting_settings.ab",
+      "memberSha256": "e3251a4fbe0dad6824d2065e861e8312d3fbe5bbb01fcd8af24d7a2aefb43fdf",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_07_level_act19mini_07_lightingdata.dat",
+      "bytes": 529977,
+      "sha256": "5eb7f0487c47315b2d57c5d03002616340612e24a86c2f91e17dc11b2ce53431",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_07/level_act19mini_07/lightingdata.ab",
+      "memberSha256": "b32cf5da57a21ae3a425002a679fc7898c7543de0edca4bdf448def10759545b",
+      "memberBytes": 597416
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_08_level_act19mini_08.dat",
+      "bytes": 1430532,
+      "sha256": "6d696dc4b67c3a869f696ac3b44bafaf2f04c93c9d9b4a3363a3d871563301b1",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_08/level_act19mini_08.ab",
+      "memberSha256": "023aef587d1c357e59d48d0e88e5bcdf56b2d2a6f355470df8d37bd1d8e2c9df",
+      "memberBytes": 1934184
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_08_level_act19mini_08_lighting_settings.dat",
+      "bytes": 1630,
+      "sha256": "3f72ecc559840b4094d718ebe34447b90c5ab37b281dbf12c653096fbec1a835",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_08/level_act19mini_08_lighting_settings.ab",
+      "memberSha256": "ae99e15542d2784e7b98230f2163e51c9cb999bbd055059b4f22d994bce60fe7",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_08_level_act19mini_08_lightingdata.dat",
+      "bytes": 230700,
+      "sha256": "19d9b86ebc5f1f92ab75b04fafe181897009f7bbb420530f788fa59d5657b552",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_08/level_act19mini_08/lightingdata.ab",
+      "memberSha256": "d41952fc9ed1dcde53101922cfb5fe4cc5a00611c09bae361c360f8984172165",
+      "memberBytes": 253608
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-1-1_level_act19mini_sub-1-1.dat",
+      "bytes": 874774,
+      "sha256": "b2653d2f0072d92bb052bbbd9a20426873aca24b9a5e5ad9922a7770b549de81",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_sub-1-1/level_act19mini_sub-1-1.ab",
+      "memberSha256": "fc76a94a90624ed843ed2de74673c78861febafe742c011e61aec00fc6f746cf",
+      "memberBytes": 1224949
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-1-1_level_act19mini_sub-1-1_lighting_settings.dat",
+      "bytes": 1682,
+      "sha256": "b462ea2cdfca9468359eb0ae2c5822dd6801be73384220c3ca1a68c59e8904f7",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_sub-1-1/level_act19mini_sub-1-1_lighting_settings.ab",
+      "memberSha256": "31791ca8cef391f4571a1c87f25647b0475735835bf65f45741eb3b66883a962",
+      "memberBytes": 1764
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-1-1_level_act19mini_sub-1-1_lightingdata.dat",
+      "bytes": 376718,
+      "sha256": "3c243ce2b31e180eb202691225643f601dd2194c669340310f30a6d7d82beaf6",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_sub-1-1/level_act19mini_sub-1-1/lightingdata.ab",
+      "memberSha256": "41fa0fdfb30ce5b3e2f2afa6d2571a03319915b94ed2f4e7d31483f752dd8b82",
+      "memberBytes": 436491
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-2-1_level_act19mini_sub-2-1.dat",
+      "bytes": 2257770,
+      "sha256": "173690fbee151ae92d9f3d689a6a8ef83caa53b389bedc352c314e80bb01df53",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_sub-2-1/level_act19mini_sub-2-1.ab",
+      "memberSha256": "b538c08f9b2ed59e5a29e173190110364469dea870d5f2afe42104c7269bf267",
+      "memberBytes": 3103363
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-2-1_level_act19mini_sub-2-1_lighting_settings.dat",
+      "bytes": 1681,
+      "sha256": "885a684499c1bf8004426146c57393630cb7ebd16a301e631b2fe30bb6de7226",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_sub-2-1/level_act19mini_sub-2-1_lighting_settings.ab",
+      "memberSha256": "c1539fcbce308224ef3246588e7d93c310dc525798fa933119811aaa34daf531",
+      "memberBytes": 1764
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/scenes_activities_act19mini_level_act19mini_sub-2-1_level_act19mini_sub-2-1_lightingdata.dat",
+      "bytes": 418767,
+      "sha256": "7a859789675507290c74aa72a3594a9bd64acb857440ebf869aafbd71118dddd",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "scenes/activities/act19mini/level_act19mini_sub-2-1/level_act19mini_sub-2-1/lightingdata.ab",
+      "memberSha256": "d0bf727255105dcfea33deb3cae690f115317bdb60716ba3fa96be6c8e7cf4e2",
+      "memberBytes": 471371
+    },
+    {
+      "path": "26-12-23-16-37-55-abb1e338568917aa/spritepack_ui_zone_home_theme_act19mini.dat",
+      "bytes": 547061,
+      "sha256": "113e250f5c56d5907ed5b9d96e65ba78c4a92a41c8d4d4ba349a98c11338abcb",
+      "cdnVersion": "25-07-14-07-56-43_dc5c5d",
+      "member": "spritepack/ui_zone_home_theme_act19mini.ab",
+      "memberSha256": "f7d11a61128d162c11f62a90ccb15675e35f663baf59724861f4ae82fb55fafa",
+      "memberBytes": 580523
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/activity_[uc]act20mini.dat",
+      "bytes": 3546668,
+      "sha256": "940e87a49cdc6d12f6f8fa9c2fd0472f36f013b5a77808c7b2845f1c5fb3a448",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "activity/[uc]act20mini.ab",
+      "memberSha256": "58dfb5846fb9de4eb55352b0feaa3f9354bccf1ee8d2916f43e253e18df59f7d",
+      "memberBytes": 3879220
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/anon_8eb557e213a6bdab20d16d5c5675f51f.dat",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "anon/8eb557e213a6bdab20d16d5c5675f51f.bin",
+      "memberSha256": "858edbc5a5f27bdfb5b4dffbfc657229e61fc26d74482a423c4300d576616d32",
+      "memberBytes": 4669785,
+      "original": {
+        "file": "anon_8eb557e213a6bdab20d16d5c5675f51f.dat",
+        "bytes": 3209429,
+        "sha256": "3ef3d65b6f715f1de8f695db161b9b1cb6fb8f1dc766664812712a4c3fd5bd82",
+        "member": "anon/8eb557e213a6bdab20d16d5c5675f51f.bin",
+        "memberSha256": "e80181afc5f25b32d415458667496f663117760de06528092927995a3162c194",
+        "memberBytes": 4443381
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_maps_map_doss_shore_animation_s_outworld_water.dat",
+      "bytes": 8934,
+      "sha256": "a97317ab66c8c2e6bb728a7230bdbc5be95d945ea3cd1f1b1cbd1a9d6b067161",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "arts/maps/map_doss_shore/animation/s_outworld_water.ab",
+      "memberSha256": "38c639a592741ae8f06bda49eed854fbb8483a2a5898c0c4d4d36a856def73e6",
+      "memberBytes": 13398
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat",
+      "bytes": 5577,
+      "sha256": "17351970a4fdba2ea6d95cd6148e81846e255c62f8e1ea32fb686949fbe98d80",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+      "memberSha256": "9d031c59a9c53b121eb51cf6cff68ac6cb0bf8a1454cefd2aa4f41b863799863",
+      "memberBytes": 7414
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_ui_stage_mappreview_h2_act20mini_1_0.dat",
+      "bytes": 508677,
+      "sha256": "4f9a299a8fa149bc08e524d6a169a982d9f15b2e11cee477b460a975ee1ffbe8",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "arts/ui/stage_mappreview_h2_act20mini_1_0.ab",
+      "memberSha256": "76e3239bbfcce947b29e640164779413cdf09d4f7d4ff152087a1032ad0730f2",
+      "memberBytes": 525002
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/arts_ui_stage_mappreview_h2_act20mini_a_0.dat",
+      "bytes": 132232,
+      "sha256": "5a4b70aa9e87888ad6cae3c14b901de474a949789cfa067dc2a1ce92351b1af1",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "arts/ui/stage_mappreview_h2_act20mini_a_0.ab",
+      "memberSha256": "944058970b06c118dc11092b9391c3f67806b1311b4e20450d7acdc0b59a59a7",
+      "memberBytes": 136549
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/delta.json",
+      "bytes": 94116,
+      "sha256": "d5d78921df30ae49e924e7d7d3bcf34bb4b600e1a7e332baf173e6d38984ebfe"
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/local_history_act20mini_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "local/history/act20mini/arts/ui/stage/[uc]homeentry.ab",
+      "memberSha256": "7cec90a4f13e83aee3e4905eddbb8713c97218d5b862254d2b3514dc178ac604",
+      "memberBytes": 550292,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 507891,
+        "sha256": "1f1724602e315cd580f01007928e2e55e75ec831ce2c158a5ae2ba3b1dad5715",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "10197d5520bfdcffd1757eadaf3dd14777d7a9827a66bf6868d2b50cace23869",
+        "memberBytes": 522495
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/patches.zip",
+      "bytes": 33563,
+      "sha256": "4b764144ebd2e5ee6e83f9370cc1ee66209b703e7773af9fe7818368e606c951"
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_01_level_act20mini_01.dat",
+      "bytes": 530821,
+      "sha256": "9bacca380d8de5157d0790056dd1e4e2c2e33b2c6cc3fb65aab7814508ac2606",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_01/level_act20mini_01.ab",
+      "memberSha256": "1f3260a26c0bbd17029448eef5447ff90d0580ce1a1cb9851ead3eb778251d4d",
+      "memberBytes": 704411
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_01_level_act20mini_01_lighting_settings.dat",
+      "bytes": 1650,
+      "sha256": "476d37360788eb81e5f0080115b9dc34bc1a3da24f4e57d873b5f295be92b24b",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_01/level_act20mini_01_lighting_settings.ab",
+      "memberSha256": "20a13f13d61756b5024abb933c0a03b2dde3a7bb688fb48c348e517cdd0e14e9",
+      "memberBytes": 1750
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_01_level_act20mini_01_lightingdata.dat",
+      "bytes": 413934,
+      "sha256": "5d275dcb3857feeb4bfe54aaad86273aacad433007d8906b11235a57ec0f5111",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_01/level_act20mini_01/lightingdata.ab",
+      "memberSha256": "0b7a6cfd5c042c7f587585ee6e43fccb6b46df8212a1a766dd1e18fc4372e918",
+      "memberBytes": 455720
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_02_level_act20mini_02.dat",
+      "bytes": 1061863,
+      "sha256": "e5345a0c8f8153cf89834b13df5721042cb75256545544b404cfdbd28af31685",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_02/level_act20mini_02.ab",
+      "memberSha256": "51fea3c01276d880eef6f4d470bb88218b9c26b6fa80872bd7283d8a1ff104fe",
+      "memberBytes": 1476654
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_02_level_act20mini_02_lighting_settings.dat",
+      "bytes": 1633,
+      "sha256": "970b0f2fbfd3f242e05e9368ebd3fb6df91c435d3a1d4acf74b741574b385085",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_02/level_act20mini_02_lighting_settings.ab",
+      "memberSha256": "8b01ed91ed456ce198ce75930677f0ba63497a8d94e4aa8ba6ab4da8707c5be7",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_02_level_act20mini_02_lightingdata.dat",
+      "bytes": 347633,
+      "sha256": "d06ec46aab9aee7286e49400c68e1ece982616aa91c8b02e5ef026b1b75f5d8f",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_02/level_act20mini_02/lightingdata.ab",
+      "memberSha256": "31c1fd6fb97ba32e671254871f9fe10af036a6401f2e46648c5c9bf16bedba50",
+      "memberBytes": 404535
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_03_level_act20mini_03.dat",
+      "bytes": 483358,
+      "sha256": "b7328577f479e91f7c45bd961d7d942ab106e2b5812ee08b530fa4e1297162dc",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_03/level_act20mini_03.ab",
+      "memberSha256": "1ea0a632f4a3c580749f1e34675ebf34b74d0a1a764eead45336763343900a63",
+      "memberBytes": 667918
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_03_level_act20mini_03_lighting_settings.dat",
+      "bytes": 1633,
+      "sha256": "d40165ce54af8a1073cdf77b6c7c2b749fc1307bed56cdf8e4f9f69ad661a1fb",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_03/level_act20mini_03_lighting_settings.ab",
+      "memberSha256": "438e2b786d5447642ea120ff730f3a5ae7df3aed7cf46979091112cf012c0de4",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_03_level_act20mini_03_lightingdata.dat",
+      "bytes": 438688,
+      "sha256": "dab611d6dcb1666e8b371a119c6567fed2b858fbfda44d28359a664ebb316a1a",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_03/level_act20mini_03/lightingdata.ab",
+      "memberSha256": "00f28b020f8379f56e3a283c178896a8da9dd3c172c093a4b4d47758b35af07a",
+      "memberBytes": 483642
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_04_level_act20mini_04.dat",
+      "bytes": 1487720,
+      "sha256": "ca761a50f29da56e19b5b09c5337937454629c50b2dddf48424332383f701f43",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_04/level_act20mini_04.ab",
+      "memberSha256": "e96d8f720ea9b24a79e9e46250de5068a4792372332f198388cf16aa9e7b7174",
+      "memberBytes": 2050537
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_04_level_act20mini_04_lighting_settings.dat",
+      "bytes": 1633,
+      "sha256": "3b9c0c339bb58c2abaa3959aaea9d74ccfdfeacf7d68df0c0a4879fbe4df3385",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_04/level_act20mini_04_lighting_settings.ab",
+      "memberSha256": "460bea03649153ffcc15862b56c7d10e8512fa8a363155cd6a6cd60c3acfd972",
+      "memberBytes": 1729
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_04_level_act20mini_04_lightingdata.dat",
+      "bytes": 548347,
+      "sha256": "7170e452bab790c0d043f1efae1190f1a4f4c09351452e62910872fb0ce6d78e",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_04/level_act20mini_04/lightingdata.ab",
+      "memberSha256": "213e20de8a73b0792e671aa186c6a25302ecd3744781c18ae063c078954750cb",
+      "memberBytes": 601974
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_05_level_act20mini_05.dat",
+      "bytes": 789079,
+      "sha256": "5c08d954a7a6cdf02b8072703b736a0970eafd71afce48d737f10fd70caf0595",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_05/level_act20mini_05.ab",
+      "memberSha256": "669cb0d6c6a96bd9c848ac4f430938aed9ab8b3e2b6b133a178fe7fe0ca5b653",
+      "memberBytes": 1014600
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_05_level_act20mini_05_lighting_settings.dat",
+      "bytes": 1648,
+      "sha256": "65148e3fbfec8d8071c2aaa90166b6d3ff0f1a5270acf54bb13209bc2f0f0545",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_05/level_act20mini_05_lighting_settings.ab",
+      "memberSha256": "31b4fdf6364eb002926cd287061c0b79fcc91d7c92e8abe0ca5942fa26d2e0e0",
+      "memberBytes": 1750
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_05_level_act20mini_05_lightingdata.dat",
+      "bytes": 423640,
+      "sha256": "fcf7abb7c2499d641f1a19c40f19152198517ed0b6cdcfd3a79330d18c08ac06",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_05/level_act20mini_05/lightingdata.ab",
+      "memberSha256": "2c2d28145885ca56a7e6c2cc8cb8eb22430165887984f54caf5f3bd312c706e3",
+      "memberBytes": 471659
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_06_level_act20mini_06.dat",
+      "bytes": 1341423,
+      "sha256": "59391066fd70ffb0c2e5386f703d7d25b080362505a0071ead5d27ac73de2e06",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_06/level_act20mini_06.ab",
+      "memberSha256": "65e50f277ea9790749b74d4083fd5f973ec066c5e9e3aa5f77f54ad4455a5baf",
+      "memberBytes": 1836587
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_06_level_act20mini_06_lighting_settings.dat",
+      "bytes": 1631,
+      "sha256": "b0ece2e297af16bdbf5946c8ded503cc49c3764171b310dbd9a9eabde7440642",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_06/level_act20mini_06_lighting_settings.ab",
+      "memberSha256": "0c1f61fc8b3eac81e9405ebab1e000010b01cd010167cc65ba7ff5aa61a4edfc",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_06_level_act20mini_06_lightingdata.dat",
+      "bytes": 410624,
+      "sha256": "a15818de5d7f7329667c05039f0743120d9ebca0be767adf86bbfe9732414b47",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_06/level_act20mini_06/lightingdata.ab",
+      "memberSha256": "79388d8d21abac53ebeeb93dbddefd1d062c06d2c1c6b12e4b1a17f7efac150c",
+      "memberBytes": 472833
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_07_level_act20mini_07.dat",
+      "bytes": 492142,
+      "sha256": "3cb1720aeeb567a17abafd34c014dfad68351e495f6bbc50cfc0b7b9f987308d",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_07/level_act20mini_07.ab",
+      "memberSha256": "6ea567451bf119cde524e3c17d020cad14006257cd4dd41d9043daf88fd57a68",
+      "memberBytes": 648331
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_07_level_act20mini_07_lighting_settings.dat",
+      "bytes": 1631,
+      "sha256": "58076e4b35b1e37a96dc43b3e710b838bc1fac6d66526a8c161996820f32a29e",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_07/level_act20mini_07_lighting_settings.ab",
+      "memberSha256": "6005231b22c847259f2883c06873d268f15ed40ced413ff041f49489279ff6b4",
+      "memberBytes": 1725
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_07_level_act20mini_07_lightingdata.dat",
+      "bytes": 393917,
+      "sha256": "7c96adba1656101d8b99d19dfb444143246279584159b7c46effb0b52569309e",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_07/level_act20mini_07/lightingdata.ab",
+      "memberSha256": "fdb9f3eddcf0266a00aef65b97a10ba75bf9fbdfacbd83258280d8aeaf639f87",
+      "memberBytes": 439447
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_08_level_act20mini_08.dat",
+      "bytes": 1057312,
+      "sha256": "2ce46a3f6b70dbf69cfb7d58b1ab41b6820e90acf195883a4fe47e84527e40ce",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_08/level_act20mini_08.ab",
+      "memberSha256": "95293c1cfc2a80dc2dbc58aac31b9e2811ed30277b3075ba2788e30bda72dc75",
+      "memberBytes": 1460184
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_08_level_act20mini_08_lighting_settings.dat",
+      "bytes": 1650,
+      "sha256": "82505a01a18d1f27052e6a0a9092d68cfecdf424cb460d75f09bb87cc79cab27",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_08/level_act20mini_08_lighting_settings.ab",
+      "memberSha256": "bd97fe23d01534367a82df2ff9bd20882fef73284fce14462f39c86b00cd08e1",
+      "memberBytes": 1750
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_08_level_act20mini_08_lightingdata.dat",
+      "bytes": 358361,
+      "sha256": "955db2e87642c0d44f2cd90451c2217abb03dbd2a9d1d0659c627d9a2d7de210",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_08/level_act20mini_08/lightingdata.ab",
+      "memberSha256": "12294671d298973a36d53fcf886961fe74f0c112c212ff5bc0649b5f352cccf6",
+      "memberBytes": 418233
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-1-1_level_act20mini_sub-1-1.dat",
+      "bytes": 1393364,
+      "sha256": "56dfa55444b4430cb864e0de0f0c15dd472bca2a1d57c6482ec899b796dea8a8",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_sub-1-1/level_act20mini_sub-1-1.ab",
+      "memberSha256": "5e7c3147f01adc6dbb7684dcfaa3dbeafc2b11443ba6a924c75ccedce60a987d",
+      "memberBytes": 1878237
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-1-1_level_act20mini_sub-1-1_lighting_settings.dat",
+      "bytes": 1684,
+      "sha256": "d0d0dcd84f53c758383e7e7534d5f328277cce282d346376ddf26fa75c7cef01",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_sub-1-1/level_act20mini_sub-1-1_lighting_settings.ab",
+      "memberSha256": "7c0d093c94c862955913e014ed1bbeced5763052baa5406acdfe010edfcc6052",
+      "memberBytes": 1764
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-1-1_level_act20mini_sub-1-1_lightingdata.dat",
+      "bytes": 362652,
+      "sha256": "aeb14f83f3c97168aa30fab4fc184b01675863e464ab83b97e9f1fd1d49344da",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_sub-1-1/level_act20mini_sub-1-1/lightingdata.ab",
+      "memberSha256": "18c06bb228492f658ef149970d1dd90d322df27e7a849bdb990322fa04092bac",
+      "memberBytes": 419940
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-2-1_level_act20mini_sub-2-1.dat",
+      "bytes": 659858,
+      "sha256": "63b9f77c2dcc7c9ba19dd9ebbe4d65eda19ac10f990e57da49cf0405242428e4",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_sub-2-1/level_act20mini_sub-2-1.ab",
+      "memberSha256": "6ff23969469f201beb139182ccc4c3fd6bfa4c0eddc345067d453f175b4b997e",
+      "memberBytes": 931480
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-2-1_level_act20mini_sub-2-1_lighting_settings.dat",
+      "bytes": 1681,
+      "sha256": "0c393d16cbc6372d96c5ca37b5db8a4fc3ed00826e15968e6523e2ea8c3f498c",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_sub-2-1/level_act20mini_sub-2-1_lighting_settings.ab",
+      "memberSha256": "618f236e73769da5009b83e23fd08e6f62af3ba9d18a870dfdbeab884ae239a8",
+      "memberBytes": 1763
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/scenes_activities_act20mini_level_act20mini_sub-2-1_level_act20mini_sub-2-1_lightingdata.dat",
+      "bytes": 433058,
+      "sha256": "5da9c9cd2fda0ae701e520c51313e1309d393fe22a4f3a230141a4c47807b5c8",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "scenes/activities/act20mini/level_act20mini_sub-2-1/level_act20mini_sub-2-1/lightingdata.ab",
+      "memberSha256": "922f39133ed70edfa78e50dc7c18d17150292e7eb24de0d1074ee71d24bb45c8",
+      "memberBytes": 498141
+    },
+    {
+      "path": "26-12-23-16-37-55-78044339bf7df7ab/spritepack_ui_zone_home_theme_act20mini.dat",
+      "bytes": 467590,
+      "sha256": "a5bc43d95ac76cec0247f0529c8a494a11dfe6544a1828b3f4acda842d9970be",
+      "cdnVersion": "26-03-17-10-47-15_6ca6df",
+      "member": "spritepack/ui_zone_home_theme_act20mini.ab",
+      "memberSha256": "8e6b36fed1643cac45bf616fcba350754099cbf36a6d293d086e718fe2fa830b",
+      "memberBytes": 506908
     }
   ]
 }

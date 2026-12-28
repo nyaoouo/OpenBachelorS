@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE
 from . import schedule
 from ..util.const_json_loader import ConstJson, const_json_loader
-from .professions import non_gacha_operator_ids, special_operator_ids
+from .professions import non_gacha_operator_ids, pool_excluded_ids
 
 SUPPLEMENTS = "data/gacha_opening_supplements.json"
 UP_SUPPLEMENTS = "data/gacha_opening_up_supplements.json"
@@ -77,7 +77,7 @@ def pool_supplements(pool_id):
         for name in names:
             if row is not None and role_problem(name) is None and plays_role(row, name):
                 char_ids.extend(stored_list(name))
-    excluded = special_operator_ids() | non_gacha_operator_ids()
+    excluded = pool_excluded_ids() | non_gacha_operator_ids()
     return [char_id for char_id in char_ids if char_id not in excluded]
 
 
@@ -85,5 +85,5 @@ def pool_up_supplements(pool_id):
     if UP_SUPPLEMENTS not in const_json_loader:
         return []
     data = const_json_loader[UP_SUPPLEMENTS]
-    excluded = special_operator_ids() | non_gacha_operator_ids()
+    excluded = pool_excluded_ids() | non_gacha_operator_ids()
     return [char_id for char_id in data[pool_id].copy() if char_id not in excluded] if pool_id in data else []

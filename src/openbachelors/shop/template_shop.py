@@ -1,6 +1,6 @@
 from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, SKIN_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..medals.activity import record_opening_side_story_medal_spend
+from ..medals.activity import award_historical_shop_skin_medal, record_opening_side_story_medal_spend
 from ..building.rooms import furniture_room
 from ..mission.missions import ITEM_TABLE, grant_mission_reward, refresh_opening_mission_medals
 from .goods import good_remaining
@@ -280,5 +280,8 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id):
         _record_normal_purchase(shop, good_id, count, timestamp)
     sync_side_story_coin(player_data, shop["coin"], activity_id)
     record_opening_side_story_medal_spend(player_data, price, timestamp, activity_id=activity_id)
+    for item in items:
+        if item["type"] == "CHAR_SKIN":
+            award_historical_shop_skin_medal(player_data, activity_id, item["id"], timestamp)
     refresh_opening_mission_medals(player_data, timestamp)
     return {"shopId": shop_id, "itemList": items}

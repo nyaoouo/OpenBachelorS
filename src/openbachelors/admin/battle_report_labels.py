@@ -16,6 +16,7 @@ from ..resource.inputs import run_file_operation
 
 logger = logging.getLogger(__name__)
 SKILL_TABLE = RES_EXCEL_DIRPATH + "skill_table.json"
+TOWER_TRAINING_SQUADS = "data/tower_training_squads.json"
 SAVE_ROSTER_ROUTES = frozenset(("/quest/battleFinish", "/campaignV2/battleFinish"))
 REWARD_FIELDS = (
     "rewards", "additionalRewards", "firstRewards", "unusualRewards", "furnitureRewards",
@@ -186,7 +187,26 @@ def _form_belongs_to(info, char_id, form_id):
     return char_id == form_id or (isinstance(forms, list) and form_id in forms)
 
 
-def _slot_identities(refs):
+def _tower_training_slots(report):
+    """Use the preset order only when the entire recorded training squad still matches."""
+    start = _dict(report, "start")
+    request = _dict(start, "request")
+    stage = _id(report.get("stageId"))
+    if start.get("route") != "/tower/battleStart" or not stage or request.get("stageId") != stage:
+        return {}
+    cards = (_load_table(TOWER_TRAINING_SQUADS) or {}).get(stage)
+    slots = _dict(request, "squad").get("slots")
+    if not cards or not isinstance(slots, list) or len(slots) != len(cards):
+        return {}
+    if any(
+        slot != {"charInstId": 0, "skillIndex": card["skillIndex"], "currentEquip": card["currentEquip"]}
+        for slot, card in zip(slots, cards)
+    ):
+        return {}
+    return {f"slot:{index}": {"charId": card["charId"]} for index, card in enumerate(cards)}
+
+
+def _slot_identities(refs, report):
     unresolved = {inst_id: slot for inst_id, slot in refs.slots.items() if not slot.chars and not slot.forms}
     equipped = set().union(*(slot.modules for slot in unresolved.values()))
     table = _load_table(UNIEQUIP_TABLE) if equipped else {}
@@ -200,7 +220,8 @@ def _slot_identities(refs):
             if isinstance(module, str) and module in equipped:
                 owners.setdefault(module, set()).add(form_id)
 
-    archived, needed = {}, []
+    archived = _tower_training_slots(report) if report["route"] == "/tower/battleFinish" else {}
+    needed = []
     for inst_id, slot in unresolved.items():
         candidates, ambiguous = set(), False
         for module_id in slot.modules:
@@ -315,7 +336,7 @@ async def enrich_report(profile, report):
     deployments = _object(stats.get("charList"))
     journal = _dict(_object(request.get("battleLog")), "journal")
     refs = _references(report, deployments, stats, journal)
-    archived, needed = await run_file_operation(_slot_identities, refs)
+    archived, needed = await run_file_operation(_slot_identities, refs, report)
     archived.update(_dict(_dict(report, "start"), "towerCards"))
     fallback = await _slot_fallback(profile, needed)
     labels = await run_file_operation(_labels, refs, archived, fallback)

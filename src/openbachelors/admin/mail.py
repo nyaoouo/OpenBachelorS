@@ -313,6 +313,9 @@ async def send_admin_mail(player_id, subject, content, attachments, expire_days=
             "receiveAt": -1,
             "attachments": attachments,
         }
+        local = [item["id"] for item in attachments if item["id"] in const_json_loader.local_operator]
+        if local:
+            mail["localOperators"] = local
         mailbox.append(mail)
         write_opening_profile(path, profile)
         return mail_summary(mail)
@@ -351,7 +354,8 @@ def native_attachment(attachment):
 
 def player_mail_records(player_data):
     save_obj = player_data.extra_save.save_obj
-    return [mail for key in (ADMIN_MAIL_KEY, SYSTEM_MAIL_KEY) for mail in save_obj.get(key, [])]
+    return [mail for key in (ADMIN_MAIL_KEY, SYSTEM_MAIL_KEY) for mail in save_obj.get(key, [])
+            if all(char_id in const_json_loader.local_operator for char_id in mail.get("localOperators", ()))]
 
 
 def expire_player_mail(player_data):
@@ -491,8 +495,11 @@ def claim_player_admin_mail(player_data, mail_id):
             item = native_attachment(attachment)
             item_type, item_id, count = item["type"], item["id"], item["count"]
             if item_type == "CHAR":
-                for _ in range(count):
-                    award_opening_operator(player_data, item_id, timestamp)
+                rewards.extend(
+                    {**item, "count": 1, "charGet": award_opening_operator(player_data, item_id, timestamp)}
+                    for _ in range(count)
+                )
+                continue
             elif item_type == "CHAR_SKIN":
                 if not grant_opening_skin(player_data, item_id, timestamp):
                     continue

@@ -147,7 +147,9 @@ def validate_opening_assistant(player_data, index, inst_id):
     thresholds = data["assistantUnlock"]
     if not 0 <= index < len(thresholds) or control["level"] < thresholds[index]:
         return building_error("Assistant slot is locked", "building_assistant_slot_locked")
-    if inst_id != -1 and str(inst_id) not in player_data["troop"]["chars"]:
+    if inst_id != -1 and (
+        str(inst_id) not in player_data["troop"]["chars"] or str(inst_id) not in player_data["building"]["chars"]
+    ):
         return building_error("Operator is not owned", "building_trust_operator_missing")
     return None
 
@@ -159,7 +161,7 @@ def validate_opening_private_owner(player_data, slot_id, inst_id):
     rooms = {key: room for key, room, _ in built_trust_rooms(building, "PRIVATE")}
     if slot_id not in rooms:
         return building_error("Activity room is unavailable", "building_private_room_unavailable")
-    if inst_id != -1 and str(inst_id) not in player_data["troop"]["chars"]:
+    if inst_id != -1 and (str(inst_id) not in player_data["troop"]["chars"] or str(inst_id) not in building["chars"]):
         return building_error("Operator is not owned", "building_trust_operator_missing")
     if inst_id != -1 and any(
         key != slot_id and inst_id in room["owners"].copy()

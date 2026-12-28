@@ -1,0 +1,5 @@
+[
+  {"target": "/lt_tr_01", "class": "生成", "source": "CN gamedata levels/obt/legion/lttr/level_lt_tr01.json (SHA-256 584755a7884e3821eaff3adcf38211b0078b969a26210c68a7bf558814a11954), predefines.characterCards in array order. Use inst.characterKey, skillIndex and uniEquipIds[0].key or null. Exclude characterInsts.", "recorded": "2026-12-28"},
+  {"target": "/lt_tr_02", "class": "生成", "source": "CN gamedata levels/obt/legion/lttr/level_lt_tr02.json (SHA-256 2d7f4ca8400f4830c69579a59318713472e2499363b3dc379b7892c321f41772), predefines.characterCards in array order. Use inst.characterKey, skillIndex and uniEquipIds[0].key or null. Exclude characterInsts.", "recorded": "2026-12-28"},
+  {"target": "/lt_tr_03", "class": "生成", "source": "CN gamedata levels/obt/legion/lttr/level_lt_tr03.json (SHA-256 44ceee9b12ad936407b7e7156b1fe4c19c14bb1da9a7512c90dea4807001c561), predefines.characterCards in array order. Use inst.characterKey, skillIndex and uniEquipIds[0].key or null. Exclude characterInsts.", "recorded": "2026-12-28"}
+]

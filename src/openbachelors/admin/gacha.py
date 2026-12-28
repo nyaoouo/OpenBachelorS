@@ -7,7 +7,7 @@ from threading import Lock
 
 from ..const.filepath import CHARACTER_TABLE, GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..gacha.professions import special_operator_ids
+from ..gacha.professions import pool_excluded_ids
 from ..gacha.schedule import load_schedule, pool_is_live, schedule_supported
 from ..util.helper import is_char_id
 from .search import pool_fields
@@ -85,7 +85,7 @@ def normalize_pool_override(rows):
         raise ValueError("至少需要一名干员和概率。")
 
     character_table = const_json_loader[CHARACTER_TABLE]
-    special = special_operator_ids()
+    excluded = pool_excluded_ids()
     normalized = []
     seen = set()
     for row in rows:
@@ -97,7 +97,7 @@ def normalize_pool_override(rows):
             not isinstance(char_id, str)
             or not is_char_id(char_id)
             or char_id not in character_table
-            or char_id in special
+            or char_id in excluded
         ):
             raise ValueError(f"不认识的干员：{char_id}")
         character = character_table[char_id]
@@ -134,8 +134,8 @@ def clear_pool_override(pool_id):
 
 
 def drawable_override_rows(rows):
-    special = special_operator_ids()
-    return [row for row in rows if row["id"] not in special]
+    excluded = pool_excluded_ids()
+    return [row for row in rows if row["id"] not in excluded]
 
 
 def roll_pool_override(rows):

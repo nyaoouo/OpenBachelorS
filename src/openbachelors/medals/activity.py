@@ -186,6 +186,17 @@ def _historical_medal_rule(activity_id, suffix, template):
         ), None)
 
 
+def award_historical_shop_skin_medal(player_data, activity_id, skin_id, timestamp):
+    rule = _historical_medal_rule(activity_id, "02", "GotItemBeforeTime")
+    if rule is None or rule["unlockParam"][1] != skin_id:
+        return
+    activity = _activity_basic(activity_id)
+    window = side_story_reward_window(activity_id)
+    cutoff = int(rule["unlockParam"][2])
+    if window and timestamp <= window[1] - max(0, activity["rewardEndTime"] - cutoff):
+        _award_side_story_medal(player_data, rule, timestamp, activity, window)
+
+
 def refresh_historical_side_story_operator_medal(player_data, timestamp, *, gained_char_id=None):
     for activity_id in live_side_stories(timestamp):
         _refresh_operator_medal(player_data, activity_id, timestamp, gained_char_id)

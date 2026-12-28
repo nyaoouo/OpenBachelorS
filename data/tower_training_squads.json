@@ -1,0 +1,35 @@
+{
+  "lt_tr_01": [
+    {"charId": "char_158_milu", "skillIndex": 1, "currentEquip": "uniequip_001_milu"},
+    {"charId": "char_206_gnosis", "skillIndex": 0, "currentEquip": null},
+    {"charId": "char_333_sidero", "skillIndex": 0, "currentEquip": null}
+  ],
+  "lt_tr_02": [
+    {"charId": "char_220_grani", "skillIndex": 1, "currentEquip": "uniequip_001_grani"},
+    {"charId": "char_263_skadi", "skillIndex": 2, "currentEquip": "uniequip_001_skadi"},
+    {"charId": "char_311_mudrok", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_181_flower", "skillIndex": 0, "currentEquip": "uniequip_001_flower"}
+  ],
+  "lt_tr_03": [
+    {"charId": "char_311_mudrok", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_158_milu", "skillIndex": 1, "currentEquip": "uniequip_001_milu"},
+    {"charId": "char_195_glassb", "skillIndex": 1, "currentEquip": "uniequip_001_glassb"},
+    {"charId": "char_148_nearl", "skillIndex": 0, "currentEquip": "uniequip_001_nearl"},
+    {"charId": "char_112_siege", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_102_texas", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_391_rosmon", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_4013_kjera", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_103_angel", "skillIndex": 2, "currentEquip": null},
+    {"charId": "char_206_gnosis", "skillIndex": 0, "currentEquip": null},
+    {"charId": "char_264_f12yin", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_128_plosis", "skillIndex": 1, "currentEquip": "uniequip_001_plosis"},
+    {"charId": "char_010_chen", "skillIndex": 1, "currentEquip": "uniequip_001_chen"},
+    {"charId": "char_377_gdglow", "skillIndex": 2, "currentEquip": null},
+    {"charId": "char_133_mm", "skillIndex": 0, "currentEquip": null},
+    {"charId": "char_4004_pudd", "skillIndex": 1, "currentEquip": "uniequip_001_pudd"},
+    {"charId": "char_338_iris", "skillIndex": 1, "currentEquip": "uniequip_001_iris"},
+    {"charId": "char_143_ghost", "skillIndex": 1, "currentEquip": null},
+    {"charId": "char_181_flower", "skillIndex": 0, "currentEquip": "uniequip_001_flower"},
+    {"charId": "char_400_weedy", "skillIndex": 2, "currentEquip": null}
+  ]
+}

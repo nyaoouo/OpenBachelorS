@@ -18,7 +18,9 @@ SHADOW_ENEMY = "enemy_2093_skzams"
 FINALE_STAGE = "ro4_b_8"
 ENDING = "ro4_ending_5"
 
-_DONOR_BATTLES = {(4, "zone_4", "ro4_n_4_10"), (5, "zone_5", "ro4_e_5_9")}
+_DONOR_BATTLES = {
+    (4, "zone_4", "ro4_n_4_10"), (4, "zone_portal_travel_1", "ro4_n_4_10"), (5, "zone_5", "ro4_e_5_9"),
+}
 _SHADOW_FULL_HP = 10000
 _FIFTH_BOSSES = ("ro4_b_4", "ro4_b_5", "ro4_b_4_b", "ro4_b_5_b")
 _PREDECESSORS = {

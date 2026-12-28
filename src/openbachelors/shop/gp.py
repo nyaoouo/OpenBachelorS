@@ -16,6 +16,10 @@ from .home_bundles import (
     missing_home_bundle_items,
 )
 from ..depot.item_use import NEWCOMER_VOUCHER_DATA
+from ..gacha.cost import EXCLUSIVE_TICKETS, exclusive_tickets
+from ..gacha.pools import get_opening_pool
+from ..gacha.schedule import pool_live_window
+from ..util.faketime import faketime
 from ..mission.missions import (
     CONSUMABLE_REWARDS,
     DAY_SECONDS,
@@ -264,6 +268,7 @@ def _monthly_card_good():
 
 
 def cash_bundle_products():
+    timestamp = int(faketime())
     goods = [good for _, good in bundle_goods().values()]
     goods.extend(bundle_catalog()["monthlySub"])
     goods.extend(cond_trig_goods().values())
@@ -271,6 +276,7 @@ def cash_bundle_products():
         good["goodId"]: CashBundle(good["goodId"], good["storeId"], good["price"], good["displayName"])
         for good in goods if good["currencyUnit"] == "CASH"
         and (not good.get("carouselWindow") or carousel_bundle_issue(good) is None)
+        and ("poolWindow" not in good or bundle_on_sale(good, timestamp))
     }
     for row, option in choose_options().values():
         products[option["goodId"]] = CashBundle(option["goodId"], option["storeId"], row["price"], row["displayName"])
@@ -340,7 +346,28 @@ def _periodic_bundle_occurrence(good_id, timestamp):
     return repeat(template, cadence, timestamp, after=after)
 
 
+def _pool_bundle_window(good, timestamp):
+    pool_id = good["poolWindow"]
+    pool = get_opening_pool(pool_id)
+    if pool is None or pool["gachaRuleType"] != "SINGLE":
+        stock_base.log_off(f"shop-bundle:{good['goodId']}", "当前寻访表缺少对应的专属券卡池。")
+        return None
+    tickets = exclusive_tickets(pool_id)
+    items = const_json_loader[ITEM_TABLE]["items"]
+    for reward in good["items"]:
+        item_id = reward["id"]
+        if (
+            item_id not in tickets or item_id not in items or items[item_id]["itemType"] != reward["type"]
+            or tickets[item_id] != EXCLUSIVE_TICKETS.get(reward["type"])
+        ):
+            stock_base.log_off(f"shop-bundle:{good['goodId']}", "专属寻访凭证缺失或与当前卡池不符。")
+            return None
+    return pool_live_window(pool, timestamp) if timestamp is not None else (pool["openTime"], pool["endTime"])
+
+
 def bundle_sale_window(good, timestamp=None):
+    if "poolWindow" in good:
+        return _pool_bundle_window(good, timestamp)
     if good.get("carouselWindow"):
         return shop_carousel_window("GIFTPACKAGE", good["goodId"], timestamp)
     start, end = good.get("startDateTime", -1), good.get("endDateTime", -1)
@@ -395,7 +422,7 @@ def client_bundle(good, timestamp=None):
     if good["currencyUnit"] == "CASH":
         row = row.copy()
         row.pop("storeId")
-        if row.pop("carouselWindow", False):
+        if row.pop("carouselWindow", False) or row.pop("poolWindow", None):
             row["startDateTime"], row["endDateTime"] = bundle_sale_window(good, timestamp)
         row["gpTicketIdList"] = gift_package_ticket_ids(good["goodId"])
     return _normalize_bundle_tabs(row, timestamp)
@@ -587,6 +614,13 @@ def grant_furniture_reward(player_data, reward, timestamp):
             building["solution"]["furnitureTs"][item_id] = timestamp
 
 
+def _refresh_consumable(player_data, item_id):
+    # A second purchase can add to an existing instance. Include its expiry even if only the count changed.
+    consumable = player_data["consumable"]
+    if item_id in consumable:
+        consumable[item_id] = consumable[item_id].copy()
+
+
 def buy_opening_bundle(player_data, good_id, currency, timestamp):
     is_home_bundle = isinstance(good_id, str) and good_id.startswith(HOME_BUNDLE_PREFIX)
     if isinstance(good_id, str) and good_id in choose_options():
@@ -642,6 +676,10 @@ def buy_opening_bundle(player_data, good_id, currency, timestamp):
         if good_id == NEWCOMER_MONTHLY_CARD_GOOD_ID and reward["type"] == "MCARD_VOUCHER":
             for upfront in _monthly_card_good()["items"]:
                 grant_mission_reward(player_data, upfront, items)
+        elif reward["type"] in EXCLUSIVE_TICKETS:
+            grant_mission_consumable(player_data, reward["id"], reward["count"], bundle_sale_window(good, timestamp)[1])
+            _refresh_consumable(player_data, reward["id"])
+            items.append(reward)
         elif reward["type"] in ("UNI_COLLECTION", "FURN"):
             grant_furniture_reward(player_data, reward, timestamp)
             items.append(reward)
@@ -692,10 +730,8 @@ def refresh_bundle_receipt(player_data, order, timestamp):
             states = player_data["nameCardStyle"]["skin"]["state"]
             if item_id in states:
                 states[item_id] = states[item_id].copy()
-        elif kind in CONSUMABLE_REWARDS or kind == "VOUCHER_CGACHA":
-            consumable = player_data["consumable"]
-            if item_id in consumable:
-                consumable[item_id] = consumable[item_id].copy()
+        elif kind in CONSUMABLE_REWARDS or kind in EXCLUSIVE_TICKETS or kind == "VOUCHER_CGACHA":
+            _refresh_consumable(player_data, item_id)
         elif kind in ("UNI_COLLECTION", "FURN"):
             building = player_data["building"]
             furniture = building["furniture"]

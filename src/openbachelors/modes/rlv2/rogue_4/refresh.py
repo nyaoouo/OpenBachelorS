@@ -6,6 +6,7 @@ from ..nodes import NODE_CONTENT, NODE_HOSTS, host_kind, node_unlocked, register
 from ..side_route import side_steps
 from .rules import held_fields
 from .ending_3 import _spend_ideas
+from .portal import TRAVEL_ZONE
 
 
 NODE_TYPES = {"BATTLE_NORMAL": 1, "BATTLE_ELITE": 2, "BATTLE_SHOP": 4096}
@@ -175,7 +176,7 @@ def refresh_hosts(route, zone_index):
 def hostable_kinds(route, theme, zone_index, zone_id, node_id):
     """Hosted kinds this cell can turn into: content registered, talent held, and a scene to show."""
     seed = route.procedural_seed()
-    if seed is None or zone_id in theme["gameConst"]["portalZones"].copy():
+    if seed is None or zone_id != TRAVEL_ZONE and zone_id in theme["gameConst"]["portalZones"].copy():
         return ()
     floor = route.logical_floor(zone_index)
     return tuple(

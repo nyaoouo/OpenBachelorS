@@ -1,3 +1,4 @@
+from copy import deepcopy
 from struct import unpack_from
 from zipfile import BadZipFile
 
@@ -196,6 +197,19 @@ def _walk(kind, walk, expected):
         walk.constants(expected)
 
 
+def scaled_character(row, cost: GrowthCost):
+    """Apply the same costs to a new character with no stock field offsets."""
+    row = deepcopy(row)
+    costs = [phase["evolveCost"] for phase in row["phases"] or ()]
+    costs.extend(level["lvlUpCost"] for level in row["allSkillLvlup"] or ())
+    for skill in row["skills"] or ():
+        costs.extend(level["levelUpCost"] for level in skill["levelUpCostCond"] or ())
+    for items in costs:
+        for item in items or ():
+            item["count"] = cost.scale(item["count"])
+    return row
+
+
 def growth_cost_patch(index, read_member, cost: GrowthCost | None) -> tuple[Patch | None, str | None]:
     if cost is None:
         return None, None
@@ -209,7 +223,11 @@ def growth_cost_patch(index, read_member, cost: GrowthCost | None) -> tuple[Patc
             _, _, data = read_bundle(read_member(names[kind]))
             start, fb = _table_flatbuffer(data)
             walk = _Walk(names[kind], start, fb, cost)
-            _walk(kind, walk, const_json_loader[path].copy())
+            expected = const_json_loader[path].copy()
+            if kind == "character":
+                for key in const_json_loader.local_operator:
+                    expected.pop(key)
+            _walk(kind, walk, expected)
         except _Unmatched as error:
             return None, f"{UNMATCHED}客户端{label}与服务端数据不一致（{error}）。"
         except _OutOfRange as error:

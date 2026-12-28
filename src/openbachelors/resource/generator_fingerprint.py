@@ -6,14 +6,15 @@ import os
 from pathlib import Path
 
 from .. import features
-from . import runtime_assets
+from . import local_operator, runtime_assets
 from ..util import startup_progress
 
 
 GENERATOR_TABLES: tuple[str, ...] = (
     "activity_table.json", "char_patch_table.json", "character_table.json", "crisis_v2_table.json",
     "gacha_table.json", "gamedata_const.json", "roguelike_topic_table.json", "shop_client_table.json",
-    "skin_table.json", "special_operator_table.json", "stage_table.json", "uniequip_table.json",
+    "handbook_info_table.json", "skill_table.json", "skin_table.json", "special_operator_table.json",
+    "stage_table.json", "uniequip_table.json",
     "zone_table.json", *(table for feature in features.FEATURES for table in feature.generator_tables),
 )
 logger = logging.getLogger(__name__)
@@ -49,6 +50,8 @@ def _sources():
                     files["data/" + relative] = path
     for name in GENERATOR_TABLES:
         files["res/excel/" + name] = Path("res/excel", name)
+    for path in local_operator.input_files():
+        files[path.as_posix()] = path
     if (release := runtime_assets.active_roots().release) is not None:
         files[_RELEASE_KEY] = release / "assets-release.json"
     return files
@@ -66,7 +69,8 @@ def _installed_inputs():
         return None
     version, files = runtime_assets.release_manifest(release)
     config = [[path.as_posix(), _digest(path)] for path in sorted(Path("conf").rglob("*.json"))]
-    return ["obs-installed-generator/1", str(source), version, sorted(files.items()), config]
+    operator = [[path.as_posix(), _digest(path)] for path in local_operator.input_files()]
+    return ["obs-installed-generator/1", str(source), version, sorted(files.items()), config, *operator]
 
 
 @cache

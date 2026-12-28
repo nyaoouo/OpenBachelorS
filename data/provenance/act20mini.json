@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "https://ak.hypergryph.com/news/6252 and activity_table.basicInfo.act20mini, MINISTORY with two ungrouped medals and no activity missions.", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://ak.hypergryph.com/news/6252 section 3 and https://prts.wiki/w/十字路口 活动信赖获取提升干员, IDs from character_table", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/十字路口#红酒锦标赛筹委会 EventShopList, 24 rows in page order. Local source SHA-256 68dfaf5dbf4ae33c574e21881d2935222aba7678706a01810167991a437f4272. Exchange confirmed by https://ak.hypergryph.com/news/6252.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "Android 26-03-17-10-47-15_6ca6df, 10 levels using b11b249 and four act_asset_map aspects. Local side-story-kit events/act20mini/inspect.json.", "recorded": "2026-12-28"}
+]

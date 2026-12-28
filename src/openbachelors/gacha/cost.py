@@ -2,7 +2,7 @@
 from ..const.json_const import false
 from ..const.filepath import GACHA_TABLE
 from ..util.const_json_loader import const_json_loader
-from .schedule import pool_is_live as opening_pool_is_live
+from .schedule import pool_is_live as opening_pool_is_live, pool_live_window
 from ..mission.missions import mission_day
 
 
@@ -15,8 +15,8 @@ SINGLE_TICKET_USE_TKT = 4
 POOL_TICKET_TABLES = {
     "LIMITED": "limitTenGachaItem",
     "LINKAGE": "linkageGachaItem",
-    "SINGLE": "normalGachaItem",
 }
+EXCLUSIVE_TICKETS = {"EXCLUSIVE_TKT_GACHA": 1, "EXCLUSIVE_TKT_GACHA_10": 10}
 
 
 def refresh_opening_free_pulls(player_data, timestamp):
@@ -83,9 +83,22 @@ def refresh_opening_free_pulls(player_data, timestamp):
             limited[pool_id]["leastFree"] = 0
 
 
+def exclusive_tickets(pool_id):
+    table = const_json_loader[GACHA_TABLE]
+    if "normalGachaItem" not in table:
+        return {}
+    return {
+        row["itemId"]: 10 if row["isTen"] else 1
+        for _, row in (table["normalGachaItem"] or ()) if row["gachaPoolId"] == pool_id
+    }
+
+
 def pool_tickets(pool, timestamp):
     """Special tickets the pool takes at `timestamp`: item id -> pulls one ticket covers."""
     rule = pool["gachaRuleType"]
+    if rule == "SINGLE":
+        # A local reopening shifts the sale and use window. Existing copies retain their own expiry.
+        return exclusive_tickets(pool["gachaPoolId"]) if pool_live_window(pool, timestamp) else {}
     if rule not in POOL_TICKET_TABLES:
         return {}
     tickets = {}

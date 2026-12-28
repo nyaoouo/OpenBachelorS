@@ -138,7 +138,7 @@ def build_player_data_template():
         if not is_char_id(char_id):
             continue
 
-        if char_id == "char_512_aprot":
+        if char_id == "char_512_aprot" or char_id in const_json_loader.local_operator:
             continue
 
         char_id_lst.append(char_id)

@@ -245,6 +245,7 @@ class OpeningResourceRuntime:
         logger.info("Resource startup phases: %s", json.dumps(phases))
         startup_progress.report("jobs")
         await self.jobs.recover()
+        const_json_loader.local_operator.select(self.publications.current())
         self.ready = True
 
     async def _build_initial(self):
@@ -807,6 +808,8 @@ def resource_overlay_items():
     items = [{"id": GENERATOR_ROW, "state": "off" if reason else "on", "reason": reason, "code": code}, *warning_items()]
     if missing := active.settings.get("garrisonMissing"):
         items.append({"id": "garrison:assets", "state": "off", "reason": "卫戍协议缺少资源：" + "、".join(missing)})
+    if reason := active.settings.get("customOperatorReason"):
+        items.append({"id": "custom-operator:publication", "state": "off", "reason": reason})
     return items
 
 

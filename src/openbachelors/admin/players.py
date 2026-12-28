@@ -9,6 +9,7 @@ from ..const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE, OPENING_SAV_DIRP
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.helper import MAX_USERNAME_LENGTH, str_tag_cn_dict
 from ..user.guide import skip_opening_guides
+from ..user.local_operator import OWNED, remove_dex, replace_operator
 from ..special_operator.nodes import operator_removed
 from ..util.profile_store import (
     backup_opening_profile,
@@ -340,8 +341,17 @@ async def remove_player_operator(player_id, inst_id):
         if len(chars) < 2:
             raise ValueError("至少需要保留一名干员。")
         char_id = chars[inst_id]["charId"]
+        local = profile["extra"].get(OWNED, {})
+        if local and char_id not in local and all(key == inst_id or row["charId"] in local for key, row in chars):
+            raise ValueError("至少需要保留一名常规干员。")
         backup = backup_opening_profile(path, "remove-operator")
         del chars[inst_id]
         clear_profile_references(view, profile["extra"], inst_id, char_id)
+        # The squads of the events and modes.
+        for delta in (profile["delta"], profile["pending_delta"]):
+            replace_operator(delta["modified"], inst_id)
+        if char_id in local and not local[char_id]:
+            del local[char_id]
+            remove_dex(view, char_id, inst_id)
         write_opening_profile(path, profile)
     return {"id": player_id, "removed": char_id, "instId": inst_id, "backup": backup.as_posix()}

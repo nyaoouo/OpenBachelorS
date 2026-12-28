@@ -15,6 +15,7 @@ TABLE_FILES = {
 }
 OUTPUT = Path(__file__).resolve().parent.parent / "resource" / "table_schemas.py"
 GARRISON_FILES = {name: f"FBS/{name}_table.fbs" for name in ("activity", "stage", "zone")}
+OPERATOR_FILES = {name: f"FBS/{name}_table.fbs" for name in ("character", "skill", "skin", "handbook_info")}
 
 
 def require_zero_defaults(label, tables, enums):
@@ -57,7 +58,9 @@ def render(commits, parsed, files=TABLE_FILES):
                     variants.append(enum)
                 enum_index[name] = variants.index(enum)
             layouts[revision][logical] = (root, table_index, enum_index)
-    names = "activity, stage and zone" if files == GARRISON_FILES else "retro, medal and item"
+    *others, last = files
+    names = f"{', '.join(others)} and {last}"
+    switch = " --garrison" if files == GARRISON_FILES else " --operator" if files == OPERATOR_FILES else ""
     out = [
         f'"""Client table layouts of the vendored {names} table schema revisions. Generated; never edit.',
         "",
@@ -67,7 +70,7 @@ def render(commits, parsed, files=TABLE_FILES):
         "That repository carries no licence file (its README has no licence section); the layouts are vendored",
         "with attribution, and the licence question is recorded, not resolved.",
         "Regenerate: PYTHONPATH=src python -B -m openbachelors.tool.gen_table_schemas",
-        "  --fbs <OpenArknightsFBS checkout>" + (" --garrison" if files == GARRISON_FILES else ""),
+        "  --fbs <OpenArknightsFBS checkout>" + switch,
         '"""',
         "",
         "REVISIONS = (" + " ".join(f'"{revision}",' for revision in REVISIONS) + ")",
@@ -127,13 +130,19 @@ def render(commits, parsed, files=TABLE_FILES):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fbs", type=Path, required=True, help="OpenArknightsFBS git checkout")
-    parser.add_argument("--garrison", action="store_true", help="generate the separate activity, stage and zone layouts")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--garrison", action="store_true", help="generate the separate activity, stage and zone layouts")
+    group.add_argument("--operator", action="store_true", help="generate character, skill, skin and handbook layouts")
     parser.add_argument("--out", type=Path, help="module to write, or to compare with --check")
     parser.add_argument("--check", action="store_true", help="exit 0 when --out equals the regenerated module, else 1")
     args = parser.parse_args()
-    files = GARRISON_FILES if args.garrison else TABLE_FILES
+    files, output = TABLE_FILES, OUTPUT
+    if args.garrison:
+        files, output = GARRISON_FILES, OUTPUT.with_name("garrison_schemas.py")
+    elif args.operator:
+        files, output = OPERATOR_FILES, OUTPUT.with_name("operator_schemas.py")
     if args.out is None:
-        args.out = OUTPUT.with_name("garrison_schemas.py") if args.garrison else OUTPUT
+        args.out = output
     try:
         data = render(*load(args.fbs, files), files)
         current = args.out.read_bytes() if args.check else None

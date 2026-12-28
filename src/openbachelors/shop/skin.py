@@ -34,8 +34,10 @@ def skin_price(skin_id):
 
 def skin_good_catalog():
     for skin_id, skin in const_json_loader[SKIN_TABLE]["charSkins"]:
+        if "@" not in skin_id:
+            continue
         display = skin["displaySkin"]
-        if "@" not in skin_id or not display["skinName"]:
+        if not display["skinName"]:
             continue
         price = skin_price(skin_id)
         yield {

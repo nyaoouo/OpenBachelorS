@@ -11,6 +11,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_char_num_id
 from ..mission.missions import initialize_opening_missions
 from ..char_build.favor import inherited_opening_trust
+from .local_operator import OWNED
 
 
 OPENING_STAGE_ID = "main_00-01"
@@ -46,7 +47,8 @@ def operator_asset_issues():
         skin = defaults[key]["0"] if key in defaults and "0" in defaults[key] else None
         if skin not in portraits or "portraitId" not in portraits[skin] or not portraits[skin]["portraitId"]:
             missing.append("默认立绘")
-        if key not in voices or not voices[key] or voices[key] == "NONE":
+        silent = key in const_json_loader.local_operator and skin in portraits and portraits[skin]["voiceType"] == "NONE"
+        if not silent and (key not in voices or not voices[key] or voices[key] == "NONE"):
             missing.append("默认语音")
         if missing:
             yield {"id": f"operator-assets:{key}", "state": "off",
@@ -129,7 +131,18 @@ def add_opening_operator(player_data, char_id, gain_time):
     }
     record_opening_operator_groups(dex, inst_id, character)
 
-    player_data["building"]["chars"][inst_id] = {
+    local = const_json_loader.local_operator
+    if char_id in local:
+        player_data.extra_save.save_obj.setdefault(OWNED, {})[char_id] = {}
+        if not local[char_id].building:
+            return char_num_id
+
+    player_data["building"]["chars"][inst_id] = building_operator(char_id, gain_time)
+    return char_num_id
+
+
+def building_operator(char_id, gain_time):
+    return {
         "charId": char_id,
         "lastApAddTime": gain_time,
         "ap": 8640000,
@@ -144,7 +157,6 @@ def add_opening_operator(player_data, char_id, gain_time):
         "workTime": 0,
         "privateRooms": [],
     }
-    return char_num_id
 
 
 def build_opening_player_data_template(timestamp):

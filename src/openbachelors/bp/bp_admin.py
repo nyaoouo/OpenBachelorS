@@ -41,7 +41,7 @@ from ..resource.publications import ResourcePublicationError, ResourceRevisionCo
 from ..resource.runtime import require_resource_runtime, resource_overlay_items
 from ..resource.storage import CLEANABLE, StorageBusy
 from ..util.const_json_loader import const_json_loader
-from ..gacha.professions import LOCAL_POOLS, special_operator_ids
+from ..gacha.professions import LOCAL_POOLS, pool_excluded_ids
 from ..gacha.schedule import SHOP_CLIENT_TABLE
 from ..util.helper import get_asset_filename, get_httpx_client, is_valid_asset_filename
 from ..util.web_player import web_token_for_player
@@ -920,8 +920,8 @@ async def catalog(kind: admin_mail.AttachmentKind, q: str = "", min_rarity: int 
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     if for_pool:
-        special = special_operator_ids()
-        items = [item for item in items if item["id"] not in special]
+        excluded = pool_excluded_ids()
+        items = [item for item in items if item["id"] not in excluded]
     return {"items": items}
 
 
@@ -987,7 +987,7 @@ def _rule_set_reports():
         shop_overlay_items, drop_calibration_overlay_items, recruit_tag_overlay_items, base_skill_overlay_items,
         season_overlay_items, topic_overlay_items, medal_overview.overview_items, mission_template_items,
         module_mission_template_items, rlv2_overview_items, tower_mission_template_items, linkage_overview_items,
-        special_operator.overview_items, operator_asset_issues,
+        special_operator.overview_items, operator_asset_issues, const_json_loader.local_operator.overview_items,
     )
 
 

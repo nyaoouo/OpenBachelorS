@@ -112,6 +112,8 @@ async def lifespan(app: FastAPI):
     try:
         runtime = runtime_for_app(app)
         app.state.opening_resources = runtime
+        if runtime is None:
+            const_json_loader.local_operator.select(None)
         if embedded:
             await prepare_embedded_startup(app)
         else:
@@ -158,6 +160,7 @@ async def bind_opening_resource_view(request: Request, call_next):
     if runtime is None or not runtime.ready:
         return await call_next(request)
     active = await asyncio.to_thread(runtime.publications.current)
+    const_json_loader.local_operator.select(active)
     with resource_view(runtime, active):
         return await call_next(request)
 

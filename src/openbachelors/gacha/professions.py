@@ -26,6 +26,10 @@ def special_operator_ids():
     return frozenset(key for key, _ in const_json_loader[SPECIAL_OPERATOR_TABLE]["operatorBasicData"])
 
 
+def pool_excluded_ids():
+    return special_operator_ids().union(const_json_loader.local_operator)
+
+
 @cache
 def _reopened_event_operators():
     """The operators given by the missions of the events which can be reopened."""
@@ -88,7 +92,7 @@ class ProfessionPool:
 
     def roster(self, *, allowed_collaborations=()):
         tiers = [[] for _ in RATE_POINTS]
-        excluded = special_operator_ids() | non_gacha_operator_ids()
+        excluded = pool_excluded_ids() | non_gacha_operator_ids()
         if self.profession is None:
             excluded |= PROGRESSION_COLLABORATIONS
         for char_id, row in const_json_loader[CHARACTER_TABLE]:

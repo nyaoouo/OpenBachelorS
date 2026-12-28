@@ -74,7 +74,8 @@ from ..run import LEFT_BATTLE, Rlv2BasicManager
 class Rlv2Theme4BasicManager(
     WaitingBattleRoute, DuelMixin, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
     ThoughtMixin, TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
-    DisasterMixin, WeightMixin, BattleExpeditionMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
+    portal_route.TravelMixin, DisasterMixin, WeightMixin, BattleExpeditionMixin, RelicGifts, NodeSceneRoute,
+    Rlv2BasicManager,
 ):
     theme_route = sarkaz_route
 
@@ -473,7 +474,8 @@ class Rlv2Theme4BasicManager(
 
     def select_hosted_scene(self, content, scene_id):
         choice = self.request_json.get("choice")
-        if content is portal_route.PORTAL_NODES and choice == portal_route.teleport_choice(scene_id):
+        _, teleport = portal_route.door(scene_id)
+        if teleport is not None and choice == teleport:
             return self.enter_portal_zone(scene_id, choice)
         return super().select_hosted_scene(content, scene_id)
 
@@ -492,12 +494,16 @@ class Rlv2Theme4BasicManager(
             )
         }
         battles, _, _ = stage_choices(self.theme_id)
-        zone = portal_route.build_portal_zone(floor, self.procedural_seed(), self.get_node_idx, types, battles)
+        if scene_id == portal_route.TRAVEL_SCENE:
+            zone = self.build_travel_zone(floor)
+        else:
+            zone = portal_route.build_portal_zone(floor, self.procedural_seed(), self.get_node_idx, types, battles)
         self.player_data.extra_save.save_obj[RUN_PROGRESS][portal_route.PORTAL_TRIP] = {
             "floor": floor, "zone": zone["index"], "phase": "in", "parentCursor": copy_mission_state(cursor),
         }
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
         self.record_node_fact("node_complete")
+        record_roguelike_visit(self.player_data)
         self.response["items"] = []
         self.stamp_node_refresh(zone)
         current["map"]["zones"][str(zone["index"])] = zone
@@ -517,7 +523,7 @@ class Rlv2Theme4BasicManager(
                 return True
             return False
         node = self.get_current_node() if cursor["zone"] == trip["zone"] and cursor["position"] is not None else None
-        if node is None or node["next"] or roguelike_pending(current, "BATTLE_REWARD") is None:
+        if node is None or node["next"] or "zone_end" in node or roguelike_pending(current, "BATTLE_REWARD") is None:
             return False
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         progress[portal_route.PORTAL_TRIP] = {**trip, "phase": "returned"}
@@ -644,7 +650,7 @@ class Rlv2Theme4BasicManager(
     def hold_duel(self, zone, floor, kept):
         """Add a 狭路相逢 to a floor on which none was drawn, with the chance of the floor."""
         nodes = zone["nodes"]
-        rng = Random(f"{self.procedural_seed()}:floor-duel:{floor}")
+        rng = Random(f"{self.procedural_seed()}:floor-duel:{portal_route.draw_name(zone, floor)}")
         if (
             DUEL_NODES.room(self, floor) and all(node["type"] != DUEL for node in nodes.values())
             and rng.random() < floor_value(economy("duel.floor_chance"), floor)
@@ -655,7 +661,7 @@ class Rlv2Theme4BasicManager(
 
     def hold_entertainment(self, zone, floor, kept):
         """Add a 兴致盎然 to a floor, with the chance of the floor."""
-        rng = Random(f"{self.procedural_seed()}:floor-entertainment:{floor}")
+        rng = Random(f"{self.procedural_seed()}:floor-entertainment:{portal_route.draw_name(zone, floor)}")
         if (
             rng.random() < floor_value(economy("entertainment.floor_chance"), floor)
             and (node := sarkaz_route.spare_cell(zone["nodes"], self.get_node_idx, floor, rng, kept=kept)) is not None
@@ -987,7 +993,7 @@ class Rlv2Theme4BasicManager(
 
         battles, _, _ = stage_choices(self.theme_id)
         floor = self.logical_floor(cursor["zone"])
-        side = cursor["zone"] >= portal_route.ZONE_BASE
+        side = cursor["zone"] >= portal_route.ZONE_BASE and not portal_route.is_travel(cursor["zone"])
         floor = floor_value(economy("portal.stage_floors"), floor) if side else self.stage_source(floor)
         taken = {node["stage"] for node in nodes.values() if "stage" in node}
         pools = {}
@@ -1074,10 +1080,11 @@ class Rlv2Theme4BasicManager(
         pending = roguelike_pending(current, "SCENE")
         if pending is None or current["player"]["cursor"]["position"] is None:
             return False
-        floor, part = portal_route.parse_scene(pending["content"]["scene"]["id"])
+        scene_id = pending["content"]["scene"]["id"]
+        paid, _ = portal_route.door(scene_id)
         return (
-            part == "1" and self.request_json.get("choice") == portal_route.choice_of(floor, 1)
-            and self.hosted_kind(self.get_current_node()) == "PORTAL"
+            paid is not None and self.request_json.get("choice") == paid
+            and self.hosted_content(scene_id) is not None
         )
 
     def select_hosted_choice(self):
@@ -1095,7 +1102,7 @@ class Rlv2Theme4BasicManager(
             delta["module"] = {"fragment": copy_mission_state(current["module"]["fragment"])}
             return self.movement_response()
         if trip is None or not (
-            trip["phase"] == "in" and self.request_json.get("choice") == portal_route.choice_of(trip["floor"], 3)
+            trip["phase"] == "in" and self.request_json.get("choice") == portal_route.entry_choice(trip)
             and cursor["zone"] == trip["zone"] and cursor["position"] is None
             and player["state"] == "WAIT_MOVE" and not len(player["pending"])
         ):
