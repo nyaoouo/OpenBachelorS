@@ -70,13 +70,18 @@ def _season_gaps(season_ids):
 
 
 def selected_season():
-    """The season that is open: the chosen one if it can be, else the official one, else None."""
+    """Prefer the chosen season, then the official one, then the newest playable season."""
     if chosen := season_choice("crisis_v2"):
         reason = _season_gaps([chosen]).get(chosen)
         if reason is None:
             return chosen
         log_off(f"crisis-choice:{chosen}", f"{reason}改为跟随官方赛季。")
     official = official_season_id()
+    if official and official not in _season_gaps([official]):
+        return official
+    if usable := next((row["id"] for row in season_choices() if row["available"]), None):
+        return usable
+    # Before the first publication no season has an entry yet.
     return official if crisis_catalog(official) else None
 
 
@@ -240,7 +245,7 @@ def refresh_opening_crisis(player_data, *, login=False):
         # The season of a session stays until the next login, so an open page never meets another catalogue.
         if not login and "crisisV2" in player_data and "current" in player_data["crisisV2"]:
             season_id = player_data["crisisV2"]["current"]
-        if crisis_catalog(season_id) is None:
+        if not season_id or season_id in _season_gaps([season_id]):
             season_id = selected_season()
     catalog = crisis_catalog(season_id)
     if catalog is None:

@@ -13,7 +13,7 @@ from ..crisis_v2.season import refresh_opening_crisis
 from ..quest.stage import has_cleared_opening_stage
 from .sandbox_perm.topics import refresh_opening_reclamation
 from .rlv2.squad_unlock import refresh_roguelike_bands
-from .rlv2 import THEMES
+from .rlv2 import THEMES, run_catalog
 from .rlv2.meta import (
     initialize_roguelike_meta,
     refresh_roguelike_shop_bank,
@@ -72,7 +72,7 @@ def initialize_opening_roguelike(player_data):
         if "bp" not in progress:
             progress["bp"] = {"point": 0, "reward": {}}
         if theme in table["details"]:
-            detail = table["details"][theme]
+            detail, _ = run_catalog(table, theme)
             refresh_roguelike_mode_progress(theme, detail, progress)
             refresh_month_teams(theme, detail, progress, timestamp)
             initialize_roguelike_meta(theme, progress)

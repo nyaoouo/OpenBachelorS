@@ -19,7 +19,7 @@ from ..util import startup_progress
 from ..util.helper import get_asset_filename, is_valid_asset_filename, is_valid_res_version
 from .inputs import (
     AssetInput, Digest, InvalidResource, ObjectRef, ResourceCache, ResourceUnavailable, acquisition_lock,
-    run_file_operation,
+    copy_published_file, run_file_operation,
 )
 from .patch import MemberIdentity
 from .state import record_warning
@@ -316,6 +316,7 @@ class ResourcePublications:
         self.cache = ResourceCache(self.generated / "cache")
         self.active_path = self.state / "active.json"
         self.draft_path = self.state / "draft.json"
+        self._prepared = None
 
     def current(self):
         return read_activation(self.active_path)
@@ -397,8 +398,6 @@ class ResourcePublications:
             write_atomic(path, json_bytes(asdict(active)))
         elif previous != active:
             raise ResourcePublicationError("Resource task has conflicting commit receipts")
-        if read_activation(path) != active:
-            raise ResourcePublicationError("Resource task receipt could not be read back")
         marker = self._version_path(active.version)
         known = read_json(marker)
         record = {"digest": active.digest, "descriptor": active.descriptor}
@@ -407,6 +406,13 @@ class ResourcePublications:
         elif known != record:
             raise ResourcePublicationError("Published resource version already has a different digest")
 
+    def _remember(self, frozen):
+        manifest = frozen.manifest
+        self._prepared = (
+            manifest, path_signature(manifest.with_name("downloads.json")), path_signature(manifest), frozen,
+        )
+        return frozen
+
     def _frozen(self, root, version):
         directory = root / "versions" / version
         try:
@@ -414,6 +420,9 @@ class ResourcePublications:
             manifest = path_signature(directory / MANIFEST)
         except FileNotFoundError:
             return None
+        prepared = self._prepared
+        if prepared and prepared[:3] == (directory / MANIFEST, record, manifest):
+            return prepared[3]
         return load_frozen(root, version, record, manifest)
 
     def _find(self, version, digest, descriptor=None):
@@ -450,7 +459,8 @@ class ResourcePublications:
     def _verify_files(self, frozen):
         for download in frozen.files.values():
             if download.ref is not None:
-                frozen.cache.read_object(download.ref)
+                if frozen.cache.object_path(download.ref).stat().st_size != download.ref.size:
+                    raise InvalidResource("cached object size changed")
                 startup_progress.tick()
 
     def _write_frozen(self, version, digest, base_version, manifest, files, expected_descriptor=None):
@@ -460,11 +470,14 @@ class ResourcePublications:
             "files": {name: asdict(download) for name, download in files.items()},
         }
         encoded = json_bytes(metadata)
-        if expected_descriptor is not None and sha256(encoded).hexdigest() != expected_descriptor:
+        descriptor = sha256(encoded).hexdigest()
+        if expected_descriptor is not None and descriptor != expected_descriptor:
             raise ResourcePublicationError(f"Frozen resource descriptor changed: {version}")
         write_atomic(directory / MANIFEST, manifest)
         write_atomic(directory / "downloads.json", encoded)
-        return self._frozen(self.generated, version)
+        return self._remember(FrozenResources(
+            version, digest, descriptor, base_version, directory / MANIFEST, MappingProxyType(files), self.cache,
+        ))
 
     async def prepare(self, candidate):
         """Freeze a candidate for later activation without exposing its version to clients."""
@@ -536,7 +549,15 @@ class ResourcePublications:
 
     def cached_build(self, build_key):
         check_digest(build_key)
-        known = read_json(self.generated / "builds" / f"{build_key}.json")
+        receipt = Path("builds") / f"{build_key}.json"
+        known = read_json(self.generated / receipt)
+        retained = known is None
+        if retained:
+            # Restore copied only the active version. A retained key may name a different build.
+            for root in self.retained:
+                known = read_json(root / receipt)
+                if known is not None:
+                    break
         if known is None:
             return None
         check_version(known["version"])
@@ -544,11 +565,15 @@ class ResourcePublications:
         if frozen is None:
             return None
         if (frozen.digest, frozen.descriptor) != (known["digest"], known["descriptor"]):
+            if retained:
+                return None
             raise ResourcePublicationError("Resource build cache returned a different version identity")
         try:
             self._verify_files(frozen)
         except (FileNotFoundError, InvalidResource):
             return None
+        if retained:
+            write_atomic(self.generated / receipt, json_bytes(known))
         return frozen
 
     async def activate(self, frozen, settings, *, base_revision, job_id, draft_revision=None, still_current=None):
@@ -665,10 +690,14 @@ class ResourcePublications:
                     return await run_file_operation(self._write_restored, frozen)
 
     def _write_restored(self, frozen):
-        return self._write_frozen(
-            frozen.version, frozen.digest, frozen.base_version,
-            frozen.manifest.read_bytes(), frozen.files, frozen.descriptor,
-        )
+        manifest = self.generated / "versions" / frozen.version / MANIFEST
+        # A version is discoverable only after both files exist. Publish its download map last.
+        copy_published_file(frozen.manifest, manifest)
+        copy_published_file(frozen.manifest.with_name("downloads.json"), manifest.with_name("downloads.json"))
+        return self._remember(FrozenResources(
+            frozen.version, frozen.digest, frozen.descriptor, frozen.base_version,
+            manifest, frozen.files, self.cache,
+        ))
 
     async def _restore_objects(self, frozen):
         files = {}

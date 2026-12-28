@@ -2,6 +2,7 @@
 from ..base import Theme
 from .archive import ARCHIVE, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
+from .catalog import run_catalog
 from .course import COURSE
 from .squad_unlock import record_silver_seal
 from . import grid_zone, scrap, weather
@@ -21,6 +22,7 @@ from .stages import stage_rollable
 ENTRY = Theme(
     id="rogue_6",
     manager=Rlv2Theme6BasicManager,
+    run_catalog=run_catalog,
     router=router,
     monthly=MONTHLY,
     battle_pay=BATTLE_PAY,

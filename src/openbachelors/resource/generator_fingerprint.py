@@ -58,9 +58,23 @@ def _raise(error):
     raise error
 
 
+def _installed_inputs():
+    # The launcher links src, data and res to one immutable release, but copies conf.
+    release = runtime_assets.active_roots().release
+    source = Path(__file__).resolve().parents[3]
+    if release is None or not (source / "obs-release.json").is_file():
+        return None
+    version, files = runtime_assets.release_manifest(release)
+    config = [[path.as_posix(), _digest(path)] for path in sorted(Path("conf").rglob("*.json"))]
+    return ["obs-installed-generator/1", str(source), version, sorted(files.items()), config]
+
+
 @cache
 def generator_fingerprint() -> str | None:
     try:
+        installed = _installed_inputs()
+        if installed is not None:
+            return sha256(json.dumps(installed, separators=(",", ":")).encode()).hexdigest()
         entries = []
         for key, path in sorted(_sources().items()):
             try:

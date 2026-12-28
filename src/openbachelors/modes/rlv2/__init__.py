@@ -34,6 +34,11 @@ def theme_of(theme_id) -> Theme:
     return _plain_theme() if theme is None else theme
 
 
+def run_catalog(table, theme_id):
+    catalog = theme_of(theme_id).run_catalog
+    return catalog(table) if catalog else (table["details"][theme_id], ())
+
+
 def get_rlv2_manager(player_data, request_json, response):
     """The run object of the theme of the game under way, of the base class for an id without a theme."""
     theme_id = player_data["rlv2"]["current"]["game"]["theme"]
@@ -51,7 +56,9 @@ def overview_items() -> list[dict]:
 
     table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
     modules, items = table["modules"], []
-    for theme_id, detail in table["details"]:
+    for theme_id, _ in table["details"]:
+        detail, omissions = run_catalog(table, theme_id)
+        items.extend(omissions)
         built = {module.id: module for module in theme_of(theme_id).modules}
         listed = list(modules[theme_id]["moduleTypes"].copy()) if theme_id in modules else []
         for kind in listed + [kind for kind in built if kind not in listed]:

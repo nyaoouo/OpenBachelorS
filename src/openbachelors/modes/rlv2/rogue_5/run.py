@@ -1,12 +1,13 @@
 """The run of a rogue_5 game."""
 from ..game import RUN_PROGRESS, roguelike_pending
+from ..items import apply_run_resource
 from ..shop import shop_content
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
 from .coin_gain import CoinRoute
 from .coin_moments import CoinMoments
 from .masters import MasterRoute
-from .relics import bank_share
+from .relics import bank_share, battle_life_cost
 from .rules import SKY_SHOP, SMOKE, RulesRoute
 from .sky import SkyRoute, in_sky
 from .sky_battle import SkyBattleRoute
@@ -43,6 +44,16 @@ class Rlv2Theme5BasicManager(
             owned = YAN_REFRESH_TALENT in unlocked and bool(unlocked[YAN_REFRESH_TALENT])
             if refresh_enabled(self.player_data["rlv2"]["current"]["game"], owned):
                 self.player_data.extra_save.save_obj[RUN_PROGRESS][YAN_REFRESH] = {"version": 1, "nodes": {}}
+
+    def pay_relic_battle(self, current, earn, *, perfect, squad=True):
+        super().pay_relic_battle(current, earn, perfect=perfect, squad=squad)
+        prop = current["player"]["property"]
+        cost = battle_life_cost(current, self.player_data, self.request_json)
+        if (paid := min(cost, prop["hp"]["current"] - 1)) > 0:
+            apply_run_resource(prop, "HP", -paid)
+            self.count_life_loss(current)
+            self.record_item("item_spend", "rogue_5_hp", paid, "relic")
+            earn["hp"] -= paid
 
     def rlv2_finishBattleReward(self):
         super().rlv2_finishBattleReward()

@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 from string import Formatter
+from tempfile import NamedTemporaryFile
 from time import monotonic
 from typing import Literal
 from urllib.parse import quote, urlsplit
@@ -328,6 +329,27 @@ async def run_file_operation(function, *args, **kwargs):
         startup_progress.tick()
 
 
+def copy_published_file(source, target):
+    """Install an immutable publication file, leaving the previous generation available."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(source, target)
+        return
+    except OSError:
+        # A different volume, a filesystem without links or a previous interrupted restore.
+        pass
+    with NamedTemporaryFile(dir=target.parent, suffix=".partial", delete=False) as stream:
+        pending = Path(stream.name)
+    try:
+        with source.open("rb") as reader, pending.open("wb") as writer:
+            copy_blocks(reader, writer)
+            writer.flush()
+            os.fsync(writer.fileno())
+        os.replace(pending, target)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
 class ResourceCache:
     def __init__(self, root, client=None):
         self.root = Path(root).resolve()
@@ -364,16 +386,20 @@ class ResourceCache:
 
     def copy_object(self, path: Path, ref: ObjectRef) -> Path:
         """Copy a verified object while the caller holds the storage lock."""
+        target = self.object_path(ref)
         try:
-            return self.read_object(ref)
-        except (FileNotFoundError, InvalidResource):
+            if target.stat().st_size == ref.size:
+                return target
+        except FileNotFoundError:
             pass
-        with open_input(path) as source, self._staging_file() as pending:
-            with pending.open("wb") as destination:
-                copy_blocks(source, destination)
-            if pending.stat().st_size != ref.size:
-                raise InvalidResource("transport size does not match")
-            return self._install(pending, ref)
+        try:
+            size = path.stat().st_size
+        except OSError as error:
+            raise InvalidResource("local resource could not be opened") from error
+        if size != ref.size:
+            raise InvalidResource("transport size does not match")
+        copy_published_file(path, target)
+        return target
 
     @contextmanager
     def _staging_file(self):

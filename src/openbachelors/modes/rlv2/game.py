@@ -10,7 +10,7 @@ from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.helper import decode_battle_log
 from ...quest.drops import grant_battle_item
-from . import theme_of
+from . import run_catalog, theme_of
 from .archive import ending_lists, record_archive
 from .course import settlement_page, zone_values
 from .player_summary import book_summary
@@ -57,8 +57,8 @@ ROGUELIKE_BP_PER_DIAMOND = 200
 
 
 def roguelike_theme(theme):
-    details = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"]
-    return details[theme] if theme in details else None
+    table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
+    return run_catalog(table, theme)[0] if theme in table["details"] else None
 
 
 def roguelike_boss_ending(theme, stage_id, preferred):

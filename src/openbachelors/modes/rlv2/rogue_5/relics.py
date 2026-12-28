@@ -1,5 +1,6 @@
 """rogue_5 岁的界园志异: its relics with play of their own, and what they give around its 通宝 and 岁兽残识."""
 from ....util import run_random
+from ..battle_report import reported_counter
 from ..effects import Relic, RelicEffect
 from ..game import roguelike_theme
 from ..items import apply_run_resource
@@ -87,6 +88,14 @@ def bank_share(current):
     )
 
 
+def battle_life_cost(current, player_data, payload):
+    """无封长盒 counts the 雕伥 still alive at game over, independently of kills."""
+    return sum(
+        int(fields["count"]["value"]) * reported_counter(player_data, payload, fields["event_args"]["valueStr"])
+        for fields in _held(current, "battle_event_cost") if fields["id"]["valueStr"] == "rogue_5_hp"
+    )
+
+
 def _coins_owned(theme, current, fields):
     return count_level(current, fields["lucky_level"]["valueStr"])
 
@@ -112,6 +121,7 @@ def _double_one(theme, prop, buff, is_band):
 
 
 EFFECTS = (
+    RelicEffect(id="battle_event_cost", pooled=False),
     RelicEffect(id="item_rand_multiply", picked_up=_double_one),
     RelicEffect(id="wrath_pacify"),
     RelicEffect(id="layer_copper_owned", owned_layer=_coins_owned),

@@ -10,7 +10,7 @@ from .progress import season_rules
 from .relics import raised_battle_experience
 from .seed_mode import typed_seed
 from .shop import is_shop_event, shop_content
-from . import THEMES, theme_of
+from . import THEMES, run_catalog, theme_of
 
 
 RUN_TALENTS = "opening_roguelike_talents"
@@ -33,7 +33,7 @@ def _topic_table():
 
 
 def _theme_config(theme):
-    return _topic_table()["details"][theme]
+    return run_catalog(_topic_table(), theme)[0]
 
 
 def _talent_config(theme):

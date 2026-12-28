@@ -208,9 +208,7 @@ class Rlv2BasicManager(ChestRoute):
         mode = self.request_json["mode"]
         mode_grade = self.request_json["modeGrade"]
 
-        roguelike_topic_table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
-
-        detail = roguelike_topic_table["details"][self.theme_id]
+        detail = roguelike_theme(self.theme_id)
         predefined_id = self.request_json.get("predefinedId") or None
         team = None
         if self.player_data.is_opening:
@@ -239,10 +237,7 @@ class Rlv2BasicManager(ChestRoute):
         init_groups = init_obj["initialRecruitGroup"]
         init_recruit_group_lst = init_groups.copy() if init_groups is not None else []
 
-        for ending_id, ending_obj in roguelike_topic_table["details"][self.theme_id][
-            "endings"
-        ]:
-            break
+        ending_id = next(key for key, _ in detail["endings"])
 
         rlv2_obj = {
             "player": {
@@ -588,11 +583,7 @@ class Rlv2BasicManager(ChestRoute):
 
         node_pos_x, node_pos_y = 1, 1
 
-        roguelike_topic_table = const_json_loader[ROGUELIKE_TOPIC_TABLE]
-
-        for stage_id, stage_obj in roguelike_topic_table["details"][self.theme_id][
-            "stages"
-        ]:
+        for stage_id, stage_obj in roguelike_theme(self.theme_id)["stages"]:
             if node_pos_y >= self.MAX_NODE_POS_Y:
                 node_pos_y = 0
                 node_pos_x += 1

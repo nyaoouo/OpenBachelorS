@@ -13,7 +13,9 @@ from ..gacha import schedule
 from ..resource import entry_hub
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_asset_filename
-from .season import LOCAL_CATALOG_REWARD_END, LOCAL_CATALOG_START, map_gaps, official_season_id
+from .season import (
+    LOCAL_CATALOG_REWARD_END, LOCAL_CATALOG_START, crisis_catalog, map_gaps, official_season_id, selected_season,
+)
 from ..resource.state import active_resources
 from ..resource.runtime_assets import generated_path, source_path, version_key
 from ..resource.stock_base import StockError
@@ -234,6 +236,10 @@ def season_overlay_items():
     official = official_season_id()
     if official and not SEASONS.get(official):
         reasons[official] = f"{SEASONS_DATA} 中没有赛季 {official} 的定义，无法为它启用终端的危机合约入口。"
+    elif official and crisis_catalog(official) is None:
+        reasons[official] = "缺少可用的赛季地图数据。"
+    if official in reasons and (current := selected_season()):
+        reasons[official] += f"当前开放 {current}。"
     items = [{"id": f"crisis-season:{key}", "state": "off", "reason": reason} for key, reason in reasons.items()]
     return items + [{"id": key, "state": "off", "reason": reason} for key, reason in map_gaps()]
 

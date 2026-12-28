@@ -1,0 +1,50 @@
+{
+  "bandRef": [
+    "rogue_6_band_1", "rogue_6_band_2", "rogue_6_band_3", "rogue_6_band_22", "rogue_6_band_4", "rogue_6_band_5",
+    "rogue_6_band_6", "rogue_6_band_7", "rogue_6_band_8", "rogue_6_band_9", "rogue_6_band_10", "rogue_6_band_11",
+    "rogue_6_band_12", "rogue_6_band_13", "rogue_6_band_14", "rogue_6_band_15", "rogue_6_band_16", "rogue_6_band_17",
+    "rogue_6_band_18", "rogue_6_band_19", "rogue_6_band_20", "rogue_6_band_21", "rogue_6_band_23", "rogue_6_band_24",
+    "rogue_6_band_25", "rogue_6_band_26", "rogue_6_band_27"
+  ],
+  "stages": [
+    "ro6_n_1_1", "ro6_n_1_2", "ro6_n_1_3", "ro6_n_1_4", "ro6_n_2_1", "ro6_n_2_2",
+    "ro6_n_2_3", "ro6_n_2_4", "ro6_n_2_5", "ro6_n_2_6", "ro6_n_3_1", "ro6_n_3_2",
+    "ro6_n_3_3", "ro6_n_3_4", "ro6_n_3_5", "ro6_n_3_6", "ro6_n_3_7", "ro6_n_4_1",
+    "ro6_n_4_2", "ro6_n_4_3", "ro6_n_4_4", "ro6_n_4_5", "ro6_n_4_6", "ro6_n_4_7",
+    "ro6_n_4_8", "ro6_n_4_9", "ro6_n_5_1", "ro6_n_5_2", "ro6_n_5_3", "ro6_n_5_4",
+    "ro6_n_5_5", "ro6_n_5_6", "ro6_n_5_7", "ro6_n_5_8", "ro6_n_5_9", "ro6_n_6_1",
+    "ro6_n_6_2", "ro6_n_7_1", "ro6_n_7_2", "ro6_b_1", "ro6_b_1_b", "ro6_b_2",
+    "ro6_b_2_b", "ro6_b_3", "ro6_b_3_b", "ro6_b_4", "ro6_b_4_b", "ro6_b_5",
+    "ro6_b_5_b", "ro6_b_6", "ro6_b_7", "ro6_b_7_b", "ro6_t_1", "ro6_t_2",
+    "ro6_t_3", "ro6_t_4", "ro6_t_5", "ro6_t_6", "ro6_t_7", "ro6_t_8",
+    "ro6_t_8_b", "ro6_t_8_c", "ro6_t_9", "ro6_t_9_b", "ro6_t_9_c", "ro6_t_10",
+    "ro6_t_11", "ro6_t_12", "ro6_t_13", "ro6_t_14", "ro6_t_15", "ro6_t_16",
+    "ro6_duel_1", "ro6_duel_2", "ro6_c_1", "ro6_c_1_b", "ro6_c_1_c", "ro6_c_2",
+    "ro6_c_3", "ro6_c_4", "ro6_c_5", "ro6_c_6", "ro6_c_7", "ro6_c_8",
+    "ro6_c_9", "ro6_s_1", "ro6_n_3_1_dlc1", "ro6_n_3_2_dlc1", "ro6_n_3_3_dlc1", "ro6_n_3_4_dlc1",
+    "ro6_n_3_5_dlc1", "ro6_n_3_6_dlc1", "ro6_n_3_7_dlc1", "ro6_n_4_1_dlc1", "ro6_n_4_2_dlc1", "ro6_n_4_3_dlc1",
+    "ro6_n_4_4_dlc1", "ro6_n_4_5_dlc1", "ro6_n_4_6_dlc1", "ro6_n_4_7_dlc1", "ro6_n_4_8_dlc1", "ro6_n_4_9_dlc1",
+    "ro6_n_5_1_dlc1", "ro6_n_5_2_dlc1", "ro6_n_5_3_dlc1", "ro6_n_5_4_dlc1", "ro6_n_5_5_dlc1", "ro6_n_5_6_dlc1",
+    "ro6_n_5_7_dlc1", "ro6_n_5_8_dlc1", "ro6_n_5_9_dlc1", "ro6_b_1_dlc1", "ro6_b_1_b_dlc1", "ro6_b_2_dlc1",
+    "ro6_b_2_b_dlc1", "ro6_b_3_dlc1", "ro6_b_3_b_dlc1", "ro6_e_1_1", "ro6_e_1_2", "ro6_e_1_3",
+    "ro6_e_1_4", "ro6_e_2_1", "ro6_e_2_2", "ro6_e_2_3", "ro6_e_2_4", "ro6_e_2_5",
+    "ro6_e_2_6", "ro6_e_3_1", "ro6_e_3_2", "ro6_e_3_3", "ro6_e_3_4", "ro6_e_3_5",
+    "ro6_e_3_6", "ro6_e_3_7", "ro6_e_4_1", "ro6_e_4_2", "ro6_e_4_3", "ro6_e_4_4",
+    "ro6_e_4_5", "ro6_e_4_6", "ro6_e_4_7", "ro6_e_4_8", "ro6_e_4_9", "ro6_e_5_1",
+    "ro6_e_5_2", "ro6_e_5_3", "ro6_e_5_4", "ro6_e_5_5", "ro6_e_5_6", "ro6_e_5_7",
+    "ro6_e_5_8", "ro6_e_5_9", "ro6_e_6_1", "ro6_e_6_2", "ro6_e_7_1", "ro6_e_7_2",
+    "ro6_e_t_3", "ro6_e_t_4", "ro6_e_t_5", "ro6_e_3_1_dlc1", "ro6_e_3_2_dlc1", "ro6_e_3_3_dlc1",
+    "ro6_e_3_4_dlc1", "ro6_e_3_5_dlc1", "ro6_e_3_6_dlc1", "ro6_e_3_7_dlc1", "ro6_e_4_1_dlc1", "ro6_e_4_2_dlc1",
+    "ro6_e_4_3_dlc1", "ro6_e_4_4_dlc1", "ro6_e_4_5_dlc1", "ro6_e_4_6_dlc1", "ro6_e_4_7_dlc1", "ro6_e_4_8_dlc1",
+    "ro6_e_4_9_dlc1", "ro6_e_5_1_dlc1", "ro6_e_5_2_dlc1", "ro6_e_5_3_dlc1", "ro6_e_5_4_dlc1", "ro6_e_5_5_dlc1",
+    "ro6_e_5_6_dlc1", "ro6_e_5_7_dlc1", "ro6_e_5_8_dlc1", "ro6_e_5_9_dlc1"
+  ],
+  "endings": [
+    "ro6_ending_1", "ro6_ending_2", "ro6_ending_3", "ro6_ending_4"
+  ],
+  "difficulties": [
+    "NORMAL:0", "NORMAL:1", "NORMAL:2", "NORMAL:3", "NORMAL:4", "NORMAL:5",
+    "NORMAL:6", "NORMAL:7", "NORMAL:8", "NORMAL:9", "NORMAL:10", "NORMAL:11",
+    "NORMAL:12", "NORMAL:13", "NORMAL:14", "NORMAL:15", "NORMAL:16", "MONTH_TEAM:0"
+  ]
+}

@@ -34,6 +34,25 @@ def record_opening_operator_groups(dex, inst_id, character):
                 members[inst_id] = 1
 
 
+def operator_asset_issues():
+    """Report missing default portraits and voices without changing recruitment."""
+    skins = const_json_loader[SKIN_TABLE]
+    defaults, portraits = skins["buildinEvolveMap"], skins["charSkins"]
+    voices = const_json_loader[CHARWORD_TABLE]["charDefaultTypeDict"]
+    for key, row in const_json_loader[CHARACTER_TABLE]:
+        if not key.startswith("char_") or row["isNotObtainable"] or row["profession"] in ("TOKEN", "TRAP"):
+            continue
+        missing = []
+        skin = defaults[key]["0"] if key in defaults and "0" in defaults[key] else None
+        if skin not in portraits or "portraitId" not in portraits[skin] or not portraits[skin]["portraitId"]:
+            missing.append("默认立绘")
+        if key not in voices or not voices[key] or voices[key] == "NONE":
+            missing.append("默认语音")
+        if missing:
+            yield {"id": f"operator-assets:{key}", "state": "off",
+                   "reason": f"干员「{row['name']}」缺少{'、'.join(missing)}，请核对资源表。"}
+
+
 def add_opening_operator(player_data, char_id, gain_time):
     char_num_id = get_char_num_id(char_id)
     inst_id = str(char_num_id)

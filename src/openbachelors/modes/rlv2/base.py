@@ -10,6 +10,8 @@ from ...registry import Entry
 if TYPE_CHECKING:
     from fastapi import APIRouter
 
+    from ...util.const_json_loader import ConstJson
+
     from .endbook import WonBattle
     from .run import Rlv2BasicManager
 
@@ -216,6 +218,8 @@ class Theme(Entry):
 
     # the run class of a game of this theme, made for one request: (player_data, theme_id, request_json, response)
     manager: type[Rlv2BasicManager]
+    # (topic table) -> (supported rows of this theme, omissions for the overview)
+    run_catalog: Callable[[ConstJson], tuple[ConstJson, list[dict]]] | None = None
     # routes only this theme answers, mounted by bp_rlv2
     router: APIRouter | None = None
     # what the tables do not say about its month squads and month tasks
