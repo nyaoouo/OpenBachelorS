@@ -132,6 +132,7 @@ def _requested_settings(settings):
     copied.pop("sideStoryReopenReason", None)
     copied.pop("customOperatorReason", None)
     copied.pop("customOperatorIds", None)
+    copied.pop("customOperatorFiles", None)
     for key in ("weeklySupply", "rogueRepair", "crisis"):
         if type(copied.setdefault(key, False)) is not bool:
             raise ResourceJobFailure(f"资源设置 {key} 必须是开关。", status_code=422, retryable=False)
@@ -255,7 +256,7 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
             icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
     repair = garrison.plan(stock, sources, graph)
-    operator = local_operator.plan(stock, sources, graph)
+    operator = local_operator.plan(stock, sources, graph, settings)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)
     for feature in _active_features(settings):
         if feature.stock_members is not None:
@@ -662,7 +663,7 @@ async def build_resource_candidate(
         _patches, sources, stock, requested, plan, acquired, remote_files, gift_reason, shop_reason, donor_reason, degraded,
     )
     fingerprint = None if degraded else await run_file_operation(generator_fingerprint.generator_fingerprint)
-    effective["generatorFingerprint"] = fingerprint
+    effective["generatorFingerprint"] = generator_fingerprint.with_operators(fingerprint, settings)
     # Retain a displaced choice for later tables, but build every patch without it.
     effective["sideStoryReopen"] = settings.get("sideStoryReopen")
     if reason:

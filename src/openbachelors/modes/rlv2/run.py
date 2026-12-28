@@ -62,6 +62,7 @@ from .recruit import (
     extra_shop_goods,
     initial_recruit,
     is_obtainable,
+    owned_local_operators,
     recruit_char_buffs,
     squad_buffs,
     squad_direct_rules,
@@ -1790,6 +1791,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
         if self.player_data.is_opening:
             characters = const_json_loader[CHARACTER_TABLE]
             candidates += self.multiform_candidates(roster, professions, candidates)
+            candidates += owned_local_operators(roster, professions)
             rarities = ticket["rarityList"].copy()
             candidates = [
                 char_id for char_id in candidates

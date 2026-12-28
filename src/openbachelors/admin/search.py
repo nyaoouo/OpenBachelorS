@@ -43,6 +43,9 @@ def _char_ids():
     return {row["name"]: key for key, row in const_json_loader[CHARACTER_TABLE] if key.startswith("char_")}
 
 
+const_json_loader.local_operator.watchers.append(_char_ids.cache_clear)
+
+
 def _up_ids(pool):
     key = pool["gachaPoolId"]
     featured = const_json_loader[GACHA_DATA]["up_char_info"]

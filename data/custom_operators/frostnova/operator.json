@@ -1,0 +1,2052 @@
+{
+  "id": "char_900001_obswinter",
+  "base": "char_206_gnosis",
+  "building": false,
+  "character": {
+    "name": "霜星",
+    "sortIndex": 900001,
+    "displayNumber": "OBS01",
+    "appellation": "FrostNova",
+    "itemUsage": "雪怪小队队长霜星，将为你带来一整个冬天。",
+    "itemDesc": "她的手很冷，糖很辣，离职申请没有通过。",
+    "itemObtainApproach": "后台邮件",
+    "nationId": null,
+    "groupId": null,
+    "teamId": null,
+    "mainPower": {
+      "nationId": null,
+      "groupId": null,
+      "teamId": null
+    },
+    "description": "攻击造成<@ba.kw>法术伤害</>，可以进行<@ba.kw>远程攻击</>，但此时攻击力降低至<@ba.kw>80%</>",
+    "position": "MELEE",
+    "tagList": [
+      "输出",
+      "控场"
+    ],
+    "profession": "WARRIOR",
+    "subProfessionId": "lord",
+    "trait": {
+      "candidates": [
+        {
+          "unlockCondition": {
+            "phase": "PHASE_0",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 0.8,
+              "valueStr": null
+            }
+          ],
+          "overrideDescripton": null,
+          "prefabKey": null,
+          "rangeId": null
+        }
+      ]
+    },
+    "favorKeyFrames": {
+      "1": {
+        "data": {
+          "maxHp": 0,
+          "atk": 60,
+          "def": 40
+        }
+      }
+    },
+    "phases": {
+      "0": {
+        "characterPrefabKey": "char_900001_obswinter",
+        "rangeId": "2-3",
+        "attributesKeyFrames": {
+          "0": {
+            "data": {
+              "maxHp": 1420,
+              "atk": 505,
+              "def": 165,
+              "magicResistance": 15.0,
+              "cost": 18,
+              "blockCnt": 2,
+              "baseAttackTime": 2.4
+            }
+          },
+          "1": {
+            "data": {
+              "maxHp": 1950,
+              "atk": 720,
+              "def": 250,
+              "magicResistance": 15.0,
+              "cost": 18,
+              "blockCnt": 2,
+              "baseAttackTime": 2.4
+            }
+          }
+        }
+      },
+      "1": {
+        "characterPrefabKey": "char_900001_obswinter",
+        "rangeId": "3-12",
+        "attributesKeyFrames": {
+          "0": {
+            "data": {
+              "maxHp": 1950,
+              "atk": 720,
+              "def": 250,
+              "magicResistance": 15.0,
+              "cost": 20,
+              "blockCnt": 2,
+              "baseAttackTime": 2.4
+            }
+          },
+          "1": {
+            "data": {
+              "maxHp": 2600,
+              "atk": 945,
+              "def": 315,
+              "magicResistance": 15.0,
+              "cost": 20,
+              "blockCnt": 2,
+              "baseAttackTime": 2.4
+            }
+          }
+        }
+      },
+      "2": {
+        "characterPrefabKey": "char_900001_obswinter",
+        "rangeId": "3-12",
+        "attributesKeyFrames": {
+          "0": {
+            "data": {
+              "maxHp": 2600,
+              "atk": 945,
+              "def": 315,
+              "magicResistance": 15.0,
+              "cost": 22,
+              "blockCnt": 2,
+              "baseAttackTime": 2.4
+            }
+          },
+          "1": {
+            "data": {
+              "maxHp": 3400,
+              "atk": 1180,
+              "def": 380,
+              "magicResistance": 15.0,
+              "cost": 22,
+              "blockCnt": 2,
+              "baseAttackTime": 2.4
+            }
+          }
+        }
+      }
+    },
+    "talents": [
+      {
+        "candidates": [
+          {
+            "unlockCondition": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "1",
+            "name": "不化之寒",
+            "description": "攻击使目标<$ba.cold>寒冷</>3秒；每次攻击流失4%最大生命值（该效果会使自身倒下）",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "cold",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "1",
+            "name": "不化之寒",
+            "description": "攻击使目标<$ba.cold>寒冷</>4秒；每次攻击流失4%最大生命值（该效果会使自身倒下）",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "cold",
+                "value": 4.0,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "1",
+            "name": "不化之寒",
+            "description": "攻击使目标<$ba.cold>寒冷</>5秒；每次攻击流失4%最大生命值（该效果会使自身倒下）",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "cold",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          }
+        ]
+      },
+      {
+        "candidates": [
+          {
+            "unlockCondition": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "2",
+            "name": "碎冰",
+            "description": "攻击<$ba.frozen>冻结</>的敌人时，攻击力提升至130%",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.3,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "2",
+            "name": "碎冰",
+            "description": "攻击<$ba.frozen>冻结</>的敌人时，攻击力提升至150%",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          }
+        ]
+      }
+    ],
+    "skills": {
+      "0": {
+        "skillId": "skchr_obswinter_1"
+      },
+      "1": {
+        "skillId": "skchr_obswinter_2"
+      },
+      "2": {
+        "skillId": "skchr_obswinter_3"
+      }
+    }
+  },
+  "skin": {
+    "illustId": "illust_char_900001_obswinter_1",
+    "avatarId": "char_1505_frstar",
+    "portraitId": "char_206_gnosis_1",
+    "buildingId": "char_206_gnosis",
+    "tokenSkinMap": null,
+    "dynIllustId": null,
+    "dynEntranceId": null,
+    "spDynIllustId": null,
+    "voiceType": "NONE",
+    "isBuySkin": false,
+    "displaySkin": {
+      "skinName": null,
+      "colorList": [
+        "",
+        "",
+        "#9c2419",
+        "",
+        ""
+      ],
+      "titleList": [
+        "",
+        ""
+      ],
+      "modelName": "FrostNova",
+      "drawerList": [
+        "鹰角网络"
+      ],
+      "designerList": null,
+      "skinGroupId": "ILLUST_0",
+      "skinGroupName": "默认服装",
+      "skinGroupSortIndex": -50,
+      "content": "由“爱国者”的旧斗篷改织成的外衣。左边的口袋里装着糖，和一张折起来的纸。",
+      "dialog": null,
+      "usage": null,
+      "description": null,
+      "obtainApproach": null,
+      "sortId": -3,
+      "displayTagId": null,
+      "getTime": 0,
+      "onYear": 0,
+      "onPeriod": 0
+    }
+  },
+  "art": {
+    "portrait": "portrait.png"
+  },
+  "rows": {
+    "skill": {
+      "skchr_obswinter_1": {
+        "base": "skchr_gnosis_1",
+        "set": {
+          "iconId": "skchr_sbell2_1",
+          "levels": [
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 70,
+                "initSp": 25,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 18.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.35,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 3.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 69,
+                "initSp": 25,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 19.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 3.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 68,
+                "initSp": 25,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 20.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.45,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 3.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 67,
+                "initSp": 28,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 21.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 66,
+                "initSp": 28,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 21.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.55,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 65,
+                "initSp": 28,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 22.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 62,
+                "initSp": 30,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 23.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.75,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 5.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 60,
+                "initSp": 32,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 24.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.85,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 5.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 58,
+                "initSp": 34,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 24.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.95,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 5.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "朔风",
+              "rangeId": "3-7",
+              "description": "防御力<@ba.vdown>-{-def:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，攻击范围<@ba.vup>扩大</>，同时攻击至多<@ba.vup>{attack@max_target}</>个目标（视为近距离攻击）",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 55,
+                "initSp": 35,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_1",
+              "duration": 25.0,
+              "blackboard": [
+                {
+                  "key": "def",
+                  "value": -0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 1.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack@max_target",
+                  "value": 6.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "skchr_obswinter_2": {
+        "base": "skchr_gnosis_2",
+        "set": {
+          "iconId": "skchr_svash2_1",
+          "levels": [
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 40,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 10.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.07,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.25,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 25.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 39,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 10.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.07,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.26,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 25.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 38,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 10.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.08,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.28,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 25.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 37,
+                "initSp": 12,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 11.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.08,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 26.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 36,
+                "initSp": 12,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 11.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.09,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.31,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 26.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 35,
+                "initSp": 12,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 11.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.33,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 26.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 34,
+                "initSp": 15,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 12.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.11,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.35,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 27.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 32,
+                "initSp": 17,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 13.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.12,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 28.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 30,
+                "initSp": 18,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 14.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.13,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.45,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 29.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "尚有余温",
+              "rangeId": null,
+              "description": "<@ba.vup>无敌</>，每秒恢复<@ba.vup>{hp_ratio:0%}</>最大生命值（“不化之寒”的生命流失仍会发生）；超出自身生命上限的生命值可转化为<$ba.barrier>屏障</>\n<@ba.rem><$ba.barrier>屏障</>最高叠加至最大生命值的{max_hp_ratio:0%}，技能结束后保留{shield_keep:0}秒</>",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 28,
+                "initSp": 20,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_2",
+              "duration": 15.0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.15,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_hp_ratio",
+                  "value": 0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_keep",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "shield_total",
+                  "value": 30.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "skchr_obswinter_3": {
+        "base": "skchr_gnosis_3",
+        "set": {
+          "iconId": "skchr_gnosis_2",
+          "levels": [
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 130,
+                "initSp": 40,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 20.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 9.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 128,
+                "initSp": 40,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 22.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 9.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 126,
+                "initSp": 40,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 24.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 9.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 124,
+                "initSp": 45,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 26.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 10.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 122,
+                "initSp": 45,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 29.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 10.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 120,
+                "initSp": 45,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 32.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 10.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 115,
+                "initSp": 55,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 35.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 12.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 110,
+                "initSp": 60,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 40.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 13.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 105,
+                "initSp": 65,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 45.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 14.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "黑冰",
+              "rangeId": "x-2",
+              "description": "<@ba.vup>消灭</>周围范围内所有非领袖敌人，对领袖造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害（“碎冰”同样生效）；范围内的地块{ice:0}秒内<@ba.vdown>无法部署</>（不影响已部署的干员）\n自身生命值<@ba.vdown>降至1</>，从施放开始{lock:0}秒内生命值不会低于1",
+              "skillType": "MANUAL",
+              "durationType": "NONE",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 100,
+                "initSp": 70,
+                "increment": 1.0
+              },
+              "prefabId": "skchr_obswinter_3",
+              "duration": 0.0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 50.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lock",
+                  "value": 15.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "ice",
+                  "value": 20.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "model": {
+    "source": "enemy_1510_frstar2",
+    "illustration": "avg/characters/char_1505_frstar_1",
+    "clips": {
+      "Skill": "Skill_1",
+      "Skill_2": "Skill_3",
+      "Skill_4_Begin": "Skill_3",
+      "Skill_4_End": {
+        "clip": "Attack",
+        "speed": 1.4
+      }
+    }
+  },
+  "combat": {
+    "character": {
+      "from": "battle/prefabs/characters/char_172_svrash",
+      "steps": [
+        {
+          "at": "Modes/Default/Body/Attack",
+          "set": {
+            "RangedAttack": {
+              "_damageType": 2,
+              "_projectileKey": "projectile_frstar2"
+            }
+          }
+        },
+        {
+          "at": "Modes/Default/Body/Attack",
+          "add": "BuffToOwner",
+          "from": "battle/prefabs/[uc]skills/skchr_saga_2",
+          "set": {
+            "_runActionOnEvent": 4,
+            "_onlyRunOnce": 0,
+            "_buffs": [
+              {
+                "$buff": {
+                  "buffKey": "obswinter_t_1[loss]",
+                  "templateKey": "blaze2_s_2[self_damage]",
+                  "lifeTimeType": 0,
+                  "blackboard": {
+                    "hp_ratio": 0.04
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "at": "Modes/Default/Body/Attack",
+          "add": "UberEffectEmitter",
+          "from": "battle/prefabs/[uc]skills/skchr_gnosis_2",
+          "set": {
+            "_castEffects": [
+              {
+                "$effect": "frstar2_attack_01_start",
+                "_oneshot": 1,
+                "_startEvent": 2
+              },
+              {
+                "$effect": "frstar2_attack_02_start",
+                "_oneshot": 1,
+                "_startEvent": 2
+              }
+            ]
+          }
+        },
+        {
+          "at": [
+            "Modes/Default/Body/Combat",
+            "Modes/S3/Body/Attack"
+          ],
+          "add": "BuffToOwner",
+          "from": "battle/prefabs/[uc]skills/skchr_saga_2",
+          "set": {
+            "_runActionOnEvent": 4,
+            "_onlyRunOnce": 0,
+            "_buffs": [
+              {
+                "$buff": {
+                  "buffKey": "obswinter_t_1[loss]",
+                  "templateKey": "blaze2_s_2[self_damage]",
+                  "lifeTimeType": 0,
+                  "blackboard": {
+                    "hp_ratio": 0.04
+                  }
+                }
+              },
+              {
+                "$buff": {
+                  "buffKey": "obswinter_sfx[attack]",
+                  "lifeTimeType": 0,
+                  "audioSignal": "enemy_sydonq_t[frozen]"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "at": [
+            "Modes/Default/Body/Combat",
+            "Modes/S3/Body/Attack"
+          ],
+          "set": {
+            "MeleeAttack": {
+              "_damageType": 2
+            }
+          }
+        },
+        {
+          "at": "Modes/Default/Body/Combat",
+          "set": {
+            "UberEffectEmitter": {
+              "_hitEffects": {
+                "0": {
+                  "_effects": {
+                    "0": "frstar2_attack_01_hit"
+                  }
+                }
+              },
+              "_castEffects": [
+                {
+                  "$effect": "frstar2_attack_01_start",
+                  "_oneshot": 1,
+                  "_startEvent": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "at": "Modes/S3/Body/Attack",
+          "set": {
+            "UberEffectEmitter": {
+              "_hitEffects": {
+                "0": {
+                  "_effects": {
+                    "0": "frstar2_attack_01_hit"
+                  }
+                }
+              },
+              "_castEffects": [
+                {
+                  "$effect": "frstar2_skill_02_range",
+                  "_oneshot": 1,
+                  "_startEvent": 4
+                }
+              ]
+            }
+          }
+        },
+        {
+          "at": [
+            "Modes/Default/Body/Combat",
+            "Modes/S2/Body/Attack",
+            "Modes/S3/Body/Attack"
+          ],
+          "set": {
+            "MeleeAttack": {
+              "_animKey": "Attack",
+              "_downAnimKey": ""
+            }
+          }
+        },
+        {
+          "at": [
+            "Modes/Default/Body/Talent",
+            "Modes/S2/Body/Talent",
+            "Modes/S3/Body/Talent"
+          ],
+          "remove": true
+        },
+        {
+          "at": "Talents/1",
+          "remove": true
+        },
+        {
+          "at": "Talents",
+          "graft": "Others/Direction/Talents/1[0]",
+          "from": "battle/prefabs/characters/char_206_gnosis"
+        },
+        {
+          "at": "Talents/1",
+          "set": {
+            "PassiveAttachmentAbility": {
+              "_targetFamilyMask": 3
+            }
+          }
+        },
+        {
+          "at": "Talents",
+          "graft": "Others/Direction/Talents/2[0]",
+          "from": "battle/prefabs/characters/char_206_gnosis"
+        },
+        {
+          "at": "Talents/2",
+          "set": {
+            "PassiveBuffAbility": {
+              "_buffs": [
+                {
+                  "$buff": {
+                    "buffKey": "obswinter_t_2",
+                    "templateKey": "atk_scale[frozen]"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "skills": {
+      "skchr_obswinter_1": {
+        "from": "battle/prefabs/[uc]skills/skchr_svrash_3",
+        "steps": [
+          {
+            "set": {
+              "ActiveBuffAbility": {
+                "_buffs": {
+                  "0": {
+                    "overrideEffectKey": "common_064_ignite_attack_blue",
+                    "audioSignal": "gnosis_s_2[audio1]"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "skchr_obswinter_2": {
+        "from": "battle/prefabs/[uc]skills/skchr_ghost2_2",
+        "steps": [
+          {
+            "set": {
+              "ActiveBuffAbility": {
+                "_buffs": [
+                  {
+                    "$buff": {
+                      "buffKey": "obswinter_s_2",
+                      "lifeTimeType": 1,
+                      "durationKey": "duration",
+                      "abnormalFlags": [
+                        5
+                      ],
+                      "overrideEffectKey": "common_invincible_01",
+                      "audioSignal": "enemy_syboss_t[devour]"
+                    }
+                  },
+                  {
+                    "$buff": {
+                      "buffKey": "obswinter_s_2[heal]",
+                      "templateKey": "vrdant_t1[doll_recover]",
+                      "lifeTimeType": 1,
+                      "durationKey": "duration",
+                      "triggerInterval": 1.0,
+                      "triggerLifeType": 2,
+                      "waitFirstTriggerInterval": 0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "add": "BuffToOwner",
+            "from": "battle/prefabs/[uc]skills/skchr_saga_2",
+            "set": {
+              "_runActionOnEvent": 4,
+              "_onlyRunOnce": 0,
+              "_buffs": [
+                {
+                  "$buff": {
+                    "buffKey": "obswinter_s_2[barrier]",
+                    "templateKey": "rogue_1_enable_es_modifier_flag",
+                    "lifeTimeType": 1,
+                    "durationKey": "duration"
+                  }
+                },
+                {
+                  "$buff": {
+                    "buffKey": "obswinter_s_2[barrier_time]",
+                    "templateKey": "trap_tidectrl_low_tide",
+                    "lifeTimeType": 1,
+                    "durationKey": "shield_total",
+                    "overrideEffectKey": "common_shield_01"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "graft": "EffCond",
+            "from": "battle/prefabs/[uc]skills/skchr_gnosis_2",
+            "name": "Cap"
+          },
+          {
+            "at": "Cap",
+            "drop": "PassiveBuffAbility"
+          },
+          {
+            "at": "Cap",
+            "add": "InstantActionToOwnerAbility",
+            "from": "battle/prefabs/[uc]skills/skchr_silent_2",
+            "set": {
+              "_metadata": {
+                "namedAsAlias": "LowTide"
+              },
+              "_actions": {
+                "$actions": [
+                  {
+                    "$node": "SetCharacterMaxEs",
+                    "_targetType": "SOURCE",
+                    "_blackboardKey": "max_hp_ratio",
+                    "_maxEsRatio": 0.0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "graft": "EffCond",
+            "from": "battle/prefabs/[uc]skills/skchr_gnosis_2",
+            "name": "Clear"
+          },
+          {
+            "at": "Clear",
+            "drop": "PassiveBuffAbility"
+          },
+          {
+            "at": "Clear",
+            "add": "InstantActionToOwnerAbility",
+            "from": "battle/prefabs/[uc]skills/skchr_silent_2",
+            "set": {
+              "_metadata": {
+                "namedAsAlias": "Ebb"
+              },
+              "_actions": {
+                "$actions": [
+                  {
+                    "$node": "DamageViaEs",
+                    "_targetType": "SOURCE",
+                    "_sourceType": "SOURCE",
+                    "_damageType": "PURE",
+                    "_applyWay": "NONE",
+                    "_attackType": "NORMAL",
+                    "_skipModifierEvent": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "set": {
+              "CastSkill": {
+                "_extraAbilities": [
+                  {
+                    "$ref": "Cap",
+                    "component": "InstantActionToOwnerAbility"
+                  },
+                  {
+                    "$ref": "Clear",
+                    "component": "InstantActionToOwnerAbility"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "skchr_obswinter_3": {
+        "from": "battle/prefabs/[uc]skills/skchr_gnosis_2",
+        "steps": [
+          {
+            "drop": "MeleeAttack"
+          },
+          {
+            "drop": "BuffDuringSkill"
+          },
+          {
+            "drop": "UberEffectEmitter"
+          },
+          {
+            "at": "EffCond",
+            "remove": true
+          },
+          {
+            "add": "AnimatedActionToTargetAbility",
+            "from": "battle/prefabs/[uc]skills/skchr_nowell_2",
+            "set": {
+              "_selector": {
+                "$ref": "Trigger",
+                "component": "AdvancedSelector"
+              },
+              "_animKey": "Skill_2",
+              "_endAnimKey": "Idle",
+              "_activeBuffs": [],
+              "_maxAnimScale": 1.0,
+              "_faceToTarget": 0,
+              "_alwaysIncludeTarget": 0,
+              "_actions": {
+                "$actions": [
+                  {
+                    "$node": "IfElse",
+                    "_conditionNode": {
+                      "$node": "CheckEnemyLevelMask",
+                      "_targetType": "TARGET",
+                      "_targetLevelMask": "ELITE_AND_NORMAL"
+                    },
+                    "_succeedNodes": [
+                      {
+                        "$node": "InstantKill",
+                        "_targetType": "TARGET",
+                        "_killSource": false
+                      }
+                    ],
+                    "_failNodes": [
+                      {
+                        "$node": "AdvancedApplyDamage",
+                        "_sourceType": "SOURCE",
+                        "_targetType": "TARGET",
+                        "_damageType": "MAGICAL",
+                        "_atkScaleVar": "atk_scale",
+                        "_applyWay": "RANGED"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "add": "UberEffectEmitter",
+            "from": "battle/prefabs/[uc]skills/skchr_gnosis_2",
+            "set": {
+              "_castEffects": [
+                {
+                  "$effect": "frstar2_skill_03_range",
+                  "_oneshot": 0,
+                  "_startEvent": 2
+                },
+                {
+                  "$effect": "frstar2_skill_03_range_02",
+                  "_oneshot": 0,
+                  "_startEvent": 2
+                },
+                {
+                  "$effect": "frstar2_skill_03_start",
+                  "_oneshot": 0,
+                  "_startEvent": 2
+                }
+              ]
+            }
+          },
+          {
+            "add": "BuffToOwner",
+            "from": "battle/prefabs/[uc]skills/skchr_saga_2",
+            "set": {
+              "_runActionOnEvent": 2,
+              "_onlyRunOnce": 0,
+              "_buffs": [
+                {
+                  "$buff": {
+                    "buffKey": "obswinter_s_3[lock]",
+                    "lifeTimeType": 1,
+                    "durationKey": "lock",
+                    "abnormalFlags": [
+                      6
+                    ],
+                    "overrideEffectKey": "common_immortal_01",
+                    "audioSignal": "gnosis_s_2[audio1]"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "add": "BuffToOwner",
+            "from": "battle/prefabs/[uc]skills/skchr_saga_2",
+            "set": {
+              "_runActionOnEvent": 4,
+              "_onlyRunOnce": 0,
+              "_buffs": [
+                {
+                  "$buff": {
+                    "buffKey": "obswinter_s_3[hp]",
+                    "templateKey": "damage_via_hp_ratio[pure][undead]",
+                    "lifeTimeType": 0,
+                    "blackboard": {
+                      "hp_ratio": 1.0
+                    },
+                    "audioSignal": "gnosis_s_3_final_attack"
+                  }
+                },
+                {
+                  "$buff": {
+                    "buffKey": "obswinter_s_3[ice]",
+                    "templateKey": "enemy_dysuib_withdraw_ally",
+                    "lifeTimeType": 1,
+                    "durationKey": "ice",
+                    "blackboard": {
+                      "range_id": "x-2"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "graft": "EffCond",
+            "from": "battle/prefabs/[uc]skills/skchr_gnosis_2",
+            "name": "Ice"
+          },
+          {
+            "at": "Ice",
+            "drop": "PassiveBuffAbility"
+          },
+          {
+            "at": "Ice",
+            "add": "InstantActionToOwnerAbility",
+            "from": "battle/prefabs/[uc]skills/skchr_silent_2",
+            "set": {
+              "_metadata": {
+                "namedAsAlias": "WithdrawInRange"
+              },
+              "_actions": {
+                "$actions": [
+                  {
+                    "$node": "CreateTileEffectInRange",
+                    "_sourceType": "SOURCE",
+                    "_rangeId": "x-2",
+                    "_effectKey": "obswinter_black_ice",
+                    "_specifyBuildType": false,
+                    "_holdIt": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "set": {
+              "CastSkill": {
+                "_extraAbilities": [
+                  {
+                    "$ref": "Ice",
+                    "component": "InstantActionToOwnerAbility"
+                  }
+                ],
+                "_showProgressToNext": 0,
+                "_hideSkillStackCount": 0,
+                "_hasUniStackColor": 0
+              }
+            }
+          }
+        ]
+      }
+    },
+    "effects": {
+      "obswinter_black_ice": {
+        "from": "battle/prefabs/effects/firstar_skill_02_range_02",
+        "steps": [
+          {
+            "set": {
+              "ParticleEffect": {
+                "_maxLifetime": 20.0
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "handbook": {
+    "基础档案": "【代号】霜星\n【性别】女\n【战斗经验】十年以上\n【出身地】乌萨斯，西北冻原\n【生日】不详\n【种族】卡特斯\n【身高】未测定。量具结霜，读数不可信\n【矿石病感染情况】\n体表可见源石结晶，确认为感染者。\n\n【备注】\n入职日期一栏有两次登记，以第一次为准。",
+    "综合体检测试": "【物理强度】标准\n【战场机动】优良\n【生理耐受】■■\n【战术规划】卓越\n【战斗技巧】卓越\n【源石技艺适应性】■■\n\n受测者体温远低于可测下限，部分项目由观察和战斗记录推定。\n每一次施术，她自己都会一同受损，而她不会主动停下来。请作战指挥务必为她安排医疗，或者准时把她叫回来。",
+    "客观履历": "本名叶莲娜，乌萨斯感染者游击队领袖博卓卡斯替的养女，雪怪小队队长。生于西北冻原的一座矿场，十一岁时被游击队救出，此后随队作战。\n游击队加入整合运动后，她率雪怪小队先后在切尔诺伯格与龙门同罗德岛交战。龙门下层的最后一战之后，她同意加入罗德岛。\n\n同日，记录中断。\n\n续写时已是冬天。经办人没有说明这中间发生过什么，只在交接单上留了一句话：人到了，请准备厚一点的手套。\n本档案由阿米娅申请重新启用。",
+    "临床诊断分析": {
+      "trust": 25,
+      "text": "造影检测无法完成。设备在靠近受测者后停止工作，以下内容依据战场记录与本人口述整理。\n\n【体细胞与源石融合率】未能测得\n源石结晶已从多处皮肤下渗出，本人称早已习惯。\n\n【血液源石结晶密度】未能测得\n采血器具在接触皮肤时冻裂。\n\n与前一份诊断相比，她的病情没有好转，但也不再恶化，像是停在了某一天。原因一栏，凯尔希医生填写的是“不予记录”。\n\n外界的热量无法透入她的身体。她喜欢热饮，因为能感到热流经过食道，但内脏会因此烫伤。医疗部已请求食堂，不要再为她准备滚烫的汤。食堂回复说，她只是要了一碗，放在面前，看着它冒热气。"
+    },
+    "档案资料一": {
+      "trust": 50,
+      "text": "霜星外衣左边的口袋里总有几颗糖。那是一种乌萨斯的糖，由酒精、刺激性调料和少许糖分混合而成，非常辣。\n她会很认真地请人尝一颗，然后看对方的表情。雪怪小队的人早就不上当了，所以她对新面孔格外有耐心。\n至于她自己为什么吃，她的解释很简单：因为冷。这种温暖只是片刻的假象，但对她已经足够。\n\n登舰后的第一个月，全舰有四十余人上过当，其中三人上当两次。博士是其中之一。\n\n请注意，从她手里接糖时，不要碰到她的手。她会先提醒你。"
+    },
+    "档案资料二": {
+      "trust": 100,
+      "text": "霜星出生的矿场不属于任何城市，一年四季，除了雪什么也看不见。她的父母曾反对皇帝的战时策略，但他们被捕，只是因为逮捕名单的最后两行还空着，负责搜查的士官抄下了门牌上的名字。祖母作为包庇者，一同被判服役。\n驻军用抽签决定矿工的生死。她五岁时，父母抽到了黑签；十岁时，是祖母；十一岁时，是她自己。那时矿场里的成年人已经死尽，驻军接到命令，要处决剩下的孩子，再把矿场炸毁。\n行刑时，她的法术第一次爆发，杀死了四名士官。随后她被击倒，而一支游击队恰好赶到。\n带队的人是博卓卡斯替。他脱下铠甲，抱住了那个冰冷的孩子，两只胳膊几乎冻坏。\n她活了下来。\n\n她说，那一天她还明白了另一件事：那些士兵和矿工流着相同的血。把他们变成那样的，是乌萨斯。"
+    },
+    "档案资料三": {
+      "trust": 150,
+      "text": "雪怪小队出自博卓卡斯替的游击队，成员不全是感染者。他们叫她“大姊”，她叫他们兄弟姐妹。小队能把她的寒冷铺展到整个街区，但她很少用尽全力，因为那会伤到身边的人。\n比起战争，他们更常谈论种地。有人说，如果能多种一季红麦，就有至少半个聚落的感染者不用挨饿。\n\n回到舰上以后，她问起过老爷子。阿米娅把知道的都告诉了她。那天夜里，整条走廊都结了霜，没有人去敲门，也没有人去除霜。\n\n后来，后勤部收到一份用地申请，要在温室里借一小块地，种红麦。申请人一栏写的是“雪怪小队”，人数一栏写的是一个很长的数字，后来被划掉，改成了“一”。\n申请当天就通过了。她怕冻坏麦苗，从不走进温室，只是每天隔着玻璃看一会儿。浇水的班表贴在门上，至今没有空过一格。"
+    },
+    "档案资料四": {
+      "trust": 200,
+      "text": "【权限记录】\n在龙门，雪怪小队为了保护她全部战死。她独自等在那里，对前来的人说，作为指挥官她已经输了，但作为战士还从没输过。\n战斗结束后，她请求我们做两件事：阻止现在的塔露拉，以及，如果还有可能，去帮助那个曾经走在泥泞土地上的塔露拉。\n她说，那最后一点生命是所有人用血换来的，不属于她自己，必须交给值得信任的人。\n\n那时她碰到了博士的脸，奇怪那为什么很冰，随后才意识到，是自己的体温不再那么低了。\n\n“我……愿意加入罗德岛。”\n\n■■■■■■■■■■■■\n■■■■■■\n\n空缺之后的第一页，是她亲手写的离职申请。理由很短：\n“我已经死过一次。答应过你们的事，应当算是做到了。”\n\n申请被退了回来，批注只有一行：\n\n“既然你同意了加入罗德岛，那干员可不能那么容易辞职。”\n\n批注没有署名。阿米娅说不知道是谁写的，博士也说不知道。凯尔希医生看过之后表示，字太难看，不予辨认。\n她把那张纸折好，和糖放进了同一个口袋。"
+    },
+    "晋升记录": {
+      "trust": 200,
+      "text": "有人问过她，究竟是怎么回来的。\n\n她想了很久，说只记得很冷，比冻原还冷，冷到连她也觉得冷。然后有人抓住了她的手，一直没有松开。\n\n“那个人的手，一定冻坏了。”她说，“我还没有找到是谁。”\n\n从那以后，她和人握手之前，会先看一看对方的手。"
+    }
+  },
+  "voice": {
+    "cv": "",
+    "language": "CN_MANDARIN",
+    "lines": {
+      "任命助理": "博士。我可以这么叫你吧？……请离我远一点坐。不是讨厌你，是你会冻伤。",
+      "交谈1": "你见过冻原吗？雪，静静的河水，摇曳的松林，碧绿的苔衣……这片大地，多么美好啊。",
+      "交谈2": "没错，这曾经是“爱国者”的斗篷，我把它改织成了外衣。……你是怎么看出来的？算了，每个人都会有自己说不出来的事情。",
+      "交谈3": "我喜欢热饮，因为热流滑进胃里的时候，我能感受到它。可悲的是，我的内脏会被烫伤。所以……只是闻一闻。",
+      "晋升后交谈1": "只有不断反思自己战斗的战士，才会感到担忧。你也是这样的人，我看得出。",
+      "晋升后交谈2": "在这片大地上，仅凭一个人，是什么也做不到的。但你不是一个人。",
+      "信赖提升后交谈1": "想尝尝的话，可以拿一颗糖。这种糖在龙门是吃不到的。……呵呵，你的表情。抱歉，忍不住想捉弄你一下。",
+      "信赖提升后交谈2": "老爷子抱住我的时候，两只胳膊几乎冻坏，可他一点也不在意。……阿米娅都告诉我了。他到最后也没有停下脚步，是吗。……很像他。",
+      "信赖提升后交谈3": "离职申请？嗯，被退回来了。上面写着，“既然你同意了加入罗德岛，那干员可不能那么容易辞职”。……博士，你的字真的很难看。",
+      "闲置": "睡着了吗。……安静些，别吵醒他。",
+      "干员报到": "从现在开始，我在你身边，我在你们身边。……这句话，我好像已经说过一次了。那就不用再答应第二次了，对吧？",
+      "观看作战记录": "你准备得很充分，但是你没准备好接受他们的死。没有人能准备好。",
+      "精英化晋升1": "作为指挥官，我输过。这一次，我不会让任何人白白死去。",
+      "精英化晋升2": "即使结果没有区别，我也想自己去选。上一次我选了你们，这一次也是。",
+      "编入队伍": "请和我保持距离，这是为了你们好。",
+      "任命队长": "兄弟姐妹们也是这样把性命交给我的。……我明白了。",
+      "行动出发": "跟紧。冬天不会等人。",
+      "行动开始": "来吧，让他们见识一下冻原的冬天。",
+      "选中干员1": "说吧。",
+      "选中干员2": "我在听。",
+      "部署1": "雪要来了。",
+      "部署2": "别碰我的冰。",
+      "作战中1": "冻结！",
+      "作战中2": "你不可能切断我的霜冻。",
+      "作战中3": "寒气就能让你胆怯了吗？",
+      "作战中4": "黑冰之下，什么也不会留下。……包括我。",
+      "完成高难行动": "舍己为人的战士，在我眼里是最强的。你们都是。",
+      "3星结束行动": "赢得漂亮，罗德岛。",
+      "非3星结束行动": "战斗结束了。去救还能救的人，赶快。",
+      "行动失败": "撤退！我来断后。……别那样看我，我会回来的。上次不也回来了吗？",
+      "进驻设施": "这里很暖和。……我是说，看起来。",
+      "戳一下": "小心，不要碰到皮肤。",
+      "信赖触摸": "我已经提醒过你了。……谢谢。",
+      "标题": "明日方舟。",
+      "问候": "你好，博士。要糖吗？"
+    }
+  }
+}

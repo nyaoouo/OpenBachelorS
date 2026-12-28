@@ -682,6 +682,10 @@ def chars_named(name):
     return _cached("chars_named", _table(CHARACTER_TABLE), _index_names).get(name, frozenset())
 
 
+# Local operators come and go in the same table object.
+const_json_loader.local_operator.watchers.append(lambda: _CACHES.pop("chars_named", None))
+
+
 def base_skill_overlay_items():
     buffs = _table(BUILDING_DATA, "buffs")
     room_names = {room_type: room["name"] for room_type, room in _table(BUILDING_DATA, "rooms").items()}

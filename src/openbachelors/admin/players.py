@@ -9,7 +9,7 @@ from ..const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE, OPENING_SAV_DIRP
 from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.helper import MAX_USERNAME_LENGTH, str_tag_cn_dict
 from ..user.guide import skip_opening_guides
-from ..user.local_operator import OWNED, remove_dex, replace_operator
+from ..user.local_operator import OWNED, STAND_IN, remove_dex, replace_in_profile
 from ..special_operator.nodes import operator_removed
 from ..util.profile_store import (
     backup_opening_profile,
@@ -124,8 +124,12 @@ async def get_player_roster(player_id):
         characters = const_json_loader[CHARACTER_TABLE]
         forms = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
         operators = []
+        # A local operator switched off stays in the save until the next login parks her.
+        local = profile["extra"].get(OWNED, {})
         for inst_id, char in owned:
             char_id = char["charId"]
+            if char_id in local and char_id not in const_json_loader.local_operator:
+                continue
             form_id = char["currentTmpl"] if "currentTmpl" in char else None
             definition = characters[char_id] if char_id in characters else None
             form = forms[form_id] if form_id in forms else definition
@@ -348,8 +352,9 @@ async def remove_player_operator(player_id, inst_id):
         del chars[inst_id]
         clear_profile_references(view, profile["extra"], inst_id, char_id)
         # The squads of the events and modes.
-        for delta in (profile["delta"], profile["pending_delta"]):
-            replace_operator(delta["modified"], inst_id)
+        deltas = [profile[part]["modified"] for part in ("delta", "pending_delta")]
+        names = profile["extra"].get(STAND_IN, {}).get(char_id, {}) if char_id in local else {}
+        replace_in_profile(deltas, profile["extra"], inst_id, names)
         if char_id in local and not local[char_id]:
             del local[char_id]
             remove_dex(view, char_id, inst_id)

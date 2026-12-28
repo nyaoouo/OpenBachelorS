@@ -235,7 +235,7 @@ class OpeningResourceRuntime:
             repair = _blackflow_setting()
             if repair is not None:
                 settings["rogueRepair"] = repair
-            current = self.generator_current
+            current = generator_fingerprint.with_operators(self.generator_current, settings)
             if restored.base_version != schedule.base_version():
                 await self._start_cross_base(active, settings, entered)
             elif current is not None and active.settings.get("generatorFingerprint") != current:
@@ -584,6 +584,7 @@ class OpeningResourceRuntime:
             "weeklySupply": desired["weeklySupply"],
             "sideStoryReopen": desired["sideStoryReopen"],
             "growthCost": desired.get("growthCost"),
+            "customOperators": desired.get("customOperators", {}),
             "growthCostActive": {
                 "setting": active.settings.get("growthCost"),
                 "effective": active.settings.get("growthCostEffective") is True,
@@ -623,6 +624,19 @@ class OpeningResourceRuntime:
                 settings["sideStoryReopen"] = _reopen_settings(request.input)
             case "growth-cost":
                 settings["growthCost"] = growth_setting_value(parse_growth_setting(request.input))
+            case "custom-operators":
+                key, enabled = request.input["operatorId"], request.input["enabled"]
+                operator = const_json_loader.local_operator.configured.get(key)
+                if operator is None:
+                    raise ResourceJobFailure("找不到这名自定义干员。", status_code=404, retryable=False)
+                settings["customOperators"] = {**settings.get("customOperators", {}), key: enabled}
+                # Saved with the switch, so that saving again after her files changed is a change to rebuild.
+                digests = dict(settings.get("customOperatorFiles", {}))
+                if enabled:
+                    digests[key] = operator.digest
+                else:
+                    digests.pop(key, None)
+                settings["customOperatorFiles"] = digests
             case "pool-schedules":
                 pool_id, mode = request.input.get("poolId"), request.input["mode"]
                 category = request.input.get("category")
@@ -789,7 +803,7 @@ def resource_overlay_items():
     runtime, active = resource_runtime(), active_resources()
     if runtime is None or active is None:
         return []
-    current = runtime.generator_current
+    current = generator_fingerprint.with_operators(runtime.generator_current, active.settings)
     stored = active.settings.get("generatorFingerprint")
     if current is None:
         code, reason = "fingerprint-unavailable", "无法计算资源生成指纹。"

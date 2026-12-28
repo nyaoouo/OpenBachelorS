@@ -6,8 +6,9 @@ import os
 from pathlib import Path
 
 from .. import features
-from . import local_operator, runtime_assets
+from . import runtime_assets
 from ..util import startup_progress
+from ..util.const_json_loader import const_json_loader
 
 
 GENERATOR_TABLES: tuple[str, ...] = (
@@ -46,12 +47,12 @@ def _sources():
             for filename in filenames:
                 path = Path(directory, filename)
                 relative = path.relative_to(data).as_posix()
-                if path.is_file() and (not relative.startswith("side_story_resources/") or relative == _CATALOG):
+                # Operator folders count only while switched on, see with_operators.
+                if (path.is_file() and not relative.startswith("custom_operators/")
+                        and (not relative.startswith("side_story_resources/") or relative == _CATALOG)):
                     files["data/" + relative] = path
     for name in GENERATOR_TABLES:
         files["res/excel/" + name] = Path("res/excel", name)
-    for path in local_operator.input_files():
-        files[path.as_posix()] = path
     if (release := runtime_assets.active_roots().release) is not None:
         files[_RELEASE_KEY] = release / "assets-release.json"
     return files
@@ -69,8 +70,7 @@ def _installed_inputs():
         return None
     version, files = runtime_assets.release_manifest(release)
     config = [[path.as_posix(), _digest(path)] for path in sorted(Path("conf").rglob("*.json"))]
-    operator = [[path.as_posix(), _digest(path)] for path in local_operator.input_files()]
-    return ["obs-installed-generator/1", str(source), version, sorted(files.items()), config, *operator]
+    return ["obs-installed-generator/1", str(source), version, sorted(files.items()), config]
 
 
 @cache
@@ -92,4 +92,13 @@ def generator_fingerprint() -> str | None:
         logger.warning("Cannot fingerprint the resource generator inputs (%s): %s", getattr(error, "filename", None) or "asset roots", error)
         return None
     document = ["obs-generator-fingerprint/1", entries]
+    return sha256(json.dumps(document, separators=(",", ":")).encode()).hexdigest()
+
+
+def with_operators(fingerprint, settings):
+    """The fingerprint of a build under these settings, which also reads the local operators switched on."""
+    on = const_json_loader.local_operator.on(settings)
+    if fingerprint is None or not on:
+        return fingerprint
+    document = [fingerprint, sorted((key, operator.digest) for key, operator in on.items())]
     return sha256(json.dumps(document, separators=(",", ":")).encode()).hexdigest()

@@ -1,4 +1,4 @@
-"""Register the enabled local operator folders at process start."""
+"""Register the local operator folders and expose the ones the publication in play carries."""
 
 from copy import deepcopy
 from dataclasses import dataclass
@@ -14,6 +14,10 @@ from ..util.helper import get_char_num_id
 
 
 ROOT = Path("admin_data/custom_operators")
+SHIPPED = Path("data/custom_operators")
+# Publication settings: the switches saved by the admin page, and the digest of each operator's definition.
+CHOICES = "customOperators"
+DIGESTS = "customOperatorFiles"
 OWNED = "opening_local_operator"
 STAND_IN = "opening_local_operator_stand_in"
 ROWS = {"skill": (RES_EXCEL_DIRPATH + "skill_table.json", "skills", "skillId")}
@@ -31,6 +35,9 @@ class Operator:
     stand_in: dict
     # Skin fields her own images took over -> the values they had before.
     borrowed: dict
+    # On without a saved switch: "enabled": true in operator.json.
+    default: bool
+    digest: str
 
     def server_rows(self, tables):
         yield tables[CHARACTER_TABLE].json_obj, self.rows["character"]["characters"]
@@ -49,30 +56,84 @@ class Operator:
 
 
 class Registry(dict):
+    """The operators exposed in the server tables; `configured` holds every valid folder, on or off."""
+
     def __init__(self, tables):
         super().__init__()
         self.tables = tables
-        self.issues = {}
+        self.configured, self.issues, self.settings = {}, {}, {}
+        # Called after the exposed operators changed, to drop what was derived from the tables.
+        self.watchers = []
+
+    def rescan(self):
+        """Read the folders again; the server tables change at the next select."""
+        # Ids which the exposed operators put into the tables themselves.
+        hidden = {name for operator in self.values() for name in operator.stand_in}
+        found, issues, claimed = {}, {}, set()
+        for root in (ROOT, SHIPPED):
+            for path in sorted(root.glob("*/operator.json")):
+                try:
+                    source = path.read_bytes()
+                    definition = json.loads(source)
+                    key = definition["id"]
+                    # A user's folder wins over the shipped one of the same id, also while it is faulty.
+                    if root == SHIPPED and key in claimed:
+                        continue
+                    if root == ROOT:
+                        claimed.add(key)
+                    operator = _read(path.parent, source, definition, self.tables, hidden, found.values())
+                except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as error:
+                    issues[path.parent] = f"找不到 {error}" if isinstance(error, KeyError) else str(error)
+                    continue
+                previous = self.configured.get(key)
+                unchanged = previous and (previous.folder, previous.digest) == (operator.folder, operator.digest)
+                found[key] = previous if unchanged else operator
+        self.configured, self.issues = found, issues
+
+    def on(self, settings):
+        """The operators switched on under these publication settings."""
+        choices = settings.get(CHOICES, {})
+        return {key: operator for key, operator in self.configured.items() if choices.get(key, operator.default)}
+
+    def in_use(self, publication):
+        """Whether profiles may own a local operator under this publication."""
+        settings = publication.settings if publication else {}
+        return bool(settings.get("customOperatorIds") or self.on(settings))
 
     def select(self, publication):
         """Expose only rows present in the publication selected for play."""
-        published = publication.settings.get("customOperatorIds", ()) if publication else ()
-        for key in self.keys() ^ (self.configured.keys() & published):
-            operator = self.configured[key]
-            if key in self:
-                del self[key]
-                for target, additions in operator.server_rows(self.tables):
-                    for name in additions:
-                        del target[name]
-            else:
-                self[key] = operator
-                for target, additions in operator.server_rows(self.tables):
-                    target.update(additions)
+        self.settings = publication.settings if publication else {}
+        digests, wanted = self.settings.get(DIGESTS, {}), {}
+        for key in self.settings.get("customOperatorIds", ()):
+            operator = self.configured.get(key)
+            # A changed or removed folder keeps serving what was published until a rebuild replaces it.
+            if key in self and (operator is None or operator.digest != digests.get(key)):
+                operator = self[key]
+            if operator is not None:
+                wanted[key] = operator
+        self.expose(wanted)
+
+    def expose(self, wanted):
+        gone = [key for key, operator in self.items() if wanted.get(key) is not operator]
+        new = [key for key, operator in wanted.items() if self.get(key) is not operator]
+        if not gone and not new:
+            return
+        # Removals first: a newcomer can take over the number of one which leaves.
+        for key in gone:
+            for target, additions in self.pop(key).server_rows(self.tables):
+                for name in additions:
+                    del target[name]
+        for key in new:
+            self[key] = wanted[key]
+            for target, additions in wanted[key].server_rows(self.tables):
+                target.update(additions)
+        for watcher in self.watchers:
+            watcher()
 
     def overview_items(self):
         for folder, error in self.issues.items():
-            yield {"id": f"custom-operator:{folder}", "state": "off", "reason": f"本地干员 {folder}：{error}"}
-        for key in self.configured.keys() - self.keys():
+            yield {"id": f"custom-operator:{folder.name}", "state": "off", "reason": f"本地干员 {folder.name}：{error}"}
+        for key in self.on(self.settings).keys() - self.keys():
             folder = self.configured[key].folder.name
             yield {"id": f"custom-operator:{folder}", "state": "off", "reason": f"当前资源未包含本地干员 {folder}。"}
 
@@ -129,7 +190,7 @@ def _voice(key, base, voice, words):
     }
 
 
-def _read(folder, definition, tables):
+def _read(folder, source, definition, tables, hidden, others):
     from ..resource import table_data
 
     key, base = definition["id"], definition["base"]
@@ -137,13 +198,15 @@ def _read(folder, definition, tables):
         raise ValueError("干员编号须在 900000 至 909999 之间")
     chars, skins = tables[CHARACTER_TABLE], tables[SKIN_TABLE]
     number = get_char_num_id(key)
-    for source in (chars, tables[CHAR_PATCH_TABLE]["patchChars"]):
-        if any(k.startswith("char_") and get_char_num_id(k) == number for k, _ in source):
+    taken = [(k, row) for k, row in chars if k not in hidden]
+    taken += [item for other in others for item in other.rows["character"]["characters"].items()]
+    for rows in (taken, tables[CHAR_PATCH_TABLE]["patchChars"]):
+        if any(k.startswith("char_") and get_char_num_id(k) == number for k, _ in rows):
             raise ValueError(f"干员编号 {number} 重复")
-    if not base.startswith("char_") or chars[base]["isNotObtainable"]:
+    if not base.startswith("char_") or base in hidden or chars[base]["isNotObtainable"]:
         raise ValueError("基础干员无效")
     char = merge(chars[base].copy(), {"sortIndex": number} | definition.get("character", {}))
-    if any(other["sortIndex"] == char["sortIndex"] for _, other in chars):
+    if any(other["sortIndex"] == char["sortIndex"] for _, other in taken):
         raise ValueError("干员排序编号重复")
     char.update(classicPotentialItemId=None, potentialItemId=None, canUseGeneralPotentialItem=False,
                 maxPotentialLevel=0, potentialRanks=[])
@@ -153,7 +216,8 @@ def _read(folder, definition, tables):
     skin = merge(skins["charSkins"][base_skin].copy() | {"voiceId": None, "tmplId": None}, definition.get("skin", {}))
     skin.update(charId=key, skinId=skin_id)
     index = folder / "bundles.json"
-    bundles = json.loads(index.read_bytes()) if index.exists() else []
+    listed = index.read_bytes() if index.exists() else b"[]"
+    bundles = json.loads(listed)
     for entry in bundles:
         entry["member"] = (folder / entry["file"]).read_bytes()
         if sha256(entry["member"]).hexdigest() != entry["sha256"]:
@@ -179,39 +243,36 @@ def _read(folder, definition, tables):
         rows["charword"] = words
     for table, copies in definition.get("rows", {}).items():
         path, collection, field = ROWS[table]
-        source, additions = tables[path], {}
+        official, additions = tables[path], {}
         for name, spec in copies.items():
-            if name in source:
+            if name in official and name not in hidden or any(name in other.stand_in for other in others):
                 raise ValueError(f"{table} 编号 {name} 重复")
-            row = source[spec["base"]].copy()
+            row = official[spec["base"]].copy()
             if table == "skill":
                 row["iconId"] = row["iconId"] or spec["base"]
             additions[name] = merge(row, spec.get("set", {})) | {field: name}
             stand_in[name] = spec["base"]
         if additions:
             rows[table] = {collection: additions}
+    # The base lacks her own skills, whatever row they were copied from: her stand-in takes the skill of the same slot.
+    for own, theirs in zip(char["skills"], chars[base].copy()["skills"]):
+        if own["skillId"] in rows.get("skill", {}).get("skills", {}):
+            stand_in[own["skillId"]] = theirs["skillId"]
     for table, data in rows.items():
         decoded = table_data.decode(table_data.encode(data, table), table)
         rows[table] = {k: decoded[k] for k in data}
-    return Operator(folder, definition.get("building") is True, rows, bundles, stand_in, borrowed)
+    return Operator(
+        folder, definition.get("building") is True, rows, bundles, stand_in, borrowed,
+        definition.get("enabled") is True, sha256(source + listed).hexdigest(),
+    )
 
 
 def register(tables):
-    active = Registry(tables)
-    for path in sorted(ROOT.glob("*/operator.json")):
-        try:
-            definition = json.loads(path.read_bytes())
-            if definition.get("enabled") is not True:
-                continue
-            operator = _read(path.parent, definition, tables)
-        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as error:
-            active.issues[path.parent.name] = str(error)
-            continue
-        active[definition["id"]] = operator
-        for target, additions in operator.server_rows(tables):
-            target.update(additions)
-    active.configured = dict(active)
-    return active
+    registry = Registry(tables)
+    registry.rescan()
+    # Until a publication is selected, the folders which are on by themselves.
+    registry.expose({key: operator for key, operator in registry.configured.items() if operator.default})
+    return registry
 
 
 def remove_dex(view, char_id, inst_id):
@@ -231,13 +292,15 @@ def replace_operator(value, inst_id, names=()):
     """Empty the squad places of one roster operator and exchange the ids in `names`, in place."""
     if isinstance(value, dict):
         for key, child in value.items():
-            if key == "relation" and child == inst_id:
+            # The rows of a running game carry its own numbers.
+            number = None if key == "current" else inst_id
+            if key == "relation" and number and child == number:
                 child = ""
             elif isinstance(child, list):
                 # Squads of a fixed length keep the empty place.
-                child = [None if _is_place_of(row, inst_id) else row for row in child
-                         if key == "slots" or not _is_place_of(row, inst_id)]
-            value[key] = replace_operator(child, inst_id, names)
+                child = [None if _is_place_of(row, number) else row for row in child
+                         if key == "slots" or not _is_place_of(row, number)]
+            value[key] = replace_operator(child, number, names)
     elif isinstance(value, list):
         value[:] = [replace_operator(child, inst_id, names) for child in value]
     elif isinstance(value, str) and value in names:
@@ -245,17 +308,21 @@ def replace_operator(value, inst_id, names=()):
     return value
 
 
-def _replace_in_runs(player_data, extra, inst_id, names):
+def replace_in_profile(deltas, extra, inst_id, names):
+    """The same in the saved squads, runs and records; `names` is empty for an official operator."""
     from ..admin.mail import ADMIN_MAIL_KEY
+    from ..modes.sandbox_perm.withdrawn import forget_in_profile, is_roster_state
     from ..quest.stage import BATTLE_ATTEMPT_KEY
 
     # Her mail waits for her, and a battle she is in settles as it was started.
     kept = {OWNED, STAND_IN, ADMIN_MAIL_KEY, BATTLE_ATTEMPT_KEY}
-    for value in (
-        player_data.sav_delta_json.modified_dict, player_data.sav_pending_delta_json.modified_dict,
-        {key: value for key, value in extra.items() if key not in kept},
-    ):
-        replace_operator(value, inst_id, names)
+    for delta in deltas:
+        replace_operator(delta, inst_id, names)
+    for key, state in extra.items():
+        # Other states also number the members of runs from 1, like the first official operators.
+        if key not in kept and (names or is_roster_state(key)):
+            replace_operator(state, inst_id, names)
+    forget_in_profile(deltas, extra, inst_id)
 
 
 def sync_owned(player_data, timestamp):
@@ -284,7 +351,8 @@ def sync_owned(player_data, timestamp):
         del chars[inst_id]
         clear_profile_references(player_data, extra, inst_id, char_id)
         remove_dex(player_data, char_id, inst_id)
-        _replace_in_runs(player_data, extra, inst_id, extra.get(STAND_IN, {}).get(char_id, {}))
+        deltas = (player_data.sav_delta_json.modified_dict, player_data.sav_pending_delta_json.modified_dict)
+        replace_in_profile(deltas, extra, inst_id, extra.get(STAND_IN, {}).get(char_id, {}))
         changed = True
 
     for char_id, stored in extra[OWNED].items():

@@ -116,7 +116,8 @@ async def prepare_embedded_startup(app):
             raise ValueError("The selected state epoch does not match this runtime")
 
         # Select the published roster before migrating profiles that may own a local operator.
-        select_roster = target == OPENING_STATE_EPOCH and bool(const_json_loader.local_operator.configured)
+        select_roster = target == OPENING_STATE_EPOCH and const_json_loader.local_operator.in_use(
+            runtime.publications.current())
         if select_roster:
             stage = "assets"
             await asyncio.to_thread(runtime_assets.validate_release_identity, runtime_assets.active_roots())

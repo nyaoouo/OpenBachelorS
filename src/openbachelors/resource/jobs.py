@@ -78,6 +78,11 @@ class _GrowthCostInput(_Input):
         return self
 
 
+class _OperatorInput(_Input):
+    operatorId: StrictStr = Field(min_length=1)
+    enabled: StrictBool
+
+
 class _PrepareInput(_Input):
     assetIds: list[StrictStr] = Field(min_length=1)
 
@@ -98,7 +103,7 @@ class _OfficialFilesInput(_Input):
 
 _BUILTIN_INPUTS = {
     "pool-schedules": _PoolInput, "weekly-supply": _WeeklyInput, "side-story-reopen": _ActivityInput,
-    "growth-cost": _GrowthCostInput,
+    "growth-cost": _GrowthCostInput, "custom-operators": _OperatorInput,
 }
 check_distinct(
     "scope", (f.setting.scope for f in features.FEATURES if f.setting),

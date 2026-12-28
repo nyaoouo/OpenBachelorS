@@ -1,10 +1,10 @@
-"""Carry the registered local operators in the Android publication."""
+"""Carry the switched-on local operators in the Android publication."""
 
 from dataclasses import dataclass, replace
 from hashlib import sha256
 import re
 
-from ..user.local_operator import CARD_HUBS
+from ..user.local_operator import CARD_HUBS, DIGESTS
 from ..util.const_json_loader import const_json_loader
 from . import level_data, patch_shop_portraits, stock_base, table_data
 from .patch import (
@@ -24,15 +24,6 @@ class Repair:
     operators: dict
     issues: list
     hubs: dict
-
-
-def input_files():
-    for operator in const_json_loader.local_operator.configured.values():
-        yield operator.folder / "operator.json"
-        if operator.bundles:
-            yield operator.folder / "bundles.json"
-            for entry in operator.bundles:
-                yield operator.folder / entry["file"]
 
 
 def _off(reason):
@@ -86,8 +77,8 @@ def _bundle_operations(operator, stock, graph, used):
     return operations
 
 
-def plan(stock, sources, graph):
-    configured = const_json_loader.local_operator.configured
+def plan(stock, sources, graph, settings):
+    configured = const_json_loader.local_operator.on(settings)
     tables, inputs, operators, used, issues = {}, {}, {}, set(), []
     for key, operator in configured.items():
         try:
@@ -223,4 +214,5 @@ def append(patches, plan, stock, sources, acquired, members, growth_cost=None):
     if operations:
         patches.append(Patch("local-operator", tuple(operations)))
         settings["customOperatorIds"] = list(operators)
+        settings[DIGESTS] = {key: operator.digest for key, operator in operators.items()}
     return settings

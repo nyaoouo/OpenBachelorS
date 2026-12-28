@@ -334,6 +334,16 @@ def is_obtainable(char_id):
     return "isNotObtainable" not in definition or not definition["isNotObtainable"]
 
 
+def owned_local_operators(roster, professions):
+    """The custom operators in play which the player owns; the roster template does not hold them."""
+    characters = const_json_loader[CHARACTER_TABLE]
+    owned = {char["charId"] for _, char in roster}
+    return [
+        char_id for char_id in const_json_loader.local_operator
+        if char_id in owned and characters[char_id]["profession"] in professions
+    ]
+
+
 def char_form_professions(char_id, source):
     """Profession of each form a roster entry offers; a single-form operator uses the key None."""
     definition = const_json_loader[CHARACTER_TABLE][char_id]

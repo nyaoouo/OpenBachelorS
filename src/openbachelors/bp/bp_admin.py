@@ -7,6 +7,7 @@ from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
+from uuid import uuid4
 from zipfile import BadZipFile, ZipFile
 
 import httpx
@@ -23,7 +24,7 @@ from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
     backup as admin_backup, gacha, graduation, mail as admin_mail, players as admin_players, shop_bundles,
 )
-from ..admin import battle_report_labels, operator_edit, search
+from ..admin import battle_report_labels, custom_operators as admin_custom_operators, operator_edit, search
 from ..admin import battle_reports
 from ..resource import gacha_bundle, gacha_history, gacha_linkage_asset, gacha_shop_bundle
 from ..gacha import schedule as gacha_schedule
@@ -36,7 +37,7 @@ from ..quest import weekly_supply
 from ..util.faketime import faketime
 from ..resource.state import active_resources, resource_runtime, resource_view
 from ..resource.inputs import acquisition_lock, run_file_operation
-from ..resource.jobs import ResourceJobFailure, ResourceSettingRequest
+from ..resource.jobs import ResourceJobConflict, ResourceJobFailure, ResourceJobRequest, ResourceSettingRequest
 from ..resource.publications import ResourcePublicationError, ResourceRevisionConflict
 from ..resource.runtime import require_resource_runtime, resource_overlay_items
 from ..resource.storage import CLEANABLE, StorageBusy
@@ -205,6 +206,10 @@ class HintDraft(BaseModel):
 
 
 class WeeklySupplyDraft(BaseModel):
+    enabled: StrictBool
+
+
+class CustomOperatorDraft(BaseModel):
     enabled: StrictBool
 
 
@@ -510,6 +515,39 @@ async def read_saved_resource_settings(response: Response, runtime=Depends(requi
 async def save_resource_settings(change: ResourceSettingRequest, response: Response, runtime=Depends(require_resource_runtime)):
     response.headers["Cache-Control"] = "no-store"
     return await _resource_settings_response(runtime, change)
+
+
+@router.get("/api/custom-operators")
+async def custom_operators():
+    const_json_loader.local_operator.rescan()
+    runtime, active = resource_runtime(), active_resources()
+    if runtime is None or active is None:
+        # Without the resource manager none can be in play.
+        choices = dict.fromkeys(const_json_loader.local_operator.configured, False)
+        return {"operators": admin_custom_operators.list_operators({}, choices)}
+    saved = await _resource_settings_response(runtime)
+    return {"operators": admin_custom_operators.list_operators(
+        active.settings, saved["customOperators"], drafted="custom-operators" in saved["pending"],
+    )}
+
+
+@router.put("/api/custom-operators/{operator_id}")
+async def update_custom_operator(operator_id: str, draft: CustomOperatorDraft, runtime=Depends(require_resource_runtime)):
+    const_json_loader.local_operator.rescan()
+    change = ResourceSettingRequest(
+        scope="custom-operators", input={"operatorId": operator_id, "enabled": draft.enabled},
+    )
+    saved = await _resource_settings_response(runtime, change)
+    if "custom-operators" in saved["pending"]:
+        request = ResourceJobRequest(
+            scope="rebuild", input={"draftRevision": saved["draftRevision"]}, baseRevision=saved["revision"],
+            requestId=uuid4().hex,
+        )
+        try:
+            await runtime.jobs.submit(request)
+        except (ResourceJobConflict, ResourceJobFailure) as error:
+            logger.info("The operator switch stays saved for a later rebuild: %s", error)
+    return await custom_operators()
 
 
 @router.get("/api/official-files")
