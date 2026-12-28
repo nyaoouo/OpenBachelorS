@@ -7,6 +7,7 @@ from .challenge import INVESTIGATIONS
 from .course import COURSE
 from . import capsule
 from .floors import floor_route
+from .init_support import INIT_SUPPORT
 from .monthly import MONTHLY
 from .nodes import NODES
 from .relic_unlocks import RELIC_UNLOCKS
@@ -23,6 +24,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    init_support=INIT_SUPPORT,
     course=COURSE,
     archive=ARCHIVE,
     ending_lists=ENDING_LISTS,

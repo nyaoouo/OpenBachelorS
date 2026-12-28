@@ -8,6 +8,7 @@ from .squad_unlock import record_silver_seal
 from . import grid_zone, scrap, weather
 from .endings import end_zone, ending_paid
 from .hunt import repair_hunt
+from .init_support import INIT_SUPPORT
 from .memory import memory_floors
 from .monthly import MONTHLY
 from .relic_pool import relic_pool
@@ -26,6 +27,7 @@ ENTRY = Theme(
     router=router,
     monthly=MONTHLY,
     battle_pay=BATTLE_PAY,
+    init_support=INIT_SUPPORT,
     course=COURSE,
     archive=ARCHIVE,
     ending_lists=ENDING_LISTS,

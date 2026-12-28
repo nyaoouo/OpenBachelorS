@@ -201,6 +201,15 @@ class SceneChoices:
 
 
 @dataclass(frozen=True, kw_only=True)
+class InitSupport:
+    """The 行动奖励 of a theme."""
+
+    scene: str
+    # incident_events.option rows in the order of the table; the hidden ones only show when something adds them
+    options: tuple[tuple, ...]
+
+
+@dataclass(frozen=True, kw_only=True)
 class RelicUnlocks:
     """What the relic unlock condition texts of a theme do not say."""
 
@@ -234,6 +243,9 @@ class Theme(Entry):
     modules: tuple[ThemeModule, ...] = ()
     # while a regular story scene is shown: its order, gates, cost and reward rows
     scene_choices: SceneChoices | None = None
+
+    # an ordinary run starts after one which passed enough floors; None = the theme has no such page
+    init_support: InitSupport | None = None
 
     # node type name of the run class -> the number the map stores for it; a missing name reads -1
     node_types: Mapping[str, int] = field(default_factory=lambda: {

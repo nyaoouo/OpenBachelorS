@@ -33,6 +33,7 @@ from .talents import pay_expedition_gold
 
 KIND = "PORTAL"
 TALENT = "rogue_3_outbuff_6"
+MAZE_OPEN = "samiMazeOpen"
 VISION, GOLD, HOPE, MAX_LIFE = "rogue_3_vision", "rogue_3_gold", "rogue_3_population", "rogue_3_hpmax"
 ACCEPT_COST = 1
 # Run progress: zone index of a 深埋迷境 -> the cursor on its 树篱之途.
@@ -96,6 +97,11 @@ def _parse(scene_id):
 
 def _choice(scene_id, number):
     return f"choice{scene_id.removeprefix('scene').rpartition('_')[0]}_{number}"
+
+
+def relic_pool(progress):
+    """流浪术师的怀乡 belongs only in a run where the portal can appear."""
+    return frozenset(), bool(progress.get(MAZE_OPEN))
 
 
 def mazes_passed(progress):
@@ -246,6 +252,10 @@ def build_maze(run, scene_id, environment, floor, index):
 
 class MazeRoute:
     """What a run of rogue_3 does for 深埋迷境: the way in, the environment, and back to the 树篱之途."""
+
+    def enter_map(self, current, progress):
+        super().enter_map(current, progress)
+        progress[MAZE_OPEN] = PORTAL_NODES.content(self) is not None
 
     def maze(self, current):
         """(layout, environment) of the 深埋迷境 the player is in, (None, None) elsewhere."""

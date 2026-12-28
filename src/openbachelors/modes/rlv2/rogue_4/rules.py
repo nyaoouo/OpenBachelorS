@@ -44,6 +44,11 @@ CROWNING = "scene_ro4_fin1_enter"
 CROWN_CHOICE = "choice_ro4_fin1_1"
 EPILOGUE = "scene_ro4_end1_enter"
 ALT_CHOICE = "choice_ro4_end1_1"
+ANCESTOR = "rogue_4_relic_explore_7"
+ANCESTOR_TAIL = {
+    "choice_ro4_end1_3": ("ro4_b_5_b", "rogue_4_feature_ending_2_sp"),
+    "choice_ro4_end1_4": ("ro4_b_4_b", "rogue_4_feature_ending_1_sp"),
+}
 ANGEL_TALENT = "rogue_4_outbuff_9"
 ANGEL_FINAL_KEY = "rogue_4_relic_final_11"
 ANGEL_INPUT_SCENES = ("scene_ro4_res5_enter", "scene_ro4_sacrifice1_enter")
@@ -63,6 +68,8 @@ LOTUS_SCENES = {
     "scene_ro4_sala1_3": ("choice_ro4_sala1_5", "choice_leave"),
     "scene_ro4_end1_5": ("choice_leave",),
     "scene_ro4_end1_6": ("choice_leave",),
+    "scene_ro4_end1_7": ("choice_leave",),
+    "scene_ro4_end1_8": ("choice_leave",),
 }
 LOTUS_CHOICE_FOLLOWUP = {
     "choice_ro4_sacrifice1_11": "scene_ro4_sacrifice1_14",
@@ -72,6 +79,8 @@ LOTUS_CHOICE_FOLLOWUP = {
     "choice_ro4_sala3_4": "scene_ro4_sala3_3",
     "choice_ro4_end1_5": "scene_ro4_end1_5",
     "choice_ro4_end1_6": "scene_ro4_end1_6",
+    "choice_ro4_end1_7": "scene_ro4_end1_7",
+    "choice_ro4_end1_8": "scene_ro4_end1_8",
 }
 
 SCENES = {
@@ -81,6 +90,8 @@ SCENES = {
     EPILOGUE: (ALT_CHOICE, "choice_ro4_end1_2"),
     "scene_ro4_end1_1": ("choice_leave",),
     "scene_ro4_end1_2": ("choice_leave",),
+    "scene_ro4_end1_3": ("choice_leave",),
+    "scene_ro4_end1_4": ("choice_leave",),
 }
 
 
@@ -237,12 +248,16 @@ def add_impeccable_forge(zone, node_index):
 
 def scene(current, scene_id):
     recipe = formula()
-    blocked = ALT_CHOICE if not has_route_relic(current, recipe["rewardId"]) else None
+    choices = SCENES[scene_id]
+    if scene_id == EPILOGUE and has_route_relic(current, ANCESTOR):
+        choices = tuple(ANCESTOR_TAIL)
+    blocked = choices[0] if scene_id == EPILOGUE and not has_route_relic(current, recipe["rewardId"]) else None
     rewards = {
         CROWN_CHOICE: tuple((item, 1) for item in recipe["fragmentIds"].copy()),
         ALT_CHOICE: (("rogue_4_feature_ending_2", 1),),
+        **{choice: ((feature, 1),) for choice, (_, feature) in ANCESTOR_TAIL.items()},
     }
-    return route_scene(THEME, scene_id, SCENES[scene_id], rewards, blocked)
+    return route_scene(THEME, scene_id, choices, rewards, blocked)
 
 
 def over_weight(limit):

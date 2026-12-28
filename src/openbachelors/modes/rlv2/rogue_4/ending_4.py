@@ -22,6 +22,8 @@ TWINS_HARD_CHOICE = "choice_ro4_end1_5"
 HARD_TAIL = {
     DEFAULT_HARD_CHOICE: ("ro4_b_4_c", "scene_ro4_end1_6", "rogue_4_feature_ending_1_hard"),
     TWINS_HARD_CHOICE: ("ro4_b_5_c", "scene_ro4_end1_5", "rogue_4_feature_ending_2_hard"),
+    "choice_ro4_end1_7": ("ro4_b_5_d", "scene_ro4_end1_7", "rogue_4_feature_ending_2_hard_sp"),
+    "choice_ro4_end1_8": ("ro4_b_4_d", "scene_ro4_end1_8", "rogue_4_feature_ending_1_hard_sp"),
 }
 
 
@@ -112,23 +114,22 @@ def lotus_claim_duel(route, *, node_id, reward_id):
     return {"phase": "awarded", "nodeId": node_id}
 
 
-def lotus_tail_choices(route, *, floor, scene_id, has_lotus, oath_confirmed, has_oath):
+def lotus_tail_choices(route, *, floor, scene_id, has_lotus, oath_confirmed, has_oath, ancestor=False):
     if (
         not route or route.get("phase") != "awarded" or floor != 5
         or scene_id != EPILOGUE or not has_lotus
     ):
         return ()
-    if oath_confirmed and has_oath:
-        return DEFAULT_HARD_CHOICE, TWINS_HARD_CHOICE
-    return (DEFAULT_HARD_CHOICE,)
+    choices = ("choice_ro4_end1_8", "choice_ro4_end1_7") if ancestor else (DEFAULT_HARD_CHOICE, TWINS_HARD_CHOICE)
+    return choices if oath_confirmed and has_oath else choices[:1]
 
 
 def lotus_choose_tail(
-    route, *, floor, scene_id, choice, boss_stage_id, has_lotus, oath_confirmed, has_oath,
+    route, *, floor, scene_id, choice, boss_stage_id, has_lotus, oath_confirmed, has_oath, ancestor=False,
 ):
     choices = lotus_tail_choices(
         route, floor=floor, scene_id=scene_id, has_lotus=has_lotus,
-        oath_confirmed=oath_confirmed, has_oath=has_oath,
+        oath_confirmed=oath_confirmed, has_oath=has_oath, ancestor=ancestor,
     )
     if boss_stage_id != "ro4_b_4" or choice not in choices:
         return None
@@ -152,7 +153,7 @@ def lotus_boss_advance(
         return {"kind": "blocked"}
     if (
         phase == "hard_tail" and floor == 5 and zone_id == "zone_5"
-        and stage_id == route["stageId"] and stage_id in ("ro4_b_4_c", "ro4_b_5_c")
+        and stage_id == route["stageId"] and stage_id in ("ro4_b_4_c", "ro4_b_5_c", "ro4_b_4_d", "ro4_b_5_d")
         and has_lotus and not has_final_key
     ):
         return {

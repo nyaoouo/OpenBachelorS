@@ -375,6 +375,8 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
             fact["kind"] == "node_enter" and fact["nodeType"] == row["paramList"][1]
             for fact in facts
         )
+    if template == "CerternItem":
+        return sum(fact["kind"] == "item_gain" and fact["itemId"] == row["paramList"][1] for fact in facts)
     if template == "GainItem":
         items = detail["items"]
         item_type = row["paramList"][1]
@@ -396,13 +398,14 @@ def _delta(row, facts, detail, brief, result, *, level_ups=0):
     return 0
 
 
-def settle_roguelike_month_missions(player_data, brief, result, run_progress, timestamp):
+def settle_roguelike_month_missions(player_data, brief, result, run_progress, timestamp, *, started):
+    """PRTS: a run given up in its opening settles nothing."""
     theme_id = brief["theme"]
     progress = player_data["rlv2"]["outer"][theme_id]
     points = progress["bp"]["point"]
     empty = {"before": [], "after": []}, {"cnt": 0, "from": points, "to": points}, 0
     captured = run_progress.get(RUN_MONTH_MISSION)
-    if not captured or captured["theme"] != theme_id:
+    if not started or not captured or captured["theme"] != theme_id:
         return empty
 
     extra = player_data.extra_save.save_obj

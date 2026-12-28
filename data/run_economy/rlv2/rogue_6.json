@@ -294,16 +294,16 @@
     "rogue_6_scrap_G_03": 2982, "rogue_6_scrap_G_04": 2901, "rogue_6_scrap_G_05": 699, "rogue_6_scrap_G_06": 2166,
     "rogue_6_scrap_G_09": 734, "rogue_6_scrap_G_10": 741, "rogue_6_scrap_M_07": 334, "rogue_6_scrap_M_08": 1432,
     "rogue_6_scrap_M_09": 1487, "rogue_6_scrap_M_10": 1506, "rogue_6_scrap_M_11": 68, "rogue_6_scrap_M_12": 63,
-    "rogue_6_legacy_01_2": 3241, "rogue_6_legacy_02_2": 1767, "rogue_6_legacy_03": 223, "rogue_6_legacy_09": 1440
-  }, "source": "observed lubiao.wiki n=21784, not official weights", "about": "weights of what 种子培育 gives, parts and legacies together, without the add-on"},
+    "rogue_6_legacy_01_2": 3241, "rogue_6_legacy_02_2": 1767, "rogue_6_legacy_03": 223, "rogue_6_legacy_04": 240, "rogue_6_legacy_05": 240, "rogue_6_legacy_06": 240, "rogue_6_legacy_07": 240, "rogue_6_legacy_08": 240, "rogue_6_legacy_09": 240
+  }, "source": "observed lubiao.wiki n=21784, not official weights; it counts legacy_04 to _09, the 襁褓羽蛇, together as 1440, split evenly here because PRTS calls the option random", "about": "weights of what 种子培育 gives, parts and legacies together, without the add-on"},
   "parts.seed_addon_weights": {"value": {
     "rogue_6_scrap_G_03": 205, "rogue_6_scrap_G_04": 177, "rogue_6_scrap_G_05": 39, "rogue_6_scrap_G_06": 132,
     "rogue_6_scrap_G_09": 45, "rogue_6_scrap_G_10": 41, "rogue_6_scrap_G_16": 39, "rogue_6_scrap_G_17": 120,
     "rogue_6_scrap_G_18": 45, "rogue_6_scrap_M_07": 31, "rogue_6_scrap_M_08": 88, "rogue_6_scrap_M_09": 105,
     "rogue_6_scrap_M_10": 93, "rogue_6_scrap_M_11": 1, "rogue_6_scrap_M_12": 5, "rogue_6_scrap_M_13": 44,
     "rogue_6_scrap_M_14": 25, "rogue_6_scrap_M_16": 7, "rogue_6_legacy_01_2": 253, "rogue_6_legacy_02_2": 148,
-    "rogue_6_legacy_03": 31, "rogue_6_legacy_09": 130
-  }, "source": "observed lubiao.wiki n=1804, not official weights", "about": "weights of what 种子培育 gives, parts and legacies together, with the add-on"},
+    "rogue_6_legacy_03": 31, "rogue_6_legacy_04": 22, "rogue_6_legacy_05": 22, "rogue_6_legacy_06": 22, "rogue_6_legacy_07": 22, "rogue_6_legacy_08": 21, "rogue_6_legacy_09": 21
+  }, "source": "observed lubiao.wiki n=1804, not official weights; it counts legacy_04 to _09, the 襁褓羽蛇, together as 130, split evenly here because PRTS calls the option random", "about": "weights of what 种子培育 gives, parts and legacies together, with the add-on"},
   "parts.battle_percent": {"value": 34, "source": "observed lubiao.wiki n=9107", "about": "share of the ordinary wins which offer a part; every harder battle does"},
   "parts.battle_options": {"value": 2, "source": "observed lubiao.wiki n=9107", "about": "parts to pick one from after a battle, before 牙齿"},
   "parts.wave_gain": {"value": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8], "source": "observed lubiao.wiki n=3520 moves, even over the 15 numbers", "about": "值 which G_05 loses or gains with a move, one of these at equal chance"},

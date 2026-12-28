@@ -8,6 +8,7 @@ from ...util import run_random as random
 from ...util.run_random import choice
 from ..run_economy import economy, economy_values
 from . import theme_of
+from .relics import relic_fields
 
 
 RECRUIT_COST = (0, 0, 0, 2, 3, 6)
@@ -288,6 +289,15 @@ def ticket_traits(theme, item_id):
     kind = theme["items"][item_id]["subType"] if item_id in theme["items"] else "NONE"
     temporary = kind in TEMPORARY_TICKET_KINDS
     return base, temporary, kind == "TEMP_TICKET" or search(ALL_DIRECT_TICKET, base) is not None
+
+
+def raised_temp_rarity(theme, inventory, rarities):
+    """The rarity of one more temporary recruit which the held `recruit_extra_prob` relics bring by chance, or None."""
+    points = sum(fields["pa"]["value"] for fields in relic_fields(theme, inventory, "recruit_extra_prob"))
+    if not points or random.random() * 100 >= points * economy("recruit.extra_temp_percent"):
+        return None
+    weights = {tier: weight for tier, weight in economy("recruit.extra_temp_weights").items() if tier in rarities}
+    return random.choices(list(weights), list(weights.values()))[0] if weights else None
 
 
 def extra_temp_rarities(theme, relic_ids):

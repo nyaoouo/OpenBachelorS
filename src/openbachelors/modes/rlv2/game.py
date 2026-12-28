@@ -41,6 +41,7 @@ from .month_team import (
 )
 from .relics import listed_relics
 from .progress import (
+    record_floors_passed,
     restore_roguelike_band,
     settle_roguelike_progress,
 )
@@ -280,6 +281,7 @@ def settle_roguelike(player_data):
         started=started,
     )
     theme_id = brief["theme"]
+    record_floors_passed(extra, brief, record, started=started)
     settle_seed(player_data, progress, brief, started=started)
     book_summary(player_data, theme_id, theme, record, run, settled_ending, started=started)
     settle_roguelike_bands(player_data, theme_id, theme, brief, record, current, started=started)
@@ -290,7 +292,7 @@ def settle_roguelike(player_data):
         times[settled_ending] = max(times.get(settled_ending, 0), brief["endTs"])
     new_points = {"cnt": score, "from": point_before, "to": bp["point"]}
     mission, mission_points, mission_growth = settle_roguelike_month_missions(
-        player_data, brief, result, run, timestamp,
+        player_data, brief, result, run, timestamp, started=started,
     )
     no_points = {"cnt": 0, "from": bp["point"], "to": bp["point"]}
     month_team = settle_month_team(

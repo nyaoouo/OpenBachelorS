@@ -2,7 +2,7 @@
 from random import Random
 
 from ...run_economy import economy
-from ..game import roguelike_theme
+from ..game import RUN_PROGRESS, roguelike_theme
 from ..incident import IncidentNodes
 from ..incident_events import ALL, option
 from ..items import available_run_relics
@@ -20,6 +20,8 @@ _RELIC_POOLS = {"pool_relic": None, "pool_small_relic": "NORMAL", "pool_rare_rel
 _TOTEM_POOLS = {"pool_all_totem": None, "pool_rare_totem": "RARE"}
 
 _NO_VISION = ("vision=", 0)
+# 拿走广告 in 特里蒙旅行社特派团
+FLYER = ("chosen", "choice_ro3_relic1_6")
 
 # PRTS: only in 深埋迷境; a floor of the map never draws them.
 MAZE_EVENTS = (
@@ -124,20 +126,26 @@ INCIDENTS = {
             ),
         )},
     },
-    # Missing: the box at 抗干扰 0 (choice_ro3_relic1_3 and the screen after it).
     "scene_ro3_relic1_enter": {
         "floors": (3,),
-        "scenes": {"scene_ro3_relic1_enter": (
-            option("choice_ro3_relic1_1", (("pool_relic", 1),)),
-            option("choice_ro3_relic1_2", (("pool_relic", 1),)),
-            option("choice_ro3_relic1_6"),
-        )},
+        "scenes": {
+            "scene_ro3_relic1_enter": (
+                option("choice_ro3_relic1_1", (("pool_relic", 1),)),
+                option("choice_ro3_relic1_2", (("pool_relic", 1),)),
+                option("choice_ro3_relic1_3", (("rogue_3_gold", 6),), gate=_NO_VISION),
+                option("choice_ro3_relic1_6"),
+            ),
+            "scene_ro3_relic1_1": (
+                option("choice_ro3_relic1_4", (("pool_relic", 1),)),
+                option("choice_ro3_relic1_5", (("pool_relic", 1),)),
+            ),
+        },
     },
-    # Missing: the password of the flyer (choice_ro3_relic2_2).
     "scene_ro3_relic2_enter": {
         "floors": (4, 5),
         "scenes": {"scene_ro3_relic2_enter": (
             option("choice_ro3_relic2_1", (("pool_small_relic", 1),)),
+            option("choice_ro3_relic2_2", (("pool_relic", 2),), gate=FLYER),
             option(
                 "choice_ro3_relic2_3", (("pool_relic", 2),), (("rogue_3_relic_explore_6", 1),),
                 gate=("relic", "rogue_3_relic_explore_6"),
@@ -340,6 +348,9 @@ class SamiIncidents(IncidentNodes):
         return rng.choice(pool) if pool else super().enter_scene(route, rng)
 
     def gate_open(self, route, gate):
+        if gate == FLYER:
+            facts = route.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
+            return any(fact["kind"] == "choice_resolve" and fact["choiceId"] == gate[1] for fact in facts)
         if gate is not None and gate[0] == "collapse>=":
             return collapse_level(route.player_data["rlv2"]["current"]) >= gate[1]
         return super().gate_open(route, gate)
@@ -359,12 +370,19 @@ def resolve_event_pool(run, pool_id, key):
         ])
     if pool_id == "pool_double_ticket":
         return Random(key).choice(_DOUBLE_TICKETS)
-    if pool_id not in _RELIC_POOLS:
+    if pool_id not in _RELIC_POOLS and pool_id != "pool_battle_only":
         return pool_id
     current = run.player_data["rlv2"]["current"]
     relics = available_run_relics(theme, current["inventory"], grade=current["game"]["modeGrade"])
-    rarity = _RELIC_POOLS[pool_id]
-    pool = [relic for relic in relics if rarity is None or relic[1] == rarity]
+    if pool_id == "pool_battle_only":
+        # 斗争之物 in the archive, including inherited battle relics.
+        archive = theme["archiveComp"]["relic"]["relic"]
+        pool = [relic for relic in relics if relic[0] in archive and archive[relic[0]]["relicGroupId"] == 3]
+        if not pool:
+            return None
+    else:
+        rarity = _RELIC_POOLS[pool_id]
+        pool = [relic for relic in relics if rarity is None or relic[1] == rarity]
     # One order per option, so that two draws of it differ.
     base, number = key.rsplit(":", 1)
     return draw_relics(Random(base), pool, len(pool), economy("event.relic_rarity"))[int(number)][0]

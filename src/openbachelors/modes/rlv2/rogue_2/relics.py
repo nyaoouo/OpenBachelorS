@@ -3,6 +3,7 @@ from ..effects import Relic, RelicEffect
 from ..game import roguelike_theme
 from .dice import SPENT_GAIN, upgrade_die
 from .ending_4 import HEART, MEMORIES, TREE
+from .mutation import IMMEDIATE, ON_FLOOR
 from .pills import GENE_SEED
 from .san_check import BATTLE_LOSS
 from .virtue import GIVES_VIRTUE
@@ -25,6 +26,8 @@ class UpgradeRoute:
 
 
 EFFECTS = (
+    RelicEffect(id=IMMEDIATE),
+    RelicEffect(id=ON_FLOOR),
     RelicEffect(id=BETTER_DIE),
     RelicEffect(id=SPENT_GAIN),
     RelicEffect(id=BATTLE_LOSS),

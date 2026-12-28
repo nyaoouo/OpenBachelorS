@@ -73,6 +73,7 @@ from .recruit import (
     troop_promotion_slot,
     troop_promotions,
     quote_recruits,
+    raised_temp_rarity,
     refresh_recruit_quotes,
     roll_squad_random_direct,
     spend_recruit_once_relics,
@@ -89,6 +90,7 @@ from ...special_operator.in_run import (
 )
 from . import course, extra_drop, relic_unlock
 from .fail_protect import survive_by_relic
+from .init_support import InitSupportRoute
 from .event_battle import start_offered_battle
 from .relics import (
     add_relic_layers, count_battle_layers, discount_goods, listed_relics, node_rewards, sync_relic_layers,
@@ -161,7 +163,7 @@ def _of_relic(ticket):
     return "from" in ticket and ticket["from"] == "relic"
 
 
-class Rlv2BasicManager(ChestRoute):
+class Rlv2BasicManager(InitSupportRoute, ChestRoute):
     # The side route of the theme: a module with DEFAULT_ENDING, SCENES, ALT_CHOICE, initialize(), scene(),
     # shape_floor() and the other names the run asks of an active route.
     theme_route = None
@@ -360,6 +362,7 @@ class Rlv2BasicManager(ChestRoute):
             )
             record_masters(self.player_data, progress)
             self.start_run(rlv2_obj, progress, detail, init_recruit_group_lst)
+            self.add_init_support(rlv2_obj, progress)
 
         self.player_data["rlv2"]["current"] = rlv2_obj
         if self.player_data.is_opening and mode == "CHALLENGE":
@@ -1802,6 +1805,10 @@ class Rlv2BasicManager(ChestRoute):
                 ticket_char_obj_lst.append(self.temporary_option(chosen, "0", professions, limited=upgrade_limited))
                 candidates.remove(chosen)
             extra_tiers = [] if temporary_only else extra_temp_rarities(theme, self.ticket_temp_relic_ids(current))
+            if not temporary_only and not extra_tiers and (
+                raised := raised_temp_rarity(theme, current["inventory"], rarities)
+            ):
+                extra_tiers = [raised]
             extra_pools = {
                 tier: [
                     char_id for char_id in candidates if characters[char_id]["rarity"] == tier

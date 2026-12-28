@@ -8,6 +8,7 @@ from .course import COURSE
 from .drop_pools import DROP_POOLS
 from . import candle, copper, sky, wrath
 from .endings import end_zone
+from .init_support import INIT_SUPPORT
 from .monthly import MONTHLY
 from .nodes import NODES
 from .routes import router
@@ -28,6 +29,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    init_support=INIT_SUPPORT,
     course=COURSE,
     archive=ARCHIVE,
     ending_lists=ENDING_LISTS,

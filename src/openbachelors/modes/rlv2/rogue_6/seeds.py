@@ -5,6 +5,7 @@ from ..game import roguelike_pending, roguelike_theme
 from .goods_scrap import GOODS, SEED
 from .move_scrap import VEHICLE_SCRAPS
 from .passive_scrap import PASSIVE_SCRAPS
+from .init_support import LEGACY_SUPPORT
 from .scrap import (
     ADDON_PART, BLACKFLOW_SCRAP, add_scrap, scrap_catalogue, scrap_enrolled,
 )
@@ -79,16 +80,22 @@ def _normal(current):
 
 
 def _legacy_gifts():
-    # Only init_gift rows have a supported payout without the optional initial-support choice.
+    """{legacy id: (item type, count)}; for the page of 行动奖励 (None, more choices) or (option id, 0)."""
     theme = roguelike_theme("rogue_6")
     gifts = {}
     for key, info in theme["legacyItems"]:
         if info["hideLegacyItem"] or key not in theme["relics"]:
             continue
         buffs = theme["relics"][key]["buffs"]
-        if len(buffs) != 1 or buffs[0]["key"] != "init_gift":
+        if len(buffs) != 1:
             continue
         fields = {field["key"]: field for _, field in buffs[0]["blackboard"]}
+        if buffs[0]["key"] == "init_support_multi_chance":
+            gifts[key] = (None, int(fields["add"]["value"]))
+        elif buffs[0]["key"] == "force_add_choice":
+            gifts[key] = (fields["choice_id"]["valueStr"], 0)
+        if buffs[0]["key"] != "init_gift":
+            continue
         item = fields["id"]["valueStr"]
         kind = theme["items"][item]["type"]
         if kind in ("GOLD", "POPULATION"):
@@ -105,9 +112,17 @@ def consume_legacy(current, run, record):
     gifts = _legacy_gifts()
     stored = record["legacy"].copy()
     used = [key for key in stored if key in gifts]
+    more, options = 0, []
     for key in used:
         kind, count = gifts[key]
-        apply_run_resource(current["player"]["property"], kind, count)
+        if kind in ("GOLD", "POPULATION"):
+            apply_run_resource(current["player"]["property"], kind, count)
+        elif kind is None:
+            more += count
+        else:
+            options.append(kind)
+    if more or options:
+        run[LEGACY_SUPPORT] = [more, options]
     if used:
         record["legacy"] = [key for key in stored if key not in gifts]
     return used

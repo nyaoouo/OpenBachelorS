@@ -11,6 +11,7 @@ from .scene import DANCE, FIRST_ACT, STAND_IN
 
 
 EASY_RELIC = "rogue_1_relic_a01"
+SHADOW = "rogue_1_relic_m12"
 # 剧目需求 hands out one of these.
 FEATHERS = ("rogue_1_relic_m01", "rogue_1_relic_m02")
 MANUSCRIPTS = tuple(f"rogue_1_relic_c{number}" for number in range(13, 17))
@@ -26,7 +27,9 @@ LAYERED = (ELITE_LAYERS, "layer_node_in")
 
 
 # Relics which only the start, an event or an ending route hands out.
-RELICS = tuple(Relic(id=item_id, handed_out=True) for item_id in (EASY_RELIC, *FEATHERS, DANCE, FIRST_ACT, STAND_IN))
+RELICS = tuple(
+    Relic(id=item_id, handed_out=True) for item_id in (EASY_RELIC, SHADOW, *FEATHERS, DANCE, FIRST_ACT, STAND_IN)
+)
 
 # No relic drops for these: only the curses which this theme's run serves carry them.
 EFFECTS = tuple(RelicEffect(id=key, pooled=False) for key in ("node_into_cost", "node_extra_exp", ELITE_LAYERS))

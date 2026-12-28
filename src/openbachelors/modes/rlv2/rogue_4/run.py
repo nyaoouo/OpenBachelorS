@@ -711,6 +711,7 @@ class Rlv2Theme4BasicManager(
             "floor": self.logical_floor(current["player"]["cursor"]["zone"]), "scene_id": scene_id,
             "has_lotus": has_route_relic(current, lotus_route.LOTUS), "oath_confirmed": crown and alchemy,
             "has_oath": has_route_relic(current, oath),
+            "ancestor": has_route_relic(current, sarkaz_route.ANCESTOR),
         }
 
     def lotus_scene_choices(self, current, scene_id):
@@ -1106,6 +1107,19 @@ class Rlv2Theme4BasicManager(
         delta["player"]["property"] = {"gold": player["property"]["gold"]}
         delta["inventory"] = {"relic": copy_mission_state(current["inventory"]["relic"])}
         return self.movement_response()
+
+    def apply_scene_ending_choice(self, player, choice_id):
+        if choice_id not in sarkaz_route.ANCESTOR_TAIL:
+            return super().apply_scene_ending_choice(player, choice_id)
+        current = self.player_data["rlv2"]["current"]
+        zone = current["map"]["zones"][str(player["cursor"]["zone"])]
+        pos = self.get_current_node()["next"][0]
+        stage, _ = sarkaz_route.ANCESTOR_TAIL[choice_id]
+        zone["nodes"][self.get_node_idx(pos["x"], pos["y"])]["stage"] = stage
+        if choice_id == "choice_ro4_end1_3":
+            player["toEnding"] = sarkaz_route.ALTERNATE_ENDING
+            player["chgEnding"] = true
+        return True
 
     def select_story_scene(self, scene_id):
         current = self.player_data["rlv2"]["current"]

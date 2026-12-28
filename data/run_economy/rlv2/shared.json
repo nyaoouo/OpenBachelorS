@@ -56,5 +56,9 @@
   "free.relic_rarity": {"value": {"NORMAL": 37, "RARE": 54, "SUPER_RARE": 10}, "source": "local, after 得偿所愿 of rogue_6 at difficulty 6 (lubiao.wiki n=44258); no such gift was counted", "about": "whole weights of the rarities of a relic given for free, such as the extra relic of a squad; {} draws evenly over the pool"},
   "recruit.veteran_direct": {"value": {"TIER_4": 1, "TIER_5": 1, "TIER_6": 1}, "source": "local, PRTS 傀影与猩红孤钻 says 多名 without a number", "about": "operators on a 资深招募券 that are already promoted, by rarity"},
   "recruit.candle_hope": {"value": [], "source": "local, a run takes the change of its 难度", "about": "[hope added, fewest hope] of a recruit or promotion with a ticket of 秉烛 instead of the change of the 难度; [] keeps that"},
-  "recruit.temp_chance": {"value": {}, "source": "local, no recruit ticket has such an operator by chance; the table gives the fixed ones", "about": "chance that a recruit ticket offers one more free temporary operator, by its rarity, such as TIER_5; together at most 1"}
+  "recruit.temp_chance": {"value": {}, "source": "local, no recruit ticket has such an operator by chance; the table gives the fixed ones", "about": "chance that a recruit ticket offers one more free temporary operator, by its rarity, such as TIER_5; together at most 1"},
+  "recruit.extra_temp_percent": {"value": 10, "source": "local: the table gives its relics 3 (襁褓白泽) and 5 (“影子”) points and PRTS only says that the chance rises; no source gives the chance", "about": "percent for each point of the held relics that a recruit ticket offers one more free temporary operator"},
+  "recruit.extra_temp_weights": {"value": {"TIER_4": 5, "TIER_5": 3, "TIER_6": 1}, "source": "local, no source gives the rarity", "about": "weights of the rarities of that operator, among those of its ticket"},
+  "support.floors_passed": {"value": 2, "source": "official, the text of the scene: 突破了至少两层困难", "about": "floors which the last ordinary run must have passed for a 行动奖励 at the start"},
+  "support.options": {"value": 3, "source": "prts, the pages of all six seasons", "about": "options drawn for a 行动奖励, before those which something adds"}
 }

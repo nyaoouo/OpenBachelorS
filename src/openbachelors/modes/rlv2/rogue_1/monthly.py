@@ -5,6 +5,8 @@ from ..progress import roguelike_grade_available
 
 # The lowest difficulty with 幻觉.
 VARIATION_GRADE = 1
+# 热水壶, which 行动奖励 hands out.
+KETTLE = "rogue_1_relic_r01"
 
 
 def _task_open(row, progress, route_tasks):
@@ -16,6 +18,7 @@ def _task_open(row, progress, route_tasks):
 MONTHLY = Monthly(
     squad_relics=("m07", "r05", "q31", "r35", "q07", "q33", "r29", "n09"),
     tasks={
+        "CerternItem": lambda row: row["paramList"][1] == KETTLE,
         "GainItem": lambda row: row["paramList"][1] == "CAPSULE",
         "PassFloorDuringVariation": lambda row: True,
         "PassNodeType": lambda row: row["paramList"][1] == "ENTERTAINMENT",

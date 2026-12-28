@@ -7,7 +7,7 @@ from ..game import (
 from ..challenge import challenge_variant
 from .challenge import DEEP_REJECTION, LISTENING
 from .ending_4 import (
-    BISHOP, FIFTH_FLOOR_BOSSES, HEART, MEMORIES, WATER_ASCENSION_SCENES, build_ascension_scene,
+    BISHOP, FIFTH_FLOOR_BOSSES, HEART, WATER_ASCENSION_SCENES, build_ascension_scene,
     extend_beginning_scene,
     ascension_effect, ascension_lamp_gain, ascension_state,
     MIZUKI_ASCENSION,
@@ -50,7 +50,8 @@ from .dice import (
 from .curses import curse_on_floor
 from .events import apply_event_effect, draw_event_pool
 from .incidents import EventRoute
-from .mutation import apply_water_mutation, run_kind, water_mutation
+from ..relics import relic_fields
+from .mutation import IMMEDIATE, ON_FLOOR, apply_water_mutation, run_kind, water_mutation
 from .perfect_shield import pay_perfect_shield
 from .pills import BIG_PILL, PILL, grant_gene_seed, pill_rows, take_pill
 from .portal import CradleRoute
@@ -132,8 +133,25 @@ class Rlv2Theme2BasicManager(
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         return ascension_state(current, progress)
 
+    def mutate(self, current, count):
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        kind = run_kind(progress, challenge_variant(current["game"]))
+        apply_water_mutation(self, current, water_mutation(current, count, mutation_id=kind))
+
+    def add_run_relic(self, item_id):
+        slot = super().add_run_relic(item_id)
+        relics = roguelike_theme(self.theme_id)["relics"]
+        if self.procedural_seed() is not None and item_id in relics:
+            for _, buff in relics[item_id]["buffs"]:
+                if buff["key"] == IMMEDIATE:
+                    count = next(row["value"] for _, row in buff["blackboard"] if row["key"] == "count")
+                    self.mutate(self.player_data["rlv2"]["current"], int(count))
+        return slot
+
     def floor_entered(self, current):
         super().floor_entered(current)
+        for fields in relic_fields(roguelike_theme(self.theme_id), current["inventory"], ON_FLOOR):
+            self.mutate(current, int(fields["count"]["value"]))
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         preset = challenge_variant(current["game"])
         if WATER_RULES in progress:
@@ -163,10 +181,6 @@ class Rlv2Theme2BasicManager(
     def story_relic_received(self, current, item_id):
         if item_id == HEART:
             change_water_lamp(current, -50)
-        if item_id in (HEART, MEMORIES):
-            progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-            kind = run_kind(progress, challenge_variant(current["game"]))
-            apply_water_mutation(self, current, water_mutation(current, 1, mutation_id=kind))
         if item_id == BISHOP:
             self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).pop(MIZUKI_ASCENSION, None)
 

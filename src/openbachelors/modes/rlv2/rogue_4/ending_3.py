@@ -160,7 +160,7 @@ def angel_exit_portal(route, *, zone_index, node_id, stage_id=None, accepted_win
 def angel_boss_advance(route, *, floor, stage_id, accepted_win, has_time_and_light, has_final_key):
     if not route or not accepted_win or not has_time_and_light or has_final_key:
         return None
-    if route.get("phase") == "returned" and floor == 5 and stage_id in ("ro4_b_4", "ro4_b_5"):
+    if route.get("phase") == "returned" and floor == 5 and stage_id in ("ro4_b_4", "ro4_b_5", "ro4_b_4_b", "ro4_b_5_b"):
         return {
             "kind": "advance", "state": {"phase": "finale"}, "floor": 6,
             "zoneId": "zone_6", "stageId": FINALE_BOSS, "endingId": ENDING,

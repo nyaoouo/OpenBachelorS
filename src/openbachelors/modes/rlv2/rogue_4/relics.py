@@ -12,6 +12,7 @@ from .weights import KEY as WEIGHT_CHANGE
 INTERPRETED = "alchemy_extra_reward"
 RELICS = (Relic(id=PETAL, own_route=True), Relic(id=MEMORY_RELIC, handed_out=True))
 EFFECTS = (
+    RelicEffect(id="upgrade_cost"),
     RelicEffect(id=INTERPRETED),
     RelicEffect(id=WEIGHT_CHANGE),
     RelicEffect(id=HUNGRY, counted=True),

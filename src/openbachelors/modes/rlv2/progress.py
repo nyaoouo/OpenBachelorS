@@ -6,6 +6,8 @@ from .seed_mode import refresh_seed_modes, typed_seed
 
 
 ORDINARY_MODES = ("NORMAL", "EASY")
+# Extra save: {theme id: floors which the last settled ordinary run passed}.
+FLOORS_PASSED = "roguelikeFloorsPassed"
 
 
 def ordinary_map(game):
@@ -54,6 +56,13 @@ def _record_progress(progress):
     if "last" not in record:
         record["last"] = 0
     return record
+
+
+def record_floors_passed(extra, brief, record, *, started):
+    """Settlement: a run counts the floors it left behind, side floors among them, and the last one if it was won."""
+    if started and brief["mode"] in ORDINARY_MODES and not brief["predefined"]:
+        passed = record["cntZone"] - (0 if brief["success"] else 1)
+        extra.setdefault(FLOORS_PASSED, {})[brief["theme"]] = passed
 
 
 def refresh_roguelike_mode_progress(theme_id, theme, progress):

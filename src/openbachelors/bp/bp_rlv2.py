@@ -186,6 +186,7 @@ async def rlv2_chooseInitialRelic(player_data, request: Request):
     rlv2_manager = get_rlv2_manager(player_data, request_json, response)
 
     rlv2_manager.rlv2_chooseInitialRelic()
+    rlv2_manager.show_init_support()
 
     return response
 
@@ -199,6 +200,7 @@ async def rlv2_chooseInitialRecruitSet(player_data, request: Request):
     rlv2_manager = get_rlv2_manager(player_data, request_json, response)
 
     rlv2_manager.rlv2_chooseInitialRecruitSet()
+    rlv2_manager.list_support_tickets()
 
     return response
 
@@ -389,6 +391,8 @@ async def rlv2_selectChoice(player_data, request: Request):
     response = {}
 
     rlv2_manager = get_rlv2_manager(player_data, request_json, response)
+    if rlv2_manager.choose_init_support():
+        return response
     known = rlv2_manager.recruit_slots()
 
     # A hosted node keeps its scenes even where a theme route reuses the scene id.

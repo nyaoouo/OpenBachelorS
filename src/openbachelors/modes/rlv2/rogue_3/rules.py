@@ -14,7 +14,7 @@ from ..route import (
     theme_module,
 )
 from ....util.run_random import choices
-from ..game import roguelike_theme
+from ..game import roguelike_pending, roguelike_theme
 from ..relics import relic_fields, sync_relic_layers
 
 
@@ -50,8 +50,9 @@ SCENES = {
     MARKET: (MARKET_CHOICE, "choice_ro3_sacrifice1_5"),
     "scene_ro3_sacrifice1_5": ("choice_leave",),
     "scene_ro3_sacrifice1_6": ("choice_leave",),
-    PREMONITION: (SEARCH, "choice_leave"),
+    PREMONITION: (SEARCH, "choice_ro3_story2_2"),
     "scene_ro3_story2_1": ("choice_leave",),
+    "scene_ro3_story2_2": ("choice_leave",),
     WINTER: ("choice_ro3_story1_1", ALT_CHOICE),
     "scene_ro3_story1_1": ("choice_leave",),
     "scene_ro3_story1_2": ("choice_leave",),
@@ -59,6 +60,7 @@ SCENES = {
 REWARDS = {
     MARKET_CHOICE: tuple((item, 1) for item in SIGILS),
     SEARCH: ((HELMET, 1),),
+    "choice_ro3_story2_2": (("rogue_3_hp", 3),),
     ALT_CHOICE: (("rogue_3_feature_ending_2", 1),),
 }
 
@@ -108,6 +110,11 @@ def sigils_found(current):
 def scene(current, scene_id):
     blocked = ALT_CHOICE if not has_route_relic(current, HELMET) else None
     choices = [choice for choice in SCENES[scene_id] if choice != MARKET_CHOICE or not sigils_found(current)]
+    if scene_id == PREMONITION and (pending := roguelike_pending(current, "SCENE")):
+        # Older saves offered leave instead of 拿取资源 on this page.
+        saved = pending["content"]["scene"]
+        if saved["id"] == scene_id and "choice_leave" in saved["choices"]:
+            choices = (SEARCH, "choice_leave")
     return route_scene(
         THEME, scene_id, choices, REWARDS, blocked,
         costs={MARKET_CHOICE: ((COLLAPSE, 4),)},

@@ -71,7 +71,8 @@ ENTRIES = (
     *(RelicEffect(id=key) for key in (
         "add_node_refresh_count", "battle_extra_recruit", "battle_extra_recruit_ticket", "battle_extra_relic",
         "change_reward", "condition_node_into_reward", "direct_upgrade", "inspiration_extra_reward",
-        "next_recruit_upgrade_char_buff", "node_into_reward", "player_level_rewards", "recruit_cost", "up_reward",
+        "next_recruit_upgrade_char_buff", "node_into_reward", "player_level_rewards", "recruit_cost",
+        "recruit_extra_prob", "up_reward",
     )),
 )
 

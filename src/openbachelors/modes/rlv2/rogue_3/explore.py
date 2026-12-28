@@ -9,6 +9,7 @@ from ....util.faketime import faketime
 from ...run_economy import economy, floor_value
 from ..battle_report import report_events
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
+from ..init_support import insert_opening_page
 from ..items import available_run_relics
 from ..map import stage_choices
 from ..relic_draw import draw_relics
@@ -51,14 +52,9 @@ def may_retreat(run):
 def add_tool_page(current):
     """Let the player choose the first 调查装备 after the squad."""
     tools = roguelike_theme(current["game"]["theme"])["exploreTools"]
-    pages = current["player"]["pending"].copy()
-    pages.insert(1, {"index": "e_3", "type": TOOL_PAGE, "content": {"initExploreTool": {
+    insert_opening_page(current, {"index": "e_3", "type": TOOL_PAGE, "content": {"initExploreTool": {
         "step": [], "items": {str(number): {"id": tool, "count": 1} for number, (tool, _) in enumerate(tools)},
     }}})
-    for number, page in enumerate(pages, 1):
-        [content] = page["content"].values()
-        content["step"] = [number, len(pages)]
-    current["player"]["pending"] = pages
 
 
 def add_tool(current, item_id):

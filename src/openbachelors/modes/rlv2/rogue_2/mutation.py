@@ -6,6 +6,8 @@ from .san_check import WATER_RULES
 
 
 EVOLUTION = "rogue_2_mutation_19"
+IMMEDIATE = "immediate_mutation"
+ON_FLOOR = "zone_into_mutation"
 # (lowest difficulty, numbers of the kinds of which a run takes one)
 MUTATION_KINDS = ((17, range(13, 19)), (16, range(9, 13)), (0, range(1, 5)))
 

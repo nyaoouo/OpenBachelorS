@@ -20,10 +20,10 @@ ENDING = "ro4_ending_5"
 
 _DONOR_BATTLES = {(4, "zone_4", "ro4_n_4_10"), (5, "zone_5", "ro4_e_5_9")}
 _SHADOW_FULL_HP = 10000
-_FIFTH_BOSSES = ("ro4_b_4", "ro4_b_5")
+_FIFTH_BOSSES = ("ro4_b_4", "ro4_b_5", "ro4_b_4_b", "ro4_b_5_b")
 _PREDECESSORS = {
     "angel": (_FIFTH_BOSSES, "zone_6", "ro4_b_6"),
-    "lotus": (("ro4_b_4_c", "ro4_b_5_c"), "zone_7", "ro4_b_7"),
+    "lotus": (("ro4_b_4_c", "ro4_b_5_c", "ro4_b_4_d", "ro4_b_5_d"), "zone_7", "ro4_b_7"),
 }
 _INTERMEDIATE_BOSSES = {destination[1:] for destination in _PREDECESSORS.values()}
 

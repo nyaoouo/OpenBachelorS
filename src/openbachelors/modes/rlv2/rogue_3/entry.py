@@ -8,10 +8,11 @@ from .course import COURSE
 from . import chaos, totem_buff, vision
 from .endings import end_zone
 from .explore import repair_own_floors
+from .init_support import INIT_SUPPORT
 from .monthly import MONTHLY
 from .nodes import NODES
 from .relic_unlocks import RELIC_UNLOCKS
-from .portal import mazes_passed
+from .portal import mazes_passed, relic_pool
 from .relics import GIFT_POOLS
 from .routes import router
 from .run import Rlv2Theme3BasicManager
@@ -25,6 +26,7 @@ ENTRY = Theme(
     monthly=with_common_tasks(MONTHLY),
     battle_pay=BATTLE_PAY,
     nodes=NODES,
+    init_support=INIT_SUPPORT,
     course=COURSE,
     archive=ARCHIVE,
     ending_lists=ENDING_LISTS,
@@ -38,6 +40,7 @@ ENTRY = Theme(
     end_zone=end_zone,
     relic_unlocks=RELIC_UNLOCKS,
     gift_pools=GIFT_POOLS,
+    relic_pool=relic_pool,
     resume_run=repair_own_floors,
     side_floors_passed=mazes_passed,
     most_floors_passed=7,

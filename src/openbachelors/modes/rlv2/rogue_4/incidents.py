@@ -12,6 +12,7 @@ from .rules import IDEA, inspiration_items
 
 
 LIFE = "rogue_4_hp"
+CHANGE_BOSS = "rogue_4_feature_change_zone_3_boss"
 HOPE_GRAFFITI = "rogue_4_relic_explore_2"
 HATRED_GRAFFITI = "rogue_4_relic_explore_3"
 BELL = "rogue_4_relic_explore_5"
@@ -96,6 +97,7 @@ INCIDENTS = {
     },
     "scene_ro4_normal7_enter": {
         "floors": (3,),
+        "effects": {"choice_ro4_normal7_1": CHANGE_BOSS},
         "scenes": {"scene_ro4_normal7_enter": (
             option("choice_ro4_normal7_1", (("rogue_4_population", 5),)),
             option("choice_ro4_normal7_2", (("rogue_4_population", 2),)),
@@ -425,6 +427,20 @@ SARKAZ_INCIDENTS = ThemeIncidents()
 
 class IncidentsMixin:
     """What a rogue_4 run does for its 不期而遇."""
+
+    def node_effect(self, effect, key):
+        if effect != CHANGE_BOSS:
+            return super().node_effect(effect, key)
+        # 卫国前夜 changes the existing encounter, including its naturally drawn variant.
+        current = self.player_data["rlv2"]["current"]
+        zone = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]
+        changes = {}
+        for _, buff in roguelike_theme(self.theme_id)["relics"][CHANGE_BOSS]["buffs"]:
+            fields = {row["key"]: row["valueStr"] for _, row in buff["blackboard"]}
+            changes[fields["from"]] = fields["to"]
+        for _, node in zone["nodes"]:
+            if "stage" in node and node["stage"] in changes:
+                node["stage"] = changes[node["stage"]]
 
     def hosted_content(self, scene_id):
         content = super().hosted_content(scene_id)

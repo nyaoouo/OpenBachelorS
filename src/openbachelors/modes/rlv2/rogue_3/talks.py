@@ -4,12 +4,12 @@ Amounts from the choice descriptions of the topic table; floors, places and resu
 """
 from ..event_battle import NODE_BATTLE
 from ..game import RUN_PROGRESS, roguelike_theme
-from ..incident import IncidentNodes
 from ..incident_events import ALL, option
 from ..month_team import MONTH_TEAM
 from ..nodes import register_host, register_node_content
 from ..route import STORY, end_column, insert_cell, put_scene
 from .depths import GOLD, HOPE, LIFE, Depths
+from .events import FLYER, SamiIncidents
 
 
 KIND = "STORY"
@@ -27,8 +27,6 @@ PLACES = {
 
 SHIELD, PURIFY = "rogue_3_shield", "rogue_3_chaos_purify"
 HAMMER = "rogue_3_relic_explore_6"
-# 拿走广告 in 特里蒙旅行社特派团
-_FLYER = ("chosen", "choice_ro3_relic1_6")
 
 _CLEAR_COLLAPSE = "choice_ro3_month2_1"
 _DEPTHS = Depths("month6", "talk", (option("choice_ro3_month6_23", (("pool_relic", 1),)),))
@@ -103,7 +101,7 @@ TALKS = {
         "floors": (),
         "scenes": {"scene_ro3_month8_enter": (
             option("choice_ro3_month8_1", (("pool_small_relic", 1),)),
-            option("choice_ro3_month8_2", (("pool_relic", 2),), gate=_FLYER),
+            option("choice_ro3_month8_2", (("pool_relic", 2),), gate=FLYER),
             option("choice_ro3_month8_3", (("pool_relic", 2),), ((HAMMER, 1),), gate=("relic", HAMMER)),
             option("choice_ro3_month8_4", ((SHIELD, 5), (HOPE, 8), (GOLD, 20))),
         )},
@@ -111,7 +109,7 @@ TALKS = {
 }
 
 
-class TalkNodes(IncidentNodes):
+class TalkNodes(SamiIncidents):
     """STORY content of the month squads; place_talk puts the node on its floor."""
 
     kind = KIND
@@ -126,12 +124,6 @@ class TalkNodes(IncidentNodes):
     def options(self, route, scene_id, record):
         drawn = _DEPTHS.options(route, scene_id, record["tries"] if "tries" in record else 0)
         return super().options(route, scene_id, record) if drawn is None else drawn
-
-    def gate_open(self, route, gate):
-        if gate is not None and gate[0] == "chosen":
-            facts = route.player_data.extra_save.save_obj[RUN_PROGRESS].get("facts", ())
-            return any(fact["kind"] == "choice_resolve" and fact["choiceId"] == gate[1] for fact in facts)
-        return super().gate_open(route, gate)
 
     def outcome(self, route, scene_id, choice_id, record):
         tries = record["tries"] if "tries" in record else 0

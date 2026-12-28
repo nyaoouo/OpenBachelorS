@@ -29,6 +29,7 @@ from .events import INFORMANT_MET, INFORMANT_SCENE, EventMixin
 from .exits import BLACKFLOW_HOPE, BLACKFLOW_PASSAGES, ExitMixin
 from .dance import danced_with_sap, note_dance
 from .guide import GuideMixin
+from .init_support import InitSupportMixin
 from .masters import MasterMixin
 from .memory import MemoryMixin, memory_floors
 from .portal import PORTAL_NODE, PortalMixin
@@ -296,7 +297,7 @@ BLACKFLOW_RANDOM_RECRUIT_POOLS = (
 class Rlv2Theme6BasicManager(
     RelicMixin, MemoryMixin, EventMixin, ExitMixin, DuelMixin,
     PortalMixin, ResidentMixin, PeacekeeperMixin, PuppyMixin, GuideMixin,
-    MasterMixin, EmployRoute, Rlv2BasicManager,
+    MasterMixin, InitSupportMixin, EmployRoute, Rlv2BasicManager,
 ):
     def __init__(self, player_data, theme_id, request_json, response):
         super().__init__(player_data, theme_id, request_json, response)
@@ -681,6 +682,7 @@ class Rlv2Theme6BasicManager(
             self.grant_pioneer_start(current, band, scrap, progress)
             for _ in range(starting_seeds(run)):
                 add_scrap(scrap, progress, "rogue_6_scrap_G_01")
+            self.unpack_init_support(current)
         else:
             current["module"]["scrap"] = {
                 "activeVehicle": {"isWalk": false, "instId": "s_1"},
@@ -715,6 +717,7 @@ class Rlv2Theme6BasicManager(
         cursor["position"] = zone_start(
             self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}), cursor["zone"],
         )
+        self.zone_reached(current)
         self.sync_weather(current)
         self.reveal_vision(current)
         self.grant_zone_employed(current)
@@ -2831,7 +2834,7 @@ class Rlv2Theme6BasicManager(
         player["state"] = "WAIT_MOVE"
         player["pending"] = []
         self.leave_node(advance_floor=True, arrival_steps=plan["stepRemain"])
-        current["module"]["gridZone"]["stepRemain"] = plan["stepRemain"]
+        current["module"]["gridZone"]["stepRemain"] = plan["stepRemain"] + self.zone_steps(current)
 
     def rlv2_finishBattleReward(self):
         if not self.has_route_rules():
@@ -2910,6 +2913,7 @@ class Rlv2Theme6BasicManager(
             self.grant_pioneer_zone_scrap(current)
             self.enter_fog_zone(current)
             self.grant_zone_employed(current)
+            self.zone_reached(current)
         self.reveal_vision(current)
         zone_key = str(cursor["zone"])
         if generated_zones is not None and cursor["zone"] != previous_zone and zone_key not in generated_zones:

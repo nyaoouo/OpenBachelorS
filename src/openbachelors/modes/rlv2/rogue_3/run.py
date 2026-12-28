@@ -359,6 +359,11 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
                 if item_id == "rogue_3_vision":
                     sami_route.add_vision(current, count)
                     note_vision(self, current)
+                elif item_id == "pool_battle_only":
+                    item_id = self.resolve_node_pool(item_id, f"{self.procedural_seed()}:totem:{key}:0")
+                    if item_id is None:
+                        continue
+                    self.add_run_relic(item_id)
                 elif item_id in theme["items"]:
                     apply_run_resource(prop, theme["items"][item_id]["type"], count)
                 else:
@@ -534,17 +539,18 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
             (step["position"]["x"], step["position"]["y"]) for step in player["trace"].copy()
             if step["zone"] == cursor["zone"]
         }
+        maze = self.maze(current)[0] is not None
         pool = totem_rules.candidates(
             layout, effect, nodes, kinds, totem_rules.origin_node(nodes, position), passed,
-            maze=self.maze(current)[0] is not None,
+            maze=maze,
         )
         floor = self.logical_floor(cursor["zone"])
         rng = Random(f"{progress['map_seed']}:totem:{floor}:{len(progress.get('facts', ()))}")
-        targets = totem_rules.pick_targets(layout, pool, requested, rng) if pool else None
+        targets = totem_rules.pick_targets(layout, pool, requested, rng, nodes) if pool else None
         if targets is None:
             return self.unavailable_theme_action()
 
-        plan = totem_rules.effect_plan(layout, effect, targets)
+        plan = totem_rules.effect_plan(layout, effect, targets, maze)
         hosted_kind = plan["retype"] if plan["retype"] in NODE_KINDS else None
         if hosted_kind is not None and not self.can_retype_targets(cursor["zone"], targets, hosted_kind):
             return self.unavailable_theme_action()

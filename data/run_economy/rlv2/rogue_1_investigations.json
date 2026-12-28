@@ -19,19 +19,16 @@
     "battle.ticket_weights": {"value": {"pioneer": 0, "warrior": 0, "tank": 0, "sniper": 5, "caster": 5, "support": 1, "medic": 1, "special": 0}, "source": "prts, battles no longer drop 先锋、近卫、重装、特种招募券; the weights of the others: local, PRTS says 大幅提升 without a number"},
     "battle.boss_ticket_weights": {"value": {"double_1": 0, "double_2": 0, "double_3": 2000, "double_4": 2000, "quad_melee": 100, "quad_ranged": 800, "quad_melee_discount": 100, "quad_ranged_discount": 800, "all": 189, "all_discount": 171}, "source": "prts, battles no longer drop 突击协议 and 堡垒协议招募券; the weights of the others: local, those of the season with more for the classes of the entry"},
     "relic.favoured_weights": {"value": {"sniper": 8, "caster": 8}, "source": "local, PRTS says 大幅提升 without a number"},
-    "shop.ticket_classes": {"value": [["pioneer", "medic"], ["sniper", "caster", "medic"]], "source": "prts, floor I sells one 先锋招募券 and one 医疗招募券; deeper floors: local, 大幅提升 without a number"},
-    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, “影子” raises the chance of a temporary operator without a number"}
+    "shop.ticket_classes": {"value": [["pioneer", "medic"], ["sniper", "caster", "medic"]], "source": "prts, floor I sells one 先锋招募券 and one 医疗招募券; deeper floors: local, 大幅提升 without a number"}
   },
   "rogue_1_challenge_05": {
     "battle.ticket_weights": {"value": {"pioneer": 1, "warrior": 5, "tank": 5, "sniper": 0, "caster": 0, "support": 0, "medic": 0, "special": 1}, "source": "prts, battles no longer drop 狙击、术师、辅助、医疗招募券; the weights of the others: local, PRTS says 大幅提升 without a number"},
     "battle.boss_ticket_weights": {"value": {"double_1": 2000, "double_2": 2000, "double_3": 0, "double_4": 0, "quad_melee": 800, "quad_ranged": 100, "quad_melee_discount": 800, "quad_ranged_discount": 100, "all": 189, "all_discount": 171}, "source": "prts, battles no longer drop 远程协议 and 破坏协议招募券; the weights of the others: local, those of the season with more for the classes of the entry"},
     "relic.favoured_weights": {"value": {"warrior": 8, "tank": 8}, "source": "local, PRTS says 大幅提升 without a number"},
-    "shop.ticket_classes": {"value": [["pioneer", "medic"], ["warrior", "tank", "medic"]], "source": "prts, floor I sells one 先锋招募券 and one 医疗招募券; deeper floors: local, 大幅提升 without a number"},
-    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, “影子” raises the chance of a temporary operator without a number"}
+    "shop.ticket_classes": {"value": [["pioneer", "medic"], ["warrior", "tank", "medic"]], "source": "prts, floor I sells one 先锋招募券 and one 医疗招募券; deeper floors: local, 大幅提升 without a number"}
   },
   "rogue_1_challenge_06": {
-    "variation.fixed": {"value": ["variation_2"], "source": "official text, 持续触发“盲目的”幻觉"},
-    "recruit.temp_chance": {"value": {"TIER_4": 0.25, "TIER_5": 0.2, "TIER_6": 0.05}, "source": "local, “影子” raises the chance of a temporary operator without a number"}
+    "variation.fixed": {"value": ["variation_2"], "source": "official text, 持续触发“盲目的”幻觉"}
   },
   "rogue_1_challenge_07": {
     "floor.first_weights": {"value": [{"incident": 2, "rest": 1, "entertainment": 1}], "source": "prts, no battles but 险路恶敌 on floors I to V; the weights: local"},
