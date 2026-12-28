@@ -13,13 +13,16 @@ from .coin_gain import shop_coins
 from .copper import DIVINATION_KIT, active_coins, change_target
 from .refresh import YAN_REFRESH_RULE, kit_count, refresh_surcharge, spend_kit
 from .relics import SKY_CANDLE
+from .rules import SKY_SHOP
 from .sky import candles, gain_candles, in_sky, module_zone, spend_candles
 from .sky_nodes import SkyNode
 from .squads import apply_merchant_discount
 from .stash import PROFESSIONS, TICKET_PREFIX
+from .wrath import TOWER, free_good, merchant_level, plays_wrath
 
 
 THEME = "rogue_5"
+SHOP_PREFIX = "zonesky_1_shop_"
 LIFE = "rogue_5_hp"
 BOX = "rogue_5_relic_final_5"
 BOX_PRICE = 5  # life, PRTS 岁的界园志异 458419
@@ -27,6 +30,11 @@ REFRESH_TALENT = "rogue_5_outbuff_29"  # 纺锤篇
 REFRESH_STATE = "skyRefresh"  # key of the run progress
 CANDLE_TYPE = "SPECIAL_ZONE_AP"
 KIT_TYPE = "DIVINATION_KIT"
+
+
+def bank_closed(shop):
+    """Keep investment closed at 易与, including shops from older runs."""
+    return "id" in shop and (shop["id"] == SKY_SHOP or shop["id"].startswith(SHOP_PREFIX))
 
 
 def bare_shop(rng, zone_id, grade, taken):
@@ -56,7 +64,7 @@ def open_shop(route, current, node_id, record):
     if "goods" not in record:
         record["first"] = not sky["shops"]
         sky["shops"].append(node_id)
-        record["shop"] = f"zonesky_1_shop_{len(sky['shops'])}"
+        record["shop"] = f"{SHOP_PREFIX}{len(sky['shops'])}"
         record["goods"] = route.sky_goods(current, record)
     goods = [good.copy() for good in record["goods"]]
     for good in goods:
@@ -134,13 +142,16 @@ class SkyShopRoute:
         return pending
 
     def sky_goods(self, current, record):
-        """A new shelf of 易与; until it is bought, 无封长盒 takes the place of a relic in the first shop of a run."""
+        """无封长盒 stays on the first 易与 until bought. 醒时塔 leaves on the first refresh."""
         theme = roguelike_theme(THEME)
         offers = [(BOX, BOX_PRICE)] if record["first"] and not self.has_relic(BOX) and self.ending_open("box") else []
         relics = [row for row in self.sky_relics(current) if not gold_relic(theme, row[0])]
-        slots, prices = economy("sky.relic_slots") - len(offers), economy("sky.relic_price")
+        tower = record["first"] and "goods" not in record and plays_wrath(current)
+        slots, prices = economy("sky.relic_slots") - len(offers) - int(tower), economy("sky.relic_price")
         shelf = draw_relics(run_random, relics, slots, self.shelf_rarity(current))
         offers += [(item_id, prices[rarity]) for item_id, rarity in shelf]
+        if tower:
+            offers.insert(1, (TOWER, economy("sky.tower_price")))
         offers.append((f"{TICKET_PREFIX}{run_random.choice(PROFESSIONS)}", economy("sky.ticket_price")))
         if self.takes_coins(current):
             known = [*self.held_coins(current), *shelf_coins(self.sky_progress())]
@@ -160,10 +171,14 @@ class SkyShopRoute:
             for index, (item_id, price) in enumerate(offers)
         ]
         self.price_sky_goods(current, goods)
+        if merchant_level(current) == 0:
+            free_good(goods)
         return goods
 
     def price_sky_goods(self, current, goods):
         """The prices of today: the coins thrown differ from visit to visit."""
+        # The price of 醒时塔 and the free slot chosen by 午商 stay with the shelf.
+        goods = [good for good in goods if good["itemId"] != TOWER and good["priceCount"]]
         for good in goods:
             good.update(priceCount=good["origCost"], displayPriceChg=False)
         # Half a point of life counts as one [P 午商梭].

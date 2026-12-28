@@ -13,6 +13,7 @@ from .nodes import NODES
 from .routes import router
 from .sky import sky_floors_passed
 from .sky_effects import sky_relic_pool
+from .sky_shop import bank_closed
 from .relic_unlocks import RELIC_UNLOCKS
 from .run import Rlv2Theme5BasicManager
 from .talents import ending_paid
@@ -21,6 +22,7 @@ from .talents import ending_paid
 ENTRY = Theme(
     id="rogue_5",
     manager=Rlv2Theme5BasicManager,
+    bank_closed=bank_closed,
     investigations=INVESTIGATIONS,
     router=router,
     monthly=with_common_tasks(MONTHLY),

@@ -33,9 +33,11 @@ MORE_OPTIONS_STEP, MORE_OPTIONS = "temp_update_2", 5
 HELPER_STEP = "temp_update_3"
 HELPER_CHOICE, HELPER_REWARD = "choice_ro4_rest3_11", ("rogue_4_recruit_ticket_all", 1)
 PATHS_STEP = "node_update_5"
+# §1 of 安全的角落 also ends the 年代.
+CLEARING_CHOICE = "choice_ro4_rest1_5"
 # §1 to §4 of 安全的角落 put a better option in the place of one of the usual ones.
 BETTER_CHOICES = {
-    "choice_ro4_rest1_1": ("node_update_1", "choice_ro4_rest1_5", ("rogue_4_hpmax", 3)),
+    "choice_ro4_rest1_1": ("node_update_1", CLEARING_CHOICE, ("rogue_4_hpmax", 3)),
     "choice_ro4_rest1_7": ("node_update_2", "choice_ro4_rest1_8", ("rogue_4_fragment_I_1", 3)),
     "choice_ro4_rest1_9": ("node_update_3", "choice_ro4_rest1_10", ("rogue_4_max_weight", 3)),
     "choice_ro4_rest1_4": ("node_update_4", "choice_ro4_rest1_6", ("rogue_4_squad_capacity", 2)),
@@ -135,6 +137,11 @@ class UpgradedCorner(SafeCornerNodes):
         if choice_id == HELPER_CHOICE:
             return [HELPER_REWARD]
         return super().rewards(route, scene_id, choice_id, record)
+
+    def chosen(self, route, record, scene_id, choice_id):
+        if choice_id == CLEARING_CHOICE:
+            route.clear_disaster(route.player_data["rlv2"]["current"])
+        return super().chosen(route, record, scene_id, choice_id)
 
 
 CORNER = UpgradedCorner()

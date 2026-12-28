@@ -7,6 +7,7 @@ from ..incident import INCIDENT_NODES, IncidentNodes
 from ..incident_events import ALL, WISH_POOL, option
 from ..items import available_run_relics
 from ..relic_draw import draw_relics
+from .disaster import ENTER_PROSPERITY
 from .rules import IDEA, inspiration_items
 
 
@@ -77,6 +78,16 @@ INCIDENTS = {
             option("choice_ro4_normal3_1", (("rogue_4_squad_capacity", 1), (BELL, 1))),
             option("choice_ro4_normal3_2", (("rogue_4_gold", 5), (BELL, 1))),
             option("choice_ro4_normal3_3"),
+        )},
+    },
+    # 修正时代
+    "scene_ro4_normal6_enter": {
+        "floors": (3, 4, 5, 6),
+        "effects": {"choice_ro4_normal6_1": ENTER_PROSPERITY, "choice_ro4_normal6_2": ENTER_PROSPERITY},
+        "scenes": {"scene_ro4_normal6_enter": (
+            option("choice_ro4_normal6_1", costs=(("rogue_4_gold", 5),)),
+            option("choice_ro4_normal6_2", costs=((IDEA, 1),)),
+            option("choice_ro4_normal6_3"),
         )},
     },
     "scene_ro4_normal7_enter": {

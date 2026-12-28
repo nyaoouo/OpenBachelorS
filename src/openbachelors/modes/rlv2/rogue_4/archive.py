@@ -1,7 +1,8 @@
-"""rogue_4 萨卡兹的无终奇语: 思绪 on the archive and the settlement page, and its 结局档案."""
+"""rogue_4 萨卡兹的无终奇语: 思绪 on the archive and the settlement page, 年代 on the archive, and its 结局档案."""
 from ..base import ArchivePage, EndbookChapter
 from ..battle_report import skill_uses
 from ..endbook import at_most
+from .disaster import changes
 
 
 # 特蕾西娅，黑冠圣贤, whose only skill is 意志震荡
@@ -18,7 +19,11 @@ def _fragments_gained(current, run):
     return [piece["id"] for piece in module["fragment"]["fragments"].values()] if "fragment" in module else []
 
 
-ARCHIVE = (ArchivePage(page="fragment", met=_fragments_gained),)
+def _disasters_met(current, run):
+    return [fact["disasterId"] for fact in changes(run.get("facts", ())) if fact["gain"]]
+
+
+ARCHIVE = (ArchivePage(page="fragment", met=_fragments_gained), ArchivePage(page="disaster", met=_disasters_met))
 ENDING_LISTS = {"fragmentList": _fragments_gained}
 ENDBOOK = {
     # The event is logged by each 黑棺 which appears.

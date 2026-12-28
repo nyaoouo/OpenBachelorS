@@ -18,6 +18,7 @@ from .sky import (
 from .sky_map import CLOSE, FINISH, LOCK, UNLOCK
 from .squads import squad_fields
 from .stash import stash_use_event
+from .wrath import pacify_wrath
 
 
 # Effect keys of the table.
@@ -172,8 +173,11 @@ class SkyEffectRoute:
     def add_run_relic(self, item_id):
         slot = super().add_run_relic(item_id)
         if self.player_data.is_opening and in_sky(current := self.player_data["rlv2"]["current"]):
+            rows = list(item_rows(item_id))
+            if any(kind == "wrath_pacify" for kind, _ in rows):
+                pacify_wrath(self, current)
             opened = [
-                fields["id"]["valueStr"] for kind, fields in item_rows(item_id)
+                fields["id"]["valueStr"] for kind, fields in rows
                 if kind == "immediate_reward" and "zone_type" in fields
             ]
             if opened:

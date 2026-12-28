@@ -9,6 +9,7 @@ from ..relic_draw import draw_relics
 from ..relic_gifts import gifts
 from ..route import theme_module
 from . import node_upgrade
+from .disaster import more_failures
 from .relics import INTERPRETED
 from .rules import ALCHEMY
 
@@ -55,7 +56,8 @@ def recipe(piece_ids, values, held):
 
 def random_result(row, rng, current, relics):
     """Outcome of a recipe without fixed product; relics are (id, rarity) the run may still get."""
-    if rng.random() < economy("alchemy.fail_chance")[node_upgrade.upgraded(current, FAIL_STEP)]:
+    fail_chance = economy("alchemy.fail_chance")[node_upgrade.upgraded(current, FAIL_STEP)] + more_failures(current)
+    if rng.random() < fail_chance:
         return {"items": [{"id": FAIL_ITEM, "count": 1}], "isSSR": False, "isFail": True}
     rare = node_upgrade.upgraded(current, RARE_STEP) and rng.random() < (
         economy("alchemy.rare_chance")[node_upgrade.upgraded(current, RAISED_STEP)]
@@ -74,9 +76,9 @@ def random_result(row, rng, current, relics):
     return {"items": [item], "isSSR": False, "isFail": False}
 
 
-def alchemy_pending():
-    # 哲学年代, the only thing that locks the node, is not built.
-    return {"index": "e_24", "type": "ALCHEMY", "content": {"alchemy": {"canAlchemy": True}}}
+def alchemy_pending(locked=False):
+    # The client says of a node which cannot interpret that 哲学年代 closes it.
+    return {"index": "e_24", "type": "ALCHEMY", "content": {"alchemy": {"canAlchemy": not locked}}}
 
 
 def reward_pending(result):
@@ -118,7 +120,7 @@ class AlchemyMixin:
             return False
         current = self.player_data["rlv2"]["current"]
         current["player"]["state"] = "PENDING"
-        current["player"]["pending"] = [alchemy_pending()]
+        current["player"]["pending"] = [alchemy_pending(self.locks_alchemy(current))]
         return True
 
     def node_type_name(self, node):
@@ -128,11 +130,14 @@ class AlchemyMixin:
 
     def rlv2_alchemy(self):
         current = self.player_data["rlv2"]["current"]
-        if roguelike_pending(current, "ALCHEMY") is None:
+        pending = roguelike_pending(current, "ALCHEMY")
+        if pending is None:
             return self.unavailable_theme_action()
         if self.request_json.get("leave"):
             self.finish_story_scene()
             return
+        if not pending["content"]["alchemy"]["canAlchemy"]:
+            return self.unavailable_theme_action()
         indices = self.request_json.get("fragmentIndex")
         selected = ingredients(current, indices)
         if selected is None:

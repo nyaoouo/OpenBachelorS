@@ -98,6 +98,7 @@ from .sky import SCENES as SKY_HOST, has_sky, in_sky
 from .sky_gate import GATE_NODE
 from .sky_map import ZONE_INDEXES
 from .refresh import spend_kit, kit_count
+from .wrath import free_good, mark_up, merchant_level
 from .squads import (
     SQUAD_RELIC_POOLS,
     apply_merchant_discount,
@@ -1349,9 +1350,27 @@ class RulesRoute(NodeHooks):
             })
         if self.procedural_seed() is not None:
             current = self.player_data["rlv2"]["current"]
-            coins = [fields for _, fields in active_coins(current, "shop_discount_rarity")]
-            apply_merchant_discount(current, goods, coins)
+            level = merchant_level(current)
+            self.price_merchant_goods(current, goods, level)
+            if level == 0:
+                free_good(goods)
         return goods
+
+    def price_merchant_goods(self, current, goods, level):
+        coins = [fields for _, fields in active_coins(current, "shop_discount_rarity")]
+        apply_merchant_discount(current, goods, coins)
+        if level:
+            mark_up(goods, level)
+
+    def save_shop(self, current, event, shop):
+        super().save_shop(current, event, shop)
+        if level := merchant_level(current):
+            # A newly bought discount changes the base on which 午商 is charged.
+            remaining = [good for good in shop["goods"] if good["count"]]
+            for good in remaining:
+                good["priceCount"] = good["origCost"]
+            discount_goods(roguelike_theme(THEME), current["inventory"], remaining)
+            self.price_merchant_goods(current, remaining, level)
 
     def buy_normal_goods(self, current, route, pending):
         if route is None or route.get("candle") is None or pending is None:

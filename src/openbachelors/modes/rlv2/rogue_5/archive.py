@@ -4,6 +4,7 @@ from collections import Counter
 from ..archive import archive_page
 from ..base import ArchivePage, EndbookChapter
 from ..endbook import at_most
+from .wrath_buffs import PROFESSIONS_DRAWN
 
 
 # 望向阴影
@@ -34,13 +35,22 @@ def _coins_listed(detail):
     return {coin for row in archive_page(detail, "copper").values() for coin in row["coppersInGroup"]}
 
 
+def _wraths_met(current, run):
+    held = current["module"].get("wrath", {}).get("wraths", ())
+    seen = {*held, *(fact["cost"] for fact in run.get("facts", ()) if fact["kind"] == "wrath_pacify")}
+    return {item.rpartition("_")[0] if item in PROFESSIONS_DRAWN else item for item in seen}
+
+
 def _looked_into_shade(current, run):
     return any(
         fact["kind"] == "choice_resolve" and fact["choiceId"] == _SHADE_CHOICE for fact in run.get("facts", ())
     )
 
 
-ARCHIVE = (ArchivePage(page="copper", met=_coins_met, listed=_coins_listed),)
+ARCHIVE = (
+    ArchivePage(page="copper", met=_coins_met, listed=_coins_listed),
+    ArchivePage(page="wrath", met=_wraths_met),
+)
 ENDING_LISTS = {"copperCounter": _coins_gained}
 ENDBOOK = {
     "endbook_rogue_5_1_3": EndbookChapter(battle=at_most("dylbhm_switch_yinyang", 8)),

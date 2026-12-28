@@ -6,6 +6,7 @@ from ..items import apply_run_resource
 from ..relics import add_relic_layers, relic_fields
 from .copper import LEVELS, coin_levels, count_level
 from .memory import YAN_SCOPE
+from .wrath import TOWER
 
 
 THEME = "rogue_5"
@@ -112,6 +113,7 @@ def _double_one(theme, prop, buff, is_band):
 
 EFFECTS = (
     RelicEffect(id="item_rand_multiply", picked_up=_double_one),
+    RelicEffect(id="wrath_pacify"),
     RelicEffect(id="layer_copper_owned", owned_layer=_coins_owned),
     RelicEffect(id="copper_draw_reward_lucky_level"),
     RelicEffect(id="copper_gain_reward"),
@@ -133,6 +135,7 @@ EFFECTS = (
 
 RELICS = (
     Relic(id=YAN_SCOPE, own_route=True),
+    Relic(id=TOWER, handed_out=True),
     Relic(id="rogue_5_relic_richg_1", handed_out=True),
     # 四时丹青毫 comes from 禳解 only (PRTS); 四方绘料 stays at random while the 禳解 of the floors is not built.
     Relic(id="rogue_5_relic_cardg_2", handed_out=True),

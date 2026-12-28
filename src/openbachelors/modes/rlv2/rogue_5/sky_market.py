@@ -7,9 +7,10 @@ from ..items import apply_run_resource
 from .copper import DIVINATION_KIT
 from .memory import YAN_MOJI, YAN_SCOPE
 from .relics import SKY_CANDLE
-from .sky import RANDOM_RELIC, RARER_RELIC
+from .sky import RANDOM_RELIC, RARER_RELIC, candles
 from .sky_map import ZONE_INDEXES
 from .sky_nodes import SkyNode
+from .wrath import can_pacify, pacify_wrath
 
 
 GOLD, LIFE, HOPE = "rogue_5_gold", "rogue_5_hp", "rogue_5_population"
@@ -66,10 +67,20 @@ def _ruler_scenes(ways, family):
     return scenes, {f"choice_ro5_{family}_{number}": "ruler" for number in numbers}
 
 
+def _gold_exchange(route):
+    current = route.player_data["rlv2"]["current"]
+    return can_pacify(current) and current["player"]["property"]["gold"] > 0
+
+
+def _candle_exchange(route):
+    current = route.player_data["rlv2"]["current"]
+    return can_pacify(current) and candles(current) > 2
+
+
 def _market():
     scenes = {
         MARKET: (
-            _option(43), _option(31),
+            _option(43), _option(39), _option(36), _option(31),
             _option(30, gate=("all", ("relic", YAN_MOJI), ("at_most", MERCILESS, 0))), _option(34),
         ),
         _scene(26): (
@@ -79,13 +90,22 @@ def _market():
         ),
         _scene(19): (_option(32, (YAN_SCOPE, 1), (LIFE_LIMIT, 5)), _option(34)),
         _scene(20): (_option(33),),
+        _scene(21): (_option(35), _option(40)),
         _scene(23): (_option(37, (MERCILESS, 1)), _option(38)),
+        _scene(25): (_option(41, cost=(SKY_CANDLE, 2)), _option(42)),
     }
     for _, after, again, way_out, cost, gain in TRADES:
         scenes[_scene(after)] = _option(again, gain, cost), _option(way_out)
     ruler, effects = _ruler_scenes(RULER_WAYS, "market")
     scenes.update(ruler)
-    return {"floors": (), "bespoke": True, "scenes": scenes, "effects": {**effects, "choice_ro5_market_32": "scope"}}
+    effects.update({
+        "choice_ro5_market_32": "scope", "choice_ro5_market_35": "wrath_gold", "choice_ro5_market_41": "wrath_candles",
+    })
+    conditions = {
+        "choice_ro5_market_36": _gold_exchange, "choice_ro5_market_35": _gold_exchange,
+        "choice_ro5_market_39": _candle_exchange, "choice_ro5_market_41": _candle_exchange,
+    }
+    return {"floors": (), "bespoke": True, "scenes": scenes, "effects": effects, "conditions": conditions}
 
 
 def _past_market():
@@ -136,6 +156,18 @@ def open_past_market(route, sky, record):
     route.show_story_scene(PAST_MARKET)
 
 
+def exchange_gold(route, key):
+    current = route.player_data["rlv2"]["current"]
+    count = current["player"]["property"]["gold"]
+    route.pay_node_cost(current, {"type": "GOLD", "count": count})
+    route.record_item("item_spend", GOLD, count, "yan_sky")
+    pacify_wrath(route, current)
+
+
+def exchange_candles(route, key):
+    pacify_wrath(route, route.player_data["rlv2"]["current"])
+
+
 def buy_candles(route, key):
     number = int(route.request_json["choice"].rpartition("_")[2])
     route.sky_progress().setdefault(CANDLES_SOLD, []).append(number)
@@ -159,5 +191,8 @@ def take_scope(route, key):
 
 NODES = (SkyNode(
     id="MARKET", type=256, opened=open_market, scenes={MARKET: _market(), PAST_MARKET: _past_market()},
-    effects={"ruler": take_ruler_way, "scope": take_scope, "candles": buy_candles},
+    effects={
+        "ruler": take_ruler_way, "scope": take_scope, "candles": buy_candles,
+        "wrath_gold": exchange_gold, "wrath_candles": exchange_candles,
+    },
 ),)

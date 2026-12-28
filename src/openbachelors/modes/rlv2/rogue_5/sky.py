@@ -11,7 +11,7 @@ from ..incident import IncidentNodes, event_of
 from ..nodes import register_host
 from ..recruit import candle_recruit_delta
 from ..relic_draw import draw_relics
-from ..relics import node_rewards
+from ..relics import BATTLE_NODES, node_rewards
 from ..route import theme_module
 from .candle import YAN_CANDLE_BUFF
 from .challenge import KEPT_CANDLES, SKY_SHAPES
@@ -23,6 +23,7 @@ from .sky_gate import (
 from .sky_map import CLOSE, FINISH, LOCK, ORIGINS, UNLOCK, ZONE_INDEXES, build_sky
 from .sky_nodes import SKY_NODES
 from .stash import stash_use_event
+from .wrath import nonbattle_loss
 
 
 THEME = "rogue_5"
@@ -327,6 +328,8 @@ class SkyRoute:
         return super().node_type_name(node)
 
     def pay_relic_node_rewards(self, theme, current, node_type):
+        if node_type not in BATTLE_NODES.values() and node_type.removeprefix("SKY_") not in BATTLES:
+            nonbattle_loss(self, current)
         if not in_sky(current):
             return super().pay_relic_node_rewards(theme, current, node_type)
         player = current["player"]

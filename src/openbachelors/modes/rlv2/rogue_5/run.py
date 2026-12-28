@@ -25,13 +25,14 @@ from .refresh import (
 )
 from .talents import BANK_SHARE, TalentRoute
 from .throws import ThrowRoute
+from .wrath import WrathRoute
 from ..run import Rlv2BasicManager
 from ....special_operator.in_run import run_masters
 
 
 class Rlv2Theme5BasicManager(
     SkyEffectRoute, SkyBattleRoute, SkyShopRoute, SkySwapRoute, SkyRoute, MasterRoute, WaitingBattleRoute, AgentRoute,
-    TalentRoute, CoinMoments, CoinRoute, ThrowRoute, RulesRoute, NodeSceneRoute, Rlv2BasicManager,
+    TalentRoute, CoinMoments, CoinRoute, ThrowRoute, WrathRoute, RulesRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
     def rlv2_createGame(self):
         super().rlv2_createGame()

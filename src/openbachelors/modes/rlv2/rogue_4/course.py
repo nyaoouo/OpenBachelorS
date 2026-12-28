@@ -1,5 +1,6 @@
-"""rogue_4 萨卡兹的无终奇语: 思绪, 去伪存真 and 印象固化 in the course of a run."""
+"""rogue_4 萨卡兹的无终奇语: 思绪, 去伪存真, 年代 and 印象固化 in the course of a run."""
 from ..base import CourseParts
+from .disaster import changes
 from .node_upgrade import table
 
 
@@ -16,6 +17,8 @@ def _node(run, row, facts):
     if made := _alchemy(run, facts):
         row["alchemy"] = {"reward": made}
         row["got"] = [gain for gain in row["got"] if gain not in made]
+    if shown := [{"gain": fact["gain"], "disasterId": fact["disasterId"]} for fact in changes(facts)]:
+        row["module"]["disaster"] = {"changeList": shown}
     pieces = run.current["module"]["fragment"]["fragments"] if "fragment" in run.current["module"] else {}
     used, lost = [], []
     for fact in facts:

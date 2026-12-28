@@ -28,6 +28,7 @@ from . import rules as sarkaz_route
 from ..battle_report import report_events
 from .alchemy import AlchemyMixin
 from .difficulty import floor_gifts
+from .disaster import DisasterMixin
 from .incidents import IncidentsMixin
 from .memory import MemoryMixin
 from .node_upgrade import NodeUpgradeMixin
@@ -71,7 +72,7 @@ from ..run import LEFT_BATTLE, Rlv2BasicManager
 class Rlv2Theme4BasicManager(
     WaitingBattleRoute, DuelMixin, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
     ThoughtMixin, TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
-    WeightMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
+    DisasterMixin, WeightMixin, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
 ):
     theme_route = sarkaz_route
 
@@ -88,6 +89,7 @@ class Rlv2Theme4BasicManager(
 
     def start_run(self, rlv2_obj, progress, detail, recruit_groups):
         self.init_fragment_module(rlv2_obj)
+        self.restore_disaster_module(rlv2_obj)
         self.grant_start_talent_ideas(rlv2_obj)
         self.start_node_upgrade(rlv2_obj, progress)
         self.recall_last_run(rlv2_obj["game"], progress)
@@ -148,14 +150,15 @@ class Rlv2Theme4BasicManager(
             return super().grant_story_reward(current, prop, reward)
         reward["instId"] = sarkaz_route.add_fragment(current, reward["id"], int(faketime()))
 
-    def restore_fragment_module(self):
-        """Runs saved before every grade had 思绪 get the empty module."""
+    def restore_modules(self):
+        """Runs saved before every grade had 思绪, or before there were 年代, get the empty modules."""
         current = self.player_data["rlv2"]["current"]
         module = current["module"]
         if not self.player_data.is_opening or module is None:
             return
         if "fragment" not in module:
             self.init_fragment_module(current)
+        self.restore_disaster_module(current)
         self.reconcile_carry(current)
 
     def initial_weight_limit(self, current):
@@ -1553,14 +1556,16 @@ class Rlv2Theme4BasicManager(
         return True
 
     def move_angel_cursor(self, player, cursor):
+        self.pass_disaster_step(self.player_data["rlv2"]["current"], cursor["zone"])
         player["cursor"] = cursor
         player["state"] = "WAIT_MOVE"
         player["pending"] = []
         self.sync_riddles(self.player_data["rlv2"]["current"])
 
     def return_from_angel_portal(self, player, plan):
-        self.save_angel_route({**plan["state"], "parentCursor": plan["cursor"]})
+        # The step out of the zone counts on its floor, which only the open route knows.
         self.move_angel_cursor(player, plan["cursor"])
+        self.save_angel_route({**plan["state"], "parentCursor": plan["cursor"]})
 
     def replay_angel_zone(self, current):
         player = current["player"]
