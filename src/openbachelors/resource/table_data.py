@@ -25,7 +25,7 @@ def _layout(logical, revision):
     schemas = table_schemas
     if logical in ("activity", "stage", "zone"):
         from . import garrison_schemas as schemas
-    elif logical in ("character", "skill", "skin", "handbook_info"):
+    elif logical in ("character", "skill", "skin", "handbook_info", "charword"):
         from . import operator_schemas as schemas
 
     if type(revision) is not str or revision not in schemas.LAYOUTS:

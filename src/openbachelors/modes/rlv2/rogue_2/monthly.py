@@ -5,11 +5,12 @@ from .battle import DICE_ITEM, KEY_ITEM
 from .dice import dice_table
 from .ending_2 import KNIGHT_CALL_CHOICE
 from .shop import SHOP_DICE_GROUP
+from .treasure import DICE_GROUP as TREASURE_DICE_GROUP
 
 
 def _dice_rolls(facts):
     """Every spent die is a roll; the rolls of a new floor and of a wish are free."""
-    paid = {SHOP_DICE_GROUP, dice_table()["diceChoices"][KNIGHT_CALL_CHOICE]}
+    paid = {SHOP_DICE_GROUP, TREASURE_DICE_GROUP, dice_table()["diceChoices"][KNIGHT_CALL_CHOICE]}
     return sum(
         fact["count"] for fact in facts if fact["kind"] == "item_cost" and fact["itemId"] == DICE_ITEM
     ) + sum(

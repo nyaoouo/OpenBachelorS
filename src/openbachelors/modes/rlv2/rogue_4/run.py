@@ -1485,10 +1485,9 @@ class Rlv2Theme4BasicManager(
         sarkaz_route.sync_over(fragment)
         push(self.response, message("rlv2LevelUpMaxWeight", {"count": up}))
 
-    def rlv2_recruitChar(self):
-        super().rlv2_recruitChar()
-        current = self.player_data["rlv2"]["current"]
-        if self.player_data.is_opening and "fragment" in current["module"]:
+    def recruited(self, current, promoted):
+        super().recruited(current, promoted)
+        if "fragment" in current["module"]:
             self.reconcile_carry(current)
 
     def settle_battle_inspiration(self, current, reward, won):

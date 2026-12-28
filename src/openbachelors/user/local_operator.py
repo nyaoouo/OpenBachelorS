@@ -7,7 +7,9 @@ import json
 from pathlib import Path
 import re
 
-from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, HANDBOOK_INFO_TABLE, RES_EXCEL_DIRPATH, SKIN_TABLE
+from ..const.filepath import (
+    CHARACTER_TABLE, CHARWORD_TABLE, CHAR_PATCH_TABLE, HANDBOOK_INFO_TABLE, RES_EXCEL_DIRPATH, SKIN_TABLE,
+)
 from ..util.helper import get_char_num_id
 
 
@@ -15,6 +17,8 @@ ROOT = Path("admin_data/custom_operators")
 OWNED = "opening_local_operator"
 STAND_IN = "opening_local_operator_stand_in"
 ROWS = {"skill": (RES_EXCEL_DIRPATH + "skill_table.json", "skills", "skillId")}
+# The hub through which the client finds the card named by each of these skin fields.
+CARD_HUBS = {"avatarId": "arts/charavatars/avatar_hub", "portraitId": "arts/charportraits/portraits_hub"}
 
 
 @dataclass
@@ -25,11 +29,19 @@ class Operator:
     bundles: list
     # Her ids -> those of the base operator, who takes her place in runs and records while she is withdrawn.
     stand_in: dict
+    # Skin fields her own images took over -> the values they had before.
+    borrowed: dict
 
     def server_rows(self, tables):
         yield tables[CHARACTER_TABLE].json_obj, self.rows["character"]["characters"]
-        for table, path in (("skin", SKIN_TABLE), ("handbook_info", HANDBOOK_INFO_TABLE)):
+        for table, path in (("skin", SKIN_TABLE), ("handbook_info", HANDBOOK_INFO_TABLE), ("charword", CHARWORD_TABLE)):
             for name, additions in self.rows.get(table, {}).items():
+                if name == "voiceLangDict":
+                    # The client model lists an enum-keyed dictionary as pairs, the server's JSON as an object.
+                    additions = {
+                        key: row | {"dict": {pair["key"]: pair["value"] for pair in row["dict"]}}
+                        for key, row in additions.items()
+                    }
                 yield tables[path][name].json_obj, additions
         for table, (path, collection, _) in ROWS.items():
             if table in self.rows:
@@ -87,6 +99,36 @@ def _section(title, content):
     return {"stories": [story], "storyTitle": title, "unLockorNot": True}
 
 
+def _voice(key, base, voice, words):
+    """charword_table rows of the lines given, each made from the base's line of the same title."""
+    lines = {}
+    for title, line in (voice.get("lines") or {}).items():
+        line = {"text": line} if isinstance(line, str) else line or {}
+        if line.get("text") or line.get("audio"):
+            lines[title] = line
+    if not lines:
+        return {}
+    source = {row["voiceTitle"]: row for _, row in words if row["wordKey"] == base}
+    rows = {}
+    for title, line in lines.items():
+        if title not in source:
+            raise ValueError(f"基础干员没有语音“{title}”")
+        row = source[title].copy()
+        name, asset = f"{key}_{row['voiceId']}", f"{key}/{row['voiceId']}"
+        row.update(charWordId=name, wordKey=key, charId=key, voiceText=line.get("text") or "", voiceAsset=asset)
+        rows[name] = row
+    language = voice.get("language") or "CN_MANDARIN"
+    info = {
+        "wordkey": key, "voiceLangType": language, "cvName": [voice["cv"]] if voice.get("cv") else [],
+        "voicePath": None,
+    }
+    return {
+        "charWords": rows,
+        "voiceLangDict": {key: {"wordkeys": [key], "charId": key, "dict": [{"key": language, "value": info}]}},
+        "charDefaultTypeDict": {key: language},
+    }
+
+
 def _read(folder, definition, tables):
     from ..resource import table_data
 
@@ -107,8 +149,23 @@ def _read(folder, definition, tables):
                 maxPotentialLevel=0, potentialRanks=[])
     skin_id, base_skin = key + "#1", skins["buildinEvolveMap"][base]["0"]
     stand_in = {key: base, skin_id: base_skin}
-    skin = merge(skins["charSkins"][base_skin].copy(), definition.get("skin", {}))
+    # A voice or template id of the base's skin would bring back the base's own lines.
+    skin = merge(skins["charSkins"][base_skin].copy() | {"voiceId": None, "tmplId": None}, definition.get("skin", {}))
     skin.update(charId=key, skinId=skin_id)
+    index = folder / "bundles.json"
+    bundles = json.loads(index.read_bytes()) if index.exists() else []
+    for entry in bundles:
+        entry["member"] = (folder / entry["file"]).read_bytes()
+        if sha256(entry["member"]).hexdigest() != entry["sha256"]:
+            raise ValueError(f"{entry['file']} 与记录的校验值不符")
+    # Her own images take the place of whatever the skin row named.
+    addresses, borrowed = {address["address"] for entry in bundles for address in entry["addresses"]}, {}
+    for field, name, directory in (
+        ("avatarId", key, "arts/charavatars/"), ("portraitId", f"{key}_1", "arts/charportraits/"),
+        ("illustId", f"illust_{key}_own", f"arts/characters/{key}/"),
+    ):
+        if (directory + name).lower() in addresses:
+            borrowed[field], skin[field] = skin.get(field), name
     rows = {
         "character": {"characters": {key: char}},
         "skin": {"charSkins": {skin_id: skin}, "buildinEvolveMap": {key: {"0": skin_id, "2": skin_id}}},
@@ -118,6 +175,8 @@ def _read(folder, definition, tables):
         sections = [_section(title, text) for title, text in definition["handbook"].items()]
         book.update(charID=key, storyTextAudio=sections, handbookAvgList=[])
         rows["handbook_info"] = {"handbookDict": {key: book}}
+    if words := _voice(key, base, definition.get("voice") or {}, tables[CHARWORD_TABLE]["charWords"]):
+        rows["charword"] = words
     for table, copies in definition.get("rows", {}).items():
         path, collection, field = ROWS[table]
         source, additions = tables[path], {}
@@ -134,13 +193,7 @@ def _read(folder, definition, tables):
     for table, data in rows.items():
         decoded = table_data.decode(table_data.encode(data, table), table)
         rows[table] = {k: decoded[k] for k in data}
-    index = folder / "bundles.json"
-    bundles = json.loads(index.read_bytes()) if index.exists() else []
-    for entry in bundles:
-        entry["member"] = (folder / entry["file"]).read_bytes()
-        if sha256(entry["member"]).hexdigest() != entry["sha256"]:
-            raise ValueError(f"{entry['file']} 与记录的校验值不符")
-    return Operator(folder, definition.get("building") is True, rows, bundles, stand_in)
+    return Operator(folder, definition.get("building") is True, rows, bundles, stand_in, borrowed)
 
 
 def register(tables):

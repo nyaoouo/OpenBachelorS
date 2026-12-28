@@ -115,6 +115,10 @@ class EventMixin:
     def ordinary_run(self):
         return self.has_route_rules() and ordinary_map(self.player_data["rlv2"]["current"]["game"])
 
+    def initial_support_allowed(self, current):
+        # Month squads and investigations on the ordinary map borrow an operator too.
+        return self.ordinary_run()
+
     def wanted_contents(self, floor):
         """The special contents of a new floor, in the order they are placed."""
         if not self.ordinary_run():

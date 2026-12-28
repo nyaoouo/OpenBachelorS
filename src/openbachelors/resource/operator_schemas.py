@@ -1,6 +1,6 @@
-"""Client table layouts of the vendored character, skill, skin and handbook_info table schema revisions. Generated; never edit.
+"""Client table layouts of the vendored character, skill, skin, handbook_info and charword table schema revisions. Generated; never edit.
 
-Derived from FBS/character_table.fbs, FBS/skill_table.fbs, FBS/skin_table.fbs, FBS/handbook_info_table.fbs of
+Derived from FBS/character_table.fbs, FBS/skill_table.fbs, FBS/skin_table.fbs, FBS/handbook_info_table.fbs, FBS/charword_table.fbs of
 OpenArknightsFBS (https://github.com/MooncellWiki/OpenArknightsFBS), at these commits:
   f05471a  f05471ac6d2f2d5a9e249dc7b6cf8cde30880bb0
 That repository carries no licence file (its README has no licence section); the layouts are vendored
@@ -17,6 +17,7 @@ SOURCE = {
         "skill": "FBS/skill_table.fbs",
         "skin": "FBS/skin_table.fbs",
         "handbook_info": "FBS/handbook_info_table.fbs",
+        "charword": "FBS/charword_table.fbs",
     },
     "commits": {
         "f05471a": "f05471ac6d2f2d5a9e249dc7b6cf8cde30880bb0",
@@ -446,6 +447,150 @@ TABLES = {
             ("handbookStageTime", "[clz_Torappu_HandbookStageTimeData]"),
         ),
     ),
+    "clz_Torappu_CharWordUnlockParam": (
+        (
+            ("valueStr", "string"), ("valueInt", "int"),
+        ),
+    ),
+    "clz_Torappu_CharWordData": (
+        (
+            ("charWordId", "string"), ("wordKey", "string"), ("charId", "string"), ("voiceId", "string"),
+            ("voiceText", "string"), ("voiceTitle", "string"), ("voiceIndex", "int"),
+            ("voiceType", "enum__Torappu_CharWordVoiceType"), ("unlockType", "enum__Torappu_DataUnlockType"),
+            ("unlockParam", "[clz_Torappu_CharWordUnlockParam]"), ("lockDescription", "string"),
+            ("placeType", "enum__Torappu_CharWordShowType"), ("voiceAsset", "string"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CharWordData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CharWordData"),
+        ),
+    ),
+    "clz_Torappu_CharExtraWordData": (
+        (
+            ("wordKey", "string"), ("charId", "string"), ("voiceId", "string"), ("voiceText", "string"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CharExtraWordData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CharExtraWordData"),
+        ),
+    ),
+    "clz_Torappu_VoiceLangInfoData": (
+        (
+            ("wordkey", "string"), ("voiceLangType", "enum__Torappu_VoiceLangType"), ("cvName", "[string]"),
+            ("voicePath", "string"),
+        ),
+    ),
+    "dict__enum__Torappu_VoiceLangType__clz_Torappu_VoiceLangInfoData": (
+        (
+            ("key", "enum__Torappu_VoiceLangType"), ("value", "clz_Torappu_VoiceLangInfoData"),
+        ),
+    ),
+    "clz_Torappu_VoiceLangData": (
+        (
+            ("wordkeys", "[string]"), ("charId", "string"),
+            ("dict", "[dict__enum__Torappu_VoiceLangType__clz_Torappu_VoiceLangInfoData]"),
+        ),
+    ),
+    "dict__string__clz_Torappu_VoiceLangData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_VoiceLangData"),
+        ),
+    ),
+    "clz_Torappu_VoiceLangTypeData": (
+        (
+            ("name", "string"), ("groupType", "enum__Torappu_VoiceLangGroupType"),
+        ),
+    ),
+    "dict__enum__Torappu_VoiceLangType__clz_Torappu_VoiceLangTypeData": (
+        (
+            ("key", "enum__Torappu_VoiceLangType"), ("value", "clz_Torappu_VoiceLangTypeData"),
+        ),
+    ),
+    "clz_Torappu_VoiceLangGroupData": (
+        (
+            ("name", "string"), ("members", "[enum__Torappu_VoiceLangType]"),
+        ),
+    ),
+    "dict__enum__Torappu_VoiceLangGroupType__clz_Torappu_VoiceLangGroupData": (
+        (
+            ("key", "enum__Torappu_VoiceLangGroupType"), ("value", "clz_Torappu_VoiceLangGroupData"),
+        ),
+    ),
+    "dict__string__enum__Torappu_VoiceLangType": (
+        (
+            ("key", "string"), ("value", "enum__Torappu_VoiceLangType"),
+        ),
+    ),
+    "clz_Torappu_NewVoiceTimeData": (
+        (
+            ("timestamp", "long"), ("charSet", "[string]"),
+        ),
+    ),
+    "dict__enum__Torappu_VoiceLangType__list_clz_Torappu_NewVoiceTimeData": (
+        (
+            ("key", "enum__Torappu_VoiceLangType"), ("value", "[clz_Torappu_NewVoiceTimeData]"),
+        ),
+    ),
+    "clz_Torappu_FestivalTimeInterval": (
+        (
+            ("startTs", "long"), ("endTs", "long"),
+        ),
+    ),
+    "clz_Torappu_FestivalTimeData": (
+        (
+            ("timeType", "enum__Torappu_FestivalVoiceTimeType"), ("interval", "clz_Torappu_FestivalTimeInterval"),
+        ),
+    ),
+    "clz_Torappu_FestivalVoiceData": (
+        (
+            ("showType", "enum__Torappu_CharWordShowType"), ("timeData", "[clz_Torappu_FestivalTimeData]"),
+        ),
+    ),
+    "dict__string__clz_Torappu_FestivalVoiceData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_FestivalVoiceData"),
+        ),
+    ),
+    "clz_Torappu_FestivalVoiceWeightData": (
+        (
+            ("showType", "enum__Torappu_CharWordShowType"), ("weight", "float"), ("priority", "int"),
+        ),
+    ),
+    "dict__string__clz_Torappu_FestivalVoiceWeightData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_FestivalVoiceWeightData"),
+        ),
+    ),
+    "clz_Torappu_ExtraVoiceConfigData": (
+        (
+            ("voiceId", "string"), ("validVoiceLang", "[enum__Torappu_VoiceLangType]"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ExtraVoiceConfigData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ExtraVoiceConfigData"),
+        ),
+    ),
+    "clz_Torappu_CharWordTable": (
+        (
+            ("charWords", "[dict__string__clz_Torappu_CharWordData]"),
+            ("charExtraWords", "[dict__string__clz_Torappu_CharExtraWordData]"),
+            ("voiceLangDict", "[dict__string__clz_Torappu_VoiceLangData]"),
+            ("defaultLangType", "enum__Torappu_VoiceLangType"), ("newTagList", "[string]"),
+            ("voiceLangTypeDict", "[dict__enum__Torappu_VoiceLangType__clz_Torappu_VoiceLangTypeData]"),
+            ("voiceLangGroupTypeDict", "[dict__enum__Torappu_VoiceLangGroupType__clz_Torappu_VoiceLangGroupData]"),
+            ("charDefaultTypeDict", "[dict__string__enum__Torappu_VoiceLangType]"),
+            ("startTimeWithTypeDict", "[dict__enum__Torappu_VoiceLangType__list_clz_Torappu_NewVoiceTimeData]"),
+            ("displayGroupTypeList", "[enum__Torappu_VoiceLangGroupType]"),
+            ("displayTypeList", "[enum__Torappu_VoiceLangType]"),
+            ("playVoiceRange", "enum__Torappu_CharWordShowType"),
+            ("fesVoiceData", "[dict__string__clz_Torappu_FestivalVoiceData]"),
+            ("fesVoiceWeight", "[dict__string__clz_Torappu_FestivalVoiceWeightData]"),
+            ("extraVoiceConfigData", "[dict__string__clz_Torappu_ExtraVoiceConfigData]"),
+        ),
+    ),
 }
 
 # enum name -> distinct (base type, ((member, value), ...)) layouts
@@ -587,6 +732,43 @@ ENUMS = {
             ("DISPLAY_IF_CHAREXIST", 0), ("INVISIBLE_IF_CHAREXIST", 1),
         )),
     ),
+    "enum__Torappu_CharWordVoiceType": (
+        ("int", (
+            ("ONLY_TEXT", 0), ("HAVE_CV", 1), ("ENUM", 2),
+        )),
+    ),
+    "enum__Torappu_CharWordShowType": (
+        ("int", (
+            ("HOME_SHOW", 0), ("HOME_PLACE", 1), ("HOME_WAIT", 2), ("GACHA", 3), ("EVOLVE_ONE", 4), ("EVOLVE_TWO", 5),
+            ("FOUR_STAR", 6), ("THREE_STAR", 7), ("TWO_STAR", 8), ("LOSE", 9), ("LEVEL_UP", 10), ("SQUAD", 11),
+            ("SQUAD_FIRST", 12), ("BATTLE_START", 13), ("BATTLE_FACE_ENEMY", 14), ("BATTLE_SELECT", 15),
+            ("BATTLE_PLACE", 16), ("BATTLE_SKILL_1", 17), ("BATTLE_SKILL_2", 18), ("BATTLE_SKILL_3", 19),
+            ("BATTLE_SKILL_4", 20), ("BUILDING_PLACE", 21), ("BUILDING_DRAGGING", 22), ("BUILDING_FAVOR_BUBBLE", 23),
+            ("BUILDING_TOUCHING", 24), ("LOADING_PANEL", 25), ("BIRTHDAY", 26), ("NEW_YEAR", 27), ("VALENT_DAY", 28),
+            ("DRAGON_BOAT_FESTIVAL", 29), ("HALLOWEEN_DAY", 30), ("CHRISMATS_DAY", 31), ("GREETING", 32),
+            ("ANNIVERSARY", 33), ("UNUSED", 34), ("AUTOCHESS_GAME_START", 35), ("AUTOCHESS_REST_NO_HP_LOSS", 36),
+            ("AUTOCHESS_REST_HP_LOSS", 37), ("AUTOCHESS_REST_BOSS", 38), ("AUTOCHESS_REST_HIDDEN_BOSS", 39),
+            ("AUTOCHESS_SAME_OPERATOR", 40), ("AUTOCHESS_BUY_OPERATOR_LOW", 41), ("AUTOCHESS_BUY_OPERATOR_HIGH", 42),
+            ("AUTOCHESS_SHOP_UPGRADE", 43), ("AUTOCHESS_COUNTDOWN", 44), ("AUTOCHESS_MERGE_TRIPLE", 45),
+            ("AUTOCHESS_ALLIANCE_LEVEL", 46), ("AUTOCHESS_FREEZE", 47), ("E_ALL", 48),
+        )),
+    ),
+    "enum__Torappu_VoiceLangType": (
+        ("int", (
+            ("NONE", 0), ("JP", 1), ("CN_MANDARIN", 2), ("EN", 3), ("KR", 4), ("CN_TOPOLECT", 5), ("LINKAGE", 6),
+            ("ITA", 7), ("GER", 8), ("RUS", 9), ("FRE", 10), ("SPA", 11),
+        )),
+    ),
+    "enum__Torappu_VoiceLangGroupType": (
+        ("int", (
+            ("NONE", 0), ("CN_MANDARIN", 1), ("JP", 2), ("EN", 3), ("KR", 4), ("CUSTOM", 5), ("LINKAGE", 6),
+        )),
+    ),
+    "enum__Torappu_FestivalVoiceTimeType": (
+        ("int", (
+            ("NONE", 0), ("FESTIVAL", 1), ("BIRTHDAY", 2),
+        )),
+    ),
 }
 
 # revision -> logical table -> (root table, {table name: TABLES variant}, {enum name: ENUMS variant})
@@ -666,6 +848,31 @@ LAYOUTS = {
             {
                 "enum__Torappu_DataUnlockType": 0, "enum__Torappu_ItemType": 0, "enum__Torappu_ProfessionCategory": 0,
                 "enum__Torappu_IllustNPCResType": 0, "enum__Torappu_HandbookDisplayCondition_DisplayType": 0,
+            },
+        ),
+        "charword": (
+            "clz_Torappu_CharWordTable",
+            {
+                "clz_Torappu_CharWordUnlockParam": 0, "clz_Torappu_CharWordData": 0,
+                "dict__string__clz_Torappu_CharWordData": 0, "clz_Torappu_CharExtraWordData": 0,
+                "dict__string__clz_Torappu_CharExtraWordData": 0, "clz_Torappu_VoiceLangInfoData": 0,
+                "dict__enum__Torappu_VoiceLangType__clz_Torappu_VoiceLangInfoData": 0, "clz_Torappu_VoiceLangData": 0,
+                "dict__string__clz_Torappu_VoiceLangData": 0, "clz_Torappu_VoiceLangTypeData": 0,
+                "dict__enum__Torappu_VoiceLangType__clz_Torappu_VoiceLangTypeData": 0,
+                "clz_Torappu_VoiceLangGroupData": 0,
+                "dict__enum__Torappu_VoiceLangGroupType__clz_Torappu_VoiceLangGroupData": 0,
+                "dict__string__enum__Torappu_VoiceLangType": 0, "clz_Torappu_NewVoiceTimeData": 0,
+                "dict__enum__Torappu_VoiceLangType__list_clz_Torappu_NewVoiceTimeData": 0,
+                "clz_Torappu_FestivalTimeInterval": 0, "clz_Torappu_FestivalTimeData": 0,
+                "clz_Torappu_FestivalVoiceData": 0, "dict__string__clz_Torappu_FestivalVoiceData": 0,
+                "clz_Torappu_FestivalVoiceWeightData": 0, "dict__string__clz_Torappu_FestivalVoiceWeightData": 0,
+                "clz_Torappu_ExtraVoiceConfigData": 0, "dict__string__clz_Torappu_ExtraVoiceConfigData": 0,
+                "clz_Torappu_CharWordTable": 0,
+            },
+            {
+                "enum__Torappu_CharWordVoiceType": 0, "enum__Torappu_DataUnlockType": 0,
+                "enum__Torappu_CharWordShowType": 0, "enum__Torappu_VoiceLangType": 0,
+                "enum__Torappu_VoiceLangGroupType": 0, "enum__Torappu_FestivalVoiceTimeType": 0,
             },
         ),
     },

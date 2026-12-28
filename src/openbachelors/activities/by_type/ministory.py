@@ -6,7 +6,9 @@ from ...util.const_json_loader import const_json_loader
 from ...quest.drops import grant_battle_item, load_stage_drop_multiplier, scaled_drop_count
 from ...quest.hand_table import hand_section
 from ...quest.stage import COMPLETE, PASSED
-from ...side_story.events import side_story_battle_activity, side_story_can_enter, side_story_token_id
+from ...side_story.events import (
+    side_story_battle_activity, side_story_can_enter, side_story_local_rewards, side_story_token_id,
+)
 from ...side_story.reopen import ACTIVITY_TYPES, MINI_STORY_TYPE, active_reopen, side_story_basic
 from ..base import SideStoryPlay
 
@@ -16,8 +18,9 @@ ACTIVITY_IDS = tuple(activity_id for activity_id, kind in ACTIVITY_TYPES.items()
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:
     state = player_data["activity"][MINI_STORY_TYPE][activity_id]
-    if "favorList" not in state:
-        state["favorList"] = []
+    # Accounts of server1228k hold an empty list, which hides the page of the event's operators.
+    if "favorList" not in state or not len(state["favorList"]):
+        state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
 
 
 def _dropping_activity(attempt):

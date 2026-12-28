@@ -4,8 +4,9 @@ from dataclasses import dataclass, replace
 from hashlib import sha256
 import re
 
+from ..user.local_operator import CARD_HUBS
 from ..util.const_json_loader import const_json_loader
-from . import level_data, stock_base, table_data
+from . import level_data, patch_shop_portraits, stock_base, table_data
 from .patch import (
     AddBundle, AddressEdit, BundleIndexEdit, BundleMetadata, FieldEdit, Patch, ReplaceBundle, _apply_field_edits,
     _manifest_metadata,
@@ -22,6 +23,7 @@ class Repair:
     inputs: dict
     operators: dict
     issues: list
+    hubs: dict
 
 
 def input_files():
@@ -33,10 +35,13 @@ def input_files():
                 yield operator.folder / entry["file"]
 
 
-def _refused(error):
-    reason = f"本地干员未写入客户端资源：{error}"
+def _off(reason):
     stock_base.log_off("custom-operator:publication", reason)
     return {"customOperatorReason": reason}
+
+
+def _refused(error):
+    return _off(f"本地干员未写入客户端资源：{error}")
 
 
 def _table_name(graph, table):
@@ -95,7 +100,18 @@ def plan(stock, sources, graph):
         tables.update(names)
         inputs.update(assets)
         operators[key] = (operator, operations)
-    return Repair(tables, inputs, operators, issues) if configured else None
+    hubs = {}
+    for field, address in CARD_HUBS.items():
+        # Every operator gets an avatar key; the portrait hub only matters to own portraits.
+        if not any(field == "avatarId" or field in operator.borrowed for operator, _ in operators.values()):
+            continue
+        try:
+            name = graph.addresses[address].bundle
+            inputs[name] = sources.input_for_member(stock, name)
+            hubs[field] = name
+        except (OSError, ValueError, KeyError):
+            pass
+    return Repair(tables, inputs, operators, issues, hubs) if configured else None
 
 
 def _rewrite(member, table, operators, growth_cost):
@@ -114,6 +130,49 @@ def _rewrite(member, table, operators, growth_cost):
     return result
 
 
+def _member(patches, name, plan, stock, sources, acquired, members, compilers):
+    """The stock member of a bundle with the field edits other patches make to it."""
+    if name not in members:
+        members[name] = sources.read_member(stock, name, acquired[plan.inputs[name]])
+    # Other field edits (growth costs) address the stock member, so apply them first.
+    edits = [op for patch in patches for op in patch.operations if isinstance(op, FieldEdit) and op.bundle == name]
+    return _apply_field_edits(name, members[name], edits, compilers[edits[0].compiler]) if edits else members[name]
+
+
+def _add_cards(name, member, field, address, operators, notes):
+    """The hub member with the keys of these operators, or None when they need none."""
+    directory, asset = address.rsplit("/", 1)[0] + "/", f"dyn/{address}.asset"
+    *_, pictures = patch_shop_portraits._read_hub(member, asset)
+    stock_values = {key.lower(): value for key, value in pictures.items()}
+    keys = {}
+    for char_id, operator in operators.items():
+        skin, = operator.rows["skin"]["charSkins"].values()
+        if field in operator.borrowed:
+            keys[skin[field]] = (directory + skin[field]).lower()
+        elif field == "avatarId":
+            # The item view asks for the operator id itself.
+            if value := stock_values.get((skin[field] or "").lower()):
+                keys[char_id] = value
+            else:
+                notes.append(f"{operator.folder.name}：头像索引中没有 {skin[field]}")
+    if not keys:
+        return None
+    edits = [FieldEdit(name, "card-hub", (key,), None, value) for key, value in keys.items()]
+    result = patch_shop_portraits._apply_fields(name, member, edits, asset)
+    if patch_shop_portraits._read_hub(result, asset)[-1] != pictures | keys:
+        raise ValueError(f"{address} 重新编码后内容改变")
+    return result
+
+
+def _without_card(operator, field):
+    """The operator as published when the hub of her own card cannot be written."""
+    if field not in operator.borrowed:
+        return operator
+    skin = operator.rows["skin"]
+    rows = {key: row | {field: operator.borrowed[field]} for key, row in skin["charSkins"].items()}
+    return replace(operator, rows=operator.rows | {"skin": skin | {"charSkins": rows}})
+
+
 def append(patches, plan, stock, sources, acquired, members, growth_cost=None):
     """Fold all local rows and assets into one patch."""
     if not plan:
@@ -126,29 +185,41 @@ def append(patches, plan, stock, sources, acquired, members, growth_cost=None):
         else:
             issues.append(f"{operator.folder.name}：缺少客户端数据表")
     compilers = {**field_compilers(), **table_compilers()}
+    notes = []
+    # The hubs come first: a card which cannot be listed there is also left out of the skin row.
+    for field, address in CARD_HUBS.items():
+        if not any(field == "avatarId" or field in op.borrowed for op in operators.values()):
+            continue
+        try:
+            name = plan.hubs.get(field)
+            if name is None or plan.inputs[name] not in acquired:
+                raise ValueError("缺少客户端资源")
+            member = _member(patches, name, plan, stock, sources, acquired, members, compilers)
+            replacement = _add_cards(name, member, field, address, operators, notes)
+        except (OSError, TypeError, *stock_base.PARSE_ERRORS) as error:
+            notes.append(f"本地干员图片未写入客户端资源，沿用原图（{address}）：{error}")
+            operators = {key: _without_card(op, field) for key, op in operators.items()}
+            continue
+        if replacement:
+            operations.append(ReplaceBundle(name, sha256(members[name]).hexdigest(), replacement))
+            folded.add(name)
     try:
         for table, name in plan.tables.items():
             if not any(table in op.rows for op in operators.values()):
                 continue
-            if name not in members:
-                members[name] = sources.read_member(stock, name, acquired[plan.inputs[name]])
-            member = members[name]
-            # Other field edits of this table (growth costs) address the stock member, so apply them first.
-            edits = [
-                op for patch in patches for op in patch.operations if isinstance(op, FieldEdit) and op.bundle == name
-            ]
-            if edits:
-                member = _apply_field_edits(name, member, edits, compilers[edits[0].compiler])
-                folded.add(name)
+            member = _member(patches, name, plan, stock, sources, acquired, members, compilers)
             replacement = _rewrite(member, table, operators.values(), growth_cost)
             operations.append(ReplaceBundle(name, sha256(members[name]).hexdigest(), replacement))
+            folded.add(name)
     except (OSError, ValueError, KeyError, TypeError) as error:
         return _refused(error)
     for number, patch in enumerate(patches):
         kept = tuple(op for op in patch.operations if not (isinstance(op, FieldEdit) and op.bundle in folded))
         if len(kept) != len(patch.operations):
             patches[number] = replace(patch, operations=kept)
-    settings = _refused("、".join(issues)) if issues else {}
+    if issues:
+        notes.insert(0, f"本地干员未写入客户端资源：{'、'.join(issues)}")
+    settings = _off("；".join(notes)) if notes else {}
     if operations:
         patches.append(Patch("local-operator", tuple(operations)))
         settings["customOperatorIds"] = list(operators)

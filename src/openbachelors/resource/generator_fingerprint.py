@@ -13,7 +13,7 @@ from ..util import startup_progress
 GENERATOR_TABLES: tuple[str, ...] = (
     "activity_table.json", "char_patch_table.json", "character_table.json", "crisis_v2_table.json",
     "gacha_table.json", "gamedata_const.json", "roguelike_topic_table.json", "shop_client_table.json",
-    "handbook_info_table.json", "skill_table.json", "skin_table.json", "special_operator_table.json",
+    "handbook_info_table.json", "skill_table.json", "skin_table.json", "special_operator_table.json", "charword_table.json",
     "stage_table.json", "uniequip_table.json",
     "zone_table.json", *(table for feature in features.FEATURES for table in feature.generator_tables),
 )

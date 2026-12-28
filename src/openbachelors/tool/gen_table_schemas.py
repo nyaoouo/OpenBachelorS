@@ -15,7 +15,9 @@ TABLE_FILES = {
 }
 OUTPUT = Path(__file__).resolve().parent.parent / "resource" / "table_schemas.py"
 GARRISON_FILES = {name: f"FBS/{name}_table.fbs" for name in ("activity", "stage", "zone")}
-OPERATOR_FILES = {name: f"FBS/{name}_table.fbs" for name in ("character", "skill", "skin", "handbook_info")}
+OPERATOR_FILES = {
+    name: f"FBS/{name}_table.fbs" for name in ("character", "skill", "skin", "handbook_info", "charword")
+}
 
 
 def require_zero_defaults(label, tables, enums):
@@ -132,7 +134,7 @@ def main():
     parser.add_argument("--fbs", type=Path, required=True, help="OpenArknightsFBS git checkout")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--garrison", action="store_true", help="generate the separate activity, stage and zone layouts")
-    group.add_argument("--operator", action="store_true", help="generate character, skill, skin and handbook layouts")
+    group.add_argument("--operator", action="store_true", help="generate the local operator table layouts")
     parser.add_argument("--out", type=Path, help="module to write, or to compare with --check")
     parser.add_argument("--check", action="store_true", help="exit 0 when --out equals the regenerated module, else 1")
     args = parser.parse_args()

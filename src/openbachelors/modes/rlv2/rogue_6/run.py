@@ -4,7 +4,6 @@ from functools import partial
 from random import Random
 
 from ....const.json_const import true, false, null
-from ....util.player_data import player_data_template
 from ..game import (
     NORMAL_ENDING_TIMES,
     RUN_PROGRESS,
@@ -217,12 +216,6 @@ from .relic_pool import (
     history_unlocked_relics,
 )
 from .squad_unlock import silver_seal_recorded
-from ..recruit import (
-    initial_recruit,
-    is_obtainable,
-    ticket_traits,
-    quote_recruits,
-)
 from .endings import (
     BLACKFLOW_ENDINGS,
     BLACKFLOW_ENDING_DESTINATIONS,
@@ -277,11 +270,6 @@ from .residents import (
     resident_battle_rewards,
     resident_terms,
 )
-from ....util.helper import (
-    get_char_num_id,
-    get_friend_uid_from_assist_lst_idx,
-)
-from ....util.assist_ext import build_assist_char_obj, profession_assist_lst_dict
 from ....util import run_random
 from ....util.run_random import choice, weighted_sample
 from ..run import BATTLE_ID, Rlv2BasicManager
@@ -541,115 +529,16 @@ class Rlv2Theme6BasicManager(
             return super().take_battle_item(current, kind, item_id, count)
         add_scrap(current["module"]["scrap"], scrap_progress(self.player_data), item_id)
 
-    def recruit_facts(self, char_obj, promoted):
-        facts = {"isTemporary": char_obj["type"] == "FREE"}
-        if char_obj["type"] == "ASSIST" and not promoted:
-            facts["isAssist"] = True
-        return facts
-
     def recruited(self, current, promoted):
         if not promoted:
             apply_goods(current, self.player_data.extra_save.save_obj[RUN_PROGRESS], "recruit")
         self.pay_master_rewards(current)
-
-    def close_initial_support_offer(self, ticket):
-        if "needAssist" not in ticket or not ticket["needAssist"]:
-            return
-        ticket["needAssist"] = False
-        for key in ("assistList", "starFriendAssistList"):
-            if key in ticket:
-                del ticket[key]
 
     def get_node_idx(self, node_pos_x, node_pos_y):
         if node_pos_y < 0 and self.player_data.is_opening:
             # Zone keys must parse as integers, even though grid routes use strings.
             return str(node_pos_x * 100 + node_pos_y)
         return super().get_node_idx(node_pos_x, node_pos_y)
-
-    def open_run_ticket(self, ticket_id):
-        event = super().open_run_ticket(ticket_id)
-        current = self.player_data["rlv2"]["current"]
-        ticket = current["inventory"]["recruit"][ticket_id]
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        if not self.ordinary_run() or "initialAssist" in progress:
-            return event
-        theme = roguelike_theme(self.theme_id)
-        if (
-            initial_recruit(current, ticket)
-            and ticket["id"] in theme["recruitTickets"]
-            and "TIER_6" in theme["recruitTickets"][ticket["id"]]["rarityList"].copy()
-            and not ticket_traits(theme, ticket["id"])[1]
-        ):
-            ticket["needAssist"] = True
-        return event
-
-    def initial_support(self, *, recruit):
-        unavailable = {"result": 1, "error": "Unavailable initial support recruitment"}
-        request = self.request_json
-        ticket_id, profession = request.get("ticketIndex"), request.get("profession")
-        if not isinstance(ticket_id, str) or not isinstance(profession, str):
-            return unavailable
-        current = self.player_data["rlv2"]["current"]
-        tickets = current["inventory"]["recruit"]
-        progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
-        if ticket_id not in tickets or not self.ordinary_run():
-            return unavailable
-        ticket = tickets[ticket_id]
-        receipt = [ticket_id, profession, request.get("assistUid"), request.get("assistCharId")]
-        pending = roguelike_pending(current, "RECRUIT")
-        if (
-            pending is None or pending["content"]["recruit"]["ticket"] != ticket_id
-            or ticket["state"] != 1 or not ticket["needAssist"]
-            or not initial_recruit(current, ticket) or "initialAssist" in progress
-        ):
-            return unavailable
-        theme = roguelike_theme(self.theme_id)
-        definition = theme["recruitTickets"][ticket["id"]]
-        if profession not in definition["professionList"].copy() or profession not in profession_assist_lst_dict:
-            return unavailable
-        lists = ticket["assistList"].copy() if "assistList" in ticket else {}
-        if not recruit:
-            lists[profession] = self.initial_support_options(theme, current, ticket, profession)
-            ticket["assistList"] = lists
-            ticket["starFriendAssistList"] = {}
-            return self.response
-        offer = next(
-            (item for item in lists.get(profession, ())
-             if item["orig"]["uid"] == receipt[2] and item["recruit"]["charId"] == receipt[3]),
-            None,
-        )
-        if offer is None:
-            return unavailable
-        self.finish_recruit(current, ticket_id, offer["recruit"].copy())
-        if "chars" in self.response:
-            progress["initialAssist"] = receipt
-        return self.response
-
-    def initial_support_options(self, theme, current, ticket, profession):
-        owned = {char["charId"] for _, char in current["troop"]["chars"]}
-        roster = player_data_template["troop"]["chars"]
-        offers = []
-        for _, char_id in profession_assist_lst_dict[profession]:
-            num_id = get_char_num_id(char_id)
-            key = str(num_id)
-            if char_id in owned or key not in roster or not is_obtainable(char_id):
-                continue
-            shared = build_assist_char_obj(self.player_data, char_id)
-            option = self.run_recruit_option(roster[key].copy(), str(len(offers)), limited=True)
-            option["type"] = "ASSIST"
-            quote_recruits(theme, current, [option], ticket["id"], initial=True)
-            offers.append({
-                "orig": {
-                    "uid": get_friend_uid_from_assist_lst_idx(num_id), "nickName": "罗德岛", "nickNumber": "0000",
-                    "level": 120, "avatarId": "0", "avatar": {"type": "ICON", "id": "avatar_def_01"},
-                    "aliasName": null, "assistSlotIndex": 0, "assistCharList": [shared, null, null],
-                    "isFriend": false, "canRequestFriend": false, "isStarFriend": false,
-                },
-                "recruit": option,
-            })
-            if len(offers) == 9:
-                break
-        return offers
 
     def rlv2_finishEvent(self):
         current = self.player_data["rlv2"]["current"]

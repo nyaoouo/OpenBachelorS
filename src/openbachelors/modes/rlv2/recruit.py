@@ -162,7 +162,8 @@ def mark_relic_spent(current, slot):
     inventory[slot] = entry
 
 
-def squad_initial_tickets(theme, item_ids):
+def initial_ticket_pools(theme, item_ids):
+    """(tickets to draw from, how many) of each squad among the items which adds to the initial tickets."""
     tickets = theme["recruitTickets"]
     for item_id, _, _, values in squad_buffs(theme, item_ids, ("initial_recruit_reward",)):
         ticket_id = values["id"]
@@ -176,8 +177,13 @@ def squad_initial_tickets(theme, item_ids):
         else:
             candidates = [ticket_id] if ticket_id in tickets else []
         if candidates:
-            for _ in range(int(values["count"])):
-                yield choice(candidates)
+            yield candidates, int(values["count"])
+
+
+def squad_initial_tickets(theme, item_ids):
+    for candidates, count in initial_ticket_pools(theme, item_ids):
+        for _ in range(count):
+            yield choice(candidates)
 
 
 def squad_shop_members(theme, item_id, destination, available_professions, temporary_available):

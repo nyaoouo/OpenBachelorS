@@ -38,7 +38,7 @@ CORE_TEMPLATES = {
 COMMON_TASKS = {
     **dict.fromkeys((
         "PerfectBattle", "CntBattlePawn", "KillCerternEnemy", "AccelerateLevel", "AccelerateCharacter",
-        "FreeGainCharacter", "UseGold", "KillBoss",
+        "FreeGainCharacter", "UseGold", "KillBoss", "HelpfulGainCharacter",
     ), lambda row: True),
     "PassNodeType": lambda row: row["paramList"][1] == "INCIDENT",
 }

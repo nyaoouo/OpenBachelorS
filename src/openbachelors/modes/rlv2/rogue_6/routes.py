@@ -65,18 +65,6 @@ async def rlv2_loseScrap(player_data, request: Request):
     return manager.discard_scrap(payload)
 
 
-@router.post("/rlv2/getTicketAssistList")
-@router.post("/rlv2/recruitAssistChar")
-@player_data_decorator
-async def rlv2_initialSupport(player_data, request: Request):
-    if not player_data.is_opening or missing_roguelike_run(player_data):
-        return {"result": 1, "error": "Unavailable initial support recruitment"}
-    manager = get_rlv2_manager(player_data, await request.json(), {})
-    if not isinstance(manager, Rlv2Theme6BasicManager):
-        return {"result": 1, "error": "Unavailable initial support recruitment"}
-    return manager.initial_support(recruit=request.url.path == "/rlv2/recruitAssistChar")
-
-
 @router.post("/rlv2/gridZone/readStepZero")
 @player_data_decorator
 async def rlv2_gridZone_readStepZero(player_data, request: Request):

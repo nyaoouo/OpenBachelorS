@@ -91,6 +91,7 @@ from ...special_operator.in_run import (
 from . import course, extra_drop, relic_unlock
 from .fail_protect import survive_by_relic
 from .init_support import InitSupportRoute
+from .assist import AssistRoute
 from .event_battle import start_offered_battle
 from .relics import (
     add_relic_layers, count_battle_layers, discount_goods, listed_relics, node_rewards, sync_relic_layers,
@@ -163,7 +164,7 @@ def _of_relic(ticket):
     return "from" in ticket and ticket["from"] == "relic"
 
 
-class Rlv2BasicManager(InitSupportRoute, ChestRoute):
+class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
     # The side route of the theme: a module with DEFAULT_ENDING, SCENES, ALT_CHOICE, initialize(), scene(),
     # shape_floor() and the other names the run asks of an active route.
     theme_route = None
@@ -1614,6 +1615,7 @@ class Rlv2BasicManager(InitSupportRoute, ChestRoute):
             initial=initial_recruit(current, ticket),
         )
         ticket["state"] = 1
+        self.offer_initial_support(current, ticket)
         return {
             "index": f"recruit_{ticket_id}", "type": "RECRUIT",
             "content": {"recruit": {"ticket": ticket_id}},
@@ -2762,7 +2764,7 @@ class Rlv2BasicManager(InitSupportRoute, ChestRoute):
 
         The client opens an ending only on its way back from a battle or after a login.
         """
-        if not self.player_data.is_opening:
+        if not self.player_data.is_opening or self.response.get("result") == 1:
             return
         current = self.player_data["rlv2"]["current"]
         pending = roguelike_pending(current, "BATTLE_REWARD")
@@ -2770,6 +2772,9 @@ class Rlv2BasicManager(InitSupportRoute, ChestRoute):
             return
         if self.won_ending(current):
             self.rlv2_finishBattleReward()
+            # A refusal here must not undo the accepted win: it is saved and its reward page stays open.
+            if self.response.pop("result", None) == 1:
+                logger.warning("Settlement after the last battle refused: %s", self.response.pop("error"))
 
     def rlv2_finishBattleReward(self):
         if self.player_data.is_opening:
@@ -2825,15 +2830,8 @@ class Rlv2BasicManager(InitSupportRoute, ChestRoute):
         ]["list"][char_idx].copy()
         self.finish_recruit(current, ticket_id, char_obj, option_id=str(char_idx))
 
-    def recruit_facts(self, char_obj, promoted):
-        """When a recruit or promotion is recorded: more fields of the record."""
-        return {"isTemporary": char_obj["type"] == "FREE"}
-
     def recruited(self, current, promoted):
         """After a recruit or promotion of an opening run is recorded."""
-
-    def close_initial_support_offer(self, ticket):
-        """When an opening run uses or closes a recruit ticket."""
 
     def finish_recruit(self, current, ticket_id, char_obj, *, option_id=None):
         promotion_slot = None
@@ -2915,7 +2913,8 @@ class Rlv2BasicManager(InitSupportRoute, ChestRoute):
             record_roguelike_fact(
                 self.player_data, "recruit", ticketId=ticket_id, charId=char_obj["charId"],
                 isUpgrade=promoted, hopeCost=char_obj["population"], charType=char_obj["type"],
-                **self.recruit_facts(char_obj, promoted),
+                isTemporary=char_obj["type"] == "FREE",
+                **({"isAssist": True} if char_obj["type"] == "ASSIST" and not promoted else {}),
             )
             self.recruited(current, promoted)
         self.response.update({"chars": [char_obj]})

@@ -42,10 +42,10 @@ def _read_vector(record, start):
     return values, pos
 
 
-def _read_hub(member):
+def _read_hub(member, asset=HUB_ASSET):
     header, directory, data = read_bundle(member)
     try:
-        row, offset, start, size = hub_record(data, HUB_ASSET)
+        row, offset, start, size = hub_record(data, asset)
         record = data[offset + start:offset + start + size]
         # AutoPackSpriteHub ends with its configuration name and two parallel string vectors.
         keys_start = record.index(PACK_CONFIG) + len(PACK_CONFIG)
@@ -63,8 +63,8 @@ def _read_fields(name, member, keys):
     return {key: pictures.get(key[0]) for key in keys}
 
 
-def _apply_fields(name, member, edits):
-    *layout, pictures = _read_hub(member)
+def _apply_fields(name, member, edits, asset=HUB_ASSET):
+    *layout, pictures = _read_hub(member, asset)
     for edit in edits:
         pictures[edit.key[0]] = edit.value
     with ZipFile(BytesIO(pack_picture_hub(name, *layout, pictures))) as archive:

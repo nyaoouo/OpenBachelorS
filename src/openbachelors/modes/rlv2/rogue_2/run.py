@@ -63,6 +63,9 @@ from .san_check import (
 from .scene import WATER_RESEARCH_SCENE
 from .shop import better_shelf, die_shop_site, resolve_shop_die, roll_shop, shop_die_waits
 from .start import start_water
+from .treasure import (
+    chosen_treasure, open_treasure, resolve_treasure_die, treasure_die_waits, treasure_drops,
+)
 from .variation import VariationRoute
 from .virtue import (
     GAINED, VirtueRoute, pay_start_virtues, start_virtues, virtue_battle_buffs, virtue_battle_terms, virtue_tickets,
@@ -349,8 +352,22 @@ class Rlv2Theme2BasicManager(
         super().pay_squad_battle(current, progress, earn)
         pay_perfect_shield(self, current, earn)
 
+    def battle_drops(self, current, stage_id):
+        return [*super().battle_drops(current, stage_id), *treasure_drops(self, current)]
+
+    def rlv2_chooseBattleReward(self):
+        current = self.player_data["rlv2"]["current"]
+        if treasure_die_waits(current):
+            self.response.update(result=1, error="The die of the chest has not been read")
+        elif chosen_treasure(current, self.request_json):
+            open_treasure(self, current)
+        else:
+            super().rlv2_chooseBattleReward()
+
     def resolve_story_dice(self, current, pending):
-        if shop_die_waits(current):
+        if treasure_die_waits(current):
+            resolve_treasure_die(self, current, pending)
+        elif shop_die_waits(current):
             resolve_shop_die(self, current, pending)
         elif (knight := self.current_knight_route()) and knight["phase"] == "called":
             resolve_knight_die(self, current, pending)
@@ -389,6 +406,9 @@ class Rlv2Theme2BasicManager(
             return super().rlv2_finishBattleReward()
 
         current = self.player_data["rlv2"]["current"]
+        if treasure_die_waits(current):
+            self.response.update(result=1, error="The die of the chest has not been read")
+            return
         if (knight := self.current_knight_route()) and roguelike_pending(current, "BATTLE_REWARD") is not None:
             progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
             battle = next(

@@ -350,10 +350,14 @@ async def rlv2_activeRecruitTicket(player_data, request: Request):
     return response
 
 
-_mount(
-    "/rlv2/recruitAssistChar",
-    "/rlv2/getTicketAssistList",
-)
+@router.post("/rlv2/getTicketAssistList")
+@router.post("/rlv2/recruitAssistChar")
+@player_data_decorator
+async def rlv2_initialSupport(player_data, request: Request):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
+        return {"result": 1, "error": "Unavailable initial support recruitment"}
+    manager = get_rlv2_manager(player_data, await request.json(), {})
+    return manager.initial_support(recruit=request.url.path == "/rlv2/recruitAssistChar")
 
 
 @router.post("/rlv2/recruitChar")
