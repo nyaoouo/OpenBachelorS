@@ -412,7 +412,11 @@ def side_story_mission_rules(timestamp, activity_id):
     if group is None or group["startTs"] > timestamp:
         return {}
     rules = {rule["id"]: rule for _, rule in table["missionData"] if rule["missionGroup"] == activity_id}
-    return {mission_id: rules[mission_id] for _, mission_id in group["missionIds"] if mission_id in rules}
+    # A null reward list belongs to a separate claim path such as a map treasure.
+    return {
+        mission_id: rules[mission_id] for _, mission_id in group["missionIds"]
+        if mission_id in rules and rules[mission_id]["rewards"] is not None
+    }
 
 
 def active_side_story_missions(player_data, timestamp, activity_id):

@@ -38,13 +38,19 @@ def _carried(player_data):
 
 def capture(player_data, attempt, request):
     """Store the equipped techs of an accepted new manual battle; replays and probes get no snapshot."""
+    from ...activities.act17side import ACTIVITY_IDS
+
     opened = attempt.get("openedRetro")
     is_replay = request.get("isReplay")
-    if (
-        type(is_replay) is not int or is_replay != 0
-        or opened is None or opened["retroId"] != GROUP_ID
-        or attempt["stageId"] not in _component_stages()
-    ):
+    if type(is_replay) is not int or is_replay != 0:
+        return
+    if attempt.get("sideStoryActivityId") in ACTIVITY_IDS:
+        rules = deep_sea_tables(attempt["sideStoryActivityId"])["rules"]
+        if attempt["stageId"] not in _component_stages() and not any(
+            rule[0] == "techs" and rule[1] == attempt["stageId"] for rule in rules.values()
+        ):
+            return
+    elif opened is None or opened["retroId"] != GROUP_ID or attempt["stageId"] not in _component_stages():
         return
     carried = _carried(player_data)
     if carried is not None:
@@ -55,8 +61,12 @@ def supported(suite, rules):
     return {rule["medalId"] for rule in rules}
 
 
+def carried_at_start(attempt):
+    return attempt.get(NAMESPACE, {}).get(SNAPSHOT)
+
+
 def qualify(player_data, suite, rules, attempt, summary, timestamp):
-    snapshot = attempt.get(NAMESPACE, {}).get(SNAPSHOT)
+    snapshot = carried_at_start(attempt)
     if snapshot is None:
         return set()
     qualified = set()

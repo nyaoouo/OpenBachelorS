@@ -153,6 +153,7 @@ class SeasonChoiceDraft(BaseModel):
     crisis: str | None = None
     tower: str | None = None
     campaign_v2: str | None = None
+    campaign_all: str | None = None
 
 
 class RunEconomyDraft(BaseModel):

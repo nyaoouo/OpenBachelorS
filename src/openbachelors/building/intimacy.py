@@ -1,5 +1,6 @@
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
+from .assistant_report import observe_assistants
 from .rooms import building_error, building_available
 from ..mission.missions import record_opening_mission_progress
 from ..char_build.favor import FAVOR_TABLE, add_opening_trust, load_opening_trust_multiplier
@@ -68,6 +69,7 @@ def current_trust_awards(building, due):
 
 
 def sync_opening_trust(player_data, timestamp):
+    observe_assistants(player_data, timestamp)
     extra = player_data.extra_save.save_obj
     if TRUST_CLOCK not in extra:
         # Old saves have no record of who was present at an earlier reset.
@@ -132,6 +134,7 @@ def claim_opening_trust(player_data, timestamp, inst_id=None, kind=None):
                 counts[TRUST_RESPONSE[category]] += 1
     total = sum(counts.values())
     if total:
+        observe_assistants(player_data, timestamp)
         record_opening_mission_progress(player_data, "GainIntimacy", total)
     return {} if kind is not None else counts
 

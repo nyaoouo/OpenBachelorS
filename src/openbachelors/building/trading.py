@@ -7,6 +7,7 @@ from dataclasses import replace
 
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
+from .assistant_report import record_delivery
 from .efficiency import base_multiplier
 from .buffs.base import base_skill_context, morale_display, room_result
 from .buffs.trading import VIOLATED_BELOW
@@ -322,7 +323,7 @@ def change_trading_strategy(player_data, slot_id, strategy, timestamp):
     return {}
 
 
-def take_trading_order(player_data, order, events):
+def take_trading_order(player_data, order, events, timestamp):
     inventory = player_data["inventory"]
     costs = Counter()
     for item in order["delivery"]:
@@ -336,6 +337,7 @@ def take_trading_order(player_data, order, events):
             inventory[item_id] -= count
         events[f"DeliveryOrder:{item_id}"] += 1
     events["DeliveryOrder"] += 1
+    record_delivery(player_data, timestamp, order["gain"])
     return True
 
 
@@ -352,7 +354,7 @@ def finish_trading_order(player_data, slot_id, order_id, timestamp, *, deliver):
     for index, order in enumerate(stock):
         if order["instId"] != order_id:
             continue
-        if deliver and not take_trading_order(player_data, order, events):
+        if deliver and not take_trading_order(player_data, order, events, timestamp):
             return building_error("Not enough goods for the order", "building_trading_goods_insufficient")
         del stock[index]
         room["stock"] = stock
@@ -374,7 +376,7 @@ def deliver_trading_orders(player_data, slot_ids, timestamp):
         pending = []
         gains = Counter()
         for order in room["stock"].copy():
-            if not take_trading_order(player_data, order, events):
+            if not take_trading_order(player_data, order, events, timestamp):
                 pending.append(order)
                 continue
             gain = order["gain"]

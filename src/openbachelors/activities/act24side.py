@@ -21,6 +21,7 @@ from ..side_story.events import (
 )
 from ..util.player_data import player_data_decorator
 from .base import MissionPlay, SideStoryPlay
+from .common import condition_stats
 
 
 HUNTING_ACTIVITIES = {"act24sre", "act50side"}
@@ -175,34 +176,6 @@ def hunting_stage_allowed(player_data, stage_id):
     return unlock_id in unlocks and unlocks[unlock_id] > 0
 
 
-def _battle_kills(summary):
-    from ..stages.deep_sea import KILLED_COUNTERS, _counter_name
-    from ..char_build.equipment import battle_stats
-
-    rows = battle_stats(summary).get("enemyStats")
-    counts = Counter()
-    if isinstance(rows, list):
-        for row in rows:
-            if not isinstance(row, dict):
-                continue
-            key, value = row.get("Key"), row.get("Value")
-            if (
-                isinstance(key, dict) and isinstance(key.get("enemyId"), str)
-                and type(value) is int and value > 0 and _counter_name(key.get("counterType")) in KILLED_COUNTERS
-            ):
-                counts[key["enemyId"]] += value
-    return counts
-
-
-def _condition_stats(summary):
-    from ..stages.deep_sea import _extra_counts
-
-    stats = Counter(_extra_counts(summary) or {})
-    for enemy, total in _battle_kills(summary).items():
-        stats[enemy, "killed"] = max(stats[enemy, "killed"], total)
-    return stats
-
-
 def record_hunting_battle(player_data, attempt, summary, response, first_complete):
     stage_id = attempt["stageId"]
     activity_id = side_story_battle_activity(attempt)
@@ -213,7 +186,7 @@ def record_hunting_battle(player_data, attempt, summary, response, first_complet
     clear = attempt["completeState"]
     if attempt["practice"] or clear < 2:
         return
-    counts = _condition_stats(summary)
+    counts = condition_stats(summary)
     progress = _progress(player_data, activity_id, create=True)
     stage = progress.setdefault("stages", {}).setdefault(stage_id, {})
     for (unit, stat), value in counts.items():

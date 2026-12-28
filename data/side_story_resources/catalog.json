@@ -10325,6 +10325,136 @@
         }
       ],
       "dynamicModels": []
+    },
+    "act27sre": {
+      "directory": "26-12-23-16-37-55-31b7f069193ea00e",
+      "delta": "26-12-23-16-37-55-31b7f069193ea00e/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act27sre.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/activity_[uc]act27sre.dat"
+        },
+        {
+          "name": "local/history/act27sre/[uc]shaders.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_[uc]shaders.dat"
+        },
+        {
+          "name": "local/history/act27sre/activity_commonassets.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_activity_commonassets.dat"
+        },
+        {
+          "name": "local/history/act27sre/arts_ui_[uc]common.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_arts_ui_[uc]common.dat"
+        },
+        {
+          "name": "local/history/act27sre/arts_ui_stage_[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act27sre/ui_[uc]stage.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_ui_[uc]stage.dat"
+        },
+        {
+          "name": "local/history/act27sre/ui_[uc]templatemission.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_ui_[uc]templatemission.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act27sre.ab",
+          "path": "26-12-23-16-37-55-31b7f069193ea00e/spritepack_ui_zone_home_theme_act27sre.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act25sre": {
+      "directory": "26-12-23-16-37-55-b4ae6d3263e1382f",
+      "delta": "26-12-23-16-37-55-b4ae6d3263e1382f/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act25sre.ab",
+          "path": "26-12-23-16-37-55-b4ae6d3263e1382f/activity_[uc]act25sre.dat"
+        },
+        {
+          "name": "local/history/act25sre/[uc]shaders.ab",
+          "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_[uc]shaders.dat"
+        },
+        {
+          "name": "local/history/act25sre/activity_commonassets.ab",
+          "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_activity_commonassets.dat"
+        },
+        {
+          "name": "local/history/act25sre/arts_ui_[uc]common.ab",
+          "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_arts_ui_[uc]common.dat"
+        },
+        {
+          "name": "local/history/act25sre/arts_ui_stage_[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act25sre/ui_[uc]stage.ab",
+          "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_ui_[uc]stage.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_act25sre.ab",
+          "path": "26-12-23-16-37-55-b4ae6d3263e1382f/spritepack_ui_zone_home_theme_act25sre.dat"
+        }
+      ],
+      "dynamicModels": []
+    },
+    "act17sre": {
+      "directory": "26-12-23-16-37-55-05d7c07b7fc84767",
+      "delta": "26-12-23-16-37-55-05d7c07b7fc84767/delta.json",
+      "levelBundle": null,
+      "levelSchema": "f05471a",
+      "levels": [],
+      "required": [
+        {
+          "name": "activity/[uc]act17sre.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/activity_[uc]act17sre.dat"
+        },
+        {
+          "name": "local/history/act17sre/[uc]shaders.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_[uc]shaders.dat"
+        },
+        {
+          "name": "local/history/act17sre/activity_commonassets.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_activity_commonassets.dat"
+        },
+        {
+          "name": "local/history/act17sre/arts_ui_[uc]common.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_arts_ui_[uc]common.dat"
+        },
+        {
+          "name": "local/history/act17sre/arts_ui_stage_[uc]homeentry.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act17sre/refs_fx_texture_flow.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_refs_fx_texture_flow.dat"
+        },
+        {
+          "name": "local/history/act17sre/refs_fx_texture_smoke.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_refs_fx_texture_smoke.dat"
+        },
+        {
+          "name": "local/history/act17sre/ui_[uc]common.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_ui_[uc]common.dat"
+        },
+        {
+          "name": "local/history/act17sre/ui_[uc]deepsea.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_ui_[uc]deepsea.dat"
+        },
+        {
+          "name": "spritepack/ui_zone_home_theme_h1_act17sre_0.ab",
+          "path": "26-12-23-16-37-55-05d7c07b7fc84767/spritepack_ui_zone_home_theme_h1_act17sre_0.dat"
+        }
+      ],
+      "dynamicModels": []
     }
   },
   "files": [
@@ -11015,7 +11145,7 @@
     {
       "path": "26-12-23-16-37-55-915b3de8ac3a305f/delta.json",
       "bytes": 107976,
-      "sha256": "de365a464dce9a0767ece3ff7258868b9f1c7747883af95dbbb9440e1892e401"
+      "sha256": "e12e71f20657b5c895811a20a840a2911c80ce71a6d2e663d2afa87848d5dcae"
     },
     {
       "path": "26-12-23-16-37-55-915b3de8ac3a305f/gamedata_levels_activities.dat",
@@ -11053,8 +11183,8 @@
       "path": "26-12-23-16-37-55-915b3de8ac3a305f/local_history_act32side_activity_commonassets.dat",
       "cdnVersion": "24-03-18-14-54-31-f08f85",
       "member": "local/history/act32side/activity_commonassets.ab",
-      "memberSha256": "bee21933ef1659677cc495602ab3c1056d68cae8d97f9e996cf39c69927ce2e8",
-      "memberBytes": 2551681,
+      "memberSha256": "fc67de2a7ce72b03d8570219be7867d301410a98aca2f75f7c7f9c407ff477b5",
+      "memberBytes": 2553489,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1847404,
@@ -11323,8 +11453,8 @@
     },
     {
       "path": "26-12-23-16-37-55-915b3de8ac3a305f/patches.zip",
-      "bytes": 296632,
-      "sha256": "ce27fb32b9f2101e845e831fe1a7befe704d21d5d786790926a56e148bc1c4f5"
+      "bytes": 295317,
+      "sha256": "3ea5858e028b3d963e33be284ad0e024cda9d0ed0e579f660de4798314708ea0"
     },
     {
       "path": "26-12-23-16-37-55-915b3de8ac3a305f/scenes_activities_act32side_level_act32side_01_level_act32side_01.dat",
@@ -13756,7 +13886,7 @@
     {
       "path": "26-12-16-16-43-14-bf0915199f5bcf94/delta.json",
       "bytes": 97569,
-      "sha256": "79519c8b99cb36d64f2747209d9aa370ea734b8307a9eab4f455fd20624265e0"
+      "sha256": "2183c461215ffc5f2a2f6f81294d0379cad467ac9c8720fc2b28f730a70fa6ba"
     },
     {
       "path": "26-12-16-16-43-14-bf0915199f5bcf94/gamedata_levels_activities.dat",
@@ -13794,8 +13924,8 @@
       "path": "26-12-16-16-43-14-bf0915199f5bcf94/local_history_act1r6sre_activity_commonassets.dat",
       "cdnVersion": "24-03-18-14-54-31-f08f85",
       "member": "local/history/act1r6sre/activity_commonassets.ab",
-      "memberSha256": "19e53dc1dfb6e0d61a47ded87969c08bc6a32ff47f865670ed203885f33994ef",
-      "memberBytes": 2551681,
+      "memberSha256": "f1b9663d369d2bff1bd1b771a9564be67e259d94de7249c413426327a331161e",
+      "memberBytes": 2553489,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1847404,
@@ -14096,8 +14226,8 @@
     },
     {
       "path": "26-12-16-16-43-14-bf0915199f5bcf94/patches.zip",
-      "bytes": 268247,
-      "sha256": "6c9f462c8b2ace8e6c18a4fa8848ad4408a44f7aac4bd4d04405e10e743cdee0"
+      "bytes": 266933,
+      "sha256": "f049beb8e2440686fe8e168afabf781e72ef6d32741192d37f1f71b3e8013696"
     },
     {
       "path": "26-12-16-16-43-14-bf0915199f5bcf94/scenes_activities_act17d0_level_act17d0_01_level_act17d0_01.dat",
@@ -14650,8 +14780,8 @@
     },
     {
       "path": "26-12-16-16-43-14-348142bc9f1e0262/delta.json",
-      "bytes": 149063,
-      "sha256": "8d3f2bced500b6cfd0016b92ffe4080e339a469b5018256bc8d901cb1f22422e"
+      "bytes": 149188,
+      "sha256": "a4e5c8857e162d8fd11260c6dfd50d88a67eac32c697ed04b77447fa48ee4647"
     },
     {
       "path": "26-12-16-16-43-14-348142bc9f1e0262/gamedata_levels_activities.dat",
@@ -14689,8 +14819,8 @@
       "path": "26-12-16-16-43-14-348142bc9f1e0262/local_history_act36side_activity_commonassets.dat",
       "cdnVersion": "24-09-05-09-46-01-db17aa",
       "member": "local/history/act36side/activity_commonassets.ab",
-      "memberSha256": "ae3b15cdc8d9c9431d282cc07a0055e9291c8e21bdd0f6ec96fab214af51f5f3",
-      "memberBytes": 2643161,
+      "memberSha256": "433c8e5169140e2c50c83fb71480605a5b04714d5c4656fe9f18712cf3367101",
+      "memberBytes": 2644969,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1931865,
@@ -14929,8 +15059,8 @@
       "path": "26-12-16-16-43-14-348142bc9f1e0262/local_history_act36side_ui_[uc]templatemission.dat",
       "cdnVersion": "24-09-05-09-46-01-db17aa",
       "member": "local/history/act36side/ui_[uc]templatemission.ab",
-      "memberSha256": "d35f989327eea4399b0a31a1d96cb003105124cd53d338cd5809fbdcdc94b29f",
-      "memberBytes": 8849927,
+      "memberSha256": "3d15ab80740e356aff76a34b8673d4987ac39da0ed2f1bc487e387f5c602f2a8",
+      "memberBytes": 8850063,
       "original": {
         "file": "ui_[uc]templatemission.dat",
         "bytes": 8145002,
@@ -14943,8 +15073,8 @@
     },
     {
       "path": "26-12-16-16-43-14-348142bc9f1e0262/patches.zip",
-      "bytes": 364149,
-      "sha256": "e565dc0ac96f8b43eaa573531932058f2a915a545ac93c223777481757ed1d2e"
+      "bytes": 364090,
+      "sha256": "df2547be7ec5b9b1ca1dafe37e954ab2203e36ed5163e682d15d30dfcc2ab954"
     },
     {
       "path": "26-12-16-16-43-14-348142bc9f1e0262/scenes_activities_act36side_level_act36side_01_level_act36side_01.dat",
@@ -18813,7 +18943,7 @@
     {
       "path": "26-12-23-16-37-55-49ba0d57d4f88c9e/delta.json",
       "bytes": 87752,
-      "sha256": "c10e745fccadf97c21cef72f1726d6923d1dbe8a2898b5844b74f154f57bfc2f"
+      "sha256": "1c9db49233293243173fccfc9ae2e553137878e7b7a2010a2b6e4386d5d58045"
     },
     {
       "path": "26-12-23-16-37-55-49ba0d57d4f88c9e/gamedata_levels_activities_act13mini.dat",
@@ -18869,8 +18999,8 @@
       "path": "26-12-23-16-37-55-49ba0d57d4f88c9e/local_history_act13mini_activity_commonassets.dat",
       "cdnVersion": "22-09-19-15-00-59-ae77d7",
       "member": "local/history/act13mini/activity_commonassets.ab",
-      "memberSha256": "d84dabcb1adc4c996a400c5c22f8ef5c7530f4c31fcf423d59aecaf8ccc8aaef",
-      "memberBytes": 1692876,
+      "memberSha256": "95a4eb1f8f5734e99fc02574f8dd890ad4cc0c06987d34598a45cc6760e29f7f",
+      "memberBytes": 1694700,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1198343,
@@ -19331,8 +19461,8 @@
     },
     {
       "path": "26-12-23-16-37-55-49ba0d57d4f88c9e/patches.zip",
-      "bytes": 241936,
-      "sha256": "8796b5484a52cc89b2fcafd36c6588c955849d1f55c80a4fe0fad9f448b3220e"
+      "bytes": 240561,
+      "sha256": "5dcaccdba1d2679ce295426feb14d7ae0303502bab0c681a709ed9ea9bfbdaac"
     },
     {
       "path": "26-12-23-16-37-55-49ba0d57d4f88c9e/scenes_activities_act13mini_level_act13mini_01_level_act13mini_01.dat",
@@ -24704,7 +24834,7 @@
     {
       "path": "26-12-23-16-37-55-dd68e5e15681b16d/delta.json",
       "bytes": 53876,
-      "sha256": "1592a697bc2d62255e752fac0a11765b46f90a61a3ec2d04d00117c05cb51b45"
+      "sha256": "facdf004d1e8e44a1e40ea70327137df760b48df9bde2971b60b3879672f951a"
     },
     {
       "path": "26-12-23-16-37-55-dd68e5e15681b16d/gamedata_levels_activities.dat",
@@ -24742,8 +24872,8 @@
       "path": "26-12-23-16-37-55-dd68e5e15681b16d/local_history_act4bossrush_activity_commonassets.dat",
       "cdnVersion": "24-03-18-14-54-31-f08f85",
       "member": "local/history/act4bossrush/activity_commonassets.ab",
-      "memberSha256": "b2f2c38cfd6db10f95b1d0f3b05ab27456f1d3763ba9ffefbd72004afd0e0bf0",
-      "memberBytes": 2551689,
+      "memberSha256": "1ad367fc1e7fd77ac4d0b203f19f990fb9a4a175df348aad0b625771653f15d9",
+      "memberBytes": 2553497,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1847404,
@@ -25076,8 +25206,8 @@
     },
     {
       "path": "26-12-23-16-37-55-dd68e5e15681b16d/patches.zip",
-      "bytes": 238923,
-      "sha256": "5e783d6e57ff7741e6dba2f7706bc4e8b32bc53a57c393945716c688bd7ca62f"
+      "bytes": 237626,
+      "sha256": "92f4327c43e01d07cd7088ed2f1391daa1dc2824f27d988b5702ff4c12fd775e"
     },
     {
       "path": "26-12-23-16-37-55-dd68e5e15681b16d/scenes_activities_act4bossrush_level_bossrush4_01_level_bossrush4_01.dat",
@@ -25289,7 +25419,7 @@
     {
       "path": "26-12-23-16-37-55-62e1373ad97bf526/delta.json",
       "bytes": 60890,
-      "sha256": "3145fc60bdfcace5d1f1bba94ca6880708450c19117b17f7e9da9ca97ff2d72a"
+      "sha256": "de68a85179d46e4921d295de59faa658d6224cc93f3505c2b41d0724b20121b3"
     },
     {
       "path": "26-12-23-16-37-55-62e1373ad97bf526/gamedata_levels_activities_act1bossrush.dat",
@@ -25327,8 +25457,8 @@
       "path": "26-12-23-16-37-55-62e1373ad97bf526/local_history_act1bossrush_activity_commonassets.dat",
       "cdnVersion": "22-08-23-16-31-51-49ef1f",
       "member": "local/history/act1bossrush/activity_commonassets.ab",
-      "memberSha256": "36cb54d9ca6615ae58301e8a8b9144b8e4ae1ea5e7848748f86dcf2bea247e46",
-      "memberBytes": 1669675,
+      "memberSha256": "2b84679e14443c4f8968068db97caa05152df781e385830fa6503dc01a22c2aa",
+      "memberBytes": 1671483,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1177261,
@@ -25725,8 +25855,8 @@
     },
     {
       "path": "26-12-23-16-37-55-62e1373ad97bf526/patches.zip",
-      "bytes": 237028,
-      "sha256": "ffcbcfcdbbcfd6b5ed01cd1f647518ac22732e2f39222992618273c5158d8555"
+      "bytes": 235600,
+      "sha256": "cbc2629a0cf25a7a02186d968ee9cbf5a14ff04f0739250aca65c6f153d2dfb1"
     },
     {
       "path": "26-12-23-16-37-55-62e1373ad97bf526/scenes_activities_act1bossrush_level_bossrush1_01_level_bossrush1_01.dat",
@@ -25908,7 +26038,7 @@
     {
       "path": "26-12-23-16-37-55-ba99da3a54e6b7cd/delta.json",
       "bytes": 62692,
-      "sha256": "4d73c817a6b2dacbb3614d2625623aba464c3bd7f53e60a91138b4b6fbb82e58"
+      "sha256": "9fbd0b04f978dcbd32512aead2265a88b526527cd9ffb93d71d5e2937b21353f"
     },
     {
       "path": "26-12-23-16-37-55-ba99da3a54e6b7cd/gamedata_levels_activities.dat",
@@ -25946,8 +26076,8 @@
       "path": "26-12-23-16-37-55-ba99da3a54e6b7cd/local_history_act3bossrush_activity_commonassets.dat",
       "cdnVersion": "23-08-25-11-36-41-12f55f",
       "member": "local/history/act3bossrush/activity_commonassets.ab",
-      "memberSha256": "b9fb58b43695b672b16b17fb764d028acaeb5532170f03f026a22de923dee612",
-      "memberBytes": 2393736,
+      "memberSha256": "223b866b5e4a9ef95259daa84c7e593efccdb7f7ff63528acaf3146528c89692",
+      "memberBytes": 2395544,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1715630,
@@ -26440,8 +26570,8 @@
     },
     {
       "path": "26-12-23-16-37-55-ba99da3a54e6b7cd/patches.zip",
-      "bytes": 222019,
-      "sha256": "506efc6858264b24b3196f943b2b79acba7ae9cf03cf8edecbef4402d34de236"
+      "bytes": 220280,
+      "sha256": "aed5c19533e6f8c182ea06958ef46766a7193a0e9a2c945d7fec0fabea2a7dbb"
     },
     {
       "path": "26-12-23-16-37-55-ba99da3a54e6b7cd/scenes_activities_act3bossrush_level_bossrush3_01_level_bossrush3_01.dat",
@@ -26678,7 +26808,7 @@
     {
       "path": "26-12-23-16-37-55-63e8e0fc61875c8a/delta.json",
       "bytes": 60313,
-      "sha256": "1b9a5c302c3f556a2438a3904daafe8a10e50b276541dc18e457d0f9ddda7837"
+      "sha256": "25b83d56118e280cdc4a99fc9f87338aa0d483eda0848518a942b091f352517b"
     },
     {
       "path": "26-12-23-16-37-55-63e8e0fc61875c8a/gamedata_levels_activities_act2bossrush.dat",
@@ -26716,8 +26846,8 @@
       "path": "26-12-23-16-37-55-63e8e0fc61875c8a/local_history_act2bossrush_activity_commonassets.dat",
       "cdnVersion": "23-01-14-20-33-13-7a23c9",
       "member": "local/history/act2bossrush/activity_commonassets.ab",
-      "memberSha256": "83a7586d993a549bedcf6c5c9810bf4311399a4638f3a2ddfeba7fb8f5cc375e",
-      "memberBytes": 2224459,
+      "memberSha256": "fdca61c3e0e8a7a9f00268c4f88c8259cc29d5e7f9cee1c15e4f6a3441acb370",
+      "memberBytes": 2226267,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1638161,
@@ -27098,8 +27228,8 @@
     },
     {
       "path": "26-12-23-16-37-55-63e8e0fc61875c8a/patches.zip",
-      "bytes": 218520,
-      "sha256": "5329a0f49c8e1b246b537125e0605faf572b97a8ae5df41951aa359608c03860"
+      "bytes": 216896,
+      "sha256": "48222aaf5ba093fa0ae24a96a09daf96b2e88ea4f8823b8b88baa3b1b005c8d5"
     },
     {
       "path": "26-12-23-16-37-55-63e8e0fc61875c8a/scenes_activities_act2bossrush_level_bossrush2_01_level_bossrush2_01.dat",
@@ -27396,7 +27526,7 @@
     {
       "path": "26-12-23-16-37-55-d7554858778069d9/delta.json",
       "bytes": 136771,
-      "sha256": "322d1ee84ed9cc113e38fe93f0bcce26ed4e07141bc7330f03a993f3f7796c4b"
+      "sha256": "f3085ad614081f0ec757beb5805ea0a3cd0d4857dade4f9d3be0154931b7f31e"
     },
     {
       "path": "26-12-23-16-37-55-d7554858778069d9/gamedata_levels_activities.dat",
@@ -27434,8 +27564,8 @@
       "path": "26-12-23-16-37-55-d7554858778069d9/local_history_act42d0_activity_commonassets.dat",
       "cdnVersion": "23-10-08-17-52-18-288259",
       "member": "local/history/act42d0/activity_commonassets.ab",
-      "memberSha256": "8c0fa9d6a9aa4328e3cf6de4f64dbf7b711b7bcc50f6320d3dfb7e44f2a767ff",
-      "memberBytes": 2443178,
+      "memberSha256": "fdd3ac6aadadbe80049150d1bf887f26487b672b9585b63ba0fc7d7eb5aee996",
+      "memberBytes": 2444986,
       "original": {
         "file": "activity_commonassets.dat",
         "bytes": 1765905,
@@ -27640,8 +27770,8 @@
     },
     {
       "path": "26-12-23-16-37-55-d7554858778069d9/patches.zip",
-      "bytes": 319068,
-      "sha256": "82441c2bce78380bc65f8be421244acac98d083122544f53368a50845868e98f"
+      "bytes": 317661,
+      "sha256": "8fa724db67c92b8c7e0d57297e38c5f667ef5123cb77e7b94102637369b19a17"
     },
     {
       "path": "26-12-23-16-37-55-d7554858778069d9/scenes_activities_act42d0_level_act42d0_01_level_act42d0_01.dat",
@@ -28081,8 +28211,8 @@
       "path": "26-12-23-16-37-55-34215ad780df938b/activity_[uc]act1lock.dat",
       "cdnVersion": "21-07-05-15-41-17-98c6e2",
       "member": "activity/[uc]act1lock.ab",
-      "memberSha256": "b4d620847b7cf49a79bdbccc627d025cef444209497e8b3ea58dda550ae0e9f8",
-      "memberBytes": 4290221,
+      "memberSha256": "c3e90abda8746c64fe94e90370797fcd5877ae9ac7ecdfe51c3816a1c08240dd",
+      "memberBytes": 4290341,
       "original": {
         "file": "activity_[uc]act1lock.dat",
         "bytes": 2817070,
@@ -28329,8 +28459,8 @@
     },
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/delta.json",
-      "bytes": 84795,
-      "sha256": "12d25720fd4ba1c79aab21cd51e5f3b4e28d48c3f22f6746ef26c0764893aab0"
+      "bytes": 84920,
+      "sha256": "57164c2bd58eb29f026ca7cc8be7528fe5e4877a013f569ab90c0afc1657ecba"
     },
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/gamedata_levels_activities_act1lock.dat",
@@ -28734,8 +28864,8 @@
     },
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/patches.zip",
-      "bytes": 239373,
-      "sha256": "377fd2ddd4e8e2e09ecb482a3f9ca9ba353be4d633dd1ab773afd02ce12bc264"
+      "bytes": 240004,
+      "sha256": "3bfb79898b8b9507450f472b59ab92c7676387516211a3156ee7f70d9e208a32"
     },
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-01_level_act1lock_a-01.dat",
@@ -29076,6 +29206,415 @@
       "member": "spritepack/ui_zone_home_theme_act35sre.ab",
       "memberSha256": "4c24ee696d236db94dbf45306a4dc6a1840b10074d6a4817f8be403a0772e7fd",
       "memberBytes": 531465
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/activity_[uc]act27sre.dat",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "activity/[uc]act27sre.ab",
+      "memberSha256": "2ccec99fa44f0de74b663a46b250e781c8e695c925595f7e163f41a70a79962b",
+      "memberBytes": 3843848,
+      "original": {
+        "file": "activity_[uc]act27sre.dat",
+        "bytes": 2765160,
+        "sha256": "28d3249110a118ad201195f2e8d8038a17bb283fd90f82af3c9e4a2b88f991b8",
+        "member": "activity/[uc]act27sre.ab",
+        "memberSha256": "cde83152806cbf7dae06b53b892132b170897a58bd445a016035759416ca883e",
+        "memberBytes": 3003271
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/delta.json",
+      "bytes": 11537,
+      "sha256": "0c1d9425d12caecafb534391c5628077746c6cc4e4e298bb2cbaa4b3639fa007"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_[uc]shaders.dat",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "local/history/act27sre/[uc]shaders.ab",
+      "memberSha256": "5862a6dea3f332ad47daaa564a67795506747cb02093f9e7c39b0647084785ed",
+      "memberBytes": 845865,
+      "original": {
+        "file": "[uc]shaders.dat",
+        "bytes": 555763,
+        "sha256": "91749979d36f09897cbef500c1b3188e14782ff6a3396717ef460509139efab7",
+        "member": "[uc]shaders.ab",
+        "memberSha256": "cf3752fdd95ad41faa540fcb8e8a8c8fff9702504566ef3ca2c95213d47e40e3",
+        "memberBytes": 667186
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_activity_commonassets.dat",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "local/history/act27sre/activity_commonassets.ab",
+      "memberSha256": "2c8d157f1fae23156f42e3ffa6518aaa1c636bd5107947acfc87d1ca38fa2055",
+      "memberBytes": 2644969,
+      "original": {
+        "file": "activity_commonassets.dat",
+        "bytes": 1931865,
+        "sha256": "32bbaadd97ea8a2b5b75edf918cb299e7f8a2ba557c1ce0c2e8caa383b76ba15",
+        "member": "activity/commonassets.ab",
+        "memberSha256": "2c0cfaabe80ebd3d1dd22e6b37c8cf6ff86f3eaff0f3fbf7b61442e38bedfe75",
+        "memberBytes": 2197116
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_arts_ui_[uc]common.dat",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "local/history/act27sre/arts_ui_[uc]common.ab",
+      "memberSha256": "462c28b8a3b4df3fc849ad255935aa6486ae48e697041756a1b65d326e52d1e4",
+      "memberBytes": 520210,
+      "original": {
+        "file": "arts_ui_[uc]common.dat",
+        "bytes": 365951,
+        "sha256": "97b274c142674b0356925b81ed725771e8d17ba428803826f70463427e4bb5b6",
+        "member": "arts/ui/[uc]common.ab",
+        "memberSha256": "4a96637afb0b22e15dcdb37534e4ab0a16765fc39676d4ef7c9f534278a22a2b",
+        "memberBytes": 431313
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "local/history/act27sre/arts_ui_stage_[uc]homeentry.ab",
+      "memberSha256": "9f57f7d57d541c660aedbfb7bc4300f15a4d5cb5005dfd1f2d2adf28313a3297",
+      "memberBytes": 380857,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 353567,
+        "sha256": "e8d81c70864bc7057a6661757232aea6dba122a6572eb959fb18bf2c3c400656",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "95c0db282683c465f2b87bfa4b471cd341dc207ea76dc0aec28f7518393141cb",
+        "memberBytes": 360059
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_ui_[uc]stage.dat",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "local/history/act27sre/ui_[uc]stage.ab",
+      "memberSha256": "4943fe726e0577d04c421cb23e82c452cff1ee1247bbabbc76cb61cff9096154",
+      "memberBytes": 1454426,
+      "original": {
+        "file": "ui_[uc]stage.dat",
+        "bytes": 662832,
+        "sha256": "d8ad662c19077e941364e14a455f398272f93981d94a41b9d47cf9f1faed04dc",
+        "member": "ui/[uc]stage.ab",
+        "memberSha256": "61172745a27d9cbfd08160e3c8d1ee39b7f30f81ee44aef478199aad841203db",
+        "memberBytes": 776693
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/local_history_act27sre_ui_[uc]templatemission.dat",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "local/history/act27sre/ui_[uc]templatemission.ab",
+      "memberSha256": "edc4ae8ec4c90cd3a4dc3318cb24c8c901aab5014fd5de171e64ba683b7305ce",
+      "memberBytes": 8850055,
+      "original": {
+        "file": "ui_[uc]templatemission.dat",
+        "bytes": 8145002,
+        "sha256": "182dd9e97d3a537456ec168f4889b80e3f9b3ce1617002717ef15aea6e47486d",
+        "member": "ui/[uc]templatemission.ab",
+        "memberSha256": "5efb1d89cbe35d12fa547630887ec0c8ac54e77644e2351392b28308622f6783",
+        "memberBytes": 8633091
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/patches.zip",
+      "bytes": 101011,
+      "sha256": "0840f2eb79bb99b54ff8b7ba704490d14a17a2963fd690aa2c62786c345b45aa"
+    },
+    {
+      "path": "26-12-23-16-37-55-31b7f069193ea00e/spritepack_ui_zone_home_theme_act27sre.dat",
+      "bytes": 335058,
+      "sha256": "83b0d5cc7cf859f0ac7136e9a091af30654e58e29a80a04ffef9cc19c771bf0c",
+      "cdnVersion": "24-08-30-10-37-03-474f83",
+      "member": "spritepack/ui_zone_home_theme_act27sre.ab",
+      "memberSha256": "0cebf5856cdd191992adc79fbb6847c9aa4b7a6f005d9e4dc4f2f62eb847b8a3",
+      "memberBytes": 345783
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/activity_[uc]act25sre.dat",
+      "cdnVersion": "24-05-28-13-45-33-2fd577",
+      "member": "activity/[uc]act25sre.ab",
+      "memberSha256": "c7555e5d5786e02b54adefee39dc14c90a6d9e800e78705dc8c51bb64732be2a",
+      "memberBytes": 4127417,
+      "original": {
+        "file": "activity_[uc]act25sre.dat",
+        "bytes": 3215349,
+        "sha256": "5b40cd4e5fcfd6a001ab37635569940ccfb79933b5c61ecaacfc3ce3cf5b80e5",
+        "member": "activity/[uc]act25sre.ab",
+        "memberSha256": "2bac766f51f42d5cc8bbf4f77a8c146a3ca0b79ad0d16d219473ce9554a793cd",
+        "memberBytes": 3577970
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/delta.json",
+      "bytes": 10515,
+      "sha256": "8f7f3bc6f1d0ae689cb9f10681e779ff716196d4966ef370ba3ab00d1bdc5935"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_[uc]shaders.dat",
+      "cdnVersion": "24-05-28-13-45-33-2fd577",
+      "member": "local/history/act25sre/[uc]shaders.ab",
+      "memberSha256": "6fbcd2018b1d54002ac1be061c0ee620d018787e232f62ce2f8256c6e64e9a3e",
+      "memberBytes": 742613,
+      "original": {
+        "file": "[uc]shaders.dat",
+        "bytes": 475591,
+        "sha256": "dd99b627a4579efed792114a66dce25b51f1c03104471496203a8fb552e2deaf",
+        "member": "[uc]shaders.ab",
+        "memberSha256": "265f6ad55d18d340314cab6dc5d76f11250034f6c53b3e668ed8647637a46b47",
+        "memberBytes": 575927
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_activity_commonassets.dat",
+      "cdnVersion": "24-05-28-13-45-33-2fd577",
+      "member": "local/history/act25sre/activity_commonassets.ab",
+      "memberSha256": "51857be8ad0b67a49d53d2c462e54aa04e64eda1fd24cd5c8367c1d240912c99",
+      "memberBytes": 2596528,
+      "original": {
+        "file": "activity_commonassets.dat",
+        "bytes": 1889385,
+        "sha256": "d099495441d7118ade7c34af259574330864a0a00ebe34cab03adb1c6d828d62",
+        "member": "activity/commonassets.ab",
+        "memberSha256": "11404a4ebe228d5aaae1d4b2715c50ecd9d49d53cdf800ba315a2f323d6aafa7",
+        "memberBytes": 2149405
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_arts_ui_[uc]common.dat",
+      "cdnVersion": "24-05-28-13-45-33-2fd577",
+      "member": "local/history/act25sre/arts_ui_[uc]common.ab",
+      "memberSha256": "f5ed02768278f71d5076f8d4857755c1dff9770dbaf9bbcb2ba9273b93ee5f99",
+      "memberBytes": 513203,
+      "original": {
+        "file": "arts_ui_[uc]common.dat",
+        "bytes": 358686,
+        "sha256": "295e09ade9827e9445b6b6dc1859e6fcb85cbdc9392ee5da0ffd66148770266d",
+        "member": "arts/ui/[uc]common.ab",
+        "memberSha256": "9da59474dd7e3e493820cea1e101c7e1736877260505152f4c454153905e7b07",
+        "memberBytes": 423563
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "24-05-28-13-45-33-2fd577",
+      "member": "local/history/act25sre/arts_ui_stage_[uc]homeentry.ab",
+      "memberSha256": "ec0d7d7c5b0387cf5d3fe5969861eeaeedc2d4dce929805fd6d18820b04a1be7",
+      "memberBytes": 420269,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 389764,
+        "sha256": "c2a4b66798bbe5e897f01f17f44430b8b6c170040affac95d10df906ece9ddbb",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "8c7adc5563c4376128561d7b8ba1225d5182729b7bf11e93557de25869af5dad",
+        "memberBytes": 397660
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/local_history_act25sre_ui_[uc]stage.dat",
+      "cdnVersion": "24-05-28-13-45-33-2fd577",
+      "member": "local/history/act25sre/ui_[uc]stage.ab",
+      "memberSha256": "463a475143527ffeea734ac686053a1b75634715879978d78482ca47cc111b45",
+      "memberBytes": 1456477,
+      "original": {
+        "file": "ui_[uc]stage.dat",
+        "bytes": 662617,
+        "sha256": "278db37d8e067c73d2b00177b45a19fd9c36804502bcb6e8fdc4d183590489b1",
+        "member": "ui/[uc]stage.ab",
+        "memberSha256": "1bade54fcbfb8f04aae165f27ce00b046d2ebbfad3f3ba1f9981c81b2092d66f",
+        "memberBytes": 777074
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/patches.zip",
+      "bytes": 97267,
+      "sha256": "c497e55e2a18bfdb77fd046bac589826a783d4053a2e094a016c66934623e91a"
+    },
+    {
+      "path": "26-12-23-16-37-55-b4ae6d3263e1382f/spritepack_ui_zone_home_theme_act25sre.dat",
+      "bytes": 310344,
+      "sha256": "770459168582a81222086efe4be74f012a173e780b937efd3f13d74244ac8e17",
+      "cdnVersion": "24-05-28-13-45-33-2fd577",
+      "member": "spritepack/ui_zone_home_theme_act25sre.ab",
+      "memberSha256": "8e02e1916b9a98b46fa81326a430fa819654752a0f4d2b76315e1f016f553469",
+      "memberBytes": 318357
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/activity_[uc]act17sre.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "activity/[uc]act17sre.ab",
+      "memberSha256": "3ff411b862422cd7239c1f600660195282098e82d719d38293edcfea587ce35c",
+      "memberBytes": 4960522,
+      "original": {
+        "file": "activity_[uc]act17sre.dat",
+        "bytes": 4055797,
+        "sha256": "bcaf08c435f8479eb0c2c5987186c11c00613018c5614753c27df2e7bd8ecdb9",
+        "member": "activity/[uc]act17sre.ab",
+        "memberSha256": "d9fdfe42040fa58bb9d80aa3366742d0b846fed6fa39667fcfd1b043caf2d6ca",
+        "memberBytes": 4521893
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/delta.json",
+      "bytes": 10862,
+      "sha256": "bfebbf6ee6f8feeb32edbb06d17de5d10705dbfb84ece76a006f670fcc6d7f3e"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_[uc]shaders.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/[uc]shaders.ab",
+      "memberSha256": "c06bb4f10364189f8d7d42e5b26774d581c53f1beea5c0e26c18b64a39a43354",
+      "memberBytes": 559740,
+      "original": {
+        "file": "[uc]shaders.dat",
+        "bytes": 314276,
+        "sha256": "0944f9e877f8804e360910f9ece42815844688f7f137357082748c04115434ce",
+        "member": "[uc]shaders.ab",
+        "memberSha256": "85c8d809dc4165bb1ded6306e0808fd7b8861a884dcbf317d5f7d4d60ca9a961",
+        "memberBytes": 376275
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_activity_commonassets.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/activity_commonassets.ab",
+      "memberSha256": "1c3012d7a4823c32cff48cc90ded9dcb79bea5b92c9d5ec7e91424450af0afe6",
+      "memberBytes": 2261687,
+      "original": {
+        "file": "activity_commonassets.dat",
+        "bytes": 1669600,
+        "sha256": "034ceb2decd4a76944d593157f8d78c42ee636e9d2e7ab87fab79f3367a711e0",
+        "member": "activity/commonassets.ab",
+        "memberSha256": "3cc6f8fa1ac3f74b5961c5df705243866cd1599443f8b8d4bc179dff88afedc5",
+        "memberBytes": 1908220
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_arts_ui_[uc]common.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/arts_ui_[uc]common.ab",
+      "memberSha256": "e2b48f55b090a78d750639f0e21082fa96a2a2b7306df4a0ca9125ac83ba3dd7",
+      "memberBytes": 914605,
+      "original": {
+        "file": "arts_ui_[uc]common.dat",
+        "bytes": 680670,
+        "sha256": "bf23f08f46941d467b5a3a76dff768b61352c67a2bc414e5750a262678bcc287",
+        "member": "arts/ui/[uc]common.ab",
+        "memberSha256": "da6faf7f5ca98344faf0f09e8f66d77a224c4d4ca13f9e9188330eb3c53ffeff",
+        "memberBytes": 810837
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_arts_ui_stage_[uc]homeentry.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/arts_ui_stage_[uc]homeentry.ab",
+      "memberSha256": "7d8193f7c0d23197c8887d12431fc17e7ba10032490b30cd649f5e00f736aa04",
+      "memberBytes": 416210,
+      "original": {
+        "file": "arts_ui_stage_[uc]homeentry.dat",
+        "bytes": 322588,
+        "sha256": "8c187f4912e63f8add07f1125ce96bdd7db19d2f057ed1ffa60ad57640c51867",
+        "member": "arts/ui/stage/[uc]homeentry.ab",
+        "memberSha256": "d0c262b5fa6e844a2de0a8594d5644bf17548e4e1430e7af16020f629a45caba",
+        "memberBytes": 346978
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_refs_fx_texture_flow.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/refs_fx_texture_flow.ab",
+      "memberSha256": "72574265f96feda93ba312fb51f359355f12892d8362cd59b3b68b7c50401e1c",
+      "memberBytes": 3216104,
+      "original": {
+        "file": "refs_fx_texture_flow.dat",
+        "bytes": 2820137,
+        "sha256": "28c086efd170b53deee1c991eacd17d92e9c76cfc670a816deaee2cf07e17104",
+        "member": "refs/fx/texture/flow.ab",
+        "memberSha256": "63ffb94fb1ac2652d49e529c0a5bf1356d9af5a76e46852b9ca35cb463d155be",
+        "memberBytes": 3123791
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_refs_fx_texture_smoke.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/refs_fx_texture_smoke.ab",
+      "memberSha256": "bd7a54f92decc141828bf143e209a0bc785ba2f65dab8df6ab170f5fd1321013",
+      "memberBytes": 2090062,
+      "original": {
+        "file": "refs_fx_texture_smoke.dat",
+        "bytes": 1830122,
+        "sha256": "32f26317471729829dbc1b05ab42be0bd6485a06b488952f185ee5d130a99ac1",
+        "member": "refs/fx/texture/smoke.ab",
+        "memberSha256": "fdcc2faa21322eb3bbfef1081e75934ab9b60c8778c19ae27dfc6d3218022a85",
+        "memberBytes": 2009889
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_ui_[uc]common.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/ui_[uc]common.ab",
+      "memberSha256": "b7f04b99ce15b80368cccf996f61c3bd972984bddb80d0d94874f3dc6e22b101",
+      "memberBytes": 264189,
+      "original": {
+        "file": "ui_[uc]common.dat",
+        "bytes": 44103,
+        "sha256": "af36a3573e6ff3c581bd1cab826760eacb43f74b2b2a7fa1493cc85f5a53e67f",
+        "member": "ui/[uc]common.ab",
+        "memberSha256": "2c8d0f77aaa460f2615f407acff05c37cbb64d9b7d33d441ef24ce6588a906b9",
+        "memberBytes": 60861
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/local_history_act17sre_ui_[uc]deepsea.dat",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "local/history/act17sre/ui_[uc]deepsea.ab",
+      "memberSha256": "32492eb11215279c48ddae73b3cd849a055af9acc87b2d5bdcd588113492ed3c",
+      "memberBytes": 4678502,
+      "original": {
+        "file": "ui_[uc]deepsea.dat",
+        "bytes": 3549567,
+        "sha256": "aa62f2bc9b625f4393b1860f1dc29c8459069f250fe1e107055a394b51ad2835",
+        "member": "ui/[uc]deepsea.ab",
+        "memberSha256": "c236af4a1e126376b2b54df168dda4ccdac2f11ae6c20ba82b9191a1def14e82",
+        "memberBytes": 3986319
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/patches.zip",
+      "bytes": 121955,
+      "sha256": "923d1dd3e1f14f1f9938fa3eb78b3a8f0a01b62c9eb92e934ede4c314f8b7300"
+    },
+    {
+      "path": "26-12-23-16-37-55-05d7c07b7fc84767/spritepack_ui_zone_home_theme_h1_act17sre_0.dat",
+      "bytes": 251209,
+      "sha256": "5f842d6711d9279703055473f6144f1dc3725bffa92d59ae61508ee4aa6346b1",
+      "cdnVersion": "23-04-28-09-54-27-745e32",
+      "member": "spritepack/ui_zone_home_theme_h1_act17sre_0.ab",
+      "memberSha256": "1e45c27f4d097da0fa5a085c392d3fb57d8a4d718d0eddeae27bf03ccf669bc6",
+      "memberBytes": 285960
     }
   ]
 }

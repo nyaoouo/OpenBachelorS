@@ -1,4 +1,4 @@
-"""season_choice 赛季: stores and reads what was chosen of 危机合约, 保全派驻 and 剿灭 (its rotating map)."""
+"""season_choice 赛季: stores and reads what was chosen of 危机合约, 保全派驻 and 剿灭."""
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -31,6 +31,7 @@ def _modes():
     yield SeasonMode(id="crisis_v2", choices=season.season_choices)
     yield SeasonMode(id="crisis", choices=classic.season_choices)
     yield SeasonMode(id="campaign_v2", choices=rotation.season_choices)
+    yield SeasonMode(id="campaign_all", choices=rotation.training_choices)
 
 
 MODES = Registry("season-modes", _modes)

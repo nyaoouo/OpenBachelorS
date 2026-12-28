@@ -1,3 +1,4 @@
+from .assistant_report import observe_assistants
 from .rooms import building_available, sync_opening_factories, sync_opening_power
 from .efficiency import BASE_EFFICIENCY_STATE, base_multiplier, load_base_efficiency
 from .dormitory import sync_dormitories
@@ -37,6 +38,7 @@ def sync_base_interval(player_data, timestamp, efficiency, previous_multiplier=N
 def sync_opening_base_clock(player_data, timestamp):
     if not player_data.is_opening or not building_available(player_data):
         return
+    observe_assistants(player_data, timestamp)
     efficiency = load_base_efficiency().effective_through(timestamp)
     extra = player_data.extra_save.save_obj
     applied = extra.get(BASE_EFFICIENCY_STATE)

@@ -1,3 +1,4 @@
+from collections import Counter
 from functools import wraps
 
 from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, DISPLAY_META_TABLE, GACHA_TABLE
@@ -27,6 +28,34 @@ TICKET_TABLES = ("limitTenGachaItem", "linkageGachaItem")
 # Status of one claim in the client's sign-in histories.
 CLAIMED, CLAIMABLE = 0, 1
 COUNTED_DAYS = "opening_activity_checkin_day"
+
+
+def battle_kills(summary):
+    from ..stages.deep_sea import KILLED_COUNTERS, _counter_name
+    from ..char_build.equipment import battle_stats
+
+    rows = battle_stats(summary).get("enemyStats")
+    counts = Counter()
+    if isinstance(rows, list):
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            key, value = row.get("Key"), row.get("Value")
+            if (
+                isinstance(key, dict) and isinstance(key.get("enemyId"), str)
+                and type(value) is int and value > 0 and _counter_name(key.get("counterType")) in KILLED_COUNTERS
+            ):
+                counts[key["enemyId"]] += value
+    return counts
+
+
+def condition_stats(summary):
+    from ..stages.deep_sea import _extra_counts
+
+    stats = Counter(_extra_counts(summary) or {})
+    for enemy, total in battle_kills(summary).items():
+        stats[enemy, "killed"] = max(stats[enemy, "killed"], total)
+    return stats
 
 
 def support_probe(probe):

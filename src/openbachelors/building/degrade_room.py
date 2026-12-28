@@ -46,7 +46,7 @@ def downgrade_breaks_upgrade(slots, upgrades, config, slot_id, target_level):
 
 
 def prepare_factory_downgrade(player_data, room, level, target_level, timestamp, config):
-    advance_opening_factory(room, level, timestamp)
+    advance_opening_factory(player_data, room, level, timestamp)
     formulas = config["manufactFormulas"]
     formula = formulas[room["formulaId"] or "1"]
     stop_formula = target_level == 0 or any(

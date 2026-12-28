@@ -60,6 +60,8 @@ class SideStoryPlay(Content):
 
     # state of a live event, at login and stage unlocks: (player_data, activity_id, timestamp)
     refresh: Callable[[object, str, int], object]
+    # on a fog unlock request for this event: (player_data, activity_id, stage_id) -> error text or None
+    unlock_stage_fog: Callable[[object, str, str], str | None] | None = None
     # missions the play counts and pays itself, asked by activity id
     missions: MissionPlay | None = None
     # reward track the player claims from, asked by activity id

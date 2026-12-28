@@ -37,6 +37,8 @@ from ..quest.stage import (
     get_opening_stage,
 )
 from ..quest.six_star import confirm_six_star_rewards, unlock_six_star_fog
+from ..activities import SIDE_STORIES
+from ..side_story.events import side_story_stage_activity
 
 from .bp_mission import require_opening_missions
 
@@ -357,5 +359,11 @@ async def quest_unlockStageFog(player_data, request: Request):
 
     if not player_data.is_opening:
         return {}
-    error = unlock_six_star_fog(player_data, request_json.get("stageId"))
+    stage_id = request_json.get("stageId")
+    activity_id = side_story_stage_activity(stage_id)
+    play = SIDE_STORIES.get(activity_id) if activity_id else None
+    if play and play.unlock_stage_fog:
+        error = play.unlock_stage_fog(player_data, activity_id, stage_id)
+    else:
+        error = unlock_six_star_fog(player_data, stage_id)
     return battle_error(error) if error else {}

@@ -155,10 +155,10 @@
     {
       "name": "local/history/act1bossrush/activity_commonassets.ab",
       "file": "local_history_act1bossrush_activity_commonassets.dat",
-      "memberSha256": "36cb54d9ca6615ae58301e8a8b9144b8e4ae1ea5e7848748f86dcf2bea247e46",
+      "memberSha256": "2b84679e14443c4f8968068db97caa05152df781e385830fa6503dc01a22c2aa",
       "metadata": {
-        "hash": "bd87d48e08c96433c4fdd161435ef083",
-        "md5": "bd87d48e08c96433c4fdd161435ef083"
+        "hash": "8c52ce2bf1b54d289781d0bbb91384cc",
+        "md5": "8c52ce2bf1b54d289781d0bbb91384cc"
       },
       "route": {
         "cacheable": false,

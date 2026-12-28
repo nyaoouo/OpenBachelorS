@@ -1,0 +1,51 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT17SIDE", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "苦鳞酒馆",
+    "source": "https://prts.wiki/w/愚人号2023#苦鳞酒馆",
+    "groups": [
+      [
+        {"id": "p_char_4042_lumen", "prices": [250, 300, 350, 400, 450]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30115", "price": 100, "limit": 1},
+        {"id": "30084", "price": 35, "limit": 3},
+        {"id": "30044", "price": 40, "limit": 3},
+        {"id": "30014", "price": 70, "limit": 3},
+        {"id": "furni_goldBoat_wallpaper_01", "price": 70, "limit": 1},
+        {"id": "furni_goldBoat_floor_01", "price": 70, "limit": 1},
+        {"id": "furni_goldBoat_chair_01", "price": 60, "limit": 1},
+        {"id": "furni_goldBoat_carpet_L_01", "price": 50, "limit": 1},
+        {"id": "furni_goldBoat_carpet_S_01", "price": 20, "limit": 1},
+        {"id": "furni_goldBoat_ceilingDeco_S_01", "price": 40, "limit": 2},
+        {"id": "furni_goldBoat_ceilingLight_S_01", "price": 30, "limit": 2}
+      ],
+      [
+        {"id": "30093", "price": 12, "limit": 5},
+        {"id": "31013", "price": 12, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 8},
+        {"id": "30022", "price": 3, "limit": 8},
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "3261", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1023_ghost2", "char_4009_irene", "char_4042_lumen", "char_433_windft"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act17side",
+    "routes": [
+      "TEMPLATE_SHOP",
+      "SQUAD_HOME_PLUGIN"
+    ]
+  }
+}

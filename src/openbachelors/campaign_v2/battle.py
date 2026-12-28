@@ -7,7 +7,7 @@ from ..quest.drops import load_stage_drop_multiplier, scaled_drop_count
 from ..char_build.equipment import add_opening_squad_trust, record_opening_module_battle, remember_opening_battle_squad
 from ..medals.award import award_opening_medal
 from ..quest.stage import add_battle_exp, has_cleared_opening_stage, refresh_player_opening_ap
-from .rotation import chosen_campaign_map
+from .rotation import campaign_all_enabled, chosen_campaign_map
 from .sweep import campaign_week_start
 from ..mission.missions import add_mission_totals
 from ..special_operator.missions import record_sanity
@@ -185,17 +185,29 @@ def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
     if rotate and chosen:
         # The group stays the calendar's: the client takes the world map and the countdown from it.
         rotate = {"stageId": chosen, "groupId": rotate["groupId"]}
+    training_stages = []
+    campaign_stages = config["campaigns"]
     if has_cleared_opening_stage(player_data, conditions["rotatePreposedStage"]):
         training = _campaign_event(
             config, "campaignTrainingStageOpenTimes", timestamp, _repeat_training, rotation=rotation,
         )
         all_open = _campaign_event(config, "campaignTrainingAllOpenTimes", timestamp, _repeat_all_open)
-    training_stages = training["stages"].copy() if training else []
-    if all_open:
-        training_stages = [
-            entry["stageId"] for _, entry in rotation
-            if (span := _campaign_span(entry)) and span[1] < timestamp
-        ]
+        training_stages = training["stages"].copy() if training else []
+        keep_history = campaign_all_enabled(player_data)
+        if all_open or keep_history:
+            ended = [
+                entry["stageId"] for _, entry in rotation
+                if (span := _campaign_span(entry)) and span[1] < timestamp
+            ]
+            if keep_history:
+                training_stages = [
+                    stage_id for stage_id in dict.fromkeys(training_stages + ended)
+                    if (not rotate or stage_id != rotate["stageId"])
+                    and stage_id in campaign_stages and stage_id in stages
+                    and _campaign_stage_unlocked(player_data, stages, stage_id)
+                ]
+            else:
+                training_stages = ended
     campaign_open = campaign["open"]
     for field, value in {
         "permanent": permanent,
@@ -214,7 +226,6 @@ def refresh_opening_campaign(player_data, timestamp, *, reconcile_medals=True):
     # The client needs both records to open a stage before its first battle.
     visible = [*permanent, *training_stages]
     dungeon = player_data["dungeon"]["stages"]
-    campaign_stages = config["campaigns"]
     if rotate and rotate["stageId"] in campaign_stages and rotate["stageId"] in stages:
         # The client shows the rotate card from the instance alone; the stage record waits for its own unlock.
         ensure_opening_campaign_instance(campaign, rotate["stageId"], campaign_stages[rotate["stageId"]])

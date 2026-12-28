@@ -5,10 +5,10 @@
     {
       "name": "activity/[uc]act1lock.ab",
       "file": "activity_[uc]act1lock.dat",
-      "memberSha256": "b4d620847b7cf49a79bdbccc627d025cef444209497e8b3ea58dda550ae0e9f8",
+      "memberSha256": "c3e90abda8746c64fe94e90370797fcd5877ae9ac7ecdfe51c3816a1c08240dd",
       "metadata": {
-        "hash": "3c30d5a37dea83830ccd97e941b04383",
-        "md5": "3c30d5a37dea83830ccd97e941b04383"
+        "hash": "264a0d58a8bafda3d6697bf509a7c406",
+        "md5": "264a0d58a8bafda3d6697bf509a7c406"
       },
       "route": {
         "cacheable": false,
@@ -19,7 +19,8 @@
           "local/history/act1lock/ui_character_dyn_panel_squad_select_plugin.ab",
           "local/history/act1lock/ui_character_dyn_skill_tag_text.ab",
           "local/history/act1lock/ui_character_dyn_skill_tag_time.ab",
-          "local/history/act1lock/[uc]shaders.ab"
+          "local/history/act1lock/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab"
         ],
         "closure": [
           "local/history/act1lock/arts_ui_[uc]common.ab",
@@ -28,7 +29,9 @@
           "local/history/act1lock/ui_character_dyn_panel_squad_select_plugin.ab",
           "local/history/act1lock/ui_character_dyn_skill_tag_text.ab",
           "local/history/act1lock/ui_character_dyn_skill_tag_time.ab",
-          "local/history/act1lock/[uc]shaders.ab"
+          "local/history/act1lock/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },

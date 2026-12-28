@@ -306,7 +306,7 @@ def start_opening_room_upgrade(player_data, slot_id, target_level, timestamp):
     sync_opening_trust(player_data, timestamp)
     if room_id == "MANUFACTURE":
         room = building["rooms"][room_id][slot_id]
-        advance_opening_factory(room, slot["level"], timestamp)
+        advance_opening_factory(player_data, room, slot["level"], timestamp)
     elif room_id == "TRADING":
         room = building["rooms"][room_id][slot_id]
         update_trading_room(player_data, slot, room, timestamp, slot_id=slot_id)

@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, Request
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
-from ..mission.missions import refresh_opening_missions
 from ..push_message import message, push
 from ..side_story.events import (
     current_side_story_battle_end, refresh_side_story_entry, side_story_battle_activity, side_story_can_enter,
@@ -17,12 +16,12 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import MilestonePlay, SideStoryPlay
+from .milestones import POINT_MEDAL, point_medal
 
 
 ACTIVITY_TYPE = "TYPE_ACT44SIDE"
 ACTIVITY_IDS = tuple(key for key in local_reopen_ids() if local_reopen_record(key).type == ACTIVITY_TYPE)
 INFORMANT = "data/act44side_informant.json"
-POINT_MEDAL = "ActivityMilestonePoint"
 ENTER, CHOICE, CHOICE_END, BEFORE_SINGLE_RESULT, SINGLE_RESULT, RESULT = range(6)
 router = APIRouter(dependencies=[Depends(require_opening_missions)])
 
@@ -56,21 +55,6 @@ def _milestones(activity_id):
         row["mileStoneId"]: (row["needPointCnt"], [row["rewardItem"].copy()])
         for _, row in _config(activity_id)["mileStoneList"]
     }
-
-
-def _point_medal(player_data, activity_id, points):
-    from ..medals.activity import award_opening_side_story_medal, medal_activity_basic
-    from ..medals.activity_battle import battle_medal_rules, publish_counter_progress
-
-    now = int(faketime())
-    activity = medal_activity_basic(activity_id)
-    for rule in battle_medal_rules(activity, {POINT_MEDAL}):
-        target = int(rule["unlockParam"][1])
-        if points < target:
-            publish_counter_progress(player_data, activity, rule, now, points, target)
-        else:
-            award_opening_side_story_medal(player_data, rule, now, activity_id=activity_id)
-    refresh_opening_missions(player_data)
 
 
 def _battle_counted(player_data, attempt, summary, response, first_complete):
@@ -318,7 +302,7 @@ async def activity_act44side_nextState(player_data, request: Request):
             game["state"] = RESULT
             track = state["milestone"]
             track["point"] += sum(row["income"] for row in game["settle"])
-            _point_medal(player_data, payload["activityId"], track["point"])
+            point_medal(player_data, payload["activityId"], track["point"])
     elif current == RESULT:
         # The result page still shows the number of its day.
         state["businessDay"] += 1

@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "repo": "obs-admin-web",
-  "commit": "ba25217052cf55aff94f75981b1a7142f4a5ab85",
+  "commit": "0773adeff6753f5c79a48da1488a06c2bf6bdeee",
   "dirty": false,
   "files": {
-    "gacha.html": "29ad65d5e36763e0aa740466fa0ec30ec5a64960be497a1c63060268f4f28ff9",
-    "index.html": "c129e9f641af3cd085ddf45f536015d2dc7bfa0c05ffa68b19c8d009b7b5c6f5",
-    "static/index-BbA43Jm3.js": "7d0a46762009cd7ab790b342ff4c7632d8b493e56158f74c934c5fc977bbc140",
+    "gacha.html": "8fd8c7c403febb2e991db3ccf222686571e0662bfd7e0208710603e59e17b3d6",
+    "index.html": "f97a4036fa8ef1c78d7566fe12da41896fef0e40493ee7b86f1ee8146b99dcb0",
     "static/index-CgBGLRn1.css": "703b1d66ce1d73627da55a21cce036ec0bb3452a98d1c7f783caadf1ae763a85",
+    "static/index-Cgf65KDu.js": "b8c9d95051f4d899b0e89dcb2ba1708dfa3ff0e41d02e2e6cb24c669b08fb119",
     "static/obc-corner.js": "485597276679c1b05bec453fd6301a4ed68b6090ee0c1bcc1ac15bae8e2064cb"
   }
 }

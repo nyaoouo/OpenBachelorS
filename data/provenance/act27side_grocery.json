@@ -1,0 +1,8 @@
+[
+  {"target": "/initialPoint", "class": "官方公告", "source": "PRTS 火山旅梦2024 revision 431229, 汐斯塔风情街 营业流程. Starting balance also matches the first inquireDataList threshold.", "recorded": "2026-12-28"},
+  {"target": "/firstInquire", "class": "官方公告", "source": "activity_table TYPE_ACT27SIDE.act27sre.constData.inquirePanelDesc states six inquiries for the first business day.", "recorded": "2026-12-28"},
+  {"target": "/bonus", "class": "官方公告", "source": "PRTS https://prts.wiki/w/火山旅梦2024 revision 431229, 汐斯塔风情街 营业流程. Rank on gross revenue per item, ties receive the best shared rank.", "recorded": "2026-12-28"},
+  {"target": "/reward", "class": "官方公告", "source": "PRTS 火山旅梦2024 revision 431229 grants two 峯联贸易物流补给 per business day. item_table randomMaterial_siesta2.", "recorded": "2026-12-28"},
+  {"target": "/campaignStage", "class": "生成", "source": "stage_table act27sre SL-MO-1. activity_table lists campaignEnemyCnt but no campaignStageId.", "recorded": "2026-12-28"},
+  {"target": "/traffic", "class": "推断", "source": "PRTS 火山旅梦2024 says customers increase per completed day to a cap. Local demand by drink, food, souvenir, targeting the 340000 milestone in the ten-day window. Opponents bid independently. Higher purchase bids receive the table gain fractions. Customer weights decrease one per price step from 15, with a floor of 10 per participating shop on total market weight.", "recorded": "2026-12-28"}
+]

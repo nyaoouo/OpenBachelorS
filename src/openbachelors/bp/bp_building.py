@@ -9,6 +9,7 @@ from ..const.filepath import CONFIG_JSON, VERSION_JSON
 from ..content.requests import require_opening_mode
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
+from ..building.assistant_report import assistant_reports, observe_assistants
 from ..building.clock import sync_opening_base_clock
 from ..building.diy import change_opening_room_decor, sync_opening_base_decor
 from ..building.visit import (
@@ -436,9 +437,11 @@ async def building_deleteReceiveClue(player_data, request: Request):
 @router.post("/building/getAssistReport")
 @player_data_decorator
 async def building_getAssistReport(player_data, request: Request):
-    request_json = await request.json()
-    response = {"reports": []}
-    return response
+    if not player_data.is_opening or not building_available(player_data):
+        return {"reports": []}
+    timestamp = int(faketime())
+    sync_opening_base_clock(player_data, timestamp)
+    return {"reports": assistant_reports(player_data, timestamp)}
 
 
 @router.post("/building/changeDiySolution")
@@ -473,7 +476,8 @@ async def building_setBuildingAssist(player_data, request: Request):
         error = validate_opening_assistant(player_data, assist_idx, char_num_id)
         if error:
             return error
-        sync_opening_trust(player_data, int(faketime()))
+        timestamp = int(faketime())
+        sync_opening_trust(player_data, timestamp)
 
     assist_lst = player_data["building"]["assist"].copy()
     if char_num_id != -1:
@@ -482,6 +486,8 @@ async def building_setBuildingAssist(player_data, request: Request):
                 assist_lst[i] = -1
     assist_lst[assist_idx] = char_num_id
     player_data["building"]["assist"] = assist_lst
+    if player_data.is_opening:
+        observe_assistants(player_data, timestamp)
 
     response = {}
     return response

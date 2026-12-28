@@ -6,6 +6,7 @@ from .efficiency import base_multiplier
 from ..medals.building import record_opening_manufacture_medals, refresh_opening_building_medals
 from ..user.guide import is_opening_feature_unlocked
 from ..mission.missions import ITEM_TABLE, grant_mission_reward, refresh_opening_missions
+from .assistant_report import record_production
 from .manufacture import factory_morale_display, factory_staff_bonus, power_skill_speeds, power_staff_bonus
 from ..quest.stage import has_cleared_opening_stage, refresh_player_opening_ap
 from .workforce import MAX_MORALE
@@ -656,7 +657,7 @@ def publish_factory_timer(room, level, duration, timestamp, points):
         room["completeWorkTime"] = deadline
 
 
-def advance_opening_factory(room, level, timestamp, extra_points=0):
+def advance_opening_factory(player_data, room, level, timestamp, extra_points=0):
     if room["state"] != 1 or (timestamp <= room["lastUpdateTime"] and not extra_points):
         return
     config = const_json_loader[BUILDING_DATA]
@@ -672,6 +673,7 @@ def advance_opening_factory(room, level, timestamp, extra_points=0):
     progress = round(starting_points + (timestamp - last_update) * speed + extra_points, 6)
     target = factory_queue_space(room, formula)
     produced = min(int(progress // duration), target)
+    record_production(player_data, formula, last_update, timestamp, starting_points, speed, produced, produced == target)
     room["lastUpdateTime"] = timestamp
     if produced:
         room["remainSolutionCnt"] -= produced
@@ -690,7 +692,7 @@ def advance_opening_factory(room, level, timestamp, extra_points=0):
 
 def update_opening_factory(player_data, slot, room, timestamp):
     level = slot["level"]
-    stopped_at = advance_opening_factory(room, level, timestamp)
+    stopped_at = advance_opening_factory(player_data, room, level, timestamp)
     config = const_json_loader[BUILDING_DATA]
     formula = config["manufactFormulas"][room["formulaId"]] if room["formulaId"] else None
     formula_type = formula["formulaType"] if formula else None
@@ -876,5 +878,5 @@ def accelerate_opening_manufacture(player_data, slot_id, cost, timestamp):
     error = pay_room_cost(player_data, (), drones, timestamp)
     if error:
         return error
-    advance_opening_factory(room, slot["level"], timestamp, min(remaining, drones / unit * per_drone))
+    advance_opening_factory(player_data, room, slot["level"], timestamp, min(remaining, drones / unit * per_drone))
     return {}

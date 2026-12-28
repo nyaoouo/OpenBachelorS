@@ -1,6 +1,6 @@
-"""campaign_v2 剿灭: the rotating map an account plays instead of the calendar's, chosen in the admin page."""
+"""campaign_v2 剿灭: rotating map and historical training choices for the admin page."""
 from ..const.filepath import CAMPAIGN_TABLE, STAGE_TABLE
-from ..modes.season_choice import season_choice
+from ..modes.season_choice import season_choices as season_settings
 from ..resource.stock_base import log_off
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
@@ -8,6 +8,11 @@ from ..util.faketime import faketime
 
 # The map this account plays, a stage id; absent or None follows the calendar.
 CAMPAIGN_CHOICE = "opening_campaign_choice"
+CAMPAIGN_ALL = "opening_campaign_all"
+
+
+def training_choices():
+    return [{"id": "all", "name": "常开历期剿灭训练", "available": True, "reason": None}]
 
 
 def season_choices(timestamp=None):
@@ -38,10 +43,19 @@ def adopt_campaign_choice(player_data):
     """At login: take the map chosen in the admin page, so an open page never meets another one."""
     if not player_data.is_opening:
         return
-    choice = season_choice("campaign_v2")
+    settings = season_settings()
+    choice = settings["campaign_v2"]
     extra = player_data.extra_save.save_obj
     if extra.get(CAMPAIGN_CHOICE) != choice:
         extra[CAMPAIGN_CHOICE] = choice
+    if settings["campaign_all"] == "all":
+        extra[CAMPAIGN_ALL] = True
+    else:
+        extra.pop(CAMPAIGN_ALL, None)
+
+
+def campaign_all_enabled(player_data):
+    return player_data.extra_save.save_obj.get(CAMPAIGN_ALL, False)
 
 
 def chosen_campaign_map(player_data, timestamp):

@@ -1,0 +1,6 @@
+[
+  {"target": "/unlock", "class": "生成", "source": "activity_table TYPE_ACT25SIDE.act25sre.constData.researchUnlockText and stage_table CW-TR-1.", "recorded": "2026-12-28"},
+  {"target": "/zoneCount", "class": "生成", "source": "activity_table TYPE_ACT25SIDE.act25sre.areaMissionData mission_6_3 and mission_8_3 descriptions. Both require five clears.", "recorded": "2026-12-28"},
+  {"target": "/excluded", "class": "生成", "source": "activity_table mission_6_3 and mission_8_3 exclude tutorials, story and secret stages. Non-story exclusions resolved in stage_table CW-TR-1/2 and CW-P-1/2.", "recorded": "2026-12-28"},
+  {"target": "/conditions", "class": "推断", "source": "Thresholds from activity_table TYPE_ACT25SIDE.act25sre.areaMissionData.desc. Matched to SIMPLE LogExtraBattleInfo counters in CN 2.8.01 buff_template_data and GravityButtonTile._SetDirection. Unit id varies. No live battle sample.", "recorded": "2026-12-28"}
+]

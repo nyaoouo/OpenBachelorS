@@ -1,18 +1,20 @@
-"""deepSea (act17side 愚人号): the permanent map of the story."""
+"""deepSea (act17side 愚人号): exploration shared by the permanent map and its rerun."""
 import copy
 import re
 from collections import defaultdict
 from collections.abc import Iterable
 from functools import cache
 
+from ...activities import act17side
 from ...const.filepath import ACTIVITY_TABLE, RETRO_TABLE
 from ...content.base import Content
 from ...push_message import message, push
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...char_build.equipment import battle_stats
-from ...mission.missions import mission_progress
+from ...mission.missions import mission_progress, refresh_opening_mission_medals
 from ...quest.stage import COMPLETE, PASSED, has_cleared_opening_stage
+from ...side_story.events import side_story_battle_activity, side_story_can_enter
 from ...resource.stock_base import log_off, log_unsupported
 
 
@@ -55,6 +57,8 @@ def _parse_mission(mission_id, row):
     try:
         if template == "CompleteAnyStage":
             return ("stage", tuple(param[1].split("^")), int(param[2]))
+        if template == "CompleteStageAct":
+            return ("clear", tuple(param[1].split("^")), int(param[2]), int(param[3]))
         if template == "StageWithCondition":
             return ("kills", tuple(param[1].split("^")), param[2], int(param[3]))
         if template == "CompleteStageWithTechTree":
@@ -91,14 +95,17 @@ def _option_gates(node_id, row):
 
 
 def _rule_stages(rule):
-    if rule[0] in ("stage", "kills"):
+    if rule[0] in ("stage", "kills", "clear"):
         return rule[1]
     return rule[1:2] if rule[0] != "never" else ()
 
 
 @cache
-def deep_sea_tables():
-    group = const_json_loader[RETRO_TABLE]["customData"]["TYPE_ACT17SIDE"][GROUP_ID]
+def deep_sea_tables(activity_id=None):
+    group = (
+        const_json_loader[ACTIVITY_TABLE]["activity"][act17side.ACTIVITY_TYPE][activity_id] if activity_id
+        else const_json_loader[RETRO_TABLE]["customData"][act17side.ACTIVITY_TYPE][GROUP_ID]
+    )
     place_rows = group["placeDataMap"].copy()
     places = {place_id: row["lockEventId"] for place_id, row in place_rows.items()}
     zone_of_place = {place_id: row["zoneId"] for place_id, row in place_rows.items()}
@@ -337,9 +344,17 @@ class _Map:
         if node_id in tables["landmarks"]:
             self.pushes.append(message(LANDMARK_PUSH, {"landmarkId": tables["landmarks"][node_id]}))
 
-    def _trigger_read_stories(self):
-        for node_id, story_key in deep_sea_tables()["stories"].items():
-            if self.status("nodes", node_id) == NODE_UNLOCK and self.status("stories", story_key) == STORY_READ:
+    def _trigger_finished(self):
+        """The client rebuilds the map after a story, a battle or a component's guide and sends no /deepSea/node."""
+        tables = deep_sea_tables()
+        finished = [node_id for node_id, story_key in tables["stories"].items()
+                    if self.status("stories", story_key) == STORY_READ]
+        finished += [node_id for node_id, stage_id in tables["battles"].items() if self.cleared(stage_id)]
+        finished += [node_id for node_id, tech_id in tables["techs"].items()
+                     if self.view["techTrees"].get(tech_id, {}).get("state", 0) >= TECH_UNLOCK]
+        for node_id in finished:
+            place_id = tables["nodes"][node_id]["place"]
+            if self.status("nodes", node_id) == NODE_UNLOCK and self.status("places", place_id) == PLACE_DISCOVERED:
                 self.trigger(node_id)
 
     def _trigger_treasures(self):
@@ -363,9 +378,9 @@ class _Map:
                 self.put(("choices", node_id), raised)
 
     def advance(self):
-        """Trigger read story and treasure nodes, then unlock what the finished ones lead to, until nothing opens."""
+        """Trigger finished and treasure nodes, then unlock what the finished ones lead to, until nothing opens."""
         graph = deep_sea_tables()["graph"]
-        self._trigger_read_stories()
+        self._trigger_finished()
         self._trigger_treasures()
         self.reopen()
         moved = True
@@ -382,26 +397,29 @@ class _Map:
                     self._unlock(node_id)
                     moved = True
 
-    def _mission_value(self, mission_id):
-        rule = deep_sea_tables()["rules"][mission_id]
+    def _mission_value(self, mission_id, rule):
         store = _store(self.player_data)
         if rule[0] == "stage":
             return 1, int(any(self.cleared(stage_id, rule[2]) for stage_id in rule[1]))
+        if rule[0] == "clear":
+            return rule[2], store.get("clears", {}).get(mission_id, 0)
         if rule[0] == "kills":
             return rule[3], store.get("kills", {}).get(mission_id, 0)
         return 1, int(bool(store.get("flags", {}).get(mission_id)))
 
     def refresh_missions(self):
-        """Write the treasure mission records the client reads; a profile that kept the template needs none."""
-        if _store(self.player_data).get("kept"):
+        """Only the permanent chests can have been granted by an old completed template."""
+        activity_id = act17side.live_id(int(faketime()))
+        if activity_id is None and _store(self.player_data).get("kept"):
             return
+        tables = deep_sea_tables(activity_id)
         missions = self.player_data["mission"]["missions"]
         if "ACTIVITY" not in missions:
             missions["ACTIVITY"] = {}
         held = missions["ACTIVITY"].copy()
-        for treasure in deep_sea_tables()["treasures"].values():
+        for treasure in tables["treasures"].values():
             mission_id = treasure["mission"]
-            want = mission_progress(2, *self._mission_value(mission_id))
+            want = mission_progress(2, *self._mission_value(mission_id, tables["rules"][mission_id]))
             if held.get(mission_id) != want:
                 missions["ACTIVITY"][mission_id] = want
                 self.changed = True
@@ -484,6 +502,9 @@ def sync_deep_sea(player_data, timestamp: int) -> bool:
         log_off("deep_sea:profile", "deepSea is malformed")
         return changed
     deep.settle()
+    activity_id = act17side.live_id(timestamp)
+    if activity_id and side_story_can_enter(player_data):
+        act17side.map_medals(player_data, activity_id, deep.view, timestamp)
     return deep.changed or changed
 
 
@@ -558,13 +579,23 @@ def _detail_met(rule, summary, tech_trees) -> bool:
 
 
 def _stage_rule_met(rule, attempt, summary, tech_trees) -> bool:
+    if rule[0] == "techs" and attempt.get("sideStoryActivityId") in act17side.ACTIVITY_IDS:
+        from ...medals.battle_rules.deep_sea_components import carried_at_start
+
+        carried = carried_at_start(attempt)
+        return (
+            carried is not None and attempt["completeState"] >= rule[2]
+            and len(set(rule[3]).intersection(carried)) <= rule[4]
+        )
     return attempt["completeState"] >= rule[2] and _detail_met(rule, summary, tech_trees)
 
 
 def record_deep_sea_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:
-    stage_id, tables = attempt["stageId"], deep_sea_tables()
-    if attempt["practice"] or attempt["completeState"] < PASSED or stage_id not in tables["watched"]:
+    stage_id = attempt["stageId"]
+    if attempt["practice"] or attempt["completeState"] < PASSED or stage_id not in deep_sea_tables()["watched"]:
         return
+    activity_id = side_story_battle_activity(attempt)
+    tables = deep_sea_tables(activity_id if activity_id in act17side.ACTIVITY_IDS else None)
     repair_deep_sea_template_state(player_data, timestamp)
     deep = _open_map(player_data)
     if deep is None:
@@ -573,7 +604,10 @@ def record_deep_sea_battle(player_data, attempt: dict, summary: dict, response: 
     times = attempt.get("settledBattleTimes", 1)
     times = times if _is_int(times) and times > 0 else 1
     for mission_id, rule in tables["rules"].items():
-        if rule[0] == "kills" and stage_id in rule[1]:
+        if rule[0] == "clear" and stage_id in rule[1] and attempt["completeState"] >= rule[3]:
+            clears = store.setdefault("clears", {})
+            clears[mission_id] = min(rule[2], clears.get(mission_id, 0) + times)
+        elif rule[0] == "kills" and stage_id in rule[1]:
             count = _kills(summary, rule[2])
             if count:
                 kills = store.setdefault("kills", {})
@@ -692,6 +726,10 @@ def activate_tech(player_data, tech_id) -> dict:
     if not isinstance(held, dict) or held.get("state") != TECH_UNLOCK:
         raise ValueError("Tech tree is not unlocked")
     deep.put(("techTrees", tech_id), {"state": TECH_ACTIVED, "branch": deep_sea_tables()["tech_defaults"][tech_id]})
+    now = int(faketime())
+    if activity_id := act17side.live_id(now):
+        act17side.map_medals(player_data, activity_id, deep.view, now)
+        refresh_opening_mission_medals(player_data, now)
     return _response(deep)
 
 
@@ -732,19 +770,27 @@ def _grant_treasure_reward(player_data, treasure_id, reward, items, timestamp):
 
 def open_treasure(player_data, place_id, node_id, treasure_id) -> dict:
     deep = _require_map(player_data)
-    treasure = deep_sea_tables()["treasures"].get(treasure_id) if isinstance(treasure_id, str) else None
+    now = int(faketime())
+    activity_id = act17side.live_id(now)
+    tables = deep_sea_tables(activity_id)
+    treasure = tables["treasures"].get(treasure_id) if isinstance(treasure_id, str) else None
     _require_node(deep, place_id, node_id, ("TREASURE",))
     deep.refresh_missions()
     if (
-        treasure is None or treasure["node"] != node_id or deep.status("treasures", treasure_id) == TREASURE_GOT
+        (activity_id and not side_story_can_enter(player_data))
+        or treasure is None or treasure["node"] != node_id or deep.status("treasures", treasure_id) == TREASURE_GOT
         or not deep.mission_holds(treasure["mission"])
     ):
         raise ValueError("Treasure cannot be opened")
     deep.put(("treasures", treasure_id), TREASURE_GOT)
     items = []
-    now = int(faketime())
-    for reward in treasure["rewards"]:
-        _grant_treasure_reward(player_data, treasure_id, reward, items, now)
+    if activity_id:
+        act17side.grant_treasure(player_data, activity_id, treasure["rewards"], items, now)
+        act17side.map_medals(player_data, activity_id, deep.view, now)
+        refresh_opening_mission_medals(player_data, now)
+    else:
+        for reward in treasure["rewards"]:
+            _grant_treasure_reward(player_data, treasure_id, reward, items, now)
     return _response(deep, items=items)
 
 

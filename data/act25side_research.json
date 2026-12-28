@@ -1,0 +1,12 @@
+{
+  "unlock": "act25side_tr01",
+  "zoneCount": 5,
+  "excluded": ["act25side_tr01", "act25side_tr02", "act25side_sp01", "act25side_sp02"],
+  "conditions": {
+    "mission_5_3": {"token": "ristar_hit_enemy", "min": 10},
+    "mission_6_1": {"token": "cbrokt_fly", "max": 6},
+    "mission_7_2": {"token": "ristar_hit_enemy", "min": 16},
+    "mission_7_3": {"token": "gravity_change", "max": 3},
+    "mission_8_2": {"token": "ristar_capture", "max": 6}
+  }
+}
