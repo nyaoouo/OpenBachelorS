@@ -201,12 +201,12 @@
     "barrier": {
       "help": "超出生命上限的治疗变成屏障，最多 ratio 的最大生命值，技能结束后再保留 keep 秒",
       "seen": "实机 56",
-      "params": {"ratio": null, "keep": 15, "effect": "common_shield_01"},
+      "params": {"ratio": null, "keep": 15, "effect": "common_shield_01", "timerOverride": "", "refreshAtMax": ""},
       "skill": {
         "blackboard": {"max_hp_ratio": "ratio", "shield_keep": "keep", "shield_total": "keep+duration"},
         "onCast": [
           {"$buff": {"buffKey": "{p}_{o}[barrier]", "templateKey": "rogue_1_enable_es_modifier_flag", "lifeTimeType": 1, "durationKey": "duration"}},
-          {"$buff": {"buffKey": "{p}_{o}[barrier_time]", "templateKey": "trap_tidectrl_low_tide", "lifeTimeType": 1, "durationKey": "shield_total", "overrideEffectKey": "{effect}"}}
+          {"$buff": {"buffKey": "{p}_{o}[barrier_time]", "templateKey": "trap_tidectrl_low_tide", "lifeTimeType": 1, "durationKey": "shield_total", "overrideEffectKey": "{effect}", "overrideType": "{timerOverride}", "refreshRemainingTimeWhenStackMax": "{refreshAtMax}"}}
         ],
         "actions": [
           {"name": "Cap", "alias": "LowTide", "nodes": [{"$node": "SetCharacterMaxEs", "_targetType": "SOURCE", "_blackboardKey": "max_hp_ratio", "_maxEsRatio": 0.0}]},
@@ -272,6 +272,17 @@
         "onCast": [{"$buff": {"buffKey": "{p}_{o}[ice]", "templateKey": "enemy_dysuib_withdraw_ally", "lifeTimeType": 1, "durationKey": "ice", "blackboard": {"range_id": "{range}"}}}],
         "actions": [{"name": "Ice", "alias": "WithdrawInRange", "nodes": [{"$node": "CreateTileEffectInRange", "_sourceType": "SOURCE", "_rangeId": "{range}", "_effectKey": "{p}_black_ice", "_specifyBuildType": false, "_holdIt": false}]}],
         "effects": {"{p}_black_ice": {"from": "battle/prefabs/effects/firstar_skill_02_range_02", "steps": [{"set": {"ParticleEffect": {"_maxLifetime": "{seconds}"}}}]}}
+      }
+    },
+    "closeTilesWithOwner": {
+      "help": "范围内的地块 seconds 秒内无法部署，并铺上黑冰；在技能末尾配合 RangeEffectEmitter，退场时黑冰随人消失",
+      "seen": "未实机",
+      "params": {"seconds": null, "range": "{range}"},
+      "skill": {
+        "blackboard": {"ice": "seconds"},
+        "onCast": [{"$buff": {"buffKey": "{p}_{o}[ice]", "templateKey": "enemy_dysuib_withdraw_ally", "lifeTimeType": 1, "durationKey": "ice", "blackboard": {"range_id": "{range}"}}}],
+        "actions": [{"name": "Ice", "alias": "WithdrawInRange", "nodes": []}],
+        "effects": {"{p}_black_ice": {"from": "battle/prefabs/effects/firstar_skill_02_range_02", "steps": [{"set": {"ParticleEffect": {"_maxLifetime": "{seconds}"}}}, {"add": "FinishEffectViaOwnerBuff", "from": "battle/prefabs/effects/closur_skill_03_airplane_01", "set": {"_buffId": "{p}_{o}[ice]", "_pauseInsteadOfFinish": 0, "_enableIfBuffExistsAgain": 0, "_useBehaviourPause": 0, "_invertPause": 0}}]}}
       }
     },
     "sign": {

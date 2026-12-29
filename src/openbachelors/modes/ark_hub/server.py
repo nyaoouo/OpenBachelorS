@@ -120,8 +120,12 @@ def _welcome(visit, kind, writer):
             # Its message may be lost with the connection; a client that has the page open stays on it.
             if encounter and not encounter.battle_id:
                 writer.write(frame(wire.ENCOUNTER, message(encounter.info())))
-            if visit.hall.duel:
-                writer.write(frame(wire.DUEL_STAGE, visit.hall.duel.stage()))
+            if duel := visit.hall.duel:
+                writer.write(frame(wire.DUEL_STAGE, duel.stage()))
+                if duel.phase == duels.PREPARE:
+                    # The client keeps its reconnect mask until it gets the placement again.
+                    placed = message([message(duel.uid, False, duel.placed)])
+                    writer.write(frame(wire.DUEL_PREPARED, placed))
 
 
 @asynccontextmanager

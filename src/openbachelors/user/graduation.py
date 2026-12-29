@@ -75,7 +75,7 @@ ENTRIES = (
     Graduation(
         id="status",
         name="博士等级与资源",
-        note="等级升到上限，常用资源补到固定数量，更多的不变。",
+        note="等级升到上限；理智、合成玉、寻访凭证、招聘许可、加急许可和演习券补到固定数量，更多的不变。",
         graduated=_account,
     ),
     Graduation(

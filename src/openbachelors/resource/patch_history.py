@@ -398,12 +398,39 @@ def _window_changes(kind, data, plan, window):
     return changes
 
 
+def _constant_edits(name, data, record):
+    from . import table_data
+    from .patch_fields import SIGN_HEADER_SIZE, text_assets
+
+    layout = table_data._layout("activity", table_data.BASE_REVISION).root
+    asset = stock_base.only(text_assets(data), "活动表")
+    root = stock_base.target(data, asset.body + SIGN_HEADER_SIZE)
+    slot, _, kind = layout.by_name["activity"]
+    activity = stock_base.target(data, stock_base.field(data, root, slot))
+    slot, _, entries = kind.table.by_name[record.reopen.type]
+    rows = stock_base.vector_slots(data, stock_base.field(data, activity, slot))
+    values = [side._dict_value(data, stock_base.target(data, row), record.id) for row in rows]
+    entry = stock_base.only([value for value in values if value is not None], record.id)
+    slot, _, constants = entries.table.by_name["value"][2].table.by_name["constData"]
+    table = stock_base.target(data, stock_base.field(data, entry, slot))
+    for key, value in record.restoration.const_data_strings.items():
+        position = stock_base.field(data, table, constants.table.by_name[key][0])
+        current = stock_base.string(data, position)
+        if current != value:
+            yield FieldEdit(name, "flatbuffer-i64", (position, "utf8"), current, value)
+
+
 def _window_edits(kind, name, raw, plan, window):
     _, _, data = gacha_bundle.read_bundle(raw)
-    return [
+    edits = [
         FieldEdit(name, "flatbuffer-i64", (offset,), unpack_from("<q", data, offset)[0], timestamp)
         for offset, timestamp in _window_changes(kind, data, plan, window)
     ]
+    if kind == "activity":
+        record = RECORDS.get(plan.activity_id)
+        if record.restoration and record.restoration.const_data_strings:
+            edits.extend(_constant_edits(name, data, record))
+    return edits
 
 
 def _strings(record, position):

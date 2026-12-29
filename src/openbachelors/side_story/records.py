@@ -42,6 +42,8 @@ class Restoration:
     entry_activity_id: str | None = None
     # Level ids whose actual assets the client's battle_misc_table names differently.
     level_aliases: dict[str, str] | None = None
+    # Archived string values in this edition's activity constData.
+    const_data_strings: dict[str, str] | None = None
     # Kinds of activity route the archive must hold
     routes: frozenset[str] = frozenset({"ZONE_MAP", "TEMPLATE_SHOP", "TEMPLATE_MISSION"})
     # Lighting bundle kept apart from the current one of the same name
@@ -116,6 +118,7 @@ def _restoration(raw):
         "levelBundle": "level_bundle", "levels": "levels", "unity2017": "unity_2017", "stageActivityId": "stage_activity_id",
         "routes": "routes", "lightingBundle": "lighting_bundle", "audioBundles": "audio_bundles", "backgroundBundle": "background_bundle",
         "homeEntrySuffix": "home_entry_suffix", "hasTheme": "has_theme", "levelAliases": "level_aliases",
+        "constDataStrings": "const_data_strings",
     }
     values = {names[key]: value for key, value in raw.items()}
     for name in {"routes", "audio_bundles"} & values.keys():

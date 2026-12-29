@@ -280,8 +280,8 @@ def _battle_counted(player_data, attempt, summary, response, first_complete):
         return
     state = _state(player_data, key)
     stage = attempt["stageId"]
-    if stage == _config(key)["constData"]["fogStageId"] and type(summary.get("killCnt")) is int:
-        state["campaignCnt"] = max(state["campaignCnt"], summary["killCnt"])
+    if stage == _config(key)["constData"]["fogStageId"] and type(summary.get("validKillCnt")) is int:
+        state["campaignCnt"] = max(state["campaignCnt"], summary["validKillCnt"])
     if attempt["completeState"] == STAGE_STATES["COMPLETE"]:
         _drops(player_data, key, stage, first_complete, attempt.get("settledBattleTimes", 1), response)
     progress = _progress(player_data, key)

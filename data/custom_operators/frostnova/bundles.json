@@ -113,6 +113,7 @@
     "arts/ui/[uc]battlecommon.2de1fa.ab",
     "arts/ui/[uc]fxcommon.512bd6.ab",
     "battle/[pack]common.79ac0a.ab",
+    "battle/prefabs/effects/chen3.9b1576.ab",
     "battle/prefabs/effects/firstar.39b278.ab",
     "refs/fx/material.a9225d.ab",
     "refs/fx/sharedbattle.e88fd7.ab",
@@ -149,6 +150,12 @@
     "path": "dyn/battle/prefabs/characters/char_900001_obswinter.prefab"
    },
    {
+    "address": "battle/prefabs/[uc]skills/skchr_obswinter_3",
+    "bundle": "charpack/char_900001_obswinter.ab",
+    "asset": "skchr_obswinter_3",
+    "path": "dyn/battle/prefabs/[uc]skills/skchr_obswinter_3.prefab"
+   },
+   {
     "address": "battle/prefabs/[uc]skills/skchr_obswinter_1",
     "bundle": "charpack/char_900001_obswinter.ab",
     "asset": "skchr_obswinter_1",
@@ -161,28 +168,28 @@
     "path": "dyn/battle/prefabs/[uc]skills/skchr_obswinter_2.prefab"
    },
    {
-    "address": "battle/prefabs/[uc]skills/skchr_obswinter_3",
-    "bundle": "charpack/char_900001_obswinter.ab",
-    "asset": "skchr_obswinter_3",
-    "path": "dyn/battle/prefabs/[uc]skills/skchr_obswinter_3.prefab"
-   },
-   {
     "address": "battle/prefabs/effects/obswinter_black_ice",
     "bundle": "charpack/char_900001_obswinter.ab",
     "asset": "obswinter_black_ice",
     "path": "dyn/battle/prefabs/effects/obswinter_black_ice.prefab"
+   },
+   {
+    "address": "battle/prefabs/effects/obswinter_heavy_2_1",
+    "bundle": "charpack/char_900001_obswinter.ab",
+    "asset": "obswinter_heavy_2_1",
+    "path": "dyn/battle/prefabs/effects/obswinter_heavy_2_1.prefab"
    }
   ],
   "manifest": {
-   "abSize": 297984,
+   "abSize": 1031984,
    "cid": 16165,
-   "hash": "3c47d0089a17633ea25dec5a6a0b90d9",
-   "md5": "3c47d0089a17633ea25dec5a6a0b90d9",
+   "hash": "7d3f4f557c0ccff7dc898eae44f3e5bd",
+   "md5": "7d3f4f557c0ccff7dc898eae44f3e5bd",
    "name": "charpack/char_900001_obswinter.ab",
-   "totalSize": 57968
+   "totalSize": 140569
   },
-  "sha256": "9b0ee4c991e0183ef19345aa10f6ca4ef6606454e4571fd6cbbc3d49cc8b4d14",
-  "parts": "43e8a2e261eafc1332b7f188c5372ea75843266b4fb99aec60e40a950bfa4991"
+  "sha256": "4a207fe32fdfb8c5db4f001751396b4ba0cd9e43be6e2a4d56c14dce43aa91e1",
+  "parts": "7bf28069454bebc0925b7964bb9558f3eb42efd1bed6218b500753a6048e4587"
  },
  {
   "file": "spritepack~char_900001_obswinter_cards.ab",
