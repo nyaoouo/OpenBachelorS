@@ -10,12 +10,7 @@ from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..mission.missions import grant_mission_reward
 from ..side_story.events import (
-    refresh_side_story_entry,
-    side_story_can_enter,
-    side_story_rewards_open,
-    side_story_shop_id,
-    side_story_wallet,
-    sync_side_story_coin,
+    refresh_side_story_entry, side_story_can_enter, side_story_rewards_open, sync_side_story_wallet,
 )
 from ..util.player_data import player_data_decorator
 from .base import SideStoryPlay
@@ -94,8 +89,7 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
 
 
 def collect_moon_cards(player_data, battle_times):
-    wallet = side_story_wallet(player_data, side_story_shop_id(MOON_ACTIVITY_ID))
-    state = sync_side_story_coin(player_data, wallet["coin"], MOON_ACTIVITY_ID)
+    state = sync_side_story_wallet(player_data, MOON_ACTIVITY_ID)
     refresh_moon_activity(player_data, state)
     cards = state["cardMap"]
     available = [card_id for card_id, status in cards if status == MOON_CARD_AVAILABLE]

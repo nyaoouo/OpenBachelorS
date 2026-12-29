@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..graduation import keep_unique
 from ..content.requests import json_payload, require_opening_mode
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import ConstJson, ConstJsonLike, const_json_loader
@@ -129,6 +130,24 @@ def sync_mission_archive(player_data, timestamp: int) -> bool:
     return changed
 
 
+def graduate_mission_archive(player_data, timestamp: int) -> None:
+    """Opens every topic and node; node rewards (potential tokens, not paid here) stay claimable."""
+    records = player_data["mainline"]["charVoiceRecord"]
+    # A topic that was open before the graduation keeps its unclaimed entry reward.
+    opened = {topic_id for topic_id, entry in records if "isOpen" in entry and entry["isOpen"]}
+    sync_mission_archive(player_data, timestamp)
+    for topic_id, _, _, nodes in _compile():
+        entry = records[topic_id]
+        if topic_id not in opened:
+            entry["isOpen"] = True
+            if not entry["confirmEnterReward"] and (rewards := _rewards_of(topic_id, "entry")) is not None:
+                keep_unique(player_data, rewards, timestamp)
+                entry["confirmEnterReward"] = True
+        for node_id, _, _ in nodes:
+            if node_id not in entry["nodes"] or not entry["nodes"][node_id]:
+                entry["nodes"][node_id] = UNLOCKED
+
+
 def _refresh_for_stage(player_data, stage_id, timestamp):
     for _, _, opening, nodes in _compile():
         conditions = (opening, *(condition for _, _, condition in nodes))
@@ -231,5 +250,6 @@ ENTRY = Content(
     synced=sync_mission_archive,
     battle_settled=record_mission_archive_battle,
     story_finished=record_mission_archive_story,
+    graduated=graduate_mission_archive,
     router=router,
 )

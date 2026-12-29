@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RES_EXCEL_DIRPATH
+from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, ITEM_TABLE, RES_EXCEL_DIRPATH
 from ..side_story.local_reopen import local_reopen_ids
 from ..util.const_json_loader import const_json_loader
 
@@ -32,11 +32,22 @@ def pool_excluded_ids():
 
 @cache
 def _reopened_event_operators():
-    """The operators given by the missions of the events which can be reopened."""
+    """Operators given by the missions or claim pages of events that can be reopened."""
     events = set(local_reopen_ids())
+    table = const_json_loader[ACTIVITY_TABLE]
+    vouchers = const_json_loader[ITEM_TABLE]["activityPotentialCharacters"]
     return frozenset(
-        reward["id"] for _, mission in const_json_loader[ACTIVITY_TABLE]["missionData"]
+        reward["id"] for _, mission in table["missionData"]
         if mission["missionGroup"] in events for _, reward in mission["rewards"] or () if reward["type"] == "CHAR"
+    ).union(
+        item["rewardItem"]["id"] for key, page in table["dynActs"]
+        if key in events and "itemList" in page
+        for _, item in page["itemList"] if item["rewardItem"]["type"] == "CHAR"
+    ).union(
+        vouchers[item["id"]]["charId"] for key, data in table["actFunData"]
+        if key.removesuffix("Data").lower() in events and "missionDatas" in data
+        for _, mission in data["missionDatas"] for _, item in mission["rewards"]
+        if item["type"] == "ACTIVITY_POTENTIAL"
     )
 
 

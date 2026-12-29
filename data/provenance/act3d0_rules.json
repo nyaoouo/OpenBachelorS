@@ -1,0 +1,8 @@
+[
+  {"target": "/carnivalVariance", "class": "推断", "source": "PRTS 火蓝之心2020 revision 434765 lines 142–158 gives ±1. Local equal probability of the three integer offsets. Repeatable drops use the listed amounts for either passing state.", "recorded": "2026-12-28"},
+  {"target": "/maxDraw", "class": "推断", "source": "PRTS 火蓝之心2020 revision 434765 lines 212–216 confirms 1–10 draws. All 145 weights are -1. Locally draw uniformly among remaining copies without replacement, weighted by remaining multiplicity.", "recorded": "2026-12-28"},
+  {"target": "/regular", "class": "官方公告", "source": "PRTS https://prts.wiki/w/火蓝之心2020 revision 434765 lines 60–132, OF-1 through OF-8. Pairs give obsidian and tickets.", "recorded": "2026-12-28"},
+  {"target": "/carnival", "class": "官方公告", "source": "PRTS 火蓝之心2020 revision 434765 lines 142–158. OF-F1 through OF-F4 central repeatable coin counts.", "recorded": "2026-12-28"},
+  {"target": "/firstCoins", "class": "官方公告", "source": "PRTS 火蓝之心2020 revision 434765 lines 142–192. One-time three-star coin drops from the carnival and the first five challenges.", "recorded": "2026-12-28"},
+  {"target": "/firstTickets", "class": "官方公告", "source": "PRTS 火蓝之心2020 revision 434765 lines 169–204. One-time three-star ticket drops from the six EX stages.", "recorded": "2026-12-28"}
+]

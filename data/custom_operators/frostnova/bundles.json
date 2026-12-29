@@ -54,12 +54,12 @@
   "manifest": {
    "abSize": 58352,
    "cid": 16165,
-   "hash": "9e97c0ebbbc52d3bd375628e1baaa0dd",
-   "md5": "9e97c0ebbbc52d3bd375628e1baaa0dd",
+   "hash": "fb6d1f3c1123157538348b64570c5943",
+   "md5": "fb6d1f3c1123157538348b64570c5943",
    "name": "chararts/char_900001_obswinter.ab",
-   "totalSize": 15742
+   "totalSize": 15750
   },
-  "sha256": "25ed8b214b91fe0284d5c1eea013248a31f2ae2b9af1ffecccc12d496d0e5bc1"
+  "sha256": "7741bbb3e55bf66c134da45c28b3aa18d0de20b295f1065264780315999363d5"
  },
  {
   "file": "chararts~char_900001_obswinter_build.ab",
@@ -195,6 +195,12 @@
   },
   "addresses": [
    {
+    "address": "arts/charavatars/char_900001_obswinter",
+    "bundle": "spritepack/char_900001_obswinter_cards.ab",
+    "asset": "char_900001_obswinter",
+    "path": "dyn/arts/charavatars/char_900001_obswinter.png"
+   },
+   {
     "address": "arts/charportraits/char_900001_obswinter_1",
     "bundle": "spritepack/char_900001_obswinter_cards.ab",
     "asset": "char_900001_obswinter_1",
@@ -202,13 +208,13 @@
    }
   ],
   "manifest": {
-   "abSize": 53056,
+   "abSize": 74672,
    "cid": 16165,
-   "hash": "bb7e068c25640b9ad86cde5021221b3d",
-   "md5": "bb7e068c25640b9ad86cde5021221b3d",
+   "hash": "1c3717245d390ce57d2ec53b4c5087fe",
+   "md5": "1c3717245d390ce57d2ec53b4c5087fe",
    "name": "spritepack/char_900001_obswinter_cards.ab",
-   "totalSize": 31519
+   "totalSize": 58740
   },
-  "sha256": "10100fe95029bfbfea174d0574204a91aa225e58a900eefd75507820a3bc83ef"
+  "sha256": "599fd753540bbe63bf3b18b6d714b163a91b211190abd3d04f6f45d9f0bc5966"
  }
 ]

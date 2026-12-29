@@ -46,7 +46,7 @@ from .patch_tables import table_compilers
 from .patch_weekly import weekly_patch
 from .publications import BUILT_IN_EFFECTIVE_KEYS, json_bytes
 from .state import record_warning
-from .stock_base import StockError, log_off
+from .stock_base import StockError, log_off, log_unsupported
 
 
 OPTIONAL_INPUT_ERRORS = (InvalidResource, ResourceUnavailable, ResourcePatchError, StockError, OSError)
@@ -344,7 +344,10 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refr
                 sources, asset, progress, allow_network=allow_network and not local,
             )
             if result is None:
-                log_off("garrison:assets", f"卫戍协议无法补回 {name}：{reason}")
+                if name in plan.garrison.event_tables:
+                    log_unsupported("activity-reopen:assets", f"重开活动无法补回 {name}：{reason}")
+                else:
+                    log_off("garrison:assets", f"卫戍协议无法补回 {name}：{reason}")
             else:
                 acquired[asset] = result
 
@@ -554,6 +557,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
             feature_builds.append((feature, replace(built, effective=gates[-1])))
     history = build_history_patch(
         plan.window, stock.manifest_bytes, stock.raw_index, members.__getitem__, remote_files=remote_files,
+        defer_windows=plan.garrison.event_tables if plan.garrison else (),
         member_edits=(
             history_level_reexport.member_edit(plan.window.activity_id),
             *(built.history_member_edit for _, built in feature_builds if built.history_member_edit is not None),
@@ -600,7 +604,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
                  growthCostEffective=growth_cost is not None and growth_reason is None,
                  growthCostReason=growth_reason, classicIcons=None if plan.icons is None else bool(icons))
-    added.update(garrison.append(patches, plan.garrison, stock, sources, acquired, members, _read_object))
+    added.update(garrison.append(patches, plan.garrison, stock, sources, acquired, members, _read_object, plan.window))
     for name in added.get("garrisonMissing", ()):
         if not garrison.record()["bundles"].get(name, {}).get("localOnly"):
             degraded.append(name)

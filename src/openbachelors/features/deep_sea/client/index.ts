@@ -1,4 +1,6 @@
 const HOOK_NAME = "deep_sea_chests";
+const PERMANENT_GROUP = "permanent_sub_4_Stultifera_Navis";
+const COMPASS = "act17side_token_compass";
 
 // [placeId, x, y]: the place holders of the event maps (activity_[uc]act17sre) which the permanent zone prefabs lack.
 const PLACES: Record<string, [string, number, number][]> = {
@@ -27,6 +29,22 @@ function report(hook: string, error: unknown): void {
     if (reported.has(hook)) return;
     reported.add(hook);
     resident?.log(`${HOOK_NAME}: ${hook} hook failed: ${error}`);
+}
+
+function previewRewards(rewards: Il2Cpp.Object): Il2Cpp.Object {
+    const count = rewards.method<number>("get_Count", 0).invoke();
+    const itemAt = rewards.method<Il2Cpp.Object>("get_Item", 1);
+    const visible: Il2Cpp.Object[] = [];
+    for (let i = 0; i < count; i++) {
+        const item = itemAt.invoke(i);
+        if (item.field<Il2Cpp.String>("id").value.content !== COMPASS) visible.push(item);
+    }
+    if (visible.length === count) return rewards;
+    // The table owns the original list. Only the preview receives the filtered copy.
+    const copy = rewards.class.new();
+    const add = copy.method<void>("Add", 1);
+    for (const item of visible) add.invoke(item);
+    return copy;
 }
 
 function install(): void {
@@ -123,6 +141,24 @@ function install(): void {
         }
         return view;
     };
+
+    try {
+        const detail = cs.class("Torappu.UI.DeepSeaRP.DeepSeaRPNodeDetailView");
+        const setData = detail.nested("MissionRewardListAdapter").method<void>("SetData", 5);
+        setData.implementation = function (actId, rewards, scale, claimed, color): void {
+            // The view passes the page's group ID here, long after _InitData has returned.
+            try {
+                if ((actId as Il2Cpp.String).content === PERMANENT_GROUP) {
+                    rewards = previewRewards(rewards as Il2Cpp.Object);
+                }
+            } catch (error) {
+                report("rewards", error);
+            }
+            (this as Il2Cpp.Object).method("SetData", 5).invoke(actId, rewards, scale, claimed, color);
+        };
+    } catch (error) {
+        report("preview", error);
+    }
 }
 
 if (resident === undefined || resident === null) {

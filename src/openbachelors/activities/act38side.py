@@ -5,15 +5,12 @@ from fastapi import APIRouter, Depends, Request
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
-from ..side_story.events import (
-    current_side_story_battle_end, refresh_side_story_entry, side_story_can_enter, side_story_local_rewards,
-    side_story_rewards_open,
-)
+from ..side_story.events import refresh_side_story_entry, side_story_local_rewards
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from ..util.const_json_loader import const_json_loader
-from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import SideStoryPlay
+from .common import count_medal, require_battle_window
 
 
 ACTIVITY_TYPE = "TYPE_ACT38SIDE"
@@ -42,10 +39,7 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
 
 def _open(player_data, payload):
     activity_id = payload.get("activityId")
-    now = int(faketime())
-    end = current_side_story_battle_end(activity_id) if activity_id in ACTIVITY_IDS else None
-    if end is None or now > end or not side_story_rewards_open(now, activity_id) or not side_story_can_enter(player_data):
-        raise refused("烟花筹委会未开放")
+    now = require_battle_window(player_data, activity_id, ACTIVITY_IDS, "烟花筹委会未开放")
     refresh_side_story_entry(player_data, now)
     puzzles = player_data["activity"][ACTIVITY_TYPE][activity_id]["fireworkPuzzleDict"]
     return activity_id, puzzles, now
@@ -109,17 +103,8 @@ async def activity_act38side_useHint(player_data, request: Request):
 
 
 def _medals(player_data, activity_id, puzzles, now):
-    from ..medals.activity import award_opening_side_story_medal, medal_activity_basic
-    from ..medals.activity_battle import battle_medal_rules, publish_counter_progress
-
     count = sum(puzzle["puzzleStatus"] == COMPLETE for _, puzzle in puzzles)
-    activity = medal_activity_basic(activity_id)
-    for rule in battle_medal_rules(activity, {MEDAL}):
-        target = int(rule["unlockParam"][1])
-        if count < target:
-            publish_counter_progress(player_data, activity, rule, now, count, target)
-        else:
-            award_opening_side_story_medal(player_data, rule, now, activity_id=activity_id)
+    count_medal(player_data, activity_id, MEDAL, count, now)
 
 
 @router.post("/activity/act38side/completePuzzle")

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.base import Content
 from ..registry import Entry
+from ..side_story.local_reopen import local_reopen_ids
 from ..util.const_json_loader import const_json_loader
 
 if TYPE_CHECKING:
@@ -21,6 +22,8 @@ class Activity(Entry):
     supported: Callable[[str], bool]
     # state of a live page, at login, sync and day change: (player_data, activity_id, timestamp)
     refresh: Callable[[object, str, int], None] | None = None
+    # Retire a saved entry flag when no page of this type is live.
+    close: Callable[[object, int], None] | None = None
     # claim of missions the page counts and pays itself: (player_data, activity_id, mission_ids, timestamp) -> items
     claim_missions: Callable[[object, str, list, int], list] | None = None
     # after a new Integrated Strategies settlement: (player_data, activity_id, brief, facts)
@@ -33,15 +36,19 @@ class Activity(Entry):
 class MissionPlay:
     """Missions that a side story counts itself, and may pay itself."""
 
-    # mission refresh, for a template that is no stage clear: (player_data, rule, activity_id, stages) ->
+    # mission refresh for an event's own templates: (player_data, rule, activity_id, stages) ->
     # (target, value), None for an unknown one
     progress: Callable[[object, dict, str, dict], tuple[int, int] | None]
-    # mission claim, before an ACTIVITY_ITEM reward is paid: (activity_id, reward); without it only the event's token is
+    # Non-inventory rewards that also need the activity's item handlers.
+    extra_item_types: frozenset[str] = frozenset()
+    # mission claim, before an activity reward is paid: (activity_id, reward); without it only the event's token is
     item_allowed: Callable[[str, dict], bool] | None = None
-    # mission claim, to pay an ACTIVITY_ITEM reward, set together with item_allowed: (player_data, activity_id, reward)
+    # mission claim, to pay an activity reward, set together with item_allowed: (player_data, activity_id, reward)
     grant_item: Callable[[object, str, dict], None] | None = None
     # after a claim paid at least one mission: (player_data, activity_id)
     claimed: Callable[[object, str], None] | None = None
+    # Count CompleteStageAct in progress too when inherited stage clears do not count toward the event.
+    counts_stage_clears: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -50,6 +57,8 @@ class MilestonePlay:
 
     # a claim: (activity_id) -> {milestone id: (points it needs, its rewards)}, in the order they are paid
     rows: Callable[[str], dict[str, tuple[int, list[dict]]]]
+    # after conversion, return True if this play paid the item: (player_data, activity_id, reward, items)
+    grant_item: Callable[[object, str, dict, list], bool] | None = None
     # after a claim paid at least one: (player_data, activity_id, timestamp)
     claimed: Callable[[object, str, int], None] | None = None
 
@@ -60,6 +69,12 @@ class SideStoryPlay(Content):
 
     # state of a live event, at login and stage unlocks: (player_data, activity_id, timestamp)
     refresh: Callable[[object, str, int], object]
+    # the client's view of a reply, in place: (player_data, response_data, deleted), deleted is None at login
+    project: Callable[[object, dict, dict | None], None] | None = None
+    # After all start checks, reserve event tickets or return a refusal before either balance changes.
+    reserve_battle: Callable[[object, dict | None, object, str | None, bool], str | None] | None = None
+    # an accepted battle starts: (player_data, attempt, request_json), keep what settlement needs
+    battle_started: Callable[[object, dict, dict], None] | None = None
     # on a fog unlock request for this event: (player_data, activity_id, stage_id) -> error text or None
     unlock_stage_fog: Callable[[object, str, str], str | None] | None = None
     # missions the play counts and pays itself, asked by activity id
@@ -76,5 +91,14 @@ def table_rows():
     return const_json_loader[ACTIVITY_TABLE]["basicInfo"]
 
 
+REOPENED_PAGES = frozenset(local_reopen_ids(kind="page"))
+
+
 def in_window(row, timestamp: int) -> bool:
-    return row["startTime"] <= timestamp <= row["rewardEndTime"]
+    if row["startTime"] <= timestamp <= row["rewardEndTime"]:
+        return True
+    if row["id"] in REOPENED_PAGES:
+        from ..side_story.events import side_story_rewards_open
+
+        return side_story_rewards_open(timestamp, row["id"])
+    return False

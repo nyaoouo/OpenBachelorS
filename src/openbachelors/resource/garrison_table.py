@@ -1,4 +1,4 @@
-"""Restore missing 卫戍协议 rows in server and client tables."""
+"""Restore missing rows in server and client tables."""
 
 from dataclasses import replace
 from hashlib import sha256
@@ -12,6 +12,9 @@ def _fill(current, saved, depth):
     changed = {}
     for key, row in saved.items():
         old = current.get(key)
+        # A missing FlatBuffer field decodes as None, even inside a present struct.
+        if depth == 1 and old is not None:
+            continue
         value = _fill(old, row, depth - 1)
         if value is not old:
             changed[key] = value
@@ -22,8 +25,17 @@ def merged_rows(current, rows):
     """Return the original table when every pinned row is still present."""
     changes = {}
     for key, saved in rows.items():
+        # Event pages and April stages are keyed one level below their table section.
+        if "." in key:
+            section, child = key.split(".", 1)
+            parent = changes.get(section, current.get(section)) or {}
+            old = parent.get(child)
+            value = _fill(old, saved, 1)
+            if value is not old:
+                changes[section] = parent | {child: value}
+            continue
         old = current.get(key)
-        if key in ("missionData", "missionGroup") and old:
+        if key in ("missionData", "missionGroup", "actThemes") and old:
             ids = {row["id"] for row in old}
             missing = [row for row in saved if row["id"] not in ids]
             if missing:
@@ -37,7 +49,7 @@ def merged_rows(current, rows):
     return current | changes if changes else current
 
 
-def restore(patches, name, member, rows, table="activity"):
+def restore(patches, name, member, rows, table="activity", *, events=False, reopen=None):
     """Fold existing window edits into a client table only when a pinned row is missing."""
     from . import level_data, stock_base, table_data
     from .patch import FieldEdit, Patch, ReplaceBundle, _apply_field_edits
@@ -47,28 +59,55 @@ def restore(patches, name, member, rows, table="activity"):
     def window(op):
         return isinstance(op, FieldEdit) and op.bundle == name and op.compiler == "flatbuffer-i64"
 
+    def merge(model):
+        merged = merged_rows(model, rows)
+        if events:
+            from ..side_story.retained import fill_client
+
+            return fill_client(merged, table)
+        return merged
+
+    def event_window(raw):
+        from .patch_history import WINDOW_TABLES, _window_edits
+
+        if not reopen or table not in WINDOW_TABLES:
+            return ()
+        from ..side_story.assets import _windows
+
+        return tuple(_window_edits(table, name, raw, _windows(reopen.activity_id), reopen))
+
     try:
         current = read_model(member, table)
-        merged = merged_rows(current, rows)
+        merged = merge(current)
         if merged is current:
+            if operations := event_window(member):
+                patches.append(Patch(f"activity-window:{table}", operations))
             return
         # Window offsets refer to the stock member and are invalid after re-encoding.
         edits = [op for patch in patches for op in patch.operations if window(op)]
         if edits:
             member_with_windows = _apply_field_edits(name, member, edits, field_compilers()["flatbuffer-i64"])
-            merged = merged_rows(read_model(member_with_windows, table), rows)
+            merged = merge(read_model(member_with_windows, table))
         asset = table_data.read_table(member, table)
         payload = asset.header + table_data.encode(merged, table)
         result = level_data.write_levels(member, {asset.name: payload})
         if read_model(result, table) != merged:
             raise table_data.TableDataError("table round trip changed rows")
     except (table_data.TableDataError, level_data.LevelDataError) as error:
-        stock_base.log_unsupported("garrison:table", f"卫戍协议{stock_base.ASSET_LABELS[table]}结构不兼容，未补回缺失行（{error}）。")
+        if rows:
+            stock_base.log_unsupported("garrison:table", f"卫戍协议{stock_base.ASSET_LABELS[table]}结构不兼容，未补回缺失行（{error}）。")
+        if events:
+            stock_base.log_unsupported("activity-reopen:table", f"活动重开无法补回{stock_base.ASSET_LABELS[table]}（{error}）。")
+        if operations := event_window(member):
+            patches.append(Patch(f"activity-window:{table}", operations))
         return
 
+    if operations := event_window(result):
+        result = _apply_field_edits(name, result, operations, field_compilers()["flatbuffer-i64"])
     if edits:
         for i, patch in enumerate(patches):
             if any(window(op) for op in patch.operations):
                 patches[i] = replace(patch, operations=tuple(op for op in patch.operations if not window(op)))
     replacement = ReplaceBundle(name, sha256(member).hexdigest(), result)
-    patches.append(Patch(f"garrison:{table}", (replacement,)))
+    owner = "activity-reopen" if events else "garrison"
+    patches.append(Patch(f"{owner}:{table}", (replacement,)))

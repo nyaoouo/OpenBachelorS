@@ -77,6 +77,21 @@ def _clears(progress):
     return totals
 
 
+def finished_endbook(detail):
+    """(clears which each ending needs, the open entry of every released chapter)."""
+    needed, chapters = dict.fromkeys((ending for ending, _ in detail["endings"]), 1), {}
+    for ending, chapter in _chapters(detail):
+        if not _enrolled(detail, chapter["enrollId"]):
+            continue
+        chapters[chapter["endBookId"]] = {"state": SHOWN, "progress": None}
+        text = chapter["unlockDesc"]
+        if count := CLEARS.match(text):
+            needed[ending] = max(needed[ending], int(count[1]))
+        elif (after := AFTER.match(text)) and after[1] == detail["endings"][ending]["name"]:
+            needed[ending] = max(needed[ending], 2)
+    return needed, chapters
+
+
 def refresh_endbooks(theme_id, detail, progress):
     """Open the chapters which ask for clears of their ending only; also for clears of an older save."""
     clears, own = _clears(progress), theme_of(theme_id).endbook

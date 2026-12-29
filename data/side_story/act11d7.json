@@ -1,0 +1,12 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT3D0", "resources": "delta", "medals": "table"},
+  "favorOperators": ["char_293_thorns", "char_340_shwaz", "char_218_cuttle", "char_348_ceylon", "char_326_glacus", "char_272_strong", "char_298_susuro"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act3d0",
+    "homeEntrySuffix": null,
+    "hasTheme": false,
+    "routes": ["ITEM_ICON", "START_BATTLE_BUTTON", "ZONE_MAP"]
+  }
+}

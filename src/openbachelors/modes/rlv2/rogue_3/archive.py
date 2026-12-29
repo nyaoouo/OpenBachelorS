@@ -1,4 +1,6 @@
 """rogue_3 探索者的银凇止境: 密文板, 坍缩范式 and 调查装备 on the archive and the settlement page, and its 结局档案."""
+from ....const.filepath import ROGUELIKE_TOPIC_TABLE
+from ....util.const_json_loader import const_json_loader
 from ..base import ArchivePage, EndbookChapter
 from ..endbook import at_most
 from ..route import theme_module
@@ -31,13 +33,23 @@ def _tools_held(current, run):
     return [tool["id"] for tool in current["inventory"]["exploreTool"].values()]
 
 
+def _totem_place(item_id):
+    rows = const_json_loader[ROGUELIKE_TOPIC_TABLE]["details"][THEME]["archiveComp"]["totem"]["totem"]
+    return "collect", "totem", "affix" if rows[item_id]["type"] == "AFFIX" else "totem"
+
+
+def _tools_listed(detail):
+    return [tool_id for tool_id, _ in detail["exploreTools"]]
+
+
 ARCHIVE = (
-    ArchivePage(
-        page="totem", met=_totems_gained, place=lambda _: ("collect", "totem", "totem"), parts=("totem", "affix"),
-    ),
+    ArchivePage(page="totem", met=_totems_gained, place=_totem_place, parts=("totem", "affix")),
     # The page names the first form only and reads the deepened one beside it.
     ArchivePage(page="chaos", met=_paradigms_met, listed=lambda _: [item_id for item_id, _ in _paradigms()]),
-    ArchivePage(page="relic", met=_tools_held, place=lambda _: ("challenge", "collect", "exploreTool")),
+    ArchivePage(
+        page="relic", met=_tools_held, listed=_tools_listed,
+        place=lambda _: ("challenge", "collect", "exploreTool"),
+    ),
 )
 ENDING_LISTS = {"totemList": _totems_gained, "exploreToolList": _tools_held}
 ENDBOOK = {

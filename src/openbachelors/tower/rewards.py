@@ -87,6 +87,20 @@ def record_opening_tower_recruit(player_data, timestamp, card):
             state["value"] += 1
 
 
+def reached_tower_layers(player_data, table, season, tower_id):
+    """(layers which count as cleared in this dispatch, layers already claimed in it)."""
+    history = tower_layer_ledger(player_data, table)["dispatches"].get(season["dispatchId"], {}).get(tower_id, {})
+    cleared = history.get("cleared", 0)
+    records = player_data["tower"]["outer"]["towers"]
+    if (
+        season["startTs"] >= table["detailConst"]["recordNoResetStartTime"]
+        and tower_id in season["replicatedTowers"].copy() and tower_id in records
+    ):
+        record = records[tower_id]
+        cleared = max(cleared, record["best"], record["hardBest"])
+    return cleared, history.get("claimed", [])
+
+
 def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers):
     table = const_json_loader[CLIMB_TOWER_TABLE]
     info = refresh_opening_tower_season(player_data, timestamp)
@@ -95,16 +109,7 @@ def claim_opening_tower_layers(player_data, timestamp, tower_id, layer_numbers):
 
     ledger = tower_layer_ledger(player_data, table)
     dispatch_id = info["dispatchId"]
-    history = ledger["dispatches"].get(dispatch_id, {}).get(tower_id, {})
-    cleared = history.get("cleared", 0)
-    records = player_data["tower"]["outer"]["towers"]
-    if (
-        info["startTs"] >= table["detailConst"]["recordNoResetStartTime"]
-        and tower_id in info["replicatedTowers"].copy() and tower_id in records
-    ):
-        record = records[tower_id]
-        cleared = max(cleared, record["best"], record["hardBest"])
-    prior_claims = history.get("claimed", [])
+    cleared, prior_claims = reached_tower_layers(player_data, table, info, tower_id)
     claimed = prior_claims.copy()
     items = []
     for _, row in table["towers"][tower_id]["taskInfo"]:

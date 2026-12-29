@@ -1,0 +1,6 @@
+[
+  {"target": "/missionTargets", "class": "生成", "source": "CN activity_table.actFunData.act4FunData.missionDatas descriptions and data/tmpl.json aprilFool.act4fun.missions targets. The diamond mission counts different regular stages.", "recorded": "2026-12-28"},
+  {"target": "/normalWeights", "class": "推断", "source": "Local uniform draw of signed multiples of 10000. Act4funLivePageDlg.lua 145–206 uses magnitudes from 10000 to 50000 in a fixture. The local step keeps the outcome independent of omitted chat clicks at the 99000 limit. No official probabilities are known.", "recorded": "2026-12-28"},
+  {"target": "/limitOrder", "class": "推断", "source": "Local tie break for simultaneous crossings in activity_table.actFunData.act4FunData.liveValueInfoDict order. Each high and low ending comes from that table.", "recorded": "2026-12-28"},
+  {"target": "/claim", "class": "推断", "source": "Local choice of one mission per request in numeric missionDatas.sortId order. ActFun4MainDlgViewModel.lua 126–147 shows one finished unclaimed mission and ActFun4MainDlg.lua 415–425 sends no mission id.", "recorded": "2026-12-28"}
+]

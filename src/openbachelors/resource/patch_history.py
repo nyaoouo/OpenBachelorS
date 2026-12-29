@@ -4,7 +4,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
-from struct import pack, pack_into, unpack_from
+from struct import unpack_from
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZipDataError
 
@@ -15,7 +15,7 @@ from . import stock_base
 from ..util.helper import get_asset_filename
 from ..side_story.local_reopen import local_reopen_record
 from ..side_story.records import RECORDS
-from ..side_story.history import _activity_asset_map
+from ..side_story.history import _activity_asset_map, pack_activity_asset_map
 from ..side_story.reopen import build_reopen_window
 from .inputs import member_names
 from .patch import (
@@ -250,11 +250,12 @@ def _check_delta(activity_id, data, directory, receipts):
             raise ValueError("monoScript row")
     _sorted_unique([row["pathId"] for row in scripts], "monoScripts")
     routes = _rows(data, "assetMap", {"aspect", "key", "value"})
+    owners = RECORDS.get(activity_id).restoration.route_owners(activity_id)
     for row in routes:
         value = row["value"]
         if any(type(row[key]) is not str or not row[key] for key in ("aspect", "key")) or type(value) is not dict:
             raise ValueError("assetMap row")
-        if value.get("activity") != activity_id or type(value.get("resPath")) is not str:
+        if value.get("activity") not in owners or type(value.get("resPath")) is not str:
             raise ValueError("assetMap value")
     _sorted_unique([(row["aspect"], row["key"]) for row in routes], "assetMap")
 
@@ -434,7 +435,8 @@ def _map_fields(name, raw, keys):
 
 
 def _compile_map(name, raw, edits):
-    header, directory, data, row, data_offset, asset_name, mapping = _activity_asset_map(raw)
+    parts = _activity_asset_map(raw)
+    mapping = parts[-1]
     for edit in edits:
         aspect, key = edit.key
         if not isinstance(edit.value, dict) or not isinstance(edit.value.get("resPath"), str):
@@ -442,19 +444,7 @@ def _compile_map(name, raw, edits):
         records = mapping["aspects"].setdefault(aspect, {})
         records[key] = edit.value
 
-    payload = json.dumps(mapping, ensure_ascii=False, separators=(",", ":")).encode()
-    record = asset_name + pack("<I", len(payload)) + payload + bytes(-len(payload) % 4)
-    nodes, _, cab_size = unpack_from(">IQQ", directory)
-    cab = data[:cab_size] + bytes(-cab_size % 8)
-    offset = len(cab) - data_offset
-    cab.extend(record)
-    pack_into("<QI", cab, row + 8, offset, len(record))
-    pack_into(">Q", cab, 24, len(cab))
-    directory = bytearray(directory)
-    pack_into(">Q", directory, 12, len(cab))
-    if nodes == 2:
-        pack_into(">Q", directory, directory.index(0, 24) + 1, len(cab))
-    packed = gacha_bundle.pack_asset(name, header, directory, cab + data[cab_size:], stable=True)
+    packed = pack_activity_asset_map(name, parts)
     with ZipFile(BytesIO(packed)) as package:
         return package.read(name)
 
@@ -620,9 +610,11 @@ def _delta_operations(delta, entries, raw_index, stock, names, members, read_mem
         path = f"{delta.directory.name}/{row['file']}"
         inputs[path] = delta.receipts[path].get("sha256", row["memberSha256"])
     known = index.addresses.keys() | addresses.keys()
-    hub_rows = [("hub", entry_hub.HUB_ADDRESS, activity, data["hubs"]["homeentry"])]
-    if "theme" in data["hubs"]:
-        hub_rows.append(("theme", THEME_HUB_ADDRESS, activity, data["hubs"]["theme"]))
+    hub_rows = [
+        (kind, address, activity, data["hubs"][key])
+        for key, kind, address in (("homeentry", "hub", entry_hub.HUB_ADDRESS), ("theme", "theme", THEME_HUB_ADDRESS))
+        if key in data["hubs"]
+    ]
     hub_rows.extend(
         (row["hub"], f"dyn/{row['hub']}.asset", row["key"], row["value"]) for row in _sprite_hubs(data)
     )
@@ -657,7 +649,7 @@ def _delta_operations(delta, entries, raw_index, stock, names, members, read_mem
 
 def build_history_patch(
     window, manifest_bytes, raw_index, read_member, *, template_root=SIDE_STORY_RESOURCES, remote_files=None,
-    member_edits=(),
+    member_edits=(), defer_windows=(),
 ):
     """Build one current or packaged historical activity declaration from verified stock members."""
     activity = window.activity_id
@@ -673,7 +665,8 @@ def build_history_patch(
         if _base_record(activity) and not hub_has_entry(members[names["hub"]], activity):
             raise ResourcePatchError(ENTRY_MISSING.format(activity))
         for kind in WINDOW_TABLES:
-            operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window))
+            if names[kind] not in defer_windows:
+                operations.extend(_window_edits(kind, names[kind], members[names[kind]], plan, window))
             startup_progress.tick()
         if delta is not None:
             added, inputs = _delta_operations(

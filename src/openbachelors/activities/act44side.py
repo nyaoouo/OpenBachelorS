@@ -6,16 +6,15 @@ from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
 from ..push_message import message, push
 from ..side_story.events import (
-    current_side_story_battle_end, refresh_side_story_entry, side_story_battle_activity, side_story_can_enter,
-    side_story_local_rewards, side_story_rewards_open, side_story_shop_id, side_story_wallet, sync_side_story_coin,
+    refresh_side_story_entry, side_story_battle_activity, side_story_local_rewards, sync_side_story_wallet,
 )
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from ..user.guide import STAGE_STATES
 from ..util import run_random as random
 from ..util.const_json_loader import const_json_loader
-from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import MilestonePlay, SideStoryPlay
+from .common import require_battle_window
 from .milestones import POINT_MEDAL, point_medal
 
 
@@ -31,8 +30,7 @@ def _config(activity_id):
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:
-    coin = side_story_wallet(player_data, side_story_shop_id(activity_id))["coin"]
-    state = sync_side_story_coin(player_data, coin, activity_id)
+    state = sync_side_story_wallet(player_data, activity_id)
     if "informantPt" not in state:
         state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
         state["campaignCnt"] = 0
@@ -86,10 +84,7 @@ def _battle_counted(player_data, attempt, summary, response, first_complete):
 
 def _open(player_data, payload, expected):
     activity_id = payload.get("activityId")
-    now = int(faketime())
-    end = current_side_story_battle_end(activity_id) if activity_id in ACTIVITY_IDS else None
-    if end is None or now > end or not side_story_rewards_open(now, activity_id) or not side_story_can_enter(player_data):
-        raise refused("相谈室已结束营业")
+    now = require_battle_window(player_data, activity_id, ACTIVITY_IDS, "相谈室已结束营业")
     refresh_side_story_entry(player_data, now)
     state = player_data["activity"][ACTIVITY_TYPE][activity_id]
     if not state["outerOpen"]:

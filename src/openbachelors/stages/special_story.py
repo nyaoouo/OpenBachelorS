@@ -235,6 +235,16 @@ def show_story_cards(player_data, timestamp: int) -> None:
             write_story_card(player_data, stage_id, timestamp, 0)
 
 
+def graduate_special_story(player_data, timestamp: int) -> None:
+    """Grants the key items of every passed stage and shows the cards of the opened fragments."""
+    for stage_id, _ in const_json_loader[STAGE_TABLE]["stages"]:
+        stages = player_data["dungeon"]["stages"]
+        if stage_id in stages and stages[stage_id]["state"] >= PASSED:
+            for item_id in condition_drop_items(stage_id):
+                grant_key_item(player_data, item_id, None, timestamp)
+    show_story_cards(player_data, timestamp)
+
+
 def record_special_story_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:
     state = attempt.get("completeState")
     if attempt.get("practice") or type(state) is not int or state < PASSED:
@@ -281,4 +291,5 @@ ENTRY = Content(
     stage_unlockable=special_story_stage_allowed,
     battle_settled=record_special_story_battle,
     story_finished=record_special_story_story,
+    graduated=graduate_special_story,
 )

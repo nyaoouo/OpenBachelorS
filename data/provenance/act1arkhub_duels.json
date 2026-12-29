@@ -1,0 +1,5 @@
+[
+  {"target": "/opponents", "class": "生成", "source": "The actors of arkvent_table with StartArkdexNPCDuel and their names in npcInfoData: 4 苍苔, 5 不安的吉祥物, 6 热情的布偶, 7 近海护林员, 8 坚硬的警官, 9 “鸭爵？”, 10 奇象收集师. Duels without a row draw 工作人员, the staff with npcProb", "recorded": "2026-12-28"},
+  {"target": "/practice", "class": "推断", "source": "The first duel with 苍苔 moves the story on however it ends: his dialog act1arkhub_bryota_01c_avg_01 praises that the rules are clear, not a victory. The guards' dialogs ask for a victory", "recorded": "2026-12-28"},
+  {"target": "/reward", "class": "推断", "source": "win and lose: PRTS https://prts.wiki/w/奇象巡展 胜负规则, 15 and 7 奇象兑换券. itemChance is local: the page says 概率 without a number. A duel that is left pays nothing, local", "recorded": "2026-12-28"}
+]

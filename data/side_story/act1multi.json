@@ -1,0 +1,8 @@
+{
+  "reopen": {"kind": "story", "type": "MULTIPLAY_V3", "resources": "delta", "medals": "table"},
+  "restoration": {
+    "levelBundle": "anon/7b1a01fe406e6cfd969cf0e1b1e58041.bin",
+    "levels": 26,
+    "routes": []
+  }
+}

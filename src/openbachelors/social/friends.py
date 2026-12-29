@@ -301,6 +301,13 @@ def friend_details(player_data, requested, mode):
     return result
 
 
+def name_card_with_status(player_data, uid):
+    result = friend_details(player_data, [uid], "players")
+    if not result["players"]:
+        return {"friendStatus": -1, "nameCard": None}
+    return {"friendStatus": result["friendStatusList"][0], "nameCard": result["players"][0]}
+
+
 def friend_and_sent_lists(player_data):
     state, uid = social_context(player_data)
     return {

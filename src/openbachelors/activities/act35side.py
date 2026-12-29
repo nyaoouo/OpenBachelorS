@@ -8,10 +8,7 @@ from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import refresh_opening_missions
 from ..push_message import message, push
-from ..side_story.events import (
-    current_side_story_battle_end, refresh_side_story_entry, side_story_can_enter, side_story_local_rewards,
-    side_story_rewards_open,
-)
+from ..side_story.events import refresh_side_story_entry, side_story_local_rewards, side_story_rewards_open
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from ..user.guide import STAGE_STATES
 from ..util import run_random as random
@@ -19,6 +16,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import MilestonePlay, SideStoryPlay
+from .common import count_medal, require_battle_window
 
 
 ACTIVITY_TYPE = "TYPE_ACT35SIDE"
@@ -75,10 +73,7 @@ def _story_finished(player_data, stage_id, response, timestamp):
 
 def _open(player_data, payload, *expected):
     activity_id = payload.get("activityId")
-    now = int(faketime())
-    end = current_side_story_battle_end(activity_id) if activity_id in ACTIVITY_IDS else None
-    if end is None or now > end or not side_story_rewards_open(now, activity_id) or not side_story_can_enter(player_data):
-        raise refused("宝石铭刻课程已结束")
+    now = require_battle_window(player_data, activity_id, ACTIVITY_IDS, "宝石铭刻课程已结束")
     config = _config(activity_id)
     if not _available(player_data, config):
         raise refused("宝石铭刻尚未开放")
@@ -363,17 +358,8 @@ async def activity_act35side_nextRound(player_data, request: Request):
 
 
 def _medals(player_data, activity_id, state, config, now):
-    from ..medals.activity import award_opening_side_story_medal, medal_activity_basic
-    from ..medals.activity_battle import battle_medal_rules, publish_counter_progress
-
     count = sum(value >= config["challengeDataMap"][key]["passRound"] for key, value in state["record"])
-    activity = medal_activity_basic(activity_id)
-    for rule in battle_medal_rules(activity, {MEDAL}):
-        target = int(rule["unlockParam"][1])
-        if count < target:
-            publish_counter_progress(player_data, activity, rule, now, count, target)
-        else:
-            award_opening_side_story_medal(player_data, rule, now, activity_id=activity_id)
+    count_medal(player_data, activity_id, MEDAL, count, now)
     refresh_opening_missions(player_data)
 
 

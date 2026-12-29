@@ -1,0 +1,9 @@
+{
+  "operations": {
+    "arkhub_main_terminal_auto": {"guide_shiane": {"terminal_guide": 1}},
+    "arkhub_main_shiane_01b": {"capture_guide": {}},
+    "arkhub_main_terminal_02b": {"submit": {"terminal_guide_arkdex": 1}},
+    "arkhub_capture1_mmkabi_01b": {"get_reward": {"capture_catch_guide_01": 2, "capture_catch_guide_02": 2}}
+  },
+  "laterVisits": {"arkhub_login": 1}
+}

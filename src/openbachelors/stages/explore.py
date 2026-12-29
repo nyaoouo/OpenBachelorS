@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Request
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..graduation import keep_unique
 from ..push_message import message, push
 from ..content.requests import json_payload, refused, require_opening_mode
 from ..util.player_data import player_data_decorator
@@ -207,6 +208,21 @@ def sync_explore(player_data, timestamp: int) -> bool:
         del _store(player_data)["run"]
         changed = True
     return changed
+
+
+def graduate_explore(player_data, timestamp: int) -> None:
+    """Every mission not completed yet counts as claimed; a completed one stays claimable."""
+    explore = _explore(player_data)
+    if explore is None:
+        return
+    _refresh_structure(explore)
+    held = _plain(explore["outer"]["mission"])
+    for mission_id, row in _table()["missionData"]:
+        if held[mission_id]["state"] == IN_EFFECT:
+            keep_unique(player_data, row["rewards"].copy() if row["rewards"] else (), timestamp)
+            limit = row["progressUpLimit"]
+            explore["outer"]["mission"][mission_id] = {"state": FINISHED, "progress": [limit, limit]}
+    sync_explore(player_data, timestamp)
 
 
 def _hook_refresh(player_data, stage_id, response):
@@ -782,5 +798,6 @@ ENTRY = Content(
     battle_settled=record_explore_battle,
     story_finished=record_explore_story,
     furniture_rewards=explore_furniture_rewards,
+    graduated=graduate_explore,
     router=router,
 )

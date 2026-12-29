@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 
 from fastapi import APIRouter
@@ -78,9 +79,13 @@ async def user_auth_v1_token_by_phone_password(request: Request):
 async def user_info_v1_basic(request: Request):
     token = request.query_params.get("token", "")
     username = get_username_by_token(token)
+    # Android keys quick switch by hgId. The login name stays fixed when the public UID changes.
+    hg_id = "123456789"
+    if is_opening_mode():
+        hg_id = str(10**14 + int.from_bytes(sha256(username.encode()).digest()[:6], "big"))
     response = {
         "data": {
-            "hgId": "123456789",
+            "hgId": hg_id,
             "phone": username,
             "email": null,
             "identityNum": "123456789",

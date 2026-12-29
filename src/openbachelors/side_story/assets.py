@@ -50,6 +50,12 @@ class _Windows:
 def level_addresses(activity_id):
     """Reruns use the original stage ids, so resolve ownership through the current zones."""
     record = RECORDS.get(activity_id)
+    aliases = record.restoration.level_aliases if record and record.restoration else None
+
+    def address(level):
+        resolved = aliases.get(level, level) if aliases else level
+        return "gamedata/levels/" + resolved.lower()
+
     if record is not None and record.level_tables:
         config = const_json_loader[ACTIVITY_TABLE]["activity"][record.reopen.type][activity_id]
         for table in record.level_tables:
@@ -60,12 +66,12 @@ def level_addresses(activity_id):
                 level = json_field(row, "levelId")
                 if not level:
                     raise stock.StockError(f"活动 {activity_id} 的关卡 {key} 缺少资源路径。")
-                yield "gamedata/levels/" + level.lower()
+                yield address(level)
         return
     zones = {zone for zone, owner in const_json_loader[ACTIVITY_TABLE]["zoneToActivity"] if owner == activity_id}
     for _, row in const_json_loader[STAGE_TABLE]["stages"]:
         if row["zoneId"] in zones and row["levelId"]:
-            yield "gamedata/levels/" + row["levelId"].lower()
+            yield address(row["levelId"])
 
 
 def _windows(activity_id):
@@ -85,7 +91,9 @@ def _windows(activity_id):
         raise stock.StockError("活动入口或任务组窗口与活动基础窗口不一致。")
     stage_table = const_json_loader[STAGE_TABLE]
     zone_table = const_json_loader[ZONE_TABLE]
-    zone_ids = {zone for zone, owner in activity["zoneToActivity"] if owner == activity_id}
+    collection = RECORDS.get(activity_id).collection
+    owners = set(collection["editions"].copy()) if collection else {activity_id}
+    zone_ids = {zone for zone, owner in activity["zoneToActivity"] if owner in owners}
 
     def shared_ends(ids, rows):
         return {
@@ -109,14 +117,18 @@ def _windows(activity_id):
         key: (row["startTs"], row["endTs"]) for key in sorted(zone_ids)
         if key in zone_rows and (row := zone_rows[key]) is not None and row["endTs"] >= battle_end
     }
-    stages = shared_ends(
-        (key for key, row in stage_table["stages"] if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY"),
-        stage_table["stageValidInfo"],
-    )
+    # A collection can own a normal stage whose validity follows the latest edition.
+    valid = stage_table["stageValidInfo"]
+    stages = {
+        key: (valid[key]["startTs"], valid[key]["endTs"])
+        for key, row in stage_table["stages"]
+        if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY" and key in valid and valid[key] is not None
+        and (valid[key]["endTs"] == battle_end or collection and valid[key]["endTs"] >= battle_end)
+    }
     if RECORDS.get(activity_id).level_tables:
         if not parts:
             raise stock.StockError("活动缺少可延长窗口的独立关卡。")
-    elif not zones or not stages:
+    elif basic["hasStage"] and (not zones or not stages):
         raise stock.StockError("活动缺少可延长窗口的区域或关卡。")
     points = activity["syncPoints"]
     sync_points = tuple(value for _, value in points[activity_id]) if activity_id in points else ()
@@ -196,9 +208,10 @@ def _activity_row(data, refs, key, times, *, strings=(), mission_ids=(), part=Fa
             continue
         if mission_ids and not _has_strings(data, table, slots, mission_ids):
             continue
-        fields = [stock.int64_slots(data, table, slots, timestamp) for timestamp in times]
-        if all(len(field) == 1 for field in fields):
-            rows.append(tuple(field[0] for field in fields))
+        # Pages without a claim period have two fields with the same end time.
+        fields = {value: stock.int64_slots(data, table, slots, value) for value in times}
+        if all(len(offsets) == times.count(value) for value, offsets in fields.items()):
+            rows.append(tuple(fields[value].pop() for value in times))
     return stock.only(rows, f"{key} 的活动窗口")
 
 
@@ -394,10 +407,12 @@ def _write_publication(parent_version, window, roots, plan):
         history = HistoricalAssets(plan.activity_id)
         parent_index = parent_asset(entries.index_name)[2]
         history_index = history.extend(parent_index, entries.entries, lambda name: parent_asset(name, standalone=True)[2])
-        hub_entry, hub_filename, hub_bundle = parent_asset(stock.stock_index().locate("hub"), standalone=True)
-        hub_archive = entry_hub.build_bundle(
-            hub_entry["name"], hub_bundle, plan.activity_id, history.entry_address,
-        )
+        hub_archive = None
+        if history.entry_address:
+            hub_entry, hub_filename, hub_bundle = parent_asset(stock.stock_index().locate("hub"), standalone=True)
+            hub_archive = entry_hub.build_bundle(
+                hub_entry["name"], hub_bundle, plan.activity_id, history.entry_address,
+            )
         theme_archive = None
         if history.restoration.has_theme:
             theme_name = stock.stock_index().by_logical("arts/ui/stage/hometheme/theme_hub.ab")
@@ -410,7 +425,7 @@ def _write_publication(parent_version, window, roots, plan):
         route_entry, route_filename, route_bundle = parent_asset(route_name, standalone=True)
         route_archive = history.restore_activity_routes(route_name, route_bundle)
         identity_data.extend((
-            history.digests, sha256(history_index).hexdigest(), sha256(hub_archive).hexdigest(),
+            history.digests, sha256(history_index).hexdigest(), sha256(hub_archive).hexdigest() if hub_archive else None,
             sha256(history.scripts[1]).hexdigest() if history.scripts else None,
             sha256(theme_archive).hexdigest() if theme_archive is not None else None,
             sha256(route_archive).hexdigest(),
@@ -433,8 +448,9 @@ def _write_publication(parent_version, window, roots, plan):
     ]
     paths = dict(inherited)
     if history is not None:
-        hub_entry.pop("pid", None)
-        replacements.append((hub_entry, hub_filename, hub_archive))
+        if hub_archive is not None:
+            hub_entry.pop("pid", None)
+            replacements.append((hub_entry, hub_filename, hub_archive))
         if theme_archive is not None:
             theme_entry.pop("pid", None)
             replacements.append((theme_entry, theme_filename, theme_archive))

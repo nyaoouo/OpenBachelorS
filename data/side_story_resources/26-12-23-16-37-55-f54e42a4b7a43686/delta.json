@@ -1,0 +1,388 @@
+{
+  "format": 1,
+  "activity": "act11d7",
+  "bundles": [
+    {
+      "name": "activity/[uc]act11d7.ab",
+      "file": "activity_[uc]act11d7.dat",
+      "memberSha256": "c252ef98f7ae3de3d337063530d23e00851a16fee25dba9f9dcc8a9dfbbbe878",
+      "metadata": {
+        "hash": "8ad1329ed68df1d0ab0301354b989554",
+        "md5": "8ad1329ed68df1d0ab0301354b989554"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "activity/commonassets/favor/favor_up_state.ab",
+          "activity/commonassets/favor/trackpoint_new.ab",
+          "local/history/act11d7/ui_[uc]stage.ab",
+          "local/history/act11d7/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "activity/[uc]actfun.e785a5.ab"
+        ],
+        "closure": [
+          "activity/commonassets/favor/favor_up_state.ab",
+          "activity/commonassets/favor/trackpoint_new.ab",
+          "local/history/act11d7/ui_[uc]stage.ab",
+          "local/history/act11d7/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "activity/[uc]actfun.e785a5.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ]
+      }
+    },
+    {
+      "name": "activity/commonassets/favor/favor_up_state.ab",
+      "file": "activity_commonassets_favor_favor_up_state.dat",
+      "memberSha256": "0ee4ee44d4c7933579c6d9285314a9c226496eb4f15ace295a5839bf71bc4170",
+      "metadata": {
+        "hash": "df005f43e11ad890b48bc2b9616c32b5",
+        "md5": "b73c31c5ec53006da7081e661eec4623"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "activity/commonassets/favor/trackpoint_new.ab",
+      "file": "activity_commonassets_favor_trackpoint_new.dat",
+      "memberSha256": "b16185097c5bd6c06739a4cabf8cd810b17d11a9afca470091fd83ec47ae7ffa",
+      "metadata": {
+        "hash": "573427e832e21a2ccd37036c59007ce7",
+        "md5": "2bc25b1f6f0c063da2ba6f77ae848bfe"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act11d7/[uc]shaders.ab",
+      "file": "local_history_act11d7_[uc]shaders.dat",
+      "memberSha256": "87094223c24b4f1e5cc9bc011bc76a645b7f5635e5dc6c11c94cc01da714328a",
+      "metadata": {
+        "hash": "b07deeea3110bfb490c087a74ada6bd1",
+        "md5": "b07deeea3110bfb490c087a74ada6bd1"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act11d7/ui_[uc]stage.ab",
+      "file": "local_history_act11d7_ui_[uc]stage.dat",
+      "memberSha256": "41d4536399cfb0e6314f83853bee1f0c6370233731d45b4f938d6577a0dcc56b",
+      "metadata": {
+        "hash": "67153556f73458c5c62d34d8a6295c6a",
+        "md5": "67153556f73458c5c62d34d8a6295c6a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act11d7/act11d7_item_icons",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "act11d7_item_icons",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/act11d7_item_icons.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/battle_button_style",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "battle_button_style",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/battle_button_style.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/camp/camp_aliveuntilsunset",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "camp_aliveuntilsunset",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/camp/camp_aliveuntilsunset.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/camp/camp_ddd",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "camp_ddd",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/camp/camp_ddd.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/camp/camp_emperor",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "camp_emperor",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/camp/camp_emperor.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/11d7_group_view",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "11d7_group_view",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/11d7_group_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/act11d7_activity_stage",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "act11d7_activity_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/act11d7_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/act11d7_camp_select",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "act11d7_camp_select",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/act11d7_camp_select.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/act11d7_camp_select_state",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "act11d7_camp_select_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/act11d7_camp_select_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/act_11d7_slider",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "act_11d7_slider",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/act_11d7_slider.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/box_item",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "box_item",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/box_item.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/clue_slider",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "clue_slider",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/clue_slider.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/current_gacha_box",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "current_gacha_box",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/current_gacha_box.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/mile_stone_obj",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "mile_stone_obj",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/mile_stone_obj.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/replicate_item",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "replicate_item",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/replicate_item.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/prefabs/res_holder",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/zonemaps/zone_map_act11d7_zone1",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "zone_map_act11d7_zone1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/zonemaps/zone_map_act11d7_zone1.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/zonemaps/zone_map_act11d7_zone2",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "zone_map_act11d7_zone2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/zonemaps/zone_map_act11d7_zone2.prefab"
+    },
+    {
+      "address": "activity/[uc]act11d7/zonemaps/zone_map_act11d7_zone3",
+      "bundle": "activity/[uc]act11d7.ab",
+      "asset": "zone_map_act11d7_zone3",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/zonemaps/zone_map_act11d7_zone3.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": [
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_EDM_1",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_EDM_2",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_EDM_3",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_EDM_4",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_EDM_5",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Heavymetal_1",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Heavymetal_2",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Heavymetal_3",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Heavymetal_4",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Heavymetal_5",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Rap_1",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Rap_2",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Rap_3",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Rap_4",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "clue_Rap_5",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "et_ObsidianPass",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "token_Obsidian",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ITEM_ICON",
+      "key": "token_ObsidianCoin",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/act11d7_item_icons",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "START_BATTLE_BUTTON",
+      "key": "act11d7",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/battle_button_style",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act11d7_zone1",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/ZoneMaps/zone_map_act11d7_zone1",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act11d7_zone2",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/ZoneMaps/zone_map_act11d7_zone2",
+        "activity": "act11d7"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act11d7_zone3",
+      "value": {
+        "resPath": "Activity/[UC]act11D7/ZoneMaps/zone_map_act11d7_zone3",
+        "activity": "act11d7"
+      }
+    }
+  ]
+}

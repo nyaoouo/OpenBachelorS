@@ -305,6 +305,33 @@ def _apply(view, extra, inst_id, plan):
                 extra.setdefault(MODULE_PROGRESS, {})[mission_id] = goal
 
 
+def raise_to_limits(view, extra, inst_id, *, trained=True):
+    """Raise an owned operator to the limits of the tables; `trained=False` leaves elite, level, skills and modules."""
+    detail, context = _inspect(inst_id, view["troop"]["chars"][inst_id].copy(), extra)
+    limits = detail["limits"]
+    draft = {}
+    if detail["potential"] < limits["maxPotential"]:
+        draft["potential"] = limits["maxPotential"]
+    if detail["trust"] < limits["maxTrust"]:
+        draft["trust"] = limits["maxTrust"]
+    if trained:
+        phase = limits["maxPhase"]
+        if (detail["phase"], detail["level"]) < (phase, limits["maxLevel"][phase]):
+            draft.update(phase=phase, level=limits["maxLevel"][phase])
+        if detail["skillLevel"] < limits["maxSkillLevel"]:
+            draft["skillLevel"] = limits["maxSkillLevel"]
+        draft["skills"] = [
+            {"form": form["id"], "index": skill["index"], "specializeLevel": skill["maxSpecializeLevel"]}
+            for form in detail["forms"] for skill in form["skills"]
+            if skill["specializeLevel"] < skill["maxSpecializeLevel"] and not skill["training"]
+        ]
+        draft["modules"] = [
+            {"form": form["id"], "id": module["id"], "level": module["maxLevel"]}
+            for form in detail["forms"] for module in form["modules"] if module["level"] < module["maxLevel"]
+        ]
+    _apply(view, extra, inst_id, _plan(detail, context, draft))
+
+
 def _owned_char(view, inst_id):
     chars = view["troop"]["chars"]
     if inst_id not in chars:

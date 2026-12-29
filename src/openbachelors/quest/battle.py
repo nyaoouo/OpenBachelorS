@@ -34,6 +34,7 @@ def battle_start(player_data, request_json):
             player_data, attempt, request_json.get("squad"), request_json.get("squadId"),
             request_json.get("assistFriend"),
         )
+        content.side_story_battle_started(player_data, attempt, request_json)
         for hook in features.FEATURES.hooks("battle_started"):
             hook(player_data, attempt, request_json)
     return response

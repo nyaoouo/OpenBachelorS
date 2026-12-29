@@ -1,0 +1,18 @@
+{
+  "timeNumerator": 500000,
+  "bossUnits": 25,
+  "stages": {
+    "act3fun_01": {
+      "unit": 1000,
+      "ordinary": ["enemy_5001_lazdfd", "enemy_5002_lazdfd_2", "enemy_5003_fostfd"]
+    },
+    "act3fun_02": {
+      "unit": 2000,
+      "ordinary": ["enemy_5001_lazdfd", "enemy_5002_lazdfd_2", "enemy_5003_fostfd", "enemy_5004_bombfd", "enemy_5006_hymtfd", "enemy_5007_lancfd"]
+    },
+    "act3fun_03": {
+      "unit": 4000,
+      "ordinary": ["enemy_5001_lazdfd", "enemy_5002_lazdfd_2", "enemy_5003_fostfd", "enemy_5004_bombfd", "enemy_5006_hymtfd", "enemy_5007_lancfd"]
+    }
+  }
+}

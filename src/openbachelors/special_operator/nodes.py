@@ -1,4 +1,6 @@
 """The node map of a special operator: unlocking a node, and taking over what the operator already has."""
+from math import inf
+
 from ..const.filepath import ROGUELIKE_TOPIC_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..util.helper import get_char_num_id
@@ -173,6 +175,36 @@ def adopt_owned(player_data):
     """At login: take over every owned special operator, also growth raised outside 特勤培训."""
     for _, char in owned_special_operators(player_data):
         _adopt(player_data, char, from_archive=True)
+
+
+def finish_training(player_data):
+    """Train every owned special operator to the last node, except a mastery the training room is raising."""
+    adopt_owned(player_data)
+    for inst_id, char in owned_special_operators(player_data):
+        char_id, chosen = char["charId"], char["currentEquip"]
+        detail = _detail(char_id)
+        changed = True
+        while changed:
+            # A node may ask for a level, and a promotion starts again at level 1.
+            add_experience(char, inf)
+            changed = False
+            for node_id, node in detail["nodeUnlockData"]:
+                if (
+                    _confirmed(player_data, char_id, node_id) or not _reaches(char, node)
+                    or (node["frontNodeId"] and not _confirmed(player_data, char_id, node["frontNodeId"]))
+                    or _raises_trained_skill(player_data, char, inst_id, node_id)
+                ):
+                    continue
+                _confirm(player_data, char_id, node_id)
+                if not _held(char, detail, node_id):
+                    _apply(player_data, char, node_id)
+                changed = True
+        _finish_missions(player_data, char_id)
+        # A newly unlocked module equips itself; the player's choice goes back.
+        if chosen and char["currentEquip"] != chosen:
+            char["currentEquip"] = chosen
+    # The weekly tasks close once every operator is at the cap.
+    record_weekly(player_data, {})
 
 
 def operator_obtained(player_data, char_id):

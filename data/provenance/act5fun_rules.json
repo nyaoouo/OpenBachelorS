@@ -1,0 +1,4 @@
+[
+  {"target": "/includeMinimum", "class": "推断", "source": "Local inclusive IM-2 boundary at act5FunData.constData.minFundDrop. ActFun5MainDlg.lua lines 60–68 and 100 show the value. IM-1 requires a finished lesson. A missing final fund cannot earn the second reward.", "recorded": "2026-12-28"},
+  {"target": "/streak", "class": "推断", "source": "Local longest consecutive winning sequence by round index. The act5FunData.streakData descriptions and Act5funBattleFinishViewModel.lua expect one number. PRTS 愚人节活动/2024 revision 431081 documents that a draw wins on both sides. The client logs each outcome.", "recorded": "2026-12-28"}
+]

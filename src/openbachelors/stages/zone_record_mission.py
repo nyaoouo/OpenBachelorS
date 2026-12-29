@@ -4,7 +4,7 @@ import re
 from ..const.filepath import ZONE_TABLE
 from ..content.base import Content
 from ..push_message import message, push
-from ..quest.stage import COMPLETE
+from ..quest.stage import COMPLETE, has_cleared_opening_stage
 from ..resource.stock_base import log_unsupported
 from ..util.const_json_loader import const_json_loader
 from .battle_facts import Battle, exits
@@ -31,14 +31,30 @@ def record_zone_record_mission(player_data, attempt: dict, summary: dict, respon
     battle, target = Battle(player_data, attempt, summary), int(match[2])
     if sum(exits(battle, enemy_id) for enemy_id in match[1].split(";")) < target:
         return
+    if _complete(player_data, stage_id, target):
+        # The client's push name, its own spelling.
+        push(response, message("additionalMissionComplate", {"stageId": stage_id}))
+
+
+def _complete(player_data, stage_id, target):
     mainline = player_data["mainline"]
     if "additionalMission" not in mainline:
         mainline["additionalMission"] = {}
     if stage_id in mainline["additionalMission"] and mainline["additionalMission"][stage_id]["state"] > 0:
-        return
+        return False
     mainline["additionalMission"][stage_id] = {"state": 1, "process": {"target": target, "value": target}}
-    # The client's push name, its own spelling.
-    push(response, message("additionalMissionComplate", {"stageId": stage_id}))
+    return True
 
 
-ENTRY = Content(id="zone_record_mission", battle_counted=record_zone_record_mission)
+def graduate_zone_record_missions(player_data, timestamp: int) -> None:
+    for stage_id, mission in const_json_loader[ZONE_TABLE]["zoneMetaData"]["ZoneRecordMissionData"]:
+        match = _EXIT_MISSION.fullmatch(mission["templateDesc"])
+        if match and has_cleared_opening_stage(player_data, stage_id, COMPLETE):
+            _complete(player_data, stage_id, int(match[2]))
+
+
+ENTRY = Content(
+    id="zone_record_mission",
+    battle_counted=record_zone_record_mission,
+    graduated=graduate_zone_record_missions,
+)

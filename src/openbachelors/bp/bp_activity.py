@@ -29,11 +29,14 @@ def _claim(player_data, activity_id, milestone_ids=None):
     refresh_side_story_entry(player_data, timestamp)
     track = player_data["activity"][side_story_activity_type(activity_id)][activity_id]["milestone"]
     got, paid, items = track["got"].copy(), [], []
+    grant_item = play.milestones.grant_item
     for milestone_id, (points, rewards) in play.milestones.rows(activity_id).items():
         if milestone_id in got or track["point"] < points or (milestone_ids is not None and milestone_id not in milestone_ids):
             continue
         for reward in rewards:
             for grant in replicate_reward(player_data, activity_id, reward):
+                if grant_item is not None and grant_item(player_data, activity_id, grant, items):
+                    continue
                 grant_mission_reward(player_data, grant, items)
         paid.append(milestone_id)
     if paid:

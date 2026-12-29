@@ -1,0 +1,9 @@
+{
+  "normalWeights": {
+    "-50000": 1, "-40000": 1, "-30000": 1, "-20000": 1, "-10000": 1,
+    "10000": 1, "20000": 1, "30000": 1, "40000": 1, "50000": 1
+  },
+  "limitOrder": ["liveValue_1", "liveValue_2", "liveValue_3"],
+  "missionTargets": {"mission_1": 1, "mission_2": 2, "mission_3": 3, "mission_4": 3, "mission_5": 4, "mission_6": 5, "mission_7": 6},
+  "claim": {"orderBy": "sortId", "count": 1}
+}

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "Reopen 叙拉古人 as act21sre, approved in unit 74. CN notice 2023105613 and activity_table TYPE_ACT21SIDE.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS https://prts.wiki/w/叙拉古人2023#食品安全部 lines 392-426, 26 goods in 3 groups. Lines 431-439 match all 9 furniture caps and rates in replicate_table.act21sre (11 copies, 1955 REP_COIN).", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 2023105613 via PRTS https://prts.wiki/w/叙拉古人2023/活动公告 line 63. 缄默德克萨斯, 斥罪, 伺夜, 子月 resolved against character_table.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 23-10-31-11-47-45-d410ff act_asset_map TEMPLATE_SHOP. Six levelAliases from CN battle_misc_table.levelScenePairs[levelId].levelId for nine IS-QT tasks. The base holds all 29 distinct level assets.", "recorded": "2026-12-28"}
+]

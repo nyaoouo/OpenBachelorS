@@ -1,6 +1,6 @@
-"""Client table layouts of the vendored activity, stage and zone table schema revisions. Generated; never edit.
+"""Client table layouts of the vendored activity, stage, zone and arkvent table schema revisions. Generated; never edit.
 
-Derived from FBS/activity_table.fbs, FBS/stage_table.fbs, FBS/zone_table.fbs of
+Derived from FBS/activity_table.fbs, FBS/stage_table.fbs, FBS/zone_table.fbs, FBS/arkvent_table.fbs of
 OpenArknightsFBS (https://github.com/MooncellWiki/OpenArknightsFBS), at these commits:
   f05471a  f05471ac6d2f2d5a9e249dc7b6cf8cde30880bb0
 That repository carries no licence file (its README has no licence section); the layouts are vendored
@@ -16,6 +16,7 @@ SOURCE = {
         "activity": "FBS/activity_table.fbs",
         "stage": "FBS/stage_table.fbs",
         "zone": "FBS/zone_table.fbs",
+        "arkvent": "FBS/arkvent_table.fbs",
     },
     "commits": {
         "f05471a": "f05471ac6d2f2d5a9e249dc7b6cf8cde30880bb0",
@@ -7536,6 +7537,261 @@ TABLES = {
             ("zoneMetaData", "clz_Torappu_ZoneMetaData"),
         ),
     ),
+    "clz_Torappu_ArkOdcMoveConstData": (
+        (
+            ("runMaxStableMoveSpeed", "float"), ("walkMaxStableMoveSpeed", "float"),
+            ("stableMovementSharpness", "float"), ("defaultAlpha", "float"), ("runConfiguredAnimScale", "float"),
+            ("walkConfiguredAnimScale", "float"), ("minAnimScale", "float"), ("maxAnimScale", "float"),
+            ("spineFlip", "enum__Torappu_SpineFlipMode"), ("defaultSlideStopThreshold", "float"),
+            ("presetData", "clz_Torappu_ArkventMovePresetData"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcLoadingData": (
+        (
+            ("loadingId", "string"), ("weight", "int"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkOdcLoadingData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkOdcLoadingData"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcConstData": (
+        (
+            ("defaultSceneId", "string"), ("defaultLoadingId", "string"), ("playerSpineName", "string"),
+            ("idleSpecialAnimName", "string"), ("idleSpecialAnimInterval", "float"), ("resetExpIds", "[string]"),
+            ("npcSelectedFx", "string"), ("interactSelectedFx", "string"), ("sceneValidPositionY", "float"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcTaskTrackingConstData": (
+        (
+            ("taskTrackerHeightThreshold", "float"), ("distanceUnitScale", "float"), ("taskTrackerYOffset", "float"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcTaskTrackingEntryData": (
+        (
+            ("trackEntryId", "string"), ("questId", "string"), ("stage", "int"), ("slot", "int"),
+            ("slotOrder", "int"), ("description", "string"), ("trackActorId", "string"), ("enableCompass", "bool"),
+            ("triggerCondIds", "[string]"), ("completeCondId", "string"), ("progressCompleteFlags", "[string]"),
+            ("progressCount", "int"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkOdcTaskTrackingEntryData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkOdcTaskTrackingEntryData"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcTaskTrackingMainData": (
+        (
+            ("questId", "string"), ("priority", "int"), ("title", "string"), ("startBannerDesc", "string"),
+            ("completeBannerDesc", "string"),
+            ("entryDict", "[dict__string__clz_Torappu_ArkOdcTaskTrackingEntryData]"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkOdcTaskTrackingMainData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkOdcTaskTrackingMainData"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcTaskTrackingData": (
+        (
+            ("mainDataDict", "[dict__string__clz_Torappu_ArkOdcTaskTrackingMainData]"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcBasicData": (
+        (
+            ("topicId", "string"), ("rewardGroups", "[dict__string__list_clz_Torappu_ItemBundle]"),
+            ("moveConstData", "clz_Torappu_ArkOdcMoveConstData"),
+            ("loadingData", "[dict__string__clz_Torappu_ArkOdcLoadingData]"),
+            ("constData", "clz_Torappu_ArkOdcConstData"),
+            ("taskTrackingConstData", "clz_Torappu_ArkOdcTaskTrackingConstData"),
+            ("clientTrackingData", "clz_Torappu_ArkOdcTaskTrackingData"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkOdcBasicData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkOdcBasicData"),
+        ),
+    ),
+    "clz_Torappu_ArkventTaskShowCondition": (
+        (
+            ("conditionType", "string"), ("varSeqList", "[string]"),
+            ("type", "enum__Torappu_ArkventTaskVarSeqCompareOperation"), ("value", "int"),
+        ),
+    ),
+    "clz_Torappu_ArkventTaskActorTriggerOperation": (
+        (
+            ("operationId", "string"), ("operationTemplate", "string"), ("operationParams", "[dict__string__string]"),
+            ("finishOperation", "bool"), ("preserveBlackout", "bool"),
+        ),
+    ),
+    "dict__string__list_clz_Torappu_ArkventTaskActorTriggerOperation": (
+        (
+            ("key", "string"), ("value", "[clz_Torappu_ArkventTaskActorTriggerOperation]"),
+        ),
+    ),
+    "clz_Torappu_ArkventTaskActorData": (
+        (
+            ("actorId", "string"), ("actorNameId", "string"), ("actorEnvLineId", "string"), ("sceneId", "int"),
+            ("isGlobal", "bool"), ("charId", "string"), ("skinId", "string"), ("arkventSpineId", "string"),
+            ("npcSpineType", "enum__Torappu_ArkventNPCSpineType"), ("overrideAnimConfig", "[dict__string__string]"),
+            ("furnitureAssetId", "string"), ("actorType", "enum__Torappu_ArkventTaskActorType"),
+            ("actorPosition", "clz_UnityEngine_Vector3"), ("actorYaw", "float"),
+            ("actorShowCondition", "[clz_Torappu_ArkventTaskShowCondition]"),
+            ("actorTriggerType", "enum__Torappu_ArkventTaskActorTriggerType"),
+            ("actorTriggerOperations", "[dict__string__list_clz_Torappu_ArkventTaskActorTriggerOperation]"),
+            ("triggerRange", "clz_Torappu_ArkventRangeData"), ("colliderRange", "clz_Torappu_ArkventRangeData"),
+            ("interactRange", "clz_Torappu_ArkventRangeData"), ("triggerCameraConfig", "string"),
+            ("interactCameraConfig", "string"), ("sceneStatusDriverId", "string"), ("sceneObjectStatus", "string"),
+            ("effectId", "string"), ("effectOffsetY", "float"), ("interactBtnStyleId", "string"),
+            ("interactingBtnStyleId", "string"), ("interactSoundFx", "string"), ("headUpStyleId", "string"),
+            ("spineFace", "enum__Torappu_ArkventSpineFaceType"), ("persistFaceWhenInteract", "bool"),
+            ("hasSafePos", "bool"), ("safePos", "clz_UnityEngine_Vector3"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkventTaskActorData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkventTaskActorData"),
+        ),
+    ),
+    "clz_Torappu_ArkventCameraPlatformConfig": (
+        (
+            ("blendDuration", "float"), ("blendStyle", "enum__Torappu_ArkventCameraBlendStyle"), ("pitch", "float"),
+            ("cameraDistance", "float"), ("lookAheadTime", "float"), ("lookAheadSmoothing", "float"),
+            ("screenX", "float"), ("screenY", "float"), ("trackedObjectOffset", "clz_UnityEngine_Vector3"),
+            ("deadZoneWidth", "float"), ("deadZoneHeight", "float"), ("deadZoneDepth", "float"),
+            ("softZoneWidth", "float"), ("softZoneHeight", "float"), ("biasX", "float"), ("biasY", "float"),
+            ("xDamping", "float"), ("yDamping", "float"), ("zDamping", "float"),
+        ),
+    ),
+    "clz_Torappu_ArkventCameraConfigData": (
+        (
+            ("pcConfig", "clz_Torappu_ArkventCameraPlatformConfig"),
+            ("mobileConfig", "clz_Torappu_ArkventCameraPlatformConfig"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkventCameraConfigData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkventCameraConfigData"),
+        ),
+    ),
+    "clz_Torappu_ArkventTaskData": (
+        (
+            ("topicId", "string"), ("actorData", "[dict__string__clz_Torappu_ArkventTaskActorData]"),
+            ("varSeqData", "[string]"), ("cameraConfigData", "[dict__string__clz_Torappu_ArkventCameraConfigData]"),
+        ),
+    ),
+    "clz_Torappu_ArkventSceneData": (
+        (
+            ("sceneId", "string"), ("sceneIdHash", "int"), ("sceneName", "string"), ("assetId", "string"),
+            ("spawnPos", "clz_UnityEngine_Vector3"), ("spawnRadius", "float"), ("moveCameraConfigId", "string"),
+            ("idleCameraConfigId", "string"),
+        ),
+    ),
+    "dict__int__clz_Torappu_ArkventSceneData": (
+        (
+            ("key", "int"), ("value", "clz_Torappu_ArkventSceneData"),
+        ),
+    ),
+    "clz_Torappu_ArkventNameMappingData": (
+        (
+            ("displayNameMap", "[dict__string__string]"),
+        ),
+    ),
+    "clz_Torappu_ArkventInteractBtnStyleData": (
+        (
+            ("id", "string"), ("icon", "string"), ("bgStyle", "string"), ("displayText", "string"),
+            ("textColorStr", "string"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkventInteractBtnStyleData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkventInteractBtnStyleData"),
+        ),
+    ),
+    "clz_Torappu_ArkventHeadUIData": (
+        (
+            ("id", "string"), ("icon", "string"), ("bgStyle", "string"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkventHeadUIData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkventHeadUIData"),
+        ),
+    ),
+    "clz_Torappu_ArkventBarkItemData": (
+        (
+            ("content", "string"), ("weight", "int"), ("duration", "float"), ("cooldown", "float"),
+        ),
+    ),
+    "clz_Torappu_ArkventBarkPoolData": (
+        (
+            ("barkItemData", "[clz_Torappu_ArkventBarkItemData]"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkventBarkPoolData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkventBarkPoolData"),
+        ),
+    ),
+    "clz_Torappu_ArkventBarkData": (
+        (
+            ("barkAreaRadius", "float"), ("showAreaRadius", "float"),
+            ("barkPoolData", "[dict__string__clz_Torappu_ArkventBarkPoolData]"),
+        ),
+    ),
+    "clz_Torappu_ArkventAnimMixData": (
+        (
+            ("mixDurationMap", "[dict__string__float]"),
+        ),
+    ),
+    "clz_Torappu_ArkventAudioSpatialProfile": (
+        (
+            ("type", "enum__Torappu_ArkventAudioSpatialType"), ("name", "string"),
+        ),
+    ),
+    "clz_Torappu_ArkventAudioSourceData": (
+        (
+            ("id", "string"), ("positionX", "float"), ("positionY", "float"), ("positionZ", "float"),
+            ("module", "string"), ("signal", "string"), ("subSignal", "string"),
+            ("meta", "enum__Torappu_ArkventAudioMetaFlag"), ("soundPlaybackPolicy", "int"), ("minDist", "float"),
+            ("maxDist", "float"), ("rollOffType", "enum__Torappu_ArkventAudioRollOffType"),
+            ("spatialBlend", "clz_Torappu_ArkventAudioSpatialProfile"),
+            ("spatialVolume", "clz_Torappu_ArkventAudioSpatialProfile"), ("volume", "float"),
+            ("effectiveRange", "clz_Torappu_ArkventRangeData"),
+            ("triggerMode", "enum__Torappu_ArkventAudioTriggerMode"), ("periodicFixedInterval", "float"),
+            ("periodicMinInterval", "float"), ("periodicMaxInterval", "float"), ("applyIntervalOnFirstPlay", "bool"),
+            ("fadeOutTime", "float"), ("mutexGroup", "string"), ("mutexOrder", "int"), ("bindActors", "[string]"),
+            ("tags", "[string]"),
+        ),
+    ),
+    "dict__int__list_clz_Torappu_ArkventAudioSourceData": (
+        (
+            ("key", "int"), ("value", "[clz_Torappu_ArkventAudioSourceData]"),
+        ),
+    ),
+    "clz_Torappu_ArkventData": (
+        (
+            ("taskData", "clz_Torappu_ArkventTaskData"),
+            ("sceneDataMap", "[dict__int__clz_Torappu_ArkventSceneData]"),
+            ("nameMappingData", "clz_Torappu_ArkventNameMappingData"),
+            ("interactBtnStyleDict", "[dict__string__clz_Torappu_ArkventInteractBtnStyleData]"),
+            ("headUIData", "[dict__string__clz_Torappu_ArkventHeadUIData]"),
+            ("barkData", "clz_Torappu_ArkventBarkData"), ("animMixData", "clz_Torappu_ArkventAnimMixData"),
+            ("sceneAudioMap", "[dict__int__list_clz_Torappu_ArkventAudioSourceData]"),
+        ),
+    ),
+    "dict__string__clz_Torappu_ArkventData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_ArkventData"),
+        ),
+    ),
+    "clz_Torappu_ArkOdcTable": (
+        (
+            ("odcDataMap", "[dict__string__clz_Torappu_ArkOdcBasicData]"),
+            ("arkventDataMap", "[dict__string__clz_Torappu_ArkventData]"),
+        ),
+    ),
 }
 
 # enum name -> distinct (base type, ((member, value), ...)) layouts
@@ -8430,6 +8686,54 @@ ENUMS = {
     "enum__Torappu_RecordRewardStageDiff": (
         ("int", (
             ("NONE", 0), ("EASY", 1), ("NORMAL", 2), ("TOUGH", 3), ("PREDEFINED", 4), ("HARD", 5),
+        )),
+    ),
+    "enum__Torappu_ArkventNPCSpineType": (
+        ("int", (
+            ("BUILDING", 0), ("ARKVENT", 1),
+        )),
+    ),
+    "enum__Torappu_ArkventTaskActorType": (
+        ("int", (
+            ("NONE", 0), ("NPC", 1), ("FURNITURE", 2), ("TRIGGER", 3), ("COLLIDER", 4), ("VIRTUAL", 5),
+            ("NPC_SHOW_ONLY", 6), ("FURNITURE_SHOW_ONLY", 7), ("TRIGGER_SHOW_ONLY", 8), ("SCENE_OBJECT_CONTROL", 9),
+            ("EFFECT", 10), ("FLAG_EXPRESSION", 99),
+        )),
+    ),
+    "enum__Torappu_ArkventTaskVarSeqCompareOperation": (
+        ("int", (
+            ("NONE", 0), ("GT", 1), ("GE", 2), ("EQ", 3), ("NEQ", 4), ("LE", 5), ("LT", 6),
+        )),
+    ),
+    "enum__Torappu_ArkventTaskActorTriggerType": (
+        ("int", (
+            ("NONE", 0), ("AUTO", 1), ("ENTER", 2), ("INTERACT", 3), ("AUTO_ONCE", 4),
+        )),
+    ),
+    "enum__Torappu_ArkventCameraBlendStyle": (
+        ("int", (
+            ("Default", 0), ("Cut", 1), ("EaseInOut", 2), ("EaseIn", 3), ("EaseOut", 4), ("HardIn", 5),
+            ("HardOut", 6), ("Linear", 7),
+        )),
+    ),
+    "enum__Torappu_ArkventAudioMetaFlag": (
+        ("int", (
+            ("NONE", 0), ("MUSIC", 1), ("LOOP", 2),
+        )),
+    ),
+    "enum__Torappu_ArkventAudioRollOffType": (
+        ("int", (
+            ("LINEAR", 0), ("LOGARITHMIC", 1), ("THIRD_PARTY", 2),
+        )),
+    ),
+    "enum__Torappu_ArkventAudioSpatialType": (
+        ("int", (
+            ("NONE", 0), ("OFFSET_Z", 1), ("DISTANCE", 2),
+        )),
+    ),
+    "enum__Torappu_ArkventAudioTriggerMode": (
+        ("int", (
+            ("NONE", 0), ("ONE_SHOT", 1), ("PERIODIC", 2), ("EXIT", 3),
         )),
     ),
 }
@@ -9431,6 +9735,45 @@ LAYOUTS = {
                 "enum__Torappu_ZoneType": 0, "enum__Torappu_WeeklyType": 0,
                 "enum__Torappu_MainlineZoneData_ZoneReplayBtnType": 0, "enum__Torappu_StageDiffGroup": 0,
                 "enum__Torappu_RecordRewardStageDiff": 0, "enum__Torappu_ItemType": 0,
+            },
+        ),
+        "arkvent": (
+            "clz_Torappu_ArkOdcTable",
+            {
+                "clz_Torappu_ItemBundle": 0, "dict__string__list_clz_Torappu_ItemBundle": 0,
+                "clz_Torappu_ArkventMovePresetData": 0, "clz_Torappu_ArkOdcMoveConstData": 0,
+                "clz_Torappu_ArkOdcLoadingData": 0, "dict__string__clz_Torappu_ArkOdcLoadingData": 0,
+                "clz_Torappu_ArkOdcConstData": 0, "clz_Torappu_ArkOdcTaskTrackingConstData": 0,
+                "clz_Torappu_ArkOdcTaskTrackingEntryData": 0,
+                "dict__string__clz_Torappu_ArkOdcTaskTrackingEntryData": 0,
+                "clz_Torappu_ArkOdcTaskTrackingMainData": 0,
+                "dict__string__clz_Torappu_ArkOdcTaskTrackingMainData": 0, "clz_Torappu_ArkOdcTaskTrackingData": 0,
+                "clz_Torappu_ArkOdcBasicData": 0, "dict__string__clz_Torappu_ArkOdcBasicData": 0,
+                "dict__string__string": 0, "clz_UnityEngine_Vector3": 0, "clz_Torappu_ArkventTaskShowCondition": 0,
+                "clz_Torappu_ArkventTaskActorTriggerOperation": 0,
+                "dict__string__list_clz_Torappu_ArkventTaskActorTriggerOperation": 0,
+                "clz_Torappu_ArkventRangeData": 0, "clz_Torappu_ArkventTaskActorData": 0,
+                "dict__string__clz_Torappu_ArkventTaskActorData": 0, "clz_Torappu_ArkventCameraPlatformConfig": 0,
+                "clz_Torappu_ArkventCameraConfigData": 0, "dict__string__clz_Torappu_ArkventCameraConfigData": 0,
+                "clz_Torappu_ArkventTaskData": 0, "clz_Torappu_ArkventSceneData": 0,
+                "dict__int__clz_Torappu_ArkventSceneData": 0, "clz_Torappu_ArkventNameMappingData": 0,
+                "clz_Torappu_ArkventInteractBtnStyleData": 0,
+                "dict__string__clz_Torappu_ArkventInteractBtnStyleData": 0, "clz_Torappu_ArkventHeadUIData": 0,
+                "dict__string__clz_Torappu_ArkventHeadUIData": 0, "clz_Torappu_ArkventBarkItemData": 0,
+                "clz_Torappu_ArkventBarkPoolData": 0, "dict__string__clz_Torappu_ArkventBarkPoolData": 0,
+                "clz_Torappu_ArkventBarkData": 0, "dict__string__float": 0, "clz_Torappu_ArkventAnimMixData": 0,
+                "clz_Torappu_ArkventAudioSpatialProfile": 0, "clz_Torappu_ArkventAudioSourceData": 0,
+                "dict__int__list_clz_Torappu_ArkventAudioSourceData": 0, "clz_Torappu_ArkventData": 0,
+                "dict__string__clz_Torappu_ArkventData": 0, "clz_Torappu_ArkOdcTable": 0,
+            },
+            {
+                "enum__Torappu_ItemType": 0, "enum__Torappu_SpineFlipMode": 0, "enum__Torappu_EasingType": 0,
+                "enum__Torappu_TurningMode": 0, "enum__Torappu_ArkventNPCSpineType": 0,
+                "enum__Torappu_ArkventTaskActorType": 0, "enum__Torappu_ArkventTaskVarSeqCompareOperation": 0,
+                "enum__Torappu_ArkventTaskActorTriggerType": 0, "enum__Torappu_ArkventRangeType": 0,
+                "enum__Torappu_ArkventSpineFaceType": 0, "enum__Torappu_ArkventCameraBlendStyle": 0,
+                "enum__Torappu_ArkventAudioMetaFlag": 0, "enum__Torappu_ArkventAudioRollOffType": 0,
+                "enum__Torappu_ArkventAudioSpatialType": 0, "enum__Torappu_ArkventAudioTriggerMode": 0,
             },
         ),
     },

@@ -1,3 +1,6 @@
+from collections import Counter
+from random import choices
+
 from ..util.const_json_loader import const_json_loader
 
 
@@ -24,6 +27,21 @@ def is_fixed_material_voucher(voucher):
 def is_weighted_material_voucher(voucher):
     """One pick from a pool whose rows all state a draw weight."""
     return voucher["pickNum"] == 1 and all("weight" in row for row in voucher["pool"])
+
+
+def draw_material_voucher(player_data, item_id, voucher, count):
+    """Draw after consuming stock, sharing a first reward across all instances of this voucher."""
+    rewards = Counter()
+    if first := voucher.get("firstReward"):
+        opened = player_data.extra_save.save_obj.setdefault("opening_material_voucher_first_use", {})
+        if item_id not in opened:
+            rewards[first["id"], first["type"]] = first["count"]
+            opened[item_id] = True
+            count -= 1
+    pool = voucher["pool"]
+    for row in choices(pool, [row["weight"] for row in pool], k=count):
+        rewards[row["itemId"], row["itemType"]] += row["itemNum"]
+    return [{"id": key, "type": kind, "count": amount} for (key, kind), amount in rewards.items()]
 
 
 def _require_positive_count(count):

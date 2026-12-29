@@ -1,0 +1,5 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "Unit 107. CN notice 2020087812 and activity_table.basicInfo.act11d7. The legacy rerun keeps the 30 permanent stage ids.", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 2020087812, 2020-08-06 line 46. Seven operators agree with activity_table.activity.TYPE_ACT3D0.act11d7.favorUpList.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 20-09-03-14-34-55-feb577. res_holder provides the home image. act_asset_map names the three zones, battle button and 18 icons. All 18 stage levels and scenes remain in the stock client.", "recorded": "2026-12-28"}
+]

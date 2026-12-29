@@ -1,0 +1,9 @@
+[
+  {"target": "/firstFragments", "class": "生成", "source": "PRTS https://prts.wiki/w/崔林特尔梅之金2024 ZT-1 through ZT-10. Each COMPLETE fragment row gives three.", "recorded": "2026-12-28"},
+  {"target": "/repeatFragments", "class": "推断", "source": "activity_table.stageRewardsData.act29sre lists four ALWAYS rows for ZT-1 through ZT-9. PRTS calls fragments random. Use one of each per three-star clear locally.", "recorded": "2026-12-28"},
+  {"target": "/rareAt", "class": "生成", "source": "PRTS https://prts.wiki/w/崔林特尔梅之金/PRTS金律记录 line 163. The rerun replaces the next result after 14 uses.", "recorded": "2026-12-28"},
+  {"target": "/initialTokens", "class": "推断", "source": "activity_table TYPE_ACT29SIDE constData gives one per day. The first day counts locally.", "recorded": "2026-12-28"},
+  {"target": "/daily", "class": "生成", "source": "PRTS https://prts.wiki/w/崔林特尔梅之金/PRTS金律记录 例行查访 lines 404–1182. Match each NPC to TYPE_ACT29SIDE.act29sre.investDataMap, productGroupDataMap.groupSmallName and orcheDataMap.name. The 66 ids share 21 stories. Within each story all fields except investId match and only one success condition is documented.", "recorded": "2026-12-28"},
+  {"target": "/major", "class": "生成", "source": "PRTS https://prts.wiki/w/崔林特尔梅之金/PRTS金律记录 密令查访 lines 169–402. Join each NPC's two conditions by formDataMap.formDesc and orcheDataMap.name, then use productIdDict and check productDataMap.", "recorded": "2026-12-28"},
+  {"target": "/tutorial", "class": "推断", "source": "PRTS https://prts.wiki/w/崔林特尔梅之金/PRTS金律记录 例行查访 line 405 names the three first-day NPCs. Local choice of ids and ordering follows the last three NORMAL records and the order in the guide. Each has the same story and conditions as its earlier copies.", "recorded": "2026-12-28"}
+]

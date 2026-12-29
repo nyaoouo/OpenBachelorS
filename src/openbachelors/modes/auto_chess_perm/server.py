@@ -8,19 +8,15 @@ stops.
 import asyncio
 import json
 import logging
-import socket
-import struct
-import sys
 import time
 from contextlib import asynccontextmanager
 from urllib.parse import unquote
 
-from ...const.filepath import CONFIG_JSON, OPENING_SAV_DIRPATH
-from ...resource.stock_base import log_unsupported
-from ...util.const_json_loader import const_json_loader
+from ...const.filepath import OPENING_SAV_DIRPATH
 from ...util.faketime import faketime
 from ...util.player_data import PlayerData
 from ...util.profile_store import get_opening_profile_lock, get_opening_profile_path
+from ..listener import Listener, reset
 from . import fight_save, scene, state, team, wire
 from .wire import TeamState
 
@@ -29,16 +25,13 @@ JOIN_OK = 0
 # For the scene and the team connection: the room does not exist, the token does not fit.
 JOIN_MISSING = {scene: 101, team: 601}
 JOIN_REFUSED = {scene: 102, team: 602}
-# struct linger {on, 0 seconds}
-RESET_ON_CLOSE = struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0)
 # A client sends a heartbeat every 3 seconds. A fight waits for a silent one, since the client goes on where it was
 # when it comes back.
 SILENT_SECONDS = 10
 # A server that is killed loses at most this much of a fight.
 SAVE_SECONDS = 2
 logger = logging.getLogger(__name__)
-_server = None
-_writers = set()
+listener = Listener("multiplayer_addr", "127.0.0.1:8543", "auto-chess-perm:port", "卫戍协议单人模拟")
 _tasks = set()
 # {account: (the run in the profile, the same run with the clicks since)}, both as JSON
 _unsaved = {}
@@ -252,20 +245,8 @@ async def _count_down(link, end_ts):
         logger.exception("Could not start the scene after the countdown")
 
 
-def _reset(writer):
-    """Close a connection the client still wants: it connects again after a reset, but waits for good after an
-    orderly close (Server._NetStateChanged)."""
-    if not writer.is_closing():
-        connection = writer.get_extra_info("socket")._sock
-        connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, RESET_ON_CLOSE)
-        writer.transport.abort()
-        # On Windows the transport would shut it down before the close, which is an orderly end.
-        connection.close()
-
-
 async def _serve(reader, writer):
     link = _Link(writer)
-    _writers.add(writer)
     try:
         while True:
             message_id, data = await wire.read_frame(reader)
@@ -280,10 +261,8 @@ async def _serve(reader, writer):
         pass
     except Exception:
         logger.exception("A game connection was dropped")
-        _reset(writer)
+        reset(writer)
     finally:
-        _writers.discard(writer)
-        writer.close()
         running = _lockstep.get(link.account)
         if running is not None and running.link is link:
             running.link = None
@@ -291,38 +270,25 @@ async def _serve(reader, writer):
 
 
 def listening():
-    return _server is not None
+    return listener.listening()
 
 
 async def start_server():
-    """Listen where team.server_address sends the clients; a port that cannot be taken gives an overview row."""
-    global _server
-    config = const_json_loader[CONFIG_JSON]
-    address = config["multiplayer_addr"]
-    host, _, port = address.rpartition(":")
-    if config["adaptive"]:
-        host = config["host"]
-    try:
-        _server = await asyncio.start_server(_serve, host, int(port))
-    # The last two: a port that is no number or no port.
-    except (OSError, OverflowError, ValueError) as error:
-        logger.warning("Could not listen at %s: %s", address, error)
-        reason = f"无法监听 {address}（端口可能已被占用），卫戍协议单人模拟无法连接。"
-        log_unsupported("auto-chess-perm:port", reason)
+    await listener.start(_serve)
 
 
 async def stop_server():
-    global _server
-    server, _server = _server, None
-    if server is None:
+    if not listening():
         return
-    server.close()
     for running in _lockstep.values():
         running.save()
-    for task in _tasks:
+    # A fight cancelled before its first step never runs its finally block.
+    _lockstep.clear()
+    tasks = tuple(_tasks)
+    for task in tasks:
         task.cancel()
-    for writer in _writers:
-        _reset(writer)
-    await server.wait_closed()
+    await listener.stop()
+    if tasks:
+        await asyncio.gather(*tasks, return_exceptions=True)
     for account in list(_unsaved):
         await _write(account)

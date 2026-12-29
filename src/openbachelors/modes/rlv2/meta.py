@@ -78,6 +78,24 @@ def sync_roguelike_talent_points(player_data, theme):
     _sync_talent_points(theme, player_data["rlv2"]["outer"][theme])
 
 
+def finished_talents(theme, timestamp):
+    """The talent record of an account which holds every released talent."""
+    enrolls = _theme_config(theme)["enrolls"]
+    released = {
+        talent_id: talent for talent_id, talent in _talent_config(theme)["developments"]
+        if not ("enrollId" in talent and talent["enrollId"]
+                and enrolls[talent["enrollId"]]["enrollTime"] > timestamp)
+    }
+    cap = _talent_point_cap(theme)
+    buff = {
+        "unlocked": dict.fromkeys(released, 1), "pointOwned": cap,
+        "pointCost": sum(talent["tokenCost"] for talent in released.values()),
+    }
+    if not theme_of(theme).talents_from_level:
+        buff["score"] = cap * _talent_point_ratio(theme)
+    return buff
+
+
 def initialize_roguelike_meta(theme, progress):
     if "bank" not in progress:
         progress["bank"] = {}

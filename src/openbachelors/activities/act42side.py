@@ -9,7 +9,7 @@ from ..mission.missions import grant_mission_reward, mission_day, refresh_openin
 from ..push_message import message, push
 from ..side_story.events import (
     current_side_story_battle_end, refresh_side_story_entry, side_story_battle_activity, side_story_can_enter,
-    side_story_local_rewards, side_story_rewards_open, side_story_shop_id, side_story_wallet, sync_side_story_coin,
+    side_story_local_rewards, side_story_rewards_open, sync_side_story_wallet,
 )
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from ..user.guide import STAGE_STATES
@@ -17,6 +17,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import SideStoryPlay
+from .common import count_medal
 
 
 ACTIVITY_TYPE = "TYPE_ACT42SIDE"
@@ -35,8 +36,7 @@ def _config(activity_id):
 def refresh(player_data, activity_id: str, timestamp: int) -> None:
     config = _config(activity_id)
     values = config["constData"]
-    coin = side_story_wallet(player_data, side_story_shop_id(activity_id))["coin"]
-    state = sync_side_story_coin(player_data, coin, activity_id)
+    state = sync_side_story_wallet(player_data, activity_id)
     if "taskMap" not in state:
         state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
         state["outerPlayerOpen"] = False
@@ -125,19 +125,6 @@ async def activity_act42side_acceptTask(player_data, request: Request):
     return {}
 
 
-def _gun_medals(player_data, activity_id, count, timestamp):
-    from ..medals.activity import award_opening_side_story_medal, medal_activity_basic
-    from ..medals.activity_battle import battle_medal_rules, publish_counter_progress
-
-    activity = medal_activity_basic(activity_id)
-    for rule in battle_medal_rules(activity, {GUN_MEDAL}):
-        target = int(rule["unlockParam"][1])
-        if count < target:
-            publish_counter_progress(player_data, activity, rule, timestamp, count, target)
-        else:
-            award_opening_side_story_medal(player_data, rule, timestamp, activity_id=activity_id)
-
-
 @router.post("/activity/act42side/confirmTask")
 @player_data_decorator
 async def activity_act42side_confirmTask(player_data, request: Request):
@@ -167,7 +154,7 @@ async def activity_act42side_confirmTask(player_data, request: Request):
             if min(row["sortId"], len(config["trustorData"])) <= count and file_id not in state["fileMap"]:
                 state["fileMap"][file_id] = 1
                 unlocked.append(file_id)
-        _gun_medals(player_data, activity_id, count, now)
+        count_medal(player_data, activity_id, GUN_MEDAL, count, now)
         refresh_opening_missions(player_data)
     if unlocked:
         push(result, message("act42sideUnlock", {"actId": activity_id, "unlockList": unlocked}))

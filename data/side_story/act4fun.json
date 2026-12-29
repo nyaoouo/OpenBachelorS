@@ -1,0 +1,23 @@
+{
+  "reopen": {"kind": "page", "type": "APRIL_FOOL", "resources": "delta", "medals": "hidden"},
+  "collection": {
+    "name": "四月辑录·愚人节合集",
+    "editions": ["act17d7", "act3fun", "act4fun", "act5fun", "act6fun", "act7fun"],
+    "keywords": [
+      "愚人节", "四月辑录", "合集", "2021", "LTTB", "Extraordinary rap battle!", "大帝", "金话筒奖杯",
+      "2022", "狂弹要塞", "罗德大兵集结", "断罪者", "BF",
+      "2023", "U-Official", "主播U", "尤里卡", "每日泰拉分享", "UO",
+      "2024", "泰拉投资大师课", "坎诺特", "斗蛐蛐", "IM",
+      "2025", "ARKnoNIGHTS", "整合运动", "整合备忘录", "AK", "整合运动纪念牌",
+      "2026", "Rhodes Island Epic", "黑色博士坠落", "博士士", "RE"
+    ]
+  },
+  "restoration": {
+    "entryActivityId": "act7fun",
+    "levelBundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+    "levels": 26,
+    "homeEntrySuffix": null,
+    "hasTheme": false,
+    "routes": ["BATTLE_FINISH", "HOME_TOPBAR"]
+  }
+}

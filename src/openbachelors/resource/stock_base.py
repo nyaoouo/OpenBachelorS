@@ -21,6 +21,7 @@ CONFIG_ADDRESS = "config/config"
 ADDRESS_PREFIXES = ("gamedata/excel/", "arts/ui/stage/", CONFIG_ADDRESS)
 ASSET_PATTERNS = {
     "activity": r"gamedata/excel/activity_table[0-9a-f]{6}",
+    "arkvent": r"gamedata/excel/arkvent_table[0-9a-f]{6}",
     "zone": r"gamedata/excel/zone_table[0-9a-f]{6}",
     "gacha": r"gamedata/excel/gacha_table[0-9a-f]{6}",
     "roguelike": r"gamedata/excel/roguelike_topic_table[0-9a-f]{6}",
@@ -41,6 +42,7 @@ ASSET_LABELS = {
     "stage": "关卡表", "crisis": "危机合约数据", "hub": "终端入口索引",
     "roguelike": "集成战略主题表", "character": "角色表", "char_patch": "角色形态表", "uniequip": "模组表",
     "gamedata_const": "游戏常量表", "retro": "回顾表", "medal": "蚀刻章表", "item": "道具表",
+    "arkvent": "场景玩法表",
 }
 # Role of each shared banner dependency by its internal CAB; the bundle name is derived from the index.
 SHARED_BANNER_CABS = {

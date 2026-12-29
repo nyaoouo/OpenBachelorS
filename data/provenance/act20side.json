@@ -1,0 +1,6 @@
+[
+  {"target": "/welcomeTokens", "class": "官方公告", "source": "PRTS https://prts.wiki/w/理想城长夏狂欢季2023#跳跳钳兽大市集 records a one-time mail of 1000 tokens. Granted here directly on first entry, without the mail.", "recorded": "2026-12-28"},
+  {"target": "/race", "class": "生成", "source": "level_act20side_sp01 and sp02 options.maxPlayTime. Local values: damage per point and three grade thresholds for each course. A 140-point ordinary six-part car can reach SS at 220 damage points even at timeout.", "recorded": "2026-12-28"},
+  {"target": "/score", "class": "生成", "source": "PRTS https://prts.wiki/w/理想城长夏狂欢季2023 and activity_table.carData.showScores. Local values pending device reports: capped damage less coach blocks, sum per occupied slot, remaining time using assumed Q32 fixedPlayTime. Sum components, keep highest total. Missing damage or time scores zero for that component.", "recorded": "2026-12-28"},
+  {"target": "/judging", "class": "生成", "source": "PRTS https://prts.wiki/w/理想城长夏狂欢季2023#自走车友会 gives three daily votes, 2000 LMD each and a guaranteed first part preferring unowned. Local rules: 50% on later votes, numbered residents with rotating loadouts from the 31 random parts, equal pack odds within obtainInRandom. No incoming votes.", "recorded": "2026-12-28"}
+]

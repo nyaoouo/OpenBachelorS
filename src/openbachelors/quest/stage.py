@@ -461,6 +461,8 @@ def start_response(attempt):
 
 
 def start_opening_battle(player_data, request_json):
+    from ..activities import SIDE_STORIES
+
     stage_id = request_json.get("stageId")
     start_ts = request_json.get("startTs")
     practice = request_json.get("usePracticeTicket") == 1
@@ -531,7 +533,7 @@ def start_opening_battle(player_data, request_json):
 
     status = refresh_player_opening_ap(player_data, timestamp)
     ap_cost = max(0, stage["apCost"]) if not practice else 0
-    single_ap_fail_return = min(ap_cost, stage["apFailReturn"])
+    single_ap_fail_return = max(0, min(ap_cost, stage["apFailReturn"]))
     six_star_tags = None
     if not practice and stage["difficulty"] == "SIX_STAR":
         six_star_tags = parse_six_star_tags(request_json)
@@ -567,6 +569,9 @@ def start_opening_battle(player_data, request_json):
         return battle_error("Not enough practice tickets")
     if ap < cost:
         return battle_error("Not enough sanity")
+    for reserve in SIDE_STORIES.hooks("reserve_battle"):
+        if error := reserve(player_data, previous, stage, activity_id, practice):
+            return battle_error(error)
 
     if status["ap"] != ap - cost:
         if status["ap"] >= status["maxAp"] > ap - cost:

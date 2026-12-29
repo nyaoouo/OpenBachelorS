@@ -7,6 +7,7 @@ from .manager import (
     V2_TEMPLATE, OpeningReclamationV2, day_tier, fill_portable, project_v2_for_client, recover_v2_starter,
 )
 from .base import refresh_repair_discount
+from .graduation import graduated
 from .guides import finish_reclamation_tip, offer_page_tips
 from .layout import refresh_layouts
 from .missions import refresh_v2_supply
@@ -266,4 +267,5 @@ ENTRY = Topic(
     shop=SHOP,
     story_read=_story_read,
     before_medals=recover_v2_medal_progress,
+    graduated=graduated,
 )

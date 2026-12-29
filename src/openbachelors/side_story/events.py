@@ -80,8 +80,12 @@ def side_story_stage_activity(stage_id, timestamp=None, *, battle_end=None):
     # A kept record owns its stages by their prefix until another table SideStory owns their zone.
     if separator and activity_id in ACTIVITY_TYPES and zones.get(zone_id, (activity_id,))[0] == activity_id:
         return activity_id
-    if zone_id is None or zone_id not in zones:
+    if zone_id is None:
         return None
+    if zone_id not in zones:
+        # Some original stage ids use a different prefix from the owning activity.
+        owner = json_field(json_field(const_json_loader[ACTIVITY_TABLE], "zoneToActivity"), zone_id)
+        return owner if owner in ACTIVITY_TYPES else None
     rerun_id, reward_end = zones[zone_id]
     now = int(faketime()) if timestamp is None else timestamp
     if now <= reward_end or (battle_end is not None and now <= battle_end):
@@ -130,15 +134,19 @@ def is_side_story_stage(stage_id, timestamp=None):
 
 
 def active_side_story_id():
-    """The activity the administrator reopened, else None."""
+    """The reopened activity with stages, else None."""
     window = active_reopen()
-    return window.activity_id if window else None
+    if window and local_reopen_record(window.activity_id).kind != "page":
+        return window.activity_id
 
 
 def live_side_stories(timestamp):
     """The reopened activity, if any, then every table SideStory inside its own window."""
-    configured = active_side_story_id()
-    live = tuple(activity_id for activity_id in live_reruns(timestamp) if activity_id != configured)
+    return _live_ids(active_side_story_id(), live_reruns(timestamp))
+
+
+def _live_ids(configured, reruns):
+    live = tuple(activity_id for activity_id in reruns if activity_id != configured)
     return live if configured is None else (configured, *live)
 
 
@@ -358,6 +366,12 @@ def side_story_wallet(player_data, shop_id):
     return shops[shop_id]
 
 
+def sync_side_story_wallet(player_data, activity_id):
+    shop = side_story_shop_id(activity_id)
+    coin = side_story_wallet(player_data, shop)["coin"] if shop else 0
+    return sync_side_story_coin(player_data, coin, activity_id)
+
+
 def sync_side_story_coin(player_data, coin, activity_id=ACTIVITY_ID):
     # The activity and mission screens read this field. The shop wallet owns the balance.
     from ..activities import SIDE_STORIES
@@ -461,26 +475,37 @@ def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
     )
 
 
-def refresh_side_story_entry(player_data, timestamp):
+def _refresh_side_story_state(player_data, activity_id, timestamp, *, reopened):
     from ..activities import SIDE_STORIES
 
-    if not side_story_can_enter(player_data):
-        return
-    for live_id in live_side_stories(timestamp):
-        _refresh_side_story_archive(player_data, timestamp, live_id)
-    activity_id = active_side_story_id()
-    if activity_id is not None and side_story_rewards_open(timestamp, activity_id):
+    play = SIDE_STORIES.get(activity_id)
+    if reopened or play is None:
         shop_id = side_story_shop_id(activity_id)
         coin = side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0
         sync_side_story_coin(player_data, coin, activity_id)
-        if (play := SIDE_STORIES.get(activity_id)) is not None:
-            play.refresh(player_data, activity_id, timestamp)
-    for rerun_id in live_reruns(timestamp):
-        if (play := SIDE_STORIES.get(rerun_id)) is not None:
-            play.refresh(player_data, rerun_id, timestamp)
-            continue
-        shop_id = side_story_shop_id(rerun_id)
-        sync_side_story_coin(player_data, side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0, rerun_id)
+    if play is not None:
+        play.refresh(player_data, activity_id, timestamp)
+
+    # Some activities grant extra trust without exposing a favor list on the client.
+    record = RECORDS.get(activity_id)
+    if record is not None and record.favor_operators:
+        state = player_data["activity"][side_story_activity_type(activity_id)][activity_id]
+        if "favorList" in state and not len(state["favorList"]):
+            state["favorList"] = list(record.favor_operators)
+
+
+def refresh_side_story_entry(player_data, timestamp):
+    if not side_story_can_enter(player_data):
+        return
+    configured = active_side_story_id()
+    reruns = live_reruns(timestamp)
+    live = _live_ids(configured, reruns)
+    for activity_id in live:
+        _refresh_side_story_archive(player_data, timestamp, activity_id)
+    for activity_id in live:
+        selected = activity_id == configured and side_story_rewards_open(timestamp, activity_id)
+        if selected or activity_id in reruns:
+            _refresh_side_story_state(player_data, activity_id, timestamp, reopened=selected)
 
 
 def _refresh_side_story_archive(player_data, timestamp, activity_id):
@@ -516,12 +541,30 @@ def _refresh_side_story_archive(player_data, timestamp, activity_id):
         player_group["stories"] = stories
 
 
+def _old_token_stages(activity_id, stage_ids, stages):
+    token = side_story_token_id(activity_id)
+    for stage_id in stage_ids:
+        original = stage_id.partition("_")[0]
+        if reopen_successor(original) != activity_id:
+            continue
+        old = side_story_token_id(original)
+        drops = stages[stage_id]["stageDropInfo"]
+        if old and old != token and drops and any(
+            row["type"] == "ACTIVITY_ITEM" and row["id"] == old
+            for _, row in drops["displayDetailRewards"] or ()
+        ):
+            yield stage_id
+
+
 def side_story_missing_stages():
     activities = const_json_loader[ACTIVITY_TABLE]
     stages = const_json_loader[STAGE_TABLE]["stages"]
     items = []
     for activity_id in live_side_stories(int(faketime())):
         stage_ids = {stage_id for stage_id, _ in stages if side_story_stage_activity(stage_id) == activity_id}
+        if stale := sorted(_old_token_stages(activity_id, stage_ids, stages)):
+            reason = f"复刻关卡掉落仍指向原活动代币，请核对关卡表：{'、'.join(stale)}。"
+            items.append({"id": f"activity-rep-token:{activity_id}", "state": "off", "reason": reason})
         for _, mission in activities["missionData"]:
             param = json_field(mission, "param")
             if (

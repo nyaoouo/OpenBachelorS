@@ -1,0 +1,59 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT12SIDE", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "约翰老妈大商场",
+    "source": "https://prts.wiki/w/多索雷斯假日2022#约翰老妈大商场",
+    "groups": [
+      [
+        {"id": "p_char_486_takila", "prices": [250, 300, 350, 400, 500]},
+        {"id": "7003", "price": 420, "limit": 3},
+        {"id": "30115", "price": 300, "limit": 1},
+        {"id": "31024", "price": 120, "limit": 3},
+        {"id": "30084", "price": 120, "limit": 3},
+        {"id": "31034", "price": 120, "limit": 3},
+        {"id": "furni_westCoast_cabinet_01", "price": 100, "limit": 1},
+        {"id": "furni_westCoast_stool_01", "price": 80, "limit": 1},
+        {"id": "furni_westCoast_palm_01", "price": 90, "limit": 1},
+        {"id": "furni_westCoast_longBench_01", "price": 90, "limit": 1},
+        {"id": "furni_westCoast_curtain_01", "price": 70, "limit": 2},
+        {"id": "furni_westCoast_downlight_01", "price": 20, "limit": 4}
+      ],
+      [
+        {"id": "30083", "price": 25, "limit": 10},
+        {"id": "30043", "price": 25, "limit": 10},
+        {"id": "30013", "price": 18, "limit": 10},
+        {"id": "4001", "price": 20, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 15, "limit": 5, "count": 2},
+        {"id": "2003", "price": 7, "limit": 10, "count": 2},
+        {"id": "2002", "price": 3, "limit": 20, "count": 2},
+        {"id": "3303", "price": 10, "limit": 10},
+        {"id": "3302", "price": 5, "limit": 20}
+      ],
+      [
+        {"id": "30052", "price": 9, "limit": 8},
+        {"id": "30062", "price": 12, "limit": 8},
+        {"id": "30042", "price": 9, "limit": 8},
+        {"id": "3221", "price": 18, "limit": 4}
+      ],
+      [
+        {"id": "30043", "price": 50, "limit": -1},
+        {"id": "30083", "price": 50, "limit": -1},
+        {"id": "30013", "price": 35, "limit": -1},
+        {"id": "30052", "price": 16, "limit": -1},
+        {"id": "30022", "price": 13, "limit": -1},
+        {"id": "30042", "price": 16, "limit": -1},
+        {"id": "30062", "price": 22, "limit": -1},
+        {"id": "30012", "price": 8, "limit": -1},
+        {"id": "30032", "price": 13, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 5}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1013_chen2", "char_437_mizuki", "char_421_crow", "char_486_takila"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act12side",
+    "routes": ["SQUAD_HOME_PLUGIN", "TEMPLATE_SHOP", "ZONE_MAP"]
+  }
+}

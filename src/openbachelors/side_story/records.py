@@ -4,13 +4,13 @@ from dataclasses import dataclass
 from ..const.filepath import ACTIVITY_TABLE
 from ..registry import Entry, Registry
 from ..util.const_json_loader import ConstJson, const_json_loader
-from ..resource.stock_base import log_off
+from ..resource.stock_base import log_unsupported
 
 
 SIDE_STORY_DIR = "data/side_story/"
 RERUN_TYPE = "TYPE_ACT9D0"
 HUNTING_ACTIVITY_TYPE = "TYPE_ACT24SIDE"
-KINDS = ("story", "rerun")
+KINDS = ("story", "rerun", "page")
 RESOURCES = ("base", "delta")
 MEDALS = ("table", "hidden")
 REOPEN_KEYS = {"kind", "type", "resources", "medals"}
@@ -38,6 +38,10 @@ class Restoration:
     unity_2017: bool = False
     # Event the stage files are named after, when a rerun keeps those of the first run
     stage_activity_id: str | None = None
+    # An older event can be reached through the current collection's entry.
+    entry_activity_id: str | None = None
+    # Level ids whose actual assets the client's battle_misc_table names differently.
+    level_aliases: dict[str, str] | None = None
     # Kinds of activity route the archive must hold
     routes: frozenset[str] = frozenset({"ZONE_MAP", "TEMPLATE_SHOP", "TEMPLATE_MISSION"})
     # Lighting bundle kept apart from the current one of the same name
@@ -47,10 +51,15 @@ class Restoration:
     # Story backgrounds the current bundle with the same CAB lacks
     background_bundle: str | None = None
     # Some early events offered numbered home entries and no stage theme.
-    home_entry_suffix: str = ""
+    home_entry_suffix: str | None = ""
     has_theme: bool = True
 
+    def route_owners(self, activity_id):
+        return {activity_id, self.entry_activity_id or activity_id}
+
     def hubs(self, activity_id):
+        if self.home_entry_suffix is None:
+            return {}
         entries = {"homeentry": f"arts/ui/stage/[uc]homeentry/{activity_id}{self.home_entry_suffix}"}
         if self.has_theme:
             entries["theme"] = f"arts/ui/stage/hometheme/{activity_id}"
@@ -63,6 +72,10 @@ class SideStoryRecord(Entry):
 
     # Keeps the event reopenable after it ended (file key `reopen`)
     reopen: LocalReopen | None = None
+    # Optional name in the admin selector for a partial reopening.
+    display_name: str | None = None
+    # Editions sharing one entry, publication window and search label.
+    collection: ConstJson | None = None
     # Operators whose trust its stages raise (`favorOperators`)
     favor_operators: tuple[str, ...] | None = None
     # Exchange shop shelf: name, source and groups of rows (`shop`)
@@ -99,9 +112,10 @@ def _reopen(activity_id, raw):
 
 def _restoration(raw):
     names = {
+        "entryActivityId": "entry_activity_id",
         "levelBundle": "level_bundle", "levels": "levels", "unity2017": "unity_2017", "stageActivityId": "stage_activity_id",
         "routes": "routes", "lightingBundle": "lighting_bundle", "audioBundles": "audio_bundles", "backgroundBundle": "background_bundle",
-        "homeEntrySuffix": "home_entry_suffix", "hasTheme": "has_theme",
+        "homeEntrySuffix": "home_entry_suffix", "hasTheme": "has_theme", "levelAliases": "level_aliases",
     }
     values = {names[key]: value for key, value in raw.items()}
     for name in {"routes", "audio_bundles"} & values.keys():
@@ -111,6 +125,8 @@ def _restoration(raw):
 
 # file key -> (record field, reader of its value)
 PARTS = {
+    "displayName": ("display_name", str),
+    "collection": ("collection", ConstJson),
     "favorOperators": ("favor_operators", tuple),
     "shop": ("shop", ConstJson),
     "levelTables": ("level_tables", tuple),
@@ -118,10 +134,18 @@ PARTS = {
 }
 
 
+# Restored but not yet played on a client: not offered.
+UNTESTED = {
+    "act1multi", "act1unique", "act1vhalfidle", "act4fun", "act5sre", "act7sre", "act11d7", "act20sre",
+}
+
+
 def _record(activity_id, data):
     reopen = None
     if "reopen" in data and (reopen := _reopen(activity_id, data.pop("reopen"))) is None:
-        log_off(f"local-reopen:{activity_id}", INVALID_REOPEN)
+        log_unsupported(f"activity-reopen:{activity_id}", INVALID_REOPEN)
+    if activity_id in UNTESTED:
+        reopen = None
     parts = {PARTS[key][0]: PARTS[key][1](value) for key, value in data.items()}
     return SideStoryRecord(id=activity_id, reopen=reopen, **parts)
 
@@ -132,6 +156,9 @@ def _newest_first(record):
 
 
 def _records():
+    from .retained import restore_tables
+
+    restore_tables()
     files = [key for key in const_json_loader.const_json_dict if key.startswith(SIDE_STORY_DIR)]
     return sorted(
         (_record(key.removeprefix(SIDE_STORY_DIR).removesuffix(".json"), const_json_loader[key].copy()) for key in files),

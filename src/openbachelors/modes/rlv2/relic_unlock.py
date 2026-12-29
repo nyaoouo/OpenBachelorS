@@ -476,6 +476,16 @@ def unlocked_relics(player_data, theme_id, detail):
     return sorted(opened)
 
 
+def complete_unlock_counters(player_data, theme_id):
+    """Raise the account's counters to what every locked item of the theme asks for."""
+    if theme_of(theme_id).relic_unlocks is None:
+        return
+    counters = player_data.extra_save.save_obj.setdefault(RELIC_UNLOCK_COUNTERS, {}).setdefault(theme_id, {})
+    for condition_id, what, need in filter(None, _theme_conditions(theme_id).values()):
+        key = _key(condition_id, what)
+        counters[key] = max(counters.get(key, 0), need)
+
+
 def bind_run_relics(player_data):
     """Serve the relic pools of this request with the ids open in the run of this account."""
     _PLAYER.set(player_data)

@@ -40,6 +40,21 @@ def _fill_missing(target, defaults):
             _fill_missing(target[key], value)
 
 
+def add_missing(rows, key, values):
+    """Extend a saved list by the values it lacks."""
+    own = rows[key].copy() if key in rows else []
+    missing = [value for value in values if value not in own]
+    if missing:
+        rows[key] = own + missing
+
+
+def raise_amounts(balance, floors):
+    """Raise saved amounts to their floors."""
+    for key, floor in floors.items():
+        if key not in balance or balance[key] < floor:
+            balance[key] = floor
+
+
 def refresh_opening_reclamation(player_data, timestamp):
     if "sandboxPerm" not in player_data:
         player_data["sandboxPerm"] = {}

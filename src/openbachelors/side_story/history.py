@@ -61,6 +61,25 @@ def _activity_asset_map(bundle):
     return header, directory, data, row, data_offset, name, mapping
 
 
+def pack_activity_asset_map(name, parts):
+    """Repack the edited parts returned by _activity_asset_map."""
+    header, directory, data, row, data_offset, asset_name, mapping = parts
+    payload = json.dumps(mapping, ensure_ascii=False, separators=(",", ":")).encode()
+    record = asset_name + pack("<I", len(payload)) + payload + bytes(-len(payload) % 4)
+    nodes, _, first_size = unpack_from(">IQQ", directory)
+    cab = data[:first_size] + bytes(-first_size % 8)
+    offset = len(cab) - data_offset
+    cab.extend(record)
+    pack_into("<QI", cab, row + 8, offset, len(record))
+    pack_into(">Q", cab, 24, len(cab))
+    directory = bytearray(directory)
+    pack_into(">Q", directory, 12, len(cab))
+    if nodes == 2:
+        next_node = directory.index(0, 24) + 1
+        pack_into(">Q", directory, next_node, len(cab))
+    return gacha_bundle.pack_asset(name, header, directory, cab + data[first_size:], stable=True)
+
+
 def _recompiled_level_cab(directory, original, input_path, expected_count):
     if unpack_from(">IQQ", directory) != (1, 0, len(original)):
         raise stock.StockError("历史关卡的重编资源需要单个序列化文件。")
@@ -181,9 +200,10 @@ class HistoricalAssets:
             if selection["manifest_version"] != manifest["versionId"]:
                 raise stock.StockError("历史活动资源清单与依赖清单版本不同。")
             self.graph = selection["dependency_graph"]
+            prefixes = self.restoration.route_owners(activity_id) | {self.stage_activity_id}
             self.required = {
                 path for path, bundle in selection["addresses"].items()
-                if bundle in self.graph and (activity_id in path or self.stage_activity_id in path)
+                if bundle in self.graph and any(key in path for key in prefixes)
             }
             receipts = json.loads(self._history_input("battle-support-report.json").read_bytes())
             self.receipts = {
@@ -191,8 +211,9 @@ class HistoricalAssets:
                 for row in receipts if row["event"] == activity_id and row["version"] == manifest["versionId"]
             }
         self.manifest = stock.Manifest(manifest)
-        self.entry_address = self.restoration.hubs(activity_id)["homeentry"]
-        self.required.add(self.entry_address)
+        self.entry_address = self.restoration.hubs(activity_id).get("homeentry")
+        if self.entry_address:
+            self.required.add(self.entry_address)
         self.files = {}
         self.digests = {}
         self.scripts = None
@@ -437,7 +458,8 @@ class HistoricalAssets:
         missing = scripts.script_records(original_data)
         for path_id in scripts.script_records(parent_data):
             missing.pop(path_id, None)
-        _, _, activity = gacha_bundle.read_bundle(self._source(f"activity/[uc]{self.activity_id}.ab")[2])
+        entry = self.restoration.entry_activity_id or self.activity_id
+        _, _, activity = gacha_bundle.read_bundle(self._source(f"activity/[uc]{entry}.ab")[2])
         _, classes, first, count = scripts.object_rows(activity)
         _, _, data_offset = unpack_from(">IQQ", activity, 20)
         records = {}
@@ -461,14 +483,16 @@ class HistoricalAssets:
         )
         source_bundle = self._source(source)[2]
         original = self.legacy["routes"] if self.legacy is not None else _activity_asset_map(source_bundle)[-1]["aspects"]
-        header, directory, data, row, data_offset, asset_name, current = _activity_asset_map(parent)
+        parts = _activity_asset_map(parent)
+        current = parts[-1]
         selected = {}
+        owners = self.restoration.route_owners(self.activity_id)
         for aspect, items in original.items():
             for key, item in items.items():
-                if item["activity"] != self.activity_id:
+                if item["activity"] not in owners:
                     continue
                 path = item["resPath"].lower()
-                if path not in self.required:
+                if path not in self.required and current["aspects"].get(aspect, {}).get(key) != item:
                     raise stock.StockError(f"历史活动资源映射缺少目标：{path}。")
                 selected.setdefault(aspect, {})[key] = item
         if not self.restoration.routes <= selected.keys():
@@ -479,20 +503,7 @@ class HistoricalAssets:
                 if key in active and active[key] != item:
                     raise stock.StockError(f"历史活动资源映射与父版本冲突：{key}。")
                 active[key] = item
-        payload = json.dumps(current, ensure_ascii=False, separators=(",", ":")).encode()
-        record = asset_name + pack("<I", len(payload)) + payload + bytes(-len(payload) % 4)
-        nodes, _, first_size = unpack_from(">IQQ", directory)
-        cab = data[:first_size] + bytes(-first_size % 8)
-        offset = len(cab) - data_offset
-        cab.extend(record)
-        pack_into("<QI", cab, row + 8, offset, len(record))
-        pack_into(">Q", cab, 24, len(cab))
-        directory = bytearray(directory)
-        pack_into(">Q", directory, 12, len(cab))
-        if nodes == 2:
-            next_node = directory.index(0, 24) + 1
-            pack_into(">Q", directory, next_node, len(cab))
-        return gacha_bundle.pack_asset(name, header, directory, cab + data[first_size:], stable=True)
+        return pack_activity_asset_map(name, parts)
 
     def append_manifest(self, manifest, index, paths, version):
         index_entry = next(row for row in manifest["abInfos"] if row["name"] == manifest["manifestName"])

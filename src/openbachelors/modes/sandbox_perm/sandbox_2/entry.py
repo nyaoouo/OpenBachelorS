@@ -7,13 +7,12 @@ from ..archive import initial_collection
 from .manager import restore_old_expedition
 from .achievements import MEDAL_TEMPLATES, _medal_progress, v3_achievement_progress
 from .base import (
-    CLEARED_KEY,
-    CLEARED_VERSION,
     project_base_score,
     project_upgrade_conditions,
     repair_debris,
 )
 from .dispatch import EXPEDITION_KEY, project_v3_rest_for_client
+from .graduation import graduated
 from .settlement import project_world
 from .story import finish_reclamation_story, project_story
 from ..base import Topic
@@ -158,11 +157,6 @@ def _before_medals(player_data, topic_id, theme):
         repair_debris(theme, player_data.extra_save.save_obj, topic_id)
 
 
-def _graduated(extra):
-    # The base of the graduation template is cleared.
-    extra[CLEARED_KEY] = CLEARED_VERSION
-
-
 ENTRY = Topic(
     id="sandbox_2",
     template="SANDBOX_V3",
@@ -177,5 +171,5 @@ ENTRY = Topic(
     synced=_synced,
     story_read=_story_read,
     before_medals=_before_medals,
-    graduated=_graduated,
+    graduated=graduated,
 )

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act1arkhub, ARK_HUB, isReplicate false and ungroupedMedalIds. Historical page delta.", "recorded": "2026-12-28"},
+  {"target": "/displayName", "class": "推断", "source": "Local wording. The admin label names what one player can do in the private hall: 奇象寻迹 (scans) and 奇象拟合 (duels against the staff). Data exchange with other visitors and pictures are not there.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS https://prts.wiki/w/奇象巡展#兑换处, the EventShopList block, 23 rows in two stages in page order; the skin 悠然假日 HD91 is char_4051_akkord@summer#23 of skin_table", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 26-09-03-04-06-00_ed95a2: activity page, terminal entry and theme; 18 levels of the pack 8aa138607dcdc196198de722dbd559e9 for the stage_table rows act1arkhub_01 to 18, their scenes and lighting; audio/custom_se/act1arkhub.ab. config/common.ab act_asset_map has TEMPLATE_MISSION and TEMPLATE_SHOP for act1arkhub. The base holds the hall and the capture areas.", "recorded": "2026-12-28"}
+]

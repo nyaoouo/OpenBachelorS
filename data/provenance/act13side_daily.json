@@ -1,0 +1,5 @@
+[
+  {"target": "/orgs", "class": "生成", "source": "PRTS https://prts.wiki/w/长夜临光2022 每日事务 lines 192–396. Match each task name to activity_table TYPE_ACT13SIDE.act13sre.dailyMissionDataList.missionName and each source to orgDataMap.orgName. The nine light blue rows (#bcc4f1) may also come from 无胄盟.", "recorded": "2026-12-28"},
+  {"target": "*", "class": "推断", "source": "PRTS https://prts.wiki/w/长夜临光2022 每日事务 lines 184–192. Both dailyWeightInitial and dailyWeightComplete are zero. Locally prioritize requested filters, sample equally eligible missions uniformly without replacement within a list, and use equal odds among eligible organizations, their principals and candidate materials at each choice.", "recorded": "2026-12-28"},
+  {"target": "/dailySearches", "class": "推断", "source": "PRTS https://prts.wiki/w/长夜临光2022 每日事务 line 184 documents an automatic daily list refresh and one extra search per submission. constData.dailyRandomCount is null. The local daily search allowance is 3.", "recorded": "2026-12-28"}
+]

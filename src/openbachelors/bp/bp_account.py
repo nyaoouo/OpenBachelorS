@@ -189,6 +189,7 @@ async def account_syncData(request: Request):
             )
 
     if player_data.is_opening:
+        content.project_side_story(player_data, player_data_json_obj, None)
         for topic in TOPICS:
             topic.project(player_data, player_data_json_obj, None)
         project_reclamation_archive(player_data_json_obj, player_data, full=True)

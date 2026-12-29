@@ -2,6 +2,8 @@
 (() => {
   // index.ts
   var HOOK_NAME = "deep_sea_chests";
+  var PERMANENT_GROUP = "permanent_sub_4_Stultifera_Navis";
+  var COMPASS = "act17side_token_compass";
   var PLACES = {
     "1": [
       ["p1_6", 774.6, 121],
@@ -48,6 +50,23 @@
       return;
     reported.add(hook);
     resident?.log(`${HOOK_NAME}: ${hook} hook failed: ${error}`);
+  }
+  function previewRewards(rewards) {
+    const count = rewards.method("get_Count", 0).invoke();
+    const itemAt = rewards.method("get_Item", 1);
+    const visible = [];
+    for (let i = 0; i < count; i++) {
+      const item = itemAt.invoke(i);
+      if (item.field("id").value.content !== COMPASS)
+        visible.push(item);
+    }
+    if (visible.length === count)
+      return rewards;
+    const copy = rewards.class.new();
+    const add = copy.method("Add", 1);
+    for (const item of visible)
+      add.invoke(item);
+    return copy;
   }
   function install() {
     const cs = Il2Cpp.domain.assembly("Assembly-CSharp").image;
@@ -136,6 +155,22 @@
       }
       return view;
     };
+    try {
+      const detail = cs.class("Torappu.UI.DeepSeaRP.DeepSeaRPNodeDetailView");
+      const setData = detail.nested("MissionRewardListAdapter").method("SetData", 5);
+      setData.implementation = function(actId, rewards, scale, claimed, color) {
+        try {
+          if (actId.content === PERMANENT_GROUP) {
+            rewards = previewRewards(rewards);
+          }
+        } catch (error) {
+          report("rewards", error);
+        }
+        this.method("SetData", 5).invoke(actId, rewards, scale, claimed, color);
+      };
+    } catch (error) {
+      report("preview", error);
+    }
   }
   if (resident === void 0 || resident === null) {
     console.log(`${HOOK_NAME}: no resident API`);

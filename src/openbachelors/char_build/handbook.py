@@ -14,19 +14,13 @@ def team_collection_rewards():
     return const_json_loader[HANDBOOK_INFO_TABLE]["teamMissionList"]
 
 
-def claim_team_collection_reward(player_data, reward_id):
-    definitions = team_collection_rewards()
-    claimed = player_data["collectionReward"]["team"]
-    if not isinstance(reward_id, str) or reward_id not in definitions:
-        return []
-    if reward_id in claimed and claimed[reward_id] > 0:
-        return []
-
-    definition = definitions[reward_id]
+def team_collection_reached(player_data, reward_id):
+    """Whether the trust of the owned members of a team reaches what the reward asks."""
+    definition = team_collection_rewards()[reward_id]
     groups = player_data["dexNav"]["teamV2"]
     power_id = definition["powerId"]
     if power_id not in groups:
-        return []
+        return False
     troop = player_data["troop"]
     chars, trust = troop["chars"], troop["charGroup"]
     char_ids = {
@@ -39,11 +33,21 @@ def claim_team_collection_reward(player_data, reward_id):
         max((row["percent"] for row in frames if row["favorPoint"] <= trust[char_id]["favorPoint"]), default=0)
         for char_id in char_ids if char_id in trust
     )
-    if total < definition["favorPoint"]:
+    return total >= definition["favorPoint"]
+
+
+def claim_team_collection_reward(player_data, reward_id):
+    definitions = team_collection_rewards()
+    claimed = player_data["collectionReward"]["team"]
+    if not isinstance(reward_id, str) or reward_id not in definitions:
+        return []
+    if reward_id in claimed and claimed[reward_id] > 0:
+        return []
+    if not team_collection_reached(player_data, reward_id):
         return []
 
     items = []
-    grant_mission_reward(player_data, definition["item"], items)
+    grant_mission_reward(player_data, definitions[reward_id]["item"], items)
     claimed[reward_id] = 1
     return items
 

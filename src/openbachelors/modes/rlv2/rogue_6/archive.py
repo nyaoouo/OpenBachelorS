@@ -60,7 +60,7 @@ def _legacies_gained(current, run):
 
 
 ARCHIVE = (
-    ArchivePage(page="relic", met=_badge_met),
+    ArchivePage(page="relic", met=_badge_met, listed=lambda _: (HUNT_BADGE,)),
     ArchivePage(page="scrap", met=_parts_met),
     ArchivePage(page="weather", met=_weathers_met, place=_weather_place, parts=("main", "sub")),
 )

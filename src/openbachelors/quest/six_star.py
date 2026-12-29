@@ -1,4 +1,5 @@
 from ..const.filepath import STAGE_TABLE
+from ..graduation import keep_unique
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import grant_mission_reward
 
@@ -89,6 +90,29 @@ def score_six_star_clear(player_data, stage_config, tags):
         ):
             rewards[milestone_id] = {"state": MILESTONE_FINISH}
     return {"groupId": group_id, "before": before, "after": after}
+
+
+def finish_six_star_stages(player_data, configs, timestamp):
+    """Finish both rune levels of the stages at graduation; milestones reached only now count as taken."""
+    from .stage import unlock_six_star_stage
+
+    six_star = player_data["dungeon"]["sixStar"]
+    before = {group_id: group["point"] for group_id, group in six_star["groups"]}
+    scored = set()
+    for config in configs:
+        unlock_six_star_stage(player_data, config["stageId"])
+        groups = (config[field] for field in ("advancedRuneIdList1", "advancedRuneIdList2"))
+        tags = [next(iter(group))[1] for group in groups if group]
+        if result := score_six_star_clear(player_data, config, tags):
+            scored.add(result["groupId"])
+    for group_id in sorted(scored):
+        rewards = six_star["groups"][group_id]["rewards"]
+        milestones = _reward_milestones(const_json_loader[STAGE_TABLE]["sixStarMilestoneInfo"][group_id])
+        for reward_id, milestone in milestones.items():
+            point = before[group_id] if group_id in before else 0
+            if reward_id in rewards and point < milestone["nodePoint"]:
+                keep_unique(player_data, [reward for _, reward in milestone["rewardList"]], timestamp)
+                rewards[reward_id] = {"state": MILESTONE_CONFIRMED}
 
 
 def confirm_six_star_rewards(player_data, group_id, reward_ids):

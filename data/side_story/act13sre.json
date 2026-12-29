@@ -1,0 +1,48 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT13SIDE", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "商业展销",
+    "source": "https://prts.wiki/w/长夜临光2022#商业展销",
+    "groups": [
+      [
+        {"id": "p_char_496_wildmn", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30145", "price": 100, "limit": 1},
+        {"id": "31024", "price": 35, "limit": 3},
+        {"id": "30084", "price": 35, "limit": 3},
+        {"id": "30014", "price": 25, "limit": 3},
+        {"id": "furni_kazimierz_downlight_01", "price": 75, "limit": 1},
+        {"id": "furni_kazimierz_chair2_R_01", "price": 75, "limit": 1},
+        {"id": "furni_kazimierz_chair_R_01", "price": 90, "limit": 1},
+        {"id": "furni_kazimierz_partition_01", "price": 160, "limit": 1},
+        {"id": "furni_kazimierz_wallpaper_01", "price": 85, "limit": 1},
+        {"id": "furni_kazimierz_floor_01", "price": 85, "limit": 1},
+        {"id": "furni_kazimierz_LED_F_01", "price": 100, "limit": 1}
+      ],
+      [
+        {"id": "30043", "price": 10, "limit": 5},
+        {"id": "31023", "price": 10, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "30042", "price": 3, "limit": 8},
+        {"id": "30012", "price": 2, "limit": 8},
+        {"id": "3211", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1014_nearl2", "char_420_flamtl", "char_489_serum", "char_496_wildmn", "char_4000_jnight"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act13side",
+    "routes": ["TEMPLATE_SHOP", "ZONE_MAP"]
+  }
+}

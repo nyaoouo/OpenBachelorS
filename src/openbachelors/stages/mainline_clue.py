@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..graduation import keep_unique
 from ..push_message import message, push
 from ..content.requests import json_payload, require_opening_mode
 from ..util.player_data import player_data_decorator
@@ -220,6 +221,24 @@ def claim_mainline_clue_rewards(player_data, record_ids) -> list[dict]:
     return items
 
 
+def graduate_mainline_clue(player_data, timestamp: int) -> None:
+    """Opens every clue; records that enough met clues already reach stay claimable."""
+    board = _board(player_data)
+    if board is None:
+        return
+    states = board["state"].copy() if "state" in board else {}
+    met = sum(1 for clue_id in states if _state_of(states, clue_id) >= 1)
+    _refresh(player_data)
+    for clue_id in _clues():
+        if _state_of(board["state"].copy(), clue_id) < 2:
+            board["state"][clue_id] = 2
+    for _, row in _board_table()["clueRewardData"]:
+        record_id = row["clueRecordId"]
+        if record_id not in board["reward"] and row["clueRecord"] > met:
+            keep_unique(player_data, row["rewards"].copy(), timestamp)
+            board["reward"][record_id] = 1
+
+
 router = APIRouter(dependencies=[Depends(require_opening_mode)])
 
 
@@ -249,5 +268,6 @@ ENTRY = Content(
     id="mainline_clue",
     synced=sync_mainline_clue,
     battle_settled=record_mainline_clue_battle,
+    graduated=graduate_mainline_clue,
     router=router,
 )

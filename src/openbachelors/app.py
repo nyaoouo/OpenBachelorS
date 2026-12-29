@@ -16,7 +16,6 @@ from .bp import (
     bp_android_scripts,
     bp_api,
     bp_app,
-    bp_aprilFool,
     bp_assetbundle,
     bp_assist,
     bp_building,
@@ -72,6 +71,7 @@ from .bp import (
 from . import content
 from .activities import ACTIVITIES
 from .const.filepath import CONFIG_JSON
+from .modes.ark_hub import server as ark_hub_server
 from .modes.auto_chess_perm import routes as auto_chess_routes
 from .modes.auto_chess_perm import server as auto_chess_server
 from .modes.run_economy import check_economies
@@ -128,6 +128,7 @@ async def lifespan(app: FastAPI):
         await lan_admin.restore_listener(app)
         if is_opening_mode():
             await auto_chess_server.start_server()
+            await ark_hub_server.start_server()
         version_check = start_official_version_check()
         yield
     finally:
@@ -135,6 +136,7 @@ async def lifespan(app: FastAPI):
             version_check.cancel()
             await asyncio.gather(version_check, return_exceptions=True)
         await lan_admin.close_listener()
+        await ark_hub_server.stop_server()
         await auto_chess_server.stop_server()
         if embedded:
             clear_embedded_startup(app)
@@ -175,7 +177,6 @@ app.include_router(bp_assist.router)
 app.include_router(auto_chess_routes.router)
 app.include_router(bp_api.router)
 app.include_router(bp_app.router)
-app.include_router(bp_aprilFool.router)
 app.include_router(bp_assetbundle.router)
 app.include_router(bp_building.router)
 app.include_router(bp_businessCard.router)

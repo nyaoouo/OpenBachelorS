@@ -1,0 +1,44 @@
+{
+  "reopen": {"kind": "story", "type": "ARK_HUB", "resources": "delta", "medals": "hidden"},
+  "displayName": "奇象巡展（单人：寻迹、拟合）",
+  "shop": {
+    "name": "兑换处",
+    "source": "https://prts.wiki/w/奇象巡展#兑换处",
+    "groups": [
+      [
+        {"id": "char_4051_akkord@summer#23", "price": 500, "limit": 1},
+        {"id": "mod_unlock_token", "price": 100, "limit": 1},
+        {"id": "30145", "price": 250, "limit": 1},
+        {"id": "30165", "price": 250, "limit": 1},
+        {"id": "31034", "price": 100, "limit": 3},
+        {"id": "31074", "price": 100, "limit": 3},
+        {"id": "31114", "price": 100, "limit": 3},
+        {"id": "30023", "price": 25, "limit": 5},
+        {"id": "30043", "price": 30, "limit": 5},
+        {"id": "31013", "price": 35, "limit": 5},
+        {"id": "4001", "price": 10, "limit": 20, "count": 2000},
+        {"id": "3401", "price": 10, "limit": 50, "count": 10}
+      ],
+      [
+        {"id": "mod_update_token_2", "price": 60, "limit": 10},
+        {"id": "mod_update_token_1", "price": 20, "limit": 40},
+        {"id": "7001", "price": 70, "limit": 10},
+        {"id": "30012", "price": 10, "limit": 20},
+        {"id": "30042", "price": 15, "limit": 20},
+        {"id": "30062", "price": 20, "limit": 20},
+        {"id": "4001", "price": 10, "limit": 50, "count": 1000},
+        {"id": "2003", "price": 10, "limit": 20},
+        {"id": "2002", "price": 10, "limit": 20, "count": 2},
+        {"id": "3303", "price": 30, "limit": 15},
+        {"id": "3302", "price": 15, "limit": 20}
+      ]
+    ]
+  },
+  "restoration": {
+    "levelBundle": "anon/8aa138607dcdc196198de722dbd559e9.bin",
+    "levels": 18,
+    "routes": ["TEMPLATE_MISSION", "TEMPLATE_SHOP"],
+    "lightingBundle": "scenes/lightingsettings/lighting_settings.ab",
+    "audioBundles": ["audio/custom_se/act1arkhub.ab"]
+  }
+}

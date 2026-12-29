@@ -1,0 +1,7 @@
+[
+  {"target": "/weights", "class": "推断", "source": "Local initial percentages for normal recruitment, uniform within each rarity. Neither CN 2025-09-20 notice 0716 nor PRTS 次生预案/帮助 lines 25–30 give base odds for this mode. Scale the three lower weights proportionally as pity rises. Special appointments choose uniformly without replacement.", "recorded": "2026-12-28"},
+  {"target": "/tickets", "class": "官方公告", "source": "PRTS 次生预案/帮助 line 30 gives 1, 1, 5 and 10 特约邀请函 per duplicate from three through six stars.", "recorded": "2026-12-28"},
+  {"target": "/pityAfter", "class": "生成", "source": "CN activity_table HALFIDLE_VERIFY1 poolTypeData GACHA_NORMAL description, 50 consecutive misses.", "recorded": "2026-12-28"},
+  {"target": "/pityStep", "class": "生成", "source": "CN activity_table HALFIDLE_VERIFY1 poolTypeData GACHA_NORMAL description, two percentage points per further draw until the next six-star.", "recorded": "2026-12-28"},
+  {"target": "/tech", "class": "生成", "source": "CN activity_table HALFIDLE_VERIFY1 techTreeData.effect descriptions without runes, matched to plotData base plot names and halfIdleData.itemData names. Node 4-5 grants both an assist slot and assistance without appointment. The client applies the remaining rune effects.", "recorded": "2026-12-28"}
+]

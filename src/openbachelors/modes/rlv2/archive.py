@@ -58,13 +58,15 @@ def _tools_gained(current, run):
     return items_gained(current, run, "ACTIVE_TOOL")
 
 
+def _tools_listed(detail):
+    listed = {*archive_page(detail, "trap"), *archive_page(detail, "relic")}
+    return {key for key in listed if detail["items"][key]["type"] == "ACTIVE_TOOL"}
+
+
 # Seasons without a page of 战术道具 list them among the relics; the client reads them apart in both cases.
 _COMMON_PAGES = (
     ArchivePage(page="relic", met=_relics_met, listed=_relics_listed),
-    ArchivePage(
-        page="trap", met=_tools_gained, place=lambda _: ("collect", "activeTool"),
-        listed=lambda detail: {*archive_page(detail, "trap"), *archive_page(detail, "relic")},
-    ),
+    ArchivePage(page="trap", met=_tools_gained, place=lambda _: ("collect", "activeTool"), listed=_tools_listed),
 )
 
 
@@ -77,14 +79,32 @@ def _table(progress, keys, parts):
     return table
 
 
+def _pages(theme_id, detail):
+    """(page, ids which it shows) of every page of a season."""
+    for page in (*_COMMON_PAGES, *theme_of(theme_id).archive):
+        yield page, archive_page(detail, page.page) if page.listed is None else page.listed(detail)
+
+
+def _place(progress, page, item_id):
+    keys = ("collect", page.page) if page.place is None else page.place(item_id)
+    return _table(progress, keys, page.parts)
+
+
+def finished_archive(theme_id, detail):
+    """Every entry of every page of a season, in the shape of the theme's progress."""
+    progress = {}
+    for page, listed in _pages(theme_id, detail):
+        for item_id in sorted(listed):
+            _place(progress, page, item_id)[item_id] = {"state": ATTAINED, "progress": None}
+    return progress
+
+
 def record_archive(theme_id, detail, progress, run, current):
     """Mark what a settled run met on the pages of its season; an id its page does not list is left out."""
     current = current.copy()
-    for page in (*_COMMON_PAGES, *theme_of(theme_id).archive):
-        listed = archive_page(detail, page.page) if page.listed is None else page.listed(detail)
+    for page, listed in _pages(theme_id, detail):
         for item_id in sorted(met for met in set(page.met(current, run)) if met in listed):
-            keys = ("collect", page.page) if page.place is None else page.place(item_id)
-            entries = _table(progress, keys, page.parts)
+            entries = _place(progress, page, item_id)
             if item_id not in entries or entries[item_id]["state"] != ATTAINED:
                 entries[item_id] = {"state": ATTAINED, "progress": None}
 

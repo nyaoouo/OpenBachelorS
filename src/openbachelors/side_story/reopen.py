@@ -14,6 +14,7 @@ from ..gacha.schedule import base_version, write_atomic
 from .local_reopen import (
     ACTIVITY_ID, HUNTING_ACTIVITY_TYPE, RERUN_TYPE, local_reopen_ids, local_reopen_record,
 )
+from .records import RECORDS
 from ..resource.state import active_resources
 from ..resource.stock_base import log_off
 
@@ -47,7 +48,7 @@ def side_story_basic(activity_id):
     activities = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
     if activity_id in activities:
         activity = activities[activity_id]
-        if activity["type"] == record.type and activity["hasStage"] and json_field(activity, "isReplicate") is not True:
+        if activity["type"] == record.type and activity["hasStage"] == (record.kind != "page") and json_field(activity, "isReplicate") is not True:
             return activity
 
 
@@ -269,13 +270,44 @@ def active_reopen_version():
 
 def _display_name(activity_id, name):
     """The name in the table, told apart from the original event and from other editions of the same name."""
+    if label := RECORDS.get(activity_id).display_name:
+        return label
     if local_reopen_record(activity_id).kind == "rerun" and not name.endswith("复刻"):
         return f"{name}·复刻"
     editions = [key for key in reversed(local_reopen_ids()) if (row := side_story_basic(key)) and row["name"] == name]
     return f"{name} #{editions.index(activity_id) + 1:02}" if len(editions) > 1 else name
 
 
-def reopen_settings():
+def _reopen_problem(activity_id, basic):
+    if successor := reopen_successor(activity_id):
+        return REOPEN_DISPLACED.format(successor)
+    table = const_json_loader[ACTIVITY_TABLE]
+    if activity_id not in table["basicInfo"]:
+        return "活动表缺少基础记录。"
+    record = RECORDS.get(activity_id)
+    if record.reopen.kind != "page":
+        if not record.level_tables and activity_id not in _stage_owners():
+            return "当前没有归属此活动的关卡。"
+        if json_field(json_field(table["activity"], record.reopen.type), activity_id) is None:
+            return f"活动表缺少 {record.reopen.type} 的玩法配置。"
+    if basic is None:
+        return f"活动窗口、类型或 {record.reopen.type} 配置不完整。"
+    if not history_available(activity_id):
+        return "历史活动资源目录缺少本期记录或增量文件。"
+    if record.reopen.kind == "page":
+        from ..activities import ACTIVITIES
+
+        entry = record.restoration.entry_activity_id if record.restoration else None
+        if entry:
+            home = json_field(json_field(table, "homeActConfig"), entry)
+            if entry not in table["basicInfo"] or not json_field(home, "showTopBarMenu"):
+                return f"合集 {entry} 缺少可用的主页入口。"
+        handler = ACTIVITIES.get(record.reopen.type)
+        if handler is None or not handler.supported(activity_id):
+            return f"{record.reopen.type} 缺少可用的页面配置或奖励。"
+
+
+def reopen_settings(*, issues=None):
     active = active_resources()
     settings = (active.settings["sideStoryReopen"] or {}) if active else _read_settings()
     blocked = active.settings.get("sideStoryReopenReason") if active else None
@@ -297,11 +329,16 @@ def reopen_settings():
                 reason = "当前资源版本没有经验证的重开发布。"
     activities = []
     for activity_id in local_reopen_ids():
-        if reopen_successor(activity_id) or (blocked and activity_id == _configured_activity(settings)):
+        basic = side_story_basic(activity_id)
+        if problem := _reopen_problem(activity_id, basic):
+            item = f"activity-reopen:{activity_id}"
+            log_off(item, problem)
+            if activity_id == _configured_activity(settings):
+                reason = blocked or problem
+            elif issues is not None:
+                issues.append({"id": item, "state": "off", "reason": problem})
             continue
-        basic = side_story_basic(activity_id) if history_available(activity_id) else None
-        if basic is None:
-            log_off(f"activity-reopen:{activity_id}", HISTORY_UNAVAILABLE)
+        if blocked and activity_id == _configured_activity(settings):
             continue
         activities.append({
             "id": activity_id,

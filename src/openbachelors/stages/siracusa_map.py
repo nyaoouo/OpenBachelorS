@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..const.filepath import ACTIVITY_TABLE, RETRO_TABLE, STAGE_TABLE
 from ..content.base import Content
+from ..graduation import keep_unique
 from ..push_message import message, push
 from ..content.requests import json_payload, refused, checked_payload, require_opening_mode
 from ..features import notify_retro_progress
@@ -289,7 +290,11 @@ class _Map:
                 self.put((*path, "progress"), {"value": 1, "target": 1})
 
     def flush(self, response):
+        from ..activities.act21side import map_medals
+
         push(response, *self.pushes)
+        if self.changed:
+            map_medals(self.player_data, int(faketime()))
 
 
 def _open_map(player_data):
@@ -567,6 +572,49 @@ def select_siracusa_card(player_data, card_id) -> None:
     siracusa.put(("select",), card_id)
 
 
+def _finished_task(task, held):
+    record = {**(held or _doing_task(task)), "state": TASK_COMPLETED}
+    if task["type"] == "BATTLE":
+        target = record["progress"]["target"]
+        record["progress"] = {"value": target, "target": target}
+    return record
+
+
+def graduate_siracusa_map(player_data, retro_id: str, timestamp: int) -> None:
+    """Finishes every card and ring; a ring whose reward can be taken stays claimable."""
+    if retro_id != GROUP_ID:
+        return
+    siracusa = _open_map(player_data)
+    if siracusa is None:
+        return
+    tables = siracusa_map_tables()
+    for card_id, ring_ids in tables["cards"].items():
+        if card_id not in siracusa.view["card"]:
+            siracusa.put(("card", card_id), {"item": {}, "taskRing": {}, "state": CARD_NEW})
+        for ring_id in ring_ids:
+            held = siracusa.view["card"][card_id]["taskRing"].get(ring_id)
+            if held and held["state"] in (RING_TAKE_REWARD, RING_COMPLETED):
+                continue
+            ring = tables["rings"][ring_id]
+            done = held["task"] if held else {}
+            tasks = {task_id: _finished_task(tables["tasks"][task_id], done.get(task_id)) for task_id in ring["tasks"]}
+            siracusa.put(("card", card_id, "taskRing", ring_id), {"task": tasks, "state": RING_COMPLETED})
+            keep_unique(player_data, [ring["item"]], timestamp)
+        card = siracusa.view["card"][card_id]
+        finished = all(ring["state"] == RING_COMPLETED for ring in card["taskRing"].values())
+        state = CARD_COMPLETED if finished else CARD_DOING
+        if card["state"] < state:
+            siracusa.put(("card", card_id, "state"), state)
+    for item_id, task_id in tables["item_cards"].items():
+        card_id = tables["tasks"][task_id]["card"] if task_id else None
+        if card_id and item_id not in siracusa.view["card"][card_id]["item"]:
+            siracusa.put(("card", card_id, "item", item_id), ITEM_UNUSED)
+    for area_id in tables["areas"]:
+        siracusa.open_area(area_id)
+    # The map is the player's own from here on: no login resets it.
+    _store(player_data)["template_checked"] = timestamp
+
+
 router = APIRouter()
 opening_router = APIRouter(dependencies=[Depends(require_opening_mode)])
 
@@ -649,5 +697,6 @@ ENTRY = Content(
     battle_settled=record_siracusa_map_battle,
     story_finished=record_siracusa_map_story,
     furniture_rewards=siracusa_map_furniture_rewards,
+    retro_graduated=graduate_siracusa_map,
     router=router,
 )

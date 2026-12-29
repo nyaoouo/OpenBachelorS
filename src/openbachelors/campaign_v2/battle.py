@@ -321,6 +321,14 @@ def ensure_opening_campaign_instance(campaign, stage_id, config):
     return instances[stage_id]
 
 
+def pass_opening_campaign_stage(player_data, stage_id):
+    stages = player_data["dungeon"]["stages"]
+    if stage_id not in stages:
+        stages[stage_id] = _campaign_stage_record(stage_id, state=2)
+    elif stages[stage_id]["state"] < 2:
+        stages[stage_id]["state"] = 2
+
+
 def record_opening_campaign_missions(campaign, stage, kills):
     missions = campaign["missions"].copy() if "missions" in campaign else {}
     size_index = 1 if stage["isSmallScale"] else 0
@@ -438,11 +446,7 @@ def settle_opening_campaign(player_data, battle_data, timestamp):
         diamond.append({"id": "4003", "type": "DIAMOND_SHD", "count": shards})
         campaign["campaignCurrentFee"] = before + shards
     if battle_data["completeState"] >= 2:
-        stages = player_data["dungeon"]["stages"]
-        if stage_id not in stages:
-            stages[stage_id] = _campaign_stage_record(stage_id, state=2)
-        elif stages[stage_id]["state"] < 2:
-            stages[stage_id]["state"] = 2
+        pass_opening_campaign_stage(player_data, stage_id)
     if prior["kind"] == "ROTATE":
         record_opening_campaign_missions(campaign, config, kills)
     award_opening_campaign_medal(player_data, stage_id, instance, config["breakLadders"], timestamp)

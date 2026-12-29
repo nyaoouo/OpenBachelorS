@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "Unit 92. Use the published local end time for the September 2023 UNIQUE_ONLY page. Rewards and ownership checks come from activity_table.dynActs.act1unique.itemList.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 23-09-20-13-28-42-486799. LuaActivityEntry points directly to Activity/act1unique/act_dlg. The atlas holds both item name icons. No stage hub or act_asset_map rows.", "recorded": "2026-12-28"}
+]

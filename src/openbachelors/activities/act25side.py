@@ -10,8 +10,7 @@ from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
 from ..side_story.events import (
     current_side_story_battle_end, refresh_side_story_entry, side_story_battle_activity, side_story_can_enter,
-    side_story_local_rewards, side_story_rewards_open, side_story_shop_id, side_story_stage_activity,
-    side_story_stage_is_open, side_story_wallet, sync_side_story_coin,
+    side_story_local_rewards, side_story_rewards_open, side_story_stage_activity, sync_side_story_wallet,
 )
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from ..user.full_open import DAY, RESET_SHIFT, game_day
@@ -20,6 +19,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import SideStoryPlay
+from .common import count_medal, unlock_with_item
 
 
 ACTIVITY_TYPE = "TYPE_ACT25SIDE"
@@ -56,27 +56,10 @@ def _stage_unlockable(player_data, stage_id):
 
 
 def _unlock_stage_fog(player_data, activity_id, stage_id):
-    from ..quest.stage import _new_opening_stage_record, has_cleared_opening_stage
-
     lock = _locks().get(stage_id)
-    table = const_json_loader[STAGE_TABLE]
     if not lock or lock[0] != activity_id or not side_story_can_enter(player_data):
         return "秘密区块未开放"
-    if not side_story_stage_is_open(table["stages"][stage_id], int(faketime())):
-        return "秘密区块未开放"
-    stages = player_data["dungeon"]["stages"]
-    if stage_id in stages:
-        return None
-    fog = table["stageFogInfo"][lock[1]]
-    if not has_cleared_opening_stage(player_data, fog["preposedStageId"]):
-        return "请先通关前置关卡"
-    key, cost = fog["unlockItemId"], fog["unlockItemNum"]
-    inventory = player_data["inventory"]
-    if key not in inventory or inventory[key] < cost:
-        return "特殊作战许可不足"
-    inventory[key] -= cost
-    stages[stage_id] = _new_opening_stage_record(stage_id)
-    return None
+    return unlock_with_item(player_data, stage_id, "秘密区块未开放", "特殊作战许可不足", lock_id=lock[1])
 
 
 def _unit_time(config, rate):
@@ -111,8 +94,7 @@ def _rollover(state, calendar, config, timestamp, end):
 
 
 def refresh(player_data, activity_id, timestamp):
-    coin = side_story_wallet(player_data, side_story_shop_id(activity_id))["coin"]
-    state = sync_side_story_coin(player_data, coin, activity_id)
+    state = sync_side_story_wallet(player_data, activity_id)
     config = _config(activity_id)
     if "areas" not in state:
         state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
@@ -255,18 +237,9 @@ def _story_finished(player_data, stage_id, response, timestamp):
 
 
 def _medals(player_data, activity_id, state, config):
-    from ..medals.activity import award_opening_side_story_medal, medal_activity_basic
-    from ..medals.activity_battle import battle_medal_rules, publish_counter_progress
-
     now = int(faketime())
     total = sum(area["lastFinMissionId"] == config["areaInfoData"][key]["finalId"] for key, area in state["areas"])
-    activity = medal_activity_basic(activity_id)
-    for rule in battle_medal_rules(activity, {MEDAL}):
-        target = int(rule["unlockParam"][0])
-        if total < target:
-            publish_counter_progress(player_data, activity, rule, now, total, target)
-        else:
-            award_opening_side_story_medal(player_data, rule, now, activity_id=activity_id)
+    count_medal(player_data, activity_id, MEDAL, total, now, target_index=0)
 
 
 @router.post("/act25side/finishInvestigation")

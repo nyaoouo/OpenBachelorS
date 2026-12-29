@@ -1,6 +1,3 @@
-from collections import Counter
-from random import choices
-
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
@@ -10,6 +7,7 @@ from ..depot.item_use import (
     MATERIAL_VOUCHER_CATALOG,
     ItemUseError,
     consume_opening_consumable,
+    draw_material_voucher,
     is_weighted_material_voucher,
 )
 from ..mission.missions import grant_mission_reward
@@ -72,15 +70,7 @@ async def depot_useMaterialVoucher(player_data, request: Request):
     except ItemUseError as error:
         return JSONResponse({"result": 1, "error": str(error)})
 
-    pool = voucher["pool"]
-    drawn = Counter(choices(range(len(pool)), [row["weight"] for row in pool], k=count))
     items = []
-    for index, times in drawn.items():
-        choice = pool[index]
-        grant_mission_reward(
-            player_data,
-            {"id": choice["itemId"], "type": choice["itemType"], "count": choice["itemNum"]},
-            items,
-            times,
-        )
+    for reward in draw_material_voucher(player_data, item_id, voucher, count):
+        grant_mission_reward(player_data, reward, items)
     return {"itemGet": items}

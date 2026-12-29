@@ -7,8 +7,8 @@ from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import grant_mission_reward
 from ..push_message import message, push
 from ..side_story.events import (
-    current_side_story_battle_end, refresh_side_story_entry, side_story_battle_activity, side_story_can_enter,
-    side_story_local_rewards, side_story_rewards_open, side_story_shop_id, side_story_wallet, sync_side_story_coin,
+    refresh_side_story_entry, side_story_battle_activity, side_story_local_rewards, side_story_rewards_open,
+    sync_side_story_wallet,
 )
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from ..user.full_open import game_day
@@ -18,7 +18,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import MilestonePlay, MissionPlay, SideStoryPlay
-from .common import condition_stats
+from .common import condition_stats, require_battle_window
 from .milestones import POINT_MEDAL, point_medal
 
 
@@ -69,8 +69,7 @@ def _save_sale(state, sale):
 
 
 def refresh(player_data, activity_id, timestamp):
-    coin = side_story_wallet(player_data, side_story_shop_id(activity_id))["coin"]
-    state = sync_side_story_coin(player_data, coin, activity_id)
+    state = sync_side_story_wallet(player_data, activity_id)
     if "signedIn" not in state:
         rules = const_json_loader[GROCERY]
         state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
@@ -136,10 +135,7 @@ def _mission_progress(player_data, rule, activity_id, stages):
 
 def _open(player_data, payload, expected):
     activity_id = payload["activityId"]
-    now = int(faketime())
-    end = current_side_story_battle_end(activity_id) if activity_id in ACTIVITY_IDS else None
-    if end is None or now > end or not side_story_rewards_open(now, activity_id) or not side_story_can_enter(player_data):
-        raise refused("汐斯塔风情街已打烊")
+    now = require_battle_window(player_data, activity_id, ACTIVITY_IDS, "汐斯塔风情街已打烊")
     config = _config(activity_id)
     if not _passed(player_data, config["constData"]["stageId"]):
         raise refused("汐斯塔风情街尚未解锁")

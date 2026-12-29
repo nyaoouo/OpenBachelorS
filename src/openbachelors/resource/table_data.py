@@ -23,7 +23,7 @@ class _Layout:
 
 def _layout(logical, revision):
     schemas = table_schemas
-    if logical in ("activity", "stage", "zone"):
+    if logical in ("activity", "stage", "zone", "arkvent"):
         from . import garrison_schemas as schemas
     elif logical in ("character", "skill", "skin", "handbook_info", "charword"):
         from . import operator_schemas as schemas

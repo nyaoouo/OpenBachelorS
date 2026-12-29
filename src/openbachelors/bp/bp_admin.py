@@ -12,7 +12,7 @@ from zipfile import BadZipFile, ZipFile
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
 from pydantic import (
     BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, ValidationError, create_model,
 )
@@ -125,6 +125,10 @@ class MailDraft(BaseModel):
 
 class StorageCleaning(BaseModel):
     categories: list[Literal[CLEANABLE]] = Field(min_length=1)
+
+
+class GraduationDraft(BaseModel):
+    features: list[str] | None = None
 
 
 class IdentityDraft(BaseModel):
@@ -531,6 +535,20 @@ async def custom_operators():
     )}
 
 
+@router.get("/api/custom-operators/{operator_id}/avatar")
+async def custom_operator_avatar(operator_id: str):
+    operator = const_json_loader.local_operator.configured.get(operator_id)
+    if operator is None:
+        raise HTTPException(status_code=404)
+    headers = {"Cache-Control": "no-cache"}
+    for filename in ("avatar.png", "portrait.png"):
+        picture = operator.folder / filename
+        if picture.is_file():
+            return FileResponse(picture, media_type="image/png", headers=headers)
+    skin = quote(operator.stand_in[operator_id + "#1"], safe="")
+    return RedirectResponse(f"https://web.hycdn.cn/arknights/game/assets/char_skin/avatar/{skin}.png", headers=headers)
+
+
 @router.put("/api/custom-operators/{operator_id}")
 async def update_custom_operator(operator_id: str, draft: CustomOperatorDraft, runtime=Depends(require_resource_runtime)):
     const_json_loader.local_operator.rescan()
@@ -709,17 +727,22 @@ async def download_backup():
     return SaveBackupResponse(backup, f"OpenBachelorS-{stamp}.zip")
 
 
+@router.get("/api/graduation-features")
+async def graduation_features():
+    return graduation.graduation_features()
+
+
 @router.post("/api/players/{player_id}/graduate")
-async def graduate_player(player_id: str):
+async def graduate_player(player_id: str, draft: GraduationDraft | None = None):
     try:
-        return await graduation.graduate_player(player_id)
+        return await graduation.graduate_player(player_id, None if draft is None else draft.features)
     except FileNotFoundError as error:
         raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except OSError as error:
         logger.warning("Could not replace opening profile for graduation: %s", error)
-        raise HTTPException(status_code=500, detail="加载完全体存档失败。") from error
+        raise HTTPException(status_code=500, detail="毕业失败，存档没有改动。") from error
 
 
 @router.post("/api/players/{player_id}/skip-tutorial")
@@ -1059,7 +1082,7 @@ async def overlays():
     items.extend(resource_overlay_items())
     for hook in features.FEATURES.hooks("overlay_items"):
         items.extend(hook())
-    reopen = await side_story_reopen_settings()
+    reopen = await asyncio.to_thread(reopen_settings, issues=items)
     if reopen["configuredActivityId"] is not None:
         item_id = f"activity-reopen:{reopen['configuredActivityId']}"
         reason = reopen["unavailableReason"]

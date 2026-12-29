@@ -137,6 +137,16 @@ def _season_offers(season_id):
     return special[season_id] if season_id in special else []
 
 
+def season_shop_items():
+    special = const_json_loader[CRISIS_SHOP_DATA]["special"]
+    for season_id, info in const_json_loader[CRISIS_V2_TABLE]["seasonInfoDataMap"]:
+        if season_id in special and special[season_id]:
+            continue
+        if crisis_catalog(season_id) is not None:
+            reason = f"危机合约「{info['name']}」已有地图，缺少赛季商店的兑换数据。"
+            yield {"id": f"crisis-shop:{season_id}", "state": "off", "reason": reason}
+
+
 def _ladder_state(player_data, offer):
     """Progress of a ladder; an owned operator is never sold, so its contract step is skipped uncharged."""
     steps = offer["steps"]

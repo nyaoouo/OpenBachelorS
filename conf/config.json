@@ -13,5 +13,6 @@
     "assist_ext": true,
     "faketime": -1,
     "multiplayer_addr": "127.0.0.1:8543",
-    "icebreaker_addr": "127.0.0.1:8544"
+    "icebreaker_addr": "127.0.0.1:8544",
+    "ark_hub_addr": "127.0.0.1:8545"
 }

@@ -1,0 +1,30 @@
+{
+  "next": {
+    "act6fun_01": "act6fun_02", "act6fun_02": "act6fun_03", "act6fun_03": "act6fun_04",
+    "act6fun_04": "act6fun_05", "act6fun_05": "act6fun_06", "act6fun_06": "act6fun_07",
+    "act6fun_07": "act6fun_08"
+  },
+  "goals": {
+    "act6fun_achv_0101": {"coins": [6, 9]},
+    "act6fun_achv_0102": {"pass": true, "coins": [9, 9]},
+    "act6fun_achv_0201": {"coins": [5, 7]},
+    "act6fun_achv_0202": {"counter": "SIMPLE,enemy_5060_yrghos,stay_with_char", "minimum": 1},
+    "act6fun_achv_0301": {"coins": [11, 19]},
+    "act6fun_achv_0302": {"pass": true, "exits": ["enemy_1072_dlancer", "enemy_1010_demon", "enemy_1071_dftman"]},
+    "act6fun_achv_0401": {"coins": [5, 7]},
+    "act6fun_achv_0402": {"pass": true, "exits": ["enemy_1533_stmkgt"]},
+    "act6fun_achv_0403": {"counter": "SIMPLE,enemy_5067_yrtikt,ticket_collected", "minimum": 1, "unlock": "act6fun_s01"},
+    "act6fun_achv_0501": {"coins": [20, 28]},
+    "act6fun_achv_0502": {"pass": true, "coins": [28, 28], "maxMs": 120000},
+    "act6fun_achv_0601": {"coins": [6, 9]},
+    "act6fun_achv_0602": {"counter": "SIMPLE,enemy_5063_yrjump,fly_over_char", "minimum": 3},
+    "act6fun_achv_0701": {"coins": [5, 10]},
+    "act6fun_achv_0703": {"counter": "SIMPLE,enemy_5067_yrtikt,ticket_collected", "minimum": 1, "unlock": "act6fun_s02"},
+    "act6fun_achv_0801": {"coins": [4, 9]},
+    "act6fun_achv_0802": {"pass": true, "coins": [0, 6]},
+    "act6fun_achv_s0101": {"coins": [15, 18]},
+    "act6fun_achv_s0102": {"pass": true, "counter": "SIMPLE,enemy_5066_yrstkt,kill_char", "minimum": 6},
+    "act6fun_achv_s0201": {"coins": [12, 16]},
+    "act6fun_achv_s0202": {"pass": true, "maxMs": 50000}
+  }
+}

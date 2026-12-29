@@ -3,7 +3,7 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..const.filepath import ACTIVITY_TABLE, ENEMY_HANDBOOK_TABLE, STAGE_TABLE
+from ..const.filepath import ACTIVITY_TABLE, ENEMY_HANDBOOK_TABLE, RETRO_TABLE, STAGE_TABLE
 from ..content.base import Content
 from ..content.requests import require_opening_mode
 from ..util.player_data import player_data_decorator
@@ -239,6 +239,24 @@ def unlock_hidden_stage(player_data, stage_id) -> bool:
     return True
 
 
+def graduate_hidden_stages(player_data, retro_id: str, timestamp: int) -> None:
+    """Unlocks the hidden stages of a story whose stage records the graduation completed."""
+    retro = const_json_loader[RETRO_TABLE]
+    for row in _hidden_rows():
+        stage_id = row["stageId"]
+        if (
+            stage_id not in retro["stageList"]
+            or retro["zoneToRetro"][retro["stageList"][stage_id]["zoneId"]] != retro_id
+            or not has_cleared_opening_stage(player_data, stage_id, COMPLETE)
+        ):
+            continue
+        hide = player_data["dungeon"]["hideStages"]
+        entry = hide[stage_id].copy() if stage_id in hide else {"unlock": 0}
+        if entry.get("unlock") == 0:
+            hide[stage_id] = {"missions": [{"target": 1, "value": 1} for _ in row["missions"]], "unlock": 1}
+        repair_hidden_stages_template_state(player_data, timestamp)
+
+
 router = APIRouter(dependencies=[Depends(require_opening_mode)])
 
 
@@ -261,5 +279,6 @@ ENTRY = Content(
     synced=sync_hidden_stages,
     stage_unlockable=hidden_stages_stage_allowed,
     battle_settled=record_hidden_stages_battle,
+    retro_graduated=graduate_hidden_stages,
     router=router,
 )

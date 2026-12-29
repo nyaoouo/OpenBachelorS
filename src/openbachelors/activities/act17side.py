@@ -2,11 +2,12 @@
 
 from ..mission.missions import grant_mission_reward, grant_side_story_furniture
 from ..side_story.events import (
-    current_side_story_battle_end, grant_side_story_token, replicate_reward,
-    side_story_local_rewards, side_story_rewards_open, side_story_shop_id, side_story_wallet, sync_side_story_coin,
+    current_side_story_battle_end, grant_side_story_token, replicate_reward, side_story_local_rewards,
+    side_story_rewards_open, sync_side_story_wallet,
 )
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from .base import SideStoryPlay
+from .common import update_medal_counter
 
 
 ACTIVITY_TYPE = "TYPE_ACT17SIDE"
@@ -21,16 +22,15 @@ def live_id(timestamp):
 
 
 def refresh(player_data, activity_id, timestamp):
-    coin = side_story_wallet(player_data, side_story_shop_id(activity_id))["coin"]
-    state = sync_side_story_coin(player_data, coin, activity_id)
+    state = sync_side_story_wallet(player_data, activity_id)
     if "favorList" not in state:
         state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
     state["isOpen"] = timestamp <= current_side_story_battle_end(activity_id)
 
 
 def map_medals(player_data, activity_id, view, timestamp):
-    from ..medals.activity import award_opening_side_story_medal, medal_activity_basic
-    from ..medals.activity_battle import battle_medal_rules, publish_counter_progress
+    from ..medals.activity import medal_activity_basic
+    from ..medals.activity_battle import battle_medal_rules
     from ..stages.deep_sea import TECH_ACTIVED, TREASURE_GOT
 
     activity = medal_activity_basic(activity_id)
@@ -40,10 +40,7 @@ def map_medals(player_data, activity_id, view, timestamp):
         keys, target = rule["unlockParam"].copy()
         seen = activated if rule["template"] == TECH_MEDAL else opened
         count = len(set(keys.split(";")) & seen)
-        if count < int(target):
-            publish_counter_progress(player_data, activity, rule, timestamp, count, int(target))
-        else:
-            award_opening_side_story_medal(player_data, rule, timestamp, activity_id=activity_id)
+        update_medal_counter(player_data, activity, rule, count, int(target), timestamp)
 
 
 def grant_treasure(player_data, activity_id, rewards, items, timestamp):

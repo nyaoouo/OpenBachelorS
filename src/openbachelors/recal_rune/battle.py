@@ -181,6 +181,14 @@ def settle_opening_recal_rune(player, payload, timestamp):
     return response
 
 
+def completed_stages(stages, season, field):
+    """How many stages of a batch reach the score of its junior or senior medal."""
+    return sum(
+        stages[stage_id]["state"] == 1 and stages[stage_id]["record"] >= stage[f"{field}MedalScore"]
+        for stage_id, stage in season["stages"]
+    )
+
+
 def claim_opening_recal_rune(player, payload, timestamp):
     data = _catalog()
     season_id, reward_type = payload.get("seasonId"), payload.get("rewardType")
@@ -198,12 +206,7 @@ def claim_opening_recal_rune(player, payload, timestamp):
     field = REWARD_FIELDS[reward_type]
     if progress["reward"][field]:
         return {"items": []}
-    completed = sum(
-        progress["stage"][stage_id]["state"] == 1
-        and progress["stage"][stage_id]["record"] >= stage[f"{field}MedalScore"]
-        for stage_id, stage in season["stages"]
-    )
-    if completed < data["constData"][f"{field}RewardMedalCount"]:
+    if completed_stages(progress["stage"], season, field) < data["constData"][f"{field}RewardMedalCount"]:
         return {"items": []}
     items = []
     grant_mission_reward(player, season[f"{field}Reward"].copy(), items)

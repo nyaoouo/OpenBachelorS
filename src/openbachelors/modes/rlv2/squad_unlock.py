@@ -197,6 +197,19 @@ def refresh_roguelike_bands(player_data, theme_id, detail):
         bands[band_id] = wanted
 
 
+def unlock_roguelike_bands(player_data, theme_id, detail):
+    """Record every squad as unlocked and every condition of a squad or relic as met."""
+    stored = player_data.extra_save.save_obj.setdefault(BAND_PROGRESS, {}).setdefault(theme_id, {})
+    conditions = (
+        _text(detail, item_id) for item_id, item in detail["items"]
+        if item["type"] in ("BAND", "RELIC") and item["unlockCondDesc"]
+    )
+    for key, values in (("unlocked", _squad_lists(detail)), ("met", conditions)):
+        known = stored.get(key, [])
+        stored[key] = known + [value for value in dict.fromkeys(values) if value not in known]
+    refresh_roguelike_bands(player_data, theme_id, detail)
+
+
 def roguelike_band_unlocked(player_data, theme_id, detail, band_id):
     if not band_lock_enforced():
         return True

@@ -230,6 +230,8 @@ def entry_reasons(season_ids):
 
 
 def season_overlay_items():
+    from .shop import season_shop_items
+
     reasons = unpublished_reasons()
     if len(reasons) == len(tuple(SEASONS)):
         reasons = {}  # with no season published, the row crisis-entry says why
@@ -241,6 +243,7 @@ def season_overlay_items():
     if official in reasons and (current := selected_season()):
         reasons[official] += f"当前开放 {current}。"
     items = [{"id": f"crisis-season:{key}", "state": "off", "reason": reason} for key, reason in reasons.items()]
+    items.extend(season_shop_items())
     return items + [{"id": key, "state": "off", "reason": reason} for key, reason in map_gaps()]
 
 

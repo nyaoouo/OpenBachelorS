@@ -18,57 +18,6 @@ from ..medals.award import claim_opening_medal_reward
 router = APIRouter()
 
 
-@router.post("/charm/setSquad")
-@player_data_decorator
-async def charm_setSquad(player_data, request: Request):
-    request_json = await request.json()
-
-    player_data["charm"]["squad"] = request_json["squad"]
-
-    response = {}
-    return response
-
-
-@router.post("/car/confirmBattleCar")
-@player_data_decorator
-async def car_confirmBattleCar(player_data, request: Request):
-    request_json = await request.json()
-
-    player_data["car"]["battleCar"] = request_json["car"]
-
-    response = {}
-    return response
-
-
-@router.post("/retro/typeAct20side/competitionStart")
-@player_data_decorator
-async def retro_typeAct20side_competitionStart(player_data, request: Request):
-    request_json = await request.json()
-    response = {
-        "result": 0,
-        "battleId": "00000000-0000-0000-0000-000000000000",
-    }
-    return response
-
-
-@router.post("/retro/typeAct20side/competitionFinish")
-@player_data_decorator
-async def retro_typeAct20side_competitionFinish(player_data, request: Request):
-    request_json = await request.json()
-
-    log_battle_log_if_necessary(player_data, request_json["data"])
-
-    response = {
-        "performance": 0,
-        "expression": 0,
-        "operation": 0,
-        "total": 0,
-        "level": "SS",
-        "isNew": false,
-    }
-    return response
-
-
 @router.post("/trainingGround/battleStart")
 @player_data_decorator
 async def trainingGround_battleStart(player_data, request: Request):
@@ -275,15 +224,6 @@ async def templateTrap_setTrapSquad(player_data, request: Request):
     return response
 
 
-@router.post("/activity/multiplayerV3/getInfo")
-@player_data_decorator
-async def activity_multiplayerV3_getInfo(player_data, request: Request):
-    request_json = await request.json()
-
-    response = {}
-    return response
-
-
 @router.post("/activity/multiplayerV3/changeTitle")
 @player_data_decorator
 async def activity_multiplayerV3_changeTitle(player_data, request: Request):
@@ -339,6 +279,8 @@ async def activity_multiplayerV3_setSquads(player_data, request: Request):
 @router.post("/activity/multiplayerV3/startMatch")
 @player_data_decorator
 async def activity_multiplayerV3_startMatch(player_data, request: Request):
+    if player_data.is_opening:
+        return {"result": 3}  # SERVER_OVERLOAD
     request_json = await request.json()
 
     activity_id = request_json["activityId"]
@@ -388,6 +330,8 @@ def get_icebreaker_server_token(player_data):
 @router.post("/activity/multiplayerV3/queryMatch")
 @player_data_decorator
 async def activity_multiplayerV3_queryMatch(player_data, request: Request):
+    if player_data.is_opening:
+        return {"result": 1}  # CANCEL
     request_json = await request.json()
 
     activity_id = request_json["activityId"]
@@ -488,75 +432,6 @@ async def activity_multiplayerV3_battleFinish(player_data, request: Request):
             "isFriend": false,
             "reverse": 0,
             "ts": 1700000000,
-        },
-    }
-    return response
-
-
-@router.post("/activity/multiplayerV3/guideBattleStart")
-@player_data_decorator
-async def activity_multiplayerV3_guideBattleStart(player_data, request: Request):
-    request_json = await request.json()
-
-    response = {
-        "result": 0,
-        "battleId": "00000000-0000-0000-0000-000000000000",
-    }
-    return response
-
-
-@router.post("/activity/multiplayerV3/guideBattleFinish")
-@player_data_decorator
-async def activity_multiplayerV3_guideBattleFinish(player_data, request: Request):
-    request_json = await request.json()
-
-    log_battle_log_if_necessary(player_data, request_json["data"])
-
-    response = {
-        "data": {
-            "result": 0,
-            "mateQuit": false,
-            "normal": {
-                "failTip": false,
-                "targets": [
-                    {
-                        "complete": true,
-                        "progressShow": ["30", "30"],
-                        "progressValue": [30, 30],
-                    },
-                    {
-                        "complete": true,
-                        "progressShow": ["5", "3"],
-                        "progressValue": [5, 3],
-                    },
-                    {
-                        "complete": true,
-                        "progressShow": ["5", "5"],
-                        "progressValue": [5, 5],
-                    },
-                ],
-                "newStar": false,
-            },
-            "raft": {"score": 10000, "newScore": false},
-            "defence": {
-                "targets": [
-                    {"complete": true, "progressValue": [4, 1]},
-                    {"complete": true, "progressValue": [4, 2]},
-                    {"complete": true, "progressValue": [4, 4]},
-                ],
-                "damage": 10000,
-                "damagePct": 100,
-                "bossKill": true,
-                "newStar": false,
-                "newDamage": false,
-            },
-            "star": 3,
-            "reward": {"item": [], "milestoneAdd": 0, "gainDailyReward": false},
-            "sameChannel": false,
-            "isFriend": false,
-            "reverse": 0,
-            "ts": 1700000000,
-            "newPhoto": false,
         },
     }
     return response

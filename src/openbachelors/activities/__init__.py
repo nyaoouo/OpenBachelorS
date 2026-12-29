@@ -3,13 +3,14 @@ from functools import cache
 from ..registry import Registry
 from ..util.faketime import faketime
 from . import (
-    act17side, act24side, act25side, act27side, act32side, act35side, act36side, act38side, act42side, act44side,
+    act12side, act13side, act20side,
+    act17side, act21side, act24side, act25side, act27side, act29side, act32side, act35side, act36side, act38side, act42side, act44side,
     act45side, act46side, act53side, act54side, act55side,
 )
 from .base import Activity, SideStoryPlay, in_window, table_rows
 from .by_type import (
-    act42d0, act_dp, act_football, arcade, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs,
-    collection, enemy_duel, interlock, login_only, ministory, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
+    act3d0, act9d0, act42d0, act_dp, act_football, april_fool, arcade, ark_hub, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs,
+    collection, enemy_duel, halfidle_verify1, interlock, login_only, ministory, multiplay_v3, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
 )
 
 
@@ -20,7 +21,7 @@ def _activities():
     return (
         checkin_only.ENTRY, switch_only.ENTRY, login_only.ENTRY, pray_only.ENTRY, bless_only.ENTRY,
         checkin_video.ENTRY, checkin_access.ENTRY, checkin_vs.ENTRY, unique_only.ENTRY, reward_only.ENTRY,
-        collection.ENTRY, missions.ACTIVITY,
+        april_fool.ENTRY, collection.ENTRY, missions.ACTIVITY,
     )
 
 
@@ -29,10 +30,11 @@ ACTIVITIES: Registry[Activity] = Registry("activities", _activities)
 SIDE_STORIES: Registry[SideStoryPlay] = Registry(
     "side-stories",
     lambda: (
-        act45side.ENTRY, act46side.ENTRY, act53side.ENTRY, act54side.ENTRY, act55side.ENTRY, act17side.ENTRY, act24side.ENTRY,
-        act25side.ENTRY, act27side.ENTRY, act32side.ENTRY, act35side.ENTRY, act36side.ENTRY, act38side.ENTRY, act42side.ENTRY,
-        act44side.ENTRY,
-        act42d0.ENTRY, interlock.ENTRY,
+        act12side.ENTRY, act13side.ENTRY, act20side.ENTRY,
+        act45side.ENTRY, act46side.ENTRY, act53side.ENTRY, act54side.ENTRY, act55side.ENTRY, act17side.ENTRY, act21side.ENTRY,
+        act24side.ENTRY, act25side.ENTRY, act27side.ENTRY, act29side.ENTRY, act32side.ENTRY, act35side.ENTRY, act36side.ENTRY, act38side.ENTRY,
+        act42side.ENTRY, act44side.ENTRY,
+        act3d0.ENTRY, act9d0.ENTRY, act42d0.ENTRY, halfidle_verify1.ENTRY, interlock.ENTRY, multiplay_v3.ENTRY, ark_hub.ENTRY,
         ministory.ENTRY, arcade.ENTRY, boss_rush.ENTRY, vec_break_v2.ENTRY, act_dp.ENTRY, enemy_duel.ENTRY, act_football.ENTRY,
     ),
 )
@@ -50,9 +52,13 @@ def live_activities(timestamp: int) -> list[tuple[Activity, str]]:
 
 def refresh_activities(player_data, timestamp: int) -> None:
     """Bring the live activities up to date; the state of ended ones stays as the record of what was claimed."""
-    for activity, activity_id in live_activities(timestamp):
+    live = live_activities(timestamp)
+    for activity, activity_id in live:
         if activity.refresh is not None:
             activity.refresh(player_data, activity_id, timestamp)
+    for activity in ACTIVITIES:
+        if activity.close and not any(page is activity for page, _ in live):
+            activity.close(player_data, timestamp)
 
 
 @cache

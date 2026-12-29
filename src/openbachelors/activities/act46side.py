@@ -9,14 +9,8 @@ from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
 from ..push_message import message, push
 from ..side_story.events import (
-    current_side_story_battle_end,
-    refresh_side_story_entry,
-    side_story_battle_activity,
-    side_story_can_enter,
-    side_story_local_rewards,
-    side_story_shop_id,
-    side_story_wallet,
-    sync_side_story_coin,
+    current_side_story_battle_end, refresh_side_story_entry, side_story_battle_activity, side_story_can_enter,
+    side_story_local_rewards, sync_side_story_wallet,
 )
 from ..side_story.local_reopen import local_reopen_ids, local_reopen_record
 from ..user.guide import STAGE_STATES
@@ -24,6 +18,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..util.player_data import player_data_decorator
 from .base import SideStoryPlay
+from .common import count_medal
 
 
 ACTIVITY_TYPE = "TYPE_ACT46SIDE"
@@ -59,8 +54,7 @@ def _unlock_traps(player_data):
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:
-    coin = side_story_wallet(player_data, side_story_shop_id(activity_id))["coin"]
-    state = sync_side_story_coin(player_data, coin, activity_id)
+    state = sync_side_story_wallet(player_data, activity_id)
     config = _config(activity_id)
     if "monoStages" not in state:
         state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
@@ -303,18 +297,9 @@ async def activity_act46side_endRound(player_data, request: Request):
 
 
 def _count_pass(player_data, activity_id, timestamp):
-    from ..medals.activity import award_opening_side_story_medal, medal_activity_basic
-    from ..medals.activity_battle import battle_medal_rules, publish_counter_progress
-
     record = _records(player_data, activity_id)
     record["passes"] += 1
-    activity = medal_activity_basic(activity_id)
-    for rule in battle_medal_rules(activity, {PASS_MEDAL}):
-        target = int(rule["unlockParam"][1])
-        if record["passes"] < target:
-            publish_counter_progress(player_data, activity, rule, timestamp, record["passes"], target)
-        else:
-            award_opening_side_story_medal(player_data, rule, timestamp, activity_id=activity_id)
+    count_medal(player_data, activity_id, PASS_MEDAL, record["passes"], timestamp)
 
 
 @router.post("/activity/act46side/settleGame")

@@ -8,6 +8,7 @@ from functools import cache
 from ...activities import act17side
 from ...const.filepath import ACTIVITY_TABLE, RETRO_TABLE
 from ...content.base import Content
+from ...graduation import keep_unique
 from ...push_message import message, push
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
@@ -794,6 +795,54 @@ def open_treasure(player_data, place_id, node_id, treasure_id) -> dict:
     return _response(deep, items=items)
 
 
+def graduate_deep_sea(player_data, retro_id: str, timestamp: int) -> None:
+    """Finishes the permanent map; a chest that could already be opened stays closed for the player."""
+    # A running rerun shares the map and pays its own chests, so it is left alone.
+    if retro_id != GROUP_ID or act17side.live_id(timestamp):
+        return
+    deep = _open_map(player_data)
+    if deep is None:
+        return
+    tables = deep_sea_tables()
+    records = "ACTIVITY" in player_data["mission"]["missions"]
+    for treasure_id, treasure in tables["treasures"].items():
+        if deep.status("treasures", treasure_id) == TREASURE_GOT or records and deep.mission_holds(treasure["mission"]):
+            continue
+        keep_unique(player_data, treasure["rewards"], timestamp)
+        deep.put(("treasures", treasure_id), TREASURE_GOT)
+
+    finished = {
+        "places": dict.fromkeys(tables["places"], PLACE_DISCOVERED),
+        "nodes": dict.fromkeys(tables["nodes"], NODE_TRIGGERED),
+        "events": dict.fromkeys(
+            (
+                *filter(None, tables["places"].values()), *tables["events"].values(), *tables["end_events"].values(),
+                *(option for choice in tables["choices"].values() for option in choice["options"]),
+            ),
+            EVENT_READ,
+        ),
+        "stories": dict.fromkeys(tables["stories"].values(), STORY_READ),
+    }
+    for table, rows in finished.items():
+        for key, value in rows.items():
+            if deep.status(table, key) < value:
+                deep.put((table, key), value)
+    for node_id, choice in tables["choices"].items():
+        picked = [CHOICE_SELECTED] * len(choice["options"])
+        if deep.view["choices"].get(node_id) != picked:
+            deep.put(("choices", node_id), picked)
+    for tech_id, branch_id in tables["tech_defaults"].items():
+        held = deep.view["techTrees"].get(tech_id)
+        if held is None or held["state"] < TECH_ACTIVED:
+            deep.put(("techTrees", tech_id), {"state": TECH_ACTIVED, "branch": branch_id})
+    for chapter_id, item_id in (row for rows in tables["logs"].values() for row in rows):
+        held = deep.view["logs"].get(chapter_id, [])
+        if item_id not in held:
+            deep.put(("logs", chapter_id), [*held, item_id])
+    # The map is the player's own from here on: no login resets it or takes the chest missions back.
+    _store(player_data).update(template_checked=timestamp, kept=True)
+
+
 from .routes import router  # the routes import the rules above
 
 ENTRY = Content(
@@ -802,5 +851,6 @@ ENTRY = Content(
     synced=sync_deep_sea,
     battle_settled=record_deep_sea_battle,
     furniture_rewards=deep_sea_furniture_rewards,
+    retro_graduated=graduate_deep_sea,
     router=router,
 )

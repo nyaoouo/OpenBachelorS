@@ -1,7 +1,7 @@
 from collections import Counter
-from functools import wraps
+from functools import cache, wraps
 
-from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, DISPLAY_META_TABLE, GACHA_TABLE
+from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, DISPLAY_META_TABLE, GACHA_TABLE, STAGE_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import (
     CONSUMABLE_REWARDS,
@@ -28,6 +28,68 @@ TICKET_TABLES = ("limitTenGachaItem", "linkageGachaItem")
 # Status of one claim in the client's sign-in histories.
 CLAIMED, CLAIMABLE = 0, 1
 COUNTED_DAYS = "opening_activity_checkin_day"
+
+
+def require_battle_window(player_data, activity_id, activity_ids, closed):
+    """Require an active battle period and return the time used for the check."""
+    from ..content.requests import refused
+    from ..side_story.events import current_side_story_battle_end, side_story_can_enter, side_story_rewards_open
+    from ..util.faketime import faketime
+
+    now = int(faketime())
+    end = current_side_story_battle_end(activity_id) if activity_id in activity_ids else None
+    if end is None or now > end or not side_story_rewards_open(now, activity_id) or not side_story_can_enter(player_data):
+        raise refused(closed)
+    return now
+
+
+def update_medal_counter(player_data, activity, rule, count, target, timestamp):
+    from ..medals.activity import award_opening_side_story_medal
+    from ..medals.activity_battle import publish_counter_progress
+
+    if count < target:
+        publish_counter_progress(player_data, activity, rule, timestamp, count, target)
+    else:
+        award_opening_side_story_medal(player_data, rule, timestamp, activity_id=activity["id"])
+
+
+def count_medal(player_data, activity_id, template, count, timestamp, *, target_index=1):
+    """Update medals whose template compares one shared count with a table threshold."""
+    from ..medals.activity import medal_activity_basic
+    from ..medals.activity_battle import battle_medal_rules
+
+    activity = medal_activity_basic(activity_id)
+    for rule in battle_medal_rules(activity, {template}):
+        update_medal_counter(player_data, activity, rule, count, int(rule["unlockParam"][target_index]), timestamp)
+
+
+@cache
+def stage_locks():
+    return {fog["stageId"]: fog for _, fog in const_json_loader[STAGE_TABLE]["stageFogInfo"]}
+
+
+def unlock_with_item(player_data, stage_id, closed, missing, *, lock_id=None):
+    """Consume a fog key only for a new stage whose predecessor is cleared."""
+    from ..quest.stage import _new_opening_stage_record, has_cleared_opening_stage
+    from ..side_story.events import side_story_stage_is_open
+    from ..util.faketime import faketime
+
+    stages = player_data["dungeon"]["stages"]
+    # An original and its rerun can have different locks for the same stage.
+    fog = stage_locks().get(stage_id) if lock_id is None else const_json_loader[STAGE_TABLE]["stageFogInfo"][lock_id]
+    if fog is None or not side_story_stage_is_open(const_json_loader[STAGE_TABLE]["stages"][stage_id], int(faketime())):
+        return closed
+    if stage_id in stages:
+        return None
+    if not has_cleared_opening_stage(player_data, fog["preposedStageId"]):
+        return "请先通关前置关卡"
+    item, cost = fog["unlockItemId"], fog["unlockItemNum"]
+    inventory = player_data["inventory"]
+    if item not in inventory or inventory[item] < cost:
+        return missing
+    inventory[item] -= cost
+    stages[stage_id] = _new_opening_stage_record(stage_id)
+    return None
 
 
 def battle_kills(summary):

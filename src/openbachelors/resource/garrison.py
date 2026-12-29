@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from ..modes.auto_chess_perm.retained import restore_tables
+from ..side_story import retained
 from ..util.const_json_loader import const_json_loader
 from . import entry_hub, garrison_table, stock_base
 from .gacha_bundle import read_bundle
@@ -41,6 +42,7 @@ def preload(names):
 @dataclass(frozen=True)
 class Repair:
     tables: dict
+    event_tables: dict
     inputs: dict[str, AssetInput]
     archives: dict[str, AssetInput]
     routes: list
@@ -72,6 +74,10 @@ def plan(stock, sources, graph):
             inputs[hub] = sources.input_for_member(stock, hub)
         except stock_base.StockError as error:
             stock_base.log_unsupported("garrison:entry", f"卫戍协议找不到入口索引：{error}")
+    event_tables = dict(retained.client_tables(stock))
+    for name, kind in event_tables.items():
+        inputs[name] = sources.input_for_member(stock, name)
+        tables.setdefault(name, (kind, {}))
     if not inputs and not routes:
         return None
 
@@ -103,10 +109,10 @@ def plan(stock, sources, graph):
         component = offset + row["component"] if "component" in row else None
         route = BundleRoute(name, row.get("cacheable", False), component, deps(row, "direct"), deps(row, "closure"))
         routes.append(BundleIndexEdit(name, None, route))
-    return Repair(tables, inputs, archives, routes)
+    return Repair(tables, event_tables, inputs, archives, routes)
 
 
-def append(patches, plan, stock, sources, acquired, members, read_payload):
+def append(patches, plan, stock, sources, acquired, members, read_payload, window):
     if not plan:
         return {}
     for name, asset in plan.inputs.items():
@@ -114,7 +120,8 @@ def append(patches, plan, stock, sources, acquired, members, read_payload):
             members[name] = sources.read_member(stock, name, acquired[asset])
     for name, (kind, rows) in plan.tables.items():
         if name in members:
-            garrison_table.restore(patches, name, members[name], rows, kind)
+            events = name in plan.event_tables
+            garrison_table.restore(patches, name, members[name], rows, kind, events=events, reopen=window if events else None)
 
     pins = record()["bundles"]
     # One unavailable archive must not hide independent assets such as the entry or a stage.

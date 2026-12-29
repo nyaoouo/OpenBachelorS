@@ -1,0 +1,516 @@
+{
+  "format": 1,
+  "activity": "act7sre",
+  "bundles": [
+    {
+      "name": "activity/[uc]act7sre.ab",
+      "file": "activity_[uc]act7sre.dat",
+      "memberSha256": "c987480cc8f2d2c688adcda7b631b9e50ea294e132caf0faa77eb07950ee89d1",
+      "metadata": {
+        "hash": "ff2162d7aa660e41795d413b059b37ec",
+        "md5": "ff2162d7aa660e41795d413b059b37ec"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act7sre/activity_commonassets.ab",
+          "local/history/act7sre/ui_[uc]stage.ab",
+          "arts/ui/[uc]common.970fee.ab"
+        ],
+        "closure": [
+          "local/history/act7sre/activity_commonassets.ab",
+          "local/history/act7sre/ui_[uc]stage.ab",
+          "arts/ui/[uc]common.970fee.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act7sre/activity_commonassets.ab",
+      "file": "local_history_act7sre_activity_commonassets.dat",
+      "memberSha256": "5fa3d28f9b2d3af07be853668fd5a1b8ca00542e848633d7860511900ef95e18",
+      "metadata": {
+        "hash": "d35016bb41cb4b654492893df82d522a",
+        "md5": "d35016bb41cb4b654492893df82d522a"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act7sre/arts_ui_stage_[uc]homeentry.ab",
+      "file": "local_history_act7sre_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "1fa697f9d192e02fe1e27c20a1fdc5158390098bc524572f9c4b900b44277193",
+      "metadata": {
+        "hash": "186fb579d5841cfa47aedff57ef06fbf",
+        "md5": "186fb579d5841cfa47aedff57ef06fbf"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act7sre/ui_[uc]stage.ab",
+      "file": "local_history_act7sre_ui_[uc]stage.dat",
+      "memberSha256": "badfda0b13fe9f3982d54f0064b68d6c6fe8a427552ff610b845cee995df59e9",
+      "metadata": {
+        "hash": "ba302ac906d98aa2c2b31ef933a3b687",
+        "md5": "ba302ac906d98aa2c2b31ef933a3b687"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_h1_act7sre_0.ab",
+      "file": "spritepack_ui_zone_home_theme_h1_act7sre_0.dat",
+      "memberSha256": "8b77d1f4686f7d2f8676e8dc041cb072013ebeb32c18c3eaf6db11c9606a966b",
+      "metadata": {
+        "hash": "5fe9b1bec44900ddfcc29a7ca1535291",
+        "md5": "affe6dc7ea51138f15bfcd37f7b78cf6"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/content",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "content",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/content.asset"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_10_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_10_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_10_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_11_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_11_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_11_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_13_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_13_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_13_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_1_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_1_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_1_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_2_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_2_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_2_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_2_2",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_2_2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_2_2.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_3_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_3_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_3_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_4_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_4_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_4_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_5_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_5_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_5_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_6_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_6_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_6_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_7_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_7_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_7_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_8_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_8_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_8_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_ad_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_ad_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_ad_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_ad_2",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_ad_2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_ad_2.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_ad_3",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_ad_3",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_ad_3.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_co_c_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_co_c_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_co_c_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_co_c_2",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_co_c_2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_co_c_2.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_co_c_3",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_co_c_3",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_co_c_3.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_co_r_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_co_r_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_co_r_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/content/newstextpic_co_s_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstextpic_co_s_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/content/newstextpic_co_s_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/large/central_journal_mainlogo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "central_journal_mainlogo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/large/central_journal_mainlogo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/large/kawalerielki_sports_mainlogo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "kawalerielki_sports_mainlogo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/large/kawalerielki_sports_mainlogo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/large/newslogolarge",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newslogolarge",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/large/newslogolarge.asset"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/large/red_wine_mainlogo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "red_wine_mainlogo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/large/red_wine_mainlogo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/large/special_letter_mainlogo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "special_letter_mainlogo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/large/special_letter_mainlogo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/small/central_journal_logo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "central_journal_logo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/small/central_journal_logo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/small/kawalerielki_sports_logo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "kawalerielki_sports_logo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/small/kawalerielki_sports_logo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/small/newslogo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newslogo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/small/newslogo.asset"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/small/red_wine_logo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "red_wine_logo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/small/red_wine_logo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/logo/small/special_letter_logo",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "special_letter_logo",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/logo/small/special_letter_logo.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_1.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_10",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_10",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_10.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_11",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_11",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_11.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_12",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_12",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_12.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_13",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_13",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_13.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_14",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_14",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_14.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_15",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_15",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_15.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_2",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_2.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_3",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_3",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_3.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_4",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_4",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_4.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_5",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_5",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_5.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_6",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_6",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_6.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_7",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_7",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_7.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_8",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_8",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_8.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/newstitlepic_9",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "newstitlepic_9",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/newstitlepic_9.png"
+    },
+    {
+      "address": "activity/[uc]act7sre/newsimg/title/title",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "title",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/newsimg/title/title.asset"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/act7sre_activity_stage",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "act7sre_activity_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/act7sre_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/act7sre_template_shop",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "act7sre_template_shop",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/act7sre_template_shop.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/mission_obj_view",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "mission_obj_view",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/mission_obj_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/news_img_obj",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "news_img_obj",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/news_img_obj.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/news_obj_view",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "news_obj_view",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/news_obj_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/news_text_obj",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "news_text_obj",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/news_text_obj.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/news_title_obj",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "news_title_obj",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/news_title_obj.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/res_holder",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/state/mission_state",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "mission_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/state/mission_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/state/news_state",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "news_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/state/news_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/templateshop_shop_act7sre",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "templateshop_shop_act7sre",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/templateshop_shop_act7sre.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/title_shop_act7sre",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "title_shop_act7sre",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/title_shop_act7sre.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/prefabs/trackpoint_new",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "trackpoint_new",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/prefabs/trackpoint_new.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/zonemaps/btn_stage_act7sre",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "btn_stage_act7sre",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/zonemaps/btn_stage_act7sre.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/zonemaps/zone_map_act7sre_zone1",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "zone_map_act7sre_zone1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/zonemaps/zone_map_act7sre_zone1.prefab"
+    },
+    {
+      "address": "activity/[uc]act7sre/zonemaps/zone_map_act7sre_zone2",
+      "bundle": "activity/[uc]act7sre.ab",
+      "asset": "zone_map_act7sre_zone2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act7sre/zonemaps/zone_map_act7sre_zone2.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act7sre",
+      "bundle": "local/history/act7sre/arts_ui_stage_[uc]homeentry.ab",
+      "asset": "act7sre",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/[uc]homeentry/act7sre.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act7sre",
+      "bundle": "spritepack/ui_zone_home_theme_h1_act7sre_0.ab",
+      "asset": "act7sre",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/hometheme/act7sre.png"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act7sre",
+    "theme": "arts/ui/stage/hometheme/act7sre"
+  },
+  "monoScripts": [],
+  "assetMap": [
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "templateshop_shop_act7sre",
+      "value": {
+        "resPath": "Activity/[UC]act7sre/Prefabs/act7sre_template_shop",
+        "activity": "act7sre"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "title_shop_act7sre",
+      "value": {
+        "resPath": "Activity/[UC]act7sre/Prefabs/act7sre_template_shop",
+        "activity": "act7sre"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act7sre_zone1",
+      "value": {
+        "resPath": "Activity/[UC]act7sre/ZoneMaps/zone_map_act7sre_zone1",
+        "activity": "act7sre"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act7sre_zone2",
+      "value": {
+        "resPath": "Activity/[UC]act7sre/ZoneMaps/zone_map_act7sre_zone2",
+        "activity": "act7sre"
+      }
+    }
+  ]
+}

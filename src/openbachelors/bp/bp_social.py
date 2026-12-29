@@ -16,6 +16,7 @@ from ..social.friends import (
     friend_and_sent_lists,
     friend_details,
     friend_ids,
+    name_card_with_status,
     social_context,
     sort_friends,
     process_opening_friend_request,
@@ -62,6 +63,13 @@ async def social_getFriendList(player_data, request: Request):
 async def social_searchPlayer(player_data, request: Request):
     payload = await request.json()
     return friend_details(player_data, payload["idList"], "players")
+
+
+@opening_router.post("/social/getNameCardWithStatus")
+@player_data_decorator
+async def social_getNameCardWithStatus(player_data, request: Request):
+    payload = await request.json()
+    return name_card_with_status(player_data, payload["uid"])
 
 
 @opening_router.post("/social/getFriendRequestList")

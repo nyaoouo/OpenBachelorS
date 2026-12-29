@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "Reopen 长夜临光 as act13sre, approved in unit 79. CN notice 2022096577 and activity_table TYPE_ACT13SIDE.", "recorded": "2026-12-28"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS https://prts.wiki/w/长夜临光2022#商业展销 lines 864-903, 26 goods in 3 groups including five price steps for 野鬃. Lines 908-921 match all 14 furniture caps and rates in replicate_table.act13sre (2000 REP_COIN).", "recorded": "2026-12-28"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 2022096577 via PRTS https://prts.wiki/w/长夜临光2022/活动公告 line 61. 耀骑士临光, 焰尾, 蚀清, 野鬃, 正义骑士号 resolved against character_table.", "recorded": "2026-12-28"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 22-09-26-11-53-32-47046f act_asset_map TEMPLATE_SHOP and ZONE_MAP for act13sre. Base 26-12-23-16-37-55-81331393 already holds all 25 distinct act13side levels and scenes.", "recorded": "2026-12-28"}
+]

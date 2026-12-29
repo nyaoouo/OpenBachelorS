@@ -195,6 +195,21 @@ def resume_closed_story(world):
         _refresh_story_pins(world, state)
 
 
+def finish_story(world, rows, extra):
+    """Bring a story in progress to its end; `rows` and `extra` are the standard world, live or suspended."""
+    if world.extra.get(STORY_ORIGIN_KEY) == "ready":
+        world.extra[STORY_ORIGIN_KEY] = "closed"
+    state = extra.get(STORY_KEY)
+    if not state or all(state.get(key) == "finished" for key in ("step", "miner", "cook")):
+        return
+    state.update(step="finished", miner="finished", cook="finished")
+    state.setdefault("minerDay", rows["main"]["game"]["day"])
+    state["clearedGates"] += [gate for gate in _GATES if gate not in state["clearedGates"]]
+    view = _story_view(rows, state, world.extra[STORY_ORIGIN_KEY])
+    _project_story_pins(rows["main"], state["step"], view)
+    refresh_story_quests(rows, state, ())
+
+
 def offer_story_intro(world):
     origin = world.extra.get(STORY_ORIGIN_KEY)
     game = world._game()

@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from functools import cache
 
-from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, GACHA_DATA, GACHA_TABLE, RETRO_TABLE
+from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, CHARACTER_TABLE, GACHA_DATA, GACHA_TABLE, RETRO_TABLE
 from ..gacha.professions import LOCAL_POOLS
 from ..gacha.supplements import pool_up_supplements
 from ..side_story.records import RECORDS
@@ -159,6 +159,18 @@ def activity_fields(record, basic):
     activity = const_json_loader[ACTIVITY_TABLE]
     entry = record.reopen
     words = [basic["name"], entry.type, *_date_words(basic["startTime"])]
+    if record.collection:
+        words.extend(record.collection["keywords"].copy())
+        words.extend(record.collection["editions"].copy())
+        return _fields([], words)
+    if entry.type == "UNIQUE_ONLY":
+        items = [item["rewardItem"] for _, item in activity["dynActs"][record.id]["itemList"]]
+        operators = [item["id"] for item in items if item["type"] == "CHAR"]
+        furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
+        names = [const_json_loader[CHARACTER_TABLE][key]["name"] for key in operators]
+        names.extend(furniture[item["id"]]["name"] for item in items if item["type"] == "FURN")
+        words.extend(["签到", "赠送干员", "家具", *_operator_words(operators), *names])
+        return {**_fields([], words), "partner": "赠送" + "、".join(names)}
     if entry.kind == "rerun":
         words.append("复刻")
     if entry.type == "MINISTORY":
@@ -198,4 +210,7 @@ def add_activity_fields(rows):
     for row in rows:
         basic = basic_info[row["id"]]
         row["startTime"] = basic["startTime"]
-        row.update(activity_fields(RECORDS.get(row["id"]), basic))
+        record = RECORDS.get(row["id"])
+        if record.collection:
+            row["name"] = record.collection["name"]
+        row.update(activity_fields(record, basic))

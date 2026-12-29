@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "activity": "act1unique",
+  "bundles": [
+    {
+      "name": "activity/[uc]act1unique.ab",
+      "file": "activity_[uc]act1unique.dat",
+      "memberSha256": "6200ecf5adf6800f7f04b25816f4a090c5e0f02878057a9dfabd5c5d5844ca57",
+      "metadata": {
+        "hash": "d07cc615b6cc00a7122f4927f7093821",
+        "md5": "c20703d00d61c75e184ef64109f9f255",
+        "thash": "WR+or5QcmudE"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1unique/arts_ui_[uc]common.ab",
+      "file": "local_history_act1unique_arts_ui_[uc]common.dat",
+      "memberSha256": "41a1980abdb3e0855246dc5f1c9d78adce057ccf6378cb4a7e88047031a9e205",
+      "metadata": {
+        "hash": "3b75e4de6f220fc57e1993f9f7f38ba0",
+        "md5": "3b75e4de6f220fc57e1993f9f7f38ba0",
+        "thash": "uE43J1b3M+bU"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "ui/activity/act1unique.ab",
+      "file": "ui_activity_act1unique.dat",
+      "memberSha256": "6959d964a946a937b35adcf224976a95a38cb1b8a33e1ac0d8844739721c9db5",
+      "metadata": {
+        "hash": "a66bf41ee7106423b8c1920ace3a00d9",
+        "md5": "a66bf41ee7106423b8c1920ace3a00d9",
+        "thash": "UJOxBD+oKV3I"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1unique/arts_ui_[uc]common.ab"
+        ],
+        "closure": [
+          "local/history/act1unique/arts_ui_[uc]common.ab"
+        ]
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act1unique/act1unique",
+      "bundle": "activity/[uc]act1unique.ab",
+      "asset": "act1unique",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1unique/act1unique.prefab"
+    },
+    {
+      "address": "activity/[uc]act1unique/prefabs/res_holder",
+      "bundle": "activity/[uc]act1unique.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1unique/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "ui/activity/act1unique/act1unique_item_card",
+      "bundle": "ui/activity/act1unique.ab",
+      "asset": "act1unique_item_card",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1unique/act1unique_item_card.prefab"
+    },
+    {
+      "address": "ui/activity/act1unique/act_dlg",
+      "bundle": "ui/activity/act1unique.ab",
+      "asset": "act_dlg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1unique/act_dlg.prefab"
+    },
+    {
+      "address": "ui/activity/act1unique/unique_only_item_card_prefab",
+      "bundle": "ui/activity/act1unique.ab",
+      "asset": "unique_only_item_card_prefab",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1unique/unique_only_item_card_prefab.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

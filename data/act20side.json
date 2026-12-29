@@ -1,0 +1,9 @@
+{
+  "welcomeTokens": 1000,
+  "race": {
+    "act20side_sp01": {"seconds": 60, "damageStep": 100, "grades": [160, 260, 360]},
+    "act20side_sp02": {"seconds": 90, "damageStep": 150, "grades": [160, 260, 360]}
+  },
+  "score": {"damageCap": 250, "blockedPenalty": 20, "timeCap": 100, "ticksPerSecond": 4294967296},
+  "judging": {"rounds": 3, "gold": 2000, "extraPartChance": 0.5}
+}

@@ -199,6 +199,14 @@ def grant_opening_meeting_furniture(building):
         ensure_opening_furniture_stock(furniture, item_id, custom["furnitures"][item_id]["quantity"])
 
 
+def unlock_opening_music(building, music_id):
+    state = building["music"]["state"]
+    if music_id not in state:
+        state[music_id] = {"progress": None, "unlock": True}
+    elif not state[music_id]["unlock"]:
+        state[music_id]["unlock"] = True
+
+
 def dormitory_starter_furniture_ids():
     """The 初始配套 set (furni_set_warehouse) listed in defaultFurnitures for the dormitory prefab."""
     data = const_json_loader[BUILDING_DATA]
@@ -323,6 +331,7 @@ def get_room_initial_data(room_id, timestamp, *, multiplier=1):
         room["refreshCount"] = 0
     if room_id == "MEETING":
         room["infoShare"] = {"ts": 0, "reward": 0}
+        room["messageLeave"]["lastVisitTs"] = 0
     return room
 
 

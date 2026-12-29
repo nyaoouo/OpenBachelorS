@@ -52,6 +52,7 @@ from ..const.filepath import (
     CRISIS_V2_TABLE,
     CHAR_META_TABLE,
 )
+from .. import content
 from ..modes.sandbox_perm import TOPICS
 from .const_json_loader import const_json_loader, ConstJson, ConstJsonLike, SavableThing
 from ..medals.building import furniture_stock_increases, refresh_opening_furniture_acquisition_medals
@@ -1561,6 +1562,7 @@ def player_data_decorator(func):
 
         delta_response = player_data.build_delta_response()
         if player_data.is_opening:
+            content.project_side_story(player_data, delta_response["modified"], delta_response["deleted"])
             for topic in TOPICS:
                 topic.project(player_data, delta_response["modified"], delta_response["deleted"])
             project_reclamation_archive(delta_response["modified"], player_data)

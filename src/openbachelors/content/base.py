@@ -39,5 +39,10 @@ class Content(Entry):
     battle_settled: Callable[[object, dict, dict, dict, int], None] | None = None
     # after a story stage is finished: (player_data, stage_id, response, timestamp)
     story_finished: Callable[[object, str, dict, int], None] | None = None
+    # the admin graduates the main story, after its stage records are written: (player_data, timestamp)
+    graduated: Callable[[object, int], None] | None = None
+    # the admin graduates the permanent stories, after their stage records are written, once per story:
+    # (player_data, retro_id, timestamp)
+    retro_graduated: Callable[[object, str, int], None] | None = None
     # furniture this content can award, which the shop then leaves out: (timestamp)
     furniture_rewards: Callable[[int], Iterable[dict]] | None = None

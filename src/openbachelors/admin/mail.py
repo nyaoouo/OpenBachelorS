@@ -133,7 +133,8 @@ def mail_item_ids_by_type(item_table):
         },
         "VOUCHER_MGACHA": {
             item_id for item_id, voucher in const_json_loader[MATERIAL_VOUCHER_CATALOG]
-            if is_fixed_material_voucher(voucher) or is_weighted_material_voucher(voucher.copy())
+            if ("redeemOnly" not in voucher or not voucher["redeemOnly"])
+            and (is_fixed_material_voucher(voucher) or is_weighted_material_voucher(voucher.copy()))
         },
         "VOUCHER_PICK": {
             item_id for item_id, voucher in depot_vouchers

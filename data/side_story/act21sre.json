@@ -1,0 +1,56 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT21SIDE", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "食品安全部",
+    "source": "https://prts.wiki/w/叙拉古人2023#食品安全部",
+    "groups": [
+      [
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30125", "price": 100, "limit": 1},
+        {"id": "30145", "price": 100, "limit": 1},
+        {"id": "31044", "price": 35, "limit": 3},
+        {"id": "31024", "price": 35, "limit": 3},
+        {"id": "30054", "price": 35, "limit": 3},
+        {"id": "30084", "price": 35, "limit": 3},
+        {"id": "31014", "price": 30, "limit": 3},
+        {"id": "30014", "price": 25, "limit": 3},
+        {"id": "furni_court_hole_01", "price": 110, "limit": 1},
+        {"id": "furni_court_board_01", "price": 90, "limit": 1},
+        {"id": "furni_court_hanger_01", "price": 90, "limit": 1},
+        {"id": "furni_court_bookcase_01", "price": 85, "limit": 1}
+      ],
+      [
+        {"id": "30023", "price": 8, "limit": 5},
+        {"id": "30103", "price": 15, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 8},
+        {"id": "30042", "price": 3, "limit": 8},
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "3211", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1028_texas2", "char_4065_judge", "char_427_vigil", "char_4014_lunacu"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act21side",
+    "routes": ["TEMPLATE_SHOP"],
+    "levelAliases": {
+      "Activities/ACT21side/Mission/level_act21side_01_m": "Activities/ACT21side/level_act21side_01",
+      "Activities/ACT21side/Mission/level_act21side_02_m": "Activities/ACT21side/level_act21side_02",
+      "Activities/ACT21side/Mission/level_act21side_03_m": "Activities/ACT21side/level_act21side_03",
+      "Activities/ACT21side/Mission/level_act21side_04_m": "Activities/ACT21side/level_act21side_04",
+      "Activities/ACT21side/Mission/level_act21side_05_m": "Activities/ACT21side/level_act21side_05",
+      "Activities/ACT21side/Mission/level_act21side_06_m": "Activities/ACT21side/level_act21side_06"
+    }
+  }
+}

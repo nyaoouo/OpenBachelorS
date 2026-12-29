@@ -1,0 +1,2486 @@
+{
+  "format": 1,
+  "activity": "act4fun",
+  "bundles": [
+    {
+      "name": "activity/[uc]act7fun.ab",
+      "file": "activity_[uc]act7fun.dat",
+      "memberSha256": "de19cd6ad4b1a85fc3a2aa1e75d70b4ea7092c158085a73082f3fa0214164df4",
+      "metadata": {
+        "hash": "e72f3e75e88b7c56fce8d1207debba74",
+        "md5": "edac89bb2dbcfdb63fe39fc2b6ce29bd"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "file": "anon_2a0fc37daae69d7b212113a5c8a6495c.dat",
+      "memberSha256": "fe37fccc9dc321ad11a520177374a3cced347981db40a765504ec16876f86397",
+      "metadata": {
+        "meta": 1,
+        "hash": "b12568b4d61a93d753fb84bf1c8db7aa",
+        "md5": "b12568b4d61a93d753fb84bf1c8db7aa"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_doss_shore/animation/s_outworld_water.ab",
+      "file": "arts_maps_map_doss_shore_animation_s_outworld_water.dat",
+      "memberSha256": "38c639a592741ae8f06bda49eed854fbb8483a2a5898c0c4d4d36a856def73e6",
+      "metadata": {
+        "hash": "2c79821388832e5728f2454bf3e80ceb",
+        "md5": "d4dbcd20699203a99ccb2d796f5c768a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+      "file": "arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat",
+      "memberSha256": "9d031c59a9c53b121eb51cf6cff68ac6cb0bf8a1454cefd2aa4f41b863799863",
+      "metadata": {
+        "hash": "a7172b06f78cf27c9f21592825720428",
+        "md5": "0e04287c57d6af3a019a9e67fc04d456"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_gobi/animation/gobi 1.ab",
+      "file": "arts_maps_map_gobi_animation_gobi 1.dat",
+      "memberSha256": "788902e87ad29665f89e9311de1e40b374c5f1d3c710a04d88dc72ec0f33487c",
+      "metadata": {
+        "hash": "4cfa6885097f8ed90491d44e2530a496",
+        "md5": "df6824416763398a803f1ca04576172a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_gobi/bkg_mesh.ab",
+      "file": "arts_maps_map_gobi_bkg_mesh.dat",
+      "memberSha256": "567d2e32c9d0002ac8fcc1a511f2e23c9f7bcf9722a6f4a80eabc96f24f102c2",
+      "metadata": {
+        "hash": "39978b2f21282a3c1953b2acb8256f68",
+        "md5": "d7ec4423f2edab36be1b98ff648185ff"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "arts/maps/map_gobi/res.422ac7.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_gobi/mesh/ship_trap.ab",
+      "file": "arts_maps_map_gobi_mesh_ship_trap.dat",
+      "memberSha256": "5e1bf013db015fe097dd4b31c8b134c9eee934f81f6c77dc923c20bb515f39a1",
+      "metadata": {
+        "hash": "a82547e5cd5fcc7979d1ea0894d379c3",
+        "md5": "f1ab865a697c8e27cc14b8e3bcc8a944"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "arts/maps/map_gobi/res.422ac7.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01.ab",
+      "file": "scenes_activities_act17d7_level_act17d7_01_level_act17d7_01.dat",
+      "memberSha256": "56ce19cd00812b1698005f7ef04abf3961007df54db503fa31545112b47b2a79",
+      "metadata": {
+        "hash": "ee5dbfd7d53995bd9a9b20bfe9409ef8",
+        "md5": "b0230d272acc6be6914e33964d71aa9c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/background_mesh/bg_lmc.9eb091.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata.ab",
+      "file": "scenes_activities_act17d7_level_act17d7_01_level_act17d7_01_lightingdata.dat",
+      "memberSha256": "258738b696130f73993c76c8aaa74e37eee89401a808f2acd05a8139b31c3f1d",
+      "metadata": {
+        "hash": "00cdbb3b5fd1bea0af3e17ebb56e8504",
+        "md5": "5ecc7f73adfaf178084ab302c287ad57"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01.ab",
+      "file": "scenes_activities_act3fun_level_act3fun_01_level_act3fun_01.dat",
+      "memberSha256": "9837ce6aa9e7b0a201efba9b1723914b23573e9a7e92a1b53022f94d501ff93a",
+      "metadata": {
+        "hash": "47cf0138558db82d859100d69479f89e",
+        "md5": "235dd9acb5e817cf4d7b441d38a49fd0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "activity/[uc]actfun.e785a5.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_gobi/animation/gobi 1.ab",
+          "arts/maps/map_gobi/bkg_mesh.ab",
+          "arts/maps/map_gobi/mesh/ship_trap.ab",
+          "arts/maps/map_gobi/res.422ac7.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "ui/activity/actfun.5b896f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.ab",
+      "file": "scenes_activities_act3fun_level_act3fun_01_level_act3fun_01_lightingdata.dat",
+      "memberSha256": "1e5650e0c680870e88a9a9fd33c1b0bb239fde7bf9239f70ca362edd23cbd9d6",
+      "metadata": {
+        "hash": "e7e3e51102d9b85acb6d20c4eca8e6c8",
+        "md5": "b73012e0952baee4cc7ff3241d5681c7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02.ab",
+      "file": "scenes_activities_act3fun_level_act3fun_02_level_act3fun_02.dat",
+      "memberSha256": "f95591a8d0848bf2852bdd2c22c525dd4d7309def61616e0c2277d2860eb27f0",
+      "metadata": {
+        "hash": "dbd2e176ed5db6deeb884948ad9fecb3",
+        "md5": "fb02c607c527dc2f461df7f629677ccc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "activity/[uc]actfun.e785a5.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_gobi/animation/gobi 1.ab",
+          "arts/maps/map_gobi/bkg_mesh.ab",
+          "arts/maps/map_gobi/mesh/ship_trap.ab",
+          "arts/maps/map_gobi/res.422ac7.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "ui/activity/actfun.5b896f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.ab",
+      "file": "scenes_activities_act3fun_level_act3fun_02_level_act3fun_02_lightingdata.dat",
+      "memberSha256": "577cb89514cff53aafc3c4271b211605a9f524280a6475e008af926498fd2fcf",
+      "metadata": {
+        "hash": "ad44f26bea273a88a5403f628e796297",
+        "md5": "b3d953ec56e083a8a371f943573ff8af"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03.ab",
+      "file": "scenes_activities_act3fun_level_act3fun_03_level_act3fun_03.dat",
+      "memberSha256": "4ca33edef1cdd867463599e2833bfb11e37eb5bc331ea84111678cde01808b34",
+      "metadata": {
+        "hash": "81776ffc0a1dd9640b96dc01db040e10",
+        "md5": "a2c85ba6b83859e47ff2cf3acf45f88f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "activity/[uc]actfun.e785a5.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_gobi/animation/gobi 1.ab",
+          "arts/maps/map_gobi/bkg_mesh.ab",
+          "arts/maps/map_gobi/mesh/ship_trap.ab",
+          "arts/maps/map_gobi/res.422ac7.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "ui/activity/actfun.5b896f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.ab",
+      "file": "scenes_activities_act3fun_level_act3fun_03_level_act3fun_03_lightingdata.dat",
+      "memberSha256": "19a8209a83a67cfcb3767bb4e74e52878550bf0316190f06945fed4e83f1f9a3",
+      "metadata": {
+        "hash": "2fd00a2ba28fc71883f30280cf514e8d",
+        "md5": "4d7599318560977668550b9d4237f7a9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_01_level_act4fun_01.dat",
+      "memberSha256": "c2ebd775ebb79b41174e5c75bbf9481786118d6f930e60e18ddeba1738d98829",
+      "metadata": {
+        "hash": "6190fdb2f9c51b3131e7ffee22e2a615",
+        "md5": "636686a0d69c7f37b97ade33e6c741cc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_jungle/background_mesh/bg_jungle.cd99a9.ab",
+          "arts/maps/map_jungle/res.cb427a.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_01_level_act4fun_01_lightingdata.dat",
+      "memberSha256": "a7d19b07f5d7bd7c0320f155b662bb176f6f635eff2b24b4b7bbe35636d368d7",
+      "metadata": {
+        "hash": "5c7518eda4ec5ee3bc683200234fa133",
+        "md5": "ffaaaa724fa92aba256777f8ed3e6577"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_02_level_act4fun_02.dat",
+      "memberSha256": "c4eaf160f297acc27330b11af6fc67c3b71eab0b003aa8908f5f004cf2c4bde9",
+      "metadata": {
+        "hash": "edd987c39f7933d65935a9d26ea142b4",
+        "md5": "162448b73061c86edb14bb63e6a7ef8c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_02_level_act4fun_02_lightingdata.dat",
+      "memberSha256": "4d2e4af327df59f6059e6d68e6b614069f876fd19d18427eb4e0a5a9cd5e9164",
+      "metadata": {
+        "hash": "e369d36b6c7c5bf7293efd4d9bec2637",
+        "md5": "f3dda32ded1e057fe9ca39806a20a560"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_03_level_act4fun_03.dat",
+      "memberSha256": "5ecf2fab08d1f85c32483486b5084df3cc547cd93864f1e345798a86323377fd",
+      "metadata": {
+        "hash": "ecc8393b0d7970d334c65ca16a5a2cb0",
+        "md5": "50cd27b3284e220fc8e91428345396ff"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_doss_shore/animation/s_outworld_water.ab",
+          "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+          "arts/maps/map_doss_shore/res.2f3d0e.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/watereffectprofile.85c6f2.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "refs/fx/texture/flow.16b2c7.ab",
+          "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.ab",
+          "shaders/dynamicwatertile.65ca13.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/stylizedwater.5fbc2c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_03_level_act4fun_03_lightingdata.dat",
+      "memberSha256": "c27b48e16f1cf23343dfdac591d2b08245acd618e03c1e7ed76a3b4da3a3c418",
+      "metadata": {
+        "hash": "d4961d3bc687baa27e0e376432f5a207",
+        "md5": "8cf552c6ba5f28b926ce579f3063a0ab"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_tr01_level_act4fun_tr01.dat",
+      "memberSha256": "98aff0373076e971b19954dcaecb3d9579e3815fa3604a7afc5b228332a623e2",
+      "metadata": {
+        "hash": "3410e8cb3708904619f726ce9f49cbbc",
+        "md5": "5ab8576d3eb7e513c4a7474fda91ab21"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/s_background_common.8d1d73.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxml2/res.f442d9.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardhighlight.f1a339.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.ab",
+      "file": "scenes_activities_act4fun_level_act4fun_tr01_level_act4fun_tr01_lightingdata.dat",
+      "memberSha256": "d9695c74b818f5aa775b23acb3a992a250e5227d0a2abd6f7a5fa6ea4912e852",
+      "metadata": {
+        "hash": "8d8b3a82541ea3a2177083fbe6f091f0",
+        "md5": "1fbf80563be18e7071d15f1b1b068bb3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01.ab",
+      "file": "scenes_activities_act5fun_level_act5fun_01_level_act5fun_01.dat",
+      "memberSha256": "b3b2dbeec40f2e81a0cd76edbbffa3470bc1fb288f6604943b4c1eb5990724bb",
+      "metadata": {
+        "hash": "f659bfe6960f03232f173c8a5cceb476",
+        "md5": "ac8e5638f450c8a1558109b72a481151"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.ab",
+      "file": "scenes_activities_act5fun_level_act5fun_01_level_act5fun_01_lightingdata.dat",
+      "memberSha256": "f48b39d16a87e206a2dc5c17c0d3cf2abd648e46dba5337d551cfd1b89e56e00",
+      "metadata": {
+        "hash": "7b8ee90684ef83731e4ca78ebb09d452",
+        "md5": "1b1a5109f09cb27fe073fdeb78e7e9f9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02.ab",
+      "file": "scenes_activities_act5fun_level_act5fun_02_level_act5fun_02.dat",
+      "memberSha256": "1201a2091d115e8086be387eab05bc729200b5310126f886737b812924153187",
+      "metadata": {
+        "hash": "9a42708b713f9fc7ca34aef5182e969d",
+        "md5": "7f2a5502716d22b94f162187045db534"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.ab",
+      "file": "scenes_activities_act5fun_level_act5fun_02_level_act5fun_02_lightingdata.dat",
+      "memberSha256": "6eaee3cd3c9b502b96405ef91a39c868a6621caeab2727945fdf76d8c1f48d6e",
+      "metadata": {
+        "hash": "7f101bc3c19ae6017621e3f236205deb",
+        "md5": "37eaeedca0611bef704ebcc2a8339616"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_01_level_act6fun_01.dat",
+      "memberSha256": "6e744bf48b011a92adda06b94514b72bfeb890624cdc2e0f0c53aa28ed4769da",
+      "metadata": {
+        "hash": "ea21ceb73330a9baa9a1d4aa0dcb7fd3",
+        "md5": "5cf8bb2a5137274f2e207516cb0dadfd"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/shadow_01.889fef.ab",
+          "arts/maps/map_chernobog_a/res.fd180f.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_01_level_act6fun_01_lightingdata.dat",
+      "memberSha256": "091a90765c07bfc1488312e25ee0384728ebf09958400f207ff69ac5c97252dd",
+      "metadata": {
+        "hash": "4a55b6d624ea2a880775860e1f423900",
+        "md5": "a61a228aa652e8d52dd21919d2b59e7e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_02_level_act6fun_02.dat",
+      "memberSha256": "2f6cf842da225867678afb8e4c61d7c5b1140ed553960f3b262e549e86118eac",
+      "metadata": {
+        "hash": "1fab980b4b7f1ca4aa41aa19794ed7b2",
+        "md5": "275d29c3e2b006a3e9130b090bc69345"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_02_level_act6fun_02_lightingdata.dat",
+      "memberSha256": "13e4d7a2a1525c7e8f6b9b7a2e196b82df5f28429cbcd51b65103dd22415e58b",
+      "metadata": {
+        "hash": "a9d76bdc27897ab6824c6aeac80427ad",
+        "md5": "7e104f2331bcdcbca4ba8a12da2e495e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_03_level_act6fun_03.dat",
+      "memberSha256": "1287fbc12923bd7125a400e5102a619ba2aa6090f81c148aee4dca1fc64e3a9b",
+      "metadata": {
+        "hash": "a6b8ef25fdc4669244a881fcb1e41630",
+        "md5": "6ee76115a9df28e33484e3f3a4ffa6b7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_wild/res.2b7973.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_03_level_act6fun_03_lightingdata.dat",
+      "memberSha256": "2263601da462835294087ab830201fb72a285874b25fae4e9c965525e3f8b8bf",
+      "metadata": {
+        "hash": "1b46c235b29ac310c0ea9a5139d9675e",
+        "md5": "1c6b0bab55f8a1e866dfa4cfa54d5282"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_04_level_act6fun_04.dat",
+      "memberSha256": "2f9a3b79554a1a17e38c3ac39610efc8ec93d7cef3ba0c0a5a9f173567484849",
+      "metadata": {
+        "hash": "5edaad780ef07780977df5aeb707fe28",
+        "md5": "b32e72d8bd8daf57cc3f289ad20fdc0a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_chernobog_a/res.fd180f.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_04_level_act6fun_04_lightingdata.dat",
+      "memberSha256": "65ea32e34c2a28beae845612cea093cc5f9ab12b54e24846dc3d749e16aefdfd",
+      "metadata": {
+        "hash": "79740867dbe507773ff90eda7f339242",
+        "md5": "6e5e5166f8b413e1f6ca66b23b3b302d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_05_level_act6fun_05.dat",
+      "memberSha256": "af7f20d308b9f158d344d0c2e51be0a9de35301cb1f6d97af28d5a966b956ea3",
+      "metadata": {
+        "hash": "282e6280f91a206c1806a332e643af18",
+        "md5": "ed5ebebcc062404a49fed4400e8b094a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_katzdaleholy/res.e9a36b.ab",
+          "arts/maps/map_kzde/res.e436c9.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_05_level_act6fun_05_lightingdata.dat",
+      "memberSha256": "dd37a1a9824a2614d59b35c9671cb6d27ad3be3ee2ac94c3c010c8d581dadae5",
+      "metadata": {
+        "hash": "701f11f0b5da99b3f61b39c5d09006b3",
+        "md5": "d973ea690e8dc08f0e1f5aebb9127d39"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_06_level_act6fun_06.dat",
+      "memberSha256": "e4b691de7bd05ef66297ba3be50f56bd852a91335ad715b46622f7d54f43f6de",
+      "metadata": {
+        "hash": "38bc12e803ed0c6f2282ed4e8103e45b",
+        "md5": "c8c65633ae4cba3531c45f5d10f445f0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kzde/background_mesh/bg_kzde.7f8038.ab",
+          "arts/maps/map_kzde/res.e436c9.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_06_level_act6fun_06_lightingdata.dat",
+      "memberSha256": "6b35fb1be8b4951f44d4a7c30483e7d3fbca414f5c93c26e0b6cdfdf3a482535",
+      "metadata": {
+        "hash": "f10569423d4af6467308a0d3afdcdda8",
+        "md5": "e06b591cf749b8688c7c5b7d431524d0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_07_level_act6fun_07.dat",
+      "memberSha256": "3f4219bdef218cf5176853a6eaa4581edb16b6155edd2374ed20bdaad2d559ac",
+      "metadata": {
+        "hash": "02ac03a13101cfb61fca27bfc1131e55",
+        "md5": "751e067846beab13ef4b61bfec91a8fc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild/background_mesh/s_background_icewild.9e95b3.ab",
+          "arts/maps/map_icewild/res.476c61.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardice.358b3c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_07_level_act6fun_07_lightingdata.dat",
+      "memberSha256": "1117f92946cbca4d5659752a5969d2b54a380b7e0b2da4378f9f365c929fb1d6",
+      "metadata": {
+        "hash": "e36695581fc5edefff54f8994a141290",
+        "md5": "7914e02b91406b43a06b95504b3312b1"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_08_level_act6fun_08.dat",
+      "memberSha256": "8b66a6d3c8bbd84c7089d87a08cd48dd7e405d13233cac30698eb0bf6400e4c5",
+      "metadata": {
+        "hash": "745885429e58a849f4c35ce4c667d1ca",
+        "md5": "fa5bd2685563ee2043f5a0e7414d9ed5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/common/meshes/shadow_01.889fef.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_deepsea/res.8ca400.ab",
+          "arts/maps/map_seanest/materials/mt_seanest.b87e59.ab",
+          "arts/maps/map_seanest/materials/mt_seanest_background.45cbc3.ab",
+          "arts/maps/map_seanest/materials/mt_seanest_common.d6902a.ab",
+          "arts/maps/map_seanest/materials/mt_seanest_fog.06c33e.ab",
+          "arts/maps/map_seanest/materials/mt_seanest_transparent.caabd7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/watereffectprofile.85c6f2.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standardbloom.7a4c30.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "shaders/stylizedwaterdepth.09a64c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_08_level_act6fun_08_lightingdata.dat",
+      "memberSha256": "57dcd753ba6f66432be84a20dea1150a94330cc74df37387095c7e1ac41b871e",
+      "metadata": {
+        "hash": "13354067eb950a004630e008170028b2",
+        "md5": "1e402096a8005a673acbd05c173e7282"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_sub-1-1_level_act6fun_sub-1-1.dat",
+      "memberSha256": "c624d3797c4e74238f3e82139bcb191f8c27e9d76233780b58b8e56f4c311789",
+      "metadata": {
+        "hash": "9222390787a0e193335a6375d1afe6f8",
+        "md5": "9fa9933941a52042dcd344a764273acb"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_chernobog_a/res.fd180f.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_sub-1-1_level_act6fun_sub-1-1_lightingdata.dat",
+      "memberSha256": "92a9b06a046882465e0c20ce370ae2fdce56754aa99247e2a576001cdae37c90",
+      "metadata": {
+        "hash": "6577478663e8ce5828014cdf5a867fe3",
+        "md5": "a728a9d6475a95b755b4a6dcff0c7d05"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_sub-2-1_level_act6fun_sub-2-1.dat",
+      "memberSha256": "4371827dbf285cc4bb457fd548d2b5e8843ac6b837c3157bce8851c36883a4e6",
+      "metadata": {
+        "hash": "d47592344cfefa002758014820fdf743",
+        "md5": "d5253d8cc8a3b4c6efe63af06ba51125"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_icewild/background_mesh/s_background_icewild.9e95b3.ab",
+          "arts/maps/map_icewild/res.476c61.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardice.358b3c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata.ab",
+      "file": "scenes_activities_act6fun_level_act6fun_sub-2-1_level_act6fun_sub-2-1_lightingdata.dat",
+      "memberSha256": "0e677babaa928b779614cb0c1279fdb2c1c93ed51375b8029509b252d470ee8c",
+      "metadata": {
+        "hash": "0a6f2008ed640dda4905423353ff2645",
+        "md5": "b829862d465d3d3340690da78a6ad4db"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_01_level_act7fun_01.dat",
+      "memberSha256": "e39c86af0b51251d6c34e4eab736e23faa8f16a21463432fe8f42b8a2c36eb74",
+      "metadata": {
+        "hash": "d22be35e3479e8b267253545284b40bb",
+        "md5": "5f61c951d2a14c9821dfa8bfb9e306a8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.ab",
+          "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01_lighting_settings.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_01_level_act7fun_01_lightingdata.dat",
+      "memberSha256": "8f6df061ae3ef2d6abbf8c0fd34bfe3c8eb2afc2326912130505b81837617358",
+      "metadata": {
+        "hash": "02229062d1e70014b44b8e5362ba8d3d",
+        "md5": "7825b2f8ee82516afe7936e5f3683e13"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01_lighting_settings.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_01_level_act7fun_01_lighting_settings.dat",
+      "memberSha256": "d825961730d9db79daf492fbf32847c81f69a664990ca349846dbba9a2d8f694",
+      "metadata": {
+        "hash": "7c1e415e0fa803aad1a3bdd29f9067ba",
+        "md5": "0d1c5806ff6d7dd6ece0ab555b44b1be"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_02_level_act7fun_02.dat",
+      "memberSha256": "2421d178536dd63e8dc4ac8a61914f55b6994bb06f80a77bfb4647394720aa11",
+      "metadata": {
+        "hash": "dde59022945e082ac4e0528a96782ea1",
+        "md5": "7498a6e6b3e087963709f62297a35a2b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.ab",
+          "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02_lighting_settings.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_02_level_act7fun_02_lightingdata.dat",
+      "memberSha256": "22074e43f70d49dc95f8b062c937e19bfa37904690bb52314d62b2a95c53a9d9",
+      "metadata": {
+        "hash": "bc618e89bcb282eeef028a684943e0e4",
+        "md5": "786c02e6d6269b0bbb5d4ea79e60d820"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02_lighting_settings.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_02_level_act7fun_02_lighting_settings.dat",
+      "memberSha256": "9179585e38a97e63364a4462f17bd28750c52c8cbd3162447c8d340de135ab55",
+      "metadata": {
+        "hash": "b57f383aac601537a9efd7d95da12f4f",
+        "md5": "8db821ad40348f14fc25fe3736c6c2ee"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_03_level_act7fun_03.dat",
+      "memberSha256": "6d21b48838b8a1678334c0d206ff21c2ec795d61132dee2ddc39cc838342c77c",
+      "metadata": {
+        "hash": "cc336d5640bac96978e1549cafd3d4c4",
+        "md5": "bb22ab8dd7f8c10650cc8d93fc61ba67"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.ab",
+          "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03_lighting_settings.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_03_level_act7fun_03_lightingdata.dat",
+      "memberSha256": "13405eaad960eebf030278a61a8c726a5da565cc59964cdaecb0b541f51efd16",
+      "metadata": {
+        "hash": "cc98bf900960aac726fd30d9519d0e71",
+        "md5": "3493f3015b7acd909af33bd225f126ad"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03_lighting_settings.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_03_level_act7fun_03_lighting_settings.dat",
+      "memberSha256": "def4eed54c04b632cc49248b8a82f51568dd1dce4105f61e0be04e247019acef",
+      "metadata": {
+        "hash": "74dd47e2b2c8f38f75f431843f824b7e",
+        "md5": "76d47695c8ead50653614cb23bb363fb"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_04_level_act7fun_04.dat",
+      "memberSha256": "519b377ef59d33626c775890da71993409b54656e5aaa99f1d9439621f816ef8",
+      "metadata": {
+        "hash": "139ce74d5fe2c4d85dc88bc30dcf9416",
+        "md5": "07c0c95bd12fabbd366b63eb3ab7a6fb"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_snowvillage/res.e6eda1.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.ab",
+          "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_04_level_act7fun_04_lightingdata.dat",
+      "memberSha256": "febad7adda11ff79b2597510f7ee2c75800c561f77ed7fdf24367ec80c15d26a",
+      "metadata": {
+        "hash": "ffd55cefd72ad76d41069740663796eb",
+        "md5": "c321c7f566d82bfbb29d84d511a4c93a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04_lighting_settings.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_04_level_act7fun_04_lighting_settings.dat",
+      "memberSha256": "24b52afe887b7bc77fb545d3a35f22381b8e9c0e7afb662bc504a653f1b45235",
+      "metadata": {
+        "hash": "5077a493e01e9e234ed618f699614e9d",
+        "md5": "10970bce8c3b5b1be1b0e7f1a686cc2b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_05_level_act7fun_05.dat",
+      "memberSha256": "fa7192d33d477bdef8db06ece344dcaf2120787588775b62c31f303a00daf615",
+      "metadata": {
+        "hash": "d21eb0e8365e454b2bad95853dae41ad",
+        "md5": "c2fb0cd7050fbc5169843f45453167ba"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_snowvillage/res.e6eda1.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.ab",
+          "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_05_level_act7fun_05_lightingdata.dat",
+      "memberSha256": "ac538ef81a25baac08eb597b2de105fe3d921e639cb57823fe37b2776de091a5",
+      "metadata": {
+        "hash": "479d86cd7902e2ea3ad970babd199cc1",
+        "md5": "71a49510e21f61fbb545320fab4f6062"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05_lighting_settings.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_05_level_act7fun_05_lighting_settings.dat",
+      "memberSha256": "7a908fd28400eae99183412fd45eeb65e3dacdba43fc851e1977215303b9bba1",
+      "metadata": {
+        "hash": "336ad9ff6d15a6ec92d5c9c985c53497",
+        "md5": "3003f1aa9767d46a3a75272c01fc7c95"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_06_level_act7fun_06.dat",
+      "memberSha256": "b9e97b80210c83916230c2bc790d099c3f7bcf2c23c91cdbdfd4a43fe7d2ea59",
+      "metadata": {
+        "hash": "ff0bda40863fc7aaf8e75d9ca1650bb4",
+        "md5": "13d19e7b32d7202374dfa2af4c3514c8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_snowvillage/res.e6eda1.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/sceneshadowprofile.292cbd.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.ab",
+          "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standardrealtimeshadow.ff3547.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_06_level_act7fun_06_lightingdata.dat",
+      "memberSha256": "f0ec49002cd393aecdc7dc2059725694af0d01a85db9c3e195c137e9aec0e37e",
+      "metadata": {
+        "hash": "31b8e3408e574c4fd4e20bf4a2b0055a",
+        "md5": "0fade76851d2c39baaa954f3aafbc668"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06_lighting_settings.ab",
+      "file": "scenes_activities_act7fun_level_act7fun_06_level_act7fun_06_lighting_settings.dat",
+      "memberSha256": "641a85a1aee5a7256449337ced89b0014e37928e491b7874a5e2c64cf99ee08d",
+      "metadata": {
+        "hash": "d77c56aa9a5d9f53643469518e0696c8",
+        "md5": "f6dc5d634ed560d1dff3c22033d5112d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act7fun/act7fun",
+      "bundle": "activity/[uc]act7fun.ab",
+      "asset": "act7fun",
+      "path": "dyn/activity/[uc]act7fun/act7fun.prefab"
+    },
+    {
+      "address": "activity/[uc]act7fun/prefab/top_entry_holder",
+      "bundle": "activity/[uc]act7fun.ab",
+      "asset": "top_entry_holder",
+      "path": "dyn/activity/[uc]act7fun/prefab/top_entry_holder.prefab"
+    },
+    {
+      "address": "gamedata/levels/activities/act17d7/level_act17d7_01",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act17d7_01",
+      "path": "dyn/gamedata/levels/activities/act17d7/level_act17d7_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3fun/level_act3fun_01",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act3fun_01",
+      "path": "dyn/gamedata/levels/activities/act3fun/level_act3fun_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3fun/level_act3fun_02",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act3fun_02",
+      "path": "dyn/gamedata/levels/activities/act3fun/level_act3fun_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act3fun/level_act3fun_03",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act3fun_03",
+      "path": "dyn/gamedata/levels/activities/act3fun/level_act3fun_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act4fun/level_act4fun_01",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act4fun_01",
+      "path": "dyn/gamedata/levels/activities/act4fun/level_act4fun_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act4fun/level_act4fun_02",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act4fun_02",
+      "path": "dyn/gamedata/levels/activities/act4fun/level_act4fun_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act4fun/level_act4fun_03",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act4fun_03",
+      "path": "dyn/gamedata/levels/activities/act4fun/level_act4fun_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act4fun/level_act4fun_tr01",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act4fun_tr01",
+      "path": "dyn/gamedata/levels/activities/act4fun/level_act4fun_tr01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5fun/level_act5fun_01",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act5fun_01",
+      "path": "dyn/gamedata/levels/activities/act5fun/level_act5fun_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act5fun/level_act5fun_02",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act5fun_02",
+      "path": "dyn/gamedata/levels/activities/act5fun/level_act5fun_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_01",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_01",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_02",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_02",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_03",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_03",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_04",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_04",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_05",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_05",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_06",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_06",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_07",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_07",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_08",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_08",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_sub-1-1",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_sub-1-1",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_sub-1-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act6fun/level_act6fun_sub-2-1",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act6fun_sub-2-1",
+      "path": "dyn/gamedata/levels/activities/act6fun/level_act6fun_sub-2-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act7fun/level_act7fun_01",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act7fun_01",
+      "path": "dyn/gamedata/levels/activities/act7fun/level_act7fun_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act7fun/level_act7fun_02",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act7fun_02",
+      "path": "dyn/gamedata/levels/activities/act7fun/level_act7fun_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act7fun/level_act7fun_03",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act7fun_03",
+      "path": "dyn/gamedata/levels/activities/act7fun/level_act7fun_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act7fun/level_act7fun_04",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act7fun_04",
+      "path": "dyn/gamedata/levels/activities/act7fun/level_act7fun_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act7fun/level_act7fun_05",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act7fun_05",
+      "path": "dyn/gamedata/levels/activities/act7fun/level_act7fun_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act7fun/level_act7fun_06",
+      "bundle": "anon/2a0fc37daae69d7b212113a5c8a6495c.bin",
+      "asset": "level_act7fun_06",
+      "path": "dyn/gamedata/levels/activities/act7fun/level_act7fun_06.bytes"
+    },
+    {
+      "address": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01",
+      "bundle": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01.ab",
+      "asset": "level_act17d7_01",
+      "path": "dyn/scenes/activities/act17d7/level_act17d7_01/level_act17d7_01.unity"
+    },
+    {
+      "address": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata",
+      "bundle": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act17d7/level_act17d7_01/level_act17d7_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01",
+      "bundle": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01.ab",
+      "asset": "level_act3fun_01",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_01/level_act3fun_01.unity"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata",
+      "bundle": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_01/level_act3fun_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02",
+      "bundle": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02.ab",
+      "asset": "level_act3fun_02",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_02/level_act3fun_02.unity"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata",
+      "bundle": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_02/level_act3fun_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03",
+      "bundle": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03.ab",
+      "asset": "level_act3fun_03",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_03/level_act3fun_03.unity"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata",
+      "bundle": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act3fun/level_act3fun_03/level_act3fun_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01",
+      "bundle": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01.ab",
+      "asset": "level_act4fun_01",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_01/level_act4fun_01.unity"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata",
+      "bundle": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_01/level_act4fun_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02",
+      "bundle": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02.ab",
+      "asset": "level_act4fun_02",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_02/level_act4fun_02.unity"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata",
+      "bundle": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_02/level_act4fun_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03",
+      "bundle": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03.ab",
+      "asset": "level_act4fun_03",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_03/level_act4fun_03.unity"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata",
+      "bundle": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_03/level_act4fun_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01",
+      "bundle": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01.ab",
+      "asset": "level_act4fun_tr01",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01.unity"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata",
+      "bundle": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/reflectionprobe-0",
+      "bundle": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/reflectionprobe-1",
+      "bundle": "scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act4fun/level_act4fun_tr01/level_act4fun_tr01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01",
+      "bundle": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01.ab",
+      "asset": "level_act5fun_01",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_01/level_act5fun_01.unity"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata",
+      "bundle": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_01/level_act5fun_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02",
+      "bundle": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02.ab",
+      "asset": "level_act5fun_02",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_02/level_act5fun_02.unity"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata",
+      "bundle": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act5fun/level_act5fun_02/level_act5fun_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01",
+      "bundle": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01.ab",
+      "asset": "level_act6fun_01",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_01/level_act6fun_01.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_01/level_act6fun_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02",
+      "bundle": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02.ab",
+      "asset": "level_act6fun_02",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_02/level_act6fun_02.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_02/level_act6fun_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03",
+      "bundle": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03.ab",
+      "asset": "level_act6fun_03",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_03/level_act6fun_03.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_03/level_act6fun_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04",
+      "bundle": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04.ab",
+      "asset": "level_act6fun_04",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_04/level_act6fun_04.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/reflectionprobe-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_04/level_act6fun_04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05",
+      "bundle": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05.ab",
+      "asset": "level_act6fun_05",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_05/level_act6fun_05.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightmap-0_comp_dir",
+      "bundle": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_dir",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightmap-0_comp_dir.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/reflectionprobe-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_05/level_act6fun_05/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06",
+      "bundle": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06.ab",
+      "asset": "level_act6fun_06",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_06/level_act6fun_06.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/reflectionprobe-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_06/level_act6fun_06/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07",
+      "bundle": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07.ab",
+      "asset": "level_act6fun_07",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_07/level_act6fun_07.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_07/level_act6fun_07/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08",
+      "bundle": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08.ab",
+      "asset": "level_act6fun_08",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_08/level_act6fun_08.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/reflectionprobe-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_08/level_act6fun_08/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1.ab",
+      "asset": "level_act6fun_sub-1-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/reflectionprobe-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-1-1/level_act6fun_sub-1-1/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1.ab",
+      "asset": "level_act6fun_sub-2-1",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1.unity"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/reflectionprobe-0",
+      "bundle": "scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act6fun/level_act6fun_sub-2-1/level_act6fun_sub-2-1/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01",
+      "bundle": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01.ab",
+      "asset": "level_act7fun_01",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_01/level_act7fun_01.unity"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata",
+      "bundle": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_01/level_act7fun_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01_lighting_settings",
+      "bundle": "scenes/activities/act7fun/level_act7fun_01/level_act7fun_01_lighting_settings.ab",
+      "asset": "level_act7fun_01_lighting_settings",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_01/level_act7fun_01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02",
+      "bundle": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02.ab",
+      "asset": "level_act7fun_02",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_02/level_act7fun_02.unity"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata",
+      "bundle": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_02/level_act7fun_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02_lighting_settings",
+      "bundle": "scenes/activities/act7fun/level_act7fun_02/level_act7fun_02_lighting_settings.ab",
+      "asset": "level_act7fun_02_lighting_settings",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_02/level_act7fun_02_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03",
+      "bundle": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03.ab",
+      "asset": "level_act7fun_03",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_03/level_act7fun_03.unity"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata",
+      "bundle": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_03/level_act7fun_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03_lighting_settings",
+      "bundle": "scenes/activities/act7fun/level_act7fun_03/level_act7fun_03_lighting_settings.ab",
+      "asset": "level_act7fun_03_lighting_settings",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_03/level_act7fun_03_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04",
+      "bundle": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04.ab",
+      "asset": "level_act7fun_04",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_04/level_act7fun_04.unity"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata",
+      "bundle": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/reflectionprobe-1",
+      "bundle": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_04/level_act7fun_04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04_lighting_settings",
+      "bundle": "scenes/activities/act7fun/level_act7fun_04/level_act7fun_04_lighting_settings.ab",
+      "asset": "level_act7fun_04_lighting_settings",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_04/level_act7fun_04_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05",
+      "bundle": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05.ab",
+      "asset": "level_act7fun_05",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_05/level_act7fun_05.unity"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata",
+      "bundle": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/reflectionprobe-0",
+      "bundle": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/reflectionprobe-1",
+      "bundle": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_05/level_act7fun_05/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05_lighting_settings",
+      "bundle": "scenes/activities/act7fun/level_act7fun_05/level_act7fun_05_lighting_settings.ab",
+      "asset": "level_act7fun_05_lighting_settings",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_05/level_act7fun_05_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06",
+      "bundle": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06.ab",
+      "asset": "level_act7fun_06",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_06/level_act7fun_06.unity"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata",
+      "bundle": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/reflectionprobe-0",
+      "bundle": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/reflectionprobe-1",
+      "bundle": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_06/level_act7fun_06/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06_lighting_settings",
+      "bundle": "scenes/activities/act7fun/level_act7fun_06/level_act7fun_06_lighting_settings.ab",
+      "asset": "level_act7fun_06_lighting_settings",
+      "path": "dyn/scenes/activities/act7fun/level_act7fun_06/level_act7fun_06_lighting_settings.asset"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [
+    {
+      "pathId": 3646454477979551358,
+      "record": "1d0000004163746976697479486f6d65546f704261724173736574486f6c64657200000000000000350c7051e6b01562b13658b29537b9f71d0000004163746976697479486f6d65546f704261724173736574486f6c6465720000000f000000546f72617070752e55492e486f6d650013000000417373656d626c792d4353686172702e646c6c00"
+    }
+  ],
+  "assetMap": [
+    {
+      "aspect": "BATTLE_FINISH",
+      "key": "act4fun",
+      "value": {
+        "resPath": "UI/Activity/ActFun/Actfun4/BattleFinish/act4fun_battle_finish_view",
+        "activity": "act4fun"
+      }
+    },
+    {
+      "aspect": "BATTLE_FINISH",
+      "key": "act7fun",
+      "value": {
+        "resPath": "UI/Activity/ActFun/Actfun7/BattleFinish/act7fun_battle_finish_view",
+        "activity": "act7fun"
+      }
+    },
+    {
+      "aspect": "HOME_TOPBAR",
+      "key": "act7fun",
+      "value": {
+        "resPath": "Activity/[UC]act7fun/Prefab/top_entry_holder",
+        "activity": "act7fun"
+      }
+    }
+  ]
+}

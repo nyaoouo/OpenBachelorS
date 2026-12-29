@@ -41,5 +41,5 @@ class Topic(Entry):
     story_read: Callable[[object, str, dict, int], None] | None = None
     # before the medals of a topic with saved state are judged: (player_data, topic_id, theme)
     before_medals: Callable[[object, str, dict], None] | None = None
-    # admin graduation, on the extra save of the new profile: (extra)
-    graduated: Callable[[dict], None] | None = None
+    # the admin graduates the account: (player_data, timestamp)
+    graduated: Callable[[object, int], None] | None = None
