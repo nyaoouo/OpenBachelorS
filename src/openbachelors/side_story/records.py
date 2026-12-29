@@ -141,7 +141,6 @@ PARTS = {
 UNTESTED = {
     "act4mine", "act2multi", "act2float",
     "act1multi", "act1unique", "act1vhalfidle", "act4fun",
-    "act15d5", "act13d0",
 }
 
 

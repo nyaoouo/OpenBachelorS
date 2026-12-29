@@ -5,17 +5,18 @@
     {
       "name": "activity/[uc]act15d5.ab",
       "file": "activity_[uc]act15d5.dat",
-      "memberSha256": "efc3413230084081e210cf8ee322b60a26e620d9936a766d7681fdbc16032ef8",
+      "memberSha256": "735d023369f973d17a0eeecd333ca8b6dd3f9573b93daef684382dd55d26c5d8",
       "metadata": {
-        "hash": "699ef70f1cc16110fc958f92584d96e6",
-        "md5": "699ef70f1cc16110fc958f92584d96e6"
+        "hash": "91741e51a96473bdd51a9bb8b4a8becb",
+        "md5": "91741e51a96473bdd51a9bb8b4a8becb"
       },
       "route": {
         "cacheable": false,
         "direct": [
           "activity/commonassets/favor/favor_up_state.ab",
           "local/history/act15d5/ui_[uc]stage.ab",
-          "activity/commonassets.6b4de3.ab"
+          "activity/commonassets.6b4de3.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
         ],
         "closure": [
           "activity/commonassets/favor/favor_up_state.ab",
@@ -30,7 +31,7 @@
       "file": "activity_commonassets_favor_favor_up_state.dat",
       "memberSha256": "3065cc4b6d503ba3cd605190cffe3e7a598761cabdff259ac31e14c337a39ee9",
       "metadata": {
-        "hash": "df005f43e11ad890b48bc2b9616c32b5",
+        "hash": "dc37f7b3a5600b5b6042f8dfa0eb23e7",
         "md5": "dc37f7b3a5600b5b6042f8dfa0eb23e7"
       },
       "route": {
@@ -823,6 +824,20 @@
       }
     },
     {
+      "name": "local/history/act15d5/audio/sound_beta_2/music/act15d5d0/m_sys_archetto_loop.ab",
+      "file": "local_history_act15d5_audio_sound_beta_2_music_act15d5d0_m_sys_archetto_loop.dat",
+      "memberSha256": "2a5bf8a2819a7335602dcdd85f6e98411271f09bc966ad7fab251b2e01a6d15e",
+      "metadata": {
+        "hash": "bbe07263782bb6f0e11c78c844f49415",
+        "md5": "bbe07263782bb6f0e11c78c844f49415"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "local/history/act15d5/battle_[pack]common.ab",
       "file": "local_history_act15d5_battle_[pack]common.dat",
       "memberSha256": "49fd8bbfe9924339ba7801e2a303fd7216f9a4c9806ed79bc388ac68ccfe3ac6",
@@ -1480,6 +1495,12 @@
       "bundle": "spritepack/story_review_mini_activity_bg_h1_0.ab",
       "asset": "storyentrypic_act15d5",
       "path": "assets/torappu/dynamicassets/arts/ui/storyreview/hubs/mini/storyentrypic_act15d5.png"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act15d5d0/m_sys_archetto_loop",
+      "bundle": "local/history/act15d5/audio/sound_beta_2/music/act15d5d0/m_sys_archetto_loop.ab",
+      "asset": "m_sys_archetto_loop",
+      "path": "assets/torappu/dynamicassets/audio/sound_beta_2/music/act15d5d0/m_sys_archetto_loop.ogg"
     },
     {
       "address": "gamedata/levels/activities/act15d5/level_act15d5_01",

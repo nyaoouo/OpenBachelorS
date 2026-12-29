@@ -31,5 +31,5 @@
       ]
     ]
   },
-  "restoration": {"levelBundle": "gamedata/levels/activities/act15d5.ab", "unity2017": true, "routes": ["ITEM_ICON", "TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"], "homeEntrySuffix": null, "hasTheme": false}
+  "restoration": {"levelBundle": "gamedata/levels/activities/act15d5.ab", "audioBundles": ["audio/sound_beta_2/music/act15d5d0/m_sys_archetto_loop.ab"], "unity2017": true, "routes": ["ITEM_ICON", "TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"], "homeEntrySuffix": null, "hasTheme": false}
 }

@@ -5,10 +5,10 @@
     {
       "name": "activity/[uc]act13d0.ab",
       "file": "activity_[uc]act13d0.dat",
-      "memberSha256": "33ce956e24c3edc081a03dff2d1020a1f48a15ea22edc73f640ebd0b341650f4",
+      "memberSha256": "de995fb34f8483387b8f51a1364e9304912c9e931cc617e92efaa54c4b454d03",
       "metadata": {
-        "hash": "2906c5158a0f9b2838dce3abc656bdb9",
-        "md5": "2906c5158a0f9b2838dce3abc656bdb9"
+        "hash": "8187032b2085983193e6c3b67f78e5d4",
+        "md5": "8187032b2085983193e6c3b67f78e5d4"
       },
       "route": {
         "cacheable": false,
@@ -16,7 +16,8 @@
           "activity/commonassets/favor/favor_up_state.ab",
           "local/history/act13d0/ui_[uc]stage.ab",
           "[uc]shaders.e9507f.ab",
-          "activity/commonassets.6b4de3.ab"
+          "activity/commonassets.6b4de3.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
         ],
         "closure": [
           "activity/commonassets/favor/favor_up_state.ab",
