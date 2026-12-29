@@ -140,7 +140,7 @@ PARTS = {
 # Restored but not yet played on a client: not offered.
 UNTESTED = {
     "act4mine", "act2multi", "act2float",
-    "act1multi", "act1unique", "act1vhalfidle", "act4fun",
+    "act1vhalfidle",
 }
 
 

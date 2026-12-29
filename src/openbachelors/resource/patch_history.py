@@ -398,13 +398,27 @@ def _window_changes(kind, data, plan, window):
     return changes
 
 
-def _constant_edits(name, data, record):
+def _activity_root(data):
     from . import table_data
     from .patch_fields import SIGN_HEADER_SIZE, text_assets
 
-    layout = table_data._layout("activity", table_data.BASE_REVISION).root
     asset = stock_base.only(text_assets(data), "活动表")
-    root = stock_base.target(data, asset.body + SIGN_HEADER_SIZE)
+    return table_data._layout("activity", table_data.BASE_REVISION).root, stock_base.target(data, asset.body + SIGN_HEADER_SIZE)
+
+
+def _banner_edits(name, data, activity_id):
+    """Take the banner off Home: its page and an open contingency contract ask the server at once, and one waits for ever."""
+    layout, root = _activity_root(data)
+    slot, _, entries = layout.by_name["basicInfo"]
+    rows = (stock_base.target(data, row) for row in stock_base.vector_slots(data, stock_base.field(data, root, slot)))
+    row = stock_base.only([value for row in rows if (value := side._dict_value(data, row, activity_id)) is not None], activity_id)
+    position = stock_base.field(data, row, entries.table.by_name["value"][2].table.by_name["displayOnHome"][0])
+    if position is not None and data[position]:
+        yield FieldEdit(name, "flatbuffer-i64", (position, 1), "\x01", "\x00")
+
+
+def _constant_edits(name, data, record):
+    layout, root = _activity_root(data)
     slot, _, kind = layout.by_name["activity"]
     activity = stock_base.target(data, stock_base.field(data, root, slot))
     slot, _, entries = kind.table.by_name[record.reopen.type]
@@ -430,6 +444,8 @@ def _window_edits(kind, name, raw, plan, window):
         record = RECORDS.get(plan.activity_id)
         if record.restoration and record.restoration.const_data_strings:
             edits.extend(_constant_edits(name, data, record))
+        if record.reopen.type == "MULTIPLAY_V3":
+            edits.extend(_banner_edits(name, data, record.id))
     return edits
 
 

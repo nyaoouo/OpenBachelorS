@@ -27,7 +27,7 @@ async def activity_act1vhalfidle_battleStart(player_data, request: Request):
     stage_id = payload["stageId"]
     if stage_id not in data["stageProductionData"] or state["settleInfo"]:
         return battle_error("Stage unavailable or previous production choice pending")
-    # The tutorial supplies its own team and plots, independently of appointments.
+    # The client picks the team and plots of the tutorial, independently of appointments.
     if stage_id != data["constData"]["tutorialStageId"]:
         troop = state["troop"]
         if any(slot and not _can_deploy(player_data, troop, str(slot["charInstId"])) for slot in payload["slots"]):
@@ -115,10 +115,8 @@ def settle(player_data, attempt, summary, response, first_complete):
         if limits["efficiencyMax"]:
             rate[item] = min(count, limits["efficiencyMax"])
 
-    first = stage_id not in state["stage"]
-    if first:
-        state["stage"][stage_id] = {"rate": {}, "bossState": 0}
     stage = state["stage"][stage_id]
+    first = not stage["rate"].copy()
     stage["bossState"] = max(boss, stage["bossState"])
     if rate:
         if first:

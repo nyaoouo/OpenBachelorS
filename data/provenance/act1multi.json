@@ -1,5 +1,6 @@
 [
   {"target": "/reopen", "class": "生成", "source": "res/excel/activity_table.json basicInfo act1multi (MULTIPLAY_V3, isReplicate false, medalGroupActivityAct1multi). Historical resource delta for the training room.", "recorded": "2026-12-28"},
   {"target": "/restoration", "class": "生成", "source": "CN Android 25-05-12-15-21-03_779171, manifest and asset index. Shared level bundle contains 26 levels. Publish scenes for TRAINING act1multi_tr01 through tr03 only. The entry and training pages use shared routes.", "recorded": "2026-12-28"},
-  {"target": "/restoration/constDataStrings/teamUnlockStageId", "class": "生成", "source": "res_2461/excel/activity_table.json activity.MULTIPLAY_V3.act1multi.constData.teamUnlockStageId. Restore the first edition's tutorial stage during reopening. teamUnlockParam remains 1.", "recorded": "2026-12-29"}
+  {"target": "/restoration/constDataStrings/teamUnlockStageId", "class": "生成", "source": "res_2461/excel/activity_table.json activity.MULTIPLAY_V3.act1multi.constData.teamUnlockStageId. Restore the first edition's tutorial stage during reopening. teamUnlockParam remains 1.", "recorded": "2026-12-29"},
+  {"target": "/restoration/levels", "class": "生成", "source": "Local change in level_act1multi_tr02: waves[1].fragments[0], action training_multi_v3_01-02_b, preDelay 0.1 -> 1.7. The striker of client 2.8.01 shoots 1.6 s later than in 2025-03 and the lesson froze before the ball was caught.", "recorded": "2026-12-29"}
 ]

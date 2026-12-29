@@ -41,11 +41,11 @@
     {
       "name": "anon/7943d54598fe2c2a6f22fdfbd8432c23.bin",
       "file": "anon_7943d54598fe2c2a6f22fdfbd8432c23.dat",
-      "memberSha256": "2b26e4aca3946aa4d14aaea98d12ca428e068ba335aff349e5cdbc531a16db01",
+      "memberSha256": "889b74cf7604daf67f4aafe71380ee2bf58ac3137216bbac50fcfb7297407498",
       "metadata": {
         "meta": 1,
-        "hash": "67a246ca20892f81736e8e7df14ec10c",
-        "md5": "67a246ca20892f81736e8e7df14ec10c"
+        "hash": "f765ab841aa3b8581c45b5ff209f4eb3",
+        "md5": "f765ab841aa3b8581c45b5ff209f4eb3"
       },
       "route": {
         "cacheable": false,
@@ -80,6 +80,48 @@
         "direct": [
           "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
         ],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "file": "local_history_act1vhalfidle_audio_custom_se_act1vhalfidle.dat",
+      "memberSha256": "c9f2635478f3d83cb682552eb00653402dfa6cc43f0f0888eb9ca1f01806bd99",
+      "metadata": {
+        "hash": "97fffd8e42351ae2c1a79a367fc202f3",
+        "md5": "97fffd8e42351ae2c1a79a367fc202f3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1vhalfidle/audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle.ab",
+      "file": "local_history_act1vhalfidle_audio_sound_beta_2_music_act1vhalfidle_m_bat_act1vhalfidle.dat",
+      "memberSha256": "a481703dc7fac5d74b1dc185d12d30fb6e702510902f13fb1a78654112ebb53a",
+      "metadata": {
+        "hash": "434c2127e2774efcf3689c577d8a0cc8",
+        "md5": "434c2127e2774efcf3689c577d8a0cc8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1vhalfidle/audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle.ab",
+      "file": "local_history_act1vhalfidle_audio_sound_beta_2_music_act1vhalfidle_m_sys_act1vhalfidle.dat",
+      "memberSha256": "8e79fa85738cb066d611d7abbc94d7af9d6a89c30c4b5ff289f90467048e5b7f",
+      "metadata": {
+        "hash": "50b069bf0e4742a25ca22013c287bd10",
+        "md5": "50b069bf0e4742a25ca22013c287bd10"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
         "closure": []
       }
     },
@@ -3893,6 +3935,132 @@
       "bundle": "spritepack/ui_zone_home_theme_act1vhalfidle.ab",
       "asset": "act1vhalfidle",
       "path": "dyn/arts/ui/stage/hometheme/act1vhalfidle.png"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_debfwrng",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_b_ui_debfwrng",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_debfwrng.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_emyrdhnt",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_b_ui_emyrdhnt",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_emyrdhnt.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_gtpmnt",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_b_ui_gtpmnt",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_gtpmnt.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_idlqp",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_b_ui_idlqp",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_idlqp.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_idlqph",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_b_ui_idlqph",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_b_ui_idlqph.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_bosslogo",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_bosslogo",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_bosslogo.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_charupgrade",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_charupgrade",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_charupgrade.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_levelmax",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_development_levelmax",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_levelmax.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_phase",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_development_phase",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_phase.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_rankmax",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_development_rankmax",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_rankmax.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_upgrade",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_development_upgrade",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_development_upgrade.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_getchar_popup",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_getchar_popup",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_getchar_popup.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_getresource",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_getresource",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_getresource.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_interface_switch",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_interface_switch",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_interface_switch.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_load",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_load",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_load.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_techtree_on",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_techtree_on",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_techtree_on.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_upgrade",
+      "bundle": "local/history/act1vhalfidle/audio/custom_se/act1vhalfidle.ab",
+      "asset": "act1vhalfidle_g_ui_upgrade",
+      "path": "dyn/audio/sound_beta_2/customse/act1vhalfidle/act1vhalfidle_g_ui_upgrade.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle_intro",
+      "bundle": "local/history/act1vhalfidle/audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle.ab",
+      "asset": "m_bat_act1vhalfidle_intro",
+      "path": "dyn/audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle_loop",
+      "bundle": "local/history/act1vhalfidle/audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle.ab",
+      "asset": "m_bat_act1vhalfidle_loop",
+      "path": "dyn/audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle_loop.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle_intro",
+      "bundle": "local/history/act1vhalfidle/audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle.ab",
+      "asset": "m_sys_act1vhalfidle_intro",
+      "path": "dyn/audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle_loop",
+      "bundle": "local/history/act1vhalfidle/audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle.ab",
+      "asset": "m_sys_act1vhalfidle_loop",
+      "path": "dyn/audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle_loop.ogg"
     },
     {
       "address": "gamedata/levels/activities/act1vhalfidle/level_act1vhalfidle_01",

@@ -170,8 +170,8 @@ def _read_text(data, asset, key):
 def _read_i64_fields(name, bundle, keys):
     texts = [key for key in keys if _is_text_key(key)]
     if not texts:
-        return _read_fixed_fields(name, bundle, keys)
-    fields = _read_fixed_fields(name, bundle, [key for key in keys if not _is_text_key(key)])
+        return _read_fixed_fields(name, bundle, keys, allow_text=True)
+    fields = _read_fixed_fields(name, bundle, [key for key in keys if not _is_text_key(key)], allow_text=True)
     _, _, data = gacha_bundle.read_bundle(bundle)
     assets = text_assets(data)
     for key in texts:
@@ -211,7 +211,7 @@ def _grow_text_asset(data, asset, strings):
 def _apply_i64_fields(name, bundle, edits):
     texts = [edit for edit in edits if _is_text_key(edit.key)]
     if not texts:
-        return _apply_fixed_fields(name, bundle, edits)
+        return _apply_fixed_fields(name, bundle, edits, allow_text=True)
     header, directory, data = gacha_bundle.read_bundle(bundle)
     assets = text_assets(data)
     if unpack_from(">Q", data, 24)[0] != len(data) or unpack_from(">QQ", directory, 4) != (0, len(data)):
@@ -231,11 +231,11 @@ def _apply_i64_fields(name, bundle, edits):
         raise ResourcePatchError(f"String fields overlap in {name}")
     plain = tuple(edit for edit in edits if not _is_text_key(edit.key))
     for edit in plain:
-        offset, width = _fixed_field(edit.key, len(data), False)
+        offset, width = _fixed_field(edit.key, len(data), True)
         if any(offset < field + 4 and field < offset + width for field in strings):
             raise ResourcePatchError(f"Fixed-width field overlaps a string field: {edit.key}")
     if plain:
-        header, directory, data = gacha_bundle.read_bundle(_apply_fixed_fields(name, bundle, plain))
+        header, directory, data = gacha_bundle.read_bundle(_apply_fixed_fields(name, bundle, plain, allow_text=True))
     for asset in sorted(assets, key=lambda item: item.start, reverse=True):
         grouped = {offset: value for offset, value in strings.items() if asset.body <= offset < asset.end}
         if grouped:

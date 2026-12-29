@@ -3,6 +3,11 @@
   "restoration": {
     "levelBundle": "anon/7943d54598fe2c2a6f22fdfbd8432c23.bin",
     "levels": 15,
+    "audioBundles": [
+      "audio/custom_se/act1vhalfidle.ab",
+      "audio/sound_beta_2/music/act1vhalfidle/m_bat_act1vhalfidle.ab",
+      "audio/sound_beta_2/music/act1vhalfidle/m_sys_act1vhalfidle.ab"
+    ],
     "routes": ["ACTIVITY_CUSTOM_ZONE_MAP_HOLDER", "BATTLE_FINISH", "DYNAMIC_PAGE", "TEMPLATE_MISSION", "ZONE_MAP"]
   }
 }

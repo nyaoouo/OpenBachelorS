@@ -86,9 +86,24 @@ def assisted(troop, char_id):
     return any(slot and slot["charId"] == char_id for _, slot in troop["assist"])
 
 
+def _complete(player_data, state, data):
+    """Give every stage a row and every starter of the tutorial a member; the client looks both up by id."""
+    stages, troop = state["stage"], state["troop"]
+    for stage_id, _ in data["stageProductionData"]:
+        if stage_id not in stages:
+            stages[stage_id] = {"rate": {}, "bossState": 0}
+    for char_id in data["constData"]["predefinedCharIds"].copy():
+        key = str(get_char_num_id(char_id))
+        if key not in troop["char"]:
+            troop["char"][key] = new_member(char_id)
+        if key not in player_data["troop"]["chars"] and char_id not in troop["npc"].copy():
+            troop["npc"] = [*troop["npc"].copy(), char_id]
+
+
 def refresh(player_data, activity_id, timestamp):
     state = saved_state(player_data, ACTIVITY_TYPE, activity_id)
     if "troop" in state:
+        _complete(player_data, state, config(activity_id))
         # Slot availability is the length of the list, including unused positions.
         if not state["troop"]["assist"]:
             state["troop"]["assist"] = [None] * config(activity_id)["constData"]["assistBaseNum"]
@@ -108,6 +123,7 @@ def refresh(player_data, activity_id, timestamp):
         "trap": [plot_id for plot_id, plot in data["plotData"] if plot["initUnlock"]],
     }
     state["stage"] = {}
+    _complete(player_data, state, data)
     state["settleInfo"] = None
     state["coin"] = 0
     state["globalBan"] = False

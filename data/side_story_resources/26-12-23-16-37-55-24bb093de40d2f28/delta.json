@@ -82,6 +82,34 @@
       }
     },
     {
+      "name": "local/history/act2multi/audio/sound_beta_2/music/act2multiraft/m_bat_act2multiraft.ab",
+      "file": "local_history_act2multi_audio_sound_beta_2_music_act2multiraft_m_bat_act2multiraft.dat",
+      "memberSha256": "c22cafd7498652296cd72ffb9d6362ca4011fff90fe9d65206e0abb909a8924d",
+      "metadata": {
+        "hash": "0c047242403b59c32c4efe5fb1a82581",
+        "md5": "0c047242403b59c32c4efe5fb1a82581"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act2multi/audio/sound_beta_2/music/act2vmulti/m_sys_act2vmulti_loop.ab",
+      "file": "local_history_act2multi_audio_sound_beta_2_music_act2vmulti_m_sys_act2vmulti_loop.dat",
+      "memberSha256": "a37dab63a7c962a5a1dab4f0fbf30a646ebb81e3977f4fdf37cd9b003a865d28",
+      "metadata": {
+        "hash": "bdd521134de43e94bc9f1f8c41535de3",
+        "md5": "bdd521134de43e94bc9f1f8c41535de3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic.ab",
       "file": "scenes_activities_act2multi_level_act2multi_raft_tr_basic_level_act2multi_raft_tr_basic.dat",
       "memberSha256": "1dbdc8b8590df6f530a322784cd9fa2904d180b8dd6c0b6543b3bc71b32a8be2",
@@ -374,6 +402,24 @@
       "bundle": "spritepack/ui_zone_home_theme_act2multi.ab",
       "asset": "act2multi",
       "path": "dyn/arts/ui/stage/hometheme/act2multi.png"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act2multiraft/m_bat_act2multiraft_intro",
+      "bundle": "local/history/act2multi/audio/sound_beta_2/music/act2multiraft/m_bat_act2multiraft.ab",
+      "asset": "m_bat_act2multiraft_intro",
+      "path": "dyn/audio/sound_beta_2/music/act2multiraft/m_bat_act2multiraft_intro.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act2multiraft/m_bat_act2multiraft_loop",
+      "bundle": "local/history/act2multi/audio/sound_beta_2/music/act2multiraft/m_bat_act2multiraft.ab",
+      "asset": "m_bat_act2multiraft_loop",
+      "path": "dyn/audio/sound_beta_2/music/act2multiraft/m_bat_act2multiraft_loop.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/act2vmulti/m_sys_act2vmulti_loop",
+      "bundle": "local/history/act2multi/audio/sound_beta_2/music/act2vmulti/m_sys_act2vmulti_loop.ab",
+      "asset": "m_sys_act2vmulti_loop",
+      "path": "assets/torappu/dynamicassets/audio/sound_beta_2/music/act2vmulti/m_sys_act2vmulti_loop.ogg"
     },
     {
       "address": "gamedata/levels/activities/act2multi/level_act2multi_01",
