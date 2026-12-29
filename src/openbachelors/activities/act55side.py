@@ -7,6 +7,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
+from ..push_message import message, push
 from ..side_story.events import (
     refresh_side_story_entry,
     side_story_can_enter,
@@ -58,6 +59,24 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         record = papers[paper_id]
         if record["state"] == PAPER_LOCKED and passed(paper["unlockStageId"]) and paper["unlockTs"] <= timestamp:
             record["state"] = PAPER_UNLOCKED
+
+
+def _stage_finished(player_data, stage_id, response, timestamp):
+    if not stage_id.startswith(ACTIVITY_ID + "_"):
+        return
+    delta = player_data.sav_pending_delta_json.modified_dict
+    changes = delta.get("activity", {}).get(ACTIVITY_TYPE, {}).get(ACTIVITY_ID, {})
+    config = newspaper_config(ACTIVITY_ID)
+    if changes.get("outerOpen") and config["constData"]["entryRequirement"] == stage_id:
+        push(response, message("act55sideOuterOpen", {"actId": ACTIVITY_ID}))
+    for paper_id, change in changes.get("newspaperMap", {}).items():
+        if change.get("state") == PAPER_UNLOCKED and config["newspaperDataMap"][paper_id]["unlockStageId"] == stage_id:
+            push(response, message("act55sideUnlockNewspaper", {"actId": ACTIVITY_ID, "newspaperId": paper_id}))
+
+
+def _battle_settled(player_data, attempt, summary, response, timestamp):
+    if attempt.get("sideStoryActivityId") == ACTIVITY_ID and attempt.get("firstClear"):
+        _stage_finished(player_data, attempt["stageId"], response, timestamp)
 
 
 def hand_score(config, paper, cards):
@@ -142,4 +161,7 @@ async def activity_print_newspaper(player_data, request: Request):
     return {"rewards": rewards, "score": score, "prevState": previous_state, "prevScore": previous_score}
 
 
-ENTRY = SideStoryPlay(id=ACTIVITY_ID, refresh=refresh, router=router, medal_templates=MEDAL_TEMPLATES)
+ENTRY = SideStoryPlay(
+    id=ACTIVITY_ID, refresh=refresh, router=router, medal_templates=MEDAL_TEMPLATES,
+    story_finished=_stage_finished, battle_settled=_battle_settled,
+)

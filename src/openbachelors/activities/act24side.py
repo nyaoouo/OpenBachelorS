@@ -8,6 +8,7 @@ from fastapi import APIRouter, Request
 
 from ..const.filepath import ACTIVITY_TABLE
 from ..const.json_const import false
+from ..push_message import message, push
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
@@ -186,6 +187,13 @@ def record_hunting_battle(player_data, attempt, summary, response, first_complet
     clear = attempt["completeState"]
     if attempt["practice"] or clear < 2:
         return
+    if attempt["firstClear"]:
+        previous = player_data.json_with_delta["activity"][HUNTING_ACTIVITY_TYPE][activity_id]["tool"]
+        tools = hunting_state(player_data, activity_id)["tool"]
+        for key, row in hunting_config(activity_id)["toolDataList"].items():
+            gate = row["toolStageId"] or TOOL_STAGES[key]
+            if gate == stage_id and key in previous and not previous[key] and tools[key]:
+                push(response, message("act24sideUnlockTool", {"activityId": activity_id, "toolId": key}))
     counts = condition_stats(summary)
     progress = _progress(player_data, activity_id, create=True)
     stage = progress.setdefault("stages", {}).setdefault(stage_id, {})
@@ -409,6 +417,19 @@ def _missions_claimed(player_data, activity_id):
     unlock_opening_stages(player_data, advance_main_progress=False)
 
 
+def _claim_push(player_data, activity_id, items, response):
+    notes = hunting_config(activity_id)["huntDatabaseDict"]
+    if not notes:
+        return
+    previous = player_data.json_with_delta["activity"][HUNTING_ACTIVITY_TYPE][activity_id]["hunt"]["infoBook"]
+    book = player_data["activity"][HUNTING_ACTIVITY_TYPE][activity_id]["hunt"]["infoBook"]
+    received = {item["id"] for item in items}
+    for enemy, row in notes.items():
+        if row["secretTaskItemId"] in received and enemy not in previous and enemy in book:
+            push(response, message("act24sideUnlockHuntInfoBook", {"activityId": activity_id}))
+            break
+
+
 def _can_use_hunting_event(player_data, activity_id, timestamp):
     return (
         player_data.is_opening and isinstance(activity_id, str) and activity_id in HUNTING_ACTIVITIES
@@ -547,6 +568,6 @@ ENTRY = SideStoryPlay(
     stage_unlockable=hunting_stage_allowed, stage_playable=hunting_stage_allowed, battle_counted=record_hunting_battle,
     missions=MissionPlay(
         progress=hunting_mission_progress, item_allowed=hunting_reward_item_allowed, grant_item=grant_hunting_item,
-        claimed=_missions_claimed,
+        claimed=_missions_claimed, claim_push=_claim_push,
     ),
 )

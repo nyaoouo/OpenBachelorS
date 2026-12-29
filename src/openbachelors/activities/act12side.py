@@ -9,6 +9,7 @@ from ..char_build.equipment import battle_stats
 from ..const.filepath import ACTIVITY_TABLE, RES_EXCEL_DIRPATH, STAGE_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import claim_opening_side_story_missions
+from ..push_message import message, push
 from ..side_story.events import (
     active_side_story_id, grant_side_story_token, refresh_side_story_entry, side_story_can_enter,
     side_story_local_rewards, side_story_rewards_open, side_story_stage_activity, side_story_token_id,
@@ -142,13 +143,14 @@ async def activity_try_get_charm_first_reward(player_data, request: Request):
     return _pay(player_data, key, new)
 
 
-def _give(player_data, key, item, count, items):
+def _give(player_data, key, item, count, response, group="items"):
     bag = _progress(player_data, key)["charm"]["charms"]
     if item not in bag:
         waiting = _state(player_data, key)["charm"]
         waiting["firstGotReward"] = [*waiting["firstGotReward"].copy(), item]
+        push(response, message("newCharmGet", {"charmId": item}))
     bag[item] = bag.get(item, 0) + count
-    items.append({"id": item, "type": "CHARM", "count": count})
+    response[group].append({"id": item, "type": "CHARM", "count": count})
     player_data.charm_changed = True
 
 
@@ -173,7 +175,7 @@ async def activity_recycle_charms(player_data, request: Request):
         random.bind_mode(player_data, key, "recycle")
         for _ in range(gifts):
             pool = [item for item in candidates if item not in bag] or candidates
-            _give(player_data, key, random.choice(pool), 1, result["items"])
+            _give(player_data, key, random.choice(pool), 1, result)
         _medals(player_data, key)
     return result
 
@@ -184,10 +186,10 @@ def _milestones(key):
     }
 
 
-def _grant_milestone(player_data, key, reward, items):
+def _grant_milestone(player_data, key, reward, response):
     if reward["type"] != "CHARM":
         return False
-    _give(player_data, key, reward["id"], reward["count"], items)
+    _give(player_data, key, reward["id"], reward["count"], response)
     return True
 
 
@@ -222,15 +224,15 @@ def _drops(player_data, key, stage, first_complete, times, response):
             continue
         if row["dropType"] == "COMPLETE" and first_complete:
             quantity = rules["campaign"] if stage == _config(key)["constData"]["fogStageId"] else rules["first"]
-            _give(player_data, key, row["id"], quantity, response["firstRewards"])
+            _give(player_data, key, row["id"], quantity, response, "firstRewards")
         if row["dropType"] == "NORMAL":
-            _give(player_data, key, row["id"], times, response["rewards"])
+            _give(player_data, key, row["id"], times, response, "rewards")
     pools = const_json_loader[ACTIVITY_TABLE]["stageRewardsData"][key]["stageRewardsDict"]
     if stage in pools:
         random.bind_mode(player_data, key, "charm")
         pool = [row["id"] for _, row in pools[stage]]
         for item, count in Counter(random.choice(pool) for _ in range(times)).items():
-            _give(player_data, key, item, count, response["additionalRewards"])
+            _give(player_data, key, item, count, response, "additionalRewards")
     if getattr(player_data, "charm_changed", False) and key == _active(player_data):
         _medals(player_data, key)
 

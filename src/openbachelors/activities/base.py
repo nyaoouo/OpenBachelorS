@@ -47,6 +47,8 @@ class MissionPlay:
     grant_item: Callable[[object, str, dict], None] | None = None
     # after a claim paid at least one mission: (player_data, activity_id)
     claimed: Callable[[object, str], None] | None = None
+    # Notifications for items actually paid by a mission route: (player_data, activity_id, items, response)
+    claim_push: Callable[[object, str, list, dict], None] | None = None
     # Count CompleteStageAct in progress too when inherited stage clears do not count toward the event.
     counts_stage_clears: bool = False
 
@@ -57,8 +59,8 @@ class MilestonePlay:
 
     # a claim: (activity_id) -> {milestone id: (points it needs, its rewards)}, in the order they are paid
     rows: Callable[[str], dict[str, tuple[int, list[dict]]]]
-    # after conversion, return True if this play paid the item: (player_data, activity_id, reward, items)
-    grant_item: Callable[[object, str, dict, list], bool] | None = None
+    # after conversion, return True if this play paid the item: (player_data, activity_id, reward, response)
+    grant_item: Callable[[object, str, dict, dict], bool] | None = None
     # after a claim paid at least one: (player_data, activity_id, timestamp)
     claimed: Callable[[object, str, int], None] | None = None
 

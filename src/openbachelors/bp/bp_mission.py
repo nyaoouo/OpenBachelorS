@@ -20,9 +20,11 @@ router = APIRouter(dependencies=[Depends(require_opening_missions)])
 
 
 def _claim_activity(player_data, activity_id, mission_ids):
-    items = claim_opening_side_story_missions(player_data, activity_id, mission_ids)
+    response = {}
+    items = claim_opening_side_story_missions(player_data, activity_id, mission_ids, response=response)
     items.extend(claim_activity_missions(player_data, mission_ids, activity_id))
-    return {"items": items}
+    response["items"] = items
+    return response
 
 
 @router.post("/activity/confirmActivityMission")
@@ -49,11 +51,12 @@ async def mission_confirmMultiGroupMissionList(player_data, request: Request):
     mission_ids = payload.get("missionIds") if isinstance(payload, dict) else None
     if not isinstance(mission_ids, list):
         return {"items": []}
-    items = []
+    response = {"items": []}
+    items = response["items"]
     for activity_id in live_side_stories(int(faketime())):
-        items.extend(claim_opening_side_story_missions(player_data, activity_id, mission_ids))
+        items.extend(claim_opening_side_story_missions(player_data, activity_id, mission_ids, response=response))
     items.extend(claim_activity_missions(player_data, mission_ids))
-    return {"items": items}
+    return response
 
 
 @router.post("/mission/confirmMission")

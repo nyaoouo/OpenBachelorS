@@ -996,7 +996,7 @@ def grant_side_story_furniture(player_data, reward, items):
         items.append({**reward.copy(), "count": target - owned})
 
 
-def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
+def claim_opening_side_story_missions(player_data, activity_id, mission_ids, *, response=None):
     play = _mission_play(activity_id)
     activity_items = {"ACTIVITY_ITEM"}
     if play is not None:
@@ -1055,6 +1055,8 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids):
     if claimed:
         if play is not None and play.claimed is not None:
             play.claimed(player_data, activity_id)
+        if response is not None and play is not None and play.claim_push is not None:
+            play.claim_push(player_data, activity_id, items, response)
         refresh_opening_mission_medals(player_data, timestamp)
     return items
 

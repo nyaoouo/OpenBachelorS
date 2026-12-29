@@ -3,13 +3,15 @@ from uuid import uuid4
 from . import classic
 from .season import (
     CRISIS_LAST_SETTLEMENT,
+    completed_keypoints,
     completed_nodes,
+    completed_rotations,
     initialize_opening_crisis_season,
     crisis_catalog,
     crisis_map_progress,
-    crisis_open_rotations,
     crisis_scores,
     refresh_opening_crisis,
+    unlock_rotation_runes,
     valid_opening_crisis_score,
 )
 from .missions import record_opening_crisis_missions
@@ -22,6 +24,7 @@ from .snapshot import (
 from ..building.visit import record_opening_assist_clear
 from ..quest.stage import COMPLETE, FAILED, PASSED
 from ..medals.crisis_v2 import judge_crisis_medals, record_assist_win
+from ..push_message import message, push
 
 
 CRISIS_BATTLE = "opening_crisis_battle"
@@ -29,26 +32,6 @@ CRISIS_BATTLE = "opening_crisis_battle"
 
 def crisis_battle_error(error):
     return {"result": 1, "error": error}
-
-
-def _completed_keypoints(progress, detail):
-    challenges = progress["challenge"]
-    return {
-        point_id
-        for point_id, _ in detail["challengeNodeDataMap"]
-        if point_id in challenges and challenges[point_id] in (1, 2)
-    }
-
-
-def _completed_rotations(player_data, catalog):
-    completed = set()
-    for map_id in crisis_open_rotations(catalog):
-        detail = catalog["mapDetailDataMap"][map_id]
-        progress = crisis_map_progress(player_data, catalog, map_id)
-        points = detail["challengeNodeDataMap"]
-        if len(points) and len(_completed_keypoints(progress, detail)) == len(points):
-            completed.add(map_id)
-    return completed
 
 
 def start_opening_crisis_battle(player_data, request, timestamp):
@@ -72,8 +55,8 @@ def start_opening_crisis_battle(player_data, request, timestamp):
             catalog,
             map_id,
             selected,
-            unlocked_keypoints=_completed_keypoints(progress, detail),
-            completed_rotation_maps=_completed_rotations(player_data, crisis_catalog(catalog["seasonId"])),
+            unlocked_keypoints=completed_keypoints(progress, detail),
+            completed_rotation_maps=completed_rotations(player_data, crisis_catalog(catalog["seasonId"])),
         )
     except ValueError as error:
         return crisis_battle_error(str(error))
@@ -275,5 +258,12 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
     }
     del extra[CRISIS_BATTLE]
     if not is_classic:
+        # A new request replaying the receipt must not present the unlock again.
+        if outcome != FAILED and map_id in completed_rotations(player_data, catalog):
+            main_id, slots = unlock_rotation_runes(player_data, catalog, map_id)
+            if slots and player_data["crisisV2"]["current"] == attempt["seasonId"]:
+                push(response, message("crisisV2UnlockExRune", {
+                    "seasonId": attempt["seasonId"], "pMapId": main_id, "tMapId": map_id, "slotIds": slots,
+                }))
         judge_crisis_medals(player_data, timestamp)
     return response

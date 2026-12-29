@@ -18,7 +18,7 @@ router = APIRouter(dependencies=[Depends(require_opening_missions)])
 
 
 def _claim(player_data, activity_id, milestone_ids=None):
-    """Pay the reached milestones among these ids, or all; (paid ids, items). A paid or unreached one gives nothing."""
+    """Return the newly paid milestone ids and their reply, including any first-acquisition notices."""
     timestamp = int(faketime())
     play = SIDE_STORIES.get(activity_id) if isinstance(activity_id, str) else None
     if (
@@ -28,35 +28,35 @@ def _claim(player_data, activity_id, milestone_ids=None):
         raise refused("当前活动未开放")
     refresh_side_story_entry(player_data, timestamp)
     track = player_data["activity"][side_story_activity_type(activity_id)][activity_id]["milestone"]
-    got, paid, items = track["got"].copy(), [], []
+    got, paid, response = track["got"].copy(), [], {"items": []}
     grant_item = play.milestones.grant_item
     for milestone_id, (points, rewards) in play.milestones.rows(activity_id).items():
         if milestone_id in got or track["point"] < points or (milestone_ids is not None and milestone_id not in milestone_ids):
             continue
         for reward in rewards:
             for grant in replicate_reward(player_data, activity_id, reward):
-                if grant_item is not None and grant_item(player_data, activity_id, grant, items):
+                if grant_item is not None and grant_item(player_data, activity_id, grant, response):
                     continue
-                grant_mission_reward(player_data, grant, items)
+                grant_mission_reward(player_data, grant, response["items"])
         paid.append(milestone_id)
     if paid:
         track["got"] = got + paid
         if play.milestones.claimed is not None:
             play.milestones.claimed(player_data, activity_id, timestamp)
-    return paid, items
+    return paid, response
 
 
 @router.post("/activity/rewardMilestone")
 @player_data_decorator
 async def activity_rewardMilestone(player_data, request: Request):
     payload = await json_payload(request)
-    _, items = _claim(player_data, payload.get("activityId"), (payload.get("milestoneId"),))
-    return {"items": items}
+    _, response = _claim(player_data, payload.get("activityId"), (payload.get("milestoneId"),))
+    return response
 
 
 @router.post("/activity/rewardAllMilestone")
 @player_data_decorator
 async def activity_rewardAllMilestone(player_data, request: Request):
     payload = await json_payload(request)
-    paid, items = _claim(player_data, payload.get("activityId"))
-    return {"milestoneList": paid, "items": items}
+    paid, response = _claim(player_data, payload.get("activityId"))
+    return {"milestoneList": paid, **response}

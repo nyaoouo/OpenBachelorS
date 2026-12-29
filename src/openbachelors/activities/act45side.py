@@ -7,9 +7,11 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..mission.missions import grant_mission_reward
+from ..push_message import message, push
 from ..side_story.events import (
     grant_side_story_token,
     refresh_side_story_entry,
+    side_story_battle_activity,
     side_story_can_enter,
     side_story_rewards_open,
 )
@@ -46,6 +48,21 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
             item = row[key]
             if item not in state[field] or (state[field][item] == 0 and unlocked(row)):
                 state[field][item] = int(unlocked(row))
+
+
+def _battle_counted(player_data, attempt, summary, response, first_complete):
+    if not attempt.get("firstClear") or side_story_battle_activity(attempt) != ACTIVITY_ID:
+        return
+    delta = player_data.sav_pending_delta_json.modified_dict
+    changed = delta.get("activity", {}).get(ACTIVITY_TYPE, {}).get(ACTIVITY_ID, {})
+    data = const_json_loader[ACTIVITY_TABLE]["activity"][ACTIVITY_TYPE][ACTIVITY_ID]
+    stage = attempt["stageId"]
+    if stage == data["constData"]["entryStageId"] and changed.get("platformUnlock"):
+        push(response, message("act45sideUnlockPlatform", {"actId": ACTIVITY_ID}))
+    states = changed.get("charState", {})
+    unlocked = [key for key, row in data["charData"] if row["unlockStageId"] == stage and states.get(key) == 1]
+    if unlocked:
+        push(response, message("act45sideUnlockChar", {"actId": ACTIVITY_ID, "charList": unlocked}))
 
 
 def _current_state(player_data, activity_id, timestamp):
@@ -91,4 +108,4 @@ async def activity_confirm_dream_mail(player_data, request: Request):
     return {"result": 0, "rewards": rewards}
 
 
-ENTRY = SideStoryPlay(id=ACTIVITY_ID, refresh=refresh, router=router)
+ENTRY = SideStoryPlay(id=ACTIVITY_ID, refresh=refresh, router=router, battle_counted=_battle_counted)

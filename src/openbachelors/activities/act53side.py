@@ -9,13 +9,16 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
+from ..push_message import message, push
 from ..quest.battle import battle_finish, battle_start
 from ..quest.stage import BATTLE_ATTEMPT_KEY, COMPLETE, battle_error
 from ..side_story.events import (
     refresh_side_story_entry,
+    side_story_battle_activity,
     side_story_can_enter,
     side_story_local_rewards,
     side_story_rewards_open,
+    side_story_stage_activity,
 )
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.player_data import player_data_decorator
@@ -99,6 +102,36 @@ def _shown(player_data, topic, actor):
         if not COMPARE[condition["type"]](value, condition["value"]):
             return False
     return True
+
+
+def _notify_unlock(player_data, stage_id, response, timestamp):
+    if not side_story_rewards_open(timestamp, ACTIVITY_ID):
+        return
+    constants = _constants()
+    if stage_id != constants["arkOdcUnlockStageId"]:
+        # A zone also needs its preceding episode and banner. A stage clear alone need not open it.
+        topic_id = constants["arkOdcTopicId"]
+        topic = player_data["arkodc"]["topics"][topic_id]
+        if not any(
+            condition["conditionType"] == "STAGE" and condition["varSeqList"][0] == stage_id
+            and _shown(player_data, topic, actor)
+            for _, actor in _actors(topic_id) for _, condition in actor["actorShowCondition"]
+        ):
+            return
+    push(response, message("act53sideUnlockStage", {"actId": ACTIVITY_ID, "stageId": stage_id}))
+
+
+def _battle_settled(player_data, attempt, summary, response, timestamp):
+    if attempt.get("firstClear") and side_story_battle_activity(attempt) == ACTIVITY_ID:
+        _notify_unlock(player_data, attempt["stageId"], response, timestamp)
+
+
+def _story_finished(player_data, stage_id, response, timestamp):
+    if side_story_stage_activity(stage_id, timestamp) != ACTIVITY_ID:
+        return
+    delta = player_data.sav_pending_delta_json.modified_dict
+    if delta.get("dungeon", {}).get("stages", {}).get(stage_id, {}).get("completeTimes") == 1:
+        _notify_unlock(player_data, stage_id, response, timestamp)
 
 
 def _operations(actor):
@@ -271,5 +304,6 @@ async def arkodc_battleFinish(player_data, request: Request):
 
 ENTRY = SideStoryPlay(
     id=ACTIVITY_ID, refresh=refresh, fresh_template=_fresh_template, router=router, coin_field="actCoin",
+    battle_settled=_battle_settled, story_finished=_story_finished,
     medal_templates=MEDAL_TEMPLATES, missions=MissionPlay(progress=_mission_progress),
 )

@@ -100,7 +100,8 @@ def refresh(player_data, activity_id, timestamp):
 def _story_finished(player_data, stage_id, response, timestamp):
     for key in ACTIVITY_IDS:
         if stage_id == _config(key)["constData"]["stageId"] and side_story_rewards_open(timestamp, key):
-            push(response, message("act27sideUnlockSale", {"activityId": key}))
+            if not _passed(player_data.json_with_delta, stage_id):
+                push(response, message("act27sideUnlockSale", {"activityId": key}))
 
 
 def _battle_counted(player_data, attempt, summary, response, first_complete):

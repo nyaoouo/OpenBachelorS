@@ -76,6 +76,7 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
 
 
 def _unlock_board(records, config, timestamp):
+    unlocked = []
     open_next = True
     for _, stage in sorted(config["monopolyStageDataMap"], key=lambda row: row[1]["sortId"]):
         stage_id = stage["stageId"]
@@ -83,7 +84,9 @@ def _unlock_board(records, config, timestamp):
             records[stage_id] = {"state": STAGE_LOCKED, "highScore": 0}
         if records[stage_id]["state"] == STAGE_LOCKED and open_next and stage["startTs"] <= timestamp:
             records[stage_id]["state"] = STAGE_UNLOCKED
+            unlocked.append(stage_id)
         open_next = records[stage_id]["state"] == STAGE_PASSED
+    return unlocked
 
 
 class Board:
@@ -315,19 +318,23 @@ async def activity_act46side_settleGame(player_data, request: Request):
     state["game"] = null
     del _records(player_data, activity_id)["game"]
     rewards = []
+    unlocked = []
     if score >= target:
         if record["state"] != STAGE_PASSED:
             record["state"] = STAGE_PASSED
             for reward in board.stage["rewardList"]:
                 grant_mission_reward(player_data, reward, rewards)
-            _unlock_board(state["monoStages"], _config(activity_id), timestamp)
+            unlocked = _unlock_board(state["monoStages"], _config(activity_id), timestamp)
         _count_pass(player_data, activity_id, timestamp)
         # The set medal follows its parts at the medal refresh.
         refresh_opening_missions(player_data)
-    return {
+    response = {
         "stageId": board.stage["stageId"], "resource": board.record["resource"], "score": score, "target": target,
         "isHighScore": is_high_score, "rewards": rewards,
     }
+    for key in unlocked:
+        push(response, message("act46sideMonoStageUnlock", {"actId": activity_id, "stageId": key}))
+    return response
 
 
 def _announce(player_data, attempt, summary, response, first_complete):

@@ -67,7 +67,10 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
 
 def _story_finished(player_data, stage_id, response, timestamp):
     for activity_id in ACTIVITY_IDS:
-        if stage_id == _config(activity_id)["constData"]["unlockLevelId"] and side_story_rewards_open(timestamp, activity_id):
+        config = _config(activity_id)
+        if stage_id != config["constData"]["unlockLevelId"] or not side_story_rewards_open(timestamp, activity_id):
+            continue
+        if not _available(player_data.json_with_delta, config):
             push(response, message("act35sideUnlockCarving", {"actId": activity_id}))
 
 
@@ -385,12 +388,20 @@ async def activity_act35side_settle(player_data, request: Request):
     state["carving"] = None
     player_data.extra_save.save_obj.pop(PURCHASES, None)
     now = int(faketime())
+    locked = [
+        target for target, row in config["challengeDataMap"]
+        if row["preposedChallengeId"] == key and not state["unlock"][target]
+    ]
     refresh(player_data, payload["activityId"], now)
     _medals(player_data, payload["activityId"], state, config, now)
-    return {
+    response = {
         "challengeId": key, "score": game["score"], "oldRound": old, "newRound": passed,
         "pointStage": stage, "pointRound": gained, "pointBefore": before, "pointAfter": after,
     }
+    unlocked = [target for target in locked if state["unlock"][target]]
+    if unlocked:
+        push(response, message("act35sideUnlockChallenge", {"actId": payload["activityId"], "unlock": unlocked}))
+    return response
 
 
 ENTRY = SideStoryPlay(

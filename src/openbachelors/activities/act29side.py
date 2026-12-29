@@ -9,6 +9,7 @@ from ..char_build.equipment import battle_stats
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
+from ..push_message import message, push
 from ..side_story.events import (
     current_side_story_battle_end, refresh_side_story_entry, side_story_battle_activity, side_story_local_rewards,
     sync_side_story_wallet,
@@ -124,6 +125,8 @@ def _battle_counted(player_data, attempt, summary, response, first_complete):
     if activity_id not in ACTIVITY_IDS or attempt["practice"] or attempt["completeState"] < STAGE_STATES["PASS"]:
         return
     stage, rank = attempt["stageId"], attempt["completeState"]
+    if attempt.get("firstClear") and stage == _config(activity_id)["constData"]["unlockLevelId"]:
+        push(response, message("act29sideUnlockSystem", {"actId": activity_id}))
     times = attempt.get("settledBattleTimes", 1)
     progress = _progress(player_data, activity_id)
     record = progress.setdefault("stages", {}).setdefault(stage, {"count": 0, "rank": 0})
@@ -261,6 +264,7 @@ async def act29side_commit_melody(player_data, request: Request):
     if kind == "NORMAL":
         if all(other["hasRecv"] for _, other in state["dailyNPC"]["slot"]):
             state["accessToken"] += 1
+            push(result, message("act29sideUnlockToken", {"actId": activity_id}))
         progress = _progress(player_data, activity_id)
         progress["daily"] = progress.get("daily", 0) + 1
         count_medal(player_data, activity_id, DAILY, progress["daily"], int(faketime()))

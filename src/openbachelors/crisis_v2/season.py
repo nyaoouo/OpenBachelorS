@@ -124,6 +124,38 @@ def crisis_open_rotations(catalog):
     )
 
 
+def completed_keypoints(progress, detail):
+    challenges = progress["challenge"]
+    return {
+        point_id
+        for point_id, _ in detail["challengeNodeDataMap"]
+        if point_id in challenges and challenges[point_id] in (1, 2)
+    }
+
+
+def completed_rotations(player_data, catalog):
+    completed = []
+    for map_id in crisis_open_rotations(catalog):
+        detail = catalog["mapDetailDataMap"][map_id]
+        progress = crisis_map_progress(player_data, catalog, map_id)
+        points = detail["challengeNodeDataMap"]
+        if len(points) and len(completed_keypoints(progress, detail)) == len(points):
+            completed.append(map_id)
+    return completed
+
+
+def unlock_rotation_runes(player_data, catalog, map_id):
+    """Expose the main map's extra indicators without overwriting finished ones."""
+    main_id = next(key for key, stage in catalog["mapStageDataMap"] if stage["stageType"] == "PERMANENT")
+    states = crisis_map_progress(player_data, catalog, main_id)["exRunes"]
+    unlocked = []
+    for slot, rule in catalog["mapDetailDataMap"][main_id]["dailyRuneUnlcokDataMap"]:
+        if rule["mapAttachOn"] == map_id and (slot not in states or states[slot] < 2):
+            states[slot] = 2
+            unlocked.append(slot)
+    return main_id, unlocked
+
+
 def project_opening_crisis_catalog(catalog, timestamp):
     info = catalog.copy()
     rotations = crisis_open_rotations(catalog)
@@ -233,6 +265,8 @@ def initialize_opening_crisis_season(player_data, catalog):
                 progress["scoreTotal"] = maxima
             if needs_single:
                 progress["scoreSingle"] = single
+    for map_id in completed_rotations(player_data, catalog):
+        unlock_rotation_runes(player_data, catalog, map_id)
 
 
 def refresh_opening_crisis(player_data, *, login=False):

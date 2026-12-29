@@ -10,6 +10,7 @@ from ...content.requests import json_payload, refused, require_opening_missions
 from ...medals.activity import award_opening_side_story_medal
 from ...medals.activity_battle import publish_counter_progress
 from ...mission.missions import grant_mission_reward
+from ...push_message import message, push
 from ...quest.stage import COMPLETE, FAILED, PASSED, battle_error
 from ...side_story.events import current_side_story_battle_end, side_story_can_enter, side_story_rewards_open
 from ...side_story.reopen import ACTIVITY_TYPES
@@ -147,9 +148,12 @@ def _normal_result(state, config, attempt, passed):
     stage = config["stageInfoData"][stage_id]
     area_id = stage["areaId"]
     area = state["areas"][area_id]
+    notice = None
     if not passed:
-        area["canUseBuff"] = True
-        return 0, 0
+        if not area["canUseBuff"]:
+            area["canUseBuff"] = True
+            notice = message("act42d0CanUseBuff", {"actId": attempt["sideStoryActivityId"], "areaId": area_id})
+        return 0, 0, notice
 
     cost = sum(config["effectInfoData"][key]["cost"] for key in attempt["buffs"])
     ratings = config["stageRatingInfoData"]
@@ -177,6 +181,7 @@ def _normal_result(state, config, attempt, passed):
         for key, row in areas:
             if row["sortId"] == current["sortId"] + 1 and key not in state["areas"]:
                 state["areas"][key] = _area(config, key)
+                notice = message("act42d0UnlockNewArea", {"actId": attempt["sideStoryActivityId"], "areaId": key})
 
     hardest = state["theHardestStage"]
     if not hardest:
@@ -185,7 +190,7 @@ def _normal_result(state, config, attempt, passed):
         best = config["stageInfoData"][hardest]
         if (current["sortId"], stage["sortId"]) > (areas[best["areaId"]]["sortId"], best["sortId"]):
             state["theHardestStage"] = stage_id
-    return rating, gained
+    return rating, gained, notice
 
 
 def _waves(summary):
@@ -235,13 +240,14 @@ def _finish(player_data, payload, challenge):
     config = _config(activity_id)
     state = refresh(player_data, activity_id, now)
     # Honor the start reservation even if the administrator changed the selected event.
+    notice = None
     if challenge:
         progress, gained = _challenge_result(state, config, attempt["stageId"], summary)
         passed = progress > 0
         result = {"progress": progress}
     else:
         passed = summary["completeState"] >= PASSED
-        rating, gained = _normal_result(state, config, attempt, passed)
+        rating, gained, notice = _normal_result(state, config, attempt, passed)
         result = {"ratingLv": rating, "buffs": attempt["buffs"]}
     state["milestone"] += gained
     _battle_medals(player_data, state, attempt, now, passed)
@@ -250,6 +256,8 @@ def _finish(player_data, payload, challenge):
         milestoneAfter=state["milestone"], finishTs=now,
     )
     attempt["response"] = result.copy()
+    if notice is not None:
+        push(result, notice)
     return result
 
 

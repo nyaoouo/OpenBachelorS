@@ -45984,8 +45984,8 @@
       "path": "26-12-23-16-37-55-f54e42a4b7a43686/activity_[uc]act11d7.dat",
       "cdnVersion": "20-09-03-14-34-55-feb577",
       "member": "activity/[uc]act11d7.ab",
-      "memberSha256": "c252ef98f7ae3de3d337063530d23e00851a16fee25dba9f9dcc8a9dfbbbe878",
-      "memberBytes": 8436029,
+      "memberSha256": "ad80e43a4456afc7e3af9b046e170658a7076bb774fcacbc6d33aa192dca982e",
+      "memberBytes": 8435805,
       "original": {
         "file": "activity_[uc]act11d7.dat",
         "bytes": 6627676,
@@ -46017,7 +46017,7 @@
     {
       "path": "26-12-23-16-37-55-f54e42a4b7a43686/delta.json",
       "bytes": 12096,
-      "sha256": "f54e42a4b7a43686c172cd266c8c6bd760523960af7413b93272b220767cc7fb"
+      "sha256": "647b562664824e1f9728f722beb9edc0b81d823363d43bdc5b1d791006fda51a"
     },
     {
       "path": "26-12-23-16-37-55-f54e42a4b7a43686/local_history_act11d7_[uc]shaders.dat",
@@ -46053,8 +46053,8 @@
     },
     {
       "path": "26-12-23-16-37-55-f54e42a4b7a43686/patches.zip",
-      "bytes": 60832,
-      "sha256": "6aa6347ab91cb5de027aac2d66068bde764f0741739bb6d0b096532c6e304315"
+      "bytes": 64212,
+      "sha256": "333ec68853d1d5f01d644b3284f6c829d4da5d0b806d0b439d05345d09e9845b"
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/activity_[uc]act12mini.dat",
