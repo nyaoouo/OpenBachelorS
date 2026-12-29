@@ -45345,8 +45345,8 @@
       "path": "26-12-23-16-37-55-115762efae6e39e0/activity_[uc]act12sre.dat",
       "cdnVersion": "22-07-26-12-01-49-1c8fc3",
       "member": "activity/[uc]act12sre.ab",
-      "memberSha256": "de8c4d4f03146c3abec0561fea2c5abf6c7897081e8fbc99d963f50e386037e2",
-      "memberBytes": 6715061,
+      "memberSha256": "66856ed8a0718820b021969a1ea59d59c901d20c357bace0d49e8a08482478cf",
+      "memberBytes": 6715213,
       "original": {
         "file": "activity_[uc]act12sre.dat",
         "bytes": 4936966,
@@ -45752,8 +45752,8 @@
     },
     {
       "path": "26-12-23-16-37-55-115762efae6e39e0/delta.json",
-      "bytes": 38557,
-      "sha256": "115762efae6e39e00a2c0a6870a4b0c006af2803a4e5785d29f074c98f90bcbb"
+      "bytes": 38643,
+      "sha256": "14128e7925ac120cab9b2a7a447e2eb2f63542d0f46622977988e16608416bd0"
     },
     {
       "path": "26-12-23-16-37-55-115762efae6e39e0/local_history_act12sre_[uc]shaders.dat",
@@ -45885,8 +45885,8 @@
     },
     {
       "path": "26-12-23-16-37-55-115762efae6e39e0/patches.zip",
-      "bytes": 181048,
-      "sha256": "5ebd20e57a74a5d5b7998064e20b1df86cd264c01dd60d43d934da478805ee78"
+      "bytes": 181130,
+      "sha256": "624d381d05b3ac6c607779d0a88ce6f6c3f6f2d8698bcb7d28ec07f4c1be58a0"
     },
     {
       "path": "26-12-23-16-37-55-115762efae6e39e0/spritepack_ui_zone_home_theme_h1_act12sre_0.dat",
@@ -46074,12 +46074,19 @@
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/arts_maps_map_doss_shore_background_mesh_s_background_common.dat",
-      "bytes": 447829,
-      "sha256": "91e988f315174b962f476ce86261f74c6e8abe28e940bf406fdebde33080c6cb",
       "cdnVersion": "22-09-13-17-04-17-641944",
+      "original": {
+        "file": "arts_maps_map_doss_shore_background_mesh_s_background_common.dat",
+        "bytes": 447829,
+        "sha256": "91e988f315174b962f476ce86261f74c6e8abe28e940bf406fdebde33080c6cb",
+        "member": "arts/maps/map_doss_shore/background_mesh/s_background_common.ab",
+        "memberSha256": "8fd3ea0e469f0b6aaee75f6e8c0eadba081a45433409dd230272ba121d9b4bb0",
+        "memberBytes": 512437
+      },
       "member": "arts/maps/map_doss_shore/background_mesh/s_background_common.ab",
-      "memberSha256": "8fd3ea0e469f0b6aaee75f6e8c0eadba081a45433409dd230272ba121d9b4bb0",
-      "memberBytes": 512437
+      "patch": "patches.zip",
+      "memberSha256": "723c50df85fc8e9b91439b949ae76b164b2415f474fc12b05e14b3ff8de50419",
+      "memberBytes": 620562
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/arts_maps_map_hillock_mesh_level_act12mini_07.dat",
@@ -46261,8 +46268,8 @@
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/delta.json",
-      "bytes": 83054,
-      "sha256": "669104f522897f8609c48c4f9c15530b9575a72e5fb4431c090059954a088ec8"
+      "bytes": 90825,
+      "sha256": "4ae007dcfa19f8eb8000ddf0c291dfa5b215796b7b1e7796d9fe5b1dd600b93b"
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/gamedata_levels_activities_act12mini.dat",
@@ -46332,8 +46339,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_common_meshes_s_background_common.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_common_meshes_s_background_common.ab",
-      "memberSha256": "319de883d2312bba624331f4e4ff0f61d8d5f00ad657496991383aa6847702b2",
-      "memberBytes": 619065,
+      "memberSha256": "41255fb666e6e7ac6e7c1e44787ba4ebf12a1016f0c898089b2a4d05ee90e030",
+      "memberBytes": 620817,
       "original": {
         "file": "arts_maps_common_meshes_s_background_common.dat",
         "bytes": 447489,
@@ -46348,8 +46355,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_common_meshes_shadow_01.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_common_meshes_shadow_01.ab",
-      "memberSha256": "c96d75837532e59de8113f6489ca0ec5f5a9f4a98303f0186f50aaa26e276614",
-      "memberBytes": 615605,
+      "memberSha256": "e160b9665116a81e1032f110f7069ce846c496a56a788159101b4e9f6c293f17",
+      "memberBytes": 626019,
       "original": {
         "file": "arts_maps_common_meshes_shadow_01.dat",
         "bytes": 445020,
@@ -46364,8 +46371,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_effect.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_effect.ab",
-      "memberSha256": "2914eb746ea0e6efa6e7aa629b6d106ad15e5e327b5b2bce851366b83cf2d1b5",
-      "memberBytes": 1612087,
+      "memberSha256": "bb5b5852e3e162474d2123a4bcc981e5592b49ff237e5720f5d5e8a794c91056",
+      "memberBytes": 1612215,
       "original": {
         "file": "arts_maps_effect.dat",
         "bytes": 1336157,
@@ -46380,8 +46387,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_chernobog_a_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_chernobog_a_res.ab",
-      "memberSha256": "e473a2bd5a169bbfdc5e25ea853d3140dffc399d7a0139a73a4b6bb5be6574d1",
-      "memberBytes": 6001587,
+      "memberSha256": "d77b0d128124aef8c143b5b05dea1b111304cc5aa16003d7541b3382a5a4947f",
+      "memberBytes": 6046653,
       "original": {
         "file": "arts_maps_map_chernobog_a_res.dat",
         "bytes": 5239619,
@@ -46396,8 +46403,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_hillock_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_hillock_res.ab",
-      "memberSha256": "267cbb3316b3df3192d91351868492f0315333723602774c6f5c81be668fe7da",
-      "memberBytes": 4073125,
+      "memberSha256": "eaa87ce300e462ff7a6ab24e562ecf6825d9770de2c20168c4d8391d7d9abafc",
+      "memberBytes": 4108115,
       "original": {
         "file": "arts_maps_map_hillock_res.dat",
         "bytes": 3464691,
@@ -46412,8 +46419,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_kxml2_mesh_unittile.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_kxml2_mesh_unittile.ab",
-      "memberSha256": "8df866c29fc204d91c2326da292cd8910a4b429d541b115ca0112e4a34dd38d8",
-      "memberBytes": 615438,
+      "memberSha256": "56af2b949e6b6fdbd435344ffae9760729f0986e5d1fb5070d130a64f0e78185",
+      "memberBytes": 625857,
       "original": {
         "file": "arts_maps_map_kxml2_mesh_unittile.dat",
         "bytes": 444208,
@@ -46428,8 +46435,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_kxml2_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_kxml2_res.ab",
-      "memberSha256": "3204b98854e1fa36cacf43fbcbb826f6751e08a4d8a3a330db5af3ba85a0cc39",
-      "memberBytes": 2951863,
+      "memberSha256": "42204b10e1533187bb177ff92e04abc5c3e21a9e59a173bf8c14c73f6270b8bb",
+      "memberBytes": 3001815,
       "original": {
         "file": "arts_maps_map_kxml2_res.dat",
         "bytes": 2458981,
@@ -46444,8 +46451,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
-      "memberSha256": "372b23f367b5ca27b3848f9e3e5e483dbecf72ecbbafaf5961e88954383e94a1",
-      "memberBytes": 615466,
+      "memberSha256": "e57dea08d623a3f736b0e710d8d4c86b86cf069374516481d31a33121e6c3d51",
+      "memberBytes": 625698,
       "original": {
         "file": "arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
         "bytes": 445682,
@@ -46460,8 +46467,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_kxmr_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_kxmr_res.ab",
-      "memberSha256": "4a7dbfa8431e03de0fec396cda92421073768e8e976c56a901fde38360a78ecb",
-      "memberBytes": 3896376,
+      "memberSha256": "d4d6519e6cc4e94d8afde8e74d038d20a6114b1334babee13b6fd4060703bbc7",
+      "memberBytes": 3979028,
       "original": {
         "file": "arts_maps_map_kxmr_res.dat",
         "bytes": 3337196,
@@ -46476,8 +46483,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_latelan_background_mesh_bg_latelan.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_latelan_background_mesh_bg_latelan.ab",
-      "memberSha256": "b5c4a37a3e5e833ec577f847adf9e25e2e655e85e963d6d7173257345f2d3e4d",
-      "memberBytes": 615422,
+      "memberSha256": "890b1394bf04fb1f01f4fb239b1f6f2cc8af966a56c729678da76755e8fd822e",
+      "memberBytes": 625497,
       "original": {
         "file": "arts_maps_map_latelan_background_mesh_bg_latelan.dat",
         "bytes": 444313,
@@ -46524,8 +46531,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_latelan_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_latelan_res.ab",
-      "memberSha256": "9bb858d922a16c18fa2674f6c5f048c0ad5491299841e505b9ad82847c516451",
-      "memberBytes": 1654639,
+      "memberSha256": "5367ab50084ccbed621945e4957b664133a0621c266fe5109e31542d7417bacf",
+      "memberBytes": 1654937,
       "original": {
         "file": "arts_maps_map_latelan_res.dat",
         "bytes": 1331281,
@@ -46540,8 +46547,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_lm_center_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_lm_center_res.ab",
-      "memberSha256": "30febe968716ab78fd502fc8ff5b540754459ab1d1179248f7d4ba000cdb67f9",
-      "memberBytes": 7446277,
+      "memberSha256": "486c72728d2ac1f8b0f73c08dfa72825bcea39934cb90251593688f1cc447fee",
+      "memberBytes": 7619690,
       "original": {
         "file": "arts_maps_map_lm_center_res.dat",
         "bytes": 6538386,
@@ -46556,8 +46563,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
-      "memberSha256": "501085061bc3b5a311e927d2ab18082afc35053e443f27deed01698c915122a4",
-      "memberBytes": 615839,
+      "memberSha256": "e3e3bc21eb0e575d12064b3ce460769dbe228b66b3ece68d7aa1949cab2d16b6",
+      "memberBytes": 626302,
       "original": {
         "file": "arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
         "bytes": 444606,
@@ -46572,8 +46579,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_mgcity_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_mgcity_res.ab",
-      "memberSha256": "39dce10650fa036da5c3fcb711623351cae6339ea30f721faebbf906c9ce4787",
-      "memberBytes": 6632012,
+      "memberSha256": "4b9cd509642ddbb869bd80b3fb90b8c5347cea2c60211f39b88bb4cd08a37e89",
+      "memberBytes": 6799497,
       "original": {
         "file": "arts_maps_map_mgcity_res.dat",
         "bytes": 5779118,
@@ -46588,8 +46595,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_musicstreet_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_musicstreet_res.ab",
-      "memberSha256": "4c28672879e9a93728d28b93388077ac737d5182fc38c70048edef3d94c4b6c6",
-      "memberBytes": 3638285,
+      "memberSha256": "68d3525bbb9145e1929ef9385bc82b0da7e7f4787e5b7f392584fb64af367aab",
+      "memberBytes": 3664258,
       "original": {
         "file": "arts_maps_map_musicstreet_res.dat",
         "bytes": 3084805,
@@ -46604,8 +46611,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
-      "memberSha256": "7a1aa508cc8b4d9cdf29319b25f6207308ad3cd466d608ed5d7994c34794ce34",
-      "memberBytes": 615483,
+      "memberSha256": "4ae9b353e0fa252c12dc79040ca9c53126a7e7ea42270bd41f856e4834edd8e1",
+      "memberBytes": 625822,
       "original": {
         "file": "arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
         "bytes": 444341,
@@ -46620,8 +46627,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_roof_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_roof_res.ab",
-      "memberSha256": "ee8eb69a504293ff54dc3c87e6b4551ea2a0eca5854ef4cbf5efb1d05f6e3aa5",
-      "memberBytes": 7377859,
+      "memberSha256": "32b69d5ee7d303d7e2e57ec978e23a65d0576156f8e7d2aa3ad3ab6fee83e706",
+      "memberBytes": 7405892,
       "original": {
         "file": "arts_maps_map_roof_res.dat",
         "bytes": 6494172,
@@ -46636,8 +46643,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_salviento_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_salviento_res.ab",
-      "memberSha256": "40a40f408d4b5e3cc967f2688fc474d395b2fc051054a9b15d4495af2fa20692",
-      "memberBytes": 3202515,
+      "memberSha256": "602567b7aa820347257b971e16214bf18ee04039bc9f13d821f10e81981c9001",
+      "memberBytes": 3231620,
       "original": {
         "file": "arts_maps_map_salviento_res.dat",
         "bytes": 2687547,
@@ -46652,8 +46659,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_vta_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_vta_res.ab",
-      "memberSha256": "301f37f09413fc5c9c5a201369489b5852d6f4e69261a1fd140e225d5ed5e855",
-      "memberBytes": 3867055,
+      "memberSha256": "7b1e69d33f33848a50a36f663d48773065814b63e803887a213e54d13cc64f38",
+      "memberBytes": 3867199,
       "original": {
         "file": "arts_maps_map_vta_res.dat",
         "bytes": 3311749,
@@ -46668,8 +46675,8 @@
       "path": "26-12-23-16-37-55-4324feb85eb33f30/local_history_act12mini_arts_maps_map_wild_res.dat",
       "cdnVersion": "22-09-13-17-04-17-641944",
       "member": "local/history/act12mini/arts_maps_map_wild_res.ab",
-      "memberSha256": "9da945d4de687789c1e5d72a115369b93fc266af1869405b1dc2934a82797529",
-      "memberBytes": 7566219,
+      "memberSha256": "31d59f4fa9473734f2e15d957518ad7690051ff18a96d6b02b32dfa21481ca19",
+      "memberBytes": 7644857,
       "original": {
         "file": "arts_maps_map_wild_res.dat",
         "bytes": 6620248,
@@ -46842,8 +46849,8 @@
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/patches.zip",
-      "bytes": 240674,
-      "sha256": "c006f251360326318846087d753355d5aa7b99b4228d8fa4e35995aa408a8191"
+      "bytes": 253057,
+      "sha256": "6b60e392c0aa5353f954c50d3a0c194135665e017f10445da54b83cf828ab9d0"
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/scenes_activities_act12mini_level_act12mini_01_level_act12mini_01.dat",
@@ -47147,12 +47154,19 @@
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat",
-      "bytes": 444364,
-      "sha256": "3899a82ca9337d8603eadc90d1803f036f9b1451ebc60d5f9d4095f7573a727d",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
+      "original": {
+        "file": "arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat",
+        "bytes": 444364,
+        "sha256": "3899a82ca9337d8603eadc90d1803f036f9b1451ebc60d5f9d4095f7573a727d",
+        "member": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+        "memberSha256": "eca759841b9938030e414a8c2b56df26114f83c83ceee3a15fa156a31abf6648",
+        "memberBytes": 508180
+      },
       "member": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
-      "memberSha256": "eca759841b9938030e414a8c2b56df26114f83c83ceee3a15fa156a31abf6648",
-      "memberBytes": 508180
+      "patch": "patches.zip",
+      "memberSha256": "2c9f031be15548f738f0228ca5a7d6fb1b5f04079339075da045c3273ccaf694",
+      "memberBytes": 625454
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/arts_maps_map_doss_shore_mesh_dosshore_ui.dat",
@@ -47252,12 +47266,19 @@
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/arts_maps_map_seashore_background_mesh_bg_seashore.dat",
-      "bytes": 444259,
-      "sha256": "f8e529ff7fff60434298905006bf563f43e2ddbc248208b39dbd74e506c85a44",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
+      "original": {
+        "file": "arts_maps_map_seashore_background_mesh_bg_seashore.dat",
+        "bytes": 444259,
+        "sha256": "f8e529ff7fff60434298905006bf563f43e2ddbc248208b39dbd74e506c85a44",
+        "member": "arts/maps/map_seashore/background_mesh/bg_seashore.ab",
+        "memberSha256": "dac0f6812c5c5540c27cdcdac82c267d7e495ba7d6c5becbca1eeecc51d19251",
+        "memberBytes": 508151
+      },
       "member": "arts/maps/map_seashore/background_mesh/bg_seashore.ab",
-      "memberSha256": "dac0f6812c5c5540c27cdcdac82c267d7e495ba7d6c5becbca1eeecc51d19251",
-      "memberBytes": 508151
+      "patch": "patches.zip",
+      "memberSha256": "f78e7a013947a5c35d93cffd11f2bc1c4fa6339987131e82bd19dfdec1171bd3",
+      "memberBytes": 625829
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/arts_maps_map_seashore_mesh_level_act11mini_05.dat",
@@ -47279,8 +47300,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/arts_maps_map_shangshumountain_mesh_level_act11mini_02.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "arts/maps/map_shangshumountain/mesh/level_act11mini_02.ab",
-      "memberSha256": "dd4edf3698f50640cd1f7dc97a61994c663c3e3e237825885d5b15e4ebae2963",
-      "memberBytes": 1270971,
+      "memberSha256": "07ec63f1ef958a3300ca63c42a911abc84e6996d9c9199e916da7891383a33ec",
+      "memberBytes": 1271099,
       "original": {
         "file": "arts_maps_map_shangshumountain_mesh_level_act11mini_02.dat",
         "bytes": 885056,
@@ -47302,8 +47323,8 @@
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/delta.json",
-      "bytes": 67312,
-      "sha256": "50337637a61179f80421a8e95216bc0ffbc0049f03f4e86cf96db5890ba70f4c"
+      "bytes": 74192,
+      "sha256": "bfe1c1daa646b0ef85095a8c78345685d1f86275c03bebea7f5f85ecfa7fbdcc"
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/gamedata_levels_activities_act11mini.dat",
@@ -47373,8 +47394,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_common_meshes_s_background_common.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_common_meshes_s_background_common.ab",
-      "memberSha256": "3307f0c72cf5adb3d5faffbddda2cbd71206a88551f9689af83e231c19c056f6",
-      "memberBytes": 619065,
+      "memberSha256": "ba21d5b81a91537ea70a5e72eab4ed9eb55c0ee83751303f3cf8b9749b422502",
+      "memberBytes": 620817,
       "original": {
         "file": "arts_maps_common_meshes_s_background_common.dat",
         "bytes": 447489,
@@ -47389,8 +47410,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_effect.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_effect.ab",
-      "memberSha256": "6a1eb769ed062b594b86daf1fe8eedf060e872c6ddd915cf2554a3cf1db6f425",
-      "memberBytes": 1612087,
+      "memberSha256": "74522ce5745936b2137e249a86389b3e8a0e0dac7b6ec863812637e09de6b02a",
+      "memberBytes": 1612215,
       "original": {
         "file": "arts_maps_effect.dat",
         "bytes": 1336157,
@@ -47405,8 +47426,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
-      "memberSha256": "7f7275f2b0d443a89fa272cd94d513f335c607b82e9b60755bda35394548b470",
-      "memberBytes": 615513,
+      "memberSha256": "6db445e764d7fa78bb12be4e21b5bb1754877d311e265846308b617004f7c9af",
+      "memberBytes": 625610,
       "original": {
         "file": "arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
         "bytes": 444729,
@@ -47421,8 +47442,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_desert_city_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_desert_city_res.ab",
-      "memberSha256": "14f96326538b8b659b0875674ecdb8b9b6b5fed5b43301dba3a863978b35f788",
-      "memberBytes": 6406101,
+      "memberSha256": "1d6bf6152c78cac0f8c2c34fb86dbd1c61e8bb28cef51127c58fc89ed130913d",
+      "memberBytes": 6493766,
       "original": {
         "file": "arts_maps_map_desert_city_res.dat",
         "bytes": 5453604,
@@ -47437,8 +47458,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_doss_shore_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_doss_shore_res.ab",
-      "memberSha256": "7e8b0d2229ec05072dfd062da77996a1271a3a7a95199a4fa4d8d44d93323c68",
-      "memberBytes": 4725451,
+      "memberSha256": "9ff66f515f5655eb2c8563fa836fa6346a863365d15af3a5bf00e8247c28d686",
+      "memberBytes": 4886005,
       "original": {
         "file": "arts_maps_map_doss_shore_res.dat",
         "bytes": 3964674,
@@ -47453,8 +47474,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_kjerag_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_kjerag_res.ab",
-      "memberSha256": "2945d87626b56a38e9be0cc7fd75fb97117152efbabe9690116061f22656690c",
-      "memberBytes": 2272927,
+      "memberSha256": "f33311715fab84ec30884ff7b4509a6ef8d5fca5152519186aa01000fb2bb11e",
+      "memberBytes": 2356986,
       "original": {
         "file": "arts_maps_map_kjerag_res.dat",
         "bytes": 1915602,
@@ -47469,8 +47490,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_kxml2_mesh_unittile.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_kxml2_mesh_unittile.ab",
-      "memberSha256": "6e20f7b7a7f9daedc99ca69d0c07fa0095dfb513bfc5977da2db51807b7c7570",
-      "memberBytes": 615438,
+      "memberSha256": "324a0f1368535efa912f38c45173b19a5eb84c87ef5ba49a19095215d4a4449a",
+      "memberBytes": 625857,
       "original": {
         "file": "arts_maps_map_kxml2_mesh_unittile.dat",
         "bytes": 444208,
@@ -47485,8 +47506,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_kxml2_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_kxml2_res.ab",
-      "memberSha256": "1f5a1c9287796a3abd1b597cb4e30930c09036e1fe75e38b26b96ef99d451cdb",
-      "memberBytes": 2951863,
+      "memberSha256": "49e9309b3f0545d686f576f575ce33dc226cb3f9cf903de3cca57356330e1408",
+      "memberBytes": 3001815,
       "original": {
         "file": "arts_maps_map_kxml2_res.dat",
         "bytes": 2458981,
@@ -47501,8 +47522,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
-      "memberSha256": "ca3200e7f3cb3e6980fbc84b6fc9707487a066fc69cc8fb89aa095b18c94378d",
-      "memberBytes": 615805,
+      "memberSha256": "de497a5725155024375f283c13ea781da2f607d3e1e7447f78c749acbccbd2cb",
+      "memberBytes": 626256,
       "original": {
         "file": "arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
         "bytes": 444620,
@@ -47517,8 +47538,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_lm_center_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_lm_center_res.ab",
-      "memberSha256": "334f96b15ac927d569cd3ca3248b7dff1c6626bf68e5045c0b2f5a5ad4c7883d",
-      "memberBytes": 7446277,
+      "memberSha256": "e2dda946d0e36b6696e7e003139b5dcabd9eaee7f79ccc3c168cb4574f100b74",
+      "memberBytes": 7619690,
       "original": {
         "file": "arts_maps_map_lm_center_res.dat",
         "bytes": 6538386,
@@ -47533,8 +47554,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_prison_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_prison_res.ab",
-      "memberSha256": "84f3938e1a5057a638c1a8687fb8d768b070fdd5177c4c8f219229e9310b6b0f",
-      "memberBytes": 1726908,
+      "memberSha256": "75a598ffd2b91a1947203c10bec264a7a8a6c09ade810be341d792d98ef2eff8",
+      "memberBytes": 1754716,
       "original": {
         "file": "arts_maps_map_prison_res.dat",
         "bytes": 1122331,
@@ -47549,8 +47570,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_seashore_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_seashore_res.ab",
-      "memberSha256": "6e20f9ef435a3d2f41f038bea6dd97c9538140ac78789e1c70f9e88c39a67bb3",
-      "memberBytes": 6900997,
+      "memberSha256": "b163e9fc617bc8ceca3af655570e44db40c6a9c2635672dfd62a65019cafbfe2",
+      "memberBytes": 6933335,
       "original": {
         "file": "arts_maps_map_seashore_res.dat",
         "bytes": 6044019,
@@ -47565,8 +47586,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_shangshumountain_background_mesh_bg_shangshumountain.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_shangshumountain_background_mesh_bg_shangshumountain.ab",
-      "memberSha256": "4dbdd519841d6e1e8407a66bf25726d8f0e288bf9885318c3770ea38a06bcef3",
-      "memberBytes": 615542,
+      "memberSha256": "de86d27112ffcb580e67c717227f52772316221bbd65185109d88922196caae9",
+      "memberBytes": 625929,
       "original": {
         "file": "arts_maps_map_shangshumountain_background_mesh_bg_shangshumountain.dat",
         "bytes": 444389,
@@ -47581,8 +47602,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_shangshumountain_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_shangshumountain_res.ab",
-      "memberSha256": "7312523e531df6314b86964df5ad975156214075676dfc58ac8bce22aee888bd",
-      "memberBytes": 2256342,
+      "memberSha256": "6c07eecb772e76afa005117ead2572d4cac1d93973f200ee7ab9f137960afae6",
+      "memberBytes": 2303502,
       "original": {
         "file": "arts_maps_map_shangshumountain_res.dat",
         "bytes": 1734032,
@@ -47597,8 +47618,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/local_history_act11mini_arts_maps_map_year_res.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "local/history/act11mini/arts_maps_map_year_res.ab",
-      "memberSha256": "6d304a62d72082d0a03b8e01dcd8c9343c7185e7802abf3e27583583418555f7",
-      "memberBytes": 1956076,
+      "memberSha256": "f8930f04b878244b6da2d91d8529dba8e74efca102562ec3d9ef35ba67a96b67",
+      "memberBytes": 1956356,
       "original": {
         "file": "arts_maps_map_year_res.dat",
         "bytes": 1484204,
@@ -47739,8 +47760,8 @@
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/patches.zip",
-      "bytes": 216053,
-      "sha256": "bfd55860989609a9eae49cd2ce50bb159c904779434bbd710e6d530bc7ace3bb"
+      "bytes": 228814,
+      "sha256": "4660e16945827cbe3acac51341157fc54a19de19a3393047b66dba2f0fb130da"
     },
     {
       "path": "26-12-23-16-37-55-72549deee96ab7e0/scenes_activities_act11mini_level_act11mini_01_level_act11mini_01.dat",
@@ -47771,8 +47792,8 @@
       "path": "26-12-23-16-37-55-72549deee96ab7e0/scenes_activities_act11mini_level_act11mini_02_level_act11mini_02.dat",
       "cdnVersion": "22-07-21-16-32-52-9e0df2",
       "member": "scenes/activities/act11mini/level_act11mini_02/level_act11mini_02.ab",
-      "memberSha256": "fc270a994e80176cfc59c7d7068b285c0c7bda7de61381c226ba44e9cb84784f",
-      "memberBytes": 1032035,
+      "memberSha256": "f9cbb3697d50de5446d4270b28d467ffface2495090f2b95e9fc3f7015aeee50",
+      "memberBytes": 1032171,
       "original": {
         "file": "scenes_activities_act11mini_level_act11mini_02_level_act11mini_02.dat",
         "bytes": 667655,
@@ -48138,8 +48159,8 @@
     },
     {
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/delta.json",
-      "bytes": 78630,
-      "sha256": "6e8515f1bbdcdf12ba428d4b34355bf2e471610257816fb2c5d4718b5aeda291"
+      "bytes": 84754,
+      "sha256": "305ba70a86e575ccb408fe7eb94aa27e2778cee1ce0881e0c0aeaeae026ebaf1"
     },
     {
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/gamedata_levels_activities_act10mini.dat",
@@ -48209,8 +48230,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_common_meshes_s_background_common.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_common_meshes_s_background_common.ab",
-      "memberSha256": "00d0d2b8005fff9d9ab29afacbb6c8a187f74419bd1743b94feb2540acf391a5",
-      "memberBytes": 619065,
+      "memberSha256": "b51456ca8d3f1fc1576fe9ae1acc2ce927bf84a9bc212181936663f021f2bebd",
+      "memberBytes": 620817,
       "original": {
         "file": "arts_maps_common_meshes_s_background_common.dat",
         "bytes": 447489,
@@ -48225,8 +48246,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_common_meshes_shadow_01.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
-      "memberSha256": "7a5f1aadca5eebf89997e8102fc057c04bbd2fe0b3d6828eee4b56b8588d5a9b",
-      "memberBytes": 615605,
+      "memberSha256": "e1fa50da90bdb1e921e844cbf8ef44b99e42899f5c3856327ce59fcde0207a3c",
+      "memberBytes": 626019,
       "original": {
         "file": "arts_maps_common_meshes_shadow_01.dat",
         "bytes": 445020,
@@ -48241,8 +48262,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_effect.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_effect.ab",
-      "memberSha256": "bf5ad23f82ced8094e5c9d0f626e6fcee7c6128beacb20e5f42a41766a7fa2bf",
-      "memberBytes": 1612087,
+      "memberSha256": "5544028821596cf18624f5c98223c5bb4db80d64bc1258e9d4c24a8cedee2590",
+      "memberBytes": 1612215,
       "original": {
         "file": "arts_maps_effect.dat",
         "bytes": 1336157,
@@ -48257,8 +48278,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_chernobog_a_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
-      "memberSha256": "8455b29e217db0e8bd9ffe629a0c7edb803649a065fde291fc98801062398aaa",
-      "memberBytes": 6001587,
+      "memberSha256": "8bc41ddff1c79079bc8e3455359cb23e4aff8a9d76fff6bc214efa7521cb151f",
+      "memberBytes": 6046653,
       "original": {
         "file": "arts_maps_map_chernobog_a_res.dat",
         "bytes": 5239619,
@@ -48273,8 +48294,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
-      "memberSha256": "cd0d9231158ec5a0d40eca76b1fcb5e32f95846b29ad961bdeb16acd1f530526",
-      "memberBytes": 615906,
+      "memberSha256": "4a2fb76822693a38360f6e531ece205541cebe21f7b19a8be97ffdb0c3c68356",
+      "memberBytes": 626368,
       "original": {
         "file": "arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
         "bytes": 444738,
@@ -48289,8 +48310,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_chernobog_b_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_chernobog_b_res.ab",
-      "memberSha256": "27cad72e5826ba1ac1f8f2ad9a676c080b9714aa6f467c8befb12b9840c9ac31",
-      "memberBytes": 7047451,
+      "memberSha256": "92ed835bcd06695677843b3c047d21d6a92dfa8089e325d777c0c644f46bbd95",
+      "memberBytes": 7047739,
       "original": {
         "file": "arts_maps_map_chernobog_b_res.dat",
         "bytes": 6062571,
@@ -48305,8 +48326,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_desert_city_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_desert_city_res.ab",
-      "memberSha256": "5b6b5e401cc01ed98788c7ccb4f7dc415029175f5e65c56e175e04f213ec9be4",
-      "memberBytes": 6406101,
+      "memberSha256": "61bd8283bceb9842ef122c581c406573ed22045442ac8b874453cd1849d68c90",
+      "memberBytes": 6493766,
       "original": {
         "file": "arts_maps_map_desert_city_res.dat",
         "bytes": 5453604,
@@ -48321,8 +48342,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_kjerag_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_kjerag_res.ab",
-      "memberSha256": "74ef8d1334eabedbbc249bccbf59fe690e55b1d36ff1a0e56bc264f8c4cb6878",
-      "memberBytes": 2272927,
+      "memberSha256": "66b0bc896d4869fd8f16585f3fac1bb2f3c665ff1377088975a4069c09ce8b10",
+      "memberBytes": 2356986,
       "original": {
         "file": "arts_maps_map_kjerag_res.dat",
         "bytes": 1915602,
@@ -48337,8 +48358,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_kxml2_mesh_unittile.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_kxml2_mesh_unittile.ab",
-      "memberSha256": "9a724cb9787a77d8294836993a29f6e8a7253b4755effa6bdfa35a7eee8d8312",
-      "memberBytes": 615438,
+      "memberSha256": "1f6e0c8197bde591c8771b2e2d68068ae890b837807b08931a55d3a0186e42af",
+      "memberBytes": 625857,
       "original": {
         "file": "arts_maps_map_kxml2_mesh_unittile.dat",
         "bytes": 444208,
@@ -48353,8 +48374,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_kxml2_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_kxml2_res.ab",
-      "memberSha256": "8437b09349819e51c6a18a1d9c16c517f34e9a3faee7487b19c2f1a35287b9ff",
-      "memberBytes": 2951863,
+      "memberSha256": "d6be62ea958fdaa9eb67c4ab87d38a68d125eb170ce07e200f734fe28d4fba34",
+      "memberBytes": 3001815,
       "original": {
         "file": "arts_maps_map_kxml2_res.dat",
         "bytes": 2458981,
@@ -48369,8 +48390,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_kxmr_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_kxmr_res.ab",
-      "memberSha256": "8d493a9d09b05122925b2b19f4a8677798186bccef44ceb4364317eab8f94cb3",
-      "memberBytes": 3896376,
+      "memberSha256": "538af62d630a08733938771891c019c9bb927d4eb307d8a7d73596b88000a0fc",
+      "memberBytes": 3979028,
       "original": {
         "file": "arts_maps_map_kxmr_res.dat",
         "bytes": 3337196,
@@ -48385,8 +48406,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
-      "memberSha256": "06b1636a60444784463e3093312f187040c1af47671c9fd40c6736126ce28bbe",
-      "memberBytes": 615805,
+      "memberSha256": "3b075c45b9489bef99a474aaddacbf8e4b2dcfda4410515eadf99191fc423412",
+      "memberBytes": 626256,
       "original": {
         "file": "arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
         "bytes": 444620,
@@ -48401,8 +48422,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_lm_center_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_lm_center_res.ab",
-      "memberSha256": "cee7e39d9da5403f6f7e0f1394fbe0cb2378aeb22cdcf4cb7ae8878824f2a413",
-      "memberBytes": 7446277,
+      "memberSha256": "cd4c5d4dac31e656073eee725614ae71ef8bfa18115efc1931775ec26b3db59c",
+      "memberBytes": 7619690,
       "original": {
         "file": "arts_maps_map_lm_center_res.dat",
         "bytes": 6538386,
@@ -48417,8 +48438,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
-      "memberSha256": "50f9bb11cd4ca4ad9b9633f630d79d7b31bfd90bb1a700f5e889c4caf84c8bf5",
-      "memberBytes": 615839,
+      "memberSha256": "05767f895aa1bc63243846b69694b9ab7145ddda0c08c76e676a3e96194b8826",
+      "memberBytes": 626302,
       "original": {
         "file": "arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
         "bytes": 444606,
@@ -48433,8 +48454,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_mgcity_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_mgcity_res.ab",
-      "memberSha256": "cb96273dcb1ca11b3b51ea59f2f5f472650037c2e0dfab9e2101a9ae2f2f085c",
-      "memberBytes": 6632012,
+      "memberSha256": "b71278dde96cd24334bbd03ea034675a4a93725d02a8bb5e6b9f7254b4b7e1a9",
+      "memberBytes": 6799497,
       "original": {
         "file": "arts_maps_map_mgcity_res.dat",
         "bytes": 5779118,
@@ -48449,8 +48470,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
-      "memberSha256": "e830aa48a83a25a3f94407519ed36e190caf4855a5d1077efbab99b898df70cf",
-      "memberBytes": 615871,
+      "memberSha256": "2380a37564805ea007488215a04f2f97273b2910a0c2d9a10334ffe68decfc13",
+      "memberBytes": 626335,
       "original": {
         "file": "arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat",
         "bytes": 444631,
@@ -48465,8 +48486,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_qcity_core_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_qcity_core_res.ab",
-      "memberSha256": "1e2bf6e93353c42cd4cb3bb6306c5ffe6f3b75f5d55fd0b4d872837e2496bd98",
-      "memberBytes": 6221505,
+      "memberSha256": "23f77464a95eccb41eb9def2121e7a101b1370ebb2f4d74a7a284c9dec525551",
+      "memberBytes": 6221665,
       "original": {
         "file": "arts_maps_map_qcity_core_res.dat",
         "bytes": 5366153,
@@ -48481,8 +48502,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_seashore_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_seashore_res.ab",
-      "memberSha256": "38e0d94f68818332622e706066848d05871718530f5b26fc8a173f333c81098e",
-      "memberBytes": 6900997,
+      "memberSha256": "20aa0c0380fb7a2c4c5c1358ad0e6e3e77c4044dc3062b8d3ff5ac8ca58c38e0",
+      "memberBytes": 6933335,
       "original": {
         "file": "arts_maps_map_seashore_res.dat",
         "bytes": 6044019,
@@ -48497,8 +48518,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_year_background_mesh_s_background_year.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_year_background_mesh_s_background_year.ab",
-      "memberSha256": "5a5f80090c343c53e13555c31d924c65819ee3bef0edf78870a2232406735bf2",
-      "memberBytes": 615455,
+      "memberSha256": "acb304defcacb34b5c599faa69055017b6c20a4fa523eca7988b43b5fbb597bf",
+      "memberBytes": 625906,
       "original": {
         "file": "arts_maps_map_year_background_mesh_s_background_year.dat",
         "bytes": 444268,
@@ -48513,8 +48534,8 @@
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/local_history_act10mini_arts_maps_map_year_res.dat",
       "cdnVersion": "22-02-21-15-47-58-8b3cf8",
       "member": "local/history/act10mini/arts_maps_map_year_res.ab",
-      "memberSha256": "788fc00c776fb5107b1da5143367c6f08b675af12b351025114df9eb71992b7b",
-      "memberBytes": 1956076,
+      "memberSha256": "aaf4f5d60cd552d1a289bf670138157b4d8ea22c810b1b444e77429a89a21ff1",
+      "memberBytes": 1956356,
       "original": {
         "file": "arts_maps_map_year_res.dat",
         "bytes": 1484204,
@@ -48623,8 +48644,8 @@
     },
     {
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/patches.zip",
-      "bytes": 229486,
-      "sha256": "9c19f8e26593b32687baaa9501dbdb5941fb082469c21c63d74755ce2e79289f"
+      "bytes": 240869,
+      "sha256": "102920df2be6d4f323fac4bcbec1ff8e142ff3936bdc8757b43ec436341a8bee"
     },
     {
       "path": "26-12-23-16-37-55-1ed7ec134db5aec8/scenes_activities_act10mini_level_act10mini_01_level_act10mini_01.dat",
@@ -49026,8 +49047,8 @@
     },
     {
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/delta.json",
-      "bytes": 50932,
-      "sha256": "16ee4d6eb6046c6a0bbb9064f6fb67aad7e2f2d0e3359150d8b977c8d8e49068"
+      "bytes": 55116,
+      "sha256": "5893007ea3bb7b3e9f4209b3ca81aaa1ef9724f80f8422a4db3d7cffde087625"
     },
     {
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/gamedata_levels_activities_act9mini.dat",
@@ -49113,8 +49134,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_desert_city_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_desert_city_res.ab",
-      "memberSha256": "c230605c82d50d2318569612eb87cd21e96376de89cbe352e6676d02d5d4bdd5",
-      "memberBytes": 6406093,
+      "memberSha256": "71853a5ec25ccba9b86610c7bc911bc6e4ee3cb6fea16b0ac57947e151dacd2b",
+      "memberBytes": 6493766,
       "original": {
         "file": "arts_maps_map_desert_city_res.dat",
         "bytes": 5453604,
@@ -49129,8 +49150,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_jungle_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_jungle_res.ab",
-      "memberSha256": "742d4f9cac02e784df34377364d6bb626794d0fcdb26b4da7c6ef84f61aa2d73",
-      "memberBytes": 3121756,
+      "memberSha256": "a76a26b3277346f36ae73f6721d1d2813501412406f94b539ab5ff9df709d413",
+      "memberBytes": 3217467,
       "original": {
         "file": "arts_maps_map_jungle_res.dat",
         "bytes": 2599478,
@@ -49145,8 +49166,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
-      "memberSha256": "62b1b2f95bfc9a6f787c75d9998f9dba0228bf3e9fe3caaf4f1854dfbd5cf470",
-      "memberBytes": 615458,
+      "memberSha256": "57dc2167f7678d723f9aa6913b9de8b93f11ec7a9c86fe28b966c461099c4ab8",
+      "memberBytes": 625690,
       "original": {
         "file": "arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
         "bytes": 445682,
@@ -49161,8 +49182,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_kxmr_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_kxmr_res.ab",
-      "memberSha256": "2d8aa8226dafb2f484cadfe1b0e5864711863ec83128d54b4c31669b7ee6016c",
-      "memberBytes": 3896368,
+      "memberSha256": "a2ca704747b579eff0c641e260234b316ed52c982102b21d0c0b6f7ef3e912b8",
+      "memberBytes": 3979020,
       "original": {
         "file": "arts_maps_map_kxmr_res.dat",
         "bytes": 3337196,
@@ -49177,8 +49198,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
-      "memberSha256": "65f91f7bcdff05aba2e47c8c84f23650633f4ffbf70079f244fea3d258db2542",
-      "memberBytes": 615797,
+      "memberSha256": "04f295fe952d024fd33ed01026265fef39530022beff0f5ee9258c4dd9fb47a0",
+      "memberBytes": 626248,
       "original": {
         "file": "arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
         "bytes": 444620,
@@ -49193,8 +49214,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_lm_center_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_lm_center_res.ab",
-      "memberSha256": "369875630e5f725b2590ff398795ed41eb3cfe5d4e6011890622c9c1ba797d6f",
-      "memberBytes": 7437651,
+      "memberSha256": "9156125c14cdecd8221319460b5cefdcadfc7ce80eda0f3912d848df2eaaee99",
+      "memberBytes": 7636797,
       "original": {
         "file": "arts_maps_map_lm_center_res.dat",
         "bytes": 6529947,
@@ -49209,8 +49230,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
-      "memberSha256": "50a3aedd8f81db184ffffbc8a91c5ca6e1f300ea2f9368d63a20f85b047ab101",
-      "memberBytes": 619673,
+      "memberSha256": "ebca5799cbf57006e8429192af6823d3cc69309b9a14f9c66f0bd748f633d85c",
+      "memberBytes": 620946,
       "original": {
         "file": "arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
         "bytes": 448143,
@@ -49225,8 +49246,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_lungmen_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_lungmen_res.ab",
-      "memberSha256": "3efc6ddbc98170219b08b4114106357a71c54781d786fa3d644ce6a39512047c",
-      "memberBytes": 7303410,
+      "memberSha256": "fd3d9ceddc62143f7eeaf69df183a271aae0de54265daab4eba47f0b1a1acfee",
+      "memberBytes": 7303698,
       "original": {
         "file": "arts_maps_map_lungmen_res.dat",
         "bytes": 6361064,
@@ -49241,8 +49262,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_seashore_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_seashore_res.ab",
-      "memberSha256": "e65cc90a823f0207e25e03f8a9c881b00333c02c7321806296bcbb9a58df2ef3",
-      "memberBytes": 6911634,
+      "memberSha256": "aec458a81527229e49e70a668674bcac7ab78492d717ff78648782d04ce5135a",
+      "memberBytes": 6936571,
       "original": {
         "file": "arts_maps_map_seashore_res.dat",
         "bytes": 6055059,
@@ -49257,8 +49278,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_wild_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_wild_res.ab",
-      "memberSha256": "c30155b556163b6b468d5027c9ed59401321e5068c19172cb9a70555efbd55aa",
-      "memberBytes": 7566006,
+      "memberSha256": "4652ab91a34ca3b3f213bac25eddb94cbd30583b474b2425377319011df0d57b",
+      "memberBytes": 7644197,
       "original": {
         "file": "arts_maps_map_wild_res.dat",
         "bytes": 6620591,
@@ -49273,8 +49294,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_year_background_mesh_s_background_year.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_year_background_mesh_s_background_year.ab",
-      "memberSha256": "dd6cd1580188b8e3e697913262ada2c34e2d2c044e5317ba64744bf5d78319b0",
-      "memberBytes": 615455,
+      "memberSha256": "c990a13cf9bafdfc2f617bcd0ae8f260c20ba5092b5e66ca9f14bbcf38b078ff",
+      "memberBytes": 625906,
       "original": {
         "file": "arts_maps_map_year_background_mesh_s_background_year.dat",
         "bytes": 444268,
@@ -49289,8 +49310,8 @@
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/local_history_act9mini_arts_maps_map_year_res.dat",
       "cdnVersion": "21-10-22-04-26-44-f96b27",
       "member": "local/history/act9mini/arts_maps_map_year_res.ab",
-      "memberSha256": "116f5633ffea7316a82455d37c3b7e721c2b95221744a49e656fc0cb261c9891",
-      "memberBytes": 1956068,
+      "memberSha256": "84e0b82cdf19be2aa150f32225c07b03ebb96a8581e5ab178a9e7d41c5154bc3",
+      "memberBytes": 1956348,
       "original": {
         "file": "arts_maps_map_year_res.dat",
         "bytes": 1484198,
@@ -49367,8 +49388,8 @@
     },
     {
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/patches.zip",
-      "bytes": 179766,
-      "sha256": "6539d46d53d5247751ba2038323fc85d1c7c93ce884b1a8a779c496a8af817f8"
+      "bytes": 188345,
+      "sha256": "3890ed38351c4ece2d08ee279dcbe2be5e5bf073e2163e105cc9f2a5764745de"
     },
     {
       "path": "26-12-23-16-37-55-ade6be8e0a7766ef/scenes_activities_act9mini_level_act9mini_01_level_act9mini_01.dat",
@@ -49767,8 +49788,8 @@
     },
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/delta.json",
-      "bytes": 62061,
-      "sha256": "7b934473b5d8cc7e8bbbde802081c074fffe06c9ff76f34f6ce2f335cebabff5"
+      "bytes": 66122,
+      "sha256": "9e2967388e26ef4a7b1389b674836c541c70dac2cee8421927011848fe16087c"
     },
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/gamedata_levels_activities_act8mini.dat",
@@ -49838,8 +49859,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_common_meshes_shadow_01.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_common_meshes_shadow_01.ab",
-      "memberSha256": "510c215c8a92ed1de2efd0fc7677783a1320da87aa89b5c6b484010ffecbe93f",
-      "memberBytes": 615605,
+      "memberSha256": "483a6f2f3c0d098b3bcbb908966243570dd3e21b418a0b5d550f5288d3428083",
+      "memberBytes": 626019,
       "original": {
         "file": "arts_maps_common_meshes_shadow_01.dat",
         "bytes": 445020,
@@ -49854,8 +49875,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_chernobog_a_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_chernobog_a_res.ab",
-      "memberSha256": "cfea49e22151dbf63b8a8762c9f6875d12b653c595983bd908a7e89a455d91e1",
-      "memberBytes": 6001587,
+      "memberSha256": "c0f1b90633032a4f75ea59995512071d6c8a37a32d61456538de0534d67bf9f4",
+      "memberBytes": 6046653,
       "original": {
         "file": "arts_maps_map_chernobog_a_res.dat",
         "bytes": 5239619,
@@ -49870,8 +49891,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_chernobog_ice_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_chernobog_ice_res.ab",
-      "memberSha256": "dcba45266ef921abbde706cac8c4e9e5fbb5a3dc8b13a826ce564c0117bb9cd9",
-      "memberBytes": 10040295,
+      "memberSha256": "f67aa935a51be6b09832751eae545be8dd433e7633397d28cc1e252dabbcb0f5",
+      "memberBytes": 10128422,
       "original": {
         "file": "arts_maps_map_chernobog_ice_res.dat",
         "bytes": 8639624,
@@ -49886,8 +49907,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_desert_city_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_desert_city_res.ab",
-      "memberSha256": "de868943557ba1fb4ffc2ddf0e305b33735248f2736db515aabbcc288b66191d",
-      "memberBytes": 6406093,
+      "memberSha256": "efeee1f01a4540e87bb0f9399cb57584e172fbeaf478e39b026f61709a6e78bf",
+      "memberBytes": 6493766,
       "original": {
         "file": "arts_maps_map_desert_city_res.dat",
         "bytes": 5453604,
@@ -49902,8 +49923,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_jungle_background_mesh_bg_jungle.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
-      "memberSha256": "70b923b091b8b0b9c7d885f5291403d877f92d1095b34ccacaff2fed9c3c7744",
-      "memberBytes": 615479,
+      "memberSha256": "98b5df111d711dc8803aad21ec228c7ef6e7b6f127e143f4d05948d007e6f0d1",
+      "memberBytes": 625904,
       "original": {
         "file": "arts_maps_map_jungle_background_mesh_bg_jungle.dat",
         "bytes": 444282,
@@ -49918,8 +49939,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_jungle_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_jungle_res.ab",
-      "memberSha256": "9b467cd8e7723d2ace63a9793a789d773051dccaf3e2dd9de5c0672b3acd60e2",
-      "memberBytes": 3034098,
+      "memberSha256": "26cfd7e2e40ce96ea395d44b1d50811d979b4b08e44894daac3a1752af8cae96",
+      "memberBytes": 3058877,
       "original": {
         "file": "arts_maps_map_jungle_res.dat",
         "bytes": 2571745,
@@ -49934,8 +49955,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
-      "memberSha256": "8e10378cd8a53f1ae8334d2509ec189b4e4aa214ba037b330c065e676d39a468",
-      "memberBytes": 615458,
+      "memberSha256": "ceb21728047344c31d68feda62b4b31177d2800ae1854722873ca0002e9ebca7",
+      "memberBytes": 625690,
       "original": {
         "file": "arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
         "bytes": 445682,
@@ -49950,8 +49971,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_kxmr_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_kxmr_res.ab",
-      "memberSha256": "84f238ca191e9d340df6f84d5a7b3c1a09724dd0b1f4ef79892cca9f25f2dcd8",
-      "memberBytes": 3889472,
+      "memberSha256": "f8eeade42053388a929fadc94885f1a9618fbc7e20f1ef9fa7680f21b0bea6f7",
+      "memberBytes": 3977646,
       "original": {
         "file": "arts_maps_map_kxmr_res.dat",
         "bytes": 3331772,
@@ -49966,8 +49987,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
-      "memberSha256": "6de0354a27e28ca100cc32aac01821833ca05927e3bb9ffafd849b916fd4cf6b",
-      "memberBytes": 615797,
+      "memberSha256": "fc6612102d194ad7b8060bc3156c8063f4408dd18ec50d08449fb0db031138ba",
+      "memberBytes": 626248,
       "original": {
         "file": "arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
         "bytes": 444620,
@@ -49982,8 +50003,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_lm_center_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_lm_center_res.ab",
-      "memberSha256": "8ce2a8991265237bb5b50797134b677eb8d6c5341b742a347f4b65d40cc7208a",
-      "memberBytes": 7435683,
+      "memberSha256": "b0ea28f020639b25ca5c4608971c0345b8bc046a07f28e910509ac52bc15f232",
+      "memberBytes": 7669544,
       "original": {
         "file": "arts_maps_map_lm_center_res.dat",
         "bytes": 6523722,
@@ -49998,8 +50019,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.ab",
-      "memberSha256": "dea2c4a233f456249eda4b225c1313488f13effd85246d4ec7b40f48cad349db",
-      "memberBytes": 615896,
+      "memberSha256": "4330edb74f597826c21ccf8fbcc2e99f192e98db7e11ecf7dc9d7b337e023f5a",
+      "memberBytes": 626361,
       "original": {
         "file": "arts_maps_map_lungmen_ice_background_mesh_bg_lm_ice.dat",
         "bytes": 444643,
@@ -50014,8 +50035,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_lungmen_ice_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_lungmen_ice_res.ab",
-      "memberSha256": "e7ef06e81057720868a8a34fae919a06fe8bef7f280757852a25e1d2a91a204a",
-      "memberBytes": 8241106,
+      "memberSha256": "fc3724079b78dce5f742648939d2a9f1bc42496bddbe0177eca8051f50dcff40",
+      "memberBytes": 8266061,
       "original": {
         "file": "arts_maps_map_lungmen_ice_res.dat",
         "bytes": 7273161,
@@ -50030,8 +50051,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_maps_map_seashore_res.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_maps_map_seashore_res.ab",
-      "memberSha256": "1dcbca621de9db34a6e048040d9e13a37d9c24a0b7986092f04254d509086785",
-      "memberBytes": 6911634,
+      "memberSha256": "caf0ffa937457a8d031ff9f056573ff0edfa8d86c1c2386a96da95c62050dc29",
+      "memberBytes": 6936571,
       "original": {
         "file": "arts_maps_map_seashore_res.dat",
         "bytes": 6055059,
@@ -50092,8 +50113,8 @@
     },
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/patches.zip",
-      "bytes": 205831,
-      "sha256": "286dba3ba562f68fd34e8ffe9b7a5936ac59875875583da75ae8b90e9cb897a3"
+      "bytes": 214713,
+      "sha256": "fbb1abf39b066738ffd79361f0e71e778cdae6d813f83ab82103e8360b9c9907"
     },
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/scenes_activities_act8mini_level_act8mini_01_level_act8mini_01.dat",
@@ -50440,8 +50461,8 @@
     },
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/delta.json",
-      "bytes": 45526,
-      "sha256": "3bdf5e7c2f56bd8f87b7c308d3813072fabdd0b8c02dc8f94acf1fb71377a76f"
+      "bytes": 48583,
+      "sha256": "b46b72dcec6b15b81105001bc3dd8f61429fe9982e424a3cae8c56ef24280929"
     },
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/gamedata_levels_activities_act7mini.dat",
@@ -50511,8 +50532,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
-      "memberSha256": "47fcd08a7338b91b4875c45c64d43b94c19e284eb0daacdf3bc3ff16910957f0",
-      "memberBytes": 615505,
+      "memberSha256": "bf3d0a1209233795fcf20883efe8c0fe52616b3ca26a3f4acdf36713a3cfaf36",
+      "memberBytes": 625602,
       "original": {
         "file": "arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
         "bytes": 444729,
@@ -50527,8 +50548,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_chernobog_a_res.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_chernobog_a_res.ab",
-      "memberSha256": "08ca7c399592a53c2e268ac6d1909915e353a543b7362f54d979970e9e4581de",
-      "memberBytes": 6001587,
+      "memberSha256": "ab6642a3c469c86de2856ce2d14b8a024f046435e0db1001e8e1642113ddc8c2",
+      "memberBytes": 6046653,
       "original": {
         "file": "arts_maps_map_chernobog_a_res.dat",
         "bytes": 5239619,
@@ -50543,8 +50564,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_desert_city_res.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_desert_city_res.ab",
-      "memberSha256": "4a51a9cac03850a83feecea2fc04af6922c0d53271b5cec94c5b33cde958ec41",
-      "memberBytes": 6406093,
+      "memberSha256": "672c9ab9627c7e0bbccdaa6c4428a970362f6c5059cd7849c7e1cf4d225720fc",
+      "memberBytes": 6493766,
       "original": {
         "file": "arts_maps_map_desert_city_res.dat",
         "bytes": 5453604,
@@ -50559,8 +50580,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_lm_center_res.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_lm_center_res.ab",
-      "memberSha256": "71b5b07639101e8097dd3c1cca3dccfb48835edd1cb9c0156e185926cff6545b",
-      "memberBytes": 7435683,
+      "memberSha256": "4e772241ae6833c1e653785bf6808c7c09abf972b5aee19c9db5429ecad0e943",
+      "memberBytes": 7669544,
       "original": {
         "file": "arts_maps_map_lm_center_res.dat",
         "bytes": 6523722,
@@ -50575,8 +50596,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
-      "memberSha256": "8f36c759c424378cd14cbd51d1cc96ca85d7c60f1a95b41928f4819859c2e672",
-      "memberBytes": 619673,
+      "memberSha256": "43de7388e309db26c9cd8199570347e978e953d38a7cf66cf5f0911db5899e86",
+      "memberBytes": 620946,
       "original": {
         "file": "arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
         "bytes": 448143,
@@ -50591,8 +50612,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_lungmen_res.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_lungmen_res.ab",
-      "memberSha256": "bc7532de195f17f074668f1c353dd3159e0abc2b4ca6808e6a5828a8ecf97e7f",
-      "memberBytes": 7303410,
+      "memberSha256": "2eae82f4267f8f285ed52c484a84d88a71b89915a42e79018c82dc6abb22c807",
+      "memberBytes": 7303698,
       "original": {
         "file": "arts_maps_map_lungmen_res.dat",
         "bytes": 6361064,
@@ -50607,8 +50628,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
-      "memberSha256": "a67cca328568618faeea6ef8a322f128bacd2fd6688cbcc4508b509191b221ee",
-      "memberBytes": 615483,
+      "memberSha256": "b049c58f136598b2aa937d2cf23f2091c6e910ec049bb2fd244ec355342c85be",
+      "memberBytes": 625822,
       "original": {
         "file": "arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
         "bytes": 444341,
@@ -50623,8 +50644,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_roof_res.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_roof_res.ab",
-      "memberSha256": "c75389090a877eb4543626bc409e453da3f1acab2874850f2a2c75e175aec3a5",
-      "memberBytes": 7377851,
+      "memberSha256": "f7f0c930bc7acc7388888369dbbb79fb227f54350fa897e9dd8a62efb83902f8",
+      "memberBytes": 7405884,
       "original": {
         "file": "arts_maps_map_roof_res.dat",
         "bytes": 6494172,
@@ -50639,8 +50660,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_seashore_res.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_seashore_res.ab",
-      "memberSha256": "0050fdd1cf2057c03fbf39a38eec3e8fe3210a8a845ecf7a0b9d97b00855bae5",
-      "memberBytes": 6911634,
+      "memberSha256": "9e94e8244e021d80bb51f9819b21eb36370a5cbe436cd467a3b15e958bbb1409",
+      "memberBytes": 6936571,
       "original": {
         "file": "arts_maps_map_seashore_res.dat",
         "bytes": 6055059,
@@ -50655,8 +50676,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_maps_map_wild_res.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_maps_map_wild_res.ab",
-      "memberSha256": "967c53b0271f57b714aead6bd103dcfa954be11834d55ab91d1d8b5b767e1461",
-      "memberBytes": 7569574,
+      "memberSha256": "1d433cdffe622fb36171e1520ade541b3a3b787c42ccfe4f5ebfab9e2d9d1c3b",
+      "memberBytes": 7774262,
       "original": {
         "file": "arts_maps_map_wild_res.dat",
         "bytes": 6611496,
@@ -50717,8 +50738,8 @@
     },
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/patches.zip",
-      "bytes": 164989,
-      "sha256": "aa6ee6ad2c3a475106734c1a3c297ad601d7051301e7043d86e9b1c44b214a36"
+      "bytes": 171330,
+      "sha256": "a465b66313d8e9a285536acd0cf887f129a004a67478aec29aafe9ea59282452"
     },
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/scenes_activities_act7mini_level_act7mini_01_level_act7mini_01.dat",
@@ -50940,8 +50961,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/arts_maps_map_icewild_mesh_materials_pasted__mt_icewild_common.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "arts/maps/map_icewild/mesh/materials/pasted__mt_icewild_common.ab",
-      "memberSha256": "5211cc37c3a9dc130c2b1b058bf608cc23255b02d3e082dc2195c883202cc9e4",
-      "memberBytes": 1177548,
+      "memberSha256": "9d6984f3b88a3f458fd77c6bc0be1c7b60cd5ab985dd41f4a370cea8788a5b1b",
+      "memberBytes": 1177708,
       "original": {
         "file": "arts_maps_map_icewild_mesh_materials_pasted__mt_icewild_common.dat",
         "bytes": 940688,
@@ -51140,8 +51161,8 @@
     },
     {
       "path": "26-12-23-16-37-55-e72fca087962d73d/delta.json",
-      "bytes": 74566,
-      "sha256": "3fbebe61c4a6ab80615a9240e2453060b187efd7609ab9452f4ba31c1066272a"
+      "bytes": 75558,
+      "sha256": "200b1e19a0fe0578c7bb5c5e23fc150aca0dbdbbc3c1c7a559c789de355b3ab2"
     },
     {
       "path": "26-12-23-16-37-55-e72fca087962d73d/gamedata_levels_activities_act15d5.dat",
@@ -51195,8 +51216,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_common_meshes_shadow_01.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_common_meshes_shadow_01.ab",
-      "memberSha256": "3a1e36cff69b921f2c67117e66b82ebb84991baccfe9f98b1bcbc1ed387111ab",
-      "memberBytes": 615605,
+      "memberSha256": "a1bac7e0fbb902512d28f9ae5a9ec5a9b0a67bbcf44d87315d0a463b3b1d31cc",
+      "memberBytes": 626019,
       "original": {
         "file": "arts_maps_common_meshes_shadow_01.dat",
         "bytes": 445020,
@@ -51211,8 +51232,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_map_cave_background_mesh_bg_cave.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_map_cave_background_mesh_bg_cave.ab",
-      "memberSha256": "82406a7089b52df620de7bb39981d0319d4173fd763995fa954065021f0255d7",
-      "memberBytes": 615560,
+      "memberSha256": "97f70b8ba51ec4e91eb6558e5405164a20bf755984b56c755d614256d8bd220b",
+      "memberBytes": 625973,
       "original": {
         "file": "arts_maps_map_cave_background_mesh_bg_cave.dat",
         "bytes": 446501,
@@ -51227,8 +51248,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_map_cave_background_mesh_light_help.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_map_cave_background_mesh_light_help.ab",
-      "memberSha256": "9adb2dbe53a1909086adefbaffac9d4a0ac83c3a76cff3bdc986cb576b505a73",
-      "memberBytes": 615619,
+      "memberSha256": "a0e5c7218c3c276239e18e8bb80f8ee5b81c67905e4f2bcb0c86addf2e992e0d",
+      "memberBytes": 625932,
       "original": {
         "file": "arts_maps_map_cave_background_mesh_light_help.dat",
         "bytes": 445616,
@@ -51307,8 +51328,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_map_jungle_background_mesh_bg_jungle.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
-      "memberSha256": "1a6c8c5cf5b780560d6c8effb17fc3559ca12eadf2d388a621128cfc853a4cbc",
-      "memberBytes": 615479,
+      "memberSha256": "efe264842cc07fa6ae0be1470ad5b03ae383953c344b1976892bdbc486c22c6f",
+      "memberBytes": 625904,
       "original": {
         "file": "arts_maps_map_jungle_background_mesh_bg_jungle.dat",
         "bytes": 444282,
@@ -51339,8 +51360,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
-      "memberSha256": "667b4ca296d8a14b7a2e26e835f772303216879cb442fda45ef81b589aa6e95b",
-      "memberBytes": 615458,
+      "memberSha256": "bfcfc67a951b36032673eda29571a6158051c48bce92207e2031b233bcb41fe4",
+      "memberBytes": 625690,
       "original": {
         "file": "arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
         "bytes": 445682,
@@ -51371,8 +51392,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
-      "memberSha256": "d38ef9aadbdefc17909ce32d9ed4d5a05f0833aa1a473dc6421cbfe7643ad304",
-      "memberBytes": 615797,
+      "memberSha256": "eefa3de88a0ee533c51e88c86e76229ed62faebf88d048f32cfceb65644eb75a",
+      "memberBytes": 626248,
       "original": {
         "file": "arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
         "bytes": 444620,
@@ -51403,8 +51424,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
-      "memberSha256": "bda90ab322f4bc562def58c190a309985af3fb8cc5fb5cd8d0e379599f181852",
-      "memberBytes": 615831,
+      "memberSha256": "7410d2981b0dad5333874fdff0be0505344d8cd9fc27623d808232289f6ed6dd",
+      "memberBytes": 626294,
       "original": {
         "file": "arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
         "bytes": 444606,
@@ -51435,8 +51456,8 @@
       "path": "26-12-23-16-37-55-e72fca087962d73d/local_history_act15d5_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "local/history/act15d5/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
-      "memberSha256": "7bfc9ab088ae6a22896d767f4cdae530b0117d6a7ecea921ced15f35ee5a5fd5",
-      "memberBytes": 615483,
+      "memberSha256": "cefe620cd0970cedc8b42f0ecd1fe0daf1e42d1607ad6aec4f12be867ff4b0cd",
+      "memberBytes": 625822,
       "original": {
         "file": "arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
         "bytes": 444341,
@@ -51513,8 +51534,8 @@
     },
     {
       "path": "26-12-23-16-37-55-e72fca087962d73d/patches.zip",
-      "bytes": 165123,
-      "sha256": "2c54eb4089bb16d508067bedfd053451d455374558bbe9a7c60cf08ec05080d5"
+      "bytes": 165190,
+      "sha256": "45103081a0bd3d282efeed7330fb5e550f88b007330342c656ed41ad4956dd95"
     },
     {
       "path": "26-12-23-16-37-55-e72fca087962d73d/scenes_activities_act15d5_level_act15d5_01_level_act15d5_01.dat",
@@ -51970,8 +51991,8 @@
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/delta.json",
-      "bytes": 67469,
-      "sha256": "110ea671df170411836aaa08e938e4f05d0df5ce9022f3d517c04ce392c65d84"
+      "bytes": 68351,
+      "sha256": "e8ff697b7edfacfacdfed120049eaf7670b3522ff2764d9937b7e8410c8e8f71"
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/gamedata_levels_activities_act13d0.dat",
@@ -52025,8 +52046,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/local_history_act13d0_arts_maps_common_meshes_shadow_01.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "local/history/act13d0/arts_maps_common_meshes_shadow_01.ab",
-      "memberSha256": "fcd9cfd0e39d41d054d61ca3ab92bb3cc6458f0a0c97f8953ea8f96a2f4bf530",
-      "memberBytes": 615605,
+      "memberSha256": "2701832ccf7fef3a81a6770be51f8cc56407bec6f3cd747c4504704d4025d6a2",
+      "memberBytes": 626019,
       "original": {
         "file": "arts_maps_common_meshes_shadow_01.dat",
         "bytes": 445020,
@@ -52041,8 +52062,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/local_history_act13d0_arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "local/history/act13d0/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
-      "memberSha256": "350304b4aedcb73f5640bbe221a268366521136a891111ec332c06ccdd4d9bec",
-      "memberBytes": 615505,
+      "memberSha256": "01f719410efd644960f97c170daa43e024af3310c9603666e64d176cfa6320ca",
+      "memberBytes": 625602,
       "original": {
         "file": "arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
         "bytes": 444729,
@@ -52073,8 +52094,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/local_history_act13d0_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "local/history/act13d0/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
-      "memberSha256": "ac886e7f51b139fa9a0d05ee6c80c74fc2132967487b83e349718db91f2105a1",
-      "memberBytes": 615898,
+      "memberSha256": "9894f6d6b62364d25f6304694fc1efa2be230b51889ff81e05717b4cee87dc6c",
+      "memberBytes": 626360,
       "original": {
         "file": "arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
         "bytes": 444738,
@@ -52105,8 +52126,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/local_history_act13d0_arts_maps_map_jungle_background_mesh_bg_jungle.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "local/history/act13d0/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
-      "memberSha256": "042064cb182ef7447a61d9260efedc2cdf2a17b64bf66797a9e5c2425556b44d",
-      "memberBytes": 615479,
+      "memberSha256": "0d999bc04f92472a538e8fea95c862cf05a89f1bfb445ad7b2fdb5c57451c898",
+      "memberBytes": 625904,
       "original": {
         "file": "arts_maps_map_jungle_background_mesh_bg_jungle.dat",
         "bytes": 444282,
@@ -52137,8 +52158,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/local_history_act13d0_arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "local/history/act13d0/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
-      "memberSha256": "ec827dd84436cecd87c2b95a07239f2d002db0fd81dc299f6f09cdbe6cd006d7",
-      "memberBytes": 619673,
+      "memberSha256": "cf09513e3e014a0a7fbd5c3b66c6ee6c8c5c0aca8fb0a2160d30c068c4b59708",
+      "memberBytes": 620946,
       "original": {
         "file": "arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
         "bytes": 448143,
@@ -52169,8 +52190,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/local_history_act13d0_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "local/history/act13d0/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
-      "memberSha256": "3019975487e3769a9e91b3fabc422957a8309b74f0e3ceb816fdb01ee13374e7",
-      "memberBytes": 615483,
+      "memberSha256": "6310ab019f0400eba28a49a8ea3af6686db5b301c560a32a46d319d1f7fe5823",
+      "memberBytes": 625822,
       "original": {
         "file": "arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
         "bytes": 444341,
@@ -52201,8 +52222,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/local_history_act13d0_arts_maps_map_training_background_mesh_bg_tr.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "local/history/act13d0/arts_maps_map_training_background_mesh_bg_tr.ab",
-      "memberSha256": "fe2ecc43693650699e2bdecdaf774a03c930066124caea5e57dbe5e207465696",
-      "memberBytes": 619381,
+      "memberSha256": "15fbed3c4836c8ab4c5882c5177432e01318bf5fc1486bdbfdd0ce186f70efe5",
+      "memberBytes": 624374,
       "original": {
         "file": "arts_maps_map_training_background_mesh_bg_tr.dat",
         "bytes": 447157,
@@ -52279,8 +52300,8 @@
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/patches.zip",
-      "bytes": 154202,
-      "sha256": "90a99149eec6e79bd2772685a6a3d8631dfeafcb4fbf517e715630f7357d5b85"
+      "bytes": 154472,
+      "sha256": "b28fbf2de1c1343bb2bde75f8670006a2bd00ad0eb204c3c63855a447ff83f41"
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/scenes_activities_act13d0_level_act13d0_01_level_act13d0_01.dat",

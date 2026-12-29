@@ -117,15 +117,16 @@
     {
       "name": "arts/maps/map_icewild/mesh/materials/pasted__mt_icewild_common.ab",
       "file": "arts_maps_map_icewild_mesh_materials_pasted__mt_icewild_common.dat",
-      "memberSha256": "5211cc37c3a9dc130c2b1b058bf608cc23255b02d3e082dc2195c883202cc9e4",
+      "memberSha256": "9d6984f3b88a3f458fd77c6bc0be1c7b60cd5ab985dd41f4a370cea8788a5b1b",
       "metadata": {
-        "hash": "6ad13ae7974e53530c09bc0080785f38",
-        "md5": "6ad13ae7974e53530c09bc0080785f38"
+        "hash": "29aa0fe6da115c7e795ba5744d6715c9",
+        "md5": "29aa0fe6da115c7e795ba5744d6715c9"
       },
       "route": {
         "cacheable": true,
         "direct": [
-          "local/history/act15d5/arts_maps_map_icewild_res.ab"
+          "local/history/act15d5/arts_maps_map_icewild_res.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ],
         "closure": [
           "local/history/act15d5/arts_maps_map_icewild_res.ab",
@@ -451,43 +452,55 @@
     {
       "name": "local/history/act15d5/arts_maps_common_meshes_shadow_01.ab",
       "file": "local_history_act15d5_arts_maps_common_meshes_shadow_01.dat",
-      "memberSha256": "3a1e36cff69b921f2c67117e66b82ebb84991baccfe9f98b1bcbc1ed387111ab",
+      "memberSha256": "a1bac7e0fbb902512d28f9ae5a9ec5a9b0a67bbcf44d87315d0a463b3b1d31cc",
       "metadata": {
-        "hash": "5e446031bc077c447ff2adcf3da8e266",
-        "md5": "5e446031bc077c447ff2adcf3da8e266"
+        "hash": "d618bd6308fc7eff53907370aed213f9",
+        "md5": "d618bd6308fc7eff53907370aed213f9"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act15d5/arts_maps_map_cave_background_mesh_bg_cave.ab",
       "file": "local_history_act15d5_arts_maps_map_cave_background_mesh_bg_cave.dat",
-      "memberSha256": "82406a7089b52df620de7bb39981d0319d4173fd763995fa954065021f0255d7",
+      "memberSha256": "97f70b8ba51ec4e91eb6558e5405164a20bf755984b56c755d614256d8bd220b",
       "metadata": {
-        "hash": "3fe034bd7ac83f1dfb777cff95930d82",
-        "md5": "3fe034bd7ac83f1dfb777cff95930d82"
+        "hash": "cf1bc373d1d36ec110b04147c370e6c5",
+        "md5": "cf1bc373d1d36ec110b04147c370e6c5"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act15d5/arts_maps_map_cave_background_mesh_light_help.ab",
       "file": "local_history_act15d5_arts_maps_map_cave_background_mesh_light_help.dat",
-      "memberSha256": "9adb2dbe53a1909086adefbaffac9d4a0ac83c3a76cff3bdc986cb576b505a73",
+      "memberSha256": "a0e5c7218c3c276239e18e8bb80f8ee5b81c67905e4f2bcb0c86addf2e992e0d",
       "metadata": {
-        "hash": "f5c77eec7624671eb5af2571161b385b",
-        "md5": "f5c77eec7624671eb5af2571161b385b"
+        "hash": "4fc0130b5fdf06ab5d775d69addec554",
+        "md5": "4fc0130b5fdf06ab5d775d69addec554"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -573,15 +586,19 @@
     {
       "name": "local/history/act15d5/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
       "file": "local_history_act15d5_arts_maps_map_jungle_background_mesh_bg_jungle.dat",
-      "memberSha256": "1a6c8c5cf5b780560d6c8effb17fc3559ca12eadf2d388a621128cfc853a4cbc",
+      "memberSha256": "efe264842cc07fa6ae0be1470ad5b03ae383953c344b1976892bdbc486c22c6f",
       "metadata": {
-        "hash": "702208c017dbbcbabb307db251f5fe8b",
-        "md5": "702208c017dbbcbabb307db251f5fe8b"
+        "hash": "7eaed5b6c8513009d79ac0e68e04ff01",
+        "md5": "7eaed5b6c8513009d79ac0e68e04ff01"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -611,15 +628,16 @@
     {
       "name": "local/history/act15d5/arts_maps_map_kxmr_background_mesh_bg_kxmr.ab",
       "file": "local_history_act15d5_arts_maps_map_kxmr_background_mesh_bg_kxmr.dat",
-      "memberSha256": "667b4ca296d8a14b7a2e26e835f772303216879cb442fda45ef81b589aa6e95b",
+      "memberSha256": "bfcfc67a951b36032673eda29571a6158051c48bce92207e2031b233bcb41fe4",
       "metadata": {
-        "hash": "a2c32a1867b5488ecd9177e34ee6ab3f",
-        "md5": "a2c32a1867b5488ecd9177e34ee6ab3f"
+        "hash": "ab0d4f2f3003a7accb8abcdd27961c6d",
+        "md5": "ab0d4f2f3003a7accb8abcdd27961c6d"
       },
       "route": {
         "cacheable": true,
         "direct": [
-          "local/history/act15d5/arts_maps_map_kxmr_res.ab"
+          "local/history/act15d5/arts_maps_map_kxmr_res.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ],
         "closure": [
           "local/history/act15d5/arts_maps_map_kxmr_res.ab",
@@ -658,15 +676,19 @@
     {
       "name": "local/history/act15d5/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
       "file": "local_history_act15d5_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
-      "memberSha256": "d38ef9aadbdefc17909ce32d9ed4d5a05f0833aa1a473dc6421cbfe7643ad304",
+      "memberSha256": "eefa3de88a0ee533c51e88c86e76229ed62faebf88d048f32cfceb65644eb75a",
       "metadata": {
-        "hash": "1b19816493985d62620e0ee889282fa3",
-        "md5": "1b19816493985d62620e0ee889282fa3"
+        "hash": "9a28bbeeebed470039527dff93881e77",
+        "md5": "9a28bbeeebed470039527dff93881e77"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -696,15 +718,19 @@
     {
       "name": "local/history/act15d5/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
       "file": "local_history_act15d5_arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
-      "memberSha256": "bda90ab322f4bc562def58c190a309985af3fb8cc5fb5cd8d0e379599f181852",
+      "memberSha256": "7410d2981b0dad5333874fdff0be0505344d8cd9fc27623d808232289f6ed6dd",
       "metadata": {
-        "hash": "f9419203ffba467196af0a77b6712e1b",
-        "md5": "f9419203ffba467196af0a77b6712e1b"
+        "hash": "520c1c012f35b1b1e71833731a63a05e",
+        "md5": "520c1c012f35b1b1e71833731a63a05e"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -736,15 +762,19 @@
     {
       "name": "local/history/act15d5/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
       "file": "local_history_act15d5_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
-      "memberSha256": "7bfc9ab088ae6a22896d767f4cdae530b0117d6a7ecea921ced15f35ee5a5fd5",
+      "memberSha256": "cefe620cd0970cedc8b42f0ecd1fe0daf1e42d1607ad6aec4f12be867ff4b0cd",
       "metadata": {
-        "hash": "3eb6795912fefccc0ddae233c421b8f2",
-        "md5": "3eb6795912fefccc0ddae233c421b8f2"
+        "hash": "3d5f605265d9ceb994ef98bb3d95dd03",
+        "md5": "3d5f605265d9ceb994ef98bb3d95dd03"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {

@@ -5,10 +5,10 @@
     {
       "name": "activity/[uc]act12sre.ab",
       "file": "activity_[uc]act12sre.dat",
-      "memberSha256": "de8c4d4f03146c3abec0561fea2c5abf6c7897081e8fbc99d963f50e386037e2",
+      "memberSha256": "66856ed8a0718820b021969a1ea59d59c901d20c357bace0d49e8a08482478cf",
       "metadata": {
-        "hash": "2a63e0db6f6e025970c21e52ebbfcf90",
-        "md5": "2a63e0db6f6e025970c21e52ebbfcf90"
+        "hash": "41efc38e223f734b2ccc68efe7b4e4b9",
+        "md5": "41efc38e223f734b2ccc68efe7b4e4b9"
       },
       "route": {
         "cacheable": false,
@@ -17,7 +17,8 @@
           "local/history/act12sre/ui_[uc]dossolesholiday.ab",
           "local/history/act12sre/ui_[uc]stage.ab",
           "local/history/act12sre/[uc]shaders.ab",
-          "arts/ui/[uc]common.970fee.ab"
+          "arts/ui/[uc]common.970fee.ab",
+          "activity/[uc]actfun.e785a5.ab"
         ],
         "closure": [
           "local/history/act12sre/activity_commonassets.ab",
@@ -25,7 +26,8 @@
           "local/history/act12sre/ui_[uc]stage.ab",
           "local/history/act12sre/[uc]shaders.ab",
           "arts/ui/[uc]common.970fee.ab",
-          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin",
+          "activity/[uc]actfun.e785a5.ab"
         ]
       }
     },

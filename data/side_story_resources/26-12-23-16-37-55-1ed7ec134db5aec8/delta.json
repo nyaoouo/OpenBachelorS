@@ -36,7 +36,9 @@
           "local/history/act10mini/arts_maps_map_chernobog_b_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_chernobog_b_res.ab"
+          "local/history/act10mini/arts_maps_map_chernobog_b_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
@@ -54,7 +56,8 @@
           "local/history/act10mini/arts_maps_map_desert_city_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_desert_city_res.ab"
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab",
+          "shaders/standardblend.2608b7.ab"
         ]
       }
     },
@@ -72,7 +75,8 @@
           "local/history/act10mini/arts_maps_map_desert_city_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_desert_city_res.ab"
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab",
+          "shaders/standardblend.2608b7.ab"
         ]
       }
     },
@@ -90,7 +94,10 @@
           "local/history/act10mini/arts_maps_map_kjerag_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_kjerag_res.ab"
+          "local/history/act10mini/arts_maps_map_kjerag_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
@@ -112,7 +119,13 @@
         "closure": [
           "local/history/act10mini/arts_maps_map_kxml2_res.ab",
           "local/history/act10mini/arts_maps_map_kxmr_res.ab",
-          "local/history/act10mini/arts_maps_map_lm_center_res.ab"
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "arts/maps/common/res.318127.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/standardhighlight.f1a339.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
@@ -130,7 +143,10 @@
           "local/history/act10mini/arts_maps_map_lm_center_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_lm_center_res.ab"
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
@@ -148,7 +164,10 @@
           "local/history/act10mini/arts_maps_map_mgcity_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_mgcity_res.ab"
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
@@ -166,7 +185,10 @@
           "local/history/act10mini/arts_maps_map_mgcity_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_mgcity_res.ab"
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
@@ -184,7 +206,8 @@
           "local/history/act10mini/arts_maps_map_qcity_core_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_qcity_core_res.ab"
+          "local/history/act10mini/arts_maps_map_qcity_core_res.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
@@ -202,7 +225,11 @@
           "local/history/act10mini/arts_maps_map_year_res.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_year_res.ab"
+          "local/history/act10mini/arts_maps_map_year_res.ab",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standardtoon.b84cd2.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
@@ -279,328 +306,423 @@
     {
       "name": "local/history/act10mini/arts_maps_common_meshes_s_background_common.ab",
       "file": "local_history_act10mini_arts_maps_common_meshes_s_background_common.dat",
-      "memberSha256": "00d0d2b8005fff9d9ab29afacbb6c8a187f74419bd1743b94feb2540acf391a5",
+      "memberSha256": "b51456ca8d3f1fc1576fe9ae1acc2ce927bf84a9bc212181936663f021f2bebd",
       "metadata": {
-        "hash": "b963278fbca784ab1cc5238b2e6abd10",
-        "md5": "b963278fbca784ab1cc5238b2e6abd10"
+        "hash": "80cd75035a5cb36bf8ad9e01d7223997",
+        "md5": "80cd75035a5cb36bf8ad9e01d7223997"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
       "file": "local_history_act10mini_arts_maps_common_meshes_shadow_01.dat",
-      "memberSha256": "7a5f1aadca5eebf89997e8102fc057c04bbd2fe0b3d6828eee4b56b8588d5a9b",
+      "memberSha256": "e1fa50da90bdb1e921e844cbf8ef44b99e42899f5c3856327ce59fcde0207a3c",
       "metadata": {
-        "hash": "0ae3268a436173fb18fa9d803c892681",
-        "md5": "0ae3268a436173fb18fa9d803c892681"
+        "hash": "7a85243b09927875a77ecca722792d95",
+        "md5": "7a85243b09927875a77ecca722792d95"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_effect.ab",
       "file": "local_history_act10mini_arts_maps_effect.dat",
-      "memberSha256": "bf5ad23f82ced8094e5c9d0f626e6fcee7c6128beacb20e5f42a41766a7fa2bf",
+      "memberSha256": "5544028821596cf18624f5c98223c5bb4db80d64bc1258e9d4c24a8cedee2590",
       "metadata": {
-        "hash": "9c254f6ba975b8fcc0133fc67267869b",
-        "md5": "9c254f6ba975b8fcc0133fc67267869b"
+        "hash": "c61b5744da5a580a58197cf44ef07275",
+        "md5": "c61b5744da5a580a58197cf44ef07275"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/arts_maps_playmodeprofile.ab"
+          "local/history/act10mini/arts_maps_playmodeprofile.ab",
+          "shaders/special.c3e442.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_playmodeprofile.ab"
+          "local/history/act10mini/arts_maps_playmodeprofile.ab",
+          "shaders/special.c3e442.ab"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
       "file": "local_history_act10mini_arts_maps_map_chernobog_a_res.dat",
-      "memberSha256": "8455b29e217db0e8bd9ffe629a0c7edb803649a065fde291fc98801062398aaa",
+      "memberSha256": "8bc41ddff1c79079bc8e3455359cb23e4aff8a9d76fff6bc214efa7521cb151f",
       "metadata": {
-        "hash": "c17da101ce379580c301d0b98998adce",
-        "md5": "c17da101ce379580c301d0b98998adce"
+        "hash": "a3445ad981e1e78cb180d8dcaf97b926",
+        "md5": "a3445ad981e1e78cb180d8dcaf97b926"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ],
         "closure": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
       "file": "local_history_act10mini_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
-      "memberSha256": "cd0d9231158ec5a0d40eca76b1fcb5e32f95846b29ad961bdeb16acd1f530526",
+      "memberSha256": "4a2fb76822693a38360f6e531ece205541cebe21f7b19a8be97ffdb0c3c68356",
       "metadata": {
-        "hash": "1752602bc210e19b3a43a3ceecc588b6",
-        "md5": "1752602bc210e19b3a43a3ceecc588b6"
+        "hash": "ffa31124e19cba23f2e6b6b7f4dcfdd0",
+        "md5": "ffa31124e19cba23f2e6b6b7f4dcfdd0"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_chernobog_b_res.ab",
       "file": "local_history_act10mini_arts_maps_map_chernobog_b_res.dat",
-      "memberSha256": "27cad72e5826ba1ac1f8f2ad9a676c080b9714aa6f467c8befb12b9840c9ac31",
+      "memberSha256": "92ed835bcd06695677843b3c047d21d6a92dfa8089e325d777c0c644f46bbd95",
       "metadata": {
-        "hash": "671b12b2a4c39b234a26132f18271c53",
-        "md5": "671b12b2a4c39b234a26132f18271c53"
+        "hash": "b5140af10e751451889c50581090c276",
+        "md5": "b5140af10e751451889c50581090c276"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ],
         "closure": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_desert_city_res.ab",
       "file": "local_history_act10mini_arts_maps_map_desert_city_res.dat",
-      "memberSha256": "5b6b5e401cc01ed98788c7ccb4f7dc415029175f5e65c56e175e04f213ec9be4",
+      "memberSha256": "61bd8283bceb9842ef122c581c406573ed22045442ac8b874453cd1849d68c90",
       "metadata": {
-        "hash": "e173e114da66aaa9b8898586c0db01f9",
-        "md5": "e173e114da66aaa9b8898586c0db01f9"
+        "hash": "176ff1e115439e4acf4ea1791e0bd0d9",
+        "md5": "176ff1e115439e4acf4ea1791e0bd0d9"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/arts_maps_map_seashore_res.ab"
+          "local/history/act10mini/arts_maps_map_seashore_res.ab",
+          "shaders/standardblend.2608b7.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_map_seashore_res.ab"
+          "local/history/act10mini/arts_maps_map_seashore_res.ab",
+          "shaders/standardblend.2608b7.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_kjerag_res.ab",
       "file": "local_history_act10mini_arts_maps_map_kjerag_res.dat",
-      "memberSha256": "74ef8d1334eabedbbc249bccbf59fe690e55b1d36ff1a0e56bc264f8c4cb6878",
+      "memberSha256": "66b0bc896d4869fd8f16585f3fac1bb2f3c665ff1377088975a4069c09ce8b10",
       "metadata": {
-        "hash": "5195ecfd7cddaffd29e12453f5febd63",
-        "md5": "5195ecfd7cddaffd29e12453f5febd63"
+        "hash": "5eab8bb7fdd73743eab6f5827176aac2",
+        "md5": "5eab8bb7fdd73743eab6f5827176aac2"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "shaders/standard.9dc6bb.ab"
         ],
         "closure": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_kxml2_mesh_unittile.ab",
       "file": "local_history_act10mini_arts_maps_map_kxml2_mesh_unittile.dat",
-      "memberSha256": "9a724cb9787a77d8294836993a29f6e8a7253b4755effa6bdfa35a7eee8d8312",
+      "memberSha256": "1f6e0c8197bde591c8771b2e2d68068ae890b837807b08931a55d3a0186e42af",
       "metadata": {
-        "hash": "f4aae63754e8d4fbf8022db0bd8f4da9",
-        "md5": "f4aae63754e8d4fbf8022db0bd8f4da9"
+        "hash": "4552d323436427dc8f5efa3d490925ae",
+        "md5": "4552d323436427dc8f5efa3d490925ae"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_kxml2_res.ab",
       "file": "local_history_act10mini_arts_maps_map_kxml2_res.dat",
-      "memberSha256": "8437b09349819e51c6a18a1d9c16c517f34e9a3faee7487b19c2f1a35287b9ff",
+      "memberSha256": "d6be62ea958fdaa9eb67c4ab87d38a68d125eb170ce07e200f734fe28d4fba34",
       "metadata": {
-        "hash": "d50bd4041004b66e290b60d2a3363ee4",
-        "md5": "d50bd4041004b66e290b60d2a3363ee4"
+        "hash": "d01441ff37c40672369304d8547ddf2b",
+        "md5": "d01441ff37c40672369304d8547ddf2b"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "arts/maps/common/res.318127.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/standardhighlight.f1a339.ab"
         ],
         "closure": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "arts/maps/common/res.318127.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/standardhighlight.f1a339.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_kxmr_res.ab",
       "file": "local_history_act10mini_arts_maps_map_kxmr_res.dat",
-      "memberSha256": "8d493a9d09b05122925b2b19f4a8677798186bccef44ceb4364317eab8f94cb3",
+      "memberSha256": "538af62d630a08733938771891c019c9bb927d4eb307d8a7d73596b88000a0fc",
       "metadata": {
-        "hash": "961d09a2ebb732d073397bbc76bbe406",
-        "md5": "961d09a2ebb732d073397bbc76bbe406"
+        "hash": "3830d524ae18677daf0a3405e8d376ef",
+        "md5": "3830d524ae18677daf0a3405e8d376ef"
       },
       "route": {
         "cacheable": false,
         "direct": [
           "local/history/act10mini/arts_maps_map_lm_center_res.ab",
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ],
         "closure": [
           "local/history/act10mini/arts_maps_map_lm_center_res.ab",
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
       "file": "local_history_act10mini_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
-      "memberSha256": "06b1636a60444784463e3093312f187040c1af47671c9fd40c6736126ce28bbe",
+      "memberSha256": "3b075c45b9489bef99a474aaddacbf8e4b2dcfda4410515eadf99191fc423412",
       "metadata": {
-        "hash": "d1105cc26dcf58ebd054d95284c4bacd",
-        "md5": "d1105cc26dcf58ebd054d95284c4bacd"
+        "hash": "3dfdb63ce9a605959779738ce8897788",
+        "md5": "3dfdb63ce9a605959779738ce8897788"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_lm_center_res.ab",
       "file": "local_history_act10mini_arts_maps_map_lm_center_res.dat",
-      "memberSha256": "cee7e39d9da5403f6f7e0f1394fbe0cb2378aeb22cdcf4cb7ae8878824f2a413",
+      "memberSha256": "cd4c5d4dac31e656073eee725614ae71ef8bfa18115efc1931775ec26b3db59c",
       "metadata": {
-        "hash": "8cf779cfdc3059403cd5b90a70c335eb",
-        "md5": "8cf779cfdc3059403cd5b90a70c335eb"
+        "hash": "8d1be3569a52bc5abdba1ecb991fb6f0",
+        "md5": "8d1be3569a52bc5abdba1ecb991fb6f0"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ],
         "closure": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
       "file": "local_history_act10mini_arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
-      "memberSha256": "50f9bb11cd4ca4ad9b9633f630d79d7b31bfd90bb1a700f5e889c4caf84c8bf5",
+      "memberSha256": "05767f895aa1bc63243846b69694b9ab7145ddda0c08c76e676a3e96194b8826",
       "metadata": {
-        "hash": "35f5896138c947c801b4fc46790c53c0",
-        "md5": "35f5896138c947c801b4fc46790c53c0"
+        "hash": "0dde039ab61f89ce33538de280a4cb60",
+        "md5": "0dde039ab61f89ce33538de280a4cb60"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_mgcity_res.ab",
       "file": "local_history_act10mini_arts_maps_map_mgcity_res.dat",
-      "memberSha256": "cb96273dcb1ca11b3b51ea59f2f5f472650037c2e0dfab9e2101a9ae2f2f085c",
+      "memberSha256": "b71278dde96cd24334bbd03ea034675a4a93725d02a8bb5e6b9f7254b4b7e1a9",
       "metadata": {
-        "hash": "0cf4b8b098e6543aaa3364bbab9b378b",
-        "md5": "0cf4b8b098e6543aaa3364bbab9b378b"
+        "hash": "974a67a749fe6e237c5e058d24be265d",
+        "md5": "974a67a749fe6e237c5e058d24be265d"
       },
       "route": {
         "cacheable": false,
         "direct": [
           "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ],
         "closure": [
           "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
       "file": "local_history_act10mini_arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat",
-      "memberSha256": "e830aa48a83a25a3f94407519ed36e190caf4855a5d1077efbab99b898df70cf",
+      "memberSha256": "2380a37564805ea007488215a04f2f97273b2910a0c2d9a10334ffe68decfc13",
       "metadata": {
-        "hash": "ca9a15a453cc828789a5f8c0540ff4f5",
-        "md5": "ca9a15a453cc828789a5f8c0540ff4f5"
+        "hash": "0d5464be16be2a276d6580f4fce478d0",
+        "md5": "0d5464be16be2a276d6580f4fce478d0"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_qcity_core_res.ab",
       "file": "local_history_act10mini_arts_maps_map_qcity_core_res.dat",
-      "memberSha256": "1e2bf6e93353c42cd4cb3bb6306c5ffe6f3b75f5d55fd0b4d872837e2496bd98",
+      "memberSha256": "23f77464a95eccb41eb9def2121e7a101b1370ebb2f4d74a7a284c9dec525551",
       "metadata": {
-        "hash": "294eec418d0b1c7a09b3b62ff0282172",
-        "md5": "294eec418d0b1c7a09b3b62ff0282172"
+        "hash": "67f2cc81a89a79dbe698eec1bdbf35eb",
+        "md5": "67f2cc81a89a79dbe698eec1bdbf35eb"
       },
       "route": {
         "cacheable": false,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_seashore_res.ab",
       "file": "local_history_act10mini_arts_maps_map_seashore_res.dat",
-      "memberSha256": "38e0d94f68818332622e706066848d05871718530f5b26fc8a173f333c81098e",
+      "memberSha256": "20aa0c0380fb7a2c4c5c1358ad0e6e3e77c4044dc3062b8d3ff5ac8ca58c38e0",
       "metadata": {
-        "hash": "9a3fa38bdcb8f481083c4a56a2a1db19",
-        "md5": "9a3fa38bdcb8f481083c4a56a2a1db19"
+        "hash": "89c51bff1294674ec0cfde6a92bdcae8",
+        "md5": "89c51bff1294674ec0cfde6a92bdcae8"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab"
         ],
         "closure": [
-          "local/history/act10mini/[uc]shaders.ab"
+          "local/history/act10mini/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab"
         ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_year_background_mesh_s_background_year.ab",
       "file": "local_history_act10mini_arts_maps_map_year_background_mesh_s_background_year.dat",
-      "memberSha256": "5a5f80090c343c53e13555c31d924c65819ee3bef0edf78870a2232406735bf2",
+      "memberSha256": "acb304defcacb34b5c599faa69055017b6c20a4fa523eca7988b43b5fbb597bf",
       "metadata": {
-        "hash": "704526ab74fb5f72c11267c38216d767",
-        "md5": "704526ab74fb5f72c11267c38216d767"
+        "hash": "4be69be88486cdd754db62a1f775b386",
+        "md5": "4be69be88486cdd754db62a1f775b386"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act10mini/arts_maps_map_year_res.ab",
       "file": "local_history_act10mini_arts_maps_map_year_res.dat",
-      "memberSha256": "788fc00c776fb5107b1da5143367c6f08b675af12b351025114df9eb71992b7b",
+      "memberSha256": "aaf4f5d60cd552d1a289bf670138157b4d8ea22c810b1b444e77429a89a21ff1",
       "metadata": {
-        "hash": "6135a259afa1289313665061225e3ccd",
-        "md5": "6135a259afa1289313665061225e3ccd"
+        "hash": "e94427dcc96592735af58e092143b885",
+        "md5": "e94427dcc96592735af58e092143b885"
       },
       "route": {
         "cacheable": false,
         "direct": [
-          "local/history/act10mini/arts_maps_sceneeffectprofile.ab"
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standardtoon.b84cd2.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_sceneeffectprofile.ab"
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standardtoon.b84cd2.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
@@ -632,7 +754,8 @@
           "local/history/act10mini/arts_maps_effect.ab"
         ],
         "closure": [
-          "local/history/act10mini/arts_maps_effect.ab"
+          "local/history/act10mini/arts_maps_effect.ab",
+          "shaders/special.c3e442.ab"
         ]
       }
     },
@@ -728,7 +851,10 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "[uc]shaders.e9507f.ab",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
@@ -772,7 +898,10 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "[uc]shaders.e9507f.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
@@ -824,7 +953,13 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/special.c3e442.ab",
+          "[uc]shaders.e9507f.ab",
+          "arts/maps/common/res.318127.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/standardhighlight.f1a339.ab"
         ]
       }
     },
@@ -868,7 +1003,9 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "[uc]shaders.e9507f.ab"
         ]
       }
     },
@@ -912,7 +1049,8 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "shaders/standardblend.2608b7.ab"
         ]
       }
     },
@@ -956,7 +1094,8 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "shaders/standardblend.2608b7.ab"
         ]
       }
     },
@@ -1002,7 +1141,8 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
         ]
       }
     },
@@ -1050,7 +1190,10 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "[uc]shaders.e9507f.ab",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
@@ -1094,7 +1237,10 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "[uc]shaders.e9507f.ab",
+          "shaders/standard.9dc6bb.ab"
         ]
       }
     },
@@ -1140,7 +1286,11 @@
           "local/history/act10mini/arts_[pack]common.ab",
           "local/history/act10mini/battle_[pack]common.ab",
           "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightingdata.ab",
-          "battle/[pack]common.79ac0a.ab"
+          "battle/[pack]common.79ac0a.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standardtoon.b84cd2.ab",
+          "[uc]shaders.e9507f.ab"
         ]
       }
     },

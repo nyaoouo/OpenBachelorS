@@ -394,29 +394,37 @@
     {
       "name": "local/history/act13d0/arts_maps_common_meshes_shadow_01.ab",
       "file": "local_history_act13d0_arts_maps_common_meshes_shadow_01.dat",
-      "memberSha256": "fcd9cfd0e39d41d054d61ca3ab92bb3cc6458f0a0c97f8953ea8f96a2f4bf530",
+      "memberSha256": "2701832ccf7fef3a81a6770be51f8cc56407bec6f3cd747c4504704d4025d6a2",
       "metadata": {
-        "hash": "83a65e33682d7a377d43a8d7a9cffd2e",
-        "md5": "83a65e33682d7a377d43a8d7a9cffd2e"
+        "hash": "0c735ecfc9aa8389a9c0d519b9980d94",
+        "md5": "0c735ecfc9aa8389a9c0d519b9980d94"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
       "name": "local/history/act13d0/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
       "file": "local_history_act13d0_arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
-      "memberSha256": "350304b4aedcb73f5640bbe221a268366521136a891111ec332c06ccdd4d9bec",
+      "memberSha256": "01f719410efd644960f97c170daa43e024af3310c9603666e64d176cfa6320ca",
       "metadata": {
-        "hash": "1e27baeade7c186da1b7d6a06095cb5b",
-        "md5": "1e27baeade7c186da1b7d6a06095cb5b"
+        "hash": "3282264e6f07b9a31acaed39eb68ab92",
+        "md5": "3282264e6f07b9a31acaed39eb68ab92"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -444,15 +452,19 @@
     {
       "name": "local/history/act13d0/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
       "file": "local_history_act13d0_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
-      "memberSha256": "ac886e7f51b139fa9a0d05ee6c80c74fc2132967487b83e349718db91f2105a1",
+      "memberSha256": "9894f6d6b62364d25f6304694fc1efa2be230b51889ff81e05717b4cee87dc6c",
       "metadata": {
-        "hash": "405fa42b004535b956ba15276fc4bb58",
-        "md5": "405fa42b004535b956ba15276fc4bb58"
+        "hash": "080e984a8ad58b32dbbb75b17ae91896",
+        "md5": "080e984a8ad58b32dbbb75b17ae91896"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -480,15 +492,19 @@
     {
       "name": "local/history/act13d0/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
       "file": "local_history_act13d0_arts_maps_map_jungle_background_mesh_bg_jungle.dat",
-      "memberSha256": "042064cb182ef7447a61d9260efedc2cdf2a17b64bf66797a9e5c2425556b44d",
+      "memberSha256": "0d999bc04f92472a538e8fea95c862cf05a89f1bfb445ad7b2fdb5c57451c898",
       "metadata": {
-        "hash": "aaba117fba6a52e3857653b82a831487",
-        "md5": "aaba117fba6a52e3857653b82a831487"
+        "hash": "5de9e84b96cc54367987df49fc89ec29",
+        "md5": "5de9e84b96cc54367987df49fc89ec29"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -518,15 +534,19 @@
     {
       "name": "local/history/act13d0/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
       "file": "local_history_act13d0_arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
-      "memberSha256": "ec827dd84436cecd87c2b95a07239f2d002db0fd81dc299f6f09cdbe6cd006d7",
+      "memberSha256": "cf09513e3e014a0a7fbd5c3b66c6ee6c8c5c0aca8fb0a2160d30c068c4b59708",
       "metadata": {
-        "hash": "49fb6b0c96c6a927028bd67c00e365c7",
-        "md5": "49fb6b0c96c6a927028bd67c00e365c7"
+        "hash": "188500198e04046025edb9980a2128d3",
+        "md5": "188500198e04046025edb9980a2128d3"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -554,15 +574,19 @@
     {
       "name": "local/history/act13d0/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
       "file": "local_history_act13d0_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
-      "memberSha256": "3019975487e3769a9e91b3fabc422957a8309b74f0e3ceb816fdb01ee13374e7",
+      "memberSha256": "6310ab019f0400eba28a49a8ea3af6686db5b301c560a32a46d319d1f7fe5823",
       "metadata": {
-        "hash": "60c002b5452a669e7cf8e0e46f07573c",
-        "md5": "60c002b5452a669e7cf8e0e46f07573c"
+        "hash": "28ba1b121eed64d47e5c0989633e8b0e",
+        "md5": "28ba1b121eed64d47e5c0989633e8b0e"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
@@ -590,15 +614,19 @@
     {
       "name": "local/history/act13d0/arts_maps_map_training_background_mesh_bg_tr.ab",
       "file": "local_history_act13d0_arts_maps_map_training_background_mesh_bg_tr.dat",
-      "memberSha256": "fe2ecc43693650699e2bdecdaf774a03c930066124caea5e57dbe5e207465696",
+      "memberSha256": "15fbed3c4836c8ab4c5882c5177432e01318bf5fc1486bdbfdd0ce186f70efe5",
       "metadata": {
-        "hash": "b8d115257fe9a8626efa6d7d18bd471c",
-        "md5": "b8d115257fe9a8626efa6d7d18bd471c"
+        "hash": "e0daf788874249daadad23b11f45d6c8",
+        "md5": "e0daf788874249daadad23b11f45d6c8"
       },
       "route": {
         "cacheable": true,
-        "direct": [],
-        "closure": []
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
       }
     },
     {
