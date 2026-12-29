@@ -62,6 +62,43 @@
   "sha256": "25ed8b214b91fe0284d5c1eea013248a31f2ae2b9af1ffecccc12d496d0e5bc1"
  },
  {
+  "file": "chararts~char_900001_obswinter_build.ab",
+  "bundle": {
+   "name": "chararts/char_900001_obswinter_build.ab",
+   "cacheable": false,
+   "scc": null,
+   "direct": [
+    "[uc]shaders.e9507f.ab",
+    "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+    "anon/508dbc8e5479f0c8b4b24cf1d9c558e8.bin",
+    "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin",
+    "arts/[pack]common.8dcacb.ab",
+    "arts/ui/[uc]battlecommon.2de1fa.ab",
+    "arts/ui/[uc]fxcommon.512bd6.ab",
+    "battle/[pack]common.79ac0a.ab",
+    "refs/arts/enm_art_16.077a31.ab"
+   ],
+   "closure": []
+  },
+  "addresses": [
+   {
+    "address": "building/vault/characters/build_char_900001_obswinter",
+    "bundle": "chararts/char_900001_obswinter_build.ab",
+    "asset": "build_char_900001_obswinter",
+    "path": "dyn/building/vault/characters/build_char_900001_obswinter.prefab"
+   }
+  ],
+  "manifest": {
+   "abSize": 204752,
+   "cid": 16165,
+   "hash": "137e043c626c8514927ac06de3703df1",
+   "md5": "137e043c626c8514927ac06de3703df1",
+   "name": "chararts/char_900001_obswinter_build.ab",
+   "totalSize": 48416
+  },
+  "sha256": "9414a507b31bb665fda33150eab1a15443ba98e5ee6d53d34c51ad4ac6672ede"
+ },
+ {
   "file": "charpack~char_900001_obswinter.ab",
   "bundle": {
    "name": "charpack/char_900001_obswinter.ab",
@@ -137,14 +174,15 @@
    }
   ],
   "manifest": {
-   "abSize": 297904,
+   "abSize": 297984,
    "cid": 16165,
-   "hash": "d1ca619dd0e38fe73f1af131bcff0b94",
-   "md5": "d1ca619dd0e38fe73f1af131bcff0b94",
+   "hash": "3c47d0089a17633ea25dec5a6a0b90d9",
+   "md5": "3c47d0089a17633ea25dec5a6a0b90d9",
    "name": "charpack/char_900001_obswinter.ab",
-   "totalSize": 57930
+   "totalSize": 57968
   },
-  "sha256": "4898e3be482987105b7c644404317a4869daaf0bb69e9ed7dbe93dc02332e0ad"
+  "sha256": "9b0ee4c991e0183ef19345aa10f6ca4ef6606454e4571fd6cbbc3d49cc8b4d14",
+  "parts": "43e8a2e261eafc1332b7f188c5372ea75843266b4fb99aec60e40a950bfa4991"
  },
  {
   "file": "spritepack~char_900001_obswinter_cards.ab",

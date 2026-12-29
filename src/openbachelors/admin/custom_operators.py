@@ -6,7 +6,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.helper import str_tag_cn_dict
 
 
-IMAGE_FIELDS = {"avatarId": "头像", "portraitId": "编队卡", "illustId": "立绘"}
+IMAGE_FIELDS = {"avatarId": "头像", "portraitId": "编队卡", "illustId": "立绘", "buildingId": "小人"}
 
 
 def _folder(path):

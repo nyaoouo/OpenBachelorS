@@ -1,6 +1,5 @@
 """Register the local operator folders and expose the ones the publication in play carries."""
 
-from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -11,6 +10,8 @@ from ..const.filepath import (
     CHARACTER_TABLE, CHARWORD_TABLE, CHAR_PATCH_TABLE, HANDBOOK_INFO_TABLE, RES_EXCEL_DIRPATH, SKIN_TABLE,
 )
 from ..util.helper import get_char_num_id
+from . import local_operator_blocks
+from .local_operator_blocks import merge
 
 
 ROOT = Path("admin_data/custom_operators")
@@ -138,18 +139,6 @@ class Registry(dict):
             yield {"id": f"custom-operator:{folder}", "state": "off", "reason": f"当前资源未包含本地干员 {folder}。"}
 
 
-def merge(row, changes):
-    if not isinstance(changes, dict) or not isinstance(row, (dict, list)):
-        return deepcopy(changes)
-    for key, value in changes.items():
-        if isinstance(row, dict):
-            row[key] = merge(row.get(key), value)
-        else:
-            for index in range(len(row)) if key == "*" else (int(key),):
-                row[index] = merge(row[index], value)
-    return row
-
-
 def _section(title, content):
     direct = isinstance(content, str)
     story = {
@@ -205,6 +194,16 @@ def _read(folder, source, definition, tables, hidden, others):
             raise ValueError(f"干员编号 {number} 重复")
     if not base.startswith("char_") or base in hidden or chars[base]["isNotObtainable"]:
         raise ValueError("基础干员无效")
+    index = folder / "bundles.json"
+    listed = index.read_bytes() if index.exists() else b"[]"
+    bundles = json.loads(listed)
+    if local_operator_blocks.is_quick(definition):
+        definition = local_operator_blocks.expand(definition, chars, tables[ROWS["skill"][0]], hidden)
+        # The library and the official rows are part of a quick definition.
+        source = json.dumps(definition, sort_keys=True).encode()
+        combat = definition.get("combat")
+        if combat and local_operator_blocks.fingerprint(combat) not in [entry.get("parts") for entry in bundles]:
+            raise ValueError("战斗部件还没有按现在的积木打包，请运行 kit.py build")
     char = merge(chars[base].copy(), {"sortIndex": number} | definition.get("character", {}))
     if any(other["sortIndex"] == char["sortIndex"] for _, other in taken):
         raise ValueError("干员排序编号重复")
@@ -215,18 +214,16 @@ def _read(folder, source, definition, tables, hidden, others):
     # A voice or template id of the base's skin would bring back the base's own lines.
     skin = merge(skins["charSkins"][base_skin].copy() | {"voiceId": None, "tmplId": None}, definition.get("skin", {}))
     skin.update(charId=key, skinId=skin_id)
-    index = folder / "bundles.json"
-    listed = index.read_bytes() if index.exists() else b"[]"
-    bundles = json.loads(listed)
     for entry in bundles:
         entry["member"] = (folder / entry["file"]).read_bytes()
         if sha256(entry["member"]).hexdigest() != entry["sha256"]:
             raise ValueError(f"{entry['file']} 与记录的校验值不符")
-    # Her own images take the place of whatever the skin row named.
+    # Her own images and building figure take the place of whatever the skin row named.
     addresses, borrowed = {address["address"] for entry in bundles for address in entry["addresses"]}, {}
     for field, name, directory in (
         ("avatarId", key, "arts/charavatars/"), ("portraitId", f"{key}_1", "arts/charportraits/"),
         ("illustId", f"illust_{key}_own", f"arts/characters/{key}/"),
+        ("buildingId", key, "building/vault/characters/build_"),
     ):
         if (directory + name).lower() in addresses:
             borrowed[field], skin[field] = skin.get(field), name

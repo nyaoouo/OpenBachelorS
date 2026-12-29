@@ -1,0 +1,290 @@
+{
+  "aliases": {"targets": "attack@max_target"},
+  "swings": {"skchr_svrash_3": "Modes/S3/Body/Attack"},
+
+  "parts": {
+    "buffToOwner": {"add": "BuffToOwner", "from": "battle/prefabs/[uc]skills/skchr_saga_2", "set": {"_runActionOnEvent": "{event}", "_onlyRunOnce": 0, "_buffs": "{buffs}"}},
+    "attach": [
+      {"at": "{talents}", "graft": "Others/Direction/Talents/1[0]", "from": "battle/prefabs/characters/char_206_gnosis", "name": "{n}"},
+      {"at": "{talents}/{n}[{index}]", "set": {"PassiveAttachmentAbility": {"_targetFamilyMask": 3, "_additiveActiveBuffs": "{buffs}"}}}
+    ],
+    "passive": [
+      {"at": "{talents}", "graft": "Others/Direction/Talents/2[0]", "from": "battle/prefabs/characters/char_206_gnosis", "name": "{n}"},
+      {"at": "{talents}/{n}[{index}]", "set": {"PassiveBuffAbility": {"_buffs": "{buffs}"}}}
+    ],
+    "action": [
+      {"graft": "EffCond", "from": "battle/prefabs/[uc]skills/skchr_gnosis_2", "name": "{name}"},
+      {"at": "{name}", "drop": "PassiveBuffAbility"},
+      {"at": "{name}", "add": "InstantActionToOwnerAbility", "from": "battle/prefabs/[uc]skills/skchr_silent_2", "set": {"_metadata": {"namedAsAlias": "{alias}"}, "_actions": {"$actions": "{nodes}"}}}
+    ]
+  },
+
+  "bodies": {
+    "base": {
+      "help": "沿用基础干员自己的战斗方式，积木加在上面",
+      "seen": "未实机",
+      "from": "battle/prefabs/characters/{base}",
+      "talents": "@talents",
+      "steps": [{"slot": "onAttack", "at": "@attack"}, {"slot": "talents"}]
+    },
+    "frostLord": {
+      "help": "法术领主（冰霜外观）：远程射出冰弹并降低攻击力，阻挡时近战，均为法术伤害",
+      "seen": "实机 56",
+      "character": {
+        "description": "攻击造成<@ba.kw>法术伤害</>，可以进行<@ba.kw>远程攻击</>，但此时攻击力降低至<@ba.kw>80%</>",
+        "position": "MELEE",
+        "profession": "WARRIOR",
+        "subProfessionId": "lord",
+        "trait": {"candidates": [{"unlockCondition": {"phase": "PHASE_0", "level": 1}, "requiredPotentialRank": 0, "blackboard": [{"key": "atk_scale", "value": 0.8, "valueStr": null}], "overrideDescripton": null, "prefabKey": null, "rangeId": null}]}
+      },
+      "from": "battle/prefabs/characters/char_172_svrash",
+      "talents": "Talents",
+      "steps": [
+        {"at": "Modes/Default/Body/Attack", "set": {"RangedAttack": {"_damageType": 2, "_projectileKey": "projectile_frstar2"}}},
+        {"slot": "onAttack", "at": "Modes/Default/Body/Attack"},
+        {"at": "Modes/Default/Body/Attack", "add": "UberEffectEmitter", "from": "battle/prefabs/[uc]skills/skchr_gnosis_2", "set": {"_castEffects": [
+          {"$effect": "frstar2_attack_01_start", "_oneshot": 1, "_startEvent": 2},
+          {"$effect": "frstar2_attack_02_start", "_oneshot": 1, "_startEvent": 2}
+        ]}},
+        {"slot": "onAttack", "at": ["Modes/Default/Body/Combat", "Modes/S3/Body/Attack"], "also": [
+          {"$buff": {"buffKey": "{p}_sfx[attack]", "lifeTimeType": 0, "audioSignal": "enemy_sydonq_t[frozen]"}}
+        ]},
+        {"at": ["Modes/Default/Body/Combat", "Modes/S3/Body/Attack"], "set": {"MeleeAttack": {"_damageType": 2}}},
+        {"at": "Modes/Default/Body/Combat", "set": {"UberEffectEmitter": {
+          "_hitEffects": {"0": {"_effects": {"0": "frstar2_attack_01_hit"}}},
+          "_castEffects": [{"$effect": "frstar2_attack_01_start", "_oneshot": 1, "_startEvent": 2}]
+        }}},
+        {"at": "Modes/S3/Body/Attack", "set": {"UberEffectEmitter": {"_hitEffects": {"0": {"_effects": {"0": "frstar2_attack_01_hit"}}}}}},
+        {"at": ["Modes/Default/Body/Combat", "Modes/S2/Body/Attack", "Modes/S3/Body/Attack"], "set": {"MeleeAttack": {"_animKey": "Attack", "_downAnimKey": ""}}},
+        {"at": ["Modes/Default/Body/Talent", "Modes/S2/Body/Talent", "Modes/S3/Body/Talent"], "remove": true},
+        {"at": "Talents/1", "remove": true},
+        {"slot": "talents"}
+      ]
+    }
+  },
+
+  "skillBodies": {
+    "selfBuff": {
+      "help": "给自己上状态的技能（持续 duration 秒），效果全部来自积木",
+      "seen": "实机 56",
+      "donor": "skchr_ghost2_2",
+      "during": "replace",
+      "idle": {"$buff": {"buffKey": "{p}_{o}", "lifeTimeType": 1, "durationKey": "duration"}},
+      "steps": [],
+      "castSkill": {}
+    },
+    "cast": {
+      "help": "放一次就结束的技能（有蓄力动作），效果全部来自积木",
+      "seen": "实机 56",
+      "donor": "skchr_gnosis_2",
+      "steps": [
+        {"drop": "MeleeAttack"},
+        {"drop": "BuffDuringSkill"},
+        {"drop": "UberEffectEmitter"},
+        {"at": "EffCond", "remove": true}
+      ],
+      "castSkill": {"_showProgressToNext": 0, "_hideSkillStackCount": 0, "_hasUniStackColor": 0}
+    }
+  },
+
+  "blocks": {
+    "cold": {
+      "help": "攻击（含阻挡时）使目标寒冷 seconds 秒",
+      "seen": "实机 56",
+      "params": {"seconds": null},
+      "talent": {"blackboard": {"cold": "seconds"}, "attach": "keep"}
+    },
+    "stunOnAttack": {
+      "help": "攻击使目标晕眩 seconds 秒",
+      "seen": "未实机",
+      "params": {"seconds": null},
+      "talent": {"blackboard": {"stun": "seconds"}, "attach": [{"$buff": {"buffKey": "stun", "loadFromDB": 1, "lifeTimeType": 1}}]}
+    },
+    "slowOnAttack": {
+      "help": "攻击使目标停顿 seconds 秒",
+      "seen": "未实机",
+      "params": {"seconds": null},
+      "talent": {"blackboard": {"sluggish": "seconds"}, "attach": [{"$buff": {"buffKey": "sluggish", "loadFromDB": 1, "lifeTimeType": 1}}]}
+    },
+    "attackCost": {
+      "help": "每次攻击流失 ratio 的最大生命值（会使自身倒下）",
+      "seen": "实机 56",
+      "params": {"ratio": null},
+      "talent": {"onAttack": [{"$buff": {"buffKey": "{p}_{o}[loss]", "templateKey": "blaze2_s_2[self_damage]", "lifeTimeType": 0, "blackboard": {"hp_ratio": "{ratio}"}}}]}
+    },
+    "frozenDamage": {
+      "help": "攻击冻结的敌人时，攻击力提升至 scale 倍",
+      "seen": "实机 56",
+      "params": {"scale": null},
+      "talent": {"blackboard": {"atk_scale": "scale"}, "passive": [{"$buff": {"buffKey": "{p}_{o}", "templateKey": "atk_scale[frozen]"}}]}
+    },
+    "atkUp": {
+      "help": "攻击力 +value（0.2 = +20%）",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"atk": "value"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[atk]", "attributeModifiers": [{"attributeType": 1, "formulaItem": 1}]}}]},
+      "skill": {"blackboard": {"atk": "value"}, "during": [{"$buff": {"buffKey": "{p}_{o}[atk]", "lifeTimeType": 1, "durationKey": "duration", "attributeModifiers": [{"attributeType": 1, "formulaItem": 1}]}}]}
+    },
+    "defUp": {
+      "help": "防御力 +value（0.2 = +20%）",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"def": "value"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[def]", "attributeModifiers": [{"attributeType": 2, "formulaItem": 1}]}}]},
+      "skill": {"blackboard": {"def": "value"}, "during": [{"$buff": {"buffKey": "{p}_{o}[def]", "lifeTimeType": 1, "durationKey": "duration", "attributeModifiers": [{"attributeType": 2, "formulaItem": 1}]}}]}
+    },
+    "aspdUp": {
+      "help": "攻击速度 +value",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"attack_speed": "value"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[aspd]", "attributeModifiers": [{"attributeType": 7, "formulaItem": 0}]}}]},
+      "skill": {"blackboard": {"attack_speed": "value"}, "during": [{"$buff": {"buffKey": "{p}_{o}[aspd]", "lifeTimeType": 1, "durationKey": "duration", "attributeModifiers": [{"attributeType": 7, "formulaItem": 0}]}}]}
+    },
+    "hpUp": {
+      "help": "最大生命值 +value（0.2 = +20%）",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"max_hp": "value"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[hp_up]", "attributeModifiers": [{"attributeType": 0, "formulaItem": 1}]}}]},
+      "skill": {"blackboard": {"max_hp": "value"}, "during": [{"$buff": {"buffKey": "{p}_{o}[hp_up]", "lifeTimeType": 1, "durationKey": "duration", "attributeModifiers": [{"attributeType": 0, "formulaItem": 1}]}}]}
+    },
+    "resUp": {
+      "help": "法术抗性 +value",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"magic_resistance": "value"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[res]", "attributeModifiers": [{"attributeType": 3, "formulaItem": 0}]}}]},
+      "skill": {"blackboard": {"magic_resistance": "value"}, "during": [{"$buff": {"buffKey": "{p}_{o}[res]", "lifeTimeType": 1, "durationKey": "duration", "attributeModifiers": [{"attributeType": 3, "formulaItem": 0}]}}]}
+    },
+    "blockUp": {
+      "help": "阻挡数 +value",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"block_cnt": "value"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[block]", "attributeModifiers": [{"attributeType": 5, "formulaItem": 0}]}}]},
+      "skill": {"blackboard": {"block_cnt": "value"}, "during": [{"$buff": {"buffKey": "{p}_{o}[block]", "lifeTimeType": 1, "durationKey": "duration", "attributeModifiers": [{"attributeType": 5, "formulaItem": 0}]}}]}
+    },
+    "dodge": {
+      "help": "有 prob 的几率闪避物理和法术伤害",
+      "seen": "未实机",
+      "params": {"prob": null},
+      "talent": {"blackboard": {"prob": "prob"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[evade]", "templateKey": "evade"}}]},
+      "skill": {"blackboard": {"prob": "prob"}, "during": [{"$buff": {"buffKey": "{p}_{o}[evade]", "templateKey": "evade", "lifeTimeType": 1, "durationKey": "duration"}}]}
+    },
+    "damageCut": {
+      "help": "受到的物理和法术伤害降低 value（0.2 = 20%）",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"damage_resistance": "value"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[cut]", "templateKey": "damage_resistance"}}]},
+      "skill": {"blackboard": {"damage_resistance": "value"}, "during": [{"$buff": {"buffKey": "{p}_{o}[cut]", "templateKey": "damage_resistance", "lifeTimeType": 1, "durationKey": "duration"}}]}
+    },
+    "spOnAttack": {
+      "help": "每次攻击有 prob 的几率回复 sp 点技力",
+      "seen": "未实机",
+      "params": {"prob": null, "sp": 1},
+      "talent": {"blackboard": {"prob": "prob", "sp": "sp"}, "passive": [{"$buff": {"buffKey": "{p}_{o}[sp]", "templateKey": "[g]attack_prob_get[sp]"}}]}
+    },
+    "spRecovery": {
+      "help": "每秒额外回复 value 点技力",
+      "seen": "未实机",
+      "params": {"value": null},
+      "talent": {"blackboard": {"sp_recovery_per_sec": "value"}, "passive": [{"$buff": {"buffKey": "spRecover", "loadFromDB": 1}}]}
+    },
+    "invulnerable": {
+      "help": "技能期间无敌",
+      "seen": "实机 56",
+      "params": {"effect": "common_invincible_01", "sound": "enemy_syboss_t[devour]"},
+      "skill": {"during": [{"$buff": {"buffKey": "{p}_{o}", "lifeTimeType": 1, "durationKey": "duration", "abnormalFlags": [5], "overrideEffectKey": "{effect}", "audioSignal": "{sound}"}}]}
+    },
+    "healSelf": {
+      "help": "技能期间每秒恢复 ratio 的最大生命值",
+      "seen": "实机 56",
+      "params": {"ratio": null},
+      "skill": {"blackboard": {"hp_ratio": "ratio"}, "during": [{"$buff": {"buffKey": "{p}_{o}[heal]", "templateKey": "vrdant_t1[doll_recover]", "lifeTimeType": 1, "durationKey": "duration", "triggerInterval": 1.0, "triggerLifeType": 2, "waitFirstTriggerInterval": 0}}]}
+    },
+    "barrier": {
+      "help": "超出生命上限的治疗变成屏障，最多 ratio 的最大生命值，技能结束后再保留 keep 秒",
+      "seen": "实机 56",
+      "params": {"ratio": null, "keep": 15, "effect": "common_shield_01"},
+      "skill": {
+        "blackboard": {"max_hp_ratio": "ratio", "shield_keep": "keep", "shield_total": "keep+duration"},
+        "onCast": [
+          {"$buff": {"buffKey": "{p}_{o}[barrier]", "templateKey": "rogue_1_enable_es_modifier_flag", "lifeTimeType": 1, "durationKey": "duration"}},
+          {"$buff": {"buffKey": "{p}_{o}[barrier_time]", "templateKey": "trap_tidectrl_low_tide", "lifeTimeType": 1, "durationKey": "shield_total", "overrideEffectKey": "{effect}"}}
+        ],
+        "actions": [
+          {"name": "Cap", "alias": "LowTide", "nodes": [{"$node": "SetCharacterMaxEs", "_targetType": "SOURCE", "_blackboardKey": "max_hp_ratio", "_maxEsRatio": 0.0}]},
+          {"name": "Clear", "alias": "Ebb", "nodes": [{"$node": "DamageViaEs", "_targetType": "SOURCE", "_sourceType": "SOURCE", "_damageType": "PURE", "_applyWay": "NONE", "_attackType": "NORMAL", "_skipModifierEvent": true}]}
+        ]
+      }
+    },
+    "hpLock": {
+      "help": "从施放开始 seconds 秒内生命值不会低于 1",
+      "seen": "实机 56",
+      "params": {"seconds": null, "effect": "common_immortal_01", "sound": "gnosis_s_2[audio1]"},
+      "skill": {
+        "blackboard": {"lock": "seconds"},
+        "onStart": [{"$buff": {"buffKey": "{p}_{o}[lock]", "lifeTimeType": 1, "durationKey": "lock", "abnormalFlags": [6], "overrideEffectKey": "{effect}", "audioSignal": "{sound}"}}]
+      }
+    },
+    "hpTo1": {
+      "help": "技能生效时自身生命值降至 1",
+      "seen": "实机 56",
+      "params": {"sound": "gnosis_s_3_final_attack"},
+      "skill": {"onCast": [{"$buff": {"buffKey": "{p}_{o}[hp]", "templateKey": "damage_via_hp_ratio[pure][undead]", "lifeTimeType": 0, "blackboard": {"hp_ratio": 1.0}, "audioSignal": "{sound}"}}]}
+    },
+    "killInRange": {
+      "help": "消灭范围内的非领袖敌人，对领袖造成攻击力 scale 倍的法术伤害（用在 cast 技能）",
+      "seen": "实机 56",
+      "group": "strike",
+      "params": {"scale": null, "anim": "Attack"},
+      "skill": {
+        "body": "cast",
+        "blackboard": {"atk_scale": "scale"},
+        "main": [{"add": "AnimatedActionToTargetAbility", "from": "battle/prefabs/[uc]skills/skchr_nowell_2", "set": {
+          "_selector": {"$ref": "Trigger", "component": "AdvancedSelector"}, "_animKey": "{anim}", "_endAnimKey": "Idle", "_activeBuffs": [],
+          "_maxAnimScale": 1.0, "_faceToTarget": 0, "_alwaysIncludeTarget": 0,
+          "_actions": {"$actions": [{"$node": "IfElse",
+            "_conditionNode": {"$node": "CheckEnemyLevelMask", "_targetType": "TARGET", "_targetLevelMask": "ELITE_AND_NORMAL"},
+            "_succeedNodes": [{"$node": "InstantKill", "_targetType": "TARGET", "_killSource": false}],
+            "_failNodes": [{"$node": "AdvancedApplyDamage", "_sourceType": "SOURCE", "_targetType": "TARGET", "_damageType": "MAGICAL", "_atkScaleVar": "atk_scale", "_applyWay": "RANGED"}]
+          }]}
+        }}]
+      }
+    },
+    "damageInRange": {
+      "help": "对范围内所有敌人造成攻击力 scale 倍的法术伤害（用在 cast 技能）",
+      "seen": "未实机",
+      "group": "strike",
+      "params": {"scale": null, "anim": "Attack"},
+      "skill": {
+        "body": "cast",
+        "blackboard": {"atk_scale": "scale"},
+        "main": [{"add": "AnimatedActionToTargetAbility", "from": "battle/prefabs/[uc]skills/skchr_nowell_2", "set": {
+          "_selector": {"$ref": "Trigger", "component": "AdvancedSelector"}, "_animKey": "{anim}", "_endAnimKey": "Idle", "_activeBuffs": [],
+          "_maxAnimScale": 1.0, "_faceToTarget": 0, "_alwaysIncludeTarget": 0,
+          "_actions": {"$actions": [{"$node": "AdvancedApplyDamage", "_sourceType": "SOURCE", "_targetType": "TARGET", "_damageType": "MAGICAL", "_atkScaleVar": "atk_scale", "_applyWay": "RANGED"}]}
+        }}]
+      }
+    },
+    "closeTiles": {
+      "help": "范围内的地块 seconds 秒内无法部署，并铺上黑冰；range 不写时用技能范围",
+      "seen": "实机 56",
+      "params": {"seconds": null, "range": "{range}"},
+      "skill": {
+        "blackboard": {"ice": "seconds"},
+        "onCast": [{"$buff": {"buffKey": "{p}_{o}[ice]", "templateKey": "enemy_dysuib_withdraw_ally", "lifeTimeType": 1, "durationKey": "ice", "blackboard": {"range_id": "{range}"}}}],
+        "actions": [{"name": "Ice", "alias": "WithdrawInRange", "nodes": [{"$node": "CreateTileEffectInRange", "_sourceType": "SOURCE", "_rangeId": "{range}", "_effectKey": "{p}_black_ice", "_specifyBuildType": false, "_holdIt": false}]}],
+        "effects": {"{p}_black_ice": {"from": "battle/prefabs/effects/firstar_skill_02_range_02", "steps": [{"set": {"ParticleEffect": {"_maxLifetime": "{seconds}"}}}]}}
+      }
+    },
+    "sign": {
+      "help": "换掉所抄技能的持续特效和开启音效",
+      "seen": "实机 56",
+      "params": {"effect": null, "sound": ""},
+      "skill": {"main": [{"set": {"ActiveBuffAbility": {"_buffs": {"0": {"overrideEffectKey": "{effect}", "audioSignal": "{sound}"}}}}}]}
+    },
+    "castEffects": {
+      "help": "施放时播放这些官方特效",
+      "seen": "实机 56",
+      "params": {"effects": null},
+      "skill": {"main": [{"add": "UberEffectEmitter", "from": "battle/prefabs/[uc]skills/skchr_gnosis_2", "set": {"_castEffects": {"$each": "effects", "do": {"$effect": "{item}", "_oneshot": 0, "_startEvent": 2}}}}]}
+    }
+  }
+}
