@@ -114,7 +114,8 @@ def _battle_counted(player_data, attempt, summary, response, first_complete):
     clear = attempt["completeState"]
     if clear < STAGE_STATES["PASS"]:
         return
-    if first_complete and clear == STAGE_STATES["COMPLETE"]:
+    # Goods unlock on the first pass, including a two-star clear.
+    if attempt.get("firstClear"):
         for _, row in _config(key)["goodLaunchDataList"]:
             if row["stageId"] == stage and row["startTime"] <= faketime():
                 push(response, message("act27sideUnlockLaunch", {"activityId": key, "groupId": row["groupId"]}))

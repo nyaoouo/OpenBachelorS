@@ -242,10 +242,13 @@ def list_opening_crisis_goods(player_data, timestamp):
     return result
 
 
-def _buy_extra_offer(player_data, offer, wallet, timestamp):
+def _buy_extra_offer(player_data, offer, count, wallet, timestamp):
+    if "steps" in offer and count != 1:
+        return {"result": 1, "error": "invalid_crisis_good_order"}
     item, price, remaining = _offered_step(player_data, offer)
-    if remaining == 0:
+    if remaining != UNLIMITED and count > remaining:
         return {"result": 1, "error": "crisis_good_sold_out"}
+    price *= count
     if wallet["coin"] < price:
         return {"result": 1, "error": "not_enough_crisis_coin"}
     wallet["coin"] -= price
@@ -254,7 +257,7 @@ def _buy_extra_offer(player_data, offer, wallet, timestamp):
     if item["type"] == "CHAR":
         items.append({**item, "charGet": award_opening_operator(player_data, item["id"], timestamp)})
     else:
-        grant_opening_crisis_reward(player_data, item, items)
+        grant_opening_crisis_reward(player_data, {**item, "count": item["count"] * count}, items)
     if state is not None:
         # Like the side-story shop, the last step keeps its order so the client can resolve its item.
         if state["order"] < len(offer["steps"]):
@@ -263,7 +266,7 @@ def _buy_extra_offer(player_data, offer, wallet, timestamp):
             state["count"] = 1
     else:
         counts = _bought_counts(player_data)
-        counts[offer["goodId"]] = counts.get(offer["goodId"], 0) + 1
+        counts[offer["goodId"]] = counts.get(offer["goodId"], 0) + count
         saved_counts = player_data.extra_save.save_obj.setdefault(CRISIS_GOOD_COUNTS, {})
         saved_counts[offer["goodId"]] = counts[offer["goodId"]]
         _sync_bought_counts(wallet, counts)
@@ -274,7 +277,7 @@ def buy_opening_crisis_good(player_data, request, timestamp):
     if not isinstance(request, dict):
         return {"result": 1, "error": "invalid_crisis_good_order"}
     good_id, count, perm = request.get("goodId"), request.get("count"), request.get("perm")
-    if not isinstance(good_id, str) or type(count) is not int or count != 1:
+    if not isinstance(good_id, str) or type(count) is not int or count <= 0:
         return {"result": 1, "error": "invalid_crisis_good_order"}
     catalog = refresh_opening_crisis(player_data)
     if catalog is None:
@@ -287,11 +290,13 @@ def buy_opening_crisis_good(player_data, request, timestamp):
         offer = next((row for row in _season_offers(catalog["seasonId"]) if row["goodId"] == good_id), None)
         if offer is None:
             return {"result": 1, "error": "unknown_crisis_good"}
-        return _buy_extra_offer(player_data, offer, wallet, timestamp)
+        return _buy_extra_offer(player_data, offer, count, wallet, timestamp)
 
     offer = next((row for row in _extra_offers() if row["goodId"] == good_id), None)
     if offer is not None:
-        return _buy_extra_offer(player_data, offer, wallet, timestamp)
+        return _buy_extra_offer(player_data, offer, count, wallet, timestamp)
+    if count != 1:
+        return {"result": 1, "error": "invalid_crisis_good_order"}
     good = next((offer for offer in _permanent_goods(timestamp) if offer["goodId"] == good_id), None)
     if good is None:
         return {"result": 1, "error": "unknown_crisis_good"}

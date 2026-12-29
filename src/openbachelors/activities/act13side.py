@@ -313,7 +313,7 @@ def _replace(player_data, payload, removed, index):
         mid = board.pop(pos)["mission"]["missionId"]
         refund += _daily(key)[mid]["agendaCount"]
         del progress["accepted"][mid]
-    agenda = min(rules["agendaMax"], state["agenda"] + refund)
+    agenda = state["agenda"] + refund
     if index is not None:
         if not 0 <= index < len(pool) or len(board) >= rules["missionBoardMax"]:
             raise refused("事务栏目不可用")
@@ -326,7 +326,8 @@ def _replace(player_data, payload, removed, index):
         progress["accepted"][card["missionId"]] = progress["serial"]
         missions["pool"] = pool
     missions["board"] = board
-    state["agenda"] = agenda
+    # The replacement preview caps the balance after paying for the new card.
+    state["agenda"] = min(rules["agendaMax"], agenda)
     return {}
 
 

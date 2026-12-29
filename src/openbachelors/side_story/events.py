@@ -403,6 +403,10 @@ def record_side_story_campaign(player_data, attempt, kills):
     if "constData" not in config or "campaignStageId" not in config["constData"]:
         return
     if attempt["stageId"] == config["constData"]["campaignStageId"] and type(kills) is int:
+        # The map hides the kill count until the stage reaches PLAYED, even after a loss.
+        stage = player_data["dungeon"]["stages"][attempt["stageId"]]
+        if stage["state"] == 0:
+            stage["state"] = 1
         state = player_data["activity"][activity_type][activity_id]
         state["campaignCnt"] = max(state["campaignCnt"], kills) if "campaignCnt" in state else kills
 

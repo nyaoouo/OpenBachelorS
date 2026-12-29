@@ -5,6 +5,7 @@ from ...const.filepath import ACTIVITY_TABLE, MEDAL_TABLE
 from ...content.requests import json_payload
 from ...medals.activity import award_opening_side_story_medal
 from ...medals.award import set_opening_medal_progress
+from ...push_message import message, push
 from ...quest.battle import battle_finish, battle_start
 from ...quest.stage import PASSED, battle_error, finish_response, start_response
 from ...side_story.events import side_story_battle_activity
@@ -39,12 +40,13 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         state["milestone"] = {"point": 0, "got": []}
         state["stage"] = {}
         state["isBuffUnlocked"] = False
-        # Opening profiles inherit the full-unlock template's training effects and selected squad.
+        # The client merges dictionaries on 1-10, so remove inherited training effects by key.
         domains = player_data["templateTrap"]["domains"]
         domain = _domain(activity_id)
-        if domain in domains:
-            del domains[domain]
         domains[domain] = {"traps": {}, "squad": []}
+        traps = domains[domain]["traps"]
+        for buff in traps.copy():
+            del traps[buff]
 
 
 def _margin(score):
@@ -108,6 +110,7 @@ def _settle(player_data, attempt, summary, response, first_complete):
         traps = player_data["templateTrap"]["domains"][domain]["traps"]
         if buff not in traps:
             row = const_json_loader[ACTIVITY_TABLE]["activityTraps"][domain]["templateTraps"][buff]
+            push(response, message("templateTrapUnlock", {"domainId": domain, "trapId": buff, "isFirst": not traps}))
             traps[buff] = {"count": row["availableCount"]}
     _medals(player_data, activity_id, attempt, records)
 

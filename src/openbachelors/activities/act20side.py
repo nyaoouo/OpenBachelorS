@@ -9,6 +9,7 @@ from ..char_build.equipment import battle_stats
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
+from ..push_message import message, push
 from ..quest.addon_battle import archive_battle_result, start_archive_battle
 from ..quest.stage import has_cleared_opening_stage
 from ..side_story.events import (
@@ -75,8 +76,12 @@ def _balance(wallet):
 def _project(player_data, response, deleted):
     if PROGRESS not in player_data.extra_save.save_obj or not (key := _active(player_data)):
         return
-    if deleted is None or getattr(player_data, "car_changed", False):
+    first_car = getattr(player_data, "first_event_car", False)
+    if deleted is None or first_car or getattr(player_data, "car_changed", False):
         response["car"] = _progress(player_data, key)["car"]
+    if deleted is not None and first_car:
+        # A first entry on 1-10 replaces the permanent collection without a full sync.
+        deleted["car"] = {"accessories": [item for item, _ in player_data["car"]["accessories"]]}
     shop = side_story_shop_id(key)
     if deleted is not None and shop in response.get("tshop", {}):
         coin, point = _balance(side_story_wallet(player_data, shop))
@@ -95,6 +100,7 @@ def refresh(player_data, key, timestamp):
             "car": {"battleCar": slots, "exhibitionCar": slots.copy(), "accessories": {}},
             "missions": {}, "votes": 0,
         }
+        player_data.first_event_car = True
         state["favorList"] = side_story_local_rewards(key)["favorOperators"].copy()
         state["actBase"] = {"actCoin": 0, "milestone": {"point": 0, "got": 0}}
         state["campaignCnt"] = 0
@@ -388,6 +394,8 @@ def _battle_counted(player_data, attempt, summary, response, first_complete):
     if key not in ACTIVITY_IDS or attempt["practice"]:
         return
     stage, rank = attempt["stageId"], attempt["completeState"]
+    if stage == _constants()["carItemUnlockStageId"] and attempt.get("firstClear"):
+        push(response, message("unlockCarFactory", {}))
     missions = _progress(player_data, key)["missions"]
     for mid, template, params in _missions(key):
         if template == "StageWithEnemyKill" and stage == params[1]:
@@ -440,10 +448,15 @@ def _grant(player_data, key, reward):
         grant_side_story_token(player_data, reward["id"], reward["count"], key)
 
 
+def _claimed(player_data, key):
+    if getattr(player_data, "car_changed", False):
+        refresh_opening_missions(player_data)
+
+
 router.include_router(event)
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, router=router, refresh=refresh, project=_project, coin_field=None,
     battle_counted=_battle_counted, medal_templates=MEDALS,
     missions=MissionPlay(progress=_mission_progress, counts_stage_clears=True, extra_item_types=frozenset({PART}),
-                         item_allowed=_allowed, grant_item=_grant),
+                         item_allowed=_allowed, grant_item=_grant, claimed=_claimed),
 )

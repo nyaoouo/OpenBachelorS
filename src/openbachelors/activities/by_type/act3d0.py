@@ -53,7 +53,23 @@ def refresh(player_data, activity_id, timestamp):
 def _project(player_data, response, deleted):
     # The stage preview reads the top-level ticket, while the carnival owns the balance.
     for key, state in response.get("activity", {}).get(ACTIVITY_TYPE, {}).items():
-        if key not in ACTIVITIES or "ticket" not in state or key != active_side_story_id():
+        if key not in ACTIVITIES:
+            continue
+        # The save records claims. The client lists the milestones still to claim.
+        milestone = state.get("milestone", {})
+        if "rewards" in milestone:
+            claimed = milestone.pop("rewards")
+            if deleted is None or not claimed:
+                milestone["rewards"] = {
+                    row["mileStoneId"]: 0 for _, row in ACTIVITIES[key]["mileStoneInfo"]
+                    if row["mileStoneId"] not in claimed
+                }
+            else:
+                branch = deleted
+                for part in ("activity", ACTIVITY_TYPE, key, "milestone"):
+                    branch = branch.setdefault(part, {})
+                branch["rewards"] = list(claimed)
+        if "ticket" not in state or key != active_side_story_id():
             continue
         end = current_side_story_battle_end(key)
         if end is not None and int(faketime()) <= end and side_story_can_enter(player_data):

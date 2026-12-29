@@ -42,7 +42,7 @@ def _segment(day):
     return next((i for i, end in enumerate(SEGMENT_ENDS) if day <= end), None)
 
 
-def _refresh(player_data, activity_id, timestamp, state):
+def _refresh(player_data, activity_id, timestamp, state, *, drawing=False):
     day = mission_day(timestamp)
     calendars = player_data.extra_save.save_obj.setdefault(CALENDAR, {})
     if activity_id not in calendars:
@@ -54,8 +54,11 @@ def _refresh(player_data, activity_id, timestamp, state):
     previous = calendar["day"] - calendar["first"] + 1
     if day <= calendar["day"] or previous > SEGMENT_ENDS[-1]:
         return previous
-    calendar["day"] = day
     number = day - calendar["first"] + 1
+    # A draw crossing the deadline would animate the expired cell 0. Publish expiry on the next sync.
+    if drawing and number > SEGMENT_ENDS[-1]:
+        return number
+    calendar["day"] = day
     if "matrix" not in state:
         state["matrix"] = [_position(cell) for cell in random.sample(CELLS, 3)]
         state["bestSegments"] = [WAITING] * len(SEGMENT_ENDS)
@@ -88,7 +91,7 @@ async def activity_gridGachaV2_doTodayGacha(player_data, request: Request):
     state = open_state(player_data, ACTIVITY_TYPE, supported, activity_id, timestamp)
     if state is None:
         return {"items": []}
-    day = _refresh(player_data, activity_id, timestamp, state)
+    day = _refresh(player_data, activity_id, timestamp, state, drawing=True)
     segment = _segment(day)
     if segment is None or state["today"]["done"]:
         return {"items": []}

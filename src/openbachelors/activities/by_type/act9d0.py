@@ -58,7 +58,16 @@ def refresh(player_data, activity_id, timestamp):
         _refresh_diary(player_data, activity_id, timestamp)
     if "news" not in state:
         state["news"] = {}
-    return state["news"]
+    news = state["news"]
+    # The client lists only the papers it finds here; 0 is an open paper nobody has read.
+    for key, paper in NEWS.get(activity_id, ()):
+        if key not in news and _paper_open(player_data, paper):
+            news[key] = 0
+    return news
+
+
+def _paper_open(player_data, paper):
+    return not paper["preposedStage"] or has_cleared_opening_stage(player_data, paper["preposedStage"])
 
 
 def _reading_medal(player_data, activity_id, news, timestamp):
@@ -66,7 +75,7 @@ def _reading_medal(player_data, activity_id, news, timestamp):
     from ...medals.activity_battle import battle_medal_rules
 
     activity = medal_activity_basic(activity_id)
-    count = sum(key in news for key, _ in NEWS[activity_id])
+    count = sum(key in news and news[key] > 0 for key, _ in NEWS[activity_id])
     for rule in battle_medal_rules(activity, MEDALS):
         owner, target = rule["unlockParam"].copy()
         if owner != activity_id:
@@ -91,13 +100,12 @@ async def activity_typeAct9d0_readNews(player_data, request: Request):
     for key in news_ids:
         if not isinstance(key, str) or key not in papers:
             raise refused("无效的新闻")
-        stage = papers[key]["preposedStage"]
-        if stage and not has_cleared_opening_stage(player_data, stage):
+        if not _paper_open(player_data, papers[key]):
             raise refused("新闻尚未解锁")
 
     news = refresh(player_data, activity_id, timestamp)
     for key in news_ids:
-        if key not in news:
+        if not news[key]:
             news[key] = timestamp
     _reading_medal(player_data, activity_id, news, timestamp)
     return {}

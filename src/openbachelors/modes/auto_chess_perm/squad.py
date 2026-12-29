@@ -116,6 +116,8 @@ def refresh_season(player_data, *, sync=False):
             ):
                 continue
             slot = _fixed_slot(chess_id, row, owned)
+            if old and old.get("assistInfo") is None:
+                old.pop("assistInfo", None)
             # The chosen skill and module stay with the same operator.
             if old is not None and (old["charId"], old["tmplId"]) == (slot["charId"], slot["tmplId"]):
                 slot["skillIndex"], slot["currentEquip"] = old["skillIndex"], old["currentEquip"]
@@ -247,6 +249,8 @@ def remove_slot(player_data, chess_id):
             for key, other in list(squad):
                 if other["type"] == DIY and other["diyBackupChessId"] == chess_id:
                     del squad[key]
+                    # A deleted slot makes chessSquad's deletion list unable to name a nested field.
+                    squad[chess_id]["assistInfo"] = None
     elif chess_id in squad:
         del squad[chess_id]
 
