@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act11mini and activity.MINISTORY.act11mini, ungrouped medals and timed story window. https://prts.wiki/w/未尽篇章", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "推断", "source": "未尽篇章活动公告 2022076937 和本地 PRTS 活动页快照未列出信赖加成干员。本地按空名单处理。", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/未尽篇章#图书室 EventShopList, 21 rows in page order. Local snapshot SHA-256 52f9671ac4025b7ef2e4b3fb56b4d75dc8094b56cfb13f1f141a3bdd1d130d46.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 22-07-21-16-32-52-9e0df2 client 1.8.41 with level format json, 8 levels and four route kinds. See local kit events/act11mini/inspect.json.", "recorded": "2026-12-29"}
+]

@@ -1,0 +1,1636 @@
+{
+  "format": 1,
+  "activity": "act13d0",
+  "bundles": [
+    {
+      "name": "activity/[uc]act13d0.ab",
+      "file": "activity_[uc]act13d0.dat",
+      "memberSha256": "a39e5ec98f9fc58e19ded02c15dcc9da222c4217ea98cdb2f4df5480328f7bc8",
+      "metadata": {
+        "hash": "821d06cc484cddfca50360dd8ed115ac",
+        "md5": "821d06cc484cddfca50360dd8ed115ac"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "activity/commonassets/favor/favor_up_state.ab",
+          "local/history/act13d0/ui_[uc]stage.ab",
+          "[uc]shaders.e9507f.ab"
+        ],
+        "closure": [
+          "activity/commonassets/favor/favor_up_state.ab",
+          "local/history/act13d0/ui_[uc]stage.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "activity/commonassets/favor/favor_up_state.ab",
+      "file": "activity_commonassets_favor_favor_up_state.dat",
+      "memberSha256": "0ee4ee44d4c7933579c6d9285314a9c226496eb4f15ace295a5839bf71bc4170",
+      "metadata": {
+        "hash": "df005f43e11ad890b48bc2b9616c32b5",
+        "md5": "b73c31c5ec53006da7081e661eec4623"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/effect/t_noise_clouds_01.ab",
+      "file": "arts_maps_effect_t_noise_clouds_01.dat",
+      "memberSha256": "14a4935fd0e1afd16db8b8dba1ee13c5734786cc4e6770e87c233bac4f45bb87",
+      "metadata": {
+        "hash": "4285a7d06d9ee8ece8b7c2274ce3dfa7",
+        "md5": "b6e7aeec7433202638c525f9328cdc9e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_chernobog_a/mesh/level_act13d0_02.ab",
+      "file": "arts_maps_map_chernobog_a_mesh_level_act13d0_02.dat",
+      "memberSha256": "91740f4173bc984710c6c77644e23370f95c3854a543834162ed73742859451e",
+      "metadata": {
+        "hash": "913769badc8f046a6ca56d4b4781dbc8",
+        "md5": "913769badc8f046a6ca56d4b4781dbc8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_chernobog_a_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_chernobog_a_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_chernobog_b/mesh/level_act13d0_01.ab",
+      "file": "arts_maps_map_chernobog_b_mesh_level_act13d0_01.dat",
+      "memberSha256": "84cb619eb059ae28db5745632986e4562d0c7006f7b4fe6f1d3795a81fe7e260",
+      "metadata": {
+        "hash": "920f4fc8bc73be5f1356c8acfdabf472",
+        "md5": "920f4fc8bc73be5f1356c8acfdabf472"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_chernobog_b_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_chernobog_b_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_jungle/mesh/level_act13d0_05.ab",
+      "file": "arts_maps_map_jungle_mesh_level_act13d0_05.dat",
+      "memberSha256": "c83439d14d426c3fe43f214aaeff0f6254381f39da1d1fbc0c08c36da5afdd04",
+      "metadata": {
+        "hash": "c73d5909dfab0a5857c0ee107754d32e",
+        "md5": "c73d5909dfab0a5857c0ee107754d32e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_jungle_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_jungle_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_jungle/mesh/level_act13d0_06.ab",
+      "file": "arts_maps_map_jungle_mesh_level_act13d0_06.dat",
+      "memberSha256": "11f47c770036f40fde34982d6bcb542cefa9986d07d0261e8aa8b8efee5b6d07",
+      "metadata": {
+        "hash": "d9e5833c3bd8935ab192935351b56c64",
+        "md5": "d9e5833c3bd8935ab192935351b56c64"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_jungle_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_jungle_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_lungmen/mesh/level_act13d0_07.ab",
+      "file": "arts_maps_map_lungmen_mesh_level_act13d0_07.dat",
+      "memberSha256": "d573796ae2a55e5f3381fe381662596d8eb6c0e333f2eb08b1691e9f201e1ffd",
+      "metadata": {
+        "hash": "5a153ba78de8b1db5d13840d875437b6",
+        "md5": "5a153ba78de8b1db5d13840d875437b6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_lungmen_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_lungmen_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_roof/mesh/level_act13d0_04.ab",
+      "file": "arts_maps_map_roof_mesh_level_act13d0_04.dat",
+      "memberSha256": "4672f9de657b9a9fdc59492733942131eeb5d02a8711a3494574aa494cfbd689",
+      "metadata": {
+        "hash": "2fd11fd0052160264f16e31c38c00e91",
+        "md5": "2fd11fd0052160264f16e31c38c00e91"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_roof_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_roof_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_training/mesh/level_act13d0_08.ab",
+      "file": "arts_maps_map_training_mesh_level_act13d0_08.dat",
+      "memberSha256": "8e85614a621f55ca65c9b2248d559c4c8550af010d6854c5e10b160447615a40",
+      "metadata": {
+        "hash": "6a573b35e5de5e0fab33698d0934d84c",
+        "md5": "6a573b35e5de5e0fab33698d0934d84c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_training_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_training_res.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_wild/mesh/level_act13d0_03.ab",
+      "file": "arts_maps_map_wild_mesh_level_act13d0_03.dat",
+      "memberSha256": "8dce618272c638de197bf783f0f48b22f94967d870c4360e5db713bee0e5c180",
+      "metadata": {
+        "hash": "bf43e707379df947f072c75b16243650",
+        "md5": "bf43e707379df947f072c75b16243650"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_wild_res.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_wild_res.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standard.9dc6bb.ab",
+          "[uc]shaders.e9507f.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/sceneeffectprofile/effect_jungle.ab",
+      "file": "arts_maps_sceneeffectprofile_effect_jungle.dat",
+      "memberSha256": "46b6212e689d33e1c2d94cedbdc0b6c0d99dff21c5776685a7b98465acf9a866",
+      "metadata": {
+        "hash": "a40173db6abe0243925218e5667d08a0",
+        "md5": "1e9023f00f9d7d116e51e8dba736809f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "arts/maps/effect/t_noise_clouds_01.ab"
+        ],
+        "closure": [
+          "arts/maps/effect/t_noise_clouds_01.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_01.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_01.dat",
+      "memberSha256": "0678b494fcad4bf197684082fdc6a541586e20a10df5ed79e9d383f3c0ce6faa",
+      "metadata": {
+        "hash": "d219e33fe03e87502c5d8258e7cee102",
+        "md5": "9f6dd1f64db2951448a5aa959808394e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_02.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_02.dat",
+      "memberSha256": "dee634c06b7dd1b800fdcd5e1ab66f6cee55bbc4b8c46ff032eed8f9399383c7",
+      "metadata": {
+        "hash": "b4217ca84f268adf86daa71046b0b440",
+        "md5": "0d90298992c7d0953ab99d052fe7af5f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_03.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_03.dat",
+      "memberSha256": "fb5a86bad121b4d768b6d3a494a06b8f02648f06fc9c35927953a64115ac209c",
+      "metadata": {
+        "hash": "89ffad98d2935c0c7bc994f2946c0f89",
+        "md5": "abcccc431ca14bce48879270033d0f90"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_04.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_04.dat",
+      "memberSha256": "29f99c9f73b05a52b25af6eb6047a2e117abd774c2dde77155130af7c04d28f0",
+      "metadata": {
+        "hash": "fed28a85ac9a595565a49f0e436cb010",
+        "md5": "c1fa1b779cf867defa8144c5b6ba02f8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_05.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_05.dat",
+      "memberSha256": "0d726f67c4e012c138f52e8ad6fd2e3b6fa959b11dc6ccb4402f16b687506f0b",
+      "metadata": {
+        "hash": "3e99710a74fb244d51e2b6bcd88a7fb3",
+        "md5": "804868339afdfc9e490e4dba023b4689"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_06.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_06.dat",
+      "memberSha256": "190a8529d31751282913c12e8c7a77278f48f24b40d080643c23331c23a9885a",
+      "metadata": {
+        "hash": "d7424ab8f01df04117170098d9fd57d3",
+        "md5": "4b44842f12f79050f5172dc6ada1a7a3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_07.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_07.dat",
+      "memberSha256": "924f8243cc46b820a886c9df62b0c428b7bd5d4c411023f022e0685e266bdd0b",
+      "metadata": {
+        "hash": "9236ec06048af0f1ac2175b604ba1e03",
+        "md5": "2d74c87c6180300cab7d6a4d852a0c02"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/ui/stage/mappreviews/act13d0_08.ab",
+      "file": "arts_ui_stage_mappreviews_act13d0_08.dat",
+      "memberSha256": "883de04812ff759ed3554a82635e6510003737afcd40c73cc459f81cd3f9280d",
+      "metadata": {
+        "hash": "16823ec28f342744322194e828569b89",
+        "md5": "44e215bec5e88c740b0e99ceec2edb84"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "gamedata/levels/activities/act13d0.ab",
+      "file": "gamedata_levels_activities_act13d0.dat",
+      "memberSha256": "d5ae5774a37d41d87a8ea8c4a5ede996018593f5143d907bd21c187d9168ed71",
+      "metadata": {
+        "hash": "640b1531b032348470078fdcf37ee3bd",
+        "md5": "640b1531b032348470078fdcf37ee3bd"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/[uc]shaders.ab",
+      "file": "local_history_act13d0_[uc]shaders.dat",
+      "memberSha256": "db4a0d0e93c8c7aaafc4a4f743de42f2bfed72416f66e55a09ca2ee666bd1077",
+      "metadata": {
+        "hash": "d313166c5e999d2f2d68970ac1f2d7da",
+        "md5": "d313166c5e999d2f2d68970ac1f2d7da"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_[pack]common.ab",
+      "file": "local_history_act13d0_arts_[pack]common.dat",
+      "memberSha256": "32f92557efbd228c4b7b65d8ca20c2ea10da87a61b856c871ed3cfc4d0033081",
+      "metadata": {
+        "hash": "99726e25a0fad021243589944d645b4c",
+        "md5": "99726e25a0fad021243589944d645b4c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_common_meshes_shadow_01.ab",
+      "file": "local_history_act13d0_arts_maps_common_meshes_shadow_01.dat",
+      "memberSha256": "fcd9cfd0e39d41d054d61ca3ab92bb3cc6458f0a0c97f8953ea8f96a2f4bf530",
+      "metadata": {
+        "hash": "83a65e33682d7a377d43a8d7a9cffd2e",
+        "md5": "83a65e33682d7a377d43a8d7a9cffd2e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
+      "file": "local_history_act13d0_arts_maps_map_chernobog_a_background_mesh_bg_qcity.dat",
+      "memberSha256": "350304b4aedcb73f5640bbe221a268366521136a891111ec332c06ccdd4d9bec",
+      "metadata": {
+        "hash": "1e27baeade7c186da1b7d6a06095cb5b",
+        "md5": "1e27baeade7c186da1b7d6a06095cb5b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_chernobog_a_res.ab",
+      "file": "local_history_act13d0_arts_maps_map_chernobog_a_res.dat",
+      "memberSha256": "4b2880f6b1448a205b0fe21fb294a45c96dbc1f2a61e7abc7bb1ed5c0d84b3a4",
+      "metadata": {
+        "hash": "fb5bd93a7487eb113a9acf03cc18c505",
+        "md5": "fb5bd93a7487eb113a9acf03cc18c505"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+      "file": "local_history_act13d0_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
+      "memberSha256": "ac886e7f51b139fa9a0d05ee6c80c74fc2132967487b83e349718db91f2105a1",
+      "metadata": {
+        "hash": "405fa42b004535b956ba15276fc4bb58",
+        "md5": "405fa42b004535b956ba15276fc4bb58"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_chernobog_b_res.ab",
+      "file": "local_history_act13d0_arts_maps_map_chernobog_b_res.dat",
+      "memberSha256": "cea50b5437ab73bfc58215d1cec04a8233949ad71f1cfe7c90b9d2c781c17d16",
+      "metadata": {
+        "hash": "f85813c0c242299843db453b5700a348",
+        "md5": "f85813c0c242299843db453b5700a348"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+      "file": "local_history_act13d0_arts_maps_map_jungle_background_mesh_bg_jungle.dat",
+      "memberSha256": "042064cb182ef7447a61d9260efedc2cdf2a17b64bf66797a9e5c2425556b44d",
+      "metadata": {
+        "hash": "aaba117fba6a52e3857653b82a831487",
+        "md5": "aaba117fba6a52e3857653b82a831487"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_jungle_res.ab",
+      "file": "local_history_act13d0_arts_maps_map_jungle_res.dat",
+      "memberSha256": "482029d2fc9712f8e62aaf2dc20b97652b2ff874e99937590cc87935e049e6a0",
+      "metadata": {
+        "hash": "c6518c5cab427c4e11a95ff63799e335",
+        "md5": "c6518c5cab427c4e11a95ff63799e335"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
+      "file": "local_history_act13d0_arts_maps_map_lungmen_background_mesh_bg_lm_n.dat",
+      "memberSha256": "ec827dd84436cecd87c2b95a07239f2d002db0fd81dc299f6f09cdbe6cd006d7",
+      "metadata": {
+        "hash": "49fb6b0c96c6a927028bd67c00e365c7",
+        "md5": "49fb6b0c96c6a927028bd67c00e365c7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_lungmen_res.ab",
+      "file": "local_history_act13d0_arts_maps_map_lungmen_res.dat",
+      "memberSha256": "b78c56d86b2b252d3486590cacaf30d506d3e7b949159a893b09b869fe408c23",
+      "metadata": {
+        "hash": "a48318e2577f11ac37fa5ba79480bcbc",
+        "md5": "a48318e2577f11ac37fa5ba79480bcbc"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
+      "file": "local_history_act13d0_arts_maps_map_roof_background_mesh_bg_lm_roof.dat",
+      "memberSha256": "3019975487e3769a9e91b3fabc422957a8309b74f0e3ceb816fdb01ee13374e7",
+      "metadata": {
+        "hash": "60c002b5452a669e7cf8e0e46f07573c",
+        "md5": "60c002b5452a669e7cf8e0e46f07573c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_roof_res.ab",
+      "file": "local_history_act13d0_arts_maps_map_roof_res.dat",
+      "memberSha256": "b6ff9edc238ce3fef097f932ba4da2d5eed0294af62169ca6755488d06d428d3",
+      "metadata": {
+        "hash": "0e73cde227b8e945b40e7d2ae02d3978",
+        "md5": "0e73cde227b8e945b40e7d2ae02d3978"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "local/history/act13d0/[uc]shaders.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_training_background_mesh_bg_tr.ab",
+      "file": "local_history_act13d0_arts_maps_map_training_background_mesh_bg_tr.dat",
+      "memberSha256": "fe2ecc43693650699e2bdecdaf774a03c930066124caea5e57dbe5e207465696",
+      "metadata": {
+        "hash": "b8d115257fe9a8626efa6d7d18bd471c",
+        "md5": "b8d115257fe9a8626efa6d7d18bd471c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_training_res.ab",
+      "file": "local_history_act13d0_arts_maps_map_training_res.dat",
+      "memberSha256": "dc4438cbf9c02d7bd8368b4bf8aa0914618eea50ef403bbb0b1efdbdc267a21e",
+      "metadata": {
+        "hash": "302ee8d38d8e447aa84920ce1296b718",
+        "md5": "302ee8d38d8e447aa84920ce1296b718"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/arts_maps_map_wild_res.ab",
+      "file": "local_history_act13d0_arts_maps_map_wild_res.dat",
+      "memberSha256": "da1c68714709d83a4330a04aa9ebc2b4c389d153dbe21a7b04e4946215adefa4",
+      "metadata": {
+        "hash": "c24a5f6420ca08287fbc70260d041765",
+        "md5": "c24a5f6420ca08287fbc70260d041765"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standard.9dc6bb.ab"
+        ],
+        "closure": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standard.9dc6bb.ab",
+          "[uc]shaders.e9507f.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/battle_[pack]common.ab",
+      "file": "local_history_act13d0_battle_[pack]common.dat",
+      "memberSha256": "34f8e7c94aa45860d0f367431caadf4a0753d7d5715bc76ad43c0b825b3a5058",
+      "metadata": {
+        "hash": "f67901a78b92a899b6fec8cd65f1e01b",
+        "md5": "f67901a78b92a899b6fec8cd65f1e01b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act13d0/ui_[uc]stage.ab",
+      "file": "local_history_act13d0_ui_[uc]stage.dat",
+      "memberSha256": "55cf59187a42b923c6feb82a0dbbbd0d1790a6e4972b35c881a67e93caede086",
+      "metadata": {
+        "hash": "1e75995cb7db3c8f23f7f21bb3cc37c7",
+        "md5": "1e75995cb7db3c8f23f7f21bb3cc37c7"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_01_level_act13d0_01.dat",
+      "memberSha256": "085b7528ea2abfda453e7b3c0a32772d1c2ddadba459ee2a4ea218023a61d3cd",
+      "metadata": {
+        "hash": "0f4971b4e737ad677c029bdda03a908f",
+        "md5": "0f4971b4e737ad677c029bdda03a908f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+          "arts/maps/map_chernobog_b/mesh/level_act13d0_01.ab",
+          "local/history/act13d0/arts_maps_map_chernobog_b_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+          "arts/maps/map_chernobog_b/mesh/level_act13d0_01.ab",
+          "local/history/act13d0/arts_maps_map_chernobog_b_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightingdata.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_01_level_act13d0_01_lightingdata.dat",
+      "memberSha256": "f01ab2d32b5ed7458258081e24439c01f22bfd86ae960c2b2d10cdffd178e78d",
+      "metadata": {
+        "hash": "caa86ecd6cc3b5d87a0864d49c689613",
+        "md5": "39554f7e876ea4654eb50be97ccb1deb"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_02_level_act13d0_02.dat",
+      "memberSha256": "b4140829a549b8587e172aff1d1f8f37904db56142b02b94a4b0c53ebba63562",
+      "metadata": {
+        "hash": "694545264bf72c834afc90e2f418622f",
+        "md5": "694545264bf72c834afc90e2f418622f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act13d0/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
+          "arts/maps/map_chernobog_a/mesh/level_act13d0_02.ab",
+          "local/history/act13d0/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act13d0/arts_maps_map_chernobog_a_background_mesh_bg_qcity.ab",
+          "arts/maps/map_chernobog_a/mesh/level_act13d0_02.ab",
+          "local/history/act13d0/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightingdata.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_02_level_act13d0_02_lightingdata.dat",
+      "memberSha256": "dc7e274a67f0c1b3b3fe394132d7d514c1d0094f284e3e75764a7b53aeada5b8",
+      "metadata": {
+        "hash": "cc16c23149b0b7312c3041ca692227b4",
+        "md5": "20183680bc7f3df851265cb1a058cb97"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_03_level_act13d0_03.dat",
+      "memberSha256": "0db54efbce4be8cfb94a60e8db9c70f7dd040188d903577360db529f930dc733",
+      "metadata": {
+        "hash": "a480a8f484d5ffb684df38516e1f04b4",
+        "md5": "a480a8f484d5ffb684df38516e1f04b4"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "arts/maps/map_wild/mesh/level_act13d0_03.ab",
+          "local/history/act13d0/arts_maps_map_wild_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "arts/maps/map_wild/mesh/level_act13d0_03.ab",
+          "local/history/act13d0/arts_maps_map_wild_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightingdata.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/common/res.318127.ab",
+          "shaders/standard.9dc6bb.ab",
+          "[uc]shaders.e9507f.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_03_level_act13d0_03_lightingdata.dat",
+      "memberSha256": "0d4aa1b454265ce14686f0221bce5e77f42a9df861a9fe9b3676a674c68a4407",
+      "metadata": {
+        "hash": "e149fb01f51bd0c7c25832087c46df0a",
+        "md5": "02f71c8e65439b8c4d5594e45651f667"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_04_level_act13d0_04.dat",
+      "memberSha256": "913101a58059b233965978bac3740c2b83ebd179c372470e5f11d662a6e0fa98",
+      "metadata": {
+        "hash": "8a5a4c31aa1abeeb702a6d898fe79cd2",
+        "md5": "8a5a4c31aa1abeeb702a6d898fe79cd2"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
+          "arts/maps/map_roof/mesh/level_act13d0_04.ab",
+          "local/history/act13d0/arts_maps_map_roof_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_roof_background_mesh_bg_lm_roof.ab",
+          "arts/maps/map_roof/mesh/level_act13d0_04.ab",
+          "local/history/act13d0/arts_maps_map_roof_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightingdata.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_04_level_act13d0_04_lightingdata.dat",
+      "memberSha256": "c0b7cd1adba7cb63d04b0eac712bcd1a4bc6acf7f64cf4452d96997066aeb2ee",
+      "metadata": {
+        "hash": "9f7ce9106441ed3f3f60a68b45c89ca7",
+        "md5": "e8d4bdf18f9a209e507850a75f9ae7fc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_05_level_act13d0_05.dat",
+      "memberSha256": "290e8f4d203682f8b5a00136364eb692c1f9c4af88f018145daeaa5365837d56",
+      "metadata": {
+        "hash": "af34e098cffd732f36664adfd4e2c028",
+        "md5": "af34e098cffd732f36664adfd4e2c028"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+          "arts/maps/map_jungle/mesh/level_act13d0_05.ab",
+          "local/history/act13d0/arts_maps_map_jungle_res.ab",
+          "arts/maps/sceneeffectprofile/effect_jungle.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+          "arts/maps/map_jungle/mesh/level_act13d0_05.ab",
+          "local/history/act13d0/arts_maps_map_jungle_res.ab",
+          "arts/maps/sceneeffectprofile/effect_jungle.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightingdata.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_05_level_act13d0_05_lightingdata.dat",
+      "memberSha256": "8e2b987e59f573d9c91a7101dfddc4e7d6a206f55be84eb30ffc71cb87f0c013",
+      "metadata": {
+        "hash": "54c54a6a3e750a70a2201c0577cf0fba",
+        "md5": "875fd1860b6c8c99f47bb09782c2625f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_06_level_act13d0_06.dat",
+      "memberSha256": "0a56f0a15f57f354a682cc27a8854670648aba6e6009cab900e2e0cfc5fc9816",
+      "metadata": {
+        "hash": "fcf02ef5f57bf8a76f2e58c389058826",
+        "md5": "fcf02ef5f57bf8a76f2e58c389058826"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+          "arts/maps/map_jungle/mesh/level_act13d0_06.ab",
+          "local/history/act13d0/arts_maps_map_jungle_res.ab",
+          "arts/maps/sceneeffectprofile/effect_jungle.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_jungle_background_mesh_bg_jungle.ab",
+          "arts/maps/map_jungle/mesh/level_act13d0_06.ab",
+          "local/history/act13d0/arts_maps_map_jungle_res.ab",
+          "arts/maps/sceneeffectprofile/effect_jungle.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightingdata.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "shaders/standard.9dc6bb.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_06_level_act13d0_06_lightingdata.dat",
+      "memberSha256": "7d84930c737cc4303d29c1b72c50eea51a24991aeba08d4c501f9f9e5e4c06c4",
+      "metadata": {
+        "hash": "787bec2a7d9c2a1450926389f56b2e1e",
+        "md5": "edfa385582b035e4ba98aed08d2d2823"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_07_level_act13d0_07.dat",
+      "memberSha256": "a9e8a8f5da70936cc3e4e8f9f6c79d051131f0afead76e3a0a181f7e399b5577",
+      "metadata": {
+        "hash": "79347659ff9433fb68225d4b03e8702b",
+        "md5": "79347659ff9433fb68225d4b03e8702b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
+          "arts/maps/map_lungmen/mesh/level_act13d0_07.ab",
+          "local/history/act13d0/arts_maps_map_lungmen_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_lungmen_background_mesh_bg_lm_n.ab",
+          "arts/maps/map_lungmen/mesh/level_act13d0_07.ab",
+          "local/history/act13d0/arts_maps_map_lungmen_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightingdata.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_07_level_act13d0_07_lightingdata.dat",
+      "memberSha256": "6d315d11352ed44129c6d9a0e1d4f3eebbe7e4abea9e1d9edb279043f5611b23",
+      "metadata": {
+        "hash": "aaeebdeff20a1877b2a93c31386ac250",
+        "md5": "1f19b28650c2e72bbd2b3eb5cd4a97b4"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_08_level_act13d0_08.dat",
+      "memberSha256": "2318ba25916929eb35faa93cc27b3fe892d82095deb140ba7d0df066f8d30e42",
+      "metadata": {
+        "hash": "13ceba76d8e246a649d215ffdfb81c6a",
+        "md5": "13ceba76d8e246a649d215ffdfb81c6a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act13d0/arts_maps_map_training_background_mesh_bg_tr.ab",
+          "arts/maps/map_training/mesh/level_act13d0_08.ab",
+          "local/history/act13d0/arts_maps_map_training_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act13d0/arts_maps_map_training_background_mesh_bg_tr.ab",
+          "arts/maps/map_training/mesh/level_act13d0_08.ab",
+          "local/history/act13d0/arts_maps_map_training_res.ab",
+          "local/history/act13d0/arts_[pack]common.ab",
+          "local/history/act13d0/battle_[pack]common.ab",
+          "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightingdata.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightingdata.ab",
+      "file": "scenes_activities_act13d0_level_act13d0_08_level_act13d0_08_lightingdata.dat",
+      "memberSha256": "abc2cdc49012fa65fadfe759230a2561798c06667f0d14de2d6f088f0208a96b",
+      "metadata": {
+        "hash": "9a9601290decd80dd1ea93155df32159",
+        "md5": "f1351ede9eb2c1192ecb42fd4b6d2534"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/story_review_mini_activity_bg_h1_0.ab",
+      "file": "spritepack_story_review_mini_activity_bg_h1_0.dat",
+      "memberSha256": "e655d5e54cde7503eb618ad9c8684d7fb37baf655af99b343cdf1f2663d43188",
+      "metadata": {
+        "hash": "c6e8753199b85388865b5955bf4b2087",
+        "md5": "6b8b6bec29755b12fed02ee728a06c68"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act13d0/prefabs/act13d0_activity_stage",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "act13d0_activity_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/act13d0_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/act13d0_map_plugin_holder",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "act13d0_map_plugin_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/act13d0_map_plugin_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/act13d0_sprite",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "act13d0_sprite",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/act13d0_sprite.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/act13d0_story_item_view",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "act13d0_story_item_view",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/act13d0_story_item_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/act13d0_template_shop",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "act13d0_template_shop",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/act13d0_template_shop.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/act13d0_zone_map_plugin",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "act13d0_zone_map_plugin",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/act13d0_zone_map_plugin.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/act13d0_zone_map_stage",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "act13d0_zone_map_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/act13d0_zone_map_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/favor_up_char_view",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "favor_up_char_view",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/favor_up_char_view.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/miscres/item_icons",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "item_icons",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/miscres/item_icons.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/res_holder",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/state/story_state",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "story_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/state/story_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/prefabs/trackpoint_new",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "trackpoint_new",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/prefabs/trackpoint_new.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/timelydrop/droppicexdrop_act13d0",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "droppicexdrop_act13d0",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/timelydrop/droppicexdrop_act13d0.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/timelydrop/entrancedownpicexdrop_act13d0",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "entrancedownpicexdrop_act13d0",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/timelydrop/entrancedownpicexdrop_act13d0.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/timelydrop/entranceuppicexdrop_act13d0",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "entranceuppicexdrop_act13d0",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/timelydrop/entranceuppicexdrop_act13d0.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/timelydrop/stagepicexdrop_act13d0",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "stagepicexdrop_act13d0",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/timelydrop/stagepicexdrop_act13d0.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/timelydrop/timelydropholder",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "timelydropholder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/timelydrop/timelydropholder.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/timelydrop/weeklypicexdrop_act13d0",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "weeklypicexdrop_act13d0",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/timelydrop/weeklypicexdrop_act13d0.prefab"
+    },
+    {
+      "address": "activity/[uc]act13d0/zonemaps/zone_map_act13d0_zone1",
+      "bundle": "activity/[uc]act13d0.ab",
+      "asset": "zone_map_act13d0_zone1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act13d0/zonemaps/zone_map_act13d0_zone1.prefab"
+    },
+    {
+      "address": "arts/maps/map_chernobog_a/mesh/level_act13d0_02",
+      "bundle": "arts/maps/map_chernobog_a/mesh/level_act13d0_02.ab",
+      "asset": "level_act13d0_02",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_chernobog_a/mesh/level_act13d0_02.fbx"
+    },
+    {
+      "address": "arts/maps/map_chernobog_b/mesh/level_act13d0_01",
+      "bundle": "arts/maps/map_chernobog_b/mesh/level_act13d0_01.ab",
+      "asset": "level_act13d0_01",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_chernobog_b/mesh/level_act13d0_01.fbx"
+    },
+    {
+      "address": "arts/maps/map_jungle/mesh/level_act13d0_05",
+      "bundle": "arts/maps/map_jungle/mesh/level_act13d0_05.ab",
+      "asset": "level_act13d0_05",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_jungle/mesh/level_act13d0_05.fbx"
+    },
+    {
+      "address": "arts/maps/map_jungle/mesh/level_act13d0_06",
+      "bundle": "arts/maps/map_jungle/mesh/level_act13d0_06.ab",
+      "asset": "level_act13d0_06",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_jungle/mesh/level_act13d0_06.fbx"
+    },
+    {
+      "address": "arts/maps/map_lungmen/mesh/level_act13d0_07",
+      "bundle": "arts/maps/map_lungmen/mesh/level_act13d0_07.ab",
+      "asset": "level_act13d0_07",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_lungmen/mesh/level_act13d0_07.fbx"
+    },
+    {
+      "address": "arts/maps/map_roof/mesh/level_act13d0_04",
+      "bundle": "arts/maps/map_roof/mesh/level_act13d0_04.ab",
+      "asset": "level_act13d0_04",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_roof/mesh/level_act13d0_04.fbx"
+    },
+    {
+      "address": "arts/maps/map_training/mesh/level_act13d0_08",
+      "bundle": "arts/maps/map_training/mesh/level_act13d0_08.ab",
+      "asset": "level_act13d0_08",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_training/mesh/level_act13d0_08.fbx"
+    },
+    {
+      "address": "arts/maps/map_wild/mesh/level_act13d0_03",
+      "bundle": "arts/maps/map_wild/mesh/level_act13d0_03.ab",
+      "asset": "level_act13d0_03",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_wild/mesh/level_act13d0_03.fbx"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_01",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_01.ab",
+      "asset": "act13d0_01",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_02",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_02.ab",
+      "asset": "act13d0_02",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_03",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_03.ab",
+      "asset": "act13d0_03",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_03.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_04",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_04.ab",
+      "asset": "act13d0_04",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_04.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_05",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_05.ab",
+      "asset": "act13d0_05",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_05.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_06",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_06.ab",
+      "asset": "act13d0_06",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_06.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_07",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_07.ab",
+      "asset": "act13d0_07",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_07.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act13d0_08",
+      "bundle": "arts/ui/stage/mappreviews/act13d0_08.ab",
+      "asset": "act13d0_08",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act13d0_08.png"
+    },
+    {
+      "address": "arts/ui/storyreview/hubs/mini/storyentrypic_act13d0",
+      "bundle": "spritepack/story_review_mini_activity_bg_h1_0.ab",
+      "asset": "storyentrypic_act13d0",
+      "path": "assets/torappu/dynamicassets/arts/ui/storyreview/hubs/mini/storyentrypic_act13d0.png"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_01",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_01",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_02",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_02",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_03",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_03",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_04",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_04",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_05",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_05",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_06",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_06",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_07",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_07",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act13d0/level_act13d0_08",
+      "bundle": "gamedata/levels/activities/act13d0.ab",
+      "asset": "level_act13d0_08",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act13d0/level_act13d0_08.bytes"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01",
+      "bundle": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01.ab",
+      "asset": "level_act13d0_01",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_01/level_act13d0_01.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_01/level_act13d0_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02",
+      "bundle": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02.ab",
+      "asset": "level_act13d0_02",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_02/level_act13d0_02.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/reflectionprobe-1",
+      "bundle": "scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_02/level_act13d0_02/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03",
+      "bundle": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03.ab",
+      "asset": "level_act13d0_03",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_03/level_act13d0_03.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_03/level_act13d0_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04",
+      "bundle": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04.ab",
+      "asset": "level_act13d0_04",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_04/level_act13d0_04.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/reflectionprobe-1",
+      "bundle": "scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_04/level_act13d0_04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05",
+      "bundle": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05.ab",
+      "asset": "level_act13d0_05",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_05/level_act13d0_05.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/reflectionprobe-1",
+      "bundle": "scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_05/level_act13d0_05/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06",
+      "bundle": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06.ab",
+      "asset": "level_act13d0_06",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_06/level_act13d0_06.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/reflectionprobe-1",
+      "bundle": "scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_06/level_act13d0_06/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07",
+      "bundle": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07.ab",
+      "asset": "level_act13d0_07",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_07/level_act13d0_07.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_07/level_act13d0_07/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08",
+      "bundle": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08.ab",
+      "asset": "level_act13d0_08",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT13D0/level_act13d0_08/level_act13d0_08.unity"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/reflectionprobe-0",
+      "bundle": "scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act13d0/level_act13d0_08/level_act13d0_08/reflectionprobe-0.exr"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": [
+    {
+      "aspect": "ITEM_ICON",
+      "key": "act13d0_token_dial",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/Prefabs/MiscRes/item_icons",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "templateshop_shop_act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/Prefabs/act13d0_template_shop",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "title_shop_act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/Prefabs/act13d0_template_shop",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "TIMELY_DROP",
+      "key": "dropPicExDrop_act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/TimelyDrop/timelyDropHolder",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "TIMELY_DROP",
+      "key": "entranceDownPicExDrop_act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/TimelyDrop/timelyDropHolder",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "TIMELY_DROP",
+      "key": "entranceUpPicExDrop_act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/TimelyDrop/timelyDropHolder",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "TIMELY_DROP",
+      "key": "stagePicExDrop_act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/TimelyDrop/timelyDropHolder",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "TIMELY_DROP",
+      "key": "weeklyPicExDrop_act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/TimelyDrop/timelyDropHolder",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act13d0_zone1",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/ZoneMaps/zone_map_act13d0_zone1",
+        "activity": "act13d0"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP_PLUGIN",
+      "key": "act13d0",
+      "value": {
+        "resPath": "Activity/[UC]act13D0/Prefabs/act13d0_map_plugin_holder",
+        "activity": "act13d0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  {"target": "/segmentEnds", "class": "官方公告", "source": "CN 2.8.01 activity_table.dynActs GRID_GACHA_V2 ruleText names the 04:00 daily reset and guarantees on days 5, 10 and 14 when the segment has no vein. Three initial signals, two more on a miss. A hit removes its signal unless it is the last one.", "recorded": "2026-12-29"},
+  {"target": "/segmentEnds", "class": "推断", "source": "LOCAL. The archived startTime stays in the reopened page, so each save counts 14 calendar days from its first eligible login. Closing and reopening neither pauses nor restarts the calendar. No rewards from day 15. An official window counts from its table startTime.", "recorded": "2026-12-29"},
+  {"target": "/criticalChance", "class": "推断", "source": "LOCAL. GridGachaV2MainDlg.lua defines DFT_ITEM_COUNT=100 and GridGachaV2ViewModel.lua maps 10*x+y+1. Assume a uniform beacon over these 100 cells. CN activity_table.dynActs ruleText gives no odds for the two miss tiers, so give them equal shares. On guarantee days choose uniformly among marked cells.", "recorded": "2026-12-29"},
+  {"target": "/criticalStep", "class": "推断", "source": "LOCAL. CN activity_table.dynActs GRID_GACHA_V2 criticalCount gives the endpoints 500~800 only. Use equally weighted 100-unit steps including both endpoints, following the 100-unit denomination of the displayed amounts.", "recorded": "2026-12-29"}
+]

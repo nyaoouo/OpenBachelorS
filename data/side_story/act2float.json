@@ -1,0 +1,10 @@
+{
+  "reopen": {"kind": "page", "type": "FLOAT_PARADE", "resources": "delta", "medals": "hidden"},
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "homeEntrySuffix": null,
+    "hasTheme": false,
+    "routes": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "reopen": {"kind": "story", "type": "MINISTORY", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_350_surtr", "char_365_aprl", "char_388_mint", "char_271_spikes"],
+  "shop": {
+    "name": "旧货市场",
+    "source": "https://prts.wiki/w/踏寻往昔之风#旧货市场",
+    "groups": [
+      [
+        {"id": "char_388_mint", "prices": [100]},
+        {"id": "p_char_388_mint", "prices": [30, 40, 50, 60, 70]},
+        {"id": "STORY_REVIEW_COIN", "price": 10, "limit": 7},
+        {"id": "30115", "price": 300, "limit": 1},
+        {"id": "32001", "price": 130, "limit": 1},
+        {"id": "30043", "price": 30, "limit": 4},
+        {"id": "30053", "price": 30, "limit": 4},
+        {"id": "30073", "price": 25, "limit": 4}
+      ],
+      [
+        {"id": "4001", "price": 8, "limit": 10, "count": 2000},
+        {"id": "2004", "price": 8, "limit": 5},
+        {"id": "2003", "price": 8, "limit": 5, "count": 2},
+        {"id": "3303", "price": 10, "limit": 5},
+        {"id": "3302", "price": 10, "limit": 5, "count": 2},
+        {"id": "3003", "price": 8, "limit": 5, "count": 4},
+        {"id": "30012", "price": 10, "limit": 5, "count": 2},
+        {"id": "30032", "price": 14, "limit": 5, "count": 2},
+        {"id": "30022", "price": 14, "limit": 5, "count": 2},
+        {"id": "7001", "price": 40, "limit": 5},
+        {"id": "3401", "price": 6, "limit": 10, "count": 10}
+      ],
+      [
+        {"id": "STORY_REVIEW_COIN", "price": 50, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 10}
+      ]
+    ]
+  },
+  "restoration": {"levelBundle": "gamedata/levels/activities/act13d0.ab", "unity2017": true, "routes": ["ITEM_ICON", "TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"], "homeEntrySuffix": null, "hasTheme": false}
+}

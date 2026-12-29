@@ -91,7 +91,7 @@
     }
   ],
   "combat": {
-    "character": {"steps": [{"at": "Modes/S3/Body/Attack", "set": {"UberEffectEmitter": {"_castEffects": {"0": {"_effects": {"0": "obswinter_heavy_2_1"}}}}}}]},
+    "character": {"steps": [{"at": "Modes/S3/Body/Attack", "set": {"UberEffectEmitter": {"_castEffects": {"0": {"_effects": ["", "obswinter_heavy_2_1", "", "obswinter_heavy_2_1_left"], "_directionType": 1}}}}}]},
     "skills": {"skchr_obswinter_3": {"steps": [{"add": "RangeEffectEmitter", "from": "battle/prefabs/[uc]skills/skchr_ifrit_3", "set": {"_playCastEffectOnEvent": 4, "_castEffects": ["obswinter_black_ice"], "_onlyCastOnce": 1, "_oneShot": 1, "_holdByOwner": 1}}]}},
     "effects": {
       "obswinter_heavy_2_1": {
@@ -122,9 +122,47 @@
         "steps": [
           {"drop": "FxDelay"},
           {"drop": "FollowDirection"},
-          {"set": {"ParticleEffect": {"_delayToPlay": 0.82, "_rotateType": 2, "_spawnLocation": 5, "_useBodyRotation": 1, "_mainDir": 2, "_holdByOwner": 1}}},
+          {"set": {"ParticleEffect": {"_delayToPlay": 0.88, "_rotateType": 2, "_spawnLocation": 5, "_useBodyRotation": 1, "_mainDir": 2, "_holdByOwner": 1}}},
           {"at": "static_offset/rotation_y/scale/kzhi", "set": {"Transform": {"m_LocalPosition": {"x": -0.037, "y": 0.041, "z": -0.17259}}}},
           {"at": "static_offset/rotation_y/scale/kzhi/dao_di_dm", "set": {"Transform": {"m_LocalPosition": {"x": -0.29545362, "y": 0.95049544, "z": -0.55198508}}}}
+        ]
+      },
+      "obswinter_heavy_2_1_left": {
+        "from": "battle/prefabs/effects/chen3_skill_01_start_01",
+        "style": {
+          "tint": [0.3, 0.8, 1.0], "scale": {"static_offset": 1.6, "particles": 1.4}, "axis": "YtoZ",
+          "palette": {
+            "suffix": "_ice",
+            "channels": {
+              "chen3_10": 0.46,
+              "chen3_01": {"floor": 0.53, "body": [0.43, 0.8, 1.0], "rows": [220, 229], "peak": [0.99, 1.0, 1.0]},
+              "chen3_12": 0.7,
+              "color_226": 0.72
+            },
+            "particles": {
+              "chen3_dapguang_04": [0.96, 0.985, 1.0],
+              "glow_03": [0.34, 0.63, 0.83]
+            },
+            "materials": {
+              "dao_di_dm 2": [10, 0.14, 0.45, 0.75],
+              "dao_di_dm 3": [1, 0.17, 0.39, 0.56],
+              "chen3_dapguang_an_01": [10, 0.85, 1.07, 1.35],
+              "chen3_dapguang_04": [1, 0.97, 1.0, 1.04],
+              "cany_01": [1, 0.85, 1.02, 1.42]
+            }
+          }
+        },
+        "steps": [
+          {"drop": "FxDelay"},
+          {"drop": "FollowDirection"},
+          {"set": {"ParticleEffect": {"_delayToPlay": 0.88, "_rotateType": 2, "_spawnLocation": 5, "_useBodyRotation": 1, "_mainDir": 2, "_holdByOwner": 1}}},
+          {"at": "static_offset/rotation_y/scale/kzhi", "set": {"Transform": {"m_LocalPosition": {"x": -0.037, "y": 0.041, "z": 0.17259}}}},
+          {"at": "static_offset/rotation_y/scale/kzhi/dao_di_dm", "set": {"Transform": {"m_LocalPosition": {"x": -0.29545362, "y": 0.95049544, "z": 0.55198508}}}},
+          {"at": "static_offset/rotation_y/scale", "set": {"Transform": {"m_LocalRotation": {"y": 1.0, "w": 0.0}}}},
+          {"at": "static_offset/rotation_y/scale/kzhi/chen3_dapguang_04", "set": {"Transform": {"m_LocalPosition": {"z": -0.029}}}},
+          {"at": "static_offset/rotation_y/scale/kzhi/cany_01", "set": {"Transform": {"m_LocalPosition": {"z": 0.01}}}},
+          {"at": "static_offset/rotation_y/scale/kzhi/dao_di_dm/dao_di_dm (1)", "set": {"Transform": {"m_LocalPosition": {"z": 0.026}}}},
+          {"at": "static_offset/rotation_y/scale/kzhi/dao_di_dm/dao_di_dm2", "set": {"Transform": {"m_LocalPosition": {"z": 0.003}}}}
         ]
       }
     }

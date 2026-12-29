@@ -178,18 +178,24 @@
     "bundle": "charpack/char_900001_obswinter.ab",
     "asset": "obswinter_heavy_2_1",
     "path": "dyn/battle/prefabs/effects/obswinter_heavy_2_1.prefab"
+   },
+   {
+    "address": "battle/prefabs/effects/obswinter_heavy_2_1_left",
+    "bundle": "charpack/char_900001_obswinter.ab",
+    "asset": "obswinter_heavy_2_1_left",
+    "path": "dyn/battle/prefabs/effects/obswinter_heavy_2_1_left.prefab"
    }
   ],
   "manifest": {
-   "abSize": 1031984,
+   "abSize": 1755896,
    "cid": 16165,
-   "hash": "7d3f4f557c0ccff7dc898eae44f3e5bd",
-   "md5": "7d3f4f557c0ccff7dc898eae44f3e5bd",
+   "hash": "bc5885dc32e153a3c3f7ed71693a69ce",
+   "md5": "bc5885dc32e153a3c3f7ed71693a69ce",
    "name": "charpack/char_900001_obswinter.ab",
-   "totalSize": 140569
+   "totalSize": 216178
   },
-  "sha256": "4a207fe32fdfb8c5db4f001751396b4ba0cd9e43be6e2a4d56c14dce43aa91e1",
-  "parts": "7bf28069454bebc0925b7964bb9558f3eb42efd1bed6218b500753a6048e4587"
+  "sha256": "741d09f31d08e1382a57db784192847e164fc8db0a2b950efbff8882453e50f9",
+  "parts": "23eaddd49487096ee5a9120fd0a77621642acc5e3888e3cf20972c7d4c06be40"
  },
  {
   "file": "spritepack~char_900001_obswinter_cards.ab",

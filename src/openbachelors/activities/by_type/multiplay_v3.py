@@ -135,7 +135,7 @@ def _normal(report):
 
 
 def _thresholds(config, stage):
-    # The table lists the goal margins and wave counts only in the training descriptions.
+    # The table lists goal margins, raft scores and wave counts only in the training descriptions.
     return [
         int(re.search(r"\d+", config["targetMissionDataDict"][key]["description"])[0])
         for _, key in stage["missionIdList"]
@@ -164,6 +164,11 @@ def _settle(config, attempt, record, payload):
         stars = sum(score >= target for target in _thresholds(config, stage))
         result = {"goalMine": mine, "goalOther": other, "newGoal": score > record["exScore"]}
         record["exScore"] = max(record["exScore"], score)
+    elif mode == "raft":
+        score = report["score"]
+        stars = sum(score >= target for target in _thresholds(config, stage))
+        result = {"score": score, "newScore": score > record["exScore"]}
+        record["exScore"] = max(record["exScore"], score)
     else:
         wave = report["wave"]
         thresholds = _thresholds(config, stage)
@@ -175,7 +180,7 @@ def _settle(config, attempt, record, payload):
             "newDamage": report["damage"] > record["exScore"],
         }
         record["exScore"] = max(record["exScore"], report["damage"])
-    if mode != "football":
+    if mode in ("normal", "defence"):
         result["newStar"] = stars > record["star"]
     response[mode] = result
     response["star"] = stars

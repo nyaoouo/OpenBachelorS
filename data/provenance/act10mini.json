@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act10mini and activity.MINISTORY.act10mini, ungrouped medals and timed story window. https://prts.wiki/w/阴云火花 TB-9 and TB-10 have COMPLETE event tokens in stage_table. The local PRTS 阴云火花 stage rows specify 50 on each first clear, used in opening_stage_drop_calibration.json. Snapshot SHA-256 f47d9d53d58872c78d37bba024d8a383a92c7ec090b10e28f7f550a86eb2bf1b.", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/阴云火花 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 f47d9d53d58872c78d37bba024d8a383a92c7ec090b10e28f7f550a86eb2bf1b.", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/阴云火花#二手店 EventShopList, 19 rows in page order. Local snapshot SHA-256 f47d9d53d58872c78d37bba024d8a383a92c7ec090b10e28f7f550a86eb2bf1b.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 22-02-21-15-47-58-8b3cf8 client 1.7.21 with level format json, 10 levels and four route kinds. See local kit events/act10mini/inspect.json.", "recorded": "2026-12-29"}
+]

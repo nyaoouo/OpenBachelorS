@@ -273,6 +273,7 @@ def _pairs(key, day):
 async def judge(player_data, request: Request):
     key = _open(player_data, await json_payload(request))
     progress = _progress(player_data, key)
+    progress.pop("pick", None)  # a restarted client counts its requests from the start again
     if "pairs" not in progress:
         progress["pairs"] = _pairs(key, progress["day"])
     return {"versus": {"versusInfo": progress["pairs"], "current": progress["current"]}}

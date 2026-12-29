@@ -82,7 +82,7 @@ def _install(player_data, activity_id, state, stage, rate):
     production = state["production"]
     total = production["rate"]
     now = int(faketime())
-    if total:
+    if any(hourly for _, hourly in total):
         advance(player_data, activity_id, production, now, changing=True)
     else:
         production["refreshTs"] = production["harvestTs"] = now

@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act15d5 and activity.MINISTORY.act15d5, no ungrouped medals, timed story window. https://prts.wiki/w/此地之外", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/此地之外 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 844bf736f7bc0fe54874e7a96984862c399188195c03a64953d90c13e818c114.", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/此地之外#当地办事处 EventShopList, 18 rows in page order. Local snapshot SHA-256 844bf736f7bc0fe54874e7a96984862c399188195c03a64953d90c13e818c114. First-clear token overrides in opening_stage_drop_calibration.json use the normal and raid rows of the same page.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 20-12-29-12-56-19-bba809 client 1.2.10 with level format json, 8 levels and five route kinds. res_holder supplies img_home_entry and img_home_multi_entry without separate terminal hubs. Local map materials relinked to stock shaders for 2.8.01. See local kit events/act15d5/event.json.", "recorded": "2026-12-29"}
+]

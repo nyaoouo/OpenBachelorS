@@ -1,0 +1,1795 @@
+{
+  "format": 1,
+  "activity": "act10mini",
+  "bundles": [
+    {
+      "name": "activity/[uc]act10mini.ab",
+      "file": "activity_[uc]act10mini.dat",
+      "memberSha256": "80ee6bbfd3837cf7fcacb28ea98b0599efc986f43da2914e85042af31652af75",
+      "metadata": {
+        "hash": "8e35c80676cf6e1d8b386045356cfbd5",
+        "md5": "8e35c80676cf6e1d8b386045356cfbd5"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/activity_commonassets.ab",
+          "local/history/act10mini/ui_[uc]stage.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/activity_commonassets.ab",
+          "local/history/act10mini/ui_[uc]stage.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_chernobog_b/mesh/level_act10mini_04.ab",
+      "file": "arts_maps_map_chernobog_b_mesh_level_act10mini_04.dat",
+      "memberSha256": "3a48aab1a6993489247e5de10f918892007051b0c07ff2c391f892a50396e048",
+      "metadata": {
+        "hash": "0428a477df87193bf21c274cd7bfa668",
+        "md5": "0428a477df87193bf21c274cd7bfa668"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_chernobog_b_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_chernobog_b_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_desert_city/mesh/level_act10mini_05.ab",
+      "file": "arts_maps_map_desert_city_mesh_level_act10mini_05.dat",
+      "memberSha256": "560ba0728b17535e77a670b66a5ad76ddf28c9eba0f06dcb90294a15daf4386d",
+      "metadata": {
+        "hash": "df4f3a2da62c0c5829ead332f3a89b37",
+        "md5": "df4f3a2da62c0c5829ead332f3a89b37"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_desert_city/mesh/level_act10mini_06.ab",
+      "file": "arts_maps_map_desert_city_mesh_level_act10mini_06.dat",
+      "memberSha256": "4a1e3af637681986c071bf7b45731a8ec70227fc47803231e6b6205857a85611",
+      "metadata": {
+        "hash": "b2fb0adb314f1b4c66f6ac0ad1c5e7bc",
+        "md5": "b2fb0adb314f1b4c66f6ac0ad1c5e7bc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_kjerag/mesh/level_act10mini_02.ab",
+      "file": "arts_maps_map_kjerag_mesh_level_act10mini_02.dat",
+      "memberSha256": "65b25bfce4e7d42551680bd2c98b4bb94b42fce0db8617abfa01584bdca11dd2",
+      "metadata": {
+        "hash": "9cd34e00fece548c1fadcd1f194666c6",
+        "md5": "9cd34e00fece548c1fadcd1f194666c6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_kjerag_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_kjerag_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_kxmr/mesh/level_act10mini_03.ab",
+      "file": "arts_maps_map_kxmr_mesh_level_act10mini_03.dat",
+      "memberSha256": "3229628c01ea705e4b4022fda44196332da545801bb27914f7f577d2c5ef7631",
+      "metadata": {
+        "hash": "8bc70bdbf1ae15c6d37df46d072ba09e",
+        "md5": "8bc70bdbf1ae15c6d37df46d072ba09e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_kxml2_res.ab",
+          "local/history/act10mini/arts_maps_map_kxmr_res.ab",
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_kxml2_res.ab",
+          "local/history/act10mini/arts_maps_map_kxmr_res.ab",
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_lm_center/mesh/level_act10mini_09.ab",
+      "file": "arts_maps_map_lm_center_mesh_level_act10mini_09.dat",
+      "memberSha256": "f1dd4b461158fa82b5b06f039da8f0043af64aabc55c8f0e7915667616983f4c",
+      "metadata": {
+        "hash": "87949c0a2c80e80891c06bb3f0edc62f",
+        "md5": "87949c0a2c80e80891c06bb3f0edc62f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_mgcity/mesh/level_act10mini_01.ab",
+      "file": "arts_maps_map_mgcity_mesh_level_act10mini_01.dat",
+      "memberSha256": "7613e3582fb1e7f6c211c9c75e6ab1378f7d1829024568c791e569806599bc66",
+      "metadata": {
+        "hash": "5bfccb1095dfa346377f91730ec441be",
+        "md5": "5bfccb1095dfa346377f91730ec441be"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_mgcity/mesh/level_act10mini_08.ab",
+      "file": "arts_maps_map_mgcity_mesh_level_act10mini_08.dat",
+      "memberSha256": "63698814f0b70bf8064defcf4dc0d6a931a1cf5b201e56a69f0942154f4f75b8",
+      "metadata": {
+        "hash": "780acdb74f7670b6dc03f1702b10f1c1",
+        "md5": "780acdb74f7670b6dc03f1702b10f1c1"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_qcity_core/mesh/level_act10mini_07.ab",
+      "file": "arts_maps_map_qcity_core_mesh_level_act10mini_07.dat",
+      "memberSha256": "74a6d3a329f289753e8ff40a89ef1502aea9b9402ce88b0dc977f4c5a939eac5",
+      "metadata": {
+        "hash": "77811999b5e462b890edc28fcbca7a9a",
+        "md5": "77811999b5e462b890edc28fcbca7a9a"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_qcity_core_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_qcity_core_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/maps/map_year/mesh/level_act10mini_10.ab",
+      "file": "arts_maps_map_year_mesh_level_act10mini_10.dat",
+      "memberSha256": "f9fab9e74981da1a0d987ae93d8d5b785746fcf015fe2b2f6d438b855c911033",
+      "metadata": {
+        "hash": "b524ae0bad36dd86c097e8f909f75156",
+        "md5": "b524ae0bad36dd86c097e8f909f75156"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_year_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_year_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "file": "arts_ui_stage_mappreview_h2_act10mini_1_0.dat",
+      "memberSha256": "30a03d78559e72bcafe55c7be1f7b127f59996959ed627fbaa4e0bb275d44e54",
+      "metadata": {
+        "hash": "6783869808e7be4507352d3152e1ac23",
+        "md5": "576d6f3845d33c0a3eb16c5066102df0"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "gamedata/levels/activities/act10mini.ab",
+      "file": "gamedata_levels_activities_act10mini.dat",
+      "memberSha256": "92413c32048cbc4f931d4fc38366d0a509a9a825d6bcccf1a3de8bcc9d2c917d",
+      "metadata": {
+        "hash": "98ff2108845a09407bff9856384d19ad",
+        "md5": "98ff2108845a09407bff9856384d19ad"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/[uc]shaders.ab",
+      "file": "local_history_act10mini_[uc]shaders.dat",
+      "memberSha256": "783f77a28394c18e7ea4cb64621a0738ba191b04b6062dc7a351a375609d4046",
+      "metadata": {
+        "hash": "cfac9ab0345d075a8464e10b391d8892",
+        "md5": "cfac9ab0345d075a8464e10b391d8892"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/activity_commonassets.ab",
+      "file": "local_history_act10mini_activity_commonassets.dat",
+      "memberSha256": "124ec6d884f3d6ee3dd295bd0efebf9f55c4a447302e41de980d5a389817ee1b",
+      "metadata": {
+        "hash": "e51dfe511be9741b3f78795ee21621fc",
+        "md5": "e51dfe511be9741b3f78795ee21621fc"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_[pack]common.ab",
+      "file": "local_history_act10mini_arts_[pack]common.dat",
+      "memberSha256": "e0f60fcb11d97b4c85a9c24116a8817f0fce2771dfd1410ef5bb646cda6ef9f9",
+      "metadata": {
+        "hash": "1f36e90e2d44b0501a8782efd6ef84f1",
+        "md5": "1f36e90e2d44b0501a8782efd6ef84f1"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_common_meshes_s_background_common.ab",
+      "file": "local_history_act10mini_arts_maps_common_meshes_s_background_common.dat",
+      "memberSha256": "00d0d2b8005fff9d9ab29afacbb6c8a187f74419bd1743b94feb2540acf391a5",
+      "metadata": {
+        "hash": "b963278fbca784ab1cc5238b2e6abd10",
+        "md5": "b963278fbca784ab1cc5238b2e6abd10"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
+      "file": "local_history_act10mini_arts_maps_common_meshes_shadow_01.dat",
+      "memberSha256": "7a5f1aadca5eebf89997e8102fc057c04bbd2fe0b3d6828eee4b56b8588d5a9b",
+      "metadata": {
+        "hash": "0ae3268a436173fb18fa9d803c892681",
+        "md5": "0ae3268a436173fb18fa9d803c892681"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_effect.ab",
+      "file": "local_history_act10mini_arts_maps_effect.dat",
+      "memberSha256": "bf5ad23f82ced8094e5c9d0f626e6fcee7c6128beacb20e5f42a41766a7fa2bf",
+      "metadata": {
+        "hash": "9c254f6ba975b8fcc0133fc67267869b",
+        "md5": "9c254f6ba975b8fcc0133fc67267869b"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/arts_maps_playmodeprofile.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_playmodeprofile.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_chernobog_a_res.dat",
+      "memberSha256": "8455b29e217db0e8bd9ffe629a0c7edb803649a065fde291fc98801062398aaa",
+      "metadata": {
+        "hash": "c17da101ce379580c301d0b98998adce",
+        "md5": "c17da101ce379580c301d0b98998adce"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+      "file": "local_history_act10mini_arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.dat",
+      "memberSha256": "cd0d9231158ec5a0d40eca76b1fcb5e32f95846b29ad961bdeb16acd1f530526",
+      "metadata": {
+        "hash": "1752602bc210e19b3a43a3ceecc588b6",
+        "md5": "1752602bc210e19b3a43a3ceecc588b6"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_chernobog_b_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_chernobog_b_res.dat",
+      "memberSha256": "27cad72e5826ba1ac1f8f2ad9a676c080b9714aa6f467c8befb12b9840c9ac31",
+      "metadata": {
+        "hash": "671b12b2a4c39b234a26132f18271c53",
+        "md5": "671b12b2a4c39b234a26132f18271c53"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_desert_city_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_desert_city_res.dat",
+      "memberSha256": "5b6b5e401cc01ed98788c7ccb4f7dc415029175f5e65c56e175e04f213ec9be4",
+      "metadata": {
+        "hash": "e173e114da66aaa9b8898586c0db01f9",
+        "md5": "e173e114da66aaa9b8898586c0db01f9"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_seashore_res.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_seashore_res.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_kjerag_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_kjerag_res.dat",
+      "memberSha256": "74ef8d1334eabedbbc249bccbf59fe690e55b1d36ff1a0e56bc264f8c4cb6878",
+      "metadata": {
+        "hash": "5195ecfd7cddaffd29e12453f5febd63",
+        "md5": "5195ecfd7cddaffd29e12453f5febd63"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_kxml2_mesh_unittile.ab",
+      "file": "local_history_act10mini_arts_maps_map_kxml2_mesh_unittile.dat",
+      "memberSha256": "9a724cb9787a77d8294836993a29f6e8a7253b4755effa6bdfa35a7eee8d8312",
+      "metadata": {
+        "hash": "f4aae63754e8d4fbf8022db0bd8f4da9",
+        "md5": "f4aae63754e8d4fbf8022db0bd8f4da9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_kxml2_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_kxml2_res.dat",
+      "memberSha256": "8437b09349819e51c6a18a1d9c16c517f34e9a3faee7487b19c2f1a35287b9ff",
+      "metadata": {
+        "hash": "d50bd4041004b66e290b60d2a3363ee4",
+        "md5": "d50bd4041004b66e290b60d2a3363ee4"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_kxmr_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_kxmr_res.dat",
+      "memberSha256": "8d493a9d09b05122925b2b19f4a8677798186bccef44ceb4364317eab8f94cb3",
+      "metadata": {
+        "hash": "961d09a2ebb732d073397bbc76bbe406",
+        "md5": "961d09a2ebb732d073397bbc76bbe406"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab",
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab",
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
+      "file": "local_history_act10mini_arts_maps_map_lm_center_background_mesh_bg_lmc.dat",
+      "memberSha256": "06b1636a60444784463e3093312f187040c1af47671c9fd40c6736126ce28bbe",
+      "metadata": {
+        "hash": "d1105cc26dcf58ebd054d95284c4bacd",
+        "md5": "d1105cc26dcf58ebd054d95284c4bacd"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_lm_center_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_lm_center_res.dat",
+      "memberSha256": "cee7e39d9da5403f6f7e0f1394fbe0cb2378aeb22cdcf4cb7ae8878824f2a413",
+      "metadata": {
+        "hash": "8cf779cfdc3059403cd5b90a70c335eb",
+        "md5": "8cf779cfdc3059403cd5b90a70c335eb"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
+      "file": "local_history_act10mini_arts_maps_map_mgcity_background_mesh_bg_mgcity.dat",
+      "memberSha256": "50f9bb11cd4ca4ad9b9633f630d79d7b31bfd90bb1a700f5e889c4caf84c8bf5",
+      "metadata": {
+        "hash": "35f5896138c947c801b4fc46790c53c0",
+        "md5": "35f5896138c947c801b4fc46790c53c0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_mgcity_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_mgcity_res.dat",
+      "memberSha256": "cb96273dcb1ca11b3b51ea59f2f5f472650037c2e0dfab9e2101a9ae2f2f085c",
+      "metadata": {
+        "hash": "0cf4b8b098e6543aaa3364bbab9b378b",
+        "md5": "0cf4b8b098e6543aaa3364bbab9b378b"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+      "file": "local_history_act10mini_arts_maps_map_qcity_core_background_mesh_bg_qcity_core.dat",
+      "memberSha256": "e830aa48a83a25a3f94407519ed36e190caf4855a5d1077efbab99b898df70cf",
+      "metadata": {
+        "hash": "ca9a15a453cc828789a5f8c0540ff4f5",
+        "md5": "ca9a15a453cc828789a5f8c0540ff4f5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_qcity_core_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_qcity_core_res.dat",
+      "memberSha256": "1e2bf6e93353c42cd4cb3bb6306c5ffe6f3b75f5d55fd0b4d872837e2496bd98",
+      "metadata": {
+        "hash": "294eec418d0b1c7a09b3b62ff0282172",
+        "md5": "294eec418d0b1c7a09b3b62ff0282172"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_seashore_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_seashore_res.dat",
+      "memberSha256": "38e0d94f68818332622e706066848d05871718530f5b26fc8a173f333c81098e",
+      "metadata": {
+        "hash": "9a3fa38bdcb8f481083c4a56a2a1db19",
+        "md5": "9a3fa38bdcb8f481083c4a56a2a1db19"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_year_background_mesh_s_background_year.ab",
+      "file": "local_history_act10mini_arts_maps_map_year_background_mesh_s_background_year.dat",
+      "memberSha256": "5a5f80090c343c53e13555c31d924c65819ee3bef0edf78870a2232406735bf2",
+      "metadata": {
+        "hash": "704526ab74fb5f72c11267c38216d767",
+        "md5": "704526ab74fb5f72c11267c38216d767"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_map_year_res.ab",
+      "file": "local_history_act10mini_arts_maps_map_year_res.dat",
+      "memberSha256": "788fc00c776fb5107b1da5143367c6f08b675af12b351025114df9eb71992b7b",
+      "metadata": {
+        "hash": "6135a259afa1289313665061225e3ccd",
+        "md5": "6135a259afa1289313665061225e3ccd"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_playmodeprofile.ab",
+      "file": "local_history_act10mini_arts_maps_playmodeprofile.dat",
+      "memberSha256": "9e8d524261dca3388fc66e7fcb0d5b448ab6b30694112f0a87d7640028f72199",
+      "metadata": {
+        "hash": "771081c98533875f51def7bcc216fed2",
+        "md5": "771081c98533875f51def7bcc216fed2"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+      "file": "local_history_act10mini_arts_maps_sceneeffectprofile.dat",
+      "memberSha256": "f53ec92817a5ef89b2c64d62c0d189c8571e9b0d931fb9c3d4384eedd6c4cf72",
+      "metadata": {
+        "hash": "81f8f3ac34741c07b74f68d624d1e323",
+        "md5": "81f8f3ac34741c07b74f68d624d1e323"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act10mini/arts_maps_effect.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_effect.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/arts_ui_stage_[uc]homeentry.ab",
+      "file": "local_history_act10mini_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "d0a7d2769c06e3aaf8a68650ec15184a2a61f0aaec0b498c575b6764e4c8fa28",
+      "metadata": {
+        "hash": "f68d7d4e3a33fba8ebe0abac0f6c0a50",
+        "md5": "f68d7d4e3a33fba8ebe0abac0f6c0a50"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/battle_[pack]common.ab",
+      "file": "local_history_act10mini_battle_[pack]common.dat",
+      "memberSha256": "36b96c4e63b28092b587506d38ae671c24cd2c4d1482ef86656bb4b8b2fec449",
+      "metadata": {
+        "hash": "070eb557d89d18ae7ed8a3f8cc8e0fe8",
+        "md5": "070eb557d89d18ae7ed8a3f8cc8e0fe8"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+          "local/history/act10mini/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+          "local/history/act10mini/[uc]shaders.ab"
+        ]
+      }
+    },
+    {
+      "name": "local/history/act10mini/spritepack_ui_sub_profession_icon_hub_h2_0.ab",
+      "file": "local_history_act10mini_spritepack_ui_sub_profession_icon_hub_h2_0.dat",
+      "memberSha256": "9db7ecb7b6ffdb41bbd7cc3ca526ab7372c25198357053b38c7e6acda7eef158",
+      "metadata": {
+        "hash": "921681aba19c20d22c4ef9310e15bbf4",
+        "md5": "921681aba19c20d22c4ef9310e15bbf4"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act10mini/ui_[uc]stage.ab",
+      "file": "local_history_act10mini_ui_[uc]stage.dat",
+      "memberSha256": "36c77bc064683a0f774a8e2e0e52fb2a6fb0e109635f8d7bd57cf355939fbe02",
+      "metadata": {
+        "hash": "4b7f80ff1bc72b58719f6ce48b957e08",
+        "md5": "4b7f80ff1bc72b58719f6ce48b957e08"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_01_level_act10mini_01.dat",
+      "memberSha256": "624c83dddff0887cc347ec2099a2e7818dddc2f575ded9336491932e5b0372ca",
+      "metadata": {
+        "hash": "b1fd2a75d92f221e1285131edf5d2c72",
+        "md5": "b1fd2a75d92f221e1285131edf5d2c72"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
+          "arts/maps/map_mgcity/mesh/level_act10mini_01.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
+          "arts/maps/map_mgcity/mesh/level_act10mini_01.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_01_level_act10mini_01_lightingdata.dat",
+      "memberSha256": "f205be4e43e53680a15a279ee4dcfd6586d67aa4639741388e15c00def5cf8d8",
+      "metadata": {
+        "hash": "9005ad62cc8806ae7cbba6b5859f266d",
+        "md5": "6655d4101c74427532fe96efebafabd0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_02_level_act10mini_02.dat",
+      "memberSha256": "1f3f45624997fef7d5702812822d521626e6f9c17338b1474289cc309861de30",
+      "metadata": {
+        "hash": "b86f181ae54ef1d29fd9f4bbf5d10396",
+        "md5": "b86f181ae54ef1d29fd9f4bbf5d10396"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "arts/maps/map_kjerag/mesh/level_act10mini_02.ab",
+          "local/history/act10mini/arts_maps_map_kjerag_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "arts/maps/map_kjerag/mesh/level_act10mini_02.ab",
+          "local/history/act10mini/arts_maps_map_kjerag_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_02_level_act10mini_02_lightingdata.dat",
+      "memberSha256": "2c58a1e97e5b2d4fac080a34acb10e1e8244121db86fd66d4edb18302d160756",
+      "metadata": {
+        "hash": "63d63bb940ef07564e010b926c46e60c",
+        "md5": "f1f19681adf3eb514196b26b471b372e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_03_level_act10mini_03.dat",
+      "memberSha256": "a8ed45fbe6df0c8509b5921d28791e3b55732f5b21b5762bdc11e7836adf6fe8",
+      "metadata": {
+        "hash": "17af58b76d46fde41054db81f1168900",
+        "md5": "17af58b76d46fde41054db81f1168900"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_common_meshes_s_background_common.ab",
+          "local/history/act10mini/arts_maps_effect.ab",
+          "local/history/act10mini/arts_maps_map_kxml2_mesh_unittile.ab",
+          "local/history/act10mini/arts_maps_map_kxml2_res.ab",
+          "arts/maps/map_kxmr/mesh/level_act10mini_03.ab",
+          "local/history/act10mini/arts_maps_playmodeprofile.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_common_meshes_s_background_common.ab",
+          "local/history/act10mini/arts_maps_effect.ab",
+          "local/history/act10mini/arts_maps_map_kxml2_mesh_unittile.ab",
+          "local/history/act10mini/arts_maps_map_kxml2_res.ab",
+          "arts/maps/map_kxmr/mesh/level_act10mini_03.ab",
+          "local/history/act10mini/arts_maps_playmodeprofile.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_03_level_act10mini_03_lightingdata.dat",
+      "memberSha256": "31b6943b25f4d57d1bd31e0b403920025912575a04a88a985782ea3521a60231",
+      "metadata": {
+        "hash": "10125999996d56d64bf4d2f30cc17047",
+        "md5": "da86dcd60df9d3fd53362f8679934202"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_04_level_act10mini_04.dat",
+      "memberSha256": "f64a210419ad5330f233886c46c236bdb508575f17422992efe893d6769f2e6a",
+      "metadata": {
+        "hash": "17d98d5ab7bc772c14563bc5606825a2",
+        "md5": "17d98d5ab7bc772c14563bc5606825a2"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+          "arts/maps/map_chernobog_b/mesh/level_act10mini_04.ab",
+          "local/history/act10mini/arts_maps_map_chernobog_b_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_chernobog_b_background_mesh_s_background_chernobog_b.ab",
+          "arts/maps/map_chernobog_b/mesh/level_act10mini_04.ab",
+          "local/history/act10mini/arts_maps_map_chernobog_b_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_04_level_act10mini_04_lightingdata.dat",
+      "memberSha256": "2dd84bcde3d398aed7d642c0b66d6b1c12a0f7bf654b7c2aeb18d6f48fadc919",
+      "metadata": {
+        "hash": "dd3a0d0a52426f1d3c54055e13276bbb",
+        "md5": "b5cc99c336c03fd81c96e3d25baca16b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_05_level_act10mini_05.dat",
+      "memberSha256": "0bce5a2fa16cca6b357af4d92a6680de921d9d2ec4e936ea3717c2214c322aa1",
+      "metadata": {
+        "hash": "8b991b283cd92f2da99fa72e7de44296",
+        "md5": "8b991b283cd92f2da99fa72e7de44296"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "arts/maps/map_desert_city/mesh/level_act10mini_05.ab",
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "arts/maps/map_desert_city/mesh/level_act10mini_05.ab",
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_05_level_act10mini_05_lightingdata.dat",
+      "memberSha256": "82265d00f3f3d523f392923872237164993b7b197be85b34d8db928daeeb858c",
+      "metadata": {
+        "hash": "2367367cbeb49cea3b8efb4d860f7d61",
+        "md5": "4f08f832448feaebd1fd3154ddbf21bc"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_06_level_act10mini_06.dat",
+      "memberSha256": "9d74e8abd28c55ae39c6481980f2a21643ff694ccbfcd640ebde8ec7642adfd0",
+      "metadata": {
+        "hash": "a991a0375830cbd29519857bda5e6155",
+        "md5": "a991a0375830cbd29519857bda5e6155"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "arts/maps/map_desert_city/mesh/level_act10mini_06.ab",
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "arts/maps/map_desert_city/mesh/level_act10mini_06.ab",
+          "local/history/act10mini/arts_maps_map_desert_city_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_06_level_act10mini_06_lightingdata.dat",
+      "memberSha256": "e28230f6579d34eecba7201d357c39838b01b66751f3a691599f134195343cc6",
+      "metadata": {
+        "hash": "428e62de46e26084832f88ecc3f9600e",
+        "md5": "f1d2a24a6b945cfb04c25ff4a90d5a1d"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_07_level_act10mini_07.dat",
+      "memberSha256": "468bfb6550b7679407b204ea912aa7b80fc96af4a1a7380e02d4e7b505a380ad",
+      "metadata": {
+        "hash": "55ad61dbb97ff1014c67f85f69d4bd62",
+        "md5": "55ad61dbb97ff1014c67f85f69d4bd62"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act10mini/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+          "arts/maps/map_qcity_core/mesh/level_act10mini_07.ab",
+          "local/history/act10mini/arts_maps_map_qcity_core_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act10mini/arts_maps_map_qcity_core_background_mesh_bg_qcity_core.ab",
+          "arts/maps/map_qcity_core/mesh/level_act10mini_07.ab",
+          "local/history/act10mini/arts_maps_map_qcity_core_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_07_level_act10mini_07_lightingdata.dat",
+      "memberSha256": "78b52d761b69d5791701ac4f328abae59b01935ce6c24bf5fc7de8fc9683679b",
+      "metadata": {
+        "hash": "aa3ebdb4fc764d2abc331453571ee267",
+        "md5": "4af2a406698c54c6538e8e6eabead711"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_08_level_act10mini_08.dat",
+      "memberSha256": "ab4ad8857c1221d003d54a1366e3cfe84307a461249b3a1e78a491cac986344c",
+      "metadata": {
+        "hash": "03c7a3cb624f22a624aee933f9d58584",
+        "md5": "03c7a3cb624f22a624aee933f9d58584"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
+          "arts/maps/map_mgcity/mesh/level_act10mini_08.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_common_meshes_shadow_01.ab",
+          "local/history/act10mini/arts_maps_map_chernobog_a_res.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_background_mesh_bg_mgcity.ab",
+          "arts/maps/map_mgcity/mesh/level_act10mini_08.ab",
+          "local/history/act10mini/arts_maps_map_mgcity_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_08_level_act10mini_08_lightingdata.dat",
+      "memberSha256": "27dd765f6757d2b7e42e4bee6a59514a214a9e698fac76ada65029ed9a231d7b",
+      "metadata": {
+        "hash": "5535651d63a495a9a08ea5ce17c75bc4",
+        "md5": "5daed457785e16d364a5c17d5f377093"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_09_level_act10mini_09.dat",
+      "memberSha256": "336324c3eda61314eb296c8a90ba187a3d64b06697ac39bdd02a34427a0ffe0b",
+      "metadata": {
+        "hash": "5cc849a16dddbe263c012a14945de794",
+        "md5": "5cc849a16dddbe263c012a14945de794"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
+          "arts/maps/map_lm_center/mesh/level_act10mini_09.ab",
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_lm_center_background_mesh_bg_lmc.ab",
+          "arts/maps/map_lm_center/mesh/level_act10mini_09.ab",
+          "local/history/act10mini/arts_maps_map_lm_center_res.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_09_level_act10mini_09_lightingdata.dat",
+      "memberSha256": "5ff8d6c7878b9724ddac73de7bcc46a9d8a71429d4ec67da5b422e2575d3de4b",
+      "metadata": {
+        "hash": "a6c7a554674f54f6336492e7f4418762",
+        "md5": "d937d1b6c53ba4ff7ed72de9f4aea592"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_10_level_act10mini_10.dat",
+      "memberSha256": "d12c477d881cc5bc3cd64ff455e082a13348f9bed8c75dcf1083a2e467b49344",
+      "metadata": {
+        "hash": "44714b457a46fd5950f0e4cc726d6c29",
+        "md5": "44714b457a46fd5950f0e4cc726d6c29"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act10mini/arts_maps_map_year_background_mesh_s_background_year.ab",
+          "arts/maps/map_year/mesh/level_act10mini_10.ab",
+          "local/history/act10mini/arts_maps_map_year_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ],
+        "closure": [
+          "local/history/act10mini/arts_maps_map_year_background_mesh_s_background_year.ab",
+          "arts/maps/map_year/mesh/level_act10mini_10.ab",
+          "local/history/act10mini/arts_maps_map_year_res.ab",
+          "local/history/act10mini/arts_maps_sceneeffectprofile.ab",
+          "local/history/act10mini/arts_[pack]common.ab",
+          "local/history/act10mini/battle_[pack]common.ab",
+          "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightingdata.ab",
+          "battle/[pack]common.79ac0a.ab"
+        ]
+      }
+    },
+    {
+      "name": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightingdata.ab",
+      "file": "scenes_activities_act10mini_level_act10mini_10_level_act10mini_10_lightingdata.dat",
+      "memberSha256": "38c1b418ee8360b5aa6b955cfede4b6bbefd07271b7ed0eeab0031a33bf6c297",
+      "metadata": {
+        "hash": "f08e3ea701c494c10143456913e3c55a",
+        "md5": "8d23d84953d673237a4b3daa90ddc4d4"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_h1_act10mini_0.ab",
+      "file": "spritepack_ui_zone_home_theme_h1_act10mini_0.dat",
+      "memberSha256": "aa6ef51b4b51072e0a17f52459ccc2a6f96e4d44ca0ba174c37e941cbb335f6b",
+      "metadata": {
+        "hash": "e055c714950d4ab7faef28922a870d7d",
+        "md5": "bb21b93b8f7450e299ea0d58f4d41597"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act10mini/prefabs/act10mini_activity_stage",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "act10mini_activity_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/act10mini_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/act10mini_map_plugin_holder",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "act10mini_map_plugin_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/act10mini_map_plugin_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/act10mini_template_shop",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "act10mini_template_shop",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/act10mini_template_shop.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/act10mini_zone_map_plugin",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "act10mini_zone_map_plugin",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/act10mini_zone_map_plugin.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/act10mini_zone_map_predefined_stage",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "act10mini_zone_map_predefined_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/act10mini_zone_map_predefined_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/act10mini_zone_map_stage",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "act10mini_zone_map_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/act10mini_zone_map_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/res_holder",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/templateshop_shop_act10mini",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "templateshop_shop_act10mini",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/templateshop_shop_act10mini.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/title_shop_act10mini",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "title_shop_act10mini",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/title_shop_act10mini.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/prefabs/trackpoint_new",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "trackpoint_new",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/prefabs/trackpoint_new.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/timelydrop/droppicexdrop_act10mini",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "droppicexdrop_act10mini",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/timelydrop/droppicexdrop_act10mini.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/timelydrop/exdrop_act10mini",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "exdrop_act10mini",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/timelydrop/exdrop_act10mini.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/timelydrop/stagepicexdrop_act10mini",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "stagepicexdrop_act10mini",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/timelydrop/stagepicexdrop_act10mini.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/timelydrop/zoneselectexdrop_act10mini",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "zoneselectexdrop_act10mini",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/timelydrop/zoneselectexdrop_act10mini.prefab"
+    },
+    {
+      "address": "activity/[uc]act10mini/zonemaps/zone_map_act10mini_zone1",
+      "bundle": "activity/[uc]act10mini.ab",
+      "asset": "zone_map_act10mini_zone1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act10mini/zonemaps/zone_map_act10mini_zone1.prefab"
+    },
+    {
+      "address": "arts/maps/map_chernobog_b/mesh/level_act10mini_04",
+      "bundle": "arts/maps/map_chernobog_b/mesh/level_act10mini_04.ab",
+      "asset": "level_act10mini_04",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_chernobog_b/mesh/level_act10mini_04.fbx"
+    },
+    {
+      "address": "arts/maps/map_desert_city/mesh/level_act10mini_05",
+      "bundle": "arts/maps/map_desert_city/mesh/level_act10mini_05.ab",
+      "asset": "level_act10mini_05",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_desert_city/mesh/level_act10mini_05.fbx"
+    },
+    {
+      "address": "arts/maps/map_desert_city/mesh/level_act10mini_06",
+      "bundle": "arts/maps/map_desert_city/mesh/level_act10mini_06.ab",
+      "asset": "level_act10mini_06",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_desert_city/mesh/level_act10mini_06.fbx"
+    },
+    {
+      "address": "arts/maps/map_kjerag/mesh/level_act10mini_02",
+      "bundle": "arts/maps/map_kjerag/mesh/level_act10mini_02.ab",
+      "asset": "level_act10mini_02",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_kjerag/mesh/level_act10mini_02.fbx"
+    },
+    {
+      "address": "arts/maps/map_kxmr/mesh/level_act10mini_03",
+      "bundle": "arts/maps/map_kxmr/mesh/level_act10mini_03.ab",
+      "asset": "level_act10mini_03",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_kxmr/mesh/level_act10mini_03.fbx"
+    },
+    {
+      "address": "arts/maps/map_lm_center/mesh/level_act10mini_09",
+      "bundle": "arts/maps/map_lm_center/mesh/level_act10mini_09.ab",
+      "asset": "level_act10mini_09",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_lm_center/mesh/level_act10mini_09.fbx"
+    },
+    {
+      "address": "arts/maps/map_mgcity/mesh/level_act10mini_01",
+      "bundle": "arts/maps/map_mgcity/mesh/level_act10mini_01.ab",
+      "asset": "level_act10mini_01",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_mgcity/mesh/level_act10mini_01.fbx"
+    },
+    {
+      "address": "arts/maps/map_mgcity/mesh/level_act10mini_08",
+      "bundle": "arts/maps/map_mgcity/mesh/level_act10mini_08.ab",
+      "asset": "level_act10mini_08",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_mgcity/mesh/level_act10mini_08.fbx"
+    },
+    {
+      "address": "arts/maps/map_qcity_core/mesh/level_act10mini_07",
+      "bundle": "arts/maps/map_qcity_core/mesh/level_act10mini_07.ab",
+      "asset": "level_act10mini_07",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_qcity_core/mesh/level_act10mini_07.fbx"
+    },
+    {
+      "address": "arts/maps/map_year/mesh/level_act10mini_10",
+      "bundle": "arts/maps/map_year/mesh/level_act10mini_10.ab",
+      "asset": "level_act10mini_10",
+      "path": "assets/torappu/dynamicassets/arts/maps/map_year/mesh/level_act10mini_10.fbx"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act10mini",
+      "bundle": "local/history/act10mini/arts_ui_stage_[uc]homeentry.ab",
+      "asset": "act10mini",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/[uc]homeentry/act10mini.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act10mini",
+      "bundle": "spritepack/ui_zone_home_theme_h1_act10mini_0.ab",
+      "asset": "act10mini",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/hometheme/act10mini.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_01",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_01",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_01.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_02",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_02",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_02.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_03",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_03",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_03.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_04",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_04",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_04.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_05",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_05",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_05.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_06",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_06",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_06.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_07",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_07",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_07.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_08",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_08",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_08.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_09",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_09",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_09.png"
+    },
+    {
+      "address": "arts/ui/stage/mappreviews/act10mini_10",
+      "bundle": "arts/ui/stage_mappreview_h2_act10mini_1_0.ab",
+      "asset": "act10mini_10",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/mappreviews/act10mini_10.png"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_01",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_01",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_02",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_02",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_03",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_03",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_04",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_04",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_05",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_05",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_06",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_06",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_07",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_07",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_08",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_08",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_09",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_09",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_09.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act10mini/level_act10mini_10",
+      "bundle": "gamedata/levels/activities/act10mini.ab",
+      "asset": "level_act10mini_10",
+      "path": "assets/torappu/dynamicassets/gamedata/levels/activities/act10mini/level_act10mini_10.bytes"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01",
+      "bundle": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01.ab",
+      "asset": "level_act10mini_01",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_01/level_act10mini_01.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_01/level_act10mini_01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02",
+      "bundle": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02.ab",
+      "asset": "level_act10mini_02",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_02/level_act10mini_02.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_02/level_act10mini_02/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03",
+      "bundle": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03.ab",
+      "asset": "level_act10mini_03",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_03/level_act10mini_03.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_03/level_act10mini_03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04",
+      "bundle": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04.ab",
+      "asset": "level_act10mini_04",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_04/level_act10mini_04.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_04/level_act10mini_04/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05",
+      "bundle": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05.ab",
+      "asset": "level_act10mini_05",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_05/level_act10mini_05.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_05/level_act10mini_05/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06",
+      "bundle": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06.ab",
+      "asset": "level_act10mini_06",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_06/level_act10mini_06.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_06/level_act10mini_06/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07",
+      "bundle": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07.ab",
+      "asset": "level_act10mini_07",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_07/level_act10mini_07.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_07/level_act10mini_07/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08",
+      "bundle": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08.ab",
+      "asset": "level_act10mini_08",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_08/level_act10mini_08.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_08/level_act10mini_08/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09",
+      "bundle": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09.ab",
+      "asset": "level_act10mini_09",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_09/level_act10mini_09.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_09/level_act10mini_09/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10",
+      "bundle": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10.ab",
+      "asset": "level_act10mini_10",
+      "path": "Assets/Torappu/DynamicAssets/Scenes/Activities/ACT10MINI/level_act10mini_10/level_act10mini_10.unity"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/reflectionprobe-0",
+      "bundle": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/reflectionprobe-1",
+      "bundle": "scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "assets/torappu/dynamicassets/scenes/activities/act10mini/level_act10mini_10/level_act10mini_10/reflectionprobe-1.exr"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act10mini",
+    "theme": "arts/ui/stage/hometheme/act10mini"
+  },
+  "monoScripts": [],
+  "assetMap": [
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "templateshop_shop_act10mini",
+      "value": {
+        "resPath": "Activity/[UC]act10mini/Prefabs/act10mini_template_shop",
+        "activity": "act10mini"
+      }
+    },
+    {
+      "aspect": "TEMPLATE_SHOP",
+      "key": "title_shop_act10mini",
+      "value": {
+        "resPath": "Activity/[UC]act10mini/Prefabs/act10mini_template_shop",
+        "activity": "act10mini"
+      }
+    },
+    {
+      "aspect": "TIMELY_DROP",
+      "key": "exDrop_act10mini",
+      "value": {
+        "resPath": "Activity/[UC]act10mini/TimelyDrop/exDrop_act10mini",
+        "activity": "act10mini"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act10mini_zone1",
+      "value": {
+        "resPath": "Activity/[UC]act10mini/ZoneMaps/zone_map_act10mini_zone1",
+        "activity": "act10mini"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP_PLUGIN",
+      "key": "act10mini",
+      "value": {
+        "resPath": "Activity/[UC]act10mini/Prefabs/act10mini_map_plugin_holder",
+        "activity": "act10mini"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "CN activity_table.basicInfo.act4mine, homeActConfig.act4mine and dynActs.act4mine. 潘尼谷矿区登录活动 uses the 限时开采许可 top-bar entry and has no stages or separate claim period.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 23-05-25-08-29-42-5bba8f. The legacy index maps act4mine and res_holder to activity/[uc]act4mine.ab and act_dlg, mine_item and segment_item to ui/activity/act4mine.ab. No activity asset routes or theme entry. See side-story-kit/events/act4mine/selection.json.", "recorded": "2026-12-29"}
+]

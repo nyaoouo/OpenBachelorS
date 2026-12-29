@@ -276,7 +276,7 @@
     },
     "closeTilesWithOwner": {
       "help": "范围内的地块 seconds 秒内无法部署，并铺上黑冰；在技能末尾配合 RangeEffectEmitter，退场时黑冰随人消失",
-      "seen": "未实机",
+      "seen": "实机 62",
       "params": {"seconds": null, "range": "{range}"},
       "skill": {
         "blackboard": {"ice": "seconds"},

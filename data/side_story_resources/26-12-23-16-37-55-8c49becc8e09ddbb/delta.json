@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "activity": "act2float",
+  "bundles": [
+    {
+      "name": "activity/[uc]act2float.ab",
+      "file": "activity_[uc]act2float.dat",
+      "memberSha256": "f1df3c1a6d8ef813a49edcd34a559dcd85cbfa00052bfb5807b9c341fed52078",
+      "metadata": {
+        "hash": "b8b3e290e37bc0fb02403e29b8c50963",
+        "md5": "98683fb78b4a51142c09a9fce058d112",
+        "thash": "ZzeBo1xvmdjW"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act2float/act2float",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "act2float",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/act2float.prefab"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/bc",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "bc",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/bc.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/bsw",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "bsw",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/bsw.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/dyn_img_hub",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "dyn_img_hub",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/dyn_img_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/ips",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "ips",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/ips.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/iwc",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "iwc",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/iwc.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/pl",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "pl",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/pl.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/rbm",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "rbm",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/rbm.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/rg",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "rg",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/rg.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/ri",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "ri",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/ri.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/rl",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "rl",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/rl.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/rti",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "rti",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/rti.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/sft",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "sft",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/sft.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/te",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "te",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/te.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/tm",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "tm",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/tm.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/tti",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "tti",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/tti.png"
+    },
+    {
+      "address": "activity/[uc]act2float/atlas/wt",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "wt",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/atlas/wt.png"
+    },
+    {
+      "address": "activity/[uc]act2float/prefabs/res_holder",
+      "bundle": "activity/[uc]act2float.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2float/prefabs/res_holder.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

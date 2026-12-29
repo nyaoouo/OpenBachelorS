@@ -1,0 +1,37 @@
+{
+  "reopen": {"kind": "story", "type": "MINISTORY", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_430_fartth", "char_431_ashlok"],
+  "shop": {
+    "name": "兑奖处",
+    "source": "https://prts.wiki/w/红松林#兑奖处",
+    "groups": [
+      [
+        {"id": "char_328_cammou@witch#2", "price": 500, "limit": 1},
+        {"id": "STORY_REVIEW_COIN", "price": 10, "limit": 6},
+        {"id": "30145", "price": 300, "limit": 1},
+        {"id": "32001", "price": 130, "limit": 1},
+        {"id": "31024", "price": 90, "limit": 2},
+        {"id": "30053", "price": 25, "limit": 4},
+        {"id": "30023", "price": 20, "limit": 4},
+        {"id": "furni_act22d4_letterBox_01", "price": 50, "limit": 1},
+        {"id": "furni_act22d4_ceiling_01", "price": 15, "limit": 1}
+      ],
+      [
+        {"id": "4001", "price": 8, "limit": 10, "count": 2000},
+        {"id": "2004", "price": 8, "limit": 5},
+        {"id": "2003", "price": 8, "limit": 5, "count": 2},
+        {"id": "3303", "price": 10, "limit": 5},
+        {"id": "3302", "price": 10, "limit": 5, "count": 2},
+        {"id": "3003", "price": 8, "limit": 5, "count": 4},
+        {"id": "30062", "price": 10, "limit": 5, "count": 2},
+        {"id": "7001", "price": 40, "limit": 5},
+        {"id": "3401", "price": 6, "limit": 10, "count": 10}
+      ],
+      [
+        {"id": "STORY_REVIEW_COIN", "price": 50, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 10}
+      ]
+    ]
+  },
+  "restoration": {"levelBundle": "gamedata/levels/activities/act9mini.ab", "unity2017": true, "routes": ["TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"]}
+}

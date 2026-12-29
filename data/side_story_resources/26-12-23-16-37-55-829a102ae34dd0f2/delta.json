@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "activity": "act4mine",
+  "bundles": [
+    {
+      "name": "activity/[uc]act4mine.ab",
+      "file": "activity_[uc]act4mine.dat",
+      "memberSha256": "e6825b02f3d2d7f78d74690c039621cf5926c27c7cc36e5e8d3a6492f50adc9c",
+      "metadata": {
+        "hash": "4992c21776f20e23fd8541865ad54e64",
+        "md5": "661a9ce0af888a17e5a721c0f66b5c1d",
+        "thash": "WR+or5QcmudE"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act4mine/arts_ui_[uc]common.ab",
+      "file": "local_history_act4mine_arts_ui_[uc]common.dat",
+      "memberSha256": "ea058e1b6f44e741b508d39c3a610be6c9be2da09c21a7c2dbd22873aa2a5970",
+      "metadata": {
+        "hash": "dc6ed22d3008ad137f48a1347ee72e08",
+        "md5": "dc6ed22d3008ad137f48a1347ee72e08",
+        "thash": "uE43J1b3M+bU"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "ui/activity/act4mine.ab",
+      "file": "ui_activity_act4mine.dat",
+      "memberSha256": "d889a5916e5ff866865123d2891bd712aebad3c32dc7c21ad64a8ed25ce7c3a8",
+      "metadata": {
+        "hash": "08d3b1881714722cbeb4b4961ef4ffea",
+        "md5": "08d3b1881714722cbeb4b4961ef4ffea",
+        "thash": "i/XyLT4Ow9Wf"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act4mine/arts_ui_[uc]common.ab"
+        ],
+        "closure": [
+          "local/history/act4mine/arts_ui_[uc]common.ab"
+        ]
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act4mine/act4mine",
+      "bundle": "activity/[uc]act4mine.ab",
+      "asset": "act4mine",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act4mine/act4mine.prefab"
+    },
+    {
+      "address": "activity/[uc]act4mine/prefabs/res_holder",
+      "bundle": "activity/[uc]act4mine.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act4mine/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "ui/activity/act4mine/act_dlg",
+      "bundle": "ui/activity/act4mine.ab",
+      "asset": "act_dlg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act4mine/act_dlg.prefab"
+    },
+    {
+      "address": "ui/activity/act4mine/mine_item",
+      "bundle": "ui/activity/act4mine.ab",
+      "asset": "mine_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act4mine/mine_item.prefab"
+    },
+    {
+      "address": "ui/activity/act4mine/segment_item",
+      "bundle": "ui/activity/act4mine.ab",
+      "asset": "segment_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act4mine/segment_item.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

@@ -267,7 +267,7 @@ def activity_token_ids():
 def has_complete_token_row(stage, token_id):
     drops = stage["stageDropInfo"]
     return any(
-        drop["dropType"] == "COMPLETE" and drop["type"] == "ACTIVITY_ITEM" and drop["id"] == token_id
+        drop["dropType"] in ("COMPLETE", "ONCE") and drop["type"] == "ACTIVITY_ITEM" and drop["id"] == token_id
         for _, drop in (drops["displayDetailRewards"] if drops else None) or ()
     )
 

@@ -10,7 +10,7 @@ from . import (
 from .base import Activity, SideStoryPlay, in_window, table_rows
 from .by_type import (
     act3d0, act9d0, act42d0, act_dp, act_football, april_fool, arcade, ark_hub, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs,
-    collection, enemy_duel, halfidle_verify1, interlock, login_only, ministory, multiplay_v3, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
+    collection, enemy_duel, float_parade, grid_gacha_v2, halfidle_verify1, interlock, login_only, ministory, multiplay_v3, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
 )
 
 
@@ -21,7 +21,7 @@ def _activities():
     return (
         checkin_only.ENTRY, switch_only.ENTRY, login_only.ENTRY, pray_only.ENTRY, bless_only.ENTRY,
         checkin_video.ENTRY, checkin_access.ENTRY, checkin_vs.ENTRY, unique_only.ENTRY, reward_only.ENTRY,
-        april_fool.ENTRY, collection.ENTRY, missions.ACTIVITY,
+        april_fool.ENTRY, collection.ENTRY, float_parade.ENTRY, grid_gacha_v2.ENTRY, missions.ACTIVITY,
     )
 
 

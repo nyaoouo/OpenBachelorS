@@ -49,10 +49,18 @@
     "confirmed": []
   },
   "firstClearTokens": {
-    "provenance": "PRTS event pages, retrieved 2026-12-10, frozen by hand. The first three-star token count of a side-story stage is what rule gives (default-rule-research.md, rule R3: a big event's normal stages follow ladder by code order, zero-AP stages go by kind, the rest follow byApCost or perAp x AP; a mini story's stages, raid included, follow miniStory: the twelve mini stories act10mini to act21mini give the same counts by AP on PRTS, read 2026-12-25); stages lists the stages PRTS gives a different count. inferred lists stages whose PRTS cell is 「调查中」, so the rule stands in. apMismatches lists stages whose AP on PRTS differs from the rerun client; stages is keyed by stage id with the PRTS count. A table update re-checks the PRTS page of each event in checkedEvents.",
+    "provenance": "PRTS event pages, retrieved 2026-12-10, frozen by hand. The first three-star token count of a side-story stage is what rule gives (default-rule-research.md, rule R3: a big event's normal stages follow ladder by code order, zero-AP stages go by kind, the rest follow byApCost or perAp x AP; a mini story's stages, raid included, follow miniStory: the twelve mini stories act10mini to act21mini give the same counts by AP on paid stages on PRTS, read 2026-12-25. The zero-AP stages TB-9 and TB-10 each award 50 on the archived 阴云火花 page, checked 2026-12-29); stages lists the stages PRTS gives a different count. inferred lists stages whose PRTS cell is 「调查中」, so the rule stands in. apMismatches lists stages whose AP on PRTS differs from the rerun client; stages is keyed by stage id with the PRTS count. A table update re-checks the PRTS page of each event in checkedEvents. The mini stories act7mini, act8mini and act9mini use the PRTS 灯火序曲, 如我所见 and 红松林 pages checked 2026-12-29. Normal stages use 三星获得 and raids use 首次掉落. PS-5 uses the per-stage PRTS values of 50 normal and 60 raid. These rows total 550 for 红松林, while the summary says 540. The raid value remains unconfirmed. For 此地之外 and 踏寻往昔之风, normal 三星获得 and raid 首次掉落 rows were checked against the archived PRTS event pages on 2026-12-29.",
     "source": "https://prts.wiki/index.php?title=<event>&action=raw, the {{关卡报酬|<token>|三星获得|60px|n=N}} cell of the stage row; pages and generator in .obs-lan/first-clear-tokens/ (plan 20-11-35)",
     "retrievedAt": "2026-12-10",
     "checkedEvents": {
+      "act10mini": "阴云火花",
+      "act11mini": "未尽篇章",
+      "act12mini": "日暮寻路",
+      "act7mini": "灯火序曲",
+      "act8mini": "如我所见",
+      "act9mini": "红松林",
+      "act15d5": "此地之外",
+      "act13d0": "踏寻往昔之风",
       "act10sre": "遗尘漫步",
       "act11sre": "覆潮之下",
       "act13mini": "好久不见",
@@ -177,6 +185,346 @@
       }
     },
     "stages": {
+      "act10mini_09": {
+        "code": "TB-9",
+        "count": 50,
+        "event": "阴云火花"
+      },
+      "act10mini_10": {
+        "code": "TB-10",
+        "count": 50,
+        "event": "阴云火花"
+      },
+      "act7mini_01": {
+        "code": "PL-1",
+        "count": 30,
+        "event": "灯火序曲"
+      },
+      "act7mini_01#f#": {
+        "code": "PL-1",
+        "count": 30,
+        "event": "灯火序曲"
+      },
+      "act7mini_02": {
+        "code": "PL-2",
+        "count": 30,
+        "event": "灯火序曲"
+      },
+      "act7mini_02#f#": {
+        "code": "PL-2",
+        "count": 30,
+        "event": "灯火序曲"
+      },
+      "act7mini_03": {
+        "code": "PL-3",
+        "count": 40,
+        "event": "灯火序曲"
+      },
+      "act7mini_03#f#": {
+        "code": "PL-3",
+        "count": 40,
+        "event": "灯火序曲"
+      },
+      "act7mini_05": {
+        "code": "PL-5",
+        "count": 60,
+        "event": "灯火序曲"
+      },
+      "act7mini_05#f#": {
+        "code": "PL-5",
+        "count": 60,
+        "event": "灯火序曲"
+      },
+      "act8mini_01": {
+        "code": "VI-1",
+        "count": 30,
+        "event": "如我所见"
+      },
+      "act8mini_01#f#": {
+        "code": "VI-1",
+        "count": 30,
+        "event": "如我所见"
+      },
+      "act8mini_02": {
+        "code": "VI-2",
+        "count": 30,
+        "event": "如我所见"
+      },
+      "act8mini_02#f#": {
+        "code": "VI-2",
+        "count": 30,
+        "event": "如我所见"
+      },
+      "act8mini_03": {
+        "code": "VI-3",
+        "count": 40,
+        "event": "如我所见"
+      },
+      "act8mini_03#f#": {
+        "code": "VI-3",
+        "count": 40,
+        "event": "如我所见"
+      },
+      "act8mini_04": {
+        "code": "VI-4",
+        "count": 40,
+        "event": "如我所见"
+      },
+      "act8mini_04#f#": {
+        "code": "VI-4",
+        "count": 40,
+        "event": "如我所见"
+      },
+      "act8mini_05": {
+        "code": "VI-5",
+        "count": 50,
+        "event": "如我所见"
+      },
+      "act8mini_05#f#": {
+        "code": "VI-5",
+        "count": 50,
+        "event": "如我所见"
+      },
+      "act8mini_06": {
+        "code": "VI-6",
+        "count": 50,
+        "event": "如我所见"
+      },
+      "act8mini_06#f#": {
+        "code": "VI-6",
+        "count": 50,
+        "event": "如我所见"
+      },
+      "act8mini_07": {
+        "code": "VI-7",
+        "count": 60,
+        "event": "如我所见"
+      },
+      "act8mini_07#f#": {
+        "code": "VI-7",
+        "count": 60,
+        "event": "如我所见"
+      },
+      "act9mini_01": {
+        "code": "PS-1",
+        "count": 30,
+        "event": "红松林"
+      },
+      "act9mini_01#f#": {
+        "code": "PS-1",
+        "count": 30,
+        "event": "红松林"
+      },
+      "act9mini_02": {
+        "code": "PS-2",
+        "count": 30,
+        "event": "红松林"
+      },
+      "act9mini_02#f#": {
+        "code": "PS-2",
+        "count": 30,
+        "event": "红松林"
+      },
+      "act9mini_03": {
+        "code": "PS-3",
+        "count": 40,
+        "event": "红松林"
+      },
+      "act9mini_03#f#": {
+        "code": "PS-3",
+        "count": 40,
+        "event": "红松林"
+      },
+      "act9mini_04": {
+        "code": "PS-4",
+        "count": 50,
+        "event": "红松林"
+      },
+      "act9mini_04#f#": {
+        "code": "PS-4",
+        "count": 50,
+        "event": "红松林"
+      },
+      "act9mini_05": {
+        "code": "PS-5",
+        "count": 50,
+        "event": "红松林"
+      },
+      "act9mini_05#f#": {
+        "code": "PS-5",
+        "count": 60,
+        "event": "红松林"
+      },
+      "act9mini_06": {
+        "code": "PS-6",
+        "count": 70,
+        "event": "红松林"
+      },
+      "act9mini_06#f#": {
+        "code": "PS-6",
+        "count": 70,
+        "event": "红松林"
+      },
+      "act15d5_01": {
+        "code": "BH-1",
+        "count": 20,
+        "event": "此地之外"
+      },
+      "act15d5_01#f#": {
+        "code": "BH-1",
+        "count": 20,
+        "event": "此地之外"
+      },
+      "act15d5_02": {
+        "code": "BH-2",
+        "count": 20,
+        "event": "此地之外"
+      },
+      "act15d5_02#f#": {
+        "code": "BH-2",
+        "count": 20,
+        "event": "此地之外"
+      },
+      "act15d5_03": {
+        "code": "BH-3",
+        "count": 30,
+        "event": "此地之外"
+      },
+      "act15d5_03#f#": {
+        "code": "BH-3",
+        "count": 30,
+        "event": "此地之外"
+      },
+      "act15d5_04": {
+        "code": "BH-4",
+        "count": 30,
+        "event": "此地之外"
+      },
+      "act15d5_04#f#": {
+        "code": "BH-4",
+        "count": 30,
+        "event": "此地之外"
+      },
+      "act15d5_05": {
+        "code": "BH-5",
+        "count": 40,
+        "event": "此地之外"
+      },
+      "act15d5_05#f#": {
+        "code": "BH-5",
+        "count": 40,
+        "event": "此地之外"
+      },
+      "act15d5_06": {
+        "code": "BH-6",
+        "count": 40,
+        "event": "此地之外"
+      },
+      "act15d5_06#f#": {
+        "code": "BH-6",
+        "count": 40,
+        "event": "此地之外"
+      },
+      "act15d5_07": {
+        "code": "BH-7",
+        "count": 50,
+        "event": "此地之外"
+      },
+      "act15d5_07#f#": {
+        "code": "BH-7",
+        "count": 50,
+        "event": "此地之外"
+      },
+      "act15d5_08": {
+        "code": "BH-8",
+        "count": 50,
+        "event": "此地之外"
+      },
+      "act15d5_08#f#": {
+        "code": "BH-8",
+        "count": 50,
+        "event": "此地之外"
+      },
+      "act13d0_01": {
+        "code": "FA-1",
+        "count": 20,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_01#f#": {
+        "code": "FA-1",
+        "count": 20,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_02": {
+        "code": "FA-2",
+        "count": 20,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_02#f#": {
+        "code": "FA-2",
+        "count": 20,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_03": {
+        "code": "FA-3",
+        "count": 30,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_03#f#": {
+        "code": "FA-3",
+        "count": 30,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_04": {
+        "code": "FA-4",
+        "count": 30,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_04#f#": {
+        "code": "FA-4",
+        "count": 30,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_05": {
+        "code": "FA-5",
+        "count": 40,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_05#f#": {
+        "code": "FA-5",
+        "count": 40,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_06": {
+        "code": "FA-6",
+        "count": 40,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_06#f#": {
+        "code": "FA-6",
+        "count": 40,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_07": {
+        "code": "FA-7",
+        "count": 50,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_07#f#": {
+        "code": "FA-7",
+        "count": 50,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_08": {
+        "code": "FA-8",
+        "count": 50,
+        "event": "踏寻往昔之风"
+      },
+      "act13d0_08#f#": {
+        "code": "FA-8",
+        "count": 50,
+        "event": "踏寻往昔之风"
+      },
       "act18d0_01": {
         "code": "WD-1",
         "count": 20,

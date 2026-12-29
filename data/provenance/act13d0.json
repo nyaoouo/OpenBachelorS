@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act13d0 and activity.MINISTORY.act13d0, no ungrouped medals, timed story window. https://prts.wiki/w/踏寻往昔之风", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/踏寻往昔之风 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 89b5ce73dbaf75068a307b94adf5c3cd8dd6dcc6579822fb77199c85a159fb68.", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/踏寻往昔之风#旧货市场 EventShopList, 21 rows in page order. Local snapshot SHA-256 89b5ce73dbaf75068a307b94adf5c3cd8dd6dcc6579822fb77199c85a159fb68. First-clear token overrides in opening_stage_drop_calibration.json use the normal and raid rows of the same page.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 20-09-27-11-52-42-b18257 client 1.1.90 with level format json, 8 levels and five route kinds. res_holder supplies img_home_entry and img_home_multi_entry without separate terminal hubs. Local map materials relinked to stock shaders for 2.8.01. See local kit events/act13d0/event.json.", "recorded": "2026-12-29"}
+]

@@ -1,0 +1,35 @@
+{
+  "reopen": {"kind": "story", "type": "MINISTORY", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_332_archet", "char_338_iris", "char_452_bstalk"],
+  "shop": {
+    "name": "当地办事处",
+    "source": "https://prts.wiki/w/此地之外#当地办事处",
+    "groups": [
+      [
+        {"id": "char_108_silent@winter#2", "price": 500, "limit": 1},
+        {"id": "STORY_REVIEW_COIN", "price": 10, "limit": 7},
+        {"id": "30115", "price": 300, "limit": 1},
+        {"id": "32001", "price": 130, "limit": 1},
+        {"id": "30093", "price": 30, "limit": 4},
+        {"id": "30063", "price": 35, "limit": 4},
+        {"id": "30033", "price": 25, "limit": 4}
+      ],
+      [
+        {"id": "4001", "price": 8, "limit": 10, "count": 2000},
+        {"id": "2004", "price": 8, "limit": 5},
+        {"id": "2003", "price": 8, "limit": 5, "count": 2},
+        {"id": "3303", "price": 10, "limit": 5},
+        {"id": "3302", "price": 10, "limit": 5, "count": 2},
+        {"id": "3003", "price": 8, "limit": 5, "count": 4},
+        {"id": "30062", "price": 10, "limit": 5, "count": 2},
+        {"id": "7001", "price": 40, "limit": 5},
+        {"id": "3401", "price": 6, "limit": 10, "count": 10}
+      ],
+      [
+        {"id": "STORY_REVIEW_COIN", "price": 50, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 10}
+      ]
+    ]
+  },
+  "restoration": {"levelBundle": "gamedata/levels/activities/act15d5.ab", "unity2017": true, "routes": ["ITEM_ICON", "TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"], "homeEntrySuffix": null, "hasTheme": false}
+}

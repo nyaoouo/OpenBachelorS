@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act9mini and activity.MINISTORY.act9mini, ungrouped medals and timed story window. https://prts.wiki/w/红松林", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/红松林 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 0a1a08caf5842ec4680c3c124b1f4ce9a9c31e1aa27d76fe60813063587d70ec.", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/红松林#兑奖处 EventShopList, 20 rows in page order. Local snapshot SHA-256 0a1a08caf5842ec4680c3c124b1f4ce9a9c31e1aa27d76fe60813063587d70ec.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 21-10-22-04-26-44-f96b27 client 1.5.81 with level format json, 6 levels and four route kinds. See local kit events/act9mini/inspect.json.", "recorded": "2026-12-29"}
+]

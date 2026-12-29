@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act8mini and activity.MINISTORY.act8mini, ungrouped medals and timed story window. https://prts.wiki/w/如我所见", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "推断", "source": "No boost section in the archived 如我所见 PRTS page or notice. Empty list locally. SHA-256 0ee8333931e3d86180d397a9f5949b0bf78bfb6d68b13ec99a375691519e484f.", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/如我所见#与我所易 EventShopList, 18 rows in page order. Local snapshot SHA-256 0ee8333931e3d86180d397a9f5949b0bf78bfb6d68b13ec99a375691519e484f.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 21-07-19-08-52-45-d4be51 client 1.5.40 with level format json, 7 levels and four route kinds. See local kit events/act8mini/inspect.json. The local events/act8mini/selection.json lists two numbered home entries and no theme. The local hub uses #1.", "recorded": "2026-12-29"}
+]

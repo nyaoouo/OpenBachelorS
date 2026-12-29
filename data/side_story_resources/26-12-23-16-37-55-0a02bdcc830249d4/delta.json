@@ -1,0 +1,972 @@
+{
+  "format": 1,
+  "activity": "act2multi",
+  "bundles": [
+    {
+      "name": "activity/[uc]act2multi.ab",
+      "file": "activity_[uc]act2multi.dat",
+      "memberSha256": "209165f3086e66dd5056329442890a850e1f8fd73d727194f39796b22d0acbda",
+      "metadata": {
+        "hash": "80ea1d2df5a6855832321936a7e5fb95",
+        "md5": "f59bdd59bc1568f422aa296d88440d47"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "file": "anon_99c84424c379d84dce0d363f3a492903.dat",
+      "memberSha256": "73242cdb99f495a4517fe842c6820c9854bdc0e80f7e2aff59d8753e98046e17",
+      "metadata": {
+        "meta": 1,
+        "hash": "c392940c3f3f302699c483f8cc832d7f",
+        "md5": "c392940c3f3f302699c483f8cc832d7f"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+      "file": "arts_maps_map_doss_shore_background_mesh_bg_doss_shore.dat",
+      "memberSha256": "9d031c59a9c53b121eb51cf6cff68ac6cb0bf8a1454cefd2aa4f41b863799863",
+      "metadata": {
+        "hash": "a7172b06f78cf27c9f21592825720428",
+        "md5": "0e04287c57d6af3a019a9e67fc04d456"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "arts/maps/map_doss_shore/boating_water/water_reflectionprobe.ab",
+      "file": "arts_maps_map_doss_shore_boating_water_water_reflectionprobe.dat",
+      "memberSha256": "240dc7f9b1bbb9be7fee21a7dad0874d194f3755231030545647d888af058968",
+      "metadata": {
+        "hash": "09544feea93f8a2060e02b24f3c65cd9",
+        "md5": "f424bcfd063760ce686de01f0f414944"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act2multi/arts/ui/stage/[uc]homeentry.ab",
+      "file": "local_history_act2multi_arts_ui_stage_[uc]homeentry.dat",
+      "memberSha256": "060cef2c8fc669201e9d0ed172c68fab2549812a8ebe66f2cd8288b0db98af7b",
+      "metadata": {
+        "hash": "8a2473a88ecf9070c8138ea8171dbf40",
+        "md5": "8a2473a88ecf9070c8138ea8171dbf40"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_raft_tr_basic_level_act2multi_raft_tr_basic.dat",
+      "memberSha256": "1dbdc8b8590df6f530a322784cd9fa2904d180b8dd6c0b6543b3bc71b32a8be2",
+      "metadata": {
+        "hash": "cf6c6b3a2bef3c28921dff0926b51974",
+        "md5": "8f06c32cc097c0d78b9e9b49c089b798"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_doss_shore/background_mesh/bg_doss_shore.ab",
+          "arts/maps/map_doss_shore/boating_water/water_reflectionprobe.ab",
+          "arts/maps/map_doss_shore/res.2f3d0e.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/maps/watereffectprofile.85c6f2.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "refs/fx/texture/flow.16b2c7.ab",
+          "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata.ab",
+          "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic_lighting_settings.ab",
+          "shaders/dynamicwatertile.65ca13.ab",
+          "shaders/other.1954a6.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/standarddirectional.1ef159.ab",
+          "shaders/stylizedwater.5fbc2c.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_raft_tr_basic_level_act2multi_raft_tr_basic_lightingdata.dat",
+      "memberSha256": "781dd537da016e31c908fd48c6bc358a58ee5ddd680b9615f2d8d4da1a2bf555",
+      "metadata": {
+        "hash": "1120548bdf44e9d8eecb4084a06ff6c7",
+        "md5": "be5f0b730339d20322e335e02032c3d5"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic_lighting_settings.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_raft_tr_basic_level_act2multi_raft_tr_basic_lighting_settings.dat",
+      "memberSha256": "56f02c2b6afc200134a0263d5c9eba38d0c6a8d87589d83f4e8fe51b63be3023",
+      "metadata": {
+        "hash": "0893f2139a6b263ee868648a6db6a31d",
+        "md5": "daa4370402a774bc7fc16776e31e453b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_tr01_level_act2multi_tr01.dat",
+      "memberSha256": "fd9bbcd1503aba34ef71d21a45cc4a0d6665bee6f7a484be43e09d7296bdf77d",
+      "metadata": {
+        "hash": "cfa45c6e6008199d9a15584bab1ea99f",
+        "md5": "49a6732630cdf6cf500726f874519ce0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/effect.749657.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "arts/maps/sceneeffectprofile.7ada76.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.ab",
+          "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01_lighting_settings.ab",
+          "shaders/special.c3e442.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_tr01_level_act2multi_tr01_lightingdata.dat",
+      "memberSha256": "5c997cc26a828e1260f3a45493a08e7d6e82b0b54480f981083bd14b2d9e0c9a",
+      "metadata": {
+        "hash": "7a7834649f76b141a2856698bd1dff03",
+        "md5": "7d6a8df82b233803ba6976901f6de6b3"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01_lighting_settings.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_tr01_level_act2multi_tr01_lighting_settings.dat",
+      "memberSha256": "608d89d0db3969d7295e78c66e8d6737a7b6e272f63351c7a577d4834afd34a4",
+      "metadata": {
+        "hash": "58016c2cd6364a035a95c212a067e2a9",
+        "md5": "ca24e419e0336849fdec81f353bfebfe"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_tr03_level_act2multi_tr03.dat",
+      "memberSha256": "9822ee5287542d8a1cb4e92082d57d1b53eefe1ef21a7edfe5e7c2abf5dbfce7",
+      "metadata": {
+        "hash": "9aa4aa9e80c694789013f4cb6015a68a",
+        "md5": "d0c39642d686ef2906177ccc645d8225"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "[uc]shaders.e9507f.ab",
+          "arts/[pack]common.8dcacb.ab",
+          "arts/maps/map_kxmr/background_mesh/bg_kxmr.9e48c9.ab",
+          "arts/maps/map_kxmr/res.b09411.ab",
+          "arts/maps/map_lm_center/res.d20dc7.ab",
+          "arts/ui/[uc]battlecommon.2de1fa.ab",
+          "arts/ui/[uc]fxcommon.512bd6.ab",
+          "battle/[pack]common.79ac0a.ab",
+          "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.ab",
+          "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03_lighting_settings.ab",
+          "shaders/standard.9dc6bb.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
+        ],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_tr03_level_act2multi_tr03_lightingdata.dat",
+      "memberSha256": "06e3d7f159ac9e949413f1190ce11f1cdc761a98c8597a982a7cde3c31d0df28",
+      "metadata": {
+        "hash": "a08d40665aedab8436dd6534663f6d40",
+        "md5": "17d05b484c63b91c3401067ac90db44c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03_lighting_settings.ab",
+      "file": "scenes_activities_act2multi_level_act2multi_tr03_level_act2multi_tr03_lighting_settings.dat",
+      "memberSha256": "a7e39b60d88b1ddc692e6745d38baa6aa149f5701c147b373ebab0fecad23c4a",
+      "metadata": {
+        "hash": "84aecf83937dd23fed75d386711a0039",
+        "md5": "abb650696a78d2c82599fc3493ec03a9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "spritepack/ui_zone_home_theme_act2multi.ab",
+      "file": "spritepack_ui_zone_home_theme_act2multi.dat",
+      "memberSha256": "a5f84e15ad058d21ccb78abbcab2bcabfacfe3f1f7684cf5417d90c7b913b881",
+      "metadata": {
+        "hash": "386022b9763e70ef47eee4a953ba3047",
+        "md5": "42d4a39a92283776a470f6894c67e2cd"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act2multi/arts/manualphotobg/manualphotobghub",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "manualphotobghub",
+      "path": "dyn/activity/[uc]act2multi/arts/manualphotobg/manualphotobghub.asset"
+    },
+    {
+      "address": "activity/[uc]act2multi/arts/manualphotobg/photobg_season2_outside",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "photobg_season2_outside",
+      "path": "dyn/activity/[uc]act2multi/arts/manualphotobg/photobg_season2_outside.png"
+    },
+    {
+      "address": "activity/[uc]act2multi/arts/manualphotobg/photobg_season2_podium",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "photobg_season2_podium",
+      "path": "dyn/activity/[uc]act2multi/arts/manualphotobg/photobg_season2_podium.png"
+    },
+    {
+      "address": "activity/[uc]act2multi/arts/manualphotobg/photobg_season2_postcarda",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "photobg_season2_postcarda",
+      "path": "dyn/activity/[uc]act2multi/arts/manualphotobg/photobg_season2_postcarda.png"
+    },
+    {
+      "address": "activity/[uc]act2multi/arts/manualphotobg/photobg_season2_postcardb",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "photobg_season2_postcardb",
+      "path": "dyn/activity/[uc]act2multi/arts/manualphotobg/photobg_season2_postcardb.png"
+    },
+    {
+      "address": "activity/[uc]act2multi/arts/manualphotobg/photobg_season2_screen",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "photobg_season2_screen",
+      "path": "dyn/activity/[uc]act2multi/arts/manualphotobg/photobg_season2_screen.png"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/billboard/billboard_fortress",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "billboard_fortress",
+      "path": "dyn/activity/[uc]act2multi/prefabs/billboard/billboard_fortress.prefab"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/billboard/billboard_normal",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "billboard_normal",
+      "path": "dyn/activity/[uc]act2multi/prefabs/billboard/billboard_normal.prefab"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/billboard/billboard_raft",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "billboard_raft",
+      "path": "dyn/activity/[uc]act2multi/prefabs/billboard/billboard_raft.prefab"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/billboard/group_billboard_wide_loop",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "group_billboard_wide_loop",
+      "path": "dyn/activity/[uc]act2multi/prefabs/billboard/group_billboard_wide_loop.prefab"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/billboard/room_mask",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "room_mask",
+      "path": "dyn/activity/[uc]act2multi/prefabs/billboard/room_mask.prefab"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/milestone/main_reward",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "main_reward",
+      "path": "dyn/activity/[uc]act2multi/prefabs/milestone/main_reward.prefab"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/res_holder",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "res_holder",
+      "path": "dyn/activity/[uc]act2multi/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act2multi/prefabs/season_res_collector",
+      "bundle": "activity/[uc]act2multi.ab",
+      "asset": "season_res_collector",
+      "path": "dyn/activity/[uc]act2multi/prefabs/season_res_collector.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act2multi",
+      "bundle": "local/history/act2multi/arts/ui/stage/[uc]homeentry.ab",
+      "asset": "act2multi",
+      "path": "dyn/arts/ui/stage/[uc]homeentry/act2multi.png"
+    },
+    {
+      "address": "arts/ui/stage/hometheme/act2multi",
+      "bundle": "spritepack/ui_zone_home_theme_act2multi.ab",
+      "asset": "act2multi",
+      "path": "dyn/arts/ui/stage/hometheme/act2multi.png"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_01",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_01",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_02",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_02",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_03",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_03",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_04",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_04",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_05",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_05",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_05.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_06",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_06",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_06.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_07",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_07",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_07.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_08",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_08",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_08.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_09",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_09",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_09.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_10",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_10",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_10.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_fortress-hard-01",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_fortress-hard-01",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_fortress-hard-01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_fortress_01",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_fortress_01",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_fortress_01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_fortress_02",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_fortress_02",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_fortress_02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_fortress_rm01",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_fortress_rm01",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_fortress_rm01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_hard-01",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_hard-01",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_hard-01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_hard-02",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_hard-02",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_hard-02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_hard-03",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_hard-03",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_hard-03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_raft_ex_basic",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_ex_basic",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_raft_ex_basic.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_raft_hard_basic",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_basic",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_raft_hard_basic.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_raft_normal_basic",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_normal_basic",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_raft_normal_basic.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_raft_tr_basic",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_tr_basic",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_raft_tr_basic.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_rm01",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_rm01",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_rm01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_rm02",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_rm02",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_rm02.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_rm03",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_rm03",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_rm03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_rm04",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_rm04",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_rm04.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_tr01",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_tr01",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_tr01.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/level_act2multi_tr03",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_tr03",
+      "path": "dyn/gamedata/levels/activities/act2multi/level_act2multi_tr03.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_end-l-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_end-l-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_end-l-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_end-l-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_end-l-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_end-l-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_end-l-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_end-l-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_end-l-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-dr-b-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-dr-b-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-dr-b-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-dr-b-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-dr-b-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-dr-b-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-4",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-4",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-4.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-5",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-5",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-5.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-6",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-6",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-6.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-7",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-7",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-7.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-8",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-8",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-8.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-b-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-b-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-b-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-4",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-b-4",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-4.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-5",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-b-5",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-5.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-6",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-b-6",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-b-6.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-t-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lr-t-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lr-t-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lu-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lu-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lu-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lu-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_mid-lu-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_mid-lu-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_start-r-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_start-r-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_start-r-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-4",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_hard_start-r-4",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/hard/level_act2multi_raft_hard_start-r-4.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_end-l-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_end-l-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_end-l-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_end-l-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_end-l-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_end-l-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_end-l-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_end-l-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_end-l-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-4",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-4",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-4.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-5",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-5",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-5.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-6",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-6",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-6.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-7",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-7",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-7.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-8",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-8",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-8.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-b-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-b-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-b-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-4",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-b-4",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-b-4.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-t-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_mid-lr-t-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_mid-lr-t-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-1",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_start-r-1",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-1.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-2",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_start-r-2",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-2.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-3",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_start-r-3",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-3.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-4",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_start-r-4",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/level_act2multi_raft_start-r-4.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/training/level_act2multi_raft_tr_end-l",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_tr_end-l",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/training/level_act2multi_raft_tr_end-l.bytes"
+    },
+    {
+      "address": "gamedata/levels/activities/act2multi/raftlevels/training/level_act2multi_raft_tr_start-r",
+      "bundle": "anon/99c84424c379d84dce0d363f3a492903.bin",
+      "asset": "level_act2multi_raft_tr_start-r",
+      "path": "dyn/gamedata/levels/activities/act2multi/raftlevels/training/level_act2multi_raft_tr_start-r.bytes"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic",
+      "bundle": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic.ab",
+      "asset": "level_act2multi_raft_tr_basic",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic.unity"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata",
+      "bundle": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/reflectionprobe-0",
+      "bundle": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic_lighting_settings",
+      "bundle": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic_lighting_settings.ab",
+      "asset": "level_act2multi_raft_tr_basic_lighting_settings",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01.ab",
+      "asset": "level_act2multi_tr01",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01.unity"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/reflectionprobe-0",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/reflectionprobe-1",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01_lighting_settings",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01_lighting_settings.ab",
+      "asset": "level_act2multi_tr01_lighting_settings",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr01/level_act2multi_tr01_lighting_settings.asset"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03.ab",
+      "asset": "level_act2multi_tr03",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03.unity"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.ab",
+      "asset": "lightingdata",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.asset"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightmap-0_comp_light",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.ab",
+      "asset": "lightmap-0_comp_light",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightmap-0_comp_light.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightmap-0_comp_shadowmask",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.ab",
+      "asset": "lightmap-0_comp_shadowmask",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightmap-0_comp_shadowmask.png"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/reflectionprobe-0",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.ab",
+      "asset": "reflectionprobe-0",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/reflectionprobe-0.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/reflectionprobe-1",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/lightingdata.ab",
+      "asset": "reflectionprobe-1",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03/reflectionprobe-1.exr"
+    },
+    {
+      "address": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03_lighting_settings",
+      "bundle": "scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03_lighting_settings.ab",
+      "asset": "level_act2multi_tr03_lighting_settings",
+      "path": "dyn/scenes/activities/act2multi/level_act2multi_tr03/level_act2multi_tr03_lighting_settings.asset"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act2multi",
+    "theme": "arts/ui/stage/hometheme/act2multi"
+  },
+  "monoScripts": [
+    {
+      "pathId": -7832252637109412337,
+      "record": "230000004163744d756c74695633547261696e696e67526f6f6d42696c6c626f617264566965770000000000d107a04e76b81c108eeed4dfd56e710f230000004163744d756c74695633547261696e696e67526f6f6d42696c6c626f61726456696577001b000000546f72617070752e41637469766974792e4163744d756c746956330013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": -1206455384930682978,
+      "record": "250000004163744d756c746956334d696c6573746f6e654d61696e5265776172644974656d566965770000000000000016e678141b3eea0599d0c3bd23b5790e250000004163744d756c746956334d696c6573746f6e654d61696e5265776172644974656d566965770000001b000000546f72617070752e41637469766974792e4163744d756c746956330013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 3224403575438827889,
+      "record": "1c0000004163744d756c74695633536561736f6e526573436f6c6c6563746f7200000000f0b02f49ecaf4688219eaa66813e4c761c0000004163744d756c74695633536561736f6e526573436f6c6c6563746f721b000000546f72617070752e41637469766974792e4163744d756c746956330013000000417373656d626c792d4353686172702e646c6c00"
+    },
+    {
+      "pathId": 9175621367985701854,
+      "record": "210000004163744d756c746956334d696c6573746f6e654d61696e5265776172645669657700000000000000ec15e4747d0a787950372c8df8593b41210000004163744d756c746956334d696c6573746f6e654d61696e526577617264566965770000001b000000546f72617070752e41637469766974792e4163744d756c746956330013000000417373656d626c792d4353686172702e646c6c00"
+    }
+  ],
+  "assetMap": []
+}

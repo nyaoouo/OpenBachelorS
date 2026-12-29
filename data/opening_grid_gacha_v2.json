@@ -1,0 +1,5 @@
+{
+  "segmentEnds": [5, 10, 14],
+  "criticalChance": 0.5,
+  "criticalStep": 100
+}

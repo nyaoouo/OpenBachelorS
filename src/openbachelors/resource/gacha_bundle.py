@@ -53,8 +53,13 @@ def decode_lz4(data, swapped):
                 length += extra
                 if extra < 255:
                     break
-        tail = output[-distance:]
-        output += (tail * ((length + distance - 1) // distance))[:length]
+        if length <= distance <= len(output):
+            start = len(output) - distance
+            output += output[start:start + length]
+        else:
+            # Overlapping matches repeat the bytes just written.
+            tail = output[-distance:]
+            output += (tail * ((length + distance - 1) // distance))[:length]
     return output
 
 

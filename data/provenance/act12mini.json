@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act12mini and activity.MINISTORY.act12mini, ungrouped medals and timed story window. https://prts.wiki/w/日暮寻路", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/日暮寻路 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 66d6a64fbfcd939a43bd820a095a4654d039df93c15cb9da9e11d890a0754eef.", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/日暮寻路#银盐连锁超市 EventShopList, 21 rows in page order. Local snapshot SHA-256 66d6a64fbfcd939a43bd820a095a4654d039df93c15cb9da9e11d890a0754eef.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 22-09-13-17-04-17-641944 client 1.8.81 with level format json, 10 levels and four route kinds. See local kit events/act12mini/inspect.json.", "recorded": "2026-12-29"}
+]

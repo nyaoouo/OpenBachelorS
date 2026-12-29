@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "activity_table.basicInfo.act7mini and activity.MINISTORY.act7mini, ungrouped medals and timed story window. https://prts.wiki/w/灯火序曲", "recorded": "2026-12-29"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "https://prts.wiki/w/灯火序曲 活动信赖获取提升干员, names resolved by character_table. Local snapshot SHA-256 3b506327dc925f860536c37b708a88959e944942955d865fede8d006a85b7149.", "recorded": "2026-12-29"},
+  {"target": "/shop", "class": "官方公告", "source": "https://prts.wiki/w/灯火序曲#物资集换处 EventShopList, 20 rows in page order. Local snapshot SHA-256 3b506327dc925f860536c37b708a88959e944942955d865fede8d006a85b7149.", "recorded": "2026-12-29"},
+  {"target": "/restoration", "class": "生成", "source": "Android 21-06-07-07-59-42-6c9a3f client 1.5.20 with level format json, 5 levels and four route kinds. See local kit events/act7mini/inspect.json. The local events/act7mini/selection.json lists two numbered home entries and no theme. The local hub uses #1.", "recorded": "2026-12-29"}
+]

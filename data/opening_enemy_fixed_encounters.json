@@ -11,6 +11,12 @@
         "enemies": ["enemy_1109_uabone", "enemy_1112_emppnt", "enemy_1112_emppnt_2", "enemy_3002_ftrtal"],
         "provenance": "生成。ArknightsGamedata 4cf0cdfdfa28 的同名关卡固定出场与 2.8.01 战报 auto-ops/native/queue-261209-s7/bodies/eg1_r88-261209-112512/finish-1982.json 的 ENCOUNTER 一致，依次为 15、3、3、1。"
     },
+    "main_11-02": {
+        "levelId": "Obt/Main/level_main_11-02",
+        "enemyTotal": 37,
+        "enemies": ["enemy_1267_nhpbr", "enemy_1229_darmy", "enemy_1275_dwlock"],
+        "provenance": "生成。ArknightsGamedata 4cf0cdfdfa28 的同名关卡固定出场与 2.8.01 战报 reruns-device/32/reports/32-112a.json、32-112b.json 的 ENCOUNTER 均一致，依次为 21、14、2。"
+    },
     "act17side_01": {
         "levelId": "Activities/act17side/level_act17side_01",
         "enemyTotal": 24,
