@@ -17743,10 +17743,6 @@
           "path": "26-12-23-16-37-55-24bb093de40d2f28/local_history_act2multi_audio_sound_beta_2_music_act2multiraft_m_bat_act2multiraft.dat"
         },
         {
-          "name": "local/history/act2multi/audio/sound_beta_2/music/act2vmulti/m_sys_act2vmulti_loop.ab",
-          "path": "26-12-23-16-37-55-24bb093de40d2f28/local_history_act2multi_audio_sound_beta_2_music_act2vmulti_m_sys_act2vmulti_loop.dat"
-        },
-        {
           "name": "scenes/activities/act2multi/level_act2multi_raft_tr_basic/level_act2multi_raft_tr_basic.ab",
           "path": "26-12-23-16-37-55-24bb093de40d2f28/scenes_activities_act2multi_level_act2multi_raft_tr_basic_level_act2multi_raft_tr_basic.dat"
         },
@@ -52696,8 +52692,8 @@
     },
     {
       "path": "26-12-23-16-37-55-24bb093de40d2f28/delta.json",
-      "bytes": 50914,
-      "sha256": "24bb093de40d2f2819ec16400aa924f5edba304bd3baf47cbfbd1d5b0d13480b"
+      "bytes": 50037,
+      "sha256": "065e981767a477a3422a9cdf93a06bee2857f8d27c19890c8682eb4745dc3b93"
     },
     {
       "path": "26-12-23-16-37-55-24bb093de40d2f28/local_history_act2multi_arts_ui_stage_[uc]homeentry.dat",
@@ -52732,25 +52728,9 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-24bb093de40d2f28/local_history_act2multi_audio_sound_beta_2_music_act2vmulti_m_sys_act2vmulti_loop.dat",
-      "cdnVersion": "24-05-28-13-45-33-2fd577",
-      "member": "local/history/act2multi/audio/sound_beta_2/music/act2vmulti/m_sys_act2vmulti_loop.ab",
-      "memberSha256": "a37dab63a7c962a5a1dab4f0fbf30a646ebb81e3977f4fdf37cd9b003a865d28",
-      "memberBytes": 1533953,
-      "original": {
-        "file": "audio_sound_beta_2_music_act2vmulti_m_sys_act2vmulti_loop.dat",
-        "bytes": 1529720,
-        "sha256": "cdd403d6cab4a47f116b7f4c9415fc5d9cb34c886d03deb2bcceee3d16ca858a",
-        "member": "audio/sound_beta_2/music/act2vmulti/m_sys_act2vmulti_loop.ab",
-        "memberSha256": "6b75981f33f110ad11d560e7178ee69416b351f87a29b3113fe5a700b8103589",
-        "memberBytes": 1531074
-      },
-      "patch": "patches.zip"
-    },
-    {
       "path": "26-12-23-16-37-55-24bb093de40d2f28/patches.zip",
-      "bytes": 377176,
-      "sha256": "8fa0ec6a94078f978c750721ccac1b6c1346954aeba57aba393499e0edc62dee"
+      "bytes": 376836,
+      "sha256": "49483afa90b2eeccd2381106e5544777c2a3ae74b83fc37ef83a32fae4d889af"
     },
     {
       "path": "26-12-23-16-37-55-24bb093de40d2f28/scenes_activities_act2multi_level_act2multi_raft_tr_basic_level_act2multi_raft_tr_basic.dat",

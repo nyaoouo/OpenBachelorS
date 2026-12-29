@@ -138,10 +138,7 @@ PARTS = {
 
 
 # Restored but not yet played on a client: not offered.
-UNTESTED = {
-    "act4mine", "act2multi", "act2float",
-    "act1vhalfidle",
-}
+UNTESTED = set()
 
 
 def _record(activity_id, data):

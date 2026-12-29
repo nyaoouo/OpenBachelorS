@@ -46,8 +46,8 @@ def _today(player_data, activity_id, timestamp, state, row):
     total = len(row["dailyDataDic"])
     index = min(max(0, elapsed), total - 1)
     result = history["contracts"].get(str(index))
-    # FloatParadeMainDlg reads day while open, day - 1 once closed, even after the last day.
-    available = index == elapsed and result is None
+    # FloatParadeMainDlg reads day while open, day - 1 once closed. A missed last day stays open: the page has no empty result.
+    available = elapsed >= 0 and result is None
     shown = {"day": index if available else index + 1, "canRaffle": available, "result": result}
     if state.copy() != shown:
         state["day"], state["canRaffle"], state["result"] = shown["day"], available, result
