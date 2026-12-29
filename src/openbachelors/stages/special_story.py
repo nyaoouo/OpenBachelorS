@@ -4,6 +4,7 @@ import re
 
 from ..const.filepath import STAGE_TABLE
 from ..content.base import Content
+from ..push_message import message, push
 from .battle_facts import Battle, exits, positive_number
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import grant_mission_reward
@@ -245,6 +246,14 @@ def graduate_special_story(player_data, timestamp: int) -> None:
     show_story_cards(player_data, timestamp)
 
 
+def _show_unlocks(player_data, response, timestamp):
+    show_story_cards(player_data, timestamp)
+    stages = const_json_loader[STAGE_TABLE]["stages"]
+    opened = [key for key in response["unlockStages"] if stages[key]["stageType"] == "SPECIAL_STORY"]
+    if opened:
+        push(response, message("specialStageUnlock", {"unlockList": opened}))
+
+
 def record_special_story_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:
     state = attempt.get("completeState")
     if attempt.get("practice") or type(state) is not int or state < PASSED:
@@ -258,12 +267,12 @@ def record_special_story_battle(player_data, attempt: dict, summary: dict, respo
             if stage_id not in unlocked
         )
     _grant_battle_key_items(player_data, attempt, summary, response, timestamp)
-    show_story_cards(player_data, timestamp)
+    _show_unlocks(player_data, response, timestamp)
 
 
 def record_special_story_story(player_data, stage_id: str, response: dict, timestamp: int) -> None:
     _open_stages_by_reading(player_data, stage_id, response)
-    show_story_cards(player_data, timestamp)
+    _show_unlocks(player_data, response, timestamp)
 
 
 def _open_stages_by_reading(player_data, stage_id, response):

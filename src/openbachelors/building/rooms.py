@@ -4,6 +4,7 @@ from ..const.filepath import BUILDING_DATA, TMPL_JSON
 from ..util.const_json_loader import const_json_loader
 from .efficiency import base_multiplier
 from ..medals.building import record_opening_manufacture_medals, refresh_opening_building_medals
+from ..push_message import message, push
 from ..user.guide import is_opening_feature_unlocked
 from ..mission.missions import ITEM_TABLE, grant_mission_reward, refresh_opening_missions
 from .assistant_report import record_production
@@ -205,6 +206,29 @@ def unlock_opening_music(building, music_id):
         state[music_id] = {"progress": None, "unlock": True}
     elif not state[music_id]["unlock"]:
         state[music_id]["unlock"] = True
+
+
+def _background_music_ids(backgrounds):
+    for music_id, row in const_json_loader[BUILDING_DATA]["musicData"]["musicDatas"]:
+        if row["unlockType"] == "MainBG" and row["unlockParams"][0] in backgrounds:
+            yield music_id
+
+
+def unlock_background_music(player_data, backgrounds=None):
+    if backgrounds is None:
+        from ..user.profile_cosmetics import _record_is_owned
+
+        backgrounds = {key for key, row in player_data["background"]["bgs"] if _record_is_owned("HOME_BACKGROUND", row)}
+    for music_id in _background_music_ids(backgrounds):
+        unlock_opening_music(player_data["building"], music_id)
+
+
+def push_background_music(player_data, response, backgrounds):
+    modified = player_data.sav_pending_delta_json.modified_dict
+    changes = modified.get("building", {}).get("music", {}).get("state", {})
+    unlocked = [key for key in _background_music_ids(backgrounds) if changes.get(key, {}).get("unlock")]
+    if unlocked:
+        push(response, message("buildingUnlockMusic", {"musicIdList": unlocked}))
 
 
 def dormitory_starter_furniture_ids():
@@ -826,7 +850,7 @@ def change_opening_manufacture(player_data, slot_id, formula_id, count, timestam
     return {"change": True}
 
 
-def settle_opening_manufacture(player_data, slot_ids, timestamp):
+def settle_opening_manufacture(player_data, slot_ids, timestamp, *, supplement=0):
     response = {"supplement": 0}
     if not building_available(player_data):
         return building_error("The base is locked")
@@ -835,7 +859,8 @@ def settle_opening_manufacture(player_data, slot_ids, timestamp):
     if "MANUFACTURE" not in rooms:
         return response
     inventory = player_data["inventory"]
-    formulas = const_json_loader[BUILDING_DATA]["manufactFormulas"]
+    config = const_json_loader[BUILDING_DATA]
+    formulas = config["manufactFormulas"]
     events = {}
     settled_runs = 0
     for slot_id, room in rooms["MANUFACTURE"]:
@@ -854,6 +879,10 @@ def settle_opening_manufacture(player_data, slot_ids, timestamp):
             settled_runs += output
             event = f"ManufactureItem:{item_id}"
             events[event] = events.get(event, 0) + count
+            # Local rule: replace only the runs collected, up to the input limit.
+            if supplement and not formula["costs"] and room["remainSolutionCnt"] < config["manufactInputCapacity"]:
+                room["remainSolutionCnt"] = min(room["remainSolutionCnt"] + output, config["manufactInputCapacity"])
+                response["supplement"] = 1
             room["outputSolutionCnt"] = 0
             update_opening_factory(player_data, slot, room, timestamp)
     if events:

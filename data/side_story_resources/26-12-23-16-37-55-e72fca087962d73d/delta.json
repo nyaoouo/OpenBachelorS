@@ -5,20 +5,23 @@
     {
       "name": "activity/[uc]act15d5.ab",
       "file": "activity_[uc]act15d5.dat",
-      "memberSha256": "59a9785549150849dfb4c8a8d66ee1dfa48298aeca6222e73ec4c78915e84862",
+      "memberSha256": "efc3413230084081e210cf8ee322b60a26e620d9936a766d7681fdbc16032ef8",
       "metadata": {
-        "hash": "eb86cfd9bdc805bf4e3434fe198785e7",
-        "md5": "eb86cfd9bdc805bf4e3434fe198785e7"
+        "hash": "699ef70f1cc16110fc958f92584d96e6",
+        "md5": "699ef70f1cc16110fc958f92584d96e6"
       },
       "route": {
         "cacheable": false,
         "direct": [
           "activity/commonassets/favor/favor_up_state.ab",
-          "local/history/act15d5/ui_[uc]stage.ab"
+          "local/history/act15d5/ui_[uc]stage.ab",
+          "activity/commonassets.6b4de3.ab"
         ],
         "closure": [
           "activity/commonassets/favor/favor_up_state.ab",
-          "local/history/act15d5/ui_[uc]stage.ab"
+          "local/history/act15d5/ui_[uc]stage.ab",
+          "activity/commonassets.6b4de3.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
         ]
       }
     },

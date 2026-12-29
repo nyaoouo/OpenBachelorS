@@ -1,13 +1,14 @@
 from collections import Counter
 
 from ..const.filepath import CLIMB_TOWER_TABLE
+from ..push_message import message, push
 from ..util.const_json_loader import const_json_loader
 from .game import (
     grant_opening_tower_materials,
     tower_material_budget,
     tower_error,
 )
-from .records import TOWER_NO_ASSIST_RECORDS
+from .records import TOWER_NO_ASSIST_RECORDS, refresh_opening_tower_records, tower_record
 from .seasons import tower_season, refresh_opening_tower_season
 
 
@@ -56,6 +57,21 @@ def refresh_opening_tower_sweep_flags(player_data, timestamp):
             ))
             if key not in record or record[key] != available:
                 record[key] = available
+
+
+def record_opening_tower_result(player_data, tower_id, is_hard, timestamp):
+    """Only a played layer announces new access. Logins and season refreshes stay silent."""
+    record = tower_record(player_data, tower_id)
+    sweep = "canSweepHard" if is_hard else "canSweep"
+    could_sweep = sweep in record and record[sweep]
+    had_hard = record["unlockHard"]
+    response = {"isNewRecord": refresh_opening_tower_records(player_data)}
+    refresh_opening_tower_sweep_flags(player_data, timestamp)
+    if not had_hard and record["unlockHard"]:
+        push(response, message("towerHardUnlock", {"towerId": tower_id}))
+    if not could_sweep and record[sweep]:
+        push(response, message("towerSweepUnlock", {"towerId": tower_id, "isHard": bool(is_hard)}))
+    return response
 
 
 def tower_sweep_card_debits(player_data, item_id, inst_ids, cost, timestamp):

@@ -152,4 +152,8 @@ def grant_opening_cosmetic(player_data, item_type, item_id, timestamp, *, source
     else:
         for key, value in changes.items():
             ownership[item_id][key] = value
+    if item_type == "HOME_BACKGROUND":
+        from ..building.rooms import unlock_background_music
+
+        unlock_background_music(player_data, (item_id,))
     return CosmeticGrantResult.GRANTED

@@ -36,12 +36,17 @@ async def depot_useFullPotentialItem(player_data, request: Request):
         char = get_owned_operator(player_data, get_char_num_id(char_id))
         if char is None or char["charId"] != char_id:
             raise ItemUseError("未拥有该信件对应的干员")
-        max_rank = const_json_loader[CHARACTER_TABLE][char_id]["maxPotentialLevel"]
+        definition = const_json_loader[CHARACTER_TABLE][char_id]
+        max_rank = definition["maxPotentialLevel"]
         if char["potentialRank"] >= max_rank:
             raise ItemUseError("该干员已达潜能上限")
         consume_opening_inventory_item(player_data, item_id, 1)
     except ItemUseError as error:
         return JSONResponse({"result": 1, "error": str(error)})
 
+    # Only manual use surrenders all of this operator's tokens (retro_table, 私人信件).
+    token = definition["potentialItemId"]
+    if token in player_data["inventory"]:
+        player_data["inventory"][token] = 0
     char["potentialRank"] = max_rank
     return {}

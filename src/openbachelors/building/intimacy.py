@@ -3,12 +3,12 @@ from ..util.const_json_loader import const_json_loader
 from .assistant_report import observe_assistants
 from .rooms import building_error, building_available
 from ..mission.missions import record_opening_mission_progress
-from ..char_build.favor import FAVOR_TABLE, add_opening_trust, load_opening_trust_multiplier
+from ..char_build.favor import FAVOR_TABLE, _alter_group, add_opening_trust, load_opening_trust_multiplier
+from ..push_message import message, push
 
 
 TRUST_CLOCK = "building_trust_clock"
 TRUST_INTERVALS = {"normal": 86400, "assist": 43200, "private": 43200}
-TRUST_RESPONSE = {"normal": "normal", "assist": "assist", "private": "privateRelated"}
 NO_TRUST = {"add": -1, "ts": 0}
 
 
@@ -117,7 +117,7 @@ def claim_opening_trust(player_data, timestamp, inst_id=None, kind=None):
     inst_ids = [str(inst_id)] if inst_id is not None else [key for key, _ in staff]
     kinds = (kind,) if kind is not None else ("assist", "private", "normal")
     multiplier = load_opening_trust_multiplier()
-    counts = dict.fromkeys(TRUST_RESPONSE.values(), 0)
+    counts = dict.fromkeys(TRUST_INTERVALS, 0)
     for category in kinds:
         for key in inst_ids:
             if key not in owned or key not in staff or "bubble" not in staff[key]:
@@ -131,12 +131,37 @@ def claim_opening_trust(player_data, timestamp, inst_id=None, kind=None):
             amount = pending["add"]
             pending["add"] = -1
             if add_opening_trust(troop, key, amount, multiplier=multiplier):
-                counts[TRUST_RESPONSE[category]] += 1
+                counts[category] += 1
     total = sum(counts.values())
+    response = {} if kind is not None else counts
     if total:
         observe_assistants(player_data, timestamp)
         record_opening_mission_progress(player_data, "GainIntimacy", total)
-    return {} if kind is not None else counts
+        emit_assist_full_favor(player_data, response)
+    return response
+
+
+def emit_assist_full_favor(player_data, response):
+    changes = player_data.sav_pending_delta_json.modified_dict["troop"]["chars"]
+    cap = const_json_loader[FAVOR_TABLE]["maxFavor"]
+    reached = {key for key, row in changes.items() if row.get("favorPoint") == cap}
+    if not reached:
+        return
+    assistants = player_data["building"]["assist"].copy()
+    chars = player_data["troop"]["chars"]
+    # The client resolves every seat before handling the message and aborts on an empty one.
+    if any(str(inst_id) not in chars for inst_id in assistants):
+        return
+    previous = player_data.json_with_delta["troop"]["chars"]
+    notified = set()
+    for inst_id in assistants:
+        key = str(inst_id)
+        if key not in reached or key not in previous or previous[key]["favorPoint"] >= cap:
+            continue
+        char_id = chars[key]["charId"]
+        if char_id not in notified:
+            push(response, message("buildingAssistFullFavor", {"charInstId": inst_id}))
+            notified.update(_alter_group(char_id) or (char_id,))
 
 
 def validate_opening_assistant(player_data, index, inst_id):

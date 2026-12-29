@@ -1325,11 +1325,11 @@ class PlayerData(OverlayJson, SavableThing):
         self.sav_delta_json.reset_key(key)
         self.sav_pending_delta_json.reset_key(key)
 
-    def build_delta_response(self):
+    def build_delta_response(self, response=None):
         if self.is_opening and cosmetic_progress_changed(
             self.sav_pending_delta_json.modified_dict
         ):
-            refresh_opening_cosmetic_progress(self, int(faketime()))
+            refresh_opening_cosmetic_progress(self, int(faketime()), response)
         helper_dict = {}
         helper_str = "_"
         recursive_flush_deleted_dict(
@@ -1560,7 +1560,7 @@ def player_data_decorator(func):
                 publish_opening_medal_progress(player_data, int(faketime()), stale_writers)
         delivery.deliver(player_data, json_response, previous_pending_awards, time.time())
 
-        delta_response = player_data.build_delta_response()
+        delta_response = player_data.build_delta_response(json_response)
         if player_data.is_opening:
             content.project_side_story(player_data, delta_response["modified"], delta_response["deleted"])
             for topic in TOPICS:

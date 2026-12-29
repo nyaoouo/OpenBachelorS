@@ -33,6 +33,10 @@ def _publish_moves(state, moves):
     state["uids"] = {name: moved(uid) for name, uid in state["uids"].items()}
     state["friends"] = [sorted(map(moved, pair)) for pair in state["friends"]]
     state["requests"] = [[moved(sender), moved(target)] for sender, target in state["requests"]]
+    if "starFriendList" in state:
+        state["starFriendList"] = {
+            moved(uid): list(map(moved, stars)) for uid, stars in state["starFriendList"].items()
+        }
     if CLUE_DELIVERIES in state:
         deliveries = {}
         for row in state[CLUE_DELIVERIES].values():

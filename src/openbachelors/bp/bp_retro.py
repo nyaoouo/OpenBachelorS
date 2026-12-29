@@ -36,7 +36,7 @@ async def retro_getRetroTrailReward(player_data, request: Request):
     payload = await request.json()
     retro_id, reward_id = payload["retroId"], payload["rewardId"]
     trail = retro_trail(retro_id)
-    items = []
+    response = {"items": []}
     now = int(faketime())
     reward_rows = trail["trailRewardList"] if trail is not None else ()
     reward = next(
@@ -48,20 +48,20 @@ async def retro_getRetroTrailReward(player_data, request: Request):
             result = hook(player_data, retro_id, reward_id, now)
             if result is not None:
                 return {"items": result}
-        return {"items": items}
+        return response
     if (
         now < trail["trailStartTime"] or not retro_reward_supported(retro_id, reward)
         or not retro_opened(player_data, retro_id)
         or retro_stars(player_data, trail) < reward["starCount"]
     ):
-        return {"items": items}
+        return response
     trails = player_data["retro"]["trail"]
     if retro_id not in trails:
         trails[retro_id] = {}
     claimed = trails[retro_id]
     if reward_id not in claimed or not claimed[reward_id]:
-        grant_retro_reward(player_data, reward["rewardItem"], items, now)
+        grant_retro_reward(player_data, reward["rewardItem"], response["items"], now, response=response)
         claimed[reward_id] = 1
     for hook in features.FEATURES.hooks("retro_reward_claimed"):
         hook(player_data, retro_id, reward_id, now)
-    return {"items": items}
+    return response

@@ -105,46 +105,46 @@ async def storyreview_trailReward(player_data, request: Request):
     story_count = len(group["stories"])
     reward_ids = set(payload["rewardIdList"])
     claimed = group["trailRewards"].copy()
-    items = []
+    response = {"items": []}
     for _, reward in trial["rewardList"]:
         reward_id = reward["trialRewardId"]
         if (
             reward_id in reward_ids and reward_id not in claimed
             and story_count >= reward["targetStoryCount"]
         ):
-            grant_retro_reward(player_data, reward["item"], items, now)
+            grant_retro_reward(player_data, reward["item"], response["items"], now, response=response)
             claimed.append(reward_id)
     group["trailRewards"] = claimed
-    return {"items": items}
+    return response
 
 
 @router.post("/storyreview/rewardGroup")
 @player_data_decorator
 async def storyreview_rewardGroup(player_data, request: Request):
-    items = []
+    response = {"items": []}
     if not player_data.is_opening:
-        return {"items": items}
+        return response
     group_id = (await request.json()).get("groupId")
     groups = player_data["storyreview"]["groups"]
     story_groups = const_json_loader[STORY_REVIEW_TABLE]
     if group_id not in groups or group_id not in story_groups:
-        return {"items": items}
+        return response
     group = groups[group_id]
     story_group = story_groups[group_id]
     rewards = story_group["rewards"]
     if not rewards or group["rts"] > 0:
-        return {"items": items}
+        return response
     unlocked = {entry["id"] for _, entry in group["stories"] if entry["uts"] > 0}
     if any(
         story["storyCanShow"] and story["storyId"] not in unlocked
         for _, story in story_group["infoUnlockDatas"]
     ):
-        return {"items": items}
+        return response
     now = int(faketime())
     for _, reward in rewards:
-        grant_retro_reward(player_data, reward, items, now)
+        grant_retro_reward(player_data, reward, response["items"], now, response=response)
     group["rts"] = now
-    return {"items": items}
+    return response
 
 
 @router.post("/story/finishStory")

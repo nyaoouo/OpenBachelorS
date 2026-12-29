@@ -11,6 +11,8 @@ FREE_PULL_USE_TKT = 3
 FREE_PULL_DAY_KEY = "opening_free_pull_day"
 # Client GachaType.UseItem: a single pull paid with a pool-bound single ticket named by itemId.
 SINGLE_TICKET_USE_TKT = 4
+# Client GachaType.ClassicSingleTicket: classic pools also accept ordinary singles with useTkt 1.
+CLASSIC_SINGLE_TICKET_USE_TKT = 6
 # Client RecruitDataConverter.GetAvailGachaSpecialTicket: ticket table per gachaRuleType.
 POOL_TICKET_TABLES = {
     "LIMITED": "limitTenGachaItem",
@@ -189,13 +191,15 @@ def get_opening_gacha_cost(request_json, draw_count, price, *, classic=False, sp
         return None
     if use_tkt == 0:
         return {"diamondShard": draw_count * price}
+    if use_tkt == CLASSIC_SINGLE_TICKET_USE_TKT and classic and draw_count == 1:
+        return {"classicGachaTicket": 1}
     if use_tkt in (1, 2):
         item_id = request_json.get("itemId")
         if item_id is None:
-            if classic:
-                item_id = "classic_gacha_10" if draw_count == 10 else "classic_gacha"
+            if draw_count == 10:
+                item_id = "classic_gacha_10" if classic else "7004"
             else:
-                item_id = "7004" if draw_count == 10 else "7003"
+                item_id = "7003"
         for ticket_id, (field, pulls) in tickets.items():
             if draw_count == pulls and item_id in (ticket_id, field):
                 return {field: 1}

@@ -147,5 +147,12 @@ def grant_emoticon_theme(player_data, theme_id):
         player_data["emoticon"]["unlockTheme"] = [*themes, theme_id]
 
 
+def push_home_bundle_rewards(player_data, response, good_id):
+    from ..user.cosmetic_progress import push_cosmetic_rewards
+
+    if good_id.startswith(HOME_BUNDLE_PREFIX):
+        push_cosmetic_rewards(player_data, response, response["items"])
+
+
 def missing_home_bundle_items(player_data, good):
     return [item for item in good["items"] if not _owns(player_data, item)]

@@ -29,6 +29,7 @@ from ..building.intimacy import (
 )
 from ..building.hire import sync_opening_hire
 from ..mission.missions import record_opening_mission_progress, refresh_opening_missions
+from ..push_message import message, push
 from ..building.rooms import (
     accelerate_opening_manufacture,
     build_opening_room,
@@ -69,6 +70,7 @@ from ..building.meeting import (
     equip_opening_clues,
     remove_opening_board_clue,
     send_opening_clue,
+    send_opening_clues_auto,
     start_opening_info_share,
     sync_opening_meeting,
 )
@@ -175,7 +177,8 @@ async def building_changeManufactureSolution(player_data, request: Request):
 async def building_settleManufacture(player_data, request: Request):
     request_json = await request.json()
     return run_workforce_building_action(
-        player_data, settle_opening_manufacture, request_json.get("roomSlotIdList")
+        player_data, settle_opening_manufacture, request_json.get("roomSlotIdList"),
+        supplement=request_json.get("supplement", 0),
     )
 
 
@@ -416,6 +419,12 @@ async def building_sendClue(player_data, request: Request):
     return run_workforce_building_action(
         player_data, send_opening_clue, payload["friendId"], payload["clueId"]
     )
+
+
+@opening_router.post("/building/sendClueAuto")
+@player_data_decorator
+async def building_sendClueAuto(player_data, request: Request):
+    return run_workforce_building_action(player_data, send_opening_clues_auto)
 
 
 @opening_router.post("/building/receiveClueToStock")
@@ -670,12 +679,18 @@ def apply_workforce_assignments(player_data, planner):
     timestamp = int(faketime())
     sync_opening_base_clock(player_data, timestamp)
     recovering, response = 0, {}
-    for slot_id, staffing in planner(player_data).items():
+    assignments = planner(player_data)
+    for slot_id, staffing in assignments.items():
         response, rested = _seat_room_staff(player_data, slot_id, staffing, timestamp=timestamp)
         recovering += rested
         if response.get("result"):
             break
     _record_recovering(player_data, recovering)
+    if assignments and not response.get("result"):
+        if planner is plan_dorm_rest:
+            push(response, message("buildingBatchRestChar", {"num": recovering}))
+        else:
+            push(response, message("buildingBatchChangeWorkChar", {"num": len(assignments)}))
     return response
 
 

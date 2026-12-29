@@ -9,6 +9,7 @@ from ..content.requests import require_opening_mode
 from ..util.player_data import player_data_decorator
 from ..util.const_json_loader import const_json_loader
 from ..char_build.equipment import battle_stats
+from ..push_message import message, push
 from ..quest.stage import COMPLETE, FAILED, has_cleared_opening_stage, unlock_opening_stages
 from ..resource.stock_base import log_off, log_unsupported
 
@@ -142,6 +143,10 @@ def _sync_clues(player_data, row: dict) -> bool:
     return True
 
 
+def _push_hidden_mission(response, hidden_id, index, state):
+    push(response, message("hideStageMission", {"stageId": hidden_id, "missionIdx": index, "state": state}))
+
+
 def record_hidden_stages_battle(player_data, attempt: dict, summary: dict, response: dict, timestamp: int) -> None:
     # A practice finish records no stage clear, so it carries no mission progress either.
     if attempt["practice"] or attempt["completeState"] == FAILED:
@@ -149,10 +154,13 @@ def record_hidden_stages_battle(player_data, attempt: dict, summary: dict, respo
     if "hideStages" not in player_data["dungeon"]:
         return
     for row in _hidden_rows():
-        _sync_clues(player_data, row)
+        hidden_id = row["stageId"]
+        if _sync_clues(player_data, row) and attempt["firstClear"]:
+            for index, mission in enumerate(row["missions"]):
+                if mission["unlockStageId"] == attempt["stageId"]:
+                    _push_hidden_mission(response, hidden_id, index, 0)
         if attempt["completeState"] != COMPLETE:
             continue
-        hidden_id = row["stageId"]
         for index, mission in enumerate(row["missions"]):
             if mission["missionStageId"] != attempt["stageId"]:
                 continue
@@ -167,6 +175,7 @@ def record_hidden_stages_battle(player_data, attempt: dict, summary: dict, respo
             if rule is not None and _met(rule, _battle_kills(summary)):
                 missions[index]["value"] = missions[index]["target"]
                 hide[hidden_id]["missions"] = missions
+                _push_hidden_mission(response, hidden_id, index, 1)
 
 
 def _played(stages, stage_id: str) -> bool:

@@ -21,6 +21,7 @@ from ..util.assist_ext import (
     profession_lst,
     profession_assist_lst_dict,
 )
+from ..campaign_v2.battle import campaign_replay_stage
 from ..quest.battle import battle_finish, battle_start
 from ..quest.mainline_record import claim_opening_chapter_records
 from ..mission.missions import refresh_opening_missions
@@ -223,25 +224,27 @@ async def quest_saveBattleReplay(player_data, request: Request):
 
     response = {}
 
-    if player_data.extra_save.save_obj.get("cur_stage_id", None) is None:
+    battle_id = request_json.get("battleId")
+    campaign_stage = campaign_replay_stage(player_data, battle_id) if player_data.is_opening else None
+    stage_id = campaign_stage or player_data.extra_save.save_obj.get("cur_stage_id")
+    if stage_id is None:
         return response
 
-    stage_id = player_data.extra_save.save_obj["cur_stage_id"]
-
-    battle_replay = request_json["battleReplay"]
-    if player_data.is_opening:
+    attempt = None
+    if player_data.is_opening and not campaign_stage:
         attempt = player_data.extra_save.save_obj.get(BATTLE_ATTEMPT_KEY)
         if (
-            not attempt or attempt["stageId"] != stage_id or attempt["battleId"] != request_json.get("battleId")
+            not attempt or attempt["stageId"] != stage_id or attempt["battleId"] != battle_id
             or attempt["practice"] or attempt.get("completeState") != 3 or attempt.get("moduleReplayRecorded")
         ):
             return response
 
+    battle_replay = request_json["battleReplay"]
     await player_data.battle_replay_manager.save_battle_replay(stage_id, battle_replay)
     player_data.extra_save.save_obj.get(EXPIRED_REPLAYS, {}).pop(stage_id, None)
 
     player_data["dungeon"]["stages"][stage_id]["hasBattleReplay"] = 1
-    if player_data.is_opening:
+    if attempt:
         record_opening_module_replay(player_data, attempt, decode_battle_replay(battle_replay))
 
     return response

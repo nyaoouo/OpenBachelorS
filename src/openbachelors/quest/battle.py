@@ -3,6 +3,7 @@ from .. import content, features
 from ..util.faketime import faketime
 from ..util.helper import decode_battle_log
 from ..medals.activity_battle import record_opening_activity_battle_medals
+from ..building.intimacy import emit_assist_full_favor
 from ..building.visit import record_opening_assist_clear
 from ..mission.missions import (
     record_opening_battle_missions,
@@ -64,6 +65,8 @@ def battle_finish(player_data, request_json):
         if not attempt["practice"]:
             record_opening_enemy_encounters(player_data, attempt["stageId"], summary)
         trust_changed = award_opening_battle_trust(player_data, attempt, summary)
+        if trust_changed:
+            emit_assist_full_favor(player_data, response)
         record_opening_module_battle(player_data, attempt, summary)
         for hook in content.REGISTRY.hooks("battle_counted"):
             hook(player_data, attempt, summary, response, first_complete)

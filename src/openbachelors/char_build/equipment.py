@@ -111,7 +111,7 @@ def upgrade_opening_module(player_data, char, template_id, equip_id, level):
     slots = node["equip"]
     current = slots[equip_id]["level"] if equip_id in slots and not slots[equip_id]["locked"] else 0
     costs = equip["itemCost"]
-    if level != current + 1 or str(level) not in costs:
+    if level <= current or str(level) not in costs or (current == 0 and level != 1):
         return "invalid_module_level"
     favors = equip["unlockFavors"]
     if favors and str(level) in favors and char["favorPoint"] < favors[str(level)]:
@@ -121,7 +121,8 @@ def upgrade_opening_module(player_data, char, template_id, equip_id, level):
         for _, mission_id in equip["missionList"]:
             if module_mission_count(player_data, mission_id) < module_mission_target(missions[mission_id]):
                 return "module_objective_incomplete"
-    materials, gold = active_growth_cost().materials_and_gold(costs[str(level)].copy())
+    items = (item for rank in range(current + 1, level + 1) for item in costs[str(rank)].copy())
+    materials, gold = active_growth_cost().materials_and_gold(items)
     if not spend_upgrade_cost(player_data, materials, gold):
         return "not_enough_module_materials"
     slots[equip_id] = {"hide": 0, "locked": 0, "level": level}

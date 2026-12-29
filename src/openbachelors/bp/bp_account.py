@@ -36,6 +36,7 @@ from ..building.clue import refresh_opening_clue_flag
 from ..user.cosmetic_progress import refresh_opening_retro_backgrounds
 from ..char_build.equipment import initialize_opening_equipment, refresh_opening_module_missions
 from ..building.facilities import refresh_opening_training_event
+from ..building.rooms import unlock_background_music
 from ..storyreview.review import refresh_opening_story_review
 from ..user.full_open import refresh_full_open, repair_full_open
 from ..user.guide import refresh_opening_guide_progress
@@ -116,7 +117,8 @@ async def account_syncData(request: Request):
     audit = item_audit.begin(request, player_data)
 
     t = int(faketime())
-    refresh_expired_ap_supplies(player_data, t)
+    response = {"result": 0, "ts": t}
+    refresh_expired_ap_supplies(player_data, t, response)
     if player_data.is_opening:
         adopt_campaign_choice(player_data)
         refresh_opening_training_event(player_data, t)
@@ -131,6 +133,7 @@ async def account_syncData(request: Request):
             grant_opening_cosmetic(player_data, "HOME_BACKGROUND", "bg_anniversary_1", t)
         refresh_opening_retro_coins(player_data, t)
         refresh_opening_retro_backgrounds(player_data, t)
+        unlock_background_music(player_data)
         refresh_opening_recal_rune(player_data, t)
         refresh_opening_cash_progress(player_data)
         refresh_contract_wallet(player_data, t)
@@ -194,12 +197,8 @@ async def account_syncData(request: Request):
             topic.project(player_data, player_data_json_obj, None)
         project_reclamation_archive(player_data_json_obj, player_data, full=True)
 
-    response = {
-        "result": 0,
-        "ts": t,
-        "user": player_data_json_obj,
-        "playerDataDelta": {"modified": {}, "deleted": {}},
-    }
+    response["user"] = player_data_json_obj
+    response["playerDataDelta"] = {"modified": {}, "deleted": {}}
     return Response(content=orjson.dumps(response), media_type="application/json")
 
 
@@ -212,7 +211,8 @@ async def account_syncStatus(player_data, request: Request):
     status = player_data["status"]
     modules = request_json.get("modules", 0) if isinstance(request_json, dict) else 0
     delivery.sync_announcement(player_data, modules, result)
-    refresh_expired_ap_supplies(player_data, timestamp)
+    response = {"ts": timestamp, "result": result}
+    refresh_expired_ap_supplies(player_data, timestamp, response)
     if player_data.is_opening:
         refresh_player_opening_ap(player_data, timestamp)
         sync_opening_max_ap(status, timestamp)
@@ -232,7 +232,7 @@ async def account_syncStatus(player_data, request: Request):
             refresh_saved_mode_medals(player_data, timestamp, include_progress=True)
     # The client checks lastRefreshTs again after applying the status delta.
     status["lastRefreshTs"] = timestamp
-    return {"ts": timestamp, "result": result}
+    return response
 
 
 @router.post("/account/syncPushMessage")

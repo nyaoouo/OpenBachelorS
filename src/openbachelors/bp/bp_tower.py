@@ -49,7 +49,7 @@ from ..tower.rewards import (
 )
 from ..tower.seasons import tower_season, refresh_opening_tower_season
 from ..tower.sweep import (
-    refresh_opening_tower_sweep_flags,
+    record_opening_tower_result,
     sweep_opening_tower,
 )
 
@@ -514,9 +514,10 @@ def finish_opening_tower_layer(player_data, data):
         else:
             set_opening_tower_halftime(player_data, details["charRecruitTimes"])
 
-    is_new_record = refresh_opening_tower_records(player_data)
-    if not training:
-        refresh_opening_tower_sweep_flags(player_data, timestamp)
+    if training:
+        response = {"isNewRecord": refresh_opening_tower_records(player_data)}
+    else:
+        response = record_opening_tower_result(player_data, tower_id, hard, timestamp)
         record_opening_tower_dispatch_progress(
             player_data, timestamp,
             dispatch_id=tower_run_dispatch(run), tower_id=tower_id, is_hard=hard,
@@ -526,7 +527,8 @@ def finish_opening_tower_layer(player_data, data):
             squad_char_ids=[card["charId"] for _, card in current["cards"]],
         )
     reward = award_opening_tower_tokens(player_data, None if training else coord, timestamp)
-    return {"isNewRecord": is_new_record, "reward": reward, "show": "1", "trap": []}
+    response.update(reward=reward, show="1", trap=[])
+    return response
 
 
 def set_opening_tower_halftime(player_data, rounds):

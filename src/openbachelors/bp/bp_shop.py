@@ -21,6 +21,7 @@ from ..shop.gp import (
     bundle_purchase_state,
     refresh_bundle_shop,
 )
+from ..shop.home_bundles import push_home_bundle_rewards
 from ..shop.low import low_good_catalog
 from ..shop.ordering import (
     by_field,
@@ -345,7 +346,9 @@ async def shop_buyGPGood(player_data, request: Request):
         _, items = buy_opening_bundle(player_data, payload.get("goodId"), "DIAMOND", int(faketime()))
     except ValueError as error:
         return JSONResponse({"result": 1, "error": str(error)})
-    return {"result": 0, "items": items}
+    response = {"result": 0, "items": items}
+    push_home_bundle_rewards(player_data, response, payload["goodId"])
+    return response
 
 
 @router.post("/shop/getGoodPurchaseState")

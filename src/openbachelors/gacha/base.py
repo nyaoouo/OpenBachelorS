@@ -403,7 +403,7 @@ class AdvancedGachaSimpleManager(AdvancedGachaBasicManager):
             basic_tier_5_pity = self.get_basic_tier_5_pity()
 
             if not basic_tier_5_pity:
-                char_rarity_rank = CharRarityRank.TIER_5
+                char_rarity_rank = max(CharRarityRank.TIER_5, self.get_char_rarity_rank())
 
         return char_rarity_rank, char_id
 

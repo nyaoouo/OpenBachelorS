@@ -305,6 +305,14 @@ def campaign_start(player_data, payload, timestamp):
     return {"result": 0, "battleId": battle_id}
 
 
+def campaign_replay_stage(player_data, battle_id):
+    # The client also offers to save an incomplete annihilation run.
+    attempt = player_data.extra_save.save_obj.get(CAMPAIGN_ATTEMPT)
+    if attempt and attempt["battleId"] == battle_id and attempt["settled"] and not attempt["usedAssist"]:
+        return attempt["stageId"]
+    return None
+
+
 def _campaign_stage_record(stage_id, *, state=0):
     return {
         "stageId": stage_id, "state": state, "completeTimes": 0, "startTimes": 0,

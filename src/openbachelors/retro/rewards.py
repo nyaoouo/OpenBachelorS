@@ -8,6 +8,7 @@ from ..mission.missions import (
     record_full_potential_letter,
 )
 from ..shop.gp import grant_furniture_reward
+from ..push_message import message, push
 from ..user.operator_reward import award_opening_activity_potential, award_opening_operator
 
 
@@ -19,7 +20,7 @@ def full_potential_letter_opens_on_receipt(player_data, item_id):
     return char["potentialRank"] >= const_json_loader[CHARACTER_TABLE][char["charId"]]["maxPotentialLevel"]
 
 
-def grant_retro_reward(player_data, item, items, timestamp):
+def grant_retro_reward(player_data, item, items, timestamp, *, response=None):
     kind = item["type"]
     if kind == "CHAR":
         char_get = award_opening_operator(player_data, item["id"], timestamp)
@@ -34,6 +35,8 @@ def grant_retro_reward(player_data, item, items, timestamp):
     elif kind == "VOUCHER_FULL_POTENTIAL" and full_potential_letter_opens_on_receipt(player_data, item["id"]):
         record_full_potential_letter(player_data, item["id"], item["count"])
         items.append(item.copy())
+        if response is not None:
+            push(response, message("itemDestroyed", {"itemId": item["id"], "count": item["count"]}))
     elif kind in ("FURN", "UNI_COLLECTION"):
         grant_furniture_reward(player_data, item, timestamp)
         items.append(item.copy())

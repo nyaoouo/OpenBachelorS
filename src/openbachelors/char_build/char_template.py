@@ -1,4 +1,5 @@
 from ..const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE, SKIN_TABLE
+from ..push_message import message, push
 from ..util.const_json_loader import ConstJsonLike, const_json_loader
 from .equipment import initialize_opening_equipment
 from .upgrade import meets_phase_level
@@ -86,8 +87,8 @@ def _form_unlocked(player_data, form_id):
     )
 
 
-def repair_unlocked_patch_forms(player_data, timestamp) -> bool:
-    """Add the forms of every patched operator whose unlock stage is passed; True when anything was added."""
+def repair_unlocked_patch_forms(player_data, timestamp, *, response=None) -> bool:
+    """Add eligible forms and notify the stage page only on a first clear."""
     infos = const_json_loader[CHAR_PATCH_TABLE]["infos"]
     changed = False
     for _, char in player_data["troop"]["chars"]:
@@ -101,6 +102,11 @@ def repair_unlocked_patch_forms(player_data, timestamp) -> bool:
             if form_id in templates or not _form_unlocked(player_data, form_id):
                 continue
             templates[form_id] = build_form_template(char, form_id)
+            if response is not None:
+                push(response, message("unlockCharTemplate", {
+                    "instId": char["instId"], "charId": char["charId"],
+                    "templateId": form_id, "changed": False,
+                }))
             added = True
         if added:
             initialize_opening_equipment(char, missions=player_data["equipment"]["missions"])

@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from ..const.filepath import CHARACTER_TABLE, ITEM_TABLE, RES_EXCEL_DIRPATH
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import grant_mission_reward, record_opening_mission_progress
+from ..push_message import message, push
 from ..side_story.reopen import reopened_battle_end
 from ..user.operator_reward import award_opening_operator
 
@@ -13,6 +14,7 @@ SHOP_MONTHS = "opening_shop_months"
 SHOP_CLIENT_TABLE = RES_EXCEL_DIRPATH + "shop_client_table.json"
 MONTHLY_RESET_OFFSET = 4 * 3600
 VOUCHER_DATA = "data/opening_voucher_shop.json"
+LOW_GOODS = "data/low_shop.json"
 CN_TIME = timezone(timedelta(hours=8))
 # Each contractPairs row of VOUCHER_DATA is (year, 4★, 5★), on sale from that 11/01 12:00.
 CONTRACT_PRICES = (150, 600)
@@ -156,6 +158,8 @@ def refresh_opening_shop(player_data, category, timestamp):
             if category == "ES" and entry["id"].startswith(KEPT_ES_GOOD_PREFIX)
         ]
         months[category] = month
+    if category == "LS":
+        _refresh_low_progress(shop[category])
     return shop[category]
 
 
@@ -193,13 +197,29 @@ def finish_ladder_step(state, step_count):
         state["count"] = 1
 
 
-def get_opening_low_groups(shop, catalog):
+def _low_progress(shop, catalog):
     counts = {entry["id"]: entry["count"] for entry in shop["info"].copy()}
     spent = sum(good["price"] * counts.get(good["goodId"], 0) for good in catalog["goodList"])
-    return {
+    groups = [
         group["groupId"] for group in catalog["groupsInfo"]
         if spent >= group["lggThreshold"]
-    }
+    ]
+    return spent, groups
+
+
+def get_opening_low_groups(shop, catalog):
+    _, groups = _low_progress(shop, catalog)
+    return groups
+
+
+def _refresh_low_progress(shop):
+    # The client locks groups after curGroupId and draws progress from the monthly spend.
+    spent, groups = _low_progress(shop, const_json_loader[LOW_GOODS].copy())
+    if "curGroupId" not in shop or shop["curGroupId"] != groups[-1]:
+        shop["curGroupId"] = groups[-1]
+    if "lggCostTotal" not in shop or shop["lggCostTotal"] != spent:
+        shop["lggCostTotal"] = spent
+    return groups
 
 
 def buy_opening_good(player_data, category, goods, good_id, count, timestamp):
@@ -234,4 +254,11 @@ def buy_opening_good(player_data, category, goods, good_id, count, timestamp):
         entry["count"] += count
     shop["info"] = history
     record_opening_mission_progress(player_data, "BuyShopItem", count)
-    return {"result": 0, "items": items}
+    response = {"result": 0, "items": items}
+    if category == "LS":
+        previous = shop["curGroupId"]
+        groups = _refresh_low_progress(shop)
+        unlocked = groups[groups.index(previous) + 1:]
+        if unlocked:
+            push(response, message("unlockNewLowShopGroup", {"groups": unlocked}))
+    return response

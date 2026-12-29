@@ -2,11 +2,12 @@ import json
 import secrets
 from pathlib import Path
 
-from ..const.filepath import BUILDING_DATA, MEDAL_TABLE, OPENING_SAV_DIRPATH
+from ..const.filepath import BUILDING_DATA, GAMEDATA_CONST, MEDAL_TABLE, OPENING_SAV_DIRPATH
 from ..admin.players import profile_view
 from ..util.const_json_loader import const_json_loader
 from ..util.extra_save import BasicExtraSave
 from ..util.faketime import faketime
+from ..util.helper import convert_char_obj_to_assist_char_obj
 from ..building.visit import (
     active_info_share,
     award_opening_party_visit,
@@ -171,7 +172,26 @@ def _friend_medal_board(profile, board):
     return {"type": "EMPTY", "custom": None, "template": None}
 
 
-def friend_card(profile, uid, recent=False, *, info_share=0, info_share_visited=0):
+def _shared_assist(profile, selection):
+    """A friend receives the operator with the skills and modules chosen for support."""
+    if not selection or "charInstId" not in selection:
+        return selection
+    key = str(selection["charInstId"])
+    chars = profile["troop"]["chars"]
+    if key not in chars:
+        return None
+    char = copy_mission_state(chars[key])
+    convert_char_obj_to_assist_char_obj(char)
+    for field in ("skillIndex", "currentEquip", "currentTmpl"):
+        if field in selection:
+            char[field] = selection[field]
+    for form, choice in (selection.get("tmpl") or {}).items():
+        if form in char.get("tmpl", {}):
+            char["tmpl"][form].update(choice)
+    return char
+
+
+def friend_card(profile, uid, recent=False, *, info_share=0, info_share_visited=0, clues=None):
     status = copy_mission_state(profile["status"])
     social = copy_mission_state(profile["social"])
     style = copy_mission_state(profile["nameCardStyle"])
@@ -187,13 +207,11 @@ def friend_card(profile, uid, recent=False, *, info_share=0, info_share_visited=
         "secretary": status["secretary"],
         "secretarySkinId": status["secretarySkinId"],
         "secretarySkinSp": status.get("secretarySkinSp", False),
-        "assistCharList": social["assistCharList"],
-        "board": [],
+        "assistCharList": [_shared_assist(profile, slot) for slot in social["assistCharList"]],
+        **(clues or {"board": [], "clueSendToMe": 0, "clueReceiveFromMe": []}),
         "infoShare": info_share,
         "infoShareVisited": info_share_visited,
         "skin": style["skin"],
-        "clueSendToMe": 0,
-        "clueReceiveFromMe": [],
         "friendPrivate": bool(profile["setting"]["friendPrivate"]),
         "registerTs": status["registerTs"],
         "birthday": status["birthday"],
@@ -202,7 +220,7 @@ def friend_card(profile, uid, recent=False, *, info_share=0, info_share_visited=
         "skinCnt": sum(1 for _ in mapping_items(profile["skin"]["characterSkins"])),
         "furnCnt": sum(1 for _ in mapping_items(profile["building"]["furniture"])),
         "resume": status["resume"],
-        "teamV2": copy_mission_state(profile["dexNav"]["teamV2"]),
+        "teamV2": {team: len(members) for team, members in copy_mission_state(profile["dexNav"]["teamV2"]).items()},
         "medalBoard": _friend_medal_board(profile, social.get("medalBoard")),
         "medalBoardList": [_friend_medal_board(profile, board) for board in social.get("medalBoardList") or ()],
         "nameCardStyle": style,
@@ -212,6 +230,8 @@ def friend_card(profile, uid, recent=False, *, info_share=0, info_share_visited=
 
 
 def get_opening_friend_card(player_data, uid):
+    from ..building.clue import friend_clue_info
+
     state, own = social_context(player_data)
     profile = profile_by_uid(state, uid)
     if profile is None:
@@ -221,6 +241,7 @@ def get_opening_friend_card(player_data, uid):
     return friend_card(
         profile, uid, has_opening_visit_today(player_data, uid),
         info_share=end, info_share_visited=int(visited_opening_party(state, uid, own, party_id, now)),
+        clues=friend_clue_info(profile, state, own, uid, now),
     )
 
 
@@ -258,11 +279,25 @@ def sort_friends(player_data, kind, query=""):
         })
     response = {"result": result}
     if kind == 1:
-        response["starFriendList"] = []
+        response["starFriendList"] = state.get("starFriendList", {}).get(uid, [])
     return response
 
 
+def set_star_friends(player_data, ids):
+    state, uid = social_context(player_data)
+    stars = state.setdefault("starFriendList", {})
+    selected = list(dict.fromkeys(ids))
+    limit = const_json_loader[GAMEDATA_CONST]["maxStarFriendNum"]
+    if len(selected) > limit or not set(selected).issubset(friend_ids(state, uid)):
+        return {"result": 1, "newIdList": stars.get(uid, [])}
+    stars[uid] = selected
+    write_opening_profile(OPENING_SOCIAL_PATH, state)
+    return {"result": 0, "newIdList": selected}
+
+
 def friend_details(player_data, requested, mode):
+    from ..building.clue import friend_clue_info
+
     state, uid = social_context(player_data)
     friends = friend_ids(state, uid)
     if mode == "friends":
@@ -284,6 +319,7 @@ def friend_details(player_data, requested, mode):
         details.append(friend_card(
             profile, other, has_opening_visit_today(player_data, other),
             info_share=end, info_share_visited=int(visited_opening_party(state, other, uid, party_id, now)),
+            clues=friend_clue_info(profile, state, uid, other, now),
         ))
         ids.append(other)
         if mode == "players":
@@ -354,6 +390,10 @@ def delete_opening_friend(player_data, friend_id):
     pair = sorted((uid, friend_id))
     if pair in state["friends"]:
         state["friends"].remove(pair)
+        stars = state.get("starFriendList", {})
+        for owner, other in ((uid, friend_id), (friend_id, uid)):
+            if other in stars.get(owner, []):
+                stars[owner].remove(other)
         write_opening_profile(OPENING_SOCIAL_PATH, state)
     return {}
 

@@ -979,7 +979,7 @@ def settle_opening_battle(player_data, summary):
         refresh_opening_story_review(player_data, timestamp, stage_id=linked_stage_id)
     refresh_opening_story_review(player_data, timestamp, stage_id=stage_id)
     settle_full_open(player_data, stage_id, attempt["firstClear"], timestamp)
-    repair_unlocked_patch_forms(player_data, timestamp)
+    repair_unlocked_patch_forms(player_data, timestamp, response=response if first_pass else None)
     progression.notify_newly_eligible(player_data, before, timestamp)
     return response
 

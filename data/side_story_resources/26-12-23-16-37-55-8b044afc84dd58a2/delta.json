@@ -5,23 +5,26 @@
     {
       "name": "activity/[uc]act13d0.ab",
       "file": "activity_[uc]act13d0.dat",
-      "memberSha256": "a39e5ec98f9fc58e19ded02c15dcc9da222c4217ea98cdb2f4df5480328f7bc8",
+      "memberSha256": "33ce956e24c3edc081a03dff2d1020a1f48a15ea22edc73f640ebd0b341650f4",
       "metadata": {
-        "hash": "821d06cc484cddfca50360dd8ed115ac",
-        "md5": "821d06cc484cddfca50360dd8ed115ac"
+        "hash": "2906c5158a0f9b2838dce3abc656bdb9",
+        "md5": "2906c5158a0f9b2838dce3abc656bdb9"
       },
       "route": {
         "cacheable": false,
         "direct": [
           "activity/commonassets/favor/favor_up_state.ab",
           "local/history/act13d0/ui_[uc]stage.ab",
-          "[uc]shaders.e9507f.ab"
+          "[uc]shaders.e9507f.ab",
+          "activity/commonassets.6b4de3.ab"
         ],
         "closure": [
           "activity/commonassets/favor/favor_up_state.ab",
           "local/history/act13d0/ui_[uc]stage.ab",
           "[uc]shaders.e9507f.ab",
-          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "activity/commonassets.6b4de3.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin"
         ]
       }
     },

@@ -207,11 +207,12 @@ async def user_exchangeDiamondShard(player_data, request: Request):
 @serialize_legacy_player_request
 @player_data_decorator
 async def user_buyAp(player_data, request: Request):
+    response = {"result": 0}
     try:
-        buy_ap(player_data, int(faketime()))
+        buy_ap(player_data, int(faketime()), response)
     except ApRecoveryError as error:
         return JSONResponse({"result": 1, "errMsg": str(error)})
-    return {"result": 0}
+    return response
 
 
 @router.post("/user/useItem")
@@ -224,11 +225,12 @@ async def user_useItems(player_data, request: Request):
         items = [payload]
     else:
         items = payload.get("items") if isinstance(payload, dict) else None
+    response = {"items": []}
     try:
-        use_ap_supplies(player_data, items, int(faketime()))
+        use_ap_supplies(player_data, items, int(faketime()), response)
     except ApRecoveryError as error:
         return JSONResponse({"result": 1, "errMsg": str(error), "items": []})
-    return {"items": []}
+    return response
 
 
 @router.post("/user/login")

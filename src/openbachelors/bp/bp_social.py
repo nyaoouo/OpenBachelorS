@@ -17,6 +17,7 @@ from ..social.friends import (
     friend_details,
     friend_ids,
     name_card_with_status,
+    set_star_friends,
     social_context,
     sort_friends,
     process_opening_friend_request,
@@ -225,7 +226,8 @@ def _requested_medal_board(payload):
 @player_data_decorator
 async def social_setStarFriendList(player_data, request: Request):
     request_json = await request.json()
-
+    if player_data.is_opening:
+        return set_star_friends(player_data, request_json["idList"])
     response = {
         "result": 0,
         "newIdList": [],

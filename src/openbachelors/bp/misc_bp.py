@@ -12,6 +12,7 @@ from ..util.player_data import player_data_decorator
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.faketime import faketime
 from ..quest.addon_battle import finish_opening_training, start_opening_training
+from ..user.cosmetic_progress import push_cosmetic_rewards
 from ..user.gallery import claim_opening_gallery_collection_reward, claim_opening_gallery_first_rewards
 from ..medals.award import claim_opening_medal_reward
 
@@ -469,7 +470,9 @@ async def invite_refreshInviteList(player_data, request: Request):
 async def gallery_getFirstRewards(player_data, request: Request):
     if not player_data.is_opening:
         raise HTTPException(status_code=404)
-    return {"rewards": claim_opening_gallery_first_rewards(player_data, int(faketime()))}
+    response = {"rewards": claim_opening_gallery_first_rewards(player_data, int(faketime()))}
+    push_cosmetic_rewards(player_data, response, response["rewards"])
+    return response
 
 
 @router.post("/gallery/getCollectionRewards")
@@ -478,9 +481,11 @@ async def gallery_getCollectionRewards(player_data, request: Request):
     if not player_data.is_opening:
         raise HTTPException(status_code=404)
     payload = await request.json()
-    return {"rewards": claim_opening_gallery_collection_reward(
+    response = {"rewards": claim_opening_gallery_collection_reward(
         player_data, payload.get("setId"), payload.get("missionId"), int(faketime()),
     )}
+    push_cosmetic_rewards(player_data, response, response["rewards"])
+    return response
 
 
 @router.post("/gallery/getThumbnailUrl")

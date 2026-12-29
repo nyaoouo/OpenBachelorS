@@ -1,9 +1,6 @@
 """/shop/getLowGoodList 资质凭证区."""
 from ..util.const_json_loader import const_json_loader
-from .goods import local_limit
-
-
-LOW_GOODS = "data/low_shop.json"
+from .goods import LOW_GOODS, local_limit
 
 
 def low_good_catalog():

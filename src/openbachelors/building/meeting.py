@@ -12,7 +12,7 @@ from .visit import (
     INFO_SHARE_BASE_END, active_info_share, info_share_duration, info_share_window,
 )
 from .rooms import building_error, building_available
-from .clue import publish_opening_clue, reconcile_opening_clue_transfers, take_opening_clues
+from .clue import publish_duplicate_clues, publish_opening_clue, reconcile_opening_clue_transfers, take_opening_clues
 from ..mission.missions import copy_mission_state, mission_day, record_opening_mission_progress
 from ..util.profile_store import profile_id
 from ..social.friends import get_opening_public_uid
@@ -334,6 +334,16 @@ def claim_opening_daily_clue(player_data, timestamp):
     room["ownStock"] = stock
     room["dailyReward"] = None
     return {}
+
+
+def send_opening_clues_auto(player_data, timestamp):
+    room = get_opening_meeting_action_room(player_data, timestamp)
+    if room is None:
+        return unavailable_meeting_room()
+    response = publish_duplicate_clues(player_data, room, timestamp)
+    if response["count"]:
+        sync_opening_meeting(player_data, timestamp)
+    return response
 
 
 def send_opening_clue(player_data, friend_id, clue_id, timestamp):

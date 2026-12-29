@@ -21,7 +21,7 @@ PITY_RARITY = "TIER_6"
 
 
 def pity_group(pool_id: str, *, customized: Collection[str]) -> tuple[str, PityKind]:
-    if pool_id in professions.POOLS:
+    if pool_id in professions.LOCAL_POOLS:
         return "profession:" + pool_id, "profession"
     if pool_id in customized:
         return "custom:" + pool_id, "custom"
@@ -80,11 +80,11 @@ def _pool_tables():
     for _, pool in gacha_table["gachaPoolClient"]:
         names[pool["gachaPoolId"]] = pool["gachaPoolName"]
         open_times[pool["gachaPoolId"]] = pool["openTime"]
-    names.update((pool.id, pool.title) for pool in professions.POOLS.values())
+    names.update((pool.id, pool.title) for pool in professions.LOCAL_POOLS.values())
     for _, pool in gacha_table["newbeeGachaPoolClient"]:
         names[pool["gachaPoolId"]] = NEWBEE_POOL_NAME
         open_times.pop(pool["gachaPoolId"], None)
-    for pool_id in professions.POOLS:
+    for pool_id in professions.LOCAL_POOLS:
         open_times.pop(pool_id, None)
     return names, open_times
 

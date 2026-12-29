@@ -59,12 +59,6 @@ class LocalGachaManager(AdvancedGachaSimpleManager):
     def get_up_char_id_if_lucky(self, char_rarity_rank):
         return random.choice(self.tiers[char_rarity_rank])
 
-    def pre_gacha_override(self):
-        rank, char_id = super().pre_gacha_override()
-        if rank is not None:
-            rank = max(rank, self.get_char_rarity_rank())
-        return rank, char_id
-
 
 class ProfessionGachaManager(LocalGachaManager):
     def __init__(self, player_data, request_json, response, pool):

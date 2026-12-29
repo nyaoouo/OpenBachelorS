@@ -1,6 +1,7 @@
 from ..const.filepath import BUILDING_DATA
 from ..util.const_json_loader import const_json_loader
 from .rooms import building_error
+from .visit import CLUE_DATA
 from ..user.guide import mapping_items
 from ..mission.missions import mission_day, record_opening_mission_progress
 from ..util.profile_store import profile_id, write_opening_profile
@@ -60,7 +61,7 @@ def reconcile_opening_clue_transfers(player_data, room, timestamp):
             expired_keys.append(key)
     if sent:
         room["ownStock"] = [clue for clue in stock if clue["id"] not in sent]
-        player_data["status"]["socialPoint"] += 20 * len(sent)
+        player_data["status"]["socialPoint"] += const_json_loader[CLUE_DATA]["transferBonus"] * len(sent)
         record_opening_mission_progress(player_data, "SendClue", len(sent))
     if expired_keys:
         # A caller can run multiple clock passes on the same unsaved room.
@@ -101,39 +102,30 @@ def get_opening_clue_box(player_data, timestamp):
     return {"box": list(pending_opening_clues(player_data, state, uid, timestamp).values())}
 
 
-def publish_opening_clue(player_data, room, friend_id, clue_id, timestamp):
-    state, uid = social_context(player_data)
-    deliveries = state.setdefault(CLUE_DELIVERIES, {})
-    key = f"{uid}:{clue_id}"
-    previous = deliveries.get(key)
-    if previous is not None:
-        if previous["target"] == friend_id:
-            return {}
-        return building_error("The clue has already been sent", "building_clue_unavailable")
-    if friend_id not in friend_ids(state, uid):
-        return building_error("The player is not a friend", "building_clue_not_friend")
-    friend = profile_by_uid(state, friend_id)
-    slot_id = const_json_loader[BUILDING_DATA]["meetingSlotId"]
-    if friend is None:
-        return building_error("The friend's meeting room is unavailable", "building_meeting_unavailable")
-    building = friend["building"]
-    slots = building["roomSlots"]
-    rooms = building["rooms"]
-    if (
-        slot_id not in slots
-        or slots[slot_id]["roomId"] != "MEETING"
-        or slots[slot_id]["level"] <= 0
-        or slots[slot_id]["state"] not in (1, 2)
-        or "MEETING" not in rooms
-        or slot_id not in rooms["MEETING"]
-    ):
-        return building_error("The friend's meeting room is unavailable", "building_meeting_unavailable")
+def _recipient_room(friend):
+    from .meeting import meeting_room
 
-    stock = room["ownStock"].copy()
-    clue = next((entry for entry in stock if entry["id"] == clue_id and not entry["inUse"]), None)
-    if clue is None:
-        return building_error("The clue cannot be sent", "building_clue_unavailable")
-    status = player_data["status"]
+    meeting = meeting_room(friend) if friend is not None else None
+    if meeting and meeting[0]["level"] > 0 and meeting[0]["state"] in (1, 2):
+        return meeting[1]
+
+
+def friend_clue_info(profile, state, viewer, peer, timestamp):
+    room = _recipient_room(profile)
+    board = [kind for kind, _ in mapping_items(room["board"])] if room is not None else []
+    received, sent = 0, []
+    for row in state.get(CLUE_DELIVERIES, {}).values():
+        if row["clue"]["ts"] <= timestamp:
+            continue
+        if row["sender"] == peer and row["target"] == viewer:
+            received += 1
+        if row["sender"] == viewer and row["target"] == peer:
+            sent.append(row["clue"]["type"])
+    return {"board": board, "clueSendToMe": received, "clueReceiveFromMe": sent}
+
+
+def _queue_gift(state, uid, status, friend_id, clue, timestamp):
+    clue_id = clue["id"]
     gift = {
         **clue,
         "id": f"gift-{uid}-{clue_id}",
@@ -142,11 +134,58 @@ def publish_opening_clue(player_data, room, friend_id, clue_id, timestamp):
         "nickNum": status["nickNumber"],
         "ts": timestamp + CLUE_LIFETIME,
     }
+    state.setdefault(CLUE_DELIVERIES, {})[f"{uid}:{clue_id}"] = {
+        "sender": uid, "target": friend_id, "ownedId": clue_id, "clue": gift,
+    }
+
+
+def publish_opening_clue(player_data, room, friend_id, clue_id, timestamp):
+    state, uid = social_context(player_data)
+    previous = state.get(CLUE_DELIVERIES, {}).get(f"{uid}:{clue_id}")
+    if previous is not None:
+        if previous["target"] == friend_id:
+            return {}
+        return building_error("The clue has already been sent", "building_clue_unavailable")
+    if friend_id not in friend_ids(state, uid):
+        return building_error("The player is not a friend", "building_clue_not_friend")
+    if _recipient_room(profile_by_uid(state, friend_id)) is None:
+        return building_error("The friend's meeting room is unavailable", "building_meeting_unavailable")
+    stock = room["ownStock"].copy()
+    clue = next((entry for entry in stock if entry["id"] == clue_id and not entry["inUse"]), None)
+    if clue is None:
+        return building_error("The clue cannot be sent", "building_clue_unavailable")
+    _queue_gift(state, uid, player_data["status"], friend_id, clue, timestamp)
     # The recipient can see the committed delivery even if the sender profile save fails.
-    deliveries[key] = {"sender": uid, "target": friend_id, "ownedId": clue_id, "clue": gift}
     write_opening_profile(OPENING_SOCIAL_PATH, state)
     reconcile_opening_clue_transfers(player_data, room, timestamp)
     return {}
+
+
+def publish_duplicate_clues(player_data, room, timestamp):
+    """Keep one loose owned clue per category and give the rest to friends missing it."""
+    stock = {}
+    for clue in room["ownStock"].copy():
+        if not clue["inUse"]:
+            stock.setdefault(clue["type"], []).append(clue)
+    state, uid = social_context(player_data)
+    count = 0
+    for friend_id in friend_ids(state, uid):
+        if not any(len(clues) > 1 for clues in stock.values()):
+            break
+        friend = profile_by_uid(state, friend_id)
+        target = _recipient_room(friend)
+        if target is None:
+            continue
+        pending = pending_opening_clues(friend, state, friend_id, timestamp)
+        waiting = {gift["type"] for gift in pending.values()}
+        for kind, clues in stock.items():
+            if len(clues) > 1 and kind not in target["board"] and kind not in waiting:
+                _queue_gift(state, uid, player_data["status"], friend_id, clues.pop(), timestamp)
+                count += 1
+    if count:
+        write_opening_profile(OPENING_SOCIAL_PATH, state)
+        reconcile_opening_clue_transfers(player_data, room, timestamp)
+    return {"count": count, "soptAdd": count * const_json_loader[CLUE_DATA]["transferBonus"]}
 
 
 def take_opening_clues(player_data, room, clue_ids, timestamp, *, receive):

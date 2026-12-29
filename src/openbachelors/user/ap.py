@@ -4,6 +4,7 @@ from copy import deepcopy
 from ..const.filepath import GAMEDATA_CONST
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import ITEM_TABLE
+from ..push_message import message, push
 from ..quest.stage import refresh_player_opening_ap
 from ..util.player_data import DeltaJson, OverlayJson
 
@@ -29,7 +30,7 @@ def consumable_read_view(player_data):
     return view[key] if key in view else ()
 
 
-def refresh_expired_ap_supplies(player_data, timestamp):
+def refresh_expired_ap_supplies(player_data, timestamp, response):
     supplies = const_json_loader[ITEM_TABLE]["apSupplies"]
     expired = []
     for item_id, stock in consumable_read_view(player_data):
@@ -49,17 +50,18 @@ def refresh_expired_ap_supplies(player_data, timestamp):
         if gained > 0:
             add_ap(status, gained, expiration)
         entry["count"] = 0
+    push(response, message("apSupplyAutoUse", {}))
 
 
-def prepare_ap_recovery(player_data, timestamp):
-    refresh_expired_ap_supplies(player_data, timestamp)
+def prepare_ap_recovery(player_data, timestamp, response):
+    refresh_expired_ap_supplies(player_data, timestamp, response)
     return refresh_player_opening_ap(player_data, timestamp)
 
 
-def buy_ap(player_data, timestamp):
+def buy_ap(player_data, timestamp, response):
     rules = const_json_loader[GAMEDATA_CONST]
     cost, amount = rules["apBuyCost"], rules["oneDiamondAp"]
-    status = prepare_ap_recovery(player_data, timestamp)
+    status = prepare_ap_recovery(player_data, timestamp, response)
     if min(status["androidDiamond"], status["iosDiamond"]) < cost:
         raise ApRecoveryError("剩余源石不足")
     if status["ap"] + amount > rules["apBuyThreshold"]:
@@ -70,7 +72,7 @@ def buy_ap(player_data, timestamp):
     add_ap(status, amount, timestamp)
 
 
-def use_ap_supplies(player_data, items, timestamp):
+def use_ap_supplies(player_data, items, timestamp, response):
     if not isinstance(items, list) or not items:
         raise ApRecoveryError("请选择要使用的理智药剂")
 
@@ -85,7 +87,7 @@ def use_ap_supplies(player_data, items, timestamp):
             raise ApRecoveryError("理智药剂使用数量无效")
         counts[item_id, str(item.get("instId"))] += count
 
-    status = prepare_ap_recovery(player_data, timestamp)
+    status = prepare_ap_recovery(player_data, timestamp, response)
     consumables = player_data["consumable"]
     amount = 0
     for (item_id, inst_id), count in counts.items():
