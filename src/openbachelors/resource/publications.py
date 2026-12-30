@@ -40,7 +40,7 @@ APPLIED_RESOURCE_DRAFT = "appliedResourceDraft"
 BUILT_IN_EFFECTIVE_KEYS = frozenset((
     "sideStoryReopenReason",
     "activeCrisisSeason", "cosmeticCovers", "cosmeticReasons", "cosmeticTab", "cosmeticTabReason", "cosmeticCoverReasons",
-    "cosmeticCoverState", "gachaPoolIds", "gachaInertiaPoolIds", "roguelikeMonthInertia", "growthCostEffective",
+    "cosmeticCoverState", "gachaPoolIds", "gachaInertiaPoolIds", "roguelikeMonthInertia", "campaignInertia", "growthCostEffective",
     "growthCostReason", "classicIcons", "generatorFingerprint", "garrisonArchives", "garrisonMissing", APPLIED_RESOURCE_DRAFT,
     "customOperatorReason", "customOperatorIds", "customOperatorFiles",
 ))

@@ -135,11 +135,12 @@ async def shop_buySocialGood(player_data, request: Request):
 @router.post("/shop/getLowGoodList")
 @player_data_decorator
 async def shop_getLowGoodList(player_data, request: Request):
-    response = low_good_catalog()
-    if player_data.is_opening:
-        keep_in_order("/shop/getLowGoodList")
-        refresh_opening_shop(player_data, "LS", int(faketime()))
-    return response
+    if not player_data.is_opening:
+        return low_good_catalog()
+    now = int(faketime())
+    keep_in_order("/shop/getLowGoodList")
+    refresh_opening_shop(player_data, "LS", now)
+    return low_good_catalog(now)
 
 
 @router.post("/shop/buyLowGood")

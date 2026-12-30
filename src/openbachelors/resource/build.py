@@ -20,6 +20,7 @@ from .patch import (
     AddressEdit, FieldEdit, ResourcePatchError, _apply_routes, _claim, _order_patches, compose, composition_key,
 )
 from .patch_cosmetic_covers import donor_input
+from .patch_campaign import campaign_time_patch
 from .patch_cosmetics import (
     DONOR_MISSING_REASON, Cosmetics, CoverInputs, cosmetic_compilers, cosmetic_hub_name, cosmetic_patches, cover_donor_member,
     load_cover_store,
@@ -64,6 +65,7 @@ class _BuildPlan:
     inertia_input: AssetInput | None
     rogue_month_name: str | None
     rogue_month_input: AssetInput | None
+    campaign_input: tuple[str, AssetInput] | None
     crisis: dict[str, AssetInput]
     icons: dict[str, AssetInput] | None
     rogue: AssetInput | None
@@ -232,6 +234,12 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
             rogue_month_input = sources.input_for_member(stock, rogue_month_name)
     except OPTIONAL_INPUT_ERRORS as error:
         log_off("inertia-roguelike", str(error))
+    campaign_input = None
+    try:
+        name = stock.index.locate("campaign")
+        campaign_input = name, sources.input_for_member(stock, name)
+    except OPTIONAL_INPUT_ERRORS as error:
+        log_off("inertia-annihilation", str(error))
     startup_progress.tick()
     if settings["weeklySupply"]:
         names.add(stock.index.locate("stage"))
@@ -270,7 +278,7 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
     return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
-                      rogue_month_name, rogue_month_input, crisis, icons, rogue, graph, repair, operator, portrait_hub,
+                      rogue_month_name, rogue_month_input, campaign_input, crisis, icons, rogue, graph, repair, operator, portrait_hub,
                       gift_hub, gift_reason, shop_name, shop_input, shop_reason, covers,
                       donor_input() if covers.usable else None)
 
@@ -390,16 +398,21 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refr
                 degraded.append(reason)
         else:
             acquired[plan.inertia_input] = member
-    if plan.rogue_month_input is not None:
+    for item, asset in (
+        ("inertia-roguelike", plan.rogue_month_input),
+        ("inertia-annihilation", plan.campaign_input[1] if plan.campaign_input else None),
+    ):
+        if asset is None or asset in acquired:
+            continue
         member, reason = await _try_optional(
-            sources, plan.rogue_month_input, progress, allow_network=allow_network,
+            sources, asset, progress, allow_network=allow_network,
         )
         if member is None:
-            log_off("inertia-roguelike", reason)
+            log_off(item, reason)
             if sources.online_bootstrap:
                 degraded.append(reason)
         else:
-            acquired[plan.rogue_month_input] = member
+            acquired[asset] = member
     donor_reason = None
     if plan.donor is not None and plan.donor not in acquired:
         donor, _ = await _try_optional(
@@ -537,6 +550,17 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
         else:
             rogue_month, rogue_month_inertia = rogue_month_patch(name, members[name])
 
+    campaign, campaign_inertia = None, []
+    if plan.campaign_input and plan.campaign_input[1] in acquired:
+        name, asset = plan.campaign_input
+        try:
+            members[name] = sources.read_member(stock, name, acquired[asset])
+            campaign, campaign_inertia = campaign_time_patch(name, members[name])
+        except OPTIONAL_INPUT_ERRORS as error:
+            log_off("inertia-annihilation", str(error))
+            if sources.online_bootstrap:
+                degraded.append(str(error))
+
     def read_history(asset):
         return _read_object(acquired[asset]) if asset in acquired else None
 
@@ -583,7 +607,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     growth, growth_reason = growth_cost_patch(stock.index, members.__getitem__, growth_cost)
     if growth_reason is not None:
         record_warning(GROWTH_PATCH, growth_reason)
-    patches = [patch for patch in (gacha, weekly, history, crisis, rogue, rogue_month, growth) if patch is not None]
+    patches = [patch for patch in (gacha, weekly, history, crisis, rogue, rogue_month, campaign, growth) if patch is not None]
     icons = plan.icons and all(asset in acquired for asset in plan.icons.values())
     if icons:
         hub = stock.index.by_logical(RUNE_HUB)
@@ -602,6 +626,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  cosmeticTabReason=cosmetic.tab_reason, cosmeticCoverReasons=cosmetic.cover_reasons,
                  cosmeticCoverState=cosmetic.cover_state, gachaPoolIds=plan.pool_ids,
                  gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
+                 campaignInertia=campaign_inertia,
                  growthCostEffective=growth_cost is not None and growth_reason is None,
                  growthCostReason=growth_reason, classicIcons=None if plan.icons is None else bool(icons))
     added.update(garrison.append(patches, plan.garrison, stock, sources, acquired, members, _read_object, plan.window))

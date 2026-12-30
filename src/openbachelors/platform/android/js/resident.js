@@ -3970,9 +3970,9 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     }
     let installed = 0;
     let skipped = 0;
-    for (const install2 of hooks) {
+    for (const install3 of hooks) {
       try {
-        install2();
+        install3();
         installed++;
       } catch (error) {
         skipped++;
@@ -4685,6 +4685,85 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     }
   }
   var enemyNumbers = { name: "enemy_numbers", install };
+
+  // src/resident/campaign_jump_time.ts
+  function install2() {
+    const image = Il2Cpp.domain.assembly("Assembly-CSharp").image;
+    const view = image.class("Torappu.UI.Campaign.CampaignZoneMapJumpView");
+    const render2 = view.method("RenderView", 1);
+    const row = image.class("Torappu.UI.Campaign.CampaignZoneJumpViewModel");
+    const stage = row.field("mapViewModel").type.class;
+    const kind = stage.field("stageType").type.class;
+    const rotate = kind.field("ROTATE").value.field("value__").value;
+    const training = kind.field("TRAINING").value.field("value__").value;
+    const end = image.class("Torappu.CampaignDataUtil").method("GetStageEndTs", 1);
+    const now = Il2Cpp.domain.assembly("Torappu.Common").image.class("Torappu.DateTimeUtil").method("get_timeStampNow", 0);
+    if (render2.isStatic || render2.virtualAddress.isNull() || render2.returnType.enumValue !== Il2Cpp.Type.Enum.VOID || !render2.parameters[0].type.class.generics[0]?.handle.equals(row.handle) || stage.field("stageId").type.class.name !== "String" || stage.field("endTs").type.enumValue !== Il2Cpp.Type.Enum.LONG || !end.isStatic || end.parameters[0].type.class.name !== "String" || end.returnType.enumValue !== Il2Cpp.Type.Enum.LONG || !now.isStatic || now.returnType.enumValue !== Il2Cpp.Type.Enum.LONG) {
+      throw new Error(`unexpected campaign signature ${render2} / ${end}`);
+    }
+    for (const field of ["_rotateRemainText", "_trainRemainText", "_clockIcon"]) {
+      view.field(field).type.class.method("set_enabled", 1);
+    }
+    const load = image.class("Torappu.CampaignDataUtil").method("LoadStageEndTimes", 0);
+    const player = image.class("Torappu.PlayerData");
+    const instance = player.method("get_instance", 0);
+    const data = player.method("get_data", 0);
+    const open = data.returnType.class.field("campaign").type.class.field("open").type.class;
+    const put = load.returnType.class.method("set_Item", 2);
+    if (!load.isStatic || load.virtualAddress.isNull() || !instance.isStatic || data.isStatic || open.field("rotateGroup").type.class.name !== "String" || open.field("rotate").type.class.name !== "String" || put.parameters[0].type.class.name !== "String" || put.parameters[1].type.enumValue !== Il2Cpp.Type.Enum.LONG) {
+      throw new Error(`unexpected campaign dictionary ${load} / ${put}`);
+    }
+    load.implementation = function() {
+      const campaign = instance.invoke().method("get_data", 0).invoke().field("campaign").value;
+      const info = campaign.field("open").value;
+      const group = info.field("rotateGroup");
+      const original = group.value;
+      const id = info.field("rotate").value;
+      if (original.isNull() || id.isNull())
+        return load.invoke();
+      const keep = original.object.ref(false);
+      let times;
+      try {
+        group.value = new Il2Cpp.String(ptr(0));
+        times = load.invoke();
+      } finally {
+        group.value = original;
+        keep.free();
+      }
+      if (!times.isNull())
+        times.method("set_Item", 2).invoke(id, end.invoke(id));
+      return times;
+    };
+    render2.implementation = function(list) {
+      const panel = this;
+      let hideRotate = false;
+      let hideTraining = false;
+      try {
+        const entries = list;
+        const items = entries.field("_items").value;
+        const count = entries.field("_size").value;
+        const time = now.invoke();
+        for (let i = 0; i < count; i++) {
+          const map = items.get(i).field("mapViewModel").value;
+          const type = map.field("stageType").value.field("value__").value;
+          if (map.field("endTs").value.compare(time) > 0)
+            continue;
+          if (type === rotate)
+            hideRotate = true;
+          if (type === training) {
+            hideTraining = true;
+          }
+        }
+      } catch (error) {
+        log(`campaign_jump_time skipped: ${error}`);
+      }
+      panel.method("RenderView", 1).invoke(list);
+      panel.field("_rotateRemainText").value.method("set_enabled", 1).invoke(!hideRotate);
+      panel.field("_trainRemainText").value.method("set_enabled", 1).invoke(!hideTraining);
+      panel.field("_clockIcon").value.method("set_enabled", 1).invoke(!hideTraining);
+    };
+  }
+  var campaignJumpTime = { name: "campaign_jump_time", install: install2 };
 
   // src/common/fd_os.ts
   var OPEN_FLAGS = 525377;
@@ -5673,6 +5752,7 @@ ${stackText(stackTrace, Log, error)}`);
   var startedAt = Date.now();
   var HOOKS = [
     enemyNumbers,
+    campaignJumpTime,
     {
       name: "sign_check_noop",
       install() {

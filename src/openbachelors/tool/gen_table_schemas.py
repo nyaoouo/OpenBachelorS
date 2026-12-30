@@ -12,6 +12,7 @@ TABLE_FILES = {
     "retro": "FBS/retro_table.fbs",
     "medal": "FBS/medal_table.fbs",
     "item": "FBS/item_table.fbs",
+    "campaign": "FBS/campaign_table.fbs",
 }
 OUTPUT = Path(__file__).resolve().parent.parent / "resource" / "table_schemas.py"
 GARRISON_FILES = {name: f"FBS/{name}_table.fbs" for name in ("activity", "stage", "zone", "arkvent")}

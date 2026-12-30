@@ -163,6 +163,7 @@ async def account_syncData(request: Request):
         player_data.extra_save.save_obj.pop("opening_action_receipts", None)
     adopt_tower_choice(player_data, t)
     log_in_crisis(player_data, t)
+    player_data["status"]["lastOnlineTs"] = t
     player_data["status"]["lastRefreshTs"] = t
 
     battle_replay_lst = await available_battle_replays(player_data)

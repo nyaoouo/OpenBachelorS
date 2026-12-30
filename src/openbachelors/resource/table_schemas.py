@@ -1,6 +1,6 @@
-"""Client table layouts of the vendored retro, medal and item table schema revisions. Generated; never edit.
+"""Client table layouts of the vendored retro, medal, item and campaign table schema revisions. Generated; never edit.
 
-Derived from FBS/retro_table.fbs, FBS/medal_table.fbs, FBS/item_table.fbs of
+Derived from FBS/retro_table.fbs, FBS/medal_table.fbs, FBS/item_table.fbs, FBS/campaign_table.fbs of
 OpenArknightsFBS (https://github.com/MooncellWiki/OpenArknightsFBS), at these commits:
   f05471a  f05471ac6d2f2d5a9e249dc7b6cf8cde30880bb0
 That repository carries no licence file (its README has no licence section); the layouts are vendored
@@ -16,6 +16,7 @@ SOURCE = {
         "retro": "FBS/retro_table.fbs",
         "medal": "FBS/medal_table.fbs",
         "item": "FBS/item_table.fbs",
+        "campaign": "FBS/campaign_table.fbs",
     },
     "commits": {
         "f05471a": "f05471ac6d2f2d5a9e249dc7b6cf8cde30880bb0",
@@ -746,6 +747,150 @@ TABLES = {
             ("itemShopNameDict", "[dict__string__string]"),
         ),
     ),
+    "clz_Torappu_CampaignData_BreakRewardLadder": (
+        (
+            ("killCnt", "int"), ("breakFeeAdd", "int"), ("rewards", "[clz_Torappu_ItemBundle]"),
+        ),
+    ),
+    "clz_Torappu_CampaignData_CampaignDropInfo": (
+        (
+            ("firstPassRewards", "[clz_Torappu_ItemBundle]"), ("passRewards", "[list_clz_Torappu_WeightItemBundle]"),
+            ("displayDetailRewards", "[clz_Torappu_StageData_DisplayDetailRewards]"),
+        ),
+    ),
+    "clz_Torappu_CampaignData_DropLadder": (
+        (
+            ("killCnt", "int"), ("dropInfo", "clz_Torappu_CampaignData_CampaignDropInfo"),
+        ),
+    ),
+    "clz_Torappu_CampaignData_GainLadder": (
+        (
+            ("killCnt", "int"), ("apFailReturn", "int"), ("favor", "int"), ("expGain", "int"), ("goldGain", "int"),
+            ("displayDiamondShdNum", "int"),
+        ),
+    ),
+    "clz_Torappu_CampaignData_DropGainInfo": (
+        (
+            ("dropLadders", "[clz_Torappu_CampaignData_DropLadder]"),
+            ("gainLadders", "[clz_Torappu_CampaignData_GainLadder]"),
+            ("displayRewards", "[clz_Torappu_StageData_DisplayRewards]"),
+            ("displayDetailRewards", "[clz_Torappu_StageData_DisplayDetailRewards]"),
+        ),
+    ),
+    "dict__enum__Torappu_CampaignStageType__clz_Torappu_CampaignData_DropGainInfo": (
+        (
+            ("key", "enum__Torappu_CampaignStageType"), ("value", "clz_Torappu_CampaignData_DropGainInfo"),
+        ),
+    ),
+    "clz_Torappu_CampaignData": (
+        (
+            ("stageId", "string"), ("isSmallScale", "int"),
+            ("breakLadders", "[clz_Torappu_CampaignData_BreakRewardLadder]"), ("isCustomized", "bool"),
+            ("dropGains", "[dict__enum__Torappu_CampaignStageType__clz_Torappu_CampaignData_DropGainInfo]"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CampaignData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CampaignData"),
+        ),
+    ),
+    "clz_Torappu_CampaignGroupData": (
+        (
+            ("groupId", "string"), ("activeCamps", "[string]"), ("startTs", "long"), ("endTs", "long"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CampaignGroupData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CampaignGroupData"),
+        ),
+    ),
+    "clz_Torappu_CampaignRegionData": (
+        (
+            ("id", "string"), ("isUnknwon", "int"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CampaignRegionData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CampaignRegionData"),
+        ),
+    ),
+    "clz_Torappu_CampaignZoneData": (
+        (
+            ("id", "string"), ("name", "string"), ("regionId", "string"), ("templateId", "string"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CampaignZoneData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CampaignZoneData"),
+        ),
+    ),
+    "clz_Torappu_CampaignMissionData": (
+        (
+            ("id", "string"), ("sortId", "int"), ("param", "[string]"), ("description", "string"),
+            ("breakFeeAdd", "int"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CampaignMissionData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CampaignMissionData"),
+        ),
+    ),
+    "clz_Torappu_CampaignConstTable": (
+        (
+            ("systemPreposedStage", "string"), ("rotateStartTime", "long"), ("rotatePreposedStage", "string"),
+            ("zoneUnlockStage", "string"), ("firstRotateRegion", "string"), ("sweepStartTime", "long"),
+        ),
+    ),
+    "clz_Torappu_CampaignRotateOpenTimeData": (
+        (
+            ("groupId", "string"), ("stageId", "string"), ("mapId", "string"), ("unknownRegions", "[string]"),
+            ("duration", "int"), ("startTs", "long"), ("endTs", "long"),
+        ),
+    ),
+    "clz_Torappu_CampaignTrainingOpenTimeData": (
+        (
+            ("groupId", "string"), ("stages", "[string]"), ("startTs", "long"), ("endTs", "long"),
+        ),
+    ),
+    "clz_Torappu_CampaignTrainingAllOpenTimeData": (
+        (
+            ("groupId", "string"), ("startTs", "long"), ("endTs", "long"),
+        ),
+    ),
+    "clz_UnityEngine_Vector2": (
+        (
+            ("x", "float"), ("y", "float"),
+        ),
+    ),
+    "clz_Torappu_CampaignStageMapData": (
+        (
+            ("position", "clz_UnityEngine_Vector2"),
+        ),
+    ),
+    "dict__string__clz_Torappu_CampaignStageMapData": (
+        (
+            ("key", "string"), ("value", "clz_Torappu_CampaignStageMapData"),
+        ),
+    ),
+    "dict__string__list_dict__string__clz_Torappu_CampaignStageMapData": (
+        (
+            ("key", "string"), ("value", "[dict__string__clz_Torappu_CampaignStageMapData]"),
+        ),
+    ),
+    "clz_Torappu_CampaignTable": (
+        (
+            ("campaigns", "[dict__string__clz_Torappu_CampaignData]"),
+            ("campaignGroups", "[dict__string__clz_Torappu_CampaignGroupData]"),
+            ("campaignRegions", "[dict__string__clz_Torappu_CampaignRegionData]"),
+            ("campaignZones", "[dict__string__clz_Torappu_CampaignZoneData]"),
+            ("campaignMissions", "[dict__string__clz_Torappu_CampaignMissionData]"),
+            ("stageIndexInZoneMap", "[dict__string__int]"), ("campaignConstTable", "clz_Torappu_CampaignConstTable"),
+            ("campaignRotateStageOpenTimes", "[clz_Torappu_CampaignRotateOpenTimeData]"),
+            ("campaignTrainingStageOpenTimes", "[clz_Torappu_CampaignTrainingOpenTimeData]"),
+            ("campaignTrainingAllOpenTimes", "[clz_Torappu_CampaignTrainingAllOpenTimeData]"),
+            ("campaignZoneMapData", "[dict__string__list_dict__string__clz_Torappu_CampaignStageMapData]"),
+        ),
+    ),
 }
 
 # enum name -> distinct (base type, ((member, value), ...)) layouts
@@ -982,6 +1127,11 @@ ENUMS = {
             ("NONE", 0), ("DIVIDE", 1),
         )),
     ),
+    "enum__Torappu_CampaignStageType": (
+        ("int", (
+            ("NONE", 0), ("PERMANENT", 1), ("ROTATE", 2), ("TRAINING", 3),
+        )),
+    ),
 }
 
 # revision -> logical table -> (root table, {table name: TABLES variant}, {enum name: ENUMS variant})
@@ -1097,6 +1247,32 @@ LAYOUTS = {
                 "enum__Torappu_ItemClassifyType": 0, "enum__Torappu_ItemType": 0, "enum__Torappu_OccPer": 0,
                 "enum__Torappu_BuildingData_RoomType": 0, "enum__Torappu_ItemDropShopType": 0,
                 "enum__Torappu_VoucherDisplayType": 0,
+            },
+        ),
+        "campaign": (
+            "clz_Torappu_CampaignTable",
+            {
+                "clz_Torappu_ItemBundle": 0, "clz_Torappu_CampaignData_BreakRewardLadder": 0,
+                "clz_Torappu_WeightItemBundle": 0, "list_clz_Torappu_WeightItemBundle": 0,
+                "clz_Torappu_StageData_DisplayDetailRewards": 0, "clz_Torappu_CampaignData_CampaignDropInfo": 0,
+                "clz_Torappu_CampaignData_DropLadder": 0, "clz_Torappu_CampaignData_GainLadder": 0,
+                "clz_Torappu_StageData_DisplayRewards": 0, "clz_Torappu_CampaignData_DropGainInfo": 0,
+                "dict__enum__Torappu_CampaignStageType__clz_Torappu_CampaignData_DropGainInfo": 0,
+                "clz_Torappu_CampaignData": 0, "dict__string__clz_Torappu_CampaignData": 0,
+                "clz_Torappu_CampaignGroupData": 0, "dict__string__clz_Torappu_CampaignGroupData": 0,
+                "clz_Torappu_CampaignRegionData": 0, "dict__string__clz_Torappu_CampaignRegionData": 0,
+                "clz_Torappu_CampaignZoneData": 0, "dict__string__clz_Torappu_CampaignZoneData": 0,
+                "clz_Torappu_CampaignMissionData": 0, "dict__string__clz_Torappu_CampaignMissionData": 0,
+                "dict__string__int": 0, "clz_Torappu_CampaignConstTable": 0,
+                "clz_Torappu_CampaignRotateOpenTimeData": 0, "clz_Torappu_CampaignTrainingOpenTimeData": 0,
+                "clz_Torappu_CampaignTrainingAllOpenTimeData": 0, "clz_UnityEngine_Vector2": 0,
+                "clz_Torappu_CampaignStageMapData": 0, "dict__string__clz_Torappu_CampaignStageMapData": 0,
+                "dict__string__list_dict__string__clz_Torappu_CampaignStageMapData": 0,
+                "clz_Torappu_CampaignTable": 0,
+            },
+            {
+                "enum__Torappu_ItemType": 0, "enum__Torappu_CampaignStageType": 0, "enum__Torappu_StageDropType": 0,
+                "enum__Torappu_OccPer": 0,
             },
         ),
     },
