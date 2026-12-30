@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "User request of 2026-12-30 to reopen side story events. res/excel/activity_table.json basicInfo.act28sre identifies 不义之财 复刻 as a TYPE_ACT9D0 rerun with medalGroupActivity28side. The rerun page comes from historical resources.", "recorded": "2026-12-30"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 不义之财2024 https://prts.wiki/w/%E4%B8%8D%E4%B9%89%E4%B9%8B%E8%B4%A22024 revid 430447, section 巨塔下的棚屋: the EventShopList block, 24 rows in page order", "recorded": "2026-12-30"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 不义之财2024 https://prts.wiki/w/%E4%B8%8D%E4%B9%89%E4%B9%8B%E8%B4%A22024 revid 430447: the 活动信赖获取提升干员 list", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "Official resources 24-09-23-11-27-19-c6564b for the rerun page. res/excel/retro_table.json links permanent_sidestory_22_Come_Catastrophes_or_Wakes_of_Vultures to act28side and act28sre. All 28 stage IDs and 17 distinct level IDs agree with stage_table.json. The rerun uses the permanent levels of act28side.", "recorded": "2026-12-30"}
+]

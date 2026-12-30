@@ -1021,16 +1021,22 @@ def claim_opening_side_story_missions(player_data, activity_id, mission_ids, *, 
             progress["value"] >= progress["target"] for _, progress in mission["progress"]
         ):
             continue
-        rewards = rules[mission_id]["rewards"]
+        # Early events use NONE both for labels beside real rewards and for the event currency.
+        rewards = [
+            {**reward.copy(), "type": "ACTIVITY_ITEM"}
+            if reward["type"] == "NONE" and token_id and reward["id"] == token_id else reward
+            for _, reward in rules[mission_id]["rewards"]
+            if reward["type"] != "NONE" or reward["count"] != 0
+        ]
         if any(
             reward["type"] in activity_items
             and (not play.item_allowed(activity_id, reward) if play is not None and play.item_allowed is not None else
                  not shop_exists or reward["id"] != token_id or reward["count"] <= 0)
-            for _, reward in rewards
+            for reward in rewards
         ):
             log_off(f"activity-mission:{mission_id}", "当前活动无法发放任务代币。")
             continue
-        for _, reward in rewards:
+        for reward in rewards:
             if reward["type"] in activity_items:
                 if play is not None and play.grant_item is not None:
                     play.grant_item(player_data, activity_id, reward)

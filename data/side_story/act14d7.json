@@ -1,0 +1,10 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT5D0", "resources": "delta", "medals": "table"},
+  "restoration": {
+    "hasTheme": false,
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act5d0",
+    "routes": ["ITEM_ICON", "ZONE_MAP"]
+  }
+}

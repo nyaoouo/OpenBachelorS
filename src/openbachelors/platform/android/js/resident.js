@@ -3857,6 +3857,9 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
 
   // src/resident/java-hooks.ts
   var parameters = {};
+  function localServer() {
+    return parameters.no_proxy ? void 0 : parameters.proxy_url?.replace(/\/+$/, "");
+  }
   function proxyUrl(url) {
     if (!parameters.proxy_url || parameters.no_proxy || !url.startsWith("https://") && !url.startsWith("http://")) {
       return url;
@@ -3970,9 +3973,9 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     }
     let installed = 0;
     let skipped = 0;
-    for (const install3 of hooks) {
+    for (const install4 of hooks) {
       try {
-        install3();
+        install4();
         installed++;
       } catch (error) {
         skipped++;
@@ -4764,6 +4767,191 @@ ${this.isEnum ? `enum` : this.isStruct ? `struct` : this.isInterface ? `interfac
     };
   }
   var campaignJumpTime = { name: "campaign_jump_time", install: install2 };
+
+  // src/resident/opening_film.ts
+  var FLAG_HARDWARE_ACCELERATED = 16777216;
+  var films = /* @__PURE__ */ new Map();
+  function setFilms(entries) {
+    films = new Map(Object.entries(entries));
+  }
+  function accelerate(view) {
+    const image = Il2Cpp.domain.assembly("UnityEngine.AndroidJNIModule").image;
+    const java = image.class("UnityEngine.AndroidJavaObject");
+    const pick = (name2, returns) => java.methods.find((method) => method.name === name2 && method.isGeneric === returns && method.parameters[1]?.type.name === "System.Object[]");
+    const [get, getStatic] = ["Call", "CallStatic"].map((name2) => pick(name2, true).inflate(java));
+    const list = (...items) => Il2Cpp.array(Il2Cpp.corlib.class("System.Object"), items);
+    const flag = new Il2Cpp.ValueType(Memory.alloc(4).writeS32(FLAG_HARDWARE_ACCELERATED), Il2Cpp.corlib.class("System.Int32").type).box();
+    const name = new Il2Cpp.Object(view.method("get_name").invoke().handle);
+    const call = (method, target, name2, ...items) => method.bind(target).invoke(Il2Cpp.string(name2), list(...items));
+    const managers = image.class("UnityEngine.AndroidJavaClass").alloc();
+    managers.method(".ctor", 1).overload("System.String").invoke(Il2Cpp.string("com.onevcat.uniwebview.UniWebViewManager"));
+    const dialog = call(get, call(getStatic, managers, "Instance"), "getUniWebViewDialog", name);
+    call(pick("Call", false), call(get, dialog, "getWindow"), "addFlags", flag);
+  }
+  function install3() {
+    if (!films.size)
+      return;
+    const game = Il2Cpp.domain.assembly("Assembly-CSharp").image;
+    const core = Il2Cpp.domain.assembly("UnityEngine.CoreModule").image;
+    const browser = Il2Cpp.domain.assembly("ThirdPartyAssembly").image.class("UniWebView");
+    const panel = game.class("Torappu.AVG.AVGVideoPanel");
+    const manager = game.class("Torappu.Video.VideoManager").method("get_instance", 0);
+    const audio = game.class("Torappu.AudioManager");
+    const mute = audio.method("GenerateMuteAudioChannelEffect", 0);
+    const apply = audio.method("ApplyChannelEffect", 1);
+    const remove = audio.method("RemoveChannelEffect", 1);
+    const destroy = core.class("UnityEngine.Object").method("Destroy", 1);
+    const execute = panel.method("_ExecuteVideo", 1);
+    panel.method("FinishCommand", 0);
+    panel.field("m_finishCb");
+    let current = null;
+    function release(session, resume) {
+      if (current !== session)
+        return;
+      current = null;
+      clearTimeout(session.timeout);
+      try {
+        destroy.invoke(session.owner);
+      } catch (error) {
+        log("opening film close failed: " + error);
+      }
+      try {
+        remove.invoke(session.mute);
+      } catch (error) {
+        log("opening film audio restore failed: " + error);
+      }
+      try {
+        const target = session.panel;
+        if (resume && target.method("get_isExecuting").invoke() && target.field("m_finishCb").value.handle.equals(session.callback.handle)) {
+          target.method("FinishCommand", 0).invoke();
+        }
+      } finally {
+        for (const pin of session.pins)
+          pin.free();
+      }
+    }
+    function finish(session, reason) {
+      if (current !== session || session.closing)
+        return;
+      session.closing = true;
+      log("opening film " + reason);
+      Il2Cpp.perform(() => release(session, true), "main").catch((error) => log("opening film finish failed: " + error));
+    }
+    function active(view) {
+      return current && current.view.handle.equals(view.handle) ? current : null;
+    }
+    const loaded = Il2Cpp.delegate(browser.method("add_OnLoadComplete").parameters[0].type.class, (view, success) => {
+      const session = active(view);
+      if (!session || session.closing)
+        return;
+      if (!success)
+        return finish(session, "load failed");
+      try {
+        clearTimeout(session.timeout);
+        session.timeout = setTimeout(() => finish(session, "playback timeout"), 3e5);
+        accelerate(view);
+        view.method("Show", 4).invoke(false, 0, 0, NULL);
+      } catch (error) {
+        finish(session, "show failed: " + error);
+      }
+    });
+    const message = Il2Cpp.delegate(browser.method("add_OnReceivedMessage").parameters[0].type.class, (view, data) => {
+      const session = active(view);
+      if (!session)
+        return;
+      try {
+        const reason = data.method("get_rawMessage").invoke().content;
+        if (reason?.startsWith("obsfilm://"))
+          finish(session, reason.slice(10));
+      } catch (error) {
+        finish(session, "message failed: " + error);
+      }
+    });
+    const back = Il2Cpp.delegate(browser.method("add_OnWebViewShouldClose").parameters[0].type.class, (view) => {
+      const session = active(view);
+      if (session)
+        finish(session, "back");
+      return false;
+    });
+    for (const delegate of [loaded, message, back])
+      delegate.ref(false);
+    function open(target, url) {
+      const owner = core.class("UnityEngine.GameObject").alloc();
+      owner.method(".ctor", 1).invoke(Il2Cpp.string("OpeningFilm"));
+      try {
+        const view = owner.method("AddComponent", 1).invoke(browser.type.object);
+        view.field("loadOnStart").value = false;
+        view.field("autoShowWhenLoadComplete").value = false;
+        const insetType = browser.method("set_insets", 1).parameters[0].type.class;
+        const zero = insetType.alloc();
+        zero.method(".ctor", 4).invoke(0, 0, 0, 0);
+        view.method("set_insets").invoke(insetType.isValueType ? zero.unbox() : zero);
+        view.method("set_immersiveMode").invoke(true);
+        view.method("set_backButtonEnable").invoke(true);
+        view.method("SetAllowAutoPlay").invoke(true);
+        view.method("SetShowSpinnerWhenLoading").invoke(false);
+        view.method("AddUrlScheme").invoke(Il2Cpp.string("obsfilm"));
+        view.method("add_OnLoadComplete").invoke(loaded);
+        view.method("add_OnReceivedMessage").invoke(message);
+        view.method("add_OnWebViewShouldClose").invoke(back);
+        const effect = mute.invoke();
+        const callback = target.field("m_finishCb").value;
+        const session = {
+          panel: target,
+          callback,
+          owner,
+          view,
+          mute: effect,
+          closing: false,
+          pins: [target, callback, owner, view, effect].map((o) => o.ref(false)),
+          timeout: setTimeout(() => finish(session, "page timeout"), 15e3)
+        };
+        current = session;
+        apply.invoke(effect);
+        view.method("Load", 1).invoke(Il2Cpp.string(url));
+      } catch (error) {
+        if (current)
+          release(current, false);
+        else
+          destroy.invoke(owner);
+        throw error;
+      }
+    }
+    for (const name of ["OnReset", "ForceCommandEnd", "OnFinish"]) {
+      panel.method(name, 0).implementation = function() {
+        const self = this;
+        if (current && self.handle.equals(current.panel.handle))
+          release(current, false);
+        self.method(name, 0).invoke();
+      };
+    }
+    execute.implementation = function(command) {
+      const self = this;
+      const server = localServer();
+      if (server && !current) {
+        try {
+          const args = command.field("param").value;
+          const contains = args.method("ContainsKey", 1);
+          const key = Il2Cpp.string("res");
+          if (contains.invoke(key) && !contains.invoke(Il2Cpp.string("url"))) {
+            const value = args.method("get_Item", 1).invoke(key);
+            const path = new Il2Cpp.String(value.handle);
+            const address = path.content?.toLowerCase().replace(/\.mp4$/, "");
+            const id = address && films.get(address);
+            if (id && !manager.invoke().method("CheckVideoExist", 1).invoke(path)) {
+              open(self, server + "/local/films/" + id);
+              log("opening film " + id);
+              return true;
+            }
+          }
+        } catch (error) {
+          log("opening film unavailable: " + error);
+        }
+      }
+      return self.method("_ExecuteVideo", 1).invoke(command);
+    };
+  }
+  var openingFilm = { name: "opening_film", install: install3 };
 
   // src/common/fd_os.ts
   var OPEN_FLAGS = 525377;
@@ -5753,6 +5941,7 @@ ${stackText(stackTrace, Log, error)}`);
   var HOOKS = [
     enemyNumbers,
     campaignJumpTime,
+    openingFilm,
     {
       name: "sign_check_noop",
       install() {
@@ -5889,7 +6078,7 @@ ${stackText(stackTrace, Log, error)}`);
       log(`addHook failed: ${error}`);
     }
   }
-  globalThis.obcResident = { addHook, log: (message) => log(String(message)) };
+  globalThis.obcResident = { addHook, setFilms, log: (message) => log(String(message)) };
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }

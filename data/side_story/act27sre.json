@@ -1,5 +1,11 @@
 {
   "reopen": {"kind": "rerun", "type": "TYPE_ACT27SIDE", "resources": "delta", "medals": "table"},
+  "openingFilm": {
+    "address": "video/act27side/sl01",
+    "version": "24-08-30-10-37-03-474f83",
+    "size": 26242620,
+    "sha256": "1a2392e8efbad53261d9be19aef09bfae49965c33daa72c8465e66c5e1290b00"
+  },
   "shop": {
     "name": "“纯白火山”",
     "source": "https://prts.wiki/w/火山旅梦2024#“纯白火山”",

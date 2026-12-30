@@ -1,0 +1,48 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "以物易物",
+    "source": "https://prts.wiki/w/覆潮之下2022#以物易物",
+    "groups": [
+      [
+        {"id": "p_char_474_glady", "prices": [250, 300, 350, 400, 450]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30145", "price": 100, "limit": 1},
+        {"id": "30014", "price": 25, "limit": 3},
+        {"id": "30054", "price": 35, "limit": 3},
+        {"id": "30044", "price": 40, "limit": 3},
+        {"id": "furni_abyssal_chair_01", "price": 25, "limit": 1},
+        {"id": "furni_abyssal_handLamp_01", "price": 55, "limit": 1},
+        {"id": "furni_abyssal_equipment_01", "price": 40, "limit": 1},
+        {"id": "furni_abyssal_ceilingLamp_01", "price": 20, "limit": 2}
+      ],
+      [
+        {"id": "30063", "price": 15, "limit": 5},
+        {"id": "31013", "price": 12, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "30022", "price": 3, "limit": 8},
+        {"id": "30042", "price": 3, "limit": 8},
+        {"id": "3281", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1012_skadi2", "char_003_kalts", "char_474_glady", "char_475_akafyu"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act18d3",
+    "routes": [
+      "TEMPLATE_SHOP",
+      "ZONE_MAP"
+    ]
+  }
+}

@@ -30,6 +30,7 @@ from .reopen import (
     reopen_successor,
     rerun_basic,
     side_story_basic,
+    stage_ends_with_event,
     unsupported_events,
 )
 from ..resource.stock_base import log_off
@@ -346,10 +347,12 @@ def side_story_battle_token(stage, drop_type, activity_id=CURRENT_ACTIVITY):
         activity_id = side_story_stage_activity(stage["stageId"])
     if activity_id is None or not stage["stageDropInfo"]:
         return None
-    count = (
-        first_clear_token_count(stage) if drop_type in ("COMPLETE", "ONCE")
-        else stage["apCost"] * hand_section("defaultRules")["repeatTokensPerAp"]
-    )
+    if drop_type in ("COMPLETE", "ONCE"):
+        count = first_clear_token_count(stage)
+    else:
+        record = RECORDS.get(activity_id)
+        rate = record.repeat_tokens_per_ap if record else None
+        count = stage["apCost"] * (rate if rate is not None else hand_section("defaultRules")["repeatTokensPerAp"])
     if count <= 0:
         return None
     for _, drop in stage["stageDropInfo"]["displayDetailRewards"] or ():
@@ -474,7 +477,7 @@ def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
         return False
     level, zone = windows
     return (
-        _within(timestamp, level["startTs"], end if level["endTs"] == original_end else level["endTs"])
+        _within(timestamp, level["startTs"], end if stage_ends_with_event(level["endTs"], original_end) else level["endTs"])
         and _within(timestamp, zone["startTs"], end if zone["endTs"] >= original_end else zone["endTs"])
     )
 

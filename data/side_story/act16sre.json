@@ -1,0 +1,48 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "拉特兰甜品店",
+    "source": "https://prts.wiki/w/吾导先路2023#拉特兰甜品店",
+    "groups": [
+      [
+        {"id": "p_char_4036_forcer", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30145", "price": 100, "limit": 1},
+        {"id": "30054", "price": 35, "limit": 3},
+        {"id": "30104", "price": 35, "limit": 3},
+        {"id": "30074", "price": 30, "limit": 3},
+        {"id": "furni_NHL_frame_01", "price": 35, "limit": 1},
+        {"id": "furni_NHL_bookstand_01", "price": 40, "limit": 1},
+        {"id": "furni_NHL_sofa_01", "price": 40, "limit": 1},
+        {"id": "furni_NHL_ceilingLight_S_01", "price": 18, "limit": 2}
+      ],
+      [
+        {"id": "30063", "price": 15, "limit": 5},
+        {"id": "30083", "price": 10, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30062", "price": 4, "limit": 8},
+        {"id": "30032", "price": 3, "limit": 8},
+        {"id": "30042", "price": 3, "limit": 8},
+        {"id": "3281", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_300_phenxi", "char_4036_forcer", "char_4016_kazema"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act16side",
+    "routes": [
+      "TEMPLATE_SHOP",
+      "ZONE_MAP"
+    ]
+  }
+}

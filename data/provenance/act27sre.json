@@ -1,5 +1,6 @@
 [
   {"target": "/reopen", "class": "用户裁定", "source": "Reopen 火山旅梦 as act27sre, approved in unit 70. CN notice 2976 and activity_table TYPE_ACT27SIDE.", "recorded": "2026-12-28"},
+  {"target": "/openingFilm", "class": "生成", "source": "CN Android 24-08-30-10-37-03-474f83 hot_update_list.json and raw_video_act27side_sl01.dat. Address from raw/video/act27side/sl01.mp4, size and SHA-256 measured on the extracted member matching manifest MD5 e2e41d204b8f98380e9d291beaa84aed.", "recorded": "2026-12-30"},
   {"target": "/shop", "class": "官方公告", "source": "PRTS https://prts.wiki/w/火山旅梦2024#“纯白火山” revision 431229, 24 goods in 3 groups including five price steps for 苍苔. All 17 furniture caps and rates match replicate_table.act27sre.", "recorded": "2026-12-28"},
   {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 2976 https://ak.hypergryph.com/news/2976 via PRTS 火山旅梦2024/活动公告 revision 331361. 纯烬艾雅法拉, 琳琅诗怀雅, 青枳, 苍苔 resolved against character_table.", "recorded": "2026-12-28"},
   {"target": "/restoration", "class": "生成", "source": "CN Android 24-08-30-10-37-03-474f83. All 27 distinct act27side levels are in the base per unit 64 deps27.json.", "recorded": "2026-12-28"}

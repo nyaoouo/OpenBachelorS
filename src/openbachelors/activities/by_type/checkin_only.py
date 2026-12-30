@@ -3,7 +3,8 @@ from fastapi import APIRouter, Request
 
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
-from ..base import Activity
+from ...side_story.events import grant_side_story_token, side_story_shop_id, side_story_token_id
+from ..base import Activity, CHECK_IN_OWNERS
 from ..common import (
     CLAIMABLE, CLAIMED, grant, open_state, rewards_supported, saved_state, signed_days, support_probe, table_row,
 )
@@ -48,6 +49,15 @@ def supported(activity_id: str) -> bool:
             if type(extra["absolutData"]) is not int or type(extra["relativeData"]) is not int:
                 return False
             rewards.append(extra["itemList"])
+        if owner := CHECK_IN_OWNERS.get(activity_id):
+            token = side_story_token_id(owner)
+            return bool(days and token and side_story_shop_id(owner)) and all(
+                entry and all(
+                    item["type"] == "ACTIVITY_ITEM" and item["id"] == token and item["count"] > 0
+                    for item in entry
+                )
+                for entry in rewards
+            )
         return bool(days) and all(rewards_supported(entry) for entry in rewards)
     except IndexError:
         return False
@@ -114,6 +124,10 @@ async def activity_getActivityCheckInReward(player_data, request: Request):
     rewards = _claim(state, row, payload.get("index"), payload.get("dynOpt"))
     if rewards is None:
         return {"items": []}
+    if owner := CHECK_IN_OWNERS.get(activity_id):
+        for item in rewards:
+            grant_side_story_token(player_data, item["id"], item["count"], owner)
+        return {"items": rewards}
     return {"items": grant(player_data, rewards, row.get("apSupplyOutOfDateDict") or {})}
 
 

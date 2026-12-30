@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "activity": "act2mine",
+  "bundles": [
+    {
+      "name": "activity/[uc]act2mine.ab",
+      "file": "activity_[uc]act2mine.dat",
+      "memberSha256": "b70f9a7d775cc8e63a0adaf622bfb3777184c17c0ef36915ec64278bc00042c2",
+      "metadata": {
+        "hash": "4b91ffd99292b8098845096c64fffb46",
+        "md5": "9bccced7a154a3ad73815d04d673a509"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act2mine/arts_ui_[uc]common.ab",
+      "file": "local_history_act2mine_arts_ui_[uc]common.dat",
+      "memberSha256": "09fe5235c79a57e8c2cca61b878069ede4e9a4206d97eba3cae5b155fc4e1cbc",
+      "metadata": {
+        "hash": "1f13cdd472e0e1bca4c49e57ac53c992",
+        "md5": "1f13cdd472e0e1bca4c49e57ac53c992"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "ui/activity/act2mine/act_dlg.ab",
+      "file": "ui_activity_act2mine_act_dlg.dat",
+      "memberSha256": "e657c73c1d70d3ee3129d6f7b94cbbb909a9b984001d11bb297655813689d142",
+      "metadata": {
+        "hash": "35c114cda2f6382b1a38f0ddaa88916b",
+        "md5": "35c114cda2f6382b1a38f0ddaa88916b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act2mine/arts_ui_[uc]common.ab"
+        ],
+        "closure": [
+          "local/history/act2mine/arts_ui_[uc]common.ab"
+        ]
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act2mine/act2mine",
+      "bundle": "activity/[uc]act2mine.ab",
+      "asset": "act2mine",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2mine/act2mine.prefab"
+    },
+    {
+      "address": "activity/[uc]act2mine/prefabs/res_holder",
+      "bundle": "activity/[uc]act2mine.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act2mine/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "ui/activity/act2mine/act_dlg",
+      "bundle": "ui/activity/act2mine/act_dlg.ab",
+      "asset": "act_dlg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act2mine/act_dlg.prefab"
+    },
+    {
+      "address": "ui/activity/act2mine/mine_item",
+      "bundle": "ui/activity/act2mine/act_dlg.ab",
+      "asset": "mine_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act2mine/mine_item.prefab"
+    },
+    {
+      "address": "ui/activity/act2mine/segment_item",
+      "bundle": "ui/activity/act2mine/act_dlg.ab",
+      "asset": "segment_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act2mine/segment_item.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

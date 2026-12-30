@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "User request of 2026-12-30 to reopen side story events. res/excel/activity_table.json basicInfo.act11sre identifies 覆潮之下·复刻 as a TYPE_ACT9D0 rerun with medalGroupActivity18d3. The rerun page comes from historical resources.", "recorded": "2026-12-30"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 覆潮之下2022 https://prts.wiki/w/%E8%A6%86%E6%BD%AE%E4%B9%8B%E4%B8%8B2022 revid 431408, section 以物易物: the EventShopList block, 23 rows in page order", "recorded": "2026-12-30"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 覆潮之下2022 https://prts.wiki/w/%E8%A6%86%E6%BD%AE%E4%B9%8B%E4%B8%8B2022 revid 431408: the 活动信赖获取提升干员 list", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "Official resources 22-06-01-14-23-04-facb66 for the rerun page. res/excel/retro_table.json links permanent_sub_3_Under_Tides to act18d3 and act11sre. All 28 stage IDs and 18 distinct level IDs agree with stage_table.json. The rerun uses the permanent levels of act18d3. The event page uses NotoSansHans-Medium from CN 2.8.01 in place of the missing NotoSansHans-DemiLight.", "recorded": "2026-12-30"}
+]

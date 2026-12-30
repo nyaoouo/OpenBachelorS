@@ -1,0 +1,9 @@
+[
+  {"target": "/act18d3d2/normalCount", "class": "官方公告", "source": "CN activity_table.dynActs.act18d3d2.rule and notice 2021-04-24-2021049228 lines 202-214 give 300 Orundum for coarse ore.", "recorded": "2026-12-30"},
+  {"target": "/act18d3d2/grandCount", "class": "官方公告", "source": "Same rule and notice give 1800 Orundum per vein, once daily after 04:00, with a guaranteed final day only if no vein has been found.", "recorded": "2026-12-30"},
+  {"target": "/act18d3d2/criticalCounts", "class": "推断", "source": "LOCAL. The rule only places the ore payout between 300 and 1800. Use the four equally weighted values 500, 600, 700 and 800 from the local V2 payout model.", "recorded": "2026-12-30"},
+  {"target": "/act18d3d2/criticalChance", "class": "推断", "source": "LOCAL. Equal conditional shares for coarse ore and ore after missing every marked cell. The original probabilities are unknown.", "recorded": "2026-12-30"},
+  {"target": "/act18d3d2/initialVeins", "class": "推断", "source": "LOCAL. GridGachaMainDlg.lua has a 10 by 10 board. Start with three signals like V2. Draw uniformly over the board or uniformly among signals on the guaranteed day.", "recorded": "2026-12-30"},
+  {"target": "/act18d3d2/addedVeins", "class": "推断", "source": "LOCAL. The notice only promises an increased chance after a miss. Add two signals on a miss as in V2. Keep a hit visible for that day and remove it at rollover unless it is the final signal.", "recorded": "2026-12-30"},
+  {"target": "/act18d3d2", "class": "推断", "source": "LOCAL. Reopened calendars start on the first eligible sync. Use the original 14 game days without pausing on closure. Expire the entry after its last day and retain the calendar and last result.", "recorded": "2026-12-30"}
+]

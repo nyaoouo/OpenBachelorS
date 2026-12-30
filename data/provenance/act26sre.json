@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "User request of 2026-12-30 to reopen side story events. res/excel/activity_table.json basicInfo.act26sre identifies 空想花庭·复刻 as a TYPE_ACT9D0 rerun with medalGroupActivity26side. The rerun page comes from historical resources.", "recorded": "2026-12-30"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 空想花庭2024 https://prts.wiki/w/%E7%A9%BA%E6%83%B3%E8%8A%B1%E5%BA%AD2024 revid 431304, section 居民晚餐会: the EventShopList block, 24 rows in page order", "recorded": "2026-12-30"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 空想花庭2024 https://prts.wiki/w/%E7%A9%BA%E6%83%B3%E8%8A%B1%E5%BA%AD2024 revid 431304: the 活动信赖获取提升干员 list", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "Official resources 24-06-21-09-33-59-503529 for the rerun page. res/excel/retro_table.json links permanent_sidestory_20_Hortus_de_Escapismo to act26side and act26sre. All 29 stage IDs and 18 distinct level IDs agree with stage_table.json. The rerun uses the permanent levels of act26side.", "recorded": "2026-12-30"}
+]

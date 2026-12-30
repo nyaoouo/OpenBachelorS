@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "2026-12-30, unit 216. Official rerun, activity_table.basicInfo.act14d7 and CN bulletin 2020117056. Preserves the 29 permanent stage ids.", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "Side-story kit from CN 20-12-03-13-59-31-3e5668. Levels remain in the base. Terminal image from the page's own img_home_entry sprite. No actThemes entry.", "recorded": "2026-12-30"}
+]

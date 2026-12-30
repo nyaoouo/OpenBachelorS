@@ -1,0 +1,8 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "2026-12-30, unit 216. Official rerun, activity_table.basicInfo.act13d2 and CN bulletin 2020097786. Preserves the 15 permanent stage ids.", "recorded": "2026-12-30"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 骑兵与猎人2020 https://prts.wiki/index.php?title=骑兵与猎人2020&oldid=431509, 猎人集市, EventShopList lines 176–210. Eight 关卡报酬 furniture labels resolved against building_data. The five prices of Grani's potential item share one row.", "recorded": "2026-12-30"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 骑兵与猎人2020 https://prts.wiki/index.php?title=骑兵与猎人2020&oldid=431509, 活动信赖获取提升干员, lines 76–77.", "recorded": "2026-12-30"},
+  {"target": "/checkIn", "class": "官方公告", "source": "activity_table.basicInfo.act13d2d2, CHECKIN_ONLY.act13d2d2.checkInList and homeActConfig. The nine rewards are the token of shop_act13d2. PRTS 骑兵与猎人2020 https://prts.wiki/index.php?title=骑兵与猎人2020&oldid=431509, 猎人补给, lines 136–166.", "recorded": "2026-12-30"},
+  {"target": "/repeatTokensPerAp", "class": "官方公告", "source": "PRTS 骑兵与猎人2020 https://prts.wiki/index.php?title=骑兵与猎人2020&oldid=431509, lines 34–44. GT-1 through GT-6 give 90,90,120,120,150,150 coins at 9,9,12,12,15,15 AP in stage_table.", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "Side-story kit from CN 20-09-27-11-52-42-b18257. Levels remain in the base. Terminal image from the page's own img_home_entry sprite. No actThemes entry. Includes the act13d2d2 login page and its dependencies.", "recorded": "2026-12-30"}
+]

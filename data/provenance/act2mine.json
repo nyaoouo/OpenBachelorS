@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "CN activity_table.basicInfo, homeActConfig and dynActs for act2mine, 波平谷矿区登录活动. The table starts at 2021-11-01 12:00 UTC+8. Notice 2021-10-24-2021100428, lines 230-242, says 16:00. The service follows the table for its original 14 game days with a 04:00 reset. The payout tiers, signal rules and protections on days 5, 10 and 14 match act4mine. Local odds and the reopened calendar are documented in opening_grid_gacha_v2.json.", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 21-11-04-07-40-19-cd5c5b. The two official UI members are activity/[uc]act2mine.ab and ui/activity/act2mine/act_dlg.ab. Top-bar entry only, no stages, theme or individual activity routes.", "recorded": "2026-12-30"}
+]

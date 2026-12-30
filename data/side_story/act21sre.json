@@ -1,5 +1,11 @@
 {
   "reopen": {"kind": "rerun", "type": "TYPE_ACT21SIDE", "resources": "delta", "medals": "table"},
+  "openingFilm": {
+    "address": "video/act21side/is01",
+    "version": "23-10-31-11-47-45-d410ff",
+    "size": 56093759,
+    "sha256": "337f55641b97ddabd379d18bdfecd4b54483f5827dbcd4bd9f82c5ce912ba1d6"
+  },
   "shop": {
     "name": "食品安全部",
     "source": "https://prts.wiki/w/叙拉古人2023#食品安全部",

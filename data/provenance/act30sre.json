@@ -1,0 +1,6 @@
+[
+  {"target": "/reopen", "class": "用户裁定", "source": "User request of 2026-12-30 to reopen side story events. res/excel/activity_table.json basicInfo.act30sre identifies 银心湖列车·复刻 as a TYPE_ACT9D0 rerun with medalGroupActivity30side. The rerun page comes from historical resources.", "recorded": "2026-12-30"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 银心湖列车2024 https://prts.wiki/w/%E9%93%B6%E5%BF%83%E6%B9%96%E5%88%97%E8%BD%A62024 revid 431455, section 车内贩卖: the EventShopList block, 25 rows in page order", "recorded": "2026-12-30"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 银心湖列车2024 https://prts.wiki/w/%E9%93%B6%E5%BF%83%E6%B9%96%E5%88%97%E8%BD%A62024 revid 431455: the 活动信赖获取提升干员 list", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "Official resources 24-12-19-11-14-25-66fbf4 for the rerun page. res/excel/retro_table.json links permanent_sidestory_24_The_Rides_To_Lake_Silberneherze to act30side and act30sre. All 28 stage IDs and 17 distinct level IDs agree with stage_table.json. The rerun uses the permanent levels of act30side.", "recorded": "2026-12-30"}
+]

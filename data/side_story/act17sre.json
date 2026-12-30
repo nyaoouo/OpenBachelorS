@@ -1,5 +1,11 @@
 {
   "reopen": {"kind": "rerun", "type": "TYPE_ACT17SIDE", "resources": "delta", "medals": "table"},
+  "openingFilm": {
+    "address": "video/act17side/sn01",
+    "version": "23-04-28-09-54-27-745e32",
+    "size": 48855928,
+    "sha256": "db8809a429a3c373496adc57a70f2296cd548765e39f4e4428137a4421f20904"
+  },
   "shop": {
     "name": "苦鳞酒馆",
     "source": "https://prts.wiki/w/愚人号2023#苦鳞酒馆",

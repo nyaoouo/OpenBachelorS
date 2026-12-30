@@ -1,0 +1,49 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "居民晚餐会",
+    "source": "https://prts.wiki/w/空想花庭2024#居民晚餐会",
+    "groups": [
+      [
+        {"id": "p_char_498_inside", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30145", "price": 100, "limit": 1},
+        {"id": "30054", "price": 35, "limit": 3},
+        {"id": "31034", "price": 40, "limit": 3},
+        {"id": "30064", "price": 50, "limit": 3},
+        {"id": "furni_LAbbey_plants_01", "price": 150, "limit": 1},
+        {"id": "furni_LAbbey_skewBox_01", "price": 100, "limit": 1},
+        {"id": "furni_LAbbey_bell_01", "price": 80, "limit": 1},
+        {"id": "furni_LAbbey_door_01", "price": 60, "limit": 1},
+        {"id": "furni_LAbbey_statue_01", "price": 40, "limit": 1}
+      ],
+      [
+        {"id": "30013", "price": 7, "limit": 5},
+        {"id": "30103", "price": 15, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 8},
+        {"id": "30032", "price": 3, "limit": 8},
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "3241", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1032_excu2", "char_4015_spuria", "char_498_inside"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act26side",
+    "routes": [
+      "TEMPLATE_SHOP",
+      "ZONE_MAP"
+    ]
+  }
+}

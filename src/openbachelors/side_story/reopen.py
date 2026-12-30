@@ -39,6 +39,11 @@ class ReopenWindow:
     activity_id: str = ACTIVITY_ID
 
 
+def stage_ends_with_event(stage_end, battle_end):
+    # Some stage rows use :00 for the event's final minute while the event uses :59.
+    return stage_end // 60 == battle_end // 60
+
+
 def side_story_basic(activity_id):
     record = local_reopen_record(activity_id)
     if record is None:

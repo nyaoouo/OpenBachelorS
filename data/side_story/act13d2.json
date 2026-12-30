@@ -1,0 +1,53 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "猎人集市",
+    "source": "https://prts.wiki/w/骑兵与猎人2020#猎人集市",
+    "groups": [
+      [
+        {"id": "p_char_220_grani", "prices": [2400, 3000, 3600, 4200, 4800]},
+        {"id": "7003", "price": 1500, "limit": 3},
+        {"id": "30115", "price": 1200, "limit": 1},
+        {"id": "30104", "price": 500, "limit": 2},
+        {"id": "30024", "price": 500, "limit": 2},
+        {"id": "30014", "price": 350, "limit": 2},
+        {"id": "furni_pizza_diningTable_01", "price": 1000, "limit": 1},
+        {"id": "furni_pizza_floor_01", "price": 1000, "limit": 1},
+        {"id": "furni_pizza_wallpaper_01", "price": 1000, "limit": 1},
+        {"id": "furni_pizza_column_01", "price": 1000, "limit": 1},
+        {"id": "furni_pizza_barTable_01", "price": 900, "limit": 1},
+        {"id": "furni_pizza_barStool_01", "price": 480, "limit": 2},
+        {"id": "furni_pizza_ceilingLights_01", "price": 480, "limit": 3},
+        {"id": "furni_pizza_brickWallSticker_01", "price": 240, "limit": 4}
+      ],
+      [
+        {"id": "30043", "price": 120, "limit": 3},
+        {"id": "30053", "price": 120, "limit": 3},
+        {"id": "4001", "price": 80, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 50, "limit": 5, "count": 2},
+        {"id": "2003", "price": 25, "limit": 10, "count": 2},
+        {"id": "2002", "price": 10, "limit": 24, "count": 2},
+        {"id": "3303", "price": 50, "limit": 5},
+        {"id": "3302", "price": 25, "limit": 10}
+      ],
+      [
+        {"id": "30062", "price": 60, "limit": 3},
+        {"id": "30032", "price": 35, "limit": 5},
+        {"id": "30012", "price": 25, "limit": 8},
+        {"id": "3211", "price": 100, "limit": 4},
+        {"id": "3401", "price": 300, "limit": 2, "count": 100},
+        {"id": "4001", "price": 5, "limit": -1, "count": 10}
+      ]
+    ]
+  },
+  "favorOperators": ["char_263_skadi", "char_220_grani", "char_164_nightm", "char_137_brownb"],
+  "checkIn": "act13d2d2",
+  "repeatTokensPerAp": 10,
+  "restoration": {
+    "hasTheme": false,
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "a001",
+    "routes": ["TEMPLATE_SHOP", "ZONE_MAP"]
+  }
+}

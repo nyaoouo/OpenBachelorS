@@ -1,5 +1,11 @@
 {
   "reopen": {"kind": "rerun", "type": "TYPE_ACT25SIDE", "resources": "delta", "medals": "table"},
+  "openingFilm": {
+    "address": "video/act25side/cw01",
+    "version": "24-05-28-13-45-33-2fd577",
+    "size": 60843107,
+    "sha256": "b8599ead8f53b4e48cce77151fdfd69bae92786f42eb8654612bfddd05566cfc"
+  },
   "shop": {
     "name": "专案联络处",
     "source": "https://prts.wiki/w/孤星2024#专案联络处",

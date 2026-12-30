@@ -1,5 +1,11 @@
 {
   "reopen": {"kind": "rerun", "type": "TYPE_ACT20SIDE", "resources": "delta", "medals": "table"},
+  "openingFilm": {
+    "address": "video/act20side/ic01",
+    "version": "23-09-07-13-39-06-0d4847",
+    "size": 38471139,
+    "sha256": "5b9e7fea3ff18d8f0c71835a06dd83c6326f40a37c9898b569e633b1ca9b34fd"
+  },
   "shop": {
     "name": "跳跳钳兽大市集",
     "source": "https://prts.wiki/w/理想城长夏狂欢季2023#跳跳钳兽大市集",

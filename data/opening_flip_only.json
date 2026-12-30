@@ -1,0 +1,23 @@
+{
+  "act1flip": {
+    "luckyChance": 0.5,
+    "prizes": {
+      "prize_1": {"type": "MATERIAL", "id": "mod_unlock_token", "count": 1},
+      "prize_2": {"type": "MATERIAL", "id": "mod_update_token_1", "count": 10},
+      "prize_3": {"type": "MATERIAL", "id": "32001", "count": 1},
+      "prize_4": {"type": "GOLD", "id": "4001", "count": 30000},
+      "prize_5": {"type": "GOLD", "id": "4001", "count": 30000},
+      "prize_6": {"type": "CARD_EXP", "id": "2004", "count": 10},
+      "prize_7": {"type": "CARD_EXP", "id": "2002", "count": 25},
+      "prize_8": {"type": "MATERIAL", "id": "3303", "count": 5},
+      "prize_9": {"type": "MATERIAL", "id": "3003", "count": 20},
+      "prize_10": {"type": "TKT_RECRUIT", "id": "7001", "count": 5},
+      "prize_11": {"type": "TKT_INST_FIN", "id": "7002", "count": 5},
+      "prize_12": {"type": "MATERIAL", "id": "3401", "count": 200},
+      "prize_13": {"type": "AP_SUPPLY", "id": "ap_supply_lt_120", "count": 1},
+      "prize_14": {"type": "AP_SUPPLY", "id": "ap_supply_lt_120", "count": 1},
+      "prize_15": {"type": "FURN", "id": "furni_act36d0_grill_01", "count": 1},
+      "prize_16": {"type": "FURN", "id": "furni_act36d0_MaterialBox_01", "count": 1}
+    }
+  }
+}

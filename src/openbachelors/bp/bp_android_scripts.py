@@ -1,3 +1,4 @@
+import json
 import logging
 from pathlib import Path
 
@@ -6,10 +7,12 @@ from fastapi.responses import FileResponse, Response
 
 from .. import features
 from ..resource.state import record_warning
+from ..side_story import films
 
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+router.include_router(films.router)
 SCRIPTS = Path(__file__).resolve().parents[1] / "platform" / "android" / "js"
 NO_STORE = {"Cache-Control": "no-store"}
 MAX_RESIDENT = 2 * 1024 * 1024
@@ -29,6 +32,8 @@ def composed_mods(resource_manager: bool) -> bytes:
         if isinstance(js, bytes):
             mods += (b";(() => { try {\n" + js + b"\n} catch (e) { console.log(\"mod " + feature.id.encode()
                      + b" failed: \" + e); } })();\n")
+    if resource_manager and (addresses := films.addresses()):
+        mods += b";globalThis.obcResident?.setFilms?.(" + json.dumps(addresses).encode() + b");\n"
     return mods
 
 

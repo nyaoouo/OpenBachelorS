@@ -8,6 +8,7 @@ from ..const.filepath import ACTIVITY_TABLE
 from ..content.base import Content
 from ..registry import Entry
 from ..side_story.local_reopen import local_reopen_ids
+from ..side_story.records import RECORDS
 from ..util.const_json_loader import const_json_loader
 
 if TYPE_CHECKING:
@@ -94,11 +95,17 @@ def table_rows():
 
 
 REOPENED_PAGES = frozenset(local_reopen_ids(kind="page"))
+CHECK_IN_OWNERS = {record.check_in: record.id for record in RECORDS if record.check_in and record.reopen}
 
 
 def in_window(row, timestamp: int) -> bool:
     if row["startTime"] <= timestamp <= row["rewardEndTime"]:
         return True
+    if owner := CHECK_IN_OWNERS.get(row["id"]):
+        from ..side_story.events import current_side_story_battle_end
+
+        end = current_side_story_battle_end(owner)
+        return end is not None and row["startTime"] <= timestamp <= end
     if row["id"] in REOPENED_PAGES:
         from ..side_story.events import side_story_rewards_open
 

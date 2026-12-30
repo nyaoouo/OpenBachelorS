@@ -1,0 +1,50 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "巨塔下的棚屋",
+    "source": "https://prts.wiki/w/不义之财2024#巨塔下的棚屋",
+    "groups": [
+      [
+        {"id": "p_char_4104_coldst", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30155", "price": 100, "limit": 1},
+        {"id": "30064", "price": 50, "limit": 3},
+        {"id": "30094", "price": 35, "limit": 3},
+        {"id": "31084", "price": 45, "limit": 3},
+        {"id": "furni_BSsafehouse_chair_02", "price": 25, "limit": 1},
+        {"id": "furni_BSsafehouse_ceilingLamp_02", "price": 25, "limit": 1},
+        {"id": "furni_BSsafehouse_column_01", "price": 30, "limit": 1},
+        {"id": "furni_BSsafehouse_carpet_02", "price": 50, "limit": 1},
+        {"id": "furni_BSsafehouse_workbench_01", "price": 50, "limit": 1}
+      ],
+      [
+        {"id": "30093", "price": 12, "limit": 5},
+        {"id": "31073", "price": 12, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30022", "price": 3, "limit": 8},
+        {"id": "30032", "price": 3, "limit": 8},
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "3241", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1034_jesca2", "char_4105_almond", "char_4104_coldst"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act28side",
+    "routes": [
+      "TEMPLATE_MISSION",
+      "TEMPLATE_SHOP",
+      "ZONE_MAP"
+    ]
+  }
+}

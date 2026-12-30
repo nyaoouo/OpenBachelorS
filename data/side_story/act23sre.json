@@ -1,0 +1,55 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "openingFilm": {
+    "address": "video/act23side/wb01",
+    "version": "24-01-12-07-52-32-80033a",
+    "size": 50681113,
+    "sha256": "b3ee5fafc35c396ff4213044d868e5ddf92e60f863cecc33713939eea8aaee22"
+  },
+  "shop": {
+    "name": "铸剑坊",
+    "source": "https://prts.wiki/w/登临意2024#铸剑坊",
+    "groups": [
+      [
+        {"id": "p_char_4078_bdhkgt", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30135", "price": 100, "limit": 1},
+        {"id": "30014", "price": 25, "limit": 3},
+        {"id": "30094", "price": 35, "limit": 3},
+        {"id": "30064", "price": 50, "limit": 3},
+        {"id": "furni_martialClub_weaponRack_01", "price": 150, "limit": 1},
+        {"id": "furni_martialClub_Dummy_01", "price": 100, "limit": 1},
+        {"id": "furni_martialClub_carpet_01", "price": 80, "limit": 1},
+        {"id": "furni_martialClub_seatstone_01", "price": 60, "limit": 1},
+        {"id": "furni_martialClub_pile_01", "price": 40, "limit": 1}
+      ],
+      [
+        {"id": "30103", "price": 15, "limit": 5},
+        {"id": "30043", "price": 10, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 8},
+        {"id": "30022", "price": 3, "limit": 8},
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "3241", "price": 6, "limit": 5},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_2024_chyue", "char_4080_lin", "char_493_firwhl", "char_4078_bdhkgt"],
+  "restoration": {
+    "levelBundle": null,
+    "unity2017": true,
+    "stageActivityId": "act23side",
+    "routes": [
+      "TEMPLATE_SHOP",
+      "ZONE_MAP"
+    ]
+  }
+}

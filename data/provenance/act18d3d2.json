@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "CN activity_table.basicInfo, homeActConfig and dynActs for act18d3d2, 兔子谷矿区登录活动. The table starts at 2021-05-01 15:00 UTC+8. Notice 2021-04-24-2021049228, lines 202-214, says 16:00. The service follows the table for its original 14 game days with a 04:00 reset. The payout endpoints and final-day protection are official. Local choices are documented in opening_grid_gacha.json.", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 21-05-11-07-49-51-05d9c2. The two official UI members are activity/[uc]act18d3d2.ab and ui/activity/act18d3d2/act_dlg.ab. Top-bar entry only, no stages, theme or individual activity routes.", "recorded": "2026-12-30"}
+]

@@ -1,0 +1,47 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "车内贩卖",
+    "source": "https://prts.wiki/w/银心湖列车2024#车内贩卖",
+    "groups": [
+      [
+        {"id": "p_char_4114_harold", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30135", "price": 100, "limit": 1},
+        {"id": "30014", "price": 25, "limit": 3},
+        {"id": "30054", "price": 35, "limit": 3},
+        {"id": "31044", "price": 35, "limit": 3},
+        {"id": "furni_postOffice_tapestry_01", "price": 30, "limit": 1},
+        {"id": "furni_postOffice_cabinet_02", "price": 45, "limit": 1},
+        {"id": "furni_postOffice_mailBox_01", "price": 60, "limit": 1},
+        {"id": "furni_postOffice_pillar_01", "price": 60, "limit": 1},
+        {"id": "furni_postOffice_floor_01", "price": 90, "limit": 1}
+      ],
+      [
+        {"id": "30063", "price": 15, "limit": 5},
+        {"id": "30093", "price": 12, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30022", "price": 3, "limit": 8},
+        {"id": "30032", "price": 3, "limit": 8},
+        {"id": "30052", "price": 3, "limit": 8},
+        {"id": "3261", "price": 6, "limit": 5}
+      ],
+      [
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_4116_blkkgt", "char_4114_harold", "char_194_leto"],
+  "restoration": {
+    "levelBundle": null,
+    "stageActivityId": "act30side"
+  }
+}

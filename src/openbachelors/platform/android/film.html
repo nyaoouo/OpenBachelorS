@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>活动影像</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #000; color: white; overflow: hidden; user-select: none; }
+video { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+button { position: fixed; border: 1px solid #fff8; background: #101317a6; color: white; cursor: pointer; }
+button:active { background: #fff; color: #15171a; }
+#skip {
+    top: 5vh; right: 4vw;
+    top: max(5vh, env(safe-area-inset-top)); right: max(4vw, env(safe-area-inset-right));
+    height: 44px; padding: 0 18px 0 21px; border-radius: 2px;
+    font: 500 15px sans-serif; letter-spacing: 3px;
+}
+svg { vertical-align: middle; fill: currentColor; }
+#skip svg { margin: -3px 0 0 6px; }
+#play, #loading { position: fixed; left: 50%; top: 50%; border-radius: 50%; }
+#play { width: 76px; height: 76px; margin: -38px; padding-left: 12px; }
+#loading {
+    width: 40px; height: 40px; margin: -20px; border: 3px solid #fff3;
+    border-top-color: white; animation: spin .85s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<video playsinline webkit-playsinline disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+<div id="loading" role="status" aria-label="正在加载"></div>
+<button type="button" id="play" aria-label="播放" hidden>
+    <svg width="32" height="32" viewBox="0 0 32 32"><path d="M5 2v28l23-14z"/></svg>
+</button>
+<button type="button" id="skip">跳过<svg width="19" height="14" viewBox="0 0 19 14"><path d="M0 0v14l8-7zM8 0v14l8-7zM17 0h2v14h-2z"/></svg></button>
+<script>
+const video = document.querySelector("video");
+const loading = document.getElementById("loading");
+const play = document.getElementById("play");
+const root = location.pathname;
+let done = false;
+let ready = false;
+let lastPosition = -1;
+let request;
+let poll;
+let timer;
+
+function finish(reason) {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    clearTimeout(poll);
+    if (request) request.abort();
+    video.pause();
+    location.href = "obsfilm://" + reason;
+}
+
+function deadline(seconds) {
+    clearTimeout(timer);
+    timer = setTimeout(() => finish("timeout"), seconds * 1000);
+}
+
+function resume() {
+    if (done || document.hidden || !ready) return;
+    play.hidden = true;
+    loading.hidden = false;
+    deadline(20);
+    const started = video.play();
+    if (started) started.catch(error => {
+        if (done || document.hidden || !video.paused) return;
+        if (error.name !== "NotAllowedError" && error.name !== "AbortError") return finish("error");
+        loading.hidden = true;
+        play.hidden = false;
+        deadline(60);
+    });
+}
+
+function check() {
+    if (done) return;
+    request = new XMLHttpRequest();
+    request.open("GET", root + "/status");
+    request.responseType = "json";
+    request.timeout = 6000;
+    request.onerror = request.ontimeout = () => finish("error");
+    request.onload = () => {
+        if (done) return;
+        const state = request.response && request.response.state;
+        if (state === "loading") poll = setTimeout(check, 800);
+        else if (state === "ready") {
+            clearTimeout(timer);
+            video.src = root + "/video.mp4";
+            ready = true;
+            resume();
+        } else finish("error");
+    };
+    request.send();
+}
+
+document.getElementById("skip").onclick = () => finish("skip");
+play.onclick = resume;
+video.onended = () => finish("ended");
+video.onerror = () => finish("error");
+video.onwaiting = () => { loading.hidden = document.hidden || !play.hidden; };
+video.onplaying = () => { loading.hidden = true; play.hidden = true; };
+video.ontimeupdate = () => {
+    if (!done && !document.hidden && !video.paused && video.currentTime !== lastPosition) {
+        lastPosition = video.currentTime;
+        deadline(20);
+    }
+};
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        if (ready) clearTimeout(timer);
+        video.pause();
+    }
+    else resume();
+});
+deadline(120);
+check();
+</script>
+</body>
+</html>

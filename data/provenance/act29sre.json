@@ -1,4 +1,5 @@
 [
+  {"target": "/openingFilm", "class": "生成", "source": "CN Android 24-12-04-14-14-07-f01d68 hot_update_list.json and raw_video_act29side_zt01.dat. Entry activities/act29side/level_act29side_entry references video/act29side/ZT01.mp4. Size and SHA-256 measured on raw/video/act29side/zt01.mp4, matching manifest MD5 9e9bb4ef7a2568efa22f7932750d38dc.", "recorded": "2026-12-31"},
   {"target": "/reopen", "class": "用户裁定", "source": "Reopen 崔林特尔梅之金 as act29sre, approved in unit 76. CN notice 5147 and activity_table TYPE_ACT29SIDE.", "recorded": "2026-12-28"},
   {"target": "/shop", "class": "官方公告", "source": "PRTS https://prts.wiki/w/崔林特尔梅之金2024#秋月演奏会 lines 442-478, 27 goods in 4 groups, including unlimited 扭转醇 and 龙门币. Lines 483-495 match all 13 furniture caps and rates in replicate_table.act29sre (1825 REP_COIN).", "recorded": "2026-12-28"},
   {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 5147 via PRTS https://prts.wiki/w/崔林特尔梅之金2024/活动公告 line 58. 塑心, 薇薇安娜, 止颂, 深律 resolved against character_table.", "recorded": "2026-12-28"},

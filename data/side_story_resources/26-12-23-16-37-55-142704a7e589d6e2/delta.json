@@ -1,0 +1,233 @@
+{
+  "format": 1,
+  "activity": "act1float",
+  "bundles": [
+    {
+      "name": "activity/[uc]act1float.ab",
+      "file": "activity_[uc]act1float.dat",
+      "memberSha256": "3855c255d34c63ec953606c758723bd75179d029ee8a8f3f587b941281ffdfd6",
+      "metadata": {
+        "hash": "2f89dc9afa2e5aef2c474804c5ba9a06",
+        "md5": "2f89dc9afa2e5aef2c474804c5ba9a06",
+        "thash": "WR+or5QcmudE"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1float/[uc]shaders.ab",
+      "file": "local_history_act1float_[uc]shaders.dat",
+      "memberSha256": "46fa85e697562c236ffd7682a6e14b98cf355ff3622b3e2182cfab34f95616e5",
+      "metadata": {
+        "hash": "7034157c62827214cf82b57eb19e436c",
+        "md5": "7034157c62827214cf82b57eb19e436c"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "ui/activity/act1float.ab",
+      "file": "ui_activity_act1float.dat",
+      "memberSha256": "03b56742c3d905f7eb2f44c75e3f19a1c15a270b9ff2e6fb03ea63f146070cee",
+      "metadata": {
+        "hash": "2ac8874c286e1807eb9aed3a35b37c1b",
+        "md5": "2ac8874c286e1807eb9aed3a35b37c1b",
+        "thash": "ZICiFT5ULKim"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1float/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1float/[uc]shaders.ab"
+        ]
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act1float/act1float",
+      "bundle": "activity/[uc]act1float.ab",
+      "asset": "act1float",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1float/act1float.prefab"
+    },
+    {
+      "address": "activity/[uc]act1float/atlas/dyn_img_hub",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "dyn_img_hub",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1float/atlas/dyn_img_hub.asset"
+    },
+    {
+      "address": "activity/[uc]act1float/atlas/nic",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "nic",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1float/atlas/nic.png"
+    },
+    {
+      "address": "activity/[uc]act1float/prefabs/res_holder",
+      "bundle": "activity/[uc]act1float.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1float/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_act_rule",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_act_rule",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_act_rule.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_day_item",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_day_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_day_item.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_dlg",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_dlg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_dlg.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_prob_detail",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_prob_detail",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_prob_detail.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_prob_item",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_prob_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_prob_item.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_reward_rule",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_reward_rule",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_reward_rule.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_reward_rule_item",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_reward_rule_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_reward_rule_item.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_reward_rule_pool",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_reward_rule_pool",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_reward_rule_pool.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_sign_anim",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_sign_anim",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_sign_anim.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/act1float_tactic_tab",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_tactic_tab",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/act1float_tactic_tab.prefab"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/act1float_place_pic_hub",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "act1float_place_pic_hub",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/act1float_place_pic_hub.asset"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/bsw",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "bsw",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/bsw.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/dfs",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "dfs",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/dfs.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/fbm",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "fbm",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/fbm.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/gsi",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "gsi",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/gsi.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/kp",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "kp",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/kp.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/kt",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "kt",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/kt.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/mdl",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "mdl",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/mdl.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/nta",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "nta",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/nta.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/rbm",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "rbm",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/rbm.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/rg",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "rg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/rg.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/ri",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "ri",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/ri.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/rl",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "rl",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/rl.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/te",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "te",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/te.png"
+    },
+    {
+      "address": "ui/activity/act1float/place_pic/tm",
+      "bundle": "ui/activity/act1float.ab",
+      "asset": "tm",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1float/place_pic/tm.png"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

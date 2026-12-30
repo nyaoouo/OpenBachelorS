@@ -1,0 +1,4 @@
+[
+  {"target": "/reopen", "class": "官方公告", "source": "CN activity_table.basicInfo, homeActConfig and dynActs for act5mine, 卡钳谷矿区限时开采许可. The table starts at 2024-05-01 12:00 UTC+8. Notice 2024-04-27-2024041632, lines 170-182, says 16:00. The service follows the table for its original 14 game days with a 04:00 reset. The payout tiers, signal rules and protections on days 5, 10 and 14 match act4mine. Local odds and the reopened calendar are documented in opening_grid_gacha_v2.json.", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "CN Android 24-05-08-17-17-47-f6390e. The two official UI members are activity/[uc]act5mine.ab and ui/activity/act5mine.ab. Top-bar entry only, no stages, theme or individual activity routes.", "recorded": "2026-12-30"}
+]

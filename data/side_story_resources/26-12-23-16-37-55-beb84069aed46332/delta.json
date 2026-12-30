@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "activity": "act14d7",
+  "bundles": [
+    {
+      "name": "activity/[uc]act14d7.ab",
+      "file": "activity_[uc]act14d7.dat",
+      "memberSha256": "28acdb2ba474ebb392b6dc9a53aa2150d6b92611520daea1ae3b58a02c7d1d89",
+      "metadata": {
+        "hash": "dcbce00d9669fa27412493fa14685c34",
+        "md5": "dcbce00d9669fa27412493fa14685c34"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "activity/commonassets/replicate/replicate_state.ab",
+          "local/history/act14d7/ui_[uc]stage.ab",
+          "[uc]shaders.e9507f.ab"
+        ],
+        "closure": [
+          "activity/commonassets/replicate/replicate_state.ab",
+          "local/history/act14d7/ui_[uc]stage.ab",
+          "[uc]shaders.e9507f.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin"
+        ]
+      }
+    },
+    {
+      "name": "activity/commonassets/replicate/replicate_state.ab",
+      "file": "activity_commonassets_replicate_replicate_state.dat",
+      "memberSha256": "ac140c69a453c4adef7500298d2c2c3d83bff90e3c0d9445f52de3d3a27deba3",
+      "metadata": {
+        "hash": "1db4e28e21c3c59fd96d57c63e2db40e",
+        "md5": "47c3720db38dd53541e723ed41e95caa"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act14d7/ui_[uc]stage.ab",
+      "file": "local_history_act14d7_ui_[uc]stage.dat",
+      "memberSha256": "54a0dbf224d03f4efac95b07729d6bbc62b2a31be4fa01ee29d82849468a9152",
+      "metadata": {
+        "hash": "af45922af4363d060f5c3df0cb8c2870",
+        "md5": "af45922af4363d060f5c3df0cb8c2870"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act14d7/prefabs/act14d7_activity_stage",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "act14d7_activity_stage",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/act14d7_activity_stage.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/act14d7_item_icons",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "act14d7_item_icons",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/act14d7_item_icons.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/res_holder",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/res_milestone_itempart1_holder",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "res_milestone_itempart1_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/res_milestone_itempart1_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/res_milestone_itempart2_holder",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "res_milestone_itempart2_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/res_milestone_itempart2_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/res_mission_itema_holder",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "res_mission_itema_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/res_mission_itema_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/res_mission_itemb_holder",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "res_mission_itemb_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/res_mission_itemb_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/res_mission_itemc_holder",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "res_mission_itemc_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/res_mission_itemc_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/res_mission_items_holder",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "res_mission_items_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/res_mission_items_holder.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/states/mile_stone_obj",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "mile_stone_obj",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/states/mile_stone_obj.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/states/mile_stone_state",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "mile_stone_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/states/mile_stone_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/states/mission_obj",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "mission_obj",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/states/mission_obj.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/prefabs/states/mission_state",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "mission_state",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/prefabs/states/mission_state.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/zonemaps/zone_map_act14d7_zone1",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "zone_map_act14d7_zone1",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/zonemaps/zone_map_act14d7_zone1.prefab"
+    },
+    {
+      "address": "activity/[uc]act14d7/zonemaps/zone_map_act14d7_zone2",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "zone_map_act14d7_zone2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act14d7/zonemaps/zone_map_act14d7_zone2.prefab"
+    },
+    {
+      "address": "arts/ui/stage/[uc]homeentry/act14d7",
+      "bundle": "activity/[uc]act14d7.ab",
+      "asset": "img_home_entry",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/[uc]homeentry/act14d7.png"
+    }
+  ],
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act14d7"
+  },
+  "monoScripts": [],
+  "assetMap": [
+    {
+      "aspect": "ITEM_ICON",
+      "key": "act5d0_point_medal",
+      "value": {
+        "resPath": "Activity/[UC]act14D7/Prefabs/act14d7_item_icons",
+        "activity": "act14d7"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act14d7_zone1",
+      "value": {
+        "resPath": "Activity/[UC]act14D7/ZoneMaps/zone_map_act14d7_zone1",
+        "activity": "act14d7"
+      }
+    },
+    {
+      "aspect": "ZONE_MAP",
+      "key": "act14d7_zone2",
+      "value": {
+        "resPath": "Activity/[UC]act14D7/ZoneMaps/zone_map_act14d7_zone2",
+        "activity": "act14d7"
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 [
+  {"target": "/openingFilm", "class": "生成", "source": "CN Android 23-09-07-13-39-06-0d4847 hot_update_list.json and raw_video_act20side_ic01.dat. Entry activities/act20side/level_act20side_entry references video/act20side/IC01.mp4. Size and SHA-256 measured on raw/video/act20side/ic01.mp4, matching manifest MD5 ab41cfe5aded9ee84f63ea7b253bdf92.", "recorded": "2026-12-31"},
   {"target": "/reopen", "class": "用户裁定", "source": "Reopen 理想城 as act20sre, approved in unit 81. CN notice 2023085939 and activity_table TYPE_ACT20SIDE.", "recorded": "2026-12-28"},
   {"target": "/shop", "class": "官方公告", "source": "PRTS https://prts.wiki/w/理想城长夏狂欢季2023#跳跳钳兽大市集 lines 489-524, 25 goods in 3 groups including five price steps for 至简. Lines 529-541 match all 13 furniture caps and rates in replicate_table.act20sre (1965 REP_COIN).", "recorded": "2026-12-28"},
   {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 2023085939 via PRTS https://prts.wiki/w/理想城长夏狂欢季2023/活动公告 line 64. 百炼嘉维尔, 鸿雪, 晓歌, 至简 resolved against character_table.", "recorded": "2026-12-28"},

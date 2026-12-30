@@ -1,0 +1,7 @@
+[
+  {"target": "/openingFilm", "class": "生成", "source": "CN Android 23-01-06-14-42-40-c21272 hot_update_list.json and raw_video_act15side_iw01.dat. Entry activities/act15side/level_act15side_entry references video/act15side/IW01.mp4. Size and SHA-256 measured on raw/video/act15side/iw01.mp4, matching manifest MD5 37022680d887406a5e5d0df9b45b5a41.", "recorded": "2026-12-31"},
+  {"target": "/reopen", "class": "用户裁定", "source": "User request of 2026-12-30 to reopen side story events. res/excel/activity_table.json basicInfo.act15sre identifies 将进酒·复刻 as a TYPE_ACT9D0 rerun with medalGroupActivity15side. The rerun page comes from historical resources.", "recorded": "2026-12-30"},
+  {"target": "/shop", "class": "官方公告", "source": "PRTS 将进酒2023 https://prts.wiki/w/%E5%B0%86%E8%BF%9B%E9%85%922023 revid 430695, section 行裕客栈: the EventShopList block, 23 rows in page order", "recorded": "2026-12-30"},
+  {"target": "/favorOperators", "class": "官方公告", "source": "PRTS 将进酒2023 https://prts.wiki/w/%E5%B0%86%E8%BF%9B%E9%85%922023 revid 430695: the 活动信赖获取提升干员 list", "recorded": "2026-12-30"},
+  {"target": "/restoration", "class": "生成", "source": "Official resources 23-01-06-14-42-40-c21272 for the rerun page. res/excel/retro_table.json links permanent_sidestory_12_Invitation_To_Wine to act15side and act15sre. All 28 stage IDs and 17 distinct level IDs agree with stage_table.json. The rerun uses the permanent levels of act15side.", "recorded": "2026-12-30"}
+]

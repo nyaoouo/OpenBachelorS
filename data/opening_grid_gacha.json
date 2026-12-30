@@ -1,0 +1,10 @@
+{
+  "act18d3d2": {
+    "normalCount": 300,
+    "grandCount": 1800,
+    "criticalCounts": [500, 600, 700, 800],
+    "criticalChance": 0.5,
+    "initialVeins": 3,
+    "addedVeins": 2
+  }
+}

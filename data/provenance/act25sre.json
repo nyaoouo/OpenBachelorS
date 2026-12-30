@@ -1,4 +1,5 @@
 [
+  {"target": "/openingFilm", "class": "生成", "source": "CN Android 24-05-28-13-45-33-2fd577 hot_update_list.json and raw_video_act25side_cw01.dat. Entry activities/act25side/level_act25side_entry references video/act25side/CW01.mp4. Size and SHA-256 measured on raw/video/act25side/cw01.mp4, matching manifest MD5 a09ee95941f10a79b44a4fd60a16613c.", "recorded": "2026-12-31"},
   {"target": "/reopen", "class": "用户裁定", "source": "Reopen 孤星 as act25sre, approved in unit 71. CN notice 2970 and activity_table TYPE_ACT25SIDE.", "recorded": "2026-12-28"},
   {"target": "/shop", "class": "官方公告", "source": "PRTS https://prts.wiki/w/孤星2024#专案联络处 revision 432902, 26 goods in 3 groups including five price steps for 淬羽赫默. All 11 furniture caps and rates match replicate_table.act25sre.", "recorded": "2026-12-28"},
   {"target": "/favorOperators", "class": "官方公告", "source": "CN notice 2970 https://ak.hypergryph.com/news/2970 via PRTS 孤星2024/活动公告 revision 402193. 缪尔赛思, 霍尔海雅, 淬羽赫默, 玫拉 resolved against character_table.", "recorded": "2026-12-28"},

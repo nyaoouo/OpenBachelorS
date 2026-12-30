@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "activity": "act5mine",
+  "bundles": [
+    {
+      "name": "activity/[uc]act5mine.ab",
+      "file": "activity_[uc]act5mine.dat",
+      "memberSha256": "1aff98a2f63140b091d6ae2ea158c073dda4311ca9d8e8a85cb7f68d3c006897",
+      "metadata": {
+        "hash": "d61a46e11e2b1cf1c70a83af8ad8d8d4",
+        "md5": "db2a6b26700b29b6c836e194442f2574",
+        "thash": "WR+or5QcmudE"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act5mine/arts_ui_[uc]common.ab",
+      "file": "local_history_act5mine_arts_ui_[uc]common.dat",
+      "memberSha256": "0242c7ea9bbe425243fb554c55d5f51f07c1a4676a556bd4c4fd111501189936",
+      "metadata": {
+        "hash": "06329df25fd0012479eb74550a5afb3f",
+        "md5": "06329df25fd0012479eb74550a5afb3f",
+        "thash": "uE43J1b3M+bU"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "ui/activity/act5mine.ab",
+      "file": "ui_activity_act5mine.dat",
+      "memberSha256": "61485bb74f51020036cb92bef0c8ca798c85e85f600f0dd2ef374a9635a13fc8",
+      "metadata": {
+        "hash": "25abb90602d7f5ee83a13a02f03050aa",
+        "md5": "25abb90602d7f5ee83a13a02f03050aa",
+        "thash": "i/XyLT4Ow9Wf"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act5mine/arts_ui_[uc]common.ab"
+        ],
+        "closure": [
+          "local/history/act5mine/arts_ui_[uc]common.ab"
+        ]
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act5mine/act5mine",
+      "bundle": "activity/[uc]act5mine.ab",
+      "asset": "act5mine",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act5mine/act5mine.prefab"
+    },
+    {
+      "address": "activity/[uc]act5mine/prefabs/res_holder",
+      "bundle": "activity/[uc]act5mine.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act5mine/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "ui/activity/act5mine/act_dlg",
+      "bundle": "ui/activity/act5mine.ab",
+      "asset": "act_dlg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act5mine/act_dlg.prefab"
+    },
+    {
+      "address": "ui/activity/act5mine/mine_item",
+      "bundle": "ui/activity/act5mine.ab",
+      "asset": "mine_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act5mine/mine_item.prefab"
+    },
+    {
+      "address": "ui/activity/act5mine/segment_item",
+      "bundle": "ui/activity/act5mine.ab",
+      "asset": "segment_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act5mine/segment_item.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

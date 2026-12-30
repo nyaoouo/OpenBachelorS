@@ -1,0 +1,50 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "物质塑形操作终端",
+    "source": "https://prts.wiki/w/生路2025#物质塑形操作终端",
+    "groups": [
+      [
+        {"id": "p_char_4137_udflow", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30115", "price": 100, "limit": 1},
+        {"id": "31084", "price": 45, "limit": 3},
+        {"id": "30104", "price": 35, "limit": 3},
+        {"id": "31024", "price": 35, "limit": 3},
+        {"id": "furni_HunterInstitute_liftplatform_01", "price": 90, "limit": 1},
+        {"id": "furni_HunterInstitute_wallpaper_01", "price": 70, "limit": 1},
+        {"id": "furni_HunterInstitute_floor_01", "price": 70, "limit": 1},
+        {"id": "furni_HunterInstitute_samplecabinet_01", "price": 60, "limit": 1},
+        {"id": "furni_HunterInstitute_circularspecimenrack_01", "price": 40, "limit": 1},
+        {"id": "furni_HunterInstitute_spikedspecimenrack_01", "price": 40, "limit": 1},
+        {"id": "furni_HunterInstitute_rectangularspecimenrack_01", "price": 40, "limit": 1}
+      ],
+      [
+        {"id": "30033", "price": 8, "limit": 5},
+        {"id": "30093", "price": 12, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30022", "price": 3, "limit": 8},
+        {"id": "30042", "price": 3, "limit": 8},
+        {"id": "30062", "price": 4, "limit": 8},
+        {"id": "3231", "price": 6, "limit": 5}
+      ],
+      [
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_4145_ulpia", "char_4079_haini", "char_4137_udflow"],
+  "restoration": {
+    "levelBundle": null,
+    "stageActivityId": "act34side"
+  }
+}

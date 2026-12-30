@@ -1,5 +1,11 @@
 {
   "reopen": {"kind": "rerun", "type": "TYPE_ACT29SIDE", "resources": "delta", "medals": "table"},
+  "openingFilm": {
+    "address": "video/act29side/zt01",
+    "version": "24-12-04-14-14-07-f01d68",
+    "size": 55476937,
+    "sha256": "83fcd82a115a4eb01b3e8d471851e050c7ed8dd4a3fe0ac17123e2b649d46085"
+  },
   "shop": {
     "name": "秋月演奏会",
     "source": "https://prts.wiki/w/崔林特尔梅之金2024#秋月演奏会",

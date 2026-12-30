@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "activity": "act18d3d2",
+  "bundles": [
+    {
+      "name": "activity/[uc]act18d3d2.ab",
+      "file": "activity_[uc]act18d3d2.dat",
+      "memberSha256": "deb1a36be2e1a2553d7e29a75d83b2dd4be2f51e3caf4b286862dc7360655536",
+      "metadata": {
+        "hash": "6ac4e16322c928246d85a114a2fc1ac0",
+        "md5": "baca3ed9c4742df63ae7da641cea0d18"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "ui/activity/act18d3d2/act_dlg.ab",
+      "file": "ui_activity_act18d3d2_act_dlg.dat",
+      "memberSha256": "3e604a637b0690625dae3d199d38b7fefd86f23db440ab0a2f67dbad2ce3c414",
+      "metadata": {
+        "hash": "48c87ada6bee38831a4ff9ef3c642dc5",
+        "md5": "c2a0d06e4c13259695e5deea5fd8748b"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act18d3d2/act18d3d2",
+      "bundle": "activity/[uc]act18d3d2.ab",
+      "asset": "act18d3d2",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act18d3d2/act18d3d2.prefab"
+    },
+    {
+      "address": "activity/[uc]act18d3d2/prefabs/res_holder",
+      "bundle": "activity/[uc]act18d3d2.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act18d3d2/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "ui/activity/act18d3d2/act_dlg",
+      "bundle": "ui/activity/act18d3d2/act_dlg.ab",
+      "asset": "act_dlg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act18d3d2/act_dlg.prefab"
+    },
+    {
+      "address": "ui/activity/act18d3d2/gacha_line",
+      "bundle": "ui/activity/act18d3d2/act_dlg.ab",
+      "asset": "gacha_line",
+      "path": "assets/torappu/dynamicassets/ui/activity/act18d3d2/gacha_line.prefab"
+    },
+    {
+      "address": "ui/activity/act18d3d2/package",
+      "bundle": "ui/activity/act18d3d2/act_dlg.ab",
+      "asset": "package",
+      "path": "assets/torappu/dynamicassets/ui/activity/act18d3d2/package.prefab"
+    },
+    {
+      "address": "ui/activity/act18d3d2/rule_text",
+      "bundle": "ui/activity/act18d3d2/act_dlg.ab",
+      "asset": "rule_text",
+      "path": "assets/torappu/dynamicassets/ui/activity/act18d3d2/rule_text.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

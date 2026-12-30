@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "activity": "act1flip",
+  "bundles": [
+    {
+      "name": "activity/[uc]act1flip.ab",
+      "file": "activity_[uc]act1flip.dat",
+      "memberSha256": "7dba13d5835be12646209d74828536a93955ee4238250f920180cfdb3a39722e",
+      "metadata": {
+        "hash": "357653c38f2dc19b2249a9d0b92c6556",
+        "md5": "355cc2f0be805713fa883acda63a2d3d",
+        "thash": "WR+or5QcmudE"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1flip/[uc]shaders.ab",
+      "file": "local_history_act1flip_[uc]shaders.dat",
+      "memberSha256": "5d10274ab6775000fef54ec2af67af9715f628d3f824ebe64f10a1c7e3461bf1",
+      "metadata": {
+        "hash": "37794eadb63c66f5ceb856f0aad2a72e",
+        "md5": "37794eadb63c66f5ceb856f0aad2a72e"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act1flip/arts_ui_[uc]common.ab",
+      "file": "local_history_act1flip_arts_ui_[uc]common.dat",
+      "memberSha256": "d5dc3d4b0758840ebaceafd02edaa76b47ecb9bbf4dd8afd60d70cbf9eac321f",
+      "metadata": {
+        "hash": "39faebb8686a1e9b6f2d5e1b0f14c6cc",
+        "md5": "39faebb8686a1e9b6f2d5e1b0f14c6cc",
+        "thash": "uE43J1b3M+bU"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "ui/activity/act1flip.ab",
+      "file": "ui_activity_act1flip.dat",
+      "memberSha256": "fb174896d6fb7dc533069f9303da4a8affe5b96c29c61eecabe2e63fcd7b8694",
+      "metadata": {
+        "hash": "b511fb5e4f1a384e65417f3fa0850b33",
+        "md5": "b511fb5e4f1a384e65417f3fa0850b33",
+        "thash": "BjwFU9sduA/D"
+      },
+      "route": {
+        "cacheable": false,
+        "direct": [
+          "local/history/act1flip/arts_ui_[uc]common.ab",
+          "local/history/act1flip/[uc]shaders.ab"
+        ],
+        "closure": [
+          "local/history/act1flip/arts_ui_[uc]common.ab",
+          "local/history/act1flip/[uc]shaders.ab"
+        ]
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "activity/[uc]act1flip/act1flip",
+      "bundle": "activity/[uc]act1flip.ab",
+      "asset": "act1flip",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1flip/act1flip.prefab"
+    },
+    {
+      "address": "activity/[uc]act1flip/prefabs/res_holder",
+      "bundle": "activity/[uc]act1flip.ab",
+      "asset": "res_holder",
+      "path": "assets/torappu/dynamicassets/activity/[uc]act1flip/prefabs/res_holder.prefab"
+    },
+    {
+      "address": "ui/activity/act1flip/act_dlg",
+      "bundle": "ui/activity/act1flip.ab",
+      "asset": "act_dlg",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1flip/act_dlg.prefab"
+    },
+    {
+      "address": "ui/activity/act1flip/flip_item",
+      "bundle": "ui/activity/act1flip.ab",
+      "asset": "flip_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1flip/flip_item.prefab"
+    },
+    {
+      "address": "ui/activity/act1flip/panel_lucky",
+      "bundle": "ui/activity/act1flip.ab",
+      "asset": "panel_lucky",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1flip/panel_lucky.prefab"
+    },
+    {
+      "address": "ui/activity/act1flip/special_item",
+      "bundle": "ui/activity/act1flip.ab",
+      "asset": "special_item",
+      "path": "assets/torappu/dynamicassets/ui/activity/act1flip/special_item.prefab"
+    }
+  ],
+  "hubs": {},
+  "monoScripts": [],
+  "assetMap": []
+}

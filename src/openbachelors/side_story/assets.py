@@ -15,7 +15,7 @@ from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.helper import get_asset_filename
 from .local_reopen import local_reopen_record
 from .records import RECORDS
-from .reopen import ACTIVITY_ID, json_field, side_story_basic
+from .reopen import ACTIVITY_ID, json_field, side_story_basic, stage_ends_with_event
 from .history import HistoricalAssets
 
 
@@ -45,6 +45,7 @@ class _Windows:
     parts: dict[str, tuple[int, int]]
     # windows of a bonus inside such a row, which the reopening keeps open to its end
     bonuses: dict[str, tuple[int, int]]
+    check_in: tuple[str, int, int, int] | None = None
 
 
 def level_addresses(activity_id):
@@ -123,13 +124,17 @@ def _windows(activity_id):
         key: (valid[key]["startTs"], valid[key]["endTs"])
         for key, row in stage_table["stages"]
         if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY" and key in valid and valid[key] is not None
-        and (valid[key]["endTs"] == battle_end or collection and valid[key]["endTs"] >= battle_end)
+        and (stage_ends_with_event(valid[key]["endTs"], battle_end) or collection and valid[key]["endTs"] >= battle_end)
     }
     if RECORDS.get(activity_id).level_tables:
         if not parts:
             raise stock.StockError("活动缺少可延长窗口的独立关卡。")
     elif basic["hasStage"] and (not zones or not stages):
         raise stock.StockError("活动缺少可延长窗口的区域或关卡。")
+    check_in = None
+    if linked := RECORDS.get(activity_id).check_in:
+        row = activity["basicInfo"][linked]
+        check_in = linked, row["startTime"], row["endTime"], row["rewardEndTime"]
     points = activity["syncPoints"]
     sync_points = tuple(value for _, value in points[activity_id]) if activity_id in points else ()
     return _Windows(
@@ -137,7 +142,7 @@ def _windows(activity_id):
         mission["startTs"] if mission else None, tuple(value for _, value in mission["missionIds"]) if mission else (),
         theme["id"] if theme else None, theme["startTs"] if theme else None,
         theme["endTs"] if theme else None, theme["itemId"] if theme else None,
-        sync_points, zones, stages, parts, bonuses,
+        sync_points, zones, stages, parts, bonuses, check_in,
     )
 
 
@@ -272,6 +277,10 @@ def _activity_updates(data, plan, window):
         strings=(activity_id,) if plan.shop_id else (),
     )
     changes = [(end, window.battle_end), (reward, window.reward_end)]
+    if plan.check_in:
+        key, *times = plan.check_in
+        _, until, claim_end = _activity_row(data, _references(data, (key,)), key, times)
+        changes.extend(((until, window.battle_end), (claim_end, window.battle_end)))
     if plan.theme_id is not None:
         _, theme_end = _activity_row(
             data, refs, plan.theme_id, (plan.theme_start, plan.theme_end),
@@ -393,7 +402,7 @@ def _write_publication(parent_version, window, roots, plan):
     if plan.activity_id == ACTIVITY_ID:
         # Keep resource versions for existing Stars reopen settings stable.
         del plan_data["activity_id"]
-    for part in ("parts", "bonuses"):
+    for part in ("parts", "bonuses", "check_in"):
         if not plan_data[part]:
             # The same for every event without windows of its own.
             del plan_data[part]

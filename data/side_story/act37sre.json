@@ -1,0 +1,48 @@
+{
+  "reopen": {"kind": "rerun", "type": "TYPE_ACT9D0", "resources": "delta", "medals": "table"},
+  "shop": {
+    "name": "提案决议厅",
+    "source": "https://prts.wiki/w/追迹日落以西2025#提案决议厅",
+    "groups": [
+      [
+        {"id": "p_char_4162_cathy", "prices": [200, 240, 280, 320, 360]},
+        {"id": "7003", "price": 150, "limit": 3},
+        {"id": "30155", "price": 100, "limit": 1},
+        {"id": "30104", "price": 35, "limit": 3},
+        {"id": "31024", "price": 35, "limit": 3},
+        {"id": "31074", "price": 40, "limit": 3},
+        {"id": "furni_trainStation_hatBox_01", "price": 50, "limit": 1},
+        {"id": "furni_trainStation_scheduleDisplay_01", "price": 60, "limit": 1},
+        {"id": "furni_trainStation_cart_01", "price": 80, "limit": 1},
+        {"id": "furni_trainStation_bench_01", "price": 90, "limit": 1},
+        {"id": "furni_trainStation_wallpaper_01", "price": 90, "limit": 1}
+      ],
+      [
+        {"id": "30053", "price": 10, "limit": 5},
+        {"id": "31023", "price": 10, "limit": 5},
+        {"id": "4001", "price": 7, "limit": 20, "count": 5000},
+        {"id": "2004", "price": 5, "limit": 5, "count": 2},
+        {"id": "2003", "price": 3, "limit": 10, "count": 2},
+        {"id": "2002", "price": 1, "limit": 20, "count": 2},
+        {"id": "3303", "price": 4, "limit": 10},
+        {"id": "3302", "price": 2, "limit": 20}
+      ],
+      [
+        {"id": "30012", "price": 2, "limit": 8},
+        {"id": "30032", "price": 3, "limit": 8},
+        {"id": "30042", "price": 3, "limit": 8},
+        {"id": "3271", "price": 6, "limit": 5}
+      ],
+      [
+        {"id": "30083", "price": 30, "limit": -1},
+        {"id": "30073", "price": 25, "limit": -1},
+        {"id": "4001", "price": 1, "limit": -1, "count": 20}
+      ]
+    ]
+  },
+  "favorOperators": ["char_1019_siege2", "char_4162_cathy", "char_487_bobb"],
+  "restoration": {
+    "levelBundle": null,
+    "stageActivityId": "act37side"
+  }
+}

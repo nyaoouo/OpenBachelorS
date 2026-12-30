@@ -76,12 +76,17 @@ class SideStoryRecord(Entry):
     reopen: LocalReopen | None = None
     # Optional name in the admin selector for a partial reopening.
     display_name: str | None = None
+    # Archived MP4 played when the client requests this opening address.
+    opening_film: ConstJson | None = None
     # Editions sharing one entry, publication window and search label.
     collection: ConstJson | None = None
     # Operators whose trust its stages raise (`favorOperators`)
     favor_operators: tuple[str, ...] | None = None
     # Exchange shop shelf: name, source and groups of rows (`shop`)
     shop: ConstJson | None = None
+    # Sign-in page that awards this shop's currency during the battle window.
+    check_in: str | None = None
+    repeat_tokens_per_ap: int | None = None
     # Sections of the activity table that own the levels instead of stage_table.
     level_tables: tuple[str, ...] = ()
     # How its archived resources are rebuilt (`restoration`)
@@ -129,16 +134,19 @@ def _restoration(raw):
 # file key -> (record field, reader of its value)
 PARTS = {
     "displayName": ("display_name", str),
+    "openingFilm": ("opening_film", ConstJson),
     "collection": ("collection", ConstJson),
     "favorOperators": ("favor_operators", tuple),
     "shop": ("shop", ConstJson),
+    "checkIn": ("check_in", str),
+    "repeatTokensPerAp": ("repeat_tokens_per_ap", int),
     "levelTables": ("level_tables", tuple),
     "restoration": ("restoration", _restoration),
 }
 
 
 # Restored but not yet played on a client: not offered.
-UNTESTED = set()
+UNTESTED = {"act14d7", "act18d3d2", "act1flip"}
 
 
 def _record(activity_id, data):
