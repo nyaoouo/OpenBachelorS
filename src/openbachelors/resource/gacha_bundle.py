@@ -139,7 +139,7 @@ def database():
 def locate_pool(db, pool_id, mode=None, *, base_banners=None):
     """Positions of a pool's start, end, carousel start, carousel end and summary in the database, verified.
 
-    The same call serves the pre-check and the build; `mode` "open" also needs the summary to hold the open label.
+    Both continued and manually opened pools need the summary to hold the open label.
     The snapshot composer supplies the banner set from its own verified manifest.
     """
     _, _, data, refs = db
@@ -186,7 +186,7 @@ def verify_pool(data, pool, mode, cells, summary):
     original = pool["gachaPoolSummary"].encode()
     if data[summary:summary + len(original)] != original:
         raise StockError(f"{pool_id} 的客户端档期文案与服务端记录不符。")
-    if mode == "open" and len(original) < len(OPEN_LABEL.encode()):
+    if mode in (None, "open") and len(original) < len(OPEN_LABEL.encode()):
         raise StockError(f"{pool_id} 的客户端档期文案过短，放不下“{OPEN_LABEL}”。")
 
 

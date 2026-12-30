@@ -166,7 +166,8 @@ async def shop_getHighGoodList(player_data, request: Request):
         response = high_catalog(player_data, int(faketime()))
         goods = response["goodList"]
         response["goodList"] = newest_first(
-            goods, pool_goods_key(goods, high_good_kind), route="/shop/getHighGoodList",
+            goods, pool_goods_key(goods, high_good_kind, reference_kinds=("one-time", "recurring")),
+            route="/shop/getHighGoodList",
             renumber=("slotId", "number"),
         )
         return response

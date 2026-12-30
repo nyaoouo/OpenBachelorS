@@ -6,6 +6,8 @@ from ...resource.patch import Patch
 from ...resource.patch_tables import model_edits, read_model
 from ...resource.state import record_warning
 from ...resource.stock_base import StockError
+from ...side_story.reopen import side_story_basic
+from ...util.faketime import faketime
 from ..base import BuildInputs, FeatureBuild
 from .display import permanent_text, shown_medals
 from .phases import EXTRA_TIER_MEDALS, REWARD_ID_PREFIX, PhaseSelection, SuitePhases
@@ -89,11 +91,45 @@ def _edit_retro(model, medals, suites, early):
                 stock_rewards.insert(sum(item["starCount"] <= reward["starCount"] for item in stock_rewards), reward)
 
 
-def _close_perm(spans):
-    # [start, start) covers no moment, so the client shows the medal as obtainable.
-    for span in spans:
-        if span["type"] == "PERM":
-            span["end"] = span["start"]
+def _close_perm(spans, *, now=None, reward_end=None):
+    for span in spans or ():
+        if span["type"] != "PERM":
+            continue
+        start, end = span["start"], span["end"]
+        if reward_end is None:
+            span["end"] = start
+        elif start <= reward_end and (end < 0 or now < end):
+            # The reward deadline is inclusive. Let the client hide the medal again without a new publication.
+            if reward_end == (1 << 63) - 1:
+                span["end"] = max(0, start)
+            else:
+                span["start"] = min(end, reward_end + 1) if end >= 0 else reward_end + 1
+
+
+def edit_reopened_medals(model, activity_id, reward_end, *, now=None):
+    """Lift the selected event's permanent exclusions through its reward window."""
+    activity = side_story_basic(activity_id)
+    if activity is None:
+        return
+    if now is None:
+        now = int(faketime())
+    if now > reward_end:
+        return
+    ids = {key for _, key in activity["ungroupedMedalIds"] or ()}
+    for group in model["medalTypeData"]["activityMedal"]["groupData"]:
+        if group["groupId"] == activity["medalGroupId"] or activity_id in (group["linkedActIds"] or ()):
+            _close_perm(group["sharedExpireTimes"], now=now, reward_end=reward_end)
+            ids.update(group["medalId"])
+    for medal in model["medalList"]:
+        if medal["medalId"] in ids or medal["originMedal"] in ids:
+            _close_perm(medal["expireTimes"], now=now, reward_end=reward_end)
+
+
+def reopened_medal_edits(name, raw, window, *, now=None):
+    model = read_model(raw, "medal")
+    edited = copy.deepcopy(model)
+    edit_reopened_medals(edited, window.activity_id, window.reward_end, now=now)
+    return model_edits(name, "medal", model, edited)
 
 
 def _edit_medal(model, retro, suites):

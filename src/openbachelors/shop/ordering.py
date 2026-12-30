@@ -38,9 +38,9 @@ def by_field(name):
     return lambda good: good[name] if name in good else None
 
 
-def current_pool_key(goods, *, pool, one_time):
-    """Key on goodStartTime where a `pool` good takes max(its start, the newest `one_time` good's start)."""
-    newest = max((good["goodStartTime"] for good in goods if one_time(good)), default=0)
+def current_pool_key(goods, *, pool, reference):
+    """Keep pool goods at least as recent as the newest reference good."""
+    newest = max((good["goodStartTime"] for good in goods if reference(good)), default=0)
     return lambda good: max(good["goodStartTime"], newest) if pool(good) else good["goodStartTime"]
 
 
@@ -113,7 +113,7 @@ def classic_good_kind(good):
     return "recurring" if "progressGoodId" in good and good["progressGoodId"] is not None else "pool"
 
 
-def pool_goods_key(goods, kind):
+def pool_goods_key(goods, kind, *, reference_kinds=("one-time",)):
     return current_pool_key(
-        goods, pool=lambda good: kind(good) == "pool", one_time=lambda good: kind(good) == "one-time",
+        goods, pool=lambda good: kind(good) == "pool", reference=lambda good: kind(good) in reference_kinds,
     )

@@ -164,12 +164,13 @@ def _pool_edits(name, member, selected, pools, banners):
         window = gacha_schedule.pool_window(pool, mode)
         if mode is None:
             end_edits = _range_edits(name, "gacha-field", data, offsets[1::2], (window[1],) * 2)
-            if end_edits:
-                edits.extend(end_edits)
-                extended.append(pool_id)
-            continue
-        edits.extend(_range_edits(name, "gacha-field", data, offsets, window * 2))
-        if mode == "open":
+            if not end_edits:
+                continue
+            edits.extend(end_edits)
+            extended.append(pool_id)
+        else:
+            edits.extend(_range_edits(name, "gacha-field", data, offsets, window * 2))
+        if mode in (None, "open"):
             original = pool["gachaPoolSummary"]
             width = len(original.encode("utf-8"))
             label = gacha_bundle.OPEN_LABEL.encode("utf-8").ljust(width).decode("utf-8")
