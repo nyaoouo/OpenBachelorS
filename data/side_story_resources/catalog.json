@@ -1610,8 +1610,8 @@
       "dynamicModels": []
     },
     "act24sre": {
-      "directory": "26-12-23-16-37-55-05673c5f7211cf96",
-      "delta": "26-12-23-16-37-55-05673c5f7211cf96/delta.json",
+      "directory": "26-12-23-16-37-55-69b25e92a0a0b082",
+      "delta": "26-12-23-16-37-55-69b25e92a0a0b082/delta.json",
       "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
       "levelSchema": "f05471a",
       "levels": [
@@ -1771,294 +1771,298 @@
       "required": [
         {
           "name": "activity/[uc]act24sre.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/activity_[uc]act24sre.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/activity_[uc]act24sre.dat"
         },
         {
           "name": "activity/[uc]act50side.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/activity_[uc]act50side.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/activity_[uc]act50side.dat"
         },
         {
           "name": "anon/1447ed221f3821bca1f02b0704565c1b.bin",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_1447ed221f3821bca1f02b0704565c1b.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_1447ed221f3821bca1f02b0704565c1b.dat"
         },
         {
           "name": "anon/62e33013e9f6cc975d0cc2e5406d9713.bin",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_62e33013e9f6cc975d0cc2e5406d9713.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_62e33013e9f6cc975d0cc2e5406d9713.dat"
         },
         {
           "name": "anon/8e6d4c26cd753262772da77c1262d818.bin",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_8e6d4c26cd753262772da77c1262d818.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_8e6d4c26cd753262772da77c1262d818.dat"
         },
         {
           "name": "anon/eeec28316d51334582a9825207cf37c5.bin",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_eeec28316d51334582a9825207cf37c5.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_eeec28316d51334582a9825207cf37c5.dat"
         },
         {
           "name": "arts/ui/stage_mappreview_h2_act24side_1_0.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/arts_ui_stage_mappreview_h2_act24side_1_0.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/arts_ui_stage_mappreview_h2_act24side_1_0.dat"
         },
         {
           "name": "arts/ui/stage_mappreview_h2_act24side_a_0.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/arts_ui_stage_mappreview_h2_act24side_a_0.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/arts_ui_stage_mappreview_h2_act24side_a_0.dat"
         },
         {
           "name": "audio/custom_se/act24side.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_custom_se_act24side.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_custom_se_act24side.dat"
         },
         {
           "name": "audio/sound_beta_2/music/act24side/m_avg_act24side.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_sound_beta_2_music_act24side_m_avg_act24side.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_sound_beta_2_music_act24side_m_avg_act24side.dat"
         },
         {
           "name": "audio/sound_beta_2/music/act24side/m_bat_mhrors.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_sound_beta_2_music_act24side_m_bat_mhrors.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_sound_beta_2_music_act24side_m_bat_mhrors.dat"
         },
         {
           "name": "audio/sound_beta_2/music/act24side/m_sys_act24side.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_sound_beta_2_music_act24side_m_sys_act24side.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_sound_beta_2_music_act24side_m_sys_act24side.dat"
         },
         {
           "name": "avg/characters/avg_1029_yato2_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_1029_yato2_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_1029_yato2_1.dat"
         },
         {
           "name": "avg/characters/avg_1030_noirc2_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_1030_noirc2_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_1030_noirc2_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_750_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_750_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_750_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_751_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_751_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_751_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_752_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_752_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_752_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_753_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_753_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_753_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_755_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_755_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_755_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_756_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_756_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_756_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_760_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_760_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_760_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_761_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_761_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_761_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_764_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_764_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_764_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_765_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_765_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_765_1.dat"
         },
         {
           "name": "avg/characters/avg_npc_9998_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_9998_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_9998_1.dat"
         },
         {
           "name": "avg/imgs/avg_img_36_0.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_imgs_avg_img_36_0.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_imgs_avg_img_36_0.dat"
         },
         {
           "name": "local/history/act24sre/arts/ui/stage/[uc]homeentry.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_arts_ui_stage_[uc]homeentry.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_arts_ui_stage_[uc]homeentry.dat"
+        },
+        {
+          "name": "local/history/act24sre/audio/sound_beta_2/general_0.ab",
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_0.dat"
         },
         {
           "name": "local/history/act24sre/audio/sound_beta_2/general_1.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_1.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_1.dat"
         },
         {
           "name": "local/history/act24sre/audio/sound_beta_2/general_3.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_3.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_3.dat"
         },
         {
           "name": "local/history/act24sre/audio/sound_beta_2/general_4.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_4.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_4.dat"
         },
         {
           "name": "local/history/act24sre/audio/sound_beta_2/general_6.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_6.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_6.dat"
         },
         {
           "name": "local/history/act24sre/avg/bg/avg_bkg_h1_36_0.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_avg_bg_avg_bkg_h1_36_0.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_avg_bg_avg_bkg_h1_36_0.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_01/level_act24side_01.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_01_level_act24side_01.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_01_level_act24side_01.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_01/level_act24side_01/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_01_level_act24side_01_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_01_level_act24side_01_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_02/level_act24side_02.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_02_level_act24side_02.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_02_level_act24side_02.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_02/level_act24side_02/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_02_level_act24side_02_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_02_level_act24side_02_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_03/level_act24side_03.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_03_level_act24side_03.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_03_level_act24side_03.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_03/level_act24side_03/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_03_level_act24side_03_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_03_level_act24side_03_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_04/level_act24side_04.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_04_level_act24side_04.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_04_level_act24side_04.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_04/level_act24side_04/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_04_level_act24side_04_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_04_level_act24side_04_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_05/level_act24side_05.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_05_level_act24side_05.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_05_level_act24side_05.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_05/level_act24side_05/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_05_level_act24side_05_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_05_level_act24side_05_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_06/level_act24side_06.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_06_level_act24side_06.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_06_level_act24side_06.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_06/level_act24side_06/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_06_level_act24side_06_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_06_level_act24side_06_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_07/level_act24side_07.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_07_level_act24side_07.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_07_level_act24side_07.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_07/level_act24side_07/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_07_level_act24side_07_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_07_level_act24side_07_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_08/level_act24side_08.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_08_level_act24side_08.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_08_level_act24side_08.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_08/level_act24side_08/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_08_level_act24side_08_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_08_level_act24side_08_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_09/level_act24side_09.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_09_level_act24side_09.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_09_level_act24side_09.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_09/level_act24side_09/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_09_level_act24side_09_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_09_level_act24side_09_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex01/level_act24side_ex01.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex01/level_act24side_ex01/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex02/level_act24side_ex02.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex02/level_act24side_ex02/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex03/level_act24side_ex03.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex03/level_act24side_ex03/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex04/level_act24side_ex04.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex04/level_act24side_ex04/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex05/level_act24side_ex05.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex05/level_act24side_ex05/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex06/level_act24side_ex06.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex06/level_act24side_ex06/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex07/level_act24side_ex07.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex07/level_act24side_ex07/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex08/level_act24side_ex08.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_ex08/level_act24side_ex08/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_sub-01/level_act24side_sub-01.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_sub-01/level_act24side_sub-01/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_tr01/level_act24side_tr01.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01.dat"
         },
         {
           "name": "scenes/activities/act24side/level_act24side_tr01/level_act24side_tr01/lightingdata.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01_lightingdata.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01_lightingdata.dat"
         },
         {
           "name": "spritepack/ui_zone_home_theme_act24sre.ab",
-          "path": "26-12-23-16-37-55-05673c5f7211cf96/spritepack_ui_zone_home_theme_act24sre.dat"
+          "path": "26-12-23-16-37-55-69b25e92a0a0b082/spritepack_ui_zone_home_theme_act24sre.dat"
         }
       ],
       "dynamicModels": []
     },
     "act50side": {
-      "directory": "26-12-23-16-37-55-5e121728eaf38d8a",
-      "delta": "26-12-23-16-37-55-5e121728eaf38d8a/delta.json",
+      "directory": "26-12-23-16-37-55-6819d04bc1dbb502",
+      "delta": "26-12-23-16-37-55-6819d04bc1dbb502/delta.json",
       "levelBundle": "anon/eeec28316d51334582a9825207cf37c5.bin",
       "levelSchema": "f05471a",
       "levels": [
@@ -2218,279 +2222,283 @@
       "required": [
         {
           "name": "activity/[uc]act50side.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/activity_[uc]act50side.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/activity_[uc]act50side.dat"
         },
         {
           "name": "anon/1447ed221f3821bca1f02b0704565c1b.bin",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/anon_1447ed221f3821bca1f02b0704565c1b.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/anon_1447ed221f3821bca1f02b0704565c1b.dat"
         },
         {
           "name": "anon/8e6d4c26cd753262772da77c1262d818.bin",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/anon_8e6d4c26cd753262772da77c1262d818.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/anon_8e6d4c26cd753262772da77c1262d818.dat"
         },
         {
           "name": "anon/eeec28316d51334582a9825207cf37c5.bin",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/anon_eeec28316d51334582a9825207cf37c5.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/anon_eeec28316d51334582a9825207cf37c5.dat"
         },
         {
           "name": "arts/ui/stage_mappreview_h2_act50side_1_0.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/arts_ui_stage_mappreview_h2_act50side_1_0.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/arts_ui_stage_mappreview_h2_act50side_1_0.dat"
         },
         {
           "name": "arts/ui/stage_mappreview_h2_act50side_a_0.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/arts_ui_stage_mappreview_h2_act50side_a_0.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/arts_ui_stage_mappreview_h2_act50side_a_0.dat"
         },
         {
           "name": "audio/sound_beta_2/music/act50side/m_bat_monsterhunter2.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/audio_sound_beta_2_music_act50side_m_bat_monsterhunter2.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/audio_sound_beta_2_music_act50side_m_bat_monsterhunter2.dat"
         },
         {
           "name": "local/history/act50side/arts/ui/stage/[uc]homeentry.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_arts_ui_stage_[uc]homeentry.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_arts_ui_stage_[uc]homeentry.dat"
         },
         {
           "name": "local/history/act50side/audio/custom_se/act50side.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_audio_custom_se_act50side.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_custom_se_act50side.dat"
+        },
+        {
+          "name": "local/history/act50side/audio/sound_beta_2/general_0.ab",
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_sound_beta_2_general_0.dat"
         },
         {
           "name": "local/history/act50side/audio/sound_beta_2/general_1.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_audio_sound_beta_2_general_1.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_sound_beta_2_general_1.dat"
         },
         {
           "name": "local/history/act50side/audio/sound_beta_2/general_6.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_audio_sound_beta_2_general_6.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_sound_beta_2_general_6.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_01/level_act50side_01.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_01_level_act50side_01.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_01_level_act50side_01.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_01/level_act50side_01/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_01_level_act50side_01_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_01_level_act50side_01_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_01/level_act50side_01_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_01_level_act50side_01_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_01_level_act50side_01_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_02/level_act50side_02.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_02_level_act50side_02.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_02_level_act50side_02.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_02/level_act50side_02/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_02_level_act50side_02_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_02_level_act50side_02_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_02/level_act50side_02_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_02_level_act50side_02_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_02_level_act50side_02_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_03/level_act50side_03.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_03_level_act50side_03.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_03_level_act50side_03.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_03/level_act50side_03/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_03_level_act50side_03_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_03_level_act50side_03_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_03/level_act50side_03_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_03_level_act50side_03_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_03_level_act50side_03_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_04/level_act50side_04.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_04_level_act50side_04.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_04_level_act50side_04.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_04/level_act50side_04/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_04_level_act50side_04_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_04_level_act50side_04_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_04/level_act50side_04_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_04_level_act50side_04_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_04_level_act50side_04_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_05/level_act50side_05.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_05_level_act50side_05.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_05_level_act50side_05.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_05/level_act50side_05/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_05_level_act50side_05_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_05_level_act50side_05_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_05/level_act50side_05_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_05_level_act50side_05_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_05_level_act50side_05_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_06/level_act50side_06.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_06_level_act50side_06.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_06_level_act50side_06.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_06/level_act50side_06/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_06_level_act50side_06_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_06_level_act50side_06_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_06/level_act50side_06_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_06_level_act50side_06_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_06_level_act50side_06_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_07/level_act50side_07.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_07_level_act50side_07.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_07_level_act50side_07.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_07/level_act50side_07/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_07_level_act50side_07_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_07_level_act50side_07_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_07/level_act50side_07_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_07_level_act50side_07_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_07_level_act50side_07_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_08/level_act50side_08.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_08_level_act50side_08.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_08_level_act50side_08.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_08/level_act50side_08/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_08_level_act50side_08_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_08_level_act50side_08_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_08/level_act50side_08_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_08_level_act50side_08_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_08_level_act50side_08_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex01/level_act50side_ex01.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex01/level_act50side_ex01/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex01/level_act50side_ex01_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex02/level_act50side_ex02.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex02/level_act50side_ex02/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex02/level_act50side_ex02_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex03/level_act50side_ex03.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex03/level_act50side_ex03/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex03/level_act50side_ex03_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex04/level_act50side_ex04.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex04/level_act50side_ex04/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex04/level_act50side_ex04_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex05/level_act50side_ex05.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex05/level_act50side_ex05/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex05/level_act50side_ex05_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex06/level_act50side_ex06.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex06/level_act50side_ex06/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex06/level_act50side_ex06_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex07/level_act50side_ex07.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex07/level_act50side_ex07/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex07/level_act50side_ex07_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex08/level_act50side_ex08.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex08/level_act50side_ex08/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_ex08/level_act50side_ex08_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_p-1/level_act50side_p-1.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_p-1/level_act50side_p-1/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_p-1/level_act50side_p-1_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_sub-1-1/level_act50side_sub-1-1.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_sub-1-1/level_act50side_sub-1-1/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_sub-1-1/level_act50side_sub-1-1_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lighting_settings.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_tr01/level_act50side_tr01.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_tr01/level_act50side_tr01/lightingdata.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lightingdata.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lightingdata.dat"
         },
         {
           "name": "scenes/activities/act50side/level_act50side_tr01/level_act50side_tr01_lighting_settings.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lighting_settings.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lighting_settings.dat"
         },
         {
           "name": "spritepack/ui_zone_home_theme_act50side.ab",
-          "path": "26-12-23-16-37-55-5e121728eaf38d8a/spritepack_ui_zone_home_theme_act50side.dat"
+          "path": "26-12-23-16-37-55-6819d04bc1dbb502/spritepack_ui_zone_home_theme_act50side.dat"
         }
       ],
       "dynamicModels": []
@@ -19849,7 +19857,7 @@
       "memberBytes": 362830
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/activity_[uc]act50side.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/activity_[uc]act50side.dat",
       "bytes": 15630486,
       "sha256": "487d991506dea3377e3a110542662f102316a10910aa8f889d818ff8c2d2212b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -19858,7 +19866,7 @@
       "memberBytes": 17290408
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/anon_1447ed221f3821bca1f02b0704565c1b.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/anon_1447ed221f3821bca1f02b0704565c1b.dat",
       "bytes": 289317,
       "sha256": "816052a43905cd4a9bb60c3b3b56caf6a8ca065adfbddfc9740060b680741b50",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -19867,7 +19875,7 @@
       "memberBytes": 380130
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/anon_8e6d4c26cd753262772da77c1262d818.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/anon_8e6d4c26cd753262772da77c1262d818.dat",
       "bytes": 12219871,
       "sha256": "0b3a8dc0c15f1a1abfd13be0078a4d3b535f182595481773214e683ec09863ef",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -19876,7 +19884,7 @@
       "memberBytes": 14987875
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/anon_eeec28316d51334582a9825207cf37c5.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/anon_eeec28316d51334582a9825207cf37c5.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "anon/eeec28316d51334582a9825207cf37c5.bin",
       "memberSha256": "0087526c0d7cf38c60f3c44ed28ed89d05653fb094d1ea4698f170258f2f3831",
@@ -19892,7 +19900,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/arts_ui_stage_mappreview_h2_act50side_1_0.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/arts_ui_stage_mappreview_h2_act50side_1_0.dat",
       "bytes": 516103,
       "sha256": "7388917450248581fe7f9f265f23b30abdf1d34b0e8214638e1e027f87391956",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -19901,7 +19909,7 @@
       "memberBytes": 530439
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/arts_ui_stage_mappreview_h2_act50side_a_0.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/arts_ui_stage_mappreview_h2_act50side_a_0.dat",
       "bytes": 707995,
       "sha256": "9bf5ce498587abf6e70d7721c7235a13ca91d991d9afd2690712b92663b40e3e",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -19910,7 +19918,7 @@
       "memberBytes": 727549
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/audio_sound_beta_2_music_act50side_m_bat_monsterhunter2.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/audio_sound_beta_2_music_act50side_m_bat_monsterhunter2.dat",
       "bytes": 2621793,
       "sha256": "a95dbd03ad55305f743ccc6cf03f9ecfc1174b4033c753fcc0c8d9cb90e4997b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -19919,12 +19927,12 @@
       "memberBytes": 2628464
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/delta.json",
-      "bytes": 219449,
-      "sha256": "5e121728eaf38d8a8eef13ff8f88b6cff555aeac91b4110ffc54f829b1d8d963"
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/delta.json",
+      "bytes": 220179,
+      "sha256": "6819d04bc1dbb50241bba31381c5a58153ea8fd0b1da17baa42309a22207908e"
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_arts_ui_stage_[uc]homeentry.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_arts_ui_stage_[uc]homeentry.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act50side/arts/ui/stage/[uc]homeentry.ab",
       "memberSha256": "2220fa5bfb766017fc2b01d39df8ad0f30789f0345dbffc1eac9778e669bb347",
@@ -19940,7 +19948,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_audio_custom_se_act50side.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_custom_se_act50side.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act50side/audio/custom_se/act50side.ab",
       "memberSha256": "3a6691855de10ef585bdd811cb8d15176a46eb1aee713850da4948e614f84230",
@@ -19956,7 +19964,23 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_audio_sound_beta_2_general_1.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_sound_beta_2_general_0.dat",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "local/history/act50side/audio/sound_beta_2/general_0.ab",
+      "memberSha256": "86494fcfc8f59c8de87602b6f3f7cd422ea7654eef3c46f565dc2e5ed70d1eec",
+      "memberBytes": 8215472,
+      "original": {
+        "file": "audio_sound_beta_2_general_0.dat",
+        "bytes": 8201491,
+        "sha256": "5e6ed83e85fea88ce4cd4c22337623813af684856b155affbc932800e32e0a41",
+        "member": "audio/sound_beta_2/general_0.ab",
+        "memberSha256": "92e5c388b739ab5514e0ca3d60f7c510b404782c27d88fdd4e7cb3a97c0ff93f",
+        "memberBytes": 8207735
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_sound_beta_2_general_1.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act50side/audio/sound_beta_2/general_1.ab",
       "memberSha256": "aed920abb7b4e6a9586da8c698ab0479b74693e86dfb7f202a70d7df983f57d3",
@@ -19972,7 +19996,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/local_history_act50side_audio_sound_beta_2_general_6.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/local_history_act50side_audio_sound_beta_2_general_6.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act50side/audio/sound_beta_2/general_6.ab",
       "memberSha256": "f7be884fb71a5825b15ad22275e59d4025a763e5b0ec14c4f11d745cdbc43040",
@@ -19988,12 +20012,12 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/patches.zip",
-      "bytes": 50386,
-      "sha256": "8cd5dfe1187a3e45592b251021206d9bc0e5545628644f9f13b7c603806b96b6"
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/patches.zip",
+      "bytes": 50717,
+      "sha256": "801e5e4d10e5709527e568ec220ef36cf51a63396e2b3a97d2dce9979f1e63f7"
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_01_level_act50side_01.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_01_level_act50side_01.dat",
       "bytes": 2715031,
       "sha256": "4f74704cbb740296bbd9941c8d7674b73ef7c5e8411ff7c7e971b57a2df5a286",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20002,7 +20026,7 @@
       "memberBytes": 3329364
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_01_level_act50side_01_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_01_level_act50side_01_lighting_settings.dat",
       "bytes": 1630,
       "sha256": "d11ba2cda47d7a42829af609a979aa3f6b09df48ad2c99c71567434c449a833a",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20011,7 +20035,7 @@
       "memberBytes": 1725
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_01_level_act50side_01_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_01_level_act50side_01_lightingdata.dat",
       "bytes": 657215,
       "sha256": "9eb726911f7a385fa6f3dbf90fb3c7e0563ec9a115fc5a464c18581a826aa1f4",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20020,7 +20044,7 @@
       "memberBytes": 717901
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_02_level_act50side_02.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_02_level_act50side_02.dat",
       "bytes": 2683231,
       "sha256": "7b2818541a74f2092110f0c4cd19edd99ed7bca65475e1a3fc8fa40c0a8046b1",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20029,7 +20053,7 @@
       "memberBytes": 3298892
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_02_level_act50side_02_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_02_level_act50side_02_lighting_settings.dat",
       "bytes": 1648,
       "sha256": "d70f623f09fe4f5db24a2ea9ea5761bc4e752c68b968c8f5b36cf8f6bf6330c5",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20038,7 +20062,7 @@
       "memberBytes": 1750
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_02_level_act50side_02_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_02_level_act50side_02_lightingdata.dat",
       "bytes": 745844,
       "sha256": "44774740480a0997952658d0a3afcee8243c5e97bc8533464977748e8f018ebe",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20047,7 +20071,7 @@
       "memberBytes": 812335
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_03_level_act50side_03.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_03_level_act50side_03.dat",
       "bytes": 2620176,
       "sha256": "94541e39711585d9c98f030b7f988c4a6791a89eb90fa0d1794f2594342813ad",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20056,7 +20080,7 @@
       "memberBytes": 3181914
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_03_level_act50side_03_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_03_level_act50side_03_lighting_settings.dat",
       "bytes": 1650,
       "sha256": "91f145bfd0b1e28dbe9bab0f6762e581253cc113a0fad121363fe48e3d92caad",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20065,7 +20089,7 @@
       "memberBytes": 1750
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_03_level_act50side_03_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_03_level_act50side_03_lightingdata.dat",
       "bytes": 702674,
       "sha256": "d7c41f224575d3131f0e5b894a65cef64af3c4815a9eccdaaf26049e7534861a",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20074,7 +20098,7 @@
       "memberBytes": 766944
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_04_level_act50side_04.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_04_level_act50side_04.dat",
       "bytes": 724267,
       "sha256": "0f9cb66b3834e58435647eff88b83ed13f16803b70aaa1b562e6c4c2d5a918cc",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20083,7 +20107,7 @@
       "memberBytes": 951841
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_04_level_act50side_04_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_04_level_act50side_04_lighting_settings.dat",
       "bytes": 1628,
       "sha256": "ae03a7ab9ff73be005d2254a21ff871ef13bbc13519c72d1e00e2397411bb8cd",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20092,7 +20116,7 @@
       "memberBytes": 1724
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_04_level_act50side_04_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_04_level_act50side_04_lightingdata.dat",
       "bytes": 363434,
       "sha256": "ca8136f62d7fb4635ca16d7c9480bfb2956bf7c95bd696437ea13176410cb321",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20101,7 +20125,7 @@
       "memberBytes": 411472
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_05_level_act50side_05.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_05_level_act50side_05.dat",
       "bytes": 2380414,
       "sha256": "8b855a6fea77a6bd43417d0d135c222df90585746a0d6883e97998415b065fd7",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20110,7 +20134,7 @@
       "memberBytes": 2896575
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_05_level_act50side_05_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_05_level_act50side_05_lighting_settings.dat",
       "bytes": 1648,
       "sha256": "471d614040398ab33ce4d9948b11cc76de4defaaa732419e01d8b0bee65a43f1",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20119,7 +20143,7 @@
       "memberBytes": 1750
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_05_level_act50side_05_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_05_level_act50side_05_lightingdata.dat",
       "bytes": 767867,
       "sha256": "4d942b6f287fb616ad709bd2cc7eb2e8f643424c635448e221bd0f0a12b4b85d",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20128,7 +20152,7 @@
       "memberBytes": 836603
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_06_level_act50side_06.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_06_level_act50side_06.dat",
       "bytes": 2602666,
       "sha256": "9c1b964a267511d6b3012bfec9eb10e2b5db89300e4d095fba2eb6e203ac4e9d",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20137,7 +20161,7 @@
       "memberBytes": 3199322
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_06_level_act50side_06_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_06_level_act50side_06_lighting_settings.dat",
       "bytes": 1651,
       "sha256": "6bf25b0785c7c1e7b3343a307df9aeeb8946b5c43ca8ed03ac67d88572f30b51",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20146,7 +20170,7 @@
       "memberBytes": 1750
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_06_level_act50side_06_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_06_level_act50side_06_lightingdata.dat",
       "bytes": 655581,
       "sha256": "182e4813a055c5d49265c7c60d85daac48f0699382c310e848f41ae8d1729fec",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20155,7 +20179,7 @@
       "memberBytes": 719112
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_07_level_act50side_07.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_07_level_act50side_07.dat",
       "bytes": 2144220,
       "sha256": "3b9a9f54d770a2d20fe4428ba89470a3618bfa014d28cda490bb7a5c16d1e358",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20164,7 +20188,7 @@
       "memberBytes": 2611336
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_07_level_act50side_07_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_07_level_act50side_07_lighting_settings.dat",
       "bytes": 1648,
       "sha256": "fcc912709203c8a8172e685abc70f5cea82d672977101cd6ffc51db1b34ee267",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20173,7 +20197,7 @@
       "memberBytes": 1750
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_07_level_act50side_07_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_07_level_act50side_07_lightingdata.dat",
       "bytes": 601762,
       "sha256": "1d90ef3f781c3a95c5edda9a4d7024785c75ad1ed5999a95831d86db2437bed0",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20182,7 +20206,7 @@
       "memberBytes": 662437
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_08_level_act50side_08.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_08_level_act50side_08.dat",
       "bytes": 1104709,
       "sha256": "eca831e0a9217b97cd17ee22e3cf8ffcadd09b9b0b691e85d1ed453348ce4e49",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20191,7 +20215,7 @@
       "memberBytes": 1376607
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_08_level_act50side_08_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_08_level_act50side_08_lighting_settings.dat",
       "bytes": 1629,
       "sha256": "3a00d8fb4711a70098c34da9dffa0193edd6509fdfff53bb0796f845c2e2862e",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20200,7 +20224,7 @@
       "memberBytes": 1724
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_08_level_act50side_08_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_08_level_act50side_08_lightingdata.dat",
       "bytes": 515223,
       "sha256": "a252d3a566efac94410dcdd210bb1db90c3cd50e86b8dabc78fd6e9a8f9ddaa4",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20209,7 +20233,7 @@
       "memberBytes": 574916
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01.dat",
       "bytes": 2869139,
       "sha256": "2bf0b9491ced1e4639f86ad50dbfd8d7a54501e9c1962fd787f6da7d9497062a",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20218,7 +20242,7 @@
       "memberBytes": 3504418
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lighting_settings.dat",
       "bytes": 1665,
       "sha256": "ef10c4962aaa182fa0725aa6b9825bbac4389b1cba1a1da815aa3738f40ac1bf",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20227,7 +20251,7 @@
       "memberBytes": 1758
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex01_level_act50side_ex01_lightingdata.dat",
       "bytes": 657404,
       "sha256": "5f9fa23fc5ee0c3805bba0438f1a1bfde35845439cc97591a59cfd71cff5a2b3",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20236,7 +20260,7 @@
       "memberBytes": 721164
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02.dat",
       "bytes": 2917366,
       "sha256": "e893e88064d6ad87f04da1e0cadd33f2413de241c4a1d79b0713f7bdd42b510a",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20245,7 +20269,7 @@
       "memberBytes": 3539639
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lighting_settings.dat",
       "bytes": 1641,
       "sha256": "92631e9c70792d5f76ff9e6890932714aa5db287baed77c589fe763f4ef634c5",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20254,7 +20278,7 @@
       "memberBytes": 1728
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex02_level_act50side_ex02_lightingdata.dat",
       "bytes": 639400,
       "sha256": "d21c13d724f0427b38c299786e707406a1c4d25ecfc74967c567d208d2618d27",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20263,7 +20287,7 @@
       "memberBytes": 700350
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03.dat",
       "bytes": 1115713,
       "sha256": "db8b45938352d56024fb739ed53168e107c74d8de8a9c1e0624cfa806057a8ac",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20272,7 +20296,7 @@
       "memberBytes": 1352712
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lighting_settings.dat",
       "bytes": 1641,
       "sha256": "ec3207e8ca178f684e97aceb55f0af3f9e5e9777e92dbdf1752697abc1a4381f",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20281,7 +20305,7 @@
       "memberBytes": 1727
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex03_level_act50side_ex03_lightingdata.dat",
       "bytes": 1312499,
       "sha256": "8ba366031ca0131350d3ac0962c268d98d0c4de55ae285aef3b91ab1a644a0dc",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20290,7 +20314,7 @@
       "memberBytes": 1437535
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04.dat",
       "bytes": 1121188,
       "sha256": "a961af2b9bd58033e20badd79aecf088d3f5a00e8c6918872b459ca070105ee2",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20299,7 +20323,7 @@
       "memberBytes": 1422636
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lighting_settings.dat",
       "bytes": 1641,
       "sha256": "e136e8a147310aaada28843da224896a0db8081faabb0bcfb186a7d2bd39db38",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20308,7 +20332,7 @@
       "memberBytes": 1727
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex04_level_act50side_ex04_lightingdata.dat",
       "bytes": 1300699,
       "sha256": "53dcabd7b48353b5dc4669df86da77bb6ad40c10261b580d2dc68f74e8ca762f",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20317,7 +20341,7 @@
       "memberBytes": 1422306
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05.dat",
       "bytes": 2320314,
       "sha256": "d3c16524e321582f02faeb7d1e68ca37979ca59b8525a13a37f110b0f07ff590",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20326,7 +20350,7 @@
       "memberBytes": 2797731
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lighting_settings.dat",
       "bytes": 1665,
       "sha256": "de07284576a0f3f65b9c032982ff2b97ae53b067ab9d7255507cbdb95d75bcba",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20335,7 +20359,7 @@
       "memberBytes": 1758
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex05_level_act50side_ex05_lightingdata.dat",
       "bytes": 698927,
       "sha256": "8239cb38039b18d7be2e5d2b5648fbd85c70d7276b253645c4356875fd5c90c4",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20344,7 +20368,7 @@
       "memberBytes": 767040
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06.dat",
       "bytes": 1170624,
       "sha256": "dd99a5a3e486a1914ae7dbe080d33be6b470b1dbc8f1f024a318d389b295ff69",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20353,7 +20377,7 @@
       "memberBytes": 1418785
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lighting_settings.dat",
       "bytes": 1664,
       "sha256": "aba929f6eefb308beb20540b9428f4a9630d21a7a2d8e78ab67ba35e0c074835",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20362,7 +20386,7 @@
       "memberBytes": 1757
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex06_level_act50side_ex06_lightingdata.dat",
       "bytes": 1086535,
       "sha256": "897503a14031a590a2228b828ed652f3caf1237e247f157c01a88c2471798dc5",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20371,7 +20395,7 @@
       "memberBytes": 1194562
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07.dat",
       "bytes": 1241036,
       "sha256": "72e8917fe4c2c508e38212ccfe55c23712ef04b6a9140f867bf9f97c650b6888",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20380,7 +20404,7 @@
       "memberBytes": 1565895
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lighting_settings.dat",
       "bytes": 1661,
       "sha256": "c8c7acd3189a5ae62fafd5bdc19daae7789369c1b109b6635433e86140b9980d",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20389,7 +20413,7 @@
       "memberBytes": 1757
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex07_level_act50side_ex07_lightingdata.dat",
       "bytes": 1373264,
       "sha256": "e23e7b0e90df7e6f4001e21ffd7c7d4d4c60115f935ca338aae4519c21164227",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20398,7 +20422,7 @@
       "memberBytes": 1505972
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08.dat",
       "bytes": 2621995,
       "sha256": "b175c31de4374d45f1f3f3077dd5ae7a42b473ac340e47d05b4db6acc996018b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20407,7 +20431,7 @@
       "memberBytes": 3198399
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lighting_settings.dat",
       "bytes": 1665,
       "sha256": "b7c4a77bfd690e0e883c584df92a928ed8bcb7cca6f2413acec9bb3bc3c7ba16",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20416,7 +20440,7 @@
       "memberBytes": 1758
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_ex08_level_act50side_ex08_lightingdata.dat",
       "bytes": 711534,
       "sha256": "855f210b654d45e74d1e7578bf57984aca367dd1cfb8dbc56089a03af4692bd0",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20425,7 +20449,7 @@
       "memberBytes": 777488
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1.dat",
       "bytes": 2752645,
       "sha256": "69e4da183ddff4f47f9fb052caaf77b057ce3bcf612cc71bc4fd0b5954f7b43e",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20434,7 +20458,7 @@
       "memberBytes": 3406365
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lighting_settings.dat",
       "bytes": 1663,
       "sha256": "c8c31e7ca298d26f4a0ba15f538e99e6a5582ddfe30004547b8c4963f6287d30",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20443,7 +20467,7 @@
       "memberBytes": 1761
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_p-1_level_act50side_p-1_lightingdata.dat",
       "bytes": 722896,
       "sha256": "f2677e62ba1eb087e706213bcba5ba4290ed96e5eff7f0d6492d20d9fc31bf68",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20452,7 +20476,7 @@
       "memberBytes": 789604
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1.dat",
       "bytes": 2638832,
       "sha256": "9d7fc0dfcb49b5244350e6d334dc601b6019865dca27cf0ff98520b0a2785634",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20461,7 +20485,7 @@
       "memberBytes": 3214770
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lighting_settings.dat",
       "bytes": 1682,
       "sha256": "e9706c90261b82989e6fb14a8fcac49ca25b11b0fbcfc48d6aecf3509df7c48f",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20470,7 +20494,7 @@
       "memberBytes": 1764
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_sub-1-1_level_act50side_sub-1-1_lightingdata.dat",
       "bytes": 671712,
       "sha256": "07e4e49e475c4ac5d5a58c5d23edffbd4b1ffff47574e8fe365ec390993ca99b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20479,7 +20503,7 @@
       "memberBytes": 736872
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01.dat",
       "bytes": 2578723,
       "sha256": "498c73797222dac22420503b6d825bc545bf679780a6ac787ce1b21535e0b607",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20488,7 +20512,7 @@
       "memberBytes": 3124956
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lighting_settings.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lighting_settings.dat",
       "bytes": 1666,
       "sha256": "e685ad7b3e824d4c21d9de100096dff3a6190b523b6d3addf0909e1624479461",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20497,7 +20521,7 @@
       "memberBytes": 1758
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lightingdata.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/scenes_activities_act50side_level_act50side_tr01_level_act50side_tr01_lightingdata.dat",
       "bytes": 653146,
       "sha256": "34c1bca970b87c8248a162babeec7d206c25efb5b28ef505d03a466700b1dd5d",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20506,7 +20530,7 @@
       "memberBytes": 713068
     },
     {
-      "path": "26-12-23-16-37-55-5e121728eaf38d8a/spritepack_ui_zone_home_theme_act50side.dat",
+      "path": "26-12-23-16-37-55-6819d04bc1dbb502/spritepack_ui_zone_home_theme_act50side.dat",
       "bytes": 587207,
       "sha256": "dc78a9a5bb4f880f09584a1eed9ccb6cc45e01eb270ed19407b74ea6cbaef804",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20515,7 +20539,7 @@
       "memberBytes": 625589
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/activity_[uc]act24sre.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/activity_[uc]act24sre.dat",
       "bytes": 5265861,
       "sha256": "b371254c4915ace041460bccfda93010fad6a261a5b714541f7519be04b2b1a8",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20524,7 +20548,7 @@
       "memberBytes": 6242448
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/activity_[uc]act50side.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/activity_[uc]act50side.dat",
       "bytes": 15630486,
       "sha256": "487d991506dea3377e3a110542662f102316a10910aa8f889d818ff8c2d2212b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20533,7 +20557,7 @@
       "memberBytes": 17290408
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_1447ed221f3821bca1f02b0704565c1b.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_1447ed221f3821bca1f02b0704565c1b.dat",
       "bytes": 289317,
       "sha256": "816052a43905cd4a9bb60c3b3b56caf6a8ca065adfbddfc9740060b680741b50",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20542,7 +20566,7 @@
       "memberBytes": 380130
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_62e33013e9f6cc975d0cc2e5406d9713.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_62e33013e9f6cc975d0cc2e5406d9713.dat",
       "bytes": 1126980,
       "sha256": "c7ed65f0e2e0e2899cf94768d9e4b0d02fdd51d81340291b6b6e5f27db21815d",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20551,7 +20575,7 @@
       "memberBytes": 1135926
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_8e6d4c26cd753262772da77c1262d818.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_8e6d4c26cd753262772da77c1262d818.dat",
       "bytes": 12219871,
       "sha256": "0b3a8dc0c15f1a1abfd13be0078a4d3b535f182595481773214e683ec09863ef",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20560,7 +20584,7 @@
       "memberBytes": 14987875
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/anon_eeec28316d51334582a9825207cf37c5.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/anon_eeec28316d51334582a9825207cf37c5.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "anon/eeec28316d51334582a9825207cf37c5.bin",
       "memberSha256": "f7fd198fd1a081513f5ef60282d22ffe0a7026891bc2becb0d3f05b01c17cb53",
@@ -20576,7 +20600,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/arts_ui_stage_mappreview_h2_act24side_1_0.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/arts_ui_stage_mappreview_h2_act24side_1_0.dat",
       "bytes": 654307,
       "sha256": "e72e7130931b3de6811ee6d8561c0dd4ae3311b546285e2a3d2455bed8152da8",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20585,7 +20609,7 @@
       "memberBytes": 661877
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/arts_ui_stage_mappreview_h2_act24side_a_0.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/arts_ui_stage_mappreview_h2_act24side_a_0.dat",
       "bytes": 784265,
       "sha256": "49631e38233fb1241187d818177992415324021206b62b6d769dcba8e1f04fda",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20594,7 +20618,7 @@
       "memberBytes": 793224
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_custom_se_act24side.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_custom_se_act24side.dat",
       "bytes": 2135752,
       "sha256": "4207b1dc05969adc3621b78e4e7903c9dedeea60bdce16d3c76d1166b49e2577",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20603,7 +20627,7 @@
       "memberBytes": 2190173
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_sound_beta_2_music_act24side_m_avg_act24side.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_sound_beta_2_music_act24side_m_avg_act24side.dat",
       "bytes": 975974,
       "sha256": "08ab7ee0a82d9b4a283acda88b20fe44349f13a8e4fbc64c591ff655bfc73f69",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20612,7 +20636,7 @@
       "memberBytes": 980218
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_sound_beta_2_music_act24side_m_bat_mhrors.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_sound_beta_2_music_act24side_m_bat_mhrors.dat",
       "bytes": 975965,
       "sha256": "2c38385dcefa30c8c514c90ef9b3da54e3ddb5e4b6c62fedaa03466d3f2cf8fa",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20621,7 +20645,7 @@
       "memberBytes": 980224
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/audio_sound_beta_2_music_act24side_m_sys_act24side.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/audio_sound_beta_2_music_act24side_m_sys_act24side.dat",
       "bytes": 3266994,
       "sha256": "ae8077e49ef57536e5d0f066ac11c5ca9afc145c1099415dbee3b827b758fa8d",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20630,7 +20654,7 @@
       "memberBytes": 3284443
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_1029_yato2_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_1029_yato2_1.dat",
       "bytes": 213917,
       "sha256": "1e0d872a6f8e7723968f280863d6d321863d01df39812618d0e892c19ed56307",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20639,7 +20663,7 @@
       "memberBytes": 249242
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_1030_noirc2_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_1030_noirc2_1.dat",
       "bytes": 187819,
       "sha256": "7d8ce957cbf06797c3e1ea939edc0db074bae89014b42164047fcafaef271d1a",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20648,7 +20672,7 @@
       "memberBytes": 222948
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_750_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_750_1.dat",
       "bytes": 475114,
       "sha256": "b95430e97070ac211fa8ae3eeba8b5ca3b4c4806d6e3e1451b7f9a76240a93fc",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20657,7 +20681,7 @@
       "memberBytes": 575682
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_751_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_751_1.dat",
       "bytes": 592149,
       "sha256": "88c3ebb7c69fa0c7796ec5fa99751d24da205306dc16013b15853408ee35fc9d",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20666,7 +20690,7 @@
       "memberBytes": 725217
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_752_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_752_1.dat",
       "bytes": 497760,
       "sha256": "ac8642234cc25402f56a9afb19868e19a3d82f1d92c5bc282a7b942c229c1a2b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20675,7 +20699,7 @@
       "memberBytes": 617685
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_753_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_753_1.dat",
       "bytes": 117009,
       "sha256": "cce5552cfcf584e0af7b47921455d9b6746b3903c55ee39dddf4a08156d18ed8",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20684,7 +20708,7 @@
       "memberBytes": 143924
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_755_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_755_1.dat",
       "bytes": 143079,
       "sha256": "73b9782bbe1d91b71770bdcaddd475124b4220000d1f0c0b1e7d6008f7d65835",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20693,7 +20717,7 @@
       "memberBytes": 170283
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_756_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_756_1.dat",
       "bytes": 148469,
       "sha256": "e025a17e53255c813b998946f4c817e67d79a22b8b03e35436bb98fbe5df74a9",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20702,7 +20726,7 @@
       "memberBytes": 175914
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_760_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_760_1.dat",
       "bytes": 122657,
       "sha256": "b563091f85c38121d0948b6916c5ff5d0b4f01c3e910444b2c79c63598601ca4",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20711,7 +20735,7 @@
       "memberBytes": 150370
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_761_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_761_1.dat",
       "bytes": 104044,
       "sha256": "654f36071d37b39490d08daea2b14d16b278faffb0f777718ee7a7a36affc05e",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20720,7 +20744,7 @@
       "memberBytes": 126025
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_764_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_764_1.dat",
       "bytes": 169429,
       "sha256": "010ba4a295d7fda56d2f2e89c4d67df390bb4aeb4418194c44adf44e17e808f5",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20729,7 +20753,7 @@
       "memberBytes": 204711
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_765_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_765_1.dat",
       "bytes": 227018,
       "sha256": "fcac3a206c81a8a502de740514b7ce57ecf47bd4ab5abbde7f8c113477514fbe",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20738,7 +20762,7 @@
       "memberBytes": 277727
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_characters_avg_npc_9998_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_characters_avg_npc_9998_1.dat",
       "bytes": 5517846,
       "sha256": "003d0beea99ee49786a520d1d909097b55207db8ec55294f21f6341da79fb158",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20747,7 +20771,7 @@
       "memberBytes": 6649259
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/avg_imgs_avg_img_36_0.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/avg_imgs_avg_img_36_0.dat",
       "bytes": 7588300,
       "sha256": "e629c661e684da5ede18ef5103a191e75b694f0005902f0a40981cd5ea76599e",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20756,12 +20780,12 @@
       "memberBytes": 7814269
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/delta.json",
-      "bytes": 258894,
-      "sha256": "05673c5f7211cf9631ab5f67b7213ec243e5b24d4584439e726ec8cc5ef78463"
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/delta.json",
+      "bytes": 259621,
+      "sha256": "69b25e92a0a0b08273dca8bd338396a8216a0e906a8e692dace993a5ab6361fe"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_arts_ui_stage_[uc]homeentry.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_arts_ui_stage_[uc]homeentry.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act24sre/arts/ui/stage/[uc]homeentry.ab",
       "memberSha256": "f80e8435c6a0a9d477f981791332f2ea7c7181233d1be00e3794114f72b698b2",
@@ -20777,7 +20801,23 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_1.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_0.dat",
+      "cdnVersion": "26-06-12-11-25-22_fc6f3b",
+      "member": "local/history/act24sre/audio/sound_beta_2/general_0.ab",
+      "memberSha256": "4124348cc43573f0434d2db6fe404a6032f91d80a634baaf975585c183db02ab",
+      "memberBytes": 8215472,
+      "original": {
+        "file": "audio_sound_beta_2_general_0.dat",
+        "bytes": 8201491,
+        "sha256": "5e6ed83e85fea88ce4cd4c22337623813af684856b155affbc932800e32e0a41",
+        "member": "audio/sound_beta_2/general_0.ab",
+        "memberSha256": "92e5c388b739ab5514e0ca3d60f7c510b404782c27d88fdd4e7cb3a97c0ff93f",
+        "memberBytes": 8207735
+      },
+      "patch": "patches.zip"
+    },
+    {
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_1.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act24sre/audio/sound_beta_2/general_1.ab",
       "memberSha256": "a4db149b429c53c0781b8bfa72429a0db84aaba2e07dfeee0054d73c8ba2095d",
@@ -20793,7 +20833,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_3.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_3.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act24sre/audio/sound_beta_2/general_3.ab",
       "memberSha256": "0e38b859d4b3a83ae83462d7d7aa71bfe86caf472da7f47b75472ec01ceee933",
@@ -20809,7 +20849,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_4.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_4.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act24sre/audio/sound_beta_2/general_4.ab",
       "memberSha256": "52c69e4422d42948e34d1207450f555397c6c70944254f1a4267d3b0720c9516",
@@ -20825,7 +20865,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_audio_sound_beta_2_general_6.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_audio_sound_beta_2_general_6.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act24sre/audio/sound_beta_2/general_6.ab",
       "memberSha256": "1b6066617a045dcebfe8ee420fc9ee27ad3be807a06a1c42b02c922dd40364a7",
@@ -20841,7 +20881,7 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/local_history_act24sre_avg_bg_avg_bkg_h1_36_0.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/local_history_act24sre_avg_bg_avg_bkg_h1_36_0.dat",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
       "member": "local/history/act24sre/avg/bg/avg_bkg_h1_36_0.ab",
       "memberSha256": "79bb75142ce04a6396aaade63c772aed9f17cf64ac8324c4cd41bb68390c762b",
@@ -20857,12 +20897,12 @@
       "patch": "patches.zip"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/patches.zip",
-      "bytes": 69537,
-      "sha256": "a8e15830e3ca1a2a47cb88ffee3d69c0f4444d613b919ee2fef56bd036b3a012"
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/patches.zip",
+      "bytes": 69865,
+      "sha256": "8949551bf8ea2cf9d99e52bdf99cb6e5a5bb4ca4d093aa83fd6ed69f8bbcc827"
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_01_level_act24side_01.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_01_level_act24side_01.dat",
       "bytes": 1172956,
       "sha256": "b85d5a3f08afdb31c75df8ce3abb940ae25fd508cc228f4c087eb8384aaf62dc",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20871,7 +20911,7 @@
       "memberBytes": 1449700
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_01_level_act24side_01_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_01_level_act24side_01_lightingdata.dat",
       "bytes": 623631,
       "sha256": "23dabcf638beafb27267a0d27c1082e291cd4a8f6870ba1c2acf24ec84cdb0f8",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20880,7 +20920,7 @@
       "memberBytes": 768060
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_02_level_act24side_02.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_02_level_act24side_02.dat",
       "bytes": 1169901,
       "sha256": "c75781823192866f89970699bbd80544c10f34c95e7463425219f0410b99e267",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20889,7 +20929,7 @@
       "memberBytes": 1433810
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_02_level_act24side_02_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_02_level_act24side_02_lightingdata.dat",
       "bytes": 633580,
       "sha256": "42aaa111dd8ccec683810c212d6d0dbfba430840fa99be22b350e8d5596468f2",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20898,7 +20938,7 @@
       "memberBytes": 778097
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_03_level_act24side_03.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_03_level_act24side_03.dat",
       "bytes": 1220872,
       "sha256": "24c0d0237dc82bdfba50c6a941bbafeb0b4d27b15019596cdad5bb6872137aeb",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20907,7 +20947,7 @@
       "memberBytes": 1494102
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_03_level_act24side_03_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_03_level_act24side_03_lightingdata.dat",
       "bytes": 649173,
       "sha256": "0523e71eebb3792c57aa3854055842361b42f1b3ce1cde88499ed96ec593b787",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20916,7 +20956,7 @@
       "memberBytes": 795485
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_04_level_act24side_04.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_04_level_act24side_04.dat",
       "bytes": 1265802,
       "sha256": "417ed7b31d64b204bdd1419d82cf634230d478e2015fe194dc3f416604ce634c",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20925,7 +20965,7 @@
       "memberBytes": 1550157
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_04_level_act24side_04_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_04_level_act24side_04_lightingdata.dat",
       "bytes": 631229,
       "sha256": "18dc077c3c0b32ab556ecfdbe9dd570d3d700e61b5aef285696e9aefe1db1c7b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20934,7 +20974,7 @@
       "memberBytes": 777424
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_05_level_act24side_05.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_05_level_act24side_05.dat",
       "bytes": 1280791,
       "sha256": "279a69abccc46c094e64293350717faeff970fb8259ae18fc617aad9b2750c1c",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20943,7 +20983,7 @@
       "memberBytes": 1567752
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_05_level_act24side_05_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_05_level_act24side_05_lightingdata.dat",
       "bytes": 627254,
       "sha256": "d1403efeec983d385d43806bea9520a6c561f298e8eed67454522730e38e137c",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20952,7 +20992,7 @@
       "memberBytes": 765307
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_06_level_act24side_06.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_06_level_act24side_06.dat",
       "bytes": 1304546,
       "sha256": "cb2560fe834b1efffcbd6b4532f44a0a0ade2cee8ba1a6deaceb60cdf07bc690",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20961,7 +21001,7 @@
       "memberBytes": 1610301
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_06_level_act24side_06_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_06_level_act24side_06_lightingdata.dat",
       "bytes": 607353,
       "sha256": "53538503cacf617b268165abd7d22af335361c96c0f13845ab2ae19f1dd59833",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20970,7 +21010,7 @@
       "memberBytes": 744367
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_07_level_act24side_07.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_07_level_act24side_07.dat",
       "bytes": 1139640,
       "sha256": "9890c929f99c83cb5c0584b4bfaf550cd0a94806715f13eac8cb666fd754fc76",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20979,7 +21019,7 @@
       "memberBytes": 1392838
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_07_level_act24side_07_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_07_level_act24side_07_lightingdata.dat",
       "bytes": 574483,
       "sha256": "af19353f5372ca65b03e02f327f48c6728d0518aadee016aa328589f6f0d176b",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20988,7 +21028,7 @@
       "memberBytes": 694784
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_08_level_act24side_08.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_08_level_act24side_08.dat",
       "bytes": 1130771,
       "sha256": "a06d8ecd3c94bab19e16cf293d02df5ef96e0bd04f50952167f7a630f3b06bf9",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -20997,7 +21037,7 @@
       "memberBytes": 1378184
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_08_level_act24side_08_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_08_level_act24side_08_lightingdata.dat",
       "bytes": 575198,
       "sha256": "223e3dab662c069b3b1434750d7ce865f3086ca8d21c7e9d600681dd9b257a90",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21006,7 +21046,7 @@
       "memberBytes": 710056
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_09_level_act24side_09.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_09_level_act24side_09.dat",
       "bytes": 1622175,
       "sha256": "efe56443a4a3cabc78fa31a6fa6a30c6879a42020c657e2bc9b65cabfd1a61de",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21015,7 +21055,7 @@
       "memberBytes": 2011953
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_09_level_act24side_09_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_09_level_act24side_09_lightingdata.dat",
       "bytes": 653959,
       "sha256": "4e3187bcec9a6b013f8e6fedffea16e542eb77979286c75c186f08d017eafd4f",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21024,7 +21064,7 @@
       "memberBytes": 799684
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01.dat",
       "bytes": 1385358,
       "sha256": "a3515b1d5998600d8aba928877813a42e936d74f6cc76b1c1fc499581ff33b80",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21033,7 +21073,7 @@
       "memberBytes": 1690896
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex01_level_act24side_ex01_lightingdata.dat",
       "bytes": 630677,
       "sha256": "ac437810469addb0d76ed2d139914575b1e2d557bc63b684f0cc8ca391dd62cf",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21042,7 +21082,7 @@
       "memberBytes": 771127
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02.dat",
       "bytes": 1056555,
       "sha256": "e899c181abcd9b7b074c5f911c0ffa8fb28d8ec659a56c99eb06c996d7aaddba",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21051,7 +21091,7 @@
       "memberBytes": 1288572
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex02_level_act24side_ex02_lightingdata.dat",
       "bytes": 567240,
       "sha256": "5fdb92f3113534984686eda1450d2cd4e6caee459f9a2606544a21504875b46f",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21060,7 +21100,7 @@
       "memberBytes": 696526
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03.dat",
       "bytes": 1088242,
       "sha256": "4560118039276b69345cdf77b86583b7b03a8340e65e47217d3bdc73f77fdafd",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21069,7 +21109,7 @@
       "memberBytes": 1326598
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex03_level_act24side_ex03_lightingdata.dat",
       "bytes": 611704,
       "sha256": "4376764916d7d907bb942fdfa9d8473400d4110545d8ba46bed7b217a47963e7",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21078,7 +21118,7 @@
       "memberBytes": 750541
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04.dat",
       "bytes": 1098248,
       "sha256": "fdb5a0e17d1ac2ff3bdaed92a8d980cd96ebe9abc51edf3ab8362a5434cac895",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21087,7 +21127,7 @@
       "memberBytes": 1343984
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex04_level_act24side_ex04_lightingdata.dat",
       "bytes": 621757,
       "sha256": "d09f6d5dfbe538699761c5c13da5993f499ba9b134e8d45c661845c03f167fb7",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21096,7 +21136,7 @@
       "memberBytes": 756930
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05.dat",
       "bytes": 1228812,
       "sha256": "d759faf12530e96a6c696d508570fac87faeab941bdfd2d75f47773a372ccc11",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21105,7 +21145,7 @@
       "memberBytes": 1509757
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex05_level_act24side_ex05_lightingdata.dat",
       "bytes": 647418,
       "sha256": "1f5cd280e9424030910fa4dd18ff69b4483762e9a5b16f9001998a3c4b5aa233",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21114,7 +21154,7 @@
       "memberBytes": 793583
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06.dat",
       "bytes": 1168848,
       "sha256": "72cc6d9102f21e947452b90b4a11ffc8433a3fc4423b34a82b6fe90419f6777c",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21123,7 +21163,7 @@
       "memberBytes": 1424245
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex06_level_act24side_ex06_lightingdata.dat",
       "bytes": 646254,
       "sha256": "b9f77279f349bd17a71b6b1d46af71b21d8ac9a0b3a178efced5104b468a04ea",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21132,7 +21172,7 @@
       "memberBytes": 789828
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07.dat",
       "bytes": 1126764,
       "sha256": "67ae8b770eb368af6765d0b7b97f5aebe4541e6ee00d5a0e04931698c9091293",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21141,7 +21181,7 @@
       "memberBytes": 1379771
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex07_level_act24side_ex07_lightingdata.dat",
       "bytes": 619961,
       "sha256": "33af0f7eae701d5c2ba1be23b605d665aaf9dbc9b91fb8fa7009bdb2d7926da9",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21150,7 +21190,7 @@
       "memberBytes": 755153
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08.dat",
       "bytes": 1782068,
       "sha256": "9c7b2b5ed8bf1f14e42772e4c918d059bd8439bdc479f4cff0ce1a9bd2f161fc",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21159,7 +21199,7 @@
       "memberBytes": 2200747
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_ex08_level_act24side_ex08_lightingdata.dat",
       "bytes": 708626,
       "sha256": "81164b2bec1b0fc24a61b293a4981062819cc80143bd1f70238f8ec4426ea377",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21168,7 +21208,7 @@
       "memberBytes": 860922
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01.dat",
       "bytes": 1777344,
       "sha256": "af755d496d3e26ae74dc273ddd4340bf15ce7f7f301416a40e6dcb05474761bc",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21177,7 +21217,7 @@
       "memberBytes": 2184190
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_sub-01_level_act24side_sub-01_lightingdata.dat",
       "bytes": 692975,
       "sha256": "24f3d1722fb8e4fb497ee98627ccec5f804dbe481bdfd4264866ab89826a5a58",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21186,7 +21226,7 @@
       "memberBytes": 842392
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01.dat",
       "bytes": 1344391,
       "sha256": "f2974a0a921cbb7e10d32766d43a04df477423c93c3163cbbf688345bd8ed331",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21195,7 +21235,7 @@
       "memberBytes": 1651476
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01_lightingdata.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/scenes_activities_act24side_level_act24side_tr01_level_act24side_tr01_lightingdata.dat",
       "bytes": 620260,
       "sha256": "77ae8382f979cc9543d43a7aa83d821b639fef41613a6f45ca7de219c22de533",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -21204,7 +21244,7 @@
       "memberBytes": 758600
     },
     {
-      "path": "26-12-23-16-37-55-05673c5f7211cf96/spritepack_ui_zone_home_theme_act24sre.dat",
+      "path": "26-12-23-16-37-55-69b25e92a0a0b082/spritepack_ui_zone_home_theme_act24sre.dat",
       "bytes": 467080,
       "sha256": "df3ab20469e18592ae77486b7331ed05796c08d7276c18953f48c64f71d3a96f",
       "cdnVersion": "26-06-12-11-25-22_fc6f3b",
@@ -46144,8 +46184,8 @@
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/activity_[uc]act11d7.dat",
       "cdnVersion": "20-09-03-14-34-55-feb577",
       "member": "activity/[uc]act11d7.ab",
-      "memberSha256": "ad80e43a4456afc7e3af9b046e170658a7076bb774fcacbc6d33aa192dca982e",
-      "memberBytes": 8435805,
+      "memberSha256": "85b9de11345d0e2ad2392a607ab4c3b1ced4fdcf62a4e1797fc701b671fdff7b",
+      "memberBytes": 8435933,
       "original": {
         "file": "activity_[uc]act11d7.dat",
         "bytes": 6627676,
@@ -46176,8 +46216,8 @@
     },
     {
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/delta.json",
-      "bytes": 14550,
-      "sha256": "78721fd2f87c8f4b7b3c3e5d31a468087e5af377e45fdd2c79afffc64f4a57a9"
+      "bytes": 14838,
+      "sha256": "22b2af7ec3c648f04a70f7c742d2482f11351574f3fdc3f6a9c0e8d04d8c7e08"
     },
     {
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/local_history_act11d7_[uc]shaders.dat",
@@ -46261,8 +46301,8 @@
     },
     {
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/patches.zip",
-      "bytes": 65152,
-      "sha256": "fb74f56065a23cda16edee0c03835682063e977de1373dfa9ca5368a9a804028"
+      "bytes": 65214,
+      "sha256": "4e28a5967028a8f4586e8a9e76545ca1d0bfe874eba011166abf5881bc0a0d1b"
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/activity_[uc]act12mini.dat",
@@ -51087,8 +51127,8 @@
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/activity_[uc]act15d5.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "activity/[uc]act15d5.ab",
-      "memberSha256": "735d023369f973d17a0eeecd333ca8b6dd3f9573b93daef684382dd55d26c5d8",
-      "memberBytes": 2390377,
+      "memberSha256": "3f3f070b5e2e4cef720bfc6bf0c8642a995375e8e2373dd0f4cfeeaa4ea69184",
+      "memberBytes": 2390505,
       "original": {
         "file": "activity_[uc]act15d5.dat",
         "bytes": 1867325,
@@ -51369,8 +51409,8 @@
     },
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/delta.json",
-      "bytes": 76467,
-      "sha256": "99b7e9a1541e146ff67b9ed13ba8891b9766060e3ef9c7a12694aff7ae528922"
+      "bytes": 76755,
+      "sha256": "78815d5ddb10c2928821afb2394b12bb73e551a6d2dc4a84c3ab7e0225c1d3da"
     },
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/gamedata_levels_activities_act15d5.dat",
@@ -51758,8 +51798,8 @@
     },
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/patches.zip",
-      "bytes": 165714,
-      "sha256": "04f21599e6c51d505ba8852b6beac865c6d3092fbc9b708d5a1070e1e5d66ef7"
+      "bytes": 165688,
+      "sha256": "6d5e8bdabd6d6d7c056fc4ebc572ced6691c1f8e241a3ae0a776de1213aa565e"
     },
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/scenes_activities_act15d5_level_act15d5_01_level_act15d5_01.dat",
@@ -51974,8 +52014,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/activity_[uc]act13d0.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "activity/[uc]act13d0.ab",
-      "memberSha256": "de995fb34f8483387b8f51a1364e9304912c9e931cc617e92efaa54c4b454d03",
-      "memberBytes": 2489915,
+      "memberSha256": "bd8ac9c19bb238e1659f54c904c2556414e2e65066789a6f5f5550facd2c846b",
+      "memberBytes": 2490043,
       "original": {
         "file": "activity_[uc]act13d0.dat",
         "bytes": 1926677,
@@ -52215,8 +52255,8 @@
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/delta.json",
-      "bytes": 68406,
-      "sha256": "bf38a311403554e6961c6105872b16a240ba9f0571c61590216690f0342e2fbe"
+      "bytes": 68694,
+      "sha256": "7c3245b5ed81522bc38eaf69f2832d39d836cba1431ccd21ec68b80ec0a81fc5"
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/gamedata_levels_activities_act13d0.dat",
@@ -52524,8 +52564,8 @@
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/patches.zip",
-      "bytes": 154753,
-      "sha256": "dde83dfa1be51a3347bc44366f9ec7ae02094a82f7ef638c9bab4db92be6f167"
+      "bytes": 154849,
+      "sha256": "d98e74411d4c7eb924b80929cb55f421e503da949393919a0d7ceca08adb7b5c"
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/scenes_activities_act13d0_level_act13d0_01_level_act13d0_01.dat",

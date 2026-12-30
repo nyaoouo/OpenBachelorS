@@ -1,5 +1,6 @@
 """The run of a rogue_3 game."""
 from copy import deepcopy
+from math import ceil
 from random import Random
 
 from ....const.json_const import true, false
@@ -203,7 +204,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
     def grant_story_reward(self, current, prop, reward):
         if reward["type"] != "TOTEM" or self.active_theme_route() is None:
             return super().grant_story_reward(current, prop, reward)
-        reward["instId"] = sami_route.add_sigil(current, reward["id"], int(faketime()))
+        reward["instId"] = sami_route.add_sigil(self, current, reward["id"], int(faketime()))
 
     def rlv2_chooseInitialRelic(self):
         if not self.player_data.is_opening:
@@ -217,7 +218,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         if band and band != before:
             current = self.player_data["rlv2"]["current"]
             sami_route.grant_squad_start(
-                roguelike_theme(self.theme_id), current, band, int(faketime()), normal_run(self),
+                self, roguelike_theme(self.theme_id), current, band, int(faketime()), normal_run(self),
             )
             note_vision(self, current)
 
@@ -268,7 +269,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
             self.change_collapse(-reward["count"], "relic")
         else:
             sami_route.initialize(current)
-            reward["instId"] = sami_route.add_sigil(current, reward["id"], int(faketime()))
+            reward["instId"] = sami_route.add_sigil(self, current, reward["id"], int(faketime()))
 
     def pay_theme_cost(self, current, cost):
         if cost["type"] == "VISION":
@@ -296,7 +297,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         if item_id is None:
             return
         sami_route.initialize(current)
-        sami_route.add_sigil(current, item_id, int(faketime()))
+        sami_route.add_sigil(self, current, item_id, int(faketime()))
         record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="event")
         self.response["items"] = [*self.response["items"], {"id": item_id, "count": 1, "type": "TOTEM"}]
 
@@ -308,7 +309,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         super().select_hosted_scene(content, scene_id)
         self.surface_new_tickets(known, "SCENE")
 
-    def change_collapse(self, delta, source):
+    def change_collapse(self, delta, source, *, rng=None):
         """Change the collapse value once, migrating an old save first; returns the applied change."""
         current = self.player_data["rlv2"]["current"]
         sami_route.initialize(current)
@@ -316,7 +317,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         rule = collapse_rules.rule_name(current["game"])
         collapse_rules.migrate_collapse(chaos, self.player_data.extra_save.save_obj[RUN_PROGRESS], rule)
         before = collapse_rules.read_chaos(chaos)
-        result = collapse_rules.change_collapse(before, delta, rule=rule)
+        result = collapse_rules.change_collapse(before, delta, rule=rule, rng=rng)
         change = result["deltaChaos"]["dValue"]
         if change:
             collapse_rules.store_collapse(chaos, result)
@@ -385,7 +386,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         module = current["module"]
         if "totem" in module and module["totem"]["predictTotemId"]:
             item_id = module["totem"]["predictTotemId"]
-            sami_route.add_sigil(current, item_id, int(faketime()))
+            sami_route.add_sigil(self, current, item_id, int(faketime()))
             module["totem"]["predictTotemId"] = None
             record_roguelike_fact(
                 self.player_data, "item_gain", itemId=item_id, count=1, source="predict",
@@ -550,12 +551,16 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         if targets is None:
             return self.unavailable_theme_action()
 
+        affixes = [piece["affix"] for piece in chosen if piece.get("affix")]
+        extra = affixes.count(totem_rules.EXTEND)
+        base_targets = targets
+        if extra:
+            targets = totem_rules.extend_targets(pool, targets, extra, progress["map_seed"], indices)
         plan = totem_rules.effect_plan(layout, effect, targets, maze)
         hosted_kind = plan["retype"] if plan["retype"] in NODE_KINDS else None
         if hosted_kind is not None and not self.can_retype_targets(cursor["zone"], targets, hosted_kind):
             return self.unavailable_theme_action()
-        for piece in chosen:
-            piece["used"] = True
+        totem_rules.spend_pair(chosen)
         current["module"]["totem"]["totemPiece"] = pieces
         live_nodes = current["map"]["zones"][zone_key]["nodes"]
         prop = player["property"]
@@ -569,16 +574,26 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
                 if not self.retype_node(cursor["zone"], key, hosted_kind):
                     return self.unavailable_theme_action()
             elif plan["retype"]:
-                self.retype_totem_node(node, plan["retype"], self.stage_floor(current), rng)
+                stage_rng = rng if key in base_targets else Random(f"{progress['map_seed']}:totem-stage:{zone_key}:{key}")
+                self.retype_totem_node(node, plan["retype"], self.stage_floor(current), stage_rng)
             for kind, count in plan["node"]:
                 apply_run_resource(prop, kind, count)
         for kind, count in plan["once"]:
             apply_run_resource(prop, kind, count)
-        change = self.change_collapse(plan["collapse"], "totem")
+        cycle_rng = None
+        if plan["synergy"]:
+            for _ in range(affixes.count(totem_rules.RESTORE)):
+                apply_run_resource(prop, "HP", ceil(prop["hp"]["max"] / 4))
+            if totem_rules.CYCLE in affixes:
+                plan["collapse"] -= affixes.count(totem_rules.CYCLE)
+                # Crossing a level can remove a random paradigm.
+                cycle_rng = Random(f"{progress['map_seed']}:totem-cycle:{':'.join(sorted(indices))}")
+        change = self.change_collapse(plan["collapse"], "totem", rng=cycle_rng)
         self.record_node_fact(
             "totem_use", totemIds=[slots["LOCATION"]["id"], slots["EFFECT"]["id"]], instIds=indices,
             targetNodeId=targets[0], targetNodeIds=targets, requestedNodeIds=requested,
             synergy=plan["synergy"], chaosDelta=change,
+            **({"affixIds": affixes} if affixes else {}),
         )
         self.response["nodeIndex"] = targets
 
@@ -1195,7 +1210,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
                 if not self.accept_battle_reward(current, reward):
                     return self.unavailable_theme_action()
                 sami_route.initialize(current)
-                sami_route.add_sigil(current, reward["id"], int(faketime()))
+                sami_route.add_sigil(self, current, reward["id"], int(faketime()))
                 group["done"] = true
                 current["player"]["pending"] = pending
                 record_roguelike_fact(

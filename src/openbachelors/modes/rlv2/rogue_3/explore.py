@@ -67,7 +67,7 @@ def add_start_totems(run, current, *, hosted):
     pool = supported_pool(roguelike_theme(run.theme_id), totem_definitions(), hosted)
     rng = Random(f"{run.procedural_seed()}:start-totem")
     for item_id in rng.sample(pool, economy("explore.start_totems")):
-        add_sigil(current, item_id, int(faketime()))
+        add_sigil(run, current, item_id, int(faketime()))
 
 
 def battle_buffs(theme, current):

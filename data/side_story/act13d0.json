@@ -34,5 +34,5 @@
       ]
     ]
   },
-  "restoration": {"levelBundle": "gamedata/levels/activities/act13d0.ab", "unity2017": true, "routes": ["ITEM_ICON", "TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"], "homeEntrySuffix": null, "hasTheme": false}
+  "restoration": {"levelBundle": "gamedata/levels/activities/act13d0.ab", "unity2017": true, "routes": ["ITEM_ICON", "TEMPLATE_SHOP", "TIMELY_DROP", "ZONE_MAP", "ZONE_MAP_PLUGIN"], "hasTheme": false}
 }

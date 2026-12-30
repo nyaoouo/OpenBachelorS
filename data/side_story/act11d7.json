@@ -6,7 +6,6 @@
     "audioBundles": ["audio/sound_beta_2/music/obt/m_sys_alive_climax.ab", "audio/sound_beta_2/music/obt/m_sys_ddd_climax.ab", "audio/sound_beta_2/music/obt/m_sys_emperor_climax.ab"],
     "unity2017": true,
     "stageActivityId": "act3d0",
-    "homeEntrySuffix": null,
     "hasTheme": false,
     "routes": ["ITEM_ICON", "START_BATTLE_BUTTON", "ZONE_MAP"]
   }

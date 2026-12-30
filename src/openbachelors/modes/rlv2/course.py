@@ -58,6 +58,7 @@ class Floor:
     index: int
     arrival: list = field(default_factory=list)
     stops: list = field(default_factory=list)
+    variation: list | None = None
 
 
 def record_start(progress, relic_ids):
@@ -95,7 +96,9 @@ def walk(facts, current):
     start, floors, arrival, floor, entered = [], [], [], None, False
     for fact in facts:
         kind = fact["kind"]
-        if kind == "floor_enter":
+        if kind in ("floor_enter", "floor_return"):
+            if kind == "floor_return" and floor is not None:
+                floor.variation = fact["variation"]
             floor, entered, arrival = None, True, []
         elif kind == "node_enter":
             index = fact.get("zoneIndex", 999 + fact["floor"])
@@ -259,9 +262,12 @@ def zone_row(run, floor, *, passed):
     if zone_id not in run.detail["zones"]:
         return None
     facts = [*floor.arrival, *(fact for stop in floor.stops for fact in stop.facts)]
+    variation = floor.variation
+    if variation is None:
+        variation = zone["variation"].copy() if zone is not None and "variation" in zone else []
     row = {
         "index": floor.index, "type": "NORMAL", "zoneId": zone_id,
-        "variation": zone["variation"].copy() if zone is not None and "variation" in zone else [],
+        "variation": variation,
         "pass": passed, "steps": steps(run, floor, zone),
         "expeditionReturn": {"chars": expedition(run, facts, "expedition_return")}, "module": {},
     }

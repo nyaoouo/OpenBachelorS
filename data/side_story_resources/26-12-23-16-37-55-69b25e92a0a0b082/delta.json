@@ -459,6 +459,20 @@
       }
     },
     {
+      "name": "local/history/act24sre/audio/sound_beta_2/general_0.ab",
+      "file": "local_history_act24sre_audio_sound_beta_2_general_0.dat",
+      "memberSha256": "4124348cc43573f0434d2db6fe404a6032f91d80a634baaf975585c183db02ab",
+      "metadata": {
+        "hash": "be8d946e8597d44afd5175237f22026e",
+        "md5": "be8d946e8597d44afd5175237f22026e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "local/history/act24sre/audio/sound_beta_2/general_1.ab",
       "file": "local_history_act24sre_audio_sound_beta_2_general_1.dat",
       "memberSha256": "a4db149b429c53c0781b8bfa72429a0db84aaba2e07dfeee0054d73c8ba2095d",
@@ -3505,6 +3519,12 @@
       "bundle": "audio/custom_se/act24side.ab",
       "asset": "act24side_pl_wp_swo_whoosh_re_alt_02",
       "path": "dyn/audio/sound_beta_2/customse/act24side#retro/act24side_pl_wp_swo_whoosh_re_alt_02.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_alchemy",
+      "bundle": "local/history/act24sre/audio/sound_beta_2/general_0.ab",
+      "asset": "g_ui_alchemy",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_alchemy.wav"
     },
     {
       "address": "audio/sound_beta_2/general/g_ui/g_ui_bowldrop",

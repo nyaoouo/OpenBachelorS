@@ -7,6 +7,7 @@
     "routes": ["ZONE_MAP", "BATTLE_FINISH", "SQUAD_HOME_PLUGIN", "STAGE_PREVIEW_PLUGIN"],
     "audioBundles": [
       "audio/custom_se/act50side.ab",
+      "audio/sound_beta_2/general_0.ab",
       "audio/sound_beta_2/general_1.ab",
       "audio/sound_beta_2/general_6.ab"
     ]

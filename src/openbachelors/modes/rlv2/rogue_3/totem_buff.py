@@ -1,3 +1,5 @@
+from random import Random
+
 from ..base import ThemeModule
 from ..relic_unlock import run_unlocked
 from ..route import column_cells
@@ -5,6 +7,7 @@ from ..side_route import side_steps
 
 
 PREFIX = "rogue_3_totem_"
+CONTINUE, RESTORE, CYCLE, EXTEND = (f"{PREFIX}enchant_{n}" for n in range(1, 5))
 BADGE_PREFIX = "node_effect_"
 PAID_MARKER = "samiTotemPaid"
 BATTLE = ("BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS")
@@ -193,6 +196,23 @@ def pick_targets(layout, pool, requested, rng, nodes):
     if spec["count"]:
         return rng.sample(pool, min(spec["count"], len(pool)))
     return list(pool)
+
+
+def extend_targets(pool, targets, count, seed, indices):
+    """广阔 adds to the declaration, never to the player's manual selection."""
+    rest = [key for key in pool if key not in targets]
+    rng = Random(f"{seed}:totem-extend:{':'.join(sorted(indices))}")
+    return targets + rng.sample(rest, min(count, len(rest)))
+
+
+def spend_pair(chosen):
+    for piece in chosen:
+        if piece.get("affix") == CONTINUE:
+            # With two 延续 boards, the same pair must be usable again without replaying the first request.
+            piece["index"] += "_continued"
+            piece["affix"] = None
+        else:
+            piece["used"] = True
 
 
 def effect_plan(layout, effect, targets, maze=False):

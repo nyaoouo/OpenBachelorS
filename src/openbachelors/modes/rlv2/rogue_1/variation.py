@@ -1,18 +1,23 @@
 """rogue_1 傀影与猩红孤钻: 幻觉 and 融合, what they do to the map, the battles and the resources of a floor.
 
 Numbers from PRTS 猩红珍藏, chances ours (`variation.*` rows); the ids of a floor are its zone's `variation`.
-Not drawn: 11 痴愚, 13 狂乱 and the fusion 20 慎存症.
+Fusion 20 慎存症 still lacks a battle buff for freezing both sides on entry.
 """
 from math import ceil
 from random import Random
 
+from ....mission.missions import apply_mission_changes, copy_mission_state
 from ...run_economy import economy, floor_value
 from ..game import RUN_PROGRESS, roguelike_theme
-from ..items import apply_run_resource
+from ..incident import INCIDENT_RECORDS
+from ..items import apply_run_resource, available_run_relics
 from ..month_team import MONTH_TEAM
-from ..node_fog import FOG, FogRoute
+from ..node_fog import FOG, FogRoute, cover_floor
+from ..nodes import NODE_HOSTS, NODE_KINDS, node_contents
+from ..relic_draw import draw_relics
 from ..relics import BATTLE_NODES
 from .buffs import ALL_ENEMIES, NON_LEADERS, PROFESSIONS, battle_buffs, global_row
+from .relics import MANUSCRIPTS
 
 
 def _variation(number):
@@ -21,13 +26,14 @@ def _variation(number):
 
 LOST, BLIND, FURIOUS, LONELY = (_variation(number) for number in range(1, 5))
 PARANOID, SENSITIVE, IMAGINED, SURVIVAL, CAUTIOUS = (_variation(number) for number in (5, 6, 7, 8, 9))
-ANXIOUS, DEJECTED = (_variation(number) for number in (10, 12))
+ANXIOUS, FOOLISH, DEJECTED, FRANTIC = (_variation(number) for number in range(10, 14))
 UNNERVED, OVERCHARGED, SHELTERED, ENRAGED, ANGST, RECKLESS = (_variation(number) for number in range(14, 20))
 # id -> (lowest grade, floors without it)
 KINDS = {
     LOST: (1, (6,)), BLIND: (1, ()), FURIOUS: (1, (6,)), LONELY: (1, ()),
     PARANOID: (1, (6,)), SENSITIVE: (1, ()), IMAGINED: (1, ()), SURVIVAL: (1, (6,)), CAUTIOUS: (1, ()),
-    ANXIOUS: (8, ()), DEJECTED: (8, ()),
+    # Same late pool as 焦虑 and 颓废. Only floors I to V have 不期而遇.
+    ANXIOUS: (8, ()), FOOLISH: (8, ()), DEJECTED: (8, ()), FRANTIC: (8, (6,)),
 }
 FUSIONS = {
     frozenset({CAUTIOUS, SENSITIVE}): UNNERVED,
@@ -45,6 +51,9 @@ SECOND_GRADE, LATE_GRADE = 2, 8
 # The modes which count as another grade than their own; an investigation has the surroundings of grade 2 (PRTS).
 MODE_GRADES = {MONTH_TEAM: 2, "CHALLENGE": 2, "EASY": 0}
 FLOOR_GOLD = "floorGold"
+RETURN_FLOOR = "franticFloor"
+# Repeatable, unconditional choices with no follow-up battle or ticket on the way out.
+COMMON_INCIDENTS = ("scene_hp_enter", "scene_gold_enter", "scene_population_enter")
 # 孤独: hope added to a recruit of one of these rarities, and to any promotion.
 LONELY_RARITIES = ("TIER_4", "TIER_5", "TIER_6")
 LONELY_RECRUIT, LONELY_PROMOTION = 1, -1
@@ -169,6 +178,96 @@ class VariationRoute(FogRoute):
 
     def floor_in_fog(self, floor):
         return BLIND in self.new_floor_variations(floor)
+
+    def frantic_nodes(self, floor, original):
+        # The client redraws only the positions and links already present at this zone index.
+        rng = Random(f"{self.procedural_seed()}:frantic:{floor}")
+        scenes = node_contents(self.theme_id)["INCIDENT"].candidates(self, floor)
+        rng.shuffle(scenes)
+        nodes = {}
+        for key, node in original.items():
+            pos = node["pos"]
+            exit_node = not any(line["x"] > pos["x"] for line in node["next"])
+            scene = scenes.pop() if scenes and not exit_node else rng.choice(COMMON_INCIDENTS)
+            nodes[key] = {
+                "index": key, "pos": pos.copy(), "next": [line.copy() for line in node["next"]],
+                "type": NODE_KINDS["INCIDENT"], "realContent": {"scene": scene},
+            }
+            if exit_node:
+                nodes[key]["zone_end"] = True
+        return nodes
+
+    def place_floor_nodes(self, zone, floor):
+        super().place_floor_nodes(zone, floor)
+        variations = self.new_floor_variations(floor)
+        if FRANTIC not in variations:
+            return
+        # Reserve the actual floor before the detour. Its route, boss and fog must survive a login.
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        index = str(zone["index"])
+        hosts = progress.setdefault(NODE_HOSTS, {})
+        progress[RETURN_FLOOR] = {
+            "nodes": zone["nodes"], "hosts": hosts.pop(index, {}), "fog": progress.pop(FOG, {}),
+        }
+        nodes = self.frantic_nodes(floor, zone["nodes"])
+        zone["nodes"] = nodes
+        hosts[index] = dict.fromkeys(nodes, "INCIDENT")
+        if BLIND in variations:
+            progress[FOG] = cover_floor(nodes, self.get_node_idx)
+
+    def reenter_floor(self, current):
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        if RETURN_FLOOR not in progress:
+            return False
+        variations = self.current_variations(current)
+        player = current["player"]
+        index = player["cursor"]["zone"]
+        floor = self.logical_floor(index)
+        zone = current["map"]["zones"][str(index)]
+        saved = progress.pop(RETURN_FLOOR)
+        progress[NODE_HOSTS][str(index)] = saved["hosts"]
+        if BLIND in variations:
+            progress[FOG] = saved["fog"]
+        # Node keys and movement positions are reused. Keep the facts for scoring and the course.
+        for node_id, _ in zone["nodes"]:
+            progress.get(INCIDENT_RECORDS, {}).pop(f"{floor}:{node_id}", None)
+        apply_mission_changes(zone["nodes"], copy_mission_state(zone["nodes"]), saved["nodes"])
+        self.record_node_fact("floor_return", variation=variations)
+        zone["variation"] = [kind for kind in variations if kind != FRANTIC]
+        player["trace"] = [step for step in player["trace"].copy() if step["zone"] != index]
+        player["cursor"]["position"] = None
+        self.gain_gift(MANUSCRIPTS, f"frantic:{floor}")
+        return True
+
+    def replace_relic(self, current, item_id, place, excluded):
+        """痴愚 rolls on the offer. Only ordinary pool relics may replace one another."""
+        rng = Random(f"{self.procedural_seed()}:foolish:{self.node_record_key()}:{place}")
+        if rng.random() >= economy("variation.replace_chance"):
+            return item_id
+        theme = roguelike_theme(self.theme_id)
+        # Only a battle reward can open a ticket from its relic. Treasure keeps the scene pool's restriction.
+        pool = available_run_relics(
+            theme, current["inventory"], troop=current["troop"] if place.startswith("battle:") else None,
+            grade=current["game"]["modeGrade"],
+            run_progress=self.player_data.extra_save.save_obj[RUN_PROGRESS],
+        )
+        if item_id not in dict(pool):
+            return item_id
+        choices = [row for row in pool if row[0] not in excluded]
+        drawn = draw_relics(rng, choices, weights=economy("free.relic_rarity"))
+        return drawn[0][0] if drawn else item_id
+
+    def queue_battle_reward(self, reward):
+        current = self.player_data["rlv2"]["current"]
+        if self.player_data.is_opening and FOOLISH in self.current_variations(current):
+            theme = roguelike_theme(self.theme_id)
+            offered = [item for group in reward["rewards"] for item in group["items"]]
+            excluded = {item["id"] for item in offered}
+            for slot, item in enumerate(offered):
+                if theme["items"][item["id"]]["type"] == "RELIC":
+                    item["id"] = self.replace_relic(current, item["id"], f"battle:{slot}", excluded)
+                    excluded.add(item["id"])
+        super().queue_battle_reward(reward)
 
     def zone_stages(self, zone):
         """The stages of the floor the player has just come to, covered ones too."""

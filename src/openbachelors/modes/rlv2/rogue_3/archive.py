@@ -16,6 +16,18 @@ def _totems_gained(current, run):
     return [piece["id"] for piece in current["module"]["totem"]["totemPiece"]] if "totem" in current["module"] else []
 
 
+def _totems_met(current, run):
+    yield from _totems_gained(current, run)
+    if "totem" in current["module"]:
+        for piece in current["module"]["totem"]["totemPiece"]:
+            if piece.get("affix"):
+                yield piece["affix"]
+    # 延续 loses its affix on first use. The ending list itself contains only base tablet ids.
+    for fact in run.get("facts", ()):
+        if fact["kind"] == "totem_use":
+            yield from fact.get("affixIds", ())
+
+
 def _paradigms():
     return theme_module(THEME, "chaos")["chaosDatas"]
 
@@ -43,7 +55,7 @@ def _tools_listed(detail):
 
 
 ARCHIVE = (
-    ArchivePage(page="totem", met=_totems_gained, place=_totem_place, parts=("totem", "affix")),
+    ArchivePage(page="totem", met=_totems_met, place=_totem_place, parts=("totem", "affix")),
     # The page names the first form only and reads the deepened one beside it.
     ArchivePage(page="chaos", met=_paradigms_met, listed=lambda _: [item_id for item_id, _ in _paradigms()]),
     ArchivePage(

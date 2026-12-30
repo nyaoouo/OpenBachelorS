@@ -1,3 +1,8 @@
+from random import Random
+
+from ....const.filepath import ROGUELIKE_TOPIC_TABLE
+from ....util.const_json_loader import const_json_loader
+from ...run_economy import economy
 from . import chaos as collapse
 from .totem_buff import supported_pool
 from ..route import (
@@ -156,7 +161,7 @@ def add_vision(current, count):
     sync_relic_layers(theme, current)
 
 
-def grant_squad_start(theme, current, band, timestamp, hosted=True):
+def grant_squad_start(run, theme, current, band, timestamp, hosted=True):
     initialize(current)
     add_vision(current, 0)
     totem_count = 0
@@ -170,7 +175,7 @@ def grant_squad_start(theme, current, band, timestamp, hosted=True):
     if totem_count:
         pool = supported_pool(theme, totem_definitions(), hosted)
         for item_id in choices(pool, k=totem_count):
-            add_sigil(current, item_id, timestamp)
+            add_sigil(run, current, item_id, timestamp)
 
 
 def grant_squad_floor(theme, current, band, zone_id):
@@ -195,11 +200,23 @@ def add_collapse(current, count):
     return result["deltaChaos"]["dValue"]
 
 
-def add_sigil(current, item, timestamp):
+def _draw_affix(run, current, index, item_id):
+    game = current["game"]
+    if item_id in SIGILS or game["mode"] != "NORMAL" or game["modeGrade"] < 3:
+        return None
+    difficulties = const_json_loader[ROGUELIKE_TOPIC_TABLE]["customizeData"][THEME]["difficulties"]
+    chance = next(row["totemProb"] for _, row in difficulties
+                  if row["modeDifficulty"] == game["mode"] and row["grade"] == game["modeGrade"])
+    rng = Random(f"{run.procedural_seed()}:totem-affix:{index}:{item_id}")
+    return rng.choice(economy("totem.affixes")) if rng.random() * 100 < chance else None
+
+
+def add_sigil(run, current, item, timestamp):
     module = current["module"]["totem"]
     pieces = module["totemPiece"].copy()
     inst = f"totem_{len(pieces) + 1}"
-    pieces.append({"id": item, "index": inst, "used": False, "affix": None, "ts": timestamp})
+    affix = _draw_affix(run, current, inst, item)
+    pieces.append({"id": item, "index": inst, "used": False, "affix": affix, "ts": timestamp})
     module["totemPiece"] = pieces
     return inst
 

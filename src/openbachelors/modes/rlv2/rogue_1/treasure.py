@@ -3,6 +3,7 @@ from ..incident import OwnEventNodes
 from ..incident_events import option
 from ..nodes import register_season_content
 from .incidents import RELIC_POOL
+from .variation import FOOLISH
 
 
 # LOCAL: the table hints that choice_treasure2_1 may give a special relic without naming one; it draws like the other.
@@ -23,6 +24,16 @@ class TreasureNodes(OwnEventNodes):
     kind = "TREASURE"
     bucket = "treasureNodes"
     events = tuple(TREASURES)
+
+    def rewards(self, route, scene_id, choice_id, record):
+        rewards = super().rewards(route, scene_id, choice_id, record)
+        current = route.player_data["rlv2"]["current"]
+        if FOOLISH not in route.current_variations(current):
+            return rewards
+        return [
+            (route.replace_relic(current, item_id, choice_id, {item_id}), count)
+            for item_id, count in rewards
+        ]
 
 
 register_season_content("rogue_1", "TREASURE", TreasureNodes())

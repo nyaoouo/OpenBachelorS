@@ -47,7 +47,7 @@ def buy_theme_good(run, current, item_id):
     kind = roguelike_theme(run.theme_id)["items"][item_id]["type"]
     if kind == "TOTEM":
         initialize(current)
-        add_sigil(current, item_id, int(faketime()))
+        add_sigil(run, current, item_id, int(faketime()))
     elif kind == "VISION":
         add_vision(current, 1)
         note_vision(run, current)

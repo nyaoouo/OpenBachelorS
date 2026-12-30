@@ -5,10 +5,10 @@
     {
       "name": "activity/[uc]act15d5.ab",
       "file": "activity_[uc]act15d5.dat",
-      "memberSha256": "735d023369f973d17a0eeecd333ca8b6dd3f9573b93daef684382dd55d26c5d8",
+      "memberSha256": "3f3f070b5e2e4cef720bfc6bf0c8642a995375e8e2373dd0f4cfeeaa4ea69184",
       "metadata": {
-        "hash": "91741e51a96473bdd51a9bb8b4a8becb",
-        "md5": "91741e51a96473bdd51a9bb8b4a8becb"
+        "hash": "b5a4575755d70e7b05c21c9a156e57b2",
+        "md5": "b5a4575755d70e7b05c21c9a156e57b2"
       },
       "route": {
         "cacheable": false,
@@ -1443,6 +1443,12 @@
       "path": "assets/torappu/dynamicassets/arts/maps/map_wild/mesh/level_act15d5_02.fbx"
     },
     {
+      "address": "arts/ui/stage/[uc]homeentry/act15d5",
+      "path": "assets/torappu/dynamicassets/arts/ui/stage/[uc]homeentry/act15d5.png",
+      "asset": "img_home_entry",
+      "bundle": "activity/[uc]act15d5.ab"
+    },
+    {
       "address": "arts/ui/stage/mappreviews/act15d5_01",
       "bundle": "arts/ui/stage/mappreviews/act15d5_01.ab",
       "asset": "act15d5_01",
@@ -1779,7 +1785,9 @@
       "path": "assets/torappu/dynamicassets/scenes/activities/act15d5/level_act15d5_08/level_act15d5_08/reflectionprobe-1.exr"
     }
   ],
-  "hubs": {},
+  "hubs": {
+    "homeentry": "arts/ui/stage/[uc]homeentry/act15d5"
+  },
   "monoScripts": [],
   "assetMap": [
     {

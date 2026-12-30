@@ -156,6 +156,20 @@
       }
     },
     {
+      "name": "local/history/act50side/audio/sound_beta_2/general_0.ab",
+      "file": "local_history_act50side_audio_sound_beta_2_general_0.dat",
+      "memberSha256": "86494fcfc8f59c8de87602b6f3f7cd422ea7654eef3c46f565dc2e5ed70d1eec",
+      "metadata": {
+        "hash": "285a89eb22a239488782b3064a54f95f",
+        "md5": "285a89eb22a239488782b3064a54f95f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "local/history/act50side/audio/sound_beta_2/general_1.ab",
       "file": "local_history_act50side_audio_sound_beta_2_general_1.dat",
       "memberSha256": "aed920abb7b4e6a9586da8c698ab0479b74693e86dfb7f202a70d7df983f57d3",
@@ -2466,6 +2480,12 @@
       "bundle": "local/history/act50side/audio/custom_se/act50side.ab",
       "asset": "act50side_pl_wp_caxe_rotate_mode_spark",
       "path": "dyn/audio/sound_beta_2/customse/act50side/act50side_pl_wp_caxe_rotate_mode_spark.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_alchemy",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_0.ab",
+      "asset": "g_ui_alchemy",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_alchemy.wav"
     },
     {
       "address": "audio/sound_beta_2/general/g_ui/g_ui_bowldrop",

@@ -1489,6 +1489,10 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
     def node_left(self, current, node):
         """When a node of a procedural map is left, before a further floor is built."""
 
+    def reenter_floor(self, current):
+        """Return true after replaying a floor instead of recording its exit and advancing."""
+        return False
+
     def leave_node(self, *, advance_floor=False):
         if self.player_data.is_opening:
             self.record_node_complete()
@@ -1498,6 +1502,8 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             node = self.get_current_node()
             self.node_left(current, node)
             if advance_floor or "zone_end" in node:
+                if self.reenter_floor(current):
+                    return
                 zone_id = current["map"]["zones"][str(cursor["zone"])]["id"]
                 zone_index, floor = self.next_zone(cursor["zone"])
                 self.add_procedural_floor(floor, seed, zone_index)
