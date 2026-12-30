@@ -33,7 +33,7 @@ def _legacy():
     return {
         "result": 0, "apFailReturn": 0, "expScale": 0, "goldScale": 0, "rewards": [], "firstRewards": [],
         "unlockStages": [], "unusualRewards": [], "additionalRewards": [], "furnitureRewards": [],
-        "alert": [], "suggestFriend": None, "score": 0, "scoreItem": [0] * 6, "rank": [0], "inRank": True,
+        "alert": [], "suggestFriend": False, "score": 0, "scoreItem": [0] * 6, "rank": [0], "inRank": True,
     }
 
 

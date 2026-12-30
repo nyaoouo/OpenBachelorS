@@ -473,6 +473,48 @@
       }
     },
     {
+      "name": "local/history/act24sre/audio/sound_beta_2/general_3.ab",
+      "file": "local_history_act24sre_audio_sound_beta_2_general_3.dat",
+      "memberSha256": "0e38b859d4b3a83ae83462d7d7aa71bfe86caf472da7f47b75472ec01ceee933",
+      "metadata": {
+        "hash": "9e83738f513351069432ade05c007cc0",
+        "md5": "9e83738f513351069432ade05c007cc0"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act24sre/audio/sound_beta_2/general_4.ab",
+      "file": "local_history_act24sre_audio_sound_beta_2_general_4.dat",
+      "memberSha256": "52c69e4422d42948e34d1207450f555397c6c70944254f1a4267d3b0720c9516",
+      "metadata": {
+        "hash": "bb83247e3287ef28718f81d5a71b775f",
+        "md5": "bb83247e3287ef28718f81d5a71b775f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act24sre/audio/sound_beta_2/general_6.ab",
+      "file": "local_history_act24sre_audio_sound_beta_2_general_6.dat",
+      "memberSha256": "1b6066617a045dcebfe8ee420fc9ee27ad3be807a06a1c42b02c922dd40364a7",
+      "metadata": {
+        "hash": "52c9501cef5f9e06afd9ef5d373a3a4c",
+        "md5": "52c9501cef5f9e06afd9ef5d373a3a4c"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "local/history/act24sre/avg/bg/avg_bkg_h1_36_0.ab",
       "file": "local_history_act24sre_avg_bg_avg_bkg_h1_36_0.dat",
       "memberSha256": "79bb75142ce04a6396aaade63c772aed9f17cf64ac8324c4cd41bb68390c762b",
@@ -3487,6 +3529,36 @@
       "bundle": "local/history/act24sre/audio/sound_beta_2/general_1.ab",
       "asset": "g_ui_confirm_h",
       "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_confirm_h.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_meow",
+      "bundle": "local/history/act24sre/audio/sound_beta_2/general_3.ab",
+      "asset": "g_ui_meow",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_meow.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_paperflip",
+      "bundle": "local/history/act24sre/audio/sound_beta_2/general_4.ab",
+      "asset": "g_ui_paperflip",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_paperflip.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_toolselect",
+      "bundle": "local/history/act24sre/audio/sound_beta_2/general_6.ab",
+      "asset": "g_ui_toolselect",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_toolselect.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_toolunselect",
+      "bundle": "local/history/act24sre/audio/sound_beta_2/general_6.ab",
+      "asset": "g_ui_toolunselect",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_toolunselect.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_totem",
+      "bundle": "local/history/act24sre/audio/sound_beta_2/general_6.ab",
+      "asset": "g_ui_totem",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_totem.wav"
     },
     {
       "address": "audio/sound_beta_2/music/act24side/m_avg_act24side_intro",

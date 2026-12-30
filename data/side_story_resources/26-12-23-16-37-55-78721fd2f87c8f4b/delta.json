@@ -75,6 +75,48 @@
       }
     },
     {
+      "name": "local/history/act11d7/audio/sound_beta_2/music/obt/m_sys_alive_climax.ab",
+      "file": "local_history_act11d7_audio_sound_beta_2_music_obt_m_sys_alive_climax.dat",
+      "memberSha256": "be9e9b6d05bc64a40d42937a957fd15ee808a60c844b56f736771c91e972099d",
+      "metadata": {
+        "hash": "0c196444a48fd8e5b29f958c213fe6f7",
+        "md5": "0c196444a48fd8e5b29f958c213fe6f7"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act11d7/audio/sound_beta_2/music/obt/m_sys_ddd_climax.ab",
+      "file": "local_history_act11d7_audio_sound_beta_2_music_obt_m_sys_ddd_climax.dat",
+      "memberSha256": "549616559a0e0476960e9444deb24c4f399c063532f67e046d4862993ce129d3",
+      "metadata": {
+        "hash": "44e897263c640c02f4bb5b80bf4fb94e",
+        "md5": "44e897263c640c02f4bb5b80bf4fb94e"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
+      "name": "local/history/act11d7/audio/sound_beta_2/music/obt/m_sys_emperor_climax.ab",
+      "file": "local_history_act11d7_audio_sound_beta_2_music_obt_m_sys_emperor_climax.dat",
+      "memberSha256": "18e1bafcf782083e9dba15acd18080ed293f5fd6055efab6b95db574bce0de3b",
+      "metadata": {
+        "hash": "9f8e55ef3fb7d10d046fccf5970afb80",
+        "md5": "9f8e55ef3fb7d10d046fccf5970afb80"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "local/history/act11d7/ui_[uc]stage.ab",
       "file": "local_history_act11d7_ui_[uc]stage.dat",
       "memberSha256": "41d4536399cfb0e6314f83853bee1f0c6370233731d45b4f938d6577a0dcc56b",
@@ -203,6 +245,24 @@
       "bundle": "activity/[uc]act11d7.ab",
       "asset": "zone_map_act11d7_zone3",
       "path": "assets/torappu/dynamicassets/activity/[uc]act11d7/zonemaps/zone_map_act11d7_zone3.prefab"
+    },
+    {
+      "address": "audio/sound_beta_2/music/obt/m_sys_alive_climax",
+      "bundle": "local/history/act11d7/audio/sound_beta_2/music/obt/m_sys_alive_climax.ab",
+      "asset": "m_sys_alive_climax",
+      "path": "assets/torappu/dynamicassets/audio/sound_beta_2/music/obt/m_sys_alive_climax.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/obt/m_sys_ddd_climax",
+      "bundle": "local/history/act11d7/audio/sound_beta_2/music/obt/m_sys_ddd_climax.ab",
+      "asset": "m_sys_ddd_climax",
+      "path": "assets/torappu/dynamicassets/audio/sound_beta_2/music/obt/m_sys_ddd_climax.ogg"
+    },
+    {
+      "address": "audio/sound_beta_2/music/obt/m_sys_emperor_climax",
+      "bundle": "local/history/act11d7/audio/sound_beta_2/music/obt/m_sys_emperor_climax.ab",
+      "asset": "m_sys_emperor_climax",
+      "path": "assets/torappu/dynamicassets/audio/sound_beta_2/music/obt/m_sys_emperor_climax.ogg"
     }
   ],
   "hubs": {},

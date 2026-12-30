@@ -170,6 +170,20 @@
       }
     },
     {
+      "name": "local/history/act50side/audio/sound_beta_2/general_6.ab",
+      "file": "local_history_act50side_audio_sound_beta_2_general_6.dat",
+      "memberSha256": "f7be884fb71a5825b15ad22275e59d4025a763e5b0ec14c4f11d745cdbc43040",
+      "metadata": {
+        "hash": "f720cdf411dd286f24576c063f71b57f",
+        "md5": "f720cdf411dd286f24576c063f71b57f"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [],
+        "closure": []
+      }
+    },
+    {
       "name": "scenes/activities/act50side/level_act50side_01/level_act50side_01.ab",
       "file": "scenes_activities_act50side_level_act50side_01_level_act50side_01.dat",
       "memberSha256": "4ec1f8054ffce240a8fafb9210e4a4ee3ebb9b2238c4221f5a9e1cdccbbd62cf",
@@ -2476,6 +2490,24 @@
       "bundle": "local/history/act50side/audio/sound_beta_2/general_1.ab",
       "asset": "g_ui_confirm_h",
       "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_confirm_h.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_toolselect",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_6.ab",
+      "asset": "g_ui_toolselect",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_toolselect.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_toolunselect",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_6.ab",
+      "asset": "g_ui_toolunselect",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_toolunselect.wav"
+    },
+    {
+      "address": "audio/sound_beta_2/general/g_ui/g_ui_totem",
+      "bundle": "local/history/act50side/audio/sound_beta_2/general_6.ab",
+      "asset": "g_ui_totem",
+      "path": "dyn/audio/sound_beta_2/general/g_ui/g_ui_totem.wav"
     },
     {
       "address": "audio/sound_beta_2/music/act50side/m_bat_monsterhunter2_intro",

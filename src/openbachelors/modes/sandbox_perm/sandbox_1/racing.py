@@ -191,12 +191,18 @@ def learn_racer_talent(world, request):
     return {"instId": key, "talent": talent}
 
 
+def _race_response(start):
+    # Saves hold talent IDs. Battle skills require blackboards absent from the talent table.
+    racers = [dict(row, skill={"born": None, "learned": None}) for row in start["racers"]]
+    return dict(start, racers=racers)
+
+
 def start_race(world, request):
     node_id, key = request.get("nodeId"), _inst_key(request.get("instId"))
     side = side_state(world.extra)
     attempt = side.get("race")
     if attempt and "finish" not in attempt and (attempt["node"], attempt["racer"]) == (node_id, key):
-        return dict(attempt["start"])
+        return _race_response(attempt["start"])
     error = _racing_error(world)
     if error:
         return error
@@ -232,7 +238,7 @@ def start_race(world, request):
         "id": payload["battleId"], "node": node_id, "racer": key, "day": game["day"],
         "names": names, "start": payload,
     }
-    return dict(payload)
+    return _race_response(payload)
 
 
 def _ranks(record, attempt):
