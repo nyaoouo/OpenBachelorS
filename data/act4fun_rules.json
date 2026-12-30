@@ -5,5 +5,11 @@
   },
   "limitOrder": ["liveValue_1", "liveValue_2", "liveValue_3"],
   "missionTargets": {"mission_1": 1, "mission_2": 2, "mission_3": 3, "mission_4": 3, "mission_5": 4, "mission_6": 5, "mission_7": 6},
-  "claim": {"orderBy": "sortId", "count": 1}
+  "claim": {"orderBy": "sortId", "count": 1},
+  "gift2020": {
+    "subject": "断罪者的挑战状",
+    "content": "博士：\n\n你已收下断罪者的挑战状。断罪大师正准备加入，心怀感激！\n\n（2020 年的特设网页在本地无法参与，奖励改由本邮件发放，仅此一次。）",
+    "sender": "char_159_peacok",
+    "attachments": [{"kind": "operator", "id": "char_159_peacok", "count": 1}]
+  }
 }

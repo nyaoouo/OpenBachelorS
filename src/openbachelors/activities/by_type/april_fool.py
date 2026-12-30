@@ -8,6 +8,7 @@ from ...char_build.equipment import battle_stats
 from ...char_build.favor import add_opening_trust
 from ...const.filepath import ACTIVITY_TABLE, ITEM_TABLE, TMPL_JSON
 from ...content.requests import json_payload, refused
+from ...mail.system_mail import append_opening_notice_mail
 from ...push_message import message, push
 from ...quest.stage import COMPLETE, FAILED, PASSED
 from ...registry import Registry
@@ -98,6 +99,14 @@ def refresh(player_data, activity_id, timestamp):
             for key in endings.copy():
                 del endings[key]
         extra[RUN] = {}
+    run = extra[RUN]
+    if "gifted" not in run:
+        # The 2020 edition was a web page whose code gave its operator, once for good.
+        gift = const_json_loader[act4fun.RULES]["gift2020"]
+        append_opening_notice_mail(
+            player_data, gift["subject"], gift["content"], timestamp, gift["attachments"].copy(), gift["sender"],
+        )
+        run["gifted"] = True
     for edition in EDITIONS:
         april_battle.refresh_edition(player_data, extra[RUN], edition)
     # The client uses the first open collection entry, ignoring dates.

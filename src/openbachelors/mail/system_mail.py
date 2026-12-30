@@ -45,7 +45,7 @@ def build_system_mail(rule, timestamp):
     }
 
 
-def append_opening_notice_mail(player_data, subject, content, timestamp):
+def append_opening_notice_mail(player_data, subject, content, timestamp, attachments=(), sender="char_002_amiya"):
     extra = player_data.extra_save.save_obj
     extra.setdefault(SYSTEM_MAIL_KEY, []).append({
         "id": next_opening_mail_id(extra),
@@ -54,8 +54,8 @@ def append_opening_notice_mail(player_data, subject, content, timestamp):
         "createdAt": timestamp,
         "expireAt": timestamp + MAIL_LIFETIME_DAYS * DAY_SECONDS,
         "receiveAt": -1,
-        "attachments": [],
-        "from": "char_002_amiya",
+        "attachments": normalize_attachments(list(attachments)) if attachments else [],
+        "from": sender,
     })
     player_data["pushFlags"]["hasGifts"] = 1
 
