@@ -289,11 +289,9 @@ def _shared_bundles(index, delta, activity_id):
     return names
 
 
-def history_patch_members(window, manifest_bytes, raw_index, *, template_root=SIDE_STORY_RESOURCES):
+def history_patch_members(window, stock):
     """Declare which stock members must be verified before compiling one activity patch."""
-    _, entries, index = _stock_layout(manifest_bytes, raw_index)
-    delta = _load_delta(window.activity_id, template_root)
-    return _members(window, entries, index, delta)
+    return _members(window, stock.manifest.entries, stock.index, _load_delta(window.activity_id, SIDE_STORY_RESOURCES))
 
 
 def _members(window, entries, index, delta):

@@ -731,16 +731,16 @@ class OpeningResourceRuntime:
         return failed
 
     async def fetch_official_files(self, active, progress, parallel):
-        """Fetch the listed files, then the few base bundles that builds edit, so that features work offline."""
+        """Fetch the listed files and the few base bundles that builds edit, so that features work offline."""
         wanted = await run_file_operation(files_to_cache, self.sources, active)
         self.sources.cache.root.mkdir(parents=True, exist_ok=True)
         needed, free = sum(wanted.values()), shutil.disk_usage(self.sources.cache.root).free
         if needed > free:
             raise ResourceJobFailure(f"存储空间不足：还需要约 {needed >> 20} MB，可用 {free >> 20} MB。")
-        failed = await self._fetch(wanted, progress, parallel)
-        stock = await self.sources.load_stock(allow_network=True, on_progress=progress.resource)
+        # The whole list comes first, so that the count the player sees ends with the work.
+        stock = await self.sources.load_stock(allow_network=True)
         base = await run_file_operation(base_inputs, self.sources, stock, active.settings["gachaPoolIds"])
-        failed += await self._fetch(base, progress, parallel)
+        failed = await self._fetch(dict.fromkeys([*wanted, *base]), progress, parallel)
         # A file that came with other content than listed counts as failed too.
         failed += await run_file_operation(files_to_cache, self.sources, active)
         if self.generator_error is not None and (self.handoff_task is None or self.handoff_task.done()):

@@ -16,7 +16,7 @@ from .. import features
 from ..features.base import check_distinct
 from ..gacha.schedule import PoolCategory
 from .inputs import (
-    AcquiredResource, AssetInput, InvalidResource, ResourceProgress, ResourceUnavailable,
+    AcquiredResource, AssetInput, InvalidResource, MemberMismatch, ResourceProgress, ResourceUnavailable,
     acquisition_lock, lock_file, request_key, run_file_operation,
 )
 from ..char_build.upgrade_cost import parse_growth_setting
@@ -25,7 +25,8 @@ from .publications import (
     ActiveResources, FrozenResources, ResourcePublicationError, ResourcePublications, ResourceRevisionConflict,
     json_bytes, read_json, write_atomic,
 )
-from .stock_base import StockError
+from .sources import base_pins
+from .stock_base import ASSET_LABELS, StockError
 
 
 logger = logging.getLogger(__name__)
@@ -261,6 +262,27 @@ def _job_id(request_id):
 
 def _failure(message, status_code, *, retryable=True, code="failed"):
     return {"code": code, "message": message, "retryable": retryable, "statusCode": status_code}
+
+
+def _resource_failure(error):
+    mismatches = error.mismatches if isinstance(error, ResourceUnavailable) else ()
+    for source, mismatch in reversed(mismatches):
+        if not isinstance(mismatch, MemberMismatch):
+            continue
+        asset = error.asset
+        kind = pins.obs_inputs.get(asset.filename) if (pins := base_pins(asset.version)) else None
+        label = "寻访脚本资源" if kind == "scripts" else ASSET_LABELS.get(kind)
+        name = f"{label}（{asset.filename}）" if label else f"资源 {asset.filename}"
+        observed, container = mismatch.observed, mismatch.container
+        key = f"{asset.version}\n{asset.filename}\n{observed.value}"
+        detail = {
+            "id": sha256(key.encode()).hexdigest()[:32], "version": asset.version, "filename": asset.filename,
+            "member": mismatch.member, "kind": kind, "label": label, "obsInput": kind is not None, "source": source,
+            "expected": asdict(mismatch.expected), "observed": {"sha256": observed.value, "size": observed.size},
+            "container": {"sha256": container.value, "size": container.size} if container else None,
+        }
+        return dict(_failure(f"{name}解包后的内容与固定校验值不一致。", 503, code="member_mismatch"), mismatch=detail)
+    return _failure(str(error), 503)
 
 
 def _applied(job, committed):
@@ -566,7 +588,7 @@ class ResourceJobs:
             elif isinstance(error, ResourceJobFailure):
                 failure = _failure(str(error), error.status_code, retryable=error.retryable)
             elif isinstance(error, (ResourceUnavailable, InvalidResource, ResourcePublicationError, ResourcePatchError, StockError)):
-                failure = _failure(str(error), 503)
+                failure = _resource_failure(error)
             else:
                 logger.error("Resource job %s could not finish", job["jobId"], exc_info=error)
                 failure = _failure("资源任务未能完成，请检查主机日志。", 503)

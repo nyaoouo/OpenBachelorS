@@ -69,7 +69,8 @@ AP_CAP_BONUS = 75
 def _side_story_activity(stage_id, timestamp):
     activity_id = side_story_stage_activity(stage_id, timestamp)
     if activity_id is not None and stage_id in const_json_loader[RETRO_TABLE]["stageList"]:
-        if not side_story_rewards_open(timestamp, activity_id):
+        # The claim window keeps the event open, but no longer owns permanent battles.
+        if not side_story_rewards_open(timestamp, activity_id) or timestamp > current_side_story_battle_end(activity_id):
             return None
     return activity_id
 

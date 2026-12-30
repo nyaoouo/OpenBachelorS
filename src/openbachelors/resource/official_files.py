@@ -91,7 +91,7 @@ def base_inputs(sources, stock, pool_ids) -> list[AssetInput]:
     """The bundles of the current base that publishing pools, events and settings edits."""
     def event_members(activity_id):
         window = build_reopen_window(DEFAULT_BATTLE_END, activity_id)
-        return history_patch_members(window, stock.manifest_bytes, stock.raw_index)
+        return history_patch_members(window, stock)
 
     lookups = (
         *(lambda kind=kind: (stock.index.locate(kind),) for kind in ASSET_PATTERNS),
