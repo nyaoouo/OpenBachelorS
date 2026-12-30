@@ -12,6 +12,7 @@ from .professions import PROGRESSION, RATE_POINTS, is_collaboration_operator
 from ..util.helper import get_char_num_id
 from ..user.guide import STAGE_STATES
 from ..side_story.local_reopen import local_reopen_ids
+from ..side_story.records import RECORDS
 from ..retro.unlock import MAINLINE_RETRO_TYPE
 from ..side_story.reopen import history_available, live_reruns, rerun_basic, side_story_basic
 
@@ -132,11 +133,17 @@ def _reopenable_first_stages():
     }
     first_stages = _first_battle_stages(table_rows(STAGE_TABLE, "stages"), zone_activities)
     reruns = set(local_reopen_ids(kind="rerun"))
-    # Rerun zones can have new activity IDs while their stage IDs retain the original event prefix.
-    return {
-        (stage_id.partition("_")[0] if activity in reruns else activity): stage_id
-        for activity, stage_id in first_stages.items()
-    }
+    activities = table_rows(ACTIVITY_TABLE, "basicInfo")
+    result = {}
+    for activity, stage_id in first_stages.items():
+        if activity in reruns:
+            # An archived stage prefix can differ from both the original and the rerun activity ID.
+            restoration = RECORDS.get(activity).restoration
+            original = (restoration and restoration.stage_activity_id) or stage_id.partition("_")[0]
+            if original in activities and not activities[original]["isReplicate"]:
+                activity = original
+        result[activity] = stage_id
+    return result
 
 
 @cache

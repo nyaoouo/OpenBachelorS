@@ -3,7 +3,7 @@ from functools import cache
 from pathlib import Path
 
 from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, ITEM_TABLE, RES_EXCEL_DIRPATH
-from ..side_story.local_reopen import local_reopen_ids
+from ..side_story.records import RECORDS
 from ..util.const_json_loader import const_json_loader
 
 
@@ -30,25 +30,47 @@ def pool_excluded_ids():
     return special_operator_ids().union(const_json_loader.local_operator)
 
 
+def _operator_rewards(rows, vouchers):
+    """Typed operator rewards can be nested in milestones, treasure nodes or investment records."""
+    if isinstance(rows, dict):
+        if rows.get("type") == "CHAR":
+            yield rows["id"]
+        elif rows.get("type") == "ACTIVITY_POTENTIAL":
+            yield vouchers[rows["id"]]["charId"]
+        else:
+            for value in rows.values():
+                yield from _operator_rewards(value, vouchers)
+    elif isinstance(rows, list):
+        for value in rows:
+            yield from _operator_rewards(value, vouchers)
+
+
 @cache
 def _reopened_event_operators():
-    """Operators given by the missions or claim pages of events that can be reopened."""
-    events = set(local_reopen_ids())
+    """Operators issued by the rewards and exchange shops of all offered events."""
+    events = set()
+    operators = set()
+    characters = const_json_loader[CHARACTER_TABLE]
+    for record in RECORDS:
+        if record.reopen is None:
+            continue
+        events.add(record.id)
+        if record.collection:
+            events.update(record.collection["editions"].copy())
+        if record.shop:
+            operators.update(
+                row["id"] for _, group in record.shop["groups"] for _, row in group if row["id"] in characters
+            )
     table = const_json_loader[ACTIVITY_TABLE]
     vouchers = const_json_loader[ITEM_TABLE]["activityPotentialCharacters"]
-    return frozenset(
-        reward["id"] for _, mission in table["missionData"]
-        if mission["missionGroup"] in events for _, reward in mission["rewards"] or () if reward["type"] == "CHAR"
-    ).union(
-        item["rewardItem"]["id"] for key, page in table["dynActs"]
-        if key in events and "itemList" in page
-        for _, item in page["itemList"] if item["rewardItem"]["type"] == "CHAR"
-    ).union(
-        vouchers[item["id"]]["charId"] for key, data in table["actFunData"]
-        if key.removesuffix("Data").lower() in events and "missionDatas" in data
-        for _, mission in data["missionDatas"] for _, item in mission["rewards"]
-        if item["type"] == "ACTIVITY_POTENTIAL"
-    )
+    for _, mission in table["missionData"]:
+        if mission["missionGroup"] in events and mission["rewards"]:
+            operators.update(_operator_rewards(mission["rewards"].json_obj, vouchers))
+    for section in (table["dynActs"], table["actFunData"], *(rows for _, rows in table["activity"])):
+        for key, row in section:
+            if key.removesuffix("Data").lower() in events:
+                operators.update(_operator_rewards(row.json_obj, vouchers))
+    return frozenset(operators)
 
 
 def non_gacha_operator_ids():
