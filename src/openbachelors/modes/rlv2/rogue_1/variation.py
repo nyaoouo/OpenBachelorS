@@ -1,7 +1,6 @@
 """rogue_1 傀影与猩红孤钻: 幻觉 and 融合, what they do to the map, the battles and the resources of a floor.
 
 Numbers from PRTS 猩红珍藏, chances ours (`variation.*` rows); the ids of a floor are its zone's `variation`.
-Fusion 20 慎存症 has battle rows but never forms until a device has shown that they freeze both sides.
 """
 from math import ceil
 from random import Random
@@ -42,6 +41,7 @@ FUSIONS = {
     frozenset({FURIOUS, IMAGINED}): ENRAGED,
     frozenset({PARANOID, SENSITIVE}): ANGST,
     frozenset({FURIOUS, BLIND}): RECKLESS,
+    frozenset({SURVIVAL, CAUTIOUS}): FROZEN,
 }
 FUSION_GRADE = 11
 # Deeper floors count as floor VI.

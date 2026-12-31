@@ -6,7 +6,7 @@ from ....util.const_json_loader import const_json_loader
 from ..challenge_map import REST
 from ..game import RUN_PROGRESS, record_roguelike_fact
 from ..meta import RUN_TALENTS, roguelike_talent_ids
-from ..nodes import NodeHost
+from ..nodes import NODE_KINDS, NodeHost
 from ..route import column_cells, put_scene
 from ..side_route import add_side_route
 from .copper import DIVINATION_KIT, grant_divination_kit
@@ -57,21 +57,17 @@ def open_vertical_paths(route, zone, node):
 
 
 def garden_tomb(nodes, types):
-    """扩园篇 on 始末陵: 指点迷津, then 诡意行商, then the battles (PRTS)."""
+    """扩园篇 on 始末陵: 指点迷津 and 诡意行商 in place of the two columns without battles (PRTS)."""
     for node in column_cells(nodes, 0):
         put_scene(node, STASH_NODE, STASH_SCENE)
-    stages = []
     for node in column_cells(nodes, 1):
-        stages.append(node.pop("stage"))
+        node.pop("realContent", None)
         node["type"] = types["shop"]
-    for node in column_cells(nodes, 2):
-        if node["type"] == types["shop"]:
-            node.update(type=types["battle"], stage=stages[0])
 
 
 class TalentRoute:
-    # PRTS: 指点迷津 and 误入奇境 have no side route of their own.
-    pathless_types = NodeHost.pathless_types | {STASH_NODE, GATE_NODE}
+    # PRTS: 指点迷津, 误入奇境 and 狭路相逢 have no side route of their own.
+    pathless_types = NodeHost.pathless_types | {STASH_NODE, GATE_NODE, NODE_KINDS["DUEL"]}
 
     def has_talent(self, talent_id):
         game = self.player_data["rlv2"]["current"]["game"]
@@ -101,11 +97,10 @@ class TalentRoute:
         rest = {kind: weight for kind, weight in columns[0].items() if kind not in fights}
         return Random(f"{self.procedural_seed()}:garden").sample((fights, rest), 2)
 
-    def prepare_procedural_floor(self, zone, floor, types):
-        zone = super().prepare_procedural_floor(zone, floor, types)
-        if zone["id"] == "zone_6" and self.has_talent(GARDEN_TALENT):
+    def lay_last_floor(self, zone, floor, types):
+        super().lay_last_floor(zone, floor, types)
+        if zone["id"] == "zone_6" and self.last_floor(zone) is not None and self.has_talent(GARDEN_TALENT):
             garden_tomb(zone["nodes"], types)
-        return zone
 
     def place_side_routes(self, zone, floor):
         """曲径篇 opens the vertical paths of the 指点迷津 and 误入奇境 nodes between the first and the last column."""

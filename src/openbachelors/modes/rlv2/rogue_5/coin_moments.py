@@ -2,7 +2,7 @@
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..expedition import merged_return_report, return_report_chars
 from ..items import apply_run_resource
-from ..battle_report import reported_counter
+from ..battle_report import battle_journal, reported_counter
 from ..relics import add_relic_layers, sync_relic_layers
 from .coin_effects import (
     COIN_EFFECTS, COIN_POOLS, NO_EXPERIENCE, RELIC_POOLS, REST_MEAL, SKY_CANDLES, VERTICAL_PATH, draw_relics,
@@ -304,9 +304,13 @@ class CoinMoments:
         """The operators the battle report names as survivors of a candle trial become 伺烛客."""
         if not reported_counter(self.player_data, self.request_json, CANDLE_SURVIVOR):
             return
+        # A form of 阿米娅 fights under the tmplId of its squad slot.
+        squad = (battle_journal(self.request_json) or {}).get("squad", ())
+        forms = {str(slot["charInstId"]): slot.get("tmplId") for slot in squad}
         for inst_id, char in list(current["troop"]["chars"]):
-            survived = reported_counter(
-                self.player_data, self.request_json, f"{char['charId']},{CANDLE_SURVIVOR}",
+            survived = any(
+                reported_counter(self.player_data, self.request_json, f"{name},{CANDLE_SURVIVOR}")
+                for name in (char["charId"], forms.get(inst_id)) if name
             )
             if survived and self.light_candle(current, inst_id, "battle") is not None:
                 add_relic_layers(roguelike_theme(THEME), current, "layer_battle_get_candle")

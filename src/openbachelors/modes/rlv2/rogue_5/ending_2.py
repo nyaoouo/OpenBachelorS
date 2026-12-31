@@ -23,8 +23,8 @@ def body_sky_ready(route, *, floor, confirmed_portal_draw, e4_committed):
     )
 
 
-def body_choice(route, *, scene_id, choice_id, gold, has_tablet, e4_committed):
-    if route is None or e4_committed:
+def body_choice(route, *, scene_id, choice_id, gold, has_tablet, other_committed):
+    if route is None or other_committed:
         return None
     phase = route.get("phase")
     if (
@@ -33,9 +33,11 @@ def body_choice(route, *, scene_id, choice_id, gold, has_tablet, e4_committed):
     ):
         return {"phase": "ink", "goldCost": _INK_PRICE, "relicId": _INK, "bossStage": None}
     if phase == "tablet" and has_tablet and scene_id == "scene_ro5_end1_enter":
-        if choice_id == "choice_ro5_end1_1":
-            return {"phase": "ritual", "goldCost": 0, "relicId": None, "bossStage": "ro5_b_5"}
-        if choice_id == "choice_ro5_end1_2":
+        # end1_3 and end1_4 stand in for 1 and 2 once 无墨长卷 has altered the boss.
+        if choice_id in ("choice_ro5_end1_1", "choice_ro5_end1_3"):
+            stage = "ro5_b_5" if choice_id == "choice_ro5_end1_1" else "ro5_b_5_b"
+            return {"phase": "ritual", "goldCost": 0, "relicId": None, "bossStage": stage}
+        if choice_id in ("choice_ro5_end1_2", "choice_ro5_end1_4"):
             return {"phase": "tablet", "goldCost": 0, "relicId": None, "bossStage": None}
 
 

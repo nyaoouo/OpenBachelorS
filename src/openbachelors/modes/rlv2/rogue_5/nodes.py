@@ -3,21 +3,23 @@ from random import Random
 
 from ...run_economy import economy
 from ..base import NodeData, Sacrifice, Wish
-from ..sacrifice import item, offer, relic
+from ..sacrifice import SacrificeNodes, item, offer, relic
 from ..incident_events import option
-from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
+from ..game import RUN_PROGRESS, record_roguelike_fact, roguelike_pending, roguelike_theme
 from ..items import available_run_relics
-from ..nodes import node_scene, normal_run
+from ..nodes import node_scene, normal_run, register_season_content
 from ..relic_draw import draw_relics
 from ..wish import LEAVE, WISH_NODES, owned_relics
 from .copper import (
     DRAW_DIVINATIONS,
     bag_has_level,
+    count_level,
     draw_event,
     drawn_levels,
     throw_levels,
     throw_record,
 )
+from .incidents import EVENTS, IncidentsMixin
 from .masters import RADIAN
 from .relics import throw_rewards
 from .sky import RANDOM_RELIC, SMALL_RELIC
@@ -70,15 +72,16 @@ INCIDENTS = {
         },
     },
     "scene_ro5_normal1_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6),
         "scenes": {"scene_ro5_normal1_enter": (
             option("choice_ro5_normal1_1", (("rogue_5_shield", 2),)),
             option("choice_ro5_normal1_2", (("rogue_5_divinationkit", 2),)),
+            option("choice_ro5_normal1_4", (("pool_recruit_1", 1),)),
             option("choice_ro5_normal1_3"),
         )},
     },
     "scene_ro5_res1_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6),
         "scenes": {"scene_ro5_res1_enter": (
             option("choice_ro5_res1_1", (("rogue_5_divinationkit", 2),)),
             option(
@@ -232,7 +235,7 @@ def wish_branch(seed, node_key):
     return Random(f"{seed}:wish-branch:{node_key}:yan").choice(sorted(WISH_BRANCHES))
 
 
-class NodeHooks:
+class NodeHooks(IncidentsMixin):
     """Yan side of the node host: ticket pools, stash effects and the coin throws of hosted events."""
 
     def resolve_node_pool(self, pool_id, key):
@@ -463,23 +466,162 @@ class SignWish:
 
 # V079 choice amounts and PRTS rarity tiers for 会友. See N-N12 for scene pairings.
 YAN = "choice_ro5_sacrifice1_"
-YAN_SWAPS = {
-    "rogue_5_relic_legacy_120": ("scene_ro5_sacrifice1_6", (offer(6, YAN, relic("any"), relic("any")),)),
-}
+YAN_SCENE = "scene_ro5_sacrifice1_"
+YAN_LOCK, YAN_LOCK_UPGRADED = "rogue_5_relic_farmer_1", "rogue_5_relic_farmer_2"  # 易锁, 错易锁
+
+
+def yan_swap(low, mid, high, cup, lock):
+    """The results of one swap as (scene, option): by the rarity given, then of 桂花杯 and of 易锁."""
+    def result(numbers, *specs):
+        return f"{YAN_SCENE}{numbers[0]}", (offer(numbers[1], YAN, *specs),)
+
+    return {
+        "tiers": {
+            "low": result(low, relic("low")), "mid": result(mid, relic("mid")), "high": result(high, relic("high")),
+        },
+        "swaps": {
+            "rogue_5_relic_legacy_120": result(cup, relic("any"), relic("any")),
+            YAN_LOCK: result(lock, item(YAN_LOCK_UPGRADED, 1)),
+        },
+    }
+
+
 SACRIFICE_EVENTS = {
     "scene_ro5_sacrifice1_enter": {
         "talent": None, "pay": YAN + "1", "enter": {YAN + "5": ()},
-        "tiers": {
-            "low": ("scene_ro5_sacrifice1_2", (offer(2, YAN, relic("low")),)),
-            "mid": ("scene_ro5_sacrifice1_3", (offer(3, YAN, relic("mid")),)),
-            "high": ("scene_ro5_sacrifice1_4", (offer(4, YAN, relic("high")),)),
-        },
-        "swaps": YAN_SWAPS,
+        **yan_swap((2, 2), (3, 3), (4, 4), (6, 6), (7, 7)),
         "scenes": (
-            "scene_ro5_sacrifice1_enter", *(f"scene_ro5_sacrifice1_{number}" for number in (1, 2, 3, 4, 5, 6, 8)),
+            "scene_ro5_sacrifice1_enter", *(f"{YAN_SCENE}{number}" for number in range(1, 35)),
         ),
     },
 }
+
+# 拿运气做交易: option -> (level of the three coins, scene of a success, copperEve; that of a failure is the next).
+# LOCAL: no source says when it is offered; here while the box holds three coins of the level.
+YAN_THROWS = {
+    YAN + "8": ("HIGH", YAN_SCENE + "10", 106), YAN + "32": ("LOW", YAN_SCENE + "31", 111),
+}
+YAN_FAILED, YAN_THROWN = YAN_SCENE + "33", 3
+# The further swaps after a 花钱 throw, by the option which hands a relic over; "back" is the scene which has it.
+YAN_ROUNDS = {
+    YAN + "9": {"back": YAN_SCENE + "10", **yan_swap((11, 10), (13, 12), (17, 16), (15, 14), (16, 15))},
+    YAN + "11": {"back": YAN_SCENE + "12", **yan_swap((18, 17), (21, 20), (22, 21), (23, 22), (24, 23))},
+    YAN + "18": {"back": YAN_SCENE + "19", **yan_swap((25, 24), (27, 25), (28, 26), (29, 27), (30, 28))},
+}
+YAN_PAGES = {
+    YAN_SCENE + "10": (YAN + "9", YAN + "13"), YAN_SCENE + "12": (YAN + "11", YAN + "13"),
+    YAN_SCENE + "19": (YAN + "18", YAN + "19"), YAN_SCENE + "31": (YAN + "29", YAN + "30"),
+    YAN_FAILED: (YAN + "31",),
+}
+YAN_GIFTS = {YAN + "31": [("rogue_5_gold", 8)]}
+YAN_CHANGE_ALL = YAN + "29"  # after a 厉钱 throw: every relic becomes another
+
+
+def yan_relic_page(choice_id):
+    """The page which asks for the relic to hand over."""
+    return {
+        "index": "e_8", "type": "SACRIFICE",
+        "content": {"sacrifice": {"type": "RELIC", "cost": 0, "priceId": None, "_choiceId": choice_id}},
+    }
+
+
+class YanSacrifice(SacrificeNodes):
+    """会友, whose throws of three coins of a kind open further swaps or the change of every relic."""
+
+    def scene(self, route, scene_id, record):
+        if scene_id in YAN_PAGES:
+            choices = list(YAN_PAGES[scene_id])
+            previews = {choice: YAN_GIFTS[choice] for choice in choices if choice in YAN_GIFTS}
+            return node_scene(THEME, scene_id, choices, previews)
+        pending = super().scene(route, scene_id, record)
+        if scene_id in SACRIFICE_EVENTS:
+            current, scene = route.player_data["rlv2"]["current"], pending["content"]["scene"]
+            for choice, (level, _, _) in YAN_THROWS.items():
+                if count_level(current, level) >= YAN_THROWN:
+                    scene["choices"][choice] = 1
+                    scene["choiceAdditional"][choice] = {"costs": [], "rewards": []}
+        return pending
+
+    def rewards(self, route, scene_id, choice_id, record):
+        if choice_id in YAN_GIFTS:
+            return YAN_GIFTS[choice_id]
+        if choice_id == YAN_CHANGE_ALL:
+            return self.changed_relics(route)[1]
+        return super().rewards(route, scene_id, choice_id, record)
+
+    def chosen(self, route, record, scene_id, choice_id):
+        if choice_id in YAN_ROUNDS:
+            return yan_relic_page(choice_id)
+        if choice_id in YAN_THROWS:
+            return self.throw(route, choice_id)
+        if choice_id == YAN_CHANGE_ALL:
+            route.give_up_relics(route.player_data["rlv2"]["current"], self.changed_relics(route)[0])
+            return None
+        return super().chosen(route, record, scene_id, choice_id)
+
+    def changed_relics(self, route):
+        """(slots given up, (id, 1) of as many other relics), the same until the option is taken."""
+        current = route.player_data["rlv2"]["current"]
+        relics = current["inventory"]["relic"]
+        lost = {slot: held["id"] for slot, held in relics if self.swappable(route, held["id"]) is not None}
+        pool = [
+            pair for pair in available_run_relics(
+                roguelike_theme(THEME), current["inventory"], grade=current["game"]["modeGrade"],
+                run_progress=route.player_data.extra_save.save_obj[RUN_PROGRESS],
+            ) if pair[0] not in lost.values()
+        ]
+        rng = Random(f"{route.procedural_seed()}:yan-change:{route.node_record_key()}")
+        drawn = draw_relics(rng, pool, len(lost), economy("event.relic_rarity"))
+        return list(lost), [(item_id, 1) for item_id, _ in drawn]
+
+    def throw(self, route, choice_id):
+        """The page of the throw, which opens above the first scene and leads to the scene of its result."""
+        level, won, sign = YAN_THROWS[choice_id]
+        current = route.player_data["rlv2"]["current"]
+        page = draw_event(current, f"{route.procedural_seed()}:yan-exchange:{route.node_record_key()}")
+        draw = page["content"]["drawCopper"]
+        success = throw_levels(current, draw["copper"], level).count(level) >= YAN_THROWN
+        draw["divineEventId"] = f"rogue_5_copperEve_{sign + (not success)}"
+        route.player_data.extra_save.save_obj[RUN_PROGRESS][HOSTED_DRAW] = {
+            "kind": "EVENT", "choice": None, "scene": None, "next": won if success else YAN_FAILED,
+        }
+        return page
+
+    def sacrifice(self, route, pending, choice, leave):
+        pay = pending["content"]["sacrifice"]["_choiceId"]
+        if pay not in YAN_ROUNDS:
+            return super().sacrifice(route, pending, choice, leave)
+        swap = YAN_ROUNDS[pay]
+        if leave or choice in (None, ""):
+            route.show_story_scene(swap["back"])
+            return None
+        current = route.player_data["rlv2"]["current"]
+        relics = current["inventory"]["relic"]
+        given = relics[choice]["id"] if isinstance(choice, str) and choice in relics else None
+        tier = None if given is None else self.swappable(route, given)
+        if tier is None:
+            return route.refuse_node_choice()
+        key = route.node_record_key()
+        rng = Random(f"{route.procedural_seed()}:sacrifice:{key}:{pay}:{given}")
+        del relics[choice]
+        scene_id, offers = swap["swaps"][given] if given in swap["swaps"] else swap["tiers"][tier]
+        picks, available = self.build_picks(route, current, offers, tier, given, rng, 0)
+        if not available and given in swap["swaps"]:
+            scene_id, offers = swap["tiers"][tier]
+            picks, available = self.build_picks(route, current, offers, tier, given, rng, 0)
+        route.node_record(self, create=True).update(
+            given=given, tier=tier, result=scene_id, offers=available, picks=picks,
+        )
+        record_roguelike_fact(
+            route.player_data, "sacrifice", floor=int(key.partition(":")[0]), itemId=given, tier=tier,
+        )
+        route.relic_sacrificed(current, given)
+        route.show_story_scene(scene_id)
+        return None
+
+
+YAN_SACRIFICE = YanSacrifice()
+register_season_content(THEME, YAN_SACRIFICE.kind, YAN_SACRIFICE)
 
 
 YAN_WISH = SignWish()
@@ -488,7 +630,7 @@ YAN_WISH = SignWish()
 # The rows of 岁兽残识 name no floor, so only its own scenes find them.
 SKY_ROWS = {**GATE_SCENES, **{enter: row for kind in SKY_NODES for enter, row in kind.scenes.items()}}
 NODES = NodeData(
-    incidents={**INCIDENTS, **SKY_ROWS}, rest=REST_CORNER, expedition=EXPEDITION,
+    incidents={**INCIDENTS, **EVENTS, **SKY_ROWS}, rest=REST_CORNER, expedition=EXPEDITION,
     sacrifice=Sacrifice(events=SACRIFICE_EVENTS),
     wish=Wish(enter=WISH_ENTER, handler=YAN_WISH),
 )

@@ -439,8 +439,7 @@ class AgentRoute:
             slot: relic["id"] for slot, relic in relics
             if SACRIFICE_NODES.swappable(self, relic["id"]) is not None
         }
-        for slot in lost:
-            del relics[slot]
+        self.give_up_relics(current, lost)
         for number in range(len(lost)):
             item_id = self.agent_draw_relic(current, f"{key}:{number}", set(lost.values()))
             if item_id is not None:
