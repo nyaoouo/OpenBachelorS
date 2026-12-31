@@ -66,6 +66,8 @@ def _global(key, **fields):
     return _buff("global_buff_normal", key=key, **fields)
 
 
+# Every level of the season has this many places for operators; an environment never leaves fewer than two (PRTS).
+_LEVEL_PLACES, _LEAST_PLACES, _PLACES = 6, 2, "level_char_limit_add"
 # Battle buffs of the environments, by their number in the zone id. The amounts are those of PRTS.
 _BUFFS = {
     1: (
@@ -79,7 +81,7 @@ _BUFFS = {
         # The scale grows from min_dist to max_dist: two values this close make a step.
         _global("rogue_1_damage_scale_by_distance", damage_scale=1, min_dist=1.99, max_dist=2),
     ),
-    3: (_buff("level_char_limit_add", value=-4), _buff("char_attribute_mul", respawn_time=-0.8)),
+    3: (_buff(_PLACES, value=-4), _buff("char_attribute_mul", respawn_time=-0.8)),
     4: (_buff("char_skill_cost_mul", scale=0.7), _buff("char_ability_new", key="AutoSkillTrigger")),
     5: (
         _global("enemy_move_speed_down", move_speed=-0.5),
@@ -348,9 +350,23 @@ class MazeRoute:
             current["module"]["chaos"]["deltaChaos"] = None
             progress[PASSED] = progress.get(PASSED, 0) + 1
 
-    def maze_buffs(self, current):
+    def maze_buffs(self, current, buffs):
+        """What the environment adds to the other buffs of a battle."""
         layout, environment = self.maze(current)
-        return [] if layout is None or layout[0] == "2" else deepcopy(list(_BUFFS[environment]))
+        if layout is None or layout[0] == "2":
+            return []
+        rows = deepcopy(list(_BUFFS[environment]))
+        held = relic_fields(roguelike_theme(self.theme_id), current["inventory"], _PLACES, squad=True)
+        places = _LEVEL_PLACES + sum(
+            fields["value"]["value"] for fields in held if "validator.roguelike_event_type" not in fields
+        ) + sum(
+            field["value"] for row in buffs if row["key"] == _PLACES
+            for field in row["blackboard"] if field["key"] == "value"
+        )
+        for row in rows:
+            if row["key"] == _PLACES:
+                row["blackboard"][0]["value"] = max(row["blackboard"][0]["value"], min(0, _LEAST_PLACES - places))
+        return rows
 
     def lower_maze_prices(self, current, goods):
         """诡意行商 of such a maze sells some goods for half their price."""

@@ -1186,7 +1186,9 @@ class Rlv2Theme4BasicManager(
             self.return_from_angel_portal(player, plan)
             return
 
-        items = angel_route.angel_pending(scene_id)["content"]["scene"]["choiceAdditional"][choice]["rewards"]
+        additional = angel_route.angel_pending(scene_id)["content"]["scene"]["choiceAdditional"]
+        # The page of an older save may offer to leave where the scene no longer does.
+        items = additional[choice]["rewards"] if choice in additional else []
         for item in items:
             if item["type"] == "FRAGMENT":
                 for _ in range(item["count"]):

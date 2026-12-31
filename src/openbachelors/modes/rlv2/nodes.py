@@ -1,9 +1,10 @@
 from math import inf
 from random import Random
 
-from ..run_economy import economy
+from ..run_economy import economy, floor_value
 from .game import RUN_PROGRESS, roguelike_theme
 from .challenge_map import REST, SACRIFICE
+from .map import draw_kinds, replace_columns, stage_choices
 from .progress import ordinary_map
 from .route import MAX_ROWS, STORY, end_column, put_scene
 from .scene import INCIDENT, UNPICTURED_TYPES
@@ -248,12 +249,42 @@ class NodeHost:
         return floor <= len(economy("floor.length")) and normal_run(self)
 
     def hosted_kinds(self, floor):
-        if not self.draws_kinds(floor):
-            return None
         return {
             kind.lower(): (NODE_KINDS[kind], cells) for kind, content in node_contents(self.theme_id).items()
             if isinstance(content, DrawnNodes) and (cells := content.room(self, floor))
         }
+
+    def last_floor(self, zone):
+        """The row of `floor.last` for a zone of an ordinary map, else None."""
+        plans = economy("floor.last")
+        return plans[zone["id"]] if zone["id"] in plans and normal_run(self) else None
+
+    def lay_last_floor(self, zone, floor, types):
+        plan = self.last_floor(zone)
+        if plan is None:
+            return
+        hosted = self.hosted_kinds(floor)
+        room = {**dict.fromkeys(types, inf), **{kind: cells for kind, (_, cells) in hosted.items()}}
+        factor = economy("floor.kind_factor")
+        weights = {
+            kind: weight * factor.get(kind, 1) for kind, weight in floor_value(economy("floor.kind_weights"), floor).items()
+        }
+        groups = {
+            "fight": {kind: weights.get(kind, 0) for kind in ("battle", "elite")},
+            "quiet": {kind: weight for kind, weight in weights.items() if kind not in ("battle", "elite", "duel")},
+        }
+        rng = Random(f"{self.procedural_seed()}:last-floor:{floor}")
+        kinds = [
+            draw_kinds(rng.randint(least, most), groups.get(kind, {kind: 1}), room, rng)
+            for kind, least, most in plan["columns"]
+        ]
+        battles, _, _ = stage_choices(self.theme_id)
+        stages = {
+            kind: [stage for level in plan["battles"] for stage in battles[level, letter]]
+            for kind, letter in (("battle", "n"), ("elite", "e"))
+        }
+        numbers = {**types, **{kind: number for kind, (number, _) in hosted.items()}}
+        replace_columns(zone, kinds, end_column(zone["nodes"], types["boss"]), rng, stages, self.get_node_idx, numbers)
 
     def fill_drawn_cells(self, zone, floor):
         """Give every drawn cell of a hosted kind its scene; cells a route took already have one."""
@@ -268,7 +299,7 @@ class NodeHost:
                 register_host(progress, zone["index"], node_id, kind)
 
     def place_floor_nodes(self, zone, floor):
-        if drawn := self.draws_kinds(floor):
+        if drawn := self.draws_kinds(floor) or self.last_floor(zone) is not None:
             self.fill_drawn_cells(zone, floor)
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         for kind, content in node_contents(self.theme_id).items():

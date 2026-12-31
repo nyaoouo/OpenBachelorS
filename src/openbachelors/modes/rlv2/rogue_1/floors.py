@@ -1,7 +1,7 @@
 """rogue_1 傀影与猩红孤钻: the scenes and stages of a floor on a run with theme routes."""
 from ..route import THEME_ROUTES, has_route_relic
 from .endings import PHANTOM_SILENCE, silence_floor
-from .scene import PHANTOM_FOLLOWERS_SCENE, PHANTOM_INVITATION_SCENE, STAND_IN
+from .scene import DOLL_FLOOR, DOLL_SCENE, PHANTOM_FINALE, PHANTOM_FOLLOWERS_SCENE, PHANTOM_INVITATION_SCENE, STAND_IN
 
 
 def floor_route(current, progress, floor, phantom_stage):
@@ -10,8 +10,8 @@ def floor_route(current, progress, floor, phantom_stage):
     extra_floor = False
     if floor == 3 and unlocked:
         scene = PHANTOM_INVITATION_SCENE
-    elif floor == 4 and progress.get("phantomFinale"):
-        scene = "scene_side1_enter"
+    elif floor == progress.get(DOLL_FLOOR, 4) and progress.get(PHANTOM_FINALE):
+        scene = DOLL_SCENE
     elif floor == 5:
         stages = (phantom_stage,)
         extra_floor = has_route_relic(current, STAND_IN)

@@ -39,28 +39,28 @@ class _ExplainedResult:
 
 INCIDENTS = {
     "scene_ro3_res1_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6, 7),
         "scenes": {"scene_ro3_res1_enter": (
             option("choice_ro3_res1_1", (("rogue_3_gold", 4),)),
             option("choice_ro3_res1_2", (("rogue_3_population", 2),)),
         )},
     },
     "scene_ro3_res2_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6, 7),
         "scenes": {"scene_ro3_res2_enter": (
             option("choice_ro3_res2_1", (("rogue_3_vision", 1),)),
             option("choice_ro3_res2_2", (("rogue_3_shield", 3),)),
         )},
     },
     "scene_ro3_res3_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6, 7),
         "scenes": {"scene_ro3_res3_enter": (
             option("choice_ro3_res3_1", (("rogue_3_hp", 3),)),
             option("choice_ro3_res3_2", (("rogue_3_hpmax", 3),), gate=("vision>", 3)),
         )},
     },
     "scene_ro3_res4_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6, 7),
         "scenes": {"scene_ro3_res4_enter": (
             option("choice_ro3_res4_1", (("rogue_3_population", 2),)),
             option("choice_ro3_res4_2", (("rogue_3_population", 4),), gate=("vision>", 4)),
@@ -71,11 +71,11 @@ INCIDENTS = {
         )},
     },
     "scene_ro3_spring_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6, 7),
         "scenes": {"scene_ro3_spring_enter": (option("choice_ro3_spring_1", (("rogue_3_hp", ALL),)),)},
     },
     "scene_ro3_height_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5, 6, 7),
         "scenes": {"scene_ro3_height_enter": (
             option("choice_ro3_height_1", (("rogue_3_vision", 1),)),
             option("choice_ro3_height_2", (("rogue_3_vision", 2),), (("rogue_3_chaos", 3),)),

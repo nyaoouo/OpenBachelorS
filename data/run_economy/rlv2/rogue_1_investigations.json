@@ -12,6 +12,7 @@
     "floor.before_end": {"value": [[["battle", "battle"], ["shop", "shop"]], [["battle", "elite"], ["shop", "shop"]], [["battle", "elite"], ["shop", "shop"], ["battle", "elite"], ["shop", "shop"]]], "source": "prts, 诡意行商 in every odd column, battles in every even one; the cells of a column: local"},
     "floor.end": {"value": [["battle", "battle"], ["battle", "elite"], [], ["battle", "elite"], []], "source": "prts, the columns alternate up to the end; the cells of a column: local"},
     "floor.columns": {"value": [[["battle", "battle"], ["shop", "shop"]]], "source": "prts, 诡意行商 in every odd column, battles in every even one; the cells of a column: local"},
+    "floor.last": {"value": {"zone_6": {"columns": [["shop", 1, 1], ["fight", 1, 1], ["shop", 1, 1]], "battles": [6]}}, "source": "prts, its rule holds for every floor; one cell each as in 渴欲大厅"},
     "shop.relic_slots": {"value": [6], "source": "prts, 诡意行商 has 8 goods; two of them stay tickets"},
     "shop.extra_relics": {"value": ["rogue_1_relic_r11", "rogue_1_relic_r12", "rogue_1_relic_r13"], "source": "local, PRTS says that some relics are sold here only and names none; these are the ones our shops leave out"}
   },

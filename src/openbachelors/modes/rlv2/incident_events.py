@@ -9,10 +9,11 @@ need route code: its "effects" map a choice to the node_effect the route runs wh
 Two more keys of an event row map a choice to what it starts: "battle" to a stage of event_battle.drawn_stage, and
 "outcomes" to ((weight, result), ...), one drawn each time; a result may have "rewards", "costs" (a loss, taken as far
 as the run holds it), "next" (a scene in place of the table's), "battle" and "effect".
+The key "when" is the gate of the whole event as a floor is built.
 Gates: ("lamp>=", n), ("lamp<", n), ("vision>", n), ("vision=", n), ("relic", item id), ("char", char id),
 ("met", enter scene) of an event which the run has seen,
 ("param", key) which a held item sets by `set_choice_dynamic_param`,
-("at_least" or "at_most", item id, n) of a resource or held item, and ("all", gate, ...).
+("at_least" or "at_most", item id, n) of a resource or held item, and ("all" or "any", gate, ...).
 An option whose gate is not met is left out, or shown closed where the table has a text for that (lockedCoverDesc).
 """
 

@@ -1241,7 +1241,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
             current = self.player_data["rlv2"]["current"]
             if explore.exploring(current):
                 buffs.extend(explore.battle_buffs(roguelike_theme(self.theme_id), current))
-            buffs.extend(self.maze_buffs(current))
+            buffs.extend(self.maze_buffs(current, buffs))
         if self.player_data.is_opening and self.player_data["rlv2"]["current"]["player"]["cursor"]["position"] is not None:
             node = self.get_current_node()
             if "attach" in node:

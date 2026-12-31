@@ -1,7 +1,7 @@
 """rogue_1 傀影与猩红孤钻: 幻觉 and 融合, what they do to the map, the battles and the resources of a floor.
 
 Numbers from PRTS 猩红珍藏, chances ours (`variation.*` rows); the ids of a floor are its zone's `variation`.
-Fusion 20 慎存症 still lacks a battle buff for freezing both sides on entry.
+Fusion 20 慎存症 has battle rows but never forms until a device has shown that they freeze both sides.
 """
 from math import ceil
 from random import Random
@@ -27,7 +27,7 @@ def _variation(number):
 LOST, BLIND, FURIOUS, LONELY = (_variation(number) for number in range(1, 5))
 PARANOID, SENSITIVE, IMAGINED, SURVIVAL, CAUTIOUS = (_variation(number) for number in (5, 6, 7, 8, 9))
 ANXIOUS, FOOLISH, DEJECTED, FRANTIC = (_variation(number) for number in range(10, 14))
-UNNERVED, OVERCHARGED, SHELTERED, ENRAGED, ANGST, RECKLESS = (_variation(number) for number in range(14, 20))
+UNNERVED, OVERCHARGED, SHELTERED, ENRAGED, ANGST, RECKLESS, FROZEN = (_variation(number) for number in range(14, 21))
 # id -> (lowest grade, floors without it)
 KINDS = {
     LOST: (1, (6,)), BLIND: (1, ()), FURIOUS: (1, (6,)), LONELY: (1, ()),
@@ -83,6 +83,10 @@ BUFFS = {
     UNNERVED: (global_row(
         "rogue_1_encore_atk_up_by_time", atk=0.01, interval=1.0, max_stack_cnt=50.0, **ALL_ENEMIES,
     ),),
+    FROZEN: (
+        ("char_ability_new", {"key": "rogue_2_frozen[limited]", "freeze": 10.0, **PROFESSIONS}),
+        ("enemy_ability_new", {"key": "rogue_2_frozen[limited]", "freeze": 10.0}),
+    ),
     SHELTERED: (("char_attribute_mul", {"respawn_time": 1.0, "max_hp": 1.0, "def": 1.0}),),
 }
 # The same for 紧急作战 only. The hidden group of their levels: the enemies which PRTS lists by floor.

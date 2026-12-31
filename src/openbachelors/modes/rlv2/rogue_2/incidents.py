@@ -18,21 +18,12 @@ HYMN_SCENE = "scene_ro2_bossb3_enter"
 
 
 class WaterIncidentNodes(IncidentNodes):
-    """INCIDENT content; for the keys "when", "offers" and "checks" of a row see events.py."""
+    """INCIDENT content; for the keys "offers" and "checks" of a row see events.py."""
 
     def event(self, route, scene_id):
         return self.content(route)[event_of(scene_id)]
 
-    def candidates(self, route, floor):
-        incidents = self.content(route)
-        return [
-            enter for enter in super().candidates(route, floor)
-            if "when" not in incidents[enter] or self.gate_open(route, incidents[enter]["when"])
-        ]
-
     def gate_open(self, route, gate):
-        if gate is not None and gate[0] == "any":
-            return any(self.gate_open(route, each) for each in gate[1:])
         if gate is not None and gate[0] == "cannot_pay":
             current = route.player_data["rlv2"]["current"]
             return not all(route.can_pay(current, cost) for cost in route.node_items(gate[1]))

@@ -1,10 +1,9 @@
 """rogue_2 水月与深蓝之树: its 不期而遇 events as rows, and the pools they draw from.
 
 Amounts and chances follow the choice table, floors and stages PRTS 事件一览. See incident_events.py for the form of a
-row; incidents.py serves three more keys: "when" is the gate of the whole event as a floor is built, "offers" maps a
-scene to (least, most, the choices always there) of its options shown on a visit, and "checks" maps a choice whose die
-the dice table names to its (passed, failed) results of "next" and "rewards". Two more gates: ("any", gate, ...) and
-("unpromoted", whether an operator of the run still has a promotion to come).
+row; incidents.py serves two more keys: "offers" maps a scene to (least, most, the choices always there) of its options
+shown on a visit, and "checks" maps a choice whose die the dice table names to its (passed, failed) results of "next"
+and "rewards". One more gate: ("unpromoted", whether an operator of the run still has a promotion to come).
 """
 from ....util.run_random import Random
 from ...run_economy import economy

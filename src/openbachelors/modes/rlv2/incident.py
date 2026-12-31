@@ -123,11 +123,16 @@ class IncidentNodes(DrawnNodes):
         return len(self.candidates(route, floor)) if self.content(route) is not None else 0
 
     def floor_scene(self, route, floor, rng):
-        scene = rng.choice(self.candidates(route, floor))
+        pool = self.candidates(route, floor)
+        scene = rng.choices(pool, [self.weight(route, enter) for enter in pool])[0]
         route.player_data.extra_save.save_obj[RUN_PROGRESS][INCIDENT_DRAWN] = [
             floor, [*self.drawn(route, floor), scene],
         ]
         return scene
+
+    def weight(self, route, enter):
+        """How likely a drawn floor takes this event beside the others."""
+        return economy("incident.event_weights").get(enter, 1)
 
     def candidates(self, route, floor):
         incidents = self.content(route)
@@ -135,6 +140,7 @@ class IncidentNodes(DrawnNodes):
         return [
             enter for enter, row in incidents.items()
             if enter not in taken and (floor in row["floors"] if floor is not None else row["floors"])
+            and ("when" not in row or self.gate_open(route, row["when"]))
         ]
 
     def offers(self, route, floor):
@@ -202,8 +208,8 @@ class IncidentNodes(DrawnNodes):
         current = route.player_data["rlv2"]["current"]
         module = current["module"]
         kind, *wanted = gate
-        if kind == "all":
-            return all(self.gate_open(route, each) for each in wanted)
+        if kind in ("all", "any"):
+            return (all if kind == "all" else any)(self.gate_open(route, each) for each in wanted)
         if kind in ("at_least", "at_most"):
             item_id, bound = wanted
             held = held_amount(current, roguelike_theme(route.theme_id), item_id)

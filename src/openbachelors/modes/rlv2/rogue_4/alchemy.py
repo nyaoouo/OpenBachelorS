@@ -103,8 +103,7 @@ class AlchemyMixin:
     """What a rogue_4 run does for 去伪存真."""
 
     def hosted_kinds(self, floor):
-        kinds = super().hosted_kinds(floor)
-        return kinds if kinds is None else {**kinds, "alchemy": (ALCHEMY, inf)}
+        return {**super().hosted_kinds(floor), "alchemy": (ALCHEMY, inf)}
 
     def place_side_routes(self, zone, floor):
         # The hosted nodes have taken their rows by now.

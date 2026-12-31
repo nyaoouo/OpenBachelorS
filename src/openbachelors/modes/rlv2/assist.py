@@ -6,7 +6,6 @@ from ...util.helper import get_char_num_id, get_friend_uid_from_assist_lst_idx
 from ...util.player_data import player_data_template
 from .game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from .nodes import normal_run
-from .progress import ORDINARY_MODES
 from .recruit import initial_recruit, initial_ticket_pools, is_obtainable, quote_recruits, ticket_traits
 
 
@@ -19,7 +18,7 @@ class AssistRoute:
 
     def initial_support_allowed(self, current):
         """Whether the run may borrow an operator."""
-        return normal_run(self) and current["game"]["mode"] in ORDINARY_MODES
+        return normal_run(self)
 
     def offer_initial_support(self, current, ticket):
         """When a ticket opens. A ticket which the squad adds to the initial ones has no offer."""
@@ -33,8 +32,19 @@ class AssistRoute:
             and "TIER_6" in theme["recruitTickets"][ticket["id"]]["rarityList"].copy()
             and not ticket_traits(theme, ticket["id"])[1]
             and not any(ticket["id"] in pool for pool, _ in initial_ticket_pools(theme, held))
+            and self.can_afford_support(theme, current, ticket)
         ):
             ticket["needAssist"] = True
+
+    def can_afford_support(self, theme, current, ticket):
+        """Whether the hope of the run covers one of the operators the ticket would show."""
+        hope = current["player"]["property"]["population"]
+        return any(
+            offer["recruit"]["population"] <= hope["max"] - hope["cost"]
+            for profession in theme["recruitTickets"][ticket["id"]]["professionList"].copy()
+            if profession in profession_assist_lst_dict
+            for offer in self.initial_support_options(theme, current, ticket, profession)
+        )
 
     def close_initial_support_offer(self, ticket):
         """When an opening run uses or closes a recruit ticket."""

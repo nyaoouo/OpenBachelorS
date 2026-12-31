@@ -9,10 +9,18 @@
     "floor.kind_factor": {"wish": 0.5, "rest": 0.6, "shop": 0.7, "elite": 1.4}
   },
   "seasons": {
+    "rogue_3": {
+      "shop.relic_slots": [3, 2]
+    },
     "rogue_4": {
+      "shop.relic_slots": [3, 2],
       "battle.chest_weights": {"norm": 95, "rare": 5, "bad": 0}
     },
+    "rogue_5": {
+      "shop.relic_slots": [3, 2]
+    },
     "rogue_6": {
+      "shop.relic_slots": [3, 2],
       "battle.chest_weights": {"norm": 147, "rare": 8, "bad": 0, "tool": 35},
       "wish.refreshed_rarity": {"NORMAL": 15, "RARE": 55, "SUPER_RARE": 30},
       "floor.kind_factor": {"wish": 0.7, "rest": 0.8, "shop": 0.85, "elite": 1.25}

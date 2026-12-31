@@ -84,6 +84,7 @@ from ..run_economy import bind_economy, economy, floor_value
 from ..run_economy_choice import new_run_tier
 from . import theme_of
 from .map import GRID_EMPTY, build_map_floor, column_weights
+from .nodes import normal_run
 from .battle_report import common_battle_facts, reported_counter
 from .endbook import won_chapters
 from ...special_operator.in_run import (
@@ -671,6 +672,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             preset = challenge_variant(current["game"])
             self.apply_investigation_floor(zone, floor, seed, types, preset)
         zone = self.prepare_procedural_floor(zone, floor, types)
+        self.lay_last_floor(zone, floor, types)
         self.place_floor_nodes(zone, floor)
         if variations := self.floor_variations(current, floor):
             zone["variation"] = variations
@@ -687,9 +689,13 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
     def floor_built(self, current, zone, index, floor, seed):
         """After a procedural floor is on the map, as the zone of that index."""
 
+    def draws_kinds(self, floor):
+        """Whether a new floor has drawn kinds; else it is a short one."""
+        return False
+
     def hosted_kinds(self, floor):
-        """Before a floor is built: the `hosted` of build_map_floor for a floor of drawn kinds, None for a short one."""
-        return None
+        """Before a floor with drawn cells is built: the `hosted` of build_map_floor."""
+        return {}
 
     def column_weights(self, floor):
         """When a floor of drawn kinds is built: the weights of the kinds of each of its random columns."""
@@ -698,7 +704,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
     def build_floor(self, index, floor, seed, types, *, finale, route):
         return build_map_floor(
             self.theme_id, index, floor, seed, self.get_node_idx, types, finale=finale, route=route,
-            hosted=self.hosted_kinds(floor), random_weights=self.column_weights,
+            hosted=self.hosted_kinds(floor) if self.draws_kinds(floor) else None, random_weights=self.column_weights,
         )
 
     def apply_investigation_floor(self, zone, floor, seed, types, preset):
@@ -706,6 +712,9 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
 
     def prepare_procedural_floor(self, zone, floor, types):
         return zone
+
+    def lay_last_floor(self, zone, floor, types):
+        """When a floor has its zone and its end: give a last floor the columns of `floor.last`."""
 
     def place_floor_nodes(self, zone, floor):
         pass
@@ -2209,13 +2218,11 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
         return floor_difficulty
 
     def get_stage_floor(self, stage_id):
-        rlv2_data = const_json_loader[RLV2_DATA]
-
-        if stage_id in rlv2_data["stage_floor"]:
-            stage_floor = rlv2_data["stage_floor"][stage_id]
-            return stage_floor
-
-        return 5
+        """How many floors the enemies of a battle have grown by: those of the run, whichever stage is met."""
+        if normal_run(self):
+            return self.logical_floor(self.player_data["rlv2"]["current"]["player"]["cursor"]["zone"])
+        floors = const_json_loader[RLV2_DATA]["stage_floor"]
+        return floors[stage_id] if stage_id in floors else 5
 
     def get_stage_buff_lst(self, floor_difficulty):
         stage_id = self.request_json["stageId"]

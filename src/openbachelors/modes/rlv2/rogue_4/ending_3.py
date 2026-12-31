@@ -20,8 +20,10 @@ SCENE_CHOICES = {
     "scene_ro4_sacrifice1_enter": ("choice_ro4_sacrifice1_2", "choice_leave"),
     "scene_ro4_sacrifice1_9": ("choice_ro4_sacrifice1_9", "choice_leave"),
     "scene_ro4_sacrifice1_10": ("choice_leave",),
-    "scene_ro4_eportal1_enter": ("choice_ro4_eportal1_1", "choice_leave"),
+    "scene_ro4_eportal1_enter": ("choice_ro4_eportal1_1", "choice_ro4_eportal1_2"),
     "scene_ro4_eportal1_1": ("choice_ro4_eportal1_3",),
+    "scene_ro4_eportal1_2": ("choice_ro4_eportal1_4",),
+    "scene_ro4_eportal1_3": ("choice_leave",),
     "scene_ro4_end2_enter": ("choice_ro4_end2_1", "choice_ro4_end2_2"),
     "scene_ro4_end2_1": ("choice_leave",),
     "scene_ro4_end2_2": ("choice_leave",),
@@ -29,6 +31,7 @@ SCENE_CHOICES = {
 SCENE_COSTS = {"choice_ro4_eportal1_1": ((IDEA, 2, "FRAGMENT"),)}
 SCENE_REWARDS = {
     "choice_ro4_res5_1": ((IDEA, 3, "FRAGMENT"),),
+    "choice_ro4_eportal1_4": ((IDEA, 1, "FRAGMENT"),),
     "choice_ro4_sacrifice1_9": ((HORN, 1, "RELIC"),),
     "choice_ro4_end2_1": ((TIME_AND_LIGHT, 1, "RELIC"),),
 }

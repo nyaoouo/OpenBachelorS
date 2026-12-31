@@ -132,6 +132,29 @@ def add_columns(columns, rng, stages, add, *, branching=False):
     return built
 
 
+def replace_columns(zone, kinds, end, rng, stages, node_index, node_types):
+    """Lay columns of these kinds in place of the cells before column `end`; it follows them with all behind it."""
+    shift = len(kinds) - end
+    nodes = {}
+
+    def put(x, y, node):
+        key = node_index(x, y)
+        nodes[key] = {**node, "index": key, "pos": {"x": x, "y": y}}
+        return nodes[key]
+
+    def add(x, y, kind, *, stage=None):
+        return put(x, y, {"next": [], "type": node_types[kind], **({} if stage is None else {"stage": stage})})
+
+    columns = add_columns(kinds, rng, stages, add, branching=True)
+    for node in zone["nodes"].values():
+        if node["pos"]["x"] >= end:
+            lines = [{**line, "x": line["x"] + shift} for line in node["next"]]
+            put(node["pos"]["x"] + shift, node["pos"]["y"], {**node, "next": lines})
+    last = sorted((node for node in nodes.values() if node["pos"]["x"] == len(kinds)), key=lambda node: node["pos"]["y"])
+    link_branches(columns[-1], last, rng)
+    zone["nodes"] = nodes
+
+
 def build_map_floor(
     theme, index, floor, seed, node_index, types, *, finale=None, alternative_finales=(), extra_scene=None, route=None,
     hosted=None, random_weights=column_weights, cells_weights=None,

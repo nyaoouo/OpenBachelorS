@@ -1,4 +1,6 @@
 """The run of a rogue_1 game."""
+from random import Random
+
 from ..game import (
     RUN_PROGRESS,
     roguelike_pending,
@@ -23,7 +25,7 @@ from ..route import THEME_ROUTES, has_route_relic, route_scene
 from ..map import build_map_floor
 from ..progress import ordinary_map
 from .scene import (
-    DOLL_CHOICE, DOLL_SCENE, INSIGHT, INVITATION, PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE,
+    DOLL_CHOICE, DOLL_FLOOR, DOLL_SCENE, INSIGHT, INVITATION, PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE,
     PHANTOM_FINALE, STAND_IN,
 )
 from ....util.run_random import choice
@@ -81,8 +83,9 @@ class Rlv2Theme1BasicManager(
         return build_map_floor(
             self.theme_id, index, floor, seed, self.get_node_idx, types, finale=finale,
             alternative_finales=(PHANTOM_DEFAULT_STAGE, PHANTOM_DOLL_STAGE),
-            extra_scene=DOLL_SCENE if floor == 4 and progress.get(PHANTOM_FINALE, False) else None, route=route,
-            hosted=self.hosted_kinds(floor), random_weights=self.column_weights,
+            extra_scene=DOLL_SCENE if floor == progress.get(DOLL_FLOOR, 4) and progress.get(PHANTOM_FINALE) else None,
+            route=route,
+            hosted=self.hosted_kinds(floor) if self.draws_kinds(floor) else None, random_weights=self.column_weights,
             cells_weights=self.cells_weights(floor),
         )
 
@@ -105,6 +108,7 @@ class Rlv2Theme1BasicManager(
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"].copy()
         normal = record.get("endingCnt", {}).get("NORMAL", {})
         progress[PHANTOM_FINALE] = normal.get("ro_ending_1", 0) > 0
+        progress[DOLL_FLOOR] = Random(f"{self.procedural_seed()}:doll").choice(economy("ending.doll_floors"))
         progress[THEME_ROUTES] = ordinary_map(current["game"]) and normal.get("ro_ending_2", 0) > 0
         super().enter_map(current, progress)
 

@@ -1,13 +1,16 @@
-"""rogue_1 傀影与猩红孤钻: the 不期而遇, but for those of the ending routes."""
+"""rogue_1 傀影与猩红孤钻: the 不期而遇, but for the scenes at the end of a floor."""
 from random import Random
 
 from ...run_economy import economy
 from ..effects import RELIC_EFFECTS
 from ..game import roguelike_theme
+from ..incident import IncidentNodes
 from ..incident_events import option
+from ..nodes import register_season_content
 from ..relic_draw import draw_relics
 from .capsule import TICKETS
 from .relics import FEATHERS, relic_candidates
+from .scene import DOLL, SCISSORS
 
 
 SHOES = ("rogue_1_relic_m08", "rogue_1_relic_m09")
@@ -27,12 +30,14 @@ FIRST_FLOORS, LATER_FLOORS = (2, 3, 4, 5), (3, 4, 5)
 EVERY_FLOOR = (1, 2, 3, 4, 5)
 
 
-def _event(name, floors, *options, effects=None, battle=None, outcomes=None, **scenes):
+def _event(name, floors, *options, when=None, effects=None, battle=None, outcomes=None, **scenes):
     """An event row; `scenes` maps the number of a later scene to its options."""
     enter = f"scene_{name}_enter"
     row = {"floors": floors, "scenes": {enter: options}}
     row["scenes"].update({f"scene_{name}_{number[1:]}": entries for number, entries in scenes.items()})
-    row.update((key, spec) for key, spec in (("effects", effects), ("battle", battle), ("outcomes", outcomes)) if spec)
+    row.update((key, spec) for key, spec in (
+        ("when", when), ("effects", effects), ("battle", battle), ("outcomes", outcomes),
+    ) if spec)
     return enter, row
 
 
@@ -68,6 +73,14 @@ def _song(number):
 
 # Floors and stages from PRTS 事件一览, amounts and chances from the choice descriptions of the topic table.
 INCIDENTS = dict((
+    _event(
+        "side2", FIRST_FLOORS, option("choice_side2_1", costs=(_life(1),)), option("choice_side2_5"),
+        when=("relic", DOLL),
+        _1=(option("choice_side2_2", costs=(_life(1),)), option("choice_side2_5")),
+        _2=(option("choice_side2_3", costs=(_life(1),)), option("choice_side2_5")),
+        _3=(option("choice_side2_4", (_relic("m17"),)),),
+    ),
+    _event("side3", (4, 5), option("choice_side3_1", (_relic("m18"),)), when=("relic", SCISSORS)),
     _event("hp", EVERY_FLOOR, option("choice_hp_1", (_life(3),))),
     _event("gold", EVERY_FLOOR, option("choice_gold_1", (_gold(5),))),
     _event("population", EVERY_FLOOR, option("choice_population_1", (_hope(2),))),
@@ -178,6 +191,22 @@ INCIDENTS = dict((
     _battle_event("t3", (4,), "ro1_t_3"),
     _battle_event("t4", (5,), "ro1_t_4"),
 ))
+
+
+class PhantomIncidents(IncidentNodes):
+    """INCIDENT content whose odds the difficulty changes."""
+
+    def weight(self, route, enter):
+        weight = super().weight(route, enter)
+        for row in route.get_difficulty_buff_lst(route.player_data["rlv2"]["current"]["game"]["modeGrade"]):
+            if row["key"] == "change_event_weight":
+                fields = {field["key"]: field for field in row["blackboard"]}
+                if enter in fields["events"]["valueStr"].split(","):
+                    weight *= fields["ratio"]["value"]
+        return weight
+
+
+register_season_content("rogue_1", PhantomIncidents.kind, PhantomIncidents())
 
 
 class EventRoute:

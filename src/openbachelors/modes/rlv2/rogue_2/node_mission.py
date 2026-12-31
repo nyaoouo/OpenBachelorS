@@ -13,7 +13,7 @@ from ..items import available_run_relics
 from ..relic_draw import draw_relics
 from ..battle_report import battle_journal
 from .battle import DICE_ITEM, KEY_ITEM
-from ..nodes import NODE_CONTENT, NODE_KINDS, place_node, register_node_content
+from ..nodes import NODE_KINDS, node_contents, place_node, register_node_content
 from ..progress import ordinary_map
 from ..route import MAX_ROWS, column_cells, end_column, route_scene
 
@@ -98,7 +98,8 @@ REFRESHING = (
 def task_available(task_id, route):
     """A task is offered only when the node kind it needs is hosted for this run."""
     needs = TASKS[task_id].get("needs")
-    return needs is None or (needs in NODE_CONTENT and NODE_CONTENT[needs].enter_scene(route, Random(0)) is not None)
+    contents = node_contents(route.theme_id)
+    return needs is None or (needs in contents and contents[needs].enter_scene(route, Random(0)) is not None)
 
 
 def offered_tasks(seed, floor, node_id, route):
