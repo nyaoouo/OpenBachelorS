@@ -21,6 +21,11 @@ def _fill(current, saved, depth):
     return current | changed if changed else current
 
 
+def filled(current, saved):
+    """The table with empty fields inside its rows filled, at any depth."""
+    return _fill(current, saved, -1)
+
+
 def merged_rows(current, rows):
     """Return the original table when every pinned row is still present."""
     changes = {}
@@ -64,7 +69,7 @@ def restore(patches, name, member, rows, table="activity", *, events=False, reop
         if events:
             from ..side_story.retained import fill_client
 
-            return fill_client(merged, table)
+            return fill_client(merged, table, reopen)
         return merged
 
     def event_window(raw):

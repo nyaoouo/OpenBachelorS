@@ -264,7 +264,7 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
             log_off("crisis-rune-icon", str(error))
             icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
-    repair = garrison.plan(stock, sources, graph)
+    repair = garrison.plan(stock, sources, graph, window)
     topics = retained_topic.plan(stock, sources, graph, settings)
     operator = local_operator.plan(stock, sources, graph, settings)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)

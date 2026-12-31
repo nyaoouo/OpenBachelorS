@@ -1,4 +1,6 @@
 """视相博物馆: stages scored by points, the badges (荣誉珐琅) and the reward track (博物馆兑换台)."""
+import re
+
 from fastapi import APIRouter, Request
 
 from ...const.filepath import ACTIVITY_TABLE, MEDAL_TABLE
@@ -23,7 +25,6 @@ ACTIVITY_IDS = tuple(activity_id for activity_id, kind in ACTIVITY_TYPES.items()
 BADGE_IN_PROGRESS, BADGE_UNLOCKED = 1, 2
 RANKS = ("B", "A", "S", "SS", "SSS")
 SCORE_KEY = "gamecity_score"  # entry of the report's extraBattleInfo
-BADGE_RANK = "S"  # what a game's own badge asks of its first stage
 ALL_BADGES_MEDAL = "Act1ArcadeCollectAllBadge"
 REWARD_MEDAL = "GotItemBeforeTime"
 
@@ -55,9 +56,11 @@ def _phones(battle):
     return sum(battle.chars[(trap_id, "SPAWN")] for trap_id in ("trap_190_arcsum3", "trap_191_arcexpd"))
 
 
-# The table states these conditions only as text (`unlockDesc`): total score, and counts over all battles.
-SCORE_BADGES = {"badge_ulti_1_1": 600_000, "badge_ulti_1_2": 1_200_000, "badge_ulti_1_3": 2_500_000}
-COUNT_BADGES = {"badge_comn_1_1": (12, _gacha_items), "badge_comn_2_1": (3, _rare_enemies), "badge_comn_3_1": (10, _phones)}
+# What the common badges count over all battles.
+COUNT_BADGES = {"badge_comn_1_1": _gacha_items, "badge_comn_2_1": _rare_enemies, "badge_comn_3_1": _phones}
+# The table states the conditions of the badges only as text, which differs between the editions.
+RANK_CONDITION = re.compile(r"(第一关|所有关卡)达到([A-Z]+)得分评级")
+AMOUNT_CONDITION = re.compile(r"(\d+)[分次]")
 
 
 def _rank(config, stage_id, score):
@@ -72,10 +75,17 @@ def _badge_tiers(config):
     return [(badge, tier_id) for _, badge in config["badgeDataDict"] for tier_id, _ in badge["tiers"]]
 
 
-def _badge_target(tier_id):
-    if tier_id in SCORE_BADGES:
-        return SCORE_BADGES[tier_id]
-    return COUNT_BADGES[tier_id][0] if tier_id in COUNT_BADGES else 1
+def _rank_badge(config, badge, tier_id):
+    """The stages of a game that count for its own badge, and the rank asked of them."""
+    scope, rank = RANK_CONDITION.search(badge["tiers"][tier_id]["unlockDesc"]).groups()
+    stages = config["zoneAdditionalDataDict"][badge["scoreZone"]]["stages"].copy()
+    return stages[:1] if scope == "第一关" else stages, RANKS.index(rank)
+
+
+def _badge_target(config, badge, tier_id):
+    if badge["badgeType"] == "ZONE":
+        return len(_rank_badge(config, badge, tier_id)[0])
+    return int(AMOUNT_CONDITION.search(badge["tiers"][tier_id]["unlockDesc"])[1])
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:
@@ -86,9 +96,11 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         state["score"] = {}
     if "badge" not in state:
         state["badge"] = {}
-    for _, tier_id in _badge_tiers(_config(activity_id)):
+    config = _config(activity_id)
+    for badge, tier_id in _badge_tiers(config):
         if tier_id not in state["badge"]:
-            state["badge"][tier_id] = {"status": BADGE_IN_PROGRESS, "missionProgress": [0, _badge_target(tier_id)]}
+            target = _badge_target(config, badge, tier_id)
+            state["badge"][tier_id] = {"status": BADGE_IN_PROGRESS, "missionProgress": [0, target]}
 
 
 def _battle_score(config, summary):
@@ -125,14 +137,13 @@ def _update_badges(state, config, battle):
         if record["status"] == BADGE_UNLOCKED:
             continue
         current, target = record["missionProgress"].copy()
-        if tier_id in SCORE_BADGES:
+        if badge["badgeType"] == "ULTIMATE":
             value = total
-        elif tier_id in COUNT_BADGES:
-            value = current + COUNT_BADGES[tier_id][1](battle)
+        elif badge["badgeType"] == "COMMON":
+            value = current + COUNT_BADGES[tier_id](battle)
         else:
-            zone_id = badge["scoreZone"]
-            stage_id = config["zoneAdditionalDataDict"][zone_id]["stages"][0]
-            value = int(_rank(config, stage_id, _best(state, zone_id, stage_id)) >= RANKS.index(BADGE_RANK))
+            stages, rank = _rank_badge(config, badge, tier_id)
+            value = sum(_rank(config, stage_id, _best(state, badge["scoreZone"], stage_id)) >= rank for stage_id in stages)
         if min(value, target) != current:
             record["missionProgress"] = [min(value, target), target]
         if value >= target:
