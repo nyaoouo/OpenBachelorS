@@ -70,8 +70,7 @@ BUFFS = {
     ),
     SURVIVAL: (
         ("char_attribute_mul", {"atk": 0.5}), ("char_attribute_add", {"attack_speed": 50.0}),
-        global_row("rogue_1_encore_damage_pure", value=50.0, interval=1.0, **PROFESSIONS),
-        global_row("rogue_1_encore_damage_pure", value=100.0, interval=1.0, **ALL_ENEMIES),
+        global_row("periodic_damage", damage=50.0, **PROFESSIONS),
     ),
     CAUTIOUS: (("level_char_limit_add", {"value": -1.0}),),
     ANXIOUS: (("level_life_point_add", {"value": 5.0}), global_row("enemy_move_speed_down", move_speed=2.0)),
@@ -95,7 +94,10 @@ EMERGENCY = {
 }
 # id -> rows for every enemy but the leaders of 险路恶敌; elsewhere a leader counts as an ordinary enemy.
 SPARING = {
-    SURVIVAL: (global_row("enemy_atk_down", atk=1.5), global_row("enemy_attack_speed_down", attack_speed=50.0)),
+    SURVIVAL: (
+        global_row("periodic_damage[enemy]", damage=100.0),
+        global_row("enemy_atk_down", atk=1.5), global_row("enemy_attack_speed_down", attack_speed=50.0),
+    ),
 }
 
 
