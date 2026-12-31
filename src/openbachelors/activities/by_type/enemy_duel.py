@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 
 from ...const.filepath import ACTIVITY_TABLE, MEDAL_TABLE, STAGE_TABLE
 from ...content.requests import json_payload
+from ...limit_reset import set_back
 from ...medals.activity import award_opening_side_story_medal
 from ...mission.missions import mission_day
 from ...quest.stage import battle_error
@@ -56,6 +57,10 @@ def refresh(player_data, activity_id, timestamp):
         state["dailyMission"] = {"process": 0, "state": 0}
         days[activity_id] = day
     return state
+
+
+def reset_daily(player_data, activity_id, timestamp):
+    set_back(player_data.extra_save.save_obj.get(DAILY, {}), activity_id, mission_day(timestamp))
 
 
 def _start(player_data, payload):
@@ -204,5 +209,5 @@ async def activity_enemyDuel_singleBattleFinish(player_data, request: Request):
 
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, refresh=refresh, router=router, coin_field=None,
-    milestones=MILESTONES, medal_templates=frozenset({REWARD_MEDAL, RANK_MEDAL}),
+    milestones=MILESTONES, medal_templates=frozenset({REWARD_MEDAL, RANK_MEDAL}), limits_reset=reset_daily,
 )

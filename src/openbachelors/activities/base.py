@@ -29,6 +29,8 @@ class Activity(Entry):
     claim_missions: Callable[[object, str, list, int], list] | None = None
     # after a new Integrated Strategies settlement: (player_data, activity_id, brief, facts)
     roguelike_settled: Callable[[object, str, dict, list], None] | None = None
+    # the admin resets the daily limits: (player_data, activity_id, timestamp)
+    limits_reset: Callable[[object, str, int], None] | None = None
     # routes only this module uses, mounted by app.py
     router: APIRouter | None = None
 
@@ -72,6 +74,8 @@ class SideStoryPlay(Content):
 
     # state of a live event, at login and stage unlocks: (player_data, activity_id, timestamp)
     refresh: Callable[[object, str, int], object]
+    # the admin resets the daily limits: (player_data, activity_id, timestamp)
+    limits_reset: Callable[[object, str, int], None] | None = None
     # the client's view of a reply, in place: (player_data, response_data, deleted), deleted is None at login
     project: Callable[[object, dict, dict | None], None] | None = None
     # After all start checks, reserve event tickets or return a refusal before either balance changes.

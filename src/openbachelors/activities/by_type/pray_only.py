@@ -3,7 +3,8 @@ import random
 
 from fastapi import APIRouter, Request
 
-from ...mission.missions import mission_day
+from ...limit_reset import set_back
+from ...mission.missions import DAY_SECONDS, mission_day
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
@@ -40,6 +41,12 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         state["praying"], state["prayMaxIndex"], state["prayArray"] = False, -1, []
 
 
+def reset_wall(player_data, activity_id: str, timestamp: int) -> None:
+    """Move today's draw to before 04:00, so the wall is cleared as on the next day."""
+    state = saved_state(player_data, ACTIVITY_TYPE, activity_id)
+    set_back(state, "lastTs", mission_day(timestamp) * DAY_SECONDS - 4 * 3600)
+
+
 @router.post("/activity/prayOnly/getReward")
 @player_data_decorator
 async def activity_prayOnly_getReward(player_data, request: Request):
@@ -66,4 +73,4 @@ async def activity_prayOnly_getReward(player_data, request: Request):
     return {"rewards": grant(player_data, [{"type": "DIAMOND_SHD", "id": "4003", "count": drawn[best]}], {})}
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router)
+ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router, limits_reset=reset_wall)

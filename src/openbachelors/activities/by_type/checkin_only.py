@@ -6,7 +6,8 @@ from ...util.player_data import player_data_decorator
 from ...side_story.events import grant_side_story_token, side_story_shop_id, side_story_token_id
 from ..base import Activity, CHECK_IN_OWNERS
 from ..common import (
-    CLAIMABLE, CLAIMED, grant, open_state, rewards_supported, saved_state, signed_days, support_probe, table_row,
+    CLAIMABLE, CLAIMED, grant, open_state, reset_signed_day, rewards_supported, saved_state, signed_days, support_probe,
+    table_row,
 )
 
 
@@ -131,4 +132,6 @@ async def activity_getActivityCheckInReward(player_data, request: Request):
     return {"items": grant(player_data, rewards, row.get("apSupplyOutOfDateDict") or {})}
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router)
+ENTRY = Activity(
+    id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router, limits_reset=reset_signed_day,
+)

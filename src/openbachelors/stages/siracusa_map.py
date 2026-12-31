@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from ..const.filepath import ACTIVITY_TABLE, RETRO_TABLE, STAGE_TABLE
 from ..content.base import Content
 from ..graduation import keep_unique
+from ..limit_reset import LimitReset, set_back
 from ..push_message import message, push
 from ..content.requests import json_payload, refused, checked_payload, require_opening_mode
 from ..features import notify_retro_progress
@@ -351,6 +352,12 @@ def _refill_likes(siracusa, store, timestamp) -> bool:
     return True
 
 
+def _reset_likes(player_data, timestamp) -> None:
+    # The next sync refills the likes of one day.
+    store = player_data.extra_save.save_obj.get(CONTENT_KEY, {}).get(FEATURE_KEY, {})
+    set_back(store, "like_day", mission_day(timestamp))
+
+
 def sync_siracusa_map(player_data, timestamp: int) -> bool:
     if "siracusaMap" not in player_data:
         log_off("siracusa_map:profile", "siracusaMap is missing")
@@ -687,6 +694,9 @@ async def siracusaMap_taskRingGainReward(player_data, request: Request):
 
 
 router.include_router(opening_router)
+
+
+LIMIT_RESET = LimitReset(id="siracusa_map", name="叙拉古人点赞次数", day=_reset_likes)
 
 
 ENTRY = Content(

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
+from ..limit_reset import set_back
 from ..mission.missions import grant_mission_reward
 from ..push_message import message, push
 from ..side_story.events import (
@@ -95,6 +96,10 @@ def refresh(player_data, activity_id, timestamp):
     elif state["state"] in (PURCHASE, SELL):
         inquiry = state["sale"]["inquire"]
         inquiry["cur"] = inquiry["max"]
+
+
+def reset_day(player_data, activity_id, timestamp):
+    set_back(player_data.extra_save.save_obj.get(PROGRESS, {}).get(activity_id, {}), "date", game_day(timestamp))
 
 
 def _story_finished(player_data, stage_id, response, timestamp):
@@ -381,5 +386,5 @@ async def activity_act27side_sale_settle(player_data, request: Request):
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, refresh=refresh, router=router, story_finished=_story_finished,
     battle_counted=_battle_counted, missions=MissionPlay(progress=_mission_progress),
-    milestones=MilestonePlay(rows=_milestones), medal_templates=frozenset({POINT_MEDAL}),
+    milestones=MilestonePlay(rows=_milestones), medal_templates=frozenset({POINT_MEDAL}), limits_reset=reset_day,
 )

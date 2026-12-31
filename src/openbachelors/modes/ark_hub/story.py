@@ -4,7 +4,8 @@ import logging
 from operator import eq, gt, lt, ne
 
 from ...const.filepath import ACTIVITY_TABLE, RES_EXCEL_DIRPATH
-from ...mission.missions import mission_day
+from ...limit_reset import set_back
+from ...mission.missions import DAY_SECONDS, mission_day
 from ...util.const_json_loader import const_json_loader
 
 
@@ -66,6 +67,15 @@ def saved(player_data):
     for switch in ("4", "5"):
         progress["settings"].setdefault(switch, 1)
     return progress
+
+
+def reset_day(player_data, activity_id, timestamp):
+    """The shop restocks, and the trade and the daily mission of the hall are open again."""
+    progress = player_data.extra_save.save_obj.get(PROGRESS, {})
+    today = mission_day(timestamp)
+    set_back(progress.get("shop", {}), "day", today)
+    set_back(progress, "tradeDay", today)
+    set_back(progress, "dailyTs", today * DAY_SECONDS - 4 * 3600)
 
 
 def _shown(progress, actor, now):

@@ -1,6 +1,7 @@
 """FLIP_ONLY 哗啦啦祈愿牌: daily draws without replacement and a final avatar."""
 from fastapi import APIRouter, Request
 
+from ...limit_reset import set_back
 from ...mission.missions import DAY_SECONDS, ITEM_TABLE, mission_day
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
@@ -57,6 +58,11 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
     _today(player_data, activity_id, timestamp, saved_state(player_data, ACTIVITY_TYPE, activity_id))
 
 
+def reset_raffle(player_data, activity_id: str, timestamp: int) -> None:
+    calendar = player_data.extra_save.save_obj.get(HISTORY, {}).get(activity_id, {})
+    set_back(calendar, "day", mission_day(timestamp))
+
+
 @router.post("/activity/actFlip/raffle")
 @player_data_decorator
 async def activity_actFlip_raffle(player_data, request: Request):
@@ -109,4 +115,4 @@ async def activity_actFlip_getGrandReward(player_data, request: Request):
     return {"rewards": grant(player_data, _avatar(activity_id), {})}
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router)
+ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router, limits_reset=reset_raffle)

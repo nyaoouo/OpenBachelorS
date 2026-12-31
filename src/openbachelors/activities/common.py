@@ -2,6 +2,7 @@ from collections import Counter
 from functools import cache, wraps
 
 from ..const.filepath import ACTIVITY_TABLE, BUILDING_DATA, DISPLAY_META_TABLE, GACHA_TABLE, STAGE_TABLE
+from ..limit_reset import set_back
 from ..util.const_json_loader import const_json_loader
 from ..mission.missions import (
     CONSUMABLE_REWARDS,
@@ -202,6 +203,11 @@ def signed_days(player_data, activity_id: str, history: list, total: int, timest
         counted[activity_id] = day
         return history + [CLAIMABLE]
     return history
+
+
+def reset_signed_day(player_data, activity_id: str, timestamp: int) -> None:
+    """Make the last sign-in an earlier day's, so the next one opens."""
+    set_back(player_data.extra_save.save_obj.get(COUNTED_DAYS, {}), activity_id, mission_day(timestamp))
 
 
 def grant(player_data, rewards: list, expiry: dict) -> list:

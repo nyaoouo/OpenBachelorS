@@ -7,7 +7,9 @@ from ...mission.missions import mission_day
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity, table_rows
-from ..common import COUNTED_DAYS, grant, open_state, rewards_supported, saved_state, support_probe, table_row
+from ..common import (
+    COUNTED_DAYS, grant, open_state, reset_signed_day, rewards_supported, saved_state, support_probe, table_row,
+)
 
 
 ACTIVITY_TYPE = "CHECKIN_VS"
@@ -87,8 +89,10 @@ async def actcheckinvs_sign(player_data, request: Request):
         return {"items": []}
     rewards = list(row["checkInDict"][str(state["signedCnt"] + 1)]["rewardList"])
     if voting:
-        field = "sweetVote" if choice == SWEET else "saltyVote"
-        state[field] = state[field] + 1
+        # A sign-in opened by a limit reset adds no vote: the taste table has one per voting day.
+        if state["sweetVote"] + state["saltyVote"] < row["versusTotalDays"]:
+            field = "sweetVote" if choice == SWEET else "saltyVote"
+            state[field] = state[field] + 1
         state["todayVoteState"] = choice
     elif state["voteRewardState"] == ACTIVE:
         taste = _taste(row, state["sweetVote"], state["saltyVote"])
@@ -102,4 +106,6 @@ async def actcheckinvs_sign(player_data, request: Request):
     return {"items": grant(player_data, rewards, row.get("apSupplyOutOfDateDict") or {})}
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router)
+ENTRY = Activity(
+    id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router, limits_reset=reset_signed_day,
+)

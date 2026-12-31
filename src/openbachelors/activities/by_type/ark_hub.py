@@ -237,5 +237,5 @@ def _mission_progress(player_data, rule, activity_id, stages):
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, refresh=refresh, router=router,
     missions=MissionPlay(progress=_mission_progress),
-    medal_templates=frozenset({PIXEL_MEDAL, SPECIES_MEDAL, SUBSPECIES_MEDAL}),
+    medal_templates=frozenset({PIXEL_MEDAL, SPECIES_MEDAL, SUBSPECIES_MEDAL}), limits_reset=story.reset_day,
 )

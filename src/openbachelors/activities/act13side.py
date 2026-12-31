@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
+from ..limit_reset import set_back
 from ..mission.missions import claim_opening_side_story_missions, grant_mission_reward, refresh_opening_missions
 from ..side_story.events import (
     current_side_story_battle_end, grant_side_story_token, refresh_side_story_entry, side_story_can_enter,
@@ -96,6 +97,10 @@ def refresh(player_data, key, timestamp):
     state["mission"]["random"] = const_json_loader[DAILY]["dailySearches"]
     progress["day"] = day
     progress["searched"] = False
+
+
+def reset_day(player_data, activity_id, timestamp):
+    set_back(player_data.extra_save.save_obj.get(PROGRESS, {}).get(activity_id, {}), "day", game_day(timestamp))
 
 
 def _passed(player_data, stage):
@@ -456,7 +461,7 @@ def _mission_progress(player_data, rule, key, stages):
 
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, router=router, refresh=refresh, coin_field="token",
-    stage_unlockable=_stage_unlockable, unlock_stage_fog=_unlock_stage_fog,
+    stage_unlockable=_stage_unlockable, unlock_stage_fog=_unlock_stage_fog, limits_reset=reset_day,
     battle_started=_started, battle_counted=_battle_counted, medal_templates=MEDALS,
     missions=MissionPlay(progress=_mission_progress, claimed=_promote, counts_stage_clears=True),
 )

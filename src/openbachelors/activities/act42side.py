@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Request
 from ..char_build.equipment import battle_counter, battle_member_definition, battle_stats
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
+from ..limit_reset import set_back
 from ..mission.missions import grant_mission_reward, mission_day, refresh_opening_missions
 from ..push_message import message, push
 from ..side_story.events import (
@@ -64,6 +65,11 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         state["dailyRewardState"] = 1
         coffee = state["trustedItem"]
         coffee["dailyState"] = int(coffee["got"] < values["coffeeLimit"])
+
+
+def reset_day(player_data, activity_id, timestamp):
+    days = player_data.extra_save.save_obj.get(DAILY, {})
+    set_back(days.get(activity_id, {}), "day", mission_day(timestamp))
 
 
 def _open(player_data, payload, *, battle=False):
@@ -206,5 +212,5 @@ def _battle_counted(player_data, attempt, summary, response, first_complete):
 
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, refresh=refresh, router=router, battle_counted=_battle_counted,
-    medal_templates=frozenset({GUN_MEDAL}),
+    medal_templates=frozenset({GUN_MEDAL}), limits_reset=reset_day,
 )

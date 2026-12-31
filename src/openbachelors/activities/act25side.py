@@ -72,6 +72,19 @@ def _extend(timeline, start, config, rate, end):
     return timeline + [start + n * seconds for n in range(1, remaining + 1)]
 
 
+def _offer_token(state, config):
+    state["dailyTokenRefresh"] = state["tokenRecvCnt"] < config["constData"]["costCountLimit"]
+
+
+def reset_day(player_data, activity_id, timestamp):
+    """Owe one day's tokens again; the day itself stays, or a pending farm rate would take effect twice."""
+    calendar = player_data.extra_save.save_obj.get(CALENDAR, {}).get(activity_id, {})
+    today = game_day(timestamp)
+    if calendar.get("issued", -1) >= today:
+        calendar["issued"] = today - 1
+        _offer_token(player_data["activity"][ACTIVITY_TYPE][activity_id], _config(activity_id))
+
+
 def _rollover(state, calendar, config, timestamp, end):
     day = game_day(min(timestamp, end))
     farm = state["incremenalGame"]
@@ -89,7 +102,7 @@ def _rollover(state, calendar, config, timestamp, end):
         farm["harvenessTimeline"] = _extend(kept, start, config, farm["currentRate"], end)
     if day > calendar["day"]:
         calendar["day"] = day
-        state["dailyTokenRefresh"] = state["tokenRecvCnt"] < config["constData"]["costCountLimit"]
+        _offer_token(state, config)
     calendar["end"] = end
 
 
@@ -290,5 +303,5 @@ async def act25side_harvest(player_data, request: Request):
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, router=router, refresh=refresh, coin_field="actCoin",
     stage_unlockable=_stage_unlockable, unlock_stage_fog=_unlock_stage_fog, battle_counted=_battle_counted,
-    story_finished=_story_finished, medal_templates=frozenset({MEDAL, STORY_MEDAL}),
+    story_finished=_story_finished, medal_templates=frozenset({MEDAL, STORY_MEDAL}), limits_reset=reset_day,
 )

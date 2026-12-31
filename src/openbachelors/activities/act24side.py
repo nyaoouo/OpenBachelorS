@@ -8,6 +8,7 @@ from fastapi import APIRouter, Request
 
 from ..const.filepath import ACTIVITY_TABLE
 from ..const.json_const import false
+from ..limit_reset import set_back
 from ..push_message import message, push
 from ..util.battle_log_logger import log_battle_log_if_necessary
 from ..util.const_json_loader import const_json_loader
@@ -331,6 +332,12 @@ def eat_hunting_meal(player_data, activity_id, meal_id, timestamp):
     return 0
 
 
+def reset_meals(player_data, activity_id, timestamp):
+    from ..mission.missions import mission_day
+
+    set_back(_progress(player_data, activity_id), "mealDay", mission_day(timestamp))
+
+
 def claim_hunting_notes(player_data, activity_id):
     from ..mission.missions import grant_side_story_furniture
 
@@ -565,6 +572,7 @@ async def activity_act24side_battleFinish(player_data, request: Request):
 
 ENTRY = SideStoryPlay(
     id="act24side", keys=tuple(sorted(HUNTING_ACTIVITIES)), refresh=hunting_state, router=router,
+    limits_reset=reset_meals,
     stage_unlockable=hunting_stage_allowed, stage_playable=hunting_stage_allowed, battle_counted=record_hunting_battle,
     missions=MissionPlay(
         progress=hunting_mission_progress, item_allowed=hunting_reward_item_allowed, grant_item=grant_hunting_item,

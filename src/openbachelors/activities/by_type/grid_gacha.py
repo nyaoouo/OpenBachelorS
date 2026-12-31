@@ -3,6 +3,7 @@ import random
 
 from fastapi import APIRouter, HTTPException, Request
 
+from ...limit_reset import set_back
 from ...mission.missions import mission_day
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
@@ -66,6 +67,11 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
     _today(player_data, activity_id, timestamp)
 
 
+def reset_beacon(player_data, activity_id: str, timestamp: int) -> None:
+    calendar = player_data.extra_save.save_obj.get(CALENDAR, {}).get(activity_id, {})
+    set_back(calendar, "day", mission_day(timestamp))
+
+
 @router.post("/activity/gridGacha/gacha")
 @player_data_decorator
 async def activity_gridGacha_gacha(player_data, request: Request):
@@ -101,4 +107,4 @@ async def activity_gridGacha_gacha(player_data, request: Request):
     return {"openedPosition": position, "openedType": kind, "addGrandPosition": added, "rewards": rewards}
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router)
+ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router, limits_reset=reset_beacon)

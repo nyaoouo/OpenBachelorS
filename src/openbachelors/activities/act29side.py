@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Request
 from ..char_build.equipment import battle_stats
 from ..const.filepath import ACTIVITY_TABLE, STAGE_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
+from ..limit_reset import set_back
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
 from ..push_message import message, push
 from ..side_story.events import (
@@ -79,6 +80,10 @@ def refresh(player_data, activity_id, timestamp):
         return
     progress["day"] = day
     state["dailyNPC"] = {"slot": {str(i): _npc(key) for i, key in enumerate(visitors)}}
+
+
+def reset_day(player_data, activity_id, timestamp):
+    set_back(player_data.extra_save.save_obj.get(PROGRESS, {}).get(activity_id, {}), "day", game_day(timestamp))
 
 
 @cache
@@ -284,5 +289,5 @@ async def act29side_commit_melody(player_data, request: Request):
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, router=router, refresh=refresh, coin_field="actCoin",
     battle_counted=_battle_counted, missions=MissionPlay(progress=_mission_progress, counts_stage_clears=True),
-    medal_templates=frozenset({DAILY, FORMS}),
+    medal_templates=frozenset({DAILY, FORMS}), limits_reset=reset_day,
 )

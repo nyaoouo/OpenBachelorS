@@ -5,7 +5,9 @@ from ...mission.missions import mission_day
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
-from ..common import COUNTED_DAYS, dyn_row, grant, open_state, rewards_supported, saved_state, support_probe
+from ..common import (
+    COUNTED_DAYS, dyn_row, grant, open_state, reset_signed_day, rewards_supported, saved_state, support_probe,
+)
 
 
 ACTIVITY_TYPE = "CHECKIN_ACCESS"
@@ -47,4 +49,6 @@ async def activity_actCheckinAccess_getCheckInReward(player_data, request: Reque
     return {"items": grant(player_data, row["rewardItemPerDay"], row.get("apSupplyOutOfDateDict") or {})}
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router)
+ENTRY = Activity(
+    id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router, limits_reset=reset_signed_day,
+)

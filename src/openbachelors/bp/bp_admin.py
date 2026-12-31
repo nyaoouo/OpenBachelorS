@@ -22,7 +22,8 @@ from ..modes.run_economy_choice import choose_tiers, tier_settings
 from ..modes.season_admin import season_settings
 from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
-    backup as admin_backup, gacha, graduation, mail as admin_mail, players as admin_players, shop_bundles,
+    backup as admin_backup, gacha, graduation, limit_reset, mail as admin_mail, players as admin_players,
+    shop_bundles,
 )
 from ..admin import battle_report_labels, custom_operators as admin_custom_operators, operator_edit, search
 from ..admin import battle_reports
@@ -129,6 +130,10 @@ class StorageCleaning(BaseModel):
 
 class GraduationDraft(BaseModel):
     features: list[str] | None = None
+
+
+class LimitResetDraft(BaseModel):
+    period: Literal["day", "week"]
 
 
 class IdentityDraft(BaseModel):
@@ -743,6 +748,29 @@ async def graduate_player(player_id: str, draft: GraduationDraft | None = None):
     except OSError as error:
         logger.warning("Could not replace opening profile for graduation: %s", error)
         raise HTTPException(status_code=500, detail="毕业失败，存档没有改动。") from error
+
+
+@router.get("/api/limit-resets")
+async def limit_resets():
+    return limit_reset.limit_reset_features()
+
+
+@router.post("/api/reset-limits")
+async def reset_all_limits(draft: LimitResetDraft):
+    return await limit_reset.reset_all_limits(draft.period)
+
+
+@router.post("/api/players/{player_id}/reset-limits")
+async def reset_player_limits(player_id: str, draft: LimitResetDraft):
+    try:
+        return await limit_reset.reset_player_limits(player_id, draft.period)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.warning("Could not replace opening profile for the limit reset: %s", error)
+        raise HTTPException(status_code=500, detail="重设失败，存档没有改动。") from error
 
 
 @router.post("/api/players/{player_id}/skip-tutorial")

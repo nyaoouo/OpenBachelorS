@@ -44,14 +44,17 @@ def _today(player_data, activity_id, timestamp, state, row):
         start = history.setdefault("firstDay", today)
     elapsed = today - start
     total = len(row["dailyDataDic"])
-    index = min(max(0, elapsed), total - 1)
+    index = min(max(0, elapsed + history.get("ahead", 0)), total - 1)
+    # A limit reset lets a finished cell give way to the next one, once, on the day of the reset.
+    if str(index) in history["contracts"] and history.get("reset") == today and index + 1 < total:
+        index += 1
     result = history["contracts"].get(str(index))
     # FloatParadeMainDlg reads day while open, day - 1 once closed. A missed last day stays open: the page has no empty result.
     available = elapsed >= 0 and result is None
     shown = {"day": index if available else index + 1, "canRaffle": available, "result": result}
     if state.copy() != shown:
         state["day"], state["canRaffle"], state["result"] = shown["day"], available, result
-    return history["contracts"]
+    return history, elapsed
 
 
 def refresh(player_data, activity_id: str, timestamp: int) -> None:
@@ -64,6 +67,13 @@ def close(player_data, timestamp: int) -> None:
         state = saved_state(player_data, ACTIVITY_TYPE, activity_id)
         if state["canRaffle"]:
             state["day"], state["canRaffle"] = state["day"] + 1, False
+
+
+def reset_contract(player_data, activity_id: str, timestamp: int) -> None:
+    refresh(player_data, activity_id, timestamp)
+    history = player_data.extra_save.save_obj[HISTORY][activity_id]
+    if not saved_state(player_data, ACTIVITY_TYPE, activity_id)["canRaffle"]:
+        history["reset"] = mission_day(timestamp)
 
 
 def _weights(row, tactic, pool):
@@ -87,7 +97,8 @@ async def activity_floatParade_raffle(player_data, request: Request):
     if state is None:
         return empty
     row = table_row(ACTIVITY_TYPE, activity_id)
-    contracts = _today(player_data, activity_id, timestamp, state, row)
+    history, elapsed = _today(player_data, activity_id, timestamp, state, row)
+    contracts = history["contracts"]
     tactic = next((t for t in row["tacticList"] if t["id"] == strategy), None)
     if not state["canRaffle"] or type(strategy) is not int or tactic is None:
         return empty
@@ -100,6 +111,10 @@ async def activity_floatParade_raffle(player_data, request: Request):
     event = rng.choices(list(pool), weights=_weights(row, tactic, pool))[0]
     result = {"strategy": strategy, "eventId": event}
     contracts[str(index)] = result
+    # A cell signed ahead of the calendar moves the later days up, so the next real day gives the one after it.
+    if index - elapsed > history.get("ahead", 0):
+        history["ahead"] = index - elapsed
+        history.pop("reset", None)
     state["day"], state["canRaffle"], state["result"] = index + 1, False, result
     # The sponsor is part of the last contract, only if no day of this industry was missed.
     sponsor = day["extReward"]
@@ -112,4 +127,6 @@ async def activity_floatParade_raffle(player_data, request: Request):
     }
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, close=close, router=router)
+ENTRY = Activity(
+    id=ACTIVITY_TYPE, supported=supported, refresh=refresh, close=close, router=router, limits_reset=reset_contract,
+)

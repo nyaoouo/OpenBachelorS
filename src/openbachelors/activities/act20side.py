@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Request
 from ..char_build.equipment import battle_stats
 from ..const.filepath import ACTIVITY_TABLE
 from ..content.requests import json_payload, refused, require_opening_missions
+from ..limit_reset import set_back
 from ..mission.missions import grant_mission_reward, refresh_opening_missions
 from ..push_message import message, push
 from ..quest.addon_battle import archive_battle_result, start_archive_battle
@@ -121,6 +122,10 @@ def refresh(player_data, key, timestamp):
         progress.pop("pick", None)
         progress["current"] = 0
         state["dailyJudgeTimes"] = const_json_loader[RULES]["judging"]["rounds"]
+
+
+def reset_day(player_data, activity_id, timestamp):
+    set_back(player_data.extra_save.save_obj.get(PROGRESS, {}).get(activity_id, {}), "day", game_day(timestamp))
 
 
 def _open(player_data, payload, *, rewards=False):
@@ -456,7 +461,7 @@ def _claimed(player_data, key):
 router.include_router(event)
 ENTRY = SideStoryPlay(
     id=ACTIVITY_TYPE, keys=ACTIVITY_IDS, router=router, refresh=refresh, project=_project, coin_field=None,
-    battle_counted=_battle_counted, medal_templates=MEDALS,
+    battle_counted=_battle_counted, medal_templates=MEDALS, limits_reset=reset_day,
     missions=MissionPlay(progress=_mission_progress, counts_stage_clears=True, extra_item_types=frozenset({PART}),
                          item_allowed=_allowed, grant_item=_grant, claimed=_claimed),
 )

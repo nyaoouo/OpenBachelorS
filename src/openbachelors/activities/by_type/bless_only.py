@@ -5,7 +5,8 @@ from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
 from ..base import Activity
 from ..common import (
-    CLAIMABLE, CLAIMED, dyn_row, grant, open_state, rewards_supported, saved_state, signed_days, support_probe,
+    CLAIMABLE, CLAIMED, dyn_row, grant, open_state, reset_signed_day, rewards_supported, saved_state, signed_days,
+    support_probe,
 )
 
 
@@ -99,4 +100,6 @@ async def activity_actBlessOnly_changeFestivalChar(player_data, request: Request
     return {}
 
 
-ENTRY = Activity(id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router)
+ENTRY = Activity(
+    id=ACTIVITY_TYPE, supported=supported, refresh=refresh, router=router, limits_reset=reset_signed_day,
+)
