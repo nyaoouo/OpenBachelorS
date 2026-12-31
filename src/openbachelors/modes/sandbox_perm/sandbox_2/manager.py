@@ -412,6 +412,11 @@ def _blocked_recruits(current, run):
     return blocked
 
 
+def free_recruits(troop):
+    """Recruits left today: `canRecruit` is the total of the day, from which the client takes `currentRecruit`."""
+    return min(troop["canRecruit"] - len(troop["currentRecruit"]), troop["maxRecruit"] - len(troop["slots"]))
+
+
 def _append_recruits(troop, added):
     for _, char in added:
         troop["chars"][str(char["instId"])] = char
@@ -431,9 +436,7 @@ def _recruit(player, current, metadata, selections, allowed_subclasses=None):
     slot_count = len(troop["slots"])
     blocked = _blocked_recruits(current, run)
     leaders = {str(instance) for _, instance in troop["defend"]["mainIds"]} if "defend" in troop else set()
-    if not isinstance(selections, list) or len(selections) > min(
-        troop["canRecruit"], troop["maxRecruit"] - slot_count
-    ):
+    if not isinstance(selections, list) or len(selections) > free_recruits(troop):
         raise ReclamationExpeditionError("Expedition recruitment limit reached")
     characters = const_json_loader[CHARACTER_TABLE]
     added = []
@@ -460,13 +463,11 @@ def _recruit(player, current, metadata, selections, allowed_subclasses=None):
 
     if added:
         _append_recruits(troop, added)
-        troop["canRecruit"] -= len(added)
         run["recruited"] = sorted(recruited)
 
 
 def _recruit_guest(troop, run, char_id, selection, char_type):
     _append_recruits(troop, [guest_operator(char_id, len(troop["slots"]) + 1, selection, char_type)])
-    troop["canRecruit"] -= 1
     run["guests"] = run.get("guests", 0) + 1
 
 
@@ -482,7 +483,7 @@ def _requested_assist(player, current, run, selections, friend):
         key in owned and owned[key]["charId"] == char_id for key in keys
     ):
         raise ReclamationExpeditionError("Operator is already recruited")
-    if len(selections) >= min(troop["canRecruit"], troop["maxRecruit"] - len(troop["slots"])):
+    if len(selections) >= free_recruits(troop):
         raise ReclamationExpeditionError("Expedition recruitment limit reached")
     return assist
 
@@ -510,8 +511,7 @@ def init_recruit(player, request, theme, summary, config, metadata):
         start = len(troop["slots"]) + 1
         reserves = [reserve_operator(char_id, inst_id) for inst_id, char_id in enumerate(reserve_ids, start)]
         _append_recruits(troop, reserves)
-    if troop["canRecruit"]:
-        troop["canRecruit"] = 0
+    troop["canRecruit"] = 0
     return {}
 
 
@@ -538,7 +538,7 @@ def get_daily_recruits(player, request, theme, summary, config, metadata):
     _require_no_pending_dispatch(run)
     constants = config["gameConst"]
     prices = constants["dayPassRecruitRefreshCount"].copy()
-    refresh = request.get("refresh") and current["troop"]["canRecruit"] > 0
+    refresh = request.get("refresh") and free_recruits(current["troop"]) > 0
 
     if "dailySubclasses" not in run or refresh:
         subclasses = _daily_subclasses(player, current, constants, run)
@@ -577,7 +577,7 @@ def daily_recruit(player, request, theme, summary, config, metadata):
         troop, char_id = current["troop"], run.get("dailyTemporary")
         if not char_id or selection.get("charId") != char_id:
             raise ReclamationExpeditionError("Operator is not on today's recruitment list")
-        if min(troop["canRecruit"], troop["maxRecruit"] - len(troop["slots"])) < 1:
+        if free_recruits(troop) < 1:
             raise ReclamationExpeditionError("Expedition recruitment limit reached")
         _recruit_guest(troop, run, char_id, selection, CHAR_TEMPORARY)
         run["dailyTemporary"] = None

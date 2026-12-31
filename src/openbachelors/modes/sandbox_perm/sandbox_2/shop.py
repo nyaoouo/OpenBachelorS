@@ -99,7 +99,7 @@ def _refresh_price(config, current):
 def _refresh_recruit_offer(config, current, purchases):
     constants = config["gameConst"]
     troop = current["troop"]
-    open_slot = troop["canRecruit"] < troop["maxRecruit"] - len(troop["slots"])
+    open_slot = troop["canRecruit"] - len(troop["currentRecruit"]) < troop["maxRecruit"] - len(troop["slots"])
     visible = (
         current["game"]["day"] > 1 and open_slot and purchases < constants["recruitBuyTime"]
     )
@@ -282,7 +282,7 @@ def shop_buy_recruit(player, request, theme, summary, config, metadata):
     constants = config["gameConst"]
     if (
         current["game"]["day"] <= 1 or purchases >= constants["recruitBuyTime"]
-        or troop["canRecruit"] >= remaining
+        or troop["canRecruit"] - len(troop["currentRecruit"]) >= remaining
     ):
         raise ReclamationExpeditionError("No expedition recruit slot available")
     price = int(Decimal(str(constants["recruitPriceMultiply"])) ** purchases * constants["recruitStartPrice"])

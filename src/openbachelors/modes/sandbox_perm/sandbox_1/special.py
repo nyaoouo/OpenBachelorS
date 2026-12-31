@@ -3,7 +3,7 @@ from ....util.const_json_loader import const_json_loader
 from ....util.helper import decode_battle_log
 from ....mission.missions import copy_mission_state, grant_mission_reward
 from ....quest.stage import COMPLETE, FAILED, PASSED
-from .progress import PROSPERITY_ITEM, credit_v2_prosperity, record_v2_achievement
+from .progress import ASSESSMENT_KEY, PROSPERITY_ITEM, credit_v2_prosperity, record_v2_achievement
 from .weather import WORST_LEVEL, month_runes, month_weather, refresh_weather
 from .raids import (
     BANDIT_SOURCE, CRAB_QUEST, EVENT_SOURCE, INHERITED_SOURCE, NATURAL_SOURCE, advance_reclamation_raids,
@@ -95,33 +95,47 @@ def _grant_rewards(world, rewards):
     return items
 
 
-def refresh_v2_challenge(theme):
+def _latest_assessment(theme, extra):
+    """Day and world of the latest assessment; a save of an older version may have no world of it."""
+    saves = theme["archive"]["save"].copy()
+    if not saves:
+        return None, None
+    day = saves[-1]["day"]
+    return day, extra.get(ASSESSMENT_KEY, {}).get("assessments", {}).get(str(day))
+
+
+def refresh_v2_challenge(theme, extra):
     if "challenge" not in theme or theme["challenge"] is None:
         theme["challenge"] = {
             "status": 0, "unlock": {}, "hasSettleDayDoc": False,
             "cur": None, "best": None, "last": None, "reward": {}, "hasEnteredOnce": False,
         }
     tracker = theme["challenge"]
+    if tracker["status"] == 2 and not theme["status"]["isChallenge"]:
+        # Older versions left the trial with the settlement, and the client could not close its page.
+        tracker["status"], tracker["cur"] = 0, None
     if "unlock" not in tracker:
         tracker["unlock"] = {}
-    quest = theme["quest"]["complete"].copy()
-    act = 3 if "mainline3c" in quest else 2 if "mainline2b" in quest else 0
-    level = theme["base"]["baseLv"]
-    unlock = {"challenge_unlock_1": [act, 3], "challenge_unlock_2": [level, 6]}
-    for key, progress in unlock.items():
-        if key not in tracker["unlock"] or tracker["unlock"][key].copy() != progress:
-            tracker["unlock"][key] = progress
-    has_save = bool(len(theme["archive"]["save"]))
+    saves = theme["archive"]["save"].copy()
+    ordered = sorted(saves, key=lambda save: save["ts"])
+    if saves != ordered:
+        theme["archive"]["save"] = ordered
+    if tracker["status"] == 0:
+        world = _latest_assessment(theme, extra)[1] or theme
+        quest = world["quest"]["complete"].copy()
+        act = 3 if "mainline3c" in quest else 2 if "mainline2b" in quest else 0
+        unlock = {"challenge_unlock_1": [act, 3], "challenge_unlock_2": [world["base"]["baseLv"], 6]}
+        for key, progress in unlock.items():
+            if key not in tracker["unlock"] or tracker["unlock"][key].copy() != progress:
+                tracker["unlock"][key] = progress
+    has_save = bool(saves)
     if "hasSettleDayDoc" not in tracker or tracker["hasSettleDayDoc"] != has_save:
         tracker["hasSettleDayDoc"] = has_save
 
 
 def active_challenge(world):
-    active = world.extra.get(SPECIAL_KEY, {})
-    return (
-        CHALLENGE_PARENT in active and world.theme["status"]["isChallenge"]
-        and world.theme["challenge"]["status"] == 1
-    )
+    """A trial, until its settlement page is closed: the client reads that page only inside the trial."""
+    return CHALLENGE_PARENT in world.extra.get(SPECIAL_KEY, {}) and world.theme["status"]["isChallenge"]
 
 
 def _prepare_challenge_environment(world, projected, start_day):
@@ -163,7 +177,7 @@ def enter_challenge(world, _request):
     error = world._require_day_transition()
     if error:
         return error
-    refresh_v2_challenge(world.theme)
+    refresh_v2_challenge(world.theme, world.extra)
     tracker = world.theme["challenge"]
     if (
         tracker["status"] != 0 or not tracker["hasSettleDayDoc"]
@@ -172,11 +186,16 @@ def enter_challenge(world, _request):
         return special_error("Reclamation challenge is locked or already settled")
     parent = world._world()
     side_state(world.extra)[CHALLENGE_PARENT] = parent
+    start_day, checkpoint = _latest_assessment(world.theme, world.extra)
+    if checkpoint:
+        world.restore_checkpoint(checkpoint)
     world.take_tier()
     world.extra.pop(BATTLE_ATTEMPT_KEY, None)
+    world.extra.pop("cur_node_id", None)
     game = world._game()
+    world_day = game["day"]
     tracker["cur"] = {
-        "instId": 1, "startDay": game["day"],
+        "instId": 1, "startDay": start_day if checkpoint else world_day,
         "startLoadTimes": world.archive["loadTimes"] if "loadTimes" in world.archive else 0,
         "enemyKill": 0, "hardRatio": 11,
     }
@@ -197,7 +216,7 @@ def enter_challenge(world, _request):
         runes.append("season_rainy")
     rune["global"] = runes
     projected = world._world()
-    _prepare_challenge_environment(world, projected, tracker["cur"]["startDay"])
+    _prepare_challenge_environment(world, projected, world_day)
     advance_reclamation_raids(projected, world.detail)
     world._restore_world(projected)
     return {}
@@ -244,26 +263,30 @@ def settle_challenge(world, _request):
         world.extra.get(BATTLE_ATTEMPT_KEY) and "finish" not in world.extra[BATTLE_ATTEMPT_KEY]
     ):
         return special_error("No ended Reclamation challenge to settle")
-    tracker = world.theme["challenge"]
+    world.theme["challenge"]["status"] = 2
+    if world._game()["day"] >= 18:
+        record_v2_achievement(world, "achieve_3_24")
+    return {}
+
+
+def _record_challenge(world, tracker):
+    """The settlement page shows the day of the trial and compares it with the former best, so this follows it."""
     progress = tracker["cur"]
     record = {
         "startDay": progress["startDay"], "startLoadTimes": progress["startLoadTimes"],
-        "day": world._game()["day"] - 1, "enemyKill": progress["enemyKill"], "ts": world.timestamp,
+        "day": world._game()["day"], "enemyKill": progress["enemyKill"], "ts": world.timestamp,
     }
     tracker["last"] = record
     best = tracker["best"]
     if best is None or record["day"] > best["day"]:
         tracker["best"] = record
-    tracker["status"] = 2
-    _restore_challenge_parent(world)
-    if record["day"] >= 18:
-        record_v2_achievement(world, "achieve_3_24")
-    return {}
 
 
 def exit_challenge(world, _request):
     tracker = world.theme["challenge"]
     if active_challenge(world):
+        if tracker["status"] == 2:
+            _record_challenge(world, tracker)
         _restore_challenge_parent(world)
     elif world.theme["status"]["isChallenge"]:
         return special_error("Original Reclamation world is unavailable")

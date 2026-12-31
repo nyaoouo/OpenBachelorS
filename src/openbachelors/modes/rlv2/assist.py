@@ -1,6 +1,7 @@
 """助战: one borrowed operator a run, on a ticket of the initial recruit step."""
 from ...const.json_const import false, null
 from ...util.assist_ext import build_assist_char_obj, profession_assist_lst_dict
+from ...util.faketime import faketime
 from ...util.helper import get_char_num_id, get_friend_uid_from_assist_lst_idx
 from ...util.player_data import player_data_template
 from .game import RUN_PROGRESS, roguelike_pending, roguelike_theme
@@ -102,7 +103,7 @@ class AssistRoute:
             offers.append({
                 "orig": {
                     "uid": get_friend_uid_from_assist_lst_idx(num_id), "nickName": "罗德岛", "nickNumber": "0000",
-                    "level": 120, "avatarId": "0", "avatar": {"type": "ICON", "id": "avatar_def_01"},
+                    "level": 120, "lastOnlineTime": int(faketime()), "avatarId": "0", "avatar": {"type": "ICON", "id": "avatar_def_01"},
                     "aliasName": null, "assistSlotIndex": 0, "assistCharList": [shared, null, null],
                     "isFriend": false, "canRequestFriend": false, "isStarFriend": false,
                 },

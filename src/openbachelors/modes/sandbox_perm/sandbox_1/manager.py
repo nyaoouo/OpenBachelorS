@@ -60,6 +60,8 @@ WORLD_FIELDS = (
     "status", "base", "main", "rift", "riftInfo", "quest", "mission", "troop",
     "cook", "build", "bag", "tech", "bank", "buff", "supply", "shop", "racing",
 )
+# The client cannot read null in these; it is what a world has before they open.
+EMPTY_PARTS = {"shop": {"unlock": False, "day": 0, "slots": []}, "mission": {"squad": []}}
 WORLD_EXTRA_FIELDS = (
     *RIFT_EXTRA_FIELDS, VARIANT_RIFT_STATE, FIXED_RIFT2_REVISIT_STATE, RACE_CATCHES, RACE_CLAIMS, STORY_KEY,
     STONE_MISSION_READY_DAY, TOWN_MISSION_DAYS, PEN_KEY, SUPPLY_GROUPS_PAID,
@@ -505,8 +507,11 @@ class OpeningReclamationV2:
             if key not in WORLD_EXTRA_FIELDS and key != LEGACY_RACE_TOKEN
         }
         # Keep removals and sibling updates in the same serialized player delta.
-        empty = dict.fromkeys(key for key in previous if key not in state)
-        apply_mission_changes(self.theme, previous, {**empty, **state})
+        state = {**dict.fromkeys(previous), **state}
+        for key, part in EMPTY_PARTS.items():
+            if key in state and state[key] is None:
+                state[key] = deepcopy(part)
+        apply_mission_changes(self.theme, previous, state)
         for key in WORLD_EXTRA_FIELDS:
             if key in world:
                 self.extra[key] = deepcopy(world[key])
@@ -680,12 +685,13 @@ class OpeningReclamationV2:
     def _save_assessment(self, day, world):
         limit = self.game_const["maxSaveCnt"]
         prior = self.archive["save"].copy() if "save" in self.archive else []
-        kept = [save for save in prior if save["day"] != day][:limit - 1]
+        kept = [save for save in prior if save["day"] != day][1 - limit:]
         occupied = {save["slot"] for save in kept}
         slot = next(index for index in range(limit) if index not in occupied)
         metadata = _snapshot_metadata(world, self.timestamp, slot)
         metadata["day"] = day
-        self.archive["save"] = [metadata, *kept]
+        # The client takes the last one as the latest, for its list and for the start of a trial.
+        self.archive["save"] = [*kept, metadata]
         self.archive["daily"] = None
         known = self.checkpoints.get("assessments", {})
         self.checkpoints["assessments"] = {
@@ -735,6 +741,18 @@ class OpeningReclamationV2:
         record_mission(self, daily["mission"])
         return {}
 
+    def restore_checkpoint(self, world):
+        additions = {}
+        if "racing" not in world:
+            additions["racing"] = copy_mission_state(self.theme["racing"])
+            if LEGACY_RACE_TOKEN in world:
+                additions["racing"]["token"] = world[LEGACY_RACE_TOKEN]
+        if "riftInfo" not in world:
+            additions["riftInfo"] = legacy_rift_info(self, world)
+        self._restore_world({**world, **additions})
+        refresh_layouts(self.theme)
+        v2_prosperity_balance(self.player_data, self.theme)
+
     def load(self, request):
         error = self._require_main_world()
         if error:
@@ -765,18 +783,8 @@ class OpeningReclamationV2:
             return {"result": 1, "error": "Reclamation Algorithm load is cooling down"}
 
         from_day = self._game()["day"]
-        additions = {}
-        if "racing" not in world:
-            additions["racing"] = copy_mission_state(self.theme["racing"])
-            if LEGACY_RACE_TOKEN in world:
-                additions["racing"]["token"] = world[LEGACY_RACE_TOKEN]
-        if "riftInfo" not in world:
-            additions["riftInfo"] = legacy_rift_info(self, world)
-        world = {**world, **additions}
         close_story_intro(self)
-        self._restore_world(world)
-        refresh_layouts(self.theme)
-        v2_prosperity_balance(self.player_data, self.theme)
+        self.restore_checkpoint(world)
         self.theme["main"]["report"]["daily"] = _daily_report(from_day, is_load=True)
         target_day = world["main"]["game"]["day"]
         self.summary["day"] = target_day
