@@ -18,6 +18,8 @@ class Rift(Entry):
     reservation: Callable
     # the answers of the order dialogs that book it: ((dialog id, (answer, ...)), ...)
     order_answers: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    # raid group -> (enemy, number of its captured item)
+    prey: Mapping[str, tuple[str, int]] | None = None
 
     # A fixed rift is cleared once and keeps its own saved visit; fixed rifts are registered in clearing order.
 
@@ -59,8 +61,6 @@ class Rift(Entry):
     target_type: int | None = None
     # enemy group of the raid on the target block: (level) -> group; may draw
     raid_group: Callable | None = None
-    # raid group -> (enemy, number of its captured item)
-    prey: Mapping[str, tuple[str, int]] | None = None
     # the sub objectives a booking can draw: (map_id) -> ids
     sub_targets: Callable | None = None
     # pressure runes: (level) -> runes, or None for an unknown level

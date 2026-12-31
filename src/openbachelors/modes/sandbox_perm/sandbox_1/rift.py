@@ -4,9 +4,10 @@ from math import ceil
 from ....util import run_random as random
 from ...run_economy import economy
 from ....mission.missions import copy_mission_state
-from .hunt_dungeon_1 import HUNT_RIFT_FIRST_GIFT, launcher_supplied, place_hunt_prey
+from .hunt_dungeon_1 import HUNT_RIFT_FIRST_GIFT, launcher_supplied
 from .layout import DAY, WEEK, fill_layouts, renew_blocks
 from .progress import _ledger, record_v2_achievement
+from .rift_animals import place_rift_animals
 from .rift_map import group_counts
 from .rift_registry import REVEAL_TARGET, RIFTS, UPGRADE_TARGET, rift_on_map, variant_rift
 from .runes import refresh_event_runes
@@ -50,14 +51,14 @@ def refresh_v2_rift(theme):
         theme["riftInfo"]["reserveTimes"] = {}
 
 
-def upgrade_hunt_prey(theme, extra):
-    """Give a hunting rift of an older save its prey as the rare animal."""
+def upgrade_rift_animals(theme, extra):
+    """Give a rift of an older save its target as rare animals."""
     status = theme["status"]
     if "isRift" in status and status["isRift"] and "rift" in theme and theme["rift"]:
         attempt = extra.get(BATTLE_ATTEMPT_KEY)
-        # A battle that began against the prey of an older save is settled as a raid first.
-        if not attempt or "finish" in attempt or VARIANT_TARGET_RAID_ID not in attempt["raidIds"]:
-            place_hunt_prey(theme["rift"])
+        # A battle that began against the raid of an older save is settled as a raid first.
+        if not attempt or "finish" in attempt or not attempt["raidIds"]:
+            place_rift_animals(theme["rift"])
 
 
 def settlement_lost(info):
@@ -290,9 +291,9 @@ def variant_rift_runes(state):
 
 
 def capture_rift_target(world, state, attempt, output, group):
-    if "subTarget" not in state or attempt.get("riftObjective") != 1:
+    if attempt.get("riftObjective") != 1:
         return False
-    enemy, number = RIFTS.get(state["rift"]).prey[group]
+    enemy, number = RIFTS.get(_reserved_rift(world)["rift"]).prey[group]
     reported = output.get("uniEnemyDeathDetail")
     if not isinstance(reported, dict) or len(reported) != 1:
         return False
@@ -728,6 +729,7 @@ def create_rift(world, _request):
             state["subTarget"] = sub_target
     else:
         dungeon = entry.build(world.detail, state, distances)
+    place_rift_animals(dungeon)
     if revealed:
         hidden = [key for key, node in dungeon["map"]["node"].items() if node["state"] < 2]
         for key in random.sample(hidden, min(len(hidden), revealed)):
@@ -775,6 +777,8 @@ def discard_rift_ap(world):
 
 
 def next_rift_day(world):
+    from .manager import _daily_report
+
     if _rift_battle_pending(world):
         return special_error("Reclamation Algorithm battle is still active")
     rift = world.theme["rift"]
@@ -797,6 +801,8 @@ def next_rift_day(world):
     game["maxDay"] = max_days
     game["ap"] = game["maxAp"]
     rift["map"]["season"]["remain"] = max_days - day
+    # The page of the new day shows nothing without it.
+    rift["report"]["daily"] = _daily_report(day)
     if "rareAnimal" in rift["enemy"]:
         for _, animal in rift["enemy"]["rareAnimal"]:
             animal["day"] = max_days - day
@@ -837,6 +843,8 @@ def settle_rift(world, _request, *, final_battle=None):
         from .progress import record_opening_reclamation_rift_clear
 
         record_opening_reclamation_rift_clear(world.player_data, "sandbox_1", theme)
+    if "capture" in state:
+        add_balance(theme["build"]["animal"], state["capture"], 1)
     revisit = _revisit_preparation(world, reservation)
     bonus = []
     coins = theme["bank"]["coin"]
@@ -848,8 +856,6 @@ def settle_rift(world, _request, *, final_battle=None):
         level = state["difficultyLevel"]
         legacy = "subTarget" not in state and level <= 1
         items, score = entry.award(level, core_complete=done, legacy=legacy)
-        if "capture" in state:
-            add_balance(theme["build"]["animal"], state["capture"], 1)
         if done:
             if "subTarget" in state:
                 current, target = info["gameInfo"]["subProgress"].copy()

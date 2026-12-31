@@ -3,15 +3,16 @@ from ...run_economy import economy
 from .economy import add_balance
 
 
+# SandboxV2RareAnimalType of the client. A messenger is a worker to escort, prey the animal a hunting rift is after.
+RARE_DEAR, RARE_TURTLE, MESSENGER, PREY = range(4)
 # Animal of an encounter effect: type for the client, enemy, raid group, meat of a beaten one and the caught animal.
 _ANIMALS = {
-    "event_effect_xbbird": (0, "enemy_7007_xbbird", "deer_god", ("supermeat", 3), 26),
-    "event_effect_xbtor": (1, "enemy_7020_xbtor", "turtle_god", ("ttlmeat", 2), 27),
+    "event_effect_xbbird": (RARE_DEAR, "enemy_7007_xbbird", "deer_god", ("supermeat", 3), 26),
+    "event_effect_xbtor": (RARE_TURTLE, "enemy_7020_xbtor", "turtle_god", ("ttlmeat", 2), 27),
 }
 _SOURCE = "opening-rare-animal"
 _ROAMED_TYPES = {3, 4, 5, 6}  # Conflict, fortress, resource and hunting blocks.
 _SHINY = 2
-PREY = 3  # The client type of the animal that a hunting rift is after.
 _FULL_HP = 10000
 
 
@@ -48,12 +49,14 @@ def advance_rare_animals(theme):
 
 
 def keep_animal_health(dungeon, node_id, output):
-    """Keep the health that the animals of a block have left after a battle."""
+    """Keep the health that the animals of a block have left after a battle; workers to escort start each one unhurt."""
     enemy = dungeon["enemy"]
     animals = enemy["rareAnimal"] if "rareAnimal" in enemy else {}
     reported = output.get("uniEnemyStatus") or {}
     for uid, row in animals.copy().items():
         health = (reported.get(uid) or {}).get("hpRatio")
+        if row["rareAnimalType"] == MESSENGER:
+            continue
         if row["path"][0] == node_id and type(health) is int and 0 < health <= _FULL_HP:
             animals[uid]["extra"]["hpRatio"] = health
 

@@ -1,6 +1,6 @@
 from ....util import run_random as random
 from ...run_economy import economy
-from .fixed_dungeon_1 import fixed_rift_has_target_witness
+from .fixed_dungeon_1 import TURTLE_PREY, fixed_rift_has_target_witness
 from .progress import record_v2_achievement
 from .rift_registry import UPGRADE_TARGET, Rift
 
@@ -88,7 +88,7 @@ ENTRY = Rift(
     id=RANDOM_RIFT_ID, reservation=random_rift_reservation,
     order_answers=(("order_rift_random", ("1.1", "1.2")),),
     target_stage=RANDOM_RIFT_TARGET_STAGE, target_type=RANDOM_RIFT_TARGET_TYPE, raid_group=_raid_group,
-    prey={RANDOM_RIFT_RAID_GROUP: ("enemy_7020_xbtor", 27)}, sub_targets=_sub_targets, runes=random_rift_runes,
+    prey=TURTLE_PREY, sub_targets=_sub_targets, runes=random_rift_runes,
     award=random_rift_award, sub_reward="subTargetRewardId", target_cleared=_target_cleared, cleared=_cleared,
     drink_energy=_drink_energy,
 )

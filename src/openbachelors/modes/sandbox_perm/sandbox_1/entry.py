@@ -19,7 +19,7 @@ from .progress import (
 )
 from .racing import refresh_v2_racing
 from .recipes import refresh_v2_recipes
-from .rift import close_rift, refresh_v2_rift, settlement_lost, upgrade_hunt_prey
+from .rift import close_rift, refresh_v2_rift, settlement_lost, upgrade_rift_animals
 from .special import refresh_v2_challenge
 from ....util.run_random import bind_mode
 from ...run_economy import bind_economy
@@ -245,7 +245,7 @@ def _refresh(player_data, topic_id, timestamp):
         refresh_v2_supply(theme, detail)
         offer_page_tips(OpeningReclamationV2(player_data, timestamp))
     refresh_v2_rift(theme)
-    upgrade_hunt_prey(theme, player_data.extra_save.save_obj)
+    upgrade_rift_animals(theme, player_data.extra_save.save_obj)
     if settlement_lost(theme["riftInfo"]):
         close_rift(OpeningReclamationV2(player_data, timestamp), {})
     return {"day": day, "inChallenge": theme["status"]["isChallenge"]}

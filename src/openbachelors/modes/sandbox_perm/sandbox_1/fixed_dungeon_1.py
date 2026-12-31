@@ -1,6 +1,5 @@
 from functools import partial
 
-from .raids import active_raids
 from .rift_map import build_rift_dungeon, rift_raid
 from .rift_registry import Rift, fixed_award, fixed_reservation
 
@@ -9,9 +8,10 @@ FIXED_RIFT_ID = "fixed_dungeon_1"
 FIXED_RIFT_MAP_ID = "sandbox_1_rift_fixed_1"
 FIXED_RIFT_ORDER_NODE = "n4121"
 FIXED_RIFT_TARGET_NODE = "n6863"
-FIXED_RIFT_TARGET_STAGE = "sandbox_1_23"
 FIXED_RIFT_RAID_ID = "er_1"
 FIXED_RIFT_RAID_GROUP = "turtle_god"
+# The prey of the raid group: its enemy and the number of its captured item.
+TURTLE_PREY = {FIXED_RIFT_RAID_GROUP: ("enemy_7020_xbtor", 27)}
 MAX_DAYS = 3
 
 _NODES = (
@@ -55,33 +55,9 @@ def _build(detail, state, min_distances):
     return build_fixed_rift_dungeon(min_distances)
 
 
-def _raid_battle(world, rift, dungeon, attempt, output, *, won, retreat):
-    raids = dungeon["enemy"]["enemyRush"]
-    raid_ids = attempt["raidIds"]
-    node_id = attempt["node"]
-    before = sum(row[0] for uid in raid_ids for _, row in raids[uid]["enemy"])
-    after = before
-    drops = output.get("entityDroppedThisLevel")
-    if (
-        not rift["coreComplete"] and node_id == FIXED_RIFT_TARGET_NODE
-        and attempt["stageId"] == FIXED_RIFT_TARGET_STAGE
-        and FIXED_RIFT_RAID_ID in raid_ids
-        and raids[FIXED_RIFT_RAID_ID]["groupKey"] == FIXED_RIFT_RAID_GROUP
-        and FIXED_RIFT_RAID_ID in active_raids(dungeon, node_id)
-        and isinstance(drops, dict) and fixed_rift_has_target_witness(drops, won=won, retreat=retreat)
-    ):
-        raid = raids[FIXED_RIFT_RAID_ID]
-        raid["enemy"] = [[0, 1]]
-        raid["state"] = 1
-        rift["coreComplete"] = True
-        world.theme["riftInfo"]["gameInfo"]["mainProgress"] = [1, 1]
-        after -= 1
-    return [before, after], False
-
-
 ENTRY = Rift(
     id=FIXED_RIFT_ID,
     reservation=partial(fixed_reservation, FIXED_RIFT_ID, FIXED_RIFT_MAP_ID, "wild_hunt_2"),
     state_key="opening_reclamation_v2_fixed_rift", order=(FIXED_RIFT_ORDER_NODE, "sandbox_1_02"),
-    map_id=FIXED_RIFT_MAP_ID, build=_build, clear_award=fixed_rift_award, raid_battle=_raid_battle,
+    map_id=FIXED_RIFT_MAP_ID, prey=TURTLE_PREY, build=_build, clear_award=fixed_rift_award,
 )

@@ -29,15 +29,16 @@ from .special import (
 )
 from .racing import RACES, capture_racers, refresh_v2_racing
 from .guides import GAME_START_GUIDE, complete_v2_guide
-from .hunt_dungeon_1 import hunt_prey, launcher_supplied, place_hunt_prey
+from .hunt_dungeon_1 import launcher_supplied
 from .raid_rewards import pay_raid_rewards
 from .raids import active_raids, settle_raids
 from .rare_raids import FORTRESS, count_crabs, record_fortress_win, refresh_crab_quest
-from .rare_animals import keep_animal_health, settle_rare_animals
+from .rare_animals import MESSENGER, PREY, keep_animal_health, settle_rare_animals
 from .rift import (
     active_rift, bind_rift_order_visit, capture_rift_target, finish_rift_order_visit, prepare_fixed_rift,
     replay_finished_rift_battle, settle_rift, update_rift_objectives, variant_rift_runes,
 )
+from .rift_animals import place_rift_animals, rift_animals
 from .rift_registry import RIFTS, rift_on_map, variant_rift
 from .runes import refresh_v2_runes
 from .talks import read_talks
@@ -260,7 +261,7 @@ def start_reclamation_battle(world, manager):
         if launcher_supplied(rift) and not visit and node["type"] == _HUNTING:
             attempt["launcherSupplied"] = True
         objective = _variant_rift_raid(rift, dungeon, node_id, node["stageId"], raid_ids)
-        targets = objective["enemy"][0][0] if objective is not None else int(hunt_prey(dungeon, node_id) is not None)
+        targets = objective["enemy"][0][0] if objective is not None else len(rift_animals(dungeon, node_id))
         if targets:
             attempt["riftObjective"] = targets
             launcher = "sandbox_1_tactical_43"
@@ -551,32 +552,48 @@ def _finish_variant_rift_raid(world, rift, dungeon, attempt, output, *, won, ret
     if cleared:
         raid["enemy"] = [[0, raid["enemy"][0][1]]]
         raid["state"] = 1
-        _complete_variant_target(world, rift)
+        _complete_target(world, rift)
         return [before, before - attempt["riftObjective"]]
     return [before, before]
 
 
-def _complete_variant_target(world, rift):
+def _complete_target(world, rift):
     rift["coreComplete"] = True
     game_info = world.theme["riftInfo"]["gameInfo"]
-    game_info["mainProgress"] = [1, 1]
+    total = game_info["mainProgress"][1]
+    game_info["mainProgress"] = [total, total]
     game_info["pin"] = None
 
 
-def _finish_hunt_prey(world, rift, dungeon, attempt, output):
-    """Take the caught or beaten prey off the block that was won."""
-    prey = hunt_prey(dungeon, attempt["node"])
-    if prey is None:
+def _finish_rift_animals(world, rift, dungeon, attempt, output, *, won):
+    """Take the animals which were beaten, caught or led to the exit off the block."""
+    animals = rift_animals(dungeon, attempt["node"])
+    waiting = dict(animals)
+    for uid, animal in animals.items():
+        kind = animal["rareAnimalType"]
+        if kind == MESSENGER:
+            if uid not in (output.get("messengerReachExitUids") or ()):
+                continue
+        elif kind == PREY and not won:
+            continue
+        elif (output.get("uniEnemyDeathDetail") or {}).get(uid) in (1, 2):
+            if not capture_rift_target(world, rift, attempt, output, animal["enemyGroupKey"]):
+                continue
+        elif uid in (output.get("huntedUniEnemies") or ()):
+            if kind == PREY:
+                _record_v2_craft_units(world, "beastsBeaten", 1)
+        else:
+            continue
+        del waiting[uid]
+        del dungeon["enemy"]["rareAnimal"][uid]
+    if not animals or len(waiting) == len(animals):
         return
-    if (output.get("uniEnemyDeathDetail") or {}).get(VARIANT_TARGET_RAID_ID) in (1, 2):
-        if not capture_rift_target(world, rift, attempt, output, prey["enemyGroupKey"]):
-            return
-    elif VARIANT_TARGET_RAID_ID in (output.get("huntedUniEnemies") or ()):
-        _record_v2_craft_units(world, "beastsBeaten", 1)
-    else:
+    if not waiting:
+        _complete_target(world, rift)
         return
-    del dungeon["enemy"]["rareAnimal"][VARIANT_TARGET_RAID_ID]
-    _complete_variant_target(world, rift)
+    game_info = world.theme["riftInfo"]["gameInfo"]
+    total = game_info["mainProgress"][1]
+    game_info["mainProgress"] = [total - len(waiting), total]
 
 
 def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, retreat, kills=0, dropped=None):
@@ -615,15 +632,14 @@ def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, 
         record_block(stage, output)
         reveal_v2_neighbors(dungeon["map"], node_id)
         costs, gains = _settle_cages(world, attempt, output)
-        if won and "riftObjective" in attempt:
-            _finish_hunt_prey(world, rift, dungeon, attempt, output)
+        _finish_rift_animals(world, rift, dungeon, attempt, output, won=won)
 
     if not raid_ids and not attempt["visit"]:
         record_leaders(dungeon["stage"]["node"][node_id], output, settled=won or retreat)
     if raid_ids:
         _keep_leader_health(raids, raid_ids, output.get("bossStatus") or {})
-        # A battle that began against the prey of an older save leaves the new row behind.
-        place_hunt_prey(dungeon)
+        # A battle that began against the raid of an older save leaves the animals behind.
+        place_rift_animals(dungeon)
     if not attempt["visit"]:
         keep_animal_health(dungeon, node_id, output)
     standing = _settle_buildings(world, manager, dungeon, node_id, output.get("placedItems") or [])
