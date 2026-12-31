@@ -44,6 +44,8 @@ class Restoration:
     level_aliases: dict[str, str] | None = None
     # Archived string values in this edition's activity constData.
     const_data_strings: dict[str, str] | None = None
+    # Archived values in this edition's activity row, nested as there, which the client's table has emptied since.
+    activity_fields: dict | None = None
     # Tables of its dynActs page data the client does not get, such as dates of the first run.
     hidden_page_tables: frozenset[str] = frozenset()
     # Kinds of activity route the archive must hold
@@ -125,7 +127,8 @@ def _restoration(raw):
         "levelBundle": "level_bundle", "levels": "levels", "unity2017": "unity_2017", "stageActivityId": "stage_activity_id",
         "routes": "routes", "lightingBundle": "lighting_bundle", "audioBundles": "audio_bundles", "backgroundBundle": "background_bundle",
         "homeEntrySuffix": "home_entry_suffix", "hasTheme": "has_theme", "levelAliases": "level_aliases",
-        "constDataStrings": "const_data_strings", "hiddenPageTables": "hidden_page_tables",
+        "constDataStrings": "const_data_strings", "activityFields": "activity_fields",
+        "hiddenPageTables": "hidden_page_tables",
     }
     values = {names[key]: value for key, value in raw.items()}
     for name in {"routes", "audio_bundles", "hidden_page_tables"} & values.keys():

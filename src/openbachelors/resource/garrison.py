@@ -48,7 +48,7 @@ class Repair:
     routes: list
 
 
-def plan(stock, sources, graph):
+def plan(stock, sources, graph, window):
     data = record()
     pins = data["bundles"]
     tables, inputs = {}, {}
@@ -74,7 +74,7 @@ def plan(stock, sources, graph):
             inputs[hub] = sources.input_for_member(stock, hub)
         except stock_base.StockError as error:
             stock_base.log_unsupported("garrison:entry", f"卫戍协议找不到入口索引：{error}")
-    event_tables = dict(retained.client_tables(stock))
+    event_tables = dict(retained.client_tables(stock, window))
     for name, kind in event_tables.items():
         inputs[name] = sources.input_for_member(stock, name)
         tables.setdefault(name, (kind, {}))

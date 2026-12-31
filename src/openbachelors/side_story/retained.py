@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from ..const.filepath import ACTIVITY_TABLE, RES_EXCEL_DIRPATH, STAGE_TABLE, ZONE_TABLE
-from ..resource.garrison_table import merged_rows
+from ..resource.garrison_table import filled, merged_rows
 from ..util.const_json_loader import const_json_loader
 
 
@@ -38,7 +38,16 @@ def identity(entry):
     return [entry.get(key) for key in ("hash", "md5", "abSize")]
 
 
-def client_tables(stock):
+def _emptied(kind, window):
+    """The activity type and the archived fields of the reopened edition, if this table has to get them back."""
+    from .records import RECORDS
+
+    record = RECORDS.get(window.activity_id) if window and kind == "activity" else None
+    if record and record.restoration and record.restoration.activity_fields:
+        return record.reopen.type, record.restoration.activity_fields
+
+
+def client_tables(stock, window):
     """Only changed or already incomplete members need to be decoded."""
     from ..resource import stock_base
 
@@ -50,12 +59,15 @@ def client_tables(stock):
         except stock_base.StockError as error:
             stock_base.log_unsupported(f"activity-reopen:{kind}", f"客户端缺少活动表资源：{error}")
             continue
-        if name != record["member"] or identity(stock.manifest.entries[name]) != record.json_obj["identity"]:
+        if name != record["member"] or identity(stock.manifest.entries[name]) != record.json_obj["identity"] or _emptied(kind, window):
             yield name, kind
 
 
-def fill_client(current, kind):
+def fill_client(current, kind, window):
     keys = const_json_loader[INDEX]["tables"][kind]["keys"].json_obj
-    if merged_rows(current, keys) is current:
-        return current
-    return merged_rows(current, rows(kind, client=True))
+    if merged_rows(current, keys) is not current:
+        current = merged_rows(current, rows(kind, client=True))
+    if emptied := _emptied(kind, window):
+        type_, fields = emptied
+        return filled(current, {"activity": {type_: {window.activity_id: fields}}})
+    return current

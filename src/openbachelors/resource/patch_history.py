@@ -206,9 +206,9 @@ def _sprite_hubs(data):
 
 
 def sprite_hub_bundle(index, hub):
-    """Activity items share one bundle while story pictures have a bundle per hub."""
-    logical = "activity/commonassets.ab" if hub.startswith("activity/commonassets/") else f"{hub}.ab"
-    return index.by_logical(logical)
+    """Hubs below activity/ share the bundle of their folder while story pictures have a bundle per hub."""
+    logical = "/".join(hub.split("/", 2)[:2]) if hub.startswith("activity/") else hub
+    return index.by_logical(f"{logical}.ab")
 
 
 def _sorted_unique(values, what):
