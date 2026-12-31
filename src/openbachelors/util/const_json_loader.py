@@ -73,6 +73,10 @@ class ConstJson(ConstJsonLike):
         return deepcopy(self.json_obj)
 
 
+# file name of a table -> what adds the rows which its file no longer holds, each time it is read: (content) -> content
+AFTER_LOAD = {}
+
+
 def lazy_loaded_const_json_decorator(func):
     @wraps(func)
     def wrapper(self, *args, **kwargs):
@@ -92,6 +96,8 @@ class LazyLoadedConstJson(ConstJson):
     def load_json_obj(self):
         with open(self.filepath, encoding="utf-8") as f:
             json_obj = json.load(f)
+        if (name := Path(self.filepath).name) in AFTER_LOAD:
+            json_obj = AFTER_LOAD[name](json_obj)
 
         super().__init__(json_obj)
         self.loaded = True

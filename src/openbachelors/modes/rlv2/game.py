@@ -53,6 +53,7 @@ from ...special_operator import settlement as special_operator
 
 RUN_PROGRESS = "opening_roguelike_run_progress"
 LAST_SETTLEMENT = "opening_roguelike_last_settlement"
+EMPTY_RUN = dict.fromkeys(("player", "map", "troop", "inventory", "game", "buff", "module", "record"))
 NORMAL_ENDING_TIMES = "opening_roguelike_normal_ending_ts"
 ROGUELIKE_BP_PER_DIAMOND = 200
 
@@ -235,17 +236,27 @@ def score_roguelike(brief, record):
     if brief["mode"] not in ("NORMAL", "EASY") or brief["predefined"]:
         factor = 0
     layer = record["cntZone"]
-    # The tables supply difficulty factors; LocalArknights records the per-floor score.
-    layer_scores = (0, theme_of(brief["theme"]).floor_two_score, 80, 150, 270, 400, 550, 650)
+    own = theme_of(brief["theme"])
+    if (rules := own.score_rules) is None:
+        # The tables supply difficulty factors; LocalArknights records the per-floor score.
+        layer_scores = (0, own.floor_two_score, 80, 150, 270, 400, 550, 650)
+        floor_score = layer_scores[min(layer - 1, len(layer_scores) - 1)]
+        step, battle, elite, boss, recruit, relic = 1, 10, 20, 30, 2, 5
+    else:
+        # A lost run has not passed the floor it ends on.
+        passed = layer - (0 if brief["success"] else 1)
+        floor_score = rules.floors[min(passed, len(rules.floors) - 1)]
+        step, battle, elite, boss = rules.step, rules.battle, rules.elite, rules.boss
+        recruit, relic = rules.recruit, rules.relic
     relic_count = max(0, len(record["relicList"]) - 1)
     detail = [
-        [layer, layer_scores[min(layer - 1, len(layer_scores) - 1)]],
-        [record["cntArrivedNode"], record["cntArrivedNode"]],
-        [record["cntBattleNormal"], record["cntBattleNormal"] * 10],
-        [record["cntBattleElite"], record["cntBattleElite"] * 20],
-        [record["cntBattleBoss"], record["cntBattleBoss"] * 30],
-        [record["cntRecruitChar"], record["cntRecruitChar"] * 2],
-        [relic_count, relic_count * 5],
+        [layer, floor_score],
+        [record["cntArrivedNode"], record["cntArrivedNode"] * step],
+        [record["cntBattleNormal"], record["cntBattleNormal"] * battle],
+        [record["cntBattleElite"], record["cntBattleElite"] * elite],
+        [record["cntBattleBoss"], record["cntBattleBoss"] * boss],
+        [record["cntRecruitChar"], record["cntRecruitChar"] * recruit],
+        [relic_count, relic_count * relic],
     ]
     score = int(sum(points for _, points in detail) * factor + 0.5)
     return detail, factor, score
@@ -291,6 +302,12 @@ def settle_roguelike(player_data):
         times = extra.setdefault(NORMAL_ENDING_TIMES, {}).setdefault(theme_id, {})
         times[settled_ending] = max(times.get(settled_ending, 0), brief["endTs"])
     new_points = {"cnt": score, "from": point_before, "to": bp["point"]}
+    opened, relic_points = [], None
+    if per_relic := theme_of(theme_id).unlock_points:
+        opened = relic_unlock.run_opened(player_data, theme_id, theme, brief, run)
+        gain = per_relic * len(opened)
+        relic_points = {"cnt": gain, "from": bp["point"], "to": bp["point"] + gain}
+        bp["point"] = relic_points["to"]
     mission, mission_points, mission_growth = settle_roguelike_month_missions(
         player_data, brief, result, run, timestamp, started=started,
     )
@@ -328,16 +345,13 @@ def settle_roguelike(player_data):
         },
         "outer": {
             "mission": mission,
-            "missionBp": mission_points, "relicBp": no_points, "totemBp": no_points,
+            "missionBp": mission_points, "relicBp": relic_points or no_points, "totemBp": no_points,
             "fragmentBp": no_points, "copperBp": no_points, "scrapBp": no_points,
-            "relicUnlock": [], "totemUnlock": [], "fragmentUnlock": [],
+            "relicUnlock": opened, "totemUnlock": [], "fragmentUnlock": [],
             "copperUnlock": [], "scrapUnlock": [], "gp": mission_growth, "spOperatorInfo": sp_operators, "items": [],
         },
     }
-    rogue["current"] = {
-        "player": None, "map": None, "troop": None, "inventory": None,
-        "game": None, "buff": None, "module": None, "record": None,
-    }
+    rogue["current"] = EMPTY_RUN.copy()
     extra.pop(RUN_PROGRESS, None)
     extra[LAST_SETTLEMENT] = summary
     return summary.copy()

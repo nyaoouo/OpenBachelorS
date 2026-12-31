@@ -29,8 +29,9 @@ from ..modes.rlv2.progress import (
 )
 from ..modes.rlv2.seed_mode import FUNCTION_CLOSE, can_start, set_seed
 from ..util.battle_log_logger import log_battle_log_if_necessary
-from ..modes.rlv2 import THEMES, get_rlv2_manager
-from ..modes.rlv2.saved_run import missing_roguelike_run
+from ..modes.rlv2 import THEMES, get_rlv2_manager, theme_of
+from ..modes.rlv2.retained import published
+from ..modes.rlv2.saved_run import leave_unpublished, missing_roguelike_run
 
 router = APIRouter()
 
@@ -51,6 +52,9 @@ async def rlv2_createGame(player_data, request: Request):
         if not roguelike_available(player_data):
             return {"result": 1, "error": "Integrated Strategies is locked"}
         initialize_opening_roguelike(player_data)
+        leave_unpublished(player_data)
+        if not published(theme_of(request_json["theme"])):
+            return {"result": 1, "error": "该集成战略主题当前未开放"}
         game = player_data["rlv2"]["current"]["game"]
         if game is not None and game["theme"]:
             return {"result": 1, "error": "Settle the active Integrated Strategies run first"}
@@ -87,6 +91,9 @@ async def rlv2_createGame(player_data, request: Request):
         activity_id = request_json.get("activityId")
         if activity_id and not can_start(player_data, theme_id, activity_id, mode, predefined_id):
             return {"result": 1, "error": "No seed is set for this Integrated Strategies run"}
+        refused = theme_of(theme_id).start_refused
+        if refused is not None and (reason := refused(player_data, int(faketime()))):
+            return {"result": 1, "error": reason}
         begin_roguelike_progress(player_data)
     player_data["rlv2"]["current"]["game"] = {"theme": theme_id}
 

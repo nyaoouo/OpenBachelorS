@@ -128,6 +128,13 @@ def _boss_proven(account, what):
     return sum(count for stage, count in mapping_items(account.record("stageCnt")) if stage in stages)
 
 
+def _band_ending_proven(account, what):
+    """Endings reached with a squad; what is "squad id:ending id"."""
+    band_id, ending = what.split(":")
+    bands = account.record("bandCnt")
+    return bands[band_id][ending] if band_id in bands and ending in bands[band_id] else 0
+
+
 def _talent_proven(account, what):
     buff = account.progress["buff"] if "buff" in account.progress else {}
     unlocked = buff["unlocked"] if "unlocked" in buff else {}
@@ -213,6 +220,19 @@ def _end_property(read):
 
 def _facts(run, kind):
     return (fact for fact in run.facts if fact["kind"] == kind)
+
+
+def _recruited(upgrade):
+    """Recruits or promotions of a run; a text with `what` leaves out those of the initial tickets."""
+    def settled(run, what):
+        tickets = run.current["inventory"]["recruit"]
+        return sum(
+            fact["isUpgrade"] == upgrade
+            and not (what and fact["ticketId"] in tickets and tickets[fact["ticketId"]]["from"] == "initial")
+            for fact in _facts(run, "recruit")
+        )
+
+    return settled
 
 
 def _quiet_nodes(run, what):
@@ -342,12 +362,10 @@ CONDITIONS = (
         settled=lambda run, what: _capacity(run.current, what),
     ),
     UnlockCondition(
-        id="recruits", pattern=r"累计招募总共(?P<need>\d+)名干员",
-        settled=lambda run, what: sum(not fact["isUpgrade"] for fact in _facts(run, "recruit")),
+        id="recruits", pattern=r"累计招募总共(?P<need>\d+)名干员(?P<what>（初始不计算）)?", settled=_recruited(False),
     ),
     UnlockCondition(
-        id="promotions", pattern=r"累计进阶总共(?P<need>\d+)名干员",
-        settled=lambda run, what: sum(fact["isUpgrade"] for fact in _facts(run, "recruit")),
+        id="promotions", pattern=r"累计进阶总共(?P<need>\d+)名干员(?P<what>（初始不计算）)?", settled=_recruited(True),
     ),
     UnlockCondition(
         id="spent", pattern=r"累计在商店消费(?P<need>\d+)源石锭",
@@ -392,6 +410,10 @@ CONDITIONS = (
         pattern=r"通过第三层【.+?】时已招募大于等于(?P<what>\d+)名远程位干员或大于等于\d+名近战位干员，累计(?P<need>\d+)次",
         floor_left=_lines_left,
     ),
+    # hidden rows only
+    UnlockCondition(id="squad_ending_of", proven=_band_ending_proven),
+    # hidden rows only: battles won in the settled ordinary runs, where 欢乐云游 opens nothing
+    UnlockCondition(id="wins_counted", battle=lambda battle, what: int(battle.won)),
     # hidden rows only: (what "most:stage id") a stage won with at most so many operators in the squad
     UnlockCondition(id="small_squad", battle=_small_squad),
     UnlockCondition(
@@ -474,6 +496,13 @@ def unlocked_relics(player_data, theme_id, detail):
         if have >= need:
             opened.append(item_id)
     return sorted(opened)
+
+
+def run_opened(player_data, theme_id, detail, brief, progress):
+    """Ids an ordinary run has unlocked: open now and not at its start."""
+    if UNLOCKED_RELICS not in progress or brief["mode"] != "NORMAL" or brief["predefined"]:
+        return []
+    return sorted(set(unlocked_relics(player_data, theme_id, detail)) - set(progress[UNLOCKED_RELICS]))
 
 
 def complete_unlock_counters(player_data, theme_id):

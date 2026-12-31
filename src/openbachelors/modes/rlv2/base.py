@@ -222,6 +222,40 @@ class RelicUnlocks:
 
 
 @dataclass(frozen=True, kw_only=True)
+class ScoreRules:
+    """The settlement points of a theme which does not score like the later ones."""
+
+    # by the floors a run passed, from none on
+    floors: tuple[int, ...]
+    step: int
+    battle: int
+    elite: int
+    boss: int
+    recruit: int
+    relic: int
+
+
+@dataclass(frozen=True, kw_only=True)
+class RetainedTopic:
+    """An event of the past put back as a theme: what the official tables and packs no longer hold."""
+
+    # file of its rows in the topic table: {section: {theme id: row}}
+    rows: str
+    # publication setting which puts it into the client; off, nothing of it is downloaded
+    setting: str
+    # its archived bundles, an id of data/side_story_resources/catalog.json
+    package: str
+    # address prefix -> prefix of the addresses it stands for, such as the pages of the theme whose look it borrows
+    aliases: Mapping[str, str] = field(default_factory=dict)
+    # picture hub -> further keys and the addresses they show, for a hub which the client asks by item id
+    hub_keys: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+    # music the client asks for by theme -> the entry of its sound table which plays it
+    music: Mapping[str, str] = field(default_factory=dict)
+    # hub of the item pictures, listed by icon id: some pages ask it by item id, so every item gets that key too
+    item_hub: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class Theme(Entry):
     """What one theme adds to the mode; its id is the theme id of roguelike_topic_table."""
 
@@ -229,6 +263,8 @@ class Theme(Entry):
     manager: type[Rlv2BasicManager]
     # (topic table) -> (supported rows of this theme, omissions for the overview)
     run_catalog: Callable[[ConstJson], tuple[ConstJson, list[dict]]] | None = None
+    # when tables are loaded and resources are built: the theme is an old event put back; None = an official theme
+    retained: RetainedTopic | None = None
     # routes only this theme answers, mounted by bp_rlv2
     router: APIRouter | None = None
     # what the tables do not say about its month squads and month tasks
@@ -257,12 +293,20 @@ class Theme(Entry):
     boss_endings: Mapping[str, str] = field(default_factory=dict)
     # score of a run that reached the second floor
     floor_two_score: int = 30
+    # settlement: the points of the run; None = those of the later themes, with floor_two_score
+    score_rules: ScoreRules | None = None
+    # createGame of an opening account, before the new run is stored: (player_data, timestamp) -> why none may start
+    start_refused: Callable[[object, int], str | None] | None = None
+    # settlement: a run of 欢乐云游 counts nothing toward the squads
+    easy_unlocks_nothing: bool = False
     # when checking a pickup effect: extra resources the theme can credit
     extra_pickup_items: tuple[str, ...] = ()
     # when building a graded relic pool: (run_progress) -> (unlocked ids, show route relics)
     relic_pool: Callable[[dict], tuple[frozenset[str], bool]] | None = None
     # a run starts, reports battles and settles: locked relics open by their texts; None = no unlocks recorded here
     relic_unlocks: RelicUnlocks | None = None
+    # settlement: milestone points for each relic which an ordinary run unlocked
+    unlock_points: int = 0
     # an extra drop of a won battle names a pool: pool id -> (rng) -> item id
     drop_pools: Mapping[str, Callable] = field(default_factory=dict)
     # a relic whose pickup names a pool is gained, in a run with RelicGifts: pool id -> (run, rng) -> item id or None

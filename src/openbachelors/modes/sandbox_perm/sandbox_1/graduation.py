@@ -12,6 +12,7 @@ from .runes import refresh_v2_runes
 from .shop import restock_days, shop_slots
 from .special import CHALLENGE_PARENT, SPECIAL_KEY, active_challenge
 from .story_progress import STARTER_HUNT_NODE, finish_story
+from .training import in_training, leave
 
 
 def _raise_base(detail, rows):
@@ -141,6 +142,8 @@ def graduated(player_data, timestamp):
     bind_mode(player_data, V2_TOPIC, "graduation")
     bind_economy("sandbox_perm", V2_TOPIC, lambda: day_tier(player_data))
     world = OpeningReclamationV2(player_data, timestamp)
+    if in_training(world.extra):
+        leave(world)
     created = world._game() is None
     if created:
         world.create_game({})

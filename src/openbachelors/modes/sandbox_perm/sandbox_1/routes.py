@@ -38,6 +38,7 @@ from .missions import choose_event, refresh_v2_supply, remove_supply, set_supply
 from . import racing as opening_v2_racing
 from . import rift as opening_v2_rift
 from . import special as opening_v2_special
+from . import training
 from ....util.player_data import player_data_decorator
 
 router = APIRouter()
@@ -599,7 +600,7 @@ def _legacy_action(player_data, body, action):
     return response
 
 
-def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
+def _v2_action(player_data, request_json, action, *, keeps_settlement=False, wrapped=None):
     from ....activities import refresh_activity_missions
     from ..medals import refresh_opening_reclamation_medals
     from .recipes import refresh_v2_recipes
@@ -615,6 +616,9 @@ def _v2_action(player_data, request_json, action, *, keeps_settlement=False):
     refresh_opening_reclamation(player_data, timestamp)
     bind_economy("sandbox_perm", topic_id, lambda: day_tier(player_data))  # the refresh may have bound another season
     world = OpeningReclamationV2(player_data, timestamp)
+    name = (wrapped or action).__name__
+    if training.serves(world, name):
+        return training.perform(world, request_json, name)
     if not keeps_settlement:
         # Any other action first closes a settlement page that was left open.
         opening_v2_rift.close_rift(world, {})
@@ -634,7 +638,7 @@ def _v2_battle_action(player_data, request_json, action, *, keeps_settlement=Fal
         manager = SandboxBasicManager(player_data, body["topicId"], body, {})
         return action(world, manager)
 
-    return _v2_action(player_data, request_json, perform, keeps_settlement=keeps_settlement)
+    return _v2_action(player_data, request_json, perform, keeps_settlement=keeps_settlement, wrapped=action)
 
 
 def _v2_economy_action(player_data, request_json, action, *, challenge=False, rift=False):
@@ -642,7 +646,7 @@ def _v2_economy_action(player_data, request_json, action, *, challenge=False, ri
         error = economy_precondition(world, challenge=challenge, rift=rift)
         return error if error else action(world, body)
 
-    return _v2_action(player_data, request_json, perform)
+    return _v2_action(player_data, request_json, perform, wrapped=action)
 
 
 @router.post("/sandboxPerm/sandboxV2/createGame")
