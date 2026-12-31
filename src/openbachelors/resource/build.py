@@ -9,7 +9,7 @@ from .. import features
 from ..crisis_v2 import rune_icon
 from ..features.base import BuildInputs
 from ..gacha import schedule as gacha_schedule
-from . import garrison, history_level_reexport, generator_fingerprint, local_operator
+from . import garrison, history_level_reexport, generator_fingerprint, local_operator, retained_topic
 from ..util import startup_progress
 from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
 from ..shop.home_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
@@ -71,6 +71,7 @@ class _BuildPlan:
     rogue: AssetInput | None
     graph: ResourceIndex
     garrison: garrison.Repair | None
+    topics: tuple[list[retained_topic.Plan], dict]
     operator: local_operator.Repair | None
     portrait_hub: tuple[str, AssetInput] | None
     gift_hub: tuple[str, AssetInput] | None
@@ -264,6 +265,7 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
             icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
     repair = garrison.plan(stock, sources, graph)
+    topics = retained_topic.plan(stock, sources, graph, settings)
     operator = local_operator.plan(stock, sources, graph, settings)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)
     for feature in _active_features(settings):
@@ -278,7 +280,8 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
     return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
-                      rogue_month_name, rogue_month_input, campaign_input, crisis, icons, rogue, graph, repair, operator, portrait_hub,
+                      rogue_month_name, rogue_month_input, campaign_input, crisis, icons, rogue, graph, repair, topics, operator,
+                      portrait_hub,
                       gift_hub, gift_reason, shop_name, shop_input, shop_reason, covers,
                       donor_input() if covers.usable else None)
 
@@ -358,6 +361,15 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refr
                     log_off("garrison:assets", f"卫戍协议无法补回 {name}：{reason}")
             else:
                 acquired[asset] = result
+
+    for topic in plan.topics[0]:
+        missing = [asset for asset in topic.assets() if asset not in acquired]
+        for offset in range(0, len(missing), 4):
+            batch = missing[offset:offset + 4]
+            results = await asyncio.gather(*(
+                _try_optional(sources, asset, progress, allow_network=allow_network) for asset in batch
+            ))
+            acquired.update((asset, found) for asset, (found, _) in zip(batch, results, strict=True) if found is not None)
 
     if plan.operator:
         for asset in plan.operator.inputs.values():
@@ -631,13 +643,15 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  growthCostReason=growth_reason,
                  classicIcons=None if plan.icons is None else bool(icons) and rune_icon.archive()["hash"])
     added.update(garrison.append(patches, plan.garrison, stock, sources, acquired, members, _read_object, plan.window))
+    topics, topic_reasons = plan.topics
+    topic_reasons = topic_reasons | retained_topic.append(patches, topics, stock, sources, acquired, members)
     for name in added.get("garrisonMissing", ()):
         if not garrison.record()["bundles"].get(name, {}).get("localOnly"):
             degraded.append(name)
     added.update(local_operator.append(patches, plan.operator, stock, sources, acquired, members,
                                        growth_cost if growth_reason is None else None))
     _check_built_in_effective(added)
-    effective = dict(settings, **added)
+    effective = dict(settings, **added, **{key + "Missing": reason for key, reason in topic_reasons.items()})
     feature_compilers = {}
     for feature, built in feature_builds:
         reported = dict(built.effective)

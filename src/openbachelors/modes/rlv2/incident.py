@@ -30,10 +30,8 @@ NEXT_SCENE = "NEXT_SCENE"
 
 
 @cache
-def _incident_index():
-    events = {enter: (theme, row) for theme in THEMES for enter, row in theme.nodes.incidents.items()}
-    prefixes = {enter.rpartition("_")[0] + "_": enter for enter in events}
-    return events, prefixes
+def _incident_prefixes():
+    return {enter.rpartition("_")[0] + "_": enter for theme in THEMES for enter in theme.nodes.incidents}
 
 
 def next_scene(scene_id):
@@ -42,8 +40,12 @@ def next_scene(scene_id):
 
 
 def event_of(scene_id):
-    _, prefixes = _incident_index()
-    return prefixes.get(scene_id.rpartition("_")[0] + "_")
+    return _incident_prefixes().get(scene_id.rpartition("_")[0] + "_")
+
+
+def event_row(theme_id, scene_id):
+    """The row of the event of a scene; two themes may use the same scene ids."""
+    return theme_of(theme_id).nodes.incidents[event_of(scene_id)]
 
 
 def held_amount(current, theme, item_id):
@@ -182,11 +184,9 @@ class IncidentNodes(DrawnNodes):
         return placed
 
     def options(self, route, scene_id, record):
-        enter = event_of(scene_id)
-        events, _ = _incident_index()
-        owner, event = events[enter]
-        if scene_id == enter and "subset" in event:
-            return self.exchange_offer(route, record, owner.nodes.incident_exchange)
+        event = event_row(route.theme_id, scene_id)
+        if scene_id == event_of(scene_id) and "subset" in event:
+            return self.exchange_offer(route, record, theme_of(route.theme_id).nodes.incident_exchange)
         if "settled" in record and scene_id in record["settled"]:
             return (option(event["settled"][scene_id]),)
         return event["scenes"][scene_id] if scene_id in event["scenes"] else ()
@@ -274,8 +274,7 @@ class IncidentNodes(DrawnNodes):
 
     def outcome(self, route, scene_id, choice_id, record):
         """The drawn result of an option with weighted results; {} for any other option."""
-        events, _ = _incident_index()
-        _, event = events[event_of(scene_id)]
+        event = event_row(route.theme_id, scene_id)
         weighted = event.get("outcomes", {}).get(choice_id)
         if weighted is None:
             return {}
@@ -308,8 +307,7 @@ class IncidentNodes(DrawnNodes):
         return [*entry[1], *affordable(current, roguelike_theme(route.theme_id), lost)]
 
     def chosen(self, route, record, scene_id, choice_id):
-        events, _ = _incident_index()
-        _, event = events[event_of(scene_id)]
+        event = event_row(route.theme_id, scene_id)
         if "settled" in event and event["settled"].get(scene_id) == choice_id:
             if "settled" in record and scene_id in record["settled"]:
                 return None

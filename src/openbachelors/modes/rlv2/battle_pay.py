@@ -13,8 +13,8 @@ from ...util.run_random import weighted_sample
 
 
 NORMAL, ELITE, BOSS = "cntBattleNormal", "cntBattleElite", "cntBattleBoss"
-_FLOOR_STAGE = re.compile(r"ro\d+_[ne]_(\d+)_\d+")
-_BOSS_STAGE = re.compile(r"ro\d+_b_\d+(_[a-e])?(_dlc1)?")
+_FLOOR_STAGE = re.compile(r"ro\d*_[ne]_(\d+)_\d+")
+_BOSS_STAGE = re.compile(r"ro\d*_b_\d+(_[a-e])?(_dlc1)?")
 _VARIANT = re.compile(r"(_[a-c])?(_dlc1)?$")
 PROFESSIONS = ("pioneer", "warrior", "tank", "sniper", "caster", "support", "medic", "special")
 

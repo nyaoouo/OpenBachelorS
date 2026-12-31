@@ -100,7 +100,7 @@ def _theme(player_data, theme_id, detail, modules, timestamp):
     bands = [band_id for band_id, _ in mapping_items(progress["collect"]["band"])]
     most_gold = detail["gameConst"]["bankMaxGold"]
     bank_rewards = [row for _, row in detail["bankRewards"]]
-    put = max(most_gold, *(row["unlockGoldCnt"] for row in bank_rewards))
+    put = max([most_gold, *(row["unlockGoldCnt"] for row in bank_rewards)])
 
     finished = finished_archive(theme_id, detail)
     collect = finished["collect"]

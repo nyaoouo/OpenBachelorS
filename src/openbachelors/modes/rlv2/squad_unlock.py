@@ -223,7 +223,10 @@ def roguelike_band_unlocked(player_data, theme_id, detail, band_id):
 
 def settle_roguelike_bands(player_data, theme_id, detail, brief, record, current, *, started):
     """Count a finished ordinary run toward the squad unlock conditions, then refresh them."""
-    if brief["mode"] in ORDINARY_MODES and not brief["predefined"] and started:
+    if (
+        brief["mode"] in ORDINARY_MODES and not brief["predefined"] and started
+        and not (brief["mode"] == "EASY" and theme_of(theme_id).easy_unlocks_nothing)
+    ):
         extra = player_data.extra_save.save_obj
         counters = extra.setdefault(BAND_PROGRESS, {}).setdefault(theme_id, {})
         met = counters.setdefault("met", [])

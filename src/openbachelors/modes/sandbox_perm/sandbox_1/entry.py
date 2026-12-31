@@ -21,6 +21,7 @@ from .racing import refresh_v2_racing
 from .recipes import refresh_v2_recipes
 from .rift import close_rift, refresh_v2_rift, settlement_lost, upgrade_rift_animals
 from .special import refresh_v2_challenge
+from .training import in_training
 from ....util.run_random import bind_mode
 from ...run_economy import bind_economy
 from ..base import Topic
@@ -222,6 +223,8 @@ def _refresh(player_data, topic_id, timestamp):
     bind_mode(player_data, topic_id, str(day))
     bind_economy("sandbox_perm", topic_id, lambda: day_tier(player_data))
     _fill_missing(theme, _initial_v2_theme(detail, day))
+    if in_training(player_data.extra_save.save_obj):
+        return {"day": day, "inChallenge": False}
     if day == 1:
         recover_v2_starter(theme, detail, player_data.extra_save.save_obj)
     if day:

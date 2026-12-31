@@ -23,7 +23,7 @@ from ..modes.season_admin import season_settings
 from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
     backup as admin_backup, gacha, graduation, limit_reset, mail as admin_mail, players as admin_players,
-    shop_bundles,
+    sandbox_training, shop_bundles,
 )
 from ..admin import battle_report_labels, custom_operators as admin_custom_operators, operator_edit, search
 from ..admin import battle_reports
@@ -784,6 +784,19 @@ async def skip_player_tutorial(player_id: str):
     except OSError as error:
         logger.warning("Could not skip opening tutorial: %s", error)
         raise HTTPException(status_code=500, detail="跳过新手教程失败。") from error
+
+
+@router.post("/api/players/{player_id}/sandbox-training")
+async def start_sandbox_training(player_id: str):
+    try:
+        return await sandbox_training.start_sandbox_training(player_id)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="找不到此玩家的开荒存档。") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.warning("Could not open the training of the sandbox: %s", error)
+        raise HTTPException(status_code=500, detail="进入教程局失败。") from error
 
 
 @router.post("/api/players/{player_id}/reassign")

@@ -11,7 +11,6 @@ HUB_ADDRESS = "dyn/arts/ui/stage/[uc]homeentry/entry_hub.asset"
 ASSET_BUNDLE = 142
 ROW_FORMAT = "<qQIi"
 ROW_SIZE = 24
-MAX_HUB_ENTRIES = 1024
 
 
 def entry_name():
@@ -27,7 +26,8 @@ def string_vector(record, pos):
     if pos % 4 or pos + 4 > len(record):
         return None
     count, = unpack_from("<I", record, pos)
-    if not 0 < count <= MAX_HUB_ENTRIES:
+    # An entry takes at least eight bytes; a lower limit would skip a large hub and find a false list inside it.
+    if not 0 < count <= len(record) // 8:
         return None
     cursor = pos + 4
     for _ in range(count):
@@ -43,25 +43,16 @@ def string_vector(record, pos):
 
 
 def vector_offsets(record):
-    """Offsets of the key vector and the value vector, the record's last field, in an entry_hub record."""
+    """Offsets of the key vector and of the value vector behind it, the last two fields of a hub record."""
     name_size, = unpack_from("<I", record, 28)
     first = (32 + name_size + 3) & ~3
-    pairs = []
     for keys in range(first, len(record), 4):
         found = string_vector(record, keys)
-        if found is None:
-            continue
-        for values in range(found[1], len(record), 4):
-            if string_vector(record, values) == (found[0], len(record)):
-                pairs.append((keys, values))
-        if pairs:
-            # The end of a stored name can read as a shorter vector, so only the first, enclosing one counts.
-            break
-    if not pairs and record[-8:] == bytes(8):  # a hub without entries ends in two empty vectors
+        if found is not None and string_vector(record, found[1]) == (found[0], len(record)):
+            return keys, found[1]
+    if record[-8:] == bytes(8):  # a hub without entries ends in two empty vectors
         return len(record) - 8, len(record) - 4
-    if len(pairs) != 1:
-        raise StockError("终端入口图索引的键值列表" + ("不唯一。" if pairs else "找不到。"))
-    return pairs[0]
+    raise StockError("终端入口图索引的键值列表找不到。")
 
 
 def hub_record(data, address_key):

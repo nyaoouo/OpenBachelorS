@@ -27,6 +27,8 @@ def _layout(logical, revision):
         from . import garrison_schemas as schemas
     elif logical in ("character", "skill", "skin", "handbook_info", "charword"):
         from . import operator_schemas as schemas
+    elif logical in ("roguelike_topic", "audio"):
+        from . import roguelike_schemas as schemas
 
     if type(revision) is not str or revision not in schemas.LAYOUTS:
         raise TableDataError(f"unknown table schema revision {revision!r}")
@@ -185,8 +187,9 @@ def read_table(member, table):
         assets = level_data.read_levels(member)
     except level_data.LevelDataError as error:
         raise TableDataError(f"{table}: {error}") from None
-    pattern = re.compile(f"{table}_table[0-9a-f]{{6}}")
+    script = "audio_data" if table == "audio" else f"{table}_table"
+    pattern = re.compile(f"{script}[0-9a-f]{{6}}")
     found = [asset for name, asset in assets.items() if pattern.fullmatch(name)]
     if len(found) != 1 or found[0].flatbuffer is None:
-        raise TableDataError(f"{table}: the member holds no single readable {table}_table script")
+        raise TableDataError(f"{table}: the member holds no single readable {script} script")
     return found[0]

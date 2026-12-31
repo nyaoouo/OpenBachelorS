@@ -3,11 +3,13 @@ from functools import cache
 
 from ...registry import Registry
 from .base import Theme
+from .retained import restore_topics
 
 # This file and the theme packages import no run code at module top: every module of the mode runs them first.
 
 
 def _themes():
+    from .act12d6 import entry as act12d6
     from .rogue_1 import entry as rogue_1
     from .rogue_2 import entry as rogue_2
     from .rogue_3 import entry as rogue_3
@@ -15,7 +17,11 @@ def _themes():
     from .rogue_5 import entry as rogue_5
     from .rogue_6 import entry as rogue_6
 
-    return (rogue_1.ENTRY, rogue_2.ENTRY, rogue_3.ENTRY, rogue_4.ENTRY, rogue_5.ENTRY, rogue_6.ENTRY)
+    themes = (
+        rogue_1.ENTRY, rogue_2.ENTRY, rogue_3.ENTRY, rogue_4.ENTRY, rogue_5.ENTRY, rogue_6.ENTRY, act12d6.ENTRY,
+    )
+    restore_topics(themes)
+    return themes
 
 
 THEMES: Registry[Theme] = Registry("rlv2-themes", _themes)

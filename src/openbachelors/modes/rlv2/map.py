@@ -23,13 +23,13 @@ def stage_choices(theme):
     for stage_id, stage in stages:
         if rollable is not None and not rollable(stage_id, stage, stages):
             continue
-        if re.fullmatch(r"ro\d+_b_\d+", stage_id) and stage["isBoss"]:
+        if re.fullmatch(r"ro\d*_b_\d+", stage_id) and stage["isBoss"]:
             ending = roguelike_boss_ending(theme, stage_id, None)
             if ending is not None:
                 endings[stage_id] = floors[stage_id] if stage_id in floors else 5
             elif stage_id not in floors or floors[stage_id] == 3:
                 middle.append(stage_id)
-        if match := re.fullmatch(r"ro\d+_([ne])_(\d+)_\d+", stage_id):
+        if match := re.fullmatch(r"ro\d*_([ne])_(\d+)_\d+", stage_id):
             kind, floor = match.groups()
             battles.setdefault((int(floor), kind), []).append(stage_id)
     return battles, middle, endings

@@ -60,7 +60,7 @@ def _delta_record(activity_id):
 
 
 def hub_has_entry(hub_bundle, activity_id):
-    return activity_id in _hub_values(hub_bundle, entry_hub.HUB_ADDRESS)
+    return activity_id in hub_values(hub_bundle, entry_hub.HUB_ADDRESS)
 
 
 def _stock_layout(manifest_bytes, raw_index):
@@ -129,7 +129,7 @@ def _unique_pairs(pairs):
 
 
 @dataclass(frozen=True)
-class _Delta:
+class Delta:
     activity: str
     directory: Path
     receipts: dict
@@ -150,7 +150,7 @@ def _check_receipt(row):
         raise ValueError(f"member identity of {row['path']}")
 
 
-def _catalog(activity_id, root):
+def read_catalog(activity_id, root):
     """The directory name and receipts of one schema-2 catalog entry."""
     try:
         catalog = json.loads((root / "catalog.json").read_bytes(), object_pairs_hook=_unique_pairs)
@@ -263,9 +263,11 @@ def _check_delta(activity_id, data, directory, receipts):
 
 
 def _load_delta(activity_id, root, remote_files=None):
-    if not _delta_record(activity_id):
-        return None
-    name, receipts = _catalog(activity_id, root)
+    return read_delta(activity_id, root, remote_files) if _delta_record(activity_id) else None
+
+
+def read_delta(activity_id, root, remote_files=None):
+    name, receipts = read_catalog(activity_id, root)
     directory = root / name
     payload = _package_file(directory, receipts, "delta.json")
     try:
@@ -273,7 +275,7 @@ def _load_delta(activity_id, root, remote_files=None):
         _check_delta(activity_id, data, name, receipts)
     except (KeyError, TypeError, ValueError) as error:
         raise _invalid(activity_id, error)
-    return _Delta(activity_id, directory, receipts, remote_files or {}, data)
+    return Delta(activity_id, directory, receipts, remote_files or {}, data)
 
 
 def _shared_bundles(index, delta, activity_id):
@@ -343,7 +345,7 @@ def checked_history_members(window, stock, graph):
 
 
 def check_history_entry(activity, member, graph):
-    address = _hub_values(member, entry_hub.HUB_ADDRESS).get(activity)
+    address = hub_values(member, entry_hub.HUB_ADDRESS).get(activity)
     if not address:
         raise stock_base.StockError(ENTRY_MISSING.format(activity))
     if address.lower() not in graph.addresses:
@@ -351,16 +353,19 @@ def check_history_entry(activity, member, graph):
 
 
 def history_remote_inputs(window, *, template_root=SIDE_STORY_RESOURCES):
-    if not _delta_record(window.activity_id):
-        return {}
-    name, receipts = _catalog(window.activity_id, template_root)
+    return delta_inputs(window.activity_id, template_root) if _delta_record(window.activity_id) else {}
+
+
+def delta_inputs(activity_id, template_root=SIDE_STORY_RESOURCES):
+    """The files of a stored package which the CDN serves, by their path in the catalog."""
+    name, receipts = read_catalog(activity_id, template_root)
     try:
         return {
             path: packaged_cdn_input(row) for path, row in receipts.items()
             if path.startswith(f"{name}/") and "cdnVersion" in row
         }
     except (AttributeError, KeyError, TypeError, ValueError) as error:
-        raise _invalid(window.activity_id, error)
+        raise _invalid(activity_id, error)
 
 
 def _reachable(name, graph):
@@ -487,7 +492,7 @@ def _strings(record, position):
     return strings
 
 
-def _hub_values(member, address):
+def hub_values(member, address):
     _, _, data = gacha_bundle.read_bundle(member)
     _, data_offset, start, size = entry_hub.hub_record(data, address)
     record = data[data_offset + start:data_offset + start + size]
@@ -615,7 +620,7 @@ def _renamed_dependencies(rows, addresses, index):
     return renamed
 
 
-def _delta_operations(delta, entries, raw_index, stock, names, members, read_member, member_edits=()):
+def delta_operations(delta, entries, raw_index, stock, names, members, read_member, member_edits=()):
     """The stored additions as operations on the current base, and the receipt digests they read."""
     activity, data = delta.activity, delta.data
     try:
@@ -688,7 +693,7 @@ def _delta_operations(delta, entries, raw_index, stock, names, members, read_mem
         (row["hub"], f"dyn/{row['hub']}.asset", row["key"], row["value"]) for row in _sprite_hubs(data)
     )
     for kind, address, key, value in hub_rows:
-        current = _hub_values(members[names[kind]], address)
+        current = hub_values(members[names[kind]], address)
         if key not in current:
             if value not in known:
                 raise _missing(activity, value)
@@ -739,7 +744,7 @@ def build_history_patch(
             startup_progress.tick()
         operations.extend(reopened_medal_edits(names["medal"], members[names["medal"]], window))
         if delta is not None:
-            added, inputs = _delta_operations(
+            added, inputs = delta_operations(
                 delta, entries, raw_index, index, names, members, read_member, member_edits,
             )
             operations.extend(added)

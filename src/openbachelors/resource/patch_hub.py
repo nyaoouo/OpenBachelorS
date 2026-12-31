@@ -60,7 +60,7 @@ def _read_fields(name, member, keys):
 
 
 def _string_vector(values):
-    if not 0 < len(values) <= terminal.MAX_HUB_ENTRIES or any(
+    if not values or any(
         not 0 < len(value) < 128 or not all(" " <= char < "\x7f" for char in value) for value in values
     ):
         raise ResourcePatchError("Entry hub records require nonempty vectors of short printable strings")
@@ -110,4 +110,4 @@ def _apply_fields(name, member, edits):
 
 
 def hub_compilers() -> dict[str, BundleCompiler]:
-    return {ENTRY_HUB_COMPILER: BundleCompiler("1", _read_fields, _apply_fields)}
+    return {ENTRY_HUB_COMPILER: BundleCompiler("2", _read_fields, _apply_fields)}

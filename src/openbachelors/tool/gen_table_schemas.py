@@ -19,6 +19,8 @@ GARRISON_FILES = {name: f"FBS/{name}_table.fbs" for name in ("activity", "stage"
 OPERATOR_FILES = {
     name: f"FBS/{name}_table.fbs" for name in ("character", "skill", "skin", "handbook_info", "charword")
 }
+ROGUELIKE_FILES = {"roguelike_topic": "FBS/roguelike_topic_table.fbs", "audio": "FBS/audio_data.fbs"}
+SWITCHES = {"garrison": GARRISON_FILES, "operator": OPERATOR_FILES, "roguelike": ROGUELIKE_FILES}
 
 
 def require_zero_defaults(label, tables, enums):
@@ -62,8 +64,8 @@ def render(commits, parsed, files=TABLE_FILES):
                 enum_index[name] = variants.index(enum)
             layouts[revision][logical] = (root, table_index, enum_index)
     *others, last = files
-    names = f"{', '.join(others)} and {last}"
-    switch = " --garrison" if files == GARRISON_FILES else " --operator" if files == OPERATOR_FILES else ""
+    names = f"{', '.join(others)} and {last}" if others else last
+    switch = next((f" --{name}" for name, chosen in SWITCHES.items() if files == chosen), "")
     out = [
         f'"""Client table layouts of the vendored {names} table schema revisions. Generated; never edit.',
         "",
@@ -136,6 +138,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--garrison", action="store_true", help="generate the separate event table layouts")
     group.add_argument("--operator", action="store_true", help="generate the local operator table layouts")
+    group.add_argument("--roguelike", action="store_true", help="generate the topic and sound table layouts of Integrated Strategies")
     parser.add_argument("--out", type=Path, help="module to write, or to compare with --check")
     parser.add_argument("--check", action="store_true", help="exit 0 when --out equals the regenerated module, else 1")
     args = parser.parse_args()
@@ -144,6 +147,8 @@ def main():
         files, output = GARRISON_FILES, OUTPUT.with_name("garrison_schemas.py")
     elif args.operator:
         files, output = OPERATOR_FILES, OUTPUT.with_name("operator_schemas.py")
+    elif args.roguelike:
+        files, output = ROGUELIKE_FILES, OUTPUT.with_name("roguelike_schemas.py")
     if args.out is None:
         args.out = output
     try:
