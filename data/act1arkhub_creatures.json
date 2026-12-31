@@ -1,5 +1,5 @@
 {
-  "guide": {"stage": "act1arkhub_15", "creatures": [19007, 19016, 19026], "functions": [4, 5, 6]},
+  "guide": {"stage": "act1arkhub_15", "creatures": [19007, 19016, 19026], "functions": [4, 5, 6, 8]},
   "stages": {
     "-820616879": "act1arkhub_01", "-820813487": "act1arkhub_02", "-820747951": "act1arkhub_12",
     "guarded": "act1arkhub_14", "subspecies": "act1arkhub_13"

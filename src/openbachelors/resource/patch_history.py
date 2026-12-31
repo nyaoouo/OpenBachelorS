@@ -1,10 +1,11 @@
+from base64 import b64decode, b64encode
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
 import re
-from struct import unpack_from
+from struct import pack, unpack_from
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZipDataError
 
@@ -434,6 +435,29 @@ def _constant_edits(name, data, record):
             yield FieldEdit(name, "flatbuffer-i64", (position, "utf8"), current, value)
 
 
+def _without_table(document, key):
+    """One BSON document without the embedded table under this key."""
+    head = b"\x03" + key.encode() + b"\x00"
+    at = stock_base.only([found.start() for found in re.finditer(re.escape(head), document)], key)
+    body = at + len(head)
+    kept = document[4:at] + document[body + unpack_from("<i", document, body)[0]:]
+    return pack("<i", len(kept) + 4) + kept
+
+
+def _page_edits(name, data, record):
+    layout, root = _activity_root(data)
+    slot, _, entries = layout.by_name["dynActs"]
+    rows = stock_base.vector_slots(data, stock_base.field(data, root, slot))
+    values = [side._dict_value(data, stock_base.target(data, row), record.id) for row in rows]
+    page = stock_base.only([value for value in values if value is not None], record.id)
+    position = stock_base.field(data, page, entries.table.by_name["value"][2].table.by_name["base64"][0])
+    current = stock_base.string(data, position)
+    document = b64decode(current)
+    for key in record.restoration.hidden_page_tables:
+        document = _without_table(document, key)
+    yield FieldEdit(name, "flatbuffer-i64", (position, "utf8"), current, b64encode(document).decode())
+
+
 def _window_edits(kind, name, raw, plan, window):
     _, _, data = gacha_bundle.read_bundle(raw)
     edits = [
@@ -444,6 +468,8 @@ def _window_edits(kind, name, raw, plan, window):
         record = RECORDS.get(plan.activity_id)
         if record.restoration and record.restoration.const_data_strings:
             edits.extend(_constant_edits(name, data, record))
+        if record.restoration and record.restoration.hidden_page_tables:
+            edits.extend(_page_edits(name, data, record))
         if record.reopen.type == "MULTIPLAY_V3":
             edits.extend(_banner_edits(name, data, record.id))
     return edits

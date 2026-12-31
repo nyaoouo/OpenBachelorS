@@ -9,6 +9,8 @@ from ..items import _battle_seed
 
 # Ingots of one left at the end, by the text of its skill sktok_vultres.
 CHEST_GOLD = 1
+# Run fact: how many of them a won battle kept.
+CHEST_KEPT = "chest_kept"
 
 
 def chest_places(stage):
@@ -33,4 +35,6 @@ class KeptChestRoute(ChestRoute):
         placed = min(battle["goldTrapCnt"], chest_places(theme["stages"][stage_id]))
         unit = theme["gameConst"]["goldChestTrapId"]
         kept = max(0, placed - max(unit_deaths(stats, unit), logged_ends(stats, unit)))
+        if kept:
+            self.record_node_fact(CHEST_KEPT, count=kept)
         return [self.floor_gain(current, "GOLD", CHEST_GOLD)] * kept, 0

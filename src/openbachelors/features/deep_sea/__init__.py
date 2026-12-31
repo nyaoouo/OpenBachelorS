@@ -1,4 +1,4 @@
-"""deep_sea (act17side 愚人号): the mod which restores the treasure chests on the permanent map."""
+"""deep_sea (act17side 愚人号): the mod for the chests of the permanent map and the compass counter of the rerun."""
 from pathlib import Path
 
 from ..base import Feature

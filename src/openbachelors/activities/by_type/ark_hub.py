@@ -1,6 +1,9 @@
 """ARK_HUB 奇象巡展: the way into the private hall and the representative there."""
 
-from fastapi import APIRouter, Depends, Request
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import Response
 
 from ...char_build.char_template import form_skin_id, has_unlocked_form
 from ...const.filepath import ACTIVITY_TABLE, MEDAL_TABLE, SKIN_TABLE
@@ -8,7 +11,7 @@ from ...content.requests import json_payload, refused, require_opening_missions
 from ...medals.activity import award_opening_side_story_medal
 from ...medals.award import set_opening_medal_progress
 from ...mission.missions import refresh_opening_missions
-from ...modes.ark_hub import server, story
+from ...modes.ark_hub import pictures, server, story
 from ...side_story.events import current_side_story_battle_end, side_story_can_enter, side_story_rewards_open
 from ...side_story.reopen import ACTIVITY_TYPES
 from ...user.skin_reward import player_owns_skin
@@ -16,6 +19,7 @@ from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.helper import client_bool, get_char_num_id
 from ...util.player_data import player_data_decorator
+from ...util.server_url import get_server_url
 from ..base import MissionPlay, SideStoryPlay
 from ..common import saved_state
 
@@ -175,8 +179,37 @@ async def activity_arkhub_enterHall(player_data, request: Request):
     return {"result": 0, **_endpoint(request)}
 
 
+@router.post("/savePixelArt")
+@player_data_decorator
+async def activity_arkhub_savePixelArt(player_data, request: Request):
+    """The picture is the plain RGB bytes of its points; the hall gave the token."""
+    form = await request.form()
+    token = json.loads(await form["json"].read())["brief"]["token"]
+    number = pictures.upload(story.saved(player_data), token, await form["pixelData"].read(), int(faketime()))
+    if number is None:
+        raise refused("画像未保存")
+    return {"pixelArtId": number}
+
+
+@router.post("/getPixelArt")
+@player_data_decorator
+async def activity_arkhub_getPixelArt(player_data, request: Request):
+    payload = await json_payload(request)
+    names = pictures.addresses(story.saved(player_data), payload["pixelArtIds"])
+    root = f"{get_server_url(request)}{router.prefix}/pixelArt"
+    return {"pixelArts": {number: {"url": f"{root}/{name}", "isBanned": False} for number, name in names.items()}}
+
+
+@router.get("/pixelArt/{name}")
+async def activity_arkhub_pixelArt(name: str):
+    picture = pictures.served(name)
+    if picture is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(content=picture, media_type="application/octet-stream")
+
+
 def _mission_progress(player_data, rule, activity_id, stages):
-    """Count from the progress of the hall. Exchange and pictures need other visitors and stay at 0."""
+    """Count from the progress of the hall. Local: the player's own published pictures count beside the staff's."""
     template, params = rule["template"], rule["param"].copy()
     progress = story.saved(player_data)
     if template == "ArkhubMissionCompleted":
@@ -191,6 +224,13 @@ def _mission_progress(player_data, rule, activity_id, stages):
         return int(params[2]), progress["counts"]["broughtOut"]
     if template == "ArkhubPassDexBattle":
         return int(params[2]), progress["counts"]["duels"]
+    if template == "ArkhubCreatureExchange":
+        return int(params[2]), progress["counts"]["trades"]
+    published = progress["counts"]["published"]
+    if template == "ArkhubCollectPixelArt":
+        return int(params[2]), len(set(progress["pixels"])) + published
+    if template == "ArkhubPublishPixelArt":
+        return int(params[2]), published
     return int(params[2]), 0
 
 

@@ -4,6 +4,7 @@
   var HOOK_NAME = "deep_sea_chests";
   var PERMANENT_GROUP = "permanent_sub_4_Stultifera_Navis";
   var COMPASS = "act17side_token_compass";
+  var RERUN = "act17sre";
   var PLACES = {
     "1": [
       ["p1_6", 774.6, 121],
@@ -155,6 +156,15 @@
       }
       return view;
     };
+    try {
+      const activityId = cs.class("Torappu.UI.DeepSeaRP.DeepSeaRPCoinView").method("get_activityId", 0);
+      activityId.implementation = function() {
+        const id = this.method("get_activityId", 0).invoke();
+        return id.content ? id : Il2Cpp.string(RERUN);
+      };
+    } catch (error) {
+      report("compasses", error);
+    }
     try {
       const detail = cs.class("Torappu.UI.DeepSeaRP.DeepSeaRPNodeDetailView");
       const setData = detail.nested("MissionRewardListAdapter").method("SetData", 5);

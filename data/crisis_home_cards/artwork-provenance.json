@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "class": "生成",
+  "recorded": "2026-12-31",
+  "bundle": "arts/ui/stage/crisis_home_cards.ab",
+  "sha256": "fa76d50184d61a261acd06a6331aa41f353c4ce11d73e2d449ce4b454f131864",
+  "cards": {
+    "crisis_v2_season_1_1": {
+      "resourceVersion": "23-12-25-13-27-36-ad9fbc",
+      "bundle": "arts/ui/stage/[uc]homeentry.ab",
+      "sprite": "crisis_v2_season_1_1"
+    },
+    "crisis_v2_season_2_1": {
+      "resourceVersion": "24-03-18-14-54-31-f08f85",
+      "bundle": "arts/ui/stage/[uc]homeentry.ab",
+      "sprite": "crisis_v2_season_2_1"
+    },
+    "crisis_v2_season_3_1": {
+      "resourceVersion": "25-02-19-09-21-28-ba1f4e",
+      "bundle": "arts/ui/stage/[uc]homeentry.ab",
+      "sprite": "crisis_v2_season_3_1"
+    },
+    "crisis_v2_season_4_1": {
+      "resourceVersion": "25-08-12-00-09-35_7c97d4",
+      "bundle": "arts/ui/stage/[uc]homeentry.ab",
+      "sprite": "crisis_v2_season_4_1"
+    },
+    "crisis_v2_season_5_1": {
+      "resourceVersion": "26-06-23-12-12-11_556baa",
+      "bundle": "crisisv2seasons/[uc]crisis_v2_season_5_1.ab",
+      "sprite": "img_home",
+      "cut": [
+        12,
+        3,
+        337,
+        200
+      ]
+    }
+  },
+  "note": "CN Android. Season 4 keeps its official texels and its bundle is the model of the container; seasons 1 to 3 are the official pictures encoded again as ASTC 4x4. The opening version of season 5 has no terminal card, so its card is a cut (left, top, width, height) of img_home scaled to 280x166."
+}

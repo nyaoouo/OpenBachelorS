@@ -54,8 +54,10 @@ async def _upgrade(player_data, request, skill):
         raise refused("培训目标无效")
     if skill:
         rows = data["charSkillRankData"][rarity]["skillRankData"]
-        cost = sum(_discount(data, row["cost"]) if row["skillLevel"] <= discount_skill else row["cost"]
-                   for _, row in rows if old < row["skillLevel"] <= dest)
+        costs = {row["skillLevel"]: row["cost"] for _, row in rows if old < row["skillLevel"] <= dest}
+        reduced = sum(cost for level, cost in costs.items() if level <= discount_skill)
+        # Rounded once, as the price on the button is.
+        cost = sum(costs.values()) - reduced + _discount(data, reduced)
         item = data["constData"]["skillExpItemId"]
     else:
         rows = data["charRankData"][phase]["expData"]

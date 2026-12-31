@@ -35597,7 +35597,7 @@
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/delta.json",
       "bytes": 84920,
-      "sha256": "57164c2bd58eb29f026ca7cc8be7528fe5e4877a013f569ab90c0afc1657ecba"
+      "sha256": "3ac17c647a6134b005bf008a0fafff5f39dc8655a15bd9cd2d1704ef98270180"
     },
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/gamedata_levels_activities_act1lock.dat",
@@ -35907,8 +35907,8 @@
       "path": "26-12-23-16-37-55-34215ad780df938b/local_history_act1lock_arts_ui_stage_[uc]homeentry.dat",
       "cdnVersion": "21-07-05-15-41-17-98c6e2",
       "member": "local/history/act1lock/arts_ui_stage_[uc]homeentry.ab",
-      "memberSha256": "2aa61014fbf277aeebfe51f3218060b285cc771b2ae95b84ef5395e25f84ee67",
-      "memberBytes": 1163785,
+      "memberSha256": "e00b796e0f4b6805b99ff43484b6fb9ac871579815c45b4f5da4fe6f8daef88c",
+      "memberBytes": 1164273,
       "original": {
         "file": "arts_ui_stage_[uc]homeentry.dat",
         "bytes": 1031378,
@@ -36001,8 +36001,8 @@
     },
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/patches.zip",
-      "bytes": 240004,
-      "sha256": "3bfb79898b8b9507450f472b59ab92c7676387516211a3156ee7f70d9e208a32"
+      "bytes": 240643,
+      "sha256": "1e12a8b04164522cd4ffcfecd1dc056d129c18a372fb6d15f02353af1b9b4e07"
     },
     {
       "path": "26-12-23-16-37-55-34215ad780df938b/scenes_activities_act1lock_level_act1lock_a-01_level_act1lock_a-01.dat",
@@ -37708,7 +37708,7 @@
     {
       "path": "26-12-23-16-37-55-3840928781d8be21/delta.json",
       "bytes": 6925,
-      "sha256": "86d4921503e39d81d6c8ca83dcf30e8cc8fe772530f965f7e196725d34572fe1"
+      "sha256": "9c628d60de412adff2fa069acca5579bb809755e89d51a913cb6922e84cddc5a"
     },
     {
       "path": "26-12-23-16-37-55-3840928781d8be21/local_history_act5sre_activity_commonassets.dat",
@@ -37730,8 +37730,8 @@
       "path": "26-12-23-16-37-55-3840928781d8be21/local_history_act5sre_arts_ui_stage_[uc]homeentry.dat",
       "cdnVersion": "21-06-18-13-47-13-46b6b8",
       "member": "local/history/act5sre/arts_ui_stage_[uc]homeentry.ab",
-      "memberSha256": "374a133e81f2cfba55b6ae81794642666bc422d489cf37997e8d6023b4dd0505",
-      "memberBytes": 1263562,
+      "memberSha256": "f8be744ef9a42f8105711392424e201acb4cf62bca52e4778b8aa9f196033add",
+      "memberBytes": 1264034,
       "original": {
         "file": "arts_ui_stage_[uc]homeentry.dat",
         "bytes": 1125058,
@@ -37760,8 +37760,8 @@
     },
     {
       "path": "26-12-23-16-37-55-3840928781d8be21/patches.zip",
-      "bytes": 68429,
-      "sha256": "47ed6a0942ab91492a4ec6f4d57752b5261fee5fc6f81b91439e68704379ba0f"
+      "bytes": 68858,
+      "sha256": "e9dc576e06eb70aa83b26733699962c96ba495d1b44ee128de78d2fa70d7eb00"
     },
     {
       "path": "26-12-23-16-37-55-37861d962e73c7de/activity_[uc]act7fun.dat",
@@ -47082,8 +47082,8 @@
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/activity_[uc]act11d7.dat",
       "cdnVersion": "20-09-03-14-34-55-feb577",
       "member": "activity/[uc]act11d7.ab",
-      "memberSha256": "85b9de11345d0e2ad2392a607ab4c3b1ced4fdcf62a4e1797fc701b671fdff7b",
-      "memberBytes": 8435933,
+      "memberSha256": "fe0fdc264326c96bca446778a750c7243abfc4864a3a5d14fa9ffaa8fc254dfb",
+      "memberBytes": 8503037,
       "original": {
         "file": "activity_[uc]act11d7.dat",
         "bytes": 6627676,
@@ -47115,7 +47115,7 @@
     {
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/delta.json",
       "bytes": 14838,
-      "sha256": "22b2af7ec3c648f04a70f7c742d2482f11351574f3fdc3f6a9c0e8d04d8c7e08"
+      "sha256": "a0f6f78b704aa3338f742bab2342be0fe1d34ae75e0251dc1fc6403a6a0c92ff"
     },
     {
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/local_history_act11d7_[uc]shaders.dat",
@@ -47199,8 +47199,8 @@
     },
     {
       "path": "26-12-23-16-37-55-78721fd2f87c8f4b/patches.zip",
-      "bytes": 65214,
-      "sha256": "4e28a5967028a8f4586e8a9e76545ca1d0bfe874eba011166abf5881bc0a0d1b"
+      "bytes": 81423,
+      "sha256": "a17d489d4dc35172b7890c123369cd9ed248f5562a91447448a2c48ccb831539"
     },
     {
       "path": "26-12-23-16-37-55-4324feb85eb33f30/activity_[uc]act12mini.dat",
@@ -50935,7 +50935,7 @@
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/delta.json",
       "bytes": 66122,
-      "sha256": "9e2967388e26ef4a7b1389b674836c541c70dac2cee8421927011848fe16087c"
+      "sha256": "1cbc56ad900c82ddd85354afbcfbc9ffcfe379d32a814ed434f3d20d6d8482ca"
     },
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/gamedata_levels_activities_act8mini.dat",
@@ -51213,8 +51213,8 @@
       "path": "26-12-23-16-37-55-971b179bd9b50827/local_history_act8mini_arts_ui_stage_[uc]homeentry.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act8mini/arts_ui_stage_[uc]homeentry.ab",
-      "memberSha256": "6f9e47ee3593e522a8bdc6cfc6fcabbff0afbb0dcda0a92c064fe147227936f1",
-      "memberBytes": 1386234,
+      "memberSha256": "7fbc7e44c815641ea60d12e53b4c83559e82683207d042e3228240c302e5a84e",
+      "memberBytes": 1386706,
       "original": {
         "file": "arts_ui_stage_[uc]homeentry.dat",
         "bytes": 1236028,
@@ -51259,8 +51259,8 @@
     },
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/patches.zip",
-      "bytes": 214713,
-      "sha256": "fbb1abf39b066738ffd79361f0e71e778cdae6d813f83ab82103e8360b9c9907"
+      "bytes": 215033,
+      "sha256": "22ae3128dc6e322c2d91688e75aa4ce39dc5ab77784e98b431b020641d497d3d"
     },
     {
       "path": "26-12-23-16-37-55-971b179bd9b50827/scenes_activities_act8mini_level_act8mini_01_level_act8mini_01.dat",
@@ -51608,7 +51608,7 @@
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/delta.json",
       "bytes": 48583,
-      "sha256": "b46b72dcec6b15b81105001bc3dd8f61429fe9982e424a3cae8c56ef24280929"
+      "sha256": "43b40edfa5ec3993d1590e5548fc79d118dd135fa90967ea886cf13de8809982"
     },
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/gamedata_levels_activities_act7mini.dat",
@@ -51838,8 +51838,8 @@
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/local_history_act7mini_arts_ui_stage_[uc]homeentry.dat",
       "cdnVersion": "21-06-07-07-59-42-6c9a3f",
       "member": "local/history/act7mini/arts_ui_stage_[uc]homeentry.ab",
-      "memberSha256": "79622b9a017f02616245c802cf27b3e5221855a13257d4b67f48de6ceb0e8297",
-      "memberBytes": 1163939,
+      "memberSha256": "ba3a91087014a41c5bc01f8773cdeaf0cf26e778e1681f2b9f6416fa99c62f2c",
+      "memberBytes": 1164427,
       "original": {
         "file": "arts_ui_stage_[uc]homeentry.dat",
         "bytes": 1035872,
@@ -51884,8 +51884,8 @@
     },
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/patches.zip",
-      "bytes": 171330,
-      "sha256": "a465b66313d8e9a285536acd0cf887f129a004a67478aec29aafe9ea59282452"
+      "bytes": 171849,
+      "sha256": "3e669bcbce89b85631d98d20138c87f66a685dd95fdf2245725fd84a6c950c8e"
     },
     {
       "path": "26-12-23-16-37-55-e8ffca27b8d4d7fe/scenes_activities_act7mini_level_act7mini_01_level_act7mini_01.dat",
@@ -52025,8 +52025,8 @@
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/activity_[uc]act15d5.dat",
       "cdnVersion": "20-12-29-12-56-19-bba809",
       "member": "activity/[uc]act15d5.ab",
-      "memberSha256": "3f3f070b5e2e4cef720bfc6bf0c8642a995375e8e2373dd0f4cfeeaa4ea69184",
-      "memberBytes": 2390505,
+      "memberSha256": "d21da6244556a657a50af4706edfe40026f29aadc8bdc6ba47b895f38ba0719e",
+      "memberBytes": 2390993,
       "original": {
         "file": "activity_[uc]act15d5.dat",
         "bytes": 1867325,
@@ -52308,7 +52308,7 @@
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/delta.json",
       "bytes": 76755,
-      "sha256": "78815d5ddb10c2928821afb2394b12bb73e551a6d2dc4a84c3ab7e0225c1d3da"
+      "sha256": "aee644cf10f528b97f91b45a4e7a95eef20145c02713e30b4b918f4b6817c035"
     },
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/gamedata_levels_activities_act15d5.dat",
@@ -52696,8 +52696,8 @@
     },
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/patches.zip",
-      "bytes": 165688,
-      "sha256": "6d5e8bdabd6d6d7c056fc4ebc572ced6691c1f8e241a3ae0a776de1213aa565e"
+      "bytes": 165846,
+      "sha256": "b85e3816fbc14ceb85f5737f98d8378409ee463518931c237933735cb5512946"
     },
     {
       "path": "26-12-23-16-37-55-9438cadd8aa6f107/scenes_activities_act15d5_level_act15d5_01_level_act15d5_01.dat",
@@ -52912,8 +52912,8 @@
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/activity_[uc]act13d0.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "activity/[uc]act13d0.ab",
-      "memberSha256": "bd8ac9c19bb238e1659f54c904c2556414e2e65066789a6f5f5550facd2c846b",
-      "memberBytes": 2490043,
+      "memberSha256": "021631ff4f0286291485da1925295800be45b5c7b719a799f9d00754a08956cb",
+      "memberBytes": 2490547,
       "original": {
         "file": "activity_[uc]act13d0.dat",
         "bytes": 1926677,
@@ -53154,7 +53154,7 @@
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/delta.json",
       "bytes": 68694,
-      "sha256": "7c3245b5ed81522bc38eaf69f2832d39d836cba1431ccd21ec68b80ec0a81fc5"
+      "sha256": "f7a9dd000b12f597de685a780c910eb5cdd230617f1b87abc669f26df2a50009"
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/gamedata_levels_activities_act13d0.dat",
@@ -53462,8 +53462,8 @@
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/patches.zip",
-      "bytes": 154849,
-      "sha256": "d98e74411d4c7eb924b80929cb55f421e503da949393919a0d7ceca08adb7b5c"
+      "bytes": 155913,
+      "sha256": "b56b53ce673d8be45900a62de54060a675816c2bf7aa659a9fd4dbbc0893a32b"
     },
     {
       "path": "26-12-23-16-37-55-8b044afc84dd58a2/scenes_activities_act13d0_level_act13d0_01_level_act13d0_01.dat",
@@ -55565,7 +55565,7 @@
     {
       "path": "26-12-23-16-37-55-3f9b8dee0b562bb3/delta.json",
       "bytes": 5941,
-      "sha256": "4cf99276eebc388a767ce48714cc9b915a3de52fe3f38cbae8625d2f190046e7"
+      "sha256": "f85f05c8b93e3c18c61e5715125cc60aa6dec8d3a002ece68270a100bc206e29"
     },
     {
       "path": "26-12-23-16-37-55-3f9b8dee0b562bb3/local_history_act6sre_activity_commonassets.dat",
@@ -55587,8 +55587,8 @@
       "path": "26-12-23-16-37-55-3f9b8dee0b562bb3/local_history_act6sre_arts_ui_stage_[uc]homeentry.dat",
       "cdnVersion": "21-07-19-08-52-45-d4be51",
       "member": "local/history/act6sre/arts_ui_stage_[uc]homeentry.ab",
-      "memberSha256": "4db67cc402a14a3c0b4b6d0e3b492c86c4bb98bd8249b37968b7e65d6e6449ce",
-      "memberBytes": 1386226,
+      "memberSha256": "dcab353a80fb28310947fffa970dbeac8b3a21c4210a98035bcd291d27b96809",
+      "memberBytes": 1386698,
       "original": {
         "file": "arts_ui_stage_[uc]homeentry.dat",
         "bytes": 1236028,
@@ -55617,15 +55617,15 @@
     },
     {
       "path": "26-12-23-16-37-55-3f9b8dee0b562bb3/patches.zip",
-      "bytes": 61395,
-      "sha256": "b23753725c49b8e496d78f6213a9ca88b35657a9781e6f3da0a0ad3dfe92fd67"
+      "bytes": 61859,
+      "sha256": "5c87d84f2087aa0e28fa755ecd95efd6f3302d6ebd6d052f5e70c1140f96a4c0"
     },
     {
       "path": "26-12-23-16-37-55-ff0d61d71018a600/activity_[uc]act17d5.dat",
       "cdnVersion": "21-03-31-08-05-16-bca992",
       "member": "activity/[uc]act17d5.ab",
-      "memberSha256": "e02a5946e0529532be1913682b40817e218716f4b67e7a43d9c686cb6097d0e8",
-      "memberBytes": 2467633,
+      "memberSha256": "f5b57a7f7ddf5eba10226a053ed8e209e557aeba69b0002142e773e60b2ad321",
+      "memberBytes": 2600323,
       "original": {
         "file": "activity_[uc]act17d5.dat",
         "bytes": 1891714,
@@ -55657,7 +55657,7 @@
     {
       "path": "26-12-23-16-37-55-ff0d61d71018a600/delta.json",
       "bytes": 6656,
-      "sha256": "ca88ba1aefde6f0a2f07f57c252749ed5faeabe90769df1b602b7d173075544c"
+      "sha256": "044facd0c2c286d2b0cbcce73e045f359c3293ed42cc5fdba3eedeb9b6a95ad2"
     },
     {
       "path": "26-12-23-16-37-55-ff0d61d71018a600/local_history_act17d5_ui_[uc]stage.dat",
@@ -55677,8 +55677,8 @@
     },
     {
       "path": "26-12-23-16-37-55-ff0d61d71018a600/patches.zip",
-      "bytes": 46358,
-      "sha256": "752a62ca320244d1a07d5e13d00dfb55e37f5cee990333e1a2a2a2bd36f43eb0"
+      "bytes": 71984,
+      "sha256": "680999ddff7372acaf4ee09e364daa37cbd8aea251fb3c4b2362d6544237e2a4"
     },
     {
       "path": "26-12-23-16-37-55-e5a1a2fb75f4e516/activity_[uc]act9sre.dat",
@@ -55875,8 +55875,8 @@
       "path": "26-12-23-16-37-55-751706da1a778e6a/activity_[uc]act13d2.dat",
       "cdnVersion": "20-09-27-11-52-42-b18257",
       "member": "activity/[uc]act13d2.ab",
-      "memberSha256": "82416154bb075eb954b280d2b12f94dc12cdc8500a55c27a670ea2182ab4cc7e",
-      "memberBytes": 3155956,
+      "memberSha256": "685b00655ac906ff06c0aa36bf2a8ad8bf1dbb014a8599a1e6167b99c90ac132",
+      "memberBytes": 3156468,
       "original": {
         "file": "activity_[uc]act13d2.dat",
         "bytes": 2462158,
@@ -55962,7 +55962,7 @@
     {
       "path": "26-12-23-16-37-55-751706da1a778e6a/delta.json",
       "bytes": 9817,
-      "sha256": "4760b24bfc009008951e8bca3d849e5af17fd779dd691d60012e79a7a6b05ae7"
+      "sha256": "425c92d6c90b6eed96a93909ea0ef84b1148c052f58a9adab2af1f10c43ed280"
     },
     {
       "path": "26-12-23-16-37-55-751706da1a778e6a/local_history_act13d2_ui_[uc]stage.dat",
@@ -55982,15 +55982,15 @@
     },
     {
       "path": "26-12-23-16-37-55-751706da1a778e6a/patches.zip",
-      "bytes": 38778,
-      "sha256": "923101faac093ef42d056228e7fb5adbc7ef54841004247dbc281e3429ed11a3"
+      "bytes": 39275,
+      "sha256": "531832fd93e964968b4a5220221443f549f33bf587942fa5dc1f286bba5db499"
     },
     {
       "path": "26-12-23-16-37-55-beb84069aed46332/activity_[uc]act14d7.dat",
       "cdnVersion": "20-12-03-13-59-31-3e5668",
       "member": "activity/[uc]act14d7.ab",
-      "memberSha256": "28acdb2ba474ebb392b6dc9a53aa2150d6b92611520daea1ae3b58a02c7d1d89",
-      "memberBytes": 3081869,
+      "memberSha256": "5204f84332d076cc124444eb20eefb2ebc8592992818b4ceaa326647258235b2",
+      "memberBytes": 3148957,
       "original": {
         "file": "activity_[uc]act14d7.dat",
         "bytes": 2345476,
@@ -56013,7 +56013,7 @@
     {
       "path": "26-12-23-16-37-55-beb84069aed46332/delta.json",
       "bytes": 6801,
-      "sha256": "8329e1afc202439f0a0a4d849952f7fb47e7193ca0024d658a45311675dc8803"
+      "sha256": "3648cae3acf50ddd4d943e82640a862a71b4a585040eafce402e0890400fc08b"
     },
     {
       "path": "26-12-23-16-37-55-beb84069aed46332/local_history_act14d7_ui_[uc]stage.dat",
@@ -56033,8 +56033,8 @@
     },
     {
       "path": "26-12-23-16-37-55-beb84069aed46332/patches.zip",
-      "bytes": 43796,
-      "sha256": "6ea5cef910f1009cf4bef126e24012719a1f59eb03db35909ea2c74aac04cde0"
+      "bytes": 66944,
+      "sha256": "96f2d4f420e982f68ade1d95626c7992c042ba405775595203319ede2a965c0f"
     },
     {
       "path": "26-12-23-16-37-55-50a1cb76b026c384/activity_[uc]act2mine.dat",

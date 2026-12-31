@@ -41,6 +41,7 @@ COMMON_TASKS = {
         "FreeGainCharacter", "UseGold", "KillBoss", "HelpfulGainCharacter",
     ), lambda row: True),
     "PassNodeType": lambda row: row["paramList"][1] == "INCIDENT",
+    "GainItem": lambda row: row["paramList"][1] == "ACTIVE_TOOL",
 }
 
 

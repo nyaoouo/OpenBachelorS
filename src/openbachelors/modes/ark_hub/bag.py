@@ -28,15 +28,15 @@ def briefs(progress, ids):
 def document(progress):
     return message(
         _creatures(progress, progress["creatures"]), _collection(progress, progress["collection"]),
-        _squads(progress, progress["squads"]), progress["following"], 0, 0,
+        _squads(progress, progress["squads"]), progress["following"], *progress["offer"],
     )
 
 
 def change(progress, creatures=(), deleted=(), templates=(), squads=()):
-    """The message about changed rows. The client takes the following creature as the total each time."""
+    """The message about changed rows. The client takes the following creature and the offer as totals each time."""
     return message(
         _creatures(progress, creatures), list(deleted), _collection(progress, templates),
-        _squads(progress, squads), progress["following"], 0, 0,
+        _squads(progress, squads), progress["following"], *progress["offer"],
     )
 
 
@@ -56,14 +56,23 @@ def follow(progress, body):
 
 
 def delete(progress, body):
-    gone = [number for number in numbers(body, 1) if progress["creatures"].pop(str(number), None)]
+    gone = [number for number in numbers(body, 1) if str(number) in progress["creatures"]]
+    return change(progress, deleted=gone, squads=take(progress, gone))
+
+
+def take(progress, gone):
+    """Remove creatures of the bag; returns the squads they left."""
+    for number in gone:
+        progress["creatures"].pop(str(number), None)
     if progress["following"] in gone:
         progress["following"] = 0
+    if progress["offer"][1] in gone:
+        progress["offer"] = [0, 0]
     touched = [key for key, squad in progress["squads"].items() if set(squad.values()) & set(gone)]
     for key in touched:
         squad = progress["squads"][key]
         progress["squads"][key] = {slot: number for slot, number in squad.items() if number not in gone}
-    return change(progress, deleted=gone, squads=touched)
+    return touched
 
 
 def set_squads(progress, body):

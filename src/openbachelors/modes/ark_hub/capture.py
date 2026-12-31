@@ -59,7 +59,7 @@ class Encounter:
         return message(briefs, self.stage, WILD)
 
 
-def _persona(traits=None):
+def persona(traits=None):
     bits = [mask for mask, _ in story.dex()["traitData"] if traits is None or traits >> int(mask) & 1]
     return 1 << int(random.choice(bits))
 
@@ -84,7 +84,7 @@ def _pick(map_id, guarded, rule):
 
 def guide():
     row = story.rules()["guide"]
-    return Encounter(row["stage"], [(template, _persona()) for template in row["creatures"].copy()], guide=True)
+    return Encounter(row["stage"], [(template, persona()) for template in row["creatures"].copy()], guide=True)
 
 
 def meet(progress, map_id, habitat):
@@ -96,7 +96,7 @@ def meet(progress, map_id, habitat):
         species = [_pick(map_id, habitat.guarded, rule)] * count
     else:
         species = [_pick(map_id, habitat.guarded, rule) for _ in range(count)]
-    return Encounter(_stage(map_id, habitat.guarded, rule), [(each, _persona(rule.get("traits"))) for each in species])
+    return Encounter(_stage(map_id, habitat.guarded, rule), [(each, persona(rule.get("traits"))) for each in species])
 
 
 def _stage(map_id, guarded, rule):
@@ -131,7 +131,7 @@ def bring_out(number, map_id, habitat, position, rule, now):
     template = _pick(map_id, habitat.guarded, rule)
     x, z = habitat.near(position[0], position[2])
     return Unit(
-        number, map_id, habitat, (template, _persona(rule.get("traits"))), _stage(map_id, habitat.guarded, rule),
+        number, map_id, habitat, (template, persona(rule.get("traits"))), _stage(map_id, habitat.guarded, rule),
         (x, position[1], z), now + story.rules()["summoned"]["seconds"],
     )
 

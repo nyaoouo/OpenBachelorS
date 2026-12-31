@@ -25,7 +25,7 @@ def requested():
 
 def published():
     active = active_resources()
-    return active is not None and active.settings.get("classicIcons") is True
+    return active is not None and active.settings.get("classicIcons") == archive()["hash"]
 
 
 def classic_icon(contract_id, near):

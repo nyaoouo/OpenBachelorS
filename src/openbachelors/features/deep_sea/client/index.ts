@@ -1,6 +1,7 @@
 const HOOK_NAME = "deep_sea_chests";
 const PERMANENT_GROUP = "permanent_sub_4_Stultifera_Navis";
 const COMPASS = "act17side_token_compass";
+const RERUN = "act17sre";
 
 // [placeId, x, y]: the place holders of the event maps (activity_[uc]act17sre) which the permanent zone prefabs lack.
 const PLACES: Record<string, [string, number, number][]> = {
@@ -141,6 +142,17 @@ function install(): void {
         }
         return view;
     };
+
+    // After a battle or a story the map is drawn before the event page under it is loaded, and the counter finds no activity.
+    try {
+        const activityId = cs.class("Torappu.UI.DeepSeaRP.DeepSeaRPCoinView").method<Il2Cpp.String>("get_activityId", 0);
+        activityId.implementation = function (): Il2Cpp.String {
+            const id = (this as Il2Cpp.Object).method<Il2Cpp.String>("get_activityId", 0).invoke();
+            return id.content ? id : Il2Cpp.string(RERUN);
+        };
+    } catch (error) {
+        report("compasses", error);
+    }
 
     try {
         const detail = cs.class("Torappu.UI.DeepSeaRP.DeepSeaRPNodeDetailView");

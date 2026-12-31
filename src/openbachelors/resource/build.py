@@ -628,7 +628,8 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  gachaInertiaPoolIds=list(inertia_pool_ids), roguelikeMonthInertia=rogue_month_inertia,
                  campaignInertia=campaign_inertia,
                  growthCostEffective=growth_cost is not None and growth_reason is None,
-                 growthCostReason=growth_reason, classicIcons=None if plan.icons is None else bool(icons))
+                 growthCostReason=growth_reason,
+                 classicIcons=None if plan.icons is None else bool(icons) and rune_icon.archive()["hash"])
     added.update(garrison.append(patches, plan.garrison, stock, sources, acquired, members, _read_object, plan.window))
     for name in added.get("garrisonMissing", ()):
         if not garrison.record()["bundles"].get(name, {}).get("localOnly"):

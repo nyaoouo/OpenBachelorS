@@ -20,7 +20,7 @@ MONTHLY = Monthly(
         "OpenRoad": lambda row: True,
         "UseAlchemy": lambda row: True,
         "TempUpgrade": lambda row: True,
-        "PassNodeType": lambda row: row["paramList"][1] == "SACRIFICE",
+        "PassNodeType": lambda row: row["paramList"][1] in ("SACRIFICE", "ENTERTAINMENT"),
     },
     task_open=sacrifice_task_open("rogue_4_outbuff_9"),
     task_count=_task_count,

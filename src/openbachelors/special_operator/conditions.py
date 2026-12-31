@@ -112,10 +112,10 @@ def _elite_with_char(run, params):
 
 
 def _named_event(run, params):
-    battles = [fact for fact in run.facts("battle_finish") if fact["stageId"] == params[4]]
-    seen = sum(fact.get("events", {}).get(params[5], 0) for fact in battles)
-    # LOCAL fallback, as the report key is not verified: the stage won with the operator in the squad.
-    return seen or int(any(fact["won"] and run.char_id in fact.get("squad", ()) for fact in battles))
+    return sum(
+        fact.get("events", {}).get(params[5], 0)
+        for fact in run.facts("battle_finish") if fact["stageId"] == params[4]
+    )
 
 
 def _promotions(run, params):

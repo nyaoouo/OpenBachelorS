@@ -1,4 +1,5 @@
 [
   {"target": "/reopen", "class": "生成", "source": "Unit 217. Local reopening of 哗啦啦祈愿牌. activity_table.basicInfo.act1flip, homeActConfig and dynActs.act1flip supply the original schedule and activity data.", "recorded": "2026-12-30"},
-  {"target": "/restoration", "class": "生成", "source": "CN Android 23-03-10-19-53-58-216e5f, activity/[uc]act1flip.ab. The archived dialog, cards and lucky panel use the original entry. The expired ten-pull is omitted without replacement. Only the avatar is granted. No map or terminal hubs.", "recorded": "2026-12-30"}
+  {"target": "/restoration", "class": "生成", "source": "CN Android 23-03-10-19-53-58-216e5f, activity/[uc]act1flip.ab. The archived dialog, cards and lucky panel use the original entry. The expired ten-pull is omitted without replacement. Only the avatar is granted. No map or terminal hubs.", "recorded": "2026-12-30"},
+  {"target": "/restoration/hiddenPageTables", "class": "生成", "source": "activity_table.dynActs.act1flip.apSupplyOutOfDateDict holds 1679860799 (2023-03-27 03:59), which ActFlipMainDlg prints at the bottom. A reopened event gives the item an end that depends on the first login of the save, so the client table leaves the date out. ActFlipMainDlg shows no line without it.", "recorded": "2026-12-31"}
 ]

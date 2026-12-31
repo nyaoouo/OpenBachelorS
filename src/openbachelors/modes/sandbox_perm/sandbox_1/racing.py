@@ -1,5 +1,6 @@
 from math import isfinite
 
+from ...run_economy import economy
 from ....util import run_random as random
 from ....const.filepath import SANDBOX_TMPL_JSON
 from ....util.const_json_loader import const_json_loader
@@ -191,9 +192,20 @@ def learn_racer_talent(world, request):
     return {"instId": key, "talent": talent}
 
 
+def _talent(talent_id):
+    """The blackboard of a learned talent: the client's ability for it by `key`, and the numbers that ability reads."""
+    ability, numbers = economy("race.talents").get(talent_id, (None, None))
+    if ability is None:
+        return None
+    pairs = [{"key": "key", "value": 0, "valueStr": ability}]
+    return pairs + [{"key": key, "value": value, "valueStr": None} for key, value in numbers.items()]
+
+
 def _race_response(start):
-    # Saves hold talent IDs. Battle skills require blackboards absent from the talent table.
-    racers = [dict(row, skill={"born": None, "learned": None}) for row in start["racers"]]
+    # Saves hold talent ids. The enemies of the client have the inborn talents already.
+    racers = [
+        dict(row, skill={"born": None, "learned": _talent(row["skill"]["learned"])}) for row in start["racers"]
+    ]
     return dict(start, racers=racers)
 
 
@@ -310,10 +322,10 @@ def finish_race(world, request):
     if world._game() is None or world._game()["day"] != attempt["day"]:
         return special_error("Reclamation race is no longer active")
     racing_data = request.get("racingData")
-    give_up = result.get("giveUp") == 1
-    ranks = [] if give_up else _ranks(
-        racing_data.get("record") if isinstance(racing_data, dict) else None, attempt,
-    )
+    times = racing_data.get("record") if isinstance(racing_data, dict) else None
+    # Leaving before a racer is in sends no times.
+    give_up = result.get("giveUp") == 1 or times == {}
+    ranks = [] if give_up else _ranks(times, attempt)
     if ranks is None:
         return special_error("Incomplete Reclamation racing times")
     racer, node_id = attempt["racer"], attempt["node"]

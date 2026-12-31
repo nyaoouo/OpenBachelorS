@@ -15,7 +15,7 @@ from ...util.helper import get_username_by_token
 from ...util.player_data import PlayerData
 from ...util.profile_store import get_opening_profile_lock, get_opening_profile_path
 from ..listener import Listener, reset
-from . import bag, capture, item, story, wire
+from . import bag, capture, item, pictures, story, trade, wire
 from . import duel as duels
 from .scene import Hall, pairs
 from .wire import fields, frame, lists, message
@@ -144,8 +144,9 @@ async def _progress(visit):
 async def _enter(visit):
     async with _progress(visit) as progress:
         story.begin_visit(progress)
+        answered = trade.answer(progress, visit.uid, int(faketime()))
         visit.hall = Hall(visit.uid, visit.player, progress)
-    return frame(wire.ENTERED, visit.hall.enter())
+    return frame(wire.ENTERED, visit.hall.enter()) + (frame(wire.TRADE_STATE, answered[1]) if answered else b"")
 
 
 def _standing(hall):
@@ -159,7 +160,7 @@ def _changed(hall, change, result_page=False):
     if "items" in change and not result_page:
         out += frame(wire.TOAST, message(ITEM_REWARD, pairs(change["items"])))
     if "pixel" in change:
-        out += frame(wire.PIXELS, message(*[None] * 7, [change["pixel"]]))
+        out += frame(wire.PIXELS, pictures.change(hall.progress, int(faketime()), staff=[change["pixel"]]))
         out += frame(wire.TOAST, message(PIXEL_REWARD, None, None, change["pixel"]))
     return out
 
@@ -348,9 +349,51 @@ async def _change_scene(visit, body):
     return entered and frame(wire.ENTERED, entered) + _standing(visit.hall)
 
 
+async def _offer(visit, body):
+    async with _progress(visit) as visit.hall.progress:
+        trade.offer(visit.hall.progress, body)
+        answered = trade.answer(visit.hall.progress, visit.uid, int(faketime()))
+        kept = bag.change(visit.hall.progress)
+    if answered is None:
+        return frame(wire.CREATURES, kept)
+    return frame(wire.CREATURES, answered[0]) + frame(wire.TRADE_STATE, answered[1])
+
+
+async def _trades(visit, body):
+    """The requests of other visitors, of which there are none."""
+    return frame(wire.TRADES_RESP, message(None, fields(body).get(1, 0)))
+
+
 async def _upload_token(visit, head, body):
-    """Refuse to keep a drawn picture: without a token the client says at once that saving failed."""
-    return frame(wire.PIXEL_TOKEN_RESP, head + message(REQUEST_FAILED))
+    """Without a token the client says that saving failed; with one it sends the picture over HTTP."""
+    async with _progress(visit) as visit.hall.progress:
+        credential = pictures.upload_token(visit.hall.progress, body, int(faketime()))
+    code = REQUEST_FAILED if credential is None else wire.OK
+    return frame(wire.PIXEL_TOKEN_RESP, head + message(code, credential))
+
+
+async def _publish_picture(visit, head, body):
+    number, now = fields(body)[1], int(faketime())
+    async with _progress(visit) as visit.hall.progress:
+        done = pictures.publish(visit.hall.progress, number, now)
+    out = frame(wire.PIXELS, pictures.change(visit.hall.progress, now, altered=[number])) if done else b""
+    return out + frame(wire.PUBLISH_PIXEL_RESP, head + message(wire.OK if done else REQUEST_FAILED))
+
+
+async def _delete_picture(visit, head, body):
+    number = fields(body)[1]
+    async with _progress(visit) as visit.hall.progress:
+        pictures.delete(visit.hall.progress, number)
+    out = frame(wire.PIXELS, pictures.change(visit.hall.progress, int(faketime()), deleted=[number]))
+    return out + frame(wire.DELETE_PIXEL_RESP, head + message(wire.OK))
+
+
+def _album(change):
+    async def handle(visit, body):
+        async with _progress(visit) as visit.hall.progress:
+            changed = change(visit.hall.progress, body, int(faketime()))
+        return changed and frame(wire.PIXELS, changed)
+    return handle
 
 
 async def _settings(visit, body):
@@ -381,12 +424,16 @@ REQUESTS = {
     wire.INTERACT: _interact, wire.SUBMIT_ACTOR_OP: _submit, wire.CAPTURE_INFO: _capture_info,
     wire.START_CAPTURE: _start_capture, wire.END_CAPTURE: _end_capture, wire.USE_ITEM: _use_item, wire.SHOP: _shop,
     wire.BUY: _buy, wire.JOIN_DUEL: _join_duel, wire.START_DUEL: _start_duel, wire.PIXEL_TOKEN: _upload_token,
+    wire.PUBLISH_PIXEL: _publish_picture, wire.DELETE_PIXEL: _delete_picture,
 }
 MESSAGES = {
     wire.MOVE: _move, wire.CHANGE_SCENE: _change_scene, wire.LIKE_CREATURE: _bag(bag.like),
     wire.FOLLOW_CREATURE: _bag(bag.follow), wire.DELETE_CREATURES: _bag(bag.delete), wire.SET_SQUADS: _bag(bag.set_squads),
     wire.DUEL_LOADED: _duel_loaded, wire.DUEL_PREPARE: _duel_prepare, wire.DUEL_RESULT: _duel_result,
     wire.LEAVE_DUEL: _leave_duel, wire.SETTINGS: _settings, wire.OUTLOOK: _outlook,
+    wire.PRESET_TRADE: _offer, wire.TRADES: _trades, wire.PIXEL_UPLOADED: _album(pictures.uploaded),
+    wire.SHOW_PIXEL: _album(pictures.show("display")), wire.SHOW_ALBUM_PIXEL: _album(pictures.show("album")),
+    wire.SHOW_PIXEL_NAME: _album(pictures.show("name")), wire.HIDE_PIXEL: _album(pictures.show("hide")),
 }
 
 
@@ -431,6 +478,10 @@ async def _serve(reader, writer):
             await asyncio.wait_for(reader.read(), REJOIN_SECONDS)
         return
     try:
+        if visit.hall:
+            # A picture may have been uploaded over HTTP since.
+            async with _progress(visit) as visit.hall.progress:
+                pass
         _welcome(visit, kind, writer)
         await writer.drain()
         while True:

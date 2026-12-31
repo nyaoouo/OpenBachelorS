@@ -3,6 +3,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import md5, sha256
 from io import BytesIO
+from pathlib import Path
 from struct import pack, pack_into
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
@@ -22,6 +23,8 @@ from ..resource.stock_base import StockError
 
 
 SEASONS_DATA = "data/opening_crisis_seasons.json"
+CARDS = Path("data/crisis_home_cards/cards.ab")
+CARD_BUNDLE = "arts/ui/stage/crisis_home_cards.ab"
 GACHA_VERSION_MARKER = "f"
 SCRIPTS = (
     (-9056857990360666414, "CrisisV2SeasonAtlasResHolder", "3db7f91ef10e7fac6a9a663a22e4773c"),
@@ -51,6 +54,11 @@ class CrisisSeason(Entry):
     @property
     def theme_bundle(self) -> str:
         return f"spritepack/ui_zone_home_theme_{self.id}.ab"
+
+    @property
+    def card(self) -> str:
+        """Address of the terminal card, which the client draws at native size; `img_home` is too large for it."""
+        return f"arts/ui/stage/[uc]homeentry/{self.id}"
 
     @property
     def art(self) -> Mapping[str, tuple[str, str, int, int]]:
@@ -274,6 +282,10 @@ def resource_addresses(directory, entries, asset_root):
         yield f"{directory}/{stem}", stem.rsplit("/", 1)[-1], f"{asset_root}{directory}/{entry}"
 
 
+def card_route(season):
+    return season.card, season.id, f"dyn/{season.card}.png"
+
+
 def extend_crisis_index(index, seasons):
     reader = gacha_history
     data = index[reader.PAYLOAD_OFFSET:]
@@ -282,7 +294,7 @@ def extend_crisis_index(index, seasons):
         number for number, bundle in enumerate(bundles)
         if reader.string(data, reader.field(data, bundle, 0)) == gacha_linkage_asset.entry_name()
     )
-    additions = []
+    additions = [(CARD_BUNDLE, tuple(card_route(season) for season in seasons), 0, [], [])]
     for season in seasons:
         additions.append((
             season.bundle, tuple(resource_addresses(season.directory, season.assets, season.asset_root)),
@@ -313,13 +325,12 @@ def build_season_table(seasons):
 def build_entry_hub(source, seasons):
     hub = None
     for season in seasons:
-        image = f"{season.directory}/entry/img_home"
         if hub is None:
-            hub = entry_hub.build_asset(source, season.id, image)
+            hub = entry_hub.build_asset(source, season.id, season.card)
             continue
         with ZipFile(BytesIO(hub)) as archive:
             bundle = archive.read(entry_hub.entry_name())
-        hub = entry_hub.build_bundle(entry_hub.entry_name(), bundle, season.id, image)
+        hub = entry_hub.build_bundle(entry_hub.entry_name(), bundle, season.id, season.card)
     return hub
 
 
@@ -356,6 +367,10 @@ def publish_manifest(res_version, manifest, index_path, scripts_path):
             raise ValueError(f"Resource archive size does not match its manifest: {name}")
         read_bundle(path, entry)
         manifest["abInfos"].append(entry)
+    cards = gacha_bundle.pack_asset(CARD_BUNDLE, *gacha_bundle.read_bundle(CARDS.read_bytes()), stable=True)
+    entry = dict(name=CARD_BUNDLE, cid=next_cid + len(art))
+    replace_asset_entry(entry, cards)
+    manifest["abInfos"].append(entry)
 
     digest = md5(index).hexdigest()
     name = digest + ".idx"
@@ -371,5 +386,6 @@ def publish_manifest(res_version, manifest, index_path, scripts_path):
     schedule.write_atomic(asset_path(res_version, get_asset_filename(gacha_linkage_asset.entry_name())), scripts)
     schedule.write_atomic(asset_path(res_version, get_asset_filename(table_entry())), season_table)
     schedule.write_atomic(asset_path(res_version, hub_filename), hub)
+    schedule.write_atomic(asset_path(res_version, get_asset_filename(CARD_BUNDLE)), cards)
     schedule.write_atomic(asset_path(res_version, "hot_update_list.json"), json.dumps(manifest).encode())
     return manifest

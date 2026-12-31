@@ -127,15 +127,17 @@ def crisis_patch(
         FieldEdit(scripts, "mono-script", (path_id,), None, mono_script(name, properties, "Torappu.UI.CrisisV2").hex())
         for path_id, name, properties in crisis.SCRIPTS
     ]
+    cards = crisis.CARD_BUNDLE
+    edits.extend((AddBundle(cards, crisis.CARDS.read_bytes()), BundleIndexEdit(cards, None, BundleRoute(cards))))
     for season in seasons:
         window = crisis.locate_window(data, season)
         edits.extend(
             FieldEdit(table, "flatbuffer-i64", (offset,), unpack_from("<q", data, offset)[0], value)
             for offset, value in ((window, LOCAL_CATALOG_START), (window + 8, LOCAL_CATALOG_REWARD_END))
         )
-        edits.append(FieldEdit(
-            hub, ENTRY_HUB_COMPILER, (HUB_ADDRESS, season.id), None, f"{season.directory}/entry/img_home",
-        ))
+        edits.append(FieldEdit(hub, ENTRY_HUB_COMPILER, (HUB_ADDRESS, season.id), None, season.card))
+        address, asset, path = crisis.card_route(season)
+        edits.append(AddressEdit(address, None, AssetRoute(address, cards, asset, path)))
         for name, directory, assets, dependencies in (
             (season.bundle, season.directory, season.assets, (scripts,) if season.shared_scripts else ()),
             (season.theme_bundle, "arts/ui/stage/hometheme", (f"{season.id}.png",), ()),

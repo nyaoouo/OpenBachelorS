@@ -3,7 +3,8 @@
 from math import dist
 import random
 
-from . import bag, capture, story
+from ...util.faketime import faketime
+from . import bag, capture, pictures, story
 from .wire import fields, int32, message
 
 
@@ -77,7 +78,7 @@ class Hall:
         progress = self.progress
         tasks = message(pairs(progress["vars"]), progress["dailyTs"])
         attributes = message([self._area(), *pairs(progress["settings"])])
-        pixels = message(None, None, None, None, None, progress["pixels"])
+        pixels = pictures.document(progress, int(faketime()))
         lure = message([message(*progress["lure"])] if progress["lure"] else [])
         functions = message(pairs(progress["functions"]))
         return tasks, attributes, bag.document(progress), message(*self._items()), pixels, lure, functions
