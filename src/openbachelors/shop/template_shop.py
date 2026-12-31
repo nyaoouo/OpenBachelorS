@@ -1,3 +1,4 @@
+from ..char_build.letter import letter_gap, token_letter
 from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, SKIN_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..medals.activity import award_historical_shop_skin_medal, record_opening_side_story_medal_spend
@@ -115,6 +116,21 @@ def _adopt_token_goods(shop, shop_id, progress_id, step_count):
         _set_progress(shop, progress_id, bought, step_count)
 
 
+def _letter_row(player_data, shop, shop_id, row, letter):
+    """A letter for the price of the tokens still missing; at full potential the tokens, which still pay certificates."""
+    progress_id, prices = f"{shop_id}_{row['id']}_steps", row["prices"].copy()
+    _adopt_token_goods(shop, shop_id, progress_id, len(prices))
+    order, count = _progress_state(shop, progress_id)
+    left = prices[order - 1 + count:]
+    if not _bought_count(shop, f"{shop_id}_{letter}"):
+        gap, inventory = letter_gap(player_data, letter), player_data["inventory"]
+        if gap == 0:
+            return row
+        held = inventory[row["id"]] if row["id"] in inventory else 0
+        left = left[:max(0, gap - held)]
+    return {"id": letter, "price": sum(left), "limit": 1} if left else None
+
+
 def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_id, timestamp):
     items = const_json_loader[ITEM_TABLE]["items"]
     furniture = const_json_loader[BUILDING_DATA]["customData"]["furnitures"]
@@ -123,6 +139,10 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
     goods, progress_goods = {}, {}
     replicas = replicate_rows(activity_id)
     for index, row in rows:
+        if "prices" in row and (letter := token_letter(row["id"], timestamp)) is not None:
+            row = _letter_row(player_data, shop, shop_id, row, letter)
+            if row is None:
+                continue
         item_id = row["id"]
         if item_id in items:
             entry = items[item_id]
