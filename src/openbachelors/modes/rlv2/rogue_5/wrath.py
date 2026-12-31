@@ -30,11 +30,40 @@ def _held(current):
     return module["wrath"]["wraths"].copy() if "wrath" in module else []
 
 
-def _draw(grade, floor, held, buffs, facts):
-    limit = next(
+def _limit(buffs):
+    return next(
         int(field["value"]) for buff in buffs if buff["key"] == "wrath_num_limit"
         for field in buff["blackboard"] if field["key"] == "limit"
     )
+
+
+def gain_wrath(route, current, item):
+    held = _held(current)
+    held.append(item)
+    record_roguelike_fact(route.player_data, "wrath_gain", wrathId=item, floor=route.floor_number())
+    push(route.response, message("rlv2GotWrath", {"id": item}))
+    current["module"]["wrath"] = {"wraths": held, "newWrath": len(held) - 1}
+
+
+def trial_wrath(route):
+    """The 亥食 which a 存形失意 of this run may give, None when it gives none; its level follows the 难度."""
+    current = route.player_data["rlv2"]["current"]
+    group = economy("wrath.trial_group")
+    if not group or not plays_wrath(current):
+        return None
+    held = _held(current)
+    buffs = route.get_difficulty_buff_lst(current["game"]["modeGrade"])
+    if len(held) >= _limit(buffs) or any(_rows()[item]["group"] == group for item in held):
+        return None
+    params = {
+        field["valueStr"] for buff in buffs if buff["key"] == "set_choice_dynamic_param"
+        for field in buff["blackboard"] if field["key"] == "key"
+    }
+    return next((f"{group}_{level}" for level in "abc" if f"ro5_lokk_wrath_{level}" in params), None)
+
+
+def _draw(grade, floor, held, buffs, facts):
+    limit = _limit(buffs)
     if len(held) >= limit or floor not in economy("wrath.floors")[limit]:
         return None
     rows = _rows()
@@ -135,13 +164,10 @@ class WrathRoute:
             return
         grade = current["game"]["modeGrade"]
         item = _draw(grade, floor, held, self.get_difficulty_buff_lst(grade), facts)
-        index = -1
         if item is not None:
-            index = len(held)
-            held.append(item)
-            record_roguelike_fact(self.player_data, "wrath_gain", wrathId=item, floor=floor)
-            push(self.response, message("rlv2GotWrath", {"id": item}))
-        current["module"]["wrath"] = {"wraths": held, "newWrath": index}
+            gain_wrath(self, current, item)
+        else:
+            current["module"]["wrath"] = {"wraths": held, "newWrath": -1}
 
     def path_walked(self, current):
         super().path_walked(current)
@@ -155,7 +181,4 @@ class WrathRoute:
         return buffs
 
 
-ENTRY = ThemeModule(
-    id="WRATH",
-    missing="普通探索已开放十组岁时、醒时塔和故肆改换。辰■与特殊招募路线的亥食尚未开放。",
-)
+ENTRY = ThemeModule(id="WRATH")

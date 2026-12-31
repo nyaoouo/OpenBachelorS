@@ -147,8 +147,8 @@ RELICS = (
     Relic(id=YAN_SCOPE, own_route=True),
     Relic(id=TOWER, handed_out=True),
     Relic(id="rogue_5_relic_richg_1", handed_out=True),
-    # 四时丹青毫 comes from 禳解 only (PRTS); 四方绘料 stays at random while the 禳解 of the floors is not built.
-    Relic(id="rogue_5_relic_cardg_2", handed_out=True),
+    # 四方绘料 and 四时丹青毫 come from 禳解 only (PRTS), that of a floor and that of 岁兽残识.
+    *(Relic(id=f"rogue_5_relic_cardg_{number}", handed_out=True) for number in (1, 2)),
     # PRTS: 烟烛 lies at a fixed place of the first shop.
     Relic(id="rogue_5_relic_legacy_151", handed_out=True),
     # 镇陵哨: on the first shelf behind the first floor.

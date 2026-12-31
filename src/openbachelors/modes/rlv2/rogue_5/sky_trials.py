@@ -13,6 +13,7 @@ from .sky_events import (
     lit_operators, show_scene,
 )
 from .sky_nodes import SkyNode
+from .wrath import gain_wrath, trial_wrath
 
 
 BOARD = "scene_ro5_bosslokk_enter"
@@ -56,7 +57,7 @@ KITS_3, CANDLES_2 = _at_least(KIT, 3), _few_candles
 LUCK = None  # 以代价寻天启: 5 ingots for a throw
 
 # 存形失意: its ways through as (choice, condition), the choice which leaves it open, the prizes as
-# {scene: (choice, relics)}. Of the ways of 以众志思结构 only the one without a 岁时 is listed.
+# {scene: (choice, relics)}.
 TRIALS = {
     "12": (((1, GOLD_50), (4, HOPE_6), (6, KITS_3)), 3, {1: (2, 2), 3: (5, 1)}),
     "13": (((1, GOLD_50), (4, LIMIT_10), (6, GOLD_15)), 3, {1: (2, 2), 3: (5, 1)}),
@@ -83,6 +84,13 @@ TRIALS = {
     "53": (((4, YAN_4), (3, LIMIT_10), (14, CANDLES_2)), 2, {1: (1, 1), 3: (8, 2)}),
     "54": (((4, YAN_4), (3, LIFE_3), (14, CANDLES_2)), 2, {1: (1, 1), 3: (8, 2)}),
     "56": (((2, YAN_4), (3, LUCK), (19, CANDLES_2)), 1, {1: (11, 2), 10: (20, 1)}),
+}
+# The prizes of 以众志思结构 with a 岁时, which take the place of the one of their scene: {trial: (scene, choices)},
+# the choices for the three levels, matched to them by their order [LOCAL].
+GIFTS = {
+    **dict.fromkeys(("15", "25", "35", "45"), (3, (5, 7, 8))),
+    **dict.fromkeys(("51", "52", "53", "54"), (3, (5, 6, 7))),
+    "56": (1, (4, 12, 13)),
 }
 LUCK_SIGNS = {"16": 11, "26": 24, "36": 28, "46": 32, "56": 36}  # the first of the four signs of its throws
 
@@ -118,8 +126,24 @@ def _luck(number):
     return choice_ids(family, {**wishes, 8: _scratch, 10: _lose_candle})
 
 
+def _gift(level):
+    """The condition of the prize with the 亥食 of this level; None: of the prize without one."""
+    def met(route):
+        wrath = trial_wrath(route)
+        return (wrath and wrath[-1]) == level
+    return met
+
+
+def _feed(route, key):
+    gain_wrath(route, route.player_data["rlv2"]["current"], trial_wrath(route))
+
+
 EFFECTS = {
     LEAVE: _stay_open, **{choice: effect for number in LUCK_SIGNS for choice, effect in _luck(number).items()},
+    **{
+        choice: _feed for number, (_, gifts) in GIFTS.items()
+        for choice in choice_ids(f"lokk{number}", dict.fromkeys(gifts))
+    },
     **choice_ids("lokksp", {SCOUTS: lambda route, key: route.enrol_event(f"choice_ro5_lokksp_{SCOUTS}")}),
 }
 
@@ -135,9 +159,18 @@ def _trial(number):
     }
     if lucky:
         scenes.update({3: (5, 6), 4: ((7, ((GOLD, 10),)),), 5: ((8, ((SHIELD, 4),)), 9), 6: (10,)})
+    conditions = {choice: met for choice, met in ways if met is not LUCK}
+    effects = (5, 6, 8, 10) if lucky else ()
+    if number in GIFTS:
+        scene, gifts = GIFTS[number]
+        plain, count = prizes[scene]
+        scenes[scene] += tuple((gift, ((RANDOM_RELIC, count),)) for gift in gifts)
+        conditions[plain] = _gift(None)
+        conditions.update(zip(gifts, map(_gift, "abc")))
+        effects += gifts
     rows = event(
-        f"lokk{number}", scenes, conditions={choice: met for choice, met in ways if met is not LUCK},
-        effects=(5, 6, 8, 10) if lucky else (), unpassed=(leave, 9) if lucky else (leave,),
+        f"lokk{number}", scenes, conditions=conditions, effects=effects,
+        unpassed=(leave, 9) if lucky else (leave,),
     )
     if lucky:
         # The last scene of a failed throw leaves the node open as well.

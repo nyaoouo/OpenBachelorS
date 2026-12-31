@@ -14,6 +14,14 @@ TALISMAN = "enemy_2101_dyspll"
 ANIMATED = {"selector.tag": "animated"}
 HOLDER = "rogue_5_character_in_candle_holder_common_buff"
 SLEEP = global_row("rogue_5_enemy_take_damage_random_sleep", prob=0.01, sleep=5, **ALL_ENEMIES)
+# 辰■: black shapes, as no prefab only hides an operator. The client's prefab is spelled like this; the official
+# server's choice is not known.
+HIDDEN = ("char_ability_new", {"key": "rogue_3_SetSpineColorBalck"})
+
+
+def _fed(key, interval):
+    """亥食: `key` gives one SP for each operator of 岁 every `interval` seconds."""
+    return global_row(key, sp_value=1, cnt=0, interval=interval, **PROFESSIONS)
 
 
 def _rows():
@@ -34,6 +42,9 @@ def _rows():
               for kind in ("phy", "mag", "pure")),
             global_row("enemy_damage_scale[ep]", ep_damage_scale=1.05),
         ),
+        "rogue_5_wrath_11_d": (HIDDEN, ("level_init_cost_add", {"value": 3})),
+        # Awake it feeds every operator, not the ones of 岁 alone.
+        "rogue_5_wrath_12_d": (_fed("rogue_5_sp_recovery_with_tag[exclude_self]", 3),),
     }
     for i, suffix in enumerate(("a", "b", "c")):
         scale = (1.1, 1.2, 1.3)[i]
@@ -61,6 +72,8 @@ def _rows():
             ),
         )
         rows[f"rogue_5_wrath_10_{suffix}"] = (SLEEP,)
+        rows[f"rogue_5_wrath_11_{suffix}"] = (HIDDEN,)
+        rows[f"rogue_5_wrath_12_{suffix}"] = (_fed("rogue_5_sp_recovery_with_tag", (4, 3, 2)[i]),)
     return rows
 
 

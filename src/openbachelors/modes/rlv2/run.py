@@ -1553,16 +1553,14 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             }
 
     def get_next_relic_id(self):
-        relic_idx = 0
-        while True:
-            relic_id = f"r_{relic_idx}"
-            if (
-                relic_id
-                not in self.player_data["rlv2"]["current"]["inventory"]["relic"]
-            ):
-                break
-            relic_idx += 1
-        return relic_id
+        """No number twice in a run: the client keeps the picture and the counter of a relic by it."""
+        relics = self.player_data["rlv2"]["current"]["inventory"]["relic"]
+        progress = self.player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
+        number = progress.get("nextRelic", 0)
+        while f"r_{number}" in relics:
+            number += 1
+        progress["nextRelic"] = number + 1
+        return f"r_{number}"
 
     def get_next_ticket_id(self):
         ticket_idx = 1

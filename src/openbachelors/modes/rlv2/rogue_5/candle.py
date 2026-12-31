@@ -5,7 +5,8 @@ YAN_CANDLE_TICKET = "rogue_5_recruit_ticket_only_candle"
 YAN_CANDLE_BUFF = "rogue_5_candle_1"
 YAN_SCOUT_CHOICE = "choice_ro5_scout_3"
 
-_TICKET_FLOORS = {"smoke": 1, "camp": 4}
+# The floor a source of a candle ticket is tied to; None: any. "camp" is 借用司岁台库存, once a run (PRTS).
+_TICKET_FLOORS = {"smoke": 1, "camp": None}
 
 
 def _present_recruits(recruited_ids, away_ids):
@@ -22,7 +23,7 @@ def candle_candidates(state, *, recruited_ids, away_ids) -> tuple[str, ...]:
 
 def candle_ticket(state, *, source, floor, recruited_ids, away_ids) -> dict | None:
     if (
-        state is None or source not in _TICKET_FLOORS or floor != _TICKET_FLOORS[source]
+        state is None or source not in _TICKET_FLOORS or _TICKET_FLOORS[source] not in (None, floor)
         or source in state.get("issuedSources", ())
     ):
         return None

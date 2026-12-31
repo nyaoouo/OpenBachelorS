@@ -3,7 +3,7 @@ from random import Random
 from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..map import available_stages, stage_choices
-from ..nodes import NODE_CONTENT, NODE_HOSTS, NODE_KINDS, host_kind, register_host
+from ..nodes import NODE_HOSTS, NODE_KINDS, host_kind, node_contents, register_host
 from ..progress import ordinary_map
 from ..route import put_scene
 from .copper import DIVINATION_KIT, copper_data, copper_effects
@@ -95,7 +95,7 @@ def _replacement(route, progress, zone, node, coin, rng):
             return kind, None
         if kind == "PORTAL" and has_sky(progress):
             return kind, "scene_ro5_portalcopper_enter"
-        if kind == "EXPEDITION" and (scene := NODE_CONTENT[kind].enter_scene(route, rng)) is not None:
+        if kind == "EXPEDITION" and (scene := node_contents(route.theme_id)[kind].enter_scene(route, rng)) is not None:
             return kind, scene
     floor = route.logical_floor(zone["index"])
     battles, _, _ = stage_choices(route.theme_id)
@@ -108,7 +108,7 @@ def _replacement(route, progress, zone, node, coin, rng):
             pool[kind] = stages
     # PRTS 藏钱木盒: the other four possible results of 初有文 and 载道远.
     for kind in ("INCIDENT", "REST", "SACRIFICE", "EXPEDITION"):
-        if NODE_CONTENT[kind].room(route, floor):
+        if node_contents(route.theme_id)[kind].room(route, floor):
             pool[kind] = None
     old = _kind(route, node)
     weights = economy("refresh.weights")
@@ -118,7 +118,7 @@ def _replacement(route, progress, zone, node, coin, rng):
     kind, = rng.choices(eligible, [weights[key] for key in eligible])
     if pool[kind]:
         return kind, rng.choice(pool[kind])
-    return kind, NODE_CONTENT[kind].floor_scene(route, floor, rng)
+    return kind, node_contents(route.theme_id)[kind].floor_scene(route, floor, rng)
 
 
 def reroll_node(route, current, node_id):

@@ -13,15 +13,22 @@ from ..game import (
 )
 from ....util.faketime import faketime
 from ..battle_pay import ELITE, default_relic_rule
-from ..expedition import merged_return_report, return_report_chars
+from ..expedition import (
+    EXPEDITION_NODES,
+    EXPEDITION_RUN,
+    HOSTED_EXPEDITION,
+    merged_return_report,
+    return_report_chars,
+    sendable_operators,
+)
 from ..relic_gifts import FLOOR_ENTERED, zone_rows
 from ..relics import discount_goods
 from ..items import DIRECT_RESOURCES, apply_run_resource
 from ..map import available_stages, random_columns, stage_choices
-from ..nodes import register_host
+from ..nodes import NODE_HOSTS, register_host
 from ..progress import ordinary_map
 from ..recruit import candle_recruit_delta
-from ..route import add_route_exit, column_cells, end_column, foot_cell, put_scene
+from ..route import STORY, add_route_exit, column_cells, end_column, foot_cell, insert_cell, put_scene
 from ..scene import INCIDENT, client_reward_preview
 from ..shop import shop_content
 from ..event_battle import node_battle, offer_node_battle
@@ -97,6 +104,7 @@ from .nodes import HOSTED_DRAW, NodeHooks
 from .sky import SCENES as SKY_HOST, has_sky, in_sky
 from .sky_gate import GATE_NODE
 from .sky_map import ZONE_INDEXES
+from .trial import CAMP_TRIALS
 from .refresh import spend_kit, kit_count
 from .wrath import free_good, mark_up, merchant_level
 from .squads import (
@@ -144,6 +152,8 @@ SHRINE_OFFER = "choice_ro5_end1_1"
 SHRINE_CONTINUE = "choice_ro5_end1_2"
 INK_PRICE = 30
 BODY_BOSS = "ro5_b_5"
+ALTERED_BODY_BOSS = "ro5_b_5_b"  # 往昔难忆, the 奉碑行仪 of a boss which 无墨长卷 altered
+ALTERED_SHRINE = ("choice_ro5_end1_3", "choice_ro5_end1_4")
 BODY_ENDING = "ro5_ending_2"
 SCOUT = "scene_ro5_scout_enter"
 SCOUT_SENT = "scene_ro5_scout_3"
@@ -156,12 +166,17 @@ GILD_LEFT = "scene_ro5_gild1_1"
 YAN_COPPER_SCREENS = ("DRAW_COPPER", "CHANGE_COPPER", "GILD_COPPER")
 SNAPSHOT_TALENTS = STASH_TALENTS | {FREEZE_TALENT}
 CANDLE_BORROW = "choice_ro5_camp1_3"
+CANDLE_BORROWS = (CANDLE_BORROW, "choice_ro5_camp2_3")
+# Run progress of `yanStash`: the operators a 引烛 took along from a 先行一步.
+CANDLE_SCOUTS = "candleScouts"
 BOARD = "scene_ro5_bosslokk_enter"
 BOARD_OPEN = "scene_ro5_bosslokk_1"
 BOARD_TAKEN = "scene_ro5_bosslokk_2"
 BOARD_FLIP = "choice_ro5_bosslokk_1"
 BOARD_TAKE = "choice_ro5_bosslokk_2"
 CLARITY_CAMP = "scene_ro5_camp2_enter"
+CLARITY_CAMP_DONE = "scene_ro5_camp2_1"
+CAMP_DONE = {CANDLE_CAMP: CANDLE_CAMP_DONE, CLARITY_CAMP: CLARITY_CAMP_DONE}
 CLARITY_START = "choice_ro5_camp2_5"
 CLARITY_STAGE = "ro5_dv_5"
 CLOUD = "rogue_5_relic_final_1"
@@ -180,7 +195,7 @@ CLARITY_BOSS = "ro5_b_6"
 CLARITY_ACTIONS = (BOARD_FLIP, BOARD_TAKE, CLARITY_START, BRUSH_CLOSE)
 CLARITY_SCENE_ORIGINS = {
     SCOUT_SENT: SCOUT, CANDLE_CAMP: CANDLE_CAMP, CANDLE_CAMP_DONE: CANDLE_CAMP,
-    BOARD: BOARD, BOARD_OPEN: BOARD, BOARD_TAKEN: BOARD, CLARITY_CAMP: CLARITY_CAMP,
+    BOARD: BOARD, BOARD_OPEN: BOARD, BOARD_TAKEN: BOARD, CLARITY_CAMP: CLARITY_CAMP, CLARITY_CAMP_DONE: CLARITY_CAMP,
     BRUSH: BRUSH, BRUSH_DONE: BRUSH,
     **dict(zip(UNCEASING_SHOWN, (CANDLE_CAMP, CLARITY_CAMP))), **dict(zip(UNCEASING_TAKEN, (CANDLE_CAMP, CLARITY_CAMP))),
 }
@@ -235,12 +250,12 @@ SCENE_CHOICES = {
     FIFTH_VARIANT: ("choice_ro5_end4_9",),
     MOTH: (MOTH_PAY, "choice_leave"),
     MOTH_PAID: ("choice_leave",),
-    SHRINE: (SHRINE_OFFER, SHRINE_CONTINUE),
+    SHRINE: (SHRINE_OFFER, SHRINE_CONTINUE),  # ALTERED_SHRINE once the boss is altered
     SHRINE_RITUAL: ("choice_leave",),
     SHRINE_DEFAULT: ("choice_leave",),
     SCOUT: (ENROL_FIRST, ENROL_MORE, YAN_SCOUT_CHOICE, "choice_leave"),
     SCOUT_SENT: ("choice_leave",),
-    CANDLE_CAMP: (CANDLE_BORROW, UNCEASING_ASK[0], "choice_leave"),
+    CANDLE_CAMP: (CAMP_TRIALS[0], CANDLE_BORROW, UNCEASING_ASK[0], "choice_leave"),
     CANDLE_CAMP_DONE: ("choice_leave",),
     GILD_HOST: ("choice_leave",),
     GILD_DONE: ("choice_leave",),
@@ -248,7 +263,8 @@ SCENE_CHOICES = {
     BOARD: (BOARD_FLIP, "choice_leave"),
     BOARD_OPEN: (BOARD_TAKE, "choice_leave"),
     BOARD_TAKEN: ("choice_leave",),
-    CLARITY_CAMP: (CLARITY_START, UNCEASING_ASK[1], "choice_leave"),
+    CLARITY_CAMP: (CLARITY_START, CAMP_TRIALS[1], CANDLE_BORROWS[1], UNCEASING_ASK[1], "choice_leave"),
+    CLARITY_CAMP_DONE: ("choice_leave",),
     **{scene: ways for scene, *ways in zip(UNCEASING_SHOWN, UNCEASING_TAKE, UNCEASING_LEAVE)},
     **dict.fromkeys(UNCEASING_TAKEN, ("choice_leave",)),
     BRUSH: (BRUSH_CLOSE,),
@@ -361,7 +377,7 @@ def hold_two_battles(nodes, node_index, types, seed):
 def set_finale(nodes, node_index, boss_type, floor, end, scrolled, *, clarity=False, shrine=False):
     kept = {key: node for key, node in nodes.items() if node["pos"]["x"] < end}
     if floor == 5 and shrine:
-        target = add_node(kept, node_index, end, 0, INCIDENT, realContent={"scene": SHRINE})
+        target = add_node(kept, node_index, end, 0, STORY, realContent={"scene": SHRINE})
         boss = add_node(kept, node_index, end + 1, 0, boss_type, stage=DEFAULT_BOSS)
         target["next"] = [boss["pos"]]
         if scrolled:
@@ -373,7 +389,7 @@ def set_finale(nodes, node_index, boss_type, floor, end, scrolled, *, clarity=Fa
             target["zone_end"] = True
     else:
         target = add_node(
-            kept, node_index, end, 0, INCIDENT, realContent={"scene": BRUSH if clarity else HUNT},
+            kept, node_index, end, 0, STORY, realContent={"scene": BRUSH if clarity else HUNT},
         )
         boss = add_node(kept, node_index, end + 1, 0, boss_type, stage=CLARITY_BOSS if clarity else HUNT_BOSS)
         target["next"] = [boss["pos"]]
@@ -414,7 +430,7 @@ def add_stash_node(nodes, node_index):
 
 def build_fifth_zone(zone, node_index, boss_type, state):
     nodes = {}
-    prophecy = add_node(nodes, node_index, 0, 0, INCIDENT, realContent={"scene": FIFTH_PLAN})
+    prophecy = add_node(nodes, node_index, 0, 0, STORY, realContent={"scene": FIFTH_PLAN})
     boss = add_node(nodes, node_index, 1, 0, boss_type, stage=state["stageId"])
     prophecy["next"] = [boss["pos"]]
     state.update(prophecyNodeId=prophecy["index"], bossNodeId=boss["index"])
@@ -501,7 +517,9 @@ class RulesRoute(NodeHooks):
         if self.behind_last_gate() and not committed[name]:
             return False
         unlocked = route["unlocked"] if name == "box" else route.get(name) is not None
-        return unlocked and not any(held for other, held in committed.items() if other != name)
+        # PRTS: 墨化残碑 and 无墨长卷 go together, 云与漆 not with 无墨长卷; its bar against 墨化残碑 is local.
+        barred = ("body", "box") if name == "clarity" else ("clarity",)
+        return unlocked and not any(committed[other] for other in barred)
 
     def take_ending_step(self, item_id):
         """The relic an ending hands out in the Sky, or on the way there, moves its route on."""
@@ -656,6 +674,36 @@ class RulesRoute(NodeHooks):
                     clarity["camp"] = [floor, node_id]
         return zone
 
+    def lay_last_floor(self, zone, floor, types):
+        """The last floors keep their end: 命运所指, and in 明灭顶 古今交汇 between the battle and the merchant."""
+        if self.last_floor(zone) is None:
+            return super().lay_last_floor(zone, floor, types)
+        scenes = {
+            node["realContent"]["scene"]: key for key, node in zone["nodes"].items() if "realContent" in node
+        }
+        prophecy = next((scene for scene in (BRUSH, HUNT) if scene in scenes), None)
+        if prophecy is not None:
+            # The shared layout replaces what stands before the end of a floor; 命运所指 belongs to it.
+            zone["nodes"][scenes[prophecy]]["zone_end"] = True
+        super().lay_last_floor(zone, floor, types)
+        nodes = zone["nodes"]
+        for node in nodes.values():
+            if node["type"] == STASH_NODE and "realContent" not in node:
+                put_scene(node, STASH_NODE, STASH_SCENE)
+        if prophecy is None:
+            return
+        end = next(
+            node for node in nodes.values() if "realContent" in node and node["realContent"]["scene"] == prophecy
+        )
+        del end["zone_end"]
+        if PAST_GATE not in scenes:
+            return
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        del progress[NODE_HOSTS][str(zone["index"])][scenes[PAST_GATE]]
+        gate = insert_cell(nodes, self.get_node_idx, end["pos"]["x"] - 1)
+        put_scene(gate, GATE_NODE, PAST_GATE)
+        register_host(progress, zone["index"], gate["index"], SKY_HOST)
+
     def passage_scenes(self, route, floor, zone_id):
         """The scenes every way of a new floor passes, for the ending steps still ahead [LOCAL; at random in PRTS]."""
         clarity, memory = route.get("clarity"), route.get("memory")
@@ -749,8 +797,8 @@ class RulesRoute(NodeHooks):
             if actors.intersection(current["troop"]["expedition"].copy()):
                 return False
         body = route.get("body")
-        if stage_id == BODY_BOSS and body is not None and (
-            body["phase"] != "ritual" or not self.has_relic(TABLET) or self.e4_committed(route)
+        if stage_id in (BODY_BOSS, ALTERED_BODY_BOSS) and body is not None and (
+            body["phase"] != "ritual" or not self.has_relic(TABLET)
         ):
             return False
         if route.get("clarity") is not None and not self.candle_squad_can_battle(route, stage_id):
@@ -795,14 +843,19 @@ class RulesRoute(NodeHooks):
         choices = {}
         additional = {}
         route = self.route_state()
-        for choice in SCENE_CHOICES[scene_id]:
+        listed = SCENE_CHOICES[scene_id]
+        if scene_id == SHRINE and self.scroll_ready(route):
+            listed = ALTERED_SHRINE
+        for choice in listed:
             if choice == "choice_ro5_portal1_2" and route is not None and route["skyEntered"]:
+                continue
+            if choice in CAMP_TRIALS and not self.trial_offered():
                 continue
             if choice in UNCEASING_ASK and not self.unceasing_offered(route):
                 continue
             if scene_id == SCOUT:
                 early_scout, sky = self.early_candle_scout(route), self.sky_run()
-                boxed = self.has_relic(BOX) and not self.body_committed(route)
+                boxed = self.has_relic(BOX) and not self.clarity_committed(route)
                 offered = {
                     YAN_SCOUT_CHOICE: early_scout,
                     ENROL_FIRST: boxed and not (route["enrolled"] if sky else early_scout),
@@ -821,7 +874,7 @@ class RulesRoute(NodeHooks):
             elif choice == MOTH_PAY:
                 costs = [self.item_entry("rogue_5_gold", INK_PRICE)]
                 rewards = [self.item_entry(INK, 1)]
-            if choice in (MOTH_PAY, SHRINE_OFFER):
+            if choice in (MOTH_PAY, SHRINE_OFFER, ALTERED_SHRINE[0]):
                 choices[choice] = int(self.body_action(current, route, scene_id, choice) is not None)
             elif choice == YAN_SCOUT_CHOICE:
                 choices[choice] = int(
@@ -830,7 +883,7 @@ class RulesRoute(NodeHooks):
                     and bool(candle_candidates(route["candle"], **self.candle_roster(current)))
                 )
                 costs = [self.item_entry("rogue_5_hp", 1)]
-            elif choice == CANDLE_BORROW:
+            elif choice in CANDLE_BORROWS:
                 choices[choice] = int(self.candle_offer(current, route, "camp") is not None)
                 rewards = [self.item_entry(YAN_CANDLE_TICKET, 1)]
             elif choice in CLARITY_ACTIONS:
@@ -901,20 +954,17 @@ class RulesRoute(NodeHooks):
             if not self.early_candle_scout(route):
                 return self.denied_choice()
             return self.start_candle_expedition(current, scene_id)
-        if choice == CANDLE_BORROW:
-            if not (offer := self.candle_offer(current, route, "camp")):
-                return self.denied_choice()
-            self.show_node_scene(CANDLE_CAMP_DONE)
-            self.issue_candle_ticket(current, route, offer)
-            self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
-            return
+        if choice in CAMP_TRIALS:
+            return self.start_trial(current, scene_id, choice)
+        if choice in CANDLE_BORROWS:
+            return self.borrow_candle(current, route, scene_id, choice, CAMP_DONE[scene_id])
         if choice in CLARITY_ACTIONS:
             outcome = self.clarity_action(current, route, scene_id, choice)
             if outcome is None:
                 return self.denied_choice()
             return self.apply_clarity_choice(current, route, scene_id, choice, outcome)
 
-        if choice in (MOTH_PAY, SHRINE_OFFER, SHRINE_CONTINUE):
+        if choice in (MOTH_PAY, SHRINE_OFFER, SHRINE_CONTINUE, *ALTERED_SHRINE):
             if not self.apply_body_choice(current, route, scene_id, choice):
                 return self.denied_choice()
         elif choice == "choice_ro5_portal1_1":
@@ -929,15 +979,12 @@ class RulesRoute(NodeHooks):
             route["skyEntered"] = True
             self.record_item("item_spend", EMBERS, SKY_EMBER_COST, "yan_sky")
         elif choice in (ENROL_FIRST, ENROL_MORE):
-            if self.body_committed(route) or self.clarity_committed(route):
+            if self.clarity_committed(route):
                 return self.denied_choice()
             player = current["player"]
             player["pending"] = [self.enrol_event(choice), *player["pending"].copy()]
         elif choice == "choice_ro5_scout_6":
-            if (
-                self.body_committed(route) or self.clarity_committed(route)
-                or not route["enrolled"] or self.has_relic(SCROLL_RELIC)
-            ):
+            if self.clarity_committed(route) or not route["enrolled"] or self.has_relic(SCROLL_RELIC):
                 return self.denied_choice()
             self.add_run_relic(SCROLL_RELIC)
             self.response["items"] = [self.item_entry(SCROLL_RELIC, 1)]
@@ -1001,14 +1048,14 @@ class RulesRoute(NodeHooks):
         return body_choice(
             route.get("body"), scene_id=scene_id, choice_id=choice,
             gold=current["player"]["property"]["gold"], has_tablet=self.has_relic(TABLET),
-            e4_committed=self.e4_committed(route) or self.clarity_committed(route),
+            other_committed=self.clarity_committed(route),
         )
 
     def apply_body_choice(self, current, route, scene_id, choice):
         body = route.get("body")
         action = self.body_action(current, route, scene_id, choice)
         if action is None:
-            return choice == SHRINE_CONTINUE and (
+            return choice in (SHRINE_CONTINUE, ALTERED_SHRINE[1]) and (
                 self.sky_run() or body is not None and body["phase"] in ("ink", "tablet")
             )
 
@@ -1029,12 +1076,15 @@ class RulesRoute(NodeHooks):
             self.record_item("item_spend", "rogue_5_gold", action["goldCost"], "yan_body")
             self.record_item("item_gain", action["relicId"], 1, "yan_body")
         elif action["bossStage"] is not None:
-            boss = next((child for child in children if "stage" in child and child["stage"] == DEFAULT_BOSS), None)
+            bosses = (DEFAULT_BOSS, ALTERED_BOSS)
+            boss = next((child for child in children if "stage" in child and child["stage"] in bosses), None)
             if boss is None:
                 return False
+            # An altered boss leads on to 明灭顶, whose ending the run keeps heading for.
+            if boss["stage"] == DEFAULT_BOSS:
+                current["player"]["toEnding"] = BODY_ENDING
+                current["player"]["chgEnding"] = True
             boss["stage"] = action["bossStage"]
-            current["player"]["toEnding"] = BODY_ENDING
-            current["player"]["chgEnding"] = True
         body["phase"] = action["phase"]
         return True
 
@@ -1079,7 +1129,7 @@ class RulesRoute(NodeHooks):
         if (
             route is None or pending is None or not self.has_relic(BOX)
             or (route["enrolled"] and source == ENROL_FIRST)
-            or self.body_committed(route) or self.clarity_committed(route)
+            or self.clarity_committed(route)
         ):
             return self.denied_choice()
         show = self.show_story_scene if in_sky(current) else self.show_node_scene
@@ -1314,7 +1364,7 @@ class RulesRoute(NodeHooks):
         if route is not None and self.scroll_ready(route):
             current = self.player_data["rlv2"]["current"]
             reward = roguelike_pending(current, "BATTLE_REWARD")
-            if reward is not None and self.get_current_node()["stage"] == ALTERED_BOSS:
+            if reward is not None and self.get_current_node()["stage"] in (ALTERED_BOSS, ALTERED_BODY_BOSS):
                 current["player"]["state"] = "WAIT_MOVE"
                 current["player"]["pending"] = []
                 self.leave_node()
@@ -1332,10 +1382,22 @@ class RulesRoute(NodeHooks):
     def early_candle_scout(self, route):
         return route.get("candle") is not None and self.floor_number() in (1, 2, 3)
 
+    def candle_state(self, route):
+        """Where the 伺烛客 of the run are kept."""
+        return route["candle"] if route is not None and route.get("candle") is not None else self.stash_state()
+
     def candle_offer(self, current, route, source):
         return candle_ticket(
-            route.get("candle"), source=source, floor=self.floor_number(), **self.candle_roster(current),
+            self.candle_state(route), source=source, floor=self.floor_number(), **self.candle_roster(current),
         )
+
+    def borrow_candle(self, current, route, scene_id, choice, done_scene):
+        """借用司岁台库存: the ticket which lights a recruited operator, once a run."""
+        if not (offer := self.candle_offer(current, route, "camp")):
+            return self.denied_choice()
+        self.show_node_scene(done_scene)
+        self.issue_candle_ticket(current, route, offer)
+        self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice)
 
     def get_good_lst(self):
         goods = super().get_good_lst()
@@ -1396,7 +1458,7 @@ class RulesRoute(NodeHooks):
         ticket = current["inventory"]["recruit"][slot]
         ticket["list"] = [{**troop[inst].copy(), "instId": inst} for inst in offer["eligibleIds"]]
         ticket["state"] = 1
-        state = route["candle"]
+        state = self.candle_state(route)
         state.setdefault("issuedSources", []).append(source)
         player = current["player"]
         event = {"index": f"recruit_{slot}", "type": "RECRUIT", "content": {"recruit": {"ticket": slot}}}
@@ -1405,14 +1467,12 @@ class RulesRoute(NodeHooks):
     def rlv2_recruitChar(self):
         if self.is_stash_ticket(str(self.request_json.get("ticketIndex"))):
             return self.recruit_stashed()
-        route = self.route_state()
-        if route is None or route.get("candle") is None:
-            return super().rlv2_recruitChar()
         current = self.player_data["rlv2"]["current"]
         slot = str(self.request_json.get("ticketIndex"))
         tickets = current["inventory"]["recruit"]
-        if slot not in tickets or tickets[slot]["id"] != YAN_CANDLE_TICKET:
+        if self.procedural_seed() is None or slot not in tickets or tickets[slot]["id"] != YAN_CANDLE_TICKET:
             return super().rlv2_recruitChar()
+        route = self.route_state()
 
         ticket = tickets[slot]
         if ticket["state"] == 2:
@@ -1427,7 +1487,7 @@ class RulesRoute(NodeHooks):
         ):
             return self.denied_choice()
         actor = candle_mark(
-            route["candle"], source=ticket["from"], char_inst_id=ticket["list"][int(option)]["instId"],
+            self.candle_state(route), source=ticket["from"], char_inst_id=ticket["list"][int(option)]["instId"],
             **self.candle_roster(current),
         )
         if actor is None:
@@ -1560,12 +1620,16 @@ class RulesRoute(NodeHooks):
 
     def show_stash_scene(self, current):
         entries = self.stash_entries(current)
-        choices = {STASH_USE_CHOICE: int(bool(entries)), CANDLE_BORROW: 0, STASH_LEAVE_CHOICE: 1}
+        borrow = self.candle_offer(current, self.route_state(), "camp") is not None
+        choices = {STASH_USE_CHOICE: int(bool(entries)), CANDLE_BORROW: int(borrow), STASH_LEAVE_CHOICE: 1}
         additional = {
             STASH_USE_CHOICE: {"costs": [], "rewards": []},
             CANDLE_BORROW: {"costs": [], "rewards": [self.item_entry(YAN_CANDLE_TICKET, 1)]},
             STASH_LEAVE_CHOICE: {"costs": [], "rewards": [self.item_entry("rogue_5_hp", STASH_HEAL)]},
         }
+        if self.trial_offered():
+            choices[CAMP_TRIALS[0]] = 1
+            additional[CAMP_TRIALS[0]] = {"costs": [], "rewards": []}
         if self.unceasing_offered(self.route_state()):
             choices[UNCEASING_ASK[0]] = 1
             additional[UNCEASING_ASK[0]] = {"costs": [], "rewards": []}
@@ -1587,6 +1651,10 @@ class RulesRoute(NodeHooks):
             return self.select_unceasing(current, scene_id, choice)
         if scene_id != STASH_SCENE:
             return self.denied_choice()
+        if choice in CAMP_TRIALS:
+            return self.start_trial(current, scene_id, choice)
+        if choice == CANDLE_BORROW:
+            return self.borrow_candle(current, self.route_state(), scene_id, choice, CANDLE_CAMP_DONE)
         if choice == STASH_USE_CHOICE:
             entries = self.stash_entries(current)
             self.show_node_scene(CANDLE_CAMP_DONE)
@@ -1963,9 +2031,7 @@ class RulesRoute(NodeHooks):
 
     def light_candle(self, current, inst_id, source):
         """Mark a recruited char as candle-lit; returns its buffs, None when it already was."""
-        route = self.route_state()
-        state = route["candle"] if route is not None and route.get("candle") is not None else self.stash_state()
-        lit = state.setdefault("litIds", [])
+        lit = self.candle_state(self.route_state()).setdefault("litIds", [])
         if inst_id in lit:
             return None
         lit.append(inst_id)
@@ -1983,6 +2049,82 @@ class RulesRoute(NodeHooks):
             }},
         }, *player["pending"].copy()]
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=YAN_SCOUT_CHOICE)
+
+    def scout_candidates(self, current):
+        sendable = set(sendable_operators(current["troop"]))
+        unlit = candle_candidates(self.candle_state(self.route_state()), **self.candle_roster(current))
+        return [inst for inst in unlit if inst in sendable]
+
+    def hosted_content(self, scene_id):
+        # The page behind 提请引烛 is not among the scenes of the shared 先行一步.
+        return super().hosted_content(SCOUT if scene_id == SCOUT_SENT else scene_id)
+
+    def hosted_scene(self, content, scene_id):
+        """PRTS: every 先行一步 offers 提请引烛."""
+        pending = super().hosted_scene(content, scene_id)
+        if content.kind == "EXPEDITION" and scene_id == SCOUT:
+            current = self.player_data["rlv2"]["current"]
+            scene = pending["content"]["scene"]
+            payable = current["player"]["property"]["hp"]["current"] >= 2
+            scene["choices"][YAN_SCOUT_CHOICE] = int(payable and bool(self.scout_candidates(current)))
+            scene["choiceAdditional"][YAN_SCOUT_CHOICE] = {
+                "costs": [self.item_entry("rogue_5_hp", 1)], "rewards": [],
+            }
+        return pending
+
+    def select_hosted_scene(self, content, scene_id):
+        if content.kind != "EXPEDITION" or self.request_json.get("choice") != YAN_SCOUT_CHOICE:
+            return super().select_hosted_scene(content, scene_id)
+        current = self.player_data["rlv2"]["current"]
+        choices = roguelike_pending(current, "SCENE")["content"]["scene"]["choices"]
+        if YAN_SCOUT_CHOICE not in choices or not choices[YAN_SCOUT_CHOICE]:
+            return self.refuse_node_choice()
+        if roguelike_pending(current, "EXPEDITION") is None:
+            self.player_data.extra_save.save_obj[RUN_PROGRESS][HOSTED_EXPEDITION] = {
+                "key": self.node_record_key(), "choice": YAN_SCOUT_CHOICE,
+            }
+            self.start_candle_expedition(current, scene_id)
+
+    def rlv2_hostedExpeditionChoice(self):
+        current = self.player_data["rlv2"]["current"]
+        pending = roguelike_pending(current, "EXPEDITION")
+        if pending is None or pending["content"]["expedition"]["_choiceId"] != YAN_SCOUT_CHOICE:
+            return super().rlv2_hostedExpeditionChoice()
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        if progress[HOSTED_EXPEDITION]["key"] != self.node_record_key():
+            return self.refuse_node_choice()
+        choice = self.request_json.get("choice")
+        if self.request_json.get("leave") or choice in (None, ""):
+            del progress[HOSTED_EXPEDITION]
+            return self.show_story_scene(SCOUT)
+        hp = current["player"]["property"]["hp"]
+        if hp["current"] < 2 or str(choice) not in self.scout_candidates(current):
+            return self.refuse_node_choice()
+        apply_run_resource(current["player"]["property"], "HP", -1)
+        self.count_life_loss(current)
+        self.node_record(EXPEDITION_NODES, create=True)["sent"] = str(choice)
+        EXPEDITION_NODES.send(self, current, str(choice))
+        self.stash_state().setdefault(CANDLE_SCOUTS, []).append(str(choice))
+        del progress[HOSTED_EXPEDITION]
+        self.show_story_scene(SCOUT_SENT)
+
+    def light_scouts(self, current):
+        """The operators a 引烛 took come back as 伺烛客, with the rewards of any scout."""
+        if self.procedural_seed() is None or not (waiting := self.stash_state().get(CANDLE_SCOUTS)):
+            return
+        progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
+        away = {row["charInstId"] for row in progress[EXPEDITION_RUN]["away"]}
+        if not (back := [inst for inst in waiting if inst not in away]):
+            return
+        self.stash_state()[CANDLE_SCOUTS] = [inst for inst in waiting if inst in away]
+        troop = current["troop"]
+        for inst in back:
+            self.light_candle(current, inst, "scout_return")
+        report = merged_return_report(troop["expeditionReturn"], [], [])
+        for entry in return_report_chars(report):
+            if entry["instId"] in back:
+                entry["isCandle"] = True
+        troop["expeditionReturn"] = report
 
     def depart_candle(self, current, route):
         if route is None or not self.early_candle_scout(route):
@@ -2017,6 +2159,7 @@ class RulesRoute(NodeHooks):
         if self.procedural_seed() is not None:
             self.pay_squad_node_cost(self.player_data["rlv2"]["current"])
         self.leave_candle_node(advance_floor=advance_floor)
+        self.light_scouts(self.player_data["rlv2"]["current"])
         if self.procedural_seed() is not None and cursor["zone"] != previous_zone:
             self.grant_floor_stash(self.player_data["rlv2"]["current"], cursor["zone"])
 
@@ -2496,7 +2639,7 @@ class RulesRoute(NodeHooks):
         plan = self.clarity_plan(current, route)
         if plan is not None and plan["kind"] == "advance":
             return True
-        return stage_id == ALTERED_BOSS and self.scroll_ready(route)
+        return stage_id in (ALTERED_BOSS, ALTERED_BODY_BOSS) and self.scroll_ready(route)
 
     def finish_fifth_reward(self, route):
         if not self.has_earned_moji(route):

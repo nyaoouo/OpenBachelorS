@@ -6,6 +6,7 @@ from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
 from .coin_gain import CoinRoute
 from .coin_moments import CoinMoments
+from .duel import DuelMixin
 from .masters import MasterRoute
 from .relics import bank_share, battle_life_cost
 from .rules import SKY_SHOP, SMOKE, RulesRoute
@@ -26,14 +27,17 @@ from .refresh import (
 )
 from .talents import BANK_SHARE, TalentRoute
 from .throws import ThrowRoute
+from .trial import TrialRoute
 from .wrath import WrathRoute
 from ..run import Rlv2BasicManager
 from ....special_operator.in_run import run_masters
 
 
 class Rlv2Theme5BasicManager(
-    SkyEffectRoute, SkyBattleRoute, SkyShopRoute, SkySwapRoute, SkyRoute, MasterRoute, WaitingBattleRoute, AgentRoute,
-    TalentRoute, CoinMoments, CoinRoute, ThrowRoute, WrathRoute, RulesRoute, NodeSceneRoute, Rlv2BasicManager,
+    # DuelMixin and TrialRoute stand before SkyBattleRoute, which takes every other lost battle for one of its own.
+    DuelMixin, TrialRoute, SkyEffectRoute, SkyBattleRoute, SkyShopRoute, SkySwapRoute, SkyRoute, MasterRoute,
+    WaitingBattleRoute, AgentRoute, TalentRoute, CoinMoments, CoinRoute, ThrowRoute, WrathRoute, RulesRoute,
+    NodeSceneRoute, Rlv2BasicManager,
 ):
     def rlv2_createGame(self):
         super().rlv2_createGame()
@@ -44,6 +48,10 @@ class Rlv2Theme5BasicManager(
             owned = YAN_REFRESH_TALENT in unlocked and bool(unlocked[YAN_REFRESH_TALENT])
             if refresh_enabled(self.player_data["rlv2"]["current"]["game"], owned):
                 self.player_data.extra_save.save_obj[RUN_PROGRESS][YAN_REFRESH] = {"version": 1, "nodes": {}}
+
+    def give_up_relics(self, current, slots):
+        for slot in slots:
+            del current["inventory"]["relic"][slot]
 
     def pay_relic_battle(self, current, earn, *, perfect, squad=True):
         super().pay_relic_battle(current, earn, perfect=perfect, squad=squad)
