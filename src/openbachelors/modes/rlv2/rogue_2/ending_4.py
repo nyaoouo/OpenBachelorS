@@ -35,11 +35,12 @@ CHOICE_EFFECTS = {
 
 
 def offer_ascension_route(game, record):
-    if game["theme"] != "rogue_2" or not ordinary_map(game) or game["mode"] == "EASY":
+    if game["theme"] != "rogue_2" or not ordinary_map(game):
         return None
 
+    # PRTS: any ending on 波涛迭起 or higher.
     endings = record["endingCnt"].copy() if "endingCnt" in record else {}
-    if any(count > 0 for by_ending in endings.values() for count in by_ending.values()):
+    if game["mode"] == "CHALLENGE" or any(count > 0 for count in endings.get("NORMAL", {}).values()):
         return {"phase": "offered"}
 
 

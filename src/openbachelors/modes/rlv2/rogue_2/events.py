@@ -139,7 +139,10 @@ _LATER_TASK = option("choice_ro2_7_6")
 
 EVENTS = dict((
     # 悬高之葬
-    _event("dice", (1, 2, 3, 4, 5), option("choice_ro2_dice_1", (("rogue_2_dice", 1), ("rogue_2_gold", 4)))),
+    _event(
+        "dice", (1, 2, 3, 4, 5), option("choice_ro2_dice_1", (("rogue_2_dice", 1), ("rogue_2_gold", 4))),
+        repeats=True,
+    ),
     # 继承
     _event(
         "grace", (1, 2),
@@ -206,9 +209,10 @@ EVENTS = dict((
         "key", (1, 2, 3, 4, 5),
         option("choice_ro2_key_1", (("rogue_2_key", 1),)),
         option("choice_ro2_key_2", (("rogue_2_key", 2),), (("rogue_2_gold", 6),)),
+        repeats=True,
     ),
     # 阴云如聚
-    _event("dice2", (1, 2, 3, 4, 5), option("choice_ro2_dice2_1", (("rogue_2_dice", 2),))),
+    _event("dice2", (1, 2, 3, 4, 5), option("choice_ro2_dice2_1", (("rogue_2_dice", 2),)), repeats=True),
     # 大海的遗产
     _event(
         "11", (2, 3, 4, 5),

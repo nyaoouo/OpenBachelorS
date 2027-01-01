@@ -12,6 +12,7 @@ from ..relic_draw import draw_relics
 from ..route import STORY, theme_module
 from ..side_route import side_steps
 from ..wish import WISH_NODES
+from .change import survey_changes
 from .rules import THEME, max_vision
 from .totem_buff import origin_node
 
@@ -50,6 +51,7 @@ def refresh_sight(run):
     }
     progress = run.player_data.extra_save.save_obj[RUN_PROGRESS]
     raised = progress[RAISED][zone_key] if RAISED in progress and zone_key in progress[RAISED] else ()
+    surveyed = []
     for node_id, node in plain.items():
         place = (node["pos"]["x"], node["pos"]["y"])
         if place in passed or node["type"] in ALWAYS_CLEAR:
@@ -63,6 +65,18 @@ def refresh_sight(run):
         if shown != node.get("visibility", NORMAL):
             nodes[node_id]["visibility"] = shown
         _set_survey(nodes[node_id], node, _survey(run, current, node) if shown == PRESAGE else None)
+        if shown == PRESAGE:
+            surveyed.append(node_id)
+    survey_changes(run, current, surveyed)
+
+
+def first_entry(run, current, position):
+    """Whether the squad is about to enter this node for the first time."""
+    cursor, zones = current["player"]["cursor"], current["map"]["zones"]
+    zone_key = str(cursor["zone"])
+    return zone_key in zones and run.get_node_idx(position["x"], position["y"]) in zones[zone_key]["nodes"] and not any(
+        step["zone"] == cursor["zone"] and step["position"] == position for step in current["player"]["trace"].copy()
+    )
 
 
 def raise_sight(run, zone_index, node_ids):

@@ -8,6 +8,10 @@ from .shop import SHOP_DICE_GROUP
 from .treasure import DICE_GROUP as TREASURE_DICE_GROUP
 
 
+# PRTS 追忆映射: two of one group, the same one twice is possible; only month_team_8 has the ordinary two pools.
+_RANGED, _MELEE = ("sniper", "caster", "support", "medic"), ("pioneer", "warrior", "tank", "special")
+
+
 def _dice_rolls(facts):
     """Every spent die is a roll; the rolls of a new floor and of a wish are free."""
     paid = {SHOP_DICE_GROUP, TREASURE_DICE_GROUP, dice_table()["diceChoices"][KNIGHT_CALL_CHOICE]}
@@ -30,6 +34,10 @@ MONTHLY = Monthly(
     squad_relics=(
         "fight_127", "fight_107", "fight_130", "fight_30", "fight_85", "fight_80", "fight_54", "fight_132",
     ),
+    ticket_pools={
+        "month_team_3": (_MELEE, _MELEE),
+        **{f"month_team_{number}": (_RANGED, _RANGED) for number in (1, 2, 4, 5, 6, 7)},
+    },
     tasks={
         "CompleteNodeMission": lambda row: True,
         "PassFloorDuringVariation": lambda row: True,

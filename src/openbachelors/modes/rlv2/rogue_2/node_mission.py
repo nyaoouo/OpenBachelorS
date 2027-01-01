@@ -241,7 +241,7 @@ class MissionNodes:
         tasks = offered_tasks(route.procedural_seed(), floor, node_id, route)
         choices = [f"choice_ro2_task_{k}" for k in (1, 2, 3)]
         return mission_scene_pending(
-            route.theme_id, scene_id, choices,
+            route.theme_id, scene_id, [*choices, CLOSED],
             {choice: [wire_item(task, 1, "MISSION")] for choice, task in zip(choices, tasks)},
         )
 

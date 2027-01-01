@@ -30,10 +30,10 @@ _BATTLE_REWARDS = {_PRISON_STAGE: DANCE, _OBSERVATION_STAGE: FIRST_ACT}
 
 
 def silence_eligible(game, record):
-    if game["theme"] != "rogue_1" or not ordinary_map(game) or game["mode"] == "EASY":
+    if game["theme"] != "rogue_1" or not ordinary_map(game):
         return False
     endings = record.get("endingCnt", {}).get("NORMAL", {})
-    return any(endings.get(f"ro_ending_{number}", 0) > 0 for number in range(1, 5))
+    return game["mode"] == "CHALLENGE" or any(endings.get(f"ro_ending_{number}", 0) > 0 for number in range(1, 5))
 
 
 def silence_floor(floor, relic_ids):

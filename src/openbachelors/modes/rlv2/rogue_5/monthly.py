@@ -9,25 +9,14 @@ CANDLE_TASK = "rogue_5_task_14"
 BOSS_KILL_TASK = "rogue_5_task_22"
 
 
-def _candle_unlocked(progress):
-    if progress is None:
-        return False
-    endings = normal_endings(progress)
-    return "ro5_ending_2" in endings and endings["ro5_ending_2"] > 0
-
-
 def _route_tasks_open(detail, progress):
     endings = normal_endings(progress)
     return any(ending in endings and endings[ending] > 0 for ending, _ in detail["endings"])
 
 
-def _task_open(row, progress, route_tasks):
-    return row["id"] != CANDLE_TASK or _candle_unlocked(progress)
-
-
 def _task_counted(task_id, game, progress, run_progress):
     # Only the route of an ordinary run produces candle facts.
-    return task_id != CANDLE_TASK or (game["mode"] == "NORMAL" and _candle_unlocked(progress))
+    return task_id != CANDLE_TASK or game["mode"] == "NORMAL"
 
 
 _ACTION_FACTS = {
@@ -58,13 +47,12 @@ MONTHLY = Monthly(
     tasks={
         "PassNodeType": lambda row: row["paramList"][1] == "SACRIFICE",
         "PassNodeSkyType": lambda row: sky.SKY_OPEN,
+        "CandleCharacter": lambda row: row["id"] == CANDLE_TASK,
     },
     route_tasks={
         "CopperDraw": lambda row: True,
-        "CandleCharacter": lambda row: row["id"] == CANDLE_TASK,
     },
     route_tasks_open=_route_tasks_open,
-    task_open=_task_open,
     task_counted=_task_counted,
     task_count=_task_count,
 )

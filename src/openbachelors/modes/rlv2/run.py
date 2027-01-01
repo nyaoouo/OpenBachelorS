@@ -460,7 +460,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute, FloorWindowRou
             extra = squad_initial_tickets(theme, (init_band_relic,))
             pending_lst[0]["content"]["initRecruit"]["tickets"] = [
                 self.add_run_ticket(ticket, "initial")
-                for ticket in (*month_team_tickets(self.theme_id), *extra)
+                for ticket in (*month_team_tickets(self.theme_id, current["game"]["predefined"]), *extra)
             ]
         current["player"]["pending"] = pending_lst
         if self.player_data.is_opening:

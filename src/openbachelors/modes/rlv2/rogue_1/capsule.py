@@ -21,7 +21,7 @@ from .variation import BLIND
 KIND = "CAPSULE"
 ORDINARY = range(1, 14)
 RED = range(14, 27)
-# NORMAL grade from which the drop is a 猩红 one.
+# NORMAL grade from which a drop can be a 猩红 one; `redCapsuleProb` of the stage is the share of those.
 RED_GRADE = 6
 # Ingots which 猩红《湖中至宝》 adds to each 无主的财富 kept.
 MORE_CHEST_GOLD = 5
@@ -139,10 +139,13 @@ class CapsuleRoute:
             return None
         theme = roguelike_theme(self.theme_id)
         stage, game = theme["stages"][stage_id], current["game"]
-        red = game["mode"] == "NORMAL" and game["modeGrade"] >= RED_GRADE
         rng = self.capsule_rng(current, f"capsule:{stage_id}")
-        if rng.random() >= stage["redCapsuleProb" if red else "capsuleProb"]:
+        if rng.random() >= stage["capsuleProb"]:
             return None
+        red = (
+            game["mode"] == "NORMAL" and game["modeGrade"] >= RED_GRADE
+            and self.capsule_rng(current, f"capsule-red:{stage_id}").random() < stage["redCapsuleProb"]
+        )
         ahead = self.node_types_ahead(current)
         pool = [
             item_id for item_id in map(_item_id, RED if red else ORDINARY)

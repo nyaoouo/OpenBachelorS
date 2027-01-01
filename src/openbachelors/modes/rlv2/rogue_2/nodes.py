@@ -62,7 +62,7 @@ INCIDENTS = {
         )},
     },
     "scene_ro2_hp_enter": {
-        "floors": (2,),
+        "floors": (2,), "repeats": True,
         "scenes": {"scene_ro2_hp_enter": (option("choice_ro2_hp_1", (("rogue_2_hpmax", 2),)),)},
     },
     "scene_ro2_exchange_enter": {
@@ -70,7 +70,7 @@ INCIDENTS = {
         "scenes": exchange_scenes(),
     },
     "scene_ro2_hp2_enter": {
-        "floors": (1, 2, 3, 4, 5),
+        "floors": (1, 2, 3, 4, 5), "repeats": True,
         "scenes": {"scene_ro2_hp2_enter": (option("choice_ro2_hp2_1", (("rogue_2_shield", 3),)),)},
     },
 }

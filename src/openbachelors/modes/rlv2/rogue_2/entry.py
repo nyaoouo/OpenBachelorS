@@ -40,6 +40,8 @@ ENTRY = Theme(
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 4096},
     hope_rules=((4, ("TIER_3", "TIER_4", "TIER_5", "TIER_6"), 1, None),),
     run_medals={"Rlv2CompleteNodeMission": lambda run: run.get("nodeMission", {}).get("phase") == "claimed"},
+    # PRTS 深入探索: the commissions of an investigation count for 郁金香的谢礼.
+    investigation_medals=frozenset({"Rlv2CompleteNodeMission"}),
     end_zone=end_zone,
     side_floors_passed=cradles_passed,
     # The score table of PRTS goes beyond the six floors of the season.

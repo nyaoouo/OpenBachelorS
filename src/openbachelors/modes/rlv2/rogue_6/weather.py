@@ -99,7 +99,8 @@ def weather_roll(map_seed, floor, grade):
 
 
 def _weather_choice(grade, floor, map_seed, band, hunted, force_id, *, has_eyes, only=None):
-    if grade < WEATHER_MIN_GRADE:
+    # 呼吸的红苔 grows its 实托邦 also on grades without natural ones.
+    if grade < WEATHER_MIN_GRADE and force_id != WEATHER_FERTILE:
         return None
     catalogue = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["weather"]
     # The red moss event is the sole source of fertile weather. The syrinx's

@@ -239,9 +239,14 @@ def _recruited(upgrade):
     return settled
 
 
+def _node(fact):
+    """The cell a fact comes from; a side floor has the node ids of its floor."""
+    return fact.get("zoneIndex", fact["floor"]), fact["nodeId"]
+
+
 def _quiet_nodes(run, what):
     return len({
-        (fact.get("zoneIndex", fact["floor"]), fact["nodeId"]) for fact in _facts(run, "node_enter")
+        _node(fact) for fact in _facts(run, "node_enter")
         if "BATTLE" not in fact["nodeType"] and fact["nodeType"] not in ("DUEL", "EMPTY")
     })
 
@@ -253,14 +258,14 @@ def _event_choices(run, what):
 
 
 def _events_entered(run, what):
-    return len({(fact["floor"], fact["nodeId"]) for fact in _event_choices(run, what)})
+    return len({_node(fact) for fact in _event_choices(run, what)})
 
 
 def _tries(run, what):
     """{visited node: how often an option with a drawn result, such as a toss, was taken} of an event."""
     choices = run.detail["choices"]
     return Counter(
-        (fact["floor"], fact["nodeId"]) for fact in _event_choices(run, what)
+        _node(fact) for fact in _event_choices(run, what)
         if fact["choiceId"] in choices and choices[fact["choiceId"]]["type"] == "NEXT_PROB"
     )
 

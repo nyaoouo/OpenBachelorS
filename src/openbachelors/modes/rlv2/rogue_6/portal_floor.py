@@ -22,11 +22,13 @@ _RESIDENT_SHAPE = 6
 _UNMARKED_SHAPE = 9
 
 
-def portal_scene(floor, seed, *, residents):
-    """The entry scene of the shape drawn for a floor; residents = the run has “居民”."""
+def portal_scene(floor, seed, *, residents, walked):
+    """The entry scene of the shape drawn for a floor; residents = the run has “居民”, walked = zone ids of the run."""
     floors = economy("portal.shape_floors")
+    # A zone id holds the cells of one side floor, so a walked one is not drawn again.
     shape = Random(f"{seed}:{floor}:portal").choice([
-        number for number in _SHAPES if floor in floors[number] and (residents or number != _RESIDENT_SHAPE)
+        number for number in _SHAPES if floor in floors[number] and _zone_id(number, floor) not in walked
+        and (residents or number != _RESIDENT_SHAPE)
     ])
     mark = "" if shape == _UNMARKED_SHAPE else "abc"[floors[shape].index(floor)]
     return f"{PORTAL_SCENE}{shape}{mark}_enter"

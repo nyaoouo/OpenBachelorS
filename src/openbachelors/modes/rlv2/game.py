@@ -259,6 +259,8 @@ def score_roguelike(brief, record, progress):
     # A lost run has not passed the floor it ends on.
     passed = floors_passed(brief["theme"], progress, brief["level"] - (0 if brief["success"] else 1))
     own = theme_of(brief["theme"])
+    if own.score_counts is not None:
+        record = {**record, **own.score_counts(record, progress)}
     if (rules := own.score_rules) is None:
         # PRTS: points by the floors passed, from none on.
         floors = (0, own.first_floor_score, 80, 150, 270, 400, 550, 650)

@@ -91,7 +91,9 @@ class Rlv2Theme2BasicManager(
         if WATER_RULES not in progress and challenge_variant(current["game"]) not in DEEP_REJECTION:
             initialize_water(current, 100)
         normal = record.get("endingCnt", {}).get("NORMAL", {})
-        progress[THEME_ROUTES] = ordinary_map(current["game"]) and normal.get("ro2_ending_2", 0) > 0
+        # An investigation has the ending events whatever the account has reached.
+        investigating = current["game"]["mode"] == "CHALLENGE"
+        progress[THEME_ROUTES] = ordinary_map(current["game"]) and (investigating or normal.get("ro2_ending_2", 0) > 0)
 
     def can_continue_ending(self, current, progress, stage_id):
         if ascension_continues(self.current_ascension(current), stage_id=stage_id):

@@ -30,6 +30,7 @@ from .scene import (
 )
 from ....util.run_random import choice
 from ..run import Rlv2BasicManager
+from .bank import BANK_SEEN, BankRoute
 from .capsule import CapsuleRoute
 from .chests import KeptChestRoute
 from .incidents import EventRoute
@@ -38,8 +39,8 @@ from .variation import VariationRoute
 
 
 class Rlv2Theme1BasicManager(
-    WaitingBattleRoute, CapsuleRoute, VariationRoute, CurseRoute, EventRoute, KeptChestRoute, NodeSceneRoute,
-    Rlv2BasicManager,
+    WaitingBattleRoute, CapsuleRoute, VariationRoute, CurseRoute, EventRoute, KeptChestRoute, BankRoute,
+    NodeSceneRoute, Rlv2BasicManager,
 ):
     life_capped = False
 
@@ -97,6 +98,7 @@ class Rlv2Theme1BasicManager(
         return True
 
     def start_run(self, rlv2_obj, progress, detail):
+        progress[BANK_SEEN] = False
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"]
         endings = record["endingCnt"]
         normal = {ending: count for ending, count in endings["NORMAL"]} if "NORMAL" in endings else {}
@@ -107,9 +109,11 @@ class Rlv2Theme1BasicManager(
     def enter_map(self, current, progress):
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"].copy()
         normal = record.get("endingCnt", {}).get("NORMAL", {})
-        progress[PHANTOM_FINALE] = normal.get("ro_ending_1", 0) > 0
+        # An investigation has the ending events whatever the account has reached.
+        investigating = current["game"]["mode"] == "CHALLENGE"
+        progress[PHANTOM_FINALE] = investigating or normal.get("ro_ending_1", 0) > 0
         progress[DOLL_FLOOR] = Random(f"{self.procedural_seed()}:doll").choice(economy("ending.doll_floors"))
-        progress[THEME_ROUTES] = ordinary_map(current["game"]) and normal.get("ro_ending_2", 0) > 0
+        progress[THEME_ROUTES] = ordinary_map(current["game"]) and (investigating or normal.get("ro_ending_2", 0) > 0)
         super().enter_map(current, progress)
 
     def can_continue_ending(self, current, progress, stage_id):
@@ -132,7 +136,7 @@ class Rlv2Theme1BasicManager(
         ):
             route_reward = STAND_IN
         if progress.get(PHANTOM_SILENCE):
-            floor = current["player"]["cursor"]["zone"] - self.get_zone_idx(0) + 1
+            floor = self.logical_floor(current["player"]["cursor"]["zone"])
             relic_ids = (item["id"] for _, item in current["inventory"]["relic"])
             route_reward = silence_reward(
                 stage_id, floor=floor, won=result[0], relic_ids=relic_ids,
@@ -169,7 +173,7 @@ class Rlv2Theme1BasicManager(
         choice = roguelike_theme(self.theme_id)["choices"][choice_id]
         stage_id = None
         if choice["type"] == "TRADE":
-            floor = player["cursor"]["zone"] - self.get_zone_idx(0) + 1
+            floor = self.logical_floor(player["cursor"]["zone"])
             relic_ids = (item["id"] for _, item in current["inventory"]["relic"])
             stage_id = silence_battle(scene_id, choice_id, floor=floor, relic_ids=relic_ids)
             if stage_id is None:
@@ -200,7 +204,7 @@ class Rlv2Theme1BasicManager(
 
         last = facts[-1]
         node = self.get_current_node()
-        floor = cursor["zone"] - self.get_zone_idx(0) + 1
+        floor = self.logical_floor(cursor["zone"])
         if (
             last["kind"] != "choice_resolve" or last["choiceId"] != choice_id
             or silence_choices(last["sceneId"]) is None
@@ -244,7 +248,7 @@ class Rlv2Theme1BasicManager(
         current = self.player_data["rlv2"]["current"]
         player = current["player"]
         cursor = player["cursor"]
-        floor = cursor["zone"] - self.get_zone_idx(0) + 1
+        floor = self.logical_floor(cursor["zone"])
         relic_ids = (item["id"] for _, item in current["inventory"]["relic"])
         if roguelike_pending(current, "BATTLE_REWARD") is None:
             if (

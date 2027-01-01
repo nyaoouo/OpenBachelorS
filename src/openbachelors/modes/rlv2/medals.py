@@ -91,25 +91,30 @@ def passed_zones(theme, brief, facts):
     return zones
 
 
+def _count_run_medals(counters, own, run, templates):
+    for template in templates:
+        if own.run_medals[template](run):
+            counters[template] = counters.get(template, 0) + 1
+
+
 def record_roguelike_medal_run(player_data, theme, brief, run):
     mode, preset = brief["mode"], brief["predefined"]
     ordinary = mode in ORDINARY_MODES and not preset
     month_team = mode == "MONTH_TEAM" and preset in theme["monthSquad"]
-    if not (ordinary or month_team):
+    theme_id = brief["theme"]
+    own = theme_of(theme_id)
+    investigation = mode == "CHALLENGE" and bool(own.investigation_medals)
+    if not (ordinary or month_team or investigation) or typed_seed(brief):
         return
 
-    theme_id = brief["theme"]
     facts = run.get("facts", ())
-    own = theme_of(theme_id)
-    if typed_seed(brief):
-        return
     stored = player_data.extra_save.save_obj.setdefault(ROGUELIKE_MEDAL_RECORD, {}).setdefault(theme_id, {})
     counters = stored.setdefault("counts", {})
+    if investigation:
+        return _count_run_medals(counters, own, run, own.investigation_medals)
     for template, count in _run_action_counters(theme_id, facts).items():
         counters[template] = counters.get(template, 0) + count
-    for template, earned in own.run_medals.items():
-        if earned(run):
-            counters[template] = counters.get(template, 0) + 1
+    _count_run_medals(counters, own, run, own.run_medals)
 
     battle_wins = stored.setdefault("battles", {})
     relevant_ids = _battle_medal_characters(theme_id)

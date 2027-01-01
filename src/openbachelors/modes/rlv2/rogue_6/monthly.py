@@ -5,7 +5,6 @@ from ..progress import roguelike_grade_available
 from .residents import BLACKFLOW_RESIDENTS, RESIDENT_MIN_GRADE, RESIDENT_STRONGHOLD_CLEAR
 
 
-INCIDENT_TASK = "rogue_6_task_15"
 BOSS_KILL_TASK = "rogue_6_task_20"
 RESIDENT_TASK = "rogue_6_task_21"
 ACTIVE_TOOL_TASK = "rogue_6_task_17"
@@ -16,23 +15,17 @@ def _any_row(row):
 
 
 def _task_open(row, progress, route_tasks):
-    if row["id"] == INCIDENT_TASK:
-        # Blackflow incidents start on the first difficulty with weather.
-        grade = 2
-    elif row["id"] == RESIDENT_TASK:
-        grade = RESIDENT_MIN_GRADE
-    else:
+    if row["id"] != RESIDENT_TASK:
         return True
     return (
         route_tasks and "collect" in progress and "modeGrade" in progress["collect"]
-        and roguelike_grade_available(progress, "NORMAL", grade)
+        and roguelike_grade_available(progress, "NORMAL", RESIDENT_MIN_GRADE)
     )
 
 
 def _task_counted(task_id, game, progress, run_progress):
     return (
-        (task_id != INCIDENT_TASK or game["modeGrade"] >= 2)
-        and (task_id != RESIDENT_TASK or BLACKFLOW_RESIDENTS in run_progress)
+        (task_id != RESIDENT_TASK or BLACKFLOW_RESIDENTS in run_progress)
         and (task_id != ACTIVE_TOOL_TASK or game["mode"] == "NORMAL")
     )
 

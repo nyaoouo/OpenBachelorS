@@ -4,6 +4,7 @@ from functools import partial
 from random import Random
 
 from ....const.json_const import true, false, null
+from ....push_message import push
 from ..game import (
     NORMAL_ENDING_TIMES,
     RUN_PROGRESS,
@@ -48,6 +49,7 @@ from .report import (
 from .move_scrap import VEHICLES, is_local_vehicle, jumps_at_random
 from .passive_scrap import passive_battle_reward, passive_landing, passive_sale
 from .goal_cost import pay_goal_cost
+from .goal_part import add_goal_part
 from .scout import ScoutMixin
 from .seeds import BLACKFLOW_SCRAP_SHOP, LEGACY_RELICS, apply_goods, consume_legacy
 from .shop import (
@@ -367,6 +369,7 @@ class Rlv2Theme6BasicManager(
         grid = current["module"]["gridZone"]["zones"][zone["id"]]
         self.finish_portal_node(current, node)
         grid["nodes"][node["index"]]["state"] = 2
+        push(self.response, *sun_route.loss_news(self.current_sun()))
 
     def add_shop_relics(self, current, theme, relics):
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
@@ -430,11 +433,12 @@ class Rlv2Theme6BasicManager(
         first = len(offers)
         if spare_wheel:
             offers.append((sun_route.ISLAND_VEHICLE, sun_route.ISLAND_VEHICLE_PRICE))
-            # One for each floor, whichever 诡意行商 sold it.
-            nodes = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]["nodes"]
+            # One for each zone, whichever 诡意行商 sold it.
+            zone = current["player"]["cursor"]["zone"]
+            nodes = current["map"]["zones"][str(zone)]["nodes"]
             bought = {
                 fact["itemId"] for fact in progress.get("facts", ())
-                if fact["kind"] == "shop_purchase" and fact["floor"] == floor
+                if fact["kind"] == "shop_purchase" and fact.get("zoneIndex") == zone
                 and nodes[fact["nodeId"]]["type"] != BLACKFLOW_SCRAP_SHOP
             }
         else:
@@ -1960,6 +1964,8 @@ class Rlv2Theme6BasicManager(
             self.visit_light(current, progress)
             self.leave_node()
             return
+        if node["type"] == INCIDENT:
+            self.call_lost_explorer(current, node)
         if node["type"] in (BLACKFLOW_STORY, BLACKFLOW_STORY_HIDDEN, INCIDENT, DUEL_NODE) and "realContent" in node:
             scene = node["realContent"]["scene"]
             if scene == INFORMANT_SCENE:
@@ -1976,6 +1982,19 @@ class Rlv2Theme6BasicManager(
                     note_dance(progress, current, family)
             current["player"]["state"] = "PENDING"
             current["player"]["pending"] = [pending]
+
+    def call_lost_explorer(self, current, node):
+        """手术祭坛 takes the first unmarked 不期而遇 entered while the explorer is lost."""
+        held = [item["id"] for _, item in current["inventory"]["relic"]]
+        if not sun_route.rescue_due(self.current_sun(), held) or "attach" in node and len(node["attach"]):
+            return
+        zone = current["map"]["zones"][str(current["player"]["cursor"]["zone"])]
+        # A floor of an older save may already hold the altar.
+        if not any(
+            "realContent" in other and other["realContent"]["scene"] == sun_route.RESCUE_SCENE
+            for _, other in zone["nodes"]
+        ):
+            node["realContent"] = {"scene": sun_route.RESCUE_SCENE}
 
     def relic_grade(self, current):
         return current["game"]["modeGrade"] if self.ordinary_run() else None
@@ -2067,6 +2086,8 @@ class Rlv2Theme6BasicManager(
             return self.trade_incident(current, choice, rng)
         if scene == "scene_ro6_normal1_enter":
             progress[BLACKFLOW_RULES]["houseSeen"] = True
+        if scene == sun_route.CHART_SCENE:
+            progress[sun_route.BLACKFLOW_SUN]["chartMet"] = True
         if choice == "choice_ro6_bomb1_1":
             relic_id = BLACKFLOW_ALPHA
         elif choice == sun_route.RESCUE_CHOICE:
@@ -2113,9 +2134,8 @@ class Rlv2Theme6BasicManager(
                 receipt["goldCost"] = 8
             scrap_id = "rogue_6_scrap_G_12"
         elif choice in ("choice_ro6_normal3_1", "choice_ro6_normal3_2"):
-            weather = progress.get(BLACKFLOW_WEATHER)
-            if not weather:
-                return None
+            # A grade without 实托邦 of its own has no record yet.
+            weather = progress.setdefault(BLACKFLOW_WEATHER, {"floors": {}, "shops": {}, "clears": []})
             if choice.endswith("_1"):
                 apply_run_resource(prop, "GOLD", 30)
                 self.response["items"] = [{"id": "rogue_6_gold", "count": 30, "type": "GOLD"}]
@@ -2464,6 +2484,7 @@ class Rlv2Theme6BasicManager(
             self.win_portal_battle(current)
             self.count_stage(current, stage_id)
             self.add_notebook_relic(current, reward)
+            add_goal_part(current, self.player_data, self.request_json, stage_id, reward)
             if self.get_current_node()["type"] == self.get_node_type_int(self.theme_id, self.NodeType.BOSS_BATTLE):
                 self.add_point_conversion(current, reward)
         self.loot_merchant(current, stage_id)

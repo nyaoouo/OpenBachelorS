@@ -10,7 +10,6 @@ from ..game import (
     RUN_PROGRESS,
     roguelike_pending,
     roguelike_theme,
-    queue_roguelike_settlement,
     record_roguelike_fact,
 )
 from ..challenge import challenge_variant
@@ -25,8 +24,6 @@ from .challenge import (
 )
 from ..items import (
     apply_run_resource,
-    life_after_battle,
-    battle_rewards,
 )
 from . import explore
 from . import rules as sami_route
@@ -41,10 +38,11 @@ from .rest import STATIONS_OPEN
 from . import sacrifice as _sacrifice
 from .relics import collapse_experience, extra_totems, pay_change, pay_move
 from .shop import add_theme_goods, buy_theme_good
-from .sight import raise_sight, refresh_sight, stock_surveyed
+from .sight import first_entry, raise_sight, refresh_sight, stock_surveyed
 from .talks import place_talk
 from .portal import KIND as PORTAL, MazeRoute
 from .vision import VISION, lose_vision, note_vision, pay_floor_cost
+from . import change
 from . import ending_4 as eternity_route
 from ..rogue_4 import refresh as refresh_route
 from .ending_3 import (
@@ -52,11 +50,11 @@ from .ending_3 import (
     abyss_choice,
     abyss_choices,
     abyss_eligible,
-    abyss_floor,
     abyss_ready,
     abyss_roadnet_group,
 )
 from .boss_forms import base_form, swap_boss_forms
+from .roadnet import lay_road
 from .events import resolve_event_pool
 from .endings import (
     SAMI_LATE_ENDINGS,
@@ -766,7 +764,7 @@ class Rlv2Theme3BasicManager(
                         good["priceCount"] = int(good["origCost"] * 0.5)
                         good["displayPriceChg"] = true
                 self.lower_maze_prices(current, goods)
-            if offer := self.eternity_invitation_offer(current):
+            if (offer := self.eternity_invitation_offer(current)) and change.invitation_stocked(self):
                 gold_id = roguelike_theme(self.theme_id)["gameConst"]["goldItemId"]
                 goods.append({
                     "index": str(len(goods)), "itemId": offer["itemId"], "count": offer["count"],
@@ -787,6 +785,7 @@ class Rlv2Theme3BasicManager(
     def place_floor_nodes(self, zone, floor):
         place_talk(self, zone, floor)
         super().place_floor_nodes(zone, floor)
+        lay_road(self, zone, floor, self.player_data.extra_save.save_obj[RUN_PROGRESS])
 
     def floor_built(self, current, zone, index, floor, seed):
         pay_floor_cost(self, current, zone["id"])
@@ -812,45 +811,21 @@ class Rlv2Theme3BasicManager(
                 lay_last_zone(self, zone, progress, types, destination["stageId"])
             else:
                 sami_route.put_route_finale(zone, self.get_node_idx, types["boss"], None, destination["stageId"])
-        if eternity and "stageId" not in eternity:
-            sami_route.add_side_story(zone, self.get_node_idx, types["boss"], eternity["scene"])
-        if destination_floor:
-            return zone
-        route = endings["abyss"]
-        plan = abyss_floor(
-            route, floor=floor, relic_ids=(item["id"] for _, item in current["inventory"]["relic"]),
-        )
-        if plan is None:
-            return zone
-        if not plan.get("requiresUrgent"):
-            sami_route.add_side_story(zone, self.get_node_idx, types["boss"], plan["scene"])
-        else:
-            self.hold_urgent_battle(zone, floor, types)
         return zone
-
-    def hold_urgent_battle(self, zone, floor, types):
-        """The route needs an emergency battle on this floor: turn a cell before the end into one if none was drawn."""
-        if any(node["type"] == types["elite"] for node in zone["nodes"].values()):
-            return
-        end = sami_route.end_column(zone["nodes"], types["boss"])
-        node = max(
-            (node for node in zone["nodes"].values() if 0 < node["pos"]["x"] < end),
-            key=lambda node: ("stage" in node, node["pos"]["x"]),
-        )
-        battles, _, _ = stage_choices(self.theme_id)
-        rng = Random(f"{self.procedural_seed()}:abyss-urgent:{floor}")
-        node.update(type=types["elite"], stage=rng.choice(available_stages(battles, floor, "e")))
 
     def move_cursor(self, position):
         current = self.player_data["rlv2"]["current"]
         source = current["player"]["cursor"]["position"]
         source = source.copy() if source is not None else None
+        entered = first_entry(self, current, position)
         if not super().move_cursor(position):
             return False
         self.bind_urgent_battle()
         if self.player_data.is_opening and self.procedural_seed() is not None:
             pay_move(self, current, vertical=source is not None and source["x"] == position["x"])
             self.pay_maze_step(current)
+            if entered:
+                change.enter_change(self, current)
             refresh_sight(self)
         return True
 
@@ -876,7 +851,8 @@ class Rlv2Theme3BasicManager(
         """With the 路网 any emergency battle of the floor may lead to the captive: bind the one just entered."""
         endings = self.current_endings()
         route = endings["abyss"] if endings is not None else None
-        if route is None or route["phase"] != "roadnet":
+        # Only a route whose road was never drawn opens the captive by a battle.
+        if route is None or route["phase"] != "roadnet" or "line" in route:
             return
         current = self.player_data["rlv2"]["current"]
         if self.maze(current)[0] is not None:
@@ -1024,9 +1000,8 @@ class Rlv2Theme3BasicManager(
         if choice not in pending or not pending[choice] or not open_now.get(choice):
             return self.unavailable_theme_action()
         endings = self.current_endings()
-        effect = eternity_route.eternity_choice(
-            endings["eternity"], choice_id=choice, **self.eternity_scene_context(current, scene_id),
-        )
+        context = self.eternity_scene_context(current, scene_id)
+        effect = eternity_route.eternity_choice(endings["eternity"], choice_id=choice, **context)
         if "route" in effect:
             endings["eternity"] = effect["route"]
         player = current["player"]
@@ -1053,9 +1028,12 @@ class Rlv2Theme3BasicManager(
             apply_run_resource(player["property"], delta["kind"], delta["count"])
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice, **paid)
         self.response["items"] = items
+        stage = effect.get("stageId")
+        if context["node"]["role"] == "change" and (stage or effect.get("leaveNode")):
+            self.on_node_finished(current, "INCIDENT")
         if following := effect.get("sceneId"):
             self.show_story_scene(following)
-        elif stage := effect.get("stageId"):
+        elif stage:
             node = self.get_current_node()
             node["type"] = self.get_node_type_int(self.theme_id, self.NodeType.BATTLE)
             del node["realContent"]
@@ -1117,50 +1095,21 @@ class Rlv2Theme3BasicManager(
 
     def read_battle_result(self, current, pending, stage_id):
         decoded, special = super().read_battle_result(current, pending, stage_id)
-        endings = self.current_endings()
-        if endings is None or not endings.get("eternity") or stage_id != eternity_route.ETERNITY_SPECIAL_STAGE:
-            return decoded, special
-        if decoded is None:
+        if decoded is not None and change.waits_for_battle(self, stage_id) and (
+            change.battle_outcome(self, current, stage_id, decoded[0]) is None
+        ):
             return None, None
-        floor = self.logical_floor(current["player"]["cursor"]["zone"])
-        node_id = self.get_current_node()["index"]
-        fact = {"floor": floor, "nodeId": node_id, "stageId": stage_id, "won": decoded[0]}
-        plan = eternity_route.eternity_after_battle(
-            endings["eternity"], floor=floor, node_id=node_id, stage_id=stage_id, accepted_battle=fact,
-            relic_ids=(item["id"] for _, item in current["inventory"]["relic"]),
-        )
-        if plan is None:
-            return None, None
-        life, shield = life_after_battle(
-            roguelike_theme(self.theme_id), current, pending["content"]["battle"], decoded[2],
-        )
-        return decoded, {**plan, "remainingLife": life, "shield": shield}
+        return decoded, special
 
-    def apply_special_battle(self, plan, reward):
-        self.current_endings()["eternity"] = plan["route"]
-        current = self.player_data["rlv2"]["current"]
-        prop = current["player"]["property"]
-        hp = prop["hp"]
-        shield_lost = prop["shield"] - plan["shield"]
-        prop["shield"] = plan["shield"]
-        remaining_life = plan["remainingLife"]
-        damage = max(0, hp["current"] - remaining_life) if remaining_life is not None else 0
-        if remaining_life is not None:
-            hp["current"] = min(remaining_life, hp["max"])
-        item_id = plan["rewardRelicId"]
-        if item_id is None:
-            queue_roguelike_settlement(self.player_data)
-            return
-        reward = battle_rewards(
-            self.player_data, roguelike_theme(self.theme_id), current, "cntBattleNormal",
-            stage_id=eternity_route.ETERNITY_SPECIAL_STAGE, drops=[[item_id]],
-            **self.battle_terms(current, eternity_route.ETERNITY_SPECIAL_STAGE),
-        )
-        reward["earn"]["damage"] = damage
-        reward["earn"]["hp"] -= damage
-        reward["earn"]["shield"] -= shield_lost
-        reward["isPerfect"] = int(damage == 0)
-        self.queue_battle_reward(reward)
+    def apply_route_battle_life(self, current, won, hp, remaining_hp):
+        super().apply_route_battle_life(current, won, hp, remaining_hp)
+        stage_id = self.node_stage(self.get_current_node())
+        if change.waits_for_battle(self, stage_id):
+            outcome = change.battle_outcome(self, current, stage_id, won)
+            self.current_endings()["eternity"] = outcome["route"]
+
+    def battle_drops(self, current, stage_id):
+        return (*change.battle_gift(self, stage_id), *super().battle_drops(current, stage_id))
 
     def more_chests(self, current):
         return super().more_chests(current) + economy("battle.more_chest_chance")

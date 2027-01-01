@@ -10,6 +10,7 @@ Two more keys of an event row map a choice to what it starts: "battle" to a stag
 "outcomes" to ((weight, result), ...), one drawn each time; a result may have "rewards", "costs" (a loss, taken as far
 as the run holds it), "next" (a scene in place of the table's), "battle" and "effect".
 The key "when" is the gate of the whole event as a floor is built.
+An event with "repeats" set can come again in a run, though not twice on one floor.
 Gates: ("lamp>=", n), ("lamp<", n), ("vision>", n), ("vision=", n), ("relic", item id), ("char", char id),
 ("met", enter scene) of an event which the run has seen,
 ("param", key) which a held item sets by `set_choice_dynamic_param`,

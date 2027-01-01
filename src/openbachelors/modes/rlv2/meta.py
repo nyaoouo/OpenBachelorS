@@ -6,7 +6,7 @@ from ...util.faketime import faketime
 from ..run_economy import economy_values, floor_value
 from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
-from .progress import season_rules
+from .progress import ORDINARY_MODES, season_rules
 from .relics import raised_battle_experience
 from .seed_mode import typed_seed
 from .shop import is_shop_event, shop_content
@@ -122,7 +122,7 @@ def initialize_roguelike_meta(theme, progress):
         _sync_talent_points(theme, progress)
 
 
-def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
+def _bank_fields(player_data, current, theme, bank, withdrawal, *, shop=None):
     if shop is not None and any(closed(shop) for closed in THEMES.hooks("bank_closed")):
         return {"open": False, "canPut": False, "canWithdraw": False, "withdraw": 0, "cost": 1}
     withdrawn, shop_key = withdrawal
@@ -135,7 +135,9 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     if (terms := theme_of(theme).bank_terms) is not None:
         limit, highest_cost = terms(current)
     cost = min(floor_value(costs, withdrawn + 1), highest_cost) if shop_key is not None else 1
-    open_bank = bank["show"] and game["mode"] == "NORMAL" and not game["predefined"]
+    condition = theme_of(theme).bank_condition
+    appeared, broken = condition(player_data) if condition is not None else (True, False)
+    open_bank = appeared and bank["show"] and game["mode"] in ORDINARY_MODES and not game["predefined"]
     can_withdraw = any(
         reward["rewardType"] == "UNLOCK_WITHDRAW"
         and reward["rewardId"] in bank["reward"]
@@ -145,7 +147,7 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     return {
         "open": open_bank,
         # False shows the page of a breakdown; the client itself stops a deposit without ingots or into a full bank.
-        "canPut": open_bank,
+        "canPut": open_bank and not broken,
         "canWithdraw": (
             open_bank and can_withdraw and bank["current"] >= cost
             and (not limit or withdrawn < limit)
@@ -161,7 +163,8 @@ def roguelike_shop_bank(player_data, theme, *, shop=None):
     progress = rogue["outer"][theme]
     initialize_roguelike_meta(theme, progress)
     current = rogue["current"]
-    return _bank_fields(current, theme, progress["bank"], _bank_withdrawal(player_data, current), shop=shop)
+    withdrawal = _bank_withdrawal(player_data, current)
+    return _bank_fields(player_data, current, theme, progress["bank"], withdrawal, shop=shop)
 
 
 def _open_shop(current):
@@ -201,7 +204,8 @@ def refresh_roguelike_shop_bank(player_data):
         return
     theme = current["game"]["theme"]
     bank = rogue["outer"][theme]["bank"]
-    fields = _bank_fields(current, theme, bank, _bank_withdrawal(player_data, current, shop), shop=shop)
+    withdrawal = _bank_withdrawal(player_data, current, shop)
+    fields = _bank_fields(player_data, current, theme, bank, withdrawal, shop=shop)
     existing = shop["bank"] if "bank" in shop else {}
     if any(key not in existing or existing[key] != value for key, value in fields.items()):
         _write_shop_bank(current["player"], fields)
@@ -224,7 +228,7 @@ def transfer_roguelike_gold(player_data, deposit, count=1):
     progress = rogue["outer"][theme]
     bank = progress["bank"]
     withdrawal = _bank_withdrawal(player_data, current, shop)
-    fields = _bank_fields(current, theme, bank, withdrawal, shop=shop)
+    fields = _bank_fields(player_data, current, theme, bank, withdrawal, shop=shop)
     prop = player["property"]
     if deposit:
         full = bank["current"] >= _theme_config(theme)["gameConst"]["bankMaxGold"]
@@ -261,7 +265,7 @@ def transfer_roguelike_gold(player_data, deposit, count=1):
         else:
             extra[BANK_WITHDRAWN][shop_key] = withdrawn
         withdrawal = (withdrawn, shop_key)
-    _write_shop_bank(player, _bank_fields(current, theme, bank, withdrawal))
+    _write_shop_bank(player, _bank_fields(player_data, current, theme, bank, withdrawal))
     return {}
 
 
@@ -379,7 +383,7 @@ def apply_roguelike_talents(player_data, theme, run):
     extra = player_data.extra_save.save_obj
     extra[RUN_TALENTS] = values
     extra.pop(BANK_WITHDRAWN, None)
-    if theme_of(theme).bank_per_shop and run["game"]["mode"] == "NORMAL" and not run["game"]["predefined"]:
+    if theme_of(theme).bank_per_shop and run["game"]["mode"] in ORDINARY_MODES and not run["game"]["predefined"]:
         # Only runs that start now count per shop; a saved number stays the count of its whole run.
         extra[BANK_WITHDRAWN] = {}
     prop = run["player"]["property"]

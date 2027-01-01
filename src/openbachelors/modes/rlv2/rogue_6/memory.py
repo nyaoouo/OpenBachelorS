@@ -26,7 +26,13 @@ class MemoryMixin:
         return f"{seed}:memory" if seed is not None and self.in_memory() else seed
 
     def logical_floor(self, zone_index):
-        return _FLOOR if zone_index == MEMORY_ZONE["index"] else super().logical_floor(zone_index)
+        if zone_index in (MEMORY_ZONE["index"], MEMORY_ZONE["side"]):
+            return _FLOOR
+        return super().logical_floor(zone_index)
+
+    def side_zone_index(self, index):
+        """The side floor of the second floor IV leaves the one of the first floor IV on the map."""
+        return MEMORY_ZONE["side"] if self.in_memory() else super().side_zone_index(index)
 
     def open_memory(self):
         """The slot of a held 追忆 which has not worked yet, else None."""
@@ -60,10 +66,6 @@ class MemoryMixin:
         if index == MEMORY_ZONE["index"]:
             zone["id"] = MEMORY_ZONE["id"]
         return zone
-
-    def playable_kinds(self, wanted):
-        # A side floor is keyed by its entrance floor, so the second floor IV cannot hold one yet.
-        return super().playable_kinds(wanted) - ({"portal"} if self.in_memory() else set())
 
     def wanted_contents(self, floor):
         """An event of the endings that was played on an earlier floor does not come again."""

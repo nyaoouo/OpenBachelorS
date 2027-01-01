@@ -78,6 +78,9 @@ SACRIFICE_EVENTS = {
 }
 
 
+# PRTS 佚散思维辑录: 灌铅胸牌, 妄语谵言 and 无话可说 come only from 捷径, a failed 解读 and 深坑秘宝.
+_OWN_WAY_THOUGHTS = frozenset(f"rogue_4_fragment_D_{number}" for number in ("09", "15", "16"))
+
 CLOVER = "rogue_4_relic_legacy_55"
 BELL = "rogue_4_relic_explore_5"
 WISH = Wish(
@@ -96,9 +99,10 @@ NODES = NodeData(
 
 
 def thought_pool(kinds):
-    """Plain fragments of the requested kinds for a Sarkaz incident or expedition."""
+    """Plain fragments of the requested kinds for battles, shops, events and the like."""
     items = roguelike_theme("rogue_4")["items"]
     data = theme_module("rogue_4", "fragment")["fragmentData"]
     return leaning(sorted(
-        key for key, entry in data if entry["type"] in kinds and items[key]["rarity"] == "NORMAL"
+        key for key, entry in data
+        if entry["type"] in kinds and items[key]["rarity"] == "NORMAL" and key not in _OWN_WAY_THOUGHTS
     ))
