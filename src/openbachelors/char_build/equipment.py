@@ -9,7 +9,7 @@ from ..util.helper import encode_stage_id
 from ..push_message import hints
 from .upgrade import spend_upgrade_cost
 from .upgrade_cost import active_growth_cost
-from ..side_story.events import side_story_battle_activity, side_story_local_rewards, side_story_stage_is_open
+from ..side_story.events import mainline_event, side_story_battle_activity, side_story_local_rewards, side_story_stage_is_open
 from .favor import FAVOR_TABLE
 from .favor import add_opening_trust, load_opening_trust_multiplier
 from ..resource.stock_base import log_unsupported, unsupported_rows
@@ -257,6 +257,9 @@ def award_opening_battle_trust(player_data, attempt, summary):
             data = side_story_local_rewards(activity_id)
             if data is not None:
                 boost = data["favorOperators"].copy()
+    elif activity_id := mainline_event(attempt):
+        if data := side_story_local_rewards(activity_id):
+            boost = data["favorOperators"].copy()
     battle_times = attempt.get("settledBattleTimes", 1)
     return add_opening_squad_trust(troop, squad, net_ap // battle_times, battle_times=battle_times, boost=boost)
 

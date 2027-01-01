@@ -186,9 +186,15 @@ def _historical_medal_rule(activity_id, suffix, template):
         ), None)
 
 
-def award_historical_shop_skin_medal(player_data, activity_id, skin_id, timestamp):
-    rule = _historical_medal_rule(activity_id, "02", "GotItemBeforeTime")
-    if rule is None or rule["unlockParam"][1] != skin_id:
+def award_historical_shop_medal(player_data, activity_id, item_id, timestamp, medal_id=None):
+    if medal_id is None:
+        rule = _historical_medal_rule(activity_id, "02", "GotItemBeforeTime")
+    else:
+        rule = next((
+            row for _, row in const_json_loader[MEDAL_TABLE]["medalList"]
+            if row["medalId"] == medal_id and row["template"] == "GotItemBeforeTime" and row["unlockParam"][0] == "1"
+        ), None)
+    if rule is None or rule["unlockParam"][1] != item_id:
         return
     activity = _activity_basic(activity_id)
     window = side_story_reward_window(activity_id)

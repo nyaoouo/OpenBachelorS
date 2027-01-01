@@ -6,6 +6,7 @@ from ...resource.patch import Patch
 from ...resource.patch_tables import model_edits, read_model
 from ...resource.state import record_warning
 from ...resource.stock_base import StockError
+from ...side_story.records import RECORDS
 from ...side_story.reopen import side_story_basic
 from ...util.faketime import faketime
 from ..base import BuildInputs, FeatureBuild
@@ -117,6 +118,12 @@ def edit_reopened_medals(model, activity_id, reward_end, *, now=None):
     if now > reward_end:
         return
     ids = {key for _, key in activity["ungroupedMedalIds"] or ()}
+    record = RECORDS.get(activity_id)
+    if record and record.shop:
+        ids.update(
+            row["purchaseMedalId"] for _, group in record.shop["groups"]
+            for _, row in group if "purchaseMedalId" in row
+        )
     for group in model["medalTypeData"]["activityMedal"]["groupData"]:
         if group["groupId"] == activity["medalGroupId"] or activity_id in (group["linkedActIds"] or ()):
             _close_perm(group["sharedExpireTimes"], now=now, reward_end=reward_end)

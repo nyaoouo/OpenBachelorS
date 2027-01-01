@@ -27,6 +27,7 @@ from .reopen import (
     active_reopen,
     json_field,
     live_reruns,
+    mainline_event_stages,
     reopen_successor,
     rerun_basic,
     side_story_basic,
@@ -80,6 +81,8 @@ def side_story_stage_activity(stage_id, timestamp=None, *, battle_end=None):
     zones = _rerun_zones()
     # A kept record owns its stages by their prefix until another table SideStory owns their zone.
     if separator and activity_id in ACTIVITY_TYPES and zones.get(zone_id, (activity_id,))[0] == activity_id:
+        if (buttons := mainline_event_stages(activity_id)) and stage_id not in buttons:
+            return None
         return activity_id
     if zone_id is None:
         return None
@@ -208,6 +211,8 @@ def side_story_token_id(activity_id=ACTIVITY_ID):
     activity_type = side_story_activity_type(activity_id)
     if activity_type is None:
         return None
+    if mainline_event_stages(activity_id):
+        return activity["activity"][activity_type][activity_id]["tokenItem"]["id"]
     if activity_type in (ACTIVITY_TYPE, MINI_STORY_TYPE):
         by_type = activity["activity"]
         if activity_type in by_type and activity_id in by_type[activity_type]:
@@ -254,7 +259,7 @@ def first_clear_tokens():
 
 def activity_token_ids():
     table = const_json_loader[ACTIVITY_TABLE]
-    tokens = {}
+    tokens = {key: side_story_token_id(key) for key in ACTIVITY_TYPES if mainline_event_stages(key)}
     for _, group in table["activity"]:
         for activity_id, row in group:
             if isinstance(json_field(row, "tokenItemId"), str):
@@ -415,6 +420,8 @@ def record_side_story_campaign(player_data, attempt, kills):
 
 
 def grant_side_story_token(player_data, item_id, count, activity_id=CURRENT_ACTIVITY):
+    from ..activities import SIDE_STORIES
+
     if count <= 0 or activity_id is None:
         return False
     candidates = (
@@ -422,7 +429,13 @@ def grant_side_story_token(player_data, item_id, count, activity_id=CURRENT_ACTI
         if activity_id is CURRENT_ACTIVITY else (activity_id,)
     )
     for activity_id in candidates:
-        if item_id == side_story_token_id(activity_id) and (shop_id := side_story_shop_id(activity_id)):
+        if item_id != side_story_token_id(activity_id):
+            continue
+        play = SIDE_STORIES.get(activity_id)
+        if play is not None and play.grant_token is not None:
+            play.grant_token(player_data, activity_id, count)
+            return True
+        if shop_id := side_story_shop_id(activity_id):
             wallet = side_story_wallet(player_data, shop_id)
             wallet["coin"] += count
             sync_side_story_coin(player_data, wallet["coin"], activity_id)
@@ -445,6 +458,10 @@ def _stage_windows(stage, activity_id):
     zones = zone_table["zoneValidInfo"]
     locations = activity_table["zoneToActivity"]
     stage_id, zone_id = stage["stageId"], stage["zoneId"]
+    if stage_id in mainline_event_stages(activity_id):
+        if stage_id in stages and stages[stage_id] is not None:
+            return stages[stage_id], {"startTs": -1, "endTs": -1}
+        return None
     if (
         stage_id in stages and zone_id in zones
         and zone_id in locations and locations[zone_id] == activity_id
@@ -461,6 +478,21 @@ def current_side_story_battle_end(activity_id):
         return window.battle_end
     if (rerun := rerun_basic(activity_id)) is not None:
         return rerun["endTime"]
+
+
+def mainline_event(attempt):
+    """A chapter event giving bonuses outside its own stages during the battle window."""
+    if "mainlineEventId" in attempt:
+        return attempt["mainlineEventId"]
+    window = active_reopen()
+    if window is None or not mainline_event_stages(window.activity_id) or "openedRetro" in attempt:
+        return None
+    key = window.activity_id
+    if not side_story_basic(key)["startTime"] <= attempt.get("stageConfigTs", 0) <= window.battle_end:
+        return None
+    stage = const_json_loader[STAGE_TABLE]["stages"][attempt["stageId"]]
+    if stage["stageType"] not in ("CAMPAIGN", "ACTIVITY"):
+        return key
 
 
 def side_story_stage_is_open(stage, timestamp, *, battle_end=None):

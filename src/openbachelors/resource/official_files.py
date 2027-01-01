@@ -48,7 +48,7 @@ def _common_files() -> dict[AssetInput, int]:
         *_banner_inputs(), *all_crisis_archive_inputs(), donor_input(),
     )
     return {
-        asset: recorded[f"{asset.version}/{asset.filename}"] if asset.transport_size is None else asset.transport_size
+        asset: recorded[asset.relative_path] if asset.transport_size is None else asset.transport_size
         for asset in assets
     }
 

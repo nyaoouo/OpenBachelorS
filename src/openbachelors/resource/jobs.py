@@ -265,6 +265,8 @@ def _failure(message, status_code, *, retryable=True, code="failed"):
 
 
 def _resource_failure(error):
+    if isinstance(error, ResourceUnavailable) and error.asset.source == "en":
+        return _failure(f"缺少国际服资源 {error.asset.filename}，请联网后重试。", 503)
     mismatches = error.mismatches if isinstance(error, ResourceUnavailable) else ()
     for source, mismatch in reversed(mismatches):
         if not isinstance(mismatch, MemberMismatch):

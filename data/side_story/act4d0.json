@@ -1,0 +1,14 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT4D0", "resources": "delta", "medals": "hidden"},
+  "favorOperators": ["char_248_mgllan", "char_279_excu", "char_131_flameb", "char_190_clour"],
+  "mainlineStages": [
+    "act4d0_01", "act4d0_01#f#", "act4d0_02", "act4d0_02#f#", "act4d0_03", "act4d0_03#f#",
+    "act4d0_04", "act4d0_04#f#", "act4d0_05", "act4d0_05#f#"
+  ],
+  "restoration": {
+    "levelBundle": "gamedata/levels/activities/act4d0.ab",
+    "unity2017": true,
+    "routes": ["ITEM_ICON", "STAGE_BTN", "TIMELY_DROP", "ZONE_MAP_PLUGIN"],
+    "hasTheme": false
+  }
+}

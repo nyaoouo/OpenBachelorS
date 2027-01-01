@@ -14,7 +14,7 @@ from ..user.guide import STAGE_STATES
 from ..side_story.local_reopen import local_reopen_ids
 from ..side_story.records import RECORDS
 from ..retro.unlock import MAINLINE_RETRO_TYPE
-from ..side_story.reopen import history_available, live_reruns, rerun_basic, side_story_basic
+from ..side_story.reopen import history_available, live_reruns, mainline_event_stages, rerun_basic, side_story_basic
 
 
 EPOCH_DAY = date(1970, 1, 1).toordinal()
@@ -132,6 +132,9 @@ def _reopenable_first_stages():
         if activity in available
     }
     first_stages = _first_battle_stages(table_rows(STAGE_TABLE, "stages"), zone_activities)
+    for activity in available:
+        if jumps := mainline_event_stages(activity):
+            first_stages[activity] = jumps[0]
     reruns = set(local_reopen_ids(kind="rerun"))
     activities = table_rows(ACTIVITY_TABLE, "basicInfo")
     result = {}

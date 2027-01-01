@@ -87,10 +87,12 @@ class AssetInput:
     complete_members: tuple[tuple[str, Digest], ...] = ()
     transport_size: int | None = None
     unverified: bool = False
+    source: Literal["cn", "en"] = "cn"
 
     def __post_init__(self):
         if (
-            not re.fullmatch(r"[A-Za-z0-9]+", self.platform)
+            self.source not in ("cn", "en")
+            or not re.fullmatch(r"[A-Za-z0-9]+", self.platform)
             or not re.fullmatch(r"[A-Fa-f0-9_-]+", self.version)
             or not self.filename or not is_valid_asset_filename(self.filename)
         ):
@@ -112,6 +114,20 @@ class AssetInput:
     @property
     def kind(self) -> ArtifactKind:
         return "member" if self.member is not None else "transport"
+
+    @property
+    def version_path(self):
+        return self.version if self.source == "cn" else f"{self.source}/{self.version}"
+
+    @property
+    def relative_path(self):
+        return f"{self.version_path}/{self.filename}"
+
+    def stock_path(self, root: Path):
+        """The development archives group versions under cdn/by-version and cdn/en/by-version."""
+        if self.source != "cn" and root.name == "by-version":
+            return root.parent / self.source / root.name / self.version / self.filename
+        return root / self.relative_path
 
 
 @dataclass(frozen=True)
@@ -294,6 +310,9 @@ async def acquisition_lock(path):
 
 def request_key(asset):
     fields = asdict(asset)
+    # Earlier releases have already cached the default source under this key.
+    if asset.source == "cn":
+        del fields["source"]
     if not asset.unverified:
         del fields["unverified"]
     return sha256(json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

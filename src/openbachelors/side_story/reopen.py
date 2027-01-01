@@ -44,6 +44,12 @@ def stage_ends_with_event(stage_end, battle_end):
     return stage_end // 60 == battle_end // 60
 
 
+def mainline_event_stages(activity_id):
+    """The early story pages add individual stage buttons to permanent chapters."""
+    record = RECORDS.get(activity_id)
+    return record.mainline_stages if record else ()
+
+
 def side_story_basic(activity_id):
     record = local_reopen_record(activity_id)
     if record is None:
@@ -98,7 +104,8 @@ def _stage_owners():
         return frozenset()
     if _owner_cache[0] is not activity.json_obj or _owner_cache[1] is not stage_table.json_obj:
         zones = dict(activity["zoneToActivity"])
-        owners, successors = set(), {}
+        owners = {key for key in ACTIVITY_TYPES if any(stage in stage_table["stages"] for stage in mainline_event_stages(key))}
+        successors = {}
         for stage_id, row in stage_table["stages"]:
             owner = zones.get(row["zoneId"])
             if owner is None:

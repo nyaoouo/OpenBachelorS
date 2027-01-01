@@ -1,0 +1,14 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT4D0", "resources": "delta", "medals": "hidden"},
+  "mainlineStages": [
+    "act6d5_01", "act6d5_01#f#", "act6d5_02", "act6d5_02#f#", "act6d5_03", "act6d5_03#f#",
+    "act6d5_04", "act6d5_04#f#", "act6d5_05", "act6d5_05#f#", "act6d5_06", "act6d5_06#f#",
+    "act6d5_07", "act6d5_07#f#", "act6d5_08", "act6d5_08#f#"
+  ],
+  "restoration": {
+    "levelBundle": "gamedata/levels/activities/act6d5.ab",
+    "unity2017": true,
+    "routes": ["ITEM_ICON", "STAGE_BTN", "TIMELY_DROP", "ZONE_MAP_PLUGIN"],
+    "hasTheme": false
+  }
+}
