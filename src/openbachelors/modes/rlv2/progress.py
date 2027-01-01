@@ -1,4 +1,5 @@
 from ...user.guide import mapping_items
+from . import theme_of
 from .archive import copy_tool_marks
 from .challenge import investigation, refresh_challenges
 from .endbook import refresh_endbooks
@@ -126,13 +127,28 @@ def _increment(mapping, key, count=1):
     mapping[key] = (mapping[key] if key in mapping else 0) + count
 
 
+def explored(theme, progress):
+    """Whether the account has settled an ordinary run; an older archive may hold only its ending as proof."""
+    record = _record_progress(progress)
+    endings = (ending for mode in ORDINARY_MODES if mode in record["endingCnt"]
+               for ending, count in mapping_items(record["endingCnt"][mode]) if count > 0)
+    return any(mode in record["modeCnt"] and record["modeCnt"][mode] > 0 for mode in ORDINARY_MODES) or any(
+        ending in theme["endings"] for ending in endings
+    )
+
+
+def record_pause(progress, brief):
+    """Settlement of any mode: the client keeps the start button locked for a minute from this time."""
+    record = _record_progress(progress)
+    since = brief["endTs" if theme_of(brief["theme"]).pause_from_end else "startTs"]
+    record["last"] = max(record["last"], since)
+
+
 def settle_roguelike_progress(theme, progress, brief, cleared_stages, *, started):
     mode = brief["mode"]
     if mode not in ORDINARY_MODES or brief["predefined"] or not started:
         return
     record = _record_progress(progress)
-    if brief["endTs"] > record["last"]:
-        record["last"] = brief["endTs"]
     _increment(record["modeCnt"], mode)
     for stage, count in cleared_stages.items():
         _increment(record["stageCnt"], stage, count)

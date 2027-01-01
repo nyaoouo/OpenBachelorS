@@ -1,3 +1,7 @@
+from ....const.filepath import CHAR_PATCH_TABLE, CHARACTER_TABLE
+from ....util.const_json_loader import const_json_loader
+
+
 OUTPOST = 2
 # The texts of technologies and runes differ, so the table cannot link them.
 _TECH_RUNES = {
@@ -39,6 +43,37 @@ _OUTPOST_RUNES = {
     "sandbox_1_tech_11": "sandbox_1_tech_atkspeed_down",
     "sandbox_1_tech_12": "sandbox_1_tech_speed_down",
 }
+
+
+def season_rune(detail, item):
+    """The rune of a seasoning, the one with the effect text of its row; None when it has no effect in battle."""
+    text = detail["foodMatData"][item]["buffDesc"]
+    return next(
+        (key for key, row in detail["runeDatas"] if key.startswith("battle_sub_") and row["description"] == text), None,
+    )
+
+
+def supply_runes(player_data, theme, detail):
+    """The runes of 后勤支援 for a battle on the main map, by the points which the operators give their class."""
+    supply = theme["supply"] if "supply" in theme else None
+    if not supply or not supply["enable"]:
+        return []
+    roster = player_data["troop"]["chars"]
+    characters, forms = const_json_loader[CHARACTER_TABLE], const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
+    points = {}
+    for inst_id in supply["char"].copy():
+        if str(inst_id) not in roster:
+            continue
+        char = roster[str(inst_id)]
+        row = characters[char["charId"]]
+        kind = forms[char["currentTmpl"]] if "currentTmpl" in char and char["currentTmpl"] in forms else row
+        levels = detail["logisticsCharMapping"][str(int(row["rarity"][-1]) - 1)][str(char["evolvePhase"])]
+        worth = next(step["charUpperLimit"] for _, step in levels if char["level"] <= step["levelUpperLimit"])
+        points[kind["profession"]] = points.get(kind["profession"], 0) + worth
+    return [
+        f"entry_{row['id'].removeprefix('entry').lower()}_{min(points[row['profession']], len(row['levelParams']))}"
+        for _, row in detail["logisticsData"] if row["profession"] in points
+    ]
 
 
 def _store(rows, key, owned, prefixes):

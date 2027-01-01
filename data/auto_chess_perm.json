@@ -46,7 +46,11 @@
                 "enemyeffect_b_18", "enemyeffect_b_19", "enemyeffect_b_20", "enemyeffect_b_21", "enemyeffect_b_22",
                 "enemyeffect_b_23", "enemyeffect_b_24"
             ]},
-            "equip": {"choiceId": "equip_free_2_s", "itemTiers": {"3": 1, "4": 1, "5": 2, "6": 2}},
+            "equip": {"choiceId": "equip_free_2_s", "itemTiers": {"1": 2, "2": 1, "3": 2, "4": 2, "5": 2}},
+            "secretShop": {
+                "choiceId": "artifact_paid_1_s", "itemTiers": {"3": 2, "4": 5, "5": 9, "6": 5},
+                "items": {"chess_item_1_03_e_a": 1, "chess_item_6_11_e_a": 1}
+            },
             "tactics": {"choiceId": "buff_select_1_s", "units": [
                 "allybuff_select_1", "allybuff_select_2_1", "allybuff_select_2_2", "allybuff_select_2_3",
                 "allybuff_select_2_4", "allybuff_select_2_5", "allybuff_select_2_6", "allybuff_select_2_7",
@@ -88,8 +92,8 @@
             "pool_equip_kjeragbond2": {"weights": {"chess_item_4_10_e_a": 1}}
         },
         "extraOrder": {
-            "2": [{"bounty": 1}, {"bountyHard": 3, "equip": 1, "tactics": 1}],
-            "3": [{"bounty": 1}, {"bountyHard": 1}, {"bountyShort": 9, "equip": 4, "tactics": 2}]
+            "2": [{"equip": 1}, {"bountyShort": 9, "tactics": 2}],
+            "3": [{"bounty": 1}, {"bountyHard": 1}, {"bountyShort": 9, "secretShop": 4, "tactics": 2}]
         },
         "enemyEffects": [
             {"modes": ["mode_single_12", "mode_single_13"], "fromRound": 5, "toRound": 8, "effectId": "aceffect_enemy_2_4"},

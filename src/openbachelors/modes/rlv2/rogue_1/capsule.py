@@ -25,10 +25,6 @@ RED = range(14, 27)
 RED_GRADE = 6
 # Ingots which 猩红《湖中至宝》 adds to each 无主的财富 kept.
 MORE_CHEST_GOLD = 5
-# 罗德岛精英干员, as the table lists them for the squad rogue_5_band_23_5.
-ELITE_OPERATORS = (
-    "char_508_aguard", "char_509_acast", "char_510_amedic", "char_511_asnipe", "char_513_apionr",
-)
 # What entering a 幕间余兴 pays under 猩红《欢欣鼓舞》.
 ENTERTAINMENT_PAY = (("hp", 3), ("population", 3), ("gold", 3))
 REFUND_CHANCE = 0.5
@@ -189,7 +185,7 @@ class CapsuleRoute:
         pending = current["player"]["pending"].copy()
         battle = pending[0]["content"]["battle"]
         battle["tmpChar"] = self.elite_support(
-            current, self.capsule_rng(current, "capsule-operator"), ELITE_OPERATORS,
+            current, self.capsule_rng(current, "capsule-operator"), economy("recruit.elite_operators"),
         )
         current["player"]["pending"] = pending
 

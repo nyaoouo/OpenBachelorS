@@ -90,7 +90,7 @@ def _ticked(items):
 
 
 def _active_features(settings):
-    return [f for f in features.FEATURES if f.setting is not None and settings[f.setting.key]]
+    return [f for f in features.FEATURES if f.setting is not None and settings[f.setting.key] != f.setting.default]
 
 
 class _GatedEffective(Mapping):

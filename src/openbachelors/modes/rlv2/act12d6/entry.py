@@ -51,6 +51,7 @@ ENTRY = Theme(
         floors=(0, 50, 140, 230, 340, 450, 600), step=1, battle=10, elite=20, boss=40, recruit=3, relic=5,
     ),
     start_refused=mist_refusal,
+    pause_from_end=True,
     easy_unlocks_nothing=True,
     init_support=INIT_SUPPORT,
     relic_unlocks=RELIC_UNLOCKS,

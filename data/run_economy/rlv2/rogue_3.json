@@ -1,4 +1,5 @@
 {
+  "bank.withdraw_costs": {"value": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "source": "prts"},
   "totem.affixes": {"value": ["rogue_3_totem_enchant_1", "rogue_3_totem_enchant_2", "rogue_3_totem_enchant_3", "rogue_3_totem_enchant_4"], "source": "local, equal weights among the four subBuffs of rogue_3.totemBuff", "about": "affix drawn after the difficulty's totemProb succeeds on obtaining a regular tablet"},
   "battle.pay": {"value": [[[10, 2], [12, 3]], [[12, 2], [18, 3]], [[14, 2], [24, 4]], [[16, 3], [30, 4]], [[20, 3], [36, 5]], [[20, 3], [36, 5]]], "source": "prts, base values"},
   "battle.boss_pay": {"value": [[32, 5], [36, 6], [50, 7], [70, 8]], "source": "prts, base values"},

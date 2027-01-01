@@ -9,7 +9,8 @@ from ...medals.activity import award_opening_side_story_medal
 from ...mission.missions import grant_mission_reward
 from ...quest.battle import battle_finish, battle_start
 from ...quest.stage import (
-    BATTLE_ATTEMPT_KEY, COMPLETE, FAILED, PASSED, add_battle_exp, battle_error, refresh_player_opening_ap, start_response,
+    BATTLE_ATTEMPT_KEY, COMPLETE, FAILED, PASSED, abandoned_battle_refund, add_battle_exp, battle_error,
+    refresh_player_opening_ap, reserved_ap, start_response,
 )
 from ...side_story.events import (
     current_side_story_battle_end, side_story_battle_activity, side_story_can_enter, side_story_rewards_open,
@@ -203,7 +204,7 @@ def _start(player_data, payload, final):
             if (previous["stageId"] == stage_id and not previous["practice"]
                     and previous["startTs"] == payload.get("startTs")):
                 return start_response(previous)
-            available += previous["apFailReturn"]
+            available += abandoned_battle_refund(previous)
         if available < required:
             return battle_error("Not enough sanity")
     response = battle_start(player_data, {**payload, "squad": {"slots": slots}})
@@ -216,6 +217,7 @@ def _start(player_data, payload, final):
             status["lastApAddTime"] = now
         status["ap"] -= additional
         attempt["apCost"] += additional
+        response["apFailReturn"] = reserved_ap(attempt)
     _record(player_data, activity_id).pop("offer", None)
     attempt["interlock"] = {"stageId": stage_id, "squad": slots, "special": special, "posts": posts}
     return response
@@ -274,16 +276,12 @@ def _judge(player_data, attempt, summary):
     if summary.get("battleId") != attempt["battleId"]:
         return
     info = attempt["interlock"]
-    if not info["posts"]:
+    if not info["posts"] or summary.get("completeState") == FAILED:
         return
     activity_id = attempt["sideStoryActivityId"]
     info["defeated"] = _defeated(activity_id, info["posts"], summary)
     # The table 返还规则 of the client: every post whose special enemy was not defeated.
-    refund = _progress(activity_id, attempt["stageId"], len(info["posts"]) - len(info["defeated"]))["apCost"]
-    if summary.get("completeState") == FAILED:
-        attempt["apFailReturn"] += refund
-    else:
-        info["refund"] = refund
+    info["refund"] = _progress(activity_id, attempt["stageId"], len(info["posts"]) - len(info["defeated"]))["apCost"]
 
 
 def _paid(player_data, attempt, stage, battle_times):

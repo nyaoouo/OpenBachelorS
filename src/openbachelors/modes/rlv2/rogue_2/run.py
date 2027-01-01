@@ -95,7 +95,7 @@ class Rlv2Theme2BasicManager(
             and all(has_route_relic(current, relic) for relic in (BISHOP, HEART))
         )
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+    def start_run(self, rlv2_obj, progress, detail):
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"]
         mode_config = {**rlv2_obj["game"], "theme": self.theme_id}
         if ascension := offer_ascension_route(mode_config, record):

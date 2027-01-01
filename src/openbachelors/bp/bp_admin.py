@@ -55,7 +55,9 @@ from ..quest.drop_refresh import (
 )
 from ..quest.drops import STAGE_DROPS_PATH, load_stage_drop_multiplier
 from ..mission.missions import mission_template_items, side_story_mission_items
-from ..gacha.normal_gacha import RECRUIT_SETTINGS_PATH, load_guaranteed_senior_tags
+from ..gacha.normal_gacha import (
+    MAX_RECRUIT_MULTIPLIER, RECRUIT_SETTINGS_PATH, RECRUIT_SPEED_PATH, load_guaranteed_senior_tags, recruit_multiplier,
+)
 from ..shop.diagnostics import shop_overlay_items
 from ..shop.ordering import SHOP_ORDER_SETTINGS_PATH, load_newest_first
 from ..side_story.events import side_story_missing_stages, unsupported_event_items
@@ -133,7 +135,7 @@ class GraduationDraft(BaseModel):
 
 
 class LimitResetDraft(BaseModel):
-    period: Literal["day", "week"]
+    period: Literal["day", "week", "month", "season"]
 
 
 class IdentityDraft(BaseModel):
@@ -204,6 +206,10 @@ class OneSecondTrainingDraft(BaseModel):
 
 class RecruitSettingsDraft(BaseModel):
     enabled: StrictBool
+
+
+class RecruitSpeedDraft(BaseModel):
+    multiplier: FiniteFloat = Field(ge=1, le=MAX_RECRUIT_MULTIPLIER, strict=True)
 
 
 class ShopOrderDraft(BaseModel):
@@ -430,6 +436,22 @@ async def update_one_second_training_settings(draft: OneSecondTrainingDraft):
 @router.get("/api/recruit-settings")
 async def recruit_settings():
     return {"enabled": load_guaranteed_senior_tags(), "default": False}
+
+
+@router.get("/api/recruit-speed")
+async def recruit_speed():
+    return {"multiplier": recruit_multiplier(), "default": 1}
+
+
+@router.put("/api/recruit-speed")
+async def update_recruit_speed(draft: RecruitSpeedDraft):
+    settings = draft.model_dump()
+    try:
+        await run_file_operation(gacha_schedule.write_atomic, RECRUIT_SPEED_PATH, json.dumps(settings).encode())
+    except OSError as error:
+        logger.warning("Could not save recruitment speed: %s", error)
+        raise HTTPException(status_code=500, detail="保存公招时长倍率失败。") from error
+    return settings
 
 
 @router.put("/api/recruit-settings")

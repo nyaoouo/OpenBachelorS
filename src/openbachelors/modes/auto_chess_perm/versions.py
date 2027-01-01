@@ -33,6 +33,9 @@ def _roster(table, rules, roster, missing):
             row["weights"] = {aliases[k]: w for k, w in row["weights"].items() if k in aliases}
     rules["itemStockOf"] = {aliases[k]: v for k, v in rules["itemStockOf"].items() if k in aliases}
     rules["unsoldItems"] = [aliases[k] for k in rules["unsoldItems"] if k in aliases]
+    for pool in rules["extraPools"].values():
+        if "items" in pool:
+            pool["items"] = {aliases[k]: w for k, w in pool["items"].items() if k in aliases}
     for kind, name in (
         ("bond", "bondInfoDict"), ("band", "bandDataListDict"), ("mode", "modeDataDict"),
         ("stage", "stageDatasDict"), ("boss", "bossInfoDict"),

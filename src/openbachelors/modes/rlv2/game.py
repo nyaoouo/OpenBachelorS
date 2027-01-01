@@ -27,6 +27,7 @@ from .challenge import (
 )
 from .endbook import settle_endbook
 from .meta import (
+    reward_point_factor,
     settle_roguelike_meta,
     sync_roguelike_talent_points,
 )
@@ -42,12 +43,13 @@ from .month_team import (
 from .relics import listed_relics
 from .progress import (
     record_floors_passed,
+    record_pause,
     restore_roguelike_band,
     settle_roguelike_progress,
 )
 from .seed_mode import seed_text, settle_seed, typed_seed
 from ...user.operator_reward import award_opening_operator
-from ...user.skin_reward import grant_opening_skin, player_owns_skin
+from ...user.skin_reward import grant_opening_skin
 from ...special_operator import settlement as special_operator
 
 
@@ -55,7 +57,8 @@ RUN_PROGRESS = "opening_roguelike_run_progress"
 LAST_SETTLEMENT = "opening_roguelike_last_settlement"
 EMPTY_RUN = dict.fromkeys(("player", "map", "troop", "inventory", "game", "buff", "module", "record"))
 NORMAL_ENDING_TIMES = "opening_roguelike_normal_ending_ts"
-ROGUELIKE_BP_PER_DIAMOND = 200
+# item type -> the settlement lists and points of its kind: what a run unlocked
+UNLOCK_KINDS = {"RELIC": "relic", "TOTEM": "totem", "FRAGMENT": "fragment"}
 
 
 def roguelike_theme(theme):
@@ -203,10 +206,8 @@ def queue_roguelike_settlement(player_data, ending=None):
     normal_battles = progress.get("cntBattleNormal", 0)
     elite_battles = progress.get("cntBattleElite", 0)
     boss_battles = progress.get("cntBattleBoss", 0)
-    # PRTS: every side floor left behind counts as one more floor passed, up to a limit.
-    passed = 0 if own.side_floors_passed is None else own.side_floors_passed(progress)
     record = {
-        "cntZone": max(level, min(level + passed, own.most_floors_passed)), "cntArrivedNode": progress.get("cntArrivedNode", 0),
+        "cntZone": floors_passed(game["theme"], progress, level), "cntArrivedNode": progress.get("cntArrivedNode", 0),
         "cntBattle": normal_battles + elite_battles + boss_battles,
         "cntBattleNormal": normal_battles, "cntBattleElite": elite_battles, "cntBattleBoss": boss_battles,
         "cntRecruitChar": len(recruits), "cntUpgradeChar": 0, "cntKillEnemy": progress.get("cntKillEnemy", 0),
@@ -226,7 +227,14 @@ def queue_roguelike_settlement(player_data, ending=None):
     player["state"] = "PENDING"
 
 
-def score_roguelike(brief, record):
+def floors_passed(theme_id, progress, own_floors):
+    """PRTS: every side floor left behind counts as one more floor passed, up to a limit."""
+    own = theme_of(theme_id)
+    side_floors = 0 if own.side_floors_passed is None else own.side_floors_passed(progress)
+    return max(own_floors, min(own_floors + side_floors, own.most_floors_passed))
+
+
+def score_roguelike(brief, record, progress):
     theme = roguelike_theme(brief["theme"])
     factor = next(
         (entry["scoreFactor"] for _, entry in theme["difficulties"]
@@ -235,22 +243,20 @@ def score_roguelike(brief, record):
     )
     if brief["mode"] not in ("NORMAL", "EASY") or brief["predefined"]:
         factor = 0
-    layer = record["cntZone"]
+    # A lost run has not passed the floor it ends on.
+    passed = floors_passed(brief["theme"], progress, brief["level"] - (0 if brief["success"] else 1))
     own = theme_of(brief["theme"])
     if (rules := own.score_rules) is None:
-        # The tables supply difficulty factors; LocalArknights records the per-floor score.
-        layer_scores = (0, own.floor_two_score, 80, 150, 270, 400, 550, 650)
-        floor_score = layer_scores[min(layer - 1, len(layer_scores) - 1)]
+        # PRTS: points by the floors passed, from none on.
+        floors = (0, own.first_floor_score, 80, 150, 270, 400, 550, 650)
         step, battle, elite, boss, recruit, relic = 1, 10, 20, 30, 2, 5
     else:
-        # A lost run has not passed the floor it ends on.
-        passed = layer - (0 if brief["success"] else 1)
-        floor_score = rules.floors[min(passed, len(rules.floors) - 1)]
+        floors = rules.floors
         step, battle, elite, boss = rules.step, rules.battle, rules.elite, rules.boss
         recruit, relic = rules.recruit, rules.relic
     relic_count = max(0, len(record["relicList"]) - 1)
     detail = [
-        [layer, floor_score],
+        [passed, floors[min(passed, len(floors) - 1)]],
         [record["cntArrivedNode"], record["cntArrivedNode"] * step],
         [record["cntBattleNormal"], record["cntBattleNormal"] * battle],
         [record["cntBattleElite"], record["cntBattleElite"] * elite],
@@ -260,6 +266,21 @@ def score_roguelike(brief, record):
     ]
     score = int(sum(points for _, points in detail) * factor + 0.5)
     return detail, factor, score
+
+
+def pay_unlocks(player_data, theme_id, theme, brief, run, bp):
+    """Settlement: what an ordinary run unlocked, by kind, and the milestone points for it."""
+    per_item = theme_of(theme_id).unlock_points
+    opened = relic_unlock.run_opened(player_data, theme_id, theme, brief, run) if per_item else []
+    lists = {}
+    for kind, name in UNLOCK_KINDS.items():
+        item_ids = [item_id for item_id in opened if theme["items"][item_id]["type"] == kind]
+        before = bp["point"]
+        if item_ids:
+            bp["point"] += per_item * len(item_ids)
+        lists[f"{name}Unlock"] = item_ids
+        lists[f"{name}Bp"] = {"cnt": bp["point"] - before, "from": before, "to": bp["point"]}
+    return lists
 
 
 def settle_roguelike(player_data):
@@ -277,11 +298,14 @@ def settle_roguelike(player_data):
     theme = roguelike_theme(brief["theme"])
     if not brief["band"]:
         brief["band"] = restore_roguelike_band(theme, current)
-    detail, factor, score = score_roguelike(brief, record)
+    detail, factor, score = score_roguelike(brief, record, run)
     progress = rogue["outer"][brief["theme"]]
     bp = progress["bp"]
     point_before = bp["point"]
-    bp["point"] += score
+    efficiency = reward_point_factor(player_data)
+    points = int(score * efficiency + 0.5)
+    bp["point"] += points
+    record_pause(progress, brief)
     talent_points, talent_score_change = settle_roguelike_meta(player_data, brief, score)
     started = bool(len(current["map"]["zones"]))
     settled_ending = settle_roguelike_progress(
@@ -301,13 +325,8 @@ def settle_roguelike(player_data):
     if brief["mode"] == "NORMAL" and settled_ending is not None and (timed is None or settled_ending in timed):
         times = extra.setdefault(NORMAL_ENDING_TIMES, {}).setdefault(theme_id, {})
         times[settled_ending] = max(times.get(settled_ending, 0), brief["endTs"])
-    new_points = {"cnt": score, "from": point_before, "to": bp["point"]}
-    opened, relic_points = [], None
-    if per_relic := theme_of(theme_id).unlock_points:
-        opened = relic_unlock.run_opened(player_data, theme_id, theme, brief, run)
-        gain = per_relic * len(opened)
-        relic_points = {"cnt": gain, "from": bp["point"], "to": bp["point"] + gain}
-        bp["point"] = relic_points["to"]
+    new_points = {"cnt": points, "from": point_before, "to": bp["point"]}
+    unlocked = pay_unlocks(player_data, theme_id, theme, brief, run, bp)
     mission, mission_points, mission_growth = settle_roguelike_month_missions(
         player_data, brief, result, run, timestamp, started=started,
     )
@@ -337,7 +356,7 @@ def settle_roguelike(player_data):
         "game": {
             "brief": brief, "record": record,
             "score": {
-                "detail": detail, "scoreFactor": factor, "score": score, "buff": 1,
+                "detail": detail, "scoreFactor": factor, "score": score, "buff": efficiency,
                 "bp": new_points, "gp": talent_points, "gpChange": talent_score_change,
                 "accumulation": [point_before, new_points["to"]],
             },
@@ -345,9 +364,7 @@ def settle_roguelike(player_data):
         },
         "outer": {
             "mission": mission,
-            "missionBp": mission_points, "relicBp": relic_points or no_points, "totemBp": no_points,
-            "fragmentBp": no_points, "copperBp": no_points, "scrapBp": no_points,
-            "relicUnlock": opened, "totemUnlock": [], "fragmentUnlock": [],
+            "missionBp": mission_points, **unlocked, "copperBp": no_points, "scrapBp": no_points,
             "copperUnlock": [], "scrapUnlock": [], "gp": mission_growth, "spOperatorInfo": sp_operators, "items": [],
         },
     }
@@ -377,6 +394,22 @@ def grant_roguelike_reward(player_data, milestone, items):
     items.append(item)
 
 
+def buy_reward_levels(player_data, theme_config, bp, reward_ids, cost):
+    """Raise the track to the level of the chosen reward, one 源石 a level; False when the order does not fit."""
+    reached = [row["tokenNum"] for _, row in theme_config["milestones"] if row["tokenNum"] <= bp["point"]]
+    targets = [row["tokenNum"] for _, row in theme_config["milestones"] if row["id"] in reward_ids]
+    bought = sum(max(reached, default=0) < row["tokenNum"] <= max(targets, default=0)
+                 for _, row in theme_config["milestones"])
+    status = player_data["status"]
+    if bought == 0 or cost != bought or min(status["androidDiamond"], status["iosDiamond"]) < cost:
+        return False
+    status["androidDiamond"] -= cost
+    status["iosDiamond"] -= cost
+    # PRTS: a level bought adds the points it takes from its start, so those of the present level stay.
+    bp["point"] += max(targets) - max(reached, default=0)
+    return True
+
+
 def claim_roguelike_rewards(player_data, theme, reward_ids, purchase_cost=None):
     theme_config = roguelike_theme(theme)
     if theme_config is None:
@@ -384,28 +417,18 @@ def claim_roguelike_rewards(player_data, theme, reward_ids, purchase_cost=None):
 
     bp = player_data["rlv2"]["outer"][theme]["bp"]
     point_before = bp["point"]
-    purchased = purchase_cost is not None
+    if purchase_cost is not None and not buy_reward_levels(player_data, theme_config, bp, reward_ids, purchase_cost):
+        return {"result": 1, "error": "Invalid Integrated Strategies milestone purchase"}
     items = []
     for _, milestone in theme_config["milestones"]:
         reward_id = milestone["id"]
         if reward_id not in reward_ids or reward_id in bp["reward"]:
             continue
-        shortage = milestone["tokenNum"] - bp["point"]
-        if shortage > 0:
-            if not purchased:
-                continue
-            if milestone["itemType"] == "CHAR_SKIN" and player_owns_skin(player_data, milestone["itemID"]):
-                continue
-            cost = (shortage + ROGUELIKE_BP_PER_DIAMOND - 1) // ROGUELIKE_BP_PER_DIAMOND
-            status = player_data["status"]
-            if purchase_cost != cost or min(status["androidDiamond"], status["iosDiamond"]) < cost:
-                return {"result": 1, "error": "Invalid Integrated Strategies milestone purchase"}
-            status["androidDiamond"] -= cost
-            status["iosDiamond"] -= cost
-            bp["point"] += cost * ROGUELIKE_BP_PER_DIAMOND
-            sync_roguelike_talent_points(player_data, theme)
+        if milestone["tokenNum"] > bp["point"]:
+            continue
         grant_roguelike_reward(player_data, milestone, items)
         bp["reward"][reward_id] = 1
     if bp["point"] > point_before:
+        sync_roguelike_talent_points(player_data, theme)
         refresh_roguelike_medals(player_data, int(faketime()), theme)
     return {"items": items}

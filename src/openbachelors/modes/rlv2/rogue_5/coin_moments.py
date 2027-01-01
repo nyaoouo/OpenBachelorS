@@ -1,4 +1,6 @@
 """rogue_5 岁的界园志异: the moments of a run at which its 通宝 give, take, count and change."""
+from collections import Counter
+
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..expedition import merged_return_report, return_report_chars
 from ..items import apply_run_resource
@@ -307,12 +309,18 @@ class CoinMoments:
         # A form of 阿米娅 fights under the tmplId of its squad slot.
         squad = (battle_journal(self.request_json) or {}).get("squad", ())
         forms = {str(slot["charInstId"]): slot.get("tmplId") for slot in squad}
+        lit = Counter()
         for inst_id, char in list(current["troop"]["chars"]):
-            survived = any(
+            if forms and inst_id not in forms:
+                continue
+            char_id = char["charId"]
+            survivors = max(
                 reported_counter(self.player_data, self.request_json, f"{name},{CANDLE_SURVIVOR}")
-                for name in (char["charId"], forms.get(inst_id)) if name
+                for name in (char_id, forms.get(inst_id)) if name
             )
-            if survived and self.light_candle(current, inst_id, "battle") is not None:
+            # Several 预备干员 of one id may fight side by side.
+            lit[char_id] += 1
+            if lit[char_id] <= survivors and self.light_candle(current, inst_id, "battle") is not None:
                 add_relic_layers(roguelike_theme(THEME), current, "layer_battle_get_candle")
 
     def take_battle_item(self, current, kind, item_id, count):

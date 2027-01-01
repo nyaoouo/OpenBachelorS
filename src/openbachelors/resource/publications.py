@@ -44,12 +44,12 @@ BUILT_IN_EFFECTIVE_KEYS = frozenset((
     "growthCostReason", "classicIcons", "generatorFingerprint", "garrisonArchives", "garrisonMissing", APPLIED_RESOURCE_DRAFT,
     "customOperatorReason", "customOperatorIds", "customOperatorFiles",
 ))
-_FEATURE_KEYS = tuple(f.setting.key for f in features.FEATURES if f.setting)
+_FEATURE_DEFAULTS = {f.setting.key: f.setting.default for f in features.FEATURES if f.setting}
 _RESERVED_KEYS = (
     *(key for keys in RESOURCE_SETTING_KEYS.values() for key in keys), "rogueRepair", "crisis", "generatorFingerprint",
 )
-check_distinct("key", _FEATURE_KEYS, _RESERVED_KEYS)
-check_key_overlap(_FEATURE_KEYS, (*_RESERVED_KEYS, *BUILT_IN_EFFECTIVE_KEYS))
+check_distinct("key", _FEATURE_DEFAULTS, _RESERVED_KEYS)
+check_key_overlap(_FEATURE_DEFAULTS, (*_RESERVED_KEYS, *BUILT_IN_EFFECTIVE_KEYS))
 RESOURCE_SETTING_KEYS.update({f.setting.scope: (f.setting.key,) for f in features.FEATURES if f.setting})
 POOL_SETTING_KEYS = RESOURCE_SETTING_KEYS["pool-schedules"]
 TRANSPORT_STORE_WORKERS = 8
@@ -106,7 +106,7 @@ def changed_resource_settings(active, desired):
     return {
         key: desired[key]
         for keys in RESOURCE_SETTING_KEYS.values()
-        if any(active.get(key) != desired.get(key) for key in keys)
+        if any(active.get(key, _FEATURE_DEFAULTS.get(key)) != desired.get(key) for key in keys)
         for key in keys
         if key in desired
     }

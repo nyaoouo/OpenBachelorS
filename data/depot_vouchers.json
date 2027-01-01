@@ -29,6 +29,17 @@
         ],
         "voucherBgDec": "voucher_item_4pick1"
     },
+    "voucher_recruitR5_pick1803": {
+        "voucherType": "CHAR_VOUCHER",
+        "itemType": "CHAR",
+        "itemIds": [
+            "char_128_plosis", "char_115_headbr", "char_102_texas", "char_106_franka", "char_140_whitew",
+            "char_143_ghost", "char_129_bluep", "char_204_platnm", "char_219_meteo", "char_166_skfire",
+            "char_242_otter", "char_108_silent", "char_171_bldsk", "char_148_nearl", "char_144_red",
+            "char_107_liskam", "char_201_moeshd", "char_145_prove", "char_158_milu", "char_173_slchan",
+            "char_174_slbell", "char_195_glassb", "char_101_sora", "char_215_mantic", "char_241_panda"
+        ]
+    },
     "voucher_recruitR5_pick2": {
         "voucherType": "CHAR_VOUCHER",
         "itemType": "CHAR",

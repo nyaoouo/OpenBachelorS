@@ -291,12 +291,14 @@ class Theme(Entry):
     investigations: Mapping[str, Investigation] = field(default_factory=dict)
     # boss id -> the ending it stands for, where no ending row names the boss icon
     boss_endings: Mapping[str, str] = field(default_factory=dict)
-    # score of a run that reached the second floor
-    floor_two_score: int = 30
-    # settlement: the points of the run; None = those of the later themes, with floor_two_score
+    # score of a run that passed the first floor only
+    first_floor_score: int = 30
+    # settlement: the points of the run; None = those of the later themes, with first_floor_score
     score_rules: ScoreRules | None = None
     # createGame of an opening account, before the new run is stored: (player_data, timestamp) -> why none may start
     start_refused: Callable[[object, int], str | None] | None = None
+    # settlement: the pause before the next run counts from the end of this one, not from its start
+    pause_from_end: bool = False
     # settlement: a run of 欢乐云游 counts nothing toward the squads
     easy_unlocks_nothing: bool = False
     # when checking a pickup effect: extra resources the theme can credit
@@ -305,7 +307,7 @@ class Theme(Entry):
     relic_pool: Callable[[dict], tuple[frozenset[str], bool]] | None = None
     # a run starts, reports battles and settles: locked relics open by their texts; None = no unlocks recorded here
     relic_unlocks: RelicUnlocks | None = None
-    # settlement: milestone points for each relic which an ordinary run unlocked
+    # settlement: milestone points for each relic, 密文板 or 思绪 which an ordinary run unlocked
     unlock_points: int = 0
     # an extra drop of a won battle names a pool: pool id -> (rng) -> item id
     drop_pools: Mapping[str, Callable] = field(default_factory=dict)
@@ -315,6 +317,8 @@ class Theme(Entry):
     timed_endings: tuple[str, ...] | None = ()
     # recruit and promotion hope use the later cost tables
     later_costs: bool = False
+    # 随心所欲: suffix of its first ticket, with a temporary recruit of ★4 (sp) or ★5 (vip)
+    random_set_ticket: str = "sp"
     # ((minimum equivalent grade, rarities, delta, condition), ...) of the difficulty ruleDesc
     hope_rules: tuple = ()
     # a recruit or promotion is quoted: (current, rarity, upgrade) -> hope which the floor adds

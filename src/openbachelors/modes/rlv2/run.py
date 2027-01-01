@@ -40,6 +40,9 @@ from .challenge_map import (
     investigation_scene_choices,
 )
 from .items import (
+    FRONTLINE,
+    RANDOM_RECRUIT_GROUP,
+    RANGED,
     STARTING_PROFESSIONS,
     apply_immediate_relic,
     apply_run_resource,
@@ -56,12 +59,14 @@ from .squad_unlock import roguelike_band_unlocked
 from .battle_pay import ticket_changes
 from .relic_draw import draw_relics
 from .recruit import (
+    VISITOR_TYPES,
     char_form_professions,
     extra_temp_rarities,
     mark_relic_spent,
     extra_shop_goods,
     initial_recruit,
     is_obtainable,
+    may_visit,
     owned_local_operators,
     recruit_char_buffs,
     squad_buffs,
@@ -78,6 +83,7 @@ from .recruit import (
     refresh_recruit_quotes,
     roll_squad_random_direct,
     spend_recruit_once_relics,
+    visitor_type,
 )
 from ...mission.missions import copy_mission_state
 from ..run_economy import bind_economy, economy, floor_value
@@ -129,7 +135,7 @@ from .meta import (
     roguelike_shop_bank,
     roguelike_talent_buffs,
 )
-from .progress import ordinary_map, roguelike_band, roguelike_init
+from .progress import ORDINARY_MODES, explored, ordinary_map, roguelike_band, roguelike_init
 from .seed_mode import start_typed_run
 from ...util.helper import get_char_num_id
 from ...util.assist_ext import profession_lst
@@ -241,6 +247,12 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
 
         init_groups = init_obj["initialRecruitGroup"]
         init_recruit_group_lst = init_groups.copy() if init_groups is not None else []
+        if (
+            self.player_data.is_opening and mode in ORDINARY_MODES and RANDOM_RECRUIT_GROUP in init_recruit_group_lst
+            and len(init_recruit_group_lst) > 1
+            and not explored(detail, self.player_data["rlv2"]["outer"][self.theme_id])
+        ):
+            init_recruit_group_lst.remove(RANDOM_RECRUIT_GROUP)
 
         ending_id = next(key for key, _ in detail["endings"])
 
@@ -364,7 +376,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
                 self.player_data, self.theme_id, detail, progress, game,
             )
             record_masters(self.player_data, progress)
-            self.start_run(rlv2_obj, progress, detail, init_recruit_group_lst)
+            self.start_run(rlv2_obj, progress, detail)
             self.add_init_support(rlv2_obj, progress)
 
         self.player_data["rlv2"]["current"] = rlv2_obj
@@ -380,10 +392,10 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
     def investigation_started(self, current, preset):
         """After the new investigation's current run, starting relics and operators are stored."""
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+    def start_run(self, rlv2_obj, progress, detail):
         """Once in an opening createGame, before the new run is stored.
 
-        progress is its run record, detail the theme's table, recruit_groups the offered list itself.
+        progress is its run record, detail the theme's table.
         """
 
     def theme_route_open(self, outer):
@@ -461,7 +473,11 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
 
     def initial_tickets(self, current, group, progress):
         """When an initial recruit set is chosen: its tickets where they are not the ordinary ones, else None."""
-        return None
+        if group != RANDOM_RECRUIT_GROUP:
+            return None
+        suffix = theme_of(self.theme_id).random_set_ticket
+        kinds = f"{choice(FRONTLINE + RANGED)}_{suffix}", choice(FRONTLINE), choice(RANGED)
+        return tuple(f"{self.theme_id}_recruit_ticket_{kind}" for kind in kinds)
 
     def rlv2_chooseInitialRecruitSet(self):
         init_recruit_group = self.request_json["select"]
@@ -1767,7 +1783,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
         if "tmpl" in source:
             source["currentTmpl"] = self.ticket_form(char_id, source, professions)
         option = self.run_recruit_option(source, option_id, limited=limited)
-        option.update(isFree=1, isAddition=1, type="FREE")
+        option.update(isFree=1, isAddition=1, type=visitor_type(char_id))
         return option
 
     def ticket_temp_relic_ids(self, current):
@@ -1813,13 +1829,21 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             free_rarities = rarities if temporary_only else ticket["extraFreeRarity"].copy()
             direct_rules = tuple(squad_direct_rules(self.theme_id, theme, current["inventory"]))
             template = player_data_template["troop"]["chars"]
+            elites = [char_id for char_id in economy("recruit.elite_operators") if char_id not in recruited]
+            for chosen in sample(elites, min(ticket["extraEliteNum"], len(elites))):
+                candidates = [char_id for char_id in candidates if char_id != chosen]
+                ticket_char_obj_lst.append(self.temporary_option(
+                    chosen, str(len(ticket_char_obj_lst)), professions, limited=upgrade_limited,
+                ))
             free_candidates = [
                 char_id for char_id in candidates if characters[char_id]["rarity"] in free_rarities
-                and str(get_char_num_id(char_id)) in template and is_obtainable(char_id)
+                and str(get_char_num_id(char_id)) in template and may_visit(char_id)
             ]
             if free_candidates:
                 chosen, = sample(free_candidates, 1)
-                ticket_char_obj_lst.append(self.temporary_option(chosen, "0", professions, limited=upgrade_limited))
+                ticket_char_obj_lst.append(self.temporary_option(
+                    chosen, str(len(ticket_char_obj_lst)), professions, limited=upgrade_limited,
+                ))
                 candidates.remove(chosen)
             extra_tiers = [] if temporary_only else extra_temp_rarities(theme, self.ticket_temp_relic_ids(current))
             if not temporary_only and not extra_tiers and (
@@ -1829,7 +1853,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             extra_pools = {
                 tier: [
                     char_id for char_id in candidates if characters[char_id]["rarity"] == tier
-                    and str(get_char_num_id(char_id)) in template and is_obtainable(char_id)
+                    and str(get_char_num_id(char_id)) in template and may_visit(char_id)
                 ]
                 for tier in extra_tiers
             }
@@ -1872,18 +1896,12 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
                 char = self.run_recruit_option(char, option_id, limited=limited)
                 ticket_char_obj_lst.append(char)
 
-        new_recruits = len(ticket_char_obj_lst)
         if self.player_data.is_opening:
             self.append_promotions(ticket_char_obj_lst, theme, current, ticket)
-        if self.player_data.is_opening and not new_recruits:
             for _, reserve in ticket["extraCharIds"]:
-                if reserve in recruited:
-                    continue
-                inst_id = str(get_char_num_id(reserve))
-                char_obj = self.run_recruit_option(
-                    template[inst_id].copy(), str(len(ticket_char_obj_lst)), limited=True,
-                )
-                ticket_char_obj_lst.append(char_obj)
+                ticket_char_obj_lst.append(self.temporary_option(
+                    reserve, str(len(ticket_char_obj_lst)), professions, limited=True,
+                ))
         return ticket_char_obj_lst
 
     def multiform_candidates(self, roster, professions, listed):
@@ -2861,7 +2879,8 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             if char_obj["isUpgrade"] and promotion_slot is None:
                 self.response.update(result=1, error="Unavailable upgrade option")
                 return
-            if promotion_slot is None and any(
+            # PRTS: a 预备干员 can be recruited again and again.
+            if promotion_slot is None and char_obj["type"] != "THIRD_LOW" and any(
                 owned["charId"] == char_obj["charId"] for _, owned in current["troop"]["chars"]
             ):
                 self.response.update(result=1, error="Operator already recruited this run")
@@ -2926,7 +2945,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             record_roguelike_fact(
                 self.player_data, "recruit", ticketId=ticket_id, charId=char_obj["charId"],
                 isUpgrade=promoted, hopeCost=char_obj["population"], charType=char_obj["type"],
-                isTemporary=char_obj["type"] == "FREE",
+                isTemporary=char_obj["type"] in VISITOR_TYPES,
                 **({"isAssist": True} if char_obj["type"] == "ASSIST" and not promoted else {}),
             )
             self.recruited(current, promoted)

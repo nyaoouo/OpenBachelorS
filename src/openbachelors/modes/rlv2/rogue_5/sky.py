@@ -289,8 +289,8 @@ class SkyRoute:
         progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
         return progress[SKY]["trip"] if has_sky(progress) else None
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
-        super().start_run(rlv2_obj, progress, detail, recruit_groups)
+    def start_run(self, rlv2_obj, progress, detail):
+        super().start_run(rlv2_obj, progress, detail)
         open_sky(self.player_data.extra_save.save_obj[RUN_PROGRESS])
 
     def hosted_kinds(self, floor):

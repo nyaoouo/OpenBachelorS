@@ -74,9 +74,12 @@ async def campaignV2_battleFinish(player_data, request: Request):
         record_opening_assist_clear(
             player_data, player_data.extra_save.save_obj[CAMPAIGN_ATTEMPT], decoded["completeState"]
         )
-        refresh_opening_missions(
-            player_data, {"EnemyKillInAnyStage": decoded.get("killCnt", 0)}
-        )
+        events = {"EnemyKillInAnyStage": decoded.get("killCnt", 0)}
+        if decoded["completeState"] >= 2:
+            events["CompleteStageAnyType:2"] = 1
+        if decoded["completeState"] == 3:
+            events["CompleteStageAnyType:3"] = 1
+        refresh_opening_missions(player_data, events)
         return response
 
     log_battle_log_if_necessary(player_data, request_json["data"])

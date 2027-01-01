@@ -90,7 +90,7 @@ class Rlv2Theme4BasicManager(
     def expedition_thought_pool(self):
         return thought_pool(("WISH", "INSPIRATION"))
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+    def start_run(self, rlv2_obj, progress, detail):
         self.init_fragment_module(rlv2_obj)
         self.restore_disaster_module(rlv2_obj)
         self.grant_start_talent_ideas(rlv2_obj)

@@ -96,7 +96,7 @@ class Rlv2Theme1BasicManager(
         player["chgEnding"] = True
         return True
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+    def start_run(self, rlv2_obj, progress, detail):
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"]
         endings = record["endingCnt"]
         normal = {ending: count for ending, count in endings["NORMAL"]} if "NORMAL" in endings else {}

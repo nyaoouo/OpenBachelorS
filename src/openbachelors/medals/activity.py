@@ -370,7 +370,7 @@ def award_opening_side_story_medal(player_data, rule, timestamp, *, activity_id,
         reward_window = _battle_reward_window(activity, attempt, timestamp, practice_counts=practice_counts)
 
     awarded = _award_side_story_medal(player_data, rule, timestamp, activity, reward_window)
-    if awarded and attempt is not None:
+    if awarded:
         for aggregate in _side_story_rules(activity):
             if aggregate["template"] is None and aggregate["preMedalIdList"]:
                 _award_side_story_medal(player_data, aggregate, timestamp, activity, reward_window)

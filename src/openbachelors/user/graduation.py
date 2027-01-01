@@ -10,7 +10,7 @@ from .profile_cosmetics import COSMETIC_TYPES, cosmetic_catalog, grant_opening_c
 from .skin_reward import grant_opening_skin
 
 
-STOCK = ("ap", "diamondShard", "gachaTicket", "instantFinishTicket", "recruitLicense", "practiceTicket")
+STOCK = ("ap", "diamondShard", "gachaTicket", "instantFinishTicket", "recruitLicense")
 # What the full account holds of a piece of furniture which the table does not cap.
 UNCAPPED_STOCK = 9999
 
@@ -75,7 +75,7 @@ ENTRIES = (
     Graduation(
         id="status",
         name="博士等级与资源",
-        note="等级升到上限；理智、合成玉、寻访凭证、招聘许可、加急许可和演习券补到固定数量，更多的不变。",
+        note="等级升到上限。理智、合成玉、寻访凭证、招聘许可和加急许可补到固定数量，更多的不变。",
         graduated=_account,
     ),
     Graduation(

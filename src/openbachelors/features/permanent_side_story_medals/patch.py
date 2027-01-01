@@ -93,7 +93,8 @@ def _edit_retro(model, medals, suites, early):
 
 def _close_perm(spans, *, now=None, reward_end=None):
     for span in spans or ():
-        if span["type"] != "PERM":
+        # A reopened event also lifts TEMP, the wait for a rerun.
+        if span["type"] != "PERM" and reward_end is None:
             continue
         start, end = span["start"], span["end"]
         if reward_end is None:
@@ -107,7 +108,7 @@ def _close_perm(spans, *, now=None, reward_end=None):
 
 
 def edit_reopened_medals(model, activity_id, reward_end, *, now=None):
-    """Lift the selected event's permanent exclusions through its reward window."""
+    """Lift the exclusions of the selected event through its reward window."""
     activity = side_story_basic(activity_id)
     if activity is None:
         return

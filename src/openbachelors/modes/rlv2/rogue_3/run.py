@@ -120,7 +120,7 @@ class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeScen
         talents = outer["buff"]["unlocked"]
         return available and sami_route.TALENT in talents and bool(talents[sami_route.TALENT])
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+    def start_run(self, rlv2_obj, progress, detail):
         mark_paradigm_run(progress)
         progress[STATIONS_OPEN] = True
 

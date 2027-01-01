@@ -39,6 +39,8 @@ ENTRY = Theme(
     medal_fact_met=lambda fact: fact["kind"] != "totem_use" or fact.get("synergy") is True,
     end_zone=end_zone,
     relic_unlocks=RELIC_UNLOCKS,
+    unlock_points=25,
+    bank_per_shop=True,
     gift_pools=GIFT_POOLS,
     relic_pool=relic_pool,
     resume_run=repair_own_floors,
