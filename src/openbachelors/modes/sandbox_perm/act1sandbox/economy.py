@@ -3,6 +3,7 @@ import re
 from collections import Counter
 
 from ....const.filepath import SANDBOX_PERM_TABLE
+from ....push_message import toast
 from ....util import run_random as random
 from ....util.const_json_loader import const_json_loader
 from ...run_economy import economy
@@ -15,7 +16,7 @@ from .goods import PREFIX, gain
 from .parts import Part
 from .stamina import restore, show
 from .table import rules, topic_data
-from .world import error, notice
+from .world import error
 
 
 # The dishes found stay found in later runs.
@@ -72,7 +73,7 @@ def _tally(world, name, items):
 
 def _no_item(item, text):
     # The drink and workbench pages read item even on a refusal.
-    return notice(text, item={"id": item, "count": 0})
+    return toast(text, item={"id": item, "count": 0})
 
 
 def cook(world, request):
@@ -84,7 +85,7 @@ def cook(world, request):
     if refused or not can_afford(bag, costs):
         # Both cooking pages stop before showing a dish if its instance is absent.
         reason = "本局演算已结束，无法烹饪。" if refused else "烹饪材料不足。"
-        return notice(reason, instId="", food={"id": "", "sub": [], "count": 0}, newBook=False)
+        return toast(reason, instId="", food={"id": "", "sub": [], "count": 0}, newBook=False)
     # Every choice of three main materials is a dish of this edition.
     item = next(
         key for key, row in world.detail["foodData"]

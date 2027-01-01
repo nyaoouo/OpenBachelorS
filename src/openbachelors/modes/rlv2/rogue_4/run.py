@@ -1382,6 +1382,12 @@ class Rlv2Theme4BasicManager(
                 "player": {"property": copy_mission_state(current["player"]["property"])},
             }}}
             return
+        if LEFT_BATTLE in self.player_data.extra_save.save_obj[RUN_PROGRESS]:
+            # That battle comes back as it was started, with the effect it had then.
+            push(self.response, message("buildingUnlockWorkshopFormula", {
+                "alert": [{"text": "请先完成上次中断的战斗，本次未使用灵感。", "param": []}],
+            }))
+            return self.unavailable_theme_action()
         order = inspiration_route.use_inspiration(copy_mission_state(fragment["fragments"]), index)
         if order is None:
             return self.unavailable_theme_action()
@@ -1402,8 +1408,8 @@ class Rlv2Theme4BasicManager(
         self.replay_delta["rlv2"]["current"]["player"]["property"] = copy_mission_state(player["property"])
 
     def fragment_actions_open(self, current):
-        """Not in a battle or one that was left; the page of an offered battle still opens the thoughts."""
-        if "fragment" not in current["module"] or LEFT_BATTLE in self.player_data.extra_save.save_obj[RUN_PROGRESS]:
+        """Not in a battle; the page of an offered one, also one that was left, still opens the thoughts."""
+        if "fragment" not in current["module"]:
             return False
         return not any(
             event["type"] == "GAME_SETTLE" or event["type"] == "BATTLE" and event["content"]["battle"]["state"] == 1

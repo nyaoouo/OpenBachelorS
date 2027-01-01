@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, Response
 
 from ..util.faketime import faketime
+from ..push_message import toast
 from ..modes.sandbox_perm.topics import reclamation_available
 from ..modes.sandbox_perm.shop import (
     buy_opening_reclamation_good,
@@ -50,11 +51,18 @@ async def templateShop_buyGood(player_data, request: Request):
     if shop_id is not None:
         for activity_id in live_side_stories(timestamp):
             if shop_id == side_story_shop_id(activity_id):
-                return buy_side_story_good(
+                response = buy_side_story_good(
                     player_data, request_json.get("goodId"), request_json.get("count"), timestamp, activity_id
                 )
+                if response.get("result"):
+                    text = "兑换未完成，请确认商店开放时间、库存和活动代币余额。"
+                    return toast(text, **response, shopId=shop_id, itemList=[])
+                return response
     if is_side_story_shop(shop_id):
-        return {"result": 1, "error": "Activity rewards are unavailable"}
+        return toast(
+            "活动商店已关闭，本次未兑换。",
+            result=1, error="Activity rewards are unavailable", shopId=shop_id, itemList=[],
+        )
     if not reclamation_shop_topic(shop_id):
         return Response(status_code=404)
     if not reclamation_available(player_data):

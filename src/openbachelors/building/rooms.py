@@ -4,7 +4,7 @@ from ..const.filepath import BUILDING_DATA, TMPL_JSON
 from ..util.const_json_loader import const_json_loader
 from .efficiency import base_multiplier
 from ..medals.building import record_opening_manufacture_medals, refresh_opening_building_medals
-from ..push_message import message, push
+from ..push_message import message, push, toast
 from ..user.guide import is_opening_feature_unlocked
 from ..mission.missions import ITEM_TABLE, grant_mission_reward, refresh_opening_missions
 from .assistant_report import record_production
@@ -147,7 +147,8 @@ def buy_opening_labor(player_data, cost_ap, timestamp):
     labor = sync_opening_power(player_data, timestamp)
     units = cost_ap * config["apToLaborRatio"]
     if cost_ap <= 0 or units > labor["maxValue"] - labor["value"]:
-        return building_error("Not enough space for charged drones", "building_labor_capacity")
+        error = building_error("Not enough space for charged drones", "building_labor_capacity")
+        return toast("无人机数量已更新，本次未消耗理智，请重新选择充能数量。", **error)
     status = refresh_player_opening_ap(player_data, timestamp)
     ap = status["ap"]
     if cost_ap > ap:
@@ -907,7 +908,8 @@ def accelerate_opening_manufacture(player_data, slot_id, cost, timestamp):
     slot = slots[slot_id]
     update_opening_factory(player_data, slot, room, timestamp)
     if room["state"] != 1 or cost <= 0:
-        return building_error("Manufacture cannot be accelerated", "building_manufacture_accel_unavailable")
+        error = building_error("Manufacture cannot be accelerated", "building_manufacture_accel_unavailable")
+        return toast("制造站已停止生产，本次未消耗无人机。", **error)
     formula = config["manufactFormulas"][room["formulaId"]]
     per_drone = config["manufactReduceTimeUnit"]
     unit = config["manufactLaborCostUnit"]

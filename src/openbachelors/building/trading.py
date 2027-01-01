@@ -404,7 +404,7 @@ def accelerate_trading_order(player_data, slot_id, order_id, cost, timestamp):
     update_trading_room(player_data, slot, room, timestamp, slot_id=slot_id)
     next_order = room["next"]
     if next_order["order"] != order_id:
-        return {"result": 0}
+        return {"result": 1}
     if room["state"] != 1 or cost <= 0:
         return building_error("Order cannot be accelerated", "building_trading_accel_unavailable")
     per_drone = config["tradingReduceTimeUnit"]
