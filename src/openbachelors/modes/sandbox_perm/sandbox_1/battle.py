@@ -639,7 +639,10 @@ def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, 
         keep_animal_health(dungeon, node_id, output)
     standing = _settle_buildings(world, manager, dungeon, node_id, output.get("placedItems") or [])
     if not attempt["visit"]:
-        update_rift_objectives(world, rift, dungeon, output, won=won, retreat=retreat, kills=kills)
+        update_rift_objectives(
+            world, rift, dungeon, output, won=won, retreat=retreat, kills=kills,
+            catches=sum(item["count"] for item in gains),
+        )
     _settle_carried(world, attempt, output, stock, standing)
 
     if won and attempt.get("weatherLv") == WORST_LEVEL:
