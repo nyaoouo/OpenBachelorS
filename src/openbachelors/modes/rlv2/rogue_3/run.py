@@ -41,6 +41,7 @@ from .rest import STATIONS_OPEN
 from . import sacrifice as _sacrifice
 from .relics import collapse_experience, extra_totems, pay_change, pay_move
 from .shop import add_theme_goods, buy_theme_good
+from .sight import raise_sight, refresh_sight, stock_surveyed
 from .talks import place_talk
 from .portal import KIND as PORTAL, MazeRoute
 from .vision import VISION, lose_vision, note_vision, pay_floor_cost
@@ -146,14 +147,17 @@ class Rlv2Theme3BasicManager(
 
     def rlv2_finishEvent(self):
         current = self.player_data["rlv2"]["current"]
-        if not self.player_data.is_opening or not explore.exploring(current):
+        if not self.player_data.is_opening:
             return super().rlv2_finishEvent()
-        if roguelike_pending(current, explore.TOOL_PAGE) is not None:
+        exploring = explore.exploring(current)
+        if exploring and roguelike_pending(current, explore.TOOL_PAGE) is not None:
             self.unavailable_theme_action()
             return False
         started = super().rlv2_finishEvent()
         if started:
-            self.change_collapse(economy("explore.first_collapse"), "start")
+            if exploring:
+                self.change_collapse(economy("explore.first_collapse"), "start")
+            refresh_sight(self)
         return started
 
     def initial_tickets(self, current, group, progress):
@@ -238,6 +242,7 @@ class Rlv2Theme3BasicManager(
         if cursor["zone"] != before:
             self.enter_floor(current)
         self.leave_maze(current)
+        refresh_sight(self)
 
     def pay_relic_node_rewards(self, theme, current, node_type):
         super().pay_relic_node_rewards(theme, current, node_type)
@@ -571,8 +576,9 @@ class Rlv2Theme3BasicManager(
             node = live_nodes[key]
             if key in plan["attach"]:
                 node["attach"] = (node["attach"].copy() if "attach" in node else []) + plan["attach"][key]
-            if plan["retype"]:
-                refresh_route.release_host(self, cursor["zone"], node)
+            if plan["retype"] and refresh_route.forget_host(self, cursor["zone"], node) is not None:
+                # The client only forgets a scene which the reply names as deleted.
+                del node["realContent"]["scene"]
             if hosted_kind is not None:
                 if not self.retype_node(cursor["zone"], key, hosted_kind):
                     return self.unavailable_theme_action()
@@ -598,6 +604,9 @@ class Rlv2Theme3BasicManager(
             synergy=plan["synergy"], chaosDelta=change,
             **({"affixIds": affixes} if affixes else {}),
         )
+        if plan["retype"]:
+            raise_sight(self, cursor["zone"], targets)
+        refresh_sight(self)
         self.response["nodeIndex"] = targets
 
     def use_ending_totems(self, current, pieces, chosen, indices, requested):
@@ -621,7 +630,7 @@ class Rlv2Theme3BasicManager(
         # Without the boss that ends the run it would have no end.
         last_boss = not target["next"] and "zone_end" not in target
         if (
-            last_boss or "realContent" in target and not hosted
+            last_boss or "realContent" in target and "scene" in target["realContent"] and not hosted
             or not sami_route.valid_target(source, target, node_type)
         ):
             return self.unavailable_theme_action()
@@ -635,6 +644,7 @@ class Rlv2Theme3BasicManager(
             "totem_use", totemIds=list(sami_route.SIGILS), instIds=indices, targetNodeId=target_id,
             targetNodeIds=[target_id], requestedNodeIds=requested, synergy=False, chaosDelta=change,
         )
+        refresh_sight(self)
         self.response["nodeIndex"] = [target_id]
 
     def can_retype_targets(self, zone_index, targets, kind):
@@ -841,7 +851,22 @@ class Rlv2Theme3BasicManager(
         if self.player_data.is_opening and self.procedural_seed() is not None:
             pay_move(self, current, vertical=source is not None and source["x"] == position["x"])
             self.pay_maze_step(current)
+            refresh_sight(self)
         return True
+
+    def replay_player_pending(self, player, position):
+        super().replay_player_pending(player, position)
+        if position is None:
+            return
+        # The lost reply also changed how the floor shows.
+        current, zone = self.player_data["rlv2"]["current"], str(player["cursor"]["zone"])
+        self.replay_delta["rlv2"]["current"]["map"] = {
+            "zones": {zone: {"nodes": copy_mission_state(current["map"]["zones"][zone]["nodes"])}},
+        }
+
+    def settle_shop_shelf(self, current, theme, relics, shelf):
+        shelf = super().settle_shop_shelf(current, theme, relics, shelf)
+        return stock_surveyed(self, current, relics, shelf)
 
     def pay_route(self, current):
         _, need = route_toll(self.theme_id, current)
@@ -866,8 +891,7 @@ class Rlv2Theme3BasicManager(
     def abyss_scene_choices(self, scene_id):
         endings = self.current_endings()
         if endings is not None and endings["abyss"] is not None:
-            chaos = self.player_data["rlv2"]["current"]["module"]["chaos"]
-            return abyss_choices(endings["abyss"], scene_id, has_active_paradigms=bool(len(chaos["chaosList"])))
+            return abyss_choices(endings["abyss"], scene_id)
 
     def eternity_scene_context(self, current, scene_id):
         if scene_id not in sami_route.ETERNITY_SCENES:
@@ -947,12 +971,9 @@ class Rlv2Theme3BasicManager(
             swap_boss_forms(self, current, current["player"]["cursor"]["zone"])
             return
         route = self.current_endings()["abyss"]
-        chaos = current["module"]["chaos"]
         choice_id = self.request_json.get("choice")
         pending = roguelike_pending(current, "SCENE")["content"]["scene"]["choices"]
-        effect = abyss_choice(
-            route, scene_id=scene_id, choice_id=choice_id, has_active_paradigms=bool(len(chaos["chaosList"])),
-        )
+        effect = abyss_choice(route, scene_id=scene_id, choice_id=choice_id)
         if effect is None or choice_id not in pending or not pending[choice_id]:
             self.response.update(result=1, error="Unavailable Integrated Strategies choice")
             return
@@ -1161,10 +1182,10 @@ class Rlv2Theme3BasicManager(
             self.add_totem_drop(current, stage_id, reward)
         return super().accepted_battle_route_reward(current, stage_id, result, reward)
 
-    def battle_kind(self, current, stage_id):
+    def battle_kind(self, current, stage_id, node):
         """The node type a battle pays as; an investigation can put the stage of a boss on an ordinary node."""
         if explore.exploring(current):
-            return self.node_type_name(self.get_current_node())
+            return self.node_type_name(node)
         stage = roguelike_theme(self.theme_id)["stages"][stage_id]
         return "BATTLE_BOSS" if stage["isBoss"] else "BATTLE_ELITE" if stage["isElite"] else "BATTLE_NORMAL"
 
@@ -1175,16 +1196,21 @@ class Rlv2Theme3BasicManager(
             return self.logical_floor(current["player"]["cursor"]["zone"])
         return super().get_stage_floor(stage_id)
 
-    def add_totem_drop(self, current, stage_id, reward):
+    def totem_offers(self, current, node, stage_id):
+        """The 密文板 which the battle on this node drops besides its pay, one list for each choice."""
         theme = roguelike_theme(self.theme_id)
         seed = self.player_data.extra_save.save_obj[RUN_PROGRESS]["map_seed"]
-        rng = Random(f"{seed}:drop:{self.node_record_key()}")
+        rng = Random(f"{seed}:drop:{self.node_record_key(node['index'])}")
         dropped = totem_rules.battle_drop(
-            theme, sami_route.totem_definitions(), self.battle_kind(current, stage_id), rng, hosted=normal_run(self),
+            theme, sami_route.totem_definitions(), self.battle_kind(current, stage_id, node), rng,
+            hosted=normal_run(self),
         )
         dropped = talent_rules.widen_totem_choice(self, current, dropped, rng)
+        return [offered for offered in (dropped, *extra_totems(self, current, node)) if offered]
+
+    def add_totem_drop(self, current, stage_id, reward):
         groups = reward["rewards"]
-        for offered in filter(None, (dropped, *extra_totems(self, current))):
+        for offered in self.totem_offers(current, self.get_current_node(), stage_id):
             groups.append({
                 "index": len(groups), "done": False, "exDrop": False, "exDropSrc": "TOTEM_EXTRA",
                 "items": [{"sub": sub, "id": item_id, "count": 1} for sub, item_id in enumerate(offered)],

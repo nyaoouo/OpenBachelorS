@@ -116,7 +116,7 @@ def node_kind(node, types, hosted=None):
     """
     if hosted is not None:
         return hosted
-    if "realContent" in node:
+    if "realContent" in node and "scene" in node["realContent"]:
         return None
     names = {
         types["battle"]: "BATTLE_NORMAL", types["elite"]: "BATTLE_ELITE",

@@ -22,7 +22,7 @@
   "battle.chest_mimic": {"value": "enemy_2106_dyremy", "source": "official, the skill sktok_dysbox names it"},
   "shop.theme_slots": {"value": 1, "source": "local, after the one good in rogue_6 at difficulty 6 (lubiao.wiki n=8227) and in rogue_4 (IS Central)"},
   "battle.stage_guest_chance": {"value": {"ro5_n_5_2": [1, 1], "ro5_n_5_4": [1, 1], "ro5_e_5_2": [1, 1], "ro5_e_5_4": [1, 1], "ro5_fs_2": [0.005], "ro5_fs_2_b": [0.002], "ro5_duel_1": [], "ro5_duel_1_b": [], "ro5_duel_2": [], "ro5_duel_2_b": [], "ro5_duel_2_c": [], "ro5_duel_3": [], "ro5_duel_4": []}, "source": "local, after the official level files: the first four have two groups, the others mix guests with ordinary enemies; prts, a 狭路相逢 has the three enemies of its choice only"},
-  "shop.smoke_price": {"value": 8, "source": "local, as found upstream; PRTS names 烟烛 on the first shelf without a price", "about": "ingots for 烟烛 on the shelf of floor I, offered once a run while the way of the candles is open"},
+  "shop.smoke_price": {"value": 8, "source": "local, as found upstream; PRTS names 烟烛 on the first shelf without a price", "about": "ingots for 烟烛 on the shelf of floor I, offered once a run"},
   "coin.drop_chance": {"value": 0.4, "source": "local", "about": "chance of a 通宝 after a won battle; an emergency battle always drops one"},
   "coin.extra_chance": {"value": 0.25, "source": "local, as found upstream", "about": "chance of one more 通宝 after a won battle, with the talent 结缘篇"},
   "coin.gild_chance": {"value": 0.03, "source": "local, PRTS says that a higher 难度 raises it", "about": "chance of a 品相 on a 通宝 won or sold, for each grade of 难度"},

@@ -186,7 +186,8 @@ def retype_zone_node(zone, node_id, node_type, scene, *, protected=()):
     if node_id not in nodes:
         return False
     node = nodes[node_id]
-    if "zone_end" in node or "realContent" in node or node["type"] in PROTECTED_TYPES or node["type"] in protected:
+    scripted = "realContent" in node and "scene" in node["realContent"]
+    if "zone_end" in node or scripted or node["type"] in PROTECTED_TYPES or node["type"] in protected:
         return False
     put_scene(node, node_type, scene)
     return True

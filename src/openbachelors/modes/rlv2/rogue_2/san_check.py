@@ -6,6 +6,7 @@ from ..base import ThemeModule
 from ..game import roguelike_theme
 from ..relics import relic_fields
 from .challenge import DEEP_REJECTION
+from .hidden_road import show_hidden_roads
 
 
 # Run progress: {"version", "mutation"}; only a run which has it follows the lamp and die rules of every floor.
@@ -50,6 +51,8 @@ def change_water_lamp(current, amount):
     lamp = current["module"]["san"]
     before = lamp["sanity"]
     lamp["sanity"] = max(0, min(100, before + amount))
+    if lamp["sanity"] != before:
+        show_hidden_roads(current)
     return lamp["sanity"] - before
 
 

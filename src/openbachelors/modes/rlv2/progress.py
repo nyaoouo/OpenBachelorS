@@ -79,8 +79,9 @@ def refresh_roguelike_mode_progress(theme_id, theme, progress):
         if mode not in modes:
             modes[mode] = {"state": 1, "progress": None}
         mode_grades = _nested(grades, mode)
-        if "0" not in mode_grades:
-            mode_grades["0"] = {"state": 2, "progress": None}
+        for grade in range(theme_of(theme_id).open_grade + 1 if mode == "NORMAL" else 1):
+            if str(grade) not in mode_grades:
+                mode_grades[str(grade)] = {"state": 2, "progress": None}
 
     mode_counts = record["modeCnt"]
     endings = record["endingCnt"]

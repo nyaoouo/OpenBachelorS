@@ -28,6 +28,7 @@ from ..relics import relic_fields
 from ..route import put_scene
 from .events import MAZE_EVENTS
 from .rules import THEME
+from .sight import refresh_sight
 from .talents import pay_expedition_gold
 
 
@@ -273,12 +274,13 @@ class MazeRoute:
         match = _ZONE.fullmatch(current["map"]["zones"][str(zone)]["id"]) if zone >= ZONE_BASE else None
         return int(match[1]) if match else self.logical_floor(zone)
 
-    def node_record_key(self):
+    def node_record_key(self, node_id=None):
         """A node of a maze has the index of one on the floor itself."""
         cursor = self.player_data["rlv2"]["current"]["player"]["cursor"]
         if cursor["zone"] < ZONE_BASE:
-            return super().node_record_key()
-        return f"{self.logical_floor(cursor['zone'])}:{cursor['zone']}-{self.get_current_node()['index']}"
+            return super().node_record_key(node_id)
+        node_id = self.get_current_node()['index'] if node_id is None else node_id
+        return f"{self.logical_floor(cursor['zone'])}:{cursor['zone']}-{node_id}"
 
     def select_hosted_scene(self, content, scene_id):
         choice = self.request_json.get("choice")
@@ -317,6 +319,7 @@ class MazeRoute:
         EXPEDITION_NODES.return_expeditions(self, current, everyone=True)
         pay_expedition_gold(self, current, facts_before)
         self.pay_arrival(current)
+        refresh_sight(self)
 
     def pay_arrival(self, current):
         layout, environment = self.maze(current)

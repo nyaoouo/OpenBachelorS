@@ -37,7 +37,7 @@ from .ending_3 import (
 )
 from .weather import BLACKFLOW_WEATHER
 from ..items import apply_run_resource
-from .talents import rest_life, has_life_game_node
+from .talents import BLACKFLOW_EYE, rest_life, has_life_game_node
 from ..map import GRID_EMPTY, INCIDENT, available_stages, stage_choices
 from ..nodes import NODE_KINDS, node_scene
 from ..progress import ordinary_map
@@ -144,8 +144,8 @@ class EventMixin:
                 for place in (1, 2, 3)
             ]
         if (
-            floor in economy("scout.floors") and expedition is not None and expedition["phase"] == "offered"
-            and not self.has_sun_prayer(current)
+            floor in economy("scout.floors") and has_life_game_node(progress, BLACKFLOW_EYE)
+            and Random(f"{seed}:scout:{floor}").random() < economy("grid.nodes")["scout"][floor][0]
         ):
             rows.append(_event("scout", BLACKFLOW_SCOUT))
         missing = missing_tuning_relics(expedition, relics, floor=floor)

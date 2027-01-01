@@ -4,7 +4,7 @@ from ...const.filepath import CHARACTER_TABLE, CONFIG_JSON, ROGUELIKE_TOPIC_TABL
 from ...util.const_json_loader import const_json_loader
 from ...util.helper import get_char_num_id
 from .progress import ORDINARY_MODES, roguelike_init
-from .relics import listed_relics
+from .relics import relics_gained
 from . import theme_of
 
 
@@ -246,12 +246,13 @@ def band_run_totals(player_data, detail, current):
     from .game import RUN_PROGRESS
 
     gold_id = detail["gameConst"]["goldItemId"]
-    facts = player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get("facts", ())
+    progress = player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
+    facts = progress.get("facts", ())
     levels = detail["detailConst"]["playerLevelTable"]
     prop = current["player"]["property"]
     return {
         "gold": sum(fact["count"] for fact in facts if fact["kind"] == "item_gain" and fact["itemId"] == gold_id),
         "spent": sum(fact.get("goldCost", 0) for fact in facts if fact["kind"] == "shop_purchase"),
         "exp": sum(levels[str(level)]["exp"] for level in range(2, prop["level"] + 1)) + prop["exp"],
-        "relics": max(0, len(listed_relics(detail, current["inventory"])) - 1),
+        "relics": relics_gained(detail, progress),
     }

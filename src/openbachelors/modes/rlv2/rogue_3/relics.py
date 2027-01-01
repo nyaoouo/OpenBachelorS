@@ -25,8 +25,8 @@ def _totem(run, rng):
     return rng.choice(supported_pool(roguelike_theme(run.theme_id), totem_definitions(), normal_run(run)))
 
 
-def _place(run, current, purpose):
-    zone, node = current["player"]["cursor"]["zone"], run.get_current_node()
+def _place(run, current, purpose, node=None):
+    zone, node = current["player"]["cursor"]["zone"], run.get_current_node() if node is None else node
     return f"{run.procedural_seed()}:{purpose}:{zone}:{node['index']}"
 
 
@@ -57,10 +57,10 @@ def pay_move(run, current, *, vertical):
     run.pay_relic_items(current, paid)
 
 
-def extra_totems(run, current):
+def extra_totems(run, current, node=None):
     """The 密文板 a won battle drops besides its own, one list for each row which hits."""
     for number, fields in enumerate(_held(run, current, MORE_TOTEMS)):
-        rng = Random(f"{_place(run, current, 'extra-totem')}:{number}")
+        rng = Random(f"{_place(run, current, 'extra-totem', node)}:{number}")
         if rng.random() < fields["rate"]["value"]:
             yield [_totem(run, rng)]
 

@@ -85,9 +85,11 @@ class NodeSceneRoute(NodeHost):
         """Run a named side effect of a chosen option; a returned pending event is shown instead of the next scene."""
         return None
 
-    def node_record_key(self):
+    def node_record_key(self, node_id=None):
+        """The key of a node of the floor the player is on, by default the current one."""
         cursor = self.player_data["rlv2"]["current"]["player"]["cursor"]
-        return f"{self.logical_floor(cursor['zone'])}:{self.get_current_node()['index']}"
+        node_id = self.get_current_node()['index'] if node_id is None else node_id
+        return f"{self.logical_floor(cursor['zone'])}:{node_id}"
 
     def node_record(self, content, *, create=False):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]

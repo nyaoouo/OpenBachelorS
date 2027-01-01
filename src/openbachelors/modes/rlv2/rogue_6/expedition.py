@@ -2,6 +2,8 @@ from ...run_economy import economy
 from ..progress import ordinary_map
 
 
+BLACKFLOW_SCOUT = "scene_ro6_scout_enter"
+ERRAND_CHOICE = "choice_ro6_scout_1"
 EXPEDITION_CHOICE = "choice_ro6_scout_3"
 EXPEDITION_RELIC = "rogue_6_relic_final_3"
 
@@ -12,11 +14,12 @@ def offer_expedition_route(game, *, cleared_default, has_eye):
     return {"phase": "offered"}
 
 
-def expedition_pending():
+def expedition_pending(choice_id):
     return {
         "index": "e_8", "type": "EXPEDITION",
         "content": {"expedition": {
-            "type": "GUIDED", "cost": 0, "priceId": None, "_choiceId": EXPEDITION_CHOICE,
+            "type": "GUIDED" if choice_id == EXPEDITION_CHOICE else "NORMAL", "cost": 0, "priceId": None,
+            "_choiceId": choice_id,
         }},
     }
 

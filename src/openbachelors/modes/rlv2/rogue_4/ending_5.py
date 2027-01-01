@@ -1,3 +1,5 @@
+import re
+
 from ..battle_report import hp_ratios
 from ..progress import ordinary_map
 
@@ -7,6 +9,10 @@ PROPHECY = "rogue_4_relic_final_7"
 DESPAIR = "rogue_4_fragment_D_20"
 FINAL_KEY = "rogue_4_relic_final_11"
 FORGE = "scene_ro4_fin4_enter"
+# 热水壶, in place of a relic of the forge which the run already holds.
+KETTLE = "rogue_4_relic_legacy_29"
+# PRTS: 空无前兆 on floors II to V, 孤注一掷 on IV to VI.
+OMEN_FLOORS, FORGE_FLOORS = (2, 3, 4, 5), (4, 5, 6)
 # The thought which is forged: (its scene, the relic beside the key). 去伪存真 makes 拯救 of 绝望 and 停止 of 拯救.
 FORGES = {
     "rogue_4_fragment_D_22": ("scene_ro4_fin6", "rogue_4_relic_final_10"),
@@ -18,9 +24,8 @@ SHADOW_ENEMY = "enemy_2093_skzams"
 FINALE_STAGE = "ro4_b_8"
 ENDING = "ro4_ending_5"
 
-_DONOR_BATTLES = {
-    (4, "zone_4", "ro4_n_4_10"), (4, "zone_portal_travel_1", "ro4_n_4_10"), (5, "zone_5", "ro4_e_5_9"),
-}
+# PRTS: 终曲合声 comes in every 作战 and 紧急作战.
+_SHADOW_BATTLE = re.compile(r"ro4_[ne]_\d+_\d+")
 _SHADOW_FULL_HP = 10000
 _FIFTH_BOSSES = ("ro4_b_4", "ro4_b_5", "ro4_b_4_b", "ro4_b_5_b")
 _PREDECESSORS = {
@@ -39,10 +44,10 @@ def offer_impeccable_route(game, *, successful_ending_ts):
     return {"phase": "offered"}
 
 
-def impeccable_omen(route, *, floor, zone_id, scene_id, choice_id):
+def impeccable_omen(route, *, floor, scene_id, choice_id):
     if (
-        not route or route.get("phase") != "offered"
-        or (floor, zone_id, scene_id) != (3, "zone_3", "scene_ro4_fin3_enter")
+        not route or route.get("phase") != "offered" or floor not in OMEN_FLOORS
+        or scene_id != "scene_ro4_fin3_enter"
     ):
         return None
     if choice_id == "choice_ro4_fin3_1":
@@ -59,10 +64,7 @@ def impeccable_omen(route, *, floor, zone_id, scene_id, choice_id):
 
 
 def impeccable_shadow_start(route, *, floor, zone_id, node_id, stage_id, relics):
-    if (
-        not route or route.get("phase") != "prophecy" or not node_id
-        or (floor, zone_id, stage_id) not in _DONOR_BATTLES
-    ):
+    if not route or route.get("phase") != "prophecy" or not node_id or not _SHADOW_BATTLE.fullmatch(stage_id):
         return None
     inst_id = route.get("prophecyInstId")
     hp = route.get("shadowHpBp")
@@ -80,19 +82,20 @@ def impeccable_shadow_start(route, *, floor, zone_id, node_id, stage_id, relics)
 
 
 def impeccable_shadow_result(route, *, binding, won, events, relics):
-    """What a won battle with 终曲合声 changes; the client logs its share of life when it leaves or falls."""
+    """What a battle with 终曲合声 changes; the client logs its share of life when it leaves or falls."""
     start = impeccable_shadow_start(
         route, floor=binding.get("floor"), zone_id=binding.get("zoneId"),
         node_id=binding.get("nodeId"), stage_id=binding.get("stageId"), relics=relics,
     )
     ratio = min(hp_ratios(events, SHADOW_ENEMY), default=None)
-    if start is None or start["binding"] != binding or not won or ratio is None:
+    if start is None or start["binding"] != binding or ratio is None or not won and ratio <= 0:
         return None
     inst_id = binding["prophecyInstId"]
     if ratio > 0:
         remaining = min(max(1, round(ratio * _SHADOW_FULL_HP)), binding["shadowHpBp"])
         return {
-            "kind": "escaped",
+            # A lost battle pays nothing for it, but the wounds stay.
+            "kind": "escaped" if won else "wounded",
             "state": {"phase": "prophecy", "prophecyInstId": inst_id, "shadowHpBp": remaining},
         }
     return {
@@ -129,21 +132,26 @@ FORGE_CHOICES = tuple(forge_choice(scene, number) for scene, _ in FORGES.values(
 FORGE_LEAVES = tuple(forge_choice(scene, 3) for scene, _ in FORGES.values())
 
 
-def forge_thought(fragments):
-    """The unused thought the run can forge, None without one."""
+def forge_thought(fragments, forged=()):
+    """The unused thought the run can still forge, each kind once; None without one."""
     held = {piece["id"]: index for index, piece in fragments.items() if not piece["used"]}
-    return next(((thought, held[thought]) for thought in FORGES if thought in held), None)
+    return next(((thought, held[thought]) for thought in FORGES if thought in held and thought not in forged), None)
 
 
-def forge_scene(fragments):
-    held = forge_thought(fragments)
+def forge_scene(fragments, forged=()):
+    held = forge_thought(fragments, forged)
     return FORGE if held is None else f"{FORGES[held[0]][0]}_enter"
 
 
-def impeccable_forge(route, *, floor, zone_id, scene_id, choice_id, fragments):
+def key_forged(route):
+    """Whether a key waits for the boss of floor V; the omen and its battles go on beside it."""
+    return route["phase"] not in ("intermediate", "finale") and ("forged" in route or route["phase"] == "forged")
+
+
+def impeccable_forge(route, *, floor, scene_id, choice_id, fragments, held_relics):
     if (
-        not route or route.get("phase") != "despair"
-        or (floor, zone_id) != (5, "zone_5") or (held := forge_thought(fragments)) is None
+        not route or route.get("phase") == "finale" or floor not in FORGE_FLOORS
+        or (held := forge_thought(fragments, route.get("forged", ()))) is None
     ):
         return None
     thought, inst_id = held
@@ -152,11 +160,16 @@ def impeccable_forge(route, *, floor, zone_id, scene_id, choice_id, fragments):
         return None
     order = {"thought": thought, "usedIds": [inst_id], "spentWeight": fragments[inst_id]["weight"]}
     if choice_id == forge_choice(scene, 1):
+        # The omen, 终曲合声 and the road of floor VI go on beside the key.
+        going_on = route if route["phase"] in ("offered", "prophecy", "intermediate") else {"phase": "forged"}
         return {
-            **order, "state": {"phase": "forged"}, "sceneId": f"{scene}_1",
-            "relicIds": [FINAL_KEY, relic_id], "randomRelic": False,
+            **order, "state": {**going_on, "forged": [*route.get("forged", ()), thought]},
+            "sceneId": f"{scene}_1", "randomRelic": False,
+            "relicIds": [KETTLE if item in held_relics else item for item in (FINAL_KEY, relic_id)],
         }
-    return {**order, "state": {"phase": "declined"}, "sceneId": f"{scene}_2", "relicIds": [], "randomRelic": True}
+    # A key already forged stays good when a further thought is given up.
+    state = {"phase": "declined"} if route["phase"] == "despair" else route
+    return {**order, "state": state, "sceneId": f"{scene}_2", "relicIds": [], "randomRelic": True}
 
 
 def _finale(floor):
@@ -191,7 +204,12 @@ def impeccable_boss_advance(
         if (zone_id, stage_id) in _INTERMEDIATE_BOSSES:
             return _finale(7)
         return None
-    if phase != "forged" or (floor, zone_id) != (5, "zone_5"):
+    # Forged on 辉光天顶 or 逍遥兰若: the last floor comes after their boss.
+    if not key_forged(route):
+        return None
+    if floor == 6 and (zone_id, stage_id) in _INTERMEDIATE_BOSSES:
+        return _finale(7)
+    if (floor, zone_id) != (5, "zone_5"):
         return None
     if predecessor is None:
         return _finale(6) if stage_id in _FIFTH_BOSSES else None

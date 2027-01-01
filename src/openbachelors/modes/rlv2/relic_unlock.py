@@ -14,10 +14,11 @@ from ...registry import Entry, Registry
 from ...user.guide import mapping_items
 from ...util.const_json_loader import ConstJson, const_json_loader
 from . import theme_of
+from .archive import mark_missing
 from .base import RelicUnlocks
 from .battle_report import deployments, enemy_totals, report_stats
 from .progress import season_rules
-from .relics import listed_relics
+from .relics import relics_gained
 from .squad_unlock import PROFESSIONS, _talent_ids
 
 
@@ -81,6 +82,7 @@ class Run:
     current: dict
     facts: list
     tally: dict
+    relics: int
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -382,7 +384,7 @@ CONDITIONS = (
     ),
     UnlockCondition(
         id="relics", pattern=r"累计获得收藏品(?P<need>\d+)[次件]",
-        settled=lambda run, what: max(0, len(listed_relics(run.detail, run.current["inventory"])) - 1),
+        settled=lambda run, what: run.relics,
     ),
     UnlockCondition(id="quiet_nodes", pattern=r"累计进入(?P<need>\d+)次.*?非战斗(?:格|节点)", settled=_quiet_nodes),
     UnlockCondition(id="events", pattern=r"累计进入事件【(?P<what>.+?)】(?P<need>\d+)次", settled=_events_entered),
@@ -483,23 +485,45 @@ def _wanted(theme_id):
     return sorted({condition[:2] for condition in _theme_conditions(theme_id).values() if condition})
 
 
-def unlocked_relics(player_data, theme_id, detail):
-    """Ids which the account has opened so far."""
+def unlock_progress(player_data, theme_id, detail):
+    """{locked id: (reached, needed) of its condition, None when nothing reads the condition}."""
     rules = theme_of(theme_id).relic_unlocks
     outer = player_data["rlv2"]["outer"]
     account = Account(theme_id, detail, outer[theme_id] if theme_id in outer else {}, rules)
     counters = player_data.extra_save.save_obj.get(RELIC_UNLOCK_COUNTERS, {}).get(theme_id, {})
-    opened = []
+    reached = {}
     for item_id, condition in _theme_conditions(theme_id).items():
         if condition is None:
+            reached[item_id] = None
             continue
         condition_id, what, need = condition
         have = counters.get(_key(condition_id, what), 0)
         if (proven := UNLOCK_CONDITIONS.get(condition_id).proven) is not None:
             have = max(have, proven(account, what))
-        if have >= need:
-            opened.append(item_id)
-    return sorted(opened)
+        reached[item_id] = have, need
+    return reached
+
+
+def unlocked_relics(player_data, theme_id, detail):
+    """Ids which the account has opened so far."""
+    return sorted(
+        item_id for item_id, row in unlock_progress(player_data, theme_id, detail).items() if row and row[0] >= row[1]
+    )
+
+
+def refresh_relic_page(player_data, theme_id, detail):
+    """Login and settlement: show in the archive which relics are still locked and how far their conditions are."""
+    rules = theme_of(theme_id).relic_unlocks
+    if rules is None:
+        # Nothing counts for the conditions of such a theme.
+        locked = {item_id: None for item_id, item in detail["items"] if item["unlockCondDesc"] not in ("", None)}
+        return mark_missing(detail, player_data["rlv2"]["outer"][theme_id], locked)
+    rows = unlock_progress(player_data, theme_id, detail)
+    locked = {
+        item_id: None if row is None or item_id in rules.hidden else [*row]
+        for item_id, row in rows.items() if row is None or row[0] < row[1]
+    }
+    mark_missing(detail, player_data["rlv2"]["outer"][theme_id], locked)
 
 
 def run_opened(player_data, theme_id, detail, brief, progress):
@@ -610,7 +634,7 @@ def run_settled(player_data, theme_id, detail, brief, record, current, progress,
     ):
         return
     tally = progress.get(RELIC_UNLOCK_TALLY, {})
-    run = Run(detail, brief, record, current, progress.get("facts", []), tally)
+    run = Run(detail, brief, record, current, progress.get("facts", []), tally, relics_gained(detail, progress))
     extra = player_data.extra_save.save_obj
     counters = extra.setdefault(RELIC_UNLOCK_COUNTERS, {}).setdefault(theme_id, {})
     counted = tally.get("counts", {})

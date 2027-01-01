@@ -41,7 +41,7 @@ from .month_team import (
     refresh_month_teams,
     settle_month_team,
 )
-from .relics import listed_relics
+from .relics import gained_items, listed_relics, relics_gained
 from .progress import (
     record_floors_passed,
     record_pause,
@@ -235,6 +235,18 @@ def floors_passed(theme_id, progress, own_floors):
     return max(own_floors, min(own_floors + side_floors, own.most_floors_passed))
 
 
+def items_scored(theme, own, progress):
+    """The items which the settlement counts, each as often as the run gained it."""
+    facts = progress.get("facts", [])
+    if own.start_relics_scored:
+        relics = relics_gained(theme, progress)
+    else:
+        first = next((at for at, fact in enumerate(facts) if fact["kind"] == "floor_enter"), len(facts))
+        relics = len(gained_items(theme, facts[first:], "RELIC"))
+    others = sum(len(gained_items(theme, facts, kind)) for kind in own.scored_items)
+    return relics + others + (0 if own.parts_gained is None else own.parts_gained(progress))
+
+
 def score_roguelike(brief, record, progress):
     theme = roguelike_theme(brief["theme"])
     factor = next(
@@ -255,7 +267,7 @@ def score_roguelike(brief, record, progress):
         floors = rules.floors
         step, battle, elite, boss = rules.step, rules.battle, rules.elite, rules.boss
         recruit, relic = rules.recruit, rules.relic
-    relic_count = max(0, len(record["relicList"]) - 1)
+    items = items_scored(theme, own, progress)
     detail = [
         [passed, floors[min(passed, len(floors) - 1)]],
         [record["cntArrivedNode"], record["cntArrivedNode"] * step],
@@ -263,7 +275,7 @@ def score_roguelike(brief, record, progress):
         [record["cntBattleElite"], record["cntBattleElite"] * elite],
         [record["cntBattleBoss"], record["cntBattleBoss"] * boss],
         [record["cntRecruitChar"], record["cntRecruitChar"] * recruit],
-        [relic_count, relic_count * relic],
+        [items, items * relic],
     ]
     score = int(sum(points for _, points in detail) * factor + 0.5)
     return detail, factor, score
@@ -309,6 +321,8 @@ def settle_roguelike(player_data):
     record_pause(progress, brief)
     talent_points, talent_score_change = settle_roguelike_meta(player_data, brief, score)
     started = bool(len(current["map"]["zones"]))
+    if (run_settled := theme_of(brief["theme"]).run_settled) is not None:
+        run_settled(player_data, brief, started)
     settled_ending = settle_roguelike_progress(
         theme,
         progress,
@@ -351,6 +365,7 @@ def settle_roguelike(player_data):
         challenge = settle_roguelike_challenge(player_data, theme, progress, brief, tasks)
     if started:
         record_archive(theme_id, theme, progress, run, current)
+        relic_unlock.refresh_relic_page(player_data, theme_id, theme)
         record_media(theme_id, theme, progress, run, current, settled_ending)
         if settled_ending is not None:
             settle_endbook(theme_id, theme, progress, settled_ending, current, run)

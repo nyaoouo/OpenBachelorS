@@ -30,6 +30,12 @@ TRAVEL_ZONE = "zone_portal_travel_1"
 TRAVEL_SCENE, TRAVEL_PAID, TRAVEL_CHOICE = "scene_ro4_normal8_1", "choice_ro4_normal8_1", "choice_ro4_normal8_3"
 # The zone a protecting relic opens has an index of its own: the floor may have had its 思维边界 already.
 REVIVAL_BASE = 2100
+# PRTS: the lanes of a 诡谲断章 entered by a door, the cells of a column to choose from.
+LAYOUTS = {
+    "duel": (("DUEL",), ("WISH",), ("elite",)),
+    "pair": (("battle", "battle"), ("WISH",), ("elite",)),
+    "single": (("battle",), ("WISH",), ("elite",)),
+}
 REVIVAL_ZONE = "zone_portal_revival_"
 # 无终安息, where 终结的实相 leads. PRTS: three 不期而遇 and a 命运所指, whose choice starts a battle nobody can win.
 VOID_BASE = 2200
@@ -160,31 +166,44 @@ PORTAL_NODES = PortalNodes()
 register_node_content("PORTAL", PORTAL_NODES)
 
 
-def build_portal_zone(floor, seed, node_index, types, battles):
-    """A lane of three cells: the entrance shop, a normal fight and an elite fight of the parent floor."""
+def stage_floors(floor):
+    """The floors whose battles a 诡谲断章 entered from `floor` holds."""
+    return floor_value(economy("portal.stage_floors"), floor)
+
+
+def floor_stages(battles, floors, letter):
+    return [stage for floor in floors for stage in available_stages(battles, floor, letter)]
+
+
+def build_portal_zone(floor, seed, node_index, types, battles, scene_of):
+    """The lane behind a door, drawn from the three; returns the zone and {node id: hosted kind}."""
     rng = Random(f"{seed}:portal-zone:{floor}")
-    source = floor_value(economy("portal.stage_floors"), floor)
-    layout = (
-        ("shop", None),
-        ("battle", rng.choice(available_stages(battles, source, "n"))),
-        ("elite", rng.choice(available_stages(battles, source, "e"))),
-    )
-    nodes = {}
-    for x, (kind, stage) in enumerate(layout):
-        key = node_index(x, 0)
-        nodes[key] = {
-            "index": key, "pos": {"x": x, "y": 0}, "type": types[kind],
-            "next": [{"x": x + 1, "y": 0}] if x < len(layout) - 1 else [],
+    weights = economy("portal.layout_weights")
+    layout = LAYOUTS[rng.choices(list(weights), list(weights.values()))[0]]
+    nodes, hosts = {}, {}
+    for x, column in enumerate(layout):
+        stages = {
+            kind: rng.sample(floor_stages(battles, stage_floors(floor), letter), column.count(kind))
+            for kind, letter in (("battle", "n"), ("elite", "e")) if kind in column
         }
-        if stage is not None:
-            nodes[key]["stage"] = stage
-    return {"id": f"zone_portal_normal_{floor}", "index": portal_zone_index(floor), "variation": [], "nodes": nodes}
+        following = range(len(layout[x + 1])) if x < len(layout) - 1 else ()
+        for y, kind in enumerate(column):
+            key = node_index(x, y)
+            node = {"index": key, "pos": {"x": x, "y": y}, "next": [{"x": x + 1, "y": row} for row in following]}
+            if kind in stages:
+                node.update(type=types[kind], stage=stages[kind].pop())
+            else:
+                node.update(type=NODE_KINDS[kind], realContent={"scene": scene_of(kind, rng)})
+                hosts[key] = kind
+            nodes[key] = node
+    zone = {"id": f"zone_portal_normal_{floor}", "index": portal_zone_index(floor), "variation": [], "nodes": nodes}
+    return zone, hosts
 
 
 def build_revival_zone(target, floor, seed, node_index, types, battles):
     """PRTS: 安全的角落, 诡意行商, two battles and 温暖余韵 in one lane. Returns the zone and {node id: hosted kind}."""
     rng = Random(f"{seed}:revival-zone:{floor}")
-    stages = available_stages(battles, floor_value(economy("portal.stage_floors"), floor), "n")
+    stages = floor_stages(battles, stage_floors(floor), "n")
     # Local: the source does not say whether one of the two is an emergency battle.
     first, second = rng.sample(stages, 2) if len(stages) > 1 else stages * 2
     layout = (
@@ -267,17 +286,21 @@ class RevivalMixin:
         if normal_run(self) and (zone_id.startswith(REVIVAL_ZONE) or zone_id == VOID_ZONE):
             self.player_data.extra_save.save_obj[RUN_PROGRESS][REVIVAL] = zone_id
 
-    def in_revival_zone(self, current):
+    def in_side_zone(self, current):
+        """On the floor behind a door or a relic; that of 变幻之城 is a floor of its own."""
         trip = self.current_portal_trip()
         return (
-            trip is not None and trip["phase"] == "in" and trip["zone"] >= REVIVAL_BASE
+            trip is not None and trip["phase"] == "in" and not is_travel(trip["zone"])
             and current["player"]["cursor"]["zone"] == trip["zone"]
         )
+
+    def in_revival_zone(self, current):
+        return self.in_side_zone(current) and self.current_portal_trip()["zone"] >= REVIVAL_BASE
 
     def node_record_key(self):
         """A hosted node of the side floor has the index of one on the floor itself."""
         current = self.player_data["rlv2"]["current"]
-        if self.in_revival_zone(current):
+        if self.in_side_zone(current):
             return f"{current['player']['cursor']['zone']}:{self.get_current_node()['index']}"
         return super().node_record_key()
 

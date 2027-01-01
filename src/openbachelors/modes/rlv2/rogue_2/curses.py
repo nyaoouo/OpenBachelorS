@@ -1,5 +1,4 @@
 """rogue_2 水月与深蓝之树: 遭诅古物, the curse relics which events and difficulty 2 hand out."""
-from ....push_message import message, push
 from ....util.run_random import Random
 from ..effects import RELIC_EFFECTS
 from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
@@ -32,6 +31,6 @@ def curse_on_floor(route, current):
     seed = route.player_data.extra_save.save_obj[RUN_PROGRESS]["map_seed"]
     candidates = curse_candidates(roguelike_theme(route.theme_id), current)
     item_id = Random(f"{seed}:difficulty-curse").choice(candidates)
-    route.add_run_relic(item_id)
+    with route.shown_on_arrival(current):
+        route.add_run_relic(item_id)
     record_roguelike_fact(route.player_data, "item_gain", itemId=item_id, count=1, source="difficulty")
-    push(route.response, message("rlv2GotRandRelic", {"idList": [item_id]}))

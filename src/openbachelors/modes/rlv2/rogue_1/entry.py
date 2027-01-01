@@ -31,6 +31,7 @@ ENTRY = Theme(
     modules=(capsule.ENTRY,),
     node_types={"BATTLE": 1, "ELITE_BATTLE": 2, "BOSS_BATTLE": 4, "SHOP": 8},
     boss_endings={"boss_csphtm": "ro_ending_1"},
+    open_grade=3,
     hope_rules=((9, ("TIER_6",), 1, "from_floor_4"),),
     floor_hope=lonely_hope,
     direct_recruit_cost_bands=("rogue_1_band_5", "rogue_1_band_6", "rogue_1_band_7", "rogue_1_band_8"),
@@ -40,6 +41,7 @@ ENTRY = Theme(
     floor_route=floor_route,
     relic_unlocks=RELIC_UNLOCKS,
     unlock_points=25,
+    scored_items=("ACTIVE_TOOL", "CAPSULE"),
     bank_per_shop=True,
     medal_facts={"capsule_gain": "Rlv2GainCapsule"},
 )

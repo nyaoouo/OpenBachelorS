@@ -50,6 +50,7 @@ from .dice import (
 )
 from .curses import curse_on_floor
 from .events import apply_event_effect, draw_event_pool
+from .hidden_road import HiddenRoadRoute
 from .incidents import EventRoute
 from ..relics import relic_fields
 from .mutation import (
@@ -64,7 +65,7 @@ from .san_check import (
     WATER_RULES, change_water_lamp, initialize_water, settle_battle_lamp, settle_ordinary_lamp,
 )
 from .scene import WATER_RESEARCH_SCENE
-from .shop import better_shelf, die_shop_site, resolve_shop_die, roll_shop, shop_die_waits
+from .shop import better_shelf, die_shop_site, raise_prices, resolve_shop_die, roll_shop, shop_die_waits
 from .start import start_water
 from .treasure import (
     chosen_treasure, open_treasure, resolve_treasure_die, treasure_die_waits, treasure_drops,
@@ -77,11 +78,13 @@ from .virtue import (
 
 class Rlv2Theme2BasicManager(
     MerchantBattleRoute, CradleRoute, WaitingBattleRoute, PurifyRoute, UpgradeRoute, VirtueRoute, MissionRoute,
-    VariationRoute, EventRoute, NodeSceneRoute, Rlv2BasicManager,
+    VariationRoute, HiddenRoadRoute, EventRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
     battle_dice_spent = 0
     # Set while the goods of a BEST shop roll are drawn.
     best_shelf = False
+    # Set while a die renews a shelf, whose prices are raised once it is put together.
+    renewing_shelf = False
 
     def enter_map(self, current, progress):
         record = self.player_data["rlv2"]["outer"][self.theme_id]["record"].copy()
@@ -353,6 +356,11 @@ class Rlv2Theme2BasicManager(
 
     def rlv2_refreshShop(self):
         roll_shop(self)
+
+    def add_shop_goods(self, current, theme, goods):
+        super().add_shop_goods(current, theme, goods)
+        if not self.renewing_shelf:
+            raise_prices(self, current, goods, goods, 0)
 
     def settle_shop_shelf(self, current, theme, relics, shelf):
         return better_shelf(relics, shelf) if self.best_shelf else shelf

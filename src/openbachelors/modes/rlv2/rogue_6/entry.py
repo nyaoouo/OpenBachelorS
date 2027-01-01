@@ -17,6 +17,7 @@ from .residents import ROAMING_STAGES, STRONGHOLD_STAGES
 from .routes import router
 from .rules import BLACKFLOW_PORTAL
 from .run import Rlv2Theme6BasicManager
+from .seeds import keep_failed_gift
 from .shop import bank_closed
 from .stages import stage_rollable
 
@@ -35,6 +36,7 @@ ENTRY = Theme(
     modules=(grid_zone.ENTRY, weather.ENTRY, scrap.ENTRY),
     boss_endings={"boss_cadejo": "ro6_ending_1"},
     first_floor_score=40,
+    start_relics_scored=False,
     timed_endings=("ro6_ending_1", "ro6_ending_2", "ro6_ending_3", "ro6_ending_4"),
     later_costs=True,
     random_set_ticket="vip",
@@ -51,6 +53,7 @@ ENTRY = Theme(
     resident_stages={"ROAMING": ROAMING_STAGES, "STRONGHOLD": STRONGHOLD_STAGES},
     parts_gained=scrap.parts_gained,
     ending_paid=ending_paid,
+    run_settled=keep_failed_gift,
     stage_rollable=stage_rollable,
     band_conditions_met=record_silver_seal,
     refreshed=repair_hunt,

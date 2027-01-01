@@ -92,7 +92,7 @@ def node_kind(node, hosted=()):
     return hosted[node["index"]] if node["index"] in hosted else KIND_BY_TYPE[node["type"]]
 
 
-def refresh_targets(nodes, origin, visited, *, blocked_stages=(), hosted=()):
+def refresh_targets(nodes, origin, visited, *, hosted=()):
     """Plain node dict in, IDs out: forward-reachable, unvisited cells a refresh may change."""
     by_pos = {(node["pos"]["x"], node["pos"]["y"]): node for node in nodes.values()}
     entry = entry_cell(nodes.values())
@@ -110,24 +110,19 @@ def refresh_targets(nodes, origin, visited, *, blocked_stages=(), hosted=()):
                 pending.append(position)
     return {
         node["index"] for position, node in by_pos.items()
-        if position in seen and position != here and position not in visited
-        and refreshable(node, entry, hosted) and ("stage" not in node or node["stage"] not in blocked_stages)
+        if position in seen and position != here and position not in visited and refreshable(node, entry, hosted)
     }
 
 
 def stamp_refresh(
-    theme, inventory, nodes, *, used=None, zone_used=False, blocked_stages=(), refused=False, kinds=None,
-    zone_override=True, hosted=(),
+    theme, inventory, nodes, *, used=None, zone_used=False, refused=False, zone_override=True, hosted=(),
 ):
     """Write each refreshable cell's remaining count and next cost; drop the field from the rest."""
     capacity = refresh_capacity(theme, inventory)
     override = zone_refresh_cost(theme, inventory) if zone_override else None
     entry = entry_cell(nodes)
     for node in nodes:
-        if (
-            refused or not refreshable(node, entry, hosted) or ("stage" in node and node["stage"] in blocked_stages)
-            or (kinds is not None and node_kind(node, hosted) not in kinds)
-        ):
+        if refused or not refreshable(node, entry, hosted):
             if "refresh" in node:
                 del node["refresh"]
             continue
@@ -188,15 +183,22 @@ def hostable_kinds(route, theme, zone_index, zone_id, node_id):
     )
 
 
-def release_host(route, zone_index, node):
-    """Strip the scene and the registry entry of a hosted cell; returns (kind, scene content) or None."""
+def forget_host(route, zone_index, node):
+    """Strip the registry entry of a hosted cell; returns its kind or None."""
     progress = route.player_data.extra_save.save_obj[RUN_PROGRESS]
     kind = host_kind(progress, zone_index, node["index"])
+    if kind is not None:
+        del progress[NODE_HOSTS][str(zone_index)][node["index"]]
+    return kind
+
+
+def release_host(route, zone_index, node):
+    """Strip the scene and the registry entry of a hosted cell; returns (kind, scene content) or None."""
+    kind = forget_host(route, zone_index, node)
     if kind is None:
         return None
     content = node["realContent"]
     del node["realContent"]
-    del progress[NODE_HOSTS][str(zone_index)][node["index"]]
     return kind, content
 
 

@@ -1,6 +1,7 @@
 import random
 
 from ...run_economy import economy
+from .. import get_rlv2_manager
 from ..game import roguelike_pending, roguelike_theme
 from .goods_scrap import GOODS, SEED
 from .move_scrap import VEHICLE_SCRAPS
@@ -14,6 +15,8 @@ from ....util.run_random import weighted_sample
 
 
 BLACKFLOW_SCRAP_SHOP = 2097152
+# Run progress: relics of the failed-run gift which wait for the first floor.
+LEGACY_RELICS = "blackflowLegacyRelics"
 # PRTS 引擎配件目录 lists purchase prices. The table's sellPrice is the resale value.
 _SHOP_PRICES = {
     "G": {1: 4, 2: 4, 3: 4, 4: 8, 5: 6, 6: 12, 7: 12, 13: 6, 14: 6, 15: 4, 17: 8, 19: 6},
@@ -80,11 +83,11 @@ def _normal(current):
 
 
 def _legacy_gifts():
-    """{legacy id: (item type, count)}; for the page of 行动奖励 (None, more choices) or (option id, 0)."""
+    """{legacy id: (kind, value)}: an item type and count, "RELIC" and (id, grades), or a 行动奖励 extra."""
     theme = roguelike_theme("rogue_6")
     gifts = {}
     for key, info in theme["legacyItems"]:
-        if info["hideLegacyItem"] or key not in theme["relics"]:
+        if key not in theme["relics"]:
             continue
         buffs = theme["relics"][key]["buffs"]
         if len(buffs) != 1:
@@ -94,6 +97,9 @@ def _legacy_gifts():
             gifts[key] = (None, int(fields["add"]["value"]))
         elif buffs[0]["key"] == "force_add_choice":
             gifts[key] = (fields["choice_id"]["valueStr"], 0)
+        elif buffs[0]["key"] == "init_mode_relic":
+            grades = tuple(int(grade) for grade in fields["cond_mode_grade"]["valueStr"].split(","))
+            gifts[key] = ("RELIC", (fields["id"]["valueStr"], grades))
         if buffs[0]["key"] != "init_gift":
             continue
         item = fields["id"]["valueStr"]
@@ -114,11 +120,16 @@ def consume_legacy(current, run, record):
     used = [key for key in stored if key in gifts]
     more, options = 0, []
     for key in used:
-        kind, count = gifts[key]
+        kind, value = gifts[key]
         if kind in ("GOLD", "POPULATION"):
-            apply_run_resource(current["player"]["property"], kind, count)
+            apply_run_resource(current["player"]["property"], kind, value)
+        elif kind == "RELIC":
+            # On another grade the gift is used up without the relic (PRTS).
+            relic_id, grades = value
+            if current["game"]["modeGrade"] in grades:
+                run[LEGACY_RELICS] = [relic_id]
         elif kind is None:
-            more += count
+            more += value
         else:
             options.append(kind)
     if more or options:
@@ -126,6 +137,25 @@ def consume_legacy(current, run, record):
     if used:
         record["legacy"] = [key for key in stored if key not in gifts]
     return used
+
+
+def keep_failed_gift(player_data, brief, started):
+    """A lost run on a low 保密等级 leaves a gift for the next run."""
+    if not started or brief["success"] or brief["mode"] != "NORMAL" or brief["predefined"]:
+        return
+    rows = get_rlv2_manager(player_data, {}, {}).get_difficulty_buff_lst(brief["modeGrade"])
+    gifts = []
+    for row in rows:
+        if row["key"] != "game_settle_reward":
+            continue
+        fields = {field["key"]: field for field in row["blackboard"].copy()}
+        if not fields["is_success"]["value"]:
+            gifts.append(fields["id"]["valueStr"])
+    if not gifts:
+        return
+    record = player_data["rlv2"]["outer"]["rogue_6"]["record"]
+    held = record["legacy"].copy() if "legacy" in record and record["legacy"] else []
+    record["legacy"] = [*held, *(gift for gift in gifts if gift not in held)]
 
 
 def identify_seeds(current, run, count, *, node_id, secret_shop, record=None):

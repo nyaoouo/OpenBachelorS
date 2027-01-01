@@ -40,21 +40,19 @@ def abyss_floor(route, *, floor, relic_ids) -> dict | None:
     return None
 
 
-def abyss_choices(route, scene_id, *, has_active_paradigms=False) -> dict[str, bool] | None:
+def abyss_choices(route, scene_id) -> dict[str, bool] | None:
     phase = _phase(route)
     if phase == "offered" and scene_id == _SCOUT:
         return {_TAKE_ROADNET: True, _LEAVE: True}
     if phase == "captive" and scene_id == _CAPTIVE:
-        return {_TAKE_GIFT: True, _DECLINE_GIFT: not has_active_paradigms}
+        return {_TAKE_GIFT: True, _DECLINE_GIFT: True}
     if scene_id in _FOLLOWUP_PHASES and _FOLLOWUP_PHASES[scene_id] == phase:
         return {_LEAVE: True}
     return None
 
 
-def abyss_choice(
-    route, *, scene_id, choice_id, has_active_paradigms=False,
-) -> dict | None:
-    choices = abyss_choices(route, scene_id, has_active_paradigms=has_active_paradigms)
+def abyss_choice(route, *, scene_id, choice_id) -> dict | None:
+    choices = abyss_choices(route, scene_id)
     if choices is None or not choices.get(choice_id):
         return None
     if choice_id == _TAKE_ROADNET:

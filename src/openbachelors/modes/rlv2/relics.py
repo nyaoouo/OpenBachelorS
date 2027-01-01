@@ -1,5 +1,7 @@
+from math import ceil
 from random import Random
 
+from .course import START_RELICS
 from .effects import RELIC_EFFECTS, RELICS, RelicEffect
 from ...util.run_random import random
 
@@ -24,6 +26,24 @@ def listed_relics(theme, inventory):
     """Ids of the held items without the FEATURE ones, which only carry an effect and which the client never lists."""
     items = theme["items"]
     return [held["id"] for _, held in inventory["relic"] if items[held["id"]]["type"] != "FEATURE"]
+
+
+def gained_items(theme, facts, kind):
+    """The items of an official type which the facts of a run name as gained, in order and as often as gained."""
+    items = theme["items"]
+    return [
+        fact["itemId"] for fact in facts
+        if fact["kind"] == "item_gain" and fact["itemId"] in items and items[fact["itemId"]]["type"] == kind
+        for _ in range(fact["count"])
+    ]
+
+
+def relics_gained(theme, progress):
+    """How many relics a run got beside its squad, those included which it lost again."""
+    named = gained_items(theme, progress.get("facts", ()), "RELIC")
+    # What the squad brings has no fact.
+    brought = [item_id for item_id in progress.get(START_RELICS, ()) if theme["items"][item_id]["type"] == "RELIC"]
+    return len(named) + sum(item_id not in named for item_id in brought)
 
 
 def relic_fields(theme, inventory, key, *, squad=False, types=("RELIC",)):
@@ -85,6 +105,16 @@ def level_rewards(theme, inventory, level_before, level):
             yield fields["id"]["valueStr"], int(fields["count"]["value"])
 
 
+def full_price(good):
+    """The price before the discounts; `_raise` is the rate of a raised good."""
+    return ceil(good["origCost"] * good.get("_raise", 1))
+
+
+def lower_price(good, rate, rounded=int):
+    good["priceCount"] = min(good["priceCount"], rounded(full_price(good) * rate))
+    good["displayPriceChg"] = "_raise" in good or good["priceCount"] != good["origCost"]
+
+
 def discount_goods(theme, inventory, goods, *, rounded=int):
     """Lower the prices of a new shelf by the best discount of the held relics; discounts do not add up."""
     rules = [
@@ -100,8 +130,7 @@ def discount_goods(theme, inventory, goods, *, rounded=int):
             and ("rarity" not in fields or fields["rarity"]["valueStr"] == item["rarity"])
         ]
         if ratios:
-            good["priceCount"] = min(good["priceCount"], rounded(good["origCost"] * min(ratios)))
-            good["displayPriceChg"] = good["priceCount"] != good["origCost"]
+            lower_price(good, min(ratios), rounded)
 
 
 def node_rewards(theme, current, node_type, place, condition_values, *, listed=None):

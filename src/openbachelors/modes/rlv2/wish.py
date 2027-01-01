@@ -77,9 +77,15 @@ class WishNodes(DrawnNodes):
         """The relic behind each option, fixed when the scene is first built and kept in the node record."""
         if "picks" in record:
             return record["picks"]
+        picks = self.draw_picks(route, route.node_record_key())
+        route.node_record(self, create=True)["picks"] = picks
+        return picks
+
+    def draw_picks(self, route, key):
+        """The relic behind each option of the node with this record key."""
         theme = route.theme_id
         current = route.player_data["rlv2"]["current"]
-        floor, node_id = route.node_record_key().split(":")
+        floor, node_id = key.split(":")
         rng = Random(f"{route.procedural_seed()}:wish:{floor}:{node_id}")
         pool = available_run_relics(
             roguelike_theme(theme), current["inventory"], grade=current["game"]["modeGrade"],
@@ -91,7 +97,6 @@ class WishNodes(DrawnNodes):
             if candidates:
                 picks[choice] = draw_relics(rng, candidates, 1, economy("wish.rarity"))[0][0]
                 pool = [(item, rarity) for item, rarity in pool if item != picks[choice]]
-        route.node_record(self, create=True)["picks"] = picks
         return picks
 
     def offer(self, route, picks):

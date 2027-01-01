@@ -7,9 +7,11 @@ from ...user.guide import mapping_items
 from ...util.const_json_loader import const_json_loader
 from . import theme_of
 from .base import ArchivePage
+from .relics import gained_items
 
 
-ATTAINED = 2
+# Torappu.PlayerRoguelikeV2.OuterData: locked, open but never held, held. The client reads a missing row as locked.
+LOCKED, UNATTAINED, ATTAINED = range(3)
 
 
 def _detail(current):
@@ -26,12 +28,7 @@ def archive_page(detail, page):
 
 def items_gained(current, run, kind):
     """The items of an official type which the run gained, in order and as often as gained."""
-    items = _detail(current)["items"]
-    return [
-        fact["itemId"] for fact in run.get("facts", ())
-        if fact["kind"] == "item_gain" and fact["itemId"] in items and items[fact["itemId"]]["type"] == kind
-        for _ in range(fact["count"])
-    ]
+    return gained_items(_detail(current), run.get("facts", ()), kind)
 
 
 def _difficulty_groups(detail):
@@ -109,6 +106,18 @@ def record_archive(theme_id, detail, progress, run, current):
                 entries[item_id] = {"state": ATTAINED, "progress": None}
 
 
+def mark_missing(detail, progress, locked):
+    """Show what was never held on the common pages; `locked` is {id: [reached, needed] or None}."""
+    for page in _COMMON_PAGES:
+        entries = None
+        for item_id in sorted(page.listed(detail)):
+            entries = _place(progress, page, item_id) if entries is None else entries
+            row = {"state": LOCKED if item_id in locked else UNATTAINED, "progress": locked.get(item_id)}
+            held = entries[item_id].copy() if item_id in entries else None
+            if held is None or held["state"] != ATTAINED and held != row:
+                entries[item_id] = row
+
+
 def copy_tool_marks(detail, progress):
     """Older saves marked a 战术道具 among the relics, where the client does not look for it."""
     relics = progress["collect"]["relic"] if "relic" in progress["collect"] else {}
@@ -116,7 +125,7 @@ def copy_tool_marks(detail, progress):
     for item_id, mark in mapping_items(relics):
         if item_id in listed and detail["items"][item_id]["type"] == "ACTIVE_TOOL" and mark["state"] == ATTAINED:
             entries = _table(progress, ("collect", "activeTool"), ())
-            if item_id not in entries:
+            if item_id not in entries or entries[item_id]["state"] != ATTAINED:
                 entries[item_id] = {"state": ATTAINED, "progress": None}
 
 

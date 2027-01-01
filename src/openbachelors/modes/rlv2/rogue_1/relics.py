@@ -60,7 +60,7 @@ class CurseRoute:
         super().enter_map(current, progress)
         game = current["game"]
         if game["mode"] == "EASY":
-            self.add_run_relic(EASY_RELIC)
+            self.give_relic(EASY_RELIC)
         elif game["mode"] == "NORMAL":
             curses = next((pool for grade, pool in START_CURSES if game["modeGrade"] >= grade), None)
             if curses is not None:
@@ -75,9 +75,14 @@ class CurseRoute:
         game = current["game"]
         if game["mode"] != "NORMAL":
             return
+        with self.shown_on_arrival(current):
+            self.gain_floor_gifts(current, game["modeGrade"])
+
+    def gain_floor_gifts(self, current, grade):
+        """The `zone_into_reward` rows of the difficulty."""
         zone = current["player"]["cursor"]["zone"]
         zone_id = current["map"]["zones"][str(zone)]["id"]
-        for number, buff in enumerate(self.get_difficulty_buff_lst(game["modeGrade"])):
+        for number, buff in enumerate(self.get_difficulty_buff_lst(grade)):
             fields = {row["key"]: row for row in buff["blackboard"]}
             if buff["key"] != "zone_into_reward" or fields["zone"]["valueStr"] != zone_id:
                 continue

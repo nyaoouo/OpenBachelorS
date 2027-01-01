@@ -1,10 +1,13 @@
 """rogue_2 水月与深蓝之树: 诡意行商, whose shelf a die renews (dicegroup_5)."""
+from random import Random
+
 from ....util import run_random
 from ....util.run_random import random, sample
 from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_theme, record_roguelike_fact
 from ..meta import roguelike_talent_ids
 from ..relic_draw import draw_relics
+from ..relics import discount_goods, full_price, lower_price
 from ..shop import is_shop_event, shop_content
 from ..shop_refresh import shop_refresh_fields, shop_refresh_goods
 from .dice import dice_table, die_event, roll_die, spend_die
@@ -72,9 +75,24 @@ def renew_two(old, fresh, bought):
     return old, [old[number] for number in slots]
 
 
-def discount(good, rate):
-    good["priceCount"] = min(good["priceCount"], int(good["origCost"] * rate))
-    good["displayPriceChg"] = good["priceCount"] != good["origCost"]
+def raise_prices(route, current, goods, among, renewals):
+    """坎诺特 raises one good of `among` for each step of investment whose raise the shelf does not hold yet."""
+    outer = route.player_data["rlv2"]["outer"][route.theme_id]
+    seed = route.procedural_seed()
+    # An investigation has no bank and nothing the bank opens.
+    if seed is None or current["game"]["mode"] == "CHALLENGE" or "bank" not in outer:
+        return
+    zone, node_id = current["player"]["cursor"]["zone"], route.get_current_node()["index"]
+    rng = Random(f"{seed}:shop-raise:{zone}:{node_id}:{renewals}")
+    held = [good["_raise"] for good in goods if "_raise" in good]
+    open_goods = [good for good in among if "_raise" not in good and good["count"] > 0]
+    for invested, rate in economy("shop.price_raises"):
+        if outer["bank"]["record"] >= invested and rate not in held and open_goods:
+            good = open_goods.pop(rng.randrange(len(open_goods)))
+            good["_raise"] = rate
+            good["priceCount"] = full_price(good)
+            # PRTS: a raised good shows its usual price struck through, also when both are equal.
+            good["displayPriceChg"] = True
 
 
 def better_shelf(relics, shelf):
@@ -83,26 +101,29 @@ def better_shelf(relics, shelf):
     return draw_relics(run_random, rare, len(shelf), economy("shop.relic_rarity"))
 
 
-def renewed_goods(route, current, shop, result_class, bought):
-    route.best_shelf = result_class == "BEST"
+def renewed_goods(route, current, shop, result_class, bought, renewals):
+    route.best_shelf, route.renewing_shelf = result_class == "BEST", True
     fresh = route.get_good_lst()
-    route.best_shelf = False
+    route.best_shelf, route.renewing_shelf = False, False
     if result_class == "NORMAL":
         goods, new = renew_two(shop["goods"].copy(), fresh, bought)
     else:
         goods = shop_refresh_goods(bought, fresh)
         new = [good for good in goods if not good.get("_sold")]
+    theme = roguelike_theme(route.theme_id)
+    raise_prices(route, current, goods, new, renewals)
+    discount_goods(theme, current["inventory"], new)
     if result_class == "BEST":
-        items = roguelike_theme(route.theme_id)["items"]
+        items = theme["items"]
         relics = [good for good in new if items[good["itemId"]]["type"] == "RELIC"]
         count, price_rate = economy("shop.best_discount")
         for good in sample(relics, min(count, len(relics))):
-            discount(good, price_rate)
+            lower_price(good, price_rate)
     talents = roguelike_talent_ids(route.player_data, route.theme_id, current["game"])
     if rate := next((rate for talent, rate in TALENT_DISCOUNTS if talent in talents), None):
         for good in new:
             if random() < economy("shop.talent_discount_chance"):
-                discount(good, rate)
+                lower_price(good, rate)
     return goods
 
 
@@ -116,8 +137,9 @@ def resolve_shop_die(route, current, pending):
     site = die_shop_site(route, current)
     shop = shop_content(events[0])
     result_class = dice_table()["diceEvents"][result["diceEventId"]]["diceResultClass"]
-    shop["goods"] = renewed_goods(route, current, shop, result_class, site["bought"])
-    shop.update(shop_refresh_fields(route.refresh_state(site)["done"], **REFRESH_RULE))
+    done = route.refresh_state(site)["done"]
+    shop["goods"] = renewed_goods(route, current, shop, result_class, site["bought"], done)
+    shop.update(shop_refresh_fields(done, **REFRESH_RULE))
     current["player"]["pending"] = events
     cursor = current["player"]["cursor"]
     record_roguelike_fact(

@@ -149,11 +149,13 @@ class ExpeditionNodes(DrawnNodes):
     def send(self, route, current, inst_id):
         """The operator leaves the node the player is on, to be back at the start of the next floor."""
         troop, progress = current["troop"], route.player_data.extra_save.save_obj[RUN_PROGRESS]
-        floor, node_id = route.node_record_key().split(":")
+        # A side floor has a number of its own, but the return counts the floors.
+        floor = route.logical_floor(current["player"]["cursor"]["zone"])
+        node_id = route.node_record_key().split(":")[1]
         troop["expedition"] = [*troop["expedition"].copy(), inst_id]
         progress.setdefault(EXPEDITION_RUN, {}).setdefault("away", [])
         progress[EXPEDITION_RUN]["away"] = [
-            *progress[EXPEDITION_RUN]["away"], {"charInstId": inst_id, "floor": int(floor), "nodeId": node_id},
+            *progress[EXPEDITION_RUN]["away"], {"charInstId": inst_id, "floor": floor, "nodeId": node_id},
         ]
         route.record_node_fact("expedition_depart", charInstId=inst_id)
 

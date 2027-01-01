@@ -26,9 +26,6 @@ def next_steps(nodes, node_index, node_id):
 def cover_floor(nodes, node_index):
     """Cover the nodes of a new floor behind its first column; returns what they are, by node id."""
     seen = {node_id for node_id, node in nodes.items() if node["pos"]["x"] == 0}
-    if len(seen) == 1:
-        # The player can also enter such a floor right behind its only first cell.
-        seen.update(next_steps(nodes, node_index, *seen))
     fog = {}
     for node_id, node in nodes.items():
         if node_id not in seen:
