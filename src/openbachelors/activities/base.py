@@ -92,6 +92,8 @@ class SideStoryPlay(Content):
     medal_templates: frozenset[str] | None = None
     # field of the event's state that holds the token balance, None for an event without a token
     coin_field: str | None = "coin"
+    # At token payout, after matching the activity's item id, in place of a shop deposit: (player_data, activity_id, count)
+    grant_token: Callable[[object, str, int], None] | None = None
 
 
 def table_rows():

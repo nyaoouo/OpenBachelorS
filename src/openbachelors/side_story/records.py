@@ -91,8 +91,11 @@ class SideStoryRecord(Entry):
     # Sign-in page that awards this shop's currency during the battle window.
     check_in: str | None = None
     repeat_tokens_per_ap: int | None = None
+    two_star_tokens_divisor: int = 1
     # Sections of the activity table that own the levels instead of stage_table.
     level_tables: tuple[str, ...] = ()
+    # Timed stage buttons added to permanent chapters, including their challenge stages.
+    mainline_stages: tuple[str, ...] = ()
     # How its archived resources are rebuilt (`restoration`)
     restoration: Restoration | None = None
 
@@ -145,7 +148,9 @@ PARTS = {
     "shop": ("shop", ConstJson),
     "checkIn": ("check_in", str),
     "repeatTokensPerAp": ("repeat_tokens_per_ap", int),
+    "twoStarTokensDivisor": ("two_star_tokens_divisor", int),
     "levelTables": ("level_tables", tuple),
+    "mainlineStages": ("mainline_stages", tuple),
     "restoration": ("restoration", _restoration),
 }
 

@@ -18,7 +18,7 @@ from ..resource.runtime_assets import SIDE_STORY_RESOURCES
 
 def patched_member(root, history_assets, row):
     """The bundle of a patched row, built from the official original."""
-    original = history_assets / row["cdnVersion"] / row["original"]["file"]
+    original = packaged_cdn_input(row).stock_path(history_assets)
     patches = root / row["path"].split("/")[0] / row["patch"]
     return bundle_patch.build_member(row, original, patches.read_bytes())
 
@@ -44,7 +44,7 @@ def verify(root, client_apk=None, stock_assets=None, history_assets=None):
             if history_assets is None:
                 raise ValueError("A historical CDN cache is required to verify offloaded files")
             source = remote[relative]
-            path = history_assets / source.version / source.filename
+            path = source.stock_path(history_assets)
         else:
             path = root / relative
         with path.open("rb") as source:

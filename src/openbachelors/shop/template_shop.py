@@ -1,7 +1,7 @@
 from ..char_build.letter import letter_gap, token_letter
 from ..const.filepath import BUILDING_DATA, CHARACTER_TABLE, SKIN_TABLE
 from ..util.const_json_loader import const_json_loader
-from ..medals.activity import award_historical_shop_skin_medal, record_opening_side_story_medal_spend
+from ..medals.activity import award_historical_shop_medal, record_opening_side_story_medal_spend
 from ..building.rooms import furniture_room
 from ..mission.missions import ITEM_TABLE, grant_mission_reward, refresh_opening_mission_medals
 from .goods import good_remaining
@@ -139,7 +139,8 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
     goods, progress_goods = {}, {}
     replicas = replicate_rows(activity_id)
     for index, row in rows:
-        if "prices" in row and (letter := token_letter(row["id"], timestamp)) is not None:
+        # A medal for buying the token itself keeps its original steps until the usual exchange at sync.
+        if "prices" in row and "purchaseMedalId" not in row and (letter := token_letter(row["id"], timestamp)) is not None:
             row = _letter_row(player_data, shop, shop_id, row, letter)
             if row is None:
                 continue
@@ -177,6 +178,8 @@ def _historical_group(player_data, shop, shop_id, tier, rows, listing, activity_
                 limit = max(limit, _bought_count(shop, good_id))
             good.update(goodType="NORMAL", progressGoodId=None, price=row["price"], availCount=limit)
         good = {**good, "goodId": good_id}
+        if not listing and "purchaseMedalId" in row:
+            good["purchaseMedalId"] = row["purchaseMedalId"]
         if kind == "CHAR_SKIN":
             _sync_external_receipt(player_data, shop, good, timestamp, replicas)
         room = _furniture_room(player_data, item)
@@ -300,8 +303,10 @@ def buy_side_story_good(player_data, good_id, count, timestamp, activity_id):
         _record_normal_purchase(shop, good_id, count, timestamp)
     sync_side_story_coin(player_data, shop["coin"], activity_id)
     record_opening_side_story_medal_spend(player_data, price, timestamp, activity_id=activity_id)
+    if "purchaseMedalId" in good:
+        award_historical_shop_medal(player_data, activity_id, purchase["item"]["id"], timestamp, good["purchaseMedalId"])
     for item in items:
         if item["type"] == "CHAR_SKIN":
-            award_historical_shop_skin_medal(player_data, activity_id, item["id"], timestamp)
+            award_historical_shop_medal(player_data, activity_id, item["id"], timestamp)
     refresh_opening_mission_medals(player_data, timestamp)
     return {"shopId": shop_id, "itemList": items}

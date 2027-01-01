@@ -49,7 +49,7 @@
     "confirmed": []
   },
   "firstClearTokens": {
-    "provenance": "PRTS event pages, retrieved 2026-12-10, frozen by hand. The first three-star token count of a side-story stage is what rule gives (default-rule-research.md, rule R3: a big event's normal stages follow ladder by code order, zero-AP stages go by kind, the rest follow byApCost or perAp x AP; a mini story's stages, raid included, follow miniStory: the twelve mini stories act10mini to act21mini give the same counts by AP on paid stages on PRTS, read 2026-12-25. The zero-AP stages TB-9 and TB-10 each award 50 on the archived 阴云火花 page, checked 2026-12-29); stages lists the stages PRTS gives a different count. inferred lists stages whose PRTS cell is 「调查中」, so the rule stands in. apMismatches lists stages whose AP on PRTS differs from the rerun client; stages is keyed by stage id with the PRTS count. A table update re-checks the PRTS page of each event in checkedEvents. The mini stories act7mini, act8mini and act9mini use the PRTS 灯火序曲, 如我所见 and 红松林 pages checked 2026-12-29. Normal stages use 三星获得 and raids use 首次掉落. PS-5 uses the per-stage PRTS values of 50 normal and 60 raid. These rows total 550 for 红松林, while the summary says 540. The raid value remains unconfirmed. For 此地之外 and 踏寻往昔之风, normal 三星获得 and raid 首次掉落 rows were checked against the archived PRTS event pages on 2026-12-29.",
+    "provenance": "PRTS event pages, retrieved 2026-12-10, frozen by hand. The first three-star token count of a side-story stage is what rule gives (default-rule-research.md, rule R3: a big event's normal stages follow ladder by code order, zero-AP stages go by kind, the rest follow byApCost or perAp x AP; a mini story's stages, raid included, follow miniStory: the twelve mini stories act10mini to act21mini give the same counts by AP on paid stages on PRTS, read 2026-12-25. The zero-AP stages TB-9 and TB-10 each award 50 on the archived 阴云火花 page, checked 2026-12-29); stages lists the stages PRTS gives a different count. inferred lists stages whose PRTS cell is 「调查中」, so the rule stands in. apMismatches lists stages whose AP on PRTS differs from the rerun client; stages is keyed by stage id with the PRTS count. A table update re-checks the PRTS page of each event in checkedEvents. The mini stories act7mini, act8mini and act9mini use the PRTS 灯火序曲, 如我所见 and 红松林 pages checked 2026-12-29. Normal stages use 三星获得 and raids use 首次掉落. PS-5 uses the per-stage PRTS values of 50 normal and 60 raid. These rows total 550 for 红松林, while the summary says 540. The raid value remains unconfirmed. For 此地之外 and 踏寻往昔之风, normal 三星获得 and raid 首次掉落 rows were checked against the archived PRTS event pages on 2026-12-29. For 乌萨斯的孩子们 the PRTS normal 三星获得 and raid 首次掉落 rows were checked on 2027-01-01. Both sum to 230.",
     "source": "https://prts.wiki/index.php?title=<event>&action=raw, the {{关卡报酬|<token>|三星获得|60px|n=N}} cell of the stage row; pages and generator in .obs-lan/first-clear-tokens/ (plan 20-11-35)",
     "retrievedAt": "2026-12-10",
     "checkedEvents": {
@@ -61,6 +61,7 @@
       "act9mini": "红松林",
       "act15d5": "此地之外",
       "act13d0": "踏寻往昔之风",
+      "act10d5": "乌萨斯的孩子们",
       "act10sre": "遗尘漫步",
       "act11sre": "覆潮之下",
       "act13mini": "好久不见",
@@ -444,6 +445,36 @@
         "code": "BH-8",
         "count": 50,
         "event": "此地之外"
+      },
+      "act10d5_01": {
+        "code": "SV-1",
+        "count": 20,
+        "event": "乌萨斯的孩子们"
+      },
+      "act10d5_01#f#": {
+        "code": "SV-1",
+        "count": 20,
+        "event": "乌萨斯的孩子们"
+      },
+      "act10d5_03": {
+        "code": "SV-3",
+        "count": 30,
+        "event": "乌萨斯的孩子们"
+      },
+      "act10d5_03#f#": {
+        "code": "SV-3",
+        "count": 30,
+        "event": "乌萨斯的孩子们"
+      },
+      "act10d5_07": {
+        "code": "SV-7",
+        "count": 50,
+        "event": "乌萨斯的孩子们"
+      },
+      "act10d5_07#f#": {
+        "code": "SV-7",
+        "count": 50,
+        "event": "乌萨斯的孩子们"
       },
       "act13d0_01": {
         "code": "FA-1",

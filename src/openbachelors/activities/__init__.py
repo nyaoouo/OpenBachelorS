@@ -9,7 +9,7 @@ from . import (
 )
 from .base import Activity, SideStoryPlay, in_window, table_rows
 from .by_type import (
-    act3d0, act5d0, act9d0, act42d0, act_dp, act_football, april_fool, arcade, ark_hub, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs,
+    act3d0, act4d0, act5d0, act9d0, act42d0, act_dp, act_football, april_fool, arcade, ark_hub, bless_only, boss_rush, checkin_access, checkin_only, checkin_video, checkin_vs,
     collection, enemy_duel, flip_only, float_parade, grid_gacha, grid_gacha_v2, halfidle_verify1, interlock,
     login_only, ministory, multiplay_v3, pray_only, reward_only, switch_only, unique_only, vec_break_v2,
 )
@@ -35,7 +35,7 @@ SIDE_STORIES: Registry[SideStoryPlay] = Registry(
         act45side.ENTRY, act46side.ENTRY, act53side.ENTRY, act54side.ENTRY, act55side.ENTRY, act17side.ENTRY, act21side.ENTRY,
         act24side.ENTRY, act25side.ENTRY, act27side.ENTRY, act29side.ENTRY, act32side.ENTRY, act35side.ENTRY, act36side.ENTRY, act38side.ENTRY,
         act42side.ENTRY, act44side.ENTRY,
-        act3d0.ENTRY, act5d0.ENTRY, act9d0.ENTRY, act42d0.ENTRY, halfidle_verify1.ENTRY, interlock.ENTRY, multiplay_v3.ENTRY, ark_hub.ENTRY,
+        act3d0.ENTRY, act4d0.ENTRY, act5d0.ENTRY, act9d0.ENTRY, act42d0.ENTRY, halfidle_verify1.ENTRY, interlock.ENTRY, multiplay_v3.ENTRY, ark_hub.ENTRY,
         ministory.ENTRY, arcade.ENTRY, boss_rush.ENTRY, vec_break_v2.ENTRY, act_dp.ENTRY, enemy_duel.ENTRY, act_football.ENTRY,
     ),
 )

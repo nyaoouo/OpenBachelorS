@@ -773,7 +773,7 @@ class OpeningResourceRuntime:
         failed += await run_file_operation(files_to_cache, self.sources, active, originals)
         if self.generator_error is not None and (self.handoff_task is None or self.handoff_task.done()):
             await self._rebuild_in_background()
-        return FetchedFiles(tuple(dict.fromkeys(f"{asset.version}/{asset.filename}" for asset in failed)))
+        return FetchedFiles(tuple(dict.fromkeys(asset.relative_path for asset in failed)))
 
     async def legacy_save(self, scope, input, revision):
         request = ResourceJobRequest(scope=scope, input=input, baseRevision=revision, requestId=uuid4().hex)

@@ -15,7 +15,7 @@ from ..util.const_json_loader import ConstJson, const_json_loader
 from ..util.helper import get_asset_filename
 from .local_reopen import local_reopen_record
 from .records import RECORDS
-from .reopen import ACTIVITY_ID, json_field, side_story_basic, stage_ends_with_event
+from .reopen import ACTIVITY_ID, json_field, mainline_event_stages, side_story_basic, stage_ends_with_event
 from .history import HistoricalAssets
 
 
@@ -70,8 +70,9 @@ def level_addresses(activity_id):
                 yield address(level)
         return
     zones = {zone for zone, owner in const_json_loader[ACTIVITY_TABLE]["zoneToActivity"] if owner == activity_id}
-    for _, row in const_json_loader[STAGE_TABLE]["stages"]:
-        if row["zoneId"] in zones and row["levelId"]:
+    jumps = mainline_event_stages(activity_id)
+    for key, row in const_json_loader[STAGE_TABLE]["stages"]:
+        if (row["zoneId"] in zones or key in jumps) and row["levelId"]:
             yield address(row["levelId"])
 
 
@@ -120,16 +121,19 @@ def _windows(activity_id):
     }
     # A collection can own a normal stage whose validity follows the latest edition.
     valid = stage_table["stageValidInfo"]
+    jumps = mainline_event_stages(activity_id)
     stages = {
         key: (valid[key]["startTs"], valid[key]["endTs"])
         for key, row in stage_table["stages"]
-        if row["zoneId"] in zone_ids and row["stageType"] == "ACTIVITY" and key in valid and valid[key] is not None
+        if (row["zoneId"] in zone_ids or key in jumps) and row["stageType"] == "ACTIVITY" and key in valid and valid[key] is not None
         and (stage_ends_with_event(valid[key]["endTs"], battle_end) or collection and valid[key]["endTs"] >= battle_end)
     }
     if RECORDS.get(activity_id).level_tables:
         if not parts:
             raise stock.StockError("活动缺少可延长窗口的独立关卡。")
-    elif basic["hasStage"] and (not zones or not stages):
+    elif jumps and not set(jumps).issubset(stages):
+        raise stock.StockError("活动缺少挂接主线章节的关卡。")
+    elif basic["hasStage"] and not jumps and (not zones or not stages):
         raise stock.StockError("活动缺少可延长窗口的区域或关卡。")
     check_in = None
     if linked := RECORDS.get(activity_id).check_in:

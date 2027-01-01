@@ -423,7 +423,7 @@ def _banner_edits(name, data, activity_id):
         yield FieldEdit(name, "flatbuffer-i64", (position, 1), "\x01", "\x00")
 
 
-def _constant_edits(name, data, record):
+def _activity_details(data, record):
     layout, root = _activity_root(data)
     slot, _, kind = layout.by_name["activity"]
     activity = stock_base.target(data, stock_base.field(data, root, slot))
@@ -431,13 +431,47 @@ def _constant_edits(name, data, record):
     rows = stock_base.vector_slots(data, stock_base.field(data, activity, slot))
     values = [side._dict_value(data, stock_base.target(data, row), record.id) for row in rows]
     entry = stock_base.only([value for value in values if value is not None], record.id)
-    slot, _, constants = entries.table.by_name["value"][2].table.by_name["constData"]
+    return entry, entries.table.by_name["value"][2].table
+
+
+def _constant_edits(name, data, record):
+    entry, details = _activity_details(data, record)
+    slot, _, constants = details.by_name["constData"]
     table = stock_base.target(data, stock_base.field(data, entry, slot))
     for key, value in record.restoration.const_data_strings.items():
         position = stock_base.field(data, table, constants.table.by_name[key][0])
         current = stock_base.string(data, position)
         if current != value:
             yield FieldEdit(name, "flatbuffer-i64", (position, "utf8"), current, value)
+
+
+def _chapter_edits(name, data, record):
+    from ..const.filepath import STAGE_TABLE
+    from ..util.const_json_loader import const_json_loader
+
+    stages = const_json_loader[STAGE_TABLE]["stages"]
+    entry, details = _activity_details(data, record)
+    slot, _, jumps = details.by_name["stageInfo"]
+    fields = jumps.elem.table.by_name
+    for offset in stock_base.vector_slots(data, stock_base.field(data, entry, slot)):
+        jump = stock_base.target(data, offset)
+        stage_id = stock_base.string(data, stock_base.field(data, jump, fields["stageId"][0]))
+        if stage_id in record.mainline_stages:
+            position = stock_base.field(data, jump, fields["zoneId"][0])
+            current = stock_base.string(data, position)
+            zone = stages[stage_id]["zoneId"]
+            if current != zone:
+                yield FieldEdit(name, "flatbuffer-i64", (position, "utf8"), current, zone)
+
+
+def _supply_edits(name, data, record, plan, window):
+    """Move the printed expiry of event supplies with the end of the rewards, as their claim does."""
+    entry, details = _activity_details(data, record)
+    slot, _, _ = details.by_name["apSupplyOutOfDateDict"]
+    for offset in stock_base.vector_slots(data, stock_base.field(data, entry, slot)):
+        position = stock_base.field(data, stock_base.target(data, offset), 1)
+        expiry, = unpack_from("<q", data, position)
+        yield FieldEdit(name, "flatbuffer-i64", (position,), expiry, window.reward_end + expiry - plan.reward_end)
 
 
 def _without_table(document, key):
@@ -471,6 +505,9 @@ def _window_edits(kind, name, raw, plan, window):
     ]
     if kind == "activity":
         record = RECORDS.get(plan.activity_id)
+        if record.mainline_stages:
+            edits.extend(_chapter_edits(name, data, record))
+            edits.extend(_supply_edits(name, data, record, plan, window))
         if record.restoration and record.restoration.const_data_strings:
             edits.extend(_constant_edits(name, data, record))
         if record.restoration and record.restoration.hidden_page_tables:

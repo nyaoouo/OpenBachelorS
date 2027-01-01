@@ -26,6 +26,9 @@ PINS_ITEM = "resource-publication:base-pins"
 CLIENT_ITEM = "resource-publication:base-client"
 FILES_ITEM = "resource-publication:base-files"
 OFFICIAL_ANDROID = RemoteSource("official", "https://ak.hycdn.cn/assetbundle/official/{platform}/assets/{version}/{filename}")
+OFFICIAL_EN = RemoteSource(
+    "official-en", "https://ark-us-static-online.yo-star.com/assetbundle/official/{platform}/assets/{version}/{filename}",
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +68,7 @@ def online_bootstrap_enabled():
 
 def packaged_cdn_input(row: dict) -> AssetInput:
     """The official file a catalog row needs: the file itself, or the original its patch applies to."""
+    source = row.get("cdnSource", "cn")
     if "patch" in row:
         row = {**row["original"], "path": row["original"]["file"], "cdnVersion": row["cdnVersion"]}
     members = ()
@@ -81,7 +85,7 @@ def packaged_cdn_input(row: dict) -> AssetInput:
     return AssetInput(
         "Android", row["cdnVersion"], Path(row["path"]).name,
         transport=(Digest("sha256", row["sha256"], row["bytes"]),), complete_members=members,
-        transport_size=row["bytes"],
+        transport_size=row["bytes"], source=source,
     )
 
 
@@ -264,7 +268,7 @@ def _relaxed_request(asset):
 
 def _release_candidate(roots, asset):
     try:
-        return runtime_assets.release_path(roots, asset.version, asset.filename)
+        return runtime_assets.release_path(roots, asset.version_path, asset.filename)
     except FileNotFoundError:
         return None
 
@@ -287,7 +291,7 @@ class ResourceRuntimeSources:
         )
 
     def _local_candidates(self, asset):
-        relative = f"{asset.version}/{asset.filename}"
+        relative = asset.relative_path
         candidates = {}
 
         def add(path, name):
@@ -298,17 +302,17 @@ class ResourceRuntimeSources:
             current = self.roots[0]
             add(_release_candidate(current, asset), "release")
             if current.generated is not None:
-                add(runtime_assets.download_path(asset.version, asset.filename, current), "managed-cache")
+                add(runtime_assets.download_path(asset.version_path, asset.filename, current), "managed-cache")
         packaged = runtime_assets.SIDE_STORY_RESOURCES.absolute()
         if relative in runtime_assets.packaged_assets(packaged):
             add(packaged / relative, "packaged")
         if self.stock_root is not None:
-            add(self.stock_root / relative, "stock-cache")
+            add(asset.stock_path(self.stock_root), "stock-cache")
         add(Path(ASSET_DIRPATH) / relative, "local-cache")
         for roots in self.roots[1:]:
             add(_release_candidate(roots, asset), "retained-release")
             if roots.generated is not None:
-                add(runtime_assets.download_path(asset.version, asset.filename, roots), "retained-cache")
+                add(runtime_assets.download_path(asset.version_path, asset.filename, roots), "retained-cache")
         for digest in asset.transport:
             if digest.algorithm == "sha256" and digest.size is not None:
                 ref = ObjectRef("transport", digest.value, digest.size)
@@ -325,7 +329,10 @@ class ResourceRuntimeSources:
             try:
                 result = await self._acquire(asset, allow_network, on_progress)
             except ResourceUnavailable as error:
-                if asset.member is not None or not error.mismatches or pins_enforced() or key in self._fixed:
+                if (
+                    asset.source != "cn" or asset.member is not None or not error.mismatches
+                    or pins_enforced() or key in self._fixed
+                ):
                     raise
                 strict = error
             else:
@@ -366,8 +373,9 @@ class ResourceRuntimeSources:
         cache = self.cache
         if allow_network and cache.client is None:
             cache = ResourceCache(cache.root, get_httpx_client())
+        official = OFFICIAL_EN if asset.source == "en" else OFFICIAL_ANDROID
         return await cache.acquire(
-            asset, local=local, retained=self.retained_caches, remotes=(*self.mirrors, OFFICIAL_ANDROID),
+            asset, local=local, retained=self.retained_caches, remotes=(*self.mirrors, official),
             allow_network=allow_network, on_progress=on_progress,
         )
 

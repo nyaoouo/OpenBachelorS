@@ -1,0 +1,15 @@
+{
+  "reopen": {"kind": "story", "type": "TYPE_ACT4D0", "resources": "delta", "medals": "hidden"},
+  "twoStarTokensDivisor": 2,
+  "favorOperators": ["char_2013_cerber", "char_306_leizi"],
+  "mainlineStages": [
+    "act7d5_01", "act7d5_01#f#", "act7d5_02", "act7d5_02#f#", "act7d5_03", "act7d5_03#f#",
+    "act7d5_04", "act7d5_04#f#", "act7d5_05", "act7d5_05#f#", "act7d5_06", "act7d5_06#f#"
+  ],
+  "restoration": {
+    "levelBundle": "gamedata/levels/activities/act7d5.ab",
+    "unity2017": true,
+    "routes": ["ITEM_ICON", "STAGE_BTN", "TIMELY_DROP", "ZONE_MAP_PLUGIN"],
+    "hasTheme": false
+  }
+}
