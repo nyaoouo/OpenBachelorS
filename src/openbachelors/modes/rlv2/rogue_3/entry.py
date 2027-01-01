@@ -17,6 +17,13 @@ from .portal import mazes_passed, relic_pool
 from .relics import GIFT_POOLS
 from .routes import router
 from .run import Rlv2Theme3BasicManager
+from .sight import refresh_sight
+
+
+def resume_run(run):
+    """Login: repair the floors of an older build and give its floor the sight."""
+    repair_own_floors(run)
+    refresh_sight(run)
 
 
 ENTRY = Theme(
@@ -45,7 +52,7 @@ ENTRY = Theme(
     bank_per_shop=True,
     gift_pools=GIFT_POOLS,
     relic_pool=relic_pool,
-    resume_run=repair_own_floors,
+    resume_run=resume_run,
     side_floors_passed=mazes_passed,
     most_floors_passed=7,
 )

@@ -12,6 +12,7 @@ from ..campaign_v2.battle import refresh_opening_campaign
 from ..crisis_v2.season import refresh_opening_crisis
 from ..quest.stage import has_cleared_opening_stage
 from .sandbox_perm.topics import refresh_opening_reclamation
+from .rlv2.relic_unlock import refresh_relic_page
 from .rlv2.squad_unlock import refresh_roguelike_bands
 from .rlv2 import THEMES, run_catalog
 from .rlv2.meta import (
@@ -77,6 +78,7 @@ def initialize_opening_roguelike(player_data):
             refresh_month_teams(theme, detail, progress, timestamp)
             initialize_roguelike_meta(theme, progress)
             refresh_roguelike_bands(player_data, theme, detail)
+            refresh_relic_page(player_data, theme, detail)
     refresh_roguelike_shop_bank(player_data)
 
 

@@ -161,7 +161,8 @@ def replace_columns(zone, kinds, end, rng, stages, node_index, node_types):
             lines = [{**line, "x": line["x"] + shift} for line in node["next"]]
             put(node["pos"]["x"] + shift, node["pos"]["y"], {**node, "next": lines})
     last = sorted((node for node in nodes.values() if node["pos"]["x"] == len(kinds)), key=lambda node: node["pos"]["y"])
-    link_branches(columns[-1], last, rng)
+    if columns:
+        link_branches(columns[-1], last, rng)
     zone["nodes"] = nodes
 
 

@@ -100,7 +100,6 @@ def abyss_scene(scene_id, choices):
     }
     return route_scene(
         THEME, scene_id, choices, rewards,
-        blocked=next((choice for choice, allowed in choices.items() if not allowed), None),
         costs={"choice_ro3_story3_1": ((COLLAPSE, 3),)},
     )
 

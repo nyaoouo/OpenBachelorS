@@ -7,7 +7,10 @@ from ..progress import ordinary_map
 IDEA = "rogue_4_fragment_I_1"
 HORN = "rogue_4_relic_final_2"
 TIME_AND_LIGHT = "rogue_4_relic_final_4"
-PORTAL_FLOOR = 4
+# The emergency battles of the zone are those of floor IV; a refresh inside may give those of floor V too.
+PORTAL_STAGE_FLOOR = 4
+PORTAL_REFRESH_FLOORS = (4, 5)
+PORTAL_SCENE = "scene_ro4_eportal1_enter"
 PORTAL_INDEX = 2000
 PORTAL_ZONE = "zone_portal_end_1"
 PORTAL_BOSS = "ro4_t_7"
@@ -43,10 +46,13 @@ def offer_angel_route(game, *, cleared_default, has_reality):
     return {"phase": "offered"}
 
 
-def angel_pending(scene_id):
+def angel_pending(scene_id, phase=None):
     choices = SCENE_CHOICES.get(scene_id)
     if choices is None:
         return None
+    if scene_id == PORTAL_SCENE and phase not in (None, "offered", "revealed"):
+        # The one zone of the run has been opened: the crack can only be taken in.
+        choices = choices[1:]
 
     def items(spec):
         return [{"id": item, "count": count, "type": kind} for item, count, kind in spec]
@@ -79,28 +85,23 @@ def _spend_ideas(fragments, count):
     return {"usedIds": selected, "spentWeight": sum(fragments[index]["weight"] for index in selected)}
 
 
-def angel_reroll(route, *, floor, node_id, valid_target, has_horn, fragments, cost=1):
-    if (
-        not route or route.get("phase") != "offered" or floor != PORTAL_FLOOR
-        or not isinstance(node_id, str) or not node_id or not valid_target or not has_horn
-    ):
+def angel_reroll(route, *, has_horn, fragments, cost=1):
+    """What the horn makes of any refresh outside 诡谲断章."""
+    if not route or not has_horn:
         return None
     payment = _spend_ideas(fragments, cost)
     if payment is None:
         return None
     return {
-        "state": {"phase": "revealed", "nodeId": node_id},
+        "state": {"phase": "revealed"} if route["phase"] == "offered" else route,
         **payment,
         "nodeType": "STORY_HIDDEN",
-        "sceneId": "scene_ro4_eportal1_enter",
+        "sceneId": PORTAL_SCENE,
     }
 
 
-def angel_pay_portal(route, *, floor, node_id, choice, fragments):
-    if (
-        not route or route.get("phase") != "revealed" or floor != PORTAL_FLOOR
-        or route["nodeId"] != node_id or choice != "choice_ro4_eportal1_1"
-    ):
+def angel_pay_portal(route, *, node_id, choice, fragments):
+    if not route or route.get("phase") != "revealed" or choice != "choice_ro4_eportal1_1":
         return None
     cost = _spend_ideas(fragments, 2)
     if cost is None:
@@ -108,37 +109,38 @@ def angel_pay_portal(route, *, floor, node_id, choice, fragments):
     return {"state": {"phase": "paid", "nodeId": node_id}, **cost, "sceneId": "scene_ro4_eportal1_1"}
 
 
-def _portal_zone(node_types):
-    layout = (
-        ("0", "shop", {}),
-        ("100", "elite", {"stage": "ro4_e_4_1"}),
-        ("200", "story", {"realContent": {"scene": "scene_ro4_end2_enter"}}),
-        ("300", "boss", {"stage": PORTAL_BOSS}),
+def _portal_zone(node_types, stages, node_index):
+    """PRTS: two emergency battles, two 扣响异音 and the boss, the cells of a column to choose from."""
+    columns = (
+        [("elite", {"stage": stage}) for stage in stages],
+        [("story", {"realContent": {"scene": "scene_ro4_end2_enter"}}) for _ in stages],
+        [("boss", {"stage": PORTAL_BOSS})],
     )
-    nodes = {
-        node_id: {
-            "index": node_id,
-            "pos": {"x": x, "y": 0},
-            "next": [{"x": x + 1, "y": 0}] if x < len(layout) - 1 else [],
-            "type": node_types[kind],
-            **details,
-        }
-        for x, (node_id, kind, details) in enumerate(layout)
-    }
+    nodes = {}
+    for x, column in enumerate(columns):
+        following = range(len(columns[x + 1])) if x < len(columns) - 1 else ()
+        for y, (kind, details) in enumerate(column):
+            node_id = node_index(x, y)
+            nodes[node_id] = {
+                "index": node_id,
+                "pos": {"x": x, "y": y},
+                "next": [{"x": x + 1, "y": row} for row in following],
+                "type": node_types[kind],
+                **details,
+            }
     return {"id": PORTAL_ZONE, "index": PORTAL_INDEX, "variation": [], "nodes": nodes}
 
 
-def angel_enter_portal(route, *, floor, node_id, choice, parent_cursor, node_types):
+def angel_enter_portal(route, *, floor, node_id, choice, parent_cursor, node_types, stages, node_index):
     if (
-        not route or route.get("phase") != "paid" or floor != PORTAL_FLOOR
-        or route["nodeId"] != node_id or choice != "choice_ro4_eportal1_3"
-        or parent_cursor["zone"] != 999 + PORTAL_FLOOR or parent_cursor["position"] is None
+        not route or route.get("phase") != "paid" or route["nodeId"] != node_id
+        or choice != "choice_ro4_eportal1_3" or parent_cursor["position"] is None
     ):
         return None
     return {
-        "state": {"phase": "in_portal", "parentFloor": PORTAL_FLOOR, "parentCursor": deepcopy(parent_cursor)},
+        "state": {"phase": "in_portal", "parentFloor": floor, "parentCursor": deepcopy(parent_cursor)},
         "cursor": {"zone": PORTAL_INDEX, "position": None},
-        "zone": _portal_zone(node_types),
+        "zone": _portal_zone(node_types, stages, node_index),
     }
 
 
@@ -148,12 +150,12 @@ def angel_portal_context(route, *, zone_index):
     return {"floor": route["parentFloor"], "zoneId": PORTAL_ZONE}
 
 
-def angel_exit_portal(route, *, zone_index, node_id, stage_id=None, accepted_win=False, declined=False):
+def angel_exit_portal(route, *, zone_index, stage_id=None, accepted_win=False, declined=False):
     if angel_portal_context(route, zone_index=zone_index) is None:
         return None
-    if accepted_win and not declined and node_id == "300" and stage_id == PORTAL_BOSS:
+    if accepted_win and not declined and stage_id == PORTAL_BOSS:
         phase = "returned"
-    elif declined and not accepted_win and node_id == "200" and stage_id is None:
+    elif declined and not accepted_win and stage_id is None:
         phase = "abandoned"
     else:
         return None

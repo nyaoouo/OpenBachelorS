@@ -144,10 +144,8 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     )
     return {
         "open": open_bank,
-        "canPut": (
-            open_bank and bank["current"] < constants["bankMaxGold"]
-            and current["player"]["property"]["gold"] > 0
-        ),
+        # False shows the page of a breakdown; the client itself stops a deposit without ingots or into a full bank.
+        "canPut": open_bank,
         "canWithdraw": (
             open_bank and can_withdraw and bank["current"] >= cost
             and (not limit or withdrawn < limit)
@@ -229,7 +227,8 @@ def transfer_roguelike_gold(player_data, deposit, count=1):
     fields = _bank_fields(current, theme, bank, withdrawal, shop=shop)
     prop = player["property"]
     if deposit:
-        if not fields["canPut"]:
+        full = bank["current"] >= _theme_config(theme)["gameConst"]["bankMaxGold"]
+        if not fields["canPut"] or full or prop["gold"] < 1:
             return {"result": 1, "error": "Integrated Strategies bank cannot accept a deposit"}
         bank["current"] += 1
         bank["totalPut"] += 1

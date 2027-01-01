@@ -100,6 +100,7 @@ from . import course, extra_drop, relic_unlock
 from .fail_protect import survive_by_relic
 from .init_support import InitSupportRoute
 from .assist import AssistRoute
+from .floor_window import FloorWindowRoute
 from .event_battle import start_offered_battle
 from .relics import (
     add_relic_layers, count_battle_layers, discount_goods, listed_relics, node_rewards, sync_relic_layers,
@@ -172,7 +173,7 @@ def _of_relic(ticket):
     return "from" in ticket and ticket["from"] == "relic"
 
 
-class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
+class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute, FloorWindowRoute):
     # The side route of the theme: a module with DEFAULT_ENDING, SCENES, ALT_CHOICE, initialize(), scene(),
     # shape_floor() and the other names the run asks of an active route.
     theme_route = None
@@ -839,19 +840,24 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
     def add_shop_goods(self, current, theme, goods):
         """After the offers became goods, before discounts: append further goods."""
 
+    def shop_relic_pool(self, current, floor):
+        """The relics which a shelf of that floor can offer, as (item id, rarity)."""
+        theme = roguelike_theme(self.theme_id)
+        relics = available_run_relics(
+            theme, current["inventory"], troop=current["troop"],
+            grade=current["game"]["modeGrade"],
+            first_floor_shop=floor == 1,
+            run_progress=self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}),
+        )
+        return [row for row in relics if not gold_relic(theme, row[0])]
+
     def get_good_lst(self):
         if self.player_data.is_opening:
             current = self.player_data["rlv2"]["current"]
             theme = roguelike_theme(self.theme_id)
             progress = self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {})
             floor = self.logical_floor(current["player"]["cursor"]["zone"])
-            relics = available_run_relics(
-                theme, current["inventory"], troop=current["troop"],
-                grade=current["game"]["modeGrade"],
-                first_floor_shop=floor == 1,
-                run_progress=progress,
-            )
-            relics = [row for row in relics if not gold_relic(theme, row[0])]
+            relics = self.shop_relic_pool(current, floor)
             characters = const_json_loader[CHARACTER_TABLE]
             recruited = {char["charId"] for _, char in current["troop"]["chars"]}
             available_professions = {
@@ -1540,6 +1546,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
                 self.add_procedural_floor(floor, seed, zone_index)
                 cursor["zone"] = zone_index
                 cursor["position"] = null
+                self.drop_windows(current)
                 record_roguelike_fact(
                     self.player_data, "zone_exit", zoneId=zone_id, **course.zone_values(self.theme_id, current),
                 )

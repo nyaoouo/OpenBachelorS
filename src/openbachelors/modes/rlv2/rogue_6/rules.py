@@ -1,4 +1,4 @@
-from .expedition import EXPEDITION_CHOICE
+from .expedition import BLACKFLOW_SCOUT, ERRAND_CHOICE, EXPEDITION_CHOICE
 from .incidents import INCIDENT_SCENES, INCIDENT_TRADES, incident_price
 from .surprise import QUIET_REWARDS, QUIET_SCENES
 from .ending_4 import (
@@ -13,12 +13,12 @@ BLACKFLOW_RULES = "blackflowRules"
 BLACKFLOW_SILVER_SEAL = "rogue_6_relic_legacy_133"
 BLACKFLOW_SILVER_SEAL_UNLOCKED = "silverSealUnlocked"
 BLACKFLOW_EXPEDITION = "blackflowExpedition"
-BLACKFLOW_SCOUT = "scene_ro6_scout_enter"
 BLACKFLOW_SCOUT_REST = "choice_ro6_scout_2"
 BLACKFLOW_SCOUT_CLOSE = "choice_ro6_scout_4"
 BLACKFLOW_SCOUT_CHOICES = {
-    BLACKFLOW_SCOUT: (BLACKFLOW_SCOUT_REST, EXPEDITION_CHOICE, "choice_leave"),
+    BLACKFLOW_SCOUT: (ERRAND_CHOICE, EXPEDITION_CHOICE, BLACKFLOW_SCOUT_REST, "choice_leave"),
     "scene_ro6_scout_1": ("choice_leave",),
+    "scene_ro6_scout_2": ("choice_leave",),
     "scene_ro6_scout_3": (BLACKFLOW_SCOUT_CLOSE,),
 }
 BLACKFLOW_STEPS = {1: 5, 2: 6, 3: 7, 4: 8, 5: 8}

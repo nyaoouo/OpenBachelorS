@@ -47,7 +47,9 @@ from .report import (
 )
 from .move_scrap import VEHICLES, is_local_vehicle, jumps_at_random
 from .passive_scrap import passive_battle_reward, passive_landing, passive_sale
-from .seeds import BLACKFLOW_SCRAP_SHOP, apply_goods, consume_legacy
+from .goal_cost import pay_goal_cost
+from .scout import ScoutMixin
+from .seeds import BLACKFLOW_SCRAP_SHOP, LEGACY_RELICS, apply_goods, consume_legacy
 from .shop import (
     merchant_parts,
     scrap_shop_event,
@@ -152,6 +154,7 @@ from .weather import (
     warehouse_shop_stock,
 )
 from .expedition import (
+    ERRAND_CHOICE,
     EXPEDITION_CHOICE,
     EXPEDITION_RELIC,
     expedition_depart,
@@ -179,7 +182,6 @@ from .rules import (
     BLACKFLOW_RULES,
     BLACKFLOW_SCENES,
     BLACKFLOW_SCOUT,
-    BLACKFLOW_SCOUT_CHOICES,
     BLACKFLOW_SCOUT_REST,
     BLACKFLOW_SILVER_SEAL_UNLOCKED,
     BLACKFLOW_STEPS,
@@ -240,7 +242,6 @@ from ..month_team import MONTH_TEAM, record_month_team_battle
 from ..progress import ordinary_map
 from ..route import has_route_relic
 from .talents import (
-    BLACKFLOW_BEAK,
     BLACKFLOW_EYE,
     BLACKFLOW_FOREHEAD,
     BLACKFLOW_LIFE_GAME,
@@ -276,7 +277,7 @@ from ..run import BATTLE_ID, Rlv2BasicManager
 class Rlv2Theme6BasicManager(
     RelicMixin, MemoryMixin, EventMixin, ExitMixin, DuelMixin,
     PortalMixin, ResidentMixin, PeacekeeperMixin, PuppyMixin, GuideMixin,
-    MasterMixin, InitSupportMixin, EmployRoute, Rlv2BasicManager,
+    MasterMixin, InitSupportMixin, ScoutMixin, EmployRoute, Rlv2BasicManager,
 ):
     def __init__(self, player_data, theme_id, request_json, response):
         super().__init__(player_data, theme_id, request_json, response)
@@ -485,6 +486,9 @@ class Rlv2Theme6BasicManager(
             current, progress, "battle", perfect=facts.get("perfect"),
             frostcrystal_defeat=not won and frostcrystal_defeat(self.request_json, stage_id),
         )
+        if self.has_route_rules():
+            buffs = self.get_difficulty_buff_lst(current["game"]["modeGrade"])
+            pay_goal_cost(current, buffs, self.player_data, self.request_json)
         return facts
 
     def before_battle_reward(self, current, progress):
@@ -542,6 +546,10 @@ class Rlv2Theme6BasicManager(
             for _ in range(starting_seeds(run)):
                 add_scrap(scrap, progress, "rogue_6_scrap_G_01")
             self.unpack_init_support(current)
+            if LEGACY_RELICS in run:
+                for relic_id in run[LEGACY_RELICS].copy():
+                    self.add_run_relic(relic_id)
+                del run[LEGACY_RELICS]
         else:
             current["module"]["scrap"] = {
                 "activeVehicle": {"isWalk": false, "instId": "s_1"},
@@ -1362,13 +1370,13 @@ class Rlv2Theme6BasicManager(
     def battle_squad_available(self):
         if self.squad_tired():
             return False
-        expedition = self.current_expedition()
-        if not expedition or expedition["phase"] != "away":
+        away = self.player_data["rlv2"]["current"]["troop"]["expedition"].copy()
+        if not away:
             return True
         squad = self.request_json.get("squad", [])
         slots = squad.get("slots") if isinstance(squad, dict) else squad
         return isinstance(slots, list) and all(
-            slot is None or (isinstance(slot, dict) and str(slot.get("charInstId")) != expedition["charInstId"])
+            slot is None or (isinstance(slot, dict) and str(slot.get("charInstId")) not in away)
             for slot in slots
         )
 
@@ -1954,10 +1962,6 @@ class Rlv2Theme6BasicManager(
             return
         if node["type"] in (BLACKFLOW_STORY, BLACKFLOW_STORY_HIDDEN, INCIDENT, DUEL_NODE) and "realContent" in node:
             scene = node["realContent"]["scene"]
-            if scene in BLACKFLOW_SCOUT_CHOICES and (
-                not self.current_expedition() or self.has_sun_prayer(current)
-            ):
-                return
             if scene == INFORMANT_SCENE:
                 progress[BLACKFLOW_RULES][INFORMANT_MET] = True
             pending = self.sun_scene(current, scene)
@@ -2009,6 +2013,8 @@ class Rlv2Theme6BasicManager(
         )
 
     def hidden_choices(self, current, scene):
+        if scene == BLACKFLOW_SCOUT and not self.source_errand_open(current):
+            yield EXPEDITION_CHOICE
         if scene == QUIET_ENTRY:
             yield KEY_CHOICE if has_route_relic(current, MASTER_KEY) else GOLD_CHOICE
         yield from hidden_incident_choices(
@@ -2247,11 +2253,7 @@ class Rlv2Theme6BasicManager(
         choices = BLACKFLOW_SCENES.get(scene_id)
         if choices is None and choice_id not in BLACKFLOW_CHOICES:
             return super().rlv2_selectChoice()
-        if choices is None or choice_id not in choices or (
-            scene_id in BLACKFLOW_SCOUT_CHOICES and (
-                not self.current_expedition() or self.has_sun_prayer(current)
-            )
-        ):
+        if choices is None or choice_id not in choices:
             self.response.update(result=1, error="Unavailable Integrated Strategies choice")
             return
         self.response["items"] = []
@@ -2276,8 +2278,8 @@ class Rlv2Theme6BasicManager(
         if receipt is None:
             return self.unavailable_theme_action()
         self.record_node_fact("choice_resolve", sceneId=scene_id, choiceId=choice_id, **receipt)
-        if choice_id == EXPEDITION_CHOICE:
-            player["pending"] = [expedition_pending(), *player["pending"].copy()]
+        if choice_id in (ERRAND_CHOICE, EXPEDITION_CHOICE):
+            player["pending"] = [expedition_pending(choice_id), *player["pending"].copy()]
             return
         choice = roguelike_theme(self.theme_id)["choices"][choice_id]
         if next_scene := choice["nextSceneId"] or next_quiet_scene(
@@ -2322,6 +2324,10 @@ class Rlv2Theme6BasicManager(
     def current_expedition(self):
         return self.player_data.extra_save.save_obj.get(RUN_PROGRESS, {}).get(BLACKFLOW_EXPEDITION)
 
+    def source_errand_open(self, current):
+        route = self.current_expedition()
+        return route is not None and route["phase"] == "offered" and not self.has_sun_prayer(current)
+
     def restore_expedition_exit(self, current):
         sun = self.current_sun()
         if sun is None or sun["phase"] != "offered":
@@ -2344,6 +2350,8 @@ class Rlv2Theme6BasicManager(
         choice = self.request_json.get("choice")
         leave = self.request_json.get("leave", False)
         pending = roguelike_pending(current, "EXPEDITION")
+        if pending is not None and pending["content"]["expedition"]["_choiceId"] == ERRAND_CHOICE:
+            return self.depart_errand(current, choice, leave)
         if (
             not route or route["phase"] != "offered" or pending is None
             or pending["content"]["expedition"]["_choiceId"] != EXPEDITION_CHOICE
@@ -2351,7 +2359,7 @@ class Rlv2Theme6BasicManager(
             self.response.update(result=1, error="Unavailable Integrated Strategies expedition")
             return
         if leave or choice in (None, ""):
-            player["pending"] = [pending_choice_scene(BLACKFLOW_SCOUT)]
+            player["pending"] = [self.pending_scene(current, BLACKFLOW_SCOUT)]
             return
 
         floor = self.logical_floor(player["cursor"]["zone"])
@@ -2390,14 +2398,8 @@ class Rlv2Theme6BasicManager(
             {"id": relic_id, "count": 1, "instId": relic_slot},
         ]
         run = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        scrap = current_scrap(self.player_data)
-        if scrap is not None and has_life_game_node(run, BLACKFLOW_BEAK):
-            progress = scrap_progress(self.player_data)
-            scrap_id = pioneer_scrap_draw(
-                "first_step", f"{run['map_seed']}:{progress['nextNumber']}:beak", start=current["game"]["start"],
-            )
-            scrap_slot = add_scrap(scrap, progress, scrap_id)
-            rewards.append({"id": scrap_id, "count": 1, "instId": scrap_slot})
+        if part := self.beak_part(current):
+            rewards.append(part)
         troop["expedition"] = [inst for _, inst in troop["expedition"] if inst != actor]
         troop["expeditionReturn"] = {
             "char": [{"instId": actor, "isUpgrade": false, "isCure": false, "isCandle": false}],
@@ -2415,13 +2417,14 @@ class Rlv2Theme6BasicManager(
 
     def rlv2_confirmExpeditonReturn(self):
         route = self.current_expedition()
-        if not route or route["phase"] != "returned":
+        if (not route or route["phase"] != "returned") and not self.errand_unconfirmed():
             self.response.update(result=1, error="Unavailable Integrated Strategies expedition")
             return
         troop = self.player_data["rlv2"]["current"]["troop"]
         if troop["hasExpeditionReturn"]:
             troop["expeditionReturn"] = null
             troop["hasExpeditionReturn"] = false
+        self.confirm_errand()
 
     def sun_battle_binding(self, current, stage_id):
         route = self.current_sun()
@@ -2678,6 +2681,7 @@ class Rlv2Theme6BasicManager(
         )
         if badge is None:
             self.add_run_relic(plan["relicId"])
+            record_roguelike_fact(self.player_data, "item_gain", itemId=plan["relicId"], count=1, source="hunt")
         else:
             badge["count"] += 1
         state["encounter"] = plan["hunt"]
@@ -2767,6 +2771,7 @@ class Rlv2Theme6BasicManager(
             if scrap is not None:
                 expire_zone_vehicles(scrap)
             self.return_expedition(current, floor)
+            self.return_errands(current)
             apply_goods(current, progress, "zone")
             self.sync_weather(current)
             self.grant_pioneer_zone_scrap(current)

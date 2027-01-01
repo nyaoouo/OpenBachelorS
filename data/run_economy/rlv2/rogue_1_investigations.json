@@ -10,7 +10,7 @@
     "floor.length": {"value": [4, 4, 6, 6, 6], "source": "prts, floor V has 6 columns; the others keep theirs"},
     "floor.first_weights": {"value": [{"shop": 1}], "source": "prts, 诡意行商 in every odd column, battles in every even one"},
     "floor.before_end": {"value": [[["battle", "battle"], ["shop", "shop"]], [["battle", "elite"], ["shop", "shop"]], [["battle", "elite"], ["shop", "shop"], ["battle", "elite"], ["shop", "shop"]]], "source": "prts, 诡意行商 in every odd column, battles in every even one; the cells of a column: local"},
-    "floor.end": {"value": [["battle", "battle"], ["battle", "elite"], [], ["battle", "elite"], []], "source": "prts, the columns alternate up to the end; the cells of a column: local"},
+    "floor.end": {"value": [["battle"], ["battle", "elite"], [], ["battle", "elite"], []], "source": "prts, the columns alternate up to the end; the cells of a column: local"},
     "floor.columns": {"value": [[["battle", "battle"], ["shop", "shop"]]], "source": "prts, 诡意行商 in every odd column, battles in every even one; the cells of a column: local"},
     "floor.last": {"value": {"zone_6": {"columns": [["shop", 1, 1], ["fight", 1, 1], ["shop", 1, 1]], "battles": [6]}}, "source": "prts, its rule holds for every floor; one cell each as in 渴欲大厅"},
     "shop.relic_slots": {"value": [6], "source": "prts, 诡意行商 has 8 goods; two of them stay tickets"},
@@ -45,7 +45,7 @@
   },
   "rogue_1_challenge_10": {
     "floor.kind_weights": {"value": [{"battle": 44, "elite": 8, "incident": 34, "rest": 4, "treasure": 4, "entertainment": 4}, {"battle": 34, "elite": 14, "incident": 26, "rest": 9, "entertainment": 5, "shop": 1}, {"battle": 32, "elite": 17, "incident": 24, "rest": 9, "entertainment": 6, "shop": 1}, {"battle": 32, "elite": 17, "incident": 24, "rest": 9, "entertainment": 6, "shop": 1}, {"battle": 32, "elite": 18, "incident": 24, "rest": 9, "entertainment": 5, "shop": 1}], "source": "local, PRTS says 诡意行商出现的概率大幅降低 without a number"},
-    "floor.end": {"value": [["incident", "incident"], ["treasure", "treasure"], [], ["treasure", "treasure", "treasure"], []], "source": "prts, 不期而遇 in place of the 诡意行商 of floor I"},
+    "floor.end": {"value": [["incident"], ["treasure", "treasure"], [], ["treasure", "treasure", "treasure"], []], "source": "prts, 不期而遇 in place of the 诡意行商 of floor I"},
     "relic.favoured_weights": {"value": {"gold": 0.1}, "source": "local, PRTS says 直接获取源石锭的收藏品出现的概率大幅降低 without a number"}
   },
   "rogue_1_challenge_11": {
@@ -60,7 +60,7 @@
   "rogue_1_challenge_12": {
     "floor.second_weights": {"value": [{"entertainment": 1}, {}], "source": "prts, the second node of floor I is 幕间余兴"},
     "floor.kind_weights": {"value": [{"battle": 44, "elite": 8, "incident": 34, "rest": 4, "treasure": 4, "entertainment": 30}, {"battle": 34, "elite": 14, "incident": 26, "rest": 9, "entertainment": 32, "shop": 8}, {"battle": 32, "elite": 17, "incident": 24, "rest": 9, "entertainment": 34, "shop": 8}, {"battle": 32, "elite": 17, "incident": 24, "rest": 9, "entertainment": 34, "shop": 8}, {"battle": 32, "elite": 18, "incident": 24, "rest": 9, "entertainment": 32, "shop": 8}], "source": "local, PRTS says 大幅提升 without a number"},
-    "floor.end": {"value": [["entertainment", "entertainment"], ["entertainment", "entertainment"], [], ["entertainment", "entertainment", "entertainment"], []], "source": "prts, the last node of every floor without 险路恶敌 is 幕间余兴; the cells of the column: those of the season"},
+    "floor.end": {"value": [["entertainment"], ["entertainment", "entertainment"], [], ["entertainment", "entertainment", "entertainment"], []], "source": "prts, the last node of every floor without 险路恶敌 is 幕间余兴; the cells of the column: those of the season"},
     "variation.first_chance": {"value": [1], "source": "prts, 持续触发随机的幻觉"}
   }
 }

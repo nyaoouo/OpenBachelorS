@@ -93,6 +93,7 @@ class InitSupportMixin:
         rows = zone_rows(theme, current["inventory"], FLOOR_ENTERED, zone_id)
         if count := sum(count for item_id, count in rows if item_id == FLOOR_POOL):
             rng = Random(f"{self.procedural_seed()}:{zone_id}:zone-relics")
-            for item_id, _ in draw_relics(rng, self.relic_candidates(current), count, economy("free.relic_rarity")):
-                self.add_run_relic(item_id)
-                record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="relic")
+            with self.shown_on_arrival(current):
+                for item_id, _ in draw_relics(rng, self.relic_candidates(current), count, economy("free.relic_rarity")):
+                    self.add_run_relic(item_id)
+                    record_roguelike_fact(self.player_data, "item_gain", itemId=item_id, count=1, source="relic")

@@ -36,8 +36,8 @@ def offer_lotus_route(game, *, successful_ending_ts, has_reality):
     return {"phase": "offered"}
 
 
-def lotus_petal(route, *, floor, scene_id, choice, committed, gold):
-    if not route or floor != 3:
+def lotus_petal(route, *, scene_id, choice, committed, gold):
+    if not route:
         return None
     phase = route.get("phase")
     if (

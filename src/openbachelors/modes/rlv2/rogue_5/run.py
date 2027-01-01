@@ -10,7 +10,7 @@ from .coin_moments import CoinMoments
 from .duel import DuelMixin
 from .masters import MasterRoute
 from .relics import bank_share, battle_life_cost
-from .rules import SKY_SHOP, SMOKE, RulesRoute
+from .rules import SKY_SHOP, RulesRoute
 from .sky import SkyRoute, in_sky
 from .sky_battle import SkyBattleRoute
 from .sky_effects import SkyEffectRoute
@@ -71,17 +71,6 @@ class Rlv2Theme5BasicManager(
         if settled is not None and settled["content"]["result"]["brief"]["success"] and (share := bank_share(current)):
             self.player_data.extra_save.save_obj[RUN_PROGRESS][BANK_SHARE] = share
 
-    def regenerate_shelf(self):
-        """A fresh shelf that keeps the candle smoke when it is still unsold, since it is offered only once a run."""
-        goods = self.get_good_lst()
-        shelf = shop_content(roguelike_pending(self.player_data["rlv2"]["current"], "SHOP"))["goods"].copy()
-        smoke = next(
-            (good for good in shelf if good["itemId"] == SMOKE and good["count"] and not good.get("_sold")), None,
-        )
-        if smoke is not None and all(good["itemId"] != SMOKE for good in goods):
-            goods.append({**smoke, "index": str(len(goods))})
-        return goods
-
     def refresh_site(self, current):
         if in_sky(current):
             return super().refresh_site(current)
@@ -100,7 +89,7 @@ class Rlv2Theme5BasicManager(
             "rule": self.shop_refresh_rule(current, {
                 **YAN_REFRESH_RULE, "surcharge": refresh_surcharge(current["game"]["modeGrade"]), "discount": 0,
             }),
-            "regenerate": self.regenerate_shelf, "bought": self.shop_bought_items(current),
+            "regenerate": self.get_good_lst, "bought": self.shop_bought_items(current),
             "funds": lambda: kit_count(consumable), "pay": lambda cost: spend_kit(consumable, cost),
         }
 

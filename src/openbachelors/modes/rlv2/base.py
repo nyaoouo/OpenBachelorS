@@ -293,12 +293,18 @@ class Theme(Entry):
     boss_endings: Mapping[str, str] = field(default_factory=dict)
     # score of a run that passed the first floor only
     first_floor_score: int = 30
+    # item types which bring points beside the relics and the parts_gained, for every gain
+    scored_items: tuple[str, ...] = ("ACTIVE_TOOL",)
+    # whether the relics count which the run had before its first floor
+    start_relics_scored: bool = True
     # settlement: the points of the run; None = those of the later themes, with first_floor_score
     score_rules: ScoreRules | None = None
     # createGame of an opening account, before the new run is stored: (player_data, timestamp) -> why none may start
     start_refused: Callable[[object, int], str | None] | None = None
     # settlement: the pause before the next run counts from the end of this one, not from its start
     pause_from_end: bool = False
+    # when a record is refreshed: every NORMAL grade up to this one is open from the start
+    open_grade: int = 0
     # settlement: a run of 欢乐云游 counts nothing toward the squads
     easy_unlocks_nothing: bool = False
     # when checking a pickup effect: extra resources the theme can credit
@@ -364,8 +370,10 @@ class Theme(Entry):
     most_floors_passed: int = 6
     # 特勤培训 counts a settled run: "ROAMING" and "STRONGHOLD" -> the stages of these residents
     resident_stages: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    # 特勤培训 counts a settled run: (progress) -> the parts the run handed out
+    # settlement and 特勤培训: (progress) -> the parts the run handed out
     parts_gained: Callable[[dict], int] | None = None
+    # a run settles, won or lost, while it is still the current one: (player_data, brief, started)
+    run_settled: Callable[[object, dict, bool], None] | None = None
     # a NORMAL ending was settled, for a run that started with talents: (extra, progress, ending)
     ending_paid: Callable[[dict, dict, str], None] | None = None
     # a run settles: its pages of the archive beside relics and 战术道具

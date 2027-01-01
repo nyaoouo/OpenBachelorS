@@ -456,6 +456,16 @@ async def rlv2_confirmPredict(player_data, request: Request):
     return manager.movement_response()
 
 
+@router.post("/rlv2/confirmZoneReward")
+@player_data_decorator
+async def rlv2_confirmZoneReward(player_data, request: Request):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
+        return {"result": 1, "error": "Unavailable Integrated Strategies theme action"}
+    response = {}
+    get_rlv2_manager(player_data, await request.json(), response).rlv2_confirmZoneReward()
+    return response
+
+
 @router.post("/rlv2/alchemy")
 @player_data_decorator
 async def rlv2_alchemy(player_data, request: Request):

@@ -60,8 +60,6 @@ IMPECCABLE_SCENES = {
     IMPECCABLE_OMEN, "scene_ro4_fin3_1", "scene_ro4_fin3_2",
     *(f"{scene}_{part}" for scene, _ in FORGES.values() for part in ("enter", 1, 2)),
 }
-IMPECCABLE_DONORS = {4: ("ro4_n_4_10", "battle"), 5: ("ro4_e_5_9", "elite")}
-SHADOW_ESCAPE_RELIC = "rogue_4_relic_legacy_75"
 LOTUS_SCENES = {
     "scene_ro4_sacrifice1_14": ("choice_ro4_sacrifice1_12", "choice_leave"),
     "scene_ro4_sacrifice1_15": ("choice_leave",),
@@ -190,20 +188,27 @@ def spare_cell(nodes, node_index, floor, rng, kept=()):
     columns = random_columns(floor)
     if free := [column for column in columns if len(column_cells(nodes, column)) < MAX_ROWS]:
         return foot_cell(nodes, node_index, rng.choice(free))
-    donors = {stage for stage, _ in IMPECCABLE_DONORS.values()}
     drawn = [
         node for column in columns for node in column_cells(nodes, column)
-        if "realContent" not in node and node["type"] not in kept and node.get("stage") not in donors
+        if "realContent" not in node and node["type"] not in kept
     ]
     return rng.choice(drawn) if drawn else None
 
 
 def shape_floor(zone, floor, node_index, boss_type, available):
     if floor == 2 and available:
-        nodes, column = zone["nodes"], range(len(random_columns(floor)) + 1)[economy("floor.crown_column")]
-        put_scene(foot_cell(nodes, node_index, column) if column else column_cells(nodes, 0)[0], STORY, CROWNING)
+        put_crowning(zone["nodes"])
     elif floor == 5:
         put_epilogue(zone, node_index, boss_type, EPILOGUE if available else None)
+
+
+def put_crowning(nodes):
+    """The 命运所指 of 戴冠式 is the whole first column, so that every way passes it."""
+    crown, *others = column_cells(nodes, 0)
+    for node in others:
+        del nodes[node["index"]]
+    put_scene(crown, STORY, CROWNING)
+    crown["next"] = [dict(cell["pos"]) for cell in column_cells(nodes, 1)]
 
 
 def put_epilogue(zone, node_index, boss_type, story):
@@ -212,8 +217,7 @@ def put_epilogue(zone, node_index, boss_type, story):
 
 # The cells of the routes stand at the feet of the columns, so that one way meets all of them in this order.
 def add_angel_sources(zone, node_index):
-    for column, scene in zip(random_columns(3)[-2:], ANGEL_INPUT_SCENES):
-        put_scene(foot_cell(zone["nodes"], node_index, column), STORY, scene)
+    put_scene(foot_cell(zone["nodes"], node_index, random_columns(3)[-2]), STORY, ANGEL_INPUT_SCENES[0])
 
 
 def add_lotus_duel(zone, node_index, duel_type):
@@ -223,27 +227,14 @@ def add_lotus_duel(zone, node_index, duel_type):
     node["type"] = duel_type
 
 
-def add_impeccable_omen(zone, node_index):
-    put_scene(foot_cell(zone["nodes"], node_index, random_columns(3)[-3]), STORY, IMPECCABLE_OMEN)
+def add_impeccable_omen(zone, floor, node_index):
+    put_scene(foot_cell(zone["nodes"], node_index, random_columns(floor)[-3]), STORY, IMPECCABLE_OMEN)
 
 
-def add_impeccable_donor(zone, floor, node_index, types, stages):
-    stage_id, kind = IMPECCABLE_DONORS[floor]
-    nodes = zone["nodes"]
-    donor = foot_cell(nodes, node_index, random_columns(floor)[-3])
-    donor.update(type=types[kind], stage=stage_id)
-    occupied = {node["stage"] for node in nodes.values() if "stage" in node}
-    prefix = stage_id.rsplit("_", 1)[0] + "_"
-    # Reserve the donor for the downstream branch even if the ordinary map rolled it.
-    for node in nodes.values():
-        if node is not donor and node.get("stage") == stage_id:
-            others = [name for name, _ in stages if name.startswith(prefix) and name != stage_id]
-            node["stage"] = next((name for name in others if name not in occupied), others[0])
-            occupied.add(node["stage"])
-
-
-def add_impeccable_forge(zone, node_index):
-    put_scene(foot_cell(zone["nodes"], node_index, random_columns(5)[-1]), STORY, FORGE)
+def add_impeccable_forge(zone, floor, node_index):
+    # 辉光天顶 and 逍遥兰若 have fixed columns, the one behind the shop without battles.
+    column = random_columns(floor)[-1] if floor < 6 else 1
+    put_scene(foot_cell(zone["nodes"], node_index, column), STORY, FORGE)
 
 
 def scene(current, scene_id):

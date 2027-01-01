@@ -1404,8 +1404,8 @@ class RulesRoute(NodeHooks):
     def get_good_lst(self):
         goods = super().get_good_lst()
         route = self.route_state()
-        candle = route.get("candle") if route is not None else None
-        if candle is not None and self.floor_number() == 1 and not candle.get("smokeOffered"):
+        candle = self.candle_state(route) if route is not None and self.floor_number() == 1 else None
+        if candle is not None and not candle.get("smokeOffered"):
             candle["smokeOffered"] = True
             price = economy("shop.smoke_price")
             goods.append({
@@ -1437,7 +1437,7 @@ class RulesRoute(NodeHooks):
             self.price_merchant_goods(current, remaining, level)
 
     def buy_normal_goods(self, current, route, pending):
-        if route is None or route.get("candle") is None or pending is None:
+        if route is None or pending is None:
             return super().buy_goods()
         indices = {str(index) for index in self.request_json.get("buy", ())}
         buying_smoke = any(
@@ -1565,6 +1565,15 @@ class RulesRoute(NodeHooks):
         if zone_index in floors:
             return
         floors.append(zone_index)
+        with self.shown_on_arrival(current):
+            self.pay_floor_stash(current, zone_index)
+
+    def window_stock(self, current):
+        # The window of the tickets names those which went into the stash.
+        stash = self.stash_entries(current) if STASH_KEY in current["inventory"] else ()
+        return {**super().window_stock(current), "RECRUIT_TICKET": {str(at): item_id for at, item_id in enumerate(stash)}}
+
+    def pay_floor_stash(self, current, zone_index):
         zone_id = current["map"]["zones"][str(zone_index)]["id"]
         self.grant_squad_relics(current, "zone_into_reward", f"zone:{zone_index}", zone_id=zone_id)
         for item_id, count in list(zone_rows(roguelike_theme(THEME), current["inventory"], FLOOR_ENTERED, zone_id)):

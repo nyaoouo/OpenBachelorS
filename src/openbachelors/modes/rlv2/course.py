@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from . import theme_of
 
 
+# Run progress: the relics a run starts with, the squad among them.
 START_RELICS = "startRelics"
 START_GROUP = "startRecruitGroup"
 # Torappu.RoguelikeEventType: name -> the number the map stores
