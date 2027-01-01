@@ -7,6 +7,7 @@ from fastapi import Request
 
 from ....const.json_const import true, false, null
 from ....const.filepath import SANDBOX_PERM_TABLE
+from ....push_message import toast
 from ....util.battle_log_logger import log_battle_log_if_necessary
 from ....util.const_json_loader import const_json_loader, ConstJson
 from ....util.faketime import faketime
@@ -32,7 +33,6 @@ from .economy import (
     economy_precondition,
     extract_drinks,
     no_goods,
-    notice,
     unlock_tech,
 )
 from .guides import refresh_v2_tips
@@ -660,7 +660,7 @@ def _with_notice(action, request_json, reply):
     if "error" not in reply or action not in _REFUSED:
         return reply
     detail = const_json_loader[SANDBOX_PERM_TABLE]["detail"][V2_TEMPLATE][V2_TOPIC]
-    return notice(_REFUSED[action], **no_goods(detail, action, request_json), **reply)
+    return toast(_REFUSED[action], **no_goods(detail, action, request_json), **reply)
 
 
 def _v2_economy_action(player_data, request_json, action, *, challenge=False, rift=False):

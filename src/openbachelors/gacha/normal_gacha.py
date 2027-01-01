@@ -397,12 +397,10 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
 
     def gacha_boostNormalGacha(self):
         now = int(faketime())
-        if (
-            self.slot is None
-            or self.slot["state"] != 2
-            or self.slot["realFinishTs"] <= now
-        ):
+        if self.slot is None or self.slot["state"] != 2:
             return gacha_error(5755, "recruit_slot_not_busy")
+        if self.slot["realFinishTs"] <= now:
+            return {"result": 1}
         status = self.player_data["status"]
         if status["instantFinishTicket"] < 1:
             return gacha_error(5012, "no instant finish ticket")
@@ -466,10 +464,10 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
         self.response.update(result=0, charGet=reward)
 
     def gacha_cancelNormalGacha(self):
-        if self.slot is None or self.slot["state"] != 2 or (
-            self.slot["realFinishTs"] <= int(faketime())
-        ):
+        if self.slot is None or self.slot["state"] != 2:
             return gacha_error(5754, "recruit_slot_not_busy")
+        if self.slot["realFinishTs"] <= int(faketime()):
+            return {"result": 1}
         self.reset_slot()
         self.response["result"] = 0
 

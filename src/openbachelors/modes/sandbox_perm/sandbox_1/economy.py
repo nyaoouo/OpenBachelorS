@@ -3,7 +3,6 @@ from collections import Counter
 from ....util import run_random as random
 from ....const.filepath import SANDBOX_PERM_TABLE
 from ....mission.missions import add_mission_totals
-from ....push_message import message, push
 from ....util.const_json_loader import const_json_loader
 from ...run_economy import economy
 from .progress import (
@@ -19,12 +18,6 @@ _COOK_NOTES = "sandbox_1_craft_10"
 
 def economy_error(message):
     return {"result": 1, "error": message}
-
-
-def notice(text, **reply):
-    """A reply that also shows the player a text."""
-    push(reply, message("buildingUnlockWorkshopFormula", {"alert": [{"text": text, "param": []}]}))
-    return reply
 
 
 def no_goods(detail, action, request):

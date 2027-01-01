@@ -16,3 +16,9 @@ def push(response, *messages):
     """Append messages in order without changing the list of an earlier, cached reply."""
     if messages:
         response["pushMessage"] = [*response.get("pushMessage", ()), *messages]
+
+
+def toast(text, **reply):
+    """A reply that also shows the player a text."""
+    push(reply, message("buildingUnlockWorkshopFormula", {"alert": [{"text": text, "param": []}]}))
+    return reply

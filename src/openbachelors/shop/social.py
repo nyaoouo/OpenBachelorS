@@ -14,6 +14,7 @@ from ..mission.missions import (
     refresh_opening_missions,
 )
 from ..util.profile_store import profile_id
+from ..push_message import toast
 from .goods import good_remaining
 
 
@@ -167,7 +168,7 @@ def buy_opening_credit_good(player_data, good_id, count, timestamp):
     catalog = credit_goods(player_data, timestamp)
     good = next((row for row in catalog["goodList"] if row["goodId"] == good_id), None)
     if good is None or count <= 0:
-        return {"result": 1, "error": "Unknown shop good"}
+        return toast("信用商店已刷新，本次未购买，请重新选择商品。", result=1, error="Unknown shop good", items=[])
     shop = player_data["shop"]["SOCIAL"]
     if count > good_remaining(shop, good):
         return {"result": 1, "error": "Good sold out"}
