@@ -764,14 +764,8 @@ def create_rift(world, _request):
     return {}
 
 
-def _rift_battle_pending(world):
-    attempt = world.extra.get(BATTLE_ATTEMPT_KEY)
-    return attempt and "finish" not in attempt
-
-
 def discard_rift_ap(world):
-    if _rift_battle_pending(world):
-        return special_error("Reclamation Algorithm battle is still active")
+    world.leave_interrupted_battle()
     world.theme["rift"]["game"]["ap"] = 0
     return {}
 
@@ -779,12 +773,11 @@ def discard_rift_ap(world):
 def next_rift_day(world):
     from .manager import _daily_report
 
-    if _rift_battle_pending(world):
-        return special_error("Reclamation Algorithm battle is still active")
     rift = world.theme["rift"]
     game = rift["game"]
     if game["ap"] != 0:
         return special_error("Reclamation Algorithm decisions remain")
+    world.leave_interrupted_battle()
     day = game["day"]
     map_id = game["mapId"]
     max_days = rift["map"]["season"]["total"]
@@ -827,8 +820,7 @@ def settle_rift(world, _request, *, final_battle=None):
         if _reserved_rift(world) is None and has_receipt and ("isRift" not in status or not status["isRift"]):
             return {}
         return special_error("Reclamation rift settlement data is unavailable")
-    if _rift_battle_pending(world):
-        return special_error("Reclamation Algorithm battle is still active")
+    world.leave_interrupted_battle()
 
     theme = world.theme
     info = theme["riftInfo"]

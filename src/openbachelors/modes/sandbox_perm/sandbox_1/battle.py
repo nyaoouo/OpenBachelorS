@@ -25,7 +25,7 @@ from .progress import (
     _record_v2_craft_units, record_v2_achievement, record_v2_blocks, record_v2_catches, record_v2_cave_clear,
 )
 from .special import (
-    active_challenge, active_side_battle, record_v2_zone_unlock, reveal_v2_neighbors,
+    active_challenge, record_v2_zone_unlock, reveal_v2_neighbors,
 )
 from .racing import RACES, capture_racers, refresh_v2_racing
 from .guides import GAME_START_GUIDE, complete_v2_guide
@@ -155,8 +155,6 @@ def start_reclamation_battle(world, manager):
     error = None if rift else world._require_playable_world()
     if error:
         return error
-    if active_side_battle(world.extra):
-        return _error("Reclamation side battle is still active")
     error = world._require_base()
     if error:
         return error
@@ -171,25 +169,19 @@ def start_reclamation_battle(world, manager):
     ordinary = rift is None and not active_challenge(world)
     game = dungeon["game"]
     index = request.get("squadIdx")
-    # The client sends -1 for the free guide visit without selecting a squad.
-    guide_visit = (
-        type(index) is int and index == -1 and ordinary
-        and node_id == V2_GUIDE_NODE and node["type"] == MARKET and not raid_ids
-    )
+    # The market starts directly with squad -1, including on a challenge map.
+    market_visit = index == -1 and node["type"] == MARKET and not raid_ids
     troop = world.theme["troop"]
     squads = troop["squad"]
-    if not guide_visit and (type(index) is not int or not 0 <= index < len(squads)):
+    if not market_visit and (type(index) is not int or not 0 <= index < len(squads)):
         return _error("Unknown Reclamation Algorithm squad")
 
     previous = active_reclamation_battle(world.extra)
-    if previous:
-        if (
-            previous["node"] == node_id and previous["squad"] == index
-            and previous["day"] == game["day"]
-            and previous.get("riftId") == (rift["id"] if rift else None)
-        ):
-            return dict(previous["start"])
-        return _error("Reclamation Algorithm battle is still active")
+    if (
+        previous and previous["node"] == node_id and previous["squad"] == index
+        and previous["day"] == game["day"] and previous.get("riftId") == (rift["id"] if rift else None)
+    ):
+        return dict(previous["start"])
 
     if node_id in RACES:
         return _error("This Reclamation node requires the race entry")
@@ -201,7 +193,7 @@ def start_reclamation_battle(world, manager):
     ap_cost = 0 if visit else stage["actionCostEnemyRush" if raid_ids else "actionCost"]
     if game["ap"] < ap_cost:
         return _error("Not enough Reclamation Algorithm decisions")
-    if guide_visit:
+    if market_visit:
         operators, tools = [], []
     else:
         squad = squads[index]
@@ -228,7 +220,7 @@ def start_reclamation_battle(world, manager):
         "extraRunes": [],
     }
     manager.response = start
-    if not guide_visit:
+    if not market_visit:
         manager.calc_extra_rune()
     refresh_v2_runes(world)
     refresh_block_upgrades(world, dungeon, node_id)
@@ -303,6 +295,7 @@ def start_reclamation_battle(world, manager):
         for rune in runes:
             if rune not in start["extraRunes"]:
                 start["extraRunes"].append(rune)
+    world.leave_interrupted_battle()
     world.extra[BATTLE_ATTEMPT_KEY] = attempt
     return dict(start)
 

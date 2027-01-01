@@ -57,11 +57,6 @@ def side_state(extra):
     return extra.setdefault(SPECIAL_KEY, {})
 
 
-def active_side_battle(extra):
-    side = extra.get(SPECIAL_KEY, {})
-    return any(kind in side and "finish" not in side[kind] for kind in ("month", "race"))
-
-
 def clear_side_battles(extra):
     side = extra.get(SPECIAL_KEY, {})
     for kind in ("month", "race"):
@@ -259,10 +254,9 @@ def _restore_challenge_parent(world):
 def settle_challenge(world, _request):
     if world.theme["challenge"]["status"] == 2:
         return {}
-    if not active_challenge(world) or (
-        world.extra.get(BATTLE_ATTEMPT_KEY) and "finish" not in world.extra[BATTLE_ATTEMPT_KEY]
-    ):
+    if not active_challenge(world):
         return special_error("No ended Reclamation challenge to settle")
+    world.leave_interrupted_battle()
     world.theme["challenge"]["status"] = 2
     if world._game()["day"] >= 18:
         record_v2_achievement(world, "achieve_3_24")
@@ -352,6 +346,7 @@ def start_month_battle(world, manager):
     manager.calc_extra_rune()
     start["extraRunes"].extend(month_runes(world.detail, row))
     refresh_v2_runes(world)
+    world.leave_interrupted_battle()
     side["month"] = {"id": start["battleId"], "month": month_id, "squad": squad, "start": start}
     return dict(start)
 

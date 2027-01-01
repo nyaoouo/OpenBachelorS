@@ -16,7 +16,7 @@ from ..topics import (
     reclamation_topics,
     refresh_opening_reclamation,
 )
-from .manager import OpeningReclamationV2, V2_TEMPLATE, day_tier
+from .manager import OpeningReclamationV2, V2_TEMPLATE, V2_TOPIC, day_tier
 from .base import save_home_buildings, upgrade_base
 from .battle import (
     finish_reclamation_battle,
@@ -31,6 +31,8 @@ from .economy import (
     eat_food,
     economy_precondition,
     extract_drinks,
+    no_goods,
+    notice,
     unlock_tech,
 )
 from .guides import refresh_v2_tips
@@ -43,6 +45,18 @@ from ....util.player_data import player_data_decorator
 from ..topic_routes import TopicRoute
 
 router = APIRouter(route_class=TopicRoute)
+
+# What the player is told when such a request is refused; its page goes on as if it had been done.
+_REFUSED = {
+    cook_food: "本次烹饪未完成。",
+    extract_drinks: "本次制作未完成。",
+    craft_item: "本次制作未完成。",
+    alchemy: "本次制作未完成。",
+    eat_food: "本次用餐未生效，请重新查看食物库存。",
+    save_home_buildings: "本次布置未保存，请重新进入查看。",
+    buy_shop_good: "本次交易未完成，请重新查看库存和余额。",
+    start_mission: "本次远派未生效，请重新查看远派队伍。",
+}
 
 
 class SandboxBasicManager:
@@ -642,12 +656,20 @@ def _v2_battle_action(player_data, request_json, action, *, keeps_settlement=Fal
     return _v2_action(player_data, request_json, perform, keeps_settlement=keeps_settlement, wrapped=action)
 
 
+def _with_notice(action, request_json, reply):
+    if "error" not in reply or action not in _REFUSED:
+        return reply
+    detail = const_json_loader[SANDBOX_PERM_TABLE]["detail"][V2_TEMPLATE][V2_TOPIC]
+    return notice(_REFUSED[action], **no_goods(detail, action, request_json), **reply)
+
+
 def _v2_economy_action(player_data, request_json, action, *, challenge=False, rift=False):
     def perform(world, body):
         error = economy_precondition(world, challenge=challenge, rift=rift)
         return error if error else action(world, body)
 
-    return _v2_action(player_data, request_json, perform, wrapped=action)
+    reply = _v2_action(player_data, request_json, perform, wrapped=action)
+    return _with_notice(action, request_json, reply)
 
 
 @router.post("/sandboxPerm/sandboxV2/createGame")
@@ -726,7 +748,8 @@ async def sandboxPerm_sandboxV2_battleFinish(player_data, request: Request):
 async def sandboxPerm_sandboxV2_eatFood(player_data, request: Request):
     request_json = await request.json()
     if player_data.is_opening:
-        return _v2_battle_action(player_data, request_json, eat_food)
+        reply = _v2_battle_action(player_data, request_json, eat_food)
+        return _with_notice(eat_food, request_json, reply)
     return _legacy_action(player_data, request_json, SandboxBasicManager.sandboxPerm_sandboxV2_eatFood)
 
 

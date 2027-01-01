@@ -36,7 +36,7 @@ from .rift import (
 from .encounters import advance_event_effects, refresh_encounters
 from .story import STORY_KEY, STORY_ORIGIN_KEY
 from .story_progress import (
-    STARTER_HUNT_NODE, advance_story, close_story_intro, offer_story_intro, resume_closed_story,
+    STARTER_HUNT_NODE, advance_story, close_story_intro, offer_story_intro, project_story_gates, resume_closed_story,
 )
 from .visitors import VISITS, refresh_visitors
 from .weather import refresh_weather
@@ -44,7 +44,6 @@ from .special import (
     BATTLE_ATTEMPT_KEY,
     SPECIAL_KEY,
     active_challenge,
-    active_side_battle,
     challenge_next_day,
     clear_side_battles,
     record_v2_zone_unlock,
@@ -223,10 +222,35 @@ def _project_v2_raids(topic, path, profile, deleted, base=None):
             level["enemyRush"] = [*(known if isinstance(known, list) else ()), *beaten]
 
 
-def _project_v2_locked_nodes(topic):
-    # Saves mark a locked block with 1, which the client reads as unlocked. It cannot draw a locked forward camp.
+def _project_main_nodes(topic, profile, extra, detail, camp):
+    main = topic.get("main")
+    if not main or extra is None:
+        return
+    current = topic if profile is None else _v2_client_topic(profile.copy())
+    saved = current["main"]
+    if not saved or "stage" not in saved:
+        return
+    home = detail["mapData"][saved["game"]["mapId"]]["centerNodeId"]
+    dead = any(
+        base["isDead"] and base["key"] == detail["gameConst"]["baseTrapId"]
+        for base in saved["stage"]["node"].get(home, {}).get("base", ())
+    )
+    # Only the reply is locked. A checkpoint can revive the base without changing any node in the save.
+    if dead or profile is not None and "base" in main.get("stage", {}).get("node", {}).get(home, {}):
+        nodes = main.setdefault("map", {}).setdefault("node", {})
+        for key, node in saved["map"]["node"].items():
+            if key != camp and node["state"] == 2:
+                nodes.setdefault(key, {})["state"] = 0 if dead else 2
+    if not dead:
+        project_story_gates(current, main, extra)
+
+
+def _project_v2_locked_nodes(topic, profile, extra):
+    # Saves mark a locked block with 1, which the client reads as unlocked. Its view of the forward camp
+    # needs the weather, which it loads only for an unlocked block; otherwise the map stays blank.
     detail = const_json_loader[SANDBOX_PERM_TABLE]["detail"][V2_TEMPLATE][V2_TOPIC]
     camp = detail["mapData"][detail["gameConst"]["mainMapId"]]["monthModeNodeId"]
+    _project_main_nodes(topic, profile, extra, detail, camp)
     for key in ("main", "rift"):
         rows = topic.get(key)
         for part in ("map", "node"):
@@ -249,7 +273,7 @@ def _project_v2_squads(topic, path, profile):
             row["day"] = max(0, row["endDay"] - world["main"]["game"]["day"])
 
 
-def project_v2_for_client(response_data, *, profile=None, deleted=None):
+def project_v2_for_client(response_data, *, profile=None, deleted=None, extra=None):
     topic = _v2_client_topic(response_data)
     if topic is None:
         return
@@ -265,7 +289,7 @@ def project_v2_for_client(response_data, *, profile=None, deleted=None):
         cook["drink"] *= basic["drinkCostOnce"]
 
     _project_v2_squads(topic, _V2_CLIENT_TOPIC_PATH, profile)
-    _project_v2_locked_nodes(topic)
+    _project_v2_locked_nodes(topic, profile, extra)
     _project_v2_raids(topic, _V2_CLIENT_TOPIC_PATH, profile, deleted)
     _project_v2_daily(topic)
 
@@ -485,13 +509,20 @@ class OpeningReclamationV2:
         if not active_challenge(self):
             return self._require_main_world()
 
+    def leave_interrupted_battle(self):
+        """Drop a battle whose report never came; its costs are not returned."""
+        if active_reclamation_battle(self.extra):
+            self.extra.pop(BATTLE_ATTEMPT_KEY)
+        side = self.extra.get(SPECIAL_KEY, {})
+        for kind in ("month", "race"):
+            if kind in side and "finish" not in side[kind]:
+                side.pop(kind)
+
     def _require_day_transition(self, *, challenge=False, rift=False):
         if not (rift and active_rift(self)):
             error = self._require_playable_world() if challenge else self._require_main_world()
             if error:
                 return error
-        if active_reclamation_battle(self.extra) or active_side_battle(self.extra):
-            return {"result": 1, "error": "Reclamation Algorithm battle is still active"}
         return self._require_base()
 
     def _require_base(self):
@@ -636,6 +667,7 @@ class OpeningReclamationV2:
         if error:
             return error
         game = self._game()
+        self.leave_interrupted_battle()
         if game["ap"]:
             game["ap"] = 0
         return {}
@@ -738,6 +770,7 @@ class OpeningReclamationV2:
         day = game["day"]
         if game["ap"] != 0:
             return {"result": 1, "error": "Reclamation Algorithm decisions remain"}
+        self.leave_interrupted_battle()
         if active_challenge(self):
             return challenge_next_day(self)
         is_assessment = day % self.game_const["daysBetweenAssessment"] == 0

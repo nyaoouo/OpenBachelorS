@@ -3,6 +3,7 @@ from collections import Counter
 from ....util import run_random as random
 from ....const.filepath import SANDBOX_PERM_TABLE
 from ....mission.missions import add_mission_totals
+from ....push_message import message, push
 from ....util.const_json_loader import const_json_loader
 from ...run_economy import economy
 from .progress import (
@@ -18,6 +19,25 @@ _COOK_NOTES = "sandbox_1_craft_10"
 
 def economy_error(message):
     return {"result": 1, "error": message}
+
+
+def notice(text, **reply):
+    """A reply that also shows the player a text."""
+    push(reply, message("buildingUnlockWorkshopFormula", {"alert": [{"text": text, "param": []}]}))
+    return reply
+
+
+def no_goods(detail, action, request):
+    """The goods of a refused request: the pages read these fields without a check and would throw."""
+    if action is cook_food:
+        return {"instId": "", "food": {"id": "", "sub": [], "count": 0}, "newBook": False}
+    if action is extract_drinks:
+        return {"item": item_result(detail["basicConst"]["staminaItemId"], 0)}
+    if action is craft_item:
+        return {"item": item_result(request.get("itemId"), 0), "toSquad": False}
+    if action is alchemy and request.get("recipeId") in detail["alchemyRecipeData"]:
+        return {"item": item_result(detail["alchemyRecipeData"][request["recipeId"]]["itemId"], 0)}
+    return {}
 
 
 def economy_precondition(world, *, challenge=False, rift=False):

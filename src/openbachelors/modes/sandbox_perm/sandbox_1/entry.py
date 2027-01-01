@@ -255,8 +255,11 @@ def _refresh(player_data, topic_id, timestamp):
 
 
 def _project(player_data, response_data, deleted):
-    # The login reply has always been projected without the profile.
-    project_v2_for_client(response_data, profile=None if deleted is None else player_data, deleted=deleted)
+    extra = player_data.extra_save.save_obj
+    project_v2_for_client(
+        response_data, profile=None if deleted is None else player_data, deleted=deleted,
+        extra=None if in_training(extra) else extra,
+    )
 
 
 def _story_read(player_data, story_id, response, timestamp):

@@ -202,6 +202,12 @@ def _advance(world, action, node_id=None):
 def _start_battle(world, request):
     theme, main, node_id = world.theme, world.theme["main"], request["nodeId"]
     game, node, troop, cook = main["game"], main["map"]["node"][node_id], theme["troop"], theme["cook"]
+    previous = world.extra[TRAINING].get("battle")
+    if (
+        previous and "finish" not in previous and previous["node"] == node_id
+        and previous.get("squad") == request["squadIdx"] and previous.get("day") == game["day"]
+    ):
+        return dict(previous["start"])
     raids = active_raids(main, node_id)
     stage = world.detail["stageData"][node["stageId"]]
     cost = stage["actionCostEnemyRush" if raids else "actionCost"]
@@ -215,12 +221,16 @@ def _start_battle(world, request):
     cook["drink"] -= drinks
     troop["usedChar"] = [*used, *fresh]
     battle_id = str(uuid4())
-    world.extra[TRAINING]["battle"] = {"id": battle_id, "node": node_id, "raids": raids}
-    _advance(world, "start_reclamation_battle", node_id)
-    return {
+    start = {
         "battleId": battle_id, "isEnemyRush": bool(raids), "shinyAnimals": {}, "shinyUniEnemy": [], "lureInsect": [],
         "extraRunes": [_RAID_RUNE] if raids else [],
     }
+    world.extra[TRAINING]["battle"] = {
+        "id": battle_id, "node": node_id, "raids": raids, "squad": request["squadIdx"], "day": game["day"],
+        "start": start,
+    }
+    _advance(world, "start_reclamation_battle", node_id)
+    return dict(start)
 
 
 def _finish_battle(world, request):

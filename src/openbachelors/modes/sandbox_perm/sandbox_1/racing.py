@@ -246,6 +246,7 @@ def start_race(world, request):
     payload = {"battleId": str(uuid4()), "myRacer": key, "racers": entries, "extraRunes": []}
     game["ap"] -= cost
     record_v2_decisions(world, cost)
+    world.leave_interrupted_battle()
     side["race"] = {
         "id": payload["battleId"], "node": node_id, "racer": key, "day": game["day"],
         "names": names, "start": payload,
