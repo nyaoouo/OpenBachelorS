@@ -58,7 +58,7 @@ from ..crisis_v2.login import log_in_crisis
 from ..tower.seasons import adopt_tower_choice
 from ..modes.sandbox_perm.medals import refresh_opening_reclamation_medals
 from ..modes.sandbox_perm.archive import project_reclamation_archive
-from ..retro.unlock import refresh_opening_retro_coins
+from ..retro.unlock import open_played_retros, refresh_opening_retro_coins
 from ..modes.rlv2.medals import refresh_roguelike_medals
 from ..modes.rlv2.recruit import refresh_recruit_quotes
 from ..user.checkin import refresh_opening_daily_checkin, refresh_practice_tickets
@@ -134,6 +134,7 @@ async def account_syncData(request: Request):
         refresh_activities(player_data, t)
         if CELEBRATION_BACKGROUND_START <= t < CELEBRATION_BACKGROUND_END:
             grant_opening_cosmetic(player_data, "HOME_BACKGROUND", "bg_anniversary_1", t)
+        open_played_retros(player_data, t)
         refresh_opening_retro_coins(player_data, t)
         refresh_opening_retro_backgrounds(player_data, t)
         unlock_background_music(player_data)

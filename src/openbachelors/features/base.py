@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from ..registry import Entry
@@ -28,6 +28,7 @@ class BuildInputs:
     settings: Mapping[str, object]       # requested settings after built-in normalisation; read-only
     stock: object                        # the build's stock (manifest_bytes, raw_index, index)
     graph: ResourceIndex                 # read_resource_index(stock.raw_index)
+    remote_files: Mapping[str, object] = field(default_factory=dict)  # paths of the remote_inputs, for `build` only
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,8 @@ class Feature(Entry):
     generator_tables: tuple[str, ...] = ()
     # planning a build with the switch on: (inputs) -> names of the stock members the build reads
     stock_members: Callable[[BuildInputs], tuple[str, ...]] | None = None
+    # planning a build with the switch on: () -> {name: AssetInput} of official files outside the stock
+    remote_inputs: Callable[[], dict] | None = None
     # a resource build with the switch on: (inputs, read_member) -> FeatureBuild
     build: Callable[[BuildInputs, Callable[[str], bytes]], FeatureBuild] | None = None
     # the resource manager's settings view: (desired, active_settings) -> what it shows under the setting key

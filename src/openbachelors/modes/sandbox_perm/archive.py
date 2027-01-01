@@ -34,7 +34,11 @@ def _changed(rows):
 
 def project_reclamation_archive(response_data, player_data, *, full=False):
     """Complete the collection; without its music list the client cannot open the archive page."""
+    details = const_json_loader[SANDBOX_PERM_TABLE]["detail"]
     for version in TOPICS:
+        # A topic that is switched off has no rows in the table; its saves stay as they are.
+        if version.template not in details or version.id not in details[version.template]:
+            continue
         path = (version.template, version.id)
         topic = _topic(response_data, path)
         # Reading live rows leaves empty entries in a delta.

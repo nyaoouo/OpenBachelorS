@@ -84,8 +84,8 @@ _V2_CLIENT_TOPIC_PATH = ("sandboxPerm", "template", V2_TEMPLATE, V2_TOPIC)
 _ASSESSMENT_RAIDS_PATH = ("main", "report", "settle", "detail", "enemyRush")
 
 
-def _v2_client_topic(data):
-    for key in _V2_CLIENT_TOPIC_PATH:
+def _v2_client_topic(data, path=_V2_CLIENT_TOPIC_PATH):
+    for key in path:
         data = data.get(key)
         if not isinstance(data, dict):
             return
@@ -171,8 +171,23 @@ def _project_v2_assessment_raids(topic, deleted):
             keys.extend(kind for kind in omitted if kind not in keys)
 
 
-def _project_v2_raids(topic, profile, deleted):
-    """Show every living raid with the days until it arrives; the client reads state 1 as arrived."""
+def _keep_healed_leaders(rows, saved, lost):
+    """Send leader health that a loaded day lacks as values: a list of beaten raids takes the place of `lost`."""
+    for uid, parts in lost.items():
+        if uid not in saved or "boss" not in parts or not any(count for count, _ in saved[uid]["enemy"]):
+            continue
+        row = rows.setdefault(uid, {})
+        if isinstance(parts, list):
+            row["boss"] = None
+        else:
+            row["boss"] = {**row.get("boss", {}), **{key: {"hpRatio": 10000, "modeIndex": 0} for key in parts["boss"]}}
+
+
+def _project_v2_raids(topic, path, profile, deleted, base=None):
+    """Show every living raid of the topic at `path` with the days until it arrives; state 1 means arrived.
+
+    With `base`, a raid whose way ends elsewhere never arrives.
+    """
     current = None
     for world in ("main", "rift"):
         rows = topic.get(world)
@@ -181,7 +196,7 @@ def _project_v2_raids(topic, profile, deleted):
         if not isinstance(rows, dict) or not rows:
             continue
         if current is None:
-            current = topic if profile is None else _v2_client_topic(profile.copy())
+            current = topic if profile is None else _v2_client_topic(profile.copy(), path)
         saved = current[world]["enemy"]["enemyRush"]
         beaten = [uid for uid in rows if uid in saved and not any(count for count, _ in saved[uid]["enemy"])]
         for uid in rows.keys() & saved.keys():
@@ -191,18 +206,20 @@ def _project_v2_raids(topic, profile, deleted):
             state = int(not days)
             if row["enemyRushType"] == RALLY:
                 state = 0 if saved[uid].get("wait") else 1 + state
-            elif row["enemyRushType"] == THIEF:
+            elif row["enemyRushType"] == THIEF or base is not None and row["path"][-1] != base:
                 days, state = days + 1, 0
             rows[uid] = {**row, "day": days, "state": state}
         for uid in beaten:
             del rows[uid]
         if beaten and deleted is not None:
             level = deleted
-            for key in (*_V2_CLIENT_TOPIC_PATH, world, "enemy"):
+            for key in (*path, world, "enemy"):
                 level = level.setdefault(key, {})
                 if not isinstance(level, dict):
                     return
             known = level.get("enemyRush")
+            if isinstance(known, dict):
+                _keep_healed_leaders(rows, saved, known)
             level["enemyRush"] = [*(known if isinstance(known, list) else ()), *beaten]
 
 
@@ -219,7 +236,7 @@ def _project_v2_locked_nodes(topic):
                 node["state"] = 0
 
 
-def _project_v2_squads(topic, profile):
+def _project_v2_squads(topic, path, profile):
     mission = topic.get("mission")
     rows = mission.get("squad") if isinstance(mission, dict) else None
     if not isinstance(rows, list):
@@ -228,7 +245,7 @@ def _project_v2_squads(topic, profile):
         # Expedition/Squad uses these JSON names, and "day" counts the days left.
         row["id"], row["char"] = row["expeditionId"], row["charList"]
         if "day" not in row:
-            world = topic if profile is None else _v2_client_topic(profile.copy())
+            world = topic if profile is None else _v2_client_topic(profile.copy(), path)
             row["day"] = max(0, row["endDay"] - world["main"]["game"]["day"])
 
 
@@ -247,9 +264,13 @@ def project_v2_for_client(response_data, *, profile=None, deleted=None):
         basic = table["detail"][V2_TEMPLATE][V2_TOPIC]["basicConst"]
         cook["drink"] *= basic["drinkCostOnce"]
 
-    _project_v2_squads(topic, profile)
+    _project_v2_squads(topic, _V2_CLIENT_TOPIC_PATH, profile)
     _project_v2_locked_nodes(topic)
-    _project_v2_raids(topic, profile, deleted)
+    _project_v2_raids(topic, _V2_CLIENT_TOPIC_PATH, profile, deleted)
+    _project_v2_daily(topic)
+
+
+def _project_v2_daily(topic):
     daily = topic
     for key in ("main", "report", "daily"):
         daily = daily.get(key)

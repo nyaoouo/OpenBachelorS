@@ -277,6 +277,9 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
     shop_name, shop_input, shop_reason = _shop_input(sources, stock, names)
     members = {name: sources.input_for_member(stock, name) for name in _ticked(sorted(names))}
     history_remotes = history_remote_inputs(window) if window is not None else {}
+    for feature in _active_features(settings):
+        if feature.remote_inputs is not None:
+            history_remotes.update(feature.remote_inputs())
     covers = load_cover_store() if home_bundle_definitions() else CoverInputs()
     startup_progress.tick()
     return _BuildPlan(window, members, histories, history_remotes, catalog, pool_ids, inertia_name, inertia_input,
@@ -583,7 +586,7 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
     startup_progress.tick()
     weekly = weekly_patch(stock.index, members.__getitem__, enabled=settings["weeklySupply"])
     startup_progress.tick()
-    inputs = BuildInputs(MappingProxyType(settings), stock, plan.graph)
+    inputs = BuildInputs(MappingProxyType(settings), stock, plan.graph, remote_files)
     feature_builds = []
     gates = []
     for feature in _active_features(settings):

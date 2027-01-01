@@ -4,7 +4,8 @@ from ....util import run_random as random
 from ....util.const_json_loader import const_json_loader
 
 
-_LAYOUTS = "data/opening_reclamation_v2_layouts.json"
+# One file per topic of this template; their level ids differ.
+_LAYOUTS = ("data/opening_reclamation_v2_layouts.json", "data/act1sandbox_layouts.json")
 # Refresh rules of the level files.
 BATTLE, DAY, WEEK, SEASON = "A", "D", "W", "S"
 _BREAKABLE = (
@@ -22,8 +23,10 @@ _LEADERS = (
 
 
 def _level(stage):
-    levels = const_json_loader[_LAYOUTS]
-    return levels[stage["id"]].copy() if stage["id"] in levels else None
+    for path in _LAYOUTS:
+        if stage["id"] in const_json_loader[path]:
+            return const_json_loader[path][stage["id"]].copy()
+    return None
 
 
 def _rows(stage, key):

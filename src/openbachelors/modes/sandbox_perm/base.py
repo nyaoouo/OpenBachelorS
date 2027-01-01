@@ -35,6 +35,8 @@ class Topic(Entry):
     shop_name: str
     # reward tiers of that shop, each a tuple of good rows
     shop: tuple
+    # of a local topic: () -> True while the published client tables hold it; its rows are then in the server's table
+    available: Callable[[], bool] | None = None
     # login, idempotent, after the other repairs: (player_data, timestamp)
     synced: Callable[[object, int], None] | None = None
     # /story/finishStory, for any story: (player_data, story_id, response, timestamp)
