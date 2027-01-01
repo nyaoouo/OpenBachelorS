@@ -329,9 +329,30 @@ def extra_temp_rarities(theme, relic_ids):
     return tiers
 
 
+# the kinds of temporary recruits among the types of a recruit option
+VISITOR_TYPES = ("FREE", "THIRD", "THIRD_LOW")
+
+
 def is_obtainable(char_id):
     definition = const_json_loader[CHARACTER_TABLE][char_id]
     return "isNotObtainable" not in definition or not definition["isNotObtainable"]
+
+
+def _recruit_presets():
+    return const_json_loader[ROGUELIKE_TOPIC_TABLE]["constant"]["predefinedChars"]
+
+
+def may_visit(char_id):
+    """Whether an operator can come as a temporary recruit: the ones the table marks, and the 精英干员."""
+    presets = _recruit_presets()
+    marked = presets[char_id]["canBeFree"] if char_id in presets else is_obtainable(char_id)
+    return marked or char_id in economy("recruit.elite_operators")
+
+
+def visitor_type(char_id):
+    """The kind the client shows a temporary recruit as: FREE, THIRD for 精英干员, THIRD_LOW for 预备干员."""
+    presets = _recruit_presets()
+    return presets[char_id]["recruitType"] if char_id in presets else "FREE"
 
 
 def owned_local_operators(roster, professions):

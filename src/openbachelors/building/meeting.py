@@ -379,7 +379,10 @@ def equip_opening_clues(player_data, clue_id, timestamp):
     count = 0
     for field in ("receiveStock", "ownStock"):
         stock = stocks[field]
-        for clue in stock:
+        candidates = stock
+        if clue_id is None and field == "receiveStock":
+            candidates = sorted(stock, key=lambda clue: clue["ts"])
+        for clue in candidates:
             if clue_id is not None and clue["id"] != clue_id:
                 continue
             kind = clue["type"]

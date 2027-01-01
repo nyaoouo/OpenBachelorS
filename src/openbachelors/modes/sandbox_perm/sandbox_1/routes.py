@@ -41,6 +41,7 @@ from . import racing as opening_v2_racing
 from . import rift as opening_v2_rift
 from . import special as opening_v2_special
 from . import training
+from .runes import season_rune
 from ....util.player_data import player_data_decorator
 from ..topic_routes import TopicRoute
 
@@ -194,9 +195,6 @@ class SandboxBasicManager:
 
         stage["building"] = node_building_lst
 
-    # code only for sandbox_1
-    FOOD_SUB_RUNE_DICT = ConstJson({"sandbox_1_puree": "battle_sub_atk_15"})
-
     def sandboxPerm_sandboxV2_eatFood(self):
         char_num_id = self.request_json["charInstId"]
 
@@ -236,8 +234,9 @@ class SandboxBasicManager:
         food_rune_lst.append(food_rune)
 
         for food_sub in food_sub_lst:
-            if food_sub in self.FOOD_SUB_RUNE_DICT:
-                food_sub_rune = self.FOOD_SUB_RUNE_DICT[food_sub]
+            if food_sub_rune := season_rune(
+                sandbox_perm_table["detail"]["SANDBOX_V2"][self.topic_id], food_sub
+            ):
                 food_rune_lst.append(food_sub_rune)
 
         self.player_data["sandboxPerm"]["template"]["SANDBOX_V2"][self.topic_id][

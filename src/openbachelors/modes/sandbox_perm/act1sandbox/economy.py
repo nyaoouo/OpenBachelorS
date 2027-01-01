@@ -11,6 +11,7 @@ from ..sandbox_1.base import PLACE, _apply_operation
 from ..sandbox_1.battle import _carried_items, _persistent_buildings, _settle_carried
 from ..sandbox_1.economy import _ingredient_counts, add_balance, add_food_stack, can_afford, debit
 from ..sandbox_1.routes import SandboxBasicManager
+from ..sandbox_1.runes import season_rune
 from . import raids, tech, visitors
 from .goods import PREFIX, gain
 from .parts import Part
@@ -134,14 +135,6 @@ def extract(world, request):
     return {"item": {"id": basic["staminaItemId"], "count": bottles}}
 
 
-def _season_rune(world, item):
-    """The rune of a seasoning: the one with the effect text of its row."""
-    text = world.detail["foodMatData"][item]["buffDesc"]
-    return next(
-        key for key, row in world.detail["runeDatas"] if key.startswith("battle_sub_") and row["description"] == text
-    )
-
-
 def eat_food(world, request):
     if refused := world.refused():
         return refused
@@ -152,7 +145,7 @@ def eat_food(world, request):
     dish, seasonings = stored[key]["id"], stored[key]["sub"].copy()
     # A meal lasts for the run, until the next one of this operator replaces it.
     world.theme["troop"]["food"][inst_id] = {"id": dish, "sub": seasonings, "day": -1}
-    world.theme["buff"]["rune"]["char"][inst_id] = [dish, *(_season_rune(world, item) for item in seasonings)]
+    world.theme["buff"]["rune"]["char"][inst_id] = [dish, *(season_rune(world.detail, item) for item in seasonings)]
     stored[key]["count"] -= 1
     energy = rules()["foodStamina"]
     if dish in energy:

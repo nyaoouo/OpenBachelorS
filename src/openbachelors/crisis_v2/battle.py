@@ -24,6 +24,7 @@ from .snapshot import (
 from ..building.visit import record_opening_assist_clear
 from ..quest.stage import COMPLETE, FAILED, PASSED
 from ..medals.crisis_v2 import judge_crisis_medals, record_assist_win
+from ..mission.missions import record_opening_mission_progress
 from ..push_message import message, push
 
 
@@ -247,6 +248,7 @@ def settle_opening_crisis_battle(player_data, summary, timestamp):
             if not is_classic:
                 record_assist_win(player_data, attempt["seasonId"])
             record_opening_assist_clear(player_data, {"usedAssist": True}, outcome)
+            record_opening_mission_progress(player_data, "StageWithAssistChar")
 
     extra[CRISIS_LAST_SETTLEMENT] = {
         "battleId": attempt["battleId"],

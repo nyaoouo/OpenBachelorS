@@ -3,7 +3,7 @@ from collections import Counter
 from ...const.filepath import RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
-from ..run_economy import economy_values
+from ..run_economy import economy_values, floor_value
 from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
 from .progress import season_rules
@@ -128,10 +128,11 @@ def _bank_fields(current, theme, bank, withdrawal, *, shop=None):
     config = _theme_config(theme)
     constants = config["gameConst"]
     # Read by season: the bank is also refreshed outside a run's requests.
-    limit, highest_cost = constants["bankDrawLimit"], economy_values("rlv2", theme)["bank.withdraw_cost_most"]
+    limit, costs = constants["bankDrawLimit"], economy_values("rlv2", theme)["bank.withdraw_costs"]
+    highest_cost = costs[-1]
     if (terms := theme_of(theme).bank_terms) is not None:
         limit, highest_cost = terms(current)
-    cost = min(withdrawn + 1, highest_cost) if shop_key is not None else 1
+    cost = min(floor_value(costs, withdrawn + 1), highest_cost) if shop_key is not None else 1
     open_bank = bank["show"] and game["mode"] == "NORMAL" and not game["predefined"]
     can_withdraw = any(
         reward["rewardType"] == "UNLOCK_WITHDRAW"
@@ -427,6 +428,12 @@ def roguelike_experience_gain(player_data, experience):
     )
 
 
+def reward_point_factor(player_data):
+    """Settlement: how many points of the reward track one point of score is worth, by the talents of the run."""
+    talents = player_data.extra_save.save_obj.get(RUN_TALENTS, {})
+    return 1 + talents.get("display_grow_point", 0) / 100
+
+
 def settle_roguelike_meta(player_data, brief, score):
     theme = brief["theme"]
     progress = player_data["rlv2"]["outer"][theme]
@@ -435,12 +442,11 @@ def settle_roguelike_meta(player_data, brief, score):
     points_before = buff["pointOwned"]
     extra = player_data.extra_save.save_obj
     had_talent_snapshot = RUN_TALENTS in extra
-    values = extra.pop(RUN_TALENTS, {})
+    extra.pop(RUN_TALENTS, None)
     extra.pop(BANK_WITHDRAWN, None)
     if score > 0:
-        growth = int(score * (1 + values.get("display_grow_point", 0) / 100) + 0.5)
         cap = _talent_point_cap(theme) * _talent_point_ratio(theme)
-        score_after = min(score_before + growth, cap)
+        score_after = min(score_before + score, cap)
         if score_after > score_before:
             buff["score"] = score_after
         _sync_talent_points(theme, progress)

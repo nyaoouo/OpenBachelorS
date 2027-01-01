@@ -34,6 +34,7 @@ ENTRY = Theme(
     modules=(fragment.ENTRY, disaster.ENTRY, node_upgrade.ENTRY),
     timed_endings=None,
     later_costs=True,
+    random_set_ticket="vip",
     # PRTS: they play on the lowest difficulty without its weaker enemies.
     investigation_difficulty=False,
     extra_pickup_items=("rogue_4_max_weight",),
@@ -46,6 +47,7 @@ ENTRY = Theme(
     most_floors_passed=7,
     resume_run=Rlv2Theme4BasicManager.restore_modules,
     relic_unlocks=RELIC_UNLOCKS,
+    unlock_points=25,
     drop_pools=DROP_POOLS,
     gift_pools=GIFT_POOLS,
     bank_per_shop=True,

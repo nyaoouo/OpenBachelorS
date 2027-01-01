@@ -286,7 +286,9 @@ def _lines_left(left, what):
 
 
 CONDITIONS = (
-    UnlockCondition(id="ending", pattern=r"完成(?:一次)?游戏结局", proven=_endings_proven),
+    UnlockCondition(
+        id="ending", pattern=r"完成(?:一次)?游戏结局|通关结局(?P<need>\d+)次", proven=_endings_proven,
+    ),
     UnlockCondition(id="squad_ending", pattern=r"选择【(?P<what>.+?分队)】完成游戏结局", proven=_squad_ending_proven),
     UnlockCondition(id="boss", pattern=r"累计击败领袖【(?P<what>.+)】(?P<need>\d+)次", proven=_boss_proven),
     UnlockCondition(
@@ -435,7 +437,7 @@ UNLOCK_CONDITIONS: Registry[UnlockCondition] = Registry("rlv2-unlock-conditions"
 
 def parse(desc):
     """(condition id, what, need) of a condition text, None when no entry reads it."""
-    text = re.sub(r"^(?:【内容拓展 · .】后，)?(?:在多局游戏中)?", "", desc.replace("\n", ""))
+    text = re.sub(r"^(?:【内容拓展\s*·\s*.】后，)?(?:在多局游戏中)?", "", desc.replace("\n", ""))
     for entry in UNLOCK_CONDITIONS:
         if entry.pattern and (found := re.fullmatch(entry.pattern, text)):
             groups = found.groupdict()
@@ -451,7 +453,7 @@ def _theme_conditions(theme_id):
     return {
         item_id: hidden.get(item_id) or parse(item["unlockCondDesc"])
         for item_id, item in detail["items"]
-        if item["type"] in ("RELIC", "TOTEM") and item["unlockCondDesc"] not in ("", None)
+        if item["type"] in ("RELIC", "TOTEM", "FRAGMENT") and item["unlockCondDesc"] not in ("", None)
     }
 
 

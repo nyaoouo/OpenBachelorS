@@ -12,6 +12,7 @@ from .init_support import INIT_SUPPORT
 from .memory import memory_floors
 from .monthly import MONTHLY
 from .relic_pool import relic_pool
+from .relic_unlocks import RELIC_UNLOCKS
 from .residents import ROAMING_STAGES, STRONGHOLD_STAGES
 from .routes import router
 from .rules import BLACKFLOW_PORTAL
@@ -33,10 +34,12 @@ ENTRY = Theme(
     ending_lists=ENDING_LISTS,
     modules=(grid_zone.ENTRY, weather.ENTRY, scrap.ENTRY),
     boss_endings={"boss_cadejo": "ro6_ending_1"},
-    floor_two_score=40,
+    first_floor_score=40,
     timed_endings=("ro6_ending_1", "ro6_ending_2", "ro6_ending_3", "ro6_ending_4"),
     later_costs=True,
+    random_set_ticket="vip",
     relic_pool=relic_pool,
+    relic_unlocks=RELIC_UNLOCKS,
     hope_rules=((13, ("TIER_5",), 1, "non_initial"), (15, ("TIER_6",), 1, "non_initial")),
     bank_per_shop=True,
     bank_closed=bank_closed,

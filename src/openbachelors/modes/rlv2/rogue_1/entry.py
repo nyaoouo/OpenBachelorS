@@ -39,6 +39,8 @@ ENTRY = Theme(
     investigation_talents=False,
     floor_route=floor_route,
     relic_unlocks=RELIC_UNLOCKS,
+    unlock_points=25,
+    bank_per_shop=True,
     medal_facts={"capsule_gain": "Rlv2GainCapsule"},
 )
 """rogue_1 傀影与猩红孤钻."""

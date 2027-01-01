@@ -52,9 +52,6 @@ def _clear_slots(player_data, timestamp):
             slots[slot_id] = {
                 "state": 0, "level": 0, "roomId": "NONE", "charInstIds": [], "completeConstructTime": -1,
             }
-        if labor["value"] >= labor["maxValue"]:
-            # A full stock has an old clock, which would at once fill the new room.
-            labor["lastUpdateTime"], labor["processPoint"] = timestamp, 0
         labor["maxValue"] += definition["provideLabor"]
 
 

@@ -1,0 +1,6 @@
+[
+  {"target": "/0", "class": "用户裁定", "source": "Preserve MissC once per opening profile. Original body and reward in display_meta_table.mailArchiveData.mailArchiveInfoDict.mail_special_2025_1.", "recorded": "2027-01-01"},
+  {"target": "/1", "class": "官方公告", "source": "2019-10-24-2019104663 section 三 新手博士合成玉补给. Amount from open_server_table.constant.firstDiamondShardMailCount. Local mail id and copy, once per new or existing opening save.", "recorded": "2027-01-01"},
+  {"target": "/2", "class": "官方公告", "source": "2021-04-24-2021049228 section 十一 纪念活动奖励常驻. One four-choice voucher, 30-day mail. Local id and copy.", "recorded": "2027-01-01"},
+  {"target": "/3", "class": "官方公告", "source": "2021-04-24-2021049228 section 十二 新手博士常驻活动追加. One voucher_recruitR5_pick1803, 30-day mail. Local id and copy.", "recorded": "2027-01-01"}
+]

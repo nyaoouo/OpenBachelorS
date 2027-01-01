@@ -12,8 +12,6 @@ from .skin_reward import grant_opening_skin
 CHECKIN_TABLE = RES_EXCEL_DIRPATH + "checkin_table.json"
 OPEN_SERVER_TABLE = RES_EXCEL_DIRPATH + "open_server_table.json"
 DAILY_CHECKIN_DAY = "opening_daily_checkin_day"
-PRACTICE_TICKET_DAY = "opening_practice_ticket_day"
-DAILY_PRACTICE_TICKETS = 30
 DAILY_CHECKIN_MONTH = "opening_daily_checkin_month"
 BUNDLE_TABLE = "data/opening_shop_bundles.json"
 # 推断 (PRTS 采购中心/组合包 revid 439177): the pack is bought once within 14 days of the registration day, and
@@ -57,16 +55,6 @@ def refresh_opening_daily_checkin(player_data, now):
 
     repair_newbie_choose_packs(player_data, now)
     return group
-
-
-def refresh_practice_tickets(player_data, now):
-    """Practice tickets come back to 30 every day; a larger stock stays."""
-    extra = player_data.extra_save.save_obj
-    if extra.get(PRACTICE_TICKET_DAY, -1) < mission_day(now):
-        extra[PRACTICE_TICKET_DAY] = mission_day(now)
-        status = player_data["status"]
-        if status["practiceTicket"] < DAILY_PRACTICE_TICKETS:
-            status["practiceTicket"] = DAILY_PRACTICE_TICKETS
 
 
 def claim_opening_daily_checkin(player_data, now):

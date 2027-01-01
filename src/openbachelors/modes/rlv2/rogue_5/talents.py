@@ -77,8 +77,8 @@ class TalentRoute:
         """秉烛篇: the candle of the first way into 岁兽残识."""
         return int(self.has_talent(SKY_CANDLE_TALENT))
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
-        super().start_run(rlv2_obj, progress, detail, recruit_groups)
+    def start_run(self, rlv2_obj, progress, detail):
+        super().start_run(rlv2_obj, progress, detail)
         talents = self.player_data.extra_save.save_obj[RUN_TALENTS]
         if "display_divinationkit" in talents:
             grant_divination_kit(rlv2_obj, talents["display_divinationkit"])

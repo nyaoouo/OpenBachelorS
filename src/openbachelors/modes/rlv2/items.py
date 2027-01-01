@@ -27,6 +27,9 @@ STARTING_PROFESSIONS = {
     "recruit_group_4": ("pioneer", "support", "special"),
     "recruit_group_5": ("tank", "caster", "medic"),
 }
+RANDOM_RECRUIT_GROUP = "recruit_group_random"
+FRONTLINE = ("pioneer", "warrior", "tank", "special")
+RANGED = ("sniper", "caster", "medic", "support")
 DIRECT_RESOURCES = {
     "GOLD": "gold",
     "SHIELD": "shield",

@@ -2,6 +2,7 @@
 from functools import lru_cache
 import json
 import logging
+from math import ceil, isfinite
 from pathlib import Path
 import random
 import re
@@ -21,7 +22,24 @@ from .base import get_gacha_char_obj, gacha_error
 
 
 RECRUIT_SETTINGS_PATH = Path("admin_data/recruit_settings.json")
+RECRUIT_SPEED_PATH = Path("admin_data/recruit_speed.json")
+MAX_RECRUIT_MULTIPLIER = 100
 logger = logging.getLogger(__name__)
+
+
+def recruit_multiplier():
+    try:
+        settings = json.loads(RECRUIT_SPEED_PATH.read_bytes())
+    except FileNotFoundError:
+        return 1
+    except (OSError, ValueError) as error:
+        logger.warning("Could not load recruitment speed: %s", error)
+        return 1
+    rate = settings.get("multiplier") if isinstance(settings, dict) else None
+    if type(rate) in (int, float) and 1 <= rate <= MAX_RECRUIT_MULTIPLIER and isfinite(rate):
+        return rate
+    logger.warning("Invalid recruitment speed multiplier")
+    return 1
 
 
 def load_guaranteed_senior_tags() -> bool:
@@ -389,9 +407,11 @@ class OpeningNormalGachaManager(NormalGachaSimpleManager):
         status["recruitLicense"] -= 1
         self.slot["state"] = 2
         self.slot["startTs"] = now
+        # Tag retention and the rarity range still use the time chosen on the dial.
         self.slot["durationInSec"] = duration
-        self.slot["maxFinishTs"] = now + duration
-        self.slot["realFinishTs"] = now + duration
+        finish = now + ceil(duration / recruit_multiplier())
+        self.slot["maxFinishTs"] = finish
+        self.slot["realFinishTs"] = finish
         self.slot["selectTags"] = [{"tagId": tag, "pick": 1} for tag in tags]
         record_opening_mission_progress(self.player_data, "NormalGacha")
 

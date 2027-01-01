@@ -1,4 +1,5 @@
 """rogue_6 沉沦者的黑流树海: relic-pool unlocks and gifts."""
+from ..relic_unlock import UNLOCKED_RELICS
 from .rules import BLACKFLOW_RULES, BLACKFLOW_SILVER_SEAL, BLACKFLOW_SILVER_SEAL_UNLOCKED
 
 
@@ -14,33 +15,8 @@ BLACKFLOW_BAND_RELICS = {
     "rogue_6_band_9": "rogue_6_relic_legacy_101",
     "rogue_6_band_10": "rogue_6_relic_hand_7",
 }
-
-
+# rules of a run from before relic_unlocks.py: the locked relics open to it
 BLACKFLOW_UNLOCKED_RELICS = "unlockedRelics"
-# unlockCondDesc of the locked relics whose condition the server records; PRTS shows the ones printed as ？？？.
-BLACKFLOW_UNLOCKS = {
-    ("ending", "ro6_ending_1"): ("fight_23",),
-    ("ending", "ro6_ending_2"): ("legacy_11", "cargo_5", "cargo_6"),
-    ("ending", "ro6_ending_3"): ("fight_10",),
-    ("clears", 1): ("fight_3", "fight_4", "fight_5", "fight_6"),
-    ("clears", 2): ("fight_12",),
-    ("clears", 3): ("legacy_93",),
-    ("clears", 4): ("fight_16", "fight_17"),
-    ("clears", 5): ("legacy_104", "fight_20"),
-    ("clears", 6): ("legacy_82", "legacy_90"),
-    ("clears", 7): ("legacy_119", "legacy_120", "legacy_121"),
-    ("clears", 8): ("legacy_52",),
-    ("clears", 9): ("legacy_137", "legacy_138", "legacy_139", "legacy_140"),
-    ("clears", 10): ("artifact_1", "artifact_6"),
-    ("wins", 20): ("legacy_125",),
-    ("wins", 40): ("legacy_126",),
-    ("wins", 60): ("legacy_127",),
-    # Two wins over one general, in any version of his battle: 汉科, 德莱昂, 埃尔伯特.
-    ("boss", "ro6_b_1"): ("fight_9",),
-    ("boss", "ro6_b_2"): ("legacy_97",),
-    ("boss", "ro6_b_3"): ("legacy_4",),
-    ("zone", "zone_1"): ("legacy_110",),
-}
 BLACKFLOW_SMALL_GIFT = "rogue_6_relic_legacy_50"
 BLACKFLOW_SMALL_GIFT_DRAW_COUNT = 3
 BLACKFLOW_SMALL_GIFT_UNLOCKED = "smallGiftUnlocked"
@@ -71,26 +47,6 @@ def band_relics_eligible(theme, record):
             if _band_completed_ending(theme, record, band)]
 
 
-def history_unlocked_relics(theme, record, zones):
-    """Locked relics whose condition the account's Blackflow history meets; `zones` are the floors passed."""
-    normal = record.get("endingCnt", {}).get("NORMAL", {})
-    endings = {ending: normal[ending] for ending, _ in theme["endings"] if ending in normal and normal[ending] > 0}
-    stages = record.get("stageCnt", {})
-    clears, wins = sum(endings.values()), sum(stages.values())
-    met = {
-        "ending": endings.__contains__,
-        "clears": lambda count: clears >= count,
-        "wins": lambda count: wins >= count,
-        "boss": lambda boss: sum(n for stage, n in stages.items() if f"{stage}_".startswith(f"{boss}_")) >= 2,
-        "zone": lambda zone: clears > 0 or zone in zones,
-    }
-    return sorted(
-        f"rogue_6_relic_{suffix}"
-        for (kind, value), suffixes in BLACKFLOW_UNLOCKS.items() if met[kind](value)
-        for suffix in suffixes
-    )
-
-
 def relic_pool(run_progress):
     """The unlocked drops and route-relic visibility captured at the start of this run."""
     if (rules := run_progress.get(BLACKFLOW_RULES)) is None:
@@ -110,7 +66,7 @@ def relic_pool(run_progress):
     )
     unlocked.update(item_id for item_id in BLACKFLOW_BAND_RELICS.values() if item_id in band_relics)
     # Only new ordinary runs record their unlocks. An empty record still makes route relics visible.
-    return frozenset(unlocked), BLACKFLOW_UNLOCKED_RELICS in rules
+    return frozenset(unlocked), UNLOCKED_RELICS in run_progress or BLACKFLOW_UNLOCKED_RELICS in rules
 
 
 def small_gift_unlock(theme, record):

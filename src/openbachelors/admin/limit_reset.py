@@ -17,7 +17,7 @@ def limit_reset_features():
 
 
 async def reset_player_limits(player_id, period):
-    """Reset the daily or weekly limits of one save; it takes effect at the next login."""
+    """Reset the selected limits of one save for its next login."""
     path = existing_player_path(player_id)
     async with get_opening_profile_lock(path):
         profile = await load_existing_player(path)

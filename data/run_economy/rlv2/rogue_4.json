@@ -1,4 +1,5 @@
 {
+  "bank.withdraw_costs": {"value": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "source": "prts"},
   "floor.length": {"value": [4, 5, 6, 6, 7], "source": "local, after the floor table of wiki.gg, whose floor V has eight columns with 命运所指"},
   "floor.first_cells": {"value": [2, 3, 3, 3, 3], "source": "local, after the floor table of wiki.gg"},
   "floor.kind_weights": {"value": [{"battle": 38, "elite": 8, "incident": 34, "rest": 4, "wish": 6, "shop": 10}, {"battle": 30, "elite": 14, "incident": 25, "rest": 9, "expedition": 8, "sacrifice": 6, "shop": 8}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "wish": 5, "expedition": 5, "sacrifice": 5, "shop": 8, "duel": 0}, {"battle": 28, "elite": 17, "incident": 23, "rest": 9, "expedition": 6, "sacrifice": 6, "shop": 8, "duel": 0}, {"battle": 28, "elite": 18, "incident": 23, "rest": 10, "wish": 6, "sacrifice": 5, "shop": 10, "duel": 0}], "source": "local, the shared estimate; floor IV without 得偿所愿, which has a column of its own there; a 狭路相逢 stands by duel.floor_chance alone"},

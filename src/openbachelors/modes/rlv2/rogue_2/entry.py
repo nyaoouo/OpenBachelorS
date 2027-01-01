@@ -44,6 +44,7 @@ ENTRY = Theme(
     most_floors_passed=7,
     floor_route=floor_route,
     relic_unlocks=RELIC_UNLOCKS,
+    unlock_points=25,
     drop_pools={TICKET_POOL: draw_ticket},
     resume_run=repair_run,
 )

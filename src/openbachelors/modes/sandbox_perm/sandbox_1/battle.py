@@ -40,7 +40,7 @@ from .rift import (
 )
 from .rift_animals import place_rift_animals, rift_animals
 from .rift_registry import RIFTS, rift_on_map, variant_rift
-from .runes import refresh_v2_runes
+from .runes import refresh_v2_runes, supply_runes
 from .talks import read_talks
 from .town_mission import TOWNS
 from .upgrades import refresh_block_upgrades
@@ -222,6 +222,8 @@ def start_reclamation_battle(world, manager):
     manager.response = start
     if not market_visit:
         manager.calc_extra_rune()
+    if not rift and not market_visit:
+        start["extraRunes"].extend(supply_runes(manager.player_data, world.theme, world.detail))
     refresh_v2_runes(world)
     refresh_block_upgrades(world, dungeon, node_id)
     roll_layout(dungeon["stage"]["node"][node_id], (BATTLE,))

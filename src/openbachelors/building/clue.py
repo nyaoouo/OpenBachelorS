@@ -110,6 +110,11 @@ def _recipient_room(friend):
         return meeting[1]
 
 
+def _sent_today(row, timestamp):
+    # The shared gift keeps its expiry, including after the recipient collects it.
+    return mission_day(row["clue"]["ts"] - CLUE_LIFETIME) == mission_day(timestamp)
+
+
 def friend_clue_info(profile, state, viewer, peer, timestamp):
     room = _recipient_room(profile)
     board = [kind for kind, _ in mapping_items(room["board"])] if room is not None else []
@@ -119,7 +124,7 @@ def friend_clue_info(profile, state, viewer, peer, timestamp):
             continue
         if row["sender"] == peer and row["target"] == viewer:
             received += 1
-        if row["sender"] == viewer and row["target"] == peer:
+        if row["sender"] == viewer and row["target"] == peer and _sent_today(row, timestamp):
             sent.append(row["clue"]["type"])
     return {"board": board, "clueSendToMe": received, "clueReceiveFromMe": sent}
 
@@ -167,21 +172,33 @@ def publish_duplicate_clues(player_data, room, timestamp):
     for clue in room["ownStock"].copy():
         if not clue["inUse"]:
             stock.setdefault(clue["type"], []).append(clue)
+    recipients = {kind: [] for kind, clues in stock.items() if len(clues) > 1}
+    if not recipients:
+        return {"count": 0, "soptAdd": 0}
     state, uid = social_context(player_data)
-    count = 0
+    delivered = {
+        (row["target"], row["clue"]["type"]) for row in state.get(CLUE_DELIVERIES, {}).values()
+        if row["sender"] == uid and _sent_today(row, timestamp)
+    }
+    sent = {}
     for friend_id in friend_ids(state, uid):
-        if not any(len(clues) > 1 for clues in stock.values()):
-            break
         friend = profile_by_uid(state, friend_id)
         target = _recipient_room(friend)
         if target is None:
             continue
         pending = pending_opening_clues(friend, state, friend_id, timestamp)
         waiting = {gift["type"] for gift in pending.values()}
-        for kind, clues in stock.items():
-            if len(clues) > 1 and kind not in target["board"] and kind not in waiting:
-                _queue_gift(state, uid, player_data["status"], friend_id, clues.pop(), timestamp)
-                count += 1
+        for kind, candidates in recipients.items():
+            if kind not in target["board"] and kind not in waiting and (friend_id, kind) not in delivered:
+                candidates.append(friend_id)
+                sent[friend_id] = 0
+    # Give the least widely needed clues first so the others can reach different friends.
+    for kind in sorted(recipients, key=lambda key: len(recipients[key])):
+        clues = stock[kind]
+        for friend_id in sorted(recipients[kind], key=sent.get)[:len(clues) - 1]:
+            _queue_gift(state, uid, player_data["status"], friend_id, clues.pop(), timestamp)
+            sent[friend_id] += 1
+    count = sum(sent.values())
     if count:
         write_opening_profile(OPENING_SOCIAL_PATH, state)
         reconcile_opening_clue_transfers(player_data, room, timestamp)

@@ -52,7 +52,7 @@ def grant_building_tutorial_kit(player_data):
 
 
 def refresh_building_labor(labor, timestamp):
-    if labor["value"] >= labor["maxValue"] or timestamp <= labor["lastUpdateTime"]:
+    if timestamp <= labor["lastUpdateTime"]:
         return
     interval = const_json_loader[BUILDING_DATA]["laborRecoverTime"]
     elapsed = timestamp - labor["lastUpdateTime"]
@@ -62,7 +62,7 @@ def refresh_building_labor(labor, timestamp):
     if value != labor["value"]:
         labor["value"] = value
     labor["lastUpdateTime"] = timestamp
-    labor["processPoint"] = 0 if value == labor["maxValue"] else remainder
+    labor["processPoint"] = remainder
 
 
 def sync_opening_control(player_data, context):
@@ -127,9 +127,6 @@ def pay_room_cost(player_data, items, drones, timestamp, extra_capacity=0):
             return building_error("Not enough building materials", "building_materials_insufficient")
     for _, item in items:
         inventory[item["id"]] -= item["count"]
-    if drones and labor["value"] == labor["maxValue"]:
-        labor["lastUpdateTime"] = timestamp
-        labor["processPoint"] = 0
     if extra_capacity:
         labor["maxValue"] += extra_capacity
     if drones or extra_capacity:
@@ -158,8 +155,6 @@ def buy_opening_labor(player_data, cost_ap, timestamp):
     if ap >= status["maxAp"] > status["ap"]:
         status["lastApAddTime"] = timestamp
     labor["value"] += units
-    if labor["value"] == labor["maxValue"]:
-        labor["processPoint"] = 0
     return {}
 
 

@@ -70,10 +70,13 @@ def _units(run, pool):
     tiers = {tier: shop.candidates(run, items=True, tier=int(tier)) for tier in pool["itemTiers"]}
     totals = {tier: sum(found.values()) for tier, found in tiers.items() if found}
     whole = lcm(*totals.values())
-    return {
+    drawn = {
         pieces.catalog()[identifier].chess_id: pool["itemTiers"][tier] * count * whole // totals[tier]
         for tier, found in tiers.items() for identifier, count in found.items()
     }
+    # Single items beside the tiers, also ones the shop does not sell.
+    single = pool["items"].copy() if "items" in pool else {}
+    return drawn | {chess_id: weight * whole for chess_id, weight in single.items()}
 
 
 def _new_choice(run):

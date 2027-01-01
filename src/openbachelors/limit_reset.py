@@ -1,4 +1,4 @@
-"""Reset of the daily and weekly limits: each module frees what its part of an account has used up."""
+"""Period limits that the admin can reset on a saved account."""
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -14,6 +14,10 @@ class LimitReset(Entry):
     day: Callable[[object, int], None] | None = None
     # the admin resets the weekly limits, after every `day`: (player_data, timestamp)
     week: Callable[[object, int], None] | None = None
+    # the admin resets only monthly limits: (player_data, timestamp)
+    month: Callable[[object, int], None] | None = None
+    # the admin resets only seasonal limits: (player_data, timestamp)
+    season: Callable[[object, int], None] | None = None
 
 
 def set_back(row, key, limit):
@@ -29,11 +33,13 @@ def _entries():
     from .gacha import limit_reset as gacha
     from .mission import limit_reset as mission
     from .modes.auto_chess_perm import limit_reset as auto_chess_perm
+    from .modes.rlv2 import limit_reset as rlv2
     from .retro import limit_reset as retro
     from .shop import limit_reset as shop
     from .social import limit_reset as social
     from .special_operator import limit_reset as special_operator
     from .stages import siracusa_map
+    from .tower import limit_reset as tower
     from .user import limit_reset as user
 
     return (
@@ -49,6 +55,8 @@ def _entries():
         auto_chess_perm.ENTRY,
         siracusa_map.LIMIT_RESET,
         activities.ENTRY,
+        rlv2.ENTRY,
+        tower.ENTRY,
     )
 
 
@@ -56,11 +64,9 @@ LIMIT_RESETS: Registry[LimitReset] = Registry("limit reset", _entries)
 
 
 def reset_limits(player_data, period, timestamp):
-    """Make the save as if the last daily reset had not been seen yet, with "week" the weekly one too."""
-    for hook in LIMIT_RESETS.hooks("day"):
-        hook(player_data, timestamp)
-    if period == "week":
-        for hook in LIMIT_RESETS.hooks("week"):
+    """Only a weekly reset also resets daily limits."""
+    for moment in (("day", "week") if period == "week" else (period,)):
+        for hook in LIMIT_RESETS.hooks(moment):
             hook(player_data, timestamp)
 
 
@@ -68,5 +74,7 @@ def limit_reset_names():
     """The names of what each period resets."""
     return {
         "day": [entry.name for entry in LIMIT_RESETS if entry.day is not None],
-        "week": [entry.name for entry in LIMIT_RESETS],
+        "week": [entry.name for entry in LIMIT_RESETS if entry.day is not None or entry.week is not None],
+        "month": [entry.name for entry in LIMIT_RESETS if entry.month is not None],
+        "season": [entry.name for entry in LIMIT_RESETS if entry.season is not None],
     }

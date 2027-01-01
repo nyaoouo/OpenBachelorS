@@ -1,0 +1,22 @@
+[
+  {"mail_id": 900001, "archive_id": "mail_special_2025_1"},
+  {
+    "mail_id": 900002,
+    "title": "新手博士合成玉补给",
+    "content": "博士，请查收为您准备的合成玉补给。",
+    "item_id": "4003",
+    "count_field": "firstDiamondShardMailCount"
+  },
+  {
+    "mail_id": 900003,
+    "title": "二周年庆典 · 干员兑换券",
+    "content": "博士，请查收干员兑换券。使用后可在雷蛇、赫默、初雪、红中自选一位五星干员。",
+    "item_id": "voucher_item_4pick1_1803"
+  },
+  {
+    "mail_id": 900004,
+    "title": "新手博士常驻活动 · 资深干员调用凭证",
+    "content": "博士，请查收资深干员调用凭证。使用后，可在一定范围内自选一位五星干员。",
+    "item_id": "voucher_recruitR5_pick1803"
+  }
+]

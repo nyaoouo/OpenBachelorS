@@ -113,7 +113,7 @@ from .shop_battle import (
     surrender_shop_battle,
     unsold_goods,
 )
-from ..medals import ROGUELIKE_MEDAL_RECORD, roguelike_medal_squad
+from ..medals import roguelike_medal_squad
 from ..shop import as_battle_shop, is_shop_event, shop_content
 from ..shop_refresh import shop_refresh_fields, shop_refresh_goods
 from .vehicle import (
@@ -209,11 +209,9 @@ from .relic_pool import (
     BLACKFLOW_SMALL_GIFT,
     BLACKFLOW_SMALL_GIFT_DRAW_COUNT,
     BLACKFLOW_SMALL_GIFT_UNLOCKED,
-    BLACKFLOW_UNLOCKED_RELICS,
     band_relics_eligible,
     ground_armor_eligible,
     small_gift_unlock,
-    history_unlocked_relics,
 )
 from .squad_unlock import silver_seal_recorded
 from .endings import (
@@ -271,15 +269,8 @@ from .residents import (
     resident_terms,
 )
 from ....util import run_random
-from ....util.run_random import choice, weighted_sample
+from ....util.run_random import weighted_sample
 from ..run import BATTLE_ID, Rlv2BasicManager
-
-
-BLACKFLOW_RANDOM_RECRUIT_GROUP = "recruit_group_random"
-BLACKFLOW_RANDOM_RECRUIT_POOLS = (
-    ("pioneer", "warrior", "tank", "special"),
-    ("sniper", "caster", "medic", "support"),
-)
 
 
 class Rlv2Theme6BasicManager(
@@ -291,7 +282,7 @@ class Rlv2Theme6BasicManager(
         super().__init__(player_data, theme_id, request_json, response)
         self.vehicle_landing = None
 
-    def start_run(self, rlv2_obj, progress, detail, recruit_groups):
+    def start_run(self, rlv2_obj, progress, detail):
         game = rlv2_obj["game"]
         if ordinary_map(game):
             game["theme"] = self.theme_id
@@ -309,24 +300,13 @@ class Rlv2Theme6BasicManager(
             bank_rewards = outer["bank"]["reward"] if "bank" in outer else {}
             if "bank_reward_4" in bank_rewards and bank_rewards["bank_reward_4"]:
                 progress[BLACKFLOW_BANK_CUP_UNLOCKED] = True
-            medals = self.player_data.extra_save.save_obj.get(ROGUELIKE_MEDAL_RECORD, {}).get(self.theme_id, {})
-            progress[BLACKFLOW_RULES][BLACKFLOW_UNLOCKED_RELICS] = history_unlocked_relics(
-                detail, history, medals.get("zones", {}),
-            )
             progress[BLACKFLOW_RULES][BLACKFLOW_SILVER_SEAL_UNLOCKED] = silver_seal_recorded(
                 self.player_data.extra_save.save_obj, detail,
             )
             progress[BLACKFLOW_LIFE_GAME] = life_game_snapshot(self.player_data, game)
             record = outer["record"]
-            mode_counts = record["modeCnt"] if "modeCnt" in record else {}
             endings = record["endingCnt"] if "endingCnt" in record else {}
             normal = endings["NORMAL"] if "NORMAL" in endings else {}
-            # Older archives may only retain a completed ending as proof of exploration.
-            explored = ("NORMAL" in mode_counts and mode_counts["NORMAL"] > 0) or any(
-                ending in normal and normal[ending] > 0 for ending, _ in detail["endings"]
-            )
-            if not explored and BLACKFLOW_RANDOM_RECRUIT_GROUP in recruit_groups:
-                recruit_groups.remove(BLACKFLOW_RANDOM_RECRUIT_GROUP)
             consume_legacy(rlv2_obj, progress, record)
             cleared_default = BLACKFLOW_DEFAULT_ENDING in normal and normal[BLACKFLOW_DEFAULT_ENDING] > 0
             expedition = offer_expedition_route(
@@ -342,16 +322,6 @@ class Rlv2Theme6BasicManager(
             )
             if sun is not None:
                 progress[sun_route.BLACKFLOW_SUN] = sun
-
-    def initial_tickets(self, current, group, progress):
-        if group != BLACKFLOW_RANDOM_RECRUIT_GROUP or progress is None or current["game"]["mode"] != "NORMAL":
-            return None
-        frontline, ranged = BLACKFLOW_RANDOM_RECRUIT_POOLS
-        return (
-            f"rogue_6_recruit_ticket_{choice(frontline + ranged)}_vip",
-            f"rogue_6_recruit_ticket_{choice(frontline)}",
-            f"rogue_6_recruit_ticket_{choice(ranged)}",
-        )
 
     def floor_built(self, current, zone, index, floor, seed):
         if "gridZone" not in current["module"]:

@@ -12,26 +12,31 @@ from ..admin.mail import (
 from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..mission.missions import DAY_SECONDS
+from ..user.guide import OPEN_SERVER_TABLE
 
 
 logger = logging.getLogger(__name__)
 
-# Rows of display_meta_table.mailArchiveData; the mail id is fixed per row and stays below FIRST_ADMIN_MAIL_ID.
-# MissC: officially a one-time 2025-06-19 mail, delivered once to every opening profile (用户裁定).
-SYSTEM_MAIL_RULES = (
-    {"mail_id": 900_001, "archive_id": "mail_special_2025_1"},
-)
+# Fixed mail ids stay below FIRST_ADMIN_MAIL_ID and outlive the mail itself.
+SYSTEM_MAIL_RULES = "data/opening_system_mail.json"
 KIND_BY_TYPE = {item_type: kind for kind, (item_type, _) in COSMETIC_CATALOGS.items()}
 _reported_rules = set()
 
 
 def build_system_mail(rule, timestamp):
-    row = const_json_loader[DISPLAY_META_TABLE]["mailArchiveData"]["mailArchiveInfoDict"][rule["archive_id"]]
-    rewards = []
-    for _, reward in row["rewardList"]:
-        if reward["type"] not in KIND_BY_TYPE:
-            raise ValueError(f"unsupported reward type {reward['type']}")
-        rewards.append({"kind": KIND_BY_TYPE[reward["type"]], "id": reward["id"], "count": reward["count"]})
+    if "archive_id" in rule:
+        row = const_json_loader[DISPLAY_META_TABLE]["mailArchiveData"]["mailArchiveInfoDict"][rule["archive_id"]]
+        sender = row["senderId"]
+        rewards = []
+        for _, reward in row["rewardList"]:
+            if reward["type"] not in KIND_BY_TYPE:
+                raise ValueError(f"unsupported reward type {reward['type']}")
+            rewards.append({"kind": KIND_BY_TYPE[reward["type"]], "id": reward["id"], "count": reward["count"]})
+    else:
+        row = rule
+        sender = "penguin_logistics"
+        count = const_json_loader[OPEN_SERVER_TABLE]["constant"][rule["count_field"]] if "count_field" in rule else 1
+        rewards = [{"kind": "item", "id": rule["item_id"], "count": count}]
     return {
         "id": rule["mail_id"],
         "subject": row["title"],
@@ -40,8 +45,8 @@ def build_system_mail(rule, timestamp):
         "expireAt": timestamp + MAIL_LIFETIME_DAYS * DAY_SECONDS,
         "receiveAt": -1,
         "attachments": normalize_attachments(rewards),
-        "from": row["senderId"],
-        "collectionId": row["id"],
+        "from": sender,
+        "collectionId": rule["archive_id"] if "archive_id" in rule else None,
     }
 
 
@@ -68,7 +73,7 @@ def deliver_opening_system_mail(player_data):
     # The record outlives the mail, which expiry removes.
     delivered = extra.setdefault(SYSTEM_MAIL_DELIVERED_KEY, [])
     stored = {mail["id"] for mail in mailbox}
-    for rule in SYSTEM_MAIL_RULES:
+    for _, rule in const_json_loader[SYSTEM_MAIL_RULES]:
         if rule["mail_id"] in delivered:
             continue
         if rule["mail_id"] not in stored:
@@ -77,6 +82,6 @@ def deliver_opening_system_mail(player_data):
             except (KeyError, ValueError) as error:
                 if rule["mail_id"] not in _reported_rules:
                     _reported_rules.add(rule["mail_id"])
-                    logger.warning("Could not deliver system mail %s: %r", rule["archive_id"], error)
+                    logger.warning("Could not deliver system mail %s: %r", rule["mail_id"], error)
                 continue
         delivered.append(rule["mail_id"])
