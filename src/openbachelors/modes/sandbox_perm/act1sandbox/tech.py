@@ -13,6 +13,7 @@ from .world import error, told
 
 
 STORE = "opening_act1sandbox_tech"
+_PENDING = STORE + "_pending"
 # The lines of the tree, by the official names of their nodes.
 _STOCK = {"行囊扩容-木": "wood", "行囊扩容-石": "stone", "行囊扩容-铁": "iron"}
 _DRINKS = "行囊扩容-粮"
@@ -114,6 +115,9 @@ def unlock(world, request):
     owned = tech["unlock"].copy()
     if key in owned:
         return {}
+    if key in pending(world):
+        use_point(world, key)
+        return {}
     node = table[key]
     if node["frontNodeId"] and node["frontNodeId"] not in owned:
         return error("The node before this one is not lit")
@@ -132,7 +136,7 @@ def unlock(world, request):
 
 
 def research(world, number):
-    """A research goal is met: its 定向点数 light the node, or give back the points it was lit with."""
+    """Award the node's 定向点数 once, refunding a node already bought."""
     key = f"{PREFIX}tech_{number}"
     table, tech = world.detail["developmentData"], world.theme["tech"]
     done = world.player_data.extra_save.save_obj.setdefault(STORE, [])
@@ -143,7 +147,30 @@ def research(world, number):
     if key in owned:
         tech["token"] += table[key]["tokenCost"]
     else:
-        tech["unlock"] = [*owned, key]
+        world.player_data.extra_save.save_obj.setdefault(_PENDING, []).append(key)
+
+
+def pending(world):
+    return world.player_data.extra_save.save_obj.get(_PENDING, [])
+
+
+def use_point(world, key):
+    """Light a researched node without the prerequisite or the expense."""
+    from .economy import refresh
+
+    pending(world).remove(key)
+    tech = world.theme["tech"]
+    tech["unlock"] = [*tech["unlock"].copy(), key]
+    if world.refused():
+        return
+    name = world.detail["developmentData"][key]["techName"]
+    if name == _LOOK:
+        map.scout(world, 1)
+    elif name in _SINGLE_RUNES:
+        runes = world.theme["buff"]["rune"]
+        runes["global"] = [*runes["global"].copy(), _SINGLE_RUNES[name]]
+    else:
+        refresh(world)
 
 
 def note_built(world, count):

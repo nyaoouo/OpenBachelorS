@@ -27,6 +27,8 @@ RELIC_UNLOCK_COUNTERS = "relicUnlockCounters"
 RELIC_UNLOCK_TALLY = "relicUnlockTally"
 # run progress: ids which were open when the run started
 UNLOCKED_RELICS = "unlockedRelics"
+# Extra draws allowed for this run only, kept apart from the account's settlement baseline.
+EXTRA_RELICS = "extraRelics"
 FLOORS = {"一": 1, "二": 2, "三": 3, "四": 4}
 RARITIES = {"五": "TIER_5", "六": "TIER_6"}
 _PLAYER = ContextVar("unlocked_relics_player", default=None)
@@ -530,7 +532,9 @@ def run_unlocked():
     if player_data is None or not player_data.is_opening:
         return frozenset()
     progress = player_data.extra_save.save_obj.get(RUN_PROGRESS)
-    return frozenset(progress.get(UNLOCKED_RELICS, ())) if progress else frozenset()
+    if not progress:
+        return frozenset()
+    return frozenset(progress.get(UNLOCKED_RELICS, ())).union(progress.get(EXTRA_RELICS, ()))
 
 
 def run_started(player_data, theme_id, detail, progress, game):

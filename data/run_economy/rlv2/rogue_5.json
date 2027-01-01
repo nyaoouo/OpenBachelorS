@@ -6,6 +6,7 @@
   "duel.relic_rarity": {"value": {"2": {"NORMAL": 43, "RARE": 54, "SUPER_RARE": 3}, "3": {"NORMAL": 43, "RARE": 54, "SUPER_RARE": 3}}, "source": "prts, a relic for the middle and the right enemy; the weights: local, those of an ordinary battle", "about": "whole weights of the rarities of the relic of a won duel, by the beaten enemy from the left; the left one gives none"},
   "battle.stage_ticket_options": {"value": {"ro5_duel_1": 2, "ro5_duel_1_b": 2, "ro5_duel_2": 2, "ro5_duel_2_b": 2, "ro5_duel_2_c": 2, "ro5_duel_3": 2, "ro5_duel_4": 2}, "source": "prts, every won 狭路相逢 gives two tickets to choose from"},
   "wrath.trial_group": {"value": "rogue_5_wrath_12", "source": "local, no published condition", "about": "group of the 岁时 which 以众志思结构 of 存形失意 may give, \"rogue_5_wrath_12\" to open 亥食; \"\" gives none"},
+  "merchant.battle_stages": {"value": ["ro5_ev_1", "ro5_ev_1", "ro5_ev_1", "ro5_ev_2"], "source": "prts"},
   "floor.length": {"value": [4, 4, 5, 5, 5], "source": "prts, the columns of each floor without 扩园篇, whose floor V has six with 命运所指; the same on wiki.gg"},
   "floor.first_weights": {"value": [{"battle": 1}, {"stash": 1}, {"battle": 2, "incident": 1}], "source": "local, the kinds after PRTS; the weights: the shared estimate"},
   "floor.cells_weights": {"value": [{"2": 1, "3": 2}, {"2": 1, "3": 2, "4": 1}], "source": "local, the most cells after PRTS; the weights: an estimate"},

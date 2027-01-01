@@ -6,6 +6,7 @@ from ...util.const_json_loader import const_json_loader
 from ..refresh import initialize_opening_roguelike, roguelike_available
 from . import run_catalog, theme_of
 from .archive import finished_archive
+from .archive_media import MEDIA
 from .challenge import COMPLETE, challenge_progress
 from .endbook import finished_endbook
 from .game import NORMAL_ENDING_TIMES
@@ -15,10 +16,6 @@ from .progress import ORDINARY_MODES, refresh_roguelike_mode_progress
 from .relic_unlock import complete_unlock_counters
 from .seed_mode import UNLOCKED, seed_modes
 from .squad_unlock import unlock_roguelike_bands
-
-
-# archiveType of the pictures and music which the client reads from `collect` -> its table there
-MEDIA = {"PIC": "pic", "MUSIC": "bgm"}
 
 
 def _reward_levels(player_data, detail, bp, timestamp):

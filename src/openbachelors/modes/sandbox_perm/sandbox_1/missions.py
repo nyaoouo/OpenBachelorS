@@ -101,6 +101,14 @@ def choose_event(world, request):
             "Unknown Reclamation event choice"
         )
     choice = _event_choice(world, request)
+    if choice is not None and request["eventId"] == "questevent_baselvl":
+        pins = world.theme["main"]["event"]["node"]
+        rows = pins[request["nodeId"]].copy()
+        for row in rows:
+            if row["id"] == request["eventId"] and not row["state"]:
+                row["state"] = 1
+                pins[request["nodeId"]] = rows
+        return {"success": True, "items": [], "finish": True}
     story_reply = choose_story_event(world, request, choice)
     if story_reply is not None:
         return story_reply

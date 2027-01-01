@@ -150,7 +150,11 @@ class ResourceStorage:
             if (version := store.resource_versions[key]) is not None and version not in current
         }
 
-    def _usage(self):
+    async def _original_keys(self):
+        originals = await self.runtime.original_files(self.publications.current())
+        return {request_key(asset) for asset in originals}
+
+    def _usage(self, originals):
         stores, official = self._stores(), self._official_keys()
         kept_rows = self._kept_rows(stores)
         rows = {row for store in stores for rows in store.versions.values() for row in rows}
@@ -162,7 +166,8 @@ class ResourceStorage:
 
         for store in stores:
             old = self._old_versions(store) if store is stores[0] else ()
-            game, former = self._game_keys(store, rows), self._former_inputs(store, kept_rows)
+            game = self._game_keys(store, rows) | (store.receipts.keys() & originals)
+            former = self._former_inputs(store, kept_rows)
             owners = {}
             for key, ref in store.receipts.items():
                 category = (
@@ -190,7 +195,7 @@ class ResourceStorage:
         }
 
     async def view(self):
-        return {**await run_file_operation(self._usage), "busy": self.busy()}
+        return {**await run_file_operation(self._usage, await self._original_keys()), "busy": self.busy()}
 
     def _take_over(self, store, shared):
         """Move the listed official files of a generation into the shared cache."""
@@ -215,7 +220,7 @@ class ResourceStorage:
             shared.receipts[key] = ref
             store.forget(key)
 
-    def _forget_receipts(self, stores, categories):
+    def _forget_receipts(self, stores, categories, originals, automatic):
         shared = next(store for store in stores if store.cache.root == self.sources.cache.root)
         for store in stores:
             if store is not shared and OFFICIAL_FILES not in categories:
@@ -225,6 +230,10 @@ class ResourceStorage:
         rows = gone | kept if GAME_FILES in categories else gone if OLD_VERSIONS in categories else ()
         for store in stores:
             keys = self._game_keys(store, rows)
+            if GAME_FILES in categories:
+                keys |= store.receipts.keys() & originals
+            if automatic:
+                keys -= originals  # a client that holds the whole game needs these again, maybe offline
             if OFFICIAL_FILES in categories:
                 keys |= store.receipts.keys() & self._official_keys()
             if OLD_VERSIONS in categories:
@@ -258,8 +267,10 @@ class ResourceStorage:
                 remove_staging_lease(lease)
         return freed
 
-    async def clean(self, categories):
+    async def clean(self, categories, *, automatic=False):
         """Free the given categories; a new resource job waits for the end, a running one refuses the cleaning."""
+        # Before the locks: reading the base manifest can take the storage lock itself.
+        originals = await self._original_keys()
         async with AsyncExitStack() as locks:
             await locks.enter_async_context(acquisition_lock(self.runtime.jobs.root / "index.lock"))
             if self.busy():
@@ -267,7 +278,7 @@ class ResourceStorage:
             for root in dict.fromkeys((self.sources.cache.root, self.publications.cache.root)):
                 await locks.enter_async_context(ResourceCache(root).storage_lock())
             stores = await run_file_operation(self._stores)
-            await run_file_operation(self._forget_receipts, stores, categories)
+            await run_file_operation(self._forget_receipts, stores, categories, originals, automatic)
             freed = 0
             if OLD_VERSIONS in categories and not self._stopped.is_set():
                 async with self.runtime._activation_lock, acquisition_lock(self.publications.state / "activation.lock"):
@@ -281,7 +292,7 @@ class ResourceStorage:
         while True:
             await asyncio.sleep(AUTOMATIC_DELAY_S)
             try:
-                freed = await self.clean(categories)
+                freed = await self.clean(categories, automatic=True)
             except StorageBusy:
                 continue
             except Exception:

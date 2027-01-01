@@ -10,6 +10,18 @@ UPGRADE_TARGET = "sandbox_1_subquest_04"
 REVEAL_TARGET = "sandbox_1_subquest_05"
 
 
+@dataclass(frozen=True)
+class RiftTarget:
+    """The block and initial progress of one variant main objective."""
+
+    stage: str
+    kind: int
+    count: int = 1
+    reveal: int = 0
+    marked: bool = True
+    npc: str | None = None
+
+
 @dataclass(frozen=True, kw_only=True)
 class Rift(Entry):
     """One rift; its id is the official rift id."""
@@ -56,12 +68,9 @@ class Rift(Entry):
 
     # its maps are the hunting ones, and one ordinary block becomes an encounter
     hunting: bool = False
-    # stage and node type of the target block
-    target_stage: str | None = None
-    target_type: int | None = None
-    # Alternative main targets fought against the leaders of a block, by target id.
-    duels: Mapping[str, str] | None = None
-    # enemy group of the raid on the target block: (level) -> group; may draw
+    # the main targets of a booking, by official target id
+    targets: Mapping[str, RiftTarget] | None = None
+    # animal group on the target block: (target id, level) -> group or None; may draw
     raid_group: Callable | None = None
     # the sub objectives a booking can draw: (map_id) -> ids
     sub_targets: Callable | None = None
@@ -73,7 +82,7 @@ class Rift(Entry):
     sub_reward: str | None = None
     # it is laid out: (level) -> (days fewer, stage ids of the resource blocks)
     pressed: Callable | None = None
-    # it is laid out, before the stages are checked: (dungeon, detail)
+    # it is laid out, before the stages are checked: (dungeon, detail, rift state)
     built: Callable | None = None
     # a raid on the target block is reported: (world, raid, output, *, won, retreat, dropped)
     # -> whether the target fell, None refuses the report

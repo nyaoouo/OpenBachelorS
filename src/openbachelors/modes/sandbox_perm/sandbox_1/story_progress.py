@@ -334,6 +334,8 @@ def bind_story_battle(world, node_id, raid_ids):
     main = world.theme["main"]
     view = _story_view(world.theme, state, world.extra[STORY_ORIGIN_KEY])
     npc_id, phase, npc_instance = None, None, None
+    if state["step"] == "act1_gate_clear" and not raid_ids:
+        _project_story_pins(main, state["step"], view)
     npc_nodes = main["npc"]["node"]
     if not raid_ids and node_id in npc_nodes:
         pins = npc_nodes[node_id].copy()

@@ -127,11 +127,17 @@ def choose_variant_map(maps, *, hunt):
 
 def build_variant_rift_dungeon(
     min_distances, *, map_id, rift_id, target_stage_id, target_node_type, max_days,
-    raid_group_key, raid_counts, layout, bounds, resource_stages=(), encounter=False,
+    raid_group_key, raid_counts, layout, bounds, resource_stages=(), encounter=False, pools=None,
 ):
     layout_rows, edges, target_node = layout
     meeting = _encounter_block(layout_rows, edges, target_node) if encounter else None
     resources = iter(resource_stages)
+    special = {}
+    if pools:
+        # Keep the resource slots for pressure effects and at least one ordinary hunting block.
+        available = [node for node, _, kind, *_ in layout_rows if kind == 6 and node != meeting]
+        kinds = [kind for kind in pools if kind not in (5, 6)]
+        special = dict(zip(random.sample(available, len(kinds)), kinds))
     radius_limit = min(bounds["x"], bounds["y"])
     farthest = max(min_distances.values())
     last_ring = max(row[4] for row in layout_rows)
@@ -142,8 +148,13 @@ def build_variant_rift_dungeon(
             stage, kind = target_stage_id, target_node_type
         elif node_id == meeting:
             stage, kind = random.choice(_ENCOUNTER_STAGES), _ENCOUNTER
-        elif kind == 5:
-            stage = next(resources, stage)
+        elif kind in (5, 6):
+            forced = next(resources, None) if kind == 5 else None
+            if forced is not None:
+                stage = forced
+            elif pools:
+                kind = special.get(node_id, kind)
+                stage = random.choice(pools[kind])
         rows.append((node_id, stage, kind, angle, depth))
         radii[node_id] = min_distances[node_id] * 0.9
         if layout_rows is not _NODES:

@@ -12,6 +12,7 @@ from ...util.helper import decode_battle_log
 from ...quest.drops import grant_battle_item
 from . import run_catalog, theme_of
 from .archive import ending_lists, record_archive
+from .archive_media import record_media
 from .course import settlement_page, zone_values
 from .player_summary import book_summary
 from .shop import is_shop_event
@@ -327,6 +328,10 @@ def settle_roguelike(player_data):
         times[settled_ending] = max(times.get(settled_ending, 0), brief["endTs"])
     new_points = {"cnt": points, "from": point_before, "to": bp["point"]}
     unlocked = pay_unlocks(player_data, theme_id, theme, brief, run, bp)
+    if theme_of(theme_id).talent_point_ratio is not None and bp["point"] != new_points["to"]:
+        before = progress["buff"]["pointOwned"]
+        sync_roguelike_talent_points(player_data, theme_id)
+        talent_points += progress["buff"]["pointOwned"] - before
     mission, mission_points, mission_growth = settle_roguelike_month_missions(
         player_data, brief, result, run, timestamp, started=started,
     )
@@ -346,6 +351,7 @@ def settle_roguelike(player_data):
         challenge = settle_roguelike_challenge(player_data, theme, progress, brief, tasks)
     if started:
         record_archive(theme_id, theme, progress, run, current)
+        record_media(theme_id, theme, progress, run, current, settled_ending)
         if settled_ending is not None:
             settle_endbook(theme_id, theme, progress, settled_ending, current, run)
         record_roguelike_medal_run(player_data, theme, brief, run)

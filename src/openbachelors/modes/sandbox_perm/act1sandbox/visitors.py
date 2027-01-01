@@ -126,6 +126,31 @@ def _progress(world):
     return world.player_data.extra_save.save_obj.setdefault(STORY, dict.fromkeys(CHAINS, 0))
 
 
+def forget(world, removed):
+    """Rewind only the lost milestones and the chains whose prerequisites they supplied."""
+    progress = _progress(world)
+    retry = _retry(world)
+    reset = set()
+    for (chain, step), name in KEEPSAKES.items():
+        if PREFIX + name in removed:
+            progress[chain] = min(progress[chain], step - 1)
+            reset.add(chain)
+    for chain, (needs, steps) in CHAINS.items():
+        if any(key in reset and progress[key] < done for key, done in needs.items()):
+            progress[chain] = 0
+            reset.add(chain)
+        if chain not in reset:
+            continue
+        for _, name, *_ in steps[progress[chain]:]:
+            if name in retry:
+                retry.remove(name)
+    for n, person in ((6, "oldisin"), (9, "sandsdr"), (12, "mantic")):
+        if f"{PREFIX}craft_{n}" in removed:
+            progress.pop(_MARKS[person], None)
+    if PREFIX + "craft_14" in removed:
+        world.run["visitors"]["later"] = True
+
+
 def chain_done(world, chain):
     return _progress(world)[chain] >= len(CHAINS[chain][1])
 

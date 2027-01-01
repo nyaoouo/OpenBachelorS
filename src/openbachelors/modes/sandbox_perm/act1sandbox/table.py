@@ -12,6 +12,8 @@ TEMPLATE = "SANDBOX_V2"
 DONOR = "sandbox_1"
 MAIN_MAP = "act1sandbox_main_0"
 SHOP_COIN = "act1sandbox_milestone_point"
+ENDING_LINES = {n: f"{TOPIC}_ra_ending_{n}" for n in (1, 2, 3)}
+ENDING_STORIES = {f"activities/{TOPIC}/level_{TOPIC}_ending_{n}": key for n, key in ENDING_LINES.items()}
 TOPIC_DATA = "data/act1sandbox_topic.json"
 MAP_DATA = "data/act1sandbox_maps.json"
 # Weeks and seasons do not exist in this edition; they begin only after any run has ended.
@@ -70,6 +72,7 @@ def _map(donor, local, graph):
 
 def _detail(donor):
     """Official rows of this edition; from the donor only the constants of the pages and what they cannot do without."""
+    from .preparation import add_pages
     from .raids import add_pictures
     from .tech import adapt
 
@@ -81,6 +84,14 @@ def _detail(donor):
     from .visitors import table_rows
 
     detail.update(table_rows())
+    add_pages(detail)
+    # The battle result opens stories for quest lines newly completed since battleStart.
+    for number, key in ENDING_LINES.items():
+        detail["questLineStoryData"][key] = key
+        detail["questLineData"][key] = {
+            "questLineId": key, "questLineTitle": f"结局 {number}", "questLineType": "MAIN",
+            "questLineBadgeType": "MAIN", "questLineScopeType": "MAIN", "questLineDesc": "", "sortId": number,
+        }
     detail["runeDatas"][GATHER_RUNE] = {
         **donor["runeDatas"][_GATHER_DONORS[0]], "id": GATHER_RUNE, "description": "允许采集木材、石材和铁矿石",
         "runes": [rune for key in _GATHER_DONORS for rune in donor["runeDatas"][key]["runes"]],

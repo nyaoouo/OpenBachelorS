@@ -3,11 +3,11 @@ from dataclasses import replace
 import json
 from pathlib import Path
 
-from ...modes.sandbox_perm.act1sandbox.table import DONOR, TOPIC, add_topic, topic_data
+from ...modes.sandbox_perm.act1sandbox.table import DONOR, ENDING_STORIES, TOPIC, add_topic, topic_data
 from ...resource import patch_history, stock_base, table_data
 from ...resource.flatbuffer_model import DICT, VECTOR
 from ...resource.patch import AddressEdit, FieldEdit, Patch
-from ...resource.patch_tables import model_edits, read_model
+from ...resource.patch_tables import model_edits, read_model, story_edits, story_member
 from ..base import FeatureBuild
 from . import MISSING
 
@@ -42,7 +42,9 @@ def _closed(graph):
 def stock_members(inputs):
     if _closed(inputs.graph):
         return ()
-    return _table_member(inputs.graph), _config_member(inputs), inputs.graph.addresses[_ITEM_HUB].bundle
+    members = _table_member(inputs.graph), _config_member(inputs), inputs.graph.addresses[_ITEM_HUB].bundle
+    story = story_member(inputs.graph)
+    return (*members, story) if story else members
 
 
 def remote_inputs():
@@ -120,6 +122,8 @@ def _operations(inputs, read_member):
     icons = {edit.key[1] for edit in operations if isinstance(edit, FieldEdit)}
     operations.extend(edit for edit in _aliases(inputs.graph, after["detail"]["SANDBOX_V2"]) if edit.address not in own)
     operations.extend(_pictures(inputs.graph, read_member, icons))
+    if story_member(inputs.graph):
+        operations.extend(story_edits(inputs.graph, read_member, ENDING_STORIES))
     return [*model_edits(member, TABLE, before, after), *operations], digests
 
 

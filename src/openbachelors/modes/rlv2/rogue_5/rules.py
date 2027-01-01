@@ -997,6 +997,8 @@ class RulesRoute(NodeHooks):
             if not self.scroll_ready(route) or route["released"]:
                 return self.denied_choice()
             route["released"] = True
+            for inst_id in route["enrolled"]:
+                self.promote_returned(current, inst_id)
             if self.has_earned_moji(route):
                 self.apply_fifth_altar(current, route, route["enrolled"], from_scroll=True)
             else:
@@ -2183,7 +2185,10 @@ class RulesRoute(NodeHooks):
         troop["expedition"] = [inst for inst in roster["away_ids"] if inst != actor]
         troop["expeditionReturn"] = merged_return_report(
             troop["expeditionReturn"],
-            [{"instId": actor, "isUpgrade": False, "isCure": False, "isCandle": result["isCandle"]}],
+            [{
+                "instId": actor, "isUpgrade": self.promote_returned(current, actor),
+                "isCure": False, "isCandle": result["isCandle"],
+            }],
             [],
         )
         troop["hasExpeditionReturn"] = True

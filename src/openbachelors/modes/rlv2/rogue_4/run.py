@@ -54,6 +54,7 @@ from ..relic_gifts import RelicGifts
 from ..relics import add_relic_layers
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute, offer_node_battle
+from ..merchant_battle import MerchantBattleRoute
 from ..nodes import NODE_CONTENT, NODE_KINDS
 from ..side_route import route_toll, unused_fragments
 # Imported after the shared contents so that they take their placement rows first.
@@ -72,7 +73,8 @@ from ..run import LEFT_BATTLE, Rlv2BasicManager
 
 
 class Rlv2Theme4BasicManager(
-    WaitingBattleRoute, DuelMixin, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin, WishMixin, MemoryMixin,
+    MerchantBattleRoute, WaitingBattleRoute, DuelMixin, AlchemyMixin, IncidentsMixin, NodeUpgradeMixin, ShopMixin,
+    WishMixin, MemoryMixin,
     ThoughtMixin, TalentMixin, inspiration_route.HungryRelicMixin, RiddleMixin, TraderMixin, portal_route.RevivalMixin,
     portal_route.TravelMixin, DisasterMixin, WeightMixin, BattleExpeditionMixin, RelicGifts, NodeSceneRoute,
     Rlv2BasicManager,

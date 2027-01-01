@@ -1,3 +1,4 @@
 [
+  {"target": "/init_buff_lst/act12d6", "class": "生成", "source": "LOCAL empty base list. get_unkeep_buff reads account talents only on a registered theme. 2020 outBuffs provides the earned stats, none by default.", "recorded": "2027-01-01"},
   {"target": "*", "class": "推断", "source": "upstream (pfyy) automatic update, commit aaf7af1b (2026-11-23)", "recorded": "2026-12-07"}
 ]

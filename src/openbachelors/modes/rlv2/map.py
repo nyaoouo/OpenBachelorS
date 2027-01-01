@@ -35,6 +35,16 @@ def stage_choices(theme):
     return battles, middle, endings
 
 
+def draw_middle_forms(theme, zone, rng):
+    """Give the leader of floor III its second form by chance, in all its cells."""
+    _, middle, _ = stage_choices(theme)
+    stages, chance = roguelike_theme(theme)["stages"], economy("floor.middle_form_chance")
+    forms = {stage: f"{stage}_b" for stage in middle if f"{stage}_b" in stages and rng.random() < chance}
+    for node in zone["nodes"].values():
+        if "stage" in node and node["stage"] in forms:
+            node["stage"] = forms[node["stage"]]
+
+
 def available_stages(battles, floor, kind):
     return next(battles[level, kind] for level in range(floor, 0, -1) if (level, kind) in battles)
 

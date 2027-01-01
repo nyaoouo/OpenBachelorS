@@ -13,6 +13,7 @@ from ..incident_events import option
 from ..items import available_run_relics
 from ..nodes import register_season_content
 from ..relic_draw import draw_relics
+from .out_buffs import ALL_OPEN
 
 
 GOLD, LIFE, HOPE = "act12d6_gold", "act12d6_hp", "act12d6_population"
@@ -156,6 +157,8 @@ class Act12D6Incidents(IncidentNodes):
     def gate_open(self, route, gate):
         kind, *wanted = gate or (None,)
         if kind == "cleared":
+            if route.player_data.extra_save.save_obj[RUN_PROGRESS].get(ALL_OPEN):
+                return True
             record = route.player_data["rlv2"]["outer"][route.theme_id]["record"].copy()
             endings = record.get("endingCnt", {}).get("NORMAL", {})
             return any(endings.get(ending, 0) > 0 for ending in wanted or endings)

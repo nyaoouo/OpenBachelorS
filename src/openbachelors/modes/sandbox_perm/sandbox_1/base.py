@@ -2,7 +2,7 @@ from collections import Counter
 
 from ....util import run_random as random
 from ....mission.missions import copy_mission_state
-from ...run_economy import economy
+from ...run_economy import economy, floor_value
 from .base_animal import (
     HOME, HOME_STAGE, LARGE_PEN, PEN, PEN_KEY, _livestock, animal_rooms, livestock_products,
     place_animal, placement_available, reported_rooms_match, resolve_repeated_placements,
@@ -24,6 +24,7 @@ FORWARD_CAMP = 14
 FORWARD_CAMP_STAGE = "sandbox_1_32"
 HOME_TYPES = (1, OUTPOST, FORWARD_CAMP)
 PLANTER = "sandbox_1_building_1"
+STARTER_PLANTER = "trap_456_xbfarmm"
 WHEAT = "sandbox_1_wheat"
 _OUTPUTS = {
     PLANTER: WHEAT, "sandbox_1_building_38": "sandbox_1_wood",
@@ -94,6 +95,20 @@ def refresh_repair_discount(theme):
         base["repairDiscount"] = discount
 
 
+def refresh_trap_limits(theme):
+    base = theme["base"]
+    limits = {
+        trap: floor_value(row, base["baseLv"]) for trap, row in economy("facility.trap_limits").items()
+    }
+    if "trapLimit" not in base or base["trapLimit"].copy() != limits:
+        base["trapLimit"] = limits
+
+
+def deployment_counts(detail, buildings):
+    traps = detail["itemTrapData"]
+    return Counter(traps[row["key"]]["trapId"] for row in buildings if row["key"] in traps)
+
+
 def facility_products(theme, buildings, planter_output=None):
     """Roll one day's output of the working facilities."""
     chance = _tech_percent(theme, _DOUBLE_OUTPUT)
@@ -127,7 +142,14 @@ def advance_v2_base(world, detail, day, interval):
         return
     stage = stages[home]
     dry = main["map"]["season"]["type"] == DRY
-    products = facility_products(world, stage["building"], 0 if dry else None)
+    buildings = stage["building"]
+    # The planter in the level is a trap. It cannot be withdrawn as a player-built facility.
+    if any(
+        row["key"] == STARTER_PLANTER and not row["isDead"] and row["hpRatio"] > 0
+        for row in stage.get("trap", ())
+    ):
+        buildings = [*buildings, {"key": PLANTER, "hpRatio": 10000}]
+    products = facility_products(world, buildings, 0 if dry else None)
     if home == HOME and world.get(PEN_KEY):
         products.extend(
             {"itemId": item, "count": count}
@@ -144,6 +166,8 @@ def advance_v2_base(world, detail, day, interval):
 
 
 def upgrade_base(world, _request):
+    from .racing import refresh_v2_racing
+
     theme = world.theme
     base = theme["base"]
     level = base["baseLv"]
@@ -160,6 +184,8 @@ def upgrade_base(world, _request):
     debit(bag, costs)
     new_level = row["baseLevel"]
     base["baseLv"] = new_level
+    refresh_trap_limits(theme)
+    refresh_v2_racing(theme)
     achievement = BASE_LEVEL_ACHIEVEMENTS.get(new_level)
     if achievement and achievement in world.detail["achievementData"]:
         complete = theme["collect"]["complete"]
@@ -365,6 +391,7 @@ def save_home_buildings(world, request):
         return economy_error("Invalid Reclamation building operations")
     stage = main["stage"]["node"][node_id]
     buildings = stage["building"].copy()
+    previous_counts = deployment_counts(world.detail, buildings)
     bases, ports = (stage[key].copy() if key in stage else [] for key in ("base", "port"))
     discount = theme["base"]["repairDiscount"] if "repairDiscount" in theme["base"] else 0
     previous = _building_runes(buildings, world.detail)
@@ -418,6 +445,11 @@ def save_home_buildings(world, request):
                     repeats.discard(key)
                     placements.pop(key, None)
                     occupants.remove(resident)
+    if node_type == 1:
+        limits = theme["base"]["trapLimit"]
+        for trap, count in deployment_counts(world.detail, buildings).items():
+            if trap in limits and count > max(limits[trap], previous_counts[trap]):
+                return economy_error("Reclamation facility limit reached")
     if repeats and reported:
         if not resolve_repeated_placements(world.detail, buildings, occupants, stock, repeats, reported):
             return economy_error(unavailable)

@@ -21,8 +21,11 @@ KNIGHT_BOSS_STAGE = "ro2_b_5"
 
 ESCORT_BOSSES = {
     "ro2_b_1": "trap_079_allydonq",
+    "ro2_b_1_b": "trap_079_allydonq",
     "ro2_b_2": "trap_079_allydonq",
+    "ro2_b_2_b": "trap_079_allydonq",
     "ro2_b_3": "trap_079_allydonq#1",
+    "ro2_b_3_b": "trap_079_allydonq#1",
 }
 FOURTH_FLOOR_STAGES = frozenset(
     f"ro2_{kind}_4_{index}" for kind in ("n", "e") for index in range(1, 9)

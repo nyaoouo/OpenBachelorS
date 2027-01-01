@@ -77,6 +77,10 @@ class NodeSceneRoute(NodeHost):
         """An operator returns from an expedition of this floor: further [item id, count] entries of the return."""
         return []
 
+    def cure_returned(self, current, inst_id):
+        """An operator returns from an expedition: whether the theme cured him of something."""
+        return False
+
     def node_effect(self, effect, key):
         """Run a named side effect of a chosen option; a returned pending event is shown instead of the next scene."""
         return None

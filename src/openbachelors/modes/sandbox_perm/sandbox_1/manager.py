@@ -4,7 +4,7 @@ from ....const.filepath import SANDBOX_PERM_TABLE, SANDBOX_TMPL_JSON
 from ....util.const_json_loader import const_json_loader
 from ....mission.missions import apply_mission_changes, copy_mission_state
 from ..topics import _fill_missing
-from .base import advance_v2_base, refresh_repair_discount
+from .base import STARTER_PLANTER, advance_v2_base, refresh_repair_discount, refresh_trap_limits
 from .base_animal import PEN_KEY
 from .guides import GAME_START_GUIDE, offer_v2_guide
 from .layout import (
@@ -23,7 +23,7 @@ from .progress import (
     record_v2_progress,
     v2_prosperity_balance,
 )
-from .racing import LEGACY_RACE_TOKEN, RACE_CATCHES, RACE_CLAIMS
+from .racing import LEGACY_RACE_TOKEN, RACE_CATCHES, RACE_CLAIMS, refresh_v2_racing
 from .raids import advance_reclamation_raids
 from .rare_raids import (
     CRABS, FORTRESS_WINS, RALLY, THIEF, THIEVES_SEEN, advance_rare_raids,
@@ -360,6 +360,10 @@ def _start_main(detail):
         if trap["key"] == game_const["baseTrapId"]
     ]
     stages[home]["animal"] = []
+    stages[home]["trap"] = [
+        {**trap.copy(), "hpRatio": 10000, "isDead": 0}
+        for _, trap in old["stage"]["node"][home]["trap"] if trap["key"] == STARTER_PLANTER
+    ]
     fill_portable(stages, graph)
     fill_layouts({"stage": {"node": stages}})
     return {
@@ -374,7 +378,10 @@ def _start_main(detail):
         "enemy": {"enemyRush": {}, "rareAnimal": {}},
         "npc": {"node": {}, "favor": {}},
         "report": {"settle": None, "daily": None},
-        "event": {"node": {}, "effect": []},
+        "event": {"node": {home: [{
+            "id": "questevent_baselvl", "scene": detail["eventData"]["questevent_baselvl"]["enterSceneId"],
+            "instId": 1, "state": 0, "badge": 0, "day": 1, "src": {"type": 1, "id": "guide_baselvl1"},
+        }]}, "effect": []},
     }
 
 
@@ -570,6 +577,7 @@ class OpeningReclamationV2:
             else:
                 self.extra.pop(key, None)
         refresh_repair_discount(self.theme)
+        refresh_trap_limits(self.theme)
 
     def _save_daily(self, world):
         self.archive["daily"] = _snapshot_metadata(world, self.timestamp, -1)
@@ -804,6 +812,7 @@ class OpeningReclamationV2:
         if "riftInfo" not in world:
             additions["riftInfo"] = legacy_rift_info(self, world)
         self._restore_world({**world, **additions})
+        refresh_v2_racing(self.theme)
         refresh_layouts(self.theme)
         v2_prosperity_balance(self.player_data, self.theme)
 

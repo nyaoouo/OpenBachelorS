@@ -1,6 +1,6 @@
 from math import isfinite
 
-from ...run_economy import economy
+from ...run_economy import economy, floor_value
 from ....util import run_random as random
 from ....const.filepath import SANDBOX_TMPL_JSON
 from ....util.const_json_loader import const_json_loader
@@ -22,12 +22,15 @@ RACES = {
 
 
 def refresh_v2_racing(theme):
+    capacity = floor_value(economy("racing.bag_capacity"), theme["base"]["baseLv"])
     if "racing" not in theme or theme["racing"] is None:
         theme["racing"] = {
-            "unlock": False, "token": 0, "bag": {"racer": {}, "cap": 200},
+            "unlock": False, "token": 0, "bag": {"racer": {}, "cap": capacity},
             "bagTmp": {"racer": {}, "cap": 100},
         }
     racing = theme["racing"]
+    if racing["bag"]["cap"] != capacity:
+        racing["bag"]["cap"] = capacity
     if racing["unlock"] or "main" not in theme or theme["main"] is None:
         return
     main = theme["main"]

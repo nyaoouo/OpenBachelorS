@@ -36,11 +36,11 @@ class Part(Entry):
 
 
 def _parts():
-    from . import economy, encounters, endings, exploration, raids, stamina, tech, weather
+    from . import economy, encounters, endings, exploration, preparation, raids, stamina, tech, weather
 
     return (
         weather.ENTRY, stamina.ENTRY, tech.ENTRY, raids.ENTRY, exploration.ENTRY, economy.ENTRY,
-        encounters.ENTRY, endings.ENTRY,
+        encounters.ENTRY, endings.ENTRY, preparation.ENTRY,
     )
 
 

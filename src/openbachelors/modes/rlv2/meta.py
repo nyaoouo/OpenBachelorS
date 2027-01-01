@@ -57,8 +57,10 @@ def _bank_reward_progress(bank, theme):
 
 
 def _talent_point_ratio(theme):
-    ratio_from_table = theme_of(theme).talents_from_level
-    return int(_topic_table()["constant"]["outerBuffTokenRatio"]) if ratio_from_table else 200
+    own = theme_of(theme)
+    if own.talent_point_ratio is not None:
+        return own.talent_point_ratio
+    return int(_topic_table()["constant"]["outerBuffTokenRatio"]) if own.talents_from_level else 200
 
 
 def _talent_point_cap(theme):

@@ -1,12 +1,14 @@
 """The targets of rifts which the client draws, spawns and reports as rare animals."""
+from ....util import run_random as random
 from .fixed_dungeon_1 import TURTLE_PREY
 from .fixed_dungeon_4 import FIXED_RIFT4_RAID_GROUP
 from .hunt_dungeon_1 import HUNT_PREY
-from .rare_animals import MESSENGER, PREY, RARE_TURTLE, rare_animal
+from .rare_animals import MESSENGER, PREY, RARE_DEAR, RARE_TURTLE, rare_animal
 
 
 # Raid group in which a rift is laid out -> the client type of the animal and its enemy.
 _ANIMALS = {
+    "deer_god": (RARE_DEAR, "enemy_7007_xbbird"),
     **{group: (PREY, enemy) for group, (enemy, _) in HUNT_PREY.items()},
     **{group: (RARE_TURTLE, enemy) for group, (enemy, _) in TURTLE_PREY.items()},
     FIXED_RIFT4_RAID_GROUP: (MESSENGER, "enemy_7034_xbmsn"),
@@ -38,3 +40,28 @@ def rift_animals(dungeon, node_id):
     enemy = dungeon["enemy"]
     animals = enemy["rareAnimal"].copy() if "rareAnimal" in enemy else {}
     return {uid: animal for uid, animal in animals.items() if animal["path"][0] == node_id}
+
+
+def reveal_prey(dungeon):
+    nodes = dungeon["map"]["node"]
+    for _, animal in dungeon["enemy"]["rareAnimal"]:
+        if nodes[animal["path"][0]]["state"] >= 2:
+            animal["extra"]["found"] = True
+
+
+def move_prey(dungeon, node):
+    """A surviving prey heals and moves up to two links, keeping its uid."""
+    nodes = dungeon["map"]["node"]
+    animals = dungeon["enemy"]["rareAnimal"]
+    occupied = {row["path"][0] for _, row in animals}
+    for uid in rift_animals(dungeon, node):
+        animal = animals[uid]
+        extra = animal["extra"]
+        extra["hpRatio"] = min(10000, extra["hpRatio"] + 2000)
+        near = set(nodes[node]["relate"]["adj"].copy())
+        within = near | {other for key in near for _, other in nodes[key]["relate"]["adj"]}
+        choices = [key for key in sorted(within - occupied) if nodes[key]["type"] in (5, 6)]
+        if choices:
+            destination = random.choice(choices)
+            animal["path"] = [destination]
+            occupied.add(destination)

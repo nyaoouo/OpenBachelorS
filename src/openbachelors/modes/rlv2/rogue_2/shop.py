@@ -29,7 +29,7 @@ def die_shop_site(route, current):
     if (
         WATER_RULES not in progress or cursor["position"] is None or player["state"] != "PENDING"
         or not len(pending) or not is_shop_event(pending[0])
-        or route.node_type_name(route.get_current_node()) != "SHOP"
+        or route.node_type_name(route.get_current_node()) != "SHOP" or route.merchant_robbed()
     ):
         return None
     return {

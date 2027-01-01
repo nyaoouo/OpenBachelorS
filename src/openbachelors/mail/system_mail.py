@@ -34,7 +34,7 @@ def build_system_mail(rule, timestamp):
             rewards.append({"kind": KIND_BY_TYPE[reward["type"]], "id": reward["id"], "count": reward["count"]})
     else:
         row = rule
-        sender = "penguin_logistics"
+        sender = rule["sender"]
         count = const_json_loader[OPEN_SERVER_TABLE]["constant"][rule["count_field"]] if "count_field" in rule else 1
         rewards = [{"kind": "item", "id": rule["item_id"], "count": count}]
     return {

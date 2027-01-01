@@ -12,10 +12,11 @@ from .manager import (
     active_reclamation_battle,
 )
 from .base import (
-    planter_count, record_deployed_facilities, record_planters, record_spectacle, spectacle_counts,
+    STARTER_PLANTER, deployment_counts, planter_count, record_deployed_facilities, record_planters,
+    record_spectacle, spectacle_counts,
 )
 from .base_animal import (
-    CAGES, HOME as HOME_NODE, capture_costs, capture_items, clear_destroyed_pens,
+    CAGES, HOME as HOME_NODE, capture_costs, capture_items, clear_destroyed_pens, has_wildlife, shiny_animals,
 )
 from .drops import add_broken_drops, pay_battle_bonus
 from .economy import add_balance, can_afford, debit
@@ -33,18 +34,18 @@ from .hunt_dungeon_1 import launcher_supplied
 from .raid_rewards import pay_raid_rewards
 from .raids import active_raids, settle_raids
 from .rare_raids import FORTRESS, count_crabs, record_fortress_win, refresh_crab_quest
-from .rare_animals import MESSENGER, PREY, keep_animal_health, settle_rare_animals
+from .rare_animals import MESSENGER, PREY, keep_animal_health, settle_rare_animals, shiny_uni_enemy
 from .rift import (
-    active_rift, bind_rift_order_visit, capture_rift_target, finish_rift_order_visit, prepare_fixed_rift,
-    replay_finished_rift_battle, settle_rift, update_rift_objectives, variant_rift_runes,
+    active_rift, bind_fixed_order, bind_rift_order_visit, capture_rift_target, finish_rift_order_visit,
+    prepare_fixed_rift, replay_finished_rift_battle, settle_rift, update_rift_objectives, variant_rift_runes,
 )
-from .rift_animals import place_rift_animals, rift_animals
+from .rift_animals import move_prey, place_rift_animals, reveal_prey, rift_animals
 from .rift_registry import RIFTS, rift_on_map, variant_rift
 from .runes import refresh_v2_runes, supply_runes
 from .talks import read_talks
 from .town_mission import TOWNS
 from .upgrades import refresh_block_upgrades
-from .visitors import finish_visitor_talks, refresh_visitors
+from .visitors import finish_visitor_talks, refresh_visitors, visitor_runes
 from .weather import WORST_LEVEL, weather_runes
 from .variant_rift_map import VARIANT_TARGET_NODE, VARIANT_TARGET_RAID_ID
 from .story_progress import (
@@ -127,7 +128,10 @@ def _variant_rift_raid(rift, dungeon, node_id, stage_id, raid_ids):
     ):
         return
     raid = dungeon["enemy"]["enemyRush"][VARIANT_TARGET_RAID_ID]
-    if stage_id == entry.target_stage and raid["groupKey"] in entry.prey and raid["src"]["id"] == rift_id:
+    target = entry.targets.get(rift.get("reservation", {}).get("mainTarget"))
+    if target and stage_id != target.stage:
+        return
+    if raid["groupKey"] in entry.prey and raid["src"]["id"] == rift_id:
         return raid
 
 
@@ -227,6 +231,9 @@ def start_reclamation_battle(world, manager):
     refresh_v2_runes(world)
     refresh_block_upgrades(world, dungeon, node_id)
     roll_layout(dungeon["stage"]["node"][node_id], (BATTLE,))
+    if not visit and not raid_ids:
+        start["shinyAnimals"] = shiny_animals(dungeon["stage"]["node"][node_id])
+        start["shinyUniEnemy"] = shiny_uni_enemy(dungeon, node_id)
     fixed = rift_on_map(game["mapId"]) if rift else None
     if fixed and fixed.map_rune:
         start["extraRunes"].append(fixed.map_rune)
@@ -248,11 +255,14 @@ def start_reclamation_battle(world, manager):
     if carried and not visit:
         attempt["carried"] = carried
         cages = [item for item in carried if item in (*CAGES, *_HUNTING_TOOLS)]
-        if cages and not raid_ids and node["type"] == _HUNTING:
+        if cages and not raid_ids and (node["type"] == _HUNTING or has_wildlife(node["stageId"])):
             attempt["cages"] = cages
     if rift:
         attempt["riftId"] = rift["id"]
-        if launcher_supplied(rift) and not visit and node["type"] == _HUNTING:
+        if launcher_supplied(rift) and not visit and not raid_ids and (
+            node["stageId"] in ("sandbox_1_97", "sandbox_1_102", "sandbox_1_104")
+            or not rift.get("expanded") and node["type"] == _HUNTING
+        ):
             attempt["launcherSupplied"] = True
         objective = _variant_rift_raid(rift, dungeon, node_id, node["stageId"], raid_ids)
         targets = objective["enemy"][0][0] if objective is not None else len(rift_animals(dungeon, node_id))
@@ -281,6 +291,8 @@ def start_reclamation_battle(world, manager):
                 _record_v2_craft_units(world, "toolBattles", 1)
         if ap_cost:
             close_story_intro(world)
+        if not visit and not raid_ids:
+            bind_fixed_order(world, attempt)
         binding, runes = bind_story_battle(world, node_id, raid_ids)
         if binding:
             attempt["story"] = binding
@@ -291,6 +303,7 @@ def start_reclamation_battle(world, manager):
             attempt["townMission"] = True
         if visit:
             refresh_visitors(world.theme, world.extra, world.detail, new_day=False)
+            runes += visitor_runes(world, node_id)
             order_visit = bind_rift_order_visit(world, node_id, node["stageId"])
             if order_visit:
                 attempt.update(order_visit)
@@ -455,6 +468,12 @@ def _settle_buildings(world, manager, dungeon, node_id, placed_items):
     spent = Counter()
     placed = set()
     recipes = world.detail["craftItemData"]
+    if node_type == HOME:
+        limits = world.theme["base"]["trapLimit"]
+        removed = {point for point, row in observed.items() if row["value"]["hpRatio"] == 0}
+        kept = occupied.keys() - removed
+        remaining = [row for row in buildings if tuple(row["pos"]) in kept]
+        counts = deployment_counts(world.detail, remaining)
     for point, row in observed.items():
         if point in occupied:
             accepted.append(row)
@@ -465,6 +484,11 @@ def _settle_buildings(world, manager, dungeon, node_id, placed_items):
             or (node_type != HOME and recipes[item]["type"] == "BASE_BUILDING")
         ):
             continue
+        if node_type == HOME:
+            trap = world.detail["itemTrapData"][item]["trapId"]
+            if trap in limits and counts[trap] >= limits[trap]:
+                continue
+            counts[trap] += 1
         spent[item] += 1
         placed.add((point, item))
         accepted.append(row)
@@ -482,8 +506,8 @@ def _settle_buildings(world, manager, dungeon, node_id, placed_items):
     return spent
 
 
-def _record_base_condition(stage, trap_id, statuses):
-    bases = stage["base"].copy()
+def _record_base_condition(stage, trap_id, statuses, field="base"):
+    bases = stage[field].copy()
     for entity in statuses:
         key, value = entity["key"], entity["value"]
         if key["entityId"] != trap_id:
@@ -495,7 +519,7 @@ def _record_base_condition(stage, trap_id, statuses):
             if base["key"] == trap_id and base["pos"] == [pos["row"], pos["col"]]:
                 base["hpRatio"] = value["hpRatio"]
                 base["isDead"] = int(value["isDead"])
-    stage["base"] = bases
+    stage[field] = bases
 
 
 def _keep_leader_health(raid_map, raid_ids, reported):
@@ -572,7 +596,7 @@ def _finish_rift_animals(world, rift, dungeon, attempt, output, *, won):
         elif kind == PREY and not won:
             continue
         elif (output.get("uniEnemyDeathDetail") or {}).get(uid) in (1, 2):
-            if not capture_rift_target(world, rift, attempt, output, animal["enemyGroupKey"]):
+            if not capture_rift_target(world, rift, attempt, output, animal["enemyGroupKey"], uid):
                 continue
         elif uid in (output.get("huntedUniEnemies") or ()):
             if kind == PREY:
@@ -591,7 +615,7 @@ def _finish_rift_animals(world, rift, dungeon, attempt, output, *, won):
     game_info["mainProgress"] = [total - len(waiting), total]
 
 
-def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, retreat, kills=0, dropped=None):
+def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, retreat, kills, dropped, gathered):
     fixed = rift_on_map(dungeon["game"]["mapId"])
     if fixed and fixed.battle_reported:
         error = fixed.battle_reported(world, rift, attempt, output, won=won, retreat=retreat)
@@ -605,8 +629,9 @@ def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, 
     costs, gains = [], []
     counts = []
     destroyed = False
-    if raid_ids and fixed and fixed.raid_battle:
-        outcome = fixed.raid_battle(world, rift, dungeon, attempt, output, won=won, retreat=retreat)
+    raid_entry = variant_rift(rift["rift"]) if rift.get("partners") else fixed
+    if raid_ids and raid_entry and raid_entry.raid_battle:
+        outcome = raid_entry.raid_battle(world, rift, dungeon, attempt, output, won=won, retreat=retreat)
         if isinstance(outcome, dict):
             return outcome
         counts, destroyed = outcome
@@ -635,13 +660,16 @@ def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, 
         _keep_leader_health(raids, raid_ids, output.get("bossStatus") or {})
         # A battle that began against the raid of an older save leaves the animals behind.
         place_rift_animals(dungeon)
-    if not attempt["visit"]:
+    if not attempt["visit"] and not rift.get("partners"):
         keep_animal_health(dungeon, node_id, output)
+        if rift.get("movingPrey"):
+            move_prey(dungeon, node_id)
+            reveal_prey(dungeon)
     standing = _settle_buildings(world, manager, dungeon, node_id, output.get("placedItems") or [])
     if not attempt["visit"]:
         update_rift_objectives(
             world, rift, dungeon, output, won=won, retreat=retreat, kills=kills,
-            catches=sum(item["count"] for item in gains),
+            catches=gains, gathered=gathered,
         )
     _settle_carried(world, attempt, output, stock, standing)
 
@@ -652,7 +680,7 @@ def _finish_rift_battle(world, manager, rift, dungeon, attempt, output, *, won, 
         "success": success,
         "isEnemyRush": bool(raid_ids), "enemyRushCount": counts,
         "rewards": gains, "costItems": costs,
-        "randomRewards": pay_battle_bonus(world.theme, world.detail) if success and not attempt["visit"] else [],
+        "randomRewards": pay_battle_bonus(world.theme, world.detail, rift=rift) if success and not attempt["visit"] else [],
     }
     attempt["finish"] = finish
     if destroyed:
@@ -705,6 +733,8 @@ def finish_reclamation_battle(world, manager):
         return _error("Reclamation Algorithm battle is no longer active")
     if "finish" in attempt:
         return dict(attempt["finish"])
+    # The harvest excludes broken chests and refunds from dismantled buildings.
+    gathered = output.get("entityDroppedThisLevel") or {}
     if "stageId" in attempt and not attempt["raidIds"]:
         output = add_broken_drops(world.detail, dungeon["stage"]["node"][attempt["node"]], output)
 
@@ -714,7 +744,7 @@ def finish_reclamation_battle(world, manager):
         finish = _finish_rift_battle(
             world, manager, rift, dungeon, attempt, output,
             won=won, retreat=retreat, kills=result.get("killCnt", 0),
-            dropped=reported_drops.get("entityDroppedThisLevel"),
+            dropped=reported_drops.get("entityDroppedThisLevel"), gathered=gathered,
         )
         if finish.get("success") is True:
             record_opening_reclamation_v2_battle(world.player_data, V2_TOPIC, attempt)
@@ -767,6 +797,8 @@ def finish_reclamation_battle(world, manager):
             record_v2_cave_clear(world, V2_TOPIC, node_id, node, stage)
     if raid_ids:
         counts, defeated = settle_raids(raid_map, ordinary_raids, reported, won)
+    if node_id == HOME_NODE and "trap" in stage:
+        _record_base_condition(stage, STARTER_PLANTER, output.get("entityStatus") or [], "trap")
     if raid_ids and node["type"] == HOME and "base" in stage:
         _record_base_condition(stage, world.game_const["baseTrapId"], output.get("entityStatus") or [])
         if world._require_base():
@@ -809,8 +841,9 @@ def finish_reclamation_battle(world, manager):
             record_v2_achievement(world, "achieve_3_12")
         if won and not attempt["visit"] and node["type"] == OUTPOST:
             _record_v2_craft_units(world, "outpostBattles", 1)
+        if not raid_ids and not attempt["visit"] and (won or retreat and attempt.get("fixedOrder")):
+            prepare_fixed_rift(world, attempt, talks)
         if won and not raid_ids and not attempt["visit"]:
-            prepare_fixed_rift(world, node_id, node["stageId"])
             if node["type"] == FORTRESS:
                 record_fortress_win(world, node_id)
             if (

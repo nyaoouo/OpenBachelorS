@@ -33,9 +33,13 @@ def restore(world, inst_id, amount=None):
     world.run["stamina"][str(inst_id)] = most if amount is None else min(most, left(world, inst_id) + amount)
 
 
+def drinks_available(world):
+    return world.theme["cook"]["drink"] // _bottle(world) if world.run.get("autoDrink") else 0
+
+
 def show(world):
     """List those who cannot act today; call it after every change of 体力 or drinks."""
-    drinks = world.theme["cook"]["drink"] >= _bottle(world)
+    drinks = drinks_available(world)
     # Whoever is tired may still defend the base, and nothing else can be fought while it is attacked.
     used = [] if base_attacked(world) else [
         int(key) for key, _ in world.player_data["troop"]["chars"]
@@ -58,7 +62,7 @@ def spend(world, operators, amount=1):
     acting = []
     for inst_id in operators:
         cook, drunk = world.theme["cook"], world.run["drunk"]
-        if left(world, inst_id) < amount and inst_id not in drunk and cook["drink"] >= _bottle(world):
+        if left(world, inst_id) + 1 == amount and inst_id not in drunk and drinks_available(world):
             cook["drink"] -= _bottle(world)
             world.run["poured"] = world.run.get("poured", 0) + _bottle(world)
             drunk.append(inst_id)

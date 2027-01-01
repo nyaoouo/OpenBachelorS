@@ -285,4 +285,9 @@ def refresh_theme(player_data, topic_id, timestamp):
         player_data.extra_save.save_obj.pop(RUN, None)
     _fill_missing(theme, deepcopy(initial_theme(detail)))
     active = theme["status"]["state"] != INACTIVE
+    run = player_data.extra_save.save_obj.get(RUN)
+    if active and run and "result" not in run and "autoDrink" not in run:
+        from .preparation import install_supply
+
+        install_supply(World(player_data, timestamp))
     return {"day": theme["main"]["game"]["day"] if active else 0, "inChallenge": False}
