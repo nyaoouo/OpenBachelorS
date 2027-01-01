@@ -289,6 +289,11 @@ def story_battle_allowed(world, node_id, raid_ids):
     if node_id == _BLOCKING_EVENTS.get(step):
         return False
     zone = world.theme["main"]["map"]["node"][node_id]["zone"]
+    return _gate_allows_battle(state, node_id, zone, raid_ids)
+
+
+def _gate_allows_battle(state, node_id, zone, raid_ids):
+    step = state["step"]
     for gate, (locked_zone, clear_step) in _GATES.items():
         if gate in state["clearedGates"]:
             continue
@@ -299,6 +304,26 @@ def story_battle_allowed(world, node_id, raid_ids):
         if zone == locked_zone:
             return False
     return True
+
+
+def project_story_gates(theme, main, extra):
+    """Keep discovered gates in the save so a later quest can put an event on them."""
+    state = extra.get(STORY_KEY)
+    if not state or not _story_started(extra.get(STORY_ORIGIN_KEY), state) or theme["status"]["isChallenge"]:
+        return
+    saved = theme["main"]
+    for key in _GATES:
+        node = saved["map"]["node"].get(key)
+        if not node or node["state"] != 2:
+            continue
+        pins = saved["event"]["node"].get(key, ())
+        raids = [
+            uid for uid, row in saved["enemy"]["enemyRush"].items()
+            if row["path"][:1] == [key] and any(count for count, _ in row["enemy"])
+        ]
+        # A gate choice opens the event instead of a battle. Send state again when only the quest changed.
+        opened = any(not row.get("state") for row in pins) or _gate_allows_battle(state, key, node["zone"], raids)
+        main.setdefault("map", {}).setdefault("node", {}).setdefault(key, {})["state"] = 2 if opened else 0
 
 
 def bind_story_battle(world, node_id, raid_ids):

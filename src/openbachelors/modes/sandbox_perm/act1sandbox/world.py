@@ -2,10 +2,10 @@
 from copy import deepcopy
 
 from ....const.filepath import SANDBOX_PERM_TABLE
-from ....push_message import message, push
 from ....util.const_json_loader import const_json_loader
 from ....util.run_random import restart_mode
 from ...run_economy import economy
+from ..sandbox_1.economy import notice
 from ..sandbox_1.layout import DAY, fill_layouts, renew_blocks
 from ..topics import _fill_missing
 from .goods import PREFIX, gain
@@ -31,12 +31,6 @@ def error(message):
 def told(text):
     """A refusal whose reason the player sees."""
     return notice(text, **error(text))
-
-
-def notice(text, **reply):
-    """Attach a visible notice to the reply expected by the page."""
-    push(reply, message("buildingUnlockWorkshopFormula", {"alert": [{"text": text, "param": []}]}))
-    return reply
 
 
 def initial_theme(detail):
