@@ -30,12 +30,16 @@ def portal_points(theme, zone_id):
 
 
 class PortalMixin:
-    """The side floor behind 误入奇境: its zone index is 2000 plus the floor it was entered from."""
+    """The side floor behind 误入奇境: its zone index is 2000 plus the floor it was entered from, see side_zone_index."""
 
     def logical_floor(self, zone_index):
         if zone_index > PORTAL_ZONE_BASE:
             return zone_index - PORTAL_ZONE_BASE
         return super().logical_floor(zone_index)
+
+    def side_zone_index(self, index):
+        """The zone index of the side floor about to be entered."""
+        return index
 
     def node_type_name(self, node):
         return "PORTAL" if node["type"] == PORTAL_NODE else super().node_type_name(node)
@@ -173,7 +177,7 @@ class PortalMixin:
             **self.portal_draws(current, floor, (node for _, node in parent["nodes"])),
         )
         self.set_entry_scenes(zone)
-        index = zone["index"]
+        index = zone["index"] = self.side_zone_index(zone["index"])
         for node_id in EMPLOY_NODES.place(self, zone, floor):
             register_host(progress, index, node_id, EMPLOY_KIND)
         grid["zones"][parent["id"]]["nodes"][self.get_current_node()["index"]]["state"] = 2

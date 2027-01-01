@@ -17,6 +17,7 @@ from .residents import ROAMING_STAGES, STRONGHOLD_STAGES
 from .routes import router
 from .rules import BLACKFLOW_PORTAL
 from .run import Rlv2Theme6BasicManager
+from .score import score_counts
 from .seeds import keep_failed_gift
 from .shop import bank_closed
 from .stages import stage_rollable
@@ -54,6 +55,7 @@ ENTRY = Theme(
     parts_gained=scrap.parts_gained,
     ending_paid=ending_paid,
     run_settled=keep_failed_gift,
+    score_counts=score_counts,
     stage_rollable=stage_rollable,
     band_conditions_met=record_silver_seal,
     refreshed=repair_hunt,

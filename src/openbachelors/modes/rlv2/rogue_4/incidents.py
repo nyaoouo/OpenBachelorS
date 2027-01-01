@@ -12,6 +12,8 @@ from .rules import IDEA, inspiration_items
 
 
 LIFE = "rogue_4_hp"
+# 巴别塔誓言
+OATH_OF_BABEL = "rogue_4_relic_final_1"
 CHANGE_BOSS = "rogue_4_feature_change_zone_3_boss"
 HOPE_GRAFFITI = "rogue_4_relic_explore_2"
 HATRED_GRAFFITI = "rogue_4_relic_explore_3"
@@ -113,6 +115,7 @@ INCIDENTS = {
     },
     "scene_ro4_fin2_enter": {
         "floors": (4, 5),
+        "when": ("relic", OATH_OF_BABEL),
         "scenes": {"scene_ro4_fin2_enter": (
             option("choice_ro4_fin2_1", (("rogue_4_population", 3),)),
             option("choice_ro4_fin2_2", ((LIFE, 6),)),

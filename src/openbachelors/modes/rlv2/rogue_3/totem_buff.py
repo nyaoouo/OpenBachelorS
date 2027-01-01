@@ -8,6 +8,8 @@ from ..side_route import side_steps
 
 PREFIX = "rogue_3_totem_"
 CONTINUE, RESTORE, CYCLE, EXTEND = (f"{PREFIX}enchant_{n}" for n in range(1, 5))
+# The 修辞 which each half of a 密文板 takes, by its pos.
+AFFIXES = {"LOCATION": (CONTINUE, EXTEND), "EFFECT": (RESTORE, CYCLE)}
 BADGE_PREFIX = "node_effect_"
 PAID_MARKER = "samiTotemPaid"
 BATTLE = ("BATTLE_NORMAL", "BATTLE_ELITE", "BATTLE_BOSS")

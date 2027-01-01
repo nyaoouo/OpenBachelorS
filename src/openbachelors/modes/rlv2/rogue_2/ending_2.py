@@ -33,12 +33,12 @@ FOURTH_FLOOR_STAGES = frozenset(
 
 
 def offer_knight_route(game, record):
-    if game["theme"] != "rogue_2" or not ordinary_map(game) or game["mode"] == "EASY":
+    if game["theme"] != "rogue_2" or not ordinary_map(game):
         return None
 
     endings = record["endingCnt"] if "endingCnt" in record else {}
     normal = endings["NORMAL"] if "NORMAL" in endings else {}
-    if "ro2_ending_1" in normal and normal["ro2_ending_1"] > 0:
+    if game["mode"] == "CHALLENGE" or "ro2_ending_1" in normal and normal["ro2_ending_1"] > 0:
         return {"phase": "offered"}
 
 

@@ -1,5 +1,9 @@
 import re
+from random import Random
 
+from ....const.filepath import ROGUELIKE_TOPIC_TABLE
+from ....push_message import message
+from ....util.const_json_loader import const_json_loader
 from ...run_economy import economy
 from ..progress import ordinary_map
 from .expedition import EXPEDITION_RELIC
@@ -103,8 +107,8 @@ def sun_hidden_groups(route, relic_ids):
     return (*((_FIRST_DEATH,) if dead or rescued else ()), *((_SECOND_DEATH,) if dead and rescued else ()))
 
 
-def sun_floor(route, *, floor, relic_ids, middle_stage_id, stages):
-    """The button and the battle pools of the island on a new floor, or None."""
+def sun_floor(route, *, floor, relic_ids, middle_stage_id, stages, seed):
+    """The button, the battle pools and perhaps 制图桌 of the island on a new floor, or None."""
     held = set(relic_ids)
     if route:
         reopen_sun(route, held)
@@ -119,18 +123,41 @@ def sun_floor(route, *, floor, relic_ids, middle_stage_id, stages):
         kind: sorted(key for key in stages if key.startswith(f"ro6_{kind}_{level}_") and is_island_battle(key))
         for kind in ("n", "e")
     }
-    return {"scene": BUTTON_SCENE, "stages": pools, "bossStageId": _MIDDLE_BOSSES.get(middle_stage_id)}
+    # PRTS: 制图桌 may be the 不期而遇 of the island, until it was met.
+    chart = (
+        not route.get("chartMet") and BLUEPRINT_RELIC not in held
+        and Random(f"{seed}:{floor}:chart").random() < economy("chart.island_chance")
+    )
+    return {
+        "scene": BUTTON_SCENE, "incident": CHART_SCENE if chart else None,
+        "stages": pools, "bossStageId": _MIDDLE_BOSSES.get(middle_stage_id),
+    }
 
 
-def sun_incidents(route, *, floor, relic_ids):
-    """Scenes that the route adds to the incidents of the main map."""
+def rescue_due(route, relic_ids):
+    """Whether the next unmarked 不期而遇 is 手术祭坛."""
     held = set(relic_ids)
-    if not route or floor not in ISLAND_FLOORS[1:] or PRAYER_RELIC not in held:
+    return (
+        bool(route) and _has_open_prayer(held) and RESCUE_RELIC not in held
+        and route.get("explorer") == "dead" and not route.get("rescueDeclined")
+    )
+
+
+def loss_news(route):
+    """Once after the explorer first falls: the messages by which the client says so."""
+    if not route or "lossNews" not in route:
         return []
-    lost = _has_open_prayer(held) and RESCUE_RELIC not in held and route.get("explorer") == "dead"
-    scenes = [RESCUE_SCENE] if lost and not route.get("rescueDeclined") else []
-    # 制图桌 is met before floor V; its floor has no source.
-    return scenes + ([CHART_SCENE] if floor == 4 else [])
+    del route["lossNews"]
+    constants = const_json_loader[ROGUELIKE_TOPIC_TABLE]["modules"]["rogue_6"]["gridZone"]["moduleConsts"]
+    return [
+        message("rlv2BattleEventSimple", {"eventId": constants["shadvrDieEventId"], "unitId": unit_id})
+        for _, unit_id in constants["shadvrFirstDieTrapIds"]
+    ]
+
+
+def _news_of(explorer, route, rescued):
+    """The mark of a first fall, which `loss_news` takes."""
+    return {"lossNews": True} if explorer == "dead" and route["explorer"] != "dead" and not rescued else {}
 
 
 def sun_choices(route, *, node, scene_id, gold, relic_ids, expedition_committed):
@@ -215,7 +242,10 @@ def sun_after_battle(route, *, binding, accepted_battle, relic_ids):
         if route["explorer"] == "dead":
             return None
         actor_id, _ = _ISLAND_EXPLORERS[rescued]
-        return {"route": {**route, "explorer": _explorer_state(observation, actor_id)}, "rewardRelicId": None}
+        explorer = _explorer_state(observation, actor_id)
+        return {
+            "route": {**route, "explorer": explorer, **_news_of(explorer, route, rescued)}, "rewardRelicId": None,
+        }
     if (
         binding["role"] == "ashPit" and binding["stageId"] == ASH_PIT_STAGE
         and route["phase"] == "ashPit" and route["ashNodeId"] == binding["nodeId"]
@@ -228,5 +258,8 @@ def sun_after_battle(route, *, binding, accepted_battle, relic_ids):
                 "rewardRelicId": PACT_RELIC,
             }
         # Without the pact the next floor has another island.
-        return {"route": {**route, "phase": "prayer", "explorer": explorer}, "rewardRelicId": None}
+        return {
+            "route": {**route, "phase": "prayer", "explorer": explorer, **_news_of(explorer, route, rescued)},
+            "rewardRelicId": None,
+        }
     return None

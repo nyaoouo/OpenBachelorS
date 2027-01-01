@@ -4,12 +4,8 @@ from ....const.filepath import ROGUELIKE_TOPIC_TABLE
 from ....util.const_json_loader import const_json_loader
 from ...run_economy import economy
 from . import chaos as collapse
-from .totem_buff import supported_pool
+from .totem_buff import AFFIXES, supported_pool
 from ..route import (
-    MAX_ROWS,
-    STORY,
-    add_route_exit,
-    column_cells,
     end_column,
     has_route_relic,
     put_route_finale,
@@ -77,20 +73,6 @@ def shape_floor(zone, floor, node_index, boss_type, available):
         put_route_finale(
             zone, node_index, boss_type, WINTER, DEFAULT_STAGE, end_column(zone["nodes"], boss_type),
         )
-
-
-def add_side_story(zone, node_index, boss_type, scene_id):
-    """Put a story of a route beside the end of a floor; it leads into a copy of that end."""
-    nodes = zone["nodes"]
-    source, column = side_source(nodes, boss_type), end_column(nodes, boss_type)
-    end = column_cells(nodes, column)[0]
-    position = {"x": column, "y": next(y for y in range(MAX_ROWS) if node_index(column, y) not in nodes)}
-    index = node_index(position["x"], position["y"])
-    node = {"index": index, "pos": position, "next": []}
-    put_scene(node, STORY, scene_id)
-    nodes[index] = node
-    add_route_exit(zone, node_index, node, end["pos"])
-    source["next"].append(position)
 
 
 def abyss_scene(scene_id, choices):
@@ -207,7 +189,10 @@ def _draw_affix(run, current, index, item_id):
     chance = next(row["totemProb"] for _, row in difficulties
                   if row["modeDifficulty"] == game["mode"] and row["grade"] == game["modeGrade"])
     rng = Random(f"{run.procedural_seed()}:totem-affix:{index}:{item_id}")
-    return rng.choice(economy("totem.affixes")) if rng.random() * 100 < chance else None
+    if rng.random() * 100 >= chance:
+        return None
+    takes = AFFIXES[totem_definitions()[item_id]["pos"]]
+    return rng.choice([affix for affix in economy("totem.affixes") if affix in takes])
 
 
 def add_sigil(run, current, item, timestamp):

@@ -10,11 +10,14 @@ from ...run_economy import economy, floor_value
 from ..game import RUN_PROGRESS, roguelike_theme
 from ..incident import INCIDENT_RECORDS
 from ..items import apply_run_resource, available_run_relics
+from ..map import add_columns, available_stages, stage_choices
 from ..month_team import MONTH_TEAM
 from ..node_fog import FOG, FogRoute, cover_floor
 from ..nodes import NODE_HOSTS, NODE_KINDS, node_contents
+from ..recruit import difficulty_grade
 from ..relic_draw import draw_relics
 from ..relics import BATTLE_NODES
+from ..route import MAX_ROWS
 from .buffs import ALL_ENEMIES, NON_LEADERS, PROFESSIONS, battle_buffs, global_row
 from .relics import MANUSCRIPTS
 
@@ -31,8 +34,8 @@ UNNERVED, OVERCHARGED, SHELTERED, ENRAGED, ANGST, RECKLESS, FROZEN = (_variation
 KINDS = {
     LOST: (1, (6,)), BLIND: (1, ()), FURIOUS: (1, (6,)), LONELY: (1, ()),
     PARANOID: (1, (6,)), SENSITIVE: (1, ()), IMAGINED: (1, ()), SURVIVAL: (1, (6,)), CAUTIOUS: (1, ()),
-    # Same late pool as 焦虑 and 颓废. Only floors I to V have 不期而遇.
-    ANXIOUS: (8, ()), FOOLISH: (8, ()), DEJECTED: (8, ()), FRANTIC: (8, (6,)),
+    # Same late pool as 焦虑 and 颓废. Only floors I to IV have a portal zone for the detour of 狂乱.
+    ANXIOUS: (8, ()), FOOLISH: (8, ()), DEJECTED: (8, ()), FRANTIC: (8, (5, 6)),
 }
 FUSIONS = {
     frozenset({CAUTIOUS, SENSITIVE}): UNNERVED,
@@ -52,11 +55,15 @@ SECOND_GRADE, LATE_GRADE = 2, 8
 MODE_GRADES = {MONTH_TEAM: 2, "CHALLENGE": 2, "EASY": 0}
 FLOOR_GOLD = "floorGold"
 RETURN_FLOOR = "franticFloor"
+# The detour of 狂乱 lies at this index and the number of the floor it leads back to.
+ZONE_BASE = 2000
 # Repeatable, unconditional choices with no follow-up battle or ticket on the way out.
 COMMON_INCIDENTS = ("scene_hp_enter", "scene_gold_enter", "scene_population_enter")
 # 孤独: hope added to a recruit of one of these rarities, and to any promotion.
 LONELY_RARITIES = ("TIER_4", "TIER_5", "TIER_6")
 LONELY_RECRUIT, LONELY_PROMOTION = 1, -1
+# ruleDesc of the difficulties: from this grade a six-star costs one more from this floor on.
+LATE_HOPE_GRADE, LATE_HOPE_FLOOR = 9, 4
 OVERCHARGE = 1.5
 # 怒盲症: life lost and ingots gained on entering a battle.
 RECKLESS_LIFE, RECKLESS_GOLD = 1, 2
@@ -127,6 +134,13 @@ def draw_variations(seed, grade, floor):
     return drawn
 
 
+def detour_end_zone(current, progress, level, zone, ending):
+    """The settlement of a run which ends on the detour names its portal zone and the floor behind it."""
+    if zone >= ZONE_BASE:
+        return zone - ZONE_BASE, current["map"]["zones"][str(zone)]["id"]
+    return None
+
+
 def zone_variations(current, zone_index):
     zones = current["map"]["zones"]
     key = str(zone_index)
@@ -140,10 +154,25 @@ def lonely_hope(current, rarity, upgrade):
     return LONELY_PROMOTION if upgrade else LONELY_RECRUIT * (rarity in LONELY_RARITIES)
 
 
-def longer_columns(columns, weights, rng):
-    """The random columns of a floor under 迷茫: one more, and one of battles where the floor has any."""
+def late_hope(current, rarity, upgrade):
+    """What the grade adds to a recruit on the deeper floors and their detours."""
+    zones, zone = current["map"]["zones"], str(current["player"]["cursor"]["zone"])
+    # The first recruits come before the map.
+    if upgrade or rarity != "TIER_6" or zone not in zones:
+        return 0
+    grade = difficulty_grade(roguelike_theme(current["game"]["theme"]), current["game"])
+    return int(grade >= LATE_HOPE_GRADE and int(zones[zone]["id"].rpartition("_")[2]) >= LATE_HOPE_FLOOR)
+
+
+def floor_hope(current, rarity, upgrade):
+    """What the floor under the cursor adds to the hope of a recruit or promotion."""
+    return lonely_hope(current, rarity, upgrade) + late_hope(current, rarity, upgrade)
+
+
+def longer_columns(columns, more, weights, rng):
+    """The random columns of a floor under 迷茫: one of weights `more`, and one of battles where the floor has any."""
     battles = {kind: weights[kind] for kind in ("battle", "elite") if weights.get(kind, 0) > 0}
-    columns = [*columns, weights]
+    columns = [*columns, more]
     columns.insert(rng.randint(1, len(columns)), battles or weights)
     return columns
 
@@ -167,7 +196,8 @@ class VariationRoute(FogRoute):
         columns, variations = super().column_weights(floor), self.new_floor_variations(floor)
         if LOST in variations:
             rng = Random(f"{self.procedural_seed()}:variation-columns:{floor}")
-            columns = longer_columns(columns, floor_value(economy("floor.kind_weights"), floor), rng)
+            weights = floor_value(economy("floor.kind_weights"), floor)
+            columns = longer_columns(columns, weights, weights, rng)
         if FURIOUS in variations:
             factor = economy("variation.battle_factor")
             columns = [
@@ -185,41 +215,83 @@ class VariationRoute(FogRoute):
     def floor_in_fog(self, floor):
         return BLIND in self.new_floor_variations(floor)
 
-    def frantic_nodes(self, floor, original):
-        # The client redraws only the positions and links already present at this zone index.
-        rng = Random(f"{self.procedural_seed()}:frantic:{floor}")
-        scenes = node_contents(self.theme_id)["INCIDENT"].candidates(self, floor)
-        rng.shuffle(scenes)
-        nodes = {}
-        for key, node in original.items():
-            pos = node["pos"]
-            exit_node = not any(line["x"] > pos["x"] for line in node["next"])
-            scene = scenes.pop() if scenes and not exit_node else rng.choice(COMMON_INCIDENTS)
-            nodes[key] = {
-                "index": key, "pos": pos.copy(), "next": [line.copy() for line in node["next"]],
-                "type": NODE_KINDS["INCIDENT"], "realContent": {"scene": scene},
-            }
-            if exit_node:
-                nodes[key]["zone_end"] = True
-        return nodes
+    def logical_floor(self, zone_index):
+        return zone_index - ZONE_BASE if zone_index >= ZONE_BASE else super().logical_floor(zone_index)
 
-    def place_floor_nodes(self, zone, floor):
-        super().place_floor_nodes(zone, floor)
-        variations = self.new_floor_variations(floor)
+    def frantic_zone(self, floor, variations):
+        """The detour of 狂乱: the portal zone of the floor, of 不期而遇 and the battles which 迷茫 adds."""
+        rng = Random(f"{self.procedural_seed()}:frantic:{floor}")
+        exit_scene = rng.choice(COMMON_INCIDENTS)
+        candidates = node_contents(self.theme_id)["INCIDENT"].candidates(self, floor)
+        scenes = [scene for scene in candidates if scene != exit_scene]
+        rng.shuffle(scenes)
+        lost = LOST in variations
+        incidents = {"incident": 1}
+        inner = [incidents] * (floor_value(economy("variation.frantic_columns"), floor) - 1)
+        if lost:
+            inner = longer_columns(inner, incidents, floor_value(economy("floor.kind_weights"), floor), rng)
+        sizes = floor_value(economy("variation.frantic_cells"), floor)
+        columns = []
+        for weights in [*inner, incidents]:
+            cells = min(int(rng.choices(list(sizes), list(sizes.values()))[0]) + lost, MAX_ROWS)
+            columns.append(rng.choices(list(weights), list(weights.values()), k=cells))
+        battles, _, _ = stage_choices(self.theme_id)
+        stages = {"battle": available_stages(battles, floor, "n"), "elite": available_stages(battles, floor, "e")}
+        types = {
+            "incident": NODE_KINDS["INCIDENT"],
+            "battle": self.get_node_type_int(self.theme_id, self.NodeType.BATTLE),
+            "elite": self.get_node_type_int(self.theme_id, self.NodeType.ELITE_BATTLE),
+        }
+        nodes = {}
+
+        def add(x, y, kind, *, stage=None):
+            key = self.get_node_idx(x, y)
+            node = {"index": key, "pos": {"x": x, "y": y}, "next": [], "type": types[kind]}
+            if stage is not None:
+                node["stage"] = stage
+            elif x == len(columns) - 1:
+                node.update(realContent={"scene": exit_scene}, zone_end=True)
+            else:
+                node["realContent"] = {"scene": scenes.pop() if scenes else rng.choice(COMMON_INCIDENTS)}
+            nodes[key] = node
+            return node
+
+        add_columns(columns, rng, stages, add, branching=True)
+        return {"id": f"portal_zone_{floor}", "index": ZONE_BASE + floor, "variation": variations, "nodes": nodes}
+
+    def enter_frantic(self, current):
+        """On coming to a floor under 狂乱: stand on its detour, with the floor itself kept for later."""
+        cursor = current["player"]["cursor"]
+        floor = self.logical_floor(cursor["zone"])
+        variations = self.current_variations(current)
         if FRANTIC not in variations:
             return
-        # Reserve the actual floor before the detour. Its route, boss and fog must survive a login.
+        zone = self.frantic_zone(floor, variations)
+        index = zone["index"]
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
-        index = str(zone["index"])
-        hosts = progress.setdefault(NODE_HOSTS, {})
-        progress[RETURN_FLOOR] = {
-            "nodes": zone["nodes"], "hosts": hosts.pop(index, {}), "fog": progress.pop(FOG, {}),
+        progress[RETURN_FLOOR] = {"fog": progress.pop(FOG, {})}
+        progress.setdefault(NODE_HOSTS, {})[str(index)] = {
+            key: "INCIDENT" for key, node in zone["nodes"].items() if "stage" not in node
         }
-        nodes = self.frantic_nodes(floor, zone["nodes"])
-        zone["nodes"] = nodes
-        hosts[index] = dict.fromkeys(nodes, "INCIDENT")
         if BLIND in variations:
-            progress[FOG] = cover_floor(nodes, self.get_node_idx)
+            progress[FOG] = cover_floor(zone["nodes"], self.get_node_idx)
+        current["map"]["zones"][str(index)] = zone
+        cursor["zone"] = index
+
+    def rlv2_finishEvent(self):
+        # The first floor is not entered through floor_entered.
+        built = super().rlv2_finishEvent()
+        if built and self.procedural_seed() is not None:
+            self.enter_frantic(self.player_data["rlv2"]["current"])
+        return built
+
+    def replay_exit_arrival(self, current):
+        player = current["player"]
+        index, trace = player["cursor"]["zone"], player["trace"]
+        if index < ZONE_BASE:
+            return super().replay_exit_arrival(current)
+        if len(trace) and trace[-1]["zone"] == self.get_zone_idx(index - ZONE_BASE - 2):
+            self.replay_floor_arrival(current)
 
     def reenter_floor(self, current):
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
@@ -229,16 +301,22 @@ class VariationRoute(FogRoute):
         player = current["player"]
         index = player["cursor"]["zone"]
         floor = self.logical_floor(index)
-        zone = current["map"]["zones"][str(index)]
+        detour = current["map"]["zones"][str(index)]
         saved = progress.pop(RETURN_FLOOR)
-        progress[NODE_HOSTS][str(index)] = saved["hosts"]
         if BLIND in variations:
             progress[FOG] = saved["fog"]
-        # Node keys and movement positions are reused. Keep the facts for scoring and the course.
-        for node_id, _ in zone["nodes"]:
+        # Node keys of the detour are those of the floor too. Keep the facts for scoring and the course.
+        for node_id, _ in detour["nodes"]:
             progress.get(INCIDENT_RECORDS, {}).pop(f"{floor}:{node_id}", None)
-        apply_mission_changes(zone["nodes"], copy_mission_state(zone["nodes"]), saved["nodes"])
         self.record_node_fact("floor_return", variation=variations)
+        if index >= ZONE_BASE:
+            player["cursor"]["zone"] = self.get_zone_idx(floor - 1)
+            zone = current["map"]["zones"][str(player["cursor"]["zone"])]
+        else:
+            # A detour of an older save lies in place of its floor.
+            zone = detour
+            progress[NODE_HOSTS][str(index)] = saved["hosts"]
+            apply_mission_changes(zone["nodes"], copy_mission_state(zone["nodes"]), saved["nodes"])
         zone["variation"] = [kind for kind in variations if kind != FRANTIC]
         player["trace"] = [step for step in player["trace"].copy() if step["zone"] != index]
         player["cursor"]["position"] = None
@@ -303,6 +381,7 @@ class VariationRoute(FogRoute):
         self.end_floor_state(current, zone_variations(current, zone - 1))
         super().floor_entered(current)
         self.begin_floor_state(current, zone_variations(current, zone))
+        self.enter_frantic(current)
 
     def begin_floor_state(self, current, variations):
         prop = current["player"]["property"]

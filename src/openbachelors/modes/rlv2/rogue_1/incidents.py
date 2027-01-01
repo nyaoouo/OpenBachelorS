@@ -18,6 +18,7 @@ DOUBLE_TICKETS = tuple(f"rogue_1_recruit_ticket_double_{number}" for number in r
 FEATHER_POOL, SHOE_POOL = "pool_rogue_1_feather", "pool_rogue_1_shoes"
 TICKET_POOL, RELIC_POOL = "pool_rogue_1_double_ticket", "pool_rogue_1_relic"
 SINGLE_TICKET_POOL = "pool_rogue_1_single_ticket"
+RARE_RELIC_POOL = "pool_rogue_1_rare_relic"
 POOLS = {
     FEATHER_POOL: FEATHERS, SHOE_POOL: SHOES, TICKET_POOL: DOUBLE_TICKETS, SINGLE_TICKET_POOL: TICKETS,
 }
@@ -30,13 +31,13 @@ FIRST_FLOORS, LATER_FLOORS = (2, 3, 4, 5), (3, 4, 5)
 EVERY_FLOOR = (1, 2, 3, 4, 5)
 
 
-def _event(name, floors, *options, when=None, effects=None, battle=None, outcomes=None, **scenes):
+def _event(name, floors, *options, when=None, effects=None, battle=None, outcomes=None, repeats=False, **scenes):
     """An event row; `scenes` maps the number of a later scene to its options."""
     enter = f"scene_{name}_enter"
     row = {"floors": floors, "scenes": {enter: options}}
     row["scenes"].update({f"scene_{name}_{number[1:]}": entries for number, entries in scenes.items()})
     row.update((key, spec) for key, spec in (
-        ("when", when), ("effects", effects), ("battle", battle), ("outcomes", outcomes),
+        ("when", when), ("effects", effects), ("battle", battle), ("outcomes", outcomes), ("repeats", repeats),
     ) if spec)
     return enter, row
 
@@ -81,9 +82,9 @@ INCIDENTS = dict((
         _3=(option("choice_side2_4", (_relic("m17"),)),),
     ),
     _event("side3", (4, 5), option("choice_side3_1", (_relic("m18"),)), when=("relic", SCISSORS)),
-    _event("hp", EVERY_FLOOR, option("choice_hp_1", (_life(3),))),
-    _event("gold", EVERY_FLOOR, option("choice_gold_1", (_gold(5),))),
-    _event("population", EVERY_FLOOR, option("choice_population_1", (_hope(2),))),
+    _event("hp", EVERY_FLOOR, option("choice_hp_1", (_life(3),)), repeats=True),
+    _event("gold", EVERY_FLOOR, option("choice_gold_1", (_gold(5),)), repeats=True),
+    _event("population", EVERY_FLOOR, option("choice_population_1", (_hope(2),)), repeats=True),
     _event(
         "recruit1", FIRST_FLOORS,
         option("choice_recruit1_1", ((TICKET_POOL, 1),), (_gold(2),)),
@@ -100,6 +101,7 @@ INCIDENTS = dict((
     _event(
         "trade1", (1, 2),
         option("choice_trade1_1", (_gold(8),), (_life(2),)), option("choice_trade1_2"),
+        repeats=True,
     ),
     _event(
         "trade2", FIRST_FLOORS,
@@ -215,8 +217,10 @@ class EventRoute:
     def resolve_node_pool(self, pool_id, key):
         if pool_id in POOLS:
             return Random(key).choice(POOLS[pool_id])
-        if pool_id == RELIC_POOL:
+        if pool_id in (RELIC_POOL, RARE_RELIC_POOL):
             pool = relic_candidates(self.theme_id, self.player_data["rlv2"]["current"])
+            if pool_id == RARE_RELIC_POOL:
+                pool = [relic for relic in pool if relic[1] != "NORMAL"] or pool
             return draw_relics(Random(key), pool, weights=economy("event.relic_rarity"))[0][0]
         return super().resolve_node_pool(pool_id, key)
 

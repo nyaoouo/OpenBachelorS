@@ -30,18 +30,18 @@ from .scrap import (
     scrap_enrolled,
 )
 from .seeds import BLACKFLOW_SCRAP_SHOP
-from .ending_4 import BLACKFLOW_SUN, sun_floor, sun_incidents
+from .ending_4 import BLACKFLOW_SUN, sun_floor
 from .ending_3 import (
     AUTOPSY_MARK, AUTOPSY_STAGE, CULTURE_MARK, CULTURE_RELIC, CULTURE_SCENE, GODDESS_RELIC, LIGHT_RELIC,
     VILLAGE_MARK, VILLAGE_SCENE, missing_tuning_relics,
 )
-from .weather import BLACKFLOW_WEATHER
 from ..items import apply_run_resource
 from .talents import BLACKFLOW_EYE, rest_life, has_life_game_node
 from ..map import GRID_EMPTY, INCIDENT, available_stages, stage_choices
 from ..nodes import NODE_KINDS, node_scene
 from ..progress import ordinary_map
 from ..relic_draw import draw_relics
+from ..route import has_route_relic
 from ..rogue_5.stash import STASH_KEY, stash_use_event
 from ....util.run_random import weighted_sample
 
@@ -62,6 +62,7 @@ REST_REWARDS = {
 SIT_DOWN = 1
 CALL_HELP = "choice_ro6_rest_7"
 BLACKFLOW_VESSEL = "rogue_6_outbuff_59"
+CLOVER_RELIC = "rogue_6_relic_legacy_113"
 RARITIES = ("NORMAL", "RARE", "SUPER_RARE")
 LEAVE = "choice_leave"
 PAY_RELIC = "choice_ro6_sacrifice1_1"
@@ -155,19 +156,13 @@ class EventMixin:
             rows.append({"kind": "battle", "stage": AUTOPSY_STAGE, "attach": [AUTOPSY_MARK]})
         if CULTURE_RELIC in missing:
             rows.append(_event("sacrifice", CULTURE_SCENE, CULTURE_MARK))
-        rows += [
-            _event("incident", scene) for scene in sun_incidents(
-                progress.get(BLACKFLOW_SUN), floor=floor, relic_ids=relics,
-            )
-        ]
-        if BLACKFLOW_WEATHER in progress:
-            house = weighted_sample(Random(f"{seed}:house"), economy("incident.house_floor_weights"))[0]
-            behind = {at: weight for at, weight in economy("incident.red_moss_weights").items() if at > house}
-            if not rules.get("houseSeen"):
-                if floor == house:
-                    rows.append(_event("incident", "scene_ro6_normal1_enter"))
-            elif weighted_sample(Random(f"{seed}:red-moss"), behind) == [floor]:
-                rows.append(_event("incident", "scene_ro6_normal3_enter"))
+        house = weighted_sample(Random(f"{seed}:house"), economy("incident.house_floor_weights"))[0]
+        behind = {at: weight for at, weight in economy("incident.red_moss_weights").items() if at > house}
+        if not rules.get("houseSeen"):
+            if floor == house:
+                rows.append(_event("incident", "scene_ro6_normal1_enter"))
+        elif weighted_sample(Random(f"{seed}:red-moss"), behind) == [floor]:
+            rows.append(_event("incident", "scene_ro6_normal3_enter"))
         return rows
 
     def playable_kinds(self, wanted):
@@ -202,6 +197,7 @@ class EventMixin:
             progress.get(BLACKFLOW_SUN), floor=floor, middle_stage_id=boss,
             stages=[stage_id for stage_id, _ in roguelike_theme(self.theme_id)["stages"]],
             relic_ids=[item["id"] for _, item in self.player_data["rlv2"]["current"]["inventory"]["relic"]],
+            seed=seed,
         )
         if island is not None and floor == 3:
             boss = island["bossStageId"]
@@ -234,7 +230,10 @@ class EventMixin:
                     node["realContent"] = {"scene": duel_scene(floor, f"{seed}:{floor}:{node['index']}:duel")}
                 elif node["type"] == PORTAL_NODE:
                     node["realContent"] = {
-                        "scene": portal_scene(floor, seed, residents=BLACKFLOW_RESIDENTS in progress),
+                        "scene": portal_scene(
+                            floor, seed, residents=BLACKFLOW_RESIDENTS in progress,
+                            walked=self.player_data["rlv2"]["current"]["module"]["gridZone"]["zones"],
+                        ),
                     }
                 elif boss is None and "zone_end" in node:
                     node["type"] = BLACKFLOW_FINAL
@@ -272,10 +271,16 @@ class EventMixin:
 
     def wish_offers(self, current, key, refreshed, shown=()):
         pool = sorted(relic for relic in self.relic_candidates(current) if relic[0] not in shown)
-        rng = Random(f"{self.procedural_seed()}:{self.draw_name(key)}:wish:{refreshed}")
+        seed = f"{self.procedural_seed()}:{self.draw_name(key)}:wish:{refreshed}"
         weights = economy("wish.refreshed_rarity") if refreshed else economy("wish.rarity")
-        picks = draw_relics(rng, pool, 2, weights)
-        return {number: item for number, (item, _) in zip((4, 5) if refreshed else (1, 2), picks)}
+        picks = draw_relics(Random(seed), pool, 2, weights)
+        offers = {number: item for number, (item, _) in zip((4, 5) if refreshed else (1, 2), picks)}
+        if has_route_relic(current, CLOVER_RELIC):
+            # Drawn apart, so the two other barrels hold the same with or without it.
+            left = [relic for relic in pool if relic[0] not in offers.values()]
+            for item, _ in draw_relics(Random(f"{seed}:clover"), left, 1, weights):
+                offers[7 if refreshed else 6] = item
+        return offers
 
     def show_event(self, current, scene, options=(), rewards=None, costs=None, *, locked=()):
         if self.event_entry(self.get_current_node()) == CULTURE_SCENE:

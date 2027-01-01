@@ -64,6 +64,8 @@ class Monthly:
 
     # first relic of each month squad, without "<theme>_relic_", in the order of the squads
     squad_relics: tuple[str, ...] = ()
+    # squad id -> the classes of each of its first tickets, where they are not the ordinary two pools
+    ticket_pools: Mapping[str, tuple[tuple[str, ...], ...]] = field(default_factory=dict)
     # task template -> (row) -> can it be played here, on any run
     tasks: Mapping[str, Callable[[dict], bool]] = field(default_factory=dict)
     # task template -> (row) -> can it be played here, once route_tasks_open
@@ -345,6 +347,8 @@ class Theme(Entry):
     investigation_difficulty: bool = True
     # the bank counts withdrawals per shop, not per run
     bank_per_shop: bool = False
+    # when building the bank status: (player_data) -> (has the bank appeared, has it broken down); None = yes and no
+    bank_condition: Callable[..., tuple[bool, bool]] | None = None
     # when building the bank status: (current) -> (withdrawal limit, highest cost of one); None = the common ones
     bank_terms: Callable[[dict], tuple[int, int]] | None = None
     # when building the bank status for an open shop: (shop) -> whether its id closes the bank
@@ -359,6 +363,8 @@ class Theme(Entry):
     medal_facts: Mapping[str, str] = field(default_factory=dict)
     # medal template -> (run) -> did the settled run earn one count
     run_medals: Mapping[str, Callable[[dict], bool]] = field(default_factory=dict)
+    # templates of run_medals which a settled investigation (CHALLENGE) counts for as well
+    investigation_medals: frozenset[str] = frozenset()
 
     # counting medal_facts: (fact) -> does this one count; None = every one
     medal_fact_met: Callable[[dict], bool] | None = None
@@ -374,6 +380,8 @@ class Theme(Entry):
     parts_gained: Callable[[dict], int] | None = None
     # a run settles, won or lost, while it is still the current one: (player_data, brief, started)
     run_settled: Callable[[object, dict, bool], None] | None = None
+    # settlement: counts of the record which the score takes otherwise: (record, progress) -> {record key: count}
+    score_counts: Callable[[dict, dict], dict] | None = None
     # a NORMAL ending was settled, for a run that started with talents: (extra, progress, ending)
     ending_paid: Callable[[dict, dict, str], None] | None = None
     # a run settles: its pages of the archive beside relics and 战术道具

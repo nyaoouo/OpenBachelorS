@@ -187,6 +187,9 @@ def build_grid_floor(
         others = sorted(cell for cell in following if cell[0] >= column and cell != fate)
         kinds_there = economy("grid.island_nodes")[floor]
         placed.update(zip(rng.sample(others, len(kinds_there)), kinds_there))
+        if island["incident"]:
+            cell = next(cell for cell in others if placed.get(cell) == "incident")
+            contents[cell] = {"realContent": {"scene": island["incident"]}}
 
     cells = sorted(following)
     for cell in cells:

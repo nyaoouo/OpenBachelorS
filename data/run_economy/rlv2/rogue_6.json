@@ -119,6 +119,7 @@
   "autopsy.relic_percent": {"value": 100, "source": "local", "about": "share of the wins of 无效验尸 which drop a relic"},
   "autopsy.relic_rarity": {"value": {"RARE": 19, "SUPER_RARE": 15}, "source": "local: lubiao.wiki lists 19 rare and 15 super rare relics for this stage, without counts", "about": "whole weights of the rarities of the relic of 无效验尸"},
   "autopsy.relic_options": {"value": 1, "source": "local", "about": "relics to pick one from after 无效验尸"},
+  "chart.island_chance": {"value": 0.5, "source": "local: the official chance is unknown", "about": "chance per floor with 熄日余径 that its 不期而遇 is 制图桌, until it was met"},
   "chart.relic_weights": {"value": {
     "rogue_6_relic_artifact_6": 2, "rogue_6_relic_artifact_7": 10, "rogue_6_relic_cargo_19": 8,
     "rogue_6_relic_cargo_21": 10, "rogue_6_relic_cargo_5": 4, "rogue_6_relic_cargo_6": 3,

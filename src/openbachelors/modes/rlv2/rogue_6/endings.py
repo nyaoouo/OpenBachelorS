@@ -54,7 +54,8 @@ def end_zone(current, progress, level, zone, ending):
     if zone == MEMORY_ZONE["index"]:
         return 4, MEMORY_ZONE["id"]
     if zone > PORTAL_ZONE_BASE:
-        return zone - PORTAL_ZONE_BASE, current["map"]["zones"][str(zone)]["id"]
+        floor = 4 if zone == MEMORY_ZONE["side"] else zone - PORTAL_ZONE_BASE
+        return floor, current["map"]["zones"][str(zone)]["id"]
     if level == BLACKFLOW_ENDING_FLOOR and (destination := ending_destination(progress)):
         return level, destination["zoneId"]
     return None

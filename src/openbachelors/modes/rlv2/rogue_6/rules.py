@@ -22,10 +22,10 @@ BLACKFLOW_SCOUT_CHOICES = {
     "scene_ro6_scout_3": (BLACKFLOW_SCOUT_CLOSE,),
 }
 BLACKFLOW_STEPS = {1: 5, 2: 6, 3: 7, 4: 8, 5: 8}
-# The side floor of 误入奇境 has the zone index of this base plus its entrance floor.
+# The side floor of 误入奇境 has the zone index of this base plus its entrance floor, plus 3004 on the second floor IV.
 BLACKFLOW_PORTAL, PORTAL_ZONE_BASE = "blackflowPortal", 2000
 # The second floor IV of 追忆.
-BLACKFLOW_MEMORY, MEMORY_ZONE = "blackflowMemory", {"index": 3004, "id": "zone_4_1"}
+BLACKFLOW_MEMORY, MEMORY_ZONE = "blackflowMemory", {"index": 3004, "id": "zone_4_1", "side": PORTAL_ZONE_BASE + 3004}
 BLACKFLOW_LIGHT = 67108864
 BLACKFLOW_DOOR = 4194304
 BLACKFLOW_FINAL = 8388608

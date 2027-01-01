@@ -2,17 +2,18 @@ from ..progress import ordinary_map
 
 
 _SCOUT = "scene_ro3_scout_enter"
-_CAPTIVE = "scene_ro3_story3_enter"
-_TAKE_ROADNET = "choice_ro3_scout_3"
+CAPTIVE = "scene_ro3_story3_enter"
+ASK_ROADNET = "choice_ro3_scout_3"
+ROADNET_TAKEN = "scene_ro3_scout_1"
 _TAKE_GIFT = "choice_ro3_story3_1"
 _DECLINE_GIFT = "choice_ro3_story3_2"
 _LEAVE = "choice_leave"
-_ROADNET = "rogue_3_relic_boss_2b"
+ROADNET = "rogue_3_relic_boss_2b"
 _GIFT = "rogue_3_relic_boss_2"
 _CHAOS_CHANGE = 3
 _URGENT_STAGES = frozenset(f"ro3_e_4_{index}" for index in range(1, 9))
 _FOLLOWUP_PHASES = {
-    "scene_ro3_scout_1": "roadnet",
+    ROADNET_TAKEN: "roadnet",
     "scene_ro3_story3_1": "claimed",
     "scene_ro3_story3_2": "declined",
 }
@@ -31,20 +32,17 @@ def _phase(route):
     return route["phase"] if route is not None and "phase" in route else None
 
 
-def abyss_floor(route, *, floor, relic_ids) -> dict | None:
-    phase = _phase(route)
-    if floor == 3 and phase == "offered":
-        return {"scene": _SCOUT}
-    if floor == 4 and phase == "roadnet" and _ROADNET in relic_ids:
-        return {"scene": _CAPTIVE, "requiresUrgent": True}
-    return None
+def abyss_road_due(route, *, floor) -> bool:
+    """Whether the road to the captive is drawn on this floor, the one after the 路网 was taken."""
+    # A route saved without its floor took the 路网 on floor III.
+    return _phase(route) == "roadnet" and floor == (route["floor"] if "floor" in route else 3) + 1
 
 
 def abyss_choices(route, scene_id) -> dict[str, bool] | None:
     phase = _phase(route)
     if phase == "offered" and scene_id == _SCOUT:
-        return {_TAKE_ROADNET: True, _LEAVE: True}
-    if phase == "captive" and scene_id == _CAPTIVE:
+        return {ASK_ROADNET: True, _LEAVE: True}
+    if scene_id == CAPTIVE and (phase == "captive" or phase == "roadnet" and "line" in route):
         return {_TAKE_GIFT: True, _DECLINE_GIFT: True}
     if scene_id in _FOLLOWUP_PHASES and _FOLLOWUP_PHASES[scene_id] == phase:
         return {_LEAVE: True}
@@ -55,8 +53,8 @@ def abyss_choice(route, *, scene_id, choice_id) -> dict | None:
     choices = abyss_choices(route, scene_id)
     if choices is None or not choices.get(choice_id):
         return None
-    if choice_id == _TAKE_ROADNET:
-        return {"phase": "roadnet", "relicId": _ROADNET, "chaosDelta": 0}
+    if choice_id == ASK_ROADNET:
+        return {"phase": "roadnet", "relicId": ROADNET, "chaosDelta": 0}
     if choice_id == _TAKE_GIFT:
         return {"phase": "claimed", "relicId": _GIFT, "chaosDelta": _CHAOS_CHANGE}
     if choice_id == _DECLINE_GIFT:

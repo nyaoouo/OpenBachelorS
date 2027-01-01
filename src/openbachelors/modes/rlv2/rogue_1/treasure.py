@@ -2,11 +2,11 @@
 from ..incident import OwnEventNodes
 from ..incident_events import option
 from ..nodes import register_season_content
-from .incidents import RELIC_POOL
+from .incidents import RARE_RELIC_POOL, RELIC_POOL
 from .variation import FOOLISH
 
 
-# LOCAL: the table hints that choice_treasure2_1 may give a special relic without naming one; it draws like the other.
+# PRTS 事件一览 (命运馈赠): 接受礼物 always gives a rare relic.
 TREASURES = {
     "scene_treasure1_enter": {
         "floors": (), "scenes": {"scene_treasure1_enter": (option("choice_treasure1_1", ((RELIC_POOL, 1),)),)},
@@ -14,7 +14,7 @@ TREASURES = {
     "scene_treasure2_enter": {
         "floors": (),
         "scenes": {"scene_treasure2_enter": (
-            option("choice_treasure2_1", ((RELIC_POOL, 1),)), option("choice_treasure2_2", ((RELIC_POOL, 1),)),
+            option("choice_treasure2_1", ((RARE_RELIC_POOL, 1),)), option("choice_treasure2_2", ((RELIC_POOL, 1),)),
         )},
     },
 }

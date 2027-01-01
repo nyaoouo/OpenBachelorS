@@ -5,6 +5,10 @@ from .portal import TALENT as PORTAL_TALENT
 from .rules import DEFAULT_ENDING, TALENT
 
 
+# PRTS 探索者档案 直视: two of these, the same one twice is possible.
+_MELEE = ("pioneer", "warrior", "tank", "special")
+
+
 def _route_tasks_open(detail, progress):
     endings = normal_endings(progress)
     if DEFAULT_ENDING not in endings or endings[DEFAULT_ENDING] <= 0:
@@ -30,6 +34,7 @@ MONTHLY = Monthly(
     squad_relics=(
         "legacy_122", "hand_3", "legacy_143", "explore_3", "legacy_157", "fight_18", "legacy_161", "fight_26",
     ),
+    ticket_pools={"month_team_2": (_MELEE, _MELEE)},
     tasks={"LoseChaosBuff": lambda row: True},
     route_tasks={
         "UseTotem": lambda row: True,

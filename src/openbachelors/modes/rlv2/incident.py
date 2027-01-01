@@ -21,7 +21,7 @@ from .relics import relic_fields
 
 
 INCIDENT_RECORDS = "incidentNodes"
-# Run progress: enter scenes already placed or entered; an event shows at most once per run.
+# Run progress: enter scenes already placed or entered; only an event whose row `repeats` shows again.
 INCIDENT_USED = "incidentUsed"
 # Run progress: [floor, enter scenes] of the newest floor of drawn kinds, whose events are used only once entered.
 INCIDENT_DRAWN = "incidentDrawn"
@@ -94,7 +94,7 @@ def place_second_column(zone, node_index, node_type, scene):
 
 
 class IncidentNodes(DrawnNodes):
-    """INCIDENT content: the events of INCIDENT_EVENTS, each at most once per run."""
+    """INCIDENT content: the events of INCIDENT_EVENTS, each at most once per run unless its row repeats."""
 
     kind = "INCIDENT"
     bucket = INCIDENT_RECORDS
@@ -138,10 +138,11 @@ class IncidentNodes(DrawnNodes):
 
     def candidates(self, route, floor):
         incidents = self.content(route)
-        taken = {*self.used(route), *self.drawn(route, floor)}
+        used, drawn = self.used(route), self.drawn(route, floor)
         return [
             enter for enter, row in incidents.items()
-            if enter not in taken and (floor in row["floors"] if floor is not None else row["floors"])
+            if enter not in drawn and ("repeats" in row or enter not in used)
+            and (floor in row["floors"] if floor is not None else row["floors"])
             and ("when" not in row or self.gate_open(route, row["when"]))
         ]
 

@@ -67,12 +67,9 @@ def initial_recruit(current, ticket):
 
 def difficulty_hope(theme, current, rarity, *, initial):
     grade = difficulty_grade(theme, current["game"])
-    zone = current["player"]["cursor"]["zone"]
-    floor = zone - 999 if zone >= 1000 else 1
     return sum(
         delta for minimum, rarities, delta, condition in theme_of(current["game"]["theme"]).hope_rules
         if grade >= minimum and rarity in rarities
-        and (condition != "from_floor_4" or floor >= 4)
         and (condition != "non_initial" or not initial)
     )
 

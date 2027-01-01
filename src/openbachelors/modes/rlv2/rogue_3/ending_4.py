@@ -23,6 +23,8 @@ _CHANGE_CHOICES = {
     "scene_ro3_ex1_1": (_START_BATTLE,),
     "scene_ro3_ex1_2": (_LEAVE,),
 }
+# PRTS 变化: 不期而遇 of floors I to VI.
+_CHANGE_FLOORS = range(1, 7)
 _LOVE, _HELMET, _BOON = "rogue_3_relic_explore_6", "rogue_3_relic_boss_1", "rogue_3_relic_boss_2"
 _CURSE_1, _CURSE_2, _CURSE_3 = (f"rogue_3_relic_curse_{number}" for number in range(1, 4))
 
@@ -83,8 +85,7 @@ def _phase(route):
 def offer_eternity_invitation(route, *, node, relic_ids) -> dict | None:
     if (
         _phase(route) != "offered" or not node or not node.get("nodeId")
-        or node.get("role") != "shop" or node.get("floor") != 1
-        or node.get("zoneId") != "zone_1"
+        or node.get("role") != "shop"
         or {ETERNITY_INVITATION, ETERNITY_FLUID}.intersection(relic_ids)
     ):
         return None
@@ -98,12 +99,11 @@ def _holds_open_invitation(held):
     return ETERNITY_INVITATION in held and ETERNITY_FLUID not in held
 
 
-def _change_available(route, *, floor, zone_id, destination, held):
-    if _phase(route) != "invited" or not _holds_open_invitation(held):
-        return False
-    return (floor, zone_id) == (2, "zone_2") or (
-        (floor, zone_id) == (6, "zone_6")
-        and destination == {"floor": 6, "zoneId": "zone_6", "stageId": "ro3_b_6"}
+def eternity_meets(route, *, floor, zone_id, relic_ids) -> bool:
+    """Whether 变化 can be met on this floor; a 深埋迷境 has a zone of its own."""
+    return (
+        _phase(route) == "invited" and _holds_open_invitation(set(relic_ids))
+        and floor in _CHANGE_FLOORS and zone_id == f"zone_{floor}"
     )
 
 
@@ -115,10 +115,7 @@ def _reconstruction_floor(floor, zone_id, destination):
 
 
 def eternity_floor(route, *, floor, zone_id, destination, relic_ids) -> dict | None:
-    held = set(relic_ids)
-    if _change_available(route, floor=floor, zone_id=zone_id, destination=destination, held=held):
-        return {"scene": ETERNITY_CHANGE}
-    if _reconstruction_floor(floor, zone_id, destination) and eternity_ready(route, held):
+    if _reconstruction_floor(floor, zone_id, destination) and eternity_ready(route, set(relic_ids)):
         return {"scene": ETERNITY_RECONSTRUCTION, "stageId": ETERNITY_BOSS}
     return None
 
@@ -128,8 +125,8 @@ def eternity_choices(route, *, node, scene_id, destination, relic_ids) -> dict[s
         return None
     role = node.get("role")
     floor, zone_id = node.get("floor"), node.get("zoneId")
-    if role == "change" and scene_id in _CHANGE_CHOICES and _change_available(
-        route, floor=floor, zone_id=zone_id, destination=destination, held=set(relic_ids),
+    if role == "change" and scene_id in _CHANGE_CHOICES and eternity_meets(
+        route, floor=floor, zone_id=zone_id, relic_ids=relic_ids,
     ):
         return dict.fromkeys(_CHANGE_CHOICES[scene_id], True)
     if role == "reconstruction" and _reconstruction_floor(floor, zone_id, destination):
@@ -168,7 +165,7 @@ def eternity_choice(route, *, node, scene_id, choice_id, destination, relic_ids)
 
 def _battle_binding(route, *, phase, floor, node_id, stage_id):
     if (
-        _phase(route) != phase or floor not in (2, 6)
+        _phase(route) != phase or floor not in _CHANGE_FLOORS
         or not node_id or stage_id != ETERNITY_SPECIAL_STAGE
     ):
         return None

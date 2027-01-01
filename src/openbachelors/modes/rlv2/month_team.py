@@ -182,8 +182,9 @@ def month_team_pending(theme_id, team, init, band_choices):
     ]
 
 
-def month_team_tickets(theme_id):
-    return [f"{theme_id}_recruit_ticket_{choice(pool)}" for pool in TICKET_POOLS]
+def month_team_tickets(theme_id, team_id):
+    own = theme_of(theme_id).monthly.ticket_pools
+    return [f"{theme_id}_recruit_ticket_{choice(pool)}" for pool in (own[team_id] if team_id in own else TICKET_POOLS)]
 
 
 def install_month_team_chars(current, template_roster, members, degrade):

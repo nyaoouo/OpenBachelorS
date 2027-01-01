@@ -1571,11 +1571,11 @@ class Rlv2Theme4BasicManager(
     def add_thorn_drops(self, current, reward, won):
         if not self.player_data.is_opening or not won:
             return
-        thorns = thorn_route.thorns_destroyed(self.player_data, self.request_json)
+        thorns, weeping = thorn_route.thorns_destroyed(self.player_data, self.request_json)
         theme = roguelike_theme(self.theme_id)
-        reward["rewards"].extend(
-            thorn_route.thorn_drop_groups(theme, current["inventory"], thorns, len(reward["rewards"]))
-        )
+        reward["rewards"].extend(thorn_route.thorn_drop_groups(
+            theme, current["inventory"], thorns, weeping, len(reward["rewards"]),
+        ))
 
     def accepted_battle_route_reward(self, current, stage_id, result, reward):
         self.settle_battle_inspiration(current, reward, result[0])
