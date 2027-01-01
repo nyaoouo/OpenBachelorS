@@ -107,9 +107,10 @@ def hunt_rift_award(level, *, core_complete, legacy=False):
 
 
 def _sub_targets(map_id):
+    targets = (REVEAL_TARGET, "sandbox_1_subquest_06")
     if map_id == HUNT_RIFT_MAP_ID:
-        return (REVEAL_TARGET, "sandbox_1_subquest_07")
-    return (REVEAL_TARGET,)
+        return (*targets, "sandbox_1_subquest_07")
+    return targets
 
 
 def _pressed(level):

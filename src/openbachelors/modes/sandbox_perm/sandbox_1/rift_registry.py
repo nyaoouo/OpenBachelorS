@@ -59,6 +59,8 @@ class Rift(Entry):
     # stage and node type of the target block
     target_stage: str | None = None
     target_type: int | None = None
+    # Alternative main targets fought against the leaders of a block, by target id.
+    duels: Mapping[str, str] | None = None
     # enemy group of the raid on the target block: (level) -> group; may draw
     raid_group: Callable | None = None
     # the sub objectives a booking can draw: (map_id) -> ids

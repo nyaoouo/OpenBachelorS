@@ -16,6 +16,7 @@ _SAMPLE_NODE = "n35C1"
 _FULL_HP = 10000
 # The levels of these leaders carry their health from battle to battle.
 _LEADERS = (
+    "enemy_2003_rockman", "enemy_2008_flking", "enemy_1535_wlfmster",
     "enemy_7022_gatgod", "enemy_7024_clking", "enemy_7026_xbele", "enemy_7027_xbbtl", "enemy_7028_xbscp",
     "enemy_2005_axetro", "enemy_7009_mtmoun", "enemy_7010_bldrgn", "enemy_7011_paki", "enemy_1257_lydrty",
     "enemy_1511_mdrock", "enemy_1509_mousek", "enemy_1513_dekght", "enemy_1513_dekght_2",

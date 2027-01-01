@@ -1,3 +1,6 @@
 [
-  {"target": "*", "class": "生成", "source": "level files levels/obt/sandbox/sandbox_1 of the CN game data (ArknightsGamedata 4cf0cdfd, 2026-11-23), extracted by make_reclamation_layouts.py; objects without a spawn action have no rule there: resources follow PRTS 沙洲遗闻, chests are set to never as the chests with a spawn action are", "recorded": "2026-12-23"}
+  {"target": "*", "class": "生成", "source": "level files levels/obt/sandbox/sandbox_1 of the CN game data (ArknightsGamedata 4cf0cdfd, 2026-11-23), extracted by make_reclamation_layouts.py; objects without a spawn action have no rule there: resources follow PRTS 沙洲遗闻, chests are set to never as the chests with a spawn action are", "recorded": "2026-12-23"},
+  {"target": "/sandbox_1_82/leaders", "source": "level_sandbox1_06_t.json, waves SPAWN enemy_2003_rockman and the start position of its route, CN SHA256 a995827a3df44a5b059911a787b91db8f583ca134acf09bbd5167c285aa10c83", "recorded": "2027-01-01", "class": "生成"},
+  {"target": "/sandbox_1_83/leaders", "source": "level_sandbox1_07_t.json, waves SPAWN enemy_2008_flking and the start position of its route, CN SHA256 cc1796e109edf64893c4202754e54457d345d74a78808ea9d7689fc5232154cd", "recorded": "2027-01-01", "class": "生成"},
+  {"target": "/sandbox_1_84/leaders", "source": "level_sandbox1_43_t.json, waves SPAWN enemy_1535_wlfmster and the start position of its route, CN SHA256 da3ee1963888c3f319c12c79f0b1cb4c722d48d677a92a217f7317b552adc674", "recorded": "2027-01-01", "class": "生成"}
 ]

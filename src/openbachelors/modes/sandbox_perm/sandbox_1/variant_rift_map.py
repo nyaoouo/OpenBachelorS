@@ -47,7 +47,7 @@ _EDGES = (
 )
 
 
-def _layout(map_id, center, distances):
+def _layout(map_id, center, distances, winding):
     # mapData only supplies the center and radii. Keep the first local projection intact.
     if map_id.endswith("_normal_1"):
         if center == _CENTER_NODE and set(distances) == {row[0] for row in _NODES}:
@@ -71,9 +71,14 @@ def _layout(map_id, center, distances):
     depth = 1
     while outer:
         size = entrance if depth == 1 else width
+        if winding and depth == 2:
+            size = 6
         ring, outer = outer[:size], outer[size:]
         for index, node in enumerate(ring):
             parent = previous[index * len(previous) // size]
+            if winding and depth == 3:
+                # 通幽处: most second-ring paths stop here.
+                parent = previous[index // 2 * 3]
             angle = (index + 0.5) * 360 / size + (depth % 2) * 16
             stage, kind = ordinary[(len(nodes) - 1) % len(ordinary)]
             if node == target:
@@ -94,19 +99,30 @@ def _encounter_block(rows, edges, target):
     return min(blocks)[2]
 
 
-def variant_layout(map_id, graph, *, hunt):
+def variant_layout(map_id, graph, *, hunt, terrain=None):
     prefix = "sandbox_1_hunt_" if hunt else "sandbox_1_rift_"
     if not map_id.startswith((prefix + "normal_", prefix + "plain_", prefix + "reach_")):
         return
     if "z_rift" not in graph["zones"] or not graph["mapConfig"]["isRift"]:
         return
     distances = {node_id: row["minDistance"] for node_id, row in graph["nodes"]}
-    return _layout(map_id, graph["centerNodeId"], distances)
+    return _layout(map_id, graph["centerNodeId"], distances, terrain == "sandbox_1_landscape_04")
 
 
 def choose_variant_map(maps, *, hunt):
-    candidates = [key for key, graph in maps if variant_layout(key, graph, hunt=hunt)]
-    return random.choice(candidates) if candidates else None
+    # Local split: the two three-entrance terrains share the ten normal maps.
+    by_terrain = {}
+    for key, graph in maps:
+        if variant_layout(key, graph, hunt=hunt):
+            if "_plain_" in key:
+                terrain = "sandbox_1_landscape_01"
+            elif "_reach_" in key:
+                terrain = "sandbox_1_landscape_02"
+            else:
+                terrain = "sandbox_1_landscape_03" if int(key.rsplit("_", 1)[1]) <= 5 else "sandbox_1_landscape_04"
+            by_terrain.setdefault(terrain, []).append(key)
+    terrain = random.choice(list(by_terrain))
+    return random.choice(by_terrain[terrain]), terrain
 
 
 def build_variant_rift_dungeon(
@@ -133,7 +149,9 @@ def build_variant_rift_dungeon(
         if layout_rows is not _NODES:
             # Blend radius and ring depth so long maps do not compress the nodes nearest camp.
             radii[node_id] = radius_limit * (min_distances[node_id] / farthest + depth / last_ring) / 2
-    raid = rift_raid(rift_id, raid_group_key, [target_node], raid_counts)
+    raids = {}
+    if raid_group_key:
+        raids[VARIANT_TARGET_RAID_ID] = rift_raid(rift_id, raid_group_key, [target_node], raid_counts)
     return build_rift_dungeon(
-        map_id, rows, edges, radii, max_days=max_days, raids={VARIANT_TARGET_RAID_ID: raid}, port_node=rows[0][0],
+        map_id, rows, edges, radii, max_days=max_days, raids=raids, port_node=rows[0][0],
     )

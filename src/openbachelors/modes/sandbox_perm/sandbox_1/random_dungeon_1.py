@@ -11,6 +11,12 @@ RANDOM_RIFT_TARGET_STAGE = "sandbox_1_23"
 RANDOM_RIFT_TARGET_TYPE = 7
 RANDOM_RIFT_MAX_DAYS = 3
 RANDOM_RIFT_RAID_GROUP = "turtle_god"
+# 对决 uses the stages with the leader in their waves, including the three _t variants.
+_DUELS = {
+    "boss_hunt_1": "sandbox_1_82", "boss_hunt_2": "sandbox_1_21", "boss_hunt_3": "sandbox_1_22",
+    "boss_hunt_5": "sandbox_1_84", "boss_hunt_6": "sandbox_1_23", "boss_hunt_7": "sandbox_1_19",
+    "boss_hunt_8": "sandbox_1_18", "boss_hunt_9": "sandbox_1_83", "boss_hunt_10": "sandbox_1_20",
+}
 
 
 def random_rift_reservation():
@@ -66,7 +72,7 @@ def _raid_group(level):
 
 
 def _sub_targets(map_id):
-    return ("sandbox_1_subquest_03", UPGRADE_TARGET)
+    return ("sandbox_1_subquest_02", "sandbox_1_subquest_03", UPGRADE_TARGET)
 
 
 def _target_cleared(world, raid, output, *, won, retreat, dropped):
@@ -88,7 +94,7 @@ ENTRY = Rift(
     id=RANDOM_RIFT_ID, reservation=random_rift_reservation,
     order_answers=(("order_rift_random", ("1.1", "1.2")),),
     target_stage=RANDOM_RIFT_TARGET_STAGE, target_type=RANDOM_RIFT_TARGET_TYPE, raid_group=_raid_group,
-    prey=TURTLE_PREY, sub_targets=_sub_targets, runes=random_rift_runes,
+    prey=TURTLE_PREY, duels=_DUELS, sub_targets=_sub_targets, runes=random_rift_runes,
     award=random_rift_award, sub_reward="subTargetRewardId", target_cleared=_target_cleared, cleared=_cleared,
     drink_energy=_drink_energy,
 )

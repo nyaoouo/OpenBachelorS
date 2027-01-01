@@ -35,7 +35,11 @@ _BOOKINGS = {}
 for _entry in RIFTS:
     for _dialog, _answers in _entry.order_answers:
         _BOOKINGS.setdefault(_dialog, {}).update(dict.fromkeys(_answers, _entry.id))
-_SUB_TARGETS = {"sandbox_1_subquest_03": 50, UPGRADE_TARGET: 2, REVEAL_TARGET: 4, "sandbox_1_subquest_07": 30}
+_CATCH_TARGETS = ("sandbox_1_subquest_02", "sandbox_1_subquest_06")
+_SUB_TARGETS = {
+    **dict.fromkeys(_CATCH_TARGETS, 2), "sandbox_1_subquest_03": 50, UPGRADE_TARGET: 2,
+    REVEAL_TARGET: 4, "sandbox_1_subquest_07": 30,
+}
 _FIXED_RIFT_SEQUENCE = "opening_reclamation_v2_fixed_rift_sequence"
 
 
@@ -258,11 +262,15 @@ def _book_variant_rift(world, rift_id):
     if day < state.get("nextOrderDay", {}).get(rift_id, 0):
         return
     entry = RIFTS.get(rift_id)
-    map_id = choose_variant_map(world.detail["mapData"], hunt=entry.hunting)
+    map_id, terrain = choose_variant_map(world.detail["mapData"], hunt=entry.hunting)
     fields = entry.reservation()
-    fields.update(map=map_id, subTarget=random.choice(entry.sub_targets(map_id)))
-    if "_reach_" in map_id:
-        fields["terrain"] = "sandbox_1_landscape_02"
+    fields.update(
+        map=map_id, terrain=terrain, subTarget=random.choice(entry.sub_targets(map_id)),
+        climate=random.choice([key for key, _ in world.detail["riftClimateParamData"]]),
+        enemy=random.choice([key for key, _ in world.detail["riftEnemyParamData"]]),
+    )
+    if entry.duels:
+        fields["mainTarget"] = random.choice((fields["mainTarget"], *entry.duels))
     _book_rear_rift(world, VARIANT_RIFT_STATE, fields)
     info = world.theme["riftInfo"]
     _project_completed_level(info, state, rift_id)
@@ -287,6 +295,9 @@ def _project_completed_level(info, variants, rift_id):
 def variant_rift_runes(state):
     entry = variant_rift(state.get("rift"))
     pressure = entry.runes(state["difficultyLevel"]) if entry else ()
+    enemy = state.get("reservation", {}).get("enemy") if entry else None
+    if enemy and enemy != "sandbox_1_enemy_none":
+        pressure += ("rift_enemy_replace_" + enemy.removeprefix("sandbox_1_enemy_"),)
     return pressure + tuple(state.get("teamRunes", ()))
 
 
@@ -312,16 +323,23 @@ def capture_rift_target(world, state, attempt, output, group):
     return True
 
 
-def update_rift_objectives(world, rift, dungeon, output, *, won, retreat, kills=0):
+def update_rift_objectives(world, rift, dungeon, output, *, won, retreat, kills=0, catches=0):
     attempt = world.extra[BATTLE_ATTEMPT_KEY]
     if attempt["visit"] or "finish" in attempt:
         return
     # Raids pay nothing that was gathered; only the hunted prey leaves its meat.
     if (won or retreat) and (not attempt["raidIds"] or "riftObjective" in attempt):
         _collect_loot(rift, output, ("FOODMAT",) if attempt["raidIds"] else ("BUILDINGMAT", "FOODMAT", "SPECIALMAT", "COIN"))
+    info = world.theme["riftInfo"]["gameInfo"]
+    if (won or retreat) and rift.get("duel") and not rift["coreComplete"] and attempt["node"] == rift["targetNode"]:
+        leaders = dungeon["stage"]["node"][attempt["node"]]["cave"]
+        defeated = sum(row["isDead"] for _, row in leaders)
+        info["mainProgress"] = [defeated, len(leaders)]
+        if defeated == len(leaders):
+            rift["coreComplete"] = True
+            info["pin"] = None
     if "subTarget" not in rift:
         return
-    info = world.theme["riftInfo"]["gameInfo"]
     current, total = info["subProgress"].copy()
     if rift["subTarget"] == UPGRADE_TARGET:
         # Facilities stand after a lost battle too.
@@ -332,6 +350,8 @@ def update_rift_objectives(world, rift, dungeon, output, *, won, retreat, kills=
         reveal_v2_neighbors(dungeon["map"], attempt["node"])
     if rift["subTarget"] == REVEAL_TARGET:
         _count_revealed(world, rift, dungeon)
+    elif rift["subTarget"] in _CATCH_TARGETS:
+        info["subProgress"] = [min(current + catches, total), total]
     elif rift["subTarget"] != UPGRADE_TARGET and type(kills) is int and kills > 0:
         info["subProgress"] = [min(current + kills, total), total]
 
@@ -703,11 +723,12 @@ def create_rift(world, _request):
             return special_error("Reclamation rift pressure or reservation is unavailable")
         target = reservation["mainTarget"]
         sub_target = reservation["subTarget"]
-        raid_group = entry.raid_group(level)
-        layout = variant_layout(map_id, graph, hunt=entry.hunting)
+        duel = entry.duels and entry.duels.get(target)
+        raid_group = None if duel else entry.raid_group(level)
+        layout = variant_layout(map_id, graph, hunt=entry.hunting, terrain=reservation["terrain"])
         if (
             not layout or target not in world.detail["riftMainTargetData"]
-            or target != entry.reservation()["mainTarget"]
+            or (not duel and target != entry.reservation()["mainTarget"])
             or sub_target not in ("", *entry.sub_targets(map_id))
             or (sub_target and sub_target not in world.detail["riftSubTargetData"])
         ):
@@ -715,9 +736,9 @@ def create_rift(world, _request):
         days_fewer, resources = entry.pressed(level) if entry.pressed else (0, [])
         max_days = world.detail["riftMainTargetData"][target]["targetDayCount"] - days_fewer
         dungeon = build_variant_rift_dungeon(
-            distances, map_id=map_id, rift_id=rift_id, target_stage_id=entry.target_stage,
+            distances, map_id=map_id, rift_id=rift_id, target_stage_id=duel or entry.target_stage,
             target_node_type=entry.target_type, max_days=max_days, raid_group_key=raid_group,
-            raid_counts=group_counts(world.detail, "NORMAL", raid_group), layout=layout,
+            raid_counts=group_counts(world.detail, "NORMAL", raid_group) if raid_group else (), layout=layout,
             bounds=graph["mapConfig"]["cameraBoundMax"], resource_stages=resources, encounter=entry.hunting,
         )
         if entry.built:
@@ -725,6 +746,8 @@ def create_rift(world, _request):
         if any(row["stageId"] not in world.detail["stageData"] for row in dungeon["map"]["node"].values()):
             return special_error("Reclamation rift stage is unavailable")
         state.update(difficultyLevel=level, targetNode=layout[2])
+        if duel:
+            state["duel"] = True
         if sub_target:
             state["subTarget"] = sub_target
     else:
@@ -750,6 +773,9 @@ def create_rift(world, _request):
         "subProgress": [], "mainFail": False, "pin": None,
     }
     if entry.variant:
+        if state.get("duel"):
+            leaders = dungeon["stage"]["node"][state["targetNode"]]["cave"]
+            info["gameInfo"]["mainProgress"] = [0, len(leaders)]
         if "subTarget" in state:
             state["initialVisible"] = _visible_nodes(world.theme["rift"])
             info["gameInfo"]["subProgress"] = [0, _SUB_TARGETS[state["subTarget"]]]
