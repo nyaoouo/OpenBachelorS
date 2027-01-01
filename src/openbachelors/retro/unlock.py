@@ -5,6 +5,7 @@ from ..util.const_json_loader import const_json_loader
 from ..util.faketime import faketime
 from ..user.guide import STAGE_STATES
 from ..mission.missions import ITEM_TABLE, mission_day
+from ..side_story.events import side_story_stage_activity
 
 
 RETRO_UNLOCK_STAGE = "main_01-10"
@@ -104,6 +105,26 @@ def _open_retro_block(player_data, retro_id):
     retro["block"][retro_id] = {"locked": 0, "open": 1}
     if retro_id not in retro["trail"] and retro_trail(retro_id) is not None:
         retro["trail"][retro_id] = {}
+
+
+def open_played_retros(player_data, timestamp):
+    """Open without a coin every permanent event of which a stage was played while the event ran."""
+    if not retro_available(player_data):
+        return
+    table = const_json_loader[RETRO_TABLE]
+    records = player_data["dungeon"]["stages"]
+    for stage_id, stage in table["stageList"]:
+        # A locked block already holds empty records of its entry stages.
+        if stage_id not in records or not (records[stage_id]["startTimes"] or records[stage_id]["state"]):
+            continue
+        retro_id = table["zoneToRetro"][stage["zoneId"]]
+        act = table["retroActList"][retro_id]
+        if (
+            act["customActType"] != MAINLINE_RETRO_TYPE and act["startTime"] <= timestamp
+            and not retro_opened(player_data, retro_id, timestamp)
+            and side_story_stage_activity(stage_id, timestamp) is None
+        ):
+            _open_retro_block(player_data, retro_id)
 
 
 def unlock_mainline_retro_blocks(player_data):

@@ -1,6 +1,6 @@
 from ..registry import Registry
 from . import (
-    act12d6, agreement_focus, crisis_rune_icon, deep_sea, halfidle_verify1, permanent_side_story_medals,
+    act12d6, act1sandbox, agreement_focus, crisis_rune_icon, deep_sea, halfidle_verify1, permanent_side_story_medals,
     siracusa_map, stage_cutoff,
 )
 from .base import Feature, check_features
@@ -9,7 +9,7 @@ from .base import Feature, check_features
 FEATURES: Registry[Feature] = Registry(
     "features", lambda: (
         agreement_focus.ENTRY, stage_cutoff.ENTRY, permanent_side_story_medals.ENTRY, siracusa_map.ENTRY, deep_sea.ENTRY,
-        crisis_rune_icon.ENTRY, halfidle_verify1.ENTRY, act12d6.ENTRY,
+        crisis_rune_icon.ENTRY, halfidle_verify1.ENTRY, act12d6.ENTRY, act1sandbox.ENTRY,
     ),
 )
 check_features(FEATURES)

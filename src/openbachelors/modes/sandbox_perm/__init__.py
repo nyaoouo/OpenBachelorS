@@ -6,10 +6,11 @@ from .base import Topic
 
 
 def _topics():
+    from .act1sandbox import entry as act1sandbox
     from .sandbox_1 import entry as sandbox_1
     from .sandbox_2 import entry as sandbox_2
 
-    return sandbox_1.ENTRY, sandbox_2.ENTRY
+    return sandbox_1.ENTRY, sandbox_2.ENTRY, act1sandbox.ENTRY
 
 
 # Registration order is the order of the route list, of the reply projections and of the hooks

@@ -1,0 +1,5 @@
+[
+  {"target": "/spots", "class": "生成", "source": "the tiles which the first edition's level files (CDN 23-02-16) mark for visitors (tile blackboard sandbox_npc, sandbox_npc_direction): the fewest road and floor tiles which every level with such marks has one of, and the facing most of those marks give.", "recorded": "2027-01-01"},
+  {"target": "/stages", "class": "生成", "source": "which of those tiles each level marks. The three training levels mark none, so no visitor comes there.", "recorded": "2027-01-01"},
+  {"target": "/market", "class": "生成", "source": "local: one marked tile of level_sandbox_47 for each person; which of the marks the official server gave whom is in no source, nor is a facing there.", "recorded": "2027-01-01"}
+]

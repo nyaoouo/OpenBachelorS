@@ -154,11 +154,23 @@ def _activity_sources():
     return originals, dict(rewards), dict(banners)
 
 
+def _first_start(record, basic):
+    """When the event was first held, also for the record of its rerun."""
+    original = _activity_sources()[0].get(record.id)
+    if original is None:
+        original = (record.restoration and record.restoration.stage_activity_id) or record.id
+    dates, rows = const_json_loader[RELEASES]["activityReleases"], const_json_loader[ACTIVITY_TABLE]["basicInfo"]
+    if original in dates:
+        return int(datetime.fromisoformat(dates[original]).replace(tzinfo=CN).timestamp())
+    return (rows[original] if original in rows else basic)["startTime"]
+
+
 def activity_fields(record, basic):
-    originals, rewards, banners = _activity_sources()
+    _, rewards, banners = _activity_sources()
     activity = const_json_loader[ACTIVITY_TABLE]
     entry = record.reopen
-    words = [basic["name"], entry.type, *_date_words(basic["startTime"])]
+    first = _first_start(record, basic)
+    words = [basic["name"], entry.type, *_date_words(basic["startTime"]), *_date_words(first)]
     if record.collection:
         words.extend(record.collection["keywords"].copy())
         words.extend(record.collection["editions"].copy())
@@ -191,11 +203,7 @@ def activity_fields(record, basic):
         entry.type.startswith("TYPE_") and entry.type.endswith("SIDE")
     ):
         return _fields([], words, record.favor_operators or ())
-    original = record.restoration.stage_activity_id if record.restoration else None
-    original = original or originals.get(record.id, record.id)
-    launch = activity["basicInfo"][original] if original in activity["basicInfo"] else basic
-    dates = const_json_loader[RELEASES]["activityReleases"]
-    day = dates[original] if original in dates else datetime.fromtimestamp(launch["startTime"], CN).date().isoformat()
+    day = datetime.fromtimestamp(first, CN).date().isoformat()
     up = []
     for pool in banners.get(day, ()):
         fields = pool_fields(pool)
@@ -206,11 +214,13 @@ def activity_fields(record, basic):
 
 
 def add_activity_fields(rows):
+    """Complete the rows of the picker and put them in the order of their first runs, newest first."""
     basic_info = const_json_loader[ACTIVITY_TABLE]["basicInfo"]
     for row in rows:
         basic = basic_info[row["id"]]
-        row["startTime"] = basic["startTime"]
         record = RECORDS.get(row["id"])
+        row["startTime"] = _first_start(record, basic)
         if record.collection:
             row["name"] = record.collection["name"]
         row.update(activity_fields(record, basic))
+    rows.sort(key=lambda row: row["startTime"], reverse=True)

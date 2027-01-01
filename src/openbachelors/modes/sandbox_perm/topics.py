@@ -12,20 +12,22 @@ def reclamation_available(player_data):
 
 
 def reclamation_topics():
+    closed = {topic.id for topic in TOPICS if topic.available is not None and not topic.available()}
     table = const_json_loader[SANDBOX_PERM_TABLE]
     basic = table["basicInfo"]
     details = table["detail"]
     return {
         topic.id: topic.template
         for topic in TOPICS
-        if topic.id in basic and basic[topic.id]["topicTemplate"] == topic.template
+        if topic.id not in closed and topic.id in basic and basic[topic.id]["topicTemplate"] == topic.template
         and topic.template in details and topic.id in details[topic.template]
     }
 
 
 def topic_overlay_items():
     """Overview rows for topics of the table that no version package runs."""
-    served = reclamation_topics()
+    # A topic of our own that is switched off is no gap.
+    served = reclamation_topics().keys() | {topic.id for topic in TOPICS if topic.available is not None}
     return [
         {"id": f"sandbox-topic:{topic_id}", "state": "off", "reason": "生息演算的这个版本没有本地实现，不会开放。"}
         for topic_id, _ in const_json_loader[SANDBOX_PERM_TABLE]["basicInfo"] if topic_id not in served

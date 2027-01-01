@@ -40,8 +40,9 @@ from . import rift as opening_v2_rift
 from . import special as opening_v2_special
 from . import training
 from ....util.player_data import player_data_decorator
+from ..topic_routes import TopicRoute
 
-router = APIRouter()
+router = APIRouter(route_class=TopicRoute)
 
 
 class SandboxBasicManager:
