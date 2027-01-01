@@ -122,6 +122,61 @@ def choices(old, skin):
     return rows
 
 
+def out_buffs(old, activity):
+    """Each 2020 level is a node whose effect adds only the increase over its predecessor."""
+    displays = {
+        "outbuff_gold": "display_gold", "outbuff_hp": "display_hp", "outbuff_atk": "display_bat_attack",
+        "outbuff_def": "display_bat_def", "outbuff_maxhp": "display_bat_max_hp",
+    }
+    nodes = {}
+    for key, data in old["outBuffs"].items():
+        previous, parent = 0, []
+        for level, row in data["buffs"].items():
+            if not row["level"]:
+                continue
+            cost = activity["outBuffInfos"][key]["buffUnlockInfos"][level]["cost"]
+            value = row["blackboard"][-1]["value"]
+            total = round(value if row["key"] == "immediate_reward" else value * 100)
+            node = f"{key}_{level}"
+            nodes[node] = {
+                "buffName": row["name"], "nodeType": "NORMAL", "frontNodeId": parent, "tokenCost": cost,
+                "buffDisplayInfo": [{"displayType": displays[key], "displayNum": total - previous}],
+            }
+            previous, parent = total, [node]
+    return nodes
+
+
+def preparation_choices(old, nodes, template):
+    """Use the existing opening cards for the two settings that have no page of their own."""
+    cards = {
+        "start": ("出发", "按已解锁的分队和收藏品开始", "population"),
+        "start_all": ("全开出发", "所有分队和收藏品开放，不改变解锁记录", "population"),
+        "open": ("开启全开模式", "开放全部分队和收藏品，保存至本账号", "relic"),
+        "close": ("关闭全开模式", "恢复按解锁进度探索，保存至本账号", "relic"),
+        "edge": ("边缘系统", "用好看的蘑菇永久强化本账号，含本次冒险", "gold"),
+        "supply": ("远行准备", "提升初始源石锭或目标生命", "gold"),
+        "combat": ("战斗强化", "提升我方攻击力、防御力或生命值", "relic"),
+        "survival": ("生存强化", "提升我方防御力或生命值", "hp"),
+        "back_main": ("返回", "回到出发准备", "population"),
+        "back_edge": ("返回", "回到边缘系统", "population"),
+        "back_combat": ("返回", "回到战斗强化", "population"),
+    }
+    for key, node in nodes.items():
+        group, level = key.rsplit("_", 1)
+        buff = old["outBuffs"][group]["buffs"][level]
+        icon = {"outbuff_gold": "gold", "outbuff_hp": "hp"}.get(group, "relic")
+        cards[key] = (
+            f"{buff['name']} Lv.{level}", f"消耗{node['tokenCost']}个好看的蘑菇，{buff['usage']}", icon,
+        )
+    return {
+        f"choice_{key}": {
+            **template, "id": f"choice_{key}", "title": title, "description": text, "icon": icon, "sortId": order,
+            "displayData": {**template["displayData"], "funcIconId": icon, "itemId": None},
+        }
+        for order, (key, (title, text, icon)) in enumerate(cards.items())
+    }
+
+
 def scenes(old, skin):
     template = next(iter(skin["choiceScenes"].values()))
     return {
@@ -192,7 +247,7 @@ def empty(value):
     return type(value)() if isinstance(value, (dict, list)) else value
 
 
-def detail(old, skin, activity, own_icons, skins):
+def detail(old, skin, activity, own_icons, skins, nodes):
     constants, item_rows = old["constTable"], items(old, own_icons, skin)
     bands = [key for key, row in item_rows.items() if row["type"] == "BAND"]
     level_rows = {key: {**row, "maxHpUp": 0} for key, row in constants["playerLevelTable"].items()}
@@ -208,7 +263,8 @@ def detail(old, skin, activity, own_icons, skins):
     }
     page = {
         **skin["detailConst"], "playerLevelTable": level_rows, "predefinedLevelTable": {}, "bpSystemName": "蜜饼城堡",
-        "outerBuffTokenSum": 0, "autoSetKV": "", "battlePassUpdateName": "奖励更新",
+        "outerBuffTokenSum": sum(node["tokenCost"] for node in nodes.values()),
+        "autoSetKV": "", "battlePassUpdateName": "奖励更新",
         "tokenBpId": f"{THEME}_token_pancake", "tokenOuterBuffId": f"{THEME}_token_mushroom",
     }
     last_token = activity["milestone"][-1]["tokenNum"]
@@ -222,6 +278,14 @@ def detail(old, skin, activity, own_icons, skins):
         **skin["recruitGrps"]["recruit_group_random"], "desc": "两张随机的招募券和一张随机的高级招募券", "unlockDesc": None,
     }}
     result = {key: empty(value) for key, value in skin.items()}
+    options = choices(old, skin)
+    options.update(preparation_choices(old, nodes, options["choice_startbuff_3"]))
+    tips = [
+        "每获得10个美味的蜜饼，就能得到1个好看的蘑菇。在开局的边缘系统中可以使用它们。",
+        "欢乐云游中无法解锁新的分队和收藏品。",
+        "每次冒险结束后，灰蕈迷雾需要一分钟才能消散。",
+        "在补给品节点可以选择一件收藏品。不同的收藏品能发挥不同的效果。",
+    ]
     result.update(
         updates=[{**skin["updates"][-1], "updateId": f"{THEME}_update_1", "topicUpdateTime": 1598328000, "topicEndTime": FOREVER}],
         milestones=milestones(activity, skin), grandPrizes=[grand_prize(activity, skins, skin)],
@@ -231,13 +295,14 @@ def detail(old, skin, activity, own_icons, skins):
         }],
         difficulties=difficulties(old, skin), init=start_rows(skin, bands), detailConst=page, stages=stages(old, skin),
         zones=zones(old, skin), recruitTickets=tickets(old, "recruitTickets"), upgradeTickets=tickets(old, "upgradeTickets"),
-        relics=relic_rows, recruitGrps=groups, choices=choices(old, skin), choiceScenes=scenes(old, skin), items=item_rows,
+        relics=relic_rows, recruitGrps=groups, choices=options, choiceScenes=scenes(old, skin), items=item_rows,
         relicParams={key: {"id": key, "checkCharBoxTypes": [], "checkCharBoxParams": []} for key in book},
         nodeTypeData={**skin["nodeTypeData"], **{
             key: {**row, "subName": None} for key, row in constants["eventTypeTable"].items()
         }},
         gameConst=game, shopDialogData=dialogs, endings=endings(old, skin), styleConfig=skin["styleConfig"],
-        battleSummeryDescriptions=skin["battleSummeryDescriptions"], battleLoadingTips=skin["battleLoadingTips"],
+        battleSummeryDescriptions={key: {"randomDescriptionList": tips} for key in skin["battleSummeryDescriptions"]},
+        battleLoadingTips=[{**skin["battleLoadingTips"][0], "tip": text} for text in tips],
         archiveComp={
             key: None if value is None else {inner: book if key == "relic" else {} for inner in value}
             for key, value in skin["archiveComp"].items()
@@ -259,13 +324,15 @@ def topic(old, skin):
 
 def build(activity, own_icons, excel=EXCEL):
     old, table, skins = (read(excel / f"{name}.json") for name in ("roguelike_table", "roguelike_topic_table", "skin_table"))
+    nodes = out_buffs(old, activity)
     return {
         "topics": {THEME: topic(old, table["topics"][SKIN])},
-        "details": {THEME: detail(old, table["details"][SKIN], activity, own_icons, skins)},
+        "details": {THEME: detail(old, table["details"][SKIN], activity, own_icons, skins, nodes)},
         "modules": {THEME: table["modules"][SKIN]},
         # Read by the server alone: the client looks for those of rogue_1 whatever the topic is.
         "customizeData": {THEME: {
-            key: value if key == "endingText" else empty(value) for key, value in table["customizeData"][SKIN].items()
+            "developments": nodes, "developmentTokens": {}, "difficulties": [],
+            "endingText": table["customizeData"][SKIN]["endingText"],
         }},
     }
 

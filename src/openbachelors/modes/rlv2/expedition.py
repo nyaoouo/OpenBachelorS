@@ -195,7 +195,10 @@ class ExpeditionNodes(DrawnNodes):
             inst_id = entry["charInstId"]
             # A saved candle return applies the theme's expedition effect.
             candle = "candle" in entry
-            char_list.append({"instId": inst_id, "isUpgrade": False, "isCure": False, "isCandle": candle})
+            char_list.append({
+                "instId": inst_id, "isUpgrade": route.promote_returned(current, inst_id),
+                "isCure": route.cure_returned(current, inst_id), "isCandle": candle,
+            })
             if candle:
                 route.return_expedition_candle(current, inst_id)
             for reward in () if candle else self.return_rewards(route, current, inst_id, entry["floor"]):

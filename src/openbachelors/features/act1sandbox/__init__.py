@@ -68,7 +68,7 @@ def _overlay_items():
 ENTRY = Feature(
     id="act1sandbox",
     setting=SettingSpec(SCOPE, SETTING, False, TopicInput, lambda data: data["enabled"], _normalize),
-    generator_tables=("sandbox_perm_table",),
+    generator_tables=("sandbox_perm_table.json", "story_table.json"),
     stock_members=_stock_members,
     remote_inputs=_remote_inputs,
     build=_build,

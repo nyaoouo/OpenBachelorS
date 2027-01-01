@@ -68,6 +68,7 @@ from ..incident import INCIDENT_NODES
 from ..node_scenes import NodeSceneRoute
 from ..relic_gifts import RelicGifts
 from ..event_battle import WaitingBattleRoute, offer_node_battle
+from ..merchant_battle import MerchantBattleRoute
 from ..nodes import (
     NODE_HOSTS, NODE_KINDS, host_kind, node_contents, node_scene, normal_run, retype_zone_node, show_closed,
 )
@@ -107,7 +108,9 @@ def guard_floor(theme, floor, seed, node_index, types):
     return nodes
 
 
-class Rlv2Theme3BasicManager(MazeRoute, WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv2BasicManager):
+class Rlv2Theme3BasicManager(
+    MerchantBattleRoute, MazeRoute, WaitingBattleRoute, RelicGifts, NodeSceneRoute, Rlv2BasicManager,
+):
     theme_route = sami_route
 
     def node_reward_condition_values(self, module):

@@ -1,5 +1,6 @@
 """rogue_2 水月与深蓝之树: its record in THEMES."""
 from ..base import Theme
+from ..merchant_battle import bank_closed
 from ..month_mission import with_common_tasks
 from .archive import ARCHIVE, ENDBOOK, ENDING_LISTS
 from .battle_pay import BATTLE_PAY
@@ -31,6 +32,7 @@ ENTRY = Theme(
     nodes=NODES,
     init_support=INIT_SUPPORT,
     course=COURSE,
+    bank_closed=bank_closed,
     archive=ARCHIVE,
     ending_lists=ENDING_LISTS,
     endbook=ENDBOOK,

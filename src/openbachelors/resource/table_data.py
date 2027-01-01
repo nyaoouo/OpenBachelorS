@@ -27,6 +27,8 @@ def _layout(logical, revision):
         from . import garrison_schemas as schemas
     elif logical in ("character", "skill", "skin", "handbook_info", "charword"):
         from . import operator_schemas as schemas
+    elif logical == "story":
+        from . import story_schema as schemas
     elif logical == "sandbox_perm":
         from . import sandbox_schemas as schemas
     elif logical in ("roguelike_topic", "audio"):

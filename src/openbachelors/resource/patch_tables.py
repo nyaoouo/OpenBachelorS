@@ -27,6 +27,33 @@ def model_edits(bundle, table, before, after):
     return edits
 
 
+def story_member(graph):
+    return next((row.bundle for key, row in graph.addresses.items() if key.startswith("gamedata/excel/story_table")), None)
+
+
+def story_edits(graph, read_member, stories):
+    """Register custom operations for scripts already available to the client."""
+    member = story_member(graph)
+    existing = read_model(read_member(member), "story")["stories"]
+    edits = []
+    for path, key in stories.items():
+        if path in existing:
+            if existing[path]["trigger"]["key"] != key:
+                raise table_data.TableDataError(f"conflicting story trigger: {path}")
+            continue
+        row = {
+            "id": path, "needCommit": True, "repeatable": True, "disabled": False, "videoResource": False,
+            "trigger": {"type": "CUSTOM_OPERATION", "key": key, "useRegex": False},
+            "condition": {
+                "minProgress": -1, "maxProgress": -1, "minPlayerLevel": 1,
+                "requiredFlags": [], "excludedFlags": [], "requiredStages": [],
+            },
+            "setProgress": -1, "setFlags": [], "completedRewards": [],
+        }
+        edits.append(FieldEdit(member, TABLE_MODEL_COMPILER, ("story", "stories", path), None, row))
+    return edits
+
+
 def _read_fields(name, member, keys):
     model, fields = read_model(member, keys[0][0]), {}
     for key in keys:
@@ -40,6 +67,11 @@ def _read_fields(name, member, keys):
 def _apply(name, member, edits):
     table = edits[0].key[0]
     asset = table_data.read_table(member, table)
+    if table == "story":
+        from .story_schema import append_stories
+
+        payload = append_stories(asset.flatbuffer, {edit.key[2]: edit.value for edit in edits})
+        return write_levels(member, {asset.name: asset.header + payload})
     model = table_data.decode(asset.flatbuffer, table)
     for edit in edits:
         node = model

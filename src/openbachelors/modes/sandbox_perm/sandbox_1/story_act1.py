@@ -70,6 +70,8 @@ def miner_battle(step, action, talks):
 def act1_view(step, *, day, visible_nodes):
     view = {}
     npc = _NPCS.get(step)
+    if step == "act1_gate_clear":
+        npc = (_GATE_NODE, "npc_guide_trmedic4", "REACT")
     if npc is not None and npc[0] in visible_nodes:
         view["npc"] = (npc,)
     event = _EVENTS.get(step)

@@ -39,7 +39,10 @@ REDUCED_CANDLE_COST_DELTA = -1
 
 
 def base_recruit_hope(theme_id, rarity, *, upgrade):
-    if theme_of(theme_id).later_costs:
+    own = theme_of(theme_id)
+    if not upgrade and own.recruit_costs:
+        costs = own.recruit_costs
+    elif own.later_costs:
         costs = LATER_UPGRADE_COST if upgrade else LATER_RECRUIT_COST
     else:
         costs = UPGRADE_COST if upgrade else RECRUIT_COST

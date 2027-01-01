@@ -6,7 +6,7 @@ from ...run_economy import economy
 from . import map as world_map, medals, stamina, visitors, weather
 from .goods import PREFIX, gain, kind_of, owned
 from .parts import Part
-from .table import rules
+from .table import rules, topic_data
 from .world import error, told
 
 
@@ -208,6 +208,8 @@ def add_pin(world, node_id, event_id, source=SOURCE):
 
 def _offered(world, event_id):
     state = _state(world)
+    if event_id not in topic_data()["official"]["detail"]["eventData"]:
+        return False
     if event_id in state["seen"] or world.detail["eventData"][event_id]["enterSceneId"] in rules()["thumbtacks"].copy():
         return False
     if event_id in _GATES and state["gate"] != _GATES[event_id]:
@@ -268,7 +270,13 @@ def choose(world, request):
     found = _find(world, request)
     if not found:
         return dict(state["last"][1]) if state["last"] and state["last"][0] == key else error("Unknown event choice")
+    from . import preparation
+
     rows, row, choice, name = found
+    if row["src"]["id"] == preparation.SOURCE:
+        reply = preparation.choose(world, rows, row, name)
+        state["last"] = [key, reply]
+        return dict(reply)
     node_id = request["nodeId"]
     if choice["type"] == "LEAVE":
         return {"success": True, "items": [], "finish": True}
@@ -333,9 +341,12 @@ def start_mission(world, request):
     # Even the first meal cannot fill an operator above their limit.
     if not world.run["fed"] and any(stamina.limit(roster[str(char)]) < cost for char in chars):
         return told("干员体力不足，未能出发。")
-    drinks = world.theme["cook"]["drink"] // world.detail["basicConst"]["drinkCostOnce"]
+    drinks = stamina.drinks_available(world)
     tired = [char for char in chars if stamina.left(world, char) < cost]
-    if world.run["fed"] and tired and (cost > 1 or len(tired) > drinks or set(tired) & set(world.run["drunk"])):
+    if world.run["fed"] and tired and (
+        any(stamina.left(world, char) + 1 < cost for char in tired)
+        or len(tired) > drinks or set(tired) & set(world.run["drunk"])
+    ):
         return told("干员体力不足，未能出发。")
     if len(stamina.spend(world, chars, cost)) < len(chars):
         return told("干员体力不足，未能出发。")

@@ -6,7 +6,7 @@ from ....util.player_data import player_data_decorator
 from ....util.run_random import bind_mode
 from ...run_economy import bind_economy
 from ..topics import reclamation_topics, refresh_opening_reclamation
-from . import battle, raids
+from . import battle, preparation, raids
 from .map import close_blocks
 from .parts import PARTS
 from .table import TOPIC
@@ -27,7 +27,9 @@ def _serve(name, act):
         world = World(player_data, timestamp)
         bind_mode(player_data, TOPIC, str(world.summary["day"]))
         bind_economy("sandbox_perm", TOPIC)
-        reply = act(world, await request.json())
+        payload = await request.json()
+        preparation.before_action(world, name, payload)
+        reply = act(world, payload)
         raids.answer_calls(world)
         if world.run:
             close_blocks(world)

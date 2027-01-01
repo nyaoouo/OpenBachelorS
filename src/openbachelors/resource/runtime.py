@@ -31,7 +31,10 @@ from .jobs import (
     ResourceJobRequest, ResourceJobs,
 )
 from . import garrison
-from .official_files import base_inputs, files_to_cache, missing_files, official_files
+from .official_files import (
+    available, base_inputs, changed_files, files_to_cache, missing_files, official_files, original_files,
+    remember_originals,
+)
 from .patch import ResourcePatchError
 from .patch_crisis import all_crisis_archive_inputs, crisis_archive_inputs
 from ..gacha.professions import LOCAL_POOLS
@@ -213,6 +216,7 @@ class OpeningResourceRuntime:
         self.timed_refresh_task = None
         self.timed_refresh_retry = (-1, 0.0)
         self._activation_lock = asyncio.Lock()
+        self._originals = None, {}
         self.storage = ResourceStorage(self)
 
     async def start(self):
@@ -701,14 +705,28 @@ class OpeningResourceRuntime:
             assets[asset_id] = await self.sources.acquire(descriptor, allow_network=True, on_progress=progress.resource)
         return PreparedInputs(assets)
 
+    async def original_files(self, active):
+        """The official files the active publication's client can need back; none without a held base manifest."""
+        revision, files = self._originals
+        if revision != active.revision:
+            try:
+                manifest = await self.sources.held_manifest()
+            except ResourceUnavailable:
+                return {}
+            files = await run_file_operation(original_files, self.sources, manifest, self.publications)
+            self._originals = active.revision, files
+        return files
+
     async def official_files_state(self):
         def summary(files):
             return {"files": len(files), "bytes": sum(files.values())}
 
         active = self.publications.current()
-        missing = await run_file_operation(missing_files, self.sources, active)
+        originals = await self.original_files(active)
+        missing = await run_file_operation(missing_files, self.sources, active, originals)
         return {
-            "total": summary(official_files(active)), "missing": summary(missing), "job": await self.jobs.latest(OFFICIAL_FILES),
+            "total": summary(official_files(active) | originals), "missing": summary(missing),
+            "job": await self.jobs.latest(OFFICIAL_FILES),
         }
 
     async def _fetch(self, assets, progress, parallel):
@@ -731,18 +749,28 @@ class OpeningResourceRuntime:
         return failed
 
     async def fetch_official_files(self, active, progress, parallel):
-        """Fetch the listed files and the few base bundles that builds edit, so that features work offline."""
-        wanted = await run_file_operation(files_to_cache, self.sources, active)
-        self.sources.cache.root.mkdir(parents=True, exist_ok=True)
+        """Fetch the listed files, the few base bundles that builds edit and the originals a client can need back."""
+        stock = await self.sources.load_stock(allow_network=True)
+        base = await run_file_operation(base_inputs, self.sources, stock, active.settings["gachaPoolIds"])
+        changed = await run_file_operation(changed_files, self.publications)
+        # Kept by name, so that they stay wanted after the publications that changed them are removed.
+        await run_file_operation(remember_originals, self.sources, changed | {asset.filename for asset in base})
+        self._originals = None, {}
+        originals = await self.original_files(active)
+        wanted = await run_file_operation(files_to_cache, self.sources, active, originals)
         needed, free = sum(wanted.values()), shutil.disk_usage(self.sources.cache.root).free
         if needed > free:
             raise ResourceJobFailure(f"存储空间不足：还需要约 {needed >> 20} MB，可用 {free >> 20} MB。")
         # The whole list comes first, so that the count the player sees ends with the work.
-        stock = await self.sources.load_stock(allow_network=True)
-        base = await run_file_operation(base_inputs, self.sources, stock, active.settings["gachaPoolIds"])
-        failed = await self._fetch(dict.fromkeys([*wanted, *base]), progress, parallel)
+        progress.resources(dict.fromkeys([*wanted, *base]))
+        failed = await self._fetch(wanted, progress, parallel)
+        archives = {asset.filename: asset for asset in originals}
+        for asset in base:
+            if asset.member is not None and asset.filename in archives:
+                await self.sources.acquire_member(asset, archives[asset.filename])
+        failed += await self._fetch(dict.fromkeys(base), progress, parallel)
         # A file that came with other content than listed counts as failed too.
-        failed += await run_file_operation(files_to_cache, self.sources, active)
+        failed += await run_file_operation(files_to_cache, self.sources, active, originals)
         if self.generator_error is not None and (self.handoff_task is None or self.handoff_task.done()):
             await self._rebuild_in_background()
         return FetchedFiles(tuple(dict.fromkeys(f"{asset.version}/{asset.filename}" for asset in failed)))
@@ -791,6 +819,10 @@ class OpeningResourceRuntime:
             return await asyncio.to_thread(snapshot.cache.read_object, item.ref)
         asset = self.sources.input_for_download(item, filename)
         if self.redirects() and not (local_only or force_local):
+            # The client may be offline, so a file the server already holds comes from here.
+            if await asyncio.to_thread(available, self.sources, asset, item.size):
+                if held := await self.sources.acquire_held(asset):
+                    return held.path
             return OFFICIAL_ANDROID.url(asset)
         try:
             result = await self.sources.acquire(asset, allow_network=not local_only)

@@ -18,12 +18,15 @@ _WILDLIFE = {
     "enemy_7005_xbbull": 3, "enemy_7005_xbbull_2": 4,
     "enemy_7006_xbcrab": 5, "enemy_7006_xbcrab_2": 6,
     "enemy_7015_xbcrab2": 7, "enemy_7021_xbmoth": 8,
+    "enemy_7047_xbdit": 23, "enemy_7049_xbnum": 25,
+    "enemy_7007_xbbird": 26, "enemy_7020_xbtor": 27,
 }
 _HUNTS = {
     "09": (8,), "10": (3, 4, 8), "11": (3, 5, 6, 7), "12": (1, 2, 3, 4, 5, 6, 7, 8),
     "13": (1, 2, 3, 8), "50": (5, 6, 7), "53": (1, 2), "54": (1, 2), "55": (1, 2, 5, 7),
     "56": (1, 2), "57": (3,), "58": (3, 4), "59": (3, 4, 5), "60": (3, 4, 5), "61": (2, 4, 6),
-    "104": (1, 3),
+    "16": (4, 6, 7), "97": (6, 7, 25), "99": (3, 4, 23, 25), "101": (7, 23, 25), "102": (1, 7, 23, 25),
+    "103": (3, 4, 27), "104": (1, 3, 25), "105": (7, 23, 25, 27), "106": (7, 8, 23, 25, 26, 27),
 }
 _PRODUCTS = {
     1: "venison", 2: "venison", 3: "beef", 4: "beef", 5: "crab", 6: "crab", 7: "crab", 8: "poultry",
@@ -36,6 +39,23 @@ def _livestock(detail):
         item: row for _, row in detail["livestockProduceData"]
         for item in (row["livestockItemId"], row["shinyLivestockItemId"]) if item
     }
+
+
+def has_wildlife(stage_id):
+    return stage_id.removeprefix("sandbox_1_") in _HUNTS
+
+
+def shiny_animals(stage):
+    """The client distributes each species' shiny count over the level's spawn actions."""
+    chance = economy("wildlife.shiny_chance")
+    shiny = {}
+    if "hunt" in stage:
+        for _, row in stage["hunt"]:
+            if row["key"] in _WILDLIFE:
+                count = sum(random.random() < chance for _ in range(row["count"][0]))
+                if count:
+                    shiny[row["key"]] = count
+    return shiny
 
 
 def capture_items(detail, stage_id, output):

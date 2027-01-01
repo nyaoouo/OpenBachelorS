@@ -6,6 +6,7 @@ from ....util import run_random
 from ...run_economy import economy
 from ..game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from ..items import apply_run_resource, available_run_relics, gold_relic
+from ..merchant_battle import bank_closed as robbed
 from ..relic_draw import draw_relics
 from ..relics import discount_goods
 from ..shop import shop_content
@@ -33,8 +34,8 @@ KIT_TYPE = "DIVINATION_KIT"
 
 
 def bank_closed(shop):
-    """Keep investment closed at 易与, including shops from older runs."""
-    return "id" in shop and (shop["id"] == SKY_SHOP or shop["id"].startswith(SHOP_PREFIX))
+    """Keep investment closed at 易与, including shops from older runs, and at a robbed merchant."""
+    return robbed(shop) or "id" in shop and (shop["id"] == SKY_SHOP or shop["id"].startswith(SHOP_PREFIX))
 
 
 def bare_shop(rng, zone_id, grade, taken):

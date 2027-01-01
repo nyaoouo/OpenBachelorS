@@ -352,8 +352,11 @@ def notify_newly_eligible(player, before, timestamp):
         if names:
             lines.append(f"{rank + 1}★ " + "、".join(names))
     if lines:
-        body = "以下干员现已加入「循迹寻访」。\n\n" + "\n".join(lines)
-        append_opening_notice_mail(player, f"{PROGRESSION.title}｜新干员已入池", body, timestamp)
+        body = (
+            "博士，您走过的地方，有人记住了罗德岛的名字。\n人事部刚刚送来新的名单，现在可以在「循迹寻访」里遇到这些干员了：\n\n"
+            + "\n".join(lines) + "\n\n说不定，下一位来敲办公室门的就是其中哪一位呢。\n\n阿米娅"
+        )
+        append_opening_notice_mail(player, f"{PROGRESSION.title}｜新的同伴", body, timestamp)
 
 
 def priority_candidates(player, candidates):

@@ -8,6 +8,7 @@
   "battle.chest_mimic": {"value": "enemy_2152_shezlc", "source": "official level files"},
   "battle.chest_weights": {"value": {"norm": 105, "rare": 35, "bad": 15, "tool": 35}, "source": "local, after the official level files and the table of PRTS: the spawn weights of the chest groups; the draw of the official server is not known", "note": "tool is 丰饶树冢, which gives a part"},
   "battle.stage_guest_chance": {"value": {"ro6_t_2": [0.33]}, "source": "local, after the official level files: one of three enemies of the group is a guest"},
+  "floor.middle_form_chance": {"value": 0, "source": "prts, the second forms are those of 追猎"},
   "scout.floors": {"value": [2, 3, 4], "source": "prts"},
   "scout.return": {"value": {"rogue_6_population": 2}, "source": "local, as found upstream"},
   "wish.refresh_price": {"value": 4, "source": "official table (choices choice_ro6_wish_3)", "about": "ingots for the second offer of a 得偿所愿, once per node"},

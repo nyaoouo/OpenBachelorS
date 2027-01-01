@@ -4,6 +4,7 @@ from ..items import apply_run_resource
 from ..shop import shop_content
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
+from ..merchant_battle import MerchantBattleRoute
 from .coin_gain import CoinRoute
 from .coin_moments import CoinMoments
 from .duel import DuelMixin
@@ -35,9 +36,9 @@ from ....special_operator.in_run import run_masters
 
 class Rlv2Theme5BasicManager(
     # DuelMixin and TrialRoute stand before SkyBattleRoute, which takes every other lost battle for one of its own.
-    DuelMixin, TrialRoute, SkyEffectRoute, SkyBattleRoute, SkyShopRoute, SkySwapRoute, SkyRoute, MasterRoute,
-    WaitingBattleRoute, AgentRoute, TalentRoute, CoinMoments, CoinRoute, ThrowRoute, WrathRoute, RulesRoute,
-    NodeSceneRoute, Rlv2BasicManager,
+    MerchantBattleRoute, DuelMixin, TrialRoute, SkyEffectRoute, SkyBattleRoute, SkyShopRoute, SkySwapRoute, SkyRoute,
+    MasterRoute, WaitingBattleRoute, AgentRoute, TalentRoute, CoinMoments, CoinRoute, ThrowRoute, WrathRoute,
+    RulesRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
     def rlv2_createGame(self):
         super().rlv2_createGame()

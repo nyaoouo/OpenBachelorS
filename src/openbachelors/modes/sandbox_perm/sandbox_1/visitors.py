@@ -111,6 +111,11 @@ def refresh_visitors(theme, extra, detail, *, new_day=True):
     pins = npcs[_REAR_NODE].copy() if _REAR_NODE in npcs else []
     traps = {detail["npcData"][row["id"]]["trapId"] for row in pins if row["id"] not in present}
     if new_day:
+        if "sideline_xbele" in theme["quest"]["complete"]:
+            visits = extra.setdefault(VISITS, {})
+            visits["passenger"] = (
+                "passenger" not in visits or random.random() * 100 < economy("visitor.drop_in_percent")
+            )
         rows = [{
             "id": npc, "type": 1, "enable": True, "dialog": {"2": dialog}, "badge": int(npc in _QUESTS),
             "src": {"type": 1, "id": _QUESTS[npc]} if npc in _QUESTS else {"type": 2, "id": _SOURCE},
@@ -119,6 +124,12 @@ def refresh_visitors(theme, extra, detail, *, new_day=True):
         rows = [row for npc, row in present.items() if npc != _LIAISON or not _owned(theme, _GOLD_SEEKER)]
     # A story NPC takes the place of the same person.
     _place(theme, [row for row in rows if detail["npcData"][row["id"]]["trapId"] not in traps])
+
+
+def visitor_runes(world, node_id):
+    if node_id == _REAR_NODE and world.extra.get(VISITS, {}).get("passenger"):
+        return ("sandbox_1_epasng_enable",)
+    return ()
 
 
 def _receive(theme, item, count):

@@ -260,7 +260,15 @@ async def rlv2_shopAction(player_data, request: Request):
     return response
 
 
-_mount("/rlv2/shopBattleStart")
+@router.post("/rlv2/shopBattleStart")
+@player_data_decorator
+async def rlv2_shopBattleStart(player_data, request: Request):
+    if not player_data.is_opening or missing_roguelike_run(player_data):
+        return {"result": 1, "error": "Unavailable shop battle"}
+    response = {}
+    manager = get_rlv2_manager(player_data, {}, response)
+    manager.rlv2_shopBattleStart()
+    return manager.movement_response()
 
 
 @router.post("/rlv2/refreshShop")

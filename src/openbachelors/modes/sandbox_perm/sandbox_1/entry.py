@@ -9,7 +9,7 @@ from .manager import (
     EMPTY_PARTS, V2_TEMPLATE, OpeningReclamationV2, day_tier, fill_portable, project_v2_for_client,
     recover_v2_starter,
 )
-from .base import refresh_repair_discount
+from .base import refresh_repair_discount, refresh_trap_limits
 from .graduation import graduated
 from .guides import finish_reclamation_tip, offer_page_tips
 from .layout import refresh_layouts
@@ -19,7 +19,7 @@ from .progress import (
 )
 from .racing import refresh_v2_racing
 from .recipes import refresh_v2_recipes
-from .rift import close_rift, refresh_v2_rift, settlement_lost, upgrade_rift_animals
+from .rift import close_rift, refresh_fixed_order, refresh_v2_rift, settlement_lost, upgrade_rift_animals
 from .special import refresh_v2_challenge
 from .training import in_training
 from ....util.run_random import bind_mode
@@ -241,6 +241,7 @@ def _refresh(player_data, topic_id, timestamp):
             theme[key] = deepcopy(part)
     refresh_v2_challenge(theme, player_data.extra_save.save_obj)
     refresh_repair_discount(theme)
+    refresh_trap_limits(theme)
     refresh_v2_racing(theme)
     if day:
         _fill_missing(theme, {"build": {"book": {}, "building": {}, "tactical": {}, "animal": {}}})
@@ -248,6 +249,8 @@ def _refresh(player_data, topic_id, timestamp):
         refresh_v2_supply(theme, detail)
         offer_page_tips(OpeningReclamationV2(player_data, timestamp))
     refresh_v2_rift(theme)
+    if day and not theme["status"]["isChallenge"]:
+        refresh_fixed_order(theme, player_data.extra_save.save_obj)
     upgrade_rift_animals(theme, player_data.extra_save.save_obj)
     if settlement_lost(theme["riftInfo"]):
         close_rift(OpeningReclamationV2(player_data, timestamp), {})

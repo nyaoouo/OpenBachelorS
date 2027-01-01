@@ -57,5 +57,9 @@ ENTRY = Theme(
     relic_unlocks=RELIC_UNLOCKS,
     # PRTS: 每解锁一个收藏品可获得额外10个蜜饼
     unlock_points=10,
+    # activity.ROGUELIKE.outerBuffTokenRatio = 0.1, roguelike_table.constTable.recruitPopulationTable
+    talents_from_level=True,
+    talent_point_ratio=10,
+    recruit_costs=(0, 0, 0, 2, 4, 6),
     refreshed=hide_bank,
 )

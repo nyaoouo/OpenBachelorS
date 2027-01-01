@@ -5,6 +5,7 @@ from ...run_economy import economy
 from .economy import add_balance, material_destination
 from .layout import is_broken
 from .missions import random_pool
+from .rift_registry import variant_rift
 
 
 _SHRUB = "trap_414_vegetation"
@@ -48,7 +49,7 @@ def add_broken_drops(detail, stage, output):
     return {**output, "entityDroppedThisLevel": dict(drops)}
 
 
-def pay_battle_bonus(theme, detail):
+def pay_battle_bonus(theme, detail, *, rift=None):
     """Pay the gold of a won battle and what the owned special items add to it."""
     crafts = theme["bag"]["craft"].copy() if "craft" in theme["bag"] else []
     gold = detail["basicConst"]["goldItemId"]
@@ -63,6 +64,13 @@ def pay_battle_bonus(theme, detail):
         if craft in crafts and random.random() * 100 < economy("keepsake.percent"):
             item, count = draw()
             rewards[item] += count
+    if rift and random.random() < economy("rift.drop_chance"):
+        drops = economy("rift.drops")
+        entry = variant_rift(rift.get("rift"))
+        pool = drops["common"] + (drops["hunt"] if entry and entry.hunting else ())
+        rewards["sandbox_1_" + random.choice(pool)] += 1
+    coins = theme["bank"]["coin"]
     for item, count in rewards.items():
-        add_balance(theme["bank"]["coin"] if item == gold else material_destination(theme, item), item, count)
+        balance = coins if item in (gold, "sandbox_1_dimensioncoin") else material_destination(theme, item)
+        add_balance(balance, item, count)
     return [{"id": item, "count": count} for item, count in rewards.items()]

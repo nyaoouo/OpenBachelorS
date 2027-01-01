@@ -40,6 +40,7 @@ from ..squads import squad_buff_fields
 from .node_mission import MissionRoute, install_mission_refresh
 from ..node_scenes import NodeSceneRoute
 from ..event_battle import WaitingBattleRoute
+from ..merchant_battle import MerchantBattleRoute
 from ..route import THEME_ROUTES, has_route_relic
 from ....util.run_random import randint
 from ..run import Rlv2BasicManager
@@ -51,7 +52,9 @@ from .curses import curse_on_floor
 from .events import apply_event_effect, draw_event_pool
 from .incidents import EventRoute
 from ..relics import relic_fields
-from .mutation import IMMEDIATE, ON_FLOOR, apply_water_mutation, run_kind, water_mutation
+from .mutation import (
+    IMMEDIATE, ON_FLOOR, affected_chars, apply_water_mutation, run_kind, suppress, water_mutation,
+)
 from .perfect_shield import pay_perfect_shield
 from .pills import BIG_PILL, PILL, grant_gene_seed, pill_rows, take_pill
 from .portal import CradleRoute
@@ -73,8 +76,8 @@ from .virtue import (
 
 
 class Rlv2Theme2BasicManager(
-    CradleRoute, WaitingBattleRoute, PurifyRoute, UpgradeRoute, VirtueRoute, MissionRoute, VariationRoute, EventRoute,
-    NodeSceneRoute, Rlv2BasicManager,
+    MerchantBattleRoute, CradleRoute, WaitingBattleRoute, PurifyRoute, UpgradeRoute, VirtueRoute, MissionRoute,
+    VariationRoute, EventRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
     battle_dice_spent = 0
     # Set while the goods of a BEST shop roll are drawn.
@@ -140,6 +143,12 @@ class Rlv2Theme2BasicManager(
         progress = self.player_data.extra_save.save_obj[RUN_PROGRESS]
         kind = run_kind(progress, challenge_variant(current["game"]))
         apply_water_mutation(self, current, water_mutation(current, count, mutation_id=kind))
+
+    def cure_returned(self, current, inst_id):
+        cured = inst_id in affected_chars(current)
+        if cured:
+            suppress(current, inst_id)
+        return cured
 
     def add_run_relic(self, item_id):
         slot = super().add_run_relic(item_id)

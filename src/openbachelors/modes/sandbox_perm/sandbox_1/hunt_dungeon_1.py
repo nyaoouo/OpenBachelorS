@@ -1,7 +1,9 @@
 from ....util import run_random as random
 from ...run_economy import economy
 from .progress import _record_v2_craft_units, record_v2_achievement
-from .rift_registry import REVEAL_TARGET, Rift
+from .rare_animals import PREY, rare_animal
+from .rift_map import group_counts, rift_raid
+from .rift_registry import REVEAL_TARGET, Rift, RiftTarget
 
 
 HUNT_RIFT_ID = "hunt_dungeon_1"
@@ -9,6 +11,12 @@ HUNT_RIFT_MAP_ID = "sandbox_1_hunt_normal_1"
 HUNT_RIFT_TARGET_STAGE = "sandbox_1_104"
 HUNT_RIFT_TARGET_TYPE = 6
 HUNT_RIFT_TARGET_UID = 1
+_TARGETS = {
+    "prey_hunt_1": RiftTarget(HUNT_RIFT_TARGET_STAGE, HUNT_RIFT_TARGET_TYPE),
+    "res_collection": RiftTarget("sandbox_1_38", 5, count=60, reveal=2, marked=False),
+    "dum_hunt": RiftTarget("sandbox_1_101", 6, count=2, marked=False),
+    "partner_battle": RiftTarget("sandbox_1_98", 3, count=4, reveal=4, marked=False),
+}
 # The prey of each raid group: its enemy and the number of its captured item.
 HUNT_PREY = {
     "xbcas_prey": ("enemy_7051_xbcas", 24),
@@ -38,7 +46,7 @@ _GROUPS = {
 def hunt_rift_reservation():
     return {
         "rift": HUNT_RIFT_ID, "map": HUNT_RIFT_MAP_ID,
-        "mainTarget": "prey_hunt_1", "subTarget": "",
+        "mainTarget": random.choice(tuple(_TARGETS)), "subTarget": "",
         "climate": "sandbox_1_climate_02", "terrain": "sandbox_1_landscape_01",
         "enemy": "sandbox_1_enemy_none", "effect": "", "difficulty": "hunt_difficulty_0", "team": "",
     }
@@ -118,10 +126,85 @@ def _pressed(level):
     return int(level == 7), resources
 
 
-def _built(dungeon, detail):
+def _raid_group(target, level):
+    return hunt_rift_prey(level) if target == "prey_hunt_1" else None
+
+
+def _built(dungeon, detail, state):
     from .encounters import add_rift_encounter
 
     add_rift_encounter(dungeon, detail)
+    target = state["reservation"]["mainTarget"]
+    target_node = state["targetNode"]
+    if target == "partner_battle":
+        state["partners"] = True
+        _station_raids(dungeon, detail)
+    if target == "prey_hunt_1" and state.get("expanded"):
+        state["movingPrey"] = True
+        _add_prey(dungeon, target_node, state["difficultyLevel"])
+    if target == "dum_hunt":
+        # Both 烟霭池 and 香草境 have a guaranteed 放归驮兽 even without a lucky layout.
+        for node, block in dungeon["map"]["node"].items():
+            if block["type"] == 6 and node != target_node:
+                block["stageId"] = dungeon["stage"]["node"][node]["id"] = "sandbox_1_99"
+                break
+
+
+def _add_prey(dungeon, first, level):
+    nodes = dungeon["map"]["node"]
+    candidates = [node for node, row in nodes.items() if row["type"] in (5, 6) and node != first]
+    for i, node in enumerate(random.sample(candidates, economy("rift.more_prey")), 2):
+        group = hunt_rift_prey(level)
+        dungeon["enemy"]["rareAnimal"][f"er_{i}"] = rare_animal(
+            PREY, HUNT_PREY[group][0], group, node, days=dungeon["game"]["maxDay"], source=HUNT_RIFT_ID, found=False,
+        )
+
+
+def _partner(detail, node, days):
+    groups = detail["rushEnemyData"]["rushEnemyGroupConfigs"]["NORMAL"]
+    choices = [row for _, row in groups if row["enemyGroupKey"].endswith("_ally")]
+    group = random.choice(choices)
+    return rare_animal(
+        PREY, group["enemy"][0]["enemyKey"], group["enemyGroupKey"], node, days=days,
+        source=HUNT_RIFT_ID, found=False,
+    )
+
+
+def _station_raids(dungeon, detail):
+    for node, row in dungeon["map"]["node"].items():
+        if row["type"] not in (3, 5, 6):
+            continue
+        group = random.choice(economy("rift.partner_raids"))
+        dungeon["enemy"]["enemyRush"][f"er_{node}"] = rift_raid(
+            HUNT_RIFT_ID, group, [node], group_counts(detail, "NORMAL", group),
+        )
+        dungeon["enemy"]["rareAnimal"][f"ally_{node}"] = _partner(detail, node, dungeon["game"]["maxDay"])
+
+
+def _raid_battle(world, rift, dungeon, attempt, output, *, won, retreat):
+    from .raids import settle_raids
+    from .special import reveal_v2_neighbors
+
+    node = attempt["node"]
+    uid = f"ally_{node}"
+    animals = dungeon["enemy"]["rareAnimal"]
+    reported = output.get("rushEnemies") or {}
+    active = {key: reported[key] for key in attempt["raidIds"] if key in reported}
+    counts, defeated = settle_raids(dungeon["enemy"]["enemyRush"], attempt["raidIds"], active, won)
+    if not defeated:
+        animals[uid] = _partner(world.detail, node, dungeon["map"]["season"]["remain"])
+        return counts, False
+
+    del animals[uid]
+    reveal_v2_neighbors(dungeon["map"], node)
+    health = ((output.get("uniEnemyStatus") or {}).get(uid) or {}).get("hpRatio")
+    lost = uid in (output.get("huntedUniEnemies") or ()) or uid in (output.get("uniEnemyDeathDetail") or {})
+    if won and not lost and health != 0 and not rift["coreComplete"]:
+        info = world.theme["riftInfo"]["gameInfo"]
+        current, total = info["mainProgress"].copy()
+        info["mainProgress"] = [current + 1, total]
+        rift["coreComplete"] = current + 1 == total
+    return counts, False
 
 
 def _target_cleared(world, raid, output, *, won, retreat, dropped):
@@ -139,14 +222,14 @@ def _cleared(world, state):
     if state["difficultyLevel"] == 7:
         record_v2_achievement(world, "achieve_3_32")
     if "capture" in state:
-        _record_v2_craft_units(world, "beastsCaught", 1)
+        _record_v2_craft_units(world, "beastsCaught", 1 + len(state.get("otherCaptures", ())))
 
 
 ENTRY = Rift(
     id=HUNT_RIFT_ID, reservation=hunt_rift_reservation,
     order_answers=(("order_rift_hunt", ("1.1", "1.2")), ("order_rift_hunt_temp1", ("1.1", "1.2"))),
-    hunting=True, target_stage=HUNT_RIFT_TARGET_STAGE, target_type=HUNT_RIFT_TARGET_TYPE, raid_group=hunt_rift_prey,
+    hunting=True, targets=_TARGETS, raid_group=_raid_group,
     prey=HUNT_PREY, sub_targets=_sub_targets, runes=hunt_rift_runes, award=hunt_rift_award,
     sub_reward="preyQuestRewardId", pressed=_pressed, built=_built, target_cleared=_target_cleared,
-    cleared=_cleared,
+    cleared=_cleared, raid_battle=_raid_battle,
 )

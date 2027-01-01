@@ -9,6 +9,7 @@ from ..node_scenes import NodeSceneRoute
 from ..run import Rlv2BasicManager
 from .endings import EndingRoute
 from .incidents import EventRoute
+from .out_buffs import Preparation
 from .relics import GOOD_GUY, StageChange
 
 CURSES = tuple(f"act12d6_relic_{number}" for number in range(179, 183))
@@ -22,7 +23,7 @@ def hide_bank(player_data):
 
 
 class Rlv2Act12D6Manager(
-    StageChange, WaitingBattleRoute, EndingRoute, EventRoute, NodeSceneRoute, Rlv2BasicManager,
+    Preparation, StageChange, WaitingBattleRoute, EndingRoute, EventRoute, NodeSceneRoute, Rlv2BasicManager,
 ):
     life_capped = False
 

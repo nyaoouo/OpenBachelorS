@@ -23,6 +23,7 @@ from .world import error
 # The dishes found stay found in later runs.
 STORE = "opening_act1sandbox_dishes"
 _SHRUB = "trap_414_vegetation"
+_ESCAPE = "trap_430_wdescp"
 _PLANTER = PREFIX + "building_1"
 _FOUNDRY = PREFIX + "building_2"
 
@@ -275,6 +276,9 @@ def _loot(world, attempt, output):
             continue
         if entity == _SHRUB:
             drops[_shrub(world, world.main["map"]["node"][attempt["node"]]["stageId"])] += 1
+        elif entity == _ESCAPE:
+            # 建立通讯 finishes the escape point when a melee operator occupies it.
+            drops[PREFIX + "craft_1"] = 1
         elif entity in chests:
             chest = chests[entity]
             drops[world.detail["basicConst"]["goldItemId"]] += random.randint(*chest["gold"])

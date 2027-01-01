@@ -67,7 +67,7 @@ class ShopMixin:
     def at_merchant(self, current):
         return (
             "nodeUpgrade" in current["module"] and current["player"]["cursor"]["position"] is not None
-            and self.node_type_name(self.get_current_node()) == "SHOP"
+            and self.node_type_name(self.get_current_node()) == "SHOP" and not self.merchant_robbed()
         )
 
     def refresh_site(self, current):

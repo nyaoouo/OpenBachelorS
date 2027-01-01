@@ -89,7 +89,7 @@ from ...mission.missions import copy_mission_state
 from ..run_economy import bind_economy, economy, floor_value
 from ..run_economy_choice import new_run_tier
 from . import theme_of
-from .map import GRID_EMPTY, build_map_floor, column_weights
+from .map import GRID_EMPTY, build_map_floor, column_weights, draw_middle_forms
 from .nodes import normal_run
 from .battle_report import common_battle_facts, reported_counter
 from .endbook import won_chapters
@@ -689,6 +689,9 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             self.apply_investigation_floor(zone, floor, seed, types, preset)
         zone = self.prepare_procedural_floor(zone, floor, types)
         self.lay_last_floor(zone, floor, types)
+        # The texts of 深入调查 name their leaders.
+        if current["game"]["mode"] != "CHALLENGE":
+            draw_middle_forms(self.theme_id, zone, Random(f"{seed}:middle-form:{floor}"))
         self.place_floor_nodes(zone, floor)
         if variations := self.floor_variations(current, floor):
             zone["variation"] = variations
@@ -1468,6 +1471,9 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
     def unavailable_theme_action(self):
         self.response.update(result=1, error="Unavailable Integrated Strategies theme action")
 
+    def rlv2_shopBattleStart(self):
+        return self.unavailable_theme_action()
+
     def rlv2_alchemy(self):
         return self.unavailable_theme_action()
 
@@ -1963,6 +1969,18 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             set_own_masters(self.player_data, promotion)
             options.append(promotion)
 
+    def promote_returned(self, current, inst_id):
+        """Promote an operator who is back from 先行一步; whether there was a promotion left for him."""
+        theme, options = roguelike_theme(self.theme_id), []
+        self.append_promotions(options, theme, current, theme["upgradeTickets"][f"{self.theme_id}_upgrade_ticket_all"])
+        promoted = next((option for option in options if option["troopInstId"] == inst_id), None)
+        if promoted is None:
+            return False
+        chars = current["troop"]["chars"]
+        chars[inst_id] = {**promoted, "instId": inst_id, "population": chars[inst_id]["population"]}
+        self.recruited(current, True)
+        return True
+
     def offer_squad_direct_upgrade(self, rules, progress, ticket_id, option_id, char, *, limited):
         if not rules:
             return False
@@ -2009,6 +2027,10 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
             if changed:
                 active["list"] = options
 
+    def visit_counted(self):
+        """Whether the node of the shop being left already counted as visited, by a battle on it."""
+        return False
+
     def rlv2_shopAction(self):
         if self.request_json["leave"]:
             if self.player_data.is_opening:
@@ -2016,7 +2038,7 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
                 if roguelike_pending(current, "SHOP") is None:
                     self.replay_exit_arrival(current)
                     return
-                record_roguelike_visit(self.player_data)
+                record_roguelike_visit(self.player_data, arrived=not self.visit_counted())
             self.player_data["rlv2"]["current"]["player"]["state"] = "WAIT_MOVE"
             self.player_data["rlv2"]["current"]["player"]["pending"] = []
 
@@ -2819,10 +2841,17 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute):
                 queue_roguelike_settlement(self.player_data, ending)
                 return
 
+            if self.battle_page_closed(current):
+                return
+
         self.player_data["rlv2"]["current"]["player"]["state"] = "WAIT_MOVE"
         self.player_data["rlv2"]["current"]["player"]["pending"] = []
 
         self.leave_node()
+
+    def battle_page_closed(self, current):
+        """The reward page of a battle which ends no run is closed: whether another page of the node comes now."""
+        return False
 
     def get_next_char_inst_id(self):
         char_inst_id = 1

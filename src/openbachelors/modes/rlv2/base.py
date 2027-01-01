@@ -309,6 +309,10 @@ class Theme(Entry):
     relic_unlocks: RelicUnlocks | None = None
     # settlement: milestone points for each relic, 密文板 or 思绪 which an ordinary run unlocked
     unlock_points: int = 0
+    # milestone points for one talent token, when the theme predates the shared rate
+    talent_point_ratio: int | None = None
+    # base hope per rarity for a recruit, when neither shared cost table applies
+    recruit_costs: tuple[int, ...] = ()
     # an extra drop of a won battle names a pool: pool id -> (rng) -> item id
     drop_pools: Mapping[str, Callable] = field(default_factory=dict)
     # a relic whose pickup names a pool is gained, in a run with RelicGifts: pool id -> (run, rng) -> item id or None

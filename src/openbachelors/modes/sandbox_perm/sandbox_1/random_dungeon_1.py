@@ -2,7 +2,7 @@ from ....util import run_random as random
 from ...run_economy import economy
 from .fixed_dungeon_1 import TURTLE_PREY, fixed_rift_has_target_witness
 from .progress import record_v2_achievement
-from .rift_registry import UPGRADE_TARGET, Rift
+from .rift_registry import UPGRADE_TARGET, Rift, RiftTarget
 
 
 RANDOM_RIFT_ID = "random_dungeon_1"
@@ -17,12 +17,27 @@ _DUELS = {
     "boss_hunt_5": "sandbox_1_84", "boss_hunt_6": "sandbox_1_23", "boss_hunt_7": "sandbox_1_19",
     "boss_hunt_8": "sandbox_1_18", "boss_hunt_9": "sandbox_1_83", "boss_hunt_10": "sandbox_1_20",
 }
+_RESCUES = {
+    "hostage_rescue_1": RiftTarget("sandbox_1_16", 7, npc="npc_rift_trsrhuntr01"),
+    "hostage_rescue_2": RiftTarget("sandbox_1_54", 6, npc="npc_rift_trsrhuntr02"),
+    "hostage_rescue_3": RiftTarget("sandbox_1_06", 7, npc="npc_rift_trsrhuntr03"),
+}
+_TARGETS = {
+    **{key: RiftTarget(stage, 7) for key, stage in _DUELS.items()},
+    **_RESCUES,
+    "wild_hunt_1": RiftTarget("sandbox_1_12", 6),
+    "wild_hunt_2": RiftTarget(RANDOM_RIFT_TARGET_STAGE, RANDOM_RIFT_TARGET_TYPE),
+}
+_WILD_GROUPS = {"wild_hunt_1": "deer_god", "wild_hunt_2": RANDOM_RIFT_RAID_GROUP}
 
 
 def random_rift_reservation():
+    target = random.choice((*_DUELS, *_WILD_GROUPS, "hostage_rescue"))
+    if target == "hostage_rescue":
+        target = random.choice(tuple(_RESCUES))
     return {
         "rift": RANDOM_RIFT_ID, "map": RANDOM_RIFT_MAP_ID,
-        "mainTarget": "wild_hunt_2", "subTarget": "",
+        "mainTarget": target, "subTarget": "",
         "climate": "sandbox_1_climate_01", "terrain": "sandbox_1_landscape_01",
         "enemy": "sandbox_1_enemy_none", "effect": "",
         "difficulty": "difficulty_0", "team": "",
@@ -67,8 +82,8 @@ def random_rift_award(level, *, core_complete, legacy=False):
     return items, economy("rift.random_scores")[level]
 
 
-def _raid_group(level):
-    return RANDOM_RIFT_RAID_GROUP
+def _raid_group(target, level):
+    return _WILD_GROUPS.get(target)
 
 
 def _sub_targets(map_id):
@@ -93,8 +108,8 @@ def _drink_energy(state, energy):
 ENTRY = Rift(
     id=RANDOM_RIFT_ID, reservation=random_rift_reservation,
     order_answers=(("order_rift_random", ("1.1", "1.2")),),
-    target_stage=RANDOM_RIFT_TARGET_STAGE, target_type=RANDOM_RIFT_TARGET_TYPE, raid_group=_raid_group,
-    prey=TURTLE_PREY, duels=_DUELS, sub_targets=_sub_targets, runes=random_rift_runes,
+    targets=_TARGETS, raid_group=_raid_group, prey={**TURTLE_PREY, "deer_god": ("enemy_7007_xbbird", 26)},
+    sub_targets=_sub_targets, runes=random_rift_runes,
     award=random_rift_award, sub_reward="subTargetRewardId", target_cleared=_target_cleared, cleared=_cleared,
     drink_energy=_drink_energy,
 )

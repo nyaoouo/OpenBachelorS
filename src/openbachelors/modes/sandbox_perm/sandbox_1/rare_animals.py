@@ -48,6 +48,17 @@ def advance_rare_animals(theme):
         )
 
 
+def shiny_uni_enemy(dungeon, node_id):
+    """The special-animal check takes an instance uid, unlike ordinary level wildlife."""
+    chance = economy("wildlife.shiny_chance")
+    enemy = dungeon["enemy"]
+    return [
+        uid for uid, row in (enemy["rareAnimal"] if "rareAnimal" in enemy else ())
+        if row["path"][0] == node_id and row["rareAnimalType"] != MESSENGER
+        and not row["enemyGroupKey"].endswith("_ally") and random.random() < chance
+    ]
+
+
 def keep_animal_health(dungeon, node_id, output):
     """Keep the health that the animals of a block have left after a battle; workers to escort start each one unhurt."""
     enemy = dungeon["enemy"]

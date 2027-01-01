@@ -346,6 +346,19 @@ class ResourceRuntimeSources:
             )
         return result
 
+    async def acquire_held(self, asset):
+        """The file a cache or release directory holds with the recorded content, else None; no network."""
+        try:
+            return await self._acquire(asset, False, None)
+        except ResourceUnavailable:
+            return None
+
+    async def acquire_member(self, asset, original):
+        """Take a build input out of the official archive the cache holds, instead of downloading it again."""
+        receipt = self.cache._receipt(request_key(original))
+        if held := await run_file_operation(self.cache._read_receipt, receipt, original.kind):
+            await self.cache.acquire(asset, local=(LocalAsset(held.path, "official-original"),))
+
     async def _acquire(self, asset, allow_network, on_progress):
         if asset.platform != "Android":
             raise InvalidResource(f"Unsupported resource platform: {asset.platform}")
@@ -358,14 +371,22 @@ class ResourceRuntimeSources:
             allow_network=allow_network, on_progress=on_progress,
         )
 
-    async def load_stock(self, *, allow_network, on_progress=None):
+    def _manifest_request(self):
         if self.base_version != stock_base.base_version():
             raise InvalidResource(f"No verified base manifest for {self.base_version}")
         pins = base_pins(self.base_version)
-        request = AssetInput(
+        return AssetInput(
             "Android", self.base_version, runtime_assets.MANIFEST_NAME,
             transport=(Digest("sha256", pins.manifest_sha256),) if pins else (), unverified=pins is None,
         )
+
+    async def held_manifest(self):
+        """The base manifest a cache holds, without the index that `load_stock` takes long to parse; no network."""
+        acquired = await self.acquire(self._manifest_request(), allow_network=False)
+        return await run_file_operation(lambda: stock_base.Manifest(json.loads(acquired.path.read_bytes())))
+
+    async def load_stock(self, *, allow_network, on_progress=None):
+        request = self._manifest_request()
         acquired = await self.acquire(request, allow_network=allow_network, on_progress=on_progress)
         manifest_bytes = await run_file_operation(acquired.path.read_bytes)
         try:

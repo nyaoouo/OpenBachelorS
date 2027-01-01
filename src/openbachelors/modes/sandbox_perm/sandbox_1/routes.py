@@ -639,6 +639,8 @@ def _v2_action(player_data, request_json, action, *, keeps_settlement=False, wra
     response = action(world, request_json)
     if isinstance(response, dict) and "error" not in response:
         if world._game() is not None:
+            if not world.theme["status"]["isChallenge"]:
+                opening_v2_rift.refresh_fixed_order(world.theme, world.extra)
             refresh_v2_recipes(world.theme, world.detail)
             refresh_v2_supply(world.theme, world.detail)
             refresh_v2_tips(world)

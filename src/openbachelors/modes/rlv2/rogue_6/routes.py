@@ -3,7 +3,6 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from ....util.player_data import player_data_decorator
-from .. import get_rlv2_manager
 from ..game import RUN_PROGRESS
 from ..saved_run import missing_roguelike_run
 from .run import Rlv2Theme6BasicManager
@@ -12,19 +11,6 @@ from .shop import identify_at_scrap_shop
 
 
 router = APIRouter()
-
-
-@router.post("/rlv2/shopBattleStart")
-@player_data_decorator
-async def rlv2_shopBattleStart(player_data, request: Request):
-    if not player_data.is_opening or missing_roguelike_run(player_data):
-        return {"result": 1, "error": "Unavailable shop battle"}
-    if player_data["rlv2"]["current"]["game"]["theme"] != "rogue_6":
-        return {"result": 1, "error": "Unavailable shop battle"}
-    response = {}
-    manager = get_rlv2_manager(player_data, {}, response)
-    manager.rlv2_shopBattleStart()
-    return manager.movement_response()
 
 
 @router.post("/rlv2/scrap/identify")
