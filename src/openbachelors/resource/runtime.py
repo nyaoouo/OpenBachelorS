@@ -378,7 +378,11 @@ class OpeningResourceRuntime:
 
     async def _hold_handoff(self, build, active, restored, began):
         try:
-            self.pending_activation = self._stale_activation(active, *await build)
+            candidate, draft_revision = await build
+            if _resource_refresh_due(candidate.settings):
+                # A season was chosen during the build.
+                candidate, draft_revision = await self._stale_build(active, active.settings, self.sources)
+            self.pending_activation = self._stale_activation(active, candidate, draft_revision)
             self.generator_error = None
         except Exception as error:
             self._keep_publication(error)
