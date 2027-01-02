@@ -14,7 +14,7 @@ from ..push_message import message, push
 from ..quest.addon_battle import archive_battle_result, start_archive_battle
 from ..quest.stage import has_cleared_opening_stage
 from ..side_story.events import (
-    active_side_story_id, current_side_story_battle_end, grant_side_story_token, refresh_side_story_entry,
+    current_side_story_battle_end, failed_events, grant_side_story_token, live_side_stories, refresh_side_story_entry,
     side_story_can_enter, side_story_local_rewards, side_story_rewards_open, side_story_shop_id,
     side_story_token_id, side_story_wallet, sync_side_story_coin,
 )
@@ -65,8 +65,9 @@ def _pool():
 
 
 def _active(player_data):
-    key = active_side_story_id()
-    if key in ACTIVITY_IDS and side_story_rewards_open(int(faketime()), key) and side_story_can_enter(player_data):
+    now = int(faketime())
+    key = next((key for key in live_side_stories(now) if key in ACTIVITY_IDS and key not in failed_events(player_data)), None)
+    if key and side_story_rewards_open(now, key) and side_story_can_enter(player_data):
         return key
 
 

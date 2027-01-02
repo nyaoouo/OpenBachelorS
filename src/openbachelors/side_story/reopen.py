@@ -16,7 +16,7 @@ from .local_reopen import (
 )
 from .records import RECORDS
 from ..resource.state import active_resources
-from ..resource.stock_base import log_off
+from ..resource.stock_base import log_off, log_unsupported
 
 
 ACTIVITY_TYPE = "TYPE_ACT9D0"
@@ -29,6 +29,7 @@ HISTORY_UNAVAILABLE = "历史活动资源尚未适配当前资源基线。"
 REOPEN_DISPLACED = "关卡已移交复刻活动 {}，暂停重开原活动。"
 DIRECTORY_NAME = re.compile(r"[A-Za-z0-9._-]+")
 _lock = RLock()
+_unreadable = (None, None)
 logger = logging.getLogger(__name__)
 
 
@@ -93,6 +94,18 @@ def rerun_basic(activity_id):
     return row if isinstance(token, str) and token else None
 
 
+def official_row(activity_id):
+    """The table row of an event its own official window can run: a table SideStory or a recorded event with stages."""
+    if (row := rerun_basic(activity_id)) is not None:
+        return row
+    record = local_reopen_record(activity_id)
+    if record is None or record.kind != "story" or (row := side_story_basic(activity_id)) is None:
+        return None
+    if activity_id in _stage_owners() or RECORDS.get(activity_id).level_tables:
+        config = json_field(json_field(const_json_loader[ACTIVITY_TABLE]["activity"], record.type), activity_id)
+        return row if config is not None else None
+
+
 _owner_cache = (None, None, frozenset(), {})
 
 
@@ -130,18 +143,17 @@ def unsupported_events(timestamp):
     return tuple(sorted(
         activity_id for activity_id, row in const_json_loader[ACTIVITY_TABLE]["basicInfo"]
         if json_field(row, "hasStage") is True and row["startTime"] <= timestamp <= row["rewardEndTime"]
-        and row["type"] != MAINLINE_TYPE and rerun_basic(activity_id) is None
-        and local_reopen_record(activity_id) is None
+        and row["type"] != MAINLINE_TYPE and official_row(activity_id) is None
     ))
 
 
 def live_reruns(timestamp):
-    """Table SideStories inside their own window, originals and reruns."""
+    """Events inside their own official window: table SideStories and recorded events with stages."""
     if type(timestamp) is not int:
         raise ValueError("The side-story timestamp must be an integer")
     return tuple(sorted(
         activity_id for activity_id, _ in const_json_loader[ACTIVITY_TABLE]["basicInfo"]
-        if (row := rerun_basic(activity_id)) is not None and row["startTime"] <= timestamp <= row["rewardEndTime"]
+        if (row := official_row(activity_id)) is not None and row["startTime"] <= timestamp <= row["rewardEndTime"]
     ))
 
 
@@ -397,11 +409,41 @@ def record_reopen_publication(window, res_version):
                 _save_publication(window, res_version)
 
 
-def reopened_battle_end(start, end):
-    """The reopened battle end for a sale that runs over the reopened activity's own table window, else `end`."""
-    # The publication check stats every published file, so it runs only for a matching row.
-    if (window := configured_reopen()) is not None:
-        basic = side_story_basic(window.activity_id)
-        if basic is not None and (start, end) == (basic["startTime"], basic["endTime"]) and active_reopen() == window:
+def current_events():
+    """The EventSet served now; an unreadable record of woken events counts as none woken."""
+    global _unreadable
+    # Lazy: event_set builds on this module.
+    from .event_set import EventSet, active_events
+
+    active = active_resources()
+    # Reading a broken record again costs the whole list, so its stand-in is kept per publication.
+    if active is not None and active.revision == _unreadable[0]:
+        return _unreadable[1]
+    try:
+        return active_events()
+    except ValueError:
+        logger.exception("Could not read the events of this publication; none counts as woken")
+        log_unsupported("activity-events", "已唤醒活动的记录无法读取，本次按未唤醒处理。")
+        listed = tuple(active.settings.get("listedEvents", ()))
+        window = configured_reopen()
+        events = EventSet(listed, {window.activity_id: window} if window and window.activity_id in listed else {}, ())
+        _unreadable = (active.revision, events)
+        return events
+
+
+def _sale_end(windows, start, end):
+    for activity_id, window in windows.items():
+        basic = side_story_basic(activity_id)
+        if basic is not None and (start, end) == (basic["startTime"], basic["endTime"]):
             return window.battle_end
     return end
+
+
+def reopened_battle_end(start, end):
+    """The battle end of an open event for a sale that runs over that event's own table window, else `end`."""
+    # Without the resource manager the publication check stats every published file, so it runs only for a matching row.
+    if active_resources() is None:
+        window = configured_reopen()
+        if window is None or _sale_end({window.activity_id: window}, start, end) == end:
+            return end
+    return _sale_end(current_events().open, start, end)

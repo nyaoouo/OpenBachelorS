@@ -1,5 +1,7 @@
+import logging
 import re
 from collections import defaultdict
+from copy import deepcopy
 
 from ..const.filepath import (
     ACTIVITY_TABLE,
@@ -24,17 +26,18 @@ from .reopen import (
     ACTIVITY_TYPES,
     MINI_STORY_TYPE,
     RERUN_TYPE,
-    active_reopen,
+    current_events,
     json_field,
     live_reruns,
     mainline_event_stages,
+    official_row,
     reopen_successor,
     rerun_basic,
     side_story_basic,
     stage_ends_with_event,
     unsupported_events,
 )
-from ..resource.stock_base import log_off
+from ..resource.stock_base import log_off, log_unsupported
 
 
 _NORMAL_CODE = re.compile(r"^[A-Z]+-\d+$")
@@ -44,6 +47,9 @@ ENTRY_REQUIREMENT = "main_01-10"
 RETRO_STAGE_FIRST_COMPLETES = "opening_retro_stage_first_completes"
 REPLICATE_TABLE = RES_EXCEL_DIRPATH + "replicate_table.json"
 MISSING_REPLICATE = "当前活动缺少情报凭证转换数据。"
+BROKEN_STATE = "活动数据刷新失败，原记录已保留，请查看服务器日志。"
+logger = logging.getLogger(__name__)
+_reported_failures = set()
 
 
 def _check_timestamp(timestamp):
@@ -96,8 +102,8 @@ def side_story_stage_activity(stage_id, timestamp=None, *, battle_end=None):
         return rerun_id
     if local_reopen_record(rerun_id) is None:
         return None
-    window = active_reopen()
-    return rerun_id if window is not None and window.activity_id == rerun_id and now <= window.reward_end else None
+    window = current_events().open.get(rerun_id)
+    return rerun_id if window is not None and now <= window.reward_end else None
 
 
 def side_story_battle_activity(attempt):
@@ -137,21 +143,14 @@ def is_side_story_stage(stage_id, timestamp=None):
     return side_story_stage_activity(stage_id, timestamp) is not None
 
 
-def active_side_story_id():
-    """The reopened activity with stages, else None."""
-    window = active_reopen()
-    if window and local_reopen_record(window.activity_id).kind != "page":
-        return window.activity_id
+def open_side_story_ids():
+    """The open events that have stages."""
+    return tuple(key for key in current_events().open if local_reopen_record(key).kind != "page")
 
 
 def live_side_stories(timestamp):
-    """The reopened activity, if any, then every table SideStory inside its own window."""
-    return _live_ids(active_side_story_id(), live_reruns(timestamp))
-
-
-def _live_ids(configured, reruns):
-    live = tuple(activity_id for activity_id in reruns if activity_id != configured)
-    return live if configured is None else (configured, *live)
+    """The open events, then every other event inside its own official window."""
+    return tuple(dict.fromkeys((*open_side_story_ids(), *live_reruns(timestamp))))
 
 
 def side_story_activity_type(activity_id):
@@ -180,11 +179,11 @@ def _within(timestamp, start, end):
 
 def side_story_reward_window(activity_id=ACTIVITY_ID, *, reopen=USE_ACTIVE_REOPEN):
     basic = side_story_basic(activity_id)
-    window = active_reopen() if reopen is USE_ACTIVE_REOPEN else reopen
+    window = current_events().open.get(activity_id) if reopen is USE_ACTIVE_REOPEN else reopen
     if basic is not None and window is not None and activity_id == window.activity_id:
         return basic["startTime"], window.reward_end
-    if (rerun := rerun_basic(activity_id)) is not None:
-        return rerun["startTime"], rerun["rewardEndTime"]
+    if (row := official_row(activity_id)) is not None:
+        return row["startTime"], row["rewardEndTime"]
 
 
 def side_story_rewards_open(timestamp, activity_id=ACTIVITY_ID):
@@ -473,22 +472,33 @@ def _stage_windows(stage, activity_id):
 
 def current_side_story_battle_end(activity_id):
     basic = side_story_basic(activity_id)
-    window = active_reopen()
-    if basic is not None and window is not None and activity_id == window.activity_id:
+    window = current_events().open.get(activity_id)
+    if basic is not None and window is not None:
         return window.battle_end
-    if (rerun := rerun_basic(activity_id)) is not None:
-        return rerun["endTime"]
+    if (row := official_row(activity_id)) is not None:
+        return row["endTime"]
+
+
+def outside_drop_events(timestamp):
+    """The events that pay outside their own stages for a battle begun at `timestamp`; listed events never do."""
+    events = current_events()
+    chosen = (
+        key for key, window in events.open.items()
+        if key not in events.listed and side_story_basic(key)["startTime"] <= timestamp <= window.battle_end
+    )
+    official = (key for key in live_reruns(timestamp) if timestamp <= official_row(key)["endTime"])
+    return tuple(dict.fromkeys((*chosen, *official)))
 
 
 def mainline_event(attempt):
     """A chapter event giving bonuses outside its own stages during the battle window."""
     if "mainlineEventId" in attempt:
         return attempt["mainlineEventId"]
-    window = active_reopen()
-    if window is None or not mainline_event_stages(window.activity_id) or "openedRetro" in attempt:
+    if "openedRetro" in attempt:
         return None
-    key = window.activity_id
-    if not side_story_basic(key)["startTime"] <= attempt.get("stageConfigTs", 0) <= window.battle_end:
+    events = outside_drop_events(attempt.get("stageConfigTs", 0))
+    key = next((key for key in events if mainline_event_stages(key)), None)
+    if key is None:
         return None
     stage = const_json_loader[STAGE_TABLE]["stages"][attempt["stageId"]]
     if stage["stageType"] not in ("CAMPAIGN", "ACTIVITY"):
@@ -514,15 +524,14 @@ def side_story_stage_is_open(stage, timestamp, *, battle_end=None):
     )
 
 
-def _refresh_side_story_state(player_data, activity_id, timestamp, *, reopened):
+def _refresh_side_story_state(player_data, activity_id, timestamp):
     from ..activities import SIDE_STORIES
 
-    play = SIDE_STORIES.get(activity_id)
-    if reopened or play is None:
-        shop_id = side_story_shop_id(activity_id)
-        coin = side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0
-        sync_side_story_coin(player_data, coin, activity_id)
-    if play is not None:
+    # Several plays expect the node, so it is written before them.
+    shop_id = side_story_shop_id(activity_id)
+    coin = side_story_wallet(player_data, shop_id)["coin"] if shop_id else 0
+    sync_side_story_coin(player_data, coin, activity_id)
+    if (play := SIDE_STORIES.get(activity_id)) is not None:
         play.refresh(player_data, activity_id, timestamp)
 
     # Some activities grant extra trust without exposing a favor list on the client.
@@ -533,18 +542,61 @@ def _refresh_side_story_state(player_data, activity_id, timestamp, *, reopened):
             state["favorList"] = list(record.favor_operators)
 
 
+def failed_events(player_data):
+    """The events whose refresh failed in this request."""
+    return getattr(player_data, "failed_events", frozenset())
+
+
+def _pending_nodes(player_data, activity_type):
+    """The unsaved changes and deletions among the nodes of one activity type."""
+    delta = player_data.delta_json
+    for part in (delta.modified_dict, delta.deleted_dict):
+        nodes = part.get("activity", {}).get(activity_type)
+        yield nodes if isinstance(nodes, dict) else {}
+
+
 def refresh_side_story_entry(player_data, timestamp):
+    """Bring the open and running events up to date; one that fails keeps its saved node and does not stop the rest."""
     if not side_story_can_enter(player_data):
         return
-    configured = active_side_story_id()
+    opened = open_side_story_ids()
     reruns = live_reruns(timestamp)
-    live = _live_ids(configured, reruns)
-    for activity_id in live:
-        _refresh_side_story_archive(player_data, timestamp, activity_id)
-    for activity_id in live:
-        selected = activity_id == configured and side_story_rewards_open(timestamp, activity_id)
-        if selected or activity_id in reruns:
-            _refresh_side_story_state(player_data, activity_id, timestamp, reopened=selected)
+    for activity_id in dict.fromkeys((*opened, *reruns)):
+        activity_type = side_story_activity_type(activity_id)
+        before = [(activity_id in nodes, deepcopy(nodes.get(activity_id)))
+                  for nodes in _pending_nodes(player_data, activity_type)]
+        try:
+            _refresh_side_story_archive(player_data, timestamp, activity_id)
+            if activity_id in reruns or side_story_rewards_open(timestamp, activity_id):
+                _refresh_side_story_state(player_data, activity_id, timestamp)
+        except Exception as error:
+            for nodes, (present, node) in zip(_pending_nodes(player_data, activity_type), before):
+                if present:
+                    nodes[activity_id] = node
+                else:
+                    nodes.pop(activity_id, None)
+            player_data.failed_events = failed_events(player_data) | {activity_id}
+            if (failure := (activity_id, repr(error))) not in _reported_failures:
+                _reported_failures.add(failure)
+                logger.exception("Could not refresh the state of event %s", activity_id)
+            log_unsupported(f"activity-state:{activity_id}", BROKEN_STATE)
+
+
+def leave_out_unplayable(player_data, user, timestamp):
+    """Take out of a login reply the dated events that are not open and those that failed; the save keeps them."""
+    events = current_events()
+    asleep = set(events.dated()) - set(events.open) - set(live_reruns(timestamp))
+    hidden = asleep | failed_events(player_data)
+    pages = {record.check_in for key in asleep if (record := RECORDS.get(key)) and record.check_in}
+    if not hidden:
+        return
+    for nodes in user["activity"].values():
+        for key in (hidden | pages) & nodes.keys():
+            del nodes[key]
+    missions = user["mission"]["missions"].get("ACTIVITY", {})
+    for key in asleep | pages:
+        for mission_id in activity_missions(key):
+            missions.pop(mission_id, None)
 
 
 def _refresh_side_story_archive(player_data, timestamp, activity_id):
@@ -595,19 +647,37 @@ def _old_token_stages(activity_id, stage_ids, stages):
             yield stage_id
 
 
+_mission_cache = (None, {})
+
+
+def activity_missions(activity_id):
+    """mission id -> row of one event's missions, grouped once per table object."""
+    global _mission_cache
+    table = const_json_loader[ACTIVITY_TABLE]
+    source, groups = _mission_cache
+    if source is not table.json_obj:
+        groups = defaultdict(dict)
+        for _, rule in table["missionData"]:
+            groups[rule["missionGroup"]][rule["id"]] = rule
+        _mission_cache = (table.json_obj, groups)
+    return groups.get(activity_id, {})
+
+
 def side_story_missing_stages():
-    activities = const_json_loader[ACTIVITY_TABLE]
     stages = const_json_loader[STAGE_TABLE]["stages"]
     items = []
+    owned = defaultdict(set)
+    for stage_id, _ in stages:
+        owned[side_story_stage_activity(stage_id)].add(stage_id)
     for activity_id in live_side_stories(int(faketime())):
-        stage_ids = {stage_id for stage_id, _ in stages if side_story_stage_activity(stage_id) == activity_id}
+        stage_ids = set(owned.get(activity_id, ()))
         if stale := sorted(_old_token_stages(activity_id, stage_ids, stages)):
             reason = f"复刻关卡掉落仍指向原活动代币，请核对关卡表：{'、'.join(stale)}。"
             items.append({"id": f"activity-rep-token:{activity_id}", "state": "off", "reason": reason})
-        for _, mission in activities["missionData"]:
+        for mission in activity_missions(activity_id).values():
             param = json_field(mission, "param")
             if (
-                mission["missionGroup"] == activity_id and mission["template"] in {"CompleteAnyStage", "CompleteStageAct"}
+                mission["template"] in {"CompleteAnyStage", "CompleteStageAct"}
                 and param is not None and len(param) > 1 and isinstance(param[1], str)
             ):
                 stage_ids.update(param[1].split("^"))

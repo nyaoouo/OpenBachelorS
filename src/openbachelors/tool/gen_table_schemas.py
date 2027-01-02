@@ -21,8 +21,10 @@ OPERATOR_FILES = {
 }
 ROGUELIKE_FILES = {"roguelike_topic": "FBS/roguelike_topic_table.fbs", "audio": "FBS/audio_data.fbs"}
 SANDBOX_FILES = {"sandbox_perm": "FBS/sandbox_perm_table.fbs"}
+STORY_REVIEW_FILES = {"story_review": "FBS/story_review_table.fbs"}
 SWITCHES = {
     "garrison": GARRISON_FILES, "operator": OPERATOR_FILES, "roguelike": ROGUELIKE_FILES, "sandbox": SANDBOX_FILES,
+    "story-review": STORY_REVIEW_FILES,
 }
 
 
@@ -143,6 +145,7 @@ def main():
     group.add_argument("--operator", action="store_true", help="generate the local operator table layouts")
     group.add_argument("--sandbox", action="store_true", help="generate the layout of the 生息演算 table")
     group.add_argument("--roguelike", action="store_true", help="generate the topic and sound table layouts of Integrated Strategies")
+    group.add_argument("--story-review", action="store_true", help="generate the layout of the story archive table")
     parser.add_argument("--out", type=Path, help="module to write, or to compare with --check")
     parser.add_argument("--check", action="store_true", help="exit 0 when --out equals the regenerated module, else 1")
     args = parser.parse_args()
@@ -155,6 +158,8 @@ def main():
         files, output = SANDBOX_FILES, OUTPUT.with_name("sandbox_schemas.py")
     elif args.roguelike:
         files, output = ROGUELIKE_FILES, OUTPUT.with_name("roguelike_schemas.py")
+    elif args.story_review:
+        files, output = STORY_REVIEW_FILES, OUTPUT.with_name("story_review_schemas.py")
     if args.out is None:
         args.out = output
     try:

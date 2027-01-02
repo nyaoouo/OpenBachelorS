@@ -16,6 +16,7 @@ from ..shop.home_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
 from ..side_story.reopen import ReopenWindow, build_reopen_window, reopen_successor
 from .inputs import AssetInput, InvalidResource, ResourceUnavailable, run_file_operation
 from .gacha_bundle import forget_blocks
+from .garrison_table import filled
 from .jobs import ApplyResources, ResourceJobFailure
 from .patch import (
     AddressEdit, FieldEdit, ResourcePatchError, _apply_routes, _claim, _order_patches, compose, composition_key,
@@ -267,7 +268,11 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
             log_off("crisis-rune-icon", str(error))
             icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
-    repair = garrison.plan(stock, sources, graph, window, settings.get("garrisonEditions"))
+    filling = tuple(dict.fromkeys(
+        kind for feature in _active_features(settings) if feature.client_tables is not None
+        for kind in feature.client_tables(settings)
+    ))
+    repair = garrison.plan(stock, sources, graph, window, settings.get("garrisonEditions"), filling)
     topics = retained_topic.plan(stock, sources, graph, settings)
     operator = local_operator.plan(stock, sources, graph, settings)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)
@@ -648,8 +653,15 @@ def _patches(sources, stock, settings, plan, acquired, remote_files, gift_reason
                  campaignInertia=campaign_inertia,
                  growthCostEffective=growth_cost is not None and growth_reason is None,
                  growthCostReason=growth_reason,
-                 classicIcons=None if plan.icons is None else bool(icons) and rune_icon.archive()["hash"])
-    added.update(garrison.append(patches, plan.garrison, stock, sources, acquired, members, _read_object, plan.window))
+                 classicIcons=None if plan.icons is None else bool(icons) and rune_icon.archive()["hash"],
+                 filledTables=None)
+    rows = {}
+    for _, built in feature_builds:
+        for kind, part in built.client_rows.items():
+            rows[kind] = filled(part, rows.get(kind, {}))
+    added.update(garrison.append(
+        patches, plan.garrison, stock, sources, acquired, members, _read_object, plan.window, rows,
+    ))
     topics, topic_reasons = plan.topics
     topic_reasons = topic_reasons | retained_topic.append(patches, topics, stock, sources, acquired, members)
     for name in added.get("garrisonMissing", ()):

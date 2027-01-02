@@ -33,6 +33,8 @@ def _layout(logical, revision):
         from . import sandbox_schemas as schemas
     elif logical in ("roguelike_topic", "audio"):
         from . import roguelike_schemas as schemas
+    elif logical == "story_review":
+        from . import story_review_schemas as schemas
 
     if type(revision) is not str or revision not in schemas.LAYOUTS:
         raise TableDataError(f"unknown table schema revision {revision!r}")

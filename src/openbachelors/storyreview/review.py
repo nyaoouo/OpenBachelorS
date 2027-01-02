@@ -1,3 +1,4 @@
+from .. import features
 from ..const.filepath import STORY_REVIEW_TABLE
 from ..util.const_json_loader import const_json_loader
 from ..side_story.events import live_side_stories, side_story_activity_type, side_story_can_enter
@@ -6,9 +7,16 @@ from ..side_story.events import live_side_stories, side_story_activity_type, sid
 REVIEW_STAGE_STATES = {"UNLOCKED": 0, "PLAYED": 1, "PASS": 2, "COMPLETE": 3}
 
 
-def story_group_visible(group, timestamp):
+def story_group_listed(group, timestamp):
+    """Whether the dates of the official archive show the group."""
     return group["startShowTime"] <= timestamp and (
         group["endShowTime"] < 0 or timestamp <= group["endShowTime"]
+    )
+
+
+def story_group_visible(group, timestamp):
+    return story_group_listed(group, timestamp) or group["startShowTime"] > timestamp and any(
+        hook(group["id"]) for hook in features.FEATURES.hooks("story_group_shown")
     )
 
 

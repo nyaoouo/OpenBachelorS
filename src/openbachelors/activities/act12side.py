@@ -11,7 +11,7 @@ from ..content.requests import json_payload, refused, require_opening_missions
 from ..mission.missions import claim_opening_side_story_missions
 from ..push_message import message, push
 from ..side_story.events import (
-    active_side_story_id, grant_side_story_token, refresh_side_story_entry, side_story_can_enter,
+    failed_events, grant_side_story_token, live_side_stories, refresh_side_story_entry, side_story_can_enter,
     side_story_local_rewards, side_story_rewards_open, side_story_stage_activity, side_story_token_id,
     sync_side_story_wallet,
 )
@@ -56,8 +56,9 @@ def _charms():
 
 
 def _active(player_data):
-    key = active_side_story_id()
-    if key in ACTIVITY_IDS and side_story_rewards_open(int(faketime()), key) and side_story_can_enter(player_data):
+    now = int(faketime())
+    key = next((key for key in live_side_stories(now) if key in ACTIVITY_IDS and key not in failed_events(player_data)), None)
+    if key and side_story_rewards_open(now, key) and side_story_can_enter(player_data):
         return key
 
 

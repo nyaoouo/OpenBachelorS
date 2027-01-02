@@ -11,10 +11,11 @@ from ...mission.missions import grant_mission_reward
 from ...quest.drops import load_stage_drop_multiplier, scaled_drop_count
 from ...quest.stage import COMPLETE, PASSED
 from ...side_story.events import (
-    mainline_event, replicate_reward, side_story_battle_activity, side_story_can_enter, side_story_rewards_open,
+    mainline_event, replicate_reward, side_story_battle_activity, side_story_can_enter, side_story_reward_window,
+    side_story_rewards_open,
 )
 from ...side_story.records import RECORDS
-from ...side_story.reopen import ACTIVITY_TYPES, active_reopen, side_story_basic
+from ...side_story.reopen import ACTIVITY_TYPES, side_story_basic
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.player_data import player_data_decorator
@@ -132,7 +133,7 @@ async def activity_typeAct4d0_getReward(player_data, request: Request):
         key = body["activityId"]
         expiry = ACTIVITIES[key]["apSupplyOutOfDateDict"][item["id"]]
         offset = expiry - side_story_basic(key)["rewardEndTime"]
-        item = {**item.copy(), "ts": active_reopen().reward_end + offset}
+        item = {**item.copy(), "ts": side_story_reward_window(key)[1] + offset}
     for grant in replicate_reward(player_data, body["activityId"], item):
         grant_mission_reward(player_data, grant, items)
     # A skin or a full furniture set can already have been claimed in record restoration.

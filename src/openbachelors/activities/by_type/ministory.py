@@ -7,9 +7,9 @@ from ...quest.drops import grant_battle_item, load_stage_drop_multiplier, scaled
 from ...quest.hand_table import hand_section
 from ...quest.stage import COMPLETE, PASSED
 from ...side_story.events import (
-    side_story_battle_activity, side_story_can_enter, side_story_local_rewards, side_story_token_id,
+    outside_drop_events, side_story_battle_activity, side_story_can_enter, side_story_local_rewards, side_story_token_id,
 )
-from ...side_story.reopen import ACTIVITY_TYPES, MINI_STORY_TYPE, active_reopen, side_story_basic
+from ...side_story.reopen import ACTIVITY_TYPES, MINI_STORY_TYPE
 from ..base import SideStoryPlay
 
 
@@ -23,24 +23,23 @@ def refresh(player_data, activity_id: str, timestamp: int) -> None:
         state["favorList"] = side_story_local_rewards(activity_id)["favorOperators"].copy()
 
 
-def _dropping_activity(attempt):
-    """The mini story of the attempt's own stage, else the reopened one if the attempt started in its battle window."""
+def _dropping_activities(attempt):
+    """The mini story of the attempt's own stage, else those that pay outside their stages when it began."""
     if "openedRetro" in attempt:
-        return None
-    activity_id = side_story_battle_activity(attempt)
-    if activity_id is None and (window := active_reopen()) is not None:
-        started = attempt.get("stageConfigTs", 0)
-        if side_story_basic(window.activity_id)["startTime"] <= started <= window.battle_end:
-            activity_id = window.activity_id
-    return activity_id if activity_id in ACTIVITY_IDS else None
+        return ()
+    owner = side_story_battle_activity(attempt)
+    events = outside_drop_events(attempt.get("stageConfigTs", 0)) if owner is None else (owner,)
+    return tuple(activity_id for activity_id in events if activity_id in ACTIVITY_IDS)
 
 
 def _drop_tokens(player_data, attempt, summary, response, first_complete):
     if attempt["practice"] or attempt["completeState"] < PASSED or not side_story_can_enter(player_data):
         return
-    activity_id = _dropping_activity(attempt)
-    if activity_id is None:
-        return
+    for activity_id in _dropping_activities(attempt):
+        _drop_event_tokens(player_data, attempt, response, activity_id)
+
+
+def _drop_event_tokens(player_data, attempt, response, activity_id):
     stages = const_json_loader[STAGE_TABLE]["stages"]
     zones = const_json_loader[ACTIVITY_TABLE]["activity"][MINI_STORY_TYPE][activity_id]["extraDropZoneList"].copy()
     ap_cost = 0
