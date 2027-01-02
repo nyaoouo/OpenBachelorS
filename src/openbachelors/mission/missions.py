@@ -35,6 +35,8 @@ from ..user.profile_cosmetics import (
     grant_opening_cosmetic,
 )
 from ..side_story.events import (
+    activity_missions,
+    failed_events,
     grant_side_story_token,
     is_side_story_stage,
     live_side_stories,
@@ -411,7 +413,7 @@ def side_story_mission_rules(timestamp, activity_id):
     group = next((group for _, group in table["missionGroup"] if group["id"] == activity_id), None)
     if group is None or group["startTs"] > timestamp:
         return {}
-    rules = {rule["id"]: rule for _, rule in table["missionData"] if rule["missionGroup"] == activity_id}
+    rules = activity_missions(activity_id)
     # A null reward list belongs to a separate claim path such as a map treasure.
     return {
         mission_id: rules[mission_id] for _, mission_id in group["missionIds"]
@@ -463,7 +465,8 @@ def side_story_mission_items():
 def update_side_story_missions(player_data, missions, timestamp, stages, counters):
     rules = {}
     for activity_id in live_side_stories(timestamp):
-        rules.update(active_side_story_missions(player_data, timestamp, activity_id))
+        if activity_id not in failed_events(player_data):
+            rules.update(active_side_story_missions(player_data, timestamp, activity_id))
     if not rules:
         return
     activity = missions.setdefault("ACTIVITY", {})

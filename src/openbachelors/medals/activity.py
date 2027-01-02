@@ -12,8 +12,9 @@ from .award import (
 from ..side_story.events import (
     ACTIVITY_ID,
     RETRO_STAGE_FIRST_COMPLETES,
-    active_side_story_id,
+    activity_missions,
     live_side_stories,
+    open_side_story_ids,
     side_story_battle_activity,
     side_story_stage_activity,
     side_story_reward_window,
@@ -54,11 +55,8 @@ def medal_activity_basic(activity_id):
 def medal_activities(timestamp):
     if type(timestamp) is not int:
         return ()
-    activities = live_reruns(timestamp)
-    configured = active_side_story_id()
-    if configured is not None and configured not in activities and side_story_rewards_open(timestamp, configured):
-        return (*activities, configured)
-    return activities
+    opened = (key for key in open_side_story_ids() if side_story_rewards_open(timestamp, key))
+    return tuple(dict.fromkeys((*live_reruns(timestamp), *opened)))
 
 
 def _in_reward_window(window, timestamp):
@@ -180,10 +178,7 @@ def _historical_medal_rule(activity_id, suffix, template):
         medal_id = f"medal_hidden_{activity_id[3:]}_{suffix}"
         activity = _activity_basic(activity_id)
         configured = {value for _, value in json_field(activity, "ungroupedMedalIds") or ()}
-        return next((
-            rule for _, rule in const_json_loader[MEDAL_TABLE]["medalList"]
-            if rule["medalId"] in configured | {medal_id} and rule["template"] == template
-        ), None)
+        return next((rule for rule in _medal_rows(configured | {medal_id}) if rule["template"] == template), None)
 
 
 def award_historical_shop_medal(player_data, activity_id, item_id, timestamp, medal_id=None):
@@ -242,15 +237,36 @@ def _refresh_operator_medal(player_data, activity_id, timestamp, gained_char_id)
         _award_side_story_medal(player_data, rule, max(gained.values()), activity, window)
 
 
+_medal_cache = (None, {}, {})
+
+
+def _medal_index():
+    """(group id -> medal ids, medal id -> (table position, row)) of the medal table, built once per table object."""
+    global _medal_cache
+    table = const_json_loader[MEDAL_TABLE]
+    source, groups, rows = _medal_cache
+    if source is not table.json_obj:
+        groups = {
+            group["groupId"]: frozenset(medal_id for _, medal_id in group["medalId"])
+            for _, group in table["medalTypeData"]["activityMedal"]["groupData"]
+        }
+        rows = {row["medalId"]: (position, row) for position, row in table["medalList"]}
+        _medal_cache = (table.json_obj, groups, rows)
+    return groups, rows
+
+
+def _medal_rows(ids):
+    """The rows of these medals, in table order."""
+    rows = _medal_index()[1]
+    return [row for _, row in sorted((rows[key] for key in ids if key in rows), key=lambda entry: entry[0])]
+
+
 def _side_story_base_medal_ids(activity):
-    groups = const_json_loader[MEDAL_TABLE]["medalTypeData"]["activityMedal"]["groupData"]
-    group = next((group for _, group in groups if group["groupId"] == activity["medalGroupId"]), None)
-    return {medal_id for _, medal_id in group["medalId"]} if group is not None else set()
+    return _medal_index()[0].get(activity["medalGroupId"], frozenset())
 
 
 def _side_story_rules(activity):
-    ids = _side_story_base_medal_ids(activity)
-    return [rule for _, rule in const_json_loader[MEDAL_TABLE]["medalList"] if rule["medalId"] in ids]
+    return _medal_rows(_side_story_base_medal_ids(activity))
 
 
 def _completion_time(ids, target, evidence):
@@ -267,8 +283,8 @@ def _rerun_gift_claim_time(progress, activity, char_id):
         return None
     claims = progress.get("claims", {})
     times = [
-        claims[row["id"]] for _, row in const_json_loader[ACTIVITY_TABLE]["missionData"]
-        if row["missionGroup"] == activity["id"] and row["id"] in claims
+        claims[row["id"]] for row in activity_missions(activity["id"]).values()
+        if row["id"] in claims
         and any(reward["type"] == "CHAR" and reward["id"] == char_id for _, reward in row["rewards"])
     ]
     return min(times, default=None)
@@ -527,10 +543,7 @@ def _legacy_progress(player_data, activity, timestamp):
 
     missions = player_data["mission"]["missions"]
     if "ACTIVITY" in missions:
-        valid_ids = {
-            row["id"] for _, row in const_json_loader[ACTIVITY_TABLE]["missionData"]
-            if row["missionGroup"] == activity["id"]
-        }
+        valid_ids = activity_missions(activity["id"])
         progress["claims"] = {
             mission_id: timestamp for mission_id, row in missions["ACTIVITY"]
             if mission_id in valid_ids and row["state"] == 3

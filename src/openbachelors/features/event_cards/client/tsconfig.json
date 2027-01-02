@@ -1,0 +1,8 @@
+{
+  "extends": "../../../../../platform/android/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["../../../../../platform/android/node_modules/@types", "../../../../../platform/android/node_modules"],
+    "types": ["frida-gum", "node", "frida-il2cpp-bridge"]
+  },
+  "files": ["index.ts"]
+}

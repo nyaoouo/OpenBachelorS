@@ -83,7 +83,7 @@ def _add_editions(model, editions, chosen):
     return model, installed
 
 
-def restore(patches, name, member, rows, table="activity", *, events=False, reopen=None, editions=None, chosen=None):
+def restore(patches, name, member, rows, table="activity", *, events=False, reopen=None, editions=None, chosen=None, filling=None):
     """Fold existing window edits into a client table only when a pinned row is missing."""
     from . import level_data, stock_base, table_data
     from .patch import FieldEdit, Patch, ReplaceBundle, _apply_field_edits
@@ -98,8 +98,8 @@ def restore(patches, name, member, rows, table="activity", *, events=False, reop
         if events:
             from ..side_story.retained import fill_client
 
-            return fill_client(merged, table, reopen)
-        return merged
+            merged = fill_client(merged, table, reopen)
+        return filled(merged, filling) if filling else merged
 
     def event_window(raw):
         from .patch_history import WINDOW_TABLES, _window_edits

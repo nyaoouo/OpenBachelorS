@@ -1,0 +1,9 @@
+{
+  "act50side": {
+    "sortByYear": 8,
+    "sortWithinYear": 1,
+    "relevantActivityId": "act50side",
+    "desc": "【明日方舟 × 怪物猎人】\nSideStory「泡影苍霆」。",
+    "source": "Year and place: start time in activity_table.json between setId_mainline_3_3 and setId_ssLine_act21mini. Text: official notice https://ak.hypergryph.com/news/0701. Pictures: cut from the event's terminal cover spritepack/ui_zone_home_theme_act50side.ab of resource version 26-06-12-11-25-22_fc6f3b."
+  }
+}

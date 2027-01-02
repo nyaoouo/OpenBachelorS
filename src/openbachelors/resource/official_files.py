@@ -4,6 +4,7 @@ import json
 import logging
 from pathlib import Path
 
+from ..features.event_cards import PICTURE_HUBS
 from ..gacha.schedule import carried_history_catalog
 from ..side_story.local_reopen import local_reopen_ids
 from ..side_story.reopen import DEFAULT_BATTLE_END, build_reopen_window, reopen_successor
@@ -133,7 +134,7 @@ def base_inputs(sources, stock, pool_ids) -> list[AssetInput]:
 
     lookups = (
         *(lambda kind=kind: (stock.index.locate(kind),) for kind in ASSET_PATTERNS),
-        lambda: (stock.index.by_logical(RUNE_HUB),),
+        *(lambda name=name: (stock.index.by_logical(name),) for name in (RUNE_HUB, PICTURE_HUBS)),
         lambda: gacha_inputs(dict.fromkeys(pool_ids, "open"), stock.manifest, stock.index)[0],
         *(partial(event_members, key) for key in local_reopen_ids() if not reopen_successor(key)),
     )

@@ -8,7 +8,7 @@ from ...mission.missions import grant_mission_reward
 from ...quest.drops import load_stage_drop_multiplier, scaled_drop_count
 from ...quest.stage import COMPLETE, FAILED
 from ...side_story.events import (
-    active_side_story_id, current_side_story_battle_end, replicate_reward, side_story_can_enter, side_story_rewards_open,
+    current_side_story_battle_end, live_side_stories, replicate_reward, side_story_can_enter, side_story_rewards_open,
 )
 from ...side_story.local_reopen import local_reopen_ids
 from ...util import run_random as random
@@ -69,7 +69,7 @@ def _project(player_data, response, deleted):
                 for part in ("activity", ACTIVITY_TYPE, key, "milestone"):
                     branch = branch.setdefault(part, {})
                 branch["rewards"] = list(claimed)
-        if "ticket" not in state or key != active_side_story_id():
+        if "ticket" not in state or key not in live_side_stories(int(faketime())):
             continue
         end = current_side_story_battle_end(key)
         if end is not None and int(faketime()) <= end and side_story_can_enter(player_data):

@@ -93,6 +93,16 @@ class LazyLoadedConstJson(ConstJson):
         self.filepath = filepath
         self.loaded = False
 
+    @property
+    def json_obj(self):
+        if not self.loaded:
+            self.load_json_obj()
+        return self._json_obj
+
+    @json_obj.setter
+    def json_obj(self, json_obj):
+        self._json_obj = json_obj
+
     def load_json_obj(self):
         with open(self.filepath, encoding="utf-8") as f:
             json_obj = json.load(f)

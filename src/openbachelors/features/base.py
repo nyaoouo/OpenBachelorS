@@ -37,6 +37,8 @@ class FeatureBuild:
     compilers: Mapping[str, BundleCompiler]
     effective: Mapping[str, object]      # keys start with the setting key; a lazy view is read after the history patch
     history_member_edit: Callable[[str, bytes], bytes | None] | None
+    # {table kind: part of that client table}, written only into places which the official table leaves empty
+    client_rows: Mapping[str, dict] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -53,6 +55,8 @@ class Feature(Entry):
     remote_inputs: Callable[[], dict] | None = None
     # a resource build with the switch on: (inputs, read_member) -> FeatureBuild
     build: Callable[[BuildInputs, Callable[[str], bytes]], FeatureBuild] | None = None
+    # planning a build with the switch on: (settings) -> the table kinds for which `build` returns client_rows
+    client_tables: Callable[[Mapping[str, object]], tuple[str, ...]] | None = None
     # the resource manager's settings view: (desired, active_settings) -> what it shows under the setting key
     admin_view: Callable[[Mapping, Mapping | None], dict] | None = None
     # checking whether the publication is stale: (settings, timestamp) -> True forces a rebuild
@@ -71,6 +75,8 @@ class Feature(Entry):
     # after the content hooks story_finished, for a stage of a permanent story:
     # (player_data, retro_id, stage_id, timestamp)
     retro_story_finished: Callable[[object, str, str, int], None] | None = None
+    # asked for a story group the official archive does not show yet: (group_id) -> True while our client table shows it
+    story_group_shown: Callable[[str], bool] | None = None
     # a permanent story was unlocked, or its stages, map or system moved on: (player_data, retro_id, timestamp)
     retro_progressed: Callable[[object, str, int], None] | None = None
     # with the saved mode medals, at login sync and at a status sync that asks for medals:

@@ -56,9 +56,11 @@ class Repair:
     chosen: str | None = None
     # The member of the client's medal table, while there are editions.
     medals: str | None = None
+    # Client tables in which our features fill empty places.
+    filling: tuple[str, ...] = ()
 
 
-def plan(stock, sources, graph, window, editions=None):
+def plan(stock, sources, graph, window, editions=None, filling=()):
     data = record()
     pins = data["bundles"]
     tables, inputs = {}, {}
@@ -109,7 +111,7 @@ def plan(stock, sources, graph, window, editions=None):
             inputs[hub] = sources.input_for_member(stock, hub)
         except stock_base.StockError as error:
             stock_base.log_unsupported("garrison:entry", f"卫戍协议找不到入口索引：{error}")
-    event_tables = dict(retained.client_tables(stock, window))
+    event_tables = dict(retained.client_tables(stock, window)) | {stock.index.locate(kind): kind for kind in filling}
     for name, kind in event_tables.items():
         inputs[name] = sources.input_for_member(stock, name)
         tables.setdefault(name, (kind, {}))
@@ -150,25 +152,26 @@ def plan(stock, sources, graph, window, editions=None):
             archives[name] = archive_inputs()[name]
         else:
             stock_base.log_unsupported("garrison:title", "卫戍协议旧赛季的标题图不适用于当前客户端资源，显示当前赛季的标题图。")
-    return Repair(tables, event_tables, inputs, archives, routes, versions, chosen, medals)
+    return Repair(tables, event_tables, inputs, archives, routes, versions, chosen, medals, filling)
 
 
-def append(patches, plan, stock, sources, acquired, members, read_payload, window):
+def append(patches, plan, stock, sources, acquired, members, read_payload, window, rows=None):
     if not plan:
         return {}
     for name, asset in plan.inputs.items():
         if asset in acquired and name not in members:
             members[name] = sources.read_member(stock, name, acquired[asset])
     installed = []
-    for name, (kind, rows) in plan.tables.items():
+    for name, (kind, pinned) in plan.tables.items():
         versions = plan.editions if kind == "activity" else None
         if versions and name not in members:
             stock_base.log_unsupported("garrison:edition", "卫戍协议旧赛季所需的活动表未就绪。")
         if name in members:
             events = name in plan.event_tables
             installed.extend(garrison_table.restore(
-                patches, name, members[name], rows, kind, events=events,
+                patches, name, members[name], pinned, kind, events=events,
                 reopen=window if events else None, editions=versions, chosen=plan.chosen,
+                filling=(rows or {}).get(kind),
             ))
 
     pins = record()["bundles"]
@@ -177,6 +180,9 @@ def append(patches, plan, stock, sources, acquired, members, read_payload, windo
         name for name, asset in plan.archives.items() if asset not in acquired and name not in stock.manifest.entries
     }
     status = {"garrisonArchives": sorted(plan.archives)} if plan.archives else {}
+    if plan.filling:
+        written = {op.name for patch in patches for op in patch.operations if isinstance(op, ReplaceBundle)}
+        status["filledTables"] = sorted(kind for kind in plan.filling if stock.index.locate(kind) in written)
     if plan.editions is not None:
         status["garrisonInstalled"] = installed
     unavailable = missing | {name for name, asset in plan.inputs.items() if asset not in acquired and name not in members}

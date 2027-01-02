@@ -71,6 +71,7 @@ from ..gacha.local import sync_profession_pity
 from ..modes.rlv2.saved_run import resume_saved_run
 from ..special_operator.nodes import adopt_owned
 from ..shop.skin import repair_skin_purchase_bonus
+from ..side_story.events import leave_out_unplayable
 
 router = APIRouter()
 
@@ -198,6 +199,7 @@ async def account_syncData(request: Request):
             )
 
     if player_data.is_opening:
+        leave_out_unplayable(player_data, player_data_json_obj, t)
         content.project_side_story(player_data, player_data_json_obj, None)
         for topic in TOPICS:
             topic.project(player_data, player_data_json_obj, None)
