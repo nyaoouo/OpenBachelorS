@@ -34,7 +34,7 @@ class AdvancedGachaLimitedManager(AdvancedGachaSimpleManager):
 
     def get_avail_char_id_lst(self, char_rarity_rank):
         avail_char_id_lst = super().get_avail_char_id_lst(char_rarity_rank)
-        if not self.is_valid_pool:
+        if not self.is_valid_pool or self.progression_tiers is not None:
             return avail_char_id_lst
 
         if char_rarity_rank.name not in self.limit_info["weight_up_char_info"]:
@@ -102,7 +102,8 @@ class AdvancedGachaLimitedManager(AdvancedGachaSimpleManager):
 
             weight_up_char_info_lst = []
 
-            for char_tier_name, char_tier_obj in self.limit_info["weight_up_char_info"]:
+            weighted = self.limit_info["weight_up_char_info"] if self.progression_tiers is None else ()
+            for char_tier_name, char_tier_obj in weighted:
                 weight_up_char_id_lst = char_tier_obj["char_id_lst"]
                 weight = char_tier_obj["weight"]
 

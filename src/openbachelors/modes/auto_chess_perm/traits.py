@@ -33,6 +33,13 @@ def _layers(count_of):
     return fire
 
 
+def _multiple_bonds(run, char, trait):
+    bonds = trait.params["bond"].split(",")
+    counts = map(int, trait.params["count"].split(","))
+    for bond, count in zip(bonds, counts, strict=True):
+        _add(run, trait, [bond], count)
+
+
 def _layers_each(chars_of, count_of=lambda other, trait: trait.params["count"]):
     """A trait that adds `count_of(other, trait)` layers to the bonds of each operator of `chars_of`."""
     def fire(run, char, trait):
@@ -109,6 +116,34 @@ def _add_to_highest(run, char, trait):
         _add(run, trait, [max(active, key=lambda bond: layers.get(bond, 0))], trait.params["count"])
 
 
+def _random_active(run, char, trait):
+    table = season_table()["bondInfoDict"]
+    active = [bond for bond in board.active_bonds(run) if not table[bond]["noStack"]]
+    if active:
+        rng = effects.draws(run, trait.kind)
+        for _ in range(trait.params["rand_count"]):
+            board.add_layers(run, [rng.choice(active)], trait.params["count"])
+
+
+def _highest_by_tier(run, char, trait):
+    layers, table = run["game"]["layers"], season_table()["bondInfoDict"]
+    active = [bond for bond in board.active_bonds(run) if not table[bond]["noStack"]]
+    if active:
+        bond = max(active, key=lambda key: layers.get(key, 0))
+        tiers = {board.piece_of(other).tier for other in board.fielded(run) if bond in board.bonds_of(run, other)}
+        board.add_layers(run, [bond], len(tiers) * trait.params["multi"])
+
+
+def _front_line(run, char, trait):
+    """All occupied tiles along the facing direction, even beyond an empty tile."""
+    row, col = divmod(char["position"], 1 << 16)
+    dr, dc = board.AHEAD[char["direction"]]
+    for other in board.fielded(run):
+        r, c = divmod(other["position"], 1 << 16)
+        if (c == col and (r - row) * dr > 0) or (r == row and (c - col) * dc > 0):
+            yield other
+
+
 def _keep_layers(count_of):
     """A trait that makes temporary layers of the fight lasting ones."""
     def fire(run, char, trait):
@@ -162,6 +197,11 @@ def _give_from_pool(run, char, trait):
     shop.gain_from(run, trait.params["pool"], trait.params["count"])
 
 
+def _give_on_rounds(run, char, trait):
+    if str(run["game"]["round"]) in trait.params["round_list"].split(","):
+        _give_from_pool(run, char, trait)
+
+
 def _give_item(run, char, trait):
     shop.gain_any(run, items=True, max_tier=run["game"]["shopLevel"])
 
@@ -181,6 +221,11 @@ def _give_from_largest_bond(run, char, trait):
 
 def _pay_later(run, char, trait):
     shop.gain_coins(run, trait.params["count"], later=True)
+
+
+def _pay_with_bond(run, char, trait):
+    if board.on_board(char) or set(trait.params["bond"].split(",")).intersection(board.active_bonds(run)):
+        _pay_later(run, char, trait)
 
 
 def _raise_sale_price(run, char, trait):
@@ -212,19 +257,36 @@ def _upgrade_items(run, char, trait):
 # Traits of other operators
 
 def _trigger_ahead(run, char, trait):
+    if trait.params.get("scope") == "farright":
+        event = trait.params["event"]
+        for other in sorted(board.fielded(run), key=lambda row: row["position"], reverse=True):
+            if any(
+                own.event == event and (entry := effects.TRAITS.get(own.kind)) is not None
+                and entry.fire is not None and board._condition_holds(run, other, own)
+                for own in board.piece_of(other).traits
+            ):
+                board.fire_traits(run, event, [other])
+                break
+        return
     others = [board.ahead(run, char, step + 1) for step in range(trait.params.get("count", 1))]
     board.fire_traits(run, trait.params["event"], [other for other in others if other is not None])
 
 
 def _act_as_ahead(run, char, trait):
+    if not board.on_board(char):
+        return
     other = board.ahead(run, char)
     for own in board.piece_of(other).traits if other is not None else ():
-        if own.event == trait.event and own.kind != trait.kind:
-            effects.TRAITS.get(own.kind).fire(run, char, own)
+        if own.event != trait.event or own.kind == trait.kind:
+            continue
+        entry = effects.TRAITS.get(own.kind)
+        if entry is not None and entry.fire is not None and board._condition_holds(run, char, own):
+            entry.fire(run, char, own)
 
 
 ENTRIES = (
     TraitKind(id="SERVER_ADD_BOND", fire=_layers(_count)),
+    TraitKind(id="SERVER_ADD_MULTIPLE_BOND", fire=_multiple_bonds),
     TraitKind(id="SERVER_ADD_BOND_CHESS_ALL", fire=_layers(_count)),
     TraitKind(
         id="SERVER_ADD_BOND_METHOD", fire=_layers(_by_method),
@@ -243,6 +305,9 @@ ENTRIES = (
     ),
     TraitKind(id="SERVER_GAIN_BOND_LAYER_BY_REFRESH_CNT", fire=_layers(_at_refresh)),
     TraitKind(id="SERVER_ADD_BOND_ACTIVATED_MOST_LAYER", fire=_add_to_highest),
+    TraitKind(id="SERVER_ADD_BOND_ACTIVATED_RANDOM", fire=_random_active),
+    TraitKind(id="SERVER_ADD_ACT_BOND_DIFF_LV_MOST_LAYER", fire=_highest_by_tier),
+    TraitKind(id="SERVER_ADD_BOND_FRONT_ALL_LAYER", fire=_layers_each(_front_line)),
     TraitKind(id="SERVER_ADD_BOND_IN_HAND", fire=_layers_each(lambda run, char, trait: board.in_hand(run))),
     TraitKind(id="SERVER_ADD_BOND_POSITION", fire=_layers_each(_beside)),
     TraitKind(
@@ -253,12 +318,19 @@ ENTRIES = (
     TraitKind(id="SERVER_CONVERT_TEMP_BOND_BY_BOND_CHAR", fire=_keep_layers(_by_members)),
     TraitKind(id="SERVER_ADD_BOND_UPGRADE_LAYER", fire=_growing(_add_grown), shown=_grown),
     TraitKind(id="SERVER_GAIN_FREE_REFRESH_UPGRADE_COUNT", fire=_growing(_refresh_free), shown=_grown),
+    TraitKind(
+        id="SERVER_GAIN_FREE_REFRESH_COUNT",
+        fire=lambda run, char, trait: _refresh_free(run, trait, trait.params["count"]),
+    ),
     TraitKind(id="SERVER_GAIN_EQUIP", fire=_give),
+    TraitKind(id="SERVER_GAIN_CHAR", fire=_give),
     TraitKind(id="SERVER_GAIN_RANDOM_EQUIP", fire=_give_item),
+    TraitKind(id="SERVER_GAIN_RANDOM_EQUIP_CHESS_IN_POOL", fire=_give_on_rounds),
     TraitKind(id="SERVER_POOL_CHAR", fire=_give_from_pool),
     TraitKind(id="SERVER_POOL_EQUIP", fire=_give_from_pool),
     TraitKind(id="SERVER_MOST_BOND", fire=_give_from_largest_bond),
     TraitKind(id="SERVER_ONCE_GOLD", fire=_pay_later),
+    TraitKind(id="SERVER_ONCE_GOLD_WITH_BOND_CONDITION", fire=_pay_with_bond),
     # The table says 2, the text the player reads 1.
     TraitKind(id="SERVER_CHESS_PRICE", price=lambda run, trait, price: 1),
     TraitKind(id="SERVER_SELF_SELL_PRICE_DELTA", fire=_raise_sale_price),
@@ -268,5 +340,6 @@ ENTRIES = (
     TraitKind(id="SERVER_UPGRADE_SELF_EQUIP", fire=_upgrade_items),
     TraitKind(id="SERVER_TRIGGER_ANOTHER", fire=_trigger_ahead),
     TraitKind(id="SERVER_TRIGGER_FRONT_COUNT", fire=_trigger_ahead),
+    TraitKind(id="SERVER_FRONT_SAME_EFFECT_PREP_START", fire=_act_as_ahead),
     TraitKind(id="SERVER_FRONT_SAME_EFFECT_PREP_FIN", fire=_act_as_ahead),
 )

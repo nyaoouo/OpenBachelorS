@@ -1,8 +1,11 @@
+import json
+import logging
 import re
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from functools import cache
+from pathlib import Path
 
 from ..const.filepath import ACTIVITY_TABLE, CHARACTER_TABLE, RETRO_TABLE, STAGE_TABLE, STORY_REVIEW_TABLE, ZONE_TABLE
 from ..features.stage_cutoff.resolver import release_times, table_rows
@@ -20,6 +23,8 @@ from ..side_story.reopen import history_available, live_reruns, mainline_event_s
 EPOCH_DAY = date(1970, 1, 1).toordinal()
 RELEASE_DATA = "data/opening_stage_cutoff_releases.json"
 STORY_ID = re.compile(r"(?:1stact|act\d+(?:side|mini|d\d+))")
+PROGRESSION_SETTINGS_PATH = Path("admin_data/gacha_progression.json")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -234,6 +239,21 @@ def _operator_gates(stages):
                 yield rank, char_id, "stage", first_local_stages[activity_id]
             else:
                 yield rank, char_id, "main", day
+
+
+def load_progression_off_rate() -> bool:
+    """Whether the operators without rate-up of the other pools come from the list of 循迹寻访."""
+    try:
+        settings = json.loads(PROGRESSION_SETTINGS_PATH.read_bytes())
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError) as error:
+        logger.warning("Could not load the progression pool settings: %s", error)
+        return False
+    if isinstance(settings, dict) and isinstance(settings.get("enabled"), bool):
+        return settings["enabled"]
+    logger.warning("Progression pool settings must include a boolean enabled field")
+    return False
 
 
 def _before_cutoff(mainline, day):

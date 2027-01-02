@@ -27,10 +27,14 @@ class Activity(Entry):
     close: Callable[[object, int], None] | None = None
     # claim of missions the page counts and pays itself: (player_data, activity_id, mission_ids, timestamp) -> items
     claim_missions: Callable[[object, str, list, int], list] | None = None
+    # An alternate mission owner accepted by this page: (player_data, requested_id).
+    mission_alias: Callable[[object, str], bool] | None = None
     # after a new Integrated Strategies settlement: (player_data, activity_id, brief, facts)
     roguelike_settled: Callable[[object, str, dict, list], None] | None = None
     # the admin resets the daily limits: (player_data, activity_id, timestamp)
     limits_reset: Callable[[object, str, int], None] | None = None
+    # the client's view of a reply, in place: (player_data, response_data, deleted), deleted is None at login
+    project: Callable[[object, dict, dict | None], None] | None = None
     # routes only this module uses, mounted by app.py
     router: APIRouter | None = None
 

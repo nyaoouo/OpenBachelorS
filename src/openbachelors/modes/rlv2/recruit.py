@@ -8,6 +8,7 @@ from ...util import run_random as random
 from ...util.run_random import choice
 from ..run_economy import economy, economy_values
 from . import theme_of
+from .bank_rewards import bank_reward_works
 from .relics import relic_fields
 
 
@@ -210,11 +211,10 @@ def squad_shop_members(theme, item_id, destination, available_professions, tempo
     return [member for member in members if member in tickets]
 
 
-def extra_shop_goods(theme, bank):
-    """How many goods the unlocked ADD_SHOP_POS rewards of the bank add to a shelf."""
+def extra_shop_goods(player_data, theme, bank):
+    """How many goods the ADD_SHOP_POS rewards of the bank add to a shelf."""
     return sum(
-        reward["rewardType"] == "ADD_SHOP_POS"
-        and reward["rewardId"] in bank["reward"] and bool(bank["reward"][reward["rewardId"]])
+        reward["rewardType"] == "ADD_SHOP_POS" and bank_reward_works(player_data, bank, reward["rewardId"])
         for _, reward in theme["bankRewards"]
     )
 

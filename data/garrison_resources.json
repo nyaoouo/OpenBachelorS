@@ -1,6 +1,7 @@
 {
   "version": "26-12-23-16-37-55-81331393",
   "entry": {"id": "act3autochess", "path": "Arts/UI/Stage/[UC]HomeEntry/act3autochess"},
+  "title": {"path": "garrison_title.zip/title.patch", "original": {"member": "activity/[uc]act3autochess.ec74c0.ab"}},
   "tables": {
     "activity": {
       "sha256": "3135d26713dd2de94b9c4c9babc2d163ebfc0678daf3c46e7ef9c90080ebdc25",

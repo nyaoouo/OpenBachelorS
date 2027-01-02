@@ -1,6 +1,6 @@
 """Base managers of advancedGacha with the shared pity, and the reply shapes 寻访基类."""
 from enum import IntEnum
-from functools import lru_cache
+from functools import cached_property, lru_cache
 import random
 
 from fastapi.responses import JSONResponse
@@ -9,6 +9,7 @@ from ..const.json_const import true, false, null
 from ..const.filepath import CHARACTER_TABLE, GACHA_POOL_JSON, GACHA_DATA
 from ..util.const_json_loader import const_json_loader, ConstJson
 from ..util.helper import get_char_num_id, get_random_key
+from . import progression
 from .schedule import is_schedulable, schedule_supported
 from .supplements import pool_supplements, pool_up_supplements
 from ..user.operator_reward import get_gacha_bonus_item
@@ -265,12 +266,32 @@ class AdvancedGachaSimpleManager(AdvancedGachaBasicManager):
             rate_up[tier] = {"char_id_lst": char_ids, "percent": share / len(char_ids)}
         return ConstJson(rate_up)
 
+    @cached_property
+    def progression_tiers(self):
+        """The unlocked operators of 循迹寻访 by rarity while they replace those without rate-up, else None."""
+        if not self.player_data.is_opening or not progression.load_progression_off_rate():
+            return None
+        return progression.eligible_tiers(self.player_data)
+
+    def with_progression(self, avail_char_info):
+        """The list as the setting of 循迹寻访 wants it; a rarity without an unlocked operator keeps its own."""
+        if self.progression_tiers is None:
+            return avail_char_info
+        replaced, up_char_info = avail_char_info.copy(), self.get_up_char_info()
+        for rank in CharRarityRank:
+            if rank.name not in replaced:
+                continue
+            featured = up_char_info[rank.name]["char_id_lst"].copy() if rank.name in up_char_info else []
+            if others := [char_id for char_id in self.progression_tiers[rank] if char_id not in featured]:
+                replaced[rank.name]["char_id_lst"] = featured + others
+        return ConstJson(replaced)
+
     def get_avail_char_info(self):
         if self.opening_avail_char_info is not None:
-            return self.opening_avail_char_info
+            return self.with_progression(self.opening_avail_char_info)
         if self.override_avail_char_info is not None:
-            return self.override_avail_char_info
-        return self.get_basic_avail_char_info()
+            return self.with_progression(self.override_avail_char_info)
+        return self.with_progression(self.get_basic_avail_char_info())
 
     def get_up_char_info(self):
         if self.opening_up_char_info is not None:

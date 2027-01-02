@@ -5,14 +5,15 @@ from ...quest.stage import has_cleared_opening_stage
 from .effects import band_supported
 from .missions import CLAIMED, OPEN, TEMPLATES, _rows, _rules
 from .squad import refresh_season
-from .state import refresh_unlocks, rules, season_state, season_table, served
+from .state import bind, edition_id, refresh_unlocks, rules, season_state, season_table, served
 
 
 POINT = "AUTOCHESS_MISSION_POINT"
 
 
 def _opened(player_data):
-    return served() and has_cleared_opening_stage(player_data, rules()["entryStageId"])
+    bind(player_data)
+    return not edition_id(player_data) and served() and has_cleared_opening_stage(player_data, rules()["entryStageId"])
 
 
 def _finish_modes(player_data):

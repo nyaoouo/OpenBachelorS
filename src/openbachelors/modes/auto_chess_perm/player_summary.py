@@ -10,7 +10,7 @@ from ...webview.base import WebPage
 from ...webview.official import NO_STORE
 from . import pieces
 from .settle import Booking, clears, totals, won
-from .state import SEASON, common_table, saved, season_state, season_table, served
+from .state import SEASON, band_data, bind, common_table, saved, season_state, season_table, served
 
 
 # What the page shows of the best single games: {its key: key of run["game"]["stats"]}
@@ -91,7 +91,7 @@ def _single(player_data, kept):
 
 
 def _bands(player_data, kept):
-    names, table = common_table()["bandDataDict"], season_table()["bandDataListDict"]
+    names, table = band_data(), season_table()["bandDataListDict"]
     # Of the games before the records only the wins are known, so such a strategy has no rate.
     used, rates, passed = {}, {}, []
     for band_id, row in season_state(player_data)["band"]:
@@ -176,7 +176,9 @@ async def player_summary(activity_id: str, code: str = ""):
         resolve_web_player(code)
     except WebPlayerError as error:
         return JSONResponse({"code": error.status, "msg": error.message, "data": None}, headers=NO_STORE)
-    return _reply(summary(await PlayerData.create(player_id=code)))
+    player_data = await PlayerData.create(player_id=code)
+    bind(player_data)
+    return _reply(summary(player_data))
 
 
 ENTRY = WebPage(id="/autoChess/index", title="成就统计", router=router)

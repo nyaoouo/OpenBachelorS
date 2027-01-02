@@ -1,0 +1,254 @@
+[
+  {
+    "target": "/table",
+    "class": "生成",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess projected onto the V3_1_1 schema of data/garrison_rows.json. Preserve current training and use only solo modes.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/constants",
+    "class": "生成",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.constData with the current client DIY and backup settings.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules",
+    "class": "推断",
+    "source": "Local solo play. Inherit unrecorded economy, stock, draw and timing rules from data/auto_chess_perm.json V3_1_1.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/modeMap",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.modeDataDict to identical common turnInfoDataDict and difficulty rows in the retained 2.8.01 base. Use these keys for both client and saves.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/requiredWins",
+    "class": "生成",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.modeDataDict.unlockText. One standard victory opens the second mode, one there opens AC-3 and two solo AC-3 wins open AC-4.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/specialEnemyNumSingle",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess with autoChessData.constData.specialEnemyNum mapped to the solo field.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/levelJumpCap",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.modeDataDict unlock conditions require the preceding mode. Do not use the present ladder bonus.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/stageDatasDict",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.stageDatasDict weights on present arenas. Match the eight positive-weight arenas by the closest sub-grid tile triples.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/battleDataDict",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.battleDataDict, current level names by prefix and current tutorial.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/modeDataDict",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.modeDataDict with mapped client ids, existing icon and loading schema and no permanent rule events.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/bossInfoDict",
+    "class": "生成",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.bossInfoDict bloodPoint, bloodPointNormal and bloodPointHard plus bloodPointAbyss keyed by equivalent solo modes. Omit boss_5 because its level requires an unavailable old map layout.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/specialEnemyRandomTypeDict",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.specialEnemyRandomTypeDict count as countSingle, retaining the present enemy display ids.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/skillInfoDataDict",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.bandDataListDict commands as passive skills using the current passive shape.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/effectChoiceInfoDict",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.effectChoiceInfoDict with regular round selection.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/charShopChessDatas",
+    "class": "生成",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. All 133 original slots are copied intact. Preserve all 17 hidden flags, forms, reserve operators, equipment and skill positions.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/charChessDataDict",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Keep the original 266 forms and identifiers 0–265. Derive text from historical garrisonDesc, normalize empty bond arrays, and supply two equipment slots and no showTag as V3 compatibility defaults.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/chessNormalIdLookupDict",
+    "class": "生成",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Keep all 381 historical links from ordinary or upgraded chess ids to base ids.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/diyChessDict",
+    "class": "生成",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Four original TIER_6 selection positions, two in each of store tiers 5 and 6.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/diyChessInfoDict",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. No older value. Use the empty dictionary found in the V3_1_1 base data/garrison_rows.json.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/trapChessDataDict",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Keep the original 115 forms, skill references and numeric identifiers 266–380. Omit the obsolete always-null givePowerId. Supply no fusion partners or fusion results as the older rules have no fuse fields.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/trapShopChessDatas",
+    "class": "生成",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. All 59 shop rows including the three hidden MAGIC items. Keep their original ids, never the V3 definitions of the same slot.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/garrisonDataDict",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Keep all 320 source rows including their effects and grant targets. Normalize empty blackboards, leave eventEffect unset and supply a self-referencing garrison_key to grant rows by analogy with data/garrison_rows.json V3_1_1.garrison_114_a. The historical give_garrison_id spelling is already correct.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/bondInfoDict",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Keep all 23 original activation conditions and source thresholds. Move display parameters to effectDescParamDataDict. Normalize empty suntShip.chessIdList to a list and set noSelect for the upward-golden threshold as in V3_1_1.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/effectInfoDataDict",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Preserve all 361 original names, categories, descriptions and numeric fields. Supply neutral V3 display defaults for showTag and displayInHUD.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/effectBuffInfoDataDict",
+    "class": "生成",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Use only this edition’s component keys and blackboards. The f05471a buff record omits countType. Convert empty objects, including both 073 rows, to empty lists.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/effectDescParamDataDict",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Use the 23 old bond parameter pairs as label sources with neutral maxima. Infer V3 phase labels from original counts, powers and descriptions including Yan 3/6/9, 绝技 2/5 and 远见 80/150. No corresponding change to combat values.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/shopLevelDisplayDataDict",
+    "class": "生成",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Use all six original level labels, hidden categories and DIY slot names.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/constants/diyCharLimitForLevels",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Two historical display slots per tier in shopLevelDisplayDataDict[5] and [6], matching the existing data/garrison_rows.json V3_1_1 limits.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/constants/systemCustomChar",
+    "class": "推断",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. Reuse the nine client reserve identifiers listed in data/garrison_rows.json V3_1_1. There is no corresponding field in this historical season.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/constants/fallbackBondId",
+    "class": "生成",
+    "source": "Local CN aad7422ed cn/gamedata/excel/activity_table.json, activity.AUTOCHESS_SEASON.act2autochess. The original fallback is emptyShip, matching V3_1_1.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/bandMap",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess preserve historical ids except eight unlock conflicts in the shared client table. Suffix those with the activity id.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/bandUnlocks",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess autoChessData.bandDataDict descriptions translated to local targets.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/bandDataDict",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess autoChessData.bandDataDict names, icon keys and unlock conditions.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/charChessDataDict/chess_char_4_15_a/garrisonIds",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess 156 already adds the same Mira layers as 157. Count them once as described.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/charChessDataDict/chess_char_4_15_b/garrisonIds",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess 156 already adds the same Mira layers as 157. Count them once as described.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/table/periodicalRewards",
+    "class": "生成",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.milestoneList in original order. Client periodicalPointCost is the increase in tokenNum.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/activityRewards",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.constData.milestoneId and dailyMissionRule. Scaled simulation receipts count toward 200, excluding missions and the 300 bonus.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/passRoundCoins",
+    "class": "生成",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.baseRewardDataList. Last row is round 14.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/finalBossCoins",
+    "class": "推断",
+    "source": "CN aad7422ed cn/gamedata/excel/activity_table.json AUTOCHESS_SEASON.act2autochess.No separate hidden-boss award in baseRewardDataList.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/activityRewards/missionData",
+    "class": "生成",
+    "source": "CN 2.8.01 res/excel/activity_table.json missionData by missionGroup for act2autochess at 4ce54198, SHA256 3135d26713dd2de94b9c4c9babc2d163ebfc0678daf3c46e7ef9c90080ebdc25.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/activityRewards/ungroupedMedalIds",
+    "class": "生成",
+    "source": "CN 2.8.01 res/excel/activity_table.json basicInfo.ungroupedMedalIds for act2autochess at 4ce54198, SHA256 3135d26713dd2de94b9c4c9babc2d163ebfc0678daf3c46e7ef9c90080ebdc25.",
+    "recorded": "2027-01-01"
+  },
+  {
+    "target": "/rules/activityRewards/medalList",
+    "class": "生成",
+    "source": "CN 2.8.01 res/excel/medal_table.json medalList including plating for act2autochess at 4ce54198, SHA256 d609239c98694110bf3713285dfedefa103603b98c8415feafb3b7f51a904d47.",
+    "recorded": "2027-01-01"
+  }
+]

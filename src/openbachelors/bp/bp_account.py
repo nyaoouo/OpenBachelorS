@@ -31,6 +31,7 @@ from ..user.ap import refresh_expired_ap_supplies
 from ..medals.building import refresh_opening_building_medals
 from ..campaign_v2.battle import reconcile_opening_campaign_medals
 from ..campaign_v2.rotation import adopt_campaign_choice
+from ..modes.auto_chess_perm.state import select_edition
 from ..char_build.char_template import repair_unlocked_patch_forms
 from ..building.clue import refresh_opening_clue_flag
 from ..user.cosmetic_progress import refresh_opening_retro_backgrounds
@@ -122,6 +123,7 @@ async def account_syncData(request: Request):
     refresh_expired_ap_supplies(player_data, t, response)
     if player_data.is_opening:
         adopt_campaign_choice(player_data)
+        select_edition(player_data)
         refresh_opening_training_event(player_data, t)
         refresh_opening_social_status(player_data)
         refresh_opening_clue_flag(player_data, t)

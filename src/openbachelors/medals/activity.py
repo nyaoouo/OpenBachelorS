@@ -438,6 +438,10 @@ def _refresh_activity_medals(player_data, activity, timestamp):
 
 
 def refresh_opening_activity_medals(player_data, timestamp):
+    from ..modes.season_choice import MODES
+
+    for judge in MODES.hooks("judge_medals"):
+        judge(player_data, timestamp)
     refresh_historical_side_story_operator_medal(player_data, timestamp)
     excluded = set()
     for activity_id in medal_activities(timestamp):

@@ -12,8 +12,9 @@ from ...util.windows_sharing import retry_windows_sharing
 logger = logging.getLogger(__name__)
 
 
-def _path(account):
-    return get_opening_profile_path(OPENING_SAV_DIRPATH, account).with_name("auto_chess_fight.json")
+def _path(account, edition=None):
+    name = f"auto_chess_fight_{edition}.json" if edition else "auto_chess_fight.json"
+    return get_opening_profile_path(OPENING_SAV_DIRPATH, account).with_name(name)
 
 
 def content(key, fight):
@@ -25,17 +26,17 @@ def content(key, fight):
     return json.dumps({"key": key, "fight": values}, default=list).encode()
 
 
-def write(account, data):
+def write(account, data, edition=None):
     try:
-        retry_windows_sharing(write_atomic, _path(account), data)
+        retry_windows_sharing(write_atomic, _path(account, edition), data)
     except OSError:
         logger.exception("Could not save a running fight")
 
 
-def restore(account, key, fight):
+def restore(account, key, fight, edition=None):
     """Give a new object of the fight what the saved one of the same `key` knew."""
     try:
-        saved = json.loads(retry_windows_sharing(_path(account).read_bytes))
+        saved = json.loads(retry_windows_sharing(_path(account, edition).read_bytes))
     except FileNotFoundError:
         return
     except (OSError, ValueError):

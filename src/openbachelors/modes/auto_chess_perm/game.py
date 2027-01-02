@@ -4,7 +4,7 @@ The state is `run["game"]`, plain JSON; `handle` answers the messages of the cli
 `SceneStatus`.
 """
 
-from . import board, rounds, shop, wire
+from . import board, rounds, shop, spells, wire
 from .state import common_table, rules, season_table
 from .wire import OWN_INDEX, GameState, RuntimeState
 
@@ -43,7 +43,7 @@ def new_game(run, operators):
         "extras": [], "effectEnemies": [], "specialEffects": [], "marks": [],
         # The extra choice of the round {id, units, picked}.
         "choice": None,
-        # Commands to choose from in the rest phase {id, units}.
+        # A command exchange or a spell challenge in the rest phase {id, units, personal?}.
         "selfChoice": None,
         # For the entries of effects: their counts of the round and of the game.
         "thisRound": rounds.new_counts(), "kept": {},
@@ -107,7 +107,8 @@ def _positions(run):
     return [
         *({"instId": char["instId"], "position": char["position"], "direction": char["direction"],
            "chessType": wire.ITEM_CHAR} for char in game["chars"] if char["position"] is not None),
-        *({"instId": item["instId"], "position": item["position"], "chessType": wire.ITEM_EQUIP}
+        *({"instId": item["instId"], "position": item["position"],
+           "chessType": wire.ITEM_MAGIC if board.piece_of(item).magic else wire.ITEM_EQUIP}
           for item in game["equips"] if item["position"] is not None),
         *game["tokens"],
     ]
@@ -126,9 +127,11 @@ def preparation(run):
     """`PreparationStatus` of the player."""
     game = run["game"]
     counts = game["thisRound"]
-    shown = [
-        item for item in game["equips"] if item["position"] is not None or board.wearer(run, item) is not None
-    ]
+    equips, traps = [], []
+    for item in game["equips"]:
+        if item["position"] is not None or board.wearer(run, item) is not None:
+            shown = traps if board.piece_of(item).magic else equips
+            shown.append({"instId": item["instId"], "chessIdentifier": item["chessIdentifier"]})
     choice = game["selfChoice"]
     return {
         "uidIndex": OWN_INDEX, "hp": game["hp"], "round": game["round"], "store": _store(run),
@@ -137,7 +140,7 @@ def preparation(run):
             {key: char[key] for key in ("instId", "equipInstIds", "chessIdentifier", "bondMaxAdd", "soldPrice")}
             for char in game["chars"] if char["position"] is not None
         ],
-        "equips": [{"instId": item["instId"], "chessIdentifier": item["chessIdentifier"]} for item in shown],
+        "equips": equips, "traps": traps,
         "positions": _positions(run), "bonds": _bonds(run), "maxDeployment": game["maxDeployment"],
         "effectEnemies": [
             {key: row[key] for key in ("effectInstId", "enemyId", "count", "fixedPosition", "coin")}
@@ -225,8 +228,10 @@ def _rest_action(run, message_id, body):
         shop.sell(run, body["instId"])
     elif message_id == wire.EQUIP:
         shop.equip(run, body["charInstId"], body["equipInstId"], body["replace"], body["unloadInstId"])
+    elif message_id == wire.USE_MAGIC:
+        spells.cast(run, body["instId"], body["positions"])
     elif message_id == wire.FREE_PICK:
-        rounds.pick_command(run, body["slotId"])
+        rounds.pick_self_choice(run, body["slotId"])
     elif message_id == wire.USE_SKILL:
         rounds.use_command(run, body["params"])
     rounds.grow_command(run)
@@ -246,6 +251,10 @@ def handle(run, message_id, body, timestamp):
     if message_id == wire.GIVE_UP:
         if not finished(game):
             rounds.finish(run, False)
+    elif game["state"] == GameState.PREPARE and game["selfChoice"] and game["selfChoice"].get("personal"):
+        if message_id == wire.FREE_PICK:
+            return _rest_action(run, message_id, body)
+        return _shown(run, message_id, body)
     elif message_id == wire.READY_UP:
         if body["readyType"] == wire.READY:
             rounds.ready(run, timestamp)

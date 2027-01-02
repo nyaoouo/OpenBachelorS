@@ -8,6 +8,8 @@ from .wire import GOODS_EFFECT
 
 
 COMMAND_CHOICES = 2
+FIRST_BOND_REFRESHES = 2  # 广交豪杰: the text gives the number of refreshes, the parameter the number of operators.
+ELITE_MIN_TIER = 4  # 定制铳械
 
 
 # Counts, marks and draws
@@ -84,7 +86,7 @@ def _pay_for_bond(run, effect, identifier):
 
 def _bond_price(run, effect, identifier, price):
     bought = run["game"]["thisRound"].get(effect.key, 0)
-    if _of_bond(run, effect, identifier) and bought < effect.params["n"]:
+    if _of_bond(run, effect, identifier) and bought < effect.params.get("n", 1):
         return min(price, effect.params["price"])
     return price
 
@@ -92,6 +94,11 @@ def _bond_price(run, effect, identifier, price):
 def _bond_bought(run, effect, identifier):
     if _of_bond(run, effect, identifier):
         _tally(run, effect, "n", 1)
+
+
+def _first_purchase(run, effect, identifier):
+    if _of_bond(run, effect, identifier):
+        run["game"]["thisRound"][effect.key] = 1
 
 
 def _save_discount(run, effect, target):
@@ -124,6 +131,50 @@ def _random_funds(run, effect, target):
 
 # Pieces handed out
 
+def _spending_gift(run, effect, paid):
+    cost, step = run["game"]["stats"]["coinCost"], effect.params["coin_cnt"]
+    for _ in range(cost // step - (cost - paid) // step):
+        shop.gain_any(run, effect.params["count"], max_tier=_shop_level(run))
+
+
+def _elite_on_spending(run, effect, paid):
+    cost = run["game"]["stats"]["coinCost"]
+    if cost - paid < effect.params["coin_cnt"] <= cost:
+        choices = {
+            piece.merged: weight for identifier, weight in shop.pool(run, effect.params["pool"]).items()
+            if (piece := pieces.catalog()[identifier]).tier >= ELITE_MIN_TIER and piece.merged is not None
+        }
+        for identifier in weighted_sample(effects.draws(run, "command"), choices, effect.params["count"]):
+            shop.gain(run, identifier)
+
+
+def _periodic_gift(run, effect):
+    if run["game"]["round"] % effect.params["round"] == 0:
+        for _ in range(effect.params["count"]):
+            shop.gain(run, pieces.identifier_of(effect.params["chess"]))
+
+
+def _offer_on_upgrade(run, effect):
+    pool = shop.pool(run, effect.params["pool"])
+    goods = weighted_sample(effects.draws(run, "command"), pool, effect.params["count"])
+    shop.offer(run, goods, picks=effect.params["choice"], kind=GOODS_EFFECT)
+
+
+def _periodic_offer(run, effect):
+    params = effect.params
+    if run["game"]["round"] % params["round"] == 0:
+        pool = shop.pool(run, params["pool"])
+        goods = weighted_sample(effects.draws(run, "command"), pool, params["refresh_cnt"])
+        shop.offer(run, goods, picks=params["choice_cnt"], kind=GOODS_EFFECT)
+
+
+def _round_layers(run, effect):
+    params = effect.params
+    if run["game"]["round"] == params["round"]:
+        bonds = board.active_bonds(run)
+        board.add_layers(run, bonds, params["count1"] if len(bonds) == params["factioncount"] else params["count2"])
+
+
 def _item_of_level(run, effect):
     if run["game"]["round"] == effect.params["round"]:
         _hand_out(run, items=True, tier=_shop_level(run))
@@ -152,7 +203,9 @@ def _gain_bond_char(run, effect, target=None):
 
 
 def _bond_char_for_refreshes(run, effect):
-    if _tally(run, effect, "refresh_count", 1) == effect.params["refresh_count"]:
+    count = _tally(run, effect, "refresh_count", 1)
+    step = effect.params["refresh_count"]
+    if count % step == 0 and count <= step * effect.params["max_count"]:
         _hand_out(run, bond=effect.params["bond"], max_tier=_shop_level(run))
 
 
@@ -182,6 +235,36 @@ def _shop_operators(run):
     return [good for good in run["game"]["goods"] if not pieces.catalog()[good["chessIdentifier"]].is_item]
 
 
+def _first_refreshes(run, effect):
+    wish = {"wish": {"bond": effect.params["bond"]}, "wished": effect.params["count"]}
+    run["game"]["wishes"][:0] = [wish] * FIRST_BOND_REFRESHES
+
+
+def _expire_refreshes(run, effect):
+    game = run["game"]
+    left = max(0, FIRST_BOND_REFRESHES - game["thisRound"]["refreshes"])
+    del game["wishes"][:left]
+
+
+def _plan_pair(run, effect):
+    if not run["game"]["wishes"]:
+        shop.plan_refresh(run, {})
+
+
+def _pair_on_refresh(run, effect):
+    _plan_pair(run, effect)
+    operators = _shop_operators(run)
+    if len(operators) < 2:
+        return
+    rng = effects.draws(run, "command")
+    tier = max(board.piece_of(good).tier for good in operators)
+    first = rng.choice([good for good in operators if board.piece_of(good).tier == tier])
+    operators.remove(first)
+    same = [good for good in operators if good["chessIdentifier"] == first["chessIdentifier"]]
+    copy = rng.choice(same or operators)
+    copy.update(chessIdentifier=first["chessIdentifier"], isFrozen=True)
+
+
 def _take(run, goods):
     for good in goods:
         run["game"]["goods"].remove(good)
@@ -192,6 +275,17 @@ def _take(run, goods):
 def _take_some(run, effect, target):
     goods = _shop_operators(run)
     return _take(run, effects.draws(run, "command").sample(goods, min(effect.params["count"], len(goods))))
+
+
+def _plan_shop_gift(run, effect):
+    game = run["game"]
+    if game["round"] % effect.params["round"] == 0:
+        game["thisRound"][effect.key] = True
+
+
+def _take_shop_gift(run, effect):
+    if run["game"]["thisRound"].pop(effect.key, False):
+        _take_some(run, effect, None)
 
 
 def _take_all(run, effect, target):
@@ -333,6 +427,19 @@ def _has_trait(effect, char):
     return any(trait.event == effect.params["event"] for trait in board.piece_of(char).traits)
 
 
+def _trigger_rightmost(run, effect):
+    event = effect.params["event_type"]
+    # Columns increase to the right, rows increase upwards.
+    for char in sorted(board.fielded(run), key=lambda row: -(row["position"] & 0xFFFF)):
+        if any(
+            trait.event == event and (entry := effects.TRAITS.get(trait.kind)) is not None
+            and entry.fire is not None and board._condition_holds(run, char, trait)
+            for trait in board.piece_of(char).traits
+        ):
+            board.fire_traits(run, event, [char])
+            break
+
+
 def _fire_trait(run, effect, char):
     if not _has_trait(effect, char):
         return False
@@ -459,6 +566,20 @@ def _offer_commands(run, effect):
 
 
 ENTRIES = (
+    Effect(id="round_start_activate_char_chess_effect_in_board", prep_start=_trigger_rightmost),
+    Effect(id="first_sell_char_chess_exchange_char_chess_in_shop", selling=_swap_sold),
+    Effect(id="round_start_gain_char_chess_in_shop_every_n_round", prep_start=_plan_shop_gift, drawn=_take_shop_gift),
+    Effect(id="round_start_gain_coin_by_bond_char_chess_buy", bought=_pay_for_bond),
+    Effect(id="preparation_start_add_special_goods_every_n_round", prep_start=_periodic_offer),
+    Effect(id="band_first_self_refresh_present_char", prep_start=_first_refreshes, prep_fin=_expire_refreshes),
+    Effect(id="band_shop_refresh_copy_max_lv_char", prep_start=_plan_pair, refreshed=_pair_on_refresh),
+    Effect(id="band_coin_cost_gain_random_char_by_shop_level", spent=_spending_gift),
+    Effect(id="up_shop_next_refresh_must_present_bond_char", upgraded=_plan_bond_refresh),
+    Effect(id="first_buy_in_round_char_price_change", price=_bond_price, bought=_first_purchase),
+    Effect(id="band_cost_coin_reach_cnt_gain_chess_from_pool", spent=_elite_on_spending),
+    Effect(id="round_start_bond_check_gain_layer", prep_start=_round_layers),
+    Effect(id="preparation_start_gain_chess_every_n_round", prep_start=_periodic_gift),
+    Effect(id="up_shop_add_special_goods", upgraded=_offer_on_upgrade),
     Effect(id="give_coin_in_round", income=_round_funds),
     Effect(id="coin_carry_over", carry=_carry_over),
     Effect(id="n_round_refresh_cnt_gain_coin", refreshed=_refund_refresh, **_shown("refresh_count")),

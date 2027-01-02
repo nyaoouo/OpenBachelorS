@@ -100,7 +100,7 @@ def pay_expedition_gold(run, current, facts_before):
             run.pay_relic_items(current, [(item_id, count)])
             troop = current["troop"]
             troop["expeditionReturn"] = merged_return_report(
-                troop["expeditionReturn"], [], [{"id": item_id, "count": count, "instId": ""}],
+                troop["expeditionReturn"], [], [{"id": item_id, "count": count, "instId": fact["charInstId"]}],
             )
 
 

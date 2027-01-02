@@ -236,7 +236,7 @@ class CoinMoments:
                 if char["instId"] in away and fields["exped_type"]["valueStr"] == kind:
                     item_id, count, _ = fields["pool"]["valueStr"].split(",")
                     grant_divination_kit(current, int(count))
-                    rewards.append({"id": item_id, "count": int(count), "instId": ""})
+                    rewards.append({"id": item_id, "count": int(count), "instId": char["instId"]})
                     self.record_item("item_gain", item_id, int(count), "expedition")
         if rewards:
             troop["expeditionReturn"] = merged_return_report(report, [], rewards)

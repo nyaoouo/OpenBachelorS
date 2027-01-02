@@ -19,7 +19,7 @@ from pydantic import (
 
 from .. import activities, features
 from ..modes.run_economy_choice import choose_tiers, tier_settings
-from ..modes.season_admin import season_settings
+from ..modes.season_admin import prepare_choices, season_settings
 from ..const.filepath import CHARACTER_TABLE
 from ..admin import (
     backup as admin_backup, gacha, graduation, limit_reset, mail as admin_mail, players as admin_players,
@@ -58,6 +58,7 @@ from ..mission.missions import mission_template_items, side_story_mission_items
 from ..gacha.normal_gacha import (
     MAX_RECRUIT_MULTIPLIER, RECRUIT_SETTINGS_PATH, RECRUIT_SPEED_PATH, load_guaranteed_senior_tags, recruit_multiplier,
 )
+from ..gacha.progression import PROGRESSION_SETTINGS_PATH, load_progression_off_rate
 from ..shop.diagnostics import shop_overlay_items
 from ..shop.ordering import SHOP_ORDER_SETTINGS_PATH, load_newest_first
 from ..side_story.events import side_story_missing_stages, unsupported_event_items
@@ -166,6 +167,7 @@ class SeasonChoiceDraft(BaseModel):
     tower: str | None = None
     campaign_v2: str | None = None
     campaign_all: str | None = None
+    auto_chess_perm: str | None = None
 
 
 class RunEconomyDraft(BaseModel):
@@ -205,6 +207,10 @@ class OneSecondTrainingDraft(BaseModel):
 
 
 class RecruitSettingsDraft(BaseModel):
+    enabled: StrictBool
+
+
+class ProgressionSettingsDraft(BaseModel):
     enabled: StrictBool
 
 
@@ -467,6 +473,22 @@ async def update_recruit_settings(draft: RecruitSettingsDraft):
     return settings
 
 
+@router.get("/api/progression-settings")
+async def progression_settings():
+    return {"enabled": load_progression_off_rate(), "default": False}
+
+
+@router.put("/api/progression-settings")
+async def update_progression_settings(draft: ProgressionSettingsDraft):
+    settings = draft.model_dump()
+    try:
+        await run_file_operation(gacha_schedule.write_atomic, PROGRESSION_SETTINGS_PATH, json.dumps(settings).encode())
+    except OSError as error:
+        logger.warning("Could not save the progression pool settings: %s", error)
+        raise HTTPException(status_code=500, detail="保存循迹寻访设置失败。") from error
+    return settings
+
+
 @router.get("/api/shop-order")
 async def shop_order_settings():
     return {"newestFirst": load_newest_first(), "default": True}
@@ -689,12 +711,21 @@ async def update_season_choice(draft: SeasonChoiceDraft):
     if not changes:
         raise HTTPException(status_code=422, detail="请选择赛季。")
     try:
-        return await asyncio.to_thread(season_settings, changes)
+        await prepare_choices(changes)
+        settings = await asyncio.to_thread(season_settings, changes)
+    except ResourceRevisionConflict as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except ResourcePublicationError as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except OSError as error:
         logger.warning("Could not save the season choice: %s", error)
         raise HTTPException(status_code=500, detail="保存赛季失败。") from error
+    # The next version check would start this build too, but the game would begin with the old resources.
+    if (runtime := resource_runtime()) is not None:
+        runtime.start_timed_refresh(active_resources())
+    return settings
 
 
 @router.get("/api/run-economy")
