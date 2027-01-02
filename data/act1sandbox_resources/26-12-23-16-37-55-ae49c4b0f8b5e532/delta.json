@@ -17,34 +17,6 @@
       }
     },
     {
-      "name": "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
-      "file": "arts_maps_map_doss_shore_mesh_dosshore_ui.dat",
-      "memberSha256": "3a7c16b0a39aa975bb41b59db5148fd9105d54dfb8d0b6043258b1cdb6d5db58",
-      "metadata": {
-        "hash": "26bbf8704532323a92b0504fb670e7f9",
-        "md5": "26bbf8704532323a92b0504fb670e7f9"
-      },
-      "route": {
-        "cacheable": true,
-        "direct": [
-          "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab"
-        ],
-        "closure": [
-          "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
-          "[uc]shaders.e9507f.ab",
-          "arts/maps/effect.749657.ab",
-          "shaders/special.c3e442.ab",
-          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
-          "arts/maps/playmodeprofile.a1cca0.ab",
-          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin",
-          "arts/maps/common/res.318127.ab",
-          "shaders/dynamicwatertile.65ca13.ab",
-          "shaders/standard.9dc6bb.ab",
-          "shaders/stylizedwater.5fbc2c.ab"
-        ]
-      }
-    },
-    {
       "name": "arts/maps/map_survivaloasis_city/mesh/level_sandbox_01.ab",
       "file": "arts_maps_map_survivaloasis_city_mesh_level_sandbox_01.dat",
       "memberSha256": "2dfec3afdb65ff0b87e91cb7b3ccedec85c6562563205262c0c64f2f57b94643",
@@ -1738,6 +1710,34 @@
       }
     },
     {
+      "name": "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
+      "file": "local_history_act1sandbox_arts_maps_map_doss_shore_mesh_dosshore_ui.dat",
+      "memberSha256": "3a7c16b0a39aa975bb41b59db5148fd9105d54dfb8d0b6043258b1cdb6d5db58",
+      "metadata": {
+        "hash": "26bbf8704532323a92b0504fb670e7f9",
+        "md5": "26bbf8704532323a92b0504fb670e7f9"
+      },
+      "route": {
+        "cacheable": true,
+        "direct": [
+          "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab"
+        ],
+        "closure": [
+          "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
+          "[uc]shaders.e9507f.ab",
+          "arts/maps/effect.749657.ab",
+          "shaders/special.c3e442.ab",
+          "anon/4d9852fb8b507754df8e18a4c5f2e07f.bin",
+          "arts/maps/playmodeprofile.a1cca0.ab",
+          "anon/94ffc461d3d8b93b8d90c613fcd7a994.bin",
+          "arts/maps/common/res.318127.ab",
+          "shaders/dynamicwatertile.65ca13.ab",
+          "shaders/standard.9dc6bb.ab",
+          "shaders/stylizedwater.5fbc2c.ab"
+        ]
+      }
+    },
+    {
       "name": "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
       "file": "local_history_act1sandbox_arts_maps_map_doss_shore_res.dat",
       "memberSha256": "da84fad4262f714888d91f6e171e0120a1a38536d3ea6d4cce314e08ab77fde2",
@@ -2357,7 +2357,7 @@
         "cacheable": true,
         "direct": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -2374,7 +2374,7 @@
         ],
         "closure": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -2436,7 +2436,7 @@
         "cacheable": true,
         "direct": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -2453,7 +2453,7 @@
         ],
         "closure": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -2732,7 +2732,7 @@
         "cacheable": true,
         "direct": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -2749,7 +2749,7 @@
         ],
         "closure": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -3034,7 +3034,7 @@
         "cacheable": true,
         "direct": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -3051,7 +3051,7 @@
         ],
         "closure": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -3113,7 +3113,7 @@
         "cacheable": true,
         "direct": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -3130,7 +3130,7 @@
         ],
         "closure": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -3192,7 +3192,7 @@
         "cacheable": true,
         "direct": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -3209,7 +3209,7 @@
         ],
         "closure": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -5753,7 +5753,7 @@
         "cacheable": true,
         "direct": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
@@ -5770,7 +5770,7 @@
         ],
         "closure": [
           "local/history/act1sandbox/arts_maps_effect.ab",
-          "arts/maps/map_doss_shore/mesh/dosshore_ui.ab",
+          "local/history/act1sandbox/arts_maps_map_doss_shore_mesh_dosshore_ui.ab",
           "local/history/act1sandbox/arts_maps_map_doss_shore_res.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_mesh_unittile.ab",
           "local/history/act1sandbox/arts_maps_map_kxml2_res.ab",
