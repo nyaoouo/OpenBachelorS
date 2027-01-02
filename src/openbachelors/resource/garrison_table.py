@@ -75,7 +75,9 @@ def _add_editions(model, editions, chosen):
             # The goals page lists the mission group of the season, whichever edition the account plays.
             goals = {"missionIds": [row["id"] for row in rows["missionData"]]}
             groups = [row | goals if row["id"] == season else row for row in merged["missionGroup"]]
-            merged = merged | {"missionGroup": groups}
+            # The medal button of the patched entry page reads the medals of the season.
+            season_row = merged["basicInfo"][season] | rows["basicInfo"][season]
+            merged = merged | {"missionGroup": groups, "basicInfo": merged["basicInfo"] | {season: season_row}}
         model = merged
         installed.append(key)
     return model, installed

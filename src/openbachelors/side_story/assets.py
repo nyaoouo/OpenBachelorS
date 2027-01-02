@@ -150,18 +150,6 @@ def _windows(activity_id):
     )
 
 
-def _references(data, keys):
-    targets = set()
-    for key in keys:
-        raw = key.encode()
-        marker = pack("<I", len(raw)) + raw + b"\0"
-        pos = data.find(marker)
-        while pos >= 0:
-            targets.add(pos)
-            pos = data.find(marker, pos + 1)
-    return stock.references(data, targets)
-
-
 def _vector(data, slot, length, item_size):
     if slot is not None and 0 <= slot <= len(data) - 4:
         target = stock.target(data, slot)
@@ -275,7 +263,8 @@ def _valid_until(data, refs, key, start, end):
 
 def _activity_updates(data, plan, window):
     activity_id = plan.activity_id
-    refs = _references(data, tuple(key for key in (activity_id, plan.theme_id, plan.shop_id, *plan.parts, *plan.bonuses) if key))
+    keys = activity_id, plan.theme_id, plan.shop_id, *plan.parts, *plan.bonuses
+    refs = stock.text_references(data, tuple(key for key in keys if key))
     _, end, reward = _activity_row(
         data, refs, plan.shop_id or activity_id, (plan.start, plan.battle_end, plan.reward_end),
         strings=(activity_id,) if plan.shop_id else (),
@@ -283,7 +272,7 @@ def _activity_updates(data, plan, window):
     changes = [(end, window.battle_end), (reward, window.reward_end)]
     if plan.check_in:
         key, *times = plan.check_in
-        _, until, claim_end = _activity_row(data, _references(data, (key,)), key, times)
+        _, until, claim_end = _activity_row(data, stock.text_references(data, (key,)), key, times)
         changes.extend(((until, window.battle_end), (claim_end, window.battle_end)))
     if plan.theme_id is not None:
         _, theme_end = _activity_row(
@@ -325,7 +314,7 @@ def _window_updates(kind, data, plan, window):
     if kind == "activity":
         return _activity_updates(data, plan, window)
     rows = plan.zones if kind == "zone" else plan.stages
-    refs = _references(data, rows)
+    refs = stock.text_references(data, rows)
     return [
         (_valid_until(data, refs, key, start, end), max(start, window.battle_end))
         for key, (start, end) in rows.items()

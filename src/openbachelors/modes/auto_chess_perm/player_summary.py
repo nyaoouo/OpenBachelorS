@@ -1,6 +1,8 @@
 """act3autochess 卫戍协议:规程: the web page 成就统计 and the records it shows."""
+from pathlib import Path
+
 from fastapi import APIRouter
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from ...const.filepath import CHARACTER_TABLE
 from ...util.const_json_loader import const_json_loader
@@ -10,12 +12,17 @@ from ...webview.base import WebPage
 from ...webview.official import NO_STORE
 from . import pieces
 from .settle import Booking, clears, totals, won
-from .state import SEASON, band_data, bind, common_table, saved, season_state, season_table, served
+from .state import (
+    SEASON, activity_rewards, band_data, bind, common_table, saved, season_state, season_table, served,
+)
 
 
 # What the page shows of the best single games: {its key: key of run["game"]["stats"]}
 BEST = {"coinCost": "coinCost", "sync": "merges", "defeat": "kills", "dmg": "bossDamage"}
 TOP = 3
+# The head picture of the older editions; the page has its own for the current season.
+BANNER_PATH = "/autoChess/alliance.webp"
+BANNER = Path(__file__).parents[2] / "web" / "auto_chess" / "alliance.webp"
 
 
 # Records
@@ -131,6 +138,10 @@ def _bonds(player_data, kept):
     }
 
 
+def _season_year():
+    return next(row["seasonYear"] for _, row in common_table()["versionInfoDict"] if row["activityId"] == SEASON)
+
+
 def summary(player_data):
     """playerSummary of the page; what multiplayer brings (teammates, likes, trophies, titles) stays empty."""
     status, kept = player_data["status"], records(player_data)
@@ -138,7 +149,9 @@ def summary(player_data):
     best = dict(kept["best"])
     if single["win"]:
         best["dmg"] = 100
+    banner = {"seasonYearImages": {_season_year(): BANNER_PATH}} if activity_rewards() else {}
     return {
+        **banner,
         "player": {
             "uid": status["uid"], "nickname": status["nickName"], "nickNumber": status["nickNumber"],
             "level": status["level"], "avatar": status["avatar"]["id"],
@@ -166,8 +179,12 @@ async def player_summary_user_notice():
 
 @router.get("/api/autoChess/seasons")
 async def player_summary_seasons():
-    years = {row["activityId"]: row["seasonYear"] for _, row in common_table()["versionInfoDict"]}
-    return _reply([{"activityId": SEASON, "seasonYear": years[SEASON]}] if served() else [])
+    return _reply([{"activityId": SEASON, "seasonYear": _season_year()}] if served() else [])
+
+
+@router.get(BANNER_PATH)
+async def player_summary_banner():
+    return FileResponse(BANNER, media_type="image/webp", headers=NO_STORE)
 
 
 @router.get("/api/autoChess/{activity_id}/playerSummary")

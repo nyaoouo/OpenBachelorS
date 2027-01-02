@@ -1,5 +1,6 @@
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 from struct import error as StructError, pack_into, unpack_from
 
 from .gacha_history import IndexPrefix
@@ -48,6 +49,7 @@ def _dependency_names(data, position, slot, names):
     return tuple(names[uint(data, entry)] for entry in vector_slots(data, field(data, position, slot)))
 
 
+@lru_cache(maxsize=1)
 def read_resource_index(raw):
     data = raw[PAYLOAD_OFFSET:]
     try:

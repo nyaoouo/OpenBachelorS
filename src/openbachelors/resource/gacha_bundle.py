@@ -1,6 +1,7 @@
 import io
 import json
 import re
+from functools import lru_cache
 from hashlib import md5
 from pathlib import Path
 from struct import pack, pack_into, unpack_from
@@ -24,43 +25,50 @@ _database = (None, None)
 
 
 def decode_lz4(data, swapped):
+    return _decoded_block(bytes(data), swapped)
+
+
+@lru_cache(maxsize=256)
+def _decoded_block(data, swapped):
     output = bytearray()
-    cursor = 0
-    while cursor < len(data):
+    cursor, end, size = 0, len(data), 0
+    low, high = (1, 0) if swapped else (0, 1)
+    while cursor < end:
         token = data[cursor]
         cursor += 1
-        if swapped:
-            token = (token & 15) << 4 | token >> 4
-        literals = token >> 4
-        if literals == 15:
-            while True:
-                extra = data[cursor]
-                cursor += 1
-                literals += extra
-                if extra < 255:
-                    break
-        output += data[cursor:cursor + literals]
-        cursor += literals
-        if cursor == len(data):
+        literals, length = (token & 15, token >> 4) if swapped else (token >> 4, token & 15)
+        if literals:
+            if literals == 15:
+                extra = 255
+                while extra == 255:
+                    extra = data[cursor]
+                    cursor += 1
+                    literals += extra
+            output += data[cursor:cursor + literals]
+            cursor += literals
+            size += literals
+        if cursor == end:
             break
-        distance = int.from_bytes(data[cursor:cursor + 2], "big" if swapped else "little")
+        distance = data[cursor + low] | data[cursor + high] << 8
         cursor += 2
-        length = (token & 15) + 4
-        if length == 19:
-            while True:
+        if length == 15:
+            extra = 255
+            while extra == 255:
                 extra = data[cursor]
                 cursor += 1
                 length += extra
-                if extra < 255:
-                    break
-        if length <= distance <= len(output):
-            start = len(output) - distance
+        length += 4
+        start = size - distance
+        if length <= distance:
             output += output[start:start + length]
         else:
-            # Overlapping matches repeat the bytes just written.
-            tail = output[-distance:]
-            output += (tail * ((length + distance - 1) // distance))[:length]
-    return output
+            output += (output[start:] * (length // distance + 1))[:length]
+        size += length
+    return bytes(output)
+
+
+def forget_blocks():
+    _decoded_block.cache_clear()
 
 
 def read_directory(bundle):

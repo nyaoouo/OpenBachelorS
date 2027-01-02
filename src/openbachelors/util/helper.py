@@ -261,6 +261,7 @@ def is_valid_res_version(res_version: str) -> bool:
     return re.fullmatch("[0-9A-Fa-f-_]*", res_version) is not None
 
 
+@functools.lru_cache(maxsize=16384)
 def is_valid_asset_filename(asset_filename: str) -> bool:
     return is_valid_filename(asset_filename)
 
