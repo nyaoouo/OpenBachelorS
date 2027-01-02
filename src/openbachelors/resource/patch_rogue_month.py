@@ -168,12 +168,13 @@ def rogue_month_patch(name, member):
     except stock.StockError as error:
         stock.log_off("inertia-roguelike", str(error))
         return None, {}
-    refs = stock.references(data)
+    themes = [(*theme, rows) for *theme, occurrences in _themes() if (rows := tuple(occurrences))]
+    texts = [activity_id for activity_id, _ in _seed_modes()]
+    for theme_id, detail, occurrences in themes:
+        texts += [theme_id, *(row["updateId"] for _, row in detail["updates"]), *(row[1] for row in occurrences)]
+    refs = stock.text_references(data, texts)
     edits, delivered = _seed_mode_edits(name, data, refs), {}
-    for theme_id, detail, occurrences in _themes():
-        occurrences = tuple(occurrences)
-        if not occurrences:
-            continue
+    for theme_id, detail, occurrences in themes:
         try:
             theme_edits, starts = _theme_edits(name, data, refs, theme_id, detail, occurrences)
         except stock.StockError as error:

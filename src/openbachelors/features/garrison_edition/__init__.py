@@ -1,4 +1,4 @@
-"""act3autochess 卫戍协议: the title pictures and the goals of a chosen older edition."""
+"""act3autochess 卫戍协议: the title pictures, the goals and the medals of a chosen older edition."""
 from ..base import Feature
 
 

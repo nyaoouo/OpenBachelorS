@@ -3,6 +3,8 @@ import logging
 import re
 from collections import Counter, defaultdict
 from hashlib import md5, sha256
+from itertools import compress, count
+from operator import add
 from struct import error as StructError, unpack_from
 from zipfile import BadZipFile, ZipFile
 
@@ -132,12 +134,26 @@ def references(data, targets=None):
     """Map each position to the positions of the 4-byte relative offsets that point at it."""
     words = unpack_from(f"<{len(data) // 4}I", data, 0)
     result = defaultdict(list)
-    for i, word in enumerate(words):
-        position = i * 4
-        target = position + word
-        if word and (targets is None or target in targets):
-            result[target].append(position)
+    found = enumerate(words)
+    if targets is not None:
+        found = compress(found, map(targets.__contains__, map(add, words, count(0, 4))))
+    for i, word in found:
+        if word:
+            result[i * 4 + word].append(i * 4)
     return result
+
+
+def text_references(data, texts):
+    """`references` of the strings equal to one of `texts`."""
+    targets = set()
+    for text in texts:
+        raw = text.encode()
+        needle = len(raw).to_bytes(4, "little") + raw + b"\0"
+        pos = data.find(needle)
+        while pos >= 0:
+            targets.add(pos)
+            pos = data.find(needle, pos + 1)
+    return references(data, targets)
 
 
 def string_tables(data, refs, text):

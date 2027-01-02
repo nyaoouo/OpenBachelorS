@@ -44,7 +44,7 @@ def tables(edition):
 def client_rows(ids):
     from .state import SEASON
 
-    versions, descriptors, bands, missions = {}, {}, {}, []
+    versions, descriptors, bands, missions, medals = {}, {}, {}, [], []
     for key in ids:
         edition = EDITIONS.get(key)
         if edition is None:
@@ -58,10 +58,12 @@ def client_rows(ids):
             bands.update(rules["bandDataDict"].copy())
         if "activityRewards" in rules:
             missions += rules["activityRewards"]["missionData"].copy()
+            medals += rules["activityRewards"]["ungroupedMedalIds"].copy()
     return {
         "activity": {"AUTOCHESS": {SEASON: versions}},
         "autoChessData": {"versionInfoDict": descriptors, "bandDataDict": bands},
         "missionData": missions,
+        "basicInfo": {SEASON: {"ungroupedMedalIds": medals}},
     }
 
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
+from ..features.permanent_side_story_medals.patch import obtainable_medal_edits
 from ..modes.auto_chess_perm.retained import restore_tables
 from ..side_story import retained
 from ..util.const_json_loader import const_json_loader
@@ -53,6 +54,8 @@ class Repair:
     editions: dict | None = None
     # The edition of the season choice: the goals page and the title pictures are one for the whole server.
     chosen: str | None = None
+    # The member of the client's medal table, while there are editions.
+    medals: str | None = None
 
 
 def plan(stock, sources, graph, window, editions=None):
@@ -67,7 +70,7 @@ def plan(stock, sources, graph, window, editions=None):
         except stock_base.StockError as error:
             stock_base.log_unsupported("garrison:table", f"卫戍协议缺少可补行的客户端表：{error}")
 
-    versions = chosen = None
+    versions = chosen = medals = None
     if editions:
         from ..modes.auto_chess_perm.editions import MODE, client_rows
         from ..modes.season_choice import season_choice
@@ -85,6 +88,12 @@ def plan(stock, sources, graph, window, editions=None):
             tables.setdefault(name, ("activity", {}))
         choice = season_choice(MODE)
         chosen = choice if choice in versions else None
+        if versions:
+            try:
+                medals = stock.index.locate("medal")
+                inputs[medals] = sources.input_for_member(stock, medals)
+            except stock_base.StockError as error:
+                stock_base.log_unsupported("garrison:medal", f"卫戍协议旧赛季的蚀刻章仍显示为无法获得：{error}")
 
     needed, routes = set(), []
     for name, bundle in pins.items():
@@ -141,7 +150,7 @@ def plan(stock, sources, graph, window, editions=None):
             archives[name] = archive_inputs()[name]
         else:
             stock_base.log_unsupported("garrison:title", "卫戍协议旧赛季的标题图不适用于当前客户端资源，显示当前赛季的标题图。")
-    return Repair(tables, event_tables, inputs, archives, routes, versions, chosen)
+    return Repair(tables, event_tables, inputs, archives, routes, versions, chosen, medals)
 
 
 def append(patches, plan, stock, sources, acquired, members, read_payload, window):
@@ -196,8 +205,16 @@ def append(patches, plan, stock, sources, acquired, members, read_payload, windo
         if name in stock.manifest.entries and asset in acquired:
             member = bundle_patch.build_member(title, acquired[asset].path, TITLE.read_bytes())
             operations.append(ReplaceBundle(name, pins[name]["metadata"]["md5"], member))
+    if installed and plan.medals in members:
+        ids = {
+            medal for key in installed for row in plan.editions[key]["basicInfo"].values() for medal in row["ungroupedMedalIds"]
+        }
+        try:
+            operations.extend(obtainable_medal_edits(plan.medals, members[plan.medals], ids))
+        except stock_base.PARSE_ERRORS as error:
+            stock_base.log_unsupported("garrison:medal", f"卫戍协议旧赛季的蚀刻章仍显示为无法获得：{error}")
     entry = record()["entry"]
-    for hub in plan.inputs.keys() - plan.tables.keys():
+    for hub in plan.inputs.keys() - plan.tables.keys() - {plan.medals}:
         if hub not in members:
             continue
         _, _, data = read_bundle(members[hub])

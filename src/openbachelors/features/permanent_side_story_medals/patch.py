@@ -108,6 +108,13 @@ def _close_perm(spans, *, now=None, reward_end=None):
                 span["start"] = min(end, reward_end + 1) if end >= 0 else reward_end + 1
 
 
+def _close_medals(model, ids, **window):
+    """Lift the exclusions of these medals and of their trimmed forms."""
+    for medal in model["medalList"]:
+        if medal["medalId"] in ids or medal["originMedal"] in ids:
+            _close_perm(medal["expireTimes"], **window)
+
+
 def edit_reopened_medals(model, activity_id, reward_end, *, now=None):
     """Lift the exclusions of the selected event through its reward window."""
     activity = side_story_basic(activity_id)
@@ -128,15 +135,20 @@ def edit_reopened_medals(model, activity_id, reward_end, *, now=None):
         if group["groupId"] == activity["medalGroupId"] or activity_id in (group["linkedActIds"] or ()):
             _close_perm(group["sharedExpireTimes"], now=now, reward_end=reward_end)
             ids.update(group["medalId"])
-    for medal in model["medalList"]:
-        if medal["medalId"] in ids or medal["originMedal"] in ids:
-            _close_perm(medal["expireTimes"], now=now, reward_end=reward_end)
+    _close_medals(model, ids, now=now, reward_end=reward_end)
 
 
 def reopened_medal_edits(name, raw, window, *, now=None):
     model = read_model(raw, "medal")
     edited = copy.deepcopy(model)
     edit_reopened_medals(edited, window.activity_id, window.reward_end, now=now)
+    return model_edits(name, "medal", model, edited)
+
+
+def obtainable_medal_edits(name, raw, ids):
+    model = read_model(raw, "medal")
+    edited = copy.deepcopy(model)
+    _close_medals(edited, ids)
     return model_edits(name, "medal", model, edited)
 
 

@@ -310,7 +310,8 @@ def load_frozen(root, version, record_signature, manifest_signature):
     check_digest(record["digest"])
     check_version(record["base_version"])
     files = {name: read_download(data) for name, data in record["files"].items()}
-    check_downloads(read_manifest(manifest, version), files)
+    if sha256(manifest).hexdigest() != record["manifest_sha256"]:
+        raise ResourcePublicationError("Resource version does not match its manifest")
     return FrozenResources(
         version, record["digest"], sha256(contents).hexdigest(), record["base_version"],
         manifest_path, MappingProxyType(files), ResourceCache(root / "cache"),
@@ -631,7 +632,8 @@ class ResourcePublications:
             baseline = self._find(active.version, active.digest, active.descriptor)
             if baseline is None:
                 raise ResourcePublicationError(f"The current resource version is unavailable: {active.version}")
-            self._check_updates(baseline, approved)
+            if approved.version != baseline.version:
+                self._check_updates(baseline, approved)
             startup_progress.tick()
             self._write_receipt(active)
             startup_progress.tick()

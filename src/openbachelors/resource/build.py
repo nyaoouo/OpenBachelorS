@@ -15,6 +15,7 @@ from ..char_build.upgrade_cost import growth_setting_value, parse_growth_setting
 from ..shop.home_bundles import HOME_BUNDLE_PREFIX, home_bundle_definitions
 from ..side_story.reopen import ReopenWindow, build_reopen_window, reopen_successor
 from .inputs import AssetInput, InvalidResource, ResourceUnavailable, run_file_operation
+from .gacha_bundle import forget_blocks
 from .jobs import ApplyResources, ResourceJobFailure
 from .patch import (
     AddressEdit, FieldEdit, ResourcePatchError, _apply_routes, _claim, _order_patches, compose, composition_key,
@@ -679,6 +680,14 @@ async def build_resource_candidate(
     publications, sources, settings, *, allow_network=False, progress=None, refresh_icons=False,
 ) -> ApplyResources:
     """Prepare a verified candidate and its derived settings without changing the active publication."""
+    try:
+        return await _build_candidate(publications, sources, settings, allow_network, progress, refresh_icons)
+    finally:
+        forget_blocks()
+        read_resource_index.cache_clear()
+
+
+async def _build_candidate(publications, sources, settings, allow_network, progress, refresh_icons):
     requested, window = _requested_settings(settings)
     if progress is not None:
         progress.phase("checking")
