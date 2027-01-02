@@ -89,7 +89,8 @@ def claim_activity_missions(player_data, mission_ids, activity_id=None) -> list:
     items, timestamp = [], int(faketime())
     for activity, owner, row in _mission_pages():
         if activity_id is not None and owner != activity_id:
-            continue
+            if activity.mission_alias is None or not activity.mission_alias(player_data, activity_id):
+                continue
         if in_window(row, timestamp) and activity.supported(owner):
             items += activity.claim_missions(player_data, owner, mission_ids, timestamp)
     return items

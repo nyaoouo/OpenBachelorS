@@ -406,7 +406,8 @@ class OpeningResourceRuntime:
             self.generator_error = None
             return active
 
-    async def refresh_timed_resources(self, active):
+    def start_timed_refresh(self, active):
+        """Rebuild in the background when something is due; returns the task, the running one if there is one."""
         if not self.ready or not _resource_refresh_due(active.settings):
             return None
         if self.handoff_task is not None and not self.handoff_task.done():
@@ -419,6 +420,12 @@ class OpeningResourceRuntime:
                 return None
             self.timed_refresh_retry = (active.revision, now + TIMED_REFRESH_RETRY_S)
             self.timed_refresh_task = task = asyncio.create_task(self._refresh_timed_resources(active))
+        return task
+
+    async def refresh_timed_resources(self, active):
+        task = self.start_timed_refresh(active)
+        if task is None:
+            return None
         done, _ = await asyncio.wait((task,), timeout=VERSION_REQUEST_WINDOW_S)
         if task in done and not task.cancelled():
             task.result()

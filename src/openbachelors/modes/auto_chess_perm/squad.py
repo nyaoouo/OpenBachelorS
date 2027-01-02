@@ -6,7 +6,7 @@ from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ...util.helper import get_char_num_id, get_friend_uid_from_assist_lst_idx
 from . import effects, pieces, settle
-from .state import SEASON, common_table, refresh_state, saved, season_state, season_table, served
+from .state import SEASON, band_data, common_table, refresh_state, saved, season_state, season_table, served
 
 # AutoChessCharType
 OWN, BACK_UP, ASSIST, DIY, PRESET = 0, 1, 2, 3, 4
@@ -84,7 +84,7 @@ def refresh_season(player_data, *, sync=False):
         return changed, diy_changed
     effects.report_unsupported()
     bands = player_data["autochessPerm"]["band"]
-    for band_id, row in common_table()["bandDataDict"]:
+    for band_id, row in band_data():
         if row["conditionType"] is None and band_id not in bands and effects.band_supported(band_id):
             bands[band_id] = 1
     for refresh in settle.BOOKINGS.hooks("refresh"):

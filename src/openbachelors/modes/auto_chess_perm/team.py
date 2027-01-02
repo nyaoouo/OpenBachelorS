@@ -93,9 +93,10 @@ def _new_run(player_data, mode_id):
 
     kinds = season["specialEnemyRandomTypeDict"].copy()
     const = common["constData"]
+    rules = state.rules()
     enemy_types = run_random.weighted_sample(
         rng, {kind: row["weight"] for kind, row in kinds.items() if kind != "SPECIAL"},
-        const["specialEnemyNumSingle"],
+        rules["specialEnemyNumSingle"] if "specialEnemyNumSingle" in rules else const["specialEnemyNumSingle"],
     )
     schedule = [kind for kind in enemy_types for _ in range(kinds[kind]["countSingle"])]
     schedule += ["SPECIAL"] * (max(len(rounds), const["maxLevelCnt"]) - len(schedule))
@@ -107,7 +108,7 @@ def _new_run(player_data, mode_id):
     first = set(rng.sample(core, len(core) // 2))
     season_bonds, mode = season["bondInfoDict"], season["modeDataDict"][mode_id]
     side = [bond for bond in active if bond not in core and season_bonds[bond]["weight"]]
-    counts = state.rules()["absentSideBonds"]
+    counts = rules["absentSideBonds"]
     count = counts[mode["modeDifficulty"]] if mode["modeDifficulty"] in counts else 0
     absent = set(rng.sample(side, min(count, len(side))))
 

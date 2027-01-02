@@ -54,7 +54,34 @@ def merged_rows(current, rows):
     return current | changes if changes else current
 
 
-def restore(patches, name, member, rows, table="activity", *, events=False, reopen=None):
+def _add_editions(model, editions, chosen):
+    from . import stock_base
+
+    installed = []
+    for key, rows in editions.items():
+        try:
+            merged = merged_rows(model, rows)
+            for season, versions in rows["activity"]["AUTOCHESS"].items():
+                actual = merged["activity"]["AUTOCHESS"][season]
+                descriptors = merged["autoChessData"]["versionInfoDict"]
+                for version, expected in versions.items():
+                    descriptor = rows["autoChessData"]["versionInfoDict"][version]
+                    if actual[version] != expected or descriptors[version] != descriptor:
+                        raise ValueError(f"版本键冲突：{version}")
+        except (KeyError, TypeError, ValueError) as error:
+            stock_base.log_unsupported("garrison:edition", f"跳过卫戍协议旧赛季 {key}：{error}")
+            continue
+        if key == chosen:
+            # The goals page lists the mission group of the season, whichever edition the account plays.
+            goals = {"missionIds": [row["id"] for row in rows["missionData"]]}
+            groups = [row | goals if row["id"] == season else row for row in merged["missionGroup"]]
+            merged = merged | {"missionGroup": groups}
+        model = merged
+        installed.append(key)
+    return model, installed
+
+
+def restore(patches, name, member, rows, table="activity", *, events=False, reopen=None, editions=None, chosen=None):
     """Fold existing window edits into a client table only when a pinned row is missing."""
     from . import level_data, stock_base, table_data
     from .patch import FieldEdit, Patch, ReplaceBundle, _apply_field_edits
@@ -84,28 +111,33 @@ def restore(patches, name, member, rows, table="activity", *, events=False, reop
     try:
         current = read_model(member, table)
         merged = merge(current)
+        merged, installed = _add_editions(merged, editions or {}, chosen)
         if merged is current:
             if operations := event_window(member):
                 patches.append(Patch(f"activity-window:{table}", operations))
-            return
+            return installed
         # Window offsets refer to the stock member and are invalid after re-encoding.
         edits = [op for patch in patches for op in patch.operations if window(op)]
         if edits:
             member_with_windows = _apply_field_edits(name, member, edits, field_compilers()["flatbuffer-i64"])
             merged = merge(read_model(member_with_windows, table))
+            merged, installed = _add_editions(merged, editions or {}, chosen)
         asset = table_data.read_table(member, table)
         payload = asset.header + table_data.encode(merged, table)
         result = level_data.write_levels(member, {asset.name: payload})
         if read_model(result, table) != merged:
             raise table_data.TableDataError("table round trip changed rows")
     except (table_data.TableDataError, level_data.LevelDataError) as error:
+        if editions:
+            stock_base.log_unsupported("garrison:edition", f"卫戍协议旧赛季活动表无法发布：{error}")
+            return restore(patches, name, member, rows, table, events=events, reopen=reopen)
         if rows:
             stock_base.log_unsupported("garrison:table", f"卫戍协议{stock_base.ASSET_LABELS[table]}结构不兼容，未补回缺失行（{error}）。")
         if events:
             stock_base.log_unsupported("activity-reopen:table", f"活动重开无法补回{stock_base.ASSET_LABELS[table]}（{error}）。")
         if operations := event_window(member):
             patches.append(Patch(f"activity-window:{table}", operations))
-        return
+        return []
 
     if operations := event_window(result):
         result = _apply_field_edits(name, result, operations, field_compilers()["flatbuffer-i64"])
@@ -116,3 +148,4 @@ def restore(patches, name, member, rows, table="activity", *, events=False, reop
     replacement = ReplaceBundle(name, sha256(member).hexdigest(), result)
     owner = "activity-reopen" if events else "garrison"
     patches.append(Patch(f"{owner}:{table}", (replacement,)))
+    return installed

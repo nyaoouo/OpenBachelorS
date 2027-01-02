@@ -1,7 +1,7 @@
 """act3autochess 卫戍协议:规程: the server's part of the items operators take, `effects.Effect` entries."""
 
 from ...util.run_random import weighted_sample
-from . import board, effects, rounds, shop
+from . import board, effects, pieces, rounds, shop
 from .effects import REFUSED, USED, Effect
 from .wire import GOODS_EFFECT
 
@@ -30,6 +30,19 @@ def _pay_random(run, effect):
 
 def _pay_next(run, effect):
     shop.gain_coins(run, effect.params["count"], later=True)
+
+
+def _pay_paired_on_gain(run, effect, piece):
+    if "equipInstIds" not in piece or effect.params["bond"] not in board.bonds_of(run, effect.char):
+        return
+    partners = effect.params["other_equip"].split(",")
+    if not any(board.piece_of(item).chess_id in partners for item in board.worn(run, effect.char)):
+        return
+    counts = run["game"]["thisRound"].setdefault(effect.key, {})
+    key = str(effect.item["instId"])
+    if counts.get(key, 0) < effect.params["max"]:
+        counts[key] = counts.get(key, 0) + 1
+        shop.gain_coins(run, effect.params["count"])
 
 
 def _pay_each_round(run, effect, coins):
@@ -113,6 +126,90 @@ def _refresh_first_bond(run, effect):
     shop.renew(run, {"bond": _first_bond(run, effect)})
 
 
+def _sharing_bonds(run, effect, max_tier=None):
+    bonds = set(board.bonds_of(run, effect.char))
+    return [
+        key for key in shop.candidates(run, max_tier=max_tier)
+        if bonds.intersection(run["ownBonds"].get(str(key), pieces.catalog()[key].bonds))
+    ]
+
+
+def _give_shared_bonds(run, effect):
+    eligible = _sharing_bonds(run, effect)
+    if not eligible:
+        return False
+    shop.gain_any(run, effect.params["count"], identifiers=eligible)
+
+
+def _mimic(run, effect):
+    base = board.piece_of(effect.char).base
+    if sum(char["chessIdentifier"] == base for char in run["game"]["chars"]) >= 2:
+        shop.gain(run, base)
+    else:
+        eligible = _sharing_bonds(run, effect)
+        if not eligible:
+            return False
+        shop.gain_any(run, identifiers=eligible)
+
+
+def _offer_shared_bonds(run, effect):
+    return _offer(
+        run, effect.params["refresh_cnt"], effect.params["choice_cnt"],
+        identifiers=_sharing_bonds(run, effect, _level(run)),
+    )
+
+
+def _refresh_shared_bonds(run, effect):
+    eligible = _sharing_bonds(run, effect, _level(run))
+    if not eligible:
+        return False
+    shop.renew(run, {"identifiers": eligible})
+    # The usual refresh fills spare slots from the general stock. This item promises matches only.
+    goods = run["game"]["goods"]
+    goods[:] = [good for good in goods if good["chessIdentifier"] in eligible]
+
+
+def _sale_due(effect):
+    item = effect.item
+    count = item.get("sold", 0) + 1
+    item["sold"] = count % effect.params["count"]
+    return item["sold"] == 0
+
+
+def _copy_wearer_on_sale(run, effect, sold):
+    if _sale_due(effect):
+        shop.gain(run, board.piece_of(effect.char).base)
+
+
+def _shared_bond_on_sale(run, effect, sold):
+    if _sale_due(effect):
+        shop.gain_any(run, identifiers=_sharing_bonds(run, effect, _level(run)))
+
+
+def _transform_wearer(run, effect, left):
+    char = effect.char
+    if board.wearer(run, effect.item) is not char:
+        return
+    piece = board.piece_of(char)
+    if piece.tier >= pieces.TOP_TIER:
+        return
+    candidates = shop.candidates(run, tier=piece.tier + 1)
+    picked = weighted_sample(effects.draws(run, "item"), candidates)
+    if not picked:
+        return
+    identifier = pieces.catalog()[picked[0]].merged if piece.golden else picked[0]
+    items = board.worn(run, char)
+    shop.discard(run, char)
+    replacement = shop.gain(run, identifier)
+    if board.on_board(char) and not board.on_board(replacement):
+        replacement.update(position=char["position"], direction=char["direction"])
+    for item in items:
+        if len(replacement["equipInstIds"]) < board.piece_of(replacement).slots:
+            replacement["equipInstIds"].append(item["instId"])
+            item["position"] = None
+    board.tidy(run)
+
+
 def _promote(run, effect):
     return shop.promote(run, effect.char) is not None
 
@@ -142,6 +239,19 @@ def _set_deployment(run, effect):
 
 
 ENTRIES = (
+    Effect(id="use_equip_reward_char_chess", equipped=_spent(_mimic)),
+    Effect(id="equip_destory_deployment_cnt_change", equipped=_spent(_set_deployment)),
+    Effect(id="sell_char_count_gain_equip_owner_bond", sold=_shared_bond_on_sale),
+    Effect(id="use_equip_reward_special_goods_char_chess", equipped=_spent(_offer_shared_bonds)),
+    Effect(id="equip_with_another_gain_coin_when_gain_char", gained=_pay_paired_on_gain),
+    Effect(id="use_equip_recruit_new_char_and_give_char_to_player_most_bond", equipped=_spent(_exchange)),
+    Effect(id="use_equip_reward_char_chess_with_same_bond", equipped=_spent(_give_shared_bonds)),
+    Effect(id="use_equip_reward_random_char_chess_in_shop", equipped=_spent(_take_goods)),
+    Effect(id="use_equip_gain_coin_when_next_round_start", equipped=_spent(_pay_next)),
+    Effect(id="use_equip_reward_char_chess_bond_layer", equipped=_spent(_add_layers)),
+    Effect(id="char_chess_transformation_equip", battle_fin=_transform_wearer),
+    Effect(id="sell_char_count_gain_equip_owner_original", sold=_copy_wearer_on_sale),
+    Effect(id="use_equip_add_goods_rule_with_refresh_shop", equipped=_spent(_refresh_shared_bonds)),
     Effect(id="equip_destory_gain_random_coin", equipped=_spent(_pay_random)),
     Effect(id="use_equip_next_gold", equipped=_spent(_pay_next)),
     Effect(

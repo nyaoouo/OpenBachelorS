@@ -225,11 +225,14 @@ def offer_commands(run, choice_id, effect_ids):
     run["game"]["selfChoice"] = {"id": choice_id, "units": effect_ids}
 
 
-def pick_command(run, slot):
+def pick_self_choice(run, slot):
     choice = run["game"]["selfChoice"]
-    if choice is not None and slot < len(choice["units"]):
+    if choice is not None and 0 <= slot < len(choice["units"]):
         run["game"]["selfChoice"] = None
-        load_command(run, choice["units"][slot])
+        if choice.get("personal"):
+            add_extra(run, choice["units"][slot])
+        else:
+            load_command(run, choice["units"][slot])
 
 
 def use_command(run, params):

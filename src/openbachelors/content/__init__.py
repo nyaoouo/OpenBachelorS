@@ -16,9 +16,9 @@ REGISTRY: Registry[Content] = Registry("content", _entries)
 
 
 def project_side_story(player_data, response_data, deleted):
-    from ..activities import SIDE_STORIES
+    from ..activities import ACTIVITIES, SIDE_STORIES
 
-    for project in SIDE_STORIES.hooks("project"):
+    for project in (*SIDE_STORIES.hooks("project"), *ACTIVITIES.hooks("project")):
         project(player_data, response_data, deleted)
 
 

@@ -1,6 +1,6 @@
-"""season_choice 赛季: stores and reads what was chosen of 危机合约, 保全派驻 and 剿灭."""
+"""season_choice 赛季: the modes with a season choice and their saved selections."""
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from threading import RLock
@@ -20,18 +20,30 @@ _lock = RLock()
 class SeasonMode(Entry):
     # At admin listing or selection: () -> seasons and their availability.
     choices: Callable[[], list[dict]]
+    # After validation, before saving the choices: (season id or None) -> publish required resources.
+    prepare_choice: Callable[[str | None], Awaitable[None]] | None = None
+    # At admin listing: (season id or None) -> season available at the next login.
+    active_choice: Callable[[str | None], str | None] | None = None
+    # At activity medal refresh, including mission claims and settlement: (player_data, timestamp).
+    judge_medals: Callable[[object, int], None] | None = None
 
 
 def _modes():
     from ..campaign_v2 import rotation
     from ..crisis_v2 import classic, season
+    from ..medals.auto_chess_perm import judge_edition_medals
     from ..tower import seasons
+    from .auto_chess_perm import editions
 
     yield SeasonMode(id="tower", choices=seasons.season_choices)
     yield SeasonMode(id="crisis_v2", choices=season.season_choices)
     yield SeasonMode(id="crisis", choices=classic.season_choices)
     yield SeasonMode(id="campaign_v2", choices=rotation.season_choices)
     yield SeasonMode(id="campaign_all", choices=rotation.training_choices)
+    yield SeasonMode(
+        id=editions.MODE, choices=editions.choices, prepare_choice=editions.prepare_choice,
+        active_choice=editions.active_choice, judge_medals=judge_edition_medals,
+    )
 
 
 MODES = Registry("season-modes", _modes)

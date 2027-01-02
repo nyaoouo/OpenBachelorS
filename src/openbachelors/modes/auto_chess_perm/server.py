@@ -37,6 +37,29 @@ _tasks = set()
 _unsaved = {}
 # {account: the fight in lockstep it is in}
 _lockstep = {}
+_connections = set()
+
+
+def busy(account):
+    now = time.monotonic()
+    return account in _lockstep or any(
+        link.account == account and now - link.heard < SILENT_SECONDS for link in _connections
+    )
+
+
+def park(account, store):
+    """Save in-flight input under its old identity, then detach even silent connections."""
+    pending = _unsaved.pop(account, None)
+    if pending and pending[0] == json.dumps(store.get("run")):
+        store["run"] = json.loads(pending[1])
+    running = _lockstep.pop(account, None)
+    if running is not None:
+        running.save()
+        running.task.cancel()
+        running.link = None
+    for link in _connections:
+        if link.account == account:
+            link.side = link.room = link.account = None
 
 
 class _Link:
@@ -59,7 +82,8 @@ class _Lockstep:
     def __init__(self, entry, run, account, key):
         self.account, self.key, self.finish, self.fight = account, key, entry.finish, entry.live(run)
         self.link = self.task = self.saved = None
-        fight_save.restore(account, key, self.fight)
+        self.edition = state.bound_edition()
+        fight_save.restore(account, key, self.fight, self.edition)
 
     def unsaved(self):
         """What to write, None when nothing changed since the last time."""
@@ -71,7 +95,7 @@ class _Lockstep:
 
     def save(self):
         if (data := self.unsaved()) is not None:
-            fight_save.write(self.account, data)
+            fight_save.write(self.account, data, self.edition)
 
 
 def _phase(run):
@@ -87,6 +111,7 @@ async def _profile(account, write=False):
     path = get_opening_profile_path(OPENING_SAV_DIRPATH, account)
     async with get_opening_profile_lock(path):
         player_data = await PlayerData.create(player_id=unquote(account))
+        state.bind(player_data)
         saved = state.saved(player_data)
         stored = json.dumps(saved.get("run"))
         # A route that changed or dropped the run since wins over the clicks not yet saved.
@@ -217,7 +242,7 @@ async def _run_lockstep(running):
             if now - saved >= SAVE_SECONDS:
                 saved = now
                 if (data := running.unsaved()) is not None:
-                    _start_task(asyncio.to_thread(fight_save.write, account, data))
+                    _start_task(asyncio.to_thread(fight_save.write, account, data, running.edition))
         async with _profile(account) as player_data:
             run = state.saved(player_data).get("run")
             replies = [] if scene.lockstep(run) is None else scene.end_lockstep(run, running.finish, running.fight)
@@ -234,10 +259,12 @@ async def _run_lockstep(running):
 
 async def _count_down(link, end_ts):
     await asyncio.sleep(max(end_ts - faketime(), 0))
+    if link.side is not team:
+        return
     try:
         async with _profile(link.account) as player_data:
             run = state.saved(player_data).get("run")
-            replies = [] if run is None else team.countdown_over(player_data, run, end_ts)
+            replies = team.countdown_over(player_data, run, end_ts) if run and run["teamId"] == link.room else []
         await link.send(replies)
     except ConnectionError:
         pass
@@ -247,6 +274,7 @@ async def _count_down(link, end_ts):
 
 async def _serve(reader, writer):
     link = _Link(writer)
+    _connections.add(link)
     try:
         while True:
             message_id, data = await wire.read_frame(reader)
@@ -266,7 +294,10 @@ async def _serve(reader, writer):
         running = _lockstep.get(link.account)
         if running is not None and running.link is link:
             running.link = None
-        await _write(link.account)
+        try:
+            await _write(link.account)
+        finally:
+            _connections.discard(link)
 
 
 def listening():

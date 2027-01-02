@@ -41,11 +41,11 @@ class AdvancedGachaAttainManager(AdvancedGachaNormalManager):
         return attain_pity_key(self.pool_id)
 
     def get_avail_char_info(self):
-        available = self.get_basic_avail_char_info().copy()
+        available = self.with_progression(self.get_basic_avail_char_info()).copy()
         if not self.attain_char_ids:
             return ConstJson(available)
         available["TIER_6"]["char_id_lst"] = list(self.attain_char_ids)
-        if not self.is_classic:
+        if not self.is_classic and self.progression_tiers is None:
             # The standard roster stops at the release of the newest listed 6-star.
             releases = release_times()
             newest = max((releases[char_id] for char_id in self.attain_char_ids if char_id in releases), default=None)

@@ -1,10 +1,10 @@
 """act3autochess 卫戍协议:规程: the wallet of 卫戍认证, both 功勋兑换处 and the prizes for what was spent."""
-from ...mission.missions import grant_mission_reward, refresh_opening_mission_medals
+from ...mission.missions import grant_mission_reward, mission_day, refresh_opening_mission_medals
 from ...shop.goods import good_remaining
 from ...user.profile_cosmetics import player_owns_opening_cosmetic
 from ...user.skin_reward import player_owns_skin
 from ...util.faketime import faketime
-from .state import common_table, rules, saved, season_state, season_table
+from .state import activity_rewards, common_table, rules, saved, season_state, season_table
 
 # Kept by us: everything spent in both shops, for the medal that counts it.
 SPENT = "coinSpent"
@@ -17,11 +17,31 @@ def _set_wallet(player_data, balance):
         shop["coin"] = balance
 
 
-def pay_coins(player_data, count, *, from_game):
-    """Add 卫戍认证 to the wallet of both shops and return what was added.
+def season_wallet(player_data):
+    return player_data["autochessPerm"]["shop"]["seasonShop"][season_table()["seasonShop"]["shopId"]]
 
-    What games pay counts in farmCoin and stops at its limit; mission rewards do neither.
-    """
+
+def _pay_certificates(player_data, track, count, from_game, timestamp):
+    state = season_state(player_data)
+    if from_game:
+        daily = saved(player_data).setdefault("dailyGoal", {})
+        day = mission_day(timestamp)
+        if daily.get("day") != day:
+            daily.update(day=day, earned=0)
+        before = daily["earned"]
+        daily["earned"] += count
+        if before < track["dailyTarget"] <= daily["earned"]:
+            count += track["dailyBonus"]
+        state["farmCoin"] += count
+    # The season wallet is parked on a switch. The permanent one stays on the account.
+    season_wallet(player_data)["coin"] += count
+    return count
+
+
+def pay_coins(player_data, count, *, from_game, timestamp=None):
+    """Credit the active track or the shared shop wallet and return what was added."""
+    if track := activity_rewards():
+        return _pay_certificates(player_data, track, count, from_game, timestamp)
     if from_game:
         state = season_state(player_data)
         count = min(count, max(rules()["farmCoinLimit"] - state["farmCoin"], 0))
@@ -130,12 +150,19 @@ def _refused(reason):
 def good_list(player_data, shop_id):
     """The reply of getGoodList."""
     data = _shop_data(shop_id)
-    _open_shop(player_data, data)
+    if activity_rewards():
+        for group in data["shopGroup"].values():
+            group.update(shopGood={}, progressGoods={})
+        data["accumulativePrizeGoods"] = {}
+    else:
+        _open_shop(player_data, data)
     return {"data": data, "nextSyncTime": -1}
 
 
 def buy_good(player_data, shop_id, good_id, count):
     """The reply of buyGood; nothing is taken unless the good was given."""
+    if activity_rewards():
+        return _refused("本赛季不开放兑换。")
     data = _shop_data(shop_id)
     shop = _open_shop(player_data, data)
     goods = _goods(data)
@@ -166,6 +193,8 @@ def buy_good(player_data, shop_id, good_id, count):
 
 def receive_prizes(player_data, shop_id):
     """Give every prize the spent total has reached and that was not given; the request names none."""
+    if activity_rewards():
+        return _refused("本赛季不开放兑换。")
     data = _shop_data(shop_id)
     shop = _open_shop(player_data, data)
     prizes = sorted(data["accumulativePrizeGoods"].values(), key=lambda prize: prize["sortId"])

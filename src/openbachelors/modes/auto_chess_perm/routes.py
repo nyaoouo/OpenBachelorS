@@ -1,14 +1,16 @@
 """Routes of act3autochess 卫戍协议:规程, under /autoChessPerm/."""
+from functools import wraps
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ...content.requests import json_payload, refused, require_opening_mode
 from ...quest.stage import finish_response
 from ...util.faketime import faketime
-from ...util.player_data import player_data_decorator
+from ...util.player_data import player_data_decorator as with_player
 from . import scene, server, shops, team
 from .settle import settle
 from .squad import assist_list, refresh_season, remove_slot, set_assist, set_deploy, set_diy
-from .state import saved, served
+from .state import bind, saved, served
 from .training import finish_guide_battle, new_battle, start_guide_battle
 
 # ActAutoChessGameStatus, AutoChessServiceCommonResultType, QueryMatchResultType
@@ -17,6 +19,16 @@ SERVER_OVERLOAD, TEAM_NOT_EXIST, NO_SCENE_INFO = 3, 4, 6
 MATCH_CANCELLED = 1
 
 router = APIRouter(prefix="/autoChessPerm", dependencies=[Depends(require_opening_mode)])
+
+
+def player_data_decorator(route):
+    @with_player
+    @wraps(route)
+    async def bound(player_data, request):
+        bind(player_data)
+        return await route(player_data, request)
+
+    return bound
 
 
 @router.post("/syncInfo")

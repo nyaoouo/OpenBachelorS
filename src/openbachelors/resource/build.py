@@ -132,6 +132,8 @@ def _requested_settings(settings):
 
     copied.pop("garrisonArchives", None)
     copied.pop("garrisonMissing", None)
+    copied.pop("garrisonInstalled", None)
+    copied.pop("garrisonChosen", None)
     copied.pop("sideStoryReopenReason", None)
     copied.pop("customOperatorReason", None)
     copied.pop("customOperatorIds", None)
@@ -264,7 +266,7 @@ def _plan_build(sources, stock, settings, window, graph, history_members):
             log_off("crisis-rune-icon", str(error))
             icons = {}
     rogue = rogue_repair_input(stock.manifest_bytes, stock.raw_index, enabled=settings["rogueRepair"])
-    repair = garrison.plan(stock, sources, graph, window)
+    repair = garrison.plan(stock, sources, graph, window, settings.get("garrisonEditions"))
     topics = retained_topic.plan(stock, sources, graph, settings)
     operator = local_operator.plan(stock, sources, graph, settings)
     inputs = BuildInputs(MappingProxyType(settings), stock, graph)
@@ -350,12 +352,13 @@ async def _acquire_inputs(sources, plan, allow_network, progress, degraded, refr
         )))
 
     if plan.garrison:
+        network = allow_network or refresh_icons and plan.garrison.chosen
         for name, asset in {**plan.garrison.inputs, **plan.garrison.archives}.items():
             if asset in acquired:
                 continue
             local = garrison.record()["bundles"].get(name, {}).get("localOnly")
             result, reason = await _try_optional(
-                sources, asset, progress, allow_network=allow_network and not local,
+                sources, asset, progress, allow_network=network and not local,
             )
             if result is None:
                 if name in plan.garrison.event_tables:

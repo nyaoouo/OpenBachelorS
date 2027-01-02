@@ -47,7 +47,8 @@ def award_opening_operator(player_data, char_id, gain_time=None, *, classic=Fals
         count = by_rarity[definition["rarity"]] if previous else 10
         shard_item = {"type": "CLASSIC_SHD", "id": "classic_normal_ticket", "count": count}
         shard_field = "classicShard"
-        item_id = definition["classicPotentialItemId"]
+        # An operator of 循迹寻访 in a Kernel pool may have the ordinary token only.
+        item_id = definition["classicPotentialItemId"] or definition["potentialItemId"]
     else:
         previous = 0 if is_new else dex_entry["count"]
         dex_entry["count"] = previous + 1

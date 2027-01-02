@@ -6,11 +6,17 @@ What all games together brought is kept in `totals`: the strategies and the meda
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from ...const.filepath import CHARACTER_TABLE, CHAR_PATCH_TABLE
 from ...registry import Entry, Registry
+from ...util.const_json_loader import const_json_loader
 from ...resource.stock_base import log_unsupported
+from ...util.faketime import faketime
 from . import board, effects, pieces
 from .shops import pay_coins
-from .state import common_table, refresh_unlocks, rules, saved, season_state, season_table, unlock_messages
+from .state import (
+    activity_rewards, band_data, refresh_unlocks, required_wins, rules, saved, season_state,
+    season_table, unlock_messages,
+)
 from .wire import SETTLE_SUCCESS
 
 
@@ -70,10 +76,16 @@ def clears(player_data, mode_ids=None):
 
 # Coins
 
-def pay_rounds(player_data, run, factor):
+def pay_rounds(player_data, run, factor, timestamp=None):
     """卫戍认证 for the rounds passed and the final leader, times the factor of the mode."""
     passed, table = run["game"]["stats"]["passed"], rules()["passRoundCoins"]
     coins = table[min(passed, len(table)) - 1] if passed else 0
+    if activity_rewards():
+        # Historical single-player multipliers include 2.125.
+        return pay_coins(
+            player_data, coins * round(factor * 1000) // 1000, from_game=True,
+            timestamp=int(faketime()) if timestamp is None else timestamp,
+        )
     if run["game"].get("settleState") == SETTLE_SUCCESS:
         coins += rules()["finalBossCoins"]
     return pay_coins(player_data, coins * round(factor * 100) // 100, from_game=True)
@@ -82,7 +94,7 @@ def pay_rounds(player_data, run, factor):
 def _pay_coins(player_data, run, data, timestamp):
     factor = season_table()["modeDataDict"][run["modeId"]]["factor"]
     record = data["recordInfos"]
-    record["farmCoinDelta"] = pay_rounds(player_data, run, factor)
+    record["farmCoinDelta"] = pay_rounds(player_data, run, factor, timestamp)
     record["farmCoin"] = season_state(player_data)["farmCoin"]
 
 
@@ -105,8 +117,10 @@ def _open_levels(player_data, run, data, timestamp):
         key=lambda row: row["sortId"],
     )
     number = next(number for number, row in enumerate(levels) if row["modeId"] == run["modeId"])
-    # The next level itself is open by the clear.
+    # A bonus cannot skip a level with a multi-clear requirement.
     for row in levels[number + 2:min(number + 2 + bonus, rules()["levelJumpCap"])]:
+        if required_wins(row["modeId"]) > 1:
+            break
         modes[row["modeId"]]["unlock"] = True
 
 
@@ -140,7 +154,7 @@ def _refresh_bands(player_data):
     bands, progress = player_data["autochessPerm"]["band"], season_state(player_data)["band"]
     targets = rules()["bandUnlocks"]
     active = season_table()["bandDataListDict"]
-    for band_id, row in common_table()["bandDataDict"]:
+    for band_id, row in band_data():
         if row["conditionType"] is None or band_id in bands or band_id not in active:
             continue
         condition = CONDITIONS.get(row["conditionType"])
@@ -159,6 +173,39 @@ def _total(name):
     return lambda player_data, row: totals(player_data)[name]
 
 
+def _check_bands(player_data, run, data, timestamp):
+    conditions = {row["conditionType"] for _, row in band_data()}
+    total = totals(player_data)
+    if "AutoChessPassRound" in conditions:
+        passed = total.setdefault("passed", {})
+        mode = run["modeId"]
+        passed[mode] = max(passed.get(mode, 0), run["game"]["stats"]["passed"])
+    if won(run) and "AutoChessGainProfession" in conditions:
+        # A DIY operator may have been replaced in the account's roster during this game.
+        chars = const_json_loader[CHARACTER_TABLE]
+        forms = const_json_loader[CHAR_PATCH_TABLE]["patchChars"]
+        gained = run["game"]["stats"]["gained"]
+        best = total.setdefault("bestGain", {})
+        counts = {}
+        for slot in run["squad"]:
+            count = gained.get(str(pieces.identifier_of(slot["chessId"])), 0)
+            if count:
+                char_id = slot["tmplId"] or slot["charId"]
+                profession = (forms if char_id in forms else chars)[char_id]["profession"]
+                counts[profession] = counts.get(profession, 0) + count
+        for profession, count in counts.items():
+            best[profession] = max(best.get(profession, 0), count)
+    _refresh_bands(player_data)
+
+
+def _passed(player_data, row):
+    return totals(player_data).get("passed", {}).get(row["mode"], 0)
+
+
+def _profession(player_data, row):
+    return totals(player_data).get("bestGain", {}).get(row["profession"], 0)
+
+
 def _bond_total(name):
     return lambda player_data, row: totals(player_data)[name].get(row["bond"], 0)
 
@@ -169,6 +216,8 @@ def _clears(player_data, row):
 
 CONDITIONS: Registry[BandCondition] = Registry("auto-chess-band-conditions", lambda: (
     BandCondition(id="AutoChessPassModeCnt", value=_clears),
+    BandCondition(id="AutoChessPassRound", value=_passed),
+    BandCondition(id="AutoChessGainProfession", value=_profession),
     BandCondition(id="AutoChessCoinCost", value=_total("coinCost")),
     BandCondition(id="AutoChessSellCharCnt", value=_total("sold")),
     BandCondition(id="AutoChessSelfRefreshCnt", value=_total("refreshes")),
@@ -184,7 +233,7 @@ ENTRIES = (
     Booking(id="coins", settled=_pay_coins),
     Booking(id="levels", settled=_open_levels),
     Booking(id="totals", settled=_add_totals),
-    Booking(id="bands", refresh=_refresh_bands, settled=lambda player_data, *_: _refresh_bands(player_data)),
+    Booking(id="bands", refresh=_refresh_bands, settled=_check_bands),
 )
 
 

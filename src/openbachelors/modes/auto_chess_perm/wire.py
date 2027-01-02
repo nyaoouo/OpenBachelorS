@@ -148,7 +148,7 @@ class RuntimeState:
 
 OWN_INDEX = 1  # the only player
 ONLINE = 1  # connectState of a scene's runtime player; a team player's connState is 0
-ITEM_CHAR, ITEM_EQUIP, ITEM_TOKEN = 0, 1, 3  # AutoChessItemType
+ITEM_CHAR, ITEM_EQUIP, ITEM_MAGIC, ITEM_TOKEN = 0, 1, 2, 3  # AutoChessItemType
 GOODS_NORMAL, GOODS_REWARD, GOODS_EFFECT = 0, 1, 2  # AutoChessBattleShopGoodsType
 SETTLE_FAILED, SETTLE_SUCCESS = 0, 1
 READY = 1

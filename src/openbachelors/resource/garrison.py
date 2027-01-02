@@ -2,17 +2,21 @@
 
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
 
 from ..modes.auto_chess_perm.retained import restore_tables
 from ..side_story import retained
 from ..util.const_json_loader import const_json_loader
-from . import entry_hub, garrison_table, stock_base
+from . import bundle_patch, entry_hub, garrison_table, stock_base
 from .gacha_bundle import read_bundle
 from .inputs import AssetInput
-from .patch import AddBundle, AddressEdit, BundleArchive, BundleIndexEdit, BundleMetadata, FieldEdit, Patch
+from .patch import AddBundle, AddressEdit, BundleArchive, BundleIndexEdit, BundleMetadata, FieldEdit, Patch, ReplaceBundle
 from .patch_hub import ENTRY_HUB_COMPILER, _hub_layout
 from .patch_index import AssetRoute, BundleRoute
 from .sources import packaged_cdn_input
+
+
+TITLE = Path("data/garrison_title.zip")
 
 
 @cache
@@ -46,9 +50,12 @@ class Repair:
     inputs: dict[str, AssetInput]
     archives: dict[str, AssetInput]
     routes: list
+    editions: dict | None = None
+    # The edition of the season choice: the goals page and the title pictures are one for the whole server.
+    chosen: str | None = None
 
 
-def plan(stock, sources, graph, window):
+def plan(stock, sources, graph, window, editions=None):
     data = record()
     pins = data["bundles"]
     tables, inputs = {}, {}
@@ -59,6 +66,25 @@ def plan(stock, sources, graph, window):
             tables[name] = (kind, rows)
         except stock_base.StockError as error:
             stock_base.log_unsupported("garrison:table", f"卫戍协议缺少可补行的客户端表：{error}")
+
+    versions = chosen = None
+    if editions:
+        from ..modes.auto_chess_perm.editions import MODE, client_rows
+        from ..modes.season_choice import season_choice
+
+        versions = {}
+        for key in editions:
+            try:
+                projected = client_rows([key])
+                name = stock.index.locate("activity")
+                inputs[name] = sources.input_for_member(stock, name)
+            except (KeyError, ValueError, TypeError, IndexError, OSError) as error:
+                stock_base.log_unsupported("garrison:edition", f"跳过卫戍协议旧赛季 {key}：{error}")
+                continue
+            versions[key] = projected
+            tables.setdefault(name, ("activity", {}))
+        choice = season_choice(MODE)
+        chosen = choice if choice in versions else None
 
     needed, routes = set(), []
     for name, bundle in pins.items():
@@ -78,7 +104,7 @@ def plan(stock, sources, graph, window):
     for name, kind in event_tables.items():
         inputs[name] = sources.input_for_member(stock, name)
         tables.setdefault(name, (kind, {}))
-    if not inputs and not routes:
+    if not inputs and not routes and versions is None:
         return None
 
     # Restore only absent dependencies. A newer bundle of the same logical name stays in use.
@@ -109,7 +135,13 @@ def plan(stock, sources, graph, window):
         component = offset + row["component"] if "component" in row else None
         route = BundleRoute(name, row.get("cacheable", False), component, deps(row, "direct"), deps(row, "closure"))
         routes.append(BundleIndexEdit(name, None, route))
-    return Repair(tables, event_tables, inputs, archives, routes)
+    if chosen:
+        name = data["title"]["original"]["member"]
+        if stock.manifest.entries.get(name, {}).get("md5") == pins[name]["metadata"]["md5"]:
+            archives[name] = archive_inputs()[name]
+        else:
+            stock_base.log_unsupported("garrison:title", "卫戍协议旧赛季的标题图不适用于当前客户端资源，显示当前赛季的标题图。")
+    return Repair(tables, event_tables, inputs, archives, routes, versions, chosen)
 
 
 def append(patches, plan, stock, sources, acquired, members, read_payload, window):
@@ -118,10 +150,17 @@ def append(patches, plan, stock, sources, acquired, members, read_payload, windo
     for name, asset in plan.inputs.items():
         if asset in acquired and name not in members:
             members[name] = sources.read_member(stock, name, acquired[asset])
+    installed = []
     for name, (kind, rows) in plan.tables.items():
+        versions = plan.editions if kind == "activity" else None
+        if versions and name not in members:
+            stock_base.log_unsupported("garrison:edition", "卫戍协议旧赛季所需的活动表未就绪。")
         if name in members:
             events = name in plan.event_tables
-            garrison_table.restore(patches, name, members[name], rows, kind, events=events, reopen=window if events else None)
+            installed.extend(garrison_table.restore(
+                patches, name, members[name], rows, kind, events=events,
+                reopen=window if events else None, editions=versions, chosen=plan.chosen,
+            ))
 
     pins = record()["bundles"]
     # One unavailable archive must not hide independent assets such as the entry or a stage.
@@ -129,6 +168,8 @@ def append(patches, plan, stock, sources, acquired, members, read_payload, windo
         name for name, asset in plan.archives.items() if asset not in acquired and name not in stock.manifest.entries
     }
     status = {"garrisonArchives": sorted(plan.archives)} if plan.archives else {}
+    if plan.editions is not None:
+        status["garrisonInstalled"] = installed
     unavailable = missing | {name for name, asset in plan.inputs.items() if asset not in acquired and name not in members}
     if unavailable:
         status["garrisonMissing"] = sorted(unavailable)
@@ -147,6 +188,14 @@ def append(patches, plan, stock, sources, acquired, members, read_payload, windo
         row = pins[name]
         archive = BundleArchive(read_payload(acquired[asset]), row["memberSha256"])
         operations.append(AddBundle(name, archive, BundleMetadata(**row["metadata"])))
+    if plan.chosen in installed:
+        status["garrisonChosen"] = plan.chosen
+        title = record()["title"]
+        name = title["original"]["member"]
+        asset = plan.archives.get(name)
+        if name in stock.manifest.entries and asset in acquired:
+            member = bundle_patch.build_member(title, acquired[asset].path, TITLE.read_bytes())
+            operations.append(ReplaceBundle(name, pins[name]["metadata"]["md5"], member))
     entry = record()["entry"]
     for hub in plan.inputs.keys() - plan.tables.keys():
         if hub not in members:

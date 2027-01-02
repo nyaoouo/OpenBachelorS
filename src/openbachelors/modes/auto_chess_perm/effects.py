@@ -61,12 +61,16 @@ class Effect(Entry):
     bought_as: Callable | None = None
     # A piece was bought and paid: (run, effect, identifier)
     bought: Callable | None = None
+    # Funds were spent, before the purchase, upgrade or refresh takes effect: (run, effect, count)
+    spent: Callable | None = None
     # A piece came in on any way: (run, effect, piece), a row of game["chars"] or game["equips"]
     gained: Callable | None = None
     # Equal pieces became one: (run, effect, piece); the reward of an operator lies in the shop already
     merged: Callable | None = None
     # An operator is about to be sold: (run, effect, char) -> True when the effect did something else instead
     selling: Callable | None = None
+    # The sale went through, for effects in force at the time of sale: (run, effect, char)
+    sold: Callable | None = None
     # The shop was refreshed for the player's own click: (run, effect)
     refreshed: Callable | None = None
     # New goods lie in the shop, at the start of a round or after a refresh: (run, effect)
@@ -81,7 +85,8 @@ class Effect(Entry):
     trait_times: Callable | None = None
     # An operator takes the item: (run, effect) -> USED, REFUSED or None
     equipped: Callable | None = None
-    # The player uses the command: (run, effect, target) -> False when nothing could be done. `target` is a row
+    # The player uses a command or spell: (run, effect, target) -> False on refusal. A spell must return True
+    # on success and targets its temporary position row including direction. A command targets a row
     # of game["chars"] or game["goods"], a board position or None, by skillInfoDataDict.targetType.
     use: Callable | None = None
     # The command was used and paid: (run, effect)
@@ -134,9 +139,9 @@ ENTRIES = tuple(Effect(id=key) for key in (
 
 
 def _effects():
-    from . import bonds, choices, equips, skills
+    from . import bonds, choices, equips, skills, spells
 
-    return (*ENTRIES, *bonds.ENTRIES, *equips.ENTRIES, *choices.ENTRIES, *skills.ENTRIES)
+    return (*ENTRIES, *bonds.ENTRIES, *equips.ENTRIES, *choices.ENTRIES, *skills.ENTRIES, *spells.ENTRIES)
 
 
 def _traits():

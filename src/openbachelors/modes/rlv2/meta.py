@@ -4,6 +4,7 @@ from ...const.filepath import RLV2_DATA, ROGUELIKE_TOPIC_TABLE
 from ...util.const_json_loader import const_json_loader
 from ...util.faketime import faketime
 from ..run_economy import economy_values, floor_value
+from .bank_rewards import BANK_FRESH, bank_reward_works
 from .squad_unlock import refresh_roguelike_bands
 from .battle_pay import talent_experience_factor
 from .progress import ORDINARY_MODES, season_rules
@@ -42,18 +43,22 @@ def _talent_config(theme):
 
 
 def _bank_reward_progress(bank, theme):
+    """Unlock the rewards which the investment has reached; returns the new ones."""
     config = _theme_config(theme)
     count = (
         bank["totalPut"]
         if config["gameConst"]["bankRewardCountType"] == "TOTAL_SUM"
         else bank["record"]
     )
+    unlocked = []
     for _, reward in config["bankRewards"]:
         reward_id = reward["rewardId"]
         if count >= reward["unlockGoldCnt"] and (
             reward_id not in bank["reward"] or not bank["reward"][reward_id]
         ):
             bank["reward"][reward_id] = 1
+            unlocked.append(reward_id)
+    return unlocked
 
 
 def _talent_point_ratio(theme):
@@ -139,9 +144,7 @@ def _bank_fields(player_data, current, theme, bank, withdrawal, *, shop=None):
     appeared, broken = condition(player_data) if condition is not None else (True, False)
     open_bank = appeared and bank["show"] and game["mode"] in ORDINARY_MODES and not game["predefined"]
     can_withdraw = any(
-        reward["rewardType"] == "UNLOCK_WITHDRAW"
-        and reward["rewardId"] in bank["reward"]
-        and bank["reward"][reward["rewardId"]]
+        reward["rewardType"] == "UNLOCK_WITHDRAW" and bank_reward_works(player_data, bank, reward["rewardId"])
         for _, reward in config["bankRewards"]
     )
     return {
@@ -214,7 +217,7 @@ def refresh_roguelike_shop_bank(player_data):
 def transfer_roguelike_gold(player_data, deposit, count=1):
     """Move ingots between the run and the bank; count: those of a withdrawal which costs a `bankCostId`."""
     # These modules import this one.
-    from .game import record_roguelike_fact
+    from .game import RUN_PROGRESS, record_roguelike_fact
     from .side_route import route_item_count, spend_route_item
 
     rogue = player_data["rlv2"]
@@ -239,7 +242,9 @@ def transfer_roguelike_gold(player_data, deposit, count=1):
         bank["record"] = max(bank["record"], bank["current"])
         prop["gold"] -= 1
         player["status"]["bankPut"] += 1
-        _bank_reward_progress(bank, theme)
+        if unlocked := _bank_reward_progress(bank, theme):
+            run = player_data.extra_save.save_obj.setdefault(RUN_PROGRESS, {})
+            run[BANK_FRESH] = [*run.get(BANK_FRESH, ()), *unlocked]
     else:
         if not fields["canWithdraw"]:
             return {"result": 1, "error": "Integrated Strategies bank cannot make a withdrawal"}

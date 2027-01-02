@@ -4,11 +4,14 @@ from . import board, pieces, rounds, shop
 from .effects import Effect
 
 
+PERFECT_BOUNTY = "add_enemy_selfbattle_win_gain_coin"
+
+
 def _add_bounty(run, effect):
     params = effect.params
     rounds.add_enemies(
-        run, params["enemy_id"], params["count"], params["coin"], rounds=params["round"],
-        inst_id=effect.extra["effectInstId"],
+        run, params["enemy_id"], params["count"], params["coin"], rounds=params.get("round", 1),
+        inst_id=effect.extra["effectInstId"], on_win=effect.key == PERFECT_BOUNTY,
     )
 
 
@@ -73,6 +76,7 @@ def _full_row(run, count):
 
 ENTRIES = (
     Effect(id="add_enemy_kill_gain_coin", taken=_add_bounty),
+    Effect(id=PERFECT_BOUNTY, taken=_add_bounty),
     Effect(id="global_special_choice_gain_equip", taken=_give_items),
     Effect(id="single_special_choice_gain_bond_chess", taken=_give_operator),
     Effect(id="global_special_choice_bond_addlayer", taken=_add_layers),

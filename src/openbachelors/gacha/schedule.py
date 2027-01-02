@@ -36,6 +36,7 @@ _RULE_CATEGORIES = {
     "LINKAGE": "linkage", "LIMITED": "limited",
     # The admin page has no group of their own for these; they are time-limited pools too.
     "FESCLASSIC": "limited", "SPECIAL": "limited", "GACHAWITHSPECIFIED6": "limited",
+    "ATTAIN": "limited", "CLASSIC_ATTAIN": "limited",
 }
 # The client draws these from a bundle shared by all pools of the rule, so no per-pool banner can go missing.
 SHARED_VIEW_RULES = frozenset({"FESCLASSIC", "SPECIAL", "GACHAWITHSPECIFIED6"})

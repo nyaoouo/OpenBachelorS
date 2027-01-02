@@ -19,11 +19,16 @@ def gain_coins(run, count, *, later=False):
     game[key] = min(game[key] + count, MAX_COIN)
 
 
-def spend(run, count):
+def spend(run, count, *, purchase=None):
     game = run["game"]
     game["coin"] -= count
     game["thisRound"]["coinCost"] += count
     game["stats"]["coinCost"] += count
+    # The paid piece takes the last place before a spending gift can claim it.
+    if purchase is not None:
+        gain(run, purchase)
+    if count:
+        board.fire(run, "spent", count)
 
 
 # Stock
@@ -73,17 +78,38 @@ def _stock(run, identifier, change):
 
 # Pieces
 
-def gain(run, identifier):
-    """Hand the player a piece; returns its row, or that of what it merged into. The third equal operator and the
-    second equal item merge; a full hand lets the piece wait for a place."""
+def _record_gain(run, identifier):
     game = run["game"]
     piece = pieces.catalog()[identifier]
     _stock(run, identifier, -1)
-    rows = game["equips" if piece.is_item else "chars"]
     count = game["thisRound"]["gained"]
     count[str(identifier)] = count.get(str(identifier), 0) + 1
     count = game["stats"]["gained"]
     count[str(piece.base)] = count.get(str(piece.base), 0) + 1
+    return piece
+
+
+def copy_with_equipment(run, char):
+    """Copy the operator through the usual merge path. Its gear arrives worn, without fusing with the source."""
+    identifier = char["chessIdentifier"]
+    if not _has_room(run, identifier):
+        return False
+    items = [item["chessIdentifier"] for item in board.worn(run, char)]
+    copy = gain(run, identifier)
+    for item_id in items:
+        _record_gain(run, item_id)
+        item = board.add(run, item_id)
+        _wear(copy, item)
+        _announce(run, item)
+    return True
+
+
+def gain(run, identifier):
+    """Hand the player a piece; returns its row, or that of what it merged into. The third equal operator and the
+    second equal item merge; a full hand lets the piece wait for a place."""
+    piece = _record_gain(run, identifier)
+    game = run["game"]
+    rows = game["equips" if piece.is_item else "chars"]
 
     equal = [row for row in rows if row["chessIdentifier"] == identifier]
     partner = next((row for row in rows if row["chessIdentifier"] == piece.fuses_with), None)
@@ -153,17 +179,19 @@ def sell(run, inst_id):
         discard(run, item)
     if char is None or any(board.fire(run, "selling", char)):
         return
+    active = board.in_force(run)
     discard(run, char)
     game["stats"]["sold"] += 1
     gain_coins(run, char["soldPrice"])
     board.fire_traits(run, "SERVER_CHESS_SOLD", [char])
+    board.fire(run, "sold", char, effects=active)
 
 
 def equip(run, char_id, item_id, replace, unload_id):
     """Give an item from the hand to an operator; `replace` destroys the worn item `unload_id` for it."""
     game = run["game"]
     char, item = board.find(game["chars"], char_id), board.find(game["equips"], item_id)
-    if char is None or item is None or board.wearer(run, item) is not None:
+    if char is None or item is None or board.piece_of(item).magic or board.wearer(run, item) is not None:
         return
     answers = board.fire(run, "equipped", effects=board.item_effects(char, item))
     if effects.REFUSED in answers:
@@ -210,13 +238,16 @@ def level_row(run, level=None):
 
 
 def price(run, identifier):
+    from .bonds import quoted_price
+
     piece = pieces.catalog()[identifier]
     value = piece.price
     for trait in piece.traits:
         kind = effects.TRAITS.get(trait.kind)
         if kind is not None and kind.price is not None:
             value = kind.price(run, trait, value)
-    return max(board.fold(run, "price", value, identifier), 0)
+    value = board.fold(run, "price", value, identifier)
+    return max(quoted_price(run, piece, identifier, value), 0)
 
 
 def _draw(run, rng, items, wish=None):
@@ -328,8 +359,7 @@ def buy(run, slot, special):
         game["offers"][0]["picks"] -= 1
         if not game["offers"][0]["picks"]:
             game["offers"].pop(0)
-    spend(run, cost)
-    gain(run, handed)
+    spend(run, cost, purchase=handed)
     if not special:
         board.fire(run, "bought", identifier)
     return True

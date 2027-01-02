@@ -7,7 +7,7 @@ and so on in its hand, None for a worn item and for a piece that waits for a fre
 from . import pieces
 from .effects import EFFECTS, TRAITS, Active
 from .state import season_table
-from .wire import ITEM_CHAR, ITEM_EQUIP, ITEM_TOKEN
+from .wire import ITEM_CHAR, ITEM_EQUIP, ITEM_MAGIC, ITEM_TOKEN
 
 
 OPERATOR_HAND, ITEM_HAND = "maxDeckChessCnt", "maxDeckEquipmentChessCnt"
@@ -128,7 +128,7 @@ def move(run, rows):
     for row in rows:
         if row["chessType"] == ITEM_CHAR and row["instId"] in chars:
             chars[row["instId"]].update(position=row["position"], direction=row["direction"])
-        elif row["chessType"] == ITEM_EQUIP and row["instId"] in equips and not wearer(run, row):
+        elif row["chessType"] in (ITEM_EQUIP, ITEM_MAGIC) and row["instId"] in equips and not wearer(run, row):
             equips[row["instId"]]["position"] = row["position"]
     for moved in (chars, equips):
         spots = [row["position"] for row in moved.values() if row["position"] is not None]

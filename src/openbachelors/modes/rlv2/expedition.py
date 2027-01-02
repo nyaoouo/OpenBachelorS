@@ -43,7 +43,10 @@ def return_report_chars(report):
 
 
 def merged_return_report(report, entries, rewards):
-    """A return report holding the pending one, if any, plus the new char entries and rewards."""
+    """A return report holding the pending one, if any, plus the new char entries and rewards.
+
+    The instId of a reward is the operator who brought it; the client names it on that operator's page only.
+    """
     chars, owed = [], []
     if report is not None:
         chars = [
@@ -205,8 +208,7 @@ class ExpeditionNodes(DrawnNodes):
                 route.return_expedition_candle(current, inst_id)
             for reward in () if candle else self.return_rewards(route, current, inst_id, entry["floor"]):
                 route.credit_node_reward(current, reward, "expedition")
-                inst = reward["instId"] if "instId" in reward else ""
-                rewards.append({"id": reward["id"], "count": reward["count"], "instId": inst})
+                rewards.append({"id": reward["id"], "count": reward["count"], "instId": inst_id})
                 record_roguelike_fact(
                     route.player_data, "item_gain", itemId=reward["id"], count=reward["count"], source="expedition",
                 )

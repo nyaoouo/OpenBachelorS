@@ -891,7 +891,8 @@ class Rlv2BasicManager(InitSupportRoute, AssistRoute, ChestRoute, FloorWindowRou
             offers = [(changes.get(item_id, item_id), price) for item_id, price in offers]
             outer = self.player_data["rlv2"]["outer"][self.theme_id]
             challenge = current["game"]["mode"] == "CHALLENGE"  # without the bank and what it opened
-            extra = extra_shop_goods(theme, outer["bank"]) if "bank" in outer and not challenge else 0
+            banked = "bank" in outer and not challenge
+            extra = extra_shop_goods(self.player_data, theme, outer["bank"]) if banked else 0
             tools = [item_id for item_id in self.shelf_tools(current, theme, progress, floor) if item_id not in bought]
             slots = self.shop_relic_slots() + extra + ticket_slots - len(offers)
             slots -= len(tools) + self.shop_theme_slots(current)

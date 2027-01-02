@@ -45,6 +45,7 @@ class Piece(NamedTuple):
     turns_bond: bool = False  # its wearer joins the bond of the other item
     fuses_with: int | None = None
     fuses_to: int | None = None
+    magic: bool = False
 
 
 def params(blackboard):
@@ -92,6 +93,7 @@ def _items(season):
                 turns_bond=own["canGiveBond"],
                 fuses_with=traps[own["fuseWith"]]["identifier"] if own["canFuse"] else None,
                 fuses_to=traps[own["fuseResult"]]["identifier"] if own["canFuse"] else None,
+                magic=own["itemType"] == "MAGIC",
             )
 
 

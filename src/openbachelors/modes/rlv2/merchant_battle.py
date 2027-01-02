@@ -1,5 +1,6 @@
 """The battle against the merchant of 诡意行商: won, his open shelf is free, and he is gone for the run."""
 from ..run_economy import economy, floor_value
+from .bank_rewards import bank_reward_works
 from .event_battle import offer_node_battle
 from .game import RUN_PROGRESS, roguelike_pending, roguelike_theme
 from .shop import as_battle_shop, is_shop_event, shop_content
@@ -41,9 +42,8 @@ class MerchantBattleRoute:
         if self.procedural_seed() is None or current["game"]["mode"] != "NORMAL":
             return False
         bank = self.player_data["rlv2"]["outer"][self.theme_id]["bank"]
-        claimed = bank["reward"] if "reward" in bank else {}
-        return any(
-            row["rewardType"] == _REWARD_TYPE and row["rewardId"] in claimed and claimed[row["rewardId"]]
+        return "reward" in bank and any(
+            row["rewardType"] == _REWARD_TYPE and bank_reward_works(self.player_data, bank, row["rewardId"])
             for _, row in roguelike_theme(self.theme_id)["bankRewards"]
         )
 

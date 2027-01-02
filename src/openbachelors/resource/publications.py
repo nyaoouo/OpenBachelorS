@@ -33,6 +33,7 @@ RESOURCE_SETTING_KEYS = {
     "weekly-supply": ("weeklySupply",),
     "side-story-reopen": ("sideStoryReopen",),
     "growth-cost": ("growthCost",),
+    "garrison-editions": ("garrisonEditions",),
     "custom-operators": ("customOperators", "customOperatorFiles"),
 }
 APPLIED_RESOURCE_DRAFT = "appliedResourceDraft"
@@ -41,7 +42,9 @@ BUILT_IN_EFFECTIVE_KEYS = frozenset((
     "sideStoryReopenReason",
     "activeCrisisSeason", "cosmeticCovers", "cosmeticReasons", "cosmeticTab", "cosmeticTabReason", "cosmeticCoverReasons",
     "cosmeticCoverState", "gachaPoolIds", "gachaInertiaPoolIds", "roguelikeMonthInertia", "campaignInertia", "growthCostEffective",
-    "growthCostReason", "classicIcons", "generatorFingerprint", "garrisonArchives", "garrisonMissing", APPLIED_RESOURCE_DRAFT,
+    "growthCostReason", "classicIcons", "generatorFingerprint", "garrisonArchives", "garrisonMissing", "garrisonInstalled",
+    "garrisonChosen",
+    APPLIED_RESOURCE_DRAFT,
     "customOperatorReason", "customOperatorIds", "customOperatorFiles",
 ))
 _FEATURE_DEFAULTS = {f.setting.key: f.setting.default for f in features.FEATURES if f.setting}
@@ -103,13 +106,17 @@ class ResourceSettingsDraft:
 
 
 def changed_resource_settings(active, desired):
-    return {
+    changes = {
         key: desired[key]
         for keys in RESOURCE_SETTING_KEYS.values()
         if any(active.get(key, _FEATURE_DEFAULTS.get(key)) != desired.get(key) for key in keys)
         for key in keys
         if key in desired
     }
+    # A partial publication can consume the draft without installing all requested editions.
+    if set(desired.get("garrisonEditions", ())).difference(active.get("garrisonInstalled", ())):
+        changes["garrisonEditions"] = desired["garrisonEditions"]
+    return changes
 
 
 def pool_selection(settings, pool_id):
@@ -328,7 +335,7 @@ class ResourcePublications:
         applied = receipt.get("revision", 0)
         record = read_json(self.draft_path)
         if record is None:
-            return ResourceSettingsDraft(applied, {})
+            return ResourceSettingsDraft(applied, changed_resource_settings(active.settings, active.settings))
         revision = record.get("revision")
         changes = record.get("changes")
         pool_ids = record.get("pool_ids")
@@ -336,7 +343,7 @@ class ResourcePublications:
                 or pool_ids is not None and (not isinstance(pool_ids, list) or not all(isinstance(pool, str) for pool in pool_ids))):
             raise ResourcePublicationError("Invalid resource settings draft")
         if revision < applied:
-            return ResourceSettingsDraft(applied, {})
+            return ResourceSettingsDraft(applied, changed_resource_settings(active.settings, active.settings))
         if revision == applied:
             consumed = {key for scope in receipt.get("scopes", ()) for key in RESOURCE_SETTING_KEYS.get(scope, ())}
             changes = {key: value for key, value in changes.items() if key not in consumed}
